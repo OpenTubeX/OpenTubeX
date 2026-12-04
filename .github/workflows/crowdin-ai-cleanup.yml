@@ -38,15 +38,32 @@ jobs:
 
     - run: pnpm install --frozen-lockfile --ignore-scripts
 
+    - name: Drop incomplete browser-extension locales
+      run: |
+        node --input-type=module -e '
+        import { readdirSync, readFileSync, rmSync } from "node:fs";
+        import { join } from "node:path";
+        const root = "browser-extension/_locales";
+        for (const entry of readdirSync(root, { withFileTypes: true })) {
+          if (!entry.isDirectory() || entry.name === "en") continue;
+          const dir = join(root, entry.name);
+          const data = JSON.parse(readFileSync(join(dir, "messages.json"), "utf8"));
+          const hasLang = typeof data.language?.message === "string" && data.language.message.trim().length > 0;
+          const hasDir = data.direction?.message === "ltr" || data.direction?.message === "rtl";
+          if (!hasLang || !hasDir) rmSync(dir, { recursive: true, force: true });
+        }
+        '
+
     - run: node _scripts/aiTranslations.mjs cleanup --all --write
 
     - name: Push cleanup commit
       run: |
-        if git diff --quiet -- static/locales/ai; then
+        if git diff --quiet -- static/locales/ai browser-extension/_locales && [ -z "$(git ls-files --others --exclude-standard -- browser-extension/_locales)" ]; then
           exit 0
         fi
         git config user.name 'github-actions[bot]'
         git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-        git commit -m 'chore(i18n): drop AI entries covered by human translations' -- static/locales/ai
+        git add -A -- static/locales/ai browser-extension/_locales
+        git commit -m 'chore(i18n): clean up AI entries and incomplete extension locales'
         # Fails without overwriting if Crowdin pushed meanwhile; the newer run retries.
         git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"
