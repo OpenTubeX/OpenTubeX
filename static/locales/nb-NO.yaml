@@ -985,8 +985,7 @@ Profile:
   Create New Profile: Lag ny profil
   Profile Manager: Profilbehandler
   All Channels: Alle kanaler
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : Dette er din hovedprofil.  Er du sikker på at du vil slette de valgte kanalene?  De samme kanalene vil bli slettet i enhver profil de finnes i.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dette er din hovedprofil.  Er du sikker på at du vil slette de valgte kanalene?  De samme kanalene vil bli slettet i enhver profil de finnes i.
   Select None: Velg ingen
   Delete Selected: Slett valgte
   Add Selected To Profile: Legg de valgte kanalene til profilen

@@ -685,8 +685,7 @@ Profile:
   Delete Selected: 'Διαγραφή επιλεγμένου στοιχείου'
   Add Selected To Profile: 'Προσθήκη επιλεγμένου στοιχείου στο προφίλ'
   No channel(s) have been selected: 'Δεν έχει γίνει επιλογή κάποιου καναλιού'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Αυτό είναι το κύριο προφίλ σας. Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια; Αυτά τα κανάλια θα διαγραφούν και από τα υπόλοιπα προφίλ σας.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Αυτό είναι το κύριο προφίλ σας. Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια; Αυτά τα κανάλια θα διαγραφούν και από τα υπόλοιπα προφίλ σας.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια;  Αυτό δε θα διαγράψει το κανάλι από οποιοδήποτε άλλο προφίλ.'
 #On Channel Page
   Profile Filter: Φίλτρο προφίλ

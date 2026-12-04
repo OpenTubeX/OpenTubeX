@@ -683,8 +683,7 @@ Profile:
   Delete Selected: 'Изтриване на избраните'
   Add Selected To Profile: 'Добавяне на избраното към профила'
   No channel(s) have been selected: 'Няма избрани канали'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Това е основният ви профил. Сигурни ли сте, че искате да изтриете избраните канали? Същите канали ще бъдат изтрити във всички профили, в които бъдат намерени.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Това е основният ви профил. Сигурни ли сте, че искате да изтриете избраните канали? Същите канали ще бъдат изтрити във всички профили, в които бъдат намерени.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Сигурни ли сте, че искате да изтриете избраните канали? Така каналът няма да бъде изтрит от другите профили.'
 #On Channel Page
   Profile Filter: Профилен филтър

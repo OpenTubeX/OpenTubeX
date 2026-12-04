@@ -895,8 +895,7 @@ Profile:
   '{profile} is now the active profile': '{profile} اکنون نمایه فعال است'
   '{number} selected': '{number} انتخاب شد'
   Toggle Profile List: فهرست نمایه را تغییر دهید
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : این نمایه اصلی شماست. آیا مطمئن هستید که می خواهید کانال های انتخاب شده را حذف کنید؟ همان کانال ها در هر نمایه ای که در آن یافت می شوند حذف می شوند.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": این نمایه اصلی شماست. آیا مطمئن هستید که می خواهید کانال های انتخاب شده را حذف کنید؟ همان کانال ها در هر نمایه ای که در آن یافت می شوند حذف می شوند.
   Profile Settings: نمایه
   Profile Filter: فیلتر پروفایل
   Profile Manager: مدیر پروفایل

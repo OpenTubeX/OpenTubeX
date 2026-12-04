@@ -1546,8 +1546,7 @@ Profile:
   Delete Selected: ລຶບອັນທີ່ເລືອກ
   Add Selected To Profile: ເພີ່ມອັນທີ່ເລືອກໃສ່ໂປຣໄຟລ໌
   No channel(s) have been selected: ຍັງບໍ່ໄດ້ເລືອກຊ່ອງໃດເລີຍ
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : ນີ້ແມ່ນໂປຣໄຟລ໌ຫຼັກຂອງທ່ານ. ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ຊ່ອງເຫຼົ່ານີ້ຈະຖືກລຶບອອກຈາກທຸກໆໂປຣໄຟລ໌ທີ່ມີຊ່ອງນີ້ຢູ່.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": ນີ້ແມ່ນໂປຣໄຟລ໌ຫຼັກຂອງທ່ານ. ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ຊ່ອງເຫຼົ່ານີ້ຈະຖືກລຶບອອກຈາກທຸກໆໂປຣໄຟລ໌ທີ່ມີຊ່ອງນີ້ຢູ່.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ການເຮັດແບບນີ້ຈະບໍ່ລຶບຊ່ອງນີ້ອອກຈາກໂປຣໄຟລ໌ອື່ນ.
   Close Profile Dropdown: ປິດເມນູລົງຂອງໂປຣໄຟລ໌
   Open Profile Dropdown: ເປີດເມນູລົງຂອງໂປຣໄຟລ໌

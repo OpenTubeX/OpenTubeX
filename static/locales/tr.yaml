@@ -703,8 +703,7 @@ Profile:
   Delete Selected: 'Seçilenleri Sil'
   Add Selected To Profile: 'Seçilenleri Profile Ekle'
   No channel(s) have been selected: 'Hiçbir kanal seçilmedi'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Bu birincil profilinizdir. Seçili kanalları silmek istediğinizden emin misiniz? Aynı kanallar bulundukları tüm profillerden silinecek.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Bu birincil profilinizdir. Seçili kanalları silmek istediğinizden emin misiniz? Aynı kanallar bulundukları tüm profillerden silinecek.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Seçili kanalları silmek istediğinizden emin misiniz?  Bu, kanalı başka bir profilden silmez.'
 #On Channel Page
   Profile Filter: Profil Süzgeci

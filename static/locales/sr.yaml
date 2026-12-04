@@ -651,8 +651,7 @@ Profile:
   Delete Selected: 'Избриши изабрано'
   Add Selected To Profile: 'Додај изабрано на профил'
   No channel(s) have been selected: 'Није изабран ниједан канал'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Ово је ваш примарни профил.  Желите ли заиста да избришете изабране канале?  Исти канали ће бити избрисани у било ком профилу на којем се налазе.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Ово је ваш примарни профил.  Желите ли заиста да избришете изабране канале?  Исти канали ће бити избрисани у било ком профилу на којем се налазе.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Желите ли заиста да избришете изабране канале?  Ово неће избрисати канал из било ког другог профила.'
 #On Channel Page
   Profile Settings: Профил

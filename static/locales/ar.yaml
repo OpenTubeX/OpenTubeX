@@ -659,8 +659,7 @@ Profile:
 #On Channel Page
   Profile Select: اختيار الملف الشخصي
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ لن يؤدي هذا إلى حذف القناة من أي ملف شخصي آخر.
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : هذا هو ملفك الشخصي الأساسي. هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ سيتم حذف القنوات نفسها إن وجدت في أي ملف شخصي.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": هذا هو ملفك الشخصي الأساسي. هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ سيتم حذف القنوات نفسها إن وجدت في أي ملف شخصي.
   No channel(s) have been selected: لم يتم تحديد أي قناة/قنوات
   Add Selected To Profile: إضافة المُحدد إلى الملف الشخصي
   Delete Selected: حذف المُحدد

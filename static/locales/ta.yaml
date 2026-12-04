@@ -732,8 +732,7 @@ Profile:
   Delete Selected: 'தேர்ந்தெடுக்கப்பட்டதை நீக்கு'
   Add Selected To Profile: 'சுயவிவரத்தில் தேர்ந்தெடுக்கப்பட்டதைச் சேர்க்கவும்'
   No channel(s) have been selected: 'சேனல் (கள்) எதுவும் தேர்ந்தெடுக்கப்படவில்லை'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'இது உங்கள் முதன்மை சுயவிவரம். தேர்ந்தெடுக்கப்பட்ட சேனல்களை நீக்க விரும்புகிறீர்களா? அதே சேனல்கள் அவை காணப்படும் எந்த சுயவிவரத்திலும் நீக்கப்படும்.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": இது உங்கள் முதன்மை சுயவிவரம். தேர்ந்தெடுக்கப்பட்ட சேனல்களை நீக்க விரும்புகிறீர்களா? அதே சேனல்கள் அவை காணப்படும் எந்த சுயவிவரத்திலும் நீக்கப்படும்.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'தேர்ந்தெடுக்கப்பட்ட சேனல்களை நீக்க விரும்புகிறீர்களா? இது வேறு எந்த சுயவிவரத்திலிருந்தும் சேனலை நீக்காது.'
   Close Profile Dropdown: 'சுயவிவர வீழ்ச்சியை மூடு'
   Open Profile Dropdown: 'திறந்த சுயவிவர வீழ்ச்சி'

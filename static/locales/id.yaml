@@ -688,8 +688,7 @@ Profile:
   Delete Selected: 'Hapus yang Terpilih'
   Add Selected To Profile: 'Tambahkan Kanal yang Terpilih ke Profil'
   No channel(s) have been selected: 'Tidak ada kanal yang terpilih'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Ini adalah profil utama Anda. Apakah Anda yakin ingin menghapus kanal yang terpilih? Kanal yang sama juga akan dihapus dari semua profil.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Ini adalah profil utama Anda. Apakah Anda yakin ingin menghapus kanal yang terpilih? Kanal yang sama juga akan dihapus dari semua profil.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Apakah Anda yakin ingin menghapus kanal yang terpilih? Tindakan ini tidak akan menghapus kanal tersebut dari profil yang lain.'
 #On Channel Page
   Profile Filter: Filter Profil

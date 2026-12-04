@@ -701,8 +701,7 @@ Profile:
   Delete Selected: 'Ta bort markerade'
   Add Selected To Profile: 'Lägg till markerade i profilen'
   No channel(s) have been selected: 'Inga kanaler har markerats'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Det här är din primära profil. Vill du ta bort de markerade kanalerna? De tas även bort från alla andra profiler där de finns.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Det här är din primära profil. Vill du ta bort de markerade kanalerna? De tas även bort från alla andra profiler där de finns.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Vill du ta bort de markerade kanalerna från den här profilen? Övriga profiler påverkas inte.'
 #On Channel Page
   Profile Filter: Profilfilter

@@ -671,8 +671,7 @@ Profile:
   Delete Selected: 'Ștergeți selectat'
   Add Selected To Profile: 'Adaugă selectate la profil'
   No channel(s) have been selected: 'Nu a fost selectat niciun canal(e)'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Acesta este profilul tău principal.  Sigur vrei să ștergi canalele selectate?  Aceleași canale vor fi șterse din orice profil în care apar.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Acesta este profilul tău principal.  Sigur vrei să ștergi canalele selectate?  Aceleași canale vor fi șterse din orice profil în care apar.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Sigur vrei să ștergi canalele selectate?  Acest lucru nu va șterge canalul din niciun alt profil.'
 #On Channel Page
   Profile Filter: Filtru profil

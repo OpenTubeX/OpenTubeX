@@ -667,8 +667,7 @@ Profile:
   Delete Selected: 'Видалити вибране'
   Add Selected To Profile: 'Додати вибране до профілю'
   No channel(s) have been selected: 'Не вибрано жодного каналу'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Це ваш основний профіль. Ви впевнені, що хочете видалити вибрані канали? Ті ж канали буде видалені в будь-якому профілі, в якому вони перебувають.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Це ваш основний профіль. Ви впевнені, що хочете видалити вибрані канали? Ті ж канали буде видалені в будь-якому профілі, в якому вони перебувають.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Дійсно бажаєте видалити вибрані канали?  Канал не буде видалено з будь-якого іншого профілю.'
 #On Channel Page
   Profile Filter: Фільтр профілю

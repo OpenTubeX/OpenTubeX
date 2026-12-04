@@ -702,8 +702,7 @@ Profile:
   Delete Selected: 'Ezabatu hautatutakoa'
   Add Selected To Profile: 'Gehitu hautatutakoa profilera'
   No channel(s) have been selected: 'Kanal bat ere ez da hautatu'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Hau da zure profil nagusia. Ziur al zaude hautatutako kanalak ezabatu nahi dituzula? Kanal hauek ageri diren profil guztietan ezabatuko dira.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Hau da zure profil nagusia. Ziur al zaude hautatutako kanalak ezabatu nahi dituzula? Kanal hauek ageri diren profil guztietan ezabatuko dira.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Ziur al zaude hautatutako kanalak ezabatu nahi dituzula? Honek ez du kanala beste profil batetik ezabatuko.'
 #On Channel Page
   Profile Settings: Profila

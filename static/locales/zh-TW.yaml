@@ -982,8 +982,7 @@ Profile:
   All Channels: 所有頻道
   Profile Select: 選取設定檔
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 您確定您想移除選取的頻道？ 這不會從其他設定檔中移除頻道。
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 這是您的主要設定檔。 您確定要移除選取的頻道？ 相同的頻道中任何找到的設定檔會被移除。
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": 這是您的主要設定檔。 您確定要移除選取的頻道？ 相同的頻道中任何找到的設定檔會被移除。
   No channel(s) have been selected: 無頻道已選取
   Add Selected To Profile: 添加選取的到設定檔
   Delete Selected: 移除選取的

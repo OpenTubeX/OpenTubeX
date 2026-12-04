@@ -440,8 +440,7 @@ Profile:
   Delete Selected: '선택한 항목 삭제'
   Add Selected To Profile: '프로필에 선택한 항목 추가'
   No channel(s) have been selected: '선택된 채널이 없습니다'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : '이것은 귀하의 기본 프로필입니다. 선택한 채널을 삭제하시겠습니까? 동일한 채널이 발견되는 모든 프로필에서 삭제됩니다.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": 이것은 귀하의 기본 프로필입니다. 선택한 채널을 삭제하시겠습니까? 동일한 채널이 발견되는 모든 프로필에서 삭제됩니다.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: '선택한 채널을 삭제하시겠습니까? 다른 프로파일에서는 채널이 삭제되지 않습니다.'
 #On Channel Page
   Profile Filter: 프로필 필터

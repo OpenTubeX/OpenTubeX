@@ -514,8 +514,7 @@ Profile:
   Delete Selected: 'Slett valte'
   Add Selected To Profile: 'Legg til valt i profilen'
   No channel(s) have been selected: 'Ingen kanal(ar) har blitt valt'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Dette er primærprofilet ditt. Er du sikker på at du vil fjerne dei valte kanalane? Dei same kanalane vil bli sletta i profila dei er funne i.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dette er primærprofilet ditt. Er du sikker på at du vil fjerne dei valte kanalane? Dei same kanalane vil bli sletta i profila dei er funne i.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Er du sikker på at du vil fjerne dei valte kanalane? Dette vil ikkje slette kanalane frå andre profil.'
 #On Channel Page
   Profile Filter: Profilfilter

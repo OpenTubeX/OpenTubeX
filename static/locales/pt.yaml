@@ -701,8 +701,7 @@ Profile:
   Delete Selected: 'Excluir selecionados'
   Add Selected To Profile: 'Adicionar selecionado ao perfil'
   No channel(s) have been selected: 'Nenhum canal foi selecionado'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Este é o seu perfil principal. Tem certeza de que quer excluir os canais selecionados? Os mesmos vão ser excluídos em qualquer perfil em que se encontrem.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Este é o seu perfil principal. Tem certeza de que quer excluir os canais selecionados? Os mesmos vão ser excluídos em qualquer perfil em que se encontrem.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Tem certeza de que deseja excluir os canais selecionados? Isso não excluirá o canal de nenhum outro perfil.'
 #On Channel Page
   Profile Filter: Filtrar por perfil

@@ -941,8 +941,7 @@ The playlist has been reversed: Playlist đã được đảo ngược
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Video này không có sẵn vì thiếu mất định dạng. Đây có thể xảy ra do giới hạn quốc gia.
 Profile:
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Bạn có chắc chắn muốn xóa các kênh đã chọn không? Điều này sẽ không xóa kênh khỏi bất kì profile nào.
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : Đây là profile chính của bạn. Bạn có chắc là muốn xóa các kênh đã chọn không? Các kênh tương tự sẽ bị xóa trong profile nào mà chúng được tìm thấy.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Đây là profile chính của bạn. Bạn có chắc là muốn xóa các kênh đã chọn không? Các kênh tương tự sẽ bị xóa trong profile nào mà chúng được tìm thấy.
   No channel(s) have been selected: Không kênh nào được chọn
   Add Selected To Profile: Thêm đã chọn vào Profile
   Delete Selected: Xóa đã chọn

@@ -646,8 +646,7 @@ Profile:
   Delete Selected: 'Slet valgte'
   Add Selected To Profile: 'Føj valgte til profil'
   No channel(s) have been selected: 'Der er ikke valgt nogen kanal(er)'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Dette er din primære profil. Er du sikker på, at du vil slette de valgte kanaler? De samme kanaler slettes i alle profiler, hvor de findes.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dette er din primære profil. Er du sikker på, at du vil slette de valgte kanaler? De samme kanaler slettes i alle profiler, hvor de findes.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Er du sikker på, at du vil slette de valgte kanaler? Dette sletter ikke kanalen fra andre profiler.'
 #On Channel Page
   Profile Filter: Profilfilter

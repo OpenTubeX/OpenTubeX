@@ -665,8 +665,7 @@ Profile:
   Delete Selected: 'Выдаліць выбранае'
   Add Selected To Profile: 'Дадаць выбранае ў профіль'
   No channel(s) have been selected: 'Канал(-ы) не выбраны'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'Гэта ваш асноўны профіль.  Сапраўды выдаліць выбраныя каналы?  Яны будуць выдалены з кожнага профілю, у якім знаходзяцца.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Гэта ваш асноўны профіль.  Сапраўды выдаліць выбраныя каналы?  Яны будуць выдалены з кожнага профілю, у якім знаходзяцца.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Сапраўды выдаліць выбраныя каналы?  Канал не будзе выдалены з іншых профіляў.'
 #On Channel Page
   Edit Profile Name: Рэдагаваць назву профілю

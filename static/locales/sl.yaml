@@ -377,8 +377,7 @@ Profile:
   Delete Selected: 'Izbriši označeno'
   Add Selected To Profile: 'Dodaj označeno v profil'
   No channel(s) have been selected: 'Označili niste nobenih kanalov'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'To je vaš primarni profil.·  Ste prepričani, da želite izbrisati označene kanale?·  Kanali bodo izbrisani v vseh profilih, kjer se nahajajo.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": To je vaš primarni profil.·  Ste prepričani, da želite izbrisati označene kanale?·  Kanali bodo izbrisani v vseh profilih, kjer se nahajajo.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Ali ste prepričani, da želite izbrisati označene kanale?  Kanali ne bodo izbrisani iz drugih profilov.'
 #On Channel Page
   Profile Filter: Filter profilov

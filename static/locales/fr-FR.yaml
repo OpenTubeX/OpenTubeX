@@ -987,8 +987,7 @@ Profile:
   Profile Select: Sélection du profil
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées ?  Ceci ne supprimera pas la chaîne de tout autre profil.
   Subscription List: Liste des abonnements
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : Ceci est votre profil principal.  Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées ?  Les mêmes chaînes seront supprimées dans tous les profils où elles se trouvent.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": "Ceci est votre profil principal.  Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées\_?  Les mêmes chaînes seront supprimées dans tous les profils où elles se trouvent."
   No channel(s) have been selected: Aucune chaîne(s) n'a été sélectionnée
   Add Selected To Profile: Ajouter la sélection au profil
   Delete Selected: Supprimer la sélection
