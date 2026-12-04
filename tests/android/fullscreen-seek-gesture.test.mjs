@@ -29,6 +29,8 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
   const automaticRotation = adb('settings', 'get', 'system', 'accelerometer_rotation')
   const originalRoute = await page.evaluate(() => location.hash)
   let videoElement
+  let failed = false
+  let cleanupError
   try {
     // The script runner starts the app afresh for each file, so this needs no reload.
     adb('settings', 'put', 'system', 'accelerometer_rotation', '0')
@@ -367,6 +369,9 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     await expect(previewToggle.locator('input')).toBeEnabled()
     await expect(previewToggle.locator('input')).not.toBeChecked()
     if (process.env.ANDROID_ARTIFACT_DIR) await screenshot(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-seek-setting.png`)
+  } catch (error) {
+    failed = true
+    throw error
   } finally {
     try {
       await page.evaluate(async ({ settings, originalRoute }) => {
@@ -382,6 +387,13 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
         document.querySelector('#fullscreen-seek-test-style')?.remove()
         location.hash = originalRoute
       }, { settings, originalRoute })
+      await videoElement?.dispose()
+      await watch?.dispose()
+    } catch (error) {
+      // Throwing here would replace the test's own failure, for example when
+      // that failure lost the page.
+      if (failed) console.error('Cleanup after the failure failed too:', error)
+      else cleanupError = error
     } finally {
       if (rotation === 'null') adb('settings', 'delete', 'system', 'user_rotation')
       else adb('settings', 'put', 'system', 'user_rotation', rotation)
@@ -390,11 +402,10 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       adb('run-as', 'org.opentubex.app.dev', 'rm', '-f', appSpritePath)
       adb('rm', '-f', deviceSpritePath)
       await rm(spritePath, { force: true })
-      await videoElement?.dispose()
-      await watch?.dispose()
       await page.emulateMedia({ reducedMotion: null }).catch(() => {})
       await session.detach().catch(() => {})
       await browser.close()
     }
   }
+  if (cleanupError) throw cleanupError
 })
