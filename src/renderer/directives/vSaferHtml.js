@@ -45,7 +45,6 @@ let domPurifyLenientConfig
 /** @type {import('vue').FunctionDirective<HTMLElement, string, 'lenient'>} */
 function applySaferHtml(element, { value, oldValue, modifiers }) {
   if (oldValue === null || value !== oldValue) {
-    cleanupHtmlImagePlaceholders(element)
     if (modifiers.lenient) {
       if (USE_NATIVE_SANITIZER) {
         if (lenientSanitizer === undefined) {
