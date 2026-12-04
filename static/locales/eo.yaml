@@ -1,44 +1,32 @@
 # Put the name of your locale in the same language
-Locale Name: Esperanto
-# Webkit Menu Bar
-File: Dosiero
-New Window: Nova Fenestro
-Preferences: Preferoj
-Quit: Eliri
-Edit: Redakti
-Undo: Malfari
-Redo: Refari
-Cut: Eltondi
-Copy: Kopii
-Paste: Alglui
-Delete: Forigi
-Select all: Elekti ĉiujn
-Toggle Developer Tools: Baskuli ilojn por programistoj
-Actual size: Fakta grandeco
-Zoom in: Zomi
-Zoom out: Malzomi
-Toggle fullscreen: Plenekrane
-Window: Fenestro
-Minimize: Minimumigi
-Close: Fermi
-Compact side navigation: Kompakta flankonavigo
-Expand side navigation: Pligrandigi flankonavigon
-Back: Reen
-Forward: Antaŭen
-Right-click or hold to see history: Dekstra aŭ longa alklako por vidi historion
-Open New Window: Malfermi novan fenestron
-Go to page: Iri al {page}
-Close Banner: Fermi rubandon
-Download From Site: Elŝuti el retejo
-Are you sure you want to open this link?: Ĉu vi certe volas malfermi ĉi-ligilon?
-# Global
-# Anything shared among components / views should be put here
+Locale Name: 'Esperanto'
+
+File: 'Dosiero'
+Quit: 'Eliri'
+Edit: 'Redakti'
+Undo: 'Malfari'
+Redo: 'Refari'
+Cut: 'Eltondi'
+Copy: 'Kopii'
+Paste: 'Alglui'
+Delete: 'Forigi'
+Select all: 'Elekti ĉiujn'
+Zoom in: 'Zomi'
+Zoom out: 'Malzomi'
+Toggle fullscreen: 'Plenekrane'
+Window: 'Fenestro'
+Minimize: 'Minimumigi'
+Close: 'Fermi'
+Back: 'Reen'
+Forward: 'Antaŭen'
+
 Global:
+  Sort By: 'Ordigi laŭ'
+
   Videos: Videaĵoj
   Shorts: Videaĵetoj
   Live: Tujelsendoj
   Posts: Afiŝoj
-  Sort By: Ordigi laŭ
   Counts:
     Video Count: 1 videaĵo | {count} videaĵoj
     Channel Count: 1 kanalo | {count} kanaloj
@@ -47,52 +35,37 @@ Global:
     Like Count: 1 ŝato | {count} ŝatoj
     Comment Count: 1 komento | {count} komentoj
     Watching Count: 1 spektanto | {count} spektantoj
-# Search Bar
-Search / Go to URL: Serĉi / Iri al URL
-Search Bar:
-  Clear Input: Klarigi enigon
-  Remove: Forigi
-  Open Search Container: Malfermi serĉujon
-  Search: Serĉi
-Search character limit: La informpeto superas la limon de {searchCharacterLimit} signoj
-Search Listing:
-  Label:
-    4K: 4K
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    Subtitles: Subtekstoj
-    New: Nova
-    3D: 3D
-    # Aria labels
-    Closed Captions: Fermita apudskribo
-# In Filter Button
+Version {versionNumber} is now available!  Click for more details: 'Versio {versionNumber} disponeblas nun!  Alklaku por pli da informoj'
+Download From Site: 'Elŝuti el retejo'
+Search / Go to URL: 'Serĉi / Iri al URL'
+  # In Filter Button
 Search Filters:
-  Search Filters: Serĉaj filtriloj
+  Search Filters: 'Serĉaj filtriloj'
   Prioritize:
+    Most Relevant: 'Plej rilataj'
     Prioritize: Prioritatigi
-    Most Relevant: Plej rilataj
     Popularity: Populareco
   Time:
-    Time: Tempo
-    Any Time: Ajna tempo
-    Today: Hodiaŭ
-    This Week: Ĉi-semajne
-    This Month: Ĉi-monate
-    This Year: Ĉi-jare
+    Time: 'Tempo'
+    Any Time: 'Ajna tempo'
+    Today: 'Hodiaŭ'
+    This Week: 'Ĉi-semajne'
+    This Month: 'Ĉi-monate'
+    This Year: 'Ĉi-jare'
   Type:
-    Type: Speco
-    All Types: Ĉiuj specoj
-    Videos: Videaĵoj
-    Channels: Kanaloj
+    Type: 'Speco'
+    All Types: 'Ĉiuj specoj'
+    Videos: 'Videaĵoj'
+    Channels: 'Kanaloj'
+    #& Playlists
     Movies: Filmoj
-  #& Playlists
   Duration:
-    Duration: Daŭrtempo
-    All Durations: Ĉiuj daŭrtempoj
-    '< 3 minutes': < 3 minutoj
-    '3 - 20 minutes': 3 - 20 minutoj
+    Duration: 'Daŭrtempo'
+    All Durations: 'Ĉiuj daŭrtempoj'
+    '< 3 minutes': '< 3 minutoj'
     '> 20 minutes': '> 20 minutoj'
+  # On Search Page
+    '3 - 20 minutes': 3 - 20 minutoj
   Features:
     Features: Trajtoj
     HD: HD
@@ -105,51 +78,40 @@ Search Filters:
     Location: Loko
     HDR: HDR
     VR180: VR180
-  # On Search Page
   Search Results: Serĉorezultoj
   Fetching results. Please wait: Venigado de rezultoj. Bonvolu atendi
   Fetch more results: Venigi pli da rezultoj
   There are no more results for this search: Ne estas pli da rezultoj por tiu ĉi serĉo
   Clear Filters: Viŝi filtrilojn
+  No results found: Neniu rezulto trovita. Provu aliajn ŝlosilvortojn aŭ modifu la serĉofiltrojn
 Subscriptions:
-  # On Subscriptions Page
-  Subscriptions: Abonoj
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Tiu ĉi profilo havas multajn abonojn. Perforte uzante RSS por eviti blokojn pro eksceso da petoj
+    # On Subscriptions Page
+  Subscriptions: 'Abonoj'
+  Load More Videos: Ŝargi pli videaĵojn
+  Error Channels: Kanaloj kun eraroj
+  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Tiu ĉi profilo havas multajn abonojn. Perforte uzante RSS por eviti blokojn pro eksceso da petoj
   'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Via abonlisto nuntempe malplenas. Se vi volas enporti viajn abonojn, vi povas iri al la datumaj agordoj kaj elekti Enporti abonojn, aŭ vi povas serĉi kanalon kaj aboni ĝin.
   Disabled Automatic Fetching: Vi malŝaltis aŭtomatan venigadon de abonoj. Aktualigu la abonojn por vidi ilin ĉi tie.
   Empty Channels: Viaj abonitaj kanaloj nuntempe havas neniun filmeton.
   Empty Posts: Viaj abonitaj kanaloj nuntempe havas neniun afiŝon.
-  Load More Videos: Ŝargi pli videaĵojn
   Load More Posts: Ŝargi pli da afiŝoj
   Subscriptions Tabs: Abonaj langetoj
-  All Subscription Tabs Hidden: 'Ĉiuj abonaj langetoj estas kaŝitaj. Por vidi enhavon ĉi tie, bonvolu malkaŝi kelkajn langetojn en la sekcio "{subsection}" en "{settingsSection}".'
+  All Subscription Tabs Hidden: Ĉiuj abonaj langetoj estas kaŝitaj. Por vidi enhavon ĉi tie, bonvolu malkaŝi kelkajn langetojn en la sekcio "{subsection}" en "{settingsSection}".
   Posts:
     RSS Message: Jutubo ne provizas RSS-fluojn por afiŝoj. Malŝaltu la agordon "{rssSetting}" por vidi afiŝojn, aŭ ŝaltu la agordon "{hideSetting}" por kaŝi tiun ĉi langeton.
-More: Pli
-Channels:
-  Channels: Kanaloj
-  Title: Kanalolisto
-  Search bar placeholder: Serĉi kanalojn
-  Count: '{number} kanalo(j) trovitaj.'
-  Empty: Via kanalolisto nuntempe malplenas.
-  Unsubscribe Prompt: Ĉu vi certas, ke vi volas malaboni "{channelName}"?
 Trending:
-  Trending: Tendencoj
+  Trending: 'Tendencoj'
   Gaming: Ludismo
   Sports: Sportoj
   Trending Tabs: Tendencaj langetoj
-Most Popular: Plej popularaj
-Feed:
-  Feed Last Updated: 'Abonfluo {feedName} laste ĝisdatigita: {date}'
-  Refresh Feed: Aktualigi {subscriptionName}
-Playlists: Ludlistoj
+Most Popular: 'Plej popularaj'
+Playlists: 'Ludlistoj'
 User Playlists:
-  Your Playlists: Viaj ludlistoj
+  Your Playlists: 'Viaj ludlistoj'
   You have no playlists. Click on the create new playlist button to create a new one.: Vi havas neniun ludliston. Alklaku la butonon de Krei novan ludliston por krei unu.
   Empty Search Message: Estas neniu videaĵo en tiu ĉi ludlisto kiu kongruas kun via serĉo
   Search bar placeholder: Serĉi ludlistojn
   Playlists with Matching Videos: Ludlistoj kun kongruaj videaĵoj
-  This playlist is private or does not exist.: Tiu ĉu ludlisto estas privata aŭ ne ekzistas.
   This playlist currently has no videos.: Tiu ĉi ludlisto nuntempe havas neniun filmeton.
   Create New Playlist: Krei novan ludliston
   Add to Playlist: Aldoni al ludlisto
@@ -157,8 +119,6 @@ User Playlists:
   Remove from Favorites: Forigi el {playlistName}
   Move Video Up: Movi videaĵon supren
   Move Video Down: Movi videaĵon malsupren
-  Move Video to the Top: Movi videaĵon al la supro
-  Move Video to the Bottom: Movi videaĵon al la malsupro
   Remove from Playlist: Forigi el ludlisto
   Playlist Name: Nomo de ludlisto
   Playlist Description: Priskribo de ludlisto
@@ -173,21 +133,21 @@ User Playlists:
   Export Playlist: Elporti tiun ĉi ludliston
   Export list of URLs: Elporti liston de URL-oj
   The playlist has been successfully exported: La ludlisto estis sukcese elportita
-  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Ĉu vi certas, ke vi volas forigi 1 ripetitan videaĵon el tiu ĉi ludlisto? Tio ĉi ne malfareblas. | Ĉu vi certas, ke vi volas forigi {playlistItemCount} ripetitajn videaĵojn el tiu ĉi ludlisto? Tio ĉi ne malfareblas.
-  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Ĉu vi certas, ke vi volas forigi 1 spektitan videaĵon el tiu ĉi ludlisto? Tio ĉi ne malfareblas. | Ĉu vi certas, ke vi volas forigi {playlistItemCount} spektitajn videaĵojn el tiu ĉi ludlisto? Tio ĉi ne malfareblas.
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Ĉu vi certas, ke vi volas forigi 1 ripetitan videaĵon el tiu ĉi ludlisto? Tio ĉi ne malfareblas. | Ĉu vi certas, ke vi volas forigi {playlistItemCount} ripetitajn videaĵojn el tiu ĉi ludlisto? Tio ĉi ne malfareblas.
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Ĉu vi certas, ke vi volas forigi 1 spektitan videaĵon el tiu ĉi ludlisto? Tio ĉi ne malfareblas. | Ĉu vi certas, ke vi volas forigi {playlistItemCount} spektitajn videaĵojn el tiu ĉi ludlisto? Tio ĉi ne malfareblas.
   Delete Playlist: Forigi ludliston
   Cannot delete the quick bookmark target playlist.: Ne eblas forigi la ciblan rapidan legosignan ludliston.
   Are you sure you want to delete this playlist? This cannot be undone: Ĉu vi certas, ke vi volas forigi tiun ĉi ludliston? Tio ĉi ne malfareblas.
-  TotalTimePlaylist: "Tuta daŭro: {duration}"
+  TotalTimePlaylist: 'Tuta daŭro: {duration}'
   Sort By:
-    NameAscending: 'A-Z'
-    NameDescending: 'Z-A'
-    LatestCreatedFirst: 'Dato de kreo (plej nova)'
-    EarliestCreatedFirst: 'Dato de kreo (plej malnova)'
-    LatestUpdatedFirst: 'Dato de ĝisdatigo (plej nova)'
-    EarliestUpdatedFirst: 'Dato de ĝisdatigo (plej malnova)'
-    LatestPlayedFirst: 'Dato de ludo (plej nova)'
-    EarliestPlayedFirst: 'Dato de ludo (plej malnova)'
+    NameAscending: A-Z
+    NameDescending: Z-A
+    LatestCreatedFirst: Dato de kreo (plej nova)
+    EarliestCreatedFirst: Dato de kreo (plej malnova)
+    LatestUpdatedFirst: Dato de ĝisdatigo (plej nova)
+    EarliestUpdatedFirst: Dato de ĝisdatigo (plej malnova)
+    LatestPlayedFirst: Dato de ludo (plej nova)
+    EarliestPlayedFirst: Dato de ludo (plej malnova)
   SinglePlaylistView:
     Search for Videos: Serĉi videaĵojn
     Toast:
@@ -198,106 +158,102 @@ User Playlists:
       There was a problem with removing this video: Estis problemo dum la forigado de tiu ĉi videaĵo
       This playlist is already being used for quick bookmark.: Tiu ĉi ludlisto jam estas uzata por rapida legosigno.
       This playlist is now used for quick bookmark: Tiu ĉi ludlisto nun estas uzata por rapida legosigno
-      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Tiu ĉi ludlisto nun estas uzata por rapida legosigno anstataŭ {oldPlaylistName}. Alklaku ĉi tie por malfari
-      "Reverted to use {oldPlaylistName} for quick bookmark": Revenis al {oldPlaylistName} por rapida legosigno
+      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Tiu ĉi ludlisto nun estas uzata por rapida legosigno anstataŭ {oldPlaylistName}. Alklaku ĉi tie por malfari
+      Reverted to use {oldPlaylistName} for quick bookmark: Revenis al {oldPlaylistName} por rapida legosigno
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Kelkaj videaĵoj en la ludlisto ankoraŭ ne estas ŝargitaj. Alklaku ĉi tie por kopii malgraŭe.
       Playlist name cannot be empty. Please input a name.: Nomo de ludlisto de povas malpleni. Bonvolu enigi nomon.
       Playlist has been updated.: La ludlisto estis ĝisdatigita.
       There was an issue with updating this playlist.: Estis problemo dum la ĝisdatigado de tiu ĉi ludlisto.
-      "{videoCount} video(s) have been removed": "1 videaĵo estis forigita | {videoCount} videaĵoj estis forigitaj"
+      "{videoCount} video(s) have been removed": 1 videaĵo estis forigita | {videoCount} videaĵoj estis forigitaj
       There were no videos to remove.: Estis neniu videaĵo por forigi.
       This playlist is protected and cannot be removed.: Tiu ĉi ludlisto estas protektita kaj ne forigeblas.
-      "Playlist {playlistName} has been deleted.": La ludlisto {playlistName} estis forigita.
+      Playlist {playlistName} has been deleted.: La ludlisto {playlistName} estis forigita.
       This playlist does not exist: Tiu ĉi ludlisto ne ekzistas
       This playlist has a video with a duration error: Tiu ĉi ludlisto enhavas almenaŭ unu videaĵon sen daŭro. Ĝi estos ordigita kvazaŭ iliaj daŭroj estas nulo.
   AddVideoPrompt:
-    Select a playlist to add your N videos to: 'Elektu ludliston al kiu aldoni vian videaĵon | Elektu ludliston al kiu aldoni viajn {videoCount} videaĵojn'
+    Select a playlist to add your N videos to: Elektu ludliston al kiu aldoni vian videaĵon | Elektu ludliston al kiu aldoni viajn {videoCount} videaĵojn
     N playlists selected: '{playlistCount} elektitaj'
     Search in Playlists: Serĉi en ludlistoj
     Allow Adding Duplicate Video(s): Permesi aldoni ripetitajn videaĵojn
     Save: Konservi
-    "Added {count} Times": 'Jam aldonita | Aldonita {count} fojojn'
+    Added {count} Times: Jam aldonita | Aldonita {count} fojojn
     "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} videaĵoj estos aldonitaj'
     "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} videaĵoj jam aldonitaj'
     Toast:
       You haven't selected any playlist yet.: Vi ankoraŭ ne elektis iun ajn ludliston.
-      "Video(s) added to {playlistCount} playlists": "Videaĵo(j) aldonita(j) al 1 ludlisto | Videaĵo(j) aldonita(j) al {playlistCount} ludlistoj"
+      "Video(s) added to {playlistCount} playlists": Videaĵo(j) aldonita(j) al 1 ludlisto | Videaĵo(j) aldonita(j) al {playlistCount} ludlistoj
   CreatePlaylistPrompt:
     New Playlist Name: Nomo de nova ludlisto
     Create: Krei
     Toast:
       There is already a playlist with this name. Please pick a different name.: Jam estas ludlisto kun tiu ĉi nomo. Bonvolu elekti alian nomon.
-      "Playlist {playlistName} has been successfully created.": La ludlisto {playlistName} estis sukcese kreita.
+      Playlist {playlistName} has been successfully created.: La ludlisto {playlistName} estis sukcese kreita.
       There was an issue with creating the playlist.: Estis problemo dum la kreado de la ludlisto.
+  Move Video to the Top: Movi videaĵon al la supro
+  Move Video to the Bottom: Movi videaĵon al la malsupro
+  This playlist is private or does not exist.: Tiu ĉu ludlisto estas privata aŭ ne ekzistas.
 History:
   # On History Page
-  History: Historio
-  Watch History: Spekthistorio
-  Your history list is currently empty.: Via historia listo nune malplenas.
+  History: 'Historio'
+  Watch History: 'Spekthistorio'
+  Your history list is currently empty.: 'Via historia listo nune malplenas.'
   Empty Search Message: Neniu videaĵo en via historio kongruas kun via serĉo
-  Search bar placeholder: "Serĉi en historio"
+  Search bar placeholder: Serĉi en historio
   Case Sensitive Search: Usklecodistinga serĉo
   DateOldestHistory: Dato de spekto (plej malnova)
   DateNewestHistory: Dato de spekto (plej nova)
 Settings:
   # On Settings Page
-  Settings: Agordoj
-  Return to Settings Menu: "Reveni al agordomenuo"
-  The app needs to restart for changes to take effect. Restart and apply change?: Necesas restartigi la aplikaĵon por ke ŝanĝoj estu aplikitaj. Ĉu restarti kaj apliki ŝanĝojn?
+  Settings: 'Agordoj'
   General Settings:
-    General Settings: Ĝenerala
-    Check for Updates: "Kontroli ĝisdatigojn"
-    Fallback to Non-Preferred Backend on Failure: "Retropaŝi al malpreferita interna API post malsukceso"
-    Enable Search Suggestions: "Ŝalti serĉproponojn"
-    Open Deep Links In New Window: "Malfermi URL-ojn donitajn al OpenTubeX en nova fenestro"
-    Auto Load Next Page:
-      Label: "Aŭtomate ŝargi sekvan paĝon"
-    Default Landing Page: "Defaŭlta eka paĝo"
-    Locale Preference: "Lokaĵaro"
-    System Default: "Operaciuma defaŭlto"
-    Preferred API Backend:
-      Preferred API Backend: "Preferita interna API"
-      Local API: Loka API
-      Invidious API: API de Invidious
+    General Settings: 'Ĝenerala'
+    Check for Updates: 'Kontroli ĝisdatigojn'
+    Enable Search Suggestions: 'Ŝalti serĉproponojn'
     Video View Type:
-      Video View Type: "Aranĝo de videaĵoj"
-      Grid: Krado
-      List: Listo
+      Grid: 'Krado'
+      List: 'Listo'
+      Video View Type: Aranĝo de videaĵoj
     Thumbnail Preference:
-      Thumbnail Preference: "Bildeta agordo"
-      Default: Defaŭlta
-      Beginning: Komenco
-      Middle: Mezo
-      End: Fino
+      Thumbnail Preference: 'Bildeta agordo'
+      Default: 'Defaŭlta'
+      Beginning: 'Komenco'
+      Middle: 'Mezo'
+      End: 'Fino'
       Hidden: Kaŝita
       Blur: Nebula
+    System Default: Operaciuma defaŭlto
+    Fallback to Non-Preferred Backend on Failure: Retropaŝi al malpreferita interna API post malsukceso
+    Open Deep Links In New Window: Malfermi URL-ojn donitajn al OpenTubeX en nova fenestro
+    Minimize to system tray: Minimumigi al la taskopleto
+    Auto Load Next Page:
+      Label: Aŭtomate ŝargi sekvan paĝon
+      Tooltip: Aŭtomate ŝargi pliajn paĝojn kaj komentojn.
+    Default Landing Page: Defaŭlta eka paĝo
+    Locale Preference: Lokaĵaro
+    Preferred API Backend:
+      Preferred API Backend: Preferita interna API
+      Local API: Loka API
+      Invidious API: API de Invidious
     Current Invidious Instance: Aktuala Invidious-servilo
-    "The currently set default instance is {instance}": La aktuala defaŭlta servilo estas {instance}
+    The currently set default instance is {instance}: La aktuala defaŭlta servilo estas {instance}
     No default instance has been set: Neniu defaŭlta servilo difinita
     Current instance will be randomized on startup: La aktuala servilo estos hazardigita je startigo
-    Set Current Instance as Default: "Difini aktualan servilon kiel defaŭlta"
-    Clear Default Instance: "Viŝi defaŭltan servilon"
+    Set Current Instance as Default: Difini aktualan servilon kiel defaŭlta
+    Clear Default Instance: Viŝi defaŭltan servilon
     View all Invidious instance information: Vidi informojn de ĉiuj Invidious-serviloj
-    Region for Trending: "Regiono por tendencoj"
-    #! List countries
+    Region for Trending: Regiono por tendencoj
     External Link Handling:
-      External Link Handling: "Traktado de eksteraj ligiloj"
-      Open Link: "Malfermi ligilon"
-      Ask Before Opening Link: "Demandi antaŭ ol malfermi ligilon"
-      No Action: "Nenion fari"
+      External Link Handling: Traktado de eksteraj ligiloj
+      Open Link: Malfermi ligilon
+      Ask Before Opening Link: Demandi antaŭ ol malfermi ligilon
+      No Action: Nenion fari
   Theme Settings:
-    Theme Settings: Etoso
-    Expand Side Bar by Default: "Defaŭlte pligrandigi flankobreton"
-    Disable Smooth Scrolling: "Malŝalti glatan rulumon"
-    UI Scale: "Interfaca skalo"
-    Hide Side Bar Labels: "Kaŝi flankobretajn etikedojn"
-    Hide OpenTubeX Header Logo: "Kaŝi OpenTubeX-emblemon en kapo"
     Base Theme:
+      Dark: 'Malluma'
+      Light: 'Luma'
       Base Theme: Baza etoso
       Black: Nigro
-      Dark: Malluma
       System Default: Operaciuma defaŭlto
-      Light: Luma
       Dracula: Dracula
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
@@ -315,6 +271,13 @@ Settings:
       Everforest Light Hard: Everforest luma forta
       Everforest Light Medium: Everforest luma meza
       Everforest Light Low: Everforest luma malforta
+    Theme Settings: Etoso
+    Match Top Bar with Main Color: Igi suprobreton kongrui kun ĉefa koloro
+    Expand Side Bar by Default: Defaŭlte pligrandigi flankobreton
+    Disable Smooth Scrolling: Malŝalti glatan rulumon
+    UI Scale: Interfaca skalo
+    Hide Side Bar Labels: Kaŝi flankobretajn etikedojn
+    Hide OpenTubeX Header Logo: Kaŝi OpenTubeX-emblemon en kapo
     Main Color Theme:
       Main Color Theme: Ĉefa koloro
       Red: Ruĝo
@@ -403,42 +366,41 @@ Settings:
       Everforest Light Blue: Everforest hela bluo
       Everforest Light Purple: Everforest hela purpuro
     Secondary Color Theme: Sekundara koloro
-  #* Main Color Theme
   Player Settings:
     Player Settings: Ludilo
-    Play Next Video: "Aŭtomate ludi rekomenditajn videaĵojn"
-    Autoplay Playlists: "Aŭtomate ludi videaĵojn de ludlistoj"
-    Autoplay Videos: "Aŭtomate komenci videaĵojn"
-    Turn on Subtitles by Default: "Defaŭlte ŝalti subtekstojn"
-    Proxy Videos Through Invidious: "Uzi Invidious kiel prokurilo"
+    Play Next Video: Aŭtomate ludi rekomenditajn videaĵojn
+    Autoplay Playlists: Aŭtomate ludi videaĵojn de ludlistoj
+    Autoplay Videos: Aŭtomate komenci videaĵojn
+    Turn on Subtitles by Default: Defaŭlte ŝalti subtekstojn
+    Proxy Videos Through Invidious: Uzi Invidious kiel prokurilo
     Default Viewing Mode:
       Theater: Teatro
-      Default Viewing Mode: "Defaŭlta spektoreĝimo"
-      Full Screen: "Plenekrane"
+      Default Viewing Mode: Defaŭlta spektoreĝimo
+      Full Screen: Plenekrane
       Picture in Picture: Bildenbildo
-      External Player: "Ekstera ludilo ({externalPlayerName})"
-      Full Window (Always On): "Plenfenestre (ĉiam ŝaltita)"
-      Full Screen (Always On): "Plenekrane (ĉiam ŝaltita)"
+      External Player: Ekstera ludilo ({externalPlayerName})
+      Full Window (Always On): Plenfenestre (ĉiam ŝaltita)
+      Full Screen (Always On): Plenekrane (ĉiam ŝaltita)
       Tooltip: La plejparto de la defaŭltaj spektoreĝimoj nur estas aplikataj je la komenco de ĉiu seanco de spektado. Ŝanĝoj dum iu seanco persistas ĝis la fino de tiu. La "ĉiam ŝaltita"-aj spektoreĝimoj estas aplikataj kiam oni ekspektas novan videaĵon malgraŭ iu ajn ŝanĝo dum la spektado de la antaŭa.
-    Scroll Volume Over Video Player: "Ŝanĝi laŭtecon per rulumi sur ludilo"
-    Scroll Playback Rate Over Video Player: "Ŝanĝi ludrapidon per rulumi sur ludilo"
-    Skip by Scrolling Over Video Player: "Salti per rulumi sur ludilo"
-    Display Play Button In Video Player: "Montri ludbutonon en ludlio"
+    Scroll Volume Over Video Player: Ŝanĝi laŭtecon per rulumi sur ludilo
+    Scroll Playback Rate Over Video Player: Ŝanĝi ludrapidon per rulumi sur ludilo
+    Skip by Scrolling Over Video Player: Salti per rulumi sur ludilo
+    Display Play Button In Video Player: Montri ludbutonon en ludlio
     Enter Fullscreen on Display Rotate: Eniri en plenan ekranon je rotacio de la ekrano
-    Next Video Interval: "Retronombrado de aŭtomata ludado"
-    Autoplay Interruption Timer: "Interrompo de aŭtomata ludado"
-    Fast-Forward / Rewind Interval: "Rapidpluiga/revolva intervalo"
-    Default Volume: "Defaŭlta laŭteco"
-    Default Playback Rate: "Defaŭlta ludrapido"
-    Max Video Playback Rate: "Maksimuma ludrapido"
-    Video Playback Rate Interval: "Ludrapida intervalo"
+    Next Video Interval: Retronombrado de aŭtomata ludado
+    Autoplay Interruption Timer: Interrompo de aŭtomata ludado
+    Fast-Forward / Rewind Interval: Rapidpluiga/revolva intervalo
+    Default Volume: Defaŭlta laŭteco
+    Default Playback Rate: Defaŭlta ludrapido
+    Max Video Playback Rate: Maksimuma ludrapido
+    Video Playback Rate Interval: Ludrapida intervalo
     Default Media Format:
-      Default Media Format: "Defaŭlta medioformo"
-      Dash Formats: "DASH-aj formoj"
-      Legacy Formats: "Heredaĵaj formoj"
-      Audio Formats: "Aŭdiaj formoj"
+      Dash Formats: DASH-aj formoj
+      Legacy Formats: Heredaĵaj formoj
+      Audio Formats: Aŭdiaj formoj
+      Default Media Format: Defaŭlta medioformo
     Default Quality:
-      Default Quality: "Defaŭlta kvalito"
+      Default Quality: Defaŭlta kvalito
       Auto: Aŭtomata
       144p: 144p
       240p: 240p
@@ -450,26 +412,29 @@ Settings:
       4k: 4k
       8k: 8k
     Screenshot:
-      Enable: "Ebligi ekrankopiojn"
-      Mode: "Ekrankopia reĝimo"
+      Enable: Ebligi ekrankopiojn
+      Format Label: Dosiertipo de ekrankopioj
+      Quality Label: Kvalito de ekrankopioj
       Modes:
-        Ask Path: "Peti konservan dosierujon"
-        Save To Folder: "Konservi al dosierujo"
-        Clipboard: "Kopii al la tondujo"
-      Format Label: "Dosiertipo de ekrankopioj"
-      Quality Label: "Kvalito de ekrankopioj"
-      Folder Label: "Dosierujo de ekrankopioj"
-      Folder Button: "Elekti dosierujon"
-      File Name Label: "Dosiernoma ŝablono"
+        Ask Path: Peti konservan dosierujon
+        Save To Folder: Konservi al dosierujo
+        Clipboard: Kopii al la tondujo
+      Folder Label: Dosierujo de ekrankopioj
+      Folder Button: Elekti dosierujon
+      File Name Label: Dosiernoma ŝablono
       File Name Tooltip: La jenaj variabloj uzeblas. %Y Jaro (4 ciferoj). %M Monato (2 ciferoj). %D Tago (2 ciferoj). %H Horo (2 ciferoj). %N Minuto (2 ciferoj). %S Sekundo (2 ciferoj). %T Milisekundo (3 ciferoj). %s Sekundo de videaĵo. %t Milisekundo de videaĵo (3 ciferoj). %i Identigilo de videaĵo.
       Error:
-        Forbidden Characters: "Malpermesitaj signoj"
-        Empty File Name: "Malplena dosiernomo"
+        Forbidden Characters: Malpermesitaj signoj
+        Empty File Name: Malplena dosiernomo
+      Mode: Ekrankopia reĝimo
+  Sort Settings Sections (A-Z): Ordigi agordosekciojn (A-Z)
+  Return to Settings Menu: Reveni al agordomenuo
+  The app needs to restart for changes to take effect. Restart and apply change?: Necesas restartigi la aplikaĵon por ke ŝanĝoj estu aplikitaj. Ĉu restarti kaj apliki ŝanĝojn?
   External Player Settings:
-    External Player Settings: "Ekstera ludilo"
-    External Player: "Ekstera ludilo"
-    Ignore Unsupported Action Warnings: "Ignori avertojn de nesubtenitaj agoj"
-    Ignore Default Arguments: "Ignori defaŭltajn argumentojn"
+    External Player Settings: Ekstera ludilo
+    External Player: Ekstera ludilo
+    Ignore Unsupported Action Warnings: Ignori avertojn de nesubtenitaj agoj
+    Ignore Default Arguments: Ignori defaŭltajn argumentojn
     Custom External Player Executable: Plenumeblo de laŭmenda ekstera ludilo
     Custom External Player Arguments: Argumentoj de laŭmenda ekstera ludilo
     Players:
@@ -477,104 +442,105 @@ Settings:
         Name: Nenio
   Privacy Settings:
     Privacy Settings: Privateco
-    Remember History: "Memori videaĵan historion"
-    Remember Search History: "Memori serĉan historion"
-    Save Watched Progress: "Konservi spektoprogreson"
+    Remember History: Memori videaĵan historion
+    Remember Search History: Memori serĉan historion
+    Save Watched Progress: Konservi spektoprogreson
     Watched Progress Saving Mode:
       Modes:
         Auto: Aŭtomata
         Semi-auto: Semiaŭtomata
         Never: Neniam
-      Tooltip: "Aŭtomata = Konservi je eliro de ĉiu videopaĝo, je fino de videaĵo kaj je eraro (ekz. bloko pro eksceso da petoj kaj seanco kadukis). Semiaŭtomata = Kiel aŭtomata krom eliro de videopaĝo, kaj progreso permane konserveblas per butono de \"Konservi spektoprogreson\" sub la videaĵoludilo."
-    Save Watched Videos With Last Viewed Playlist: "Konservi spektitajn videaĵojn kun ludlisto de laste spektitaj"
-    Clear Search History and Cache: "Viŝi serĉan historion kaj kaŝmemoron"
+      Tooltip: Aŭtomata = Konservi je eliro de ĉiu videopaĝo, je fino de videaĵo kaj je eraro (ekz. bloko pro eksceso da petoj kaj seanco kadukis). Semiaŭtomata = Kiel aŭtomata krom eliro de videopaĝo, kaj progreso permane konserveblas per butono de "Konservi spektoprogreson" sub la videaĵoludilo.
+    Save Watched Videos With Last Viewed Playlist: Konservi spektitajn videaĵojn kun ludlisto de laste spektitaj
+    Clear Search History and Cache: Viŝi serĉan historion kaj kaŝmemoron
     Are you sure you want to clear out your search history and cache?: Ĉu vi certas, ke vi volas viŝi viajn serĉan historion kaj kaŝmemoron?
     Search history and cache have been cleared: Serĉa historio kaj kaŝmemoro estis viŝitaj
-    Remove Watch History: "Forigi videaĵan historion"
+    Remove Watch History: Forigi videaĵan historion
     Are you sure you want to remove your entire watch history?: Ĉu vi certas, ke vi volas forigi vian tutan videaĵan historion?
     Watch history has been cleared: Videaĵa historio estis forigita
-    Remove All Subscriptions / Profiles: "Forigi ĉiujn abonojn/profilojn"
+    Remove All Subscriptions / Profiles: Forigi ĉiujn abonojn/profilojn
     Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Ĉu vi certas, ke vi volas forigi ĉiujn abonojn kaj profilojn?  Tio ĉi ne malfareblas.
-    Remove All Playlists: "Forigi ĉiujn ludlistojn"
+    Remove All Playlists: Forigi ĉiujn ludlistojn
     All playlists have been removed: Ĉiuj ludlistoj estis forigitaj
     Are you sure you want to remove all your playlists?: Ĉi vi certas, ke vi volas forigi ĉiujn viajn ludlistojn?
   Subscription Settings:
     Subscription Settings: Abono
-    Fetch Feeds from RSS: "Venigi fluojn per RSS"
-    'Limit the number of videos displayed for each channel': 'Limi la kvanton de montrataj videaĵoj por ĉiu kanalo'
+    Fetch Feeds from RSS: Venigi fluojn per RSS
+    Fetch Automatically: Venigi fluon aŭtomate
+    'Limit the number of videos displayed for each channel': Limi la kvanton de montrataj videaĵoj por ĉiu kanalo
     To: Limo
-    Confirm Before Unsubscribing: "Konfirmi antaŭ ol malaboni"
+    Confirm Before Unsubscribing: Konfirmi antaŭ ol malaboni
   Distraction Free Settings:
-    Distraction Free Settings: "Sendistre"
+    Distraction Free Settings: Sendistre
     Sections:
-      Side Bar: "Flankobreto"
-      Subscriptions Page: "Abonopaĝo"
-      Channel Page: "Kanalopaĝo"
-      Watch Page: "Spektopaĝo"
+      Side Bar: Flankobreto
+      Subscriptions Page: Abonopaĝo
+      Channel Page: Kanalopaĝo
+      Watch Page: Spektopaĝo
       General: Ĝenerala
-    Hide Video Views: "Kaŝi spektojn de videaĵoj"
-    Hide Video Likes And Dislikes: "Kaŝi ŝatojn kaj malŝatojn de videaĵoj"
-    Hide Channel Subscribers: "Kaŝi abonojn de kanaloj"
-    Hide Comment Likes: "Kaŝi ŝatojn de komentoj"
-    Hide Recommended Videos: "Kaŝi rekomenditajn videaĵojn"
-    Hide Playlists: "Kaŝi ludlistojn"
-    Hide Live Chat: "Kaŝi tujelsendan babilejon"
-    Hide Active Subscriptions: "Kaŝi aktivajn abonojn"
-    Hide Comments: "Kaŝi komentojn"
-    Hide Profile Pictures in Comments: "Kaŝi avatarojn en komentoj"
-    Display Titles Without Excessive Capitalisation: "Montri titolojn sen ekscesaj majuskloj kaj interpunkcio"
-    Hide Live Streams: "Kaŝi tujelsendojn"
-    Hide Upcoming Premieres: "Kaŝi venontajn premierojn"
-    Hide Sharing Actions: "Kaŝi kunhavigajn agojn"
-    Hide Videos on Watch: "Kaŝi spektitajn videaĵojn"
-    Hide Chapters: "Kaŝi ĉapitrojn"
-    Hide Channels: "Kaŝi videaĵojn de kanaloj"
+    Hide Video Views: Kaŝi spektojn de videaĵoj
+    Hide Video Likes And Dislikes: Kaŝi ŝatojn kaj malŝatojn de videaĵoj
+    Hide Channel Subscribers: Kaŝi abonojn de kanaloj
+    Hide Comment Likes: Kaŝi ŝatojn de komentoj
+    Hide Recommended Videos: Kaŝi rekomenditajn videaĵojn
+    Hide Trending Videos: Kaŝi tendencajn videaĵojn
+    Hide Popular Videos: Kaŝi popularajn videaĵojn
+    Hide Playlists: Kaŝi ludlistojn
+    Hide Live Chat: Kaŝi tujelsendan babilejon
+    Hide Active Subscriptions: Kaŝi aktivajn abonojn
+    Hide Video Description: Kaŝi priskribojn de videaĵoj
+    Hide Comments: Kaŝi komentojn
+    Hide Profile Pictures in Comments: Kaŝi avatarojn en komentoj
+    Display Titles Without Excessive Capitalisation: Montri titolojn sen ekscesaj majuskloj kaj interpunkcio
+    Hide Live Streams: Kaŝi tujelsendojn
+    Hide Upcoming Premieres: Kaŝi venontajn premierojn
+    Hide Sharing Actions: Kaŝi kunhavigajn agojn
+    Hide Videos on Watch: Kaŝi spektitajn videaĵojn
+    Hide Chapters: Kaŝi ĉapitrojn
+    Hide Channels: Kaŝi videaĵojn de kanaloj
     Hide Channels Disabled Message: Kelkaj kanaloj estis blokitaj pro siaj identigiloj kaj ne estis traktitaj. La funkcio estas blokita dum tiuj identigiloj ĝisdatiĝas
     Hide Channels Placeholder: Kanala identigilo
     Hide Channels Invalid: La provizita kanala identigilo ne validis
     Hide Channels API Error: Eraro dum serĉado de uzanto per la provizita identigilo. Bonvolu recertigi, ke la identigilo ĝustas.
     Hide Channels Already Exists: La kanala identigilo jam ekzistas
-    Hide Featured Channels: "Kaŝi rekomenditajn kanalojn"
-    Hide Channel Playlists: "Kaŝi ludlisto-langeton de kanaloj"
-    Hide Channel Posts: "Kaŝi afiŝo-langeton de kanaloj"
-    Hide Channel Home: "Kaŝi hejmo-langeton de kanaloj"
-    Hide Channel Shorts: "Kaŝi videaĵeto-langeton de kanaloj"
-    Hide Channel Podcasts: "Kaŝi podkasto-langeton de kanaloj"
-    Hide Channel Releases: "Kaŝi publikaĵo-langeton de kanaloj"
-    Hide Channel Courses: "Kaŝi kurso-langeton de kanaloj"
-    Hide Channel Shows: "Kaŝi serio-langeton de kanaloj"
-    Hide Videos, Playlists and Channels Containing Text: "Kaŝi videaĵojn, ludlistojn kaj kanalojn kiuj enhavas tekston"
+    Hide Featured Channels: Kaŝi rekomenditajn kanalojn
+    Hide Channel Playlists: Kaŝi ludlisto-langeton de kanaloj
+    Hide Channel Posts: Kaŝi afiŝo-langeton de kanaloj
+    Hide Channel Home: Kaŝi hejmo-langeton de kanaloj
+    Hide Channel Shorts: Kaŝi videaĵeto-langeton de kanaloj
+    Hide Channel Podcasts: Kaŝi podkasto-langeton de kanaloj
+    Hide Channel Releases: Kaŝi publikaĵo-langeton de kanaloj
+    Hide Channel Courses: Kaŝi kurso-langeton de kanaloj
+    Hide Videos, Playlists and Channels Containing Text: Kaŝi videaĵojn, ludlistojn kaj kanalojn kiuj enhavas tekston
     Hide Videos, Playlists and Channels Containing Text Placeholder: Vorto, vortparto aŭ frazo
-    Hide Subscriptions Videos: "Kaŝi videaĵojn de abonoj"
-    Hide Subscriptions Shorts: "Kaŝi videaĵetojn de abonoj"
-    Hide Subscriptions Live: "Kaŝi tujelsendojn de abonoj"
-    Hide Subscriptions Posts: "Kaŝi afiŝojn de abonoj"
-    Show Added Items: "Montri aldonitajn elementojn"
+    Hide Subscriptions Videos: Kaŝi videaĵojn de abonoj
+    Hide Subscriptions Shorts: Kaŝi videaĵetojn de abonoj
+    Hide Subscriptions Live: Kaŝi tujelsendojn de abonoj
+    Hide Subscriptions Posts: Kaŝi afiŝojn de abonoj
+    Show Added Items: Montri aldonitajn elementojn
     Add: Aldoni
     Remove: Forigi
+    Hide Channel Shows: Kaŝi serio-langeton de kanaloj
+    More Items Count: +{count} pli…
   Data Settings:
     Data Settings: Datumoj
-    Select Export Type: "Elekti elportotipon"
-    Import Subscriptions: "Enporti abonojn"
-    Subscription File: "Abona dosiero"
-    History File: "Historia dosiero"
-    Playlist File: "Ludlista dosiero"
+    Select Export Type: Elekti elportotipon
+    Import Subscriptions: Enporti abonojn
+    Subscription File: Abona dosiero
+    History File: Historia dosiero
+    Playlist File: Ludlista dosiero
     Search history file: Serĉa historia dosiero
-    Settings File: "Agordodosiero"
-    Export Subscriptions: "Elporti abonojn"
+    Export Subscriptions: Elporti abonojn
     Export OpenTubeX: Elporti OpenTubeX
     Export YouTube: Elporti YouTube
     Export NewPipe: Elporti NewPipe
-    Import History: "Enporti historion"
-    Export History: "Elporti historion"
-    Import Playlists: "Enporti ludlistojn"
-    Export Playlists: "Elporti ludlistojn"
+    Import History: Enporti historion
+    Export History: Elporti historion
+    Import Playlists: Enporti ludlistojn
+    Export Playlists: Elporti ludlistojn
     Search history: Serĉa historio
     Import search history: Enporti serĉan historion
     Export search history: Elporti serĉan historion
-    Import Settings: "Enporti agordojn"
-    Export Settings: "Elporti agordojn"
-    Settings Tooltip: Agordoj kiuj estas eksperimentaj aŭ nur por specifaj operaciumoj aŭ uzantoj nek elporteblas nek enporteblas (ekz. prokurilo, ekstera ludilo, dosierujo por ekrankopioj...)
     Profile object has insufficient data, skipping item: Profila objekto havas nesufiĉajn datumojn, elemento estos saltita
     All subscriptions and profiles have been successfully imported: Ĉiuj abonoj kaj profiloj estis sukcese enportitaj
     All subscriptions have been successfully imported: Ĉiuj abonoj estis sukcese enportitaj
@@ -585,31 +551,36 @@ Settings:
     All watched history has been successfully imported: Videaĵa historio estis sukcese enportita
     All watched history has been successfully exported: Videaĵa historio estis sukcese elportita
     Playlist insufficient data: Nesufiĉaj datumoj por la ludlisto "{playlist}", elemento estos saltita
-    Playlists have been successfully imported: 1/{total} ludlisto estis sukcese enportita | {count}/{total} ludlistoj estis sukcese enportitaj
     All playlists has been successfully exported: Ĉiuj ludlistoj estis sukcese elportitaj
     All search history has been successfully imported: Serĉa historio estis sukcese enportita
     All search history has been successfully exported: Serĉa historio estis sukcese elportita
-    All settings have been successfully imported: Ĉiuj agordoj estis sukcese enportitaj
-    All settings have been successfully exported: Ĉiuj agordoj estis sukcese elportitaj
     Unable to read file: Malsukcesis legi dosieron
     Unable to write file: Malsukcesis skribi dosieron
     Unknown data key: Nekonata datuma ŝlosilo
+    How do I import my subscriptions?: Kiel mi enportas miajn abonojn?
+    Manage Subscriptions: Administri abonojn
+    Settings File: Agordodosiero
+    Import Settings: Enporti agordojn
+    Export Settings: Elporti agordojn
+    Settings Tooltip: Agordoj kiuj estas eksperimentaj aŭ nur por specifaj operaciumoj aŭ uzantoj nek elporteblas nek enporteblas (ekz. prokurilo, ekstera ludilo, dosierujo por ekrankopioj...)
+    All settings have been successfully imported: Ĉiuj agordoj estis sukcese enportitaj
+    All settings have been successfully exported: Ĉiuj agordoj estis sukcese elportitaj
     Setting object has insufficient data, skipping item: Agorda objekto havas nesufiĉajn datumojn, elemento estos saltita
     Unknown setting key: 'Nekonata agorda ŝlosilo: {key}'
     Non-transferable setting key: 'Netransdonebla agorda ŝlosilo: {key}'
-    How do I import my subscriptions?: Kiel mi enportas miajn abonojn?
+    Playlists have been successfully imported: 1/{total} ludlisto estis sukcese enportita | {count}/{total} ludlistoj estis sukcese enportitaj
   Proxy Settings:
-    Proxy Warning: OpenTubeX ne provizas prokurilon, sed ĝi kapablas konektiĝi al ekstera prokurilo, ekzemple prokurilo sur via maŝino kiel Tor aŭ ekstera prokurilo kiel SOCKS5 provizita de kelkaj VPR-oj. Se ŝaltita, certigu ke via prokurilo/Tor estas ĝuste agordita, aŭ OpenTubeX ne povos venigi iun ajn datumon.
     Proxy Settings: Prokurilo
-    Enable Tor / Proxy: "Ŝalti Tor/prokurilon"
-    Proxy Protocol: "Prokurila protokolo"
-    Proxy Host: "Prokurila gastigo"
+    Proxy Warning: OpenTubeX ne provizas prokurilon, sed ĝi kapablas konektiĝi al ekstera prokurilo, ekzemple prokurilo sur via maŝino kiel Tor aŭ ekstera prokurilo kiel SOCKS5 provizita de kelkaj VPR-oj. Se ŝaltita, certigu ke via prokurilo/Tor estas ĝuste agordita, aŭ OpenTubeX ne povos venigi iun ajn datumon.
+    Enable Tor / Proxy: Ŝalti Tor/prokurilon
+    Proxy Protocol: Prokurila protokolo
+    Proxy Host: Prokurila gastigo
     Proxy Port Number: Prokurila pordonombro
-    Proxy Username: "Prokurila uzantnomo"
-    Proxy Password: "Prokurila pasvorto"
-    Clicking on Test Proxy will send a request to: "Alklaki \"Kontroli prokurilon\" sendos peton al"
-    Test Proxy: "Kontroli prokurilon"
-    Your Info: "Viaj informoj"
+    Proxy Username: Prokurila uzantnomo
+    Proxy Password: Prokurila pasvorto
+    Clicking on Test Proxy will send a request to: Alklaki "Kontroli prokurilon" sendos peton al
+    Test Proxy: Kontroli prokurilon
+    Your Info: Viaj informoj
     Ip: IP-adreso
     Country: Lando
     Region: Regiono
@@ -620,47 +591,52 @@ Settings:
     Enable SponsorBlock: Ŝalti SponsorBlock
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL de API de Sponsorblock (defaŭlte https://sponsor.ajay.app)
     Notify when sponsor segment is skipped: Sciigi kiam sponsora segmento estas saltita
-    UseDeArrowTitles: "Uzi videaĵotitolojn de DeArrow"
+    UseDeArrowTitles: Uzi videaĵotitolojn de DeArrow
     UseDeArrowThumbnails: Uzi bildetojn de DeArrow
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL de API de bildetogenerilo de DeArrow (defaŭlte https://dearrow-thumb.ajay.app)
     Skip Options:
-      Skip Option: "Saltoagordo"
-      Auto Skip: "Salti aŭtomate"
-      Show In Seek Bar: "Montri en serĉobreto"
-      Prompt To Skip: "Inviti por salti"
-      Do Nothing: "Nenion fari"
-    Category Color: "Koloro de kategorio"
+      Skip Option: Saltoagordo
+      Auto Skip: Salti aŭtomate
+      Show In Seek Bar: Montri en serĉobreto
+      Prompt To Skip: Inviti por salti
+      Do Nothing: Nenion fari
+    Category Color: Koloro de kategorio
     Excluded Channels:
-      Excluded Channels: "Ekskluzivitaj kanaloj"
+      Disabled Message: Kelkaj kanaloj estis ekskluzivitaj per identigilo kaj ne estis traktataj. La funkcio estas blokita dum tiuj identigiloj ĝisdatiĝas
+      Excluded Channels: Ekskluzivitaj kanaloj
       Tooltip: Enigu kanalan identigilon por malŝalti SponsorBlock. Sponsoraj sekcioj en la videaĵoj de tiu ĉi kanalo ne estos saltitaj. La enigita kanala identigilo devas tute kongrui, majuskleco inkluzivita.
   Parental Control Settings:
-    Parental Control Settings: "Gepatraj enhavlimigoj"
-    Hide Unsubscribe Button: "Kaŝi butonon de malaboni"
-    Hide Uploader on Watch page: "Kaŝi kanalon sur spektopaĝo"
-    Show Family Friendly Only: "Nur montri enhavon taŭgan por familioj"
-    Hide Search Bar: "Kaŝi serĉobreton"
-    Disable Channel Links: "Malŝalti ligilojn al kanaloj"
+    Parental Control Settings: Gepatraj enhavlimigoj
+    Hide Unsubscribe Button: Kaŝi butonon de malaboni
+    Hide Uploader on Watch page: Kaŝi kanalon sur spektopaĝo
+    Show Family Friendly Only: Nur montri enhavon taŭgan por familioj
+    Hide Search Bar: Kaŝi serĉobreton
+    Disable Channel Links: Malŝalti ligilojn al kanaloj
   Experimental Settings:
     Experimental Settings: Eksperimenta
     Warning: Ĉi tiuj agordoj estas eksperimentaj kaj povus kaŭzi kolapsojn dum ŝaltitaj. Savkopioj ege farindas. Vi estas avertita!
-    Replace HTTP Cache: "Anstataŭigi HTTP-kaŝmemoron"
-    Disable Hardware Acceleration: "Malŝalti aparatan plirapidigon"
+    Replace HTTP Cache: Anstataŭigi HTTP-kaŝmemoron
+    Disable Hardware Acceleration: Malŝalti aparatan plirapidigon
   Password Dialog:
     Password: Pasvorto
     Enter Password To Unlock: Enigu pasvorton por malŝlosi agordojn
-  Search Settings: Serĉi agordojn
   Password Settings:
     Password Settings: Pasvorto
     Set Password To Prevent Access: Difini pasvorton por malebligi atingon al agordoj
-    Set Password: "Difini pasvorton"
-    Remove Password: "Forigi pasvorton"
+    Set Password: Difini pasvorton
+    Remove Password: Forigi pasvorton
+  Search Settings: Serĉi agordojn
+  Settings found: 1 agordo trovita | {count} agordoj trovitaj
+  No Matching Settings: Neniu agordo kongruas al via serĉo.
 About:
   #On About page
+  Website: Retejo
   About: Pri
   Beta: Beta
   Source code: Fontkodo
-  "Licensed under the {licenseLink}": Permesita per {licenseLink}
+  Licensed under the {licenseLink}: Permesita per {licenseLink}
   AGPLv3: AGPLv3
+  Downloads / Changelog: Elŝutoj/Ŝanĝoprotokolo
   GitHub releases: Eldonoj sur GitHub
   Help: Helpo
   OpenTubeX Wiki: OpenTubeX-vikio
@@ -669,63 +645,39 @@ About:
   Report a problem: Raporti problemon
   GitHub issues: Raportitaj problemoj sur GitHub
   Please check for duplicates before posting: Bonvolu certigi, ke vi ne duobligas afiŝojn antaŭ publikigi
-  Website: Retejo
   Mastodon: Mastodon
   Chat on Matrix: Babili sur Matrix
-  "Please read the {roomRulesLink}": Bonvolu legi la {roomRulesLink}
+  Please read the {roomRulesLink}: Bonvolu legi la {roomRulesLink}
   room rules: ĉambroregulojn
   Translate: Traduki
   Credits: Dankoj
-  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX eblas pro la helpo de {creditsPageLink}
+  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX eblas pro la helpo de {creditsPageLink}
   these people and projects: ĉi tiuj personoj kaj projektoj
   Donate: Donaci
-Profile:
-  Profile Settings: Profilo
-  Toggle Profile List: Baskuli profiloliston
-  Profile Select: Elekti profilon
-  Profile Filter: Filtrado de profiloj
-  All Channels: Ĉiuj kanaloj
-  Profile Manager: Profiloadministrilo
-  Create New Profile: Krei novan profilon
-  Edit Profile: Redakti profilon
-  Edit Profile Name: Redakti profilnomon
-  Create Profile Name: Krei profilnomon
-  Profile Name: Profilnomo
-  Color Picker: Kolorelektilo
-  Custom Color: Laŭmenda koloro
-  Profile Preview: Antaŭrigardo de profilo
-  Create Profile: Krei profilon
-  Update Profile: Ĝisdatigi profilon
-  Make Default Profile: Igi defaŭlta profilo
-  Delete Profile: Forigi profilon
-  Are you sure you want to delete this profile?: Ĉu vi certas, ke vi volas forigi tiun ĉi profilon?
-  All subscriptions will also be deleted.: Ĉiuj abonoj ankaŭ estos forigitaj.
-  Your profile name cannot be empty: La nomo de via profilo ne devas esti malplena
-  Profile has been created: La profilo estis kreita
-  Profile has been updated: La profilo estis ĝisdatigita
-  "Your default profile has been set to {profile}": Via defaŭlta profilo estis difinita kiel {profile}
-  "Removed {profile} from your profiles": Forigis {profile} el viaj profiloj
-  Your default profile has been changed to your primary profile: Via defaŭlta profilo estis ŝanĝita al via ĉefa profilo
-  '{profile} is now the active profile': '{profile} nun estas la aktiva profilo'
-  Subscription List: Abonolisto
-  Other Channels: Aliaj kanaloj
-  '{number} selected': '{number} elektita(j)'
-  Select All: Elekti ĉiujn
-  Select None: Elekti neniun
-  Delete Selected: Forigi elektitajn
-  Add Selected To Profile: Aldoni elektitajn al profilo
-  No channel(s) have been selected: Neniu kanalo estis elektita
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Tio ĉi estas via ĉefa profilo.  Ĉu vi certas, ke vi volas forigi la elektitajn kanalojn?  Tiuj samaj kanaloj estos forigitaj en iu ajn profilo kie ili troviĝas.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Ĉi vi certas, ke vi volas forigi la elektitajn kanalojn?  Tio ĉi ne forigas kanalon el iu ajn alia profilo.
-  Close Profile Dropdown: Fermi profilan falmenuon
-  Open Profile Dropdown: Malfermi profilan falmenuon
-  Go To Profile Manager: Iri al profiloadministrilo
-#On Channel Page
 Channel:
+  About:
+    Details: Detaloj
+    About: Pri
+    Channel Description: Kanala priskribo
+    Tags:
+      Tags: Etikedoj
+      Search for: Serĉi "{tag}"
+    Joined: Enskribiĝis
+    Location: Loko
+    Featured Channels: Rekomenditaj kanaloj
+    Links: Ligiloj
+  Videos:
+    Videos: Videaĵoj
+    Sort Types:
+      Newest: Plej novaj
+      Oldest: Plej malnovaj
+      Most Popular: Plej popularaj
+    This channel has videos but none could be displayed, try fetching more: Ĉi tiu kanalo havas videaĵojn sed ne eblis montri iun ajn; provu plu venigi
+    This channel does not currently have any videos: Tiu ĉi kanalo aktuale ne havas iun ajn videaĵon
   Subscribe: Aboni
   Unsubscribe: Malaboni
   Channel has been removed from your subscriptions: La kanalo estis forigita el viaj abonoj
-  "Removed subscription from {count} other channel(s)": Forigis abonon el {count} alia(j) kanalo(j)
+  Removed subscription from {count} other channel(s): Forigis abonon el {count} alia(j) kanalo(j)
   Added channel to your subscriptions: Aldonis kanalon al viaj abonoj
   Search Channel: Serĉi en kanalo
   Your search results have returned 0 results: Via serĉo liveras 0 rezultojn
@@ -733,15 +685,6 @@ Channel:
   This channel does not allow searching: Tiu ĉi kanalo ne permesas serĉadon
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Tiu ĉi kanalo estas limigita de aĝo kaj ne aktuale videblas per OpenTubeX.
   Channel Tabs: Kanalaj langetoj
-  View All: Montri ĉion
-  Videos:
-    Videos: Videaĵoj
-    This channel has videos but none could be displayed, try fetching more: Ĉi tiu kanalo havas videaĵojn sed ne eblis montri iun ajn; provu plu venigi
-    Sort Types:
-      Newest: Plej novaj
-      Oldest: Plej malnovaj
-      Most Popular: Plej popularaj
-    This channel does not currently have any videos: Tiu ĉi kanalo aktuale ne havas iun ajn videaĵon
   Shorts:
     This channel does not currently have any shorts: Tiu ĉi kanalo aktuale ne havas iun ajn videaĵeton
   Live:
@@ -766,32 +709,22 @@ Channel:
   Courses:
     Courses: Kursoj
     This channel does not currently have any courses: Tiu ĉi kanalo aktuale ne havas iun ajn kurson
-  Shows:
-    Shows: Serioj
-    This channel does not currently have any shows: Tiu ĉi kanalo aktuale ne havas iun ajn serion
-  About:
-    About: Pri
-    Channel Description: Kanala priskribo
-    Links: Ligiloj
-    Tags:
-      Tags: Etikedoj
-      Search for: Serĉi "{tag}"
-    Details: Detaloj
-    Joined: Enskribiĝis
-    Location: Loko
-    Featured Channels: Rekomenditaj kanaloj
   Posts:
     This channel currently does not have any posts: Tiu ĉi kanalo aktuale ne havas iun ajn afiŝon
     votes: '{votes} voĉdonoj'
     View Full Post: Vidi tutan afiŝon
     Reveal Answers: Riveli respondojn
     Hide Answers: Kaŝi respondojn
+    Video hidden by OpenTubeX: Videaĵo kaŝita de OpenTubeX
+  View All: Montri ĉion
+  Shows:
+    Shows: Serioj
+    This channel does not currently have any shows: Tiu ĉi kanalo aktuale ne havas iun ajn serion
 Video:
-  IP block: 'YouTube blokis vian IP-adreson por spekti videaĵojn, aŭ tiu ĉi videaĵo eble montras enhavon kun infanoj, ke bezonas ensaluton. Se via IP-adreso estis blokita, provu ŝanĝiĝi de VPN aŭ prokurilo.'
+  IP block: YouTube blokis vian IP-adreson por spekti videaĵojn, aŭ tiu ĉi videaĵo eble montras enhavon kun infanoj, ke bezonas ensaluton. Se via IP-adreso estis blokita, provu ŝanĝiĝi de VPN aŭ prokurilo.
   MembersOnly: Videaĵoj nur por membroj ne spekteblas per OpenTubeX ĉar ili postulas ensaluton de Google kaj pagitan membrecon de la publikiganta kanalo.
   AgeRestricted: Videaĵoj limigitaj de aĝo ne spekteblas per OpenTubeX ĉar ili postulas ensaluton de Google kaj konton de YouTube kun konfirmita aĝo.
   DRMProtected: Videaĵoj protektitaj de DRM ne spekteblas per OpenTubeX, ĉar ili postulas proprietajn fermitkodajn komponaĵojn. Se vi volas spekti ĉi tiun videaĵon, bonvolu spekti ĝin per la oficiala retejo de YouTube en retumilo kiu subtenas DRM.
-  Private: Privataj videaĵoj ne spekteblas per OpenTubeX, ĉar ili postulas ensaluton de Google kaj la videaĵo devas aparteni al la uzanto.
   More Options: Pli da opcioj
   Mark As Watched: Marki kiel spektita
   Remove From History: Forigi el historio
@@ -818,20 +751,14 @@ Video:
   Loop Playlist: Ripeti ludliston
   Shuffle Playlist: Miksi ludliston
   Reverse Playlist: Inversigi ludliston
-  Collapse Playlist: Faldi ludliston
-  Expand Playlist: Malfaldi ludliston
   Previous: Malsekva
   Next: Sekva
   Watched: Spektita
   Autoplay: Aŭtomata ludado
   Starting soon, please refresh the page to check again: Baldaŭ komenciĝos, bonvolu aktualigi la paĝon por kontroli denove
-  # As in a Live Video
-  Premiere: Premiero
   Premieres: Premieroj
   Upcoming: Venontaj
   Unlisted: Nelistigita
-  AI: AI
-  Station: Stacio
   Live: Tujelsendo
   Live Now: Elsendas nun
   Live Chat: Tujelsenda babilejo
@@ -840,7 +767,7 @@ Video:
   Live Chat is currently not supported in this build.: La tujelsenda babilejo ne estas subtenita en tiu ĉi versio.
   Live chat is enabled. Chat messages will appear here once sent.: La tujelsenda babilejo estas ŝaltita.  Mesaĝoj aperos ĉi tie post esti senditaj.
   'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': La tujelsenda babilejo aktuale ne estas subtenite kun la API de Invidious.  Rekta konekto al YouTube estas postulata.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'La tujelsenda babilejo ne disponeblas por tiu ĉi fluo. La alŝutanto eble malŝaltis ĝin.'
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': La tujelsenda babilejo ne disponeblas por tiu ĉi fluo. La alŝutanto eble malŝaltis ĝin.
   Show Super Chat Comment: Montri komenton de Super Chat
   Scroll to Bottom: Rulumi al malsupro
   Published:
@@ -857,7 +784,7 @@ Video:
     outro: Konkludo
     self-promotion: Mem-anonco
     interaction: Interago
-    music offtopic: 'Senrilata muziko'
+    music offtopic: Senrilata muziko
     recap: Resumo
     filler: Plenigo
   External Player:
@@ -890,7 +817,7 @@ Video:
       Stats: Statistikoj
       Video ID: 'Identigilo de videaĵo: {videoId}'
       Media Formats: 'Medioformoj: {formats}'
-      Resolution: 'Distingivo: {width}x{height}{''@''}{frameRate}'
+      Resolution: "Distingivo: {width}x{height}{'@'}{frameRate}"
       Player Dimensions: 'Ludilaj dimensioj: {width}x{height}'
       Bitrate: 'Bitrapido: {bitrate} kbps'
       Volume: 'Laŭteco: {volumePercentage}%'
@@ -902,20 +829,157 @@ Video:
       CodecsVideoAudioNoItags: 'Kodekoj: {videoCodec} / {audioCodec}'
     You appear to be offline: Vi ŝajne ne havas retkonekton.
     Playback will resume automatically when your connection comes back: La ludado ados aŭtomate kiam via retkonekto revenos.
-    Skipped segment: 'Saltis segmenton de {segmentCategory}'
+    Skipped segment: Saltis segmenton de {segmentCategory}
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Restanta tempo de komenca anonco: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Restanta tempo de atendo por SABR: {remindingTimeSeconds}s'
+  Private: Privataj videaĵoj ne spekteblas per OpenTubeX, ĉar ili postulas ensaluton de Google kaj la videaĵo devas aparteni al la uzanto.
+  Collapse Playlist: Faldi ludliston
+  Expand Playlist: Malfaldi ludliston
+  Station: Stacio
+  Premiere: Premiero
   Playlist:
     Unavailable videos are hidden: 1 nedisponebla videaĵo estas kaŝita | {count} nedisponeblaj videaĵoj estas kaŝitaj
+  Enable SponsorBlock on Channel: Ŝalti SponsorBlock en kanalo
+  Disable SponsorBlock on Channel: Malŝalti SponsorBlock en kanalo
+  AI: AI
+  'AI: Content was made with AI': 'AI: La enhavo estis kreita helpe de AI'
   How this was made: Kiel tio ĉi estis kreita
-#& Playlists
+  Reload Page: Reŝargi paĝon
+More: Pli
+Search Bar:
+  Clear Input: Klarigi enigon
+  Remove: Forigi
+  Open Search Container: Malfermi serĉujon
+  Search: Serĉi
+Are you sure you want to open this link?: Ĉu vi certe volas malfermi ĉi-ligilon?
+Open New Window: Malfermi novan fenestron
+Preferences: Preferoj
+New Window: Nova Fenestro
+Go to page: Iri al {page}
+Actual size: Fakta grandeco
+Profile:
+  Select All: Elekti ĉiujn
+  Profile Settings: Profilo
+  Toggle Profile List: Baskuli profiloliston
+  Profile Select: Elekti profilon
+  Profile Filter: Filtrado de profiloj
+  All Channels: Ĉiuj kanaloj
+  Profile Manager: Profiloadministrilo
+  Create New Profile: Krei novan profilon
+  Edit Profile: Redakti profilon
+  Edit Profile Name: Redakti profilnomon
+  Create Profile Name: Krei profilnomon
+  Profile Name: Profilnomo
+  Color Picker: Kolorelektilo
+  Custom Color: Laŭmenda koloro
+  Profile Preview: Antaŭrigardo de profilo
+  Create Profile: Krei profilon
+  Update Profile: Ĝisdatigi profilon
+  Make Default Profile: Igi defaŭlta profilo
+  Delete Profile: Forigi profilon
+  Are you sure you want to delete this profile?: Ĉu vi certas, ke vi volas forigi tiun ĉi profilon?
+  All subscriptions will also be deleted.: Ĉiuj abonoj ankaŭ estos forigitaj.
+  Your profile name cannot be empty: La nomo de via profilo ne devas esti malplena
+  Profile has been created: La profilo estis kreita
+  Profile has been updated: La profilo estis ĝisdatigita
+  Your default profile has been set to {profile}: Via defaŭlta profilo estis difinita kiel {profile}
+  Removed {profile} from your profiles: Forigis {profile} el viaj profiloj
+  Your default profile has been changed to your primary profile: Via defaŭlta profilo estis ŝanĝita al via ĉefa profilo
+  '{profile} is now the active profile': '{profile} nun estas la aktiva profilo'
+  Subscription List: Abonolisto
+  Other Channels: Aliaj kanaloj
+  '{number} selected': '{number} elektita(j)'
+  Select None: Elekti neniun
+  Delete Selected: Forigi elektitajn
+  Add Selected To Profile: Aldoni elektitajn al profilo
+  No channel(s) have been selected: Neniu kanalo estis elektita
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Tio ĉi estas via ĉefa profilo.  Ĉu vi certas, ke vi volas forigi la elektitajn kanalojn?  Tiuj samaj kanaloj estos forigitaj en iu ajn profilo kie ili troviĝas.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Ĉi vi certas, ke vi volas forigi la elektitajn kanalojn?  Tio ĉi ne forigas kanalon el iu ajn alia profilo.
+  Close Profile Dropdown: Fermi profilan falmenuon
+  Open Profile Dropdown: Malfermi profilan falmenuon
+  Go To Profile Manager: Iri al profiloadministrilo
+KeyboardShortcutPrompt:
+  Zoom In: Zomi
+  Zoom Out: Malzomi
+  Fullscreen: Baskuli tutekranon
+  Keyboard Shortcuts: Fulmoklavoj
+  Sections:
+    Video:
+      Playback: 'Videaĵo: Ludado'
+      General: 'Videaĵo: Ĝenerala'
+    App:
+      Situational: 'Aplikaĵo: Situacia'
+      General: 'Aplikaĵo: Ĝenerala'
+  Show Keyboard Shortcuts: Montri fulmoklavojn
+  History Backward: Retropaŝi unu paĝon
+  History Forward: Avanci unu paĝon
+  New Window: Krei novan fenestron
+  Navigate to Settings: Iri al la paĝo de agordoj
+  Navigate to History: Iri al la paĝo de historio
+  Refresh: Aktualigi fluon kun plej nova enhavo
+  Focus Secondary Search: Enfokusigi duarangan serĉobreton (se estanta)
+  Captions: Ŝalti/malŝalti apudskribon
+  Stats: Montri videaĵajn statistikojn
+  Picture in Picture: Ŝalti/malŝalti bildenbildan reĝimon
+  Large Rewind: Revolvi 10 sekundojn / Revolvi videaĵon laŭ aktuala ludrapido
+  Play: Ludi/paŭzigi
+  Large Fast Forward: Salti 10 sekundojn / Salti laŭ aktuala ludrapidon
+  Mute: Silentigi/malsilentigi
+  Decrease Video Speed: Malpligrandigi ludrapidon laŭ ludrapida intervalo
+  Increase Video Speed: Pligrandigi ludrapidon laŭ ludrapida intervalo
+  Full Window: Aktivigi/malaktivigi maksimumigitan fenestron
+  Theatre Mode: Aktivigi/malaktivigi teatran reĝimon
+  Take Screenshot: Fari ekrankopion
+  Minimize Window: Minimumigi fenestron
+  Close Window: Fermi fenestron
+  Toggle Developer Tools: Akvigiti/malaktivigi ilojn por programistoj
+  Reset Zoom: Rekomencigi zomon / interfaco-skalon
+  Focus Search: Enfokusigi la serĉobreton
+  Search in New Window: Serĉi en nova fenestro
+  Last Frame: Malsekva bildo (dum paŭzo)
+  Next Frame: Sekva bildo (dum paŭzo)
+  Volume Up: Pligrandigi laŭtecon
+  Volume Down: Malpligrandigi laŭtecon
+  Small Rewind: Revolvi X sekundojn laŭ la revolva intervalo kaj aktuala ludrapido
+  Small Fast Forward: Salti X sekundojn laŭ la rapidpluiga intervalo kaj aktuala ludrapido
+  Last Chapter: Fina ĉapitro
+  Next Chapter: Sekva ĉapitro
+  Skip by Tenths: Salti tra videaĵon laŭ procento (3 saltas al 30% de la daŭro)
+  Home: Iri al la komenco de la videaĵo
+  End: Iri al la fino de la videaĵo
+  Skip to Next Video: Salti al la sekva videaĵo en ludlisto aŭ al la sekva rekomendita videaĵo
+  Skip to Previous Video: Reveni al la malsekva videaĵo en ludlisto
+Toggle Developer Tools: Baskuli ilojn por programistoj
+Compact side navigation: Kompakta flankonavigo
+Expand side navigation: Pligrandigi flankonavigon
+Right-click or hold to see history: Dekstra aŭ longa alklako por vidi historion
+Close Banner: Fermi rubandon
+Search character limit: La informpeto superas la limon de {searchCharacterLimit} signoj
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Subtekstoj
+    New: Nova
+    3D: 3D
+    Closed Captions: Fermita apudskribo
+Channels:
+  Channels: Kanaloj
+  Title: Kanalolisto
+  Search bar placeholder: Serĉi kanalojn
+  Count: '{number} kanalo(j) trovitaj.'
+  Empty: Via kanalolisto nuntempe malplenas.
+  Unsubscribe Prompt: Ĉu vi certas, ke vi volas malaboni "{channelName}"?
+Feed:
+  Feed Last Updated: 'Abonfluo {feedName} laste ĝisdatigita: {date}'
+  Refresh Feed: Aktualigi {subscriptionName}
 Playlist:
-  #& About
   Playlist: Ludlisto
   View Full Playlist: Vidi tutan ludliston
   Last Updated On: Laste ĝisdatigita
-  Unavailable videos are hidden: Nedisponeblaj videaĵoj estas kaŝitaj
   Sort By:
     DateAddedNewest: Date de aldono (plej nova)
     DateAddedOldest: Date de aldono (plej malnova)
@@ -928,9 +992,7 @@ Playlist:
     VideoDurationAscending: Daŭro (plej mallonga)
     VideoDurationDescending: Daŭro (plej longa)
     Custom: Laŭmenda
-# On Video Watch Page
-#* Published
-#& Views
+  Unavailable videos are hidden: Nedisponeblaj videaĵoj estas kaŝitaj
 Change Format:
   Change Media Formats: Ŝanĝi medioformojn
   Use Dash Formats: Uzi DASH-ajn formojn
@@ -949,7 +1011,6 @@ Share:
   Open Link: Malfermi ligilon
   Copy Embed: Kopii enkorpan
   Open Embed: Malfermi enkorpan
-  # On Click
   Invidious URL copied to clipboard: URL de Invidious kopiita al la tondujo
   Invidious Embed URL copied to clipboard: Enkorpa URL de Invidious kopiita al la tondujo
   Invidious Channel URL copied to clipboard: URL de kanalo de Invidious kopiita al la tondujo
@@ -970,24 +1031,25 @@ Comments:
   Hide Comments: Kaŝi komentojn
   Top comments: Plej bonaj komentoj
   Newest first: Plej novaj unue
-  "View {replyCount} replies": Vidi 1 respondon | Vidi {replyCount} respondojn
-  "Hide {replyCount} replies": Kaŝi 1 respondon | Kaŝi {replyCount} respondojn
-  "View 1 reply from {channelName}": Vidi 1 respondon de {channelName}
-  "View {replyCount} replies from {channelName} and others": Vidi {replyCount} respondojn de {channelName} kaj aliaj
+  View {replyCount} replies: Vidi 1 respondon | Vidi {replyCount} respondojn
+  Hide {replyCount} replies: Kaŝi 1 respondon | Kaŝi {replyCount} respondojn
+  View 1 reply from {channelName}: Vidi 1 respondon de {channelName}
+  View {replyCount} replies from {channelName} and others: Vidi {replyCount} respondojn de {channelName} kaj aliaj
   Show More Replies: Montri pli da respondoj
   There are no comments available for this video: Neniu komento disponeblas por tiu ĉi videaĵo
   There are no comments available for this post: Neniu komento disponeblas por tiu ĉi afiŝo
-  Comments are turned off: La komentoj estas malŝaltitaj
   Load More Comments: Ŝargi pli da komentoj
   Pinned by: Alpinglita de
   Member: Membro
   Subscribed: Abonata
   Hearted: Koro
+  Loading replies: Ŝargado de respondoj...
+  Comments are turned off: La komentoj estas malŝaltitaj
+  Show Replies: Montri respondojn
 Up Next: Sekve
 Description:
-  Expand Description: ...pli
+  Expand Description: '...pli'
   Collapse Description: Montri malpli
-#Tooltips
 Tooltips:
   General Settings:
     Preferred API Backend: Elektu la internan API ke OpenTubeX uzas por akiri datumojn. La loka API estas integrita elĉerpilo. La API de Invidious bezonas Invidious-servilon al kiu konektiĝi.
@@ -1013,18 +1075,18 @@ Tooltips:
     DefaultCustomArgumentsTemplate: "(Defaŭlto: '{defaultCustomArguments}')"
   Distraction Free Settings:
     Hide Channels: Enigi kanalan identigilon por kaŝi ĉiujn videaĵojn, ludlistojn kaj la kanalon mem en serĉoj, tendencoj, plej popularaj kaj rekomenditaj videaĵoj. La identigilo devas kongrui ekzakte kaj estas usklecodistinga.
-    Hide Subscriptions Live: 'Tiu ĉi agordo estas regita de la ĉiea agordo "{appWideSetting}" en la sekcio "{subsection}" de "{settingsSection}"'
+    Hide Subscriptions Live: Tiu ĉi agordo estas regita de la ĉiea agordo "{appWideSetting}" en la sekcio "{subsection}" de "{settingsSection}"
     Hide Videos, Playlists and Channels Containing Text: Enigu vorton, vortparton aŭ frazon (usklecodistinga) por kaŝi ĉiujn videaĵojn, ludlistojn kaj kanalojn kies originaj titoloj enhavas ĝin ĉie en OpenTubeX, krom historio, viaj ludlistoj kaj videaĵoj en ludlistoj.
-    Hide Videos on Watch: 'Kaŝas spektitajn videaĵojn en la langetoj de videaĵoj, videaĵetoj kaj tujelsendoj sur la paĝo de abonoj kaj kanalaj paĝoj. Tio ĉi ne afektas la hejman langeton en kanalaj paĝoj'
+    Hide Videos on Watch: Kaŝas spektitajn videaĵojn en la langetoj de videaĵoj, videaĵetoj kaj tujelsendoj sur la paĝo de abonoj kaj kanalaj paĝoj. Tio ĉi ne afektas la hejman langeton en kanalaj paĝoj
   Subscription Settings:
     Fetch Feeds from RSS: Dum ŝaltita, OpenTubeX uzos RSS anstataŭ sian defaŭltan metodon por venigi viajn abonfluojn. RSS pli rapidas kaj evitas IP-blokojn, sed ne provizas kelkajn informojn kiel la daŭroj de videaĵoj, la stato de tujelsendoj aŭ afiŝoj
+    Fetch Automatically: Dum ŝaltita, OpenTubeX aŭtomate venigos viajn abonfluojn je startigo kaj kiam nova fenestro malfermiĝas.
   Experimental Settings:
     Replace HTTP Cache: Malŝaltas la HTTP-kaŝmemoron de Electron en la disko kaj ŝaltas laŭmendan bildkaŝmemoron en ĉefmemoro. La uzata memoro pligrandiĝos.
     Disable Hardware Acceleration: Malŝaltas la aparatan plirapidigon de la grafika procezoro. Tio ĉi povus korekti grafikajn problemojn, sed la rendimento verŝajne malrapidiĝos.
   SponsorBlock Settings:
     UseDeArrowTitles: Anstataŭigi titolojn de videaĵoj per titoloj provizitaj de uzantoj de DeArrow.
     UseDeArrowThumbnails: Anstataŭigi videaĵajn bildetojn per bildetoj de DeArrow.
-# Toast Messages
 Local API Error (Click to copy): Eraro de loka API (alklaku por kopii)
 Invidious API Error (Click to copy): Eraro de API de Invidious (alklaku por kopii)
 Falling back to Invidious API: Retropaŝo al la API de Invidious
@@ -1038,40 +1100,38 @@ Shuffle is now enabled: Miksado nun estas ŝaltita
 The playlist has been reversed: La ludlisto estis inversigita
 Playing Next Video: Ludado de la sekva videaĵo
 Playing Previous Video: Ludado de la malsekva videaĵo
+Playing Next Video Interval: Tuja ludado de la sekva videaĵo. Alklaku por nuligi. | Ludado de la sekva videaĵo en {nextVideoInterval} sekundo. Alklaku por nuligi. | Ludado de la sekva videaĵo en {nextVideoInterval} sekundoj. Alklaku por nuligi.
 Canceled next video autoplay: Nuligis aŭtomatan ludadon de la sekva videaĵo
 Autoplay Interruption Timer: Aŭtomata ludado nuligita pro {autoplayInterruptionIntervalHours} horoj de malaktiveco
-"Default Invidious instance has been set to {instance}": La defaŭlta Invidious-servilo estis difinita kiel {instance}
+Default Invidious instance has been set to {instance}: La defaŭlta Invidious-servilo estis difinita kiel {instance}
 Default Invidious instance has been cleared: La defaŭlta Invidious-servilo estis viŝita
-'The playlist has ended. Enable loop to continue playing': 'La ludlisto finiĝis.  Ŝaltu la ripetadon por ade ludi'
+'The playlist has ended. Enable loop to continue playing': La ludlisto finiĝis.  Ŝaltu la ripetadon por ade ludi
 Age Restricted:
   This channel is age restricted: Tiu ĉi kanalo estas limigita de aĝo
   This video is age restricted: Tiu ĉi videaĵo estas limigita de aĝo
+External link opening has been disabled in the general settings: La malfermado de eksteraj ligiloj estis malŝaltita en la ĝeneralaj agordoj
 Screenshot Success: Konservis ekrankopion
-Screenshot Clipboard Success: Konservis ekrankopion al la tondujo
 Screenshot Error: Ekrankopio malsukcesis. {error}
-Screenshot Clipboard Error: Malsukcesis kopii ekrankopion al la tondujo
-Channel Hidden: 'Aldonis {channel} al la kanala filtrilo'
-Channel Unhidden: 'Forigis {channel} el la kanala filtrilo'
+Channel Hidden: Aldonis {channel} al la kanala filtrilo
+Channel Unhidden: Forigis {channel} el la kanala filtrilo
 Trimmed input must be at least N characters long: La mallongigita enigo devas esti almenaŭ 1 signo | La mallongigita enigo devas esti almenaŭ {length} signoj
-Tag already exists: 'La etikedo "{tagName}" jam ekzistas'
+Tag already exists: La etikedo "{tagName}" jam ekzistas
 Hashtag:
   Hashtag: Kradvorto
   This hashtag does not currently have any videos: Tiu ĉi kradvorto nuntempe havas neniun videaĵon
 Moments Ago: momentoj antaŭe
-Yes: 'Jes'
-No: 'Ne'
+Yes: Jes
+No: Ne
 Ok: Okej
 Yes, Delete: Jes, forigi
 Yes, Restart: Jes, restartigi
 Yes, Open Link: Jes, malfermi ligilon
 Cancel: Nuligi
-# symbol used to indicate that an item is correct
-checkmark: '✓'
-# French is the only language that should change this (they have a space before the colon)
+checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
-shortcutLabelSeparator: '｜'
+shortcutLabelSeparator: ｜
 Keys:
   alt: Alt
   ctrl: Stir
@@ -1082,52 +1142,7 @@ Keys:
   arrowleft: Maldekstra sago
   arrowright: Dekstra sago
   arrowup: Supra sago
-KeyboardShortcutPrompt:
-  Keyboard Shortcuts: Fulmoklavoj
-  Sections:
-    Video:
-      Playback: 'Videaĵo: Ludado'
-      General: 'Videaĵo: Ĝenerala'
-    App:
-      General: 'Aplikaĵo: Ĝenerala'
-  Show Keyboard Shortcuts: Montri fulmoklavojn
-  History Backward: Retropaŝi unu paĝon
-  History Forward: Avanci unu paĝon
-  New Window: Krei novan fenestron
-  Navigate to Settings: Iri al la paĝo de agordoj
-  Navigate to History: Iri al la paĝo de historio
-  Refresh: Aktualigi fluon kun plej nova enhavo
-  Captions: Ŝalti/malŝalti apudskribon
-  Stats: Montri videaĵajn statistikojn
-  Fullscreen: Baskuli tutekranon
-  Picture in Picture: Ŝalti/malŝalti bildenbildan reĝimon
-  Large Rewind: 'Revolvi 10 sekundojn / Revolvi videaĵon laŭ aktuala ludrapido'
-  Play: Ludi/paŭzigi
-  Large Fast Forward: 'Salti 10 sekundojn / Salti laŭ aktuala ludrapidon'
-  Mute: Silentigi/malsilentigi
-  Decrease Video Speed: "Malpligrandigi ludrapidon laŭ ludrapida intervalo"
-  Increase Video Speed: "Pligrandigi ludrapidon laŭ ludrapida intervalo"
-  Full Window: Aktivigi/malaktivigi maksimumigitan fenestron
-  Theatre Mode: Aktivigi/malaktivigi teatran reĝimon
-  Take Screenshot: Fari ekrankopion
-  Minimize Window: Minimumigi fenestron
-  Close Window: Fermi fenestron
-  Toggle Developer Tools: Akvigiti/malaktivigi ilojn por programistoj
-  Reset Zoom: Rekomencigi zomon / interfaco-skalon
-  Zoom In: Zomi
-  Zoom Out: Malzomi
-  Focus Search: Enfokusigi la serĉobreton
-  Search in New Window: Serĉi en nova fenestro
-  Last Frame: Malsekva bildo (dum paŭzo)
-  Next Frame: Sekva bildo (dum paŭzo)
-  Volume Up: Pligrandigi laŭtecon
-  Volume Down: Malpligrandigi laŭtecon
-  Small Rewind: 'Revolvi X sekundojn laŭ la revolva intervalo kaj aktuala ludrapido'
-  Small Fast Forward: 'Salti X sekundojn laŭ la rapidpluiga intervalo kaj aktuala ludrapido'
-  Last Chapter: Fina ĉapitro
-  Next Chapter: Sekva ĉapitro
-  Skip by Tenths: Salti tra videaĵon laŭ procento (3 saltas al 30% de la daŭro)
-  Home: Iri al la komenco de la videaĵo
-  End: Iri al la fino de la videaĵo
-  Skip to Next Video: Salti al la sekva videaĵo en ludlisto aŭ al la sekva rekomendita videaĵo
-  Skip to Previous Video: Reveni al la malsekva videaĵo en ludlisto
+Screenshot Clipboard Success: Konservis ekrankopion al la tondujo
+Screenshot Clipboard Error: Malsukcesis kopii ekrankopion al la tondujo
+SponsorBlock Disabled on Channel: Malŝaltis SponsorBlock en {channel}
+SponsorBlock Enabled on Channel: Ŝaltis SponsorBlock en {channel}

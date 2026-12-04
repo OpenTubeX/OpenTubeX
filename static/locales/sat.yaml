@@ -1,22 +1,32 @@
 # Put the name of your locale in the same language
-Locale Name: ᱥᱟᱱᱛᱟᱲᱤ
+Locale Name: 'ᱥᱟᱱᱛᱟᱲᱤ'
+
 # Webkit Menu Bar
-File: ᱨᱮᱫᱽ
+File: 'ᱨᱮᱫᱽ'
+Quit: 'ᱵᱟᱹᱫ'
+Edit: 'ᱥᱟᱯᱲᱟᱣ'
+Undo: 'ᱞᱟᱹᱪᱷᱞᱟ'
+Redo: 'ᱫᱩᱦᱲᱟᱹ ᱫᱚᱦᱚ'
+Cut: 'ᱜᱮᱫᱽ'
+Copy: 'ᱱᱚᱠᱚᱞ'
+Paste: 'ᱞᱟᱴᱷᱟ'
+Delete: 'ᱢᱮᱴᱟᱣ'
+Select all: 'ᱡᱷᱚᱛᱚ ᱪᱚᱭᱚᱱ ᱢᱮᱸ'
+Search Filters: {}
+Settings:
+  # On Settings Page
+  General Settings: {}
+  Theme Settings: {}
+  Player Settings: {}
+Channel:
+  Videos: {}
+Tooltips: {}
 New Window: ᱱᱟᱶᱟ ᱣᱤᱱᱰᱚ
-Quit: ᱵᱟᱹᱫ
-Edit: ᱥᱟᱯᱲᱟᱣ
-Undo: ᱞᱟᱹᱪᱷᱞᱟ
-Redo: ᱫᱩᱦᱲᱟᱹ ᱫᱚᱦᱚ
-Cut: ᱜᱮᱫᱽ
-Copy: ᱱᱚᱠᱚᱞ
-Paste: ᱞᱟᱴᱷᱟ
-Delete: ᱢᱮᱴᱟᱣ
-Select all: ᱡᱷᱚᱛᱚ ᱪᱚᱭᱚᱱ ᱢᱮᱸ
+KeyboardShortcutPrompt:
+  Zoom Out: ᱢᱟᱨᱟᱝ ᱠᱷᱚᱱ ᱦᱤᱲᱤᱧ ᱛᱮᱭᱟᱨ
+  Zoom In: ᱢᱟᱨᱟᱝ ᱛᱮᱭᱟᱨ
 Actual size: ᱴᱷᱤᱠ ᱢᱟᱨᱟᱝ ᱛᱮᱫ
-Zoom in: ᱢᱟᱨᱟᱝ ᱛᱮᱭᱟᱨ
-Zoom out: ᱢᱟᱨᱟᱝ ᱠᱷᱚᱱ ᱦᱤᱲᱤᱧ ᱛᱮᱭᱟᱨ
 Profile:
   Select All: ᱡᱷᱚᱛᱚ ᱪᱚᱭᱚᱱ ᱢᱮᱸ
-KeyboardShortcutPrompt:
-  Zoom In: ᱢᱟᱨᱟᱝ ᱛᱮᱭᱟᱨ
-  Zoom Out: ᱢᱟᱨᱟᱝ ᱠᱷᱚᱱ ᱦᱤᱲᱤᱧ ᱛᱮᱭᱟᱨ
+Zoom in: ᱢᱟᱨᱟᱝ ᱛᱮᱭᱟᱨ
+Zoom out: ᱢᱟᱨᱟᱝ ᱠᱷᱚᱱ ᱦᱤᱲᱤᱧ ᱛᱮᱭᱟᱨ

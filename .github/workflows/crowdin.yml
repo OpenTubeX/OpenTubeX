@@ -1,13 +1,14 @@
 name: Crowdin
 
-# Uploads source strings to Crowdin when they change, and collects the
-# translations into one pull request a day.
+# Uploads source strings to Crowdin when they change, along with translations
+# that changed in the repository, such as ones from upstream merges, and
+# collects Crowdin's translations into one pull request a day.
 on:
   push:
     branches: [ development ]
     paths:
-    - static/locales/en-US.yaml
-    - browser-extension/_locales/en/messages.json
+    - static/locales/*.yaml
+    - browser-extension/_locales/*/messages.json
     - crowdin.yml
   schedule:
   - cron: '0 3 * * *'
@@ -37,6 +38,40 @@ jobs:
       with:
         upload_sources: true
         upload_translations: false
+        download_translations: false
+        crowdin_branch_name: development
+      env:
+        CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+    - if: github.event_name == 'push'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+
+    - if: github.event_name == 'push'
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: false
+
+    - if: github.event_name == 'push'
+      run: pnpm install --frozen-lockfile --ignore-scripts
+
+    # Only the strings this push changed, so that translations changed on
+    # Crowdin since the last download stay.
+    - id: translations
+      if: github.event_name == 'push'
+      env:
+        BEFORE: ${{ github.event.before }}
+      run: |
+        git fetch --no-tags --depth=1 origin "$BEFORE"
+        echo "count=$(node _scripts/crowdinPostprocess.mjs prepare-upload "$BEFORE")" >> "$GITHUB_OUTPUT"
+
+    - if: steps.translations.outputs.count != '' && steps.translations.outputs.count != '0'
+      uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
+      with:
+        upload_sources: false
+        upload_translations: true
         download_translations: false
         crowdin_branch_name: development
       env:
@@ -78,7 +113,7 @@ jobs:
 
     - run: pnpm install --frozen-lockfile --ignore-scripts
 
-    - run: node _scripts/crowdinPostprocess.mjs
+    - run: node _scripts/crowdinPostprocess.mjs download
 
     - run: node _scripts/aiTranslations.mjs cleanup --all --write
 

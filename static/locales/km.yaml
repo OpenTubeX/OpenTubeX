@@ -1,40 +1,42 @@
 # Put the name of your locale in the same language
-Locale Name: ភាសាខ្មែរ
+Locale Name: 'ភាសាខ្មែរ'
+
 # Webkit Menu Bar
-File: ឯកសារ
+File: 'ឯកសារ'
+Quit: 'ចាកចេញ'
+Edit: 'កែ'
+Undo: 'អាន់ឌូ'
+Search Filters:
+  Type:
+    Videos: វីដេអូ
+Settings:
+  # On Settings Page
+  General Settings: {}
+  Theme Settings: {}
+Channel:
+  Videos:
+    Videos: វីដេអូ
+Tooltips: {}
 New Window: ផ្ទាំងថ្មី
-Preferences: ចំណូលចិត្ត
-Quit: ចាកចេញ
-Edit: កែ
-Undo: អាន់ឌូ
-Redo: រីឌូ
-Cut: កាត់
 Copy: ចម្លង
+Redo: រីឌូ
+Select all: រើសទាំងអស់
 Paste: បិតភ្ជាប់
 Delete: លុប
-Select all: រើសទាំងអស់
+Cut: កាត់
+Preferences: ចំណូលចិត្ត
+KeyboardShortcutPrompt:
+  Zoom In: ពង្រីក
+  Zoom Out: បង្រួម
+  Fullscreen: បិទបើកការបង្ហាញពេញអេក្រង់
+Profile:
+  Select All: រើសទាំងអស់
 Actual size: ទំហំជាក់ស្តែង
 Zoom in: ពង្រីក
 Zoom out: បង្រួម
 Toggle fullscreen: បិទបើកការបង្ហាញពេញអេក្រង់
 Window: ផ្ទាំងបង្អួច
 Minimize: បង្រួមតូច
-# Global
-# Anything shared among components / views should be put here
 Global:
   Videos: វីដេអូ
   Live: បន្តផ្ទាល់
-# In Filter Button
-Search Filters:
-  Type:
-    Videos: វីដេអូ
-Profile:
-  Select All: រើសទាំងអស់
-#On Channel Page
-Channel:
-  Videos:
-    Videos: វីដេអូ
-KeyboardShortcutPrompt:
-  Fullscreen: បិទបើកការបង្ហាញពេញអេក្រង់
-  Zoom In: ពង្រីក
-  Zoom Out: បង្រួម
