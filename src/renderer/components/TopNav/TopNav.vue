@@ -86,6 +86,7 @@
           ref="searchContainer"
           class="searchContainer"
           data-tutorial="search"
+          @focusout="handleSearchFocusOut"
         >
           <button
             v-if="phoneLayout"
@@ -117,7 +118,6 @@
             :value="currentSearchText"
             @input="getSearchSuggestionsDebounce"
             @focus="getSearchSuggestionsDebounce(currentSearchText)"
-            @blur="handleSearchBlur"
             @click="goToSearch"
             @clear="handleSearchInputClear"
             @remove="removeSearchHistoryEntryInDbAndCache"
@@ -1154,12 +1154,13 @@ function cancelSearchSuggestions() {
 }
 
 /**
- * @param {string} _query
+ * A TV remote moves the focus between the field and its suggestions and
+ * preview, which keep loading until the focus moves anywhere else.
  * @param {FocusEvent} event
  */
-function handleSearchBlur(_query, event) {
-  // A TV remote moves the focus to the suggestions and the preview, which keep loading.
-  if (event.relatedTarget instanceof Element && event.relatedTarget.closest('.searchInput .options') !== null) return
+function handleSearchFocusOut(event) {
+  const next = event.relatedTarget
+  if (next instanceof Element && (next.matches('.searchInput .ft-input') || next.closest('.searchInput .options') !== null)) return
   cancelSearchSuggestions()
   cancelLinkPreview()
 }
@@ -1512,9 +1513,6 @@ function closePhoneSearch(event) {
   event?.preventDefault()
   event?.stopPropagation()
   searchInput.value?.blur()
-  // The focus can be in the suggestions, which leaves them loading after the field's blur.
-  cancelSearchSuggestions()
-  cancelLinkPreview()
   showSearchContainer.value = false
   nextTick(() => {
     const trigger = tvLayout.value

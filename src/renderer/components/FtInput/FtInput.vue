@@ -46,7 +46,7 @@
         @click="handleNativeClick"
         @input="handleInput"
         @focus="handleFocus(); updateInputSelection()"
-        @blur="handleInputBlur($event); updateInputSelection()"
+        @blur="handleInputBlur(); updateInputSelection()"
         @keydown="handleKeyDown"
         @scroll="highlightsRef && (highlightsRef.scrollTop = $event.target.scrollTop)"
       />
@@ -212,6 +212,7 @@
           :tabindex="television ? 0 : undefined"
           :role="television ? 'button' : undefined"
           @keydown.enter.prevent="handlePreviewClick"
+          @keydown.space.prevent="handlePreviewClick"
           @pointerdown.prevent
           @click.prevent="handlePreviewClick"
           @auxclick.middle="handlePreviewAuxClick"
@@ -235,7 +236,8 @@
             :aria-label="getDataListProperty(index)?.ariaLabel"
             :title="getDataListProperty(index)?.ariaLabel"
             @click.prevent="handleOptionClick(index, $event)"
-            @keydown.enter="handleOptionEnter(index, $event)"
+            @keydown.enter="handleOptionKey(index, $event)"
+            @keydown.space="handleOptionKey(index, $event)"
             @auxclick.middle="handleOptionAuxClick(index, $event)"
           >
             <FtIcon
@@ -922,11 +924,12 @@ function handleOptionClick(index, event) {
 }
 
 /**
- * Options that a TV remote focuses, see handleKeyDown(). Links activate on Enter by themselves.
+ * Enter and Space on the options that a TV remote focuses, see handleKeyDown().
+ * Links activate on Enter by themselves.
  * @param {number} index
  * @param {KeyboardEvent} event
  */
-function handleOptionEnter(index, event) {
+function handleOptionKey(index, event) {
   if (getDataListProperty(index)?.isLink || isComposingKey(event)) return
   event.preventDefault()
   handleOptionClick(index, event)
@@ -1133,9 +1136,8 @@ function handleFocusOut(event) {
   }
 }
 
-/** @param {FocusEvent} event */
-function handleInputBlur(event) {
-  emit('blur', inputData.value, event)
+function handleInputBlur() {
+  emit('blur', inputData.value)
 }
 
 function handleFocus() {
