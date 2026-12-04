@@ -314,6 +314,16 @@
   min-inline-size: 0;
   display: flex;
   flex-direction: column;
+
+  /* Pinned content sizes against the pane's height, so short windows keep room for the rows. */
+  container: settings-pane / size;
+}
+
+/* Measures widths like the settings content below it, so pinned content can line up with its cards. */
+.settingsContentPinned {
+  flex: 0 0 auto;
+  padding-inline: 20px;
+  container-type: inline-size;
 }
 
 .settingsContentHeader {
@@ -652,6 +662,10 @@
 
 .compactSettings .settingsContentHeader {
   padding-block-start: 14px;
+  padding-inline: 14px;
+}
+
+.compactSettings .settingsContentPinned {
   padding-inline: 14px;
 }
 
