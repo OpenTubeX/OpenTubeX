@@ -1,99 +1,154 @@
 # Put the name of your locale in the same language
-Locale Name: 'Filipino'
-
+Locale Name: Filipino
 # Webkit Menu Bar
-File: 'File'
-Quit: 'Umalis'
-Edit: 'I-edit'
-Undo: 'Pawalang-bisa'
-Redo: 'Gawing Muli'
-Cut: 'Putolin'
-Copy: 'Kopya'
-Paste: 'I-paste'
-Delete: 'Alisin'
-Select all: 'Piliin lahat'
-Toggle Developer Tools: 'I-toggle ang mga Developer Tools'
-Actual size: 'Totoong sukat'
-Zoom in: 'Palakihin'
-Zoom out: 'Paliitin'
-Toggle fullscreen: 'I-fullscreen'
-Window: 'Ang window'
-Minimize: 'I-minimize'
-Close: 'Isara'
-Back: 'Bumalik'
-Forward: 'Pagsulong'
-
+File: File
+New Window: Bagong window
+Preferences: Preferences
+Quit: Umalis
+Edit: I-edit
+Undo: Pawalang-bisa
+Redo: Gawing Muli
+Cut: Putolin
+Copy: Kopya
+Paste: I-paste
+Delete: Alisin
+Select all: Piliin lahat
+Toggle Developer Tools: I-toggle ang mga Developer Tools
+Actual size: Totoong sukat
+Zoom in: Palakihin
+Zoom out: Paliitin
+Toggle fullscreen: I-fullscreen
+Window: Ang window
+Minimize: I-minimize
+Close: Isara
+Close Confirmation:
+  Quit: Umalis
+Compact side navigation: Paliitin ang tagilirang nabigasyon
+Expand side navigation: Palakihin ang tagilirang nabigasyon
+Back: Bumalik
+Forward: Pagsulong
+Open New Window: buksan ang bagong window
+Go to page: Pumunta sa {page}
+Close Banner: I-Sara ang banner
+Download From Site: I-download mula sa website
+Are you sure you want to open this link?: Sigurado mo na buksan itong link?
+# Global
+# Anything shared among components / views should be put here
+Global:
+  Videos: Mga Video
+  Shorts: Mga Shorts
+  Live: Mga Live
+  Posts: Mga Post
+  Sort By: Pag-uri-uriin ayon
+  Counts:
+    View Count: 1 na panonood | {count} na mga panonood
 # Search Bar
-Search / Go to URL: 'Maghanap / Pumunta sa URL'
-  # In Filter Button
+Search / Go to URL: Maghanap / Pumunta sa URL
+Search Bar:
+  Clear Input: Alisin ang Input
+  Remove: Tanggalin
+Search character limit: Na sobrahan ng {searchCharacterLimit} na tilik ang Search query
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+# In Filter Button
 Search Filters:
-  Search Filters: 'Mga filter ng paghahanap'
+  Search Filters: Mga filter ng paghahanap
   Prioritize:
-    Most Relevant: 'Pinakanakakaugnay'
     Prioritize: Prioriter
+    Most Relevant: Pinakanakakaugnay
   Time:
-    Time: 'Oras'
-    Any Time: 'Kahit anuman oras'
-    Today: 'Ngayon'
-    This Week: 'Ngayong linggo'
-    This Month: 'Ngayong buwan'
-    This Year: 'Ngayong taon'
+    Time: Oras
+    Any Time: Kahit anuman oras
+    Today: Ngayon
+    This Week: Ngayong linggo
+    This Month: Ngayong buwan
+    This Year: Ngayong taon
   Type:
-    Type: 'Uri'
-    All Types: 'Lahat ng mga uri'
-    Videos: 'Mga video'
-    Channels: 'Mga channel'
-    #& Playlists
+    Type: Uri
+    All Types: Lahat ng mga uri
+    Videos: Mga video
+    Channels: Mga channel
     Movies: Mga pelikula
+  #& Playlists
   Duration:
-    Duration: 'Tagal'
-    All Durations: 'Lahat ng mga durasyon'
-    '< 3 minutes': '< 3 minuto'
-    '> 20 minutes': '> 20 minuto'
+    Duration: Tagal
+    All Durations: Lahat ng mga durasyon
+    '< 3 minutes': < 3 minuto
     '3 - 20 minutes': 3 - 20 na minuto
-  Search Results: 'Mga Resulta'
-  Fetching results. Please wait: 'Sinusundo ang mga resulta. Maghintay lang po'
-  Fetch more results: 'Magsundo ng marami pang resulta'
-# Sidebar
+    '> 20 minutes': '> 20 minuto'
   Features:
     Features: Mga Feature
-    Location: Lokasyon
     HD: HD
     Creative Commons: Creative Commons
     3D: 3D
+    Live: Mga Live
     4K: 4K
+    Location: Lokasyon
     HDR: HDR
     VR180: VR180
+  # On Search Page
+  Search Results: Mga Resulta
+  Fetching results. Please wait: Sinusundo ang mga resulta. Maghintay lang po
+  Fetch more results: Magsundo ng marami pang resulta
   There are no more results for this search: Wala nang resulta sa search na ito
+# Sidebar
+Stats:
+  Today: Ngayon
+  Channels: Mga channel
+  Videos: Mga Video
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Mga Suskripsyon'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Ang iyong listahan ng Suskripsyon ay kasalukuyang walang laman. Simulang magdagdag ng mga suskripsyon upang makita ang mga ito dito.'
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Maraming subscriptions itong profile.   Pilitin na iwasan ang rate limiting
+  # On Subscriptions Page
+  Subscriptions: Mga Suskripsyon
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Maraming subscriptions itong profile.   Pilitin na iwasan ang rate limiting
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Ang iyong listahan ng Suskripsyon ay kasalukuyang walang laman. Simulang magdagdag ng mga suskripsyon upang makita ang mga ito dito.
+More: Higit Pa
+Channels:
+  Channels: Mga channel
 Trending:
-  Trending: 'Nagte-trend'
+  Trending: Nagte-trend
   Gaming: Laro
   Sports: Palakasan
-Most Popular: 'Pinakasikat'
+Most Popular: Pinakasikat
+User Playlists:
+  Remove: Tanggalin
+  Edit: I-edit
+  Sort By:
+    NameAscending: 'A-Z'
+    NameDescending: 'Z-A'
+    LatestCreatedFirst: 'Petsa ng Pagkakagawa (Bago Muna)'
+    EarliestCreatedFirst: 'Petsa ng Pagkakagawa (Luma Muna)'
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
+  Settings: Mga Setting
   General Settings:
+    Data Saver Thumbnail Modes:
+      Off: Off
     General Settings: Pangkalahatan
     Thumbnail Preference:
       Beginning: Simula
       Middle: Gitna
       End: Huli
       Hidden: Nakatago
+    #! List countries
     External Link Handling:
-      External Link Handling: Aksiyon sa Link na Palabas
-      Open Link: Buksan ang Link
-      Ask Before Opening Link: Magtanong Muna Bago Buksan ang Link
-      No Action: Walang Gagawin
+      External Link Handling: "Aksiyon sa Link na Palabas"
+      Open Link: "Buksan ang Link"
+      Ask Before Opening Link: "Magtanong Muna Bago Buksan ang Link"
+      No Action: "Walang Gagawin"
+    Notifications:
+      Off: Off
   Theme Settings:
     Theme Settings: Tema
-    Expand Side Bar by Default: Palaparin nang Kusa ang Tagiliran
-    UI Scale: Laki ng UI
+    Expand Side Bar by Default: "Palaparin nang Kusa ang Tagiliran"
+    UI Scale: "Laki ng UI"
+  #* Main Color Theme
   Player Settings:
+    Sections:
+      Shorts: Mga Shorts
     Default Quality:
       144p: 144p
       240p: 240p
@@ -104,57 +159,63 @@ Settings:
       1440p: 1440p
       4k: 4k
       8k: 8k
-  Settings: Mga Setting
+  External Software Settings:
+    Cookie Sources:
+      File: File
+  Distraction Free Settings:
+    Sections:
+      General: Pangkalahatan
+    Remove: Tanggalin
+Profile:
+  Icon Names:
+    Gaming: Laro
+  Select All: Piliin lahat
+#On Channel Page
 Channel:
   Videos:
     Videos: Mga video
-  Playlists: {}
+    Sort Types:
+      Most Popular: Pinakasikat
+  Live:
+    Live: Mga Live
   Courses:
     Courses: Mga Kurso
-Download From Site: I-download mula sa website
-Open New Window: buksan ang bagong window
-New Window: Bagong window
-Global:
-  Counts:
-    View Count: 1 na panonood | {count} na mga panonood
+  About:
+    Location: Lokasyon
+Video:
   Live: Mga Live
-  Videos: Mga Video
-  Shorts: Mga Shorts
-  Sort By: 'Pag-uri-uriin ayon'
-  Posts: Mga Post
-Search Bar:
-  Clear Input: Alisin ang Input
-  Remove: Tanggalin
-External link opening has been disabled in the general settings: Ang pag bukas ng link sa panlabas ay pinasara sa general settings
-Age Restricted:
-  This channel is age restricted: Itong channel ay pinaghihigpitan sa edad
-  This video is age restricted: Ang video na ito ay pinaghihigpitan sa edad
-Close Banner: I-Sara ang banner
-Are you sure you want to open this link?: Sigurado mo na buksan itong link?
-Search character limit: Na sobrahan ng {searchCharacterLimit} na tilik ang Search query
-Go to page: Pumunta sa {page}
-Preferences: Preferences
-Version {versionNumber} is now available!  Click for more details: Version {versionNumber} ay magamit na! . . Pindutin para sa detalye
-KeyboardShortcutPrompt:
-  Toggle Developer Tools: I-toggle ang mga Developer Tools
-  Zoom In: Palakihin
-  Zoom Out: Paliitin
-  Fullscreen: I-fullscreen
-Search Listing:
-  Label:
-    8K: 8K
-    4K: 4K
-Profile:
-  Select All: Piliin lahat
-Compact side navigation: Paliitin ang tagilirang nabigasyon
-Expand side navigation: Palakihin ang tagilirang nabigasyon
-More: Higit Pa
-User Playlists:
-  Sort By:
-    NameAscending: A-Z
-    NameDescending: Z-A
-    LatestCreatedFirst: Petsa ng Pagkakagawa (Bago Muna)
-    EarliestCreatedFirst: Petsa ng Pagkakagawa (Luma Muna)
+  Player:
+    SponsorBlock:
+      EndActionLabel: Huli
 Share:
   Copy Link: Kopyahin ang Link
   Open Link: Buksan ang Link
+Context Menu:
+  Select All: Piliin lahat
+  Copy Link: Kopyahin ang Link
+Tab Organizer:
+  Icon Labels:
+    Videos: Mga Video
+    Gaming: Laro
+    Sports: Palakasan
+    Trending: Nagte-trend
+  Select All: Piliin lahat
+Age Restricted:
+  This channel is age restricted: Itong channel ay pinaghihigpitan sa edad
+  This video is age restricted: Ang video na ito ay pinaghihigpitan sa edad
+Yes: Yes
+No: No
+KeyboardShortcutPrompt:
+  Fullscreen: I-fullscreen
+  Toggle Developer Tools: I-toggle ang mga Developer Tools
+  Zoom In: Palakihin
+  Zoom Out: Paliitin
+# Android and iOS home screen widgets; they follow the system language.
+Home Widgets:
+  Subscriptions: Mga Suskripsyon
+  Today: Ngayon
+# Short, single-line bottom-navigation labels; keep them readable in 64px slots.
+Mobile Navigation:
+  subscribedchannels: "Mga channel"
+  trending: "Nagte-trend"
+  more: "Higit Pa"
