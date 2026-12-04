@@ -506,7 +506,10 @@
             <div class="shortsSkeletonChannelRow">
               <span class="shortsSkeletonAvatar ft-shimmer" />
               <span class="shortsSkeletonChannel ft-shimmer" />
-              <span class="shortsSkeletonSubscribe ft-shimmer" />
+              <span
+                v-if="!hideUnsubscribeButton"
+                class="shortsSkeletonSubscribe ft-shimmer"
+              />
             </div>
             <span class="shortsSkeletonTitle ft-shimmer" />
           </template>

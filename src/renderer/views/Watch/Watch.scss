@@ -650,6 +650,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      min-block-size: 36px;
     }
 
     .shortsPaidPromotion {
@@ -820,6 +821,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-block-size: 36px;
     }
 
     .shortsSkeletonAvatar {
@@ -836,9 +838,18 @@
     }
 
     .shortsSkeletonSubscribe {
+      --shorts-subscribe-skeleton-height: 40px;
+
       inline-size: 116px;
-      block-size: 38px;
-      border-radius: calc(19px * var(--ui-roundness));
+      block-size: var(--shorts-subscribe-skeleton-height);
+      margin: 5px;
+      border-radius: calc(var(--shorts-subscribe-skeleton-height) / 2 * var(--ui-roundness));
+    }
+
+    @media (any-pointer: coarse), (width <= 680px) {
+      .shortsSkeletonSubscribe {
+        --shorts-subscribe-skeleton-height: 48px;
+      }
     }
 
     .shortsSkeletonTitle {
