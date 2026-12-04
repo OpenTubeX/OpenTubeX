@@ -20,7 +20,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 
 <p align="center">
   <a href="https://github.com/OpenTubeX/OpenTubeX/releases/latest"><img alt="Latest release" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/release.svg" /></a>
-  <a href="https://hosted.weblate.org/engage/opentubex/"><img alt="Translation status" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translations.svg" /></a>
+  <a href="https://translate.opentubex.org"><img alt="Translation status" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translations.svg" /></a>
   <a href="https://fluxer.opentubex.org"><img alt="Fluxer members" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/fluxer.svg" /></a>
   <a href="https://matrix.opentubex.org"><img alt="Matrix" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/matrix.svg" /></a>
   <br>
@@ -207,14 +207,14 @@ Pull requests are welcome. Read the [contribution guidelines](https://github.com
 
 <a id="localization"></a>
 ## 🌍 Localization
-<a href="https://hosted.weblate.org/engage/opentubex/">
+<a href="https://translate.opentubex.org">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status.svg" />
-    <img alt="OpenTubeX translation status on Hosted Weblate" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
+    <img alt="OpenTubeX translation status on Crowdin" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
   </picture>
 </a>
 
-You can help translate OpenTubeX on [Weblate](https://hosted.weblate.org/engage/opentubex/). The comment in the Flatpak desktop entry is translated in the [Flatpak repository](https://github.com/OpenTubeX/flatpak/blob/main/org.opentubex.OpenTubeX.desktop).
+You can help translate OpenTubeX on [Crowdin](https://translate.opentubex.org). The comment in the Flatpak desktop entry is translated in the [Flatpak repository](https://github.com/OpenTubeX/flatpak/blob/main/org.opentubex.OpenTubeX.desktop).
 
 <a id="contact"></a>
 ## 💬 Contact

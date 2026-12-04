@@ -1,0 +1,42 @@
+preserve_hierarchy: false
+
+files:
+  - source: /static/locales/en-US.yaml
+    translation: /static/locales/%two_letters_code%.yaml
+    languages_mapping:
+      two_letters_code:
+        ckb: ckb
+        de: de-DE
+        en-GB: en-GB
+        es-AR: es-AR
+        es-MX: es-MX
+        fil: fil
+        fr: fr-FR
+        nb: nb-NO
+        pcm: pcm
+        pt-BR: pt-BR
+        pt-PT: pt-PT
+        sat: sat
+        vls: vls
+        zh-CN: zh-CN
+        zh-TW: zh-TW
+
+  - source: /browser-extension/_locales/en/messages.json
+    translation: /browser-extension/_locales/%two_letters_code%/messages.json
+    type: chrome
+    skip_untranslated_files: true
+    languages_mapping:
+      two_letters_code:
+        ckb: ckb
+        en-GB: en_GB
+        es-AR: es_AR
+        es-MX: es_MX
+        fil: fil
+        nb: no
+        pcm: pcm
+        pt-BR: pt_BR
+        pt-PT: pt_PT
+        sat: sat
+        vls: vls
+        zh-CN: zh_CN
+        zh-TW: zh_TW

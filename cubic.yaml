@@ -14,9 +14,9 @@ reviews:
       - "static/locales/**"
     head_branches:
       - "upstream-sync"
-      - "weblate-opentubex-application"
+      - "l10n_development"
       - "dependabot/**"
     pr_labels:
       - "translations"
     pr_titles:
-      - "*Translations update from Hosted Weblate*"
+      - "*New Crowdin updates*"
