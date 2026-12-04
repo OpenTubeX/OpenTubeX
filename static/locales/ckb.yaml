@@ -1,849 +1,479 @@
 # Put the name of your locale in the same language
-Locale Name: 'ئینگلیزی (وڵاتە یەکگرتووەکانی ئەمریکا)'
-
+Locale Name: ئینگلیزی (وڵاتە یەکگرتووەکانی ئەمریکا)
 # Webkit Menu Bar
-File: 'پەڕگە'
-New Window: 'پەنجەرەی نوێ'
-Preferences: 'هەڵبژاردەکان'
-Quit: 'دەرچوون'
-Edit: 'دەستکاری'
-Undo: 'پووچکردنەوە'
-Redo: 'کردنەوە'
-Cut: 'بڕین'
-Copy: 'لەبەرگرتنەوە'
-Paste: 'لکاندن'
-Delete: 'سڕینەوە'
-Select all: 'دیاریکردنی گشتیان'
-Toggle Developer Tools: 'زامنی ئامرازەکانی گەشەپێدەر'
-Actual size: 'قەبارەی ڕاستەقینە'
-Zoom in: ''
-Zoom out: ''
-Toggle fullscreen: ''
-Window: 'پەنجەرە'
-Minimize: ''
-Close: 'داخستن'
-Back: 'دواوە'
-Forward: 'پێشەوە'
-Open New Window: 'کردنەوەی پەنجەرەیەکی نوێ'
-
-Version {versionNumber} is now available!  Click for more details: 'ئێستا وەشانی {versionNumber} بەردەستە..بۆ زانیاری زۆرتر کرتە بکە'
-Download From Site: 'لە وێبگەوە دایگرە'
-Are you sure you want to open this link?: 'دڵنیایت دەتەوێت ئەم بەستەرە بکەیتەوە؟'
-
+File: پەڕگە
+New Window: پەنجەرەی نوێ
+Preferences: هەڵبژاردەکان
+Quit: دەرچوون
+Edit: دەستکاری
+Undo: پووچکردنەوە
+Redo: کردنەوە
+Cut: بڕین
+Copy: لەبەرگرتنەوە
+Paste: لکاندن
+Delete: سڕینەوە
+Select all: دیاریکردنی گشتیان
+Toggle Developer Tools: زامنی ئامرازەکانی گەشەپێدەر
+Actual size: قەبارەی ڕاستەقینە
+Window: پەنجەرە
+Close: داخستن
+Back: دواوە
+Forward: پێشەوە
+Right-click or hold to see history: کرتەی ڕاست بکە یان ڕایگرە بۆ بینینی مێژوو
+Open New Window: کردنەوەی پەنجەرەیەکی نوێ
+Go to page: بڕۆ بۆ {page}
+Download From Site: لە وێبگەوە دایگرە
+Are you sure you want to open this link?: دڵنیایت دەتەوێت ئەم بەستەرە بکەیتەوە؟
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'ڤیدیۆکان'
-  Shorts: 'کورتەڤیدیۆکان'
-  Live: 'ڕاستەوخۆ'
-  Sort By: 'ڕیزکردن بە'
-  Counts:
-    Video Count: '١ ڤیدیۆ | {count} ڤیدیۆ'
-    Channel Count: '١ کەناڵ | {count} کەناڵ'
-    Subscriber Count: '١ بەشداربوو | {count} بەشداربوو'
-    View Count: 'بینینەک | {count} بینین'
-    Watching Count: '١ تەمەشاکردن | {count} تەمەشاکردن'
-
-# Search Bar
-    Comment Count: ١ توانج | {count} توانج
-    Like Count: ١ بەدڵبوون | {count} بەدڵبوون
+  Videos: ڤیدیۆکان
+  Shorts: کورتەڤیدیۆکان
+  Live: ڕاستەوخۆ
   Posts: بڵاوکراوەکان
-Search / Go to URL: 'گەڕان/ بڕۆ بۆ ئرڵ'
+  Sort By: ڕیزکردن بە
+  Counts:
+    Video Count: ١ ڤیدیۆ | {count} ڤیدیۆ
+    Channel Count: ١ کەناڵ | {count} کەناڵ
+    Subscriber Count: ١ بەشداربوو | {count} بەشداربوو
+    View Count: بینینەک | {count} بینین
+    Like Count: ١ بەدڵبوون | {count} بەدڵبوون
+    Comment Count: ١ توانج | {count} توانج
+    Watching Count: ١ تەمەشاکردن | {count} تەمەشاکردن
+# Search Bar
+Search / Go to URL: گەڕان/ بڕۆ بۆ ئرڵ
 Search Bar:
-  Clear Input: 'سڕینەوەی نووسراو'
-  # In Filter Button
+  Clear Input: سڕینەوەی نووسراو
   Remove: لابردن
-Search Filters:
-  Search Filters: 'پاڵفتەکردنی گەڕان'
-  Prioritize:
-    Most Relevant: 'پەیوەندیدار'
-  Time:
-    Time: 'کات'
-    Any Time: 'هەر کاتێک'
-    Today: 'ئەمڕۆ'
-    This Week: 'ئەم هەفتەیە'
-    This Month: 'ئەم مانگە'
-    This Year: 'ئەمساڵ'
-  Type:
-    Type: 'جۆر'
-    All Types: 'گشت جۆرەکان'
-    Videos: 'ڤیدیۆ'
-    Channels: 'کەناڵ'
-    Movies: 'فیلم'
-    #& Playlists
-  Duration:
-    Duration: 'ماوە'
-    All Durations: 'گشت ماوەکان'
-  # On Search Page
-  Search Results: 'ئەنجامەکانی گەڕان'
-  Fetching results. Please wait: ''
-  Fetch more results: ''
-  There are no more results for this search: 'ئەنجامەکی تر نییە بۆ ئەم گەڕانە'
-# Sidebar
-  Features:
-    Location: شوێن
-    3D: ٣ ڕەهەندی
+Search Listing:
+  Label:
+    4K: ٤ک
+    8K: ٨ک
+    VR180: VR١٨٠
+    360 Video: ٣٦٠°
     Subtitles: ژێرنووس
+    New: نوێ
+    3D: ٣ ڕەهەندی
+# In Filter Button
+Search Filters:
+  Search Filters: پاڵفتەکردنی گەڕان
+  Prioritize:
+    Most Relevant: پەیوەندیدار
+  Time:
+    Time: کات
+    Any Time: هەر کاتێک
+    Today: ئەمڕۆ
+    This Week: ئەم هەفتەیە
+    This Month: ئەم مانگە
+    This Year: ئەمساڵ
+  Type:
+    Type: جۆر
+    All Types: گشت جۆرەکان
+    Videos: ڤیدیۆ
+    Channels: کەناڵ
+    Movies: فیلم
+  #& Playlists
+  Duration:
+    Duration: ماوە
+    All Durations: گشت ماوەکان
+  Features:
+    Features: تایبەتمەندییەکان
+    HD: HD
+    Subtitles: ژێرنووس
+    3D: ٣ ڕەهەندی
     Live: ڕاستەوخۆ
     4K: ٤ک
     360 Video: ڤیدیۆی ٣٦٠°
-    VR180: VR١٨٠
-    Features: تایبەتمەندییەکان
-    HD: HD
+    Location: شوێن
     HDR: HDR
+    VR180: VR١٨٠
+  # On Search Page
+  Search Results: ئەنجامەکانی گەڕان
+  There are no more results for this search: ئەنجامەکی تر نییە بۆ ئەم گەڕانە
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: ''
-  # channels that were likely deleted
-  Error Channels: ''
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: ''
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': ''
-  Disabled Automatic Fetching: ''
-  Empty Channels: 'کەناڵە بەشداربووەکانت هێشتا هیچ ڤیدیۆیەکیان نییە.'
-  Empty Posts: 'کەناڵە بەشداربووەکانت هێشتا هیچ بڵاوکراوەیەکیان نییە.'
-  Load More Videos: 'ڤیدیۆی زۆرتر بار بکە'
-  Load More Posts: 'بڵاوکراوەی زۆرتر بار بکە'
-  Subscriptions Tabs: ''
-  All Subscription Tabs Hidden: ''
-More: 'زۆرتر'
+  Empty Channels: کەناڵە بەشداربووەکانت هێشتا هیچ ڤیدیۆیەکیان نییە.
+  Empty Posts: کەناڵە بەشداربووەکانت هێشتا هیچ بڵاوکراوەیەکیان نییە.
+  Load More Videos: ڤیدیۆی زۆرتر بار بکە
+  Load More Posts: بڵاوکراوەی زۆرتر بار بکە
+More: زۆرتر
 Channels:
-  Channels: 'کەناڵەکان'
-  Title: 'پێڕستی کەناڵەکان'
-  Search bar placeholder: 'گەڕان لە کەناڵەکان'
+  Channels: کەناڵەکان
+  Title: پێڕستی کەناڵەکان
+  Search bar placeholder: گەڕان لە کەناڵەکان
   Count: '{number} کەناڵ دۆزرانەوە.'
-  Empty: 'ئێستا پێڕستی کەناڵەکانت بەتاڵە.'
-  Unsubscribe Prompt: ''
+  Empty: ئێستا پێڕستی کەناڵەکانت بەتاڵە.
 Trending:
-  Trending: 'باو'
-  Gaming: 'یاری'
-  Trending Tabs: ''
+  Trending: باو
+  Gaming: یاری
   Sports: وەرزش
-Most Popular: 'باوترین'
-Playlists: 'پێڕستی لێدانەکان'
+Most Popular: باوترین
+Feed:
+  Refresh Feed: تازەکردنەوەی {subscriptionName}
+Playlists: پێڕستی لێدانەکان
 User Playlists:
-  Your Playlists: 'پێڕستی لێدانەکانت'
-  Empty Search Message: 'لەم پێڕستی لێدانەدا هیچ ڤیدیۆیەک هاوتای گەڕانەکەت نییە'
-  Search bar placeholder: 'بۆ پێڕستی لێدان بگەڕێ'
-  Move Video Up: ڤیدیۆکە ببە سەرتر
-  Move Video Down: ڤیدیۆکە ببە خوارتر
+  Your Playlists: پێڕستی لێدانەکانت
+  You have no playlists. Click on the create new playlist button to create a new one.: هیچ پێڕستەکی لێدانت نییە. کرتە لەسەر دوگمەی درووستکردنی پێڕستی نوێ بکە بۆ دانەیەکی نوێ.
+  Empty Search Message: لەم پێڕستی لێدانەدا هیچ ڤیدیۆیەک هاوتای گەڕانەکەت نییە
+  Search bar placeholder: بۆ پێڕستی لێدان بگەڕێ
+  Playlists with Matching Videos: پێڕستەکانی لێدان لەگەڵ ڤیدیۆ هاوتاکان
+  This playlist currently has no videos.: ئەم پێڕستی لێدانە هیچ ڤیدیۆیەکی تێدا نییە.
+  Create New Playlist: درووستکردنی پێڕستێکی لێدانی نوێ
+  Add to Playlist: زیادکردن بۆ پێڕستی لێدان
   Add to Favorites: بۆ {playlistName}، زیاد بکە
   Remove from Favorites: لە {playlistName}، لایببە
-  Cancel: هەڵوەشاندنەوە
-  Save Changes: دەستکارییەکان پاشەکەوت بکە
-  Remove Watched Videos: ڤیدیۆ بینراوەکان دەرکە
-  SinglePlaylistView:
-    Toast:
-      This video cannot be moved down.: ئەم ڤیدیۆیە نابرێتە خوارتر.
-      There was a problem with removing this video: گرفتێک لە لابردنی ڤیدیۆکە هەیە
-      This video cannot be moved up.: ئەم ڤیدیۆیە نابرێتە سەرتر.
-      Video has been removed: ڤیدیۆکە لابرا
-      This playlist does not exist: ئەم پێڕستی لێدانە بوونی نییە
-      Playlist {playlistName} has been deleted.: پێڕستی لێدانی {playlistName} سڕایەوە.
-      There were no videos to remove.: هیچ ڤیدیۆیەک نییە هەتا لاببرێت.
-      This playlist is protected and cannot be removed.: ئەم پێڕستی لێدانە پارێزراوە و لانابرێت.
-      Playlist name cannot be empty. Please input a name.: پێڕستی لێدان نابێت بێ ناو بێت. تکایە ناوێک بنووسە.
-      There was an issue with updating this playlist.: هەڵەیەک ڕوویدا لە نوێکردنەوەی ئەم پێڕستی لێدانە.
-      Playlist has been updated.: پێڕستی لێدان نوێ کرایەوە.
-      "{videoCount} video(s) have been removed": ١ ڤیدیۆ لابرا | {videoCount} ڤیدیۆ لابرا
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: هەندێک لە ڤیدیۆکانی ناو پێڕستی لێدانەکە هێشتا بار نەکراون. بۆ لەبەرگرتنەوەی کرتە لێرە بکە.
-      Video has been removed. Click here to undo.: ڤیدیۆکە لابرا. کرتە لێرە بکە بۆ گەڕاندنەوەی.
-    Search for Videos: لە ڤیدیۆ بگەڕێ
-  Sort By:
-    NameAscending: ئ-ێ
-    NameDescending: ێ-ئ
-    EarliestCreatedFirst: زوو درووستکراو
-    LatestUpdatedFirst: دوایین نوێ کراوە
-    LatestPlayedFirst: دوایین لێدراو
-    EarliestPlayedFirst: زوو لێدراو
-    LatestCreatedFirst: دوایین درووستکراو
-    EarliestUpdatedFirst: زوو نوێ کراوە
-  Remove Duplicate Videos: ڤیدیۆی پاتە دەرکە
-  Add to Playlist: زیادکردن بۆ پێڕستی لێدان
-  Edit Playlist Info: دەستکاری کردنی زانیارییەکانی پێڕستی لێدان
-  Delete Playlist: سڕینەوەی پێڕستی لێدان
-  This playlist currently has no videos.: ئەم پێڕستی لێدانە هیچ ڤیدیۆیەکی تێدا نییە.
-  You have no playlists. Click on the create new playlist button to create a new one.: هیچ پێڕستەکی لێدانت نییە. کرتە لەسەر دوگمەی درووستکردنی پێڕستی نوێ بکە بۆ دانەیەکی نوێ.
-  Export Playlist: هەناردنی ئەم پێڕستی لێدانە
-  The playlist has been successfully exported: پێڕستی لێدانەکە بە سەرکەوتووی هەناردرا
-  Create New Playlist: درووستکردنی پێڕستێکی لێدانی نوێ
+  Move Video Up: ڤیدیۆکە ببە سەرتر
+  Move Video Down: ڤیدیۆکە ببە خوارتر
   Remove from Playlist: لە پێڕستی لێدانی لاببە
   Playlist Name: ناوی پێڕستی لێدان
+  Playlist Description: پێناسەی پێڕستی لێدان
+  Save Changes: دەستکارییەکان پاشەکەوت بکە
+  Cancel: هەڵوەشاندنەوە
+  Edit Playlist Info: دەستکاری کردنی زانیارییەکانی پێڕستی لێدان
   Copy Playlist: لەبەرگرتنەوەی پێڕستی لێدان
-  AddVideoPrompt:
-    Select a playlist to add your N videos to: پێڕستێکی لێدان هەڵبژێرە بۆ زیاد کردنی ڤیدیۆ بۆی | پێڕستێکی لێدان هەڵبژێرە بۆ زیاد کردنی {videoCount} ڤیدیۆ بۆی
-    Save: پاشەکەوتکردن
-    Added {count} Times: زیادکراوە | {count} جار زیادکراوە
-    Search in Playlists: گەڕان لەناو پێڕستی لێدانەکان
+  Remove Duplicate Videos: ڤیدیۆی پاتە دەرکە
+  Remove Watched Videos: ڤیدیۆ بینراوەکان دەرکە
+  Export Playlist: هەناردنی ئەم پێڕستی لێدانە
+  The playlist has been successfully exported: پێڕستی لێدانەکە بە سەرکەوتووی هەناردرا
+  Delete Playlist: سڕینەوەی پێڕستی لێدان
+  Are you sure you want to delete this playlist? This cannot be undone: دڵنیایت لە سڕینەوەی ئەم پێڕستی لێدانە؟ چونکە ناگەڕێندرێتەوە.
+  TotalTimePlaylist: "سەرجەمی کات: {duration}"
+  Sort By:
+    NameAscending: 'ئ-ێ'
+    NameDescending: 'ێ-ئ'
+    LatestCreatedFirst: 'دوایین درووستکراو'
+    EarliestCreatedFirst: 'زوو درووستکراو'
+    LatestUpdatedFirst: 'دوایین نوێ کراوە'
+    EarliestUpdatedFirst: 'زوو نوێ کراوە'
+    LatestPlayedFirst: 'دوایین لێدراو'
+    EarliestPlayedFirst: 'زوو لێدراو'
+  SinglePlaylistView:
+    Search for Videos: لە ڤیدیۆ بگەڕێ
     Toast:
-      You haven't selected any playlist yet.: هێشتا هیچ پێڕستێکی لێدانت دیاری نەکردووە.
-      "Video(s) added to {playlistCount} playlists": ""
-    Allow Adding Duplicate Video(s): ڕێ بە زیادکردنی ڤیدیۆی دووبارە بدە
+      This video cannot be moved up.: ئەم ڤیدیۆیە نابرێتە سەرتر.
+      This video cannot be moved down.: ئەم ڤیدیۆیە نابرێتە خوارتر.
+      Video has been removed: ڤیدیۆکە لابرا
+      Video has been removed. Click here to undo.: ڤیدیۆکە لابرا. کرتە لێرە بکە بۆ گەڕاندنەوەی.
+      There was a problem with removing this video: گرفتێک لە لابردنی ڤیدیۆکە هەیە
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: هەندێک لە ڤیدیۆکانی ناو پێڕستی لێدانەکە هێشتا بار نەکراون. بۆ لەبەرگرتنەوەی کرتە لێرە بکە.
+      Playlist name cannot be empty. Please input a name.: پێڕستی لێدان نابێت بێ ناو بێت. تکایە ناوێک بنووسە.
+      Playlist has been updated.: پێڕستی لێدان نوێ کرایەوە.
+      There was an issue with updating this playlist.: هەڵەیەک ڕوویدا لە نوێکردنەوەی ئەم پێڕستی لێدانە.
+      "{videoCount} video(s) have been removed": "١ ڤیدیۆ لابرا | {videoCount} ڤیدیۆ لابرا"
+      There were no videos to remove.: هیچ ڤیدیۆیەک نییە هەتا لاببرێت.
+      This playlist is protected and cannot be removed.: ئەم پێڕستی لێدانە پارێزراوە و لانابرێت.
+      "Playlist {playlistName} has been deleted.": پێڕستی لێدانی {playlistName} سڕایەوە.
+      This playlist does not exist: ئەم پێڕستی لێدانە بوونی نییە
+  AddVideoPrompt:
+    Select a playlist to add your N videos to: 'پێڕستێکی لێدان هەڵبژێرە بۆ زیاد کردنی ڤیدیۆ بۆی | پێڕستێکی لێدان هەڵبژێرە بۆ زیاد کردنی {videoCount} ڤیدیۆ بۆی'
     N playlists selected: '{playlistCount} دیاریکراوە'
+    Search in Playlists: گەڕان لەناو پێڕستی لێدانەکان
+    Allow Adding Duplicate Video(s): ڕێ بە زیادکردنی ڤیدیۆی دووبارە بدە
+    Save: پاشەکەوتکردن
+    "Added {count} Times": 'زیادکراوە | {count} جار زیادکراوە'
     "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} ڤیدیۆ زیاد دەکرێتن'
     "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} ڤیدیۆ زیاد کراینە'
+    Toast:
+      You haven't selected any playlist yet.: هێشتا هیچ پێڕستێکی لێدانت دیاری نەکردووە.
   CreatePlaylistPrompt:
     New Playlist Name: ناوی پێڕستی لێدانی نوێ
     Create: درووستکردن
     Toast:
       There is already a playlist with this name. Please pick a different name.: پێڕستی تر بەم ناوە هەیە، تکایە ناوێکی جوایەز بنووسە.
-      Playlist {playlistName} has been successfully created.: پێڕستی لێدانی {playlistName} بە سەرکەوتوویی درووست کرا.
+      "Playlist {playlistName} has been successfully created.": پێڕستی لێدانی {playlistName} بە سەرکەوتوویی درووست کرا.
       There was an issue with creating the playlist.: هەڵەیەک ڕوویدا لە درووستکردنی پێڕستی لێدانەکە.
-  Are you sure you want to delete this playlist? This cannot be undone: دڵنیایت لە سڕینەوەی ئەم پێڕستی لێدانە؟ چونکە ناگەڕێندرێتەوە.
-  Playlist Description: پێناسەی پێڕستی لێدان
-  Playlists with Matching Videos: پێڕستەکانی لێدان لەگەڵ ڤیدیۆ هاوتاکان
-  TotalTimePlaylist: 'سەرجەمی کات: {duration}'
 History:
   # On History Page
-  History: 'مێژوو'
-  Watch History: 'مێژووی تەمەشاکردن'
-  Your history list is currently empty.: 'ئێستا لیستەی مێژووت بەتاڵە.'
-  Empty Search Message: 'هیچ ڤیدیۆیەک لە مێژووت نەدۆزرایەوە کە بەرانبەری گەڕانەکەت بێت'
+  History: مێژوو
+  Watch History: مێژووی تەمەشاکردن
+  Your history list is currently empty.: ئێستا لیستەی مێژووت بەتاڵە.
+  Empty Search Message: هیچ ڤیدیۆیەک لە مێژووت نەدۆزرایەوە کە بەرانبەری گەڕانەکەت بێت
   Search bar placeholder: "لەناو مێژوو بگەڕێ"
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'ڕێکخستنەکان'
-  The app needs to restart for changes to take effect. Restart and apply change?: 'دەبێت کاربەرنامەکە دابخرێت و بکرێتەوە بۆ ئەوەی گۆڕانەکان جێی خۆیان بگرن. دەتەوێت دابخەیت و بیکەیتەوە بۆ ئەوەی گۆڕانەکان بکرێن؟'
+  Settings: ڕێکخستنەکان
+  Return to Settings Menu: "بگەڕێوە بۆ پێڕستی ڕێکخستنەکان"
+  The app needs to restart for changes to take effect. Restart and apply change?: دەبێت کاربەرنامەکە دابخرێت و بکرێتەوە بۆ ئەوەی گۆڕانەکان جێی خۆیان بگرن. دەتەوێت دابخەیت و بیکەیتەوە بۆ ئەوەی گۆڕانەکان بکرێن؟
   General Settings:
-    General Settings: 'گشتیی'
-    Check for Updates: 'بۆ وەشانی نوێ بپشکنە'
-    Fallback to Non-Preferred Backend on Failure: ''
-    Enable Search Suggestions: 'کاراکردنی پێشنیارەکانی گەڕان'
-    Default Landing Page: ''
-    Locale Preference: ''
-    System Default: 'بنەڕەتی سیستەم'
-    Preferred API Backend:
-      Preferred API Backend: ''
-      Local API: ''
-      Invidious API: ''
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: گشتیی
+    Check for Updates: "بۆ وەشانی نوێ بپشکنە"
+    Enable Search Suggestions: "کاراکردنی پێشنیارەکانی گەڕان"
+    Auto Load Next Page:
+      Label: "خۆکارانە پەڕەی دواتر بار بکە"
+    System Default: "بنەڕەتی سیستەم"
     Video View Type:
-      Video View Type: ''
-      Grid: 'خانەخانە'
-      List: 'لیستە'
+      Grid: خانەخانە
+      List: لیستە
     Thumbnail Preference:
-      Thumbnail Preference: ''
-      Default: 'بنەڕەت'
-      Beginning: 'سەرەتا'
-      Middle: 'ناوەڕاست'
-      End: 'کۆتایی'
-      Hidden: 'شاراوە'
-      Blur: 'لێڵ'
-    Current Invidious Instance: ''
-    The currently set default instance is {instance}: ''
-    No default instance has been set: ''
-    Current instance will be randomized on startup: ''
-    Set Current Instance as Default: ''
-    Clear Default Instance: ''
-    View all Invidious instance information: ''
-    Region for Trending: ''
+      Default: بنەڕەت
+      Beginning: سەرەتا
+      Middle: ناوەڕاست
+      End: کۆتایی
+      Hidden: شاراوە
+      Blur: لێڵ
     #! List countries
     External Link Handling:
-      External Link Handling: ''
-      Open Link: 'کردنەوەی بەستەر'
-      Ask Before Opening Link: 'پێش کردنەوەی بەستەر بپرسە'
-      No Action: 'هیچ مەکە'
-    Auto Load Next Page:
-      Tooltip: خۆکارانە پەڕە و لێدوانی زۆرتر بار بکە.
-      Label: خۆکارانە پەڕەی دواتر بار بکە
+      Open Link: "کردنەوەی بەستەر"
+      Ask Before Opening Link: "پێش کردنەوەی بەستەر بپرسە"
+      No Action: "هیچ مەکە"
+    Notifications:
+      Off: Off
   Theme Settings:
-    Theme Settings: 'ڕووکار'
-    Match Top Bar with Main Color: 'شریتی سەرەوە هاوتای ڕەنگی سەرەکی بکە'
-    Expand Side Bar by Default: ''
-    Disable Smooth Scrolling: ''
-    UI Scale: ''
-    Hide Side Bar Labels: ''
-    Hide OpenTubeX Header Logo: ''
+    Theme Settings: ڕووکار
     Base Theme:
-      Base Theme: 'ڕووکاری بنچینە'
-      Black: 'ڕەش'
-      Dark: 'تاریک'
-      System Default: 'بنەڕەتی سیستەم'
-      Light: 'ڕووناک'
-      Dracula: ''
-      Catppuccin Mocha: ''
-      Pastel Pink: ''
-      Hot Pink: ''
+      Base Theme: ڕووکاری بنچینە
+      Black: ڕەش
+      Dark: تاریک
+      System Default: بنەڕەتی سیستەم
+      Light: ڕووناک
     Main Color Theme:
-      Main Color Theme: 'ڕەنگی سەرەکی ڕووکار'
-      Red: 'سوور'
-      Pink: 'پەمبە'
-      Purple: 'وەنەوشەیی'
-      Deep Purple: 'وەنەوشەیی تۆخ'
-      Indigo: 'نیلی'
-      Blue: 'شین'
-      Light Blue: 'شینی ئاڵ'
-      Cyan: 'شینی تۆخ'
-      Teal: 'شەدری'
-      Green: 'کەسک'
-      Light Green: 'کەسکی ئاڵ'
-      Lime: ''
-      Yellow: 'زەرد'
-      Amber: ''
-      Orange: 'نارنجی'
-      Deep Orange: 'نارنجی تۆخ'
-      Dracula Cyan: ''
-      Dracula Green: ''
-      Dracula Orange: ''
-      Dracula Pink: ''
-      Dracula Purple: ''
-      Dracula Red: ''
-      Dracula Yellow: ''
-      Catppuccin Mocha Rosewater: ''
-      Catppuccin Mocha Flamingo: ''
-      Catppuccin Mocha Pink: ''
-      Catppuccin Mocha Mauve: ''
-      Catppuccin Mocha Red: ''
-      Catppuccin Mocha Maroon: ''
-      Catppuccin Mocha Peach: ''
-      Catppuccin Mocha Yellow: ''
-      Catppuccin Mocha Green: ''
-      Catppuccin Mocha Teal: ''
-      Catppuccin Mocha Sky: ''
-      Catppuccin Mocha Sapphire: ''
-      Catppuccin Mocha Blue: ''
-      Catppuccin Mocha Lavender: ''
-    Secondary Color Theme: 'ڕەنگی لاوەکی ڕووکار'
-        #* Main Color Theme
+      Main Color Theme: ڕەنگی سەرەکی ڕووکار
+      Red: سوور
+      Pink: پەمبە
+      Purple: وەنەوشەیی
+      Deep Purple: وەنەوشەیی تۆخ
+      Indigo: نیلی
+      Blue: شین
+      Light Blue: شینی ئاڵ
+      Cyan: شینی تۆخ
+      Teal: شەدری
+      Green: کەسک
+      Light Green: کەسکی ئاڵ
+      Yellow: زەرد
+      Orange: نارنجی
+      Deep Orange: نارنجی تۆخ
+    Secondary Color Theme: ڕەنگی لاوەکی ڕووکار
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'لێدەر'
-    Play Next Video: 'خۆلێدانی ڤیدیۆی پێشنیارکراو'
-    Turn on Subtitles by Default: 'هەڵکردنی ژێرنووس بە بنەڕەت'
-    Autoplay Videos: 'دەستپێکردنی خۆکارانەی ڤیدیۆ'
-    Proxy Videos Through Invidious: ''
-    Autoplay Playlists: 'خۆلێدانی پێڕستی لێدان'
-    Enable Theatre Mode by Default: 'کاراکردنی بنەڕەتیی شێوازی شانۆیی'
-    Scroll Volume Over Video Player: ''
-    Scroll Playback Rate Over Video Player: ''
-    Skip by Scrolling Over Video Player: ''
-    Display Play Button In Video Player: 'پیشاندانی دوگمەی لێدان لەناو لێدەری ڤیدیۆ'
-    Enter Fullscreen on Display Rotate: ''
-    Next Video Interval: ''
-    Fast-Forward / Rewind Interval: ''
-    Default Volume: ''
-    Default Playback Rate: ''
-    Max Video Playback Rate: ''
-    Video Playback Rate Interval: ''
-    Default Media Format:
-      Default Media Format: ''
-      Dash Formats: ''
-      Legacy Formats: ''
-      Audio Formats: ''
-    Default Quality:
-      Default Quality: 'جۆرایەتی بنەڕەت'
-      Auto: 'خۆکار'
-      144p: '١٤٤پ'
-      240p: '٢٤٠پ'
-      360p: '٣٦٠پ'
-      480p: '٤٨٠پ'
-      720p: '٧٢٠پ'
-      1080p: '١٠٨٠پ'
-      1440p: '١٤٤٠پ'
-      4k: '٤k'
-      8k: '٨k'
-    Screenshot:
-      Enable: ''
-      Format Label: ''
-      Quality Label: ''
-      Modes:
-        Ask Path: 'بۆ بوخچەی پاشەکەوت بپرسە'
-      Folder Label: ''
-      Folder Button: 'دیاریکردنی بوخچە'
-      File Name Label: ''
-      File Name Tooltip: ''
-      Error:
-        Forbidden Characters: ''
-        Empty File Name: 'خانەی ناوی پەڕگە بەتاڵە'
+    Player Settings: لێدەر
+    Play Next Video: "خۆلێدانی ڤیدیۆی پێشنیارکراو"
+    Autoplay Playlists: "خۆلێدانی پێڕستی لێدان"
+    Autoplay Videos: "دەستپێکردنی خۆکارانەی ڤیدیۆ"
+    Turn on Subtitles by Default: "هەڵکردنی ژێرنووس بە بنەڕەت"
     Default Viewing Mode:
       Theater: شانۆ
-      Default Viewing Mode: شێوازی بینینی بنەڕەت
-      External Player: لێدەری دەرەکی ({externalPlayerName})
+      Default Viewing Mode: "شێوازی بینینی بنەڕەت"
+      External Player: "لێدەری دەرەکی ({externalPlayerName})"
+    Display Play Button In Video Player: "پیشاندانی دوگمەی لێدان لەناو لێدەری ڤیدیۆ"
+    Default Quality:
+      Default Quality: "جۆرایەتی بنەڕەت"
+      Auto: خۆکار
+      144p: ١٤٤پ
+      240p: ٢٤٠پ
+      360p: ٣٦٠پ
+      480p: ٤٨٠پ
+      720p: ٧٢٠پ
+      1080p: ١٠٨٠پ
+      1440p: ١٤٤٠پ
+      4k: ٤k
+      8k: ٨k
+    Screenshot:
+      Modes:
+        Ask Path: "بۆ بوخچەی پاشەکەوت بپرسە"
+      Folder Button: "دیاریکردنی بوخچە"
+      Error:
+        Empty File Name: "خانەی ناوی پەڕگە بەتاڵە"
   External Player Settings:
-    External Player Settings: 'لێدەری دەرەکی'
-    External Player: 'لێدەری دەرەکی'
-    Ignore Unsupported Action Warnings: ''
-    Custom External Player Executable: ''
-    Custom External Player Arguments: ''
+    External Player Settings: "لێدەری دەرەکی"
+    External Player: "لێدەری دەرەکی"
     Players:
       None:
-        Name: 'هیچیان'
+        Name: هیچیان
   Privacy Settings:
-    Privacy Settings: 'تایبەتمەندێتی'
-    Remember History: 'مێژووی تەمەشاکردن هەڵگرە'
-    Save Watched Progress: 'ڕەوتی تەمەشا کراو پاشەکەوت بکە'
-    Save Watched Videos With Last Viewed Playlist: 'ڤیدیۆ تەمەشاکراوەکان لەگەڵ دوایین پێڕستی لێدانی بینراو پاشەکەوت بکە'
-    Clear Search Cache: ''
-    Are you sure you want to clear out your search cache?: ''
-    Search cache has been cleared: ''
-    Remove Watch History: 'سڕینەوەی مێژووی تەمەشاکردن'
-    Are you sure you want to remove your entire watch history?: 'دڵنیایت دەتەوێت تەواوی مێژووی تەمەشاکردنت بسڕیەوە؟'
-    Watch history has been cleared: 'مێژووی تەمەشاکردن سڕایەوە'
-    Remove All Subscriptions / Profiles: ''
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: ''
-    Clear Search History and Cache: حەشارگە و مێژووی گەڕان بسڕەوە
-    Remember Search History: مێژووی گەڕان هەڵگرە
-    Remove All Playlists: سڕینەوەی گشت پێڕستەکانی لێدان
-    All playlists have been removed: هەموو پێڕستەکانی لێدان سڕایەوە
-    Are you sure you want to clear out your search history and cache?: دڵنیایت لە سڕینەوەی حەشارگە و مێژووی گەڕان؟
-    Search history and cache have been cleared: حەشارگە و مێژووی گەڕان سڕایەوە
-    Are you sure you want to remove all your playlists?: دڵنیایت لە سڕینەوەی هەموو پێڕستەکانی لێدان؟
+    Privacy Settings: تایبەتمەندێتی
+    Remember History: "مێژووی تەمەشاکردن هەڵگرە"
+    Remember Search History: "مێژووی گەڕان هەڵگرە"
+    Save Watched Progress: "ڕەوتی تەمەشا کراو پاشەکەوت بکە"
     Watched Progress Saving Mode:
       Modes:
         Auto: خۆکار
         Semi-auto: نیمچە خۆکار
         Never: هەرگیز
+    Save Watched Videos With Last Viewed Playlist: "ڤیدیۆ تەمەشاکراوەکان لەگەڵ دوایین پێڕستی لێدانی بینراو پاشەکەوت بکە"
+    Clear Search History and Cache: "حەشارگە و مێژووی گەڕان بسڕەوە"
+    Are you sure you want to clear out your search history and cache?: دڵنیایت لە سڕینەوەی حەشارگە و مێژووی گەڕان؟
+    Search history and cache have been cleared: حەشارگە و مێژووی گەڕان سڕایەوە
+    Remove Watch History: "سڕینەوەی مێژووی تەمەشاکردن"
+    Are you sure you want to remove your entire watch history?: دڵنیایت دەتەوێت تەواوی مێژووی تەمەشاکردنت بسڕیەوە؟
+    Watch history has been cleared: مێژووی تەمەشاکردن سڕایەوە
+    Remove All Playlists: "سڕینەوەی گشت پێڕستەکانی لێدان"
+    All playlists have been removed: هەموو پێڕستەکانی لێدان سڕایەوە
+    Are you sure you want to remove all your playlists?: دڵنیایت لە سڕینەوەی هەموو پێڕستەکانی لێدان؟
   Subscription Settings:
-    Subscription Settings: ''
-    Fetch Feeds from RSS: ''
     To: بۆ
   Distraction Free Settings:
-    Distraction Free Settings: ''
     Sections:
-      Side Bar: 'لامیل'
-      Subscriptions Page: ''
-      Channel Page: 'پەڕەی کەناڵ'
-      Watch Page: 'پەڕەی تەمەشاکردن'
-      General: 'گشتی'
-    Hide Video Views: 'شاردنەوەی ژمارەی بینینەکانی ڤیدیۆ'
-    Hide Video Likes And Dislikes: 'شاردنەوەی بەدڵبوون و نەبوونی ڤیدیۆ'
-    Hide Channel Subscribers: ''
-    Hide Comment Likes: 'شاردنەوەی بەدڵبوونەکانی سەرنج'
-    Hide Recommended Videos: 'شاردنەوەی ڤیدیۆ پێشنیازکراوەکان'
-    Hide Trending Videos: 'شاردنەوەی ڤیدیۆ باوەکان'
-    Hide Popular Videos: 'شاردنەوەی ڤیدیۆ جەماوەرییەکان'
-    Hide Playlists: 'شاردنەوەی پێڕستی لێدان'
-    Hide Live Chat: 'شاردنەوەی دەمەتەقێی ڕاستەوخۆ'
-    Hide Active Subscriptions: ''
-    Hide Video Description: 'شاردنەوەی پێناسەی ڤیدیۆ'
-    Hide Comments: 'شاردنەوەی لێدوانەکان'
-    Hide Profile Pictures in Comments: 'شاردنەوەی وێنەی لادیمەن لە سەرنجەکان'
-    Display Titles Without Excessive Capitalisation: ''
-    Hide Live Streams: 'شاردنەوەی پەخشە ڕاستەوخۆکان'
-    Hide Upcoming Premieres: ''
-    Hide Sharing Actions: 'شاردنەوەی کرداری بەشینەوە'
-    Hide Chapters: 'شاردنەوەی بڕگەکان'
-    Hide Channels: ''
-    Hide Channels Disabled Message: ''
-    Hide Channels Placeholder: ''
-    Hide Channels Invalid: ''
-    Hide Channels API Error: ''
-    Hide Channels Already Exists: ''
-    Hide Featured Channels: ''
-    Hide Channel Playlists: ''
-    Hide Channel Shorts: ''
-    Hide Channel Podcasts: ''
-    Hide Channel Releases: ''
-    Hide Subscriptions Videos: ''
-    Hide Subscriptions Shorts: ''
-    Hide Subscriptions Live: ''
+      Side Bar: "لامیل"
+      Channel Page: "پەڕەی کەناڵ"
+      Watch Page: "پەڕەی تەمەشاکردن"
+      General: گشتی
+    Hide Video Views: "شاردنەوەی ژمارەی بینینەکانی ڤیدیۆ"
+    Hide Video Likes And Dislikes: "شاردنەوەی بەدڵبوون و نەبوونی ڤیدیۆ"
+    Hide Comment Likes: "شاردنەوەی بەدڵبوونەکانی سەرنج"
+    Hide Recommended Videos: "شاردنەوەی ڤیدیۆ پێشنیازکراوەکان"
+    Hide Playlists: "شاردنەوەی پێڕستی لێدان"
+    Hide Live Chat: "شاردنەوەی دەمەتەقێی ڕاستەوخۆ"
+    Hide Comments: "شاردنەوەی لێدوانەکان"
+    Hide Profile Pictures in Comments: "شاردنەوەی وێنەی لادیمەن لە سەرنجەکان"
+    Hide Live Streams: "شاردنەوەی پەخشە ڕاستەوخۆکان"
+    Hide Sharing Actions: "شاردنەوەی کرداری بەشینەوە"
+    Hide Chapters: "شاردنەوەی بڕگەکان"
   Data Settings:
-    Data Settings: 'دراوە'
-    Select Export Type: 'دیاریکردنی جۆری هەناردە'
-    Import Subscriptions: ''
-    Subscription File: ''
-    History File: 'پەڕگەی مێژوو'
-    Playlist File: 'پەڕگەی پێڕستی لێدان'
-    Export Subscriptions: ''
-    Export OpenTubeX: 'هەناردەکردنی فریتیوب'
-    Export YouTube: 'هەناردەکردنی یوتیوب'
-    Export NewPipe: 'هەناردەکردنی نیوپایپ'
-    Import History: 'هاوردەکردنی مێژوو'
-    Export History: 'هەناردەکردنی مێژوو'
-    Import Playlists: 'هاوردەکردنی پێڕستی لێدان'
-    Export Playlists: 'هەناردەکردنی پێڕستی لێدان'
-    Profile object has insufficient data, skipping item: ''
-    All subscriptions and profiles have been successfully imported: ''
-    All subscriptions have been successfully imported: ''
-    Invalid subscriptions file: ''
-    Invalid history file: 'پەڕگەی نادرووستی مێژوو'
-    Subscriptions have been successfully exported: ''
-    History object has insufficient data, skipping item: ''
-    All watched history has been successfully imported: ''
-    All watched history has been successfully exported: ''
-    Playlist insufficient data: ''
-    All playlists has been successfully exported: 'هەموو پێڕستەکانی لێدان بەڕێکی هەناردران'
-    Unable to read file: ''
-    Unable to write file: ''
-    Unknown data key: ''
-    How do I import my subscriptions?: ''
-    Manage Subscriptions: ''
+    Data Settings: دراوە
+    Select Export Type: "دیاریکردنی جۆری هەناردە"
+    History File: "پەڕگەی مێژوو"
+    Playlist File: "پەڕگەی پێڕستی لێدان"
+    Export OpenTubeX: هەناردەکردنی فریتیوب
+    Export YouTube: هەناردەکردنی یوتیوب
+    Export NewPipe: هەناردەکردنی نیوپایپ
+    Import History: "هاوردەکردنی مێژوو"
+    Export History: "هەناردەکردنی مێژوو"
+    Import Playlists: "هاوردەکردنی پێڕستی لێدان"
+    Export Playlists: "هەناردەکردنی پێڕستی لێدان"
     Search history: مێژووی گەڕان
+    Invalid history file: پەڕگەی نادرووستی مێژوو
+    All playlists has been successfully exported: هەموو پێڕستەکانی لێدان بەڕێکی هەناردران
   Proxy Settings:
-    Proxy Settings: 'پێشکار'
-    Enable Tor / Proxy: 'کاراکردنی تۆر / پێشکار'
-    Proxy Protocol: 'پرۆتۆکۆلی پێشکار'
-    Proxy Host: 'خانەخوێی پێشکار'
-    Proxy Port Number: 'ژمارەی دەرچەی پێشکار'
-    Clicking on Test Proxy will send a request to: 'کرتە کردن لە تاقیکردنەوەی پێشکار، داخوازییەک دەنێرێت بۆ'
-    Test Proxy: 'تاقیکردنەوەی پێشکار'
-    Your Info: 'زانیارییەکانت'
-    Ip: 'ئای پی'
-    Country: 'وڵات'
-    Region: 'هەرێم'
-    City: 'شار'
-    Error getting network information. Is your proxy configured properly?: ''
-    Proxy Password: تێپەڕەوشەی پێشکار
-    Proxy Username: ناوی بەکارهێنەری پێشکار
+    Proxy Settings: پێشکار
+    Enable Tor / Proxy: "کاراکردنی تۆر / پێشکار"
+    Proxy Protocol: "پرۆتۆکۆلی پێشکار"
+    Proxy Host: "خانەخوێی پێشکار"
+    Proxy Port Number: ژمارەی دەرچەی پێشکار
+    Proxy Username: "ناوی بەکارهێنەری پێشکار"
+    Proxy Password: "تێپەڕەوشەی پێشکار"
+    Clicking on Test Proxy will send a request to: "کرتە کردن لە تاقیکردنەوەی پێشکار، داخوازییەک دەنێرێت بۆ"
+    Test Proxy: "تاقیکردنەوەی پێشکار"
+    Your Info: "زانیارییەکانت"
+    Ip: ئای پی
+    Country: وڵات
+    Region: هەرێم
+    City: شار
   SponsorBlock Settings:
-    SponsorBlock Settings: ''
-    Enable SponsorBlock: ''
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': ''
-    Notify when sponsor segment is skipped: ''
-    UseDeArrowTitles: ''
     Skip Options:
-      Skip Option: ''
-      Auto Skip: ''
-      Show In Seek Bar: ''
-      Prompt To Skip: ''
-      Do Nothing: 'هیچ مەکە'
-    Category Color: ''
+      Do Nothing: "هیچ مەکە"
   Parental Control Settings:
-    Parental Control Settings: ''
-    Hide Unsubscribe Button: ''
-    Show Family Friendly Only: ''
-    Hide Search Bar: 'شاردنەوەی میلی گەڕان'
-  Experimental Settings:
-    Experimental Settings: ''
-    Warning: ''
-    Replace HTTP Cache: ''
+    Hide Search Bar: "شاردنەوەی میلی گەڕان"
   Password Dialog:
-    Password: 'تێپەڕەوشە'
-    Enter Password To Unlock: 'تێپەڕەوشە بنووسە بۆ کردنەوەی کڵۆمی ڕێکخستنەکان'
+    Password: تێپەڕەوشە
+    Enter Password To Unlock: تێپەڕەوشە بنووسە بۆ کردنەوەی کڵۆمی ڕێکخستنەکان
   Password Settings:
-    Password Settings: 'تێپەڕەوشە'
-    Set Password To Prevent Access: ''
-    Set Password: 'دانانی تێپەڕەوشە'
-    Remove Password: 'لادانی تێپەڕەوشە'
-  Sort Settings Sections (A-Z): ڕیزکردنی بەشەکانی ڕێکخستن (ئ-ێ)
-  Return to Settings Menu: بگەڕێوە بۆ پێڕستی ڕێکخستنەکان
+    Password Settings: تێپەڕەوشە
+    Set Password: "دانانی تێپەڕەوشە"
+    Remove Password: "لادانی تێپەڕەوشە"
 About:
   #On About page
-  About: 'دەربارە'
-  Beta: ''
-  Source code: 'کۆدی سەرچاوە'
-  Downloads / Changelog: ''
-  GitHub releases: ''
-  Help: 'یارمەتی'
-  OpenTubeX Wiki: 'ویکی فریتیوب'
-  FAQ: 'پرسیارە دووبارەکان'
-  Discussions: ''
-  Report a problem: 'سکاڵا لە کێشەیەک بکە'
-  GitHub issues: ''
-  Please check for duplicates before posting: ''
-  Website: 'وێبگە'
-  Mastodon: 'ماستادۆن'
-  Chat on Matrix: ''
-  room rules: ''
-  Translate: 'وەرگێڕان'
-  Credits: ''
-  these people and projects: ''
-  Donate: 'بەخشین'
-
-  AGPLv3: ''
+  About: دەربارە
+  Source code: کۆدی سەرچاوە
+  Help: یارمەتی
+  OpenTubeX Wiki: ویکی فریتیوب
+  FAQ: پرسیارە دووبارەکان
+  Report a problem: سکاڵا لە کێشەیەک بکە
+  Website: وێبگە
+  Mastodon: ماستادۆن
+  Translate: وەرگێڕان
+  Donate: بەخشین
 Profile:
-  Profile Settings: ''
-  Toggle Profile List: ''
-  Profile Select: ''
-  Profile Filter: ''
-  All Channels: 'هەموو کەناڵەکان'
-  Profile Manager: ''
-  Create New Profile: ''
-  Edit Profile: ''
-  Color Picker: ''
-  Custom Color: ''
-  Profile Preview: ''
-  Create Profile: ''
-  Update Profile: ''
-  Make Default Profile: ''
-  Delete Profile: ''
-  Are you sure you want to delete this profile?: ''
-  All subscriptions will also be deleted.: ''
-  Your profile name cannot be empty: ''
-  Profile has been created: ''
-  Profile has been updated: ''
-  Your default profile has been set to {profile}: ''
-  Removed {profile} from your profiles: ''
-  Your default profile has been changed to your primary profile: ''
-  '{profile} is now the active profile': ''
-  Subscription List: ''
-  Other Channels: ''
+  All Channels: هەموو کەناڵەکان
   '{number} selected': '{number} دیاریکراوە'
-  Select All: 'دیاریکردنی هەموویان'
-  Select None: 'دیاری نەکردنی هیچیان'
-  Delete Selected: 'سڕینەوەی دیاریکراوەکان'
-  Add Selected To Profile: ''
-  No channel(s) have been selected: 'هیچ کەناڵێک دیاری نەکراوە'
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": ''
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: ''
+  Select All: دیاریکردنی هەموویان
+  Select None: دیاری نەکردنی هیچیان
+  Delete Selected: سڕینەوەی دیاریکراوەکان
+  No channel(s) have been selected: هیچ کەناڵێک دیاری نەکراوە
 #On Channel Page
 Channel:
-  Subscribe: ''
-  Unsubscribe: ''
-  Channel has been removed from your subscriptions: ''
-  Removed subscription from {count} other channel(s): ''
-  Added channel to your subscriptions: ''
-  Search Channel: ''
-  Your search results have returned 0 results: ''
-  This channel does not exist: 'ئەم کەناڵە بوونی نییە'
-  This channel does not allow searching: 'ئەم کەناڵە ڕێ بە گەڕان نادات'
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: ''
-  Channel Tabs: ''
+  This channel does not exist: ئەم کەناڵە بوونی نییە
+  This channel does not allow searching: ئەم کەناڵە ڕێ بە گەڕان نادات
   Videos:
-    Videos: 'ڤیدیۆکان'
+    Videos: ڤیدیۆکان
     Sort Types:
-      Newest: 'نوێترین'
-      Oldest: 'کۆنترین'
-      Most Popular: ''
-    This channel does not currently have any videos: 'ئەم کەناڵە ئێستا هیچ ڤیدیۆیەکی نییە'
-  Shorts:
-    This channel does not currently have any shorts: ''
+      Newest: نوێترین
+      Oldest: کۆنترین
+    This channel does not currently have any videos: ئەم کەناڵە ئێستا هیچ ڤیدیۆیەکی نییە
   Live:
-    Live: 'ڕاستەوخۆ'
-    This channel does not currently have any live streams: ''
+    Live: ڕاستەوخۆ
   Playlists:
-    Playlists: 'پێڕستی لێدان'
-    This channel does not currently have any playlists: 'ئەم کەناڵە ئێستا هیچ پێڕستێکی لێدانی نییە'
+    Playlists: پێڕستی لێدان
+    This channel does not currently have any playlists: ئەم کەناڵە ئێستا هیچ پێڕستێکی لێدانی نییە
     Sort Types:
-      Last Video Added: 'دوایین ڤیدیۆ زیادکراوەکان'
-      Newest: 'نوێترین'
-      Oldest: 'کۆنترین'
+      Last Video Added: دوایین ڤیدیۆ زیادکراوەکان
+      Newest: نوێترین
+      Oldest: کۆنترین
   Podcasts:
-    Podcasts: 'پۆدکاستەکان'
-    This channel does not currently have any podcasts: 'ئەم کەناڵە ئێستا هیچ پۆدکاستێکی نییە'
-  Releases:
-    Releases: ''
-    This channel does not currently have any releases: ''
+    Podcasts: پۆدکاستەکان
+    This channel does not currently have any podcasts: ئەم کەناڵە ئێستا هیچ پۆدکاستێکی نییە
   About:
-    About: 'دەربارە'
-    Channel Description: 'پێناسی کەناڵ'
-    Tags:
-      Tags: ''
-      Search for: ''
-    Details: 'وردەکاری'
-    Joined: ''
-    Location: ''
-    Featured Channels: ''
+    About: دەربارە
+    Channel Description: پێناسی کەناڵ
+    Details: وردەکاری
   Posts:
-    This channel currently does not have any posts: ''
     votes: '{votes} دەنگ'
-    Reveal Answers: ''
-    Hide Answers: 'شاردنەوەی وەڵامەکان'
+    Hide Answers: شاردنەوەی وەڵامەکان
 Video:
-  Mark As Watched: 'وەکو تەمەشاکراو نیشانی بکە'
-  Remove From History: 'لە مێژوو لای ببە'
-  Video has been marked as watched: 'ڤیدیۆکە وەکو تەمەشاکراو نیشان کراوە'
-  Video has been removed from your history: 'ڤیدیۆکە لە مێژووەکەت لابرا'
-  Save Video: 'پاشەکەوتکردنی ڤیدیۆ'
-  Video has been saved: 'ڤیدیۆکە پاشەکەوت کرا'
-  Video has been removed from your saved list: 'ڤیدیۆکە لە لیستەی پاشەکەوت کراوەکان لابرا'
-  Open in YouTube: 'کردنەوە لە یوتیوب'
-  Copy YouTube Link: 'بەستەری یوتیوب لەبەر بگرەوە'
-  Open YouTube Embedded Player: ''
-  Copy YouTube Embedded Player Link: ''
-  Open in Invidious: ''
-  Copy Invidious Link: ''
-  Open Channel in YouTube: 'کردنەوەی کەناڵ لە یوتیوب'
-  Copy YouTube Channel Link: 'لەبەرگرتنەوەی بەستەری کەناڵی یوتیوب'
-  Open Channel in Invidious: ''
-  Copy Invidious Channel Link: ''
-  Views: 'بینراو'
-  Loop Playlist: ''
-  Shuffle Playlist: ''
-  Reverse Playlist: ''
-  Previous: ''
-  Next: ''
-  Watched: 'تەمەشاکراو'
-  Autoplay: 'خۆلێدان'
-  Starting soon, please refresh the page to check again: ''
-  # As in a Live Video
-  Premieres: ''
-  Upcoming: ''
-  Live: ''
-  Live Now: ''
-  Live Chat: ''
-  Enable Live Chat: ''
-  Live Chat is currently not supported in this build.: ''
-  Live chat is enabled. Chat messages will appear here once sent.: 'دەمەتەقێی ڕاستەوخۆ کارایە. کە پەیامەکان نێدران لێرە دەردەکەون.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': ''
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': ''
-  Show Super Chat Comment: ''
-  Scroll to Bottom: ''
-  Published:
-    In less than a minute: ''
-  Published on: 'بڵاوکرایەوە لە'
-  Streamed on: ''
-  Started streaming on: ''
-  Sponsor Block category:
-    sponsor: ''
-    intro: ''
-    outro: ''
-    self-promotion: ''
-    interaction: ''
-    music offtopic: ''
-    recap: ''
-    filler: ''
-  External Player:
-    OpenInTemplate: ''
-    video: 'ڤیدیۆ'
-    playlist: 'پێڕستی لێدان'
-    OpeningTemplate: ''
-    UnsupportedActionTemplate: ''
-    Unsupported Actions:
-      starting video at offset: ''
-      setting a playback rate: ''
-      opening playlists: ''
-      opening specific video in a playlist (falling back to opening the video): ''
-      reversing playlists: ''
-      shuffling playlists: ''
-      looping playlists: ''
-#& Videos
-  Unhide Channel: پیشاندانی کەناڵ
+  Mark As Watched: وەکو تەمەشاکراو نیشانی بکە
+  Remove From History: لە مێژوو لای ببە
+  Video has been marked as watched: ڤیدیۆکە وەکو تەمەشاکراو نیشان کراوە
+  Video has been removed from your history: ڤیدیۆکە لە مێژووەکەت لابرا
+  Save Video: پاشەکەوتکردنی ڤیدیۆ
+  Video has been saved: ڤیدیۆکە پاشەکەوت کرا
+  Video has been removed from your saved list: ڤیدیۆکە لە لیستەی پاشەکەوت کراوەکان لابرا
+  Open in YouTube: کردنەوە لە یوتیوب
+  Copy YouTube Link: بەستەری یوتیوب لەبەر بگرەوە
+  Open Channel in YouTube: کردنەوەی کەناڵ لە یوتیوب
+  Copy YouTube Channel Link: لەبەرگرتنەوەی بەستەری کەناڵی یوتیوب
   Hide Channel: شاردنەوەی کەناڵ
-#& Playlists
+  Unhide Channel: پیشاندانی کەناڵ
+  Views: بینراو
+  Watched: تەمەشاکراو
+  Autoplay: خۆلێدان
+  Live chat is enabled. Chat messages will appear here once sent.: دەمەتەقێی ڕاستەوخۆ کارایە. کە پەیامەکان نێدران لێرە دەردەکەون.
+  Published on: بڵاوکرایەوە لە
+  External Player:
+    video: ڤیدیۆ
+    playlist: پێڕستی لێدان
   Player:
-    You appear to be offline: وا دیارە دەرهێڵیت.
     Autoplay is off: خۆلێدان خامۆشە
     Autoplay is on: خۆلێدان هەڵکراوە
+    You appear to be offline: وا دیارە دەرهێڵیت.
+#& Playlists
 Playlist:
   #& About
-  Playlist: 'پێڕستی لێدان'
-  View Full Playlist: ''
-  Last Updated On: ''
-
-# On Video Watch Page
-#* Published
-#& Views
+  Playlist: پێڕستی لێدان
   Sort By:
     AuthorAscending: دانەر (ئ-ی)
     AuthorDescending: دانەر (ی-ئ)
-Change Format:
-  Change Media Formats: ''
-  Use Dash Formats: ''
-  Use Legacy Formats: ''
-  Use Audio Formats: ''
-  Dash formats are not available for this video: ''
-  Audio formats are not available for this video: ''
 Share:
-  Share Video: 'هاوبەشکردنی ڤیدیۆ'
-  Share Channel: 'هاوبەشکردنی کەناڵ'
-  Share Playlist: 'هاوبەشکردنی پێڕستی لێدان'
-  Include Timestamp: ''
-  Copy Link: 'لەبەرگرتنەوەی بەستەر'
-  Open Link: 'کردنەوەی بەستەر'
-  Copy Embed: ''
-  Open Embed: ''
-  # On Click
-  Invidious URL copied to clipboard: ''
-  Invidious Embed URL copied to clipboard: ''
-  Invidious Channel URL copied to clipboard: ''
-  YouTube URL copied to clipboard: ''
-  YouTube Embed URL copied to clipboard: ''
-  YouTube Channel URL copied to clipboard: ''
-Clipboard:
-  Copy failed: ''
-  Cannot access clipboard without a secure connection: ''
-
+  Share Video: هاوبەشکردنی ڤیدیۆ
+  Share Channel: هاوبەشکردنی کەناڵ
+  Share Playlist: هاوبەشکردنی پێڕستی لێدان
+  Copy Link: لەبەرگرتنەوەی بەستەر
+  Open Link: کردنەوەی بەستەر
 Chapters:
-  Chapters: 'بڕگەکان'
-
-Mini Player: 'لێدەری گچکە'
+  Chapters: بڕگەکان
+Mini Player: لێدەری گچکە
 Comments:
-  Comments: ''
-  Click to View Comments: ''
-  There are no more comments for this video: ''
-  Hide Comments: ''
-  Top comments: ''
-  Newest first: 'سەرەتا نوێترینەکان'
-  View {replyCount} replies: ''
-  # Context: View 10 Replies, View 1 Reply, View 1 Reply from Owner, View 2 Replies from Owner and others
-  Show More Replies: 'پیشاندانی وەڵامدانەوەی زۆرتر'
-  There are no comments available for this video: ''
-  Load More Comments: ''
-  Pinned by: ''
-  Member: 'ئەندام'
-  Subscribed: ''
-  Hearted: ''
-Up Next: ''
-
+  Newest first: سەرەتا نوێترینەکان
+  Show More Replies: پیشاندانی وەڵامدانەوەی زۆرتر
+  Member: ئەندام
 #Tooltips
 Tooltips:
-  General Settings:
-    Preferred API Backend: ''
-    Fallback to Non-Preferred Backend on Failure: ''
-    Thumbnail Preference: ''
-    Invidious Instance: ''
-    Region for Trending: ''
-    External Link Handling: |
-  Player Settings:
-    Proxy Videos Through Invidious: ''
-    Default Media Format: ''
-    Scroll Playback Rate Over Video Player: ''
-    Skip by Scrolling Over Video Player: ''
   External Player Settings:
-    External Player: ''
-    Custom External Player Executable: ''
-    Ignore Warnings: ''
-    Custom External Player Arguments: ''
     DefaultCustomArgumentsTemplate: "(بنەڕەت: '{defaultCustomArguments}')"
-  Distraction Free Settings:
-    Hide Channels: ''
-    Hide Subscriptions Live: ''
-  Subscription Settings:
-    Fetch Feeds from RSS: ''
-  Experimental Settings:
-    Replace HTTP Cache: ''
-  SponsorBlock Settings:
-    UseDeArrowTitles: ''
-
-# Toast Messages
-Local API Error (Click to copy): ''
-Invidious API Error (Click to copy): ''
-Falling back to Invidious API: ''
-Falling back to Local API: ''
-This video is unavailable because of missing formats. This can happen due to country unavailability.: ''
-Unknown YouTube url type, cannot be opened in app: ''
-Loop is now disabled: ''
-Loop is now enabled: ''
-Shuffle is now disabled: ''
-Shuffle is now enabled: ''
-The playlist has been reversed: ''
-Playing Next Video: 'لێدانی ڤیدیۆی دواتر'
-Playing Previous Video: 'لێدانی ڤیدیۆی پێشوو'
-Playing Next Video Interval: ''
-Canceled next video autoplay: ''
-
-Default Invidious instance has been set to {instance}: ''
-Default Invidious instance has been cleared: ''
-'The playlist has ended. Enable loop to continue playing': ''
-External link opening has been disabled in the general settings: ''
-Screenshot Success: ''
-Screenshot Error: ''
-
-Hashtag:
-  Hashtag: ''
-  This hashtag does not currently have any videos: ''
-Yes: 'بەڵێ'
-No: 'نەخێر'
-Ok: 'باشە'
-Go to page: بڕۆ بۆ {page}
-Search Listing:
-  Label:
-    4K: ٤ک
-    Subtitles: ژێرنووس
-    8K: ٨ک
-    360 Video: ٣٦٠°
-    New: نوێ
-    3D: ٣ ڕەهەندی
-    VR180: VR١٨٠
-Right-click or hold to see history: کرتەی ڕاست بکە یان ڕایگرە بۆ بینینی مێژوو
-Feed:
-  Refresh Feed: تازەکردنەوەی {subscriptionName}
-shortcutLabelSeparator: ｜
+Playing Next Video: لێدانی ڤیدیۆی دواتر
+Playing Previous Video: لێدانی ڤیدیۆی پێشوو
+Yes: Yes
+No: No
+Ok: باشە
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+shortcutJoinOperator: +
+shortcutLabelSeparator: '｜'
 KeyboardShortcutPrompt:
   Sections:
     App:
       General: 'کاربەرنامە: گشتیی'
-      Situational: 'کاربەرنامە: بارودۆخی'
+  Toggle Developer Tools: زامنی ئامرازەکانی گەشەپێدەر
   Last Chapter: دوا بڕگە
   Next Chapter: بڕگەی دواتر
-  Toggle Developer Tools: زامنی ئامرازەکانی گەشەپێدەر
-checkmark: ✓
-shortcutJoinOperator: +
