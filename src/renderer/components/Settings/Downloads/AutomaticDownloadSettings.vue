@@ -522,7 +522,10 @@ function displayNumber(value) {
 }
 
 .automaticDownloadsHint,
-.filterHint,
+.filterHint {
+  color: var(--tertiary-text-color);
+}
+
 .automaticDownloadsScroller {
   min-block-size: 0;
   flex: 1;
