@@ -2087,11 +2087,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video đã bị OpenTubeX ẩn vì tiêu đề chứa văn bản bị ẩn"
     Correct: "Đúng"
     Incorrect: "Sai"
+    Post Load Error: Không thể tải bài đăng.
   Shows:
     Shows: Chương trình
     This channel does not currently have any shows: Kênh này hiện không có chương trình nào
   Show refresh errors: "Hiển thị lỗi làm mới"
   Track removed videos: Theo dõi video đã bị gỡ
+  Tab Load Error: Không thể tải thẻ này.
 Video:
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
@@ -3508,3 +3510,5 @@ Emote Picker:
   No Emotes Found: Không tìm thấy biểu tượng cảm xúc
   Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
   Follower Emote: "{name}, dành cho người theo dõi"
+Hashtag:
+  Load Error: Không thể tải video của hashtag này.

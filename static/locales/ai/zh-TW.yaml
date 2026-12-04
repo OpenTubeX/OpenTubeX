@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX 已隱藏此影片，因為其標題包含隱藏文字"
     Correct: "正確"
     Incorrect: "錯誤"
+    Post Load Error: 無法載入這則貼文。
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
+  Tab Load Error: 無法載入此分頁。
 Video:
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
@@ -3493,3 +3495,5 @@ Emote Picker:
   No Emotes Found: 找不到表情符號
   Subscriber Emote: "{name}，{tier} 級訂閱者專用"
   Follower Emote: "{name}，追隨者專用"
+Hashtag:
+  Load Error: 無法載入此主題標籤的影片。

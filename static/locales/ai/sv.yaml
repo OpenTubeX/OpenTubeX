@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video dold av OpenTubeX eftersom titeln innehåller dold text"
     Correct: "Rätt"
     Incorrect: "Fel"
+    Post Load Error: Inlägget kunde inte läsas in.
   Show refresh errors: "Visa uppdateringsfel"
   Track removed videos: Spåra borttagna videor
+  Tab Load Error: Den här fliken kunde inte läsas in.
 Video:
   RegionRestricted: 'Den här videon är inte tillgänglig i ditt land.'
   RegionRestrictedAvailableIn: 'Den här videon är inte tillgänglig i ditt land. Den är bara tillgänglig i {countries}.'
@@ -3490,3 +3492,5 @@ Emote Picker:
   No Emotes Found: Inga emotes hittades
   Subscriber Emote: "{name}, för prenumeranter på nivå {tier}"
   Follower Emote: "{name}, för följare"
+Hashtag:
+  Load Error: Videorna med den här hashtaggen kunde inte läsas in.

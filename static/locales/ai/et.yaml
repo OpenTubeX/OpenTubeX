@@ -2012,8 +2012,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX peitis video, sest selle pealkiri sisaldab peidetud teksti"
     Correct: "Õige"
     Incorrect: "Vale"
+    Post Load Error: Postitust ei õnnestunud laadida.
   Show refresh errors: "Kuva värskendamise vead"
   Track removed videos: Jälgi eemaldatud videoid
+  Tab Load Error: Seda vahekaarti ei õnnestunud laadida.
 Video:
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'
@@ -3414,3 +3416,5 @@ Emote Picker:
   No Emotes Found: Emotikone ei leitud
   Subscriber Emote: "{name}, {tier}. taseme tellijatele"
   Follower Emote: "{name}, jälgijatele"
+Hashtag:
+  Load Error: Selle teemaviite videoid ei õnnestunud laadida.

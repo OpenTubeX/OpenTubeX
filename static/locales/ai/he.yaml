@@ -2123,11 +2123,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX הסתיר את הסרטון כי הכותרת שלו מכילה טקסט מוסתר"
     Correct: "נכון"
     Incorrect: "לא נכון"
+    Post Load Error: לא ניתן היה לטעון את הפוסט.
   Shows:
     Shows: תוכניות
     This channel does not currently have any shows: ערוץ זה אינו כולל כרגע תוכניות
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
+  Tab Load Error: לא ניתן היה לטעון את הכרטיסייה הזו.
 Video:
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
@@ -3554,3 +3556,5 @@ Emote Picker:
   No Emotes Found: לא נמצאו אימוטים
   Subscriber Emote: "{name}, למנויים בדרגה {tier}"
   Follower Emote: "{name}, לעוקבים"
+Hashtag:
+  Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.

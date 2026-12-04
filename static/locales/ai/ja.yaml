@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "タイトルに非表示のテキストが含まれているため、OpenTubeX が動画を非表示にしました"
     Correct: "正解"
     Incorrect: "不正解"
+    Post Load Error: 投稿を読み込めませんでした。
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
+  Tab Load Error: このタブを読み込めませんでした。
 Video:
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
@@ -3490,3 +3492,5 @@ Emote Picker:
   No Emotes Found: エモートが見つかりません
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
+Hashtag:
+  Load Error: このハッシュタグの動画を読み込めませんでした。

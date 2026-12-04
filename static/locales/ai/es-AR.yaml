@@ -2334,11 +2334,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video oculto por OpenTubeX porque su título contiene texto oculto"
     Correct: "Correcto"
     Incorrect: "Incorrecto"
+    Post Load Error: No se pudo cargar la publicación.
   Shows:
     Shows: Programas
     This channel does not currently have any shows: Este canal no tiene programas en este momento
   Show refresh errors: "Mostrar errores de actualización"
   Track removed videos: Registrar videos retirados
+  Tab Load Error: No se pudo cargar esta pestaña.
 Video:
   RegionRestricted: 'Este video no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este video no está disponible en tu país. Solo está disponible en: {countries}.'
@@ -3401,6 +3403,7 @@ Tag already exists: La etiqueta "{tagName}" ya existe
 Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Este hashtag no tiene actualmente ningún video
+  Load Error: No se pudieron cargar los videos de este hashtag.
 Moments Ago: hace unos instantes
 Ok: De acuerdo
 Yes, Delete: Sí, eliminar

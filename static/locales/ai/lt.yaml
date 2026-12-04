@@ -2405,6 +2405,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX paslėpė vaizdo įrašą, nes jo pavadinime yra paslėpto teksto"
     Correct: "Teisingai"
     Incorrect: "Neteisingai"
+    Post Load Error: Nepavyko įkelti įrašo.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Šiame kanale yra vaizdo įrašų, bet nė vieno nepavyko parodyti. Pabandykite įkelti daugiau"
   Shows:
@@ -2412,6 +2413,7 @@ Channel:
     This channel does not currently have any shows: Šiame kanale šiuo metu nėra laidų
   Show refresh errors: "Rodyti atnaujinimo klaidas"
   Track removed videos: Stebėti pašalintus vaizdo įrašus
+  Tab Load Error: Nepavyko įkelti šio skirtuko.
 Video:
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
@@ -3334,6 +3336,7 @@ Tag already exists: 'Žyma „{tagName}“ jau yra'
 Hashtag:
   Hashtag: Saitažodis
   This hashtag does not currently have any videos: Šiuo metu vaizdo įrašų su šiuo saitažodžiu nėra
+  Load Error: Nepavyko įkelti šios grotažymės vaizdo įrašų.
 Moments Ago: prieš kelias akimirkas
 Ok: Gerai
 Yes, Delete: Taip, ištrinti

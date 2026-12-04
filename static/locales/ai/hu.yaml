@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Az OpenTubeX elrejtette a videót, mert a címe rejtett szöveget tartalmaz"
     Correct: "Helyes"
     Incorrect: "Helytelen"
+    Post Load Error: A bejegyzést nem sikerült betölteni.
   Show refresh errors: "Frissítési hibák megjelenítése"
   Track removed videos: Eltávolított videók követése
+  Tab Load Error: Ezt a lapot nem sikerült betölteni.
 Video:
   RegionRestricted: 'Ez a videó nem érhető el az országodban.'
   RegionRestrictedAvailableIn: 'Ez a videó nem érhető el az országodban. Csak a következő országokban érhető el: {countries}.'
@@ -3491,3 +3493,5 @@ Emote Picker:
   No Emotes Found: Nem található emote
   Subscriber Emote: "{name}, {tier}. szintű feliratkozóknak"
   Follower Emote: "{name}, követőknek"
+Hashtag:
+  Load Error: A hashtag videóit nem sikerült betölteni.

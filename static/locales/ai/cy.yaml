@@ -2096,11 +2096,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Fideo wedi'i guddio gan OpenTubeX oherwydd bod ei deitl yn cynnwys testun cudd"
     Correct: "Cywir"
     Incorrect: "Anghywir"
+    Post Load Error: Nid oedd modd llwytho’r postiad.
   Shows:
     Shows: Sioeau
     This channel does not currently have any shows: Nid oes gan y sianel hon unrhyw sioeau ar hyn o bryd
   Show refresh errors: "Dangos gwallau adnewyddu"
   Track removed videos: Tracio fideos wedi'u tynnu
+  Tab Load Error: Nid oedd modd llwytho’r tab hwn.
 Video:
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
@@ -3529,3 +3531,5 @@ Emote Picker:
   No Emotes Found: Heb ddod o hyd i emotes
   Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
   Follower Emote: "{name}, ar gyfer dilynwyr"
+Hashtag:
+  Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.

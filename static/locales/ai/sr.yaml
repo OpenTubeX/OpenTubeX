@@ -2142,11 +2142,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX је сакрио видео јер његов наслов садржи скривени текст"
     Correct: "Тачно"
     Incorrect: "Нетачно"
+    Post Load Error: Објава није могла да се учита.
   Shows:
     Shows: Емисије
     This channel does not currently have any shows: Овај канал тренутно нема ниједну емисију
   Show refresh errors: "Прикажи грешке при освежавању"
   Track removed videos: Прати уклоњене видео-снимке
+  Tab Load Error: Ова картица није могла да се учита.
 Video:
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
@@ -3579,3 +3581,5 @@ Emote Picker:
   No Emotes Found: Нема пронађених емотикона
   Subscriber Emote: "{name}, за претплатнике нивоа {tier}"
   Follower Emote: "{name}, за пратиоце"
+Hashtag:
+  Load Error: Видео-снимци са овим хештегом нису могли да се учитају.

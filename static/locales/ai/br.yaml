@@ -2083,8 +2083,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video kuzhet gant OpenTubeX peogwir e titl a endalc'h testenn guzhet"
     Correct: "Reizh"
     Incorrect: "Direizh"
+    Post Load Error: N’eus ket bet gallet kargañ an embann.
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
+  Tab Load Error: N’eus ket bet gallet kargañ an ivinell-mañ.
 Video:
   RegionRestricted: 'N''eo ket hegerz ar video-mañ en ho pro.'
   RegionRestrictedAvailableIn: 'N''eo ket hegerz ar video-mañ en ho pro. Hegerz eo hepken e: {countries}.'
@@ -3501,3 +3503,5 @@ Emote Picker:
   No Emotes Found: N'eus bet kavet emoji ebet
   Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
   Follower Emote: "{name}, evit an heulierien"
+Hashtag:
+  Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.

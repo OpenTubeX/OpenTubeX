@@ -2087,8 +2087,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX faldi myndskeiðið því titill þess inniheldur falinn texta"
     Correct: "Rétt"
     Incorrect: "Rangt"
+    Post Load Error: Ekki tókst að hlaða inn færslunni.
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
+  Tab Load Error: Ekki tókst að hlaða inn þessum flipa.
 Video:
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
@@ -3506,3 +3508,5 @@ Emote Picker:
   No Emotes Found: Engar tjáknmyndir fundust
   Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
   Follower Emote: "{name}, fyrir fylgjendur"
+Hashtag:
+  Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.

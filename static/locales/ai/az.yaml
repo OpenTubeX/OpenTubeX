@@ -2084,8 +2084,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Başlığında gizlədilmiş mətn olduğu üçün video OpenTubeX tərəfindən gizlədildi"
     Correct: "Düzgün"
     Incorrect: "Səhv"
+    Post Load Error: Paylaşım yüklənə bilmədi.
   Show refresh errors: "Yeniləmə xətalarını göstər"
   Track removed videos: Silinmiş videoları izlə
+  Tab Load Error: Bu tab yüklənə bilmədi.
 Video:
   RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
   RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'
@@ -3500,3 +3502,5 @@ Emote Picker:
   No Emotes Found: Emout tapılmadı
   Subscriber Emote: "{name}, {tier}-ci səviyyə abunəçiləri üçün"
   Follower Emote: "{name}, izləyicilər üçün"
+Hashtag:
+  Load Error: Bu heşteqin videoları yüklənə bilmədi.

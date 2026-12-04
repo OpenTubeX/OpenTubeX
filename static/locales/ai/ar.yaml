@@ -2119,11 +2119,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "أخفى OpenTubeX الفيديو لأن عنوانه يحتوي على نص مخفي"
     Correct: "صحيح"
     Incorrect: "خطأ"
+    Post Load Error: تعذّر تحميل المنشور.
   Shows:
     Shows: العروض
     This channel does not currently have any shows: هذه القناة لا تحتوي حاليًا على أي عروض
   Show refresh errors: "إظهار أخطاء التحديث"
   Track removed videos: تتبّع الفيديوهات المُزالة
+  Tab Load Error: تعذّر تحميل علامة التبويب هذه.
 Video:
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
@@ -3553,3 +3555,5 @@ Emote Picker:
   No Emotes Found: لم يُعثر على رموز تعبيرية
   Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
   Follower Emote: "{name}، للمتابعين"
+Hashtag:
+  Load Error: تعذّر تحميل فيديوهات هذا الوسم.

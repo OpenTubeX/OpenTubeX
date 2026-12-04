@@ -2119,11 +2119,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Vídeo oculto por OpenTubeX porque o seu título contén texto oculto"
     Correct: "Correcto"
     Incorrect: "Incorrecto"
+    Post Load Error: Non se puido cargar a publicación.
   Shows:
     Shows: Programas
     This channel does not currently have any shows: Esta canle non ten programas actualmente
   Show refresh errors: "Mostrar os erros de actualización"
   Track removed videos: Rexistrar vídeos retirados
+  Tab Load Error: Non se puido cargar esta lapela.
 Video:
   RegionRestricted: 'Este vídeo non está dispoñible no teu país.'
   RegionRestrictedAvailableIn: 'Este vídeo non está dispoñible no teu país. Só está dispoñible en: {countries}.'
@@ -3555,3 +3557,5 @@ Emote Picker:
   No Emotes Found: Non se atoparon emotes
   Subscriber Emote: "{name}, para subscritores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
+Hashtag:
+  Load Error: Non se puideron cargar os vídeos deste cancelo.

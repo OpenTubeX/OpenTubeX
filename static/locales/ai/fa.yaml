@@ -2154,11 +2154,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "ویدیو توسط OpenTubeX پنهان شد، زیرا عنوان آن شامل متن پنهان‌شده است"
     Correct: "درست"
     Incorrect: "نادرست"
+    Post Load Error: پست بارگیری نشد.
   Shows:
     Shows: برنامه‌ها
     This channel does not currently have any shows: این کانال در حال حاضر هیچ برنامه‌ای ندارد
   Show refresh errors: "نمایش خطاهای به‌روزرسانی"
   Track removed videos: ردیابی ویدیوهای برداشته‌شده
+  Tab Load Error: این زبانه بارگیری نشد.
 Video:
   RegionRestricted: 'این ویدیو در کشور شما در دسترس نیست.'
   RegionRestrictedAvailableIn: 'این ویدیو در کشور شما در دسترس نیست. فقط در این کشورها در دسترس است: {countries}.'
@@ -3588,3 +3590,5 @@ Emote Picker:
   No Emotes Found: شکلکی پیدا نشد
   Subscriber Emote: "{name}، برای مشترکان سطح {tier}"
   Follower Emote: "{name}، برای دنبال‌کنندگان"
+Hashtag:
+  Load Error: ویدیوهای این هشتگ بارگیری نشدند.

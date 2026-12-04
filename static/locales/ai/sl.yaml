@@ -2444,6 +2444,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX je skril videoposnetek, ker njegov naslov vsebuje skrito besedilo"
     Correct: "Pravilno"
     Incorrect: "Napačno"
+    Post Load Error: Objave ni bilo mogoče naložiti.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Ta kanal ima videoposnetke, vendar nobenega ni bilo mogoče prikazati. Poskusite naložiti več"
   Shows:
@@ -2451,6 +2452,7 @@ Channel:
     This channel does not currently have any shows: Ta kanal trenutno nima oddaj
   Show refresh errors: "Prikaži napake osveževanja"
   Track removed videos: Sledi odstranjenim videoposnetkom
+  Tab Load Error: Tega zavihka ni bilo mogoče naložiti.
 Video:
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
@@ -3423,6 +3425,7 @@ Tag already exists: Oznaka »{tagName}« že obstaja
 Hashtag:
   Hashtag: Ključnik
   This hashtag does not currently have any videos: Ta ključnik trenutno nima videoposnetkov
+  Load Error: Videoposnetkov s to oznako ni bilo mogoče naložiti.
 Moments Ago: pred nekaj trenutki
 Ok: V redu
 Yes, Delete: Da, izbriši

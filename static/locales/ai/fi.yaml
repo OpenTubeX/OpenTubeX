@@ -2084,11 +2084,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX piilotti videon, koska sen otsikko sisältää piilotettua tekstiä"
     Correct: "Oikein"
     Incorrect: "Väärin"
+    Post Load Error: Julkaisua ei voitu ladata.
   Shows:
     Shows: Ohjelmat
     This channel does not currently have any shows: Tällä kanavalla ei ole tällä hetkellä ohjelmia
   Show refresh errors: "Näytä päivitysvirheet"
   Track removed videos: Seuraa kadonneita videoita
+  Tab Load Error: Tätä välilehteä ei voitu ladata.
 Video:
   RegionRestricted: 'Tämä video ei ole saatavilla maassasi.'
   RegionRestrictedAvailableIn: 'Tämä video ei ole saatavilla maassasi. Se on saatavilla vain seuraavissa maissa: {countries}.'
@@ -3499,3 +3501,5 @@ Emote Picker:
   No Emotes Found: Hymiöitä ei löytynyt
   Subscriber Emote: "{name}, tason {tier} tilaajille"
   Follower Emote: "{name}, seuraajille"
+Hashtag:
+  Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
