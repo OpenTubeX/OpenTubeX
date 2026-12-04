@@ -3,10 +3,10 @@
     :title="t('Settings.YouTube Account Settings.YouTube Account Settings')"
     :icon="['fas', 'circle-user']"
   >
-    <p class="accountWarning settingsNotice">
+    <p class="settingsNotice">
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
-        class="accountWarningIcon"
+        class="settingsNoticeIcon"
         aria-hidden="true"
       />
       <span>{{ t('Settings.YouTube Account Settings.Unofficial App Warning') }}</span>
