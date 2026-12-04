@@ -1,0 +1,10 @@
+{
+  "addButton": {
+    "message": "Añadir",
+    "description": "Button that adds the entered server address."
+  },
+  "removeButton": {
+    "message": "Eliminar",
+    "description": "Button next to an added server address that removes it."
+  }
+}
