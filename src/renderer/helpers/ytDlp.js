@@ -346,6 +346,16 @@ export async function passMobileRumbleChallenge(url) {
   await native.passRumbleChallenge({ url })
 }
 
+/**
+ * Serves HTTPS media from the app's native media scheme on iOS, with the
+ * given request headers, for media elements that cannot load it directly.
+ * @param {{ url: string, http_headers?: Record<string, string> }[]} formats
+ * @returns {Promise<string[]>} the local URL of each format
+ */
+export async function registerIOSMedia(formats) {
+  return (await native.registerMedia({ formats })).urls
+}
+
 export function initializeCapacitorYtDlp() {
   if (!native || isLiteBuild) return () => {}
   return store.watch(() => JSON.stringify(configuration()), value => {

@@ -2249,7 +2249,8 @@ import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
-import { createIOSMediaTransport } from '../../helpers/player/iosMediaTransport'
+import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
+import { registerIOSMedia } from '../../helpers/ytDlp'
 import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
@@ -10866,9 +10867,28 @@ let legacyFormatSelection = Promise.resolve()
  * Loading a new legacy source pauses the media element, and its autoplay
  * attribute then starts it again. Keep the state from before the first
  * pending user selection, as a newer one finds the element paused.
- * @type {{ wasPaused: boolean, autoplay: boolean, trackPlayback: () => void } | null}
+ * @type {{ wasPaused: boolean, autoplay: boolean, autoplayDisabled?: boolean, trackPlayback: () => void } | null}
  */
 let selectionPlaybackState = null
+
+/** @returns {NonNullable<typeof selectionPlaybackState>} the released state */
+function releaseSelectionPlaybackState() {
+  const state = /** @type {NonNullable<typeof selectionPlaybackState>} */ (selectionPlaybackState)
+  selectionPlaybackState = null
+  video.value?.removeEventListener('play', state.trackPlayback)
+  video.value?.removeEventListener('pause', state.trackPlayback)
+  return state
+}
+
+/**
+ * A format switch restores the playback state itself, so only undo what the
+ * selections changed. A pause, also one requested meanwhile, keeps autoplay off.
+ */
+function releaseReplacedSelection() {
+  if (selectionPlaybackState === null) return
+  const { wasPaused, autoplay, autoplayDisabled } = releaseSelectionPlaybackState()
+  if (autoplayDisabled && !wasPaused && video.value) video.value.autoplay = autoplay
+}
 
 function registerLegacyQualitySelection() {
   let selectionGeneration = 0
@@ -10880,6 +10900,8 @@ function registerLegacyQualitySelection() {
   /** @param {CustomEvent} event */
   async function selectLegacyFormat(event) {
     const currentSelectionGeneration = ++selectionGeneration
+    // A format or source switch while this selection waits replaces it
+    const currentFormatSwitchGeneration = formatSwitchGeneration
     const {
       format,
       playbackPosition,
@@ -10923,8 +10945,15 @@ function registerLegacyQualitySelection() {
     let loaded = false
     try {
       const isAvailable = await waitForYtDlpFormatAvailability(format)
+      // The media element loads progressive streams without the request filter
+      const url = avoidUnreachableGoogleVideoHost(format.url)
+      const mediaElementUrl = process.env.IS_IOS && isAvailable ? await getIOSMediaElementUrl(url, registerIOSMedia) : url
 
       if (currentSelectionGeneration !== selectionGeneration) {
+        return
+      }
+      if (currentFormatSwitchGeneration !== formatSwitchGeneration) {
+        releaseReplacedSelection()
         return
       }
 
@@ -10934,23 +10963,26 @@ function registerLegacyQualitySelection() {
 
       if (selectionPlaybackState?.wasPaused) {
         mediaElement.autoplay = false
+        selectionPlaybackState.autoplayDisabled = true
       }
 
-      // The media element loads progressive streams without the request filter
-      await loadPlaybackSource(avoidUnreachableGoogleVideoHost(format.url), playbackPosition, format.mimeType)
+      await loadPlaybackSource(mediaElementUrl, playbackPosition, format.mimeType)
       loaded = true
     } catch (error) {
-      handleError(error, 'setLegacyFormat', event.detail)
+      if (currentSelectionGeneration === selectionGeneration && currentFormatSwitchGeneration === formatSwitchGeneration) {
+        handleError(error, 'setLegacyFormat', event.detail)
+      }
     }
 
     if (currentSelectionGeneration !== selectionGeneration || selectionPlaybackState === null) {
       return
     }
+    if (currentFormatSwitchGeneration !== formatSwitchGeneration) {
+      releaseReplacedSelection()
+      return
+    }
 
-    const { wasPaused, autoplay, trackPlayback } = selectionPlaybackState
-    selectionPlaybackState = null
-    mediaElement.removeEventListener('play', trackPlayback)
-    mediaElement.removeEventListener('pause', trackPlayback)
+    const { wasPaused, autoplay } = releaseSelectionPlaybackState()
 
     if (loaded) {
       // Pausing also keeps the restored autoplay attribute from starting the new source.

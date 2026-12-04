@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createIOSMediaTransport } from '../../src/renderer/helpers/player/iosMediaTransport.js'
+import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../src/renderer/helpers/player/iosMediaTransport.js'
 
 function fixture(overrides = {}) {
   const prepared = []; const aborted = []; const fetched = []
@@ -110,4 +110,20 @@ test('failed native requests report the stream URL instead of the local one', as
   const stream = 'https://rr1.googlevideo.com/videoplayback?itag=247&c=VISIONOS'
   await assert.rejects(failing(stream, get, 0).promise, error)
   assert.equal(error.data[0], stream)
+})
+
+test('legacy googlevideo streams play from the native media scheme, other sources stay direct', async () => {
+  const registered = []
+  const registerMedia = async formats => {
+    registered.push(...formats)
+    return formats.map((_, index) => `capacitor://localhost/_opentubex_media/media-${index}`)
+  }
+  const stream = 'https://rr1.googlevideo.com/videoplayback?itag=18&c=VISIONOS'
+  assert.equal(await getIOSMediaElementUrl(stream, registerMedia), 'capacitor://localhost/_opentubex_media/media-0')
+  assert.equal(registered[0].url, stream)
+  assert.match(registered[0].http_headers['User-Agent'], /Mozilla/)
+
+  const proxied = 'https://invidious.example/latest_version?id=abc&itag=18&local=true'
+  assert.equal(await getIOSMediaElementUrl(proxied, registerMedia), proxied)
+  assert.equal(registered.length, 1)
 })
