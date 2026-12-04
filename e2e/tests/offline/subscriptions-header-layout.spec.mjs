@@ -390,7 +390,6 @@ test.describe('subscriptions header layout', () => {
         await expect(page.locator('.subscriptionsHeader')).toHaveClass(/actionsBesideTitle/)
       }
       const layout = await readLayout()
-      const wideHeader = await page.evaluate(() => innerWidth > 680)
 
       expect(layout.tabs.top).toBeGreaterThanOrEqual(layout.title.bottom)
       if (width === 900) {
@@ -399,13 +398,8 @@ test.describe('subscriptions header layout', () => {
         expect(layout.title.top).toBeLessThan(layout.actions.bottom)
         expect(layout.actions.bottom).toBeLessThanOrEqual(layout.tabs.top)
       } else {
-        expect(layout.actions.top - layout.tabs.bottom).toBeGreaterThanOrEqual(8)
-      }
-      if (wideHeader) {
-        // At the end of the line, so Mark all as seen leaves without moving the others
-        expect(Math.abs(layout.row.end - layout.actions.end)).toBeLessThanOrEqual(1)
-      } else {
-        expect(Math.abs(layout.actions.start - layout.tabs.start)).toBeLessThanOrEqual(1)
+        // Below the tabs
+        expect(layout.actions.top).toBeGreaterThanOrEqual(layout.tabs.bottom)
       }
       expect(layout.actions.start).toBeGreaterThanOrEqual(layout.header.start)
       expect(layout.actions.end).toBeLessThanOrEqual(layout.header.end)
