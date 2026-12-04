@@ -1,378 +1,316 @@
 # Put the name of your locale in the same language
-Locale Name: العربية
+Locale Name: 'العربية'
+
 # Webkit Menu Bar
-File: ملف
-New Window: نافذة جديدة
-Preferences: التفضيلات
-Quit: خروج
-Edit: تحرير
-Undo: تراجع
-Redo: إعادة
-Cut: قص
-Copy: نسخ
-Paste: لصق
-Delete: حذف
-Select all: حدد الكل
-Toggle Developer Tools: إظهار/إخفاء أدوات المطوّر
-Actual size: الحجم الأصلي
-Zoom in: تكبير
-Zoom out: تصغير
-Toggle fullscreen: تفعيل وضع الشاشة الكاملة
-Window: نافذة
-Minimize: تصغير
-Close: إغلاق
-Compact side navigation: قائمة جانبية مُختصرة
-Expand side navigation: عرض تفاصيل القائمة
-Back: رجوع
-Forward: إلى الأمام
-Right-click or hold to see history: انقر زر الفارة الأيمن أو اضغط مطولا لعرض السجل
-Open New Window: افتح نافذة جديدة
-Go to page: إذهب إلى {page}
-Close Banner: إغلاق الشعار
-Download From Site: تنزيل من الموقع
-Are you sure you want to open this link?: هل أنت متأكد أنك تريد فتح هذا الرابط؟
+File: 'ملف'
+Quit: 'خروج'
+Edit: 'تحرير'
+Undo: 'تراجع'
+Redo: 'إعادة'
+Cut: 'قص'
+Copy: 'نسخ'
+Paste: 'لصق'
+Delete: 'حذف'
+Select all: 'حدد الكل'
+Toggle Developer Tools: 'إظهار/إخفاء أدوات المطوّر'
+Actual size: 'الحجم الأصلي'
+Zoom in: 'تكبير'
+Zoom out: 'تصغير'
+Toggle fullscreen: 'تفعيل وضع الشاشة الكاملة'
+Window: 'نافذة'
+Minimize: 'تصغير'
+Close: 'إغلاق'
+Back: 'رجوع'
+Forward: 'إلى الأمام'
+
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: الفيديوهات
+  Videos: 'الفيديوهات'
   Shorts: القصيرة
   Live: البث المباشر
   Posts: المنشورات
   Sort By: ترتيب حسب
+
+# Search Bar
   Counts:
     Video Count: 1 فيديو | {count} مقاطع فيديو
     Channel Count: 1 قناة | {count} قنوات
     Subscriber Count: 1 مشترك | {count} مشتركين
     View Count: 1 مشاهدة | {count} مشاهدات
+    Watching Count: 1 مشاهد | {count} مشاهدون
     Like Count: إعجاب واحد |{count} إعجابات
     Comment Count: تعليق واحد | {count} تعليقًا
-    Watching Count: 1 مشاهد | {count} مشاهدون
-# Search Bar
-Search / Go to URL: ابحث / اذهب إلى رابط
-Search Bar:
-  Clear Input: مسح المدخلات
-  Remove: إزالة
-Search character limit: تجاوز استعلام البحث حد الأحرف {searchCharacterLimit}
-Search Listing:
-  Label:
-    4K: 4K
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    Subtitles: التسميات التوضيحية
-    New: جديد
-    3D: ثلاثي الابعاد
-    # Aria labels
-    Closed Captions: التعاليق مغلقة
-# In Filter Button
+Search / Go to URL: 'ابحث / اذهب إلى رابط'
+  # In Filter Button
 Search Filters:
-  Search Filters: فلاتر البحث
+  Search Filters: 'فلاتر البحث'
   Prioritize:
+    Most Relevant: 'الأكثر صلة'
     Prioritize: رتب حسب الأهمية
-    Most Relevant: الأكثر صلة
     Popularity: الشهرة
   Time:
-    Time: الوقت
-    Any Time: أي وقت
-    Today: اليوم
-    This Week: هذا الأسبوع
-    This Month: هذا الشهر
-    This Year: هذه السنة
+    Time: 'الوقت'
+    Any Time: 'أي وقت'
+    Today: 'اليوم'
+    This Week: 'هذا الأسبوع'
+    This Month: 'هذا الشهر'
+    This Year: 'هذه السنة'
   Type:
-    Type: النوع
-    All Types: كل الأنواع
-    Videos: الفيديوهات
-    Channels: قنوات
+    Type: 'النوع'
+    All Types: 'كل الأنواع'
+    Videos: 'الفيديوهات'
+    Channels: 'قنوات'
+    #& Playlists
     Movies: الأفلام
-  #& Playlists
   Duration:
-    Duration: المدة
-    All Durations: كل الآوقات
+    Duration: 'المدة'
+    All Durations: 'كل الآوقات'
     '< 3 minutes': أقل من 3 دقائق
     '3 - 20 minutes': 3 - 20 دقيقة
-    '> 20 minutes': 'أكثر من 20 دقيقة'
+    '> 20 minutes': أكثر من 20 دقيقة
+  Search Results: 'نتائج البحث'
+  Fetching results. Please wait: 'جاري إحضار النتائج. الرجاء الانتظار'
+  Fetch more results: 'إحضار المزيد من النتائج'
+# Sidebar
+  There are no more results for this search: لا توجد نتائج أخرى لهذا البحث
   Features:
     Features: المميزات
     HD: عالِ الدقة
     Subtitles: التسميات التوضيحية
+    4K: 4K
+    HDR: المستوى الديناميكي العالي
     Creative Commons: المشاع الإبداعي
     3D: ثلاثي الابعاد
     Live: مباشر
-    4K: 4K
     360 Video: فيديو ٣٦٠
     Location: الموقع
-    HDR: المستوى الديناميكي العالي
     VR180: VR180
-  # On Search Page
-  Search Results: نتائج البحث
-  Fetching results. Please wait: جاري إحضار النتائج. الرجاء الانتظار
-  Fetch more results: إحضار المزيد من النتائج
-  There are no more results for this search: لا توجد نتائج أخرى لهذا البحث
   Clear Filters: مسح المرشحات
 Subscriptions:
-  # On Subscriptions Page
-  Subscriptions: الاشتراكات
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': لدى هذا الملف الشخصي عدد كبير من الاشتراكات. يتم فرض وضع RSS لتجنب تقييد الوصول للاشتراكات
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': قائمة اشتراكك فارغة حاليًا. إذا كنت ترغب في استيراد اشتراكاتك، فيمكنك الانتقال إلى إعدادات البيانات وتحديد استيراد الاشتراكات أو يمكنك البحث عن قناة والاشتراك فيها.
+    # On Subscriptions Page
+  Subscriptions: 'الاشتراكات'
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'قائمة اشتراكك فارغة حاليًا. إذا كنت ترغب في استيراد اشتراكاتك، فيمكنك الانتقال إلى إعدادات البيانات وتحديد استيراد الاشتراكات أو يمكنك البحث عن قناة والاشتراك فيها.'
+  Load More Videos: حمّل المزيد من الفيديوهات
+  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: لدى هذا الملف الشخصي عدد كبير من الاشتراكات. يتم فرض وضع RSS لتجنب تقييد الوصول للاشتراكات
+  Error Channels: القنوات التي بها أخطاء
   Disabled Automatic Fetching: لقد قمت بتعطيل الجلب التلقائي للاشتراك. قم بتحديث الاشتراكات لرؤيتها هنا.
   Empty Channels: لا تحتوي قنواتك التي اشتركت فيها حاليا على أي مقاطع فيديو.
-  Empty Posts: القنوات التي اشتركت بها حاليا لا تحتوي على أي مشاركات.
-  Load More Videos: حمّل المزيد من الفيديوهات
-  Load More Posts: تحميل المزيد من المشاركات
+  All Subscription Tabs Hidden: جميع علامات تبويب الاشتراك مخفية. لمشاهدة المحتوى هنا ، يرجى إظهار بعض علامات التبويب في قسم "{subsection}" في "{settingsSection}".
   Subscriptions Tabs: تبويب الاشتراكات
-  All Subscription Tabs Hidden: 'جميع علامات تبويب الاشتراك مخفية. لمشاهدة المحتوى هنا ، يرجى إظهار بعض علامات التبويب في قسم "{subsection}" في "{settingsSection}".'
-More: المزيد
-Channels:
-  Channels: القنوات
-  Title: قائمة القنوات
-  Search bar placeholder: البحث في القنوات
-  Count: 'تم العثور على قناة (قنوات) {number}.'
-  Empty: قائمة قنواتك فارغة حاليا.
-  Unsubscribe Prompt: هل أنت متأكد من أنك تريد إلغاء الاشتراك من "{channelName}"؟
+  Load More Posts: تحميل المزيد من المشاركات
+  Empty Posts: القنوات التي اشتركت بها حاليا لا تحتوي على أي مشاركات.
 Trending:
-  Trending: المحتوى الرائج
+  Trending: 'المحتوى الرائج'
+  Trending Tabs: علامات التبويب الشائعة
   Gaming: الالعاب
   Sports: رياضة
-  Trending Tabs: علامات التبويب الشائعة
-Most Popular: الأكثر شعبية
-Feed:
-  Feed Last Updated: 'آخر تحديث لخلاصة {feedName}: {date}'
-  Refresh Feed: تحديث {subscriptionName}
-Playlists: قوائم التشغيل
+Most Popular: 'الأكثر شعبية'
+Playlists: 'قوائم التشغيل'
 User Playlists:
-  Your Playlists: قوائم التشغيل الخاصة بك
-  You have no playlists. Click on the create new playlist button to create a new one.: ليس لديك قوائم تشغيل. انقر على زر إنشاء قائمة تشغيل جديدة لإنشاء قائمة تشغيل جديدة.
-  Empty Search Message: لا توجد مقاطع فيديو في قائمة التشغيل هذه تتطابق مع بحثك
+  Your Playlists: 'قوائم التشغيل الخاصة بك'
   Search bar placeholder: بحث عن قوائم التشغيل
-  Playlists with Matching Videos: قوائم التشغيل مع مقاطع الفيديو المطابقة
+  Empty Search Message: لا توجد مقاطع فيديو في قائمة التشغيل هذه تتطابق مع بحثك
   This playlist currently has no videos.: لا تحتوي قائمة التشغيل هذه حاليًا على مقاطع فيديو.
   Create New Playlist: إنشاء قائمة تشغيل جديدة
   Add to Playlist: أضف إلى قائمة التشغيل
-  Add to Favorites: إضافة إلى {playlistName}
-  Remove from Favorites: إزالة من {playlistName}
   Move Video Up: نقل الفيديو لأعلى
   Move Video Down: نقل الفيديو إلى الأسفل
   Remove from Playlist: إزالة من قائمة التشغيل
   Playlist Name: اسم قائمة التشغيل
   Playlist Description: وصف قائمة التشغيل
   Save Changes: حفظ التغييرات
-  Cancel: إلغاء
   Edit Playlist Info: تعديل معلومات قائمة التشغيل
   Copy Playlist: نسخ قائمة التشغيل
-  Remove Duplicate Videos: إزالة مقاطع الفيديو المكررة
-  Remove Watched Videos: إزالة مقاطع الفيديو التي تمت مشاهدتها
-  Enable Quick Bookmark With This Playlist: تمكين الإشارة المرجعية السريعة مع قائمة التشغيل هذه
-  Quick Bookmark Enabled: تم تمكين الإشارة المرجعية السريعة
-  Export Playlist: تصدير قائمة التشغيل هذه
-  Export list of URLs: تصدير قائمة عناوين
-  The playlist has been successfully exported: تم تصدير قائمة التشغيل بنجاح
-  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": هل أنت متأكد أنك تريد إزالة مقطع فيديو مكرر واحد من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها. | هل أنت متأكد أنك تريد إزالة {playlistItemCount} من مقاطع الفيديو المكررة من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها.
-  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": هل أنت متأكد أنك تريد إزالة مقطع فيديو واحد تمت مشاهدته من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها. | هل أنت متأكد أنك تريد إزالة {playlistItemCount} من مقاطع الفيديو التي تمت مشاهدتها من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها.
+  Cancel: إلغاء
   Delete Playlist: حذف قائمة التشغيل
-  Cannot delete the quick bookmark target playlist.: لا يمكن حذف قائمة التشغيل المستهدفة للإشارات المرجعية السريعة.
-  Are you sure you want to delete this playlist? This cannot be undone: هل أنت متأكد أنك تريد حذف قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنه.
-  TotalTimePlaylist: "الوقت الإجمالي: {duration}"
   Sort By:
-    NameAscending: 'أ-ي'
-    NameDescending: 'ي-أ'
-    LatestCreatedFirst: 'تاريخ الإنشاء (Newest)'
-    EarliestCreatedFirst: 'تاريخ الإنشاء (Oldest)'
-    LatestUpdatedFirst: 'تاريخ التحديث (Newest)'
-    EarliestUpdatedFirst: 'تاريخ التحديث (Oldest)'
-    LatestPlayedFirst: 'تاريخ المشاهدة (Newest)'
-    EarliestPlayedFirst: 'تاريخ المشاهدة (Oldest)'
+    LatestCreatedFirst: تاريخ الإنشاء (Newest)
+    LatestUpdatedFirst: تاريخ التحديث (Newest)
+    NameAscending: أ-ي
+    NameDescending: ي-أ
+    EarliestCreatedFirst: تاريخ الإنشاء (Oldest)
+    EarliestUpdatedFirst: تاريخ التحديث (Oldest)
+    LatestPlayedFirst: تاريخ المشاهدة (Newest)
+    EarliestPlayedFirst: تاريخ المشاهدة (Oldest)
   SinglePlaylistView:
-    Search for Videos: '‬البحث عن مقاطع الفيديو'
     Toast:
-      This video cannot be moved up.: '‬لا يمكن نقل هذا الفيديو لأعلى.'
-      This video cannot be moved down.: لا يمكن نقل هذا الفيديو إلى الأسفل.
+      This video cannot be moved up.: ‬لا يمكن نقل هذا الفيديو لأعلى.
       Video has been removed: تمت إزالة الفيديو
-      Video has been removed. Click here to undo.: تمت حذف الفيديو. انقر هنا للتراجع.
-      There was a problem with removing this video: حدثت مشكلة أثناء إزالة هذا الفيديو
-      This playlist is already being used for quick bookmark.: يتم استخدام قائمة التشغيل هذه بالفعل لوضع إشارة مرجعية سريعة.
-      This playlist is now used for quick bookmark: يتم الآن استخدام قائمة التشغيل هذه للإشارة المرجعية السريعة
-      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": يتم الآن استخدام قائمة التشغيل هذه للإشارة المرجعية السريعة بدلاً من {oldPlaylistName}. انقر هنا للتراجع
-      "Reverted to use {oldPlaylistName} for quick bookmark": تمت العودة لاستخدام {oldPlaylistName} للإشارة المرجعية السريعة
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: لم يتم تحميل بعض مقاطع الفيديو في قائمة التشغيل بعد. انقر هنا للنسخ على أي حال.
       Playlist name cannot be empty. Please input a name.: لا يمكن أن يكون اسم قائمة التشغيل فارغًا. الرجاء إدخال اسم.
-      Playlist has been updated.: تم تحديث قائمة التشغيل.
       There was an issue with updating this playlist.: حدثت مشكلة أثناء تحديث قائمة التشغيل هذه.
-      "{videoCount} video(s) have been removed": "تمت إزالة فيديو واحد | تمت إزالة {videoCount} من مقاطع الفيديو"
-      There were no videos to remove.: لم تكن هناك مقاطع فيديو لإزالتها.
+      Playlist has been updated.: تم تحديث قائمة التشغيل.
+      "{videoCount} video(s) have been removed": تمت إزالة فيديو واحد | تمت إزالة {videoCount} من مقاطع الفيديو
       This playlist is protected and cannot be removed.: قائمة التشغيل هذه محمية ولا يمكن إزالتها.
-      "Playlist {playlistName} has been deleted.": تم حذف قائمة التشغيل {playlistName}.
+      There were no videos to remove.: لم تكن هناك مقاطع فيديو لإزالتها.
       This playlist does not exist: قائمة التشغيل هذه غير موجودة
+      This video cannot be moved down.: لا يمكن نقل هذا الفيديو إلى الأسفل.
+      Playlist {playlistName} has been deleted.: تم حذف قائمة التشغيل {playlistName}.
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: لم يتم تحميل بعض مقاطع الفيديو في قائمة التشغيل بعد. انقر هنا للنسخ على أي حال.
+      There was a problem with removing this video: حدثت مشكلة أثناء إزالة هذا الفيديو
+      This playlist is now used for quick bookmark: يتم الآن استخدام قائمة التشغيل هذه للإشارة المرجعية السريعة
+      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: يتم الآن استخدام قائمة التشغيل هذه للإشارة المرجعية السريعة بدلاً من {oldPlaylistName}. انقر هنا للتراجع
+      Reverted to use {oldPlaylistName} for quick bookmark: تمت العودة لاستخدام {oldPlaylistName} للإشارة المرجعية السريعة
+      This playlist is already being used for quick bookmark.: يتم استخدام قائمة التشغيل هذه بالفعل لوضع إشارة مرجعية سريعة.
       This playlist has a video with a duration error: تحتوي قائمة التشغيل هذه على مقطع فيديو واحد على الأقل ليس له مدة، وسيتم فرزه كما لو كانت مدته صفرًا.
+      Video has been removed. Click here to undo.: تمت حذف الفيديو. انقر هنا للتراجع.
+    Search for Videos: ‬البحث عن مقاطع الفيديو
   AddVideoPrompt:
-    Select a playlist to add your N videos to: 'حدد قائمة تشغيل لإضافة الفيديو الخاص بك إلى | حدد قائمة تشغيل لإضافة مقاطع الفيديو {videoCount} إليها'
-    N playlists selected: 'تم تحديد {playlistCount}'
-    Search in Playlists: البحث في قوائم التشغيل
-    Allow Adding Duplicate Video(s): السماح بإضافة مقاطع فيديو مكررة
-    Save: حفظ
-    "Added {count} Times": 'تمت إضافتها بالفعل | تمت إضافة {count} مرة'
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'ستتم إضافة مقاطع فيديو {videoCount}/{totalVideoCount}'
-    "{videoCount}/{totalVideoCount} Videos Already Added": 'تمت إضافة {videoCount}/{totalVideoCount} من مقاطع الفيديو بالفعل'
+    Select a playlist to add your N videos to: حدد قائمة تشغيل لإضافة الفيديو الخاص بك إلى | حدد قائمة تشغيل لإضافة مقاطع الفيديو {videoCount} إليها
     Toast:
       You haven't selected any playlist yet.: لم تقم بتحديد أي قائمة تشغيل حتى الآن.
       "Video(s) added to {playlistCount} playlists": "تمت إضافة فيديو/فيديوهات إلى قائمة تشغيل واحدة | تمت إضافة فيديو/فيديوهات إلى {playlistCount} قائمة تشغيل"
+    Save: حفظ
+    Search in Playlists: البحث في قوائم التشغيل
+    N playlists selected: تم تحديد {playlistCount}
+    Added {count} Times: تمت إضافتها بالفعل | تمت إضافة {count} مرة
+    Allow Adding Duplicate Video(s): السماح بإضافة مقاطع فيديو مكررة
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": ستتم إضافة مقاطع فيديو {videoCount}/{totalVideoCount}
+    "{videoCount}/{totalVideoCount} Videos Already Added": تمت إضافة {videoCount}/{totalVideoCount} من مقاطع الفيديو بالفعل
   CreatePlaylistPrompt:
-    New Playlist Name: اسم قائمة تشغيل جديد
-    Create: انشئ
     Toast:
       There is already a playlist with this name. Please pick a different name.: توجد بالفعل قائمة تشغيل بهذا الاسم. يرجى اختيار اسم مختلف.
-      "Playlist {playlistName} has been successfully created.": تم إنشاء قائمة التشغيل {playlistName} بنجاح.
       There was an issue with creating the playlist.: حدثت مشكلة أثناء إنشاء قائمة التشغيل.
+      Playlist {playlistName} has been successfully created.: تم إنشاء قائمة التشغيل {playlistName} بنجاح.
+    New Playlist Name: اسم قائمة تشغيل جديد
+    Create: انشئ
+  Remove Watched Videos: إزالة مقاطع الفيديو التي تمت مشاهدتها
+  You have no playlists. Click on the create new playlist button to create a new one.: ليس لديك قوائم تشغيل. انقر على زر إنشاء قائمة تشغيل جديدة لإنشاء قائمة تشغيل جديدة.
+  Are you sure you want to delete this playlist? This cannot be undone: هل أنت متأكد أنك تريد حذف قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنه.
+  Add to Favorites: إضافة إلى {playlistName}
+  Remove from Favorites: إزالة من {playlistName}
+  Enable Quick Bookmark With This Playlist: تمكين الإشارة المرجعية السريعة مع قائمة التشغيل هذه
+  Playlists with Matching Videos: قوائم التشغيل مع مقاطع الفيديو المطابقة
+  Quick Bookmark Enabled: تم تمكين الإشارة المرجعية السريعة
+  Cannot delete the quick bookmark target playlist.: لا يمكن حذف قائمة التشغيل المستهدفة للإشارات المرجعية السريعة.
+  Remove Duplicate Videos: إزالة مقاطع الفيديو المكررة
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: هل أنت متأكد أنك تريد إزالة مقطع فيديو واحد تمت مشاهدته من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها. | هل أنت متأكد أنك تريد إزالة {playlistItemCount} من مقاطع الفيديو التي تمت مشاهدتها من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها.
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: هل أنت متأكد أنك تريد إزالة مقطع فيديو مكرر واحد من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها. | هل أنت متأكد أنك تريد إزالة {playlistItemCount} من مقاطع الفيديو المكررة من قائمة التشغيل هذه؟ هذا لا يمكن التراجع عنها.
+  Export Playlist: تصدير قائمة التشغيل هذه
+  The playlist has been successfully exported: تم تصدير قائمة التشغيل بنجاح
+  TotalTimePlaylist: 'الوقت الإجمالي: {duration}'
+  Export list of URLs: تصدير قائمة عناوين
 History:
   # On History Page
-  History: السجلّ
-  Watch History: سجلّ المشاهدات
-  Your history list is currently empty.: قائمة سجلّك فارغة حالياً.
+  History: 'السجلّ'
+  Watch History: 'سجلّ المشاهدات'
+  Your history list is currently empty.: 'قائمة سجلّك فارغة حالياً.'
+  Search bar placeholder: البحث في السجل
   Empty Search Message: لا توجد مقاطع فيديو في السجل الخاص بك تطابق بحثك
-  Search bar placeholder: "البحث في السجل"
-  Case Sensitive Search: '‘بحث مميِّز لحالة الأحرف'
+  Case Sensitive Search: ‘بحث مميِّز لحالة الأحرف
   DateOldestHistory: تاريخ المشاهدة (الأقدم)
   DateNewestHistory: تاريخ المشاهدة (الأحدث)
 Settings:
   # On Settings Page
-  Settings: الإعدادات
-  Return to Settings Menu: "العودة إلى قائمة الإعدادات"
-  The app needs to restart for changes to take effect. Restart and apply change?: البرنامج يحتاج لإعادة التشغيل كي يسري مفعول التغييرات. هل تريد إعادة التشغيل و تطبيق التغييرات؟
+  Settings: 'الإعدادات'
   General Settings:
-    General Settings: العامة
-    Check for Updates: "تحقّق من وجود تحديثات"
-    Fallback to Non-Preferred Backend on Failure: "الرجوع إلى الواجهة الخلفية الغير مفضلة عند الفشل"
-    Enable Search Suggestions: "تفعيل الإقتراحات عند البحث"
-    Open Deep Links In New Window: "افتح عناوين URL التي تم تمريرها إلى OpenTubeX في نافذة جديدة"
-    Auto Load Next Page:
-      Label: "تحميل تلقائي للصفحة التالية"
-    Default Landing Page: "الصفحة ‪المقصودة الافتراضية"
-    Locale Preference: "اللغات المفضلة"
-    System Default: "افتراضي النظام"
+    General Settings: 'العامة'
+    Fallback to Non-Preferred Backend on Failure: 'الرجوع إلى الواجهة الخلفية الغير مفضلة عند الفشل'
+    Enable Search Suggestions: 'تفعيل الإقتراحات عند البحث'
+    Default Landing Page: 'الصفحة ‪المقصودة الافتراضية'
+    Locale Preference: 'اللغات المفضلة'
     Preferred API Backend:
-      Preferred API Backend: "الواجهة الخلفية المفضلة"
-      Local API: واجهة برمجة محلية
-      Invidious API: واجهة برمجة "انفيديوس"
+      Preferred API Backend: 'الواجهة الخلفية المفضلة'
+      Local API: 'واجهة برمجة محلية'
+      Invidious API: 'واجهة برمجة "انفيديوس"'
     Video View Type:
-      Video View Type: "شكل عرض الفيديو"
-      Grid: شبكة
-      List: قائمة
+      Video View Type: 'شكل عرض الفيديو'
+      Grid: 'شبكة'
+      List: 'قائمة'
     Thumbnail Preference:
-      Thumbnail Preference: "تفضيل الصورة المصغّرة"
-      Default: الافتراضي
-      Beginning: بداية
-      Middle: وسط
-      End: نهاية
+      Thumbnail Preference: 'تفضيل الصورة المصغّرة'
+      Default: 'الافتراضي'
+      Beginning: 'بداية'
+      Middle: 'وسط'
+      End: 'نهاية'
       Hidden: مخفي
       Blur: الضبابية
-    Current Invidious Instance: المثيل الحالي Invidious
-    "The currently set default instance is {instance}": المثيل الافتراضي المحدد حاليا هو {instance}
-    No default instance has been set: لم يتم تعيين مثيل افتراضي
-    Current instance will be randomized on startup: سيتم عشوائية المثيل الحالي عند بدء التشغيل
-    Set Current Instance as Default: "قم بتعيين المثيل الحالي كافتراضي"
-    Clear Default Instance: "مسح المثيل الافتراضي"
+    Region for Trending: 'المنطقة للأكثر شيوعاً'
+        #! List countries
+    Check for Updates: تحقّق من وجود تحديثات
     View all Invidious instance information: عرض جميع نماذج Invidious
-    Region for Trending: "المنطقة للأكثر شيوعاً"
-    #! List countries
+    System Default: افتراضي النظام
+    Set Current Instance as Default: قم بتعيين المثيل الحالي كافتراضي
+    Current instance will be randomized on startup: سيتم عشوائية المثيل الحالي عند بدء التشغيل
+    No default instance has been set: لم يتم تعيين مثيل افتراضي
+    The currently set default instance is {instance}: المثيل الافتراضي المحدد حاليا هو {instance}
+    Current Invidious Instance: المثيل الحالي Invidious
+    Clear Default Instance: مسح المثيل الافتراضي
     External Link Handling:
-      External Link Handling: "معالجة الارتباط الخارجي"
-      Open Link: "افتح الرابط"
-      Ask Before Opening Link: "اسأل قبل فتح الرابط"
-      No Action: "لا يوجد إجراء"
+      No Action: لا يوجد إجراء
+      Ask Before Opening Link: اسأل قبل فتح الرابط
+      Open Link: افتح الرابط
+      External Link Handling: معالجة الارتباط الخارجي
+    Auto Load Next Page:
+      Label: تحميل تلقائي للصفحة التالية
+      Tooltip: قم بتحميل الصفحات والتعليقات الإضافية تلقائيًا.
+    Open Deep Links In New Window: افتح عناوين URL التي تم تمريرها إلى OpenTubeX في نافذة جديدة
+    Minimize to system tray: تصفير إلى علبة النظام
   Theme Settings:
-    Theme Settings: السِمة
-    Expand Side Bar by Default: "كبّر الشريط الجانبي بشكل افتراضي"
-    Disable Smooth Scrolling: "عطّل التمرير المتجانس"
-    UI Scale: "مقياس واجهة المستخدم"
-    Hide Side Bar Labels: "إخفاء تسميات الشريط الجانبي"
-    Hide OpenTubeX Header Logo: "إخفاء شعار رأس OpenTubeX"
+    Theme Settings: 'السِمة'
+    Match Top Bar with Main Color: 'طابق الشريط العلوي مع اللون الأساسي'
     Base Theme:
-      Base Theme: السِمة الأساسية
-      Black: أسود
-      Dark: داكن
+      Base Theme: 'السِمة الأساسية'
+      Black: 'أسود'
+      Dark: 'داكن'
+      Light: 'فاتح'
+      Dracula: 'دراكولا'
       System Default: افتراضيات النظام
-      Light: فاتح
-      Dracula: دراكولا
-      Catppuccin Frappe: كاتبوتشين فرابيه
-      Catppuccin Latte: لاتيه الكاتشب
       Catppuccin Mocha: كاتبوتشين موكا
       Pastel Pink: الباستيل الوردي
       Hot Pink: وردي فاقع
       Nordic: بلدان الشمال الأوروبي
-      Gruvbox Dark: صندوق عاتم
-      Gruvbox Light: صندوق مضيء
       Solarized Dark: مظلم مشمس
       Solarized Light: مشمس داكن
+      Catppuccin Frappe: كاتبوتشين فرابيه
+      Gruvbox Light: صندوق مضيء
+      Gruvbox Dark: صندوق عاتم
       Everforest Dark Hard: إيفرفورست الداكن القوي
       Everforest Dark Medium: إيفرفورست الداكن المتوسط
       Everforest Dark Low: إيفرفورست الداكن المنخفض
       Everforest Light Hard: إيفرفورست الفاتح القوي
       Everforest Light Medium: إيفرفورست الفاتح المتوسط
       Everforest Light Low: إيفرفورست الفاتح المنخفض
+      Catppuccin Latte: لاتيه الكاتشب
     Main Color Theme:
-      Main Color Theme: لون السِمة الأساسي
-      Red: أحمر
-      Pink: وردي
-      Purple: إرجواني
-      Deep Purple: إرجواني داكن
-      Indigo: نيلي
-      Blue: أزرق
-      Light Blue: أزرق فاتح
-      Cyan: سماوي
-      Teal: تركوازي
-      Green: أخضر
-      Light Green: أخضر فاتح
-      Lime: أخضر لايم
-      Yellow: أصفر
-      Amber: كهرماني
-      Orange: برتقالي
-      Deep Orange: برتقالي داكن
-      Dracula Cyan: دراكولا سماوي
-      Dracula Green: دراكولا أخضر
-      Dracula Orange: دراكولا برتقالي
-      Dracula Pink: دراكولا وردي
-      Dracula Purple: دراكولا إرجواني
-      Dracula Red: دراكولا أحمر
-      Dracula Yellow: دراكولا أصفر
-      Catppuccin Frappe Rosewater: كاتبوتشيني فرابيه ماء الورد
-      Catppuccin Frappe Flamingo: كاتبوتشينو فرابيه فلامنجو
-      Catppuccin Frappe Pink: كاتبوتشين فرابيه وردي
-      Catppuccin Frappe Mauve: كاتبوتشيني فرابيه بنفسجي فاتح
-      Catppuccin Frappe Red: كاتبوتشيني فرابيه أحمر
-      Catppuccin Frappe Maroon: كاتبوتشينو فرابيه كستنائي
-      Catppuccin Frappe Peach: كاتبوتشيني فرابيه خوخ
-      Catppuccin Frappe Yellow: كاتبوتشيني فرابيه أصفر
-      Catppuccin Frappe Green: كاتبوتشيني فرابيه أخضر
-      Catppuccin Frappe Teal: كاتبوتشين فرابيه أزرق مخضر
-      Catppuccin Frappe Sky: كاتبوتشينو فرابيه سماوي
-      Catppuccin Frappe Sapphire: كاتبوتشينو فرابيه ياقوت
-      Catppuccin Frappe Blue: كاتبوتشينو فرابيه أزرق
-      Catppuccin Frappe Lavender: كاتبوتشين فرابيه أرجواني
-      Catppuccin Latte Mauve: لاتيه كاتشبوتشي موف
-      Catppuccin Latte Red: لاتيه كاتشبوتشي أحمر
+      Main Color Theme: 'لون السِمة الأساسي'
+      Red: 'أحمر'
+      Pink: 'وردي'
+      Purple: 'إرجواني'
+      Deep Purple: 'إرجواني داكن'
+      Indigo: 'نيلي'
+      Blue: 'أزرق'
+      Light Blue: 'أزرق فاتح'
+      Cyan: 'سماوي'
+      Teal: 'تركوازي'
+      Green: 'أخضر'
+      Light Green: 'أخضر فاتح'
+      Lime: 'أخضر لايم'
+      Yellow: 'أصفر'
+      Amber: 'كهرماني'
+      Orange: 'برتقالي'
+      Deep Orange: 'برتقالي داكن'
+      Dracula Cyan: 'دراكولا سماوي'
+      Dracula Green: 'دراكولا أخضر'
+      Dracula Orange: 'دراكولا برتقالي'
+      Dracula Pink: 'دراكولا وردي'
+      Dracula Purple: 'دراكولا إرجواني'
+      Dracula Red: 'دراكولا أحمر'
+      Dracula Yellow: 'دراكولا أصفر'
       Catppuccin Mocha Rosewater: كاتبوتشين موكا ماء الورد
       Catppuccin Mocha Flamingo: كاتبوتشين موكا فلامنغو
-      Catppuccin Mocha Pink: كاتبوتشين موكا الوردية
-      Catppuccin Mocha Mauve: كاتبوتشين موكا موف
-      Catppuccin Mocha Red: كاتبوتشين موكا أحمر
-      Catppuccin Mocha Maroon: كاتبوتشين موكا مارون
       Catppuccin Mocha Peach: كاتبوتشين موكا الخوخ
-      Catppuccin Mocha Yellow: كاتبوتشين موكا أصفر
       Catppuccin Mocha Green: كاتبوتشين موكا اخضر
       Catppuccin Mocha Teal: كاتبوتشين موكا تيل
       Catppuccin Mocha Sky: كاتبوتشين موكا سماوي
       Catppuccin Mocha Sapphire: كاتبوتشين موكا سافير
       Catppuccin Mocha Blue: كاتبوتشين موكا ازرق
       Catppuccin Mocha Lavender: كاتبوتشين موكا لافندر
-      Gruvbox Dark Green: صندوق أخضر غامق
-      Gruvbox Dark Yellow: صندوق أصفر غامق
-      Gruvbox Dark Blue: صندوق أزرق غامق
-      Gruvbox Dark Purple: صندوق بنفسجي غامق
-      Gruvbox Dark Aqua: صندوق مائي داكن
-      Gruvbox Dark Orange: صندوق برتقالي غامق
-      Gruvbox Light Red: صندوق أحمر فاتح
-      Gruvbox Light Blue: صندوق أزرق فاتح
-      Gruvbox Light Purple: صندوق بنفسجي فاتح
-      Gruvbox Light Orange: صندوق برتقالي فاتح
+      Catppuccin Mocha Mauve: كاتبوتشين موكا موف
+      Catppuccin Mocha Pink: كاتبوتشين موكا الوردية
+      Catppuccin Mocha Red: كاتبوتشين موكا أحمر
+      Catppuccin Mocha Maroon: كاتبوتشين موكا مارون
+      Catppuccin Mocha Yellow: كاتبوتشين موكا أصفر
       Solarized Yellow: مشمس فاتح
       Solarized Orange: مشمس برتقالي
       Solarized Red: مشمس أحمر
@@ -381,713 +319,802 @@ Settings:
       Solarized Blue: مشمس أزرق
       Solarized Cyan: مشمس سماوي
       Solarized Green: مشمس أخضر
+      Catppuccin Frappe Sky: كاتبوتشينو فرابيه سماوي
+      Catppuccin Frappe Lavender: كاتبوتشين فرابيه أرجواني
+      Gruvbox Dark Blue: صندوق أزرق غامق
+      Gruvbox Dark Purple: صندوق بنفسجي غامق
+      Gruvbox Dark Orange: صندوق برتقالي غامق
+      Gruvbox Light Red: صندوق أحمر فاتح
+      Gruvbox Dark Yellow: صندوق أصفر غامق
+      Catppuccin Frappe Flamingo: كاتبوتشينو فرابيه فلامنجو
+      Gruvbox Dark Aqua: صندوق مائي داكن
+      Gruvbox Light Blue: صندوق أزرق فاتح
+      Gruvbox Light Purple: صندوق بنفسجي فاتح
+      Catppuccin Frappe Red: كاتبوتشيني فرابيه أحمر
+      Catppuccin Frappe Maroon: كاتبوتشينو فرابيه كستنائي
+      Catppuccin Frappe Green: كاتبوتشيني فرابيه أخضر
+      Catppuccin Frappe Rosewater: كاتبوتشيني فرابيه ماء الورد
+      Catppuccin Frappe Pink: كاتبوتشين فرابيه وردي
+      Catppuccin Frappe Mauve: كاتبوتشيني فرابيه بنفسجي فاتح
+      Catppuccin Frappe Peach: كاتبوتشيني فرابيه خوخ
+      Catppuccin Frappe Yellow: كاتبوتشيني فرابيه أصفر
+      Catppuccin Frappe Teal: كاتبوتشين فرابيه أزرق مخضر
+      Catppuccin Frappe Sapphire: كاتبوتشينو فرابيه ياقوت
+      Catppuccin Frappe Blue: كاتبوتشينو فرابيه أزرق
+      Gruvbox Dark Green: صندوق أخضر غامق
+      Gruvbox Light Orange: صندوق برتقالي فاتح
+      Everforest Light Aqua: إيفرفورست المائي الفاتح
+      Everforest Dark Purple: إيفرفورست الأرجواني الداكن
       Everforest Dark Red: إيفرفورست الأحمر الداكن
       Everforest Dark Orange: إيفرفورست البرتقالي الداكن
-      Everforest Dark Yellow: إيفرفورست الأصفر الداكن
       Everforest Dark Green: إيفرفورست الأخضر الداكن
+      Everforest Dark Yellow: إيفرفورست الأصفر الداكن
       Everforest Dark Aqua: إيفرفورست المائي الداكن
       Everforest Dark Blue: إيفرفورست الأزرق الداكن
-      Everforest Dark Purple: إيفرفورست الأرجواني الداكن
       Everforest Light Red: إيفرفورست الأحمر الفاتح
       Everforest Light Orange: إيفرفورست البرتقالي الفاتح
       Everforest Light Yellow: إيفرفورست الأصفر الفاتح
       Everforest Light Green: إيفرفورست الأخضر الفاتح
-      Everforest Light Aqua: إيفرفورست المائي الفاتح
       Everforest Light Blue: إيفرفورست الأزرق الفاتح
       Everforest Light Purple: إيفرفورست الأرجواني الفاتح
-    Secondary Color Theme: لون السِمة الثانوي
-  #* Main Color Theme
+      Catppuccin Latte Mauve: لاتيه كاتشبوتشي موف
+      Catppuccin Latte Red: لاتيه كاتشبوتشي أحمر
+    Secondary Color Theme: 'لون السِمة الثانوي'
+        #* Main Color Theme
+    UI Scale: مقياس واجهة المستخدم
+    Disable Smooth Scrolling: عطّل التمرير المتجانس
+    Expand Side Bar by Default: كبّر الشريط الجانبي بشكل افتراضي
+    Hide Side Bar Labels: إخفاء تسميات الشريط الجانبي
+    Hide OpenTubeX Header Logo: إخفاء شعار رأس OpenTubeX
   Player Settings:
-    Player Settings: المشغل
-    Play Next Video: "التشغيل التلقائي لمقاطع الفيديو الموصى بها"
-    Autoplay Playlists: "شغّل قوائم التشغيل تلقائياً"
-    Autoplay Videos: "شغًل مقاطع الفيديو تلقائياً"
-    Turn on Subtitles by Default: "شغّل الترجمات بشكل افتراضي"
-    Proxy Videos Through Invidious: "استخدم Invidious كوسيط للفيديوهات"
-    Default Viewing Mode:
-      Theater: مسرح
-      Default Viewing Mode: "وضع العرض الافتراضي"
-      Full Screen: "ملء الشاشة"
-      Picture in Picture: صورة في صورة
-      External Player: "مشغل خارجي ({externalPlayerName})"
-    Scroll Volume Over Video Player: "تمرير مستوى الصوت عبر مشغل الفيديو"
-    Scroll Playback Rate Over Video Player: "معدل تمرير التشغيل عبر مشغل الفيديو"
-    Skip by Scrolling Over Video Player: "تخطي بالتمرير فوق مشغل الفيديو"
-    Display Play Button In Video Player: "عرض زر التشغيل في مشغل الفيديو"
-    Enter Fullscreen on Display Rotate: وضع ملء الشاشة عند تدوير الشاشة
-    Next Video Interval: "العد التنازلي للتشغيل التلقائي"
-    Autoplay Interruption Timer: "مؤقت مقاطعة التشغيل التلقائي"
-    Fast-Forward / Rewind Interval: "الفاصل الزمني السريع للأمام / الترجيع"
-    Default Volume: "مستوى الصوت الافتراضي"
-    Default Playback Rate: "معدّل سرعة التشغيل الافتراضية"
-    Max Video Playback Rate: "أقصى معدل تشغيل الفيديو"
-    Video Playback Rate Interval: "الفاصل الزمني لمعدل تشغيل الفيديو"
+    Player Settings: 'المشغل'
+    Play Next Video: 'التشغيل التلقائي لمقاطع الفيديو الموصى بها'
+    Turn on Subtitles by Default: 'شغّل الترجمات بشكل افتراضي'
+    Autoplay Videos: 'شغًل مقاطع الفيديو تلقائياً'
+    Proxy Videos Through Invidious: 'استخدم Invidious كوسيط للفيديوهات'
+    Autoplay Playlists: 'شغّل قوائم التشغيل تلقائياً'
+    Enable Theatre Mode by Default: 'فعّل وضع المسرح بشكل افتراضي'
+    Default Volume: 'مستوى الصوت الافتراضي'
+    Default Playback Rate: 'معدّل سرعة التشغيل الافتراضية'
     Default Media Format:
-      Dash Formats: "تنسيقات DASH"
-      Legacy Formats: "تنسيقات قديمة"
-      Audio Formats: "تنسيقات الصوت"
+      Dash Formats: 'تنسيقات DASH'
+      Legacy Formats: 'تنسيقات قديمة'
+      Audio Formats: 'تنسيقات الصوت'
     Default Quality:
-      Default Quality: "الجودة الافتراضية"
-      Auto: تلقائية
-      144p: 144p
-      240p: 240p
-      360p: 360p
-      480p: 480p
-      720p: 720p
-      1080p: 1080p
-      1440p: 1440p
-      4k: 4k
+      Default Quality: 'الجودة الافتراضية'
+      Auto: 'تلقائية'
+      144p: '144p'
+      240p: '240p'
+      360p: '360p'
+      480p: '480p'
+      720p: '720p'
+      1080p: '1080p'
+      1440p: '1440p'
+      4k: '4k'
       8k: '‍8k'
+    Next Video Interval: العد التنازلي للتشغيل التلقائي
+    Scroll Volume Over Video Player: تمرير مستوى الصوت عبر مشغل الفيديو
+    Display Play Button In Video Player: عرض زر التشغيل في مشغل الفيديو
+    Fast-Forward / Rewind Interval: الفاصل الزمني السريع للأمام / الترجيع
+    Scroll Playback Rate Over Video Player: معدل تمرير التشغيل عبر مشغل الفيديو
+    Max Video Playback Rate: أقصى معدل تشغيل الفيديو
+    Video Playback Rate Interval: الفاصل الزمني لمعدل تشغيل الفيديو
     Screenshot:
-      Enable: "تفعيل لقطة الشاشة"
-      Mode: "­وضع لقطة الشاشة"
-      Modes:
-        Ask Path: "اسأل عن موقع الحفظ"
-        Save To Folder: "حفظ في مجلد"
-        Clipboard: "انسخ إلى الحافظة"
-      Format Label: "صيغة لقطة الشاشة"
-      Quality Label: "جودة لقطة الشاشة"
-      Folder Label: "موقع لقطة الشاشة"
-      Folder Button: "اختر مجلد"
-      File Name Label: "نمط اسم المِلَفّ"
-      File Name Tooltip: يمكنك استخدام المتغيرات أدناه. %Y السنة 4 أرقام. %M الشهر رقمان. %D اليوم رقمان. %H الساعة رقمان. %N الدقيقة رقمان. %S الثانية رقمان. %T الجزء من الثانية 3 أرقام. %s الثانية للفيديو رقمان. %t الجزء من الثانية للفيديو 3 أرقام. %i رقم معرف الفيديو.
+      Enable: تفعيل لقطة الشاشة
       Error:
-        Forbidden Characters: "أحرف ممنوعة"
-        Empty File Name: "اسم المِلَفّ فارغ"
-  External Player Settings:
-    External Player Settings: "المشغل الخارجي"
-    External Player: "المشغل الخارجي"
-    Ignore Unsupported Action Warnings: "تجاهل تحذيرات الإجراءات غير المدعومة"
-    Ignore Default Arguments: "تجاهل الحجج الافتراضية"
-    Custom External Player Executable: مشغل خارجي مخصص قابل للتنفيذ
-    Custom External Player Arguments: وسيطات المشغل الخارجي المخصصة
-    Players:
-      None:
-        Name: لاشيء
+        Forbidden Characters: أحرف ممنوعة
+        Empty File Name: اسم المِلَفّ فارغ
+      Folder Button: اختر مجلد
+      File Name Label: نمط اسم المِلَفّ
+      Modes:
+        Ask Path: اسأل عن موقع الحفظ
+        Save To Folder: حفظ في مجلد
+        Clipboard: انسخ إلى الحافظة
+      Folder Label: موقع لقطة الشاشة
+      Format Label: صيغة لقطة الشاشة
+      Quality Label: جودة لقطة الشاشة
+      File Name Tooltip: يمكنك استخدام المتغيرات أدناه. %Y السنة 4 أرقام. %M الشهر رقمان. %D اليوم رقمان. %H الساعة رقمان. %N الدقيقة رقمان. %S الثانية رقمان. %T الجزء من الثانية 3 أرقام. %s الثانية للفيديو رقمان. %t الجزء من الثانية للفيديو 3 أرقام. %i رقم معرف الفيديو.
+      Mode: ­وضع لقطة الشاشة
+    Enter Fullscreen on Display Rotate: وضع ملء الشاشة عند تدوير الشاشة
+    Skip by Scrolling Over Video Player: تخطي بالتمرير فوق مشغل الفيديو
+    Default Viewing Mode:
+      Picture in Picture: صورة في صورة
+      External Player: مشغل خارجي ({externalPlayerName})
+      Default Viewing Mode: وضع العرض الافتراضي
+      Theater: مسرح
+      Full Screen: ملء الشاشة
+    Autoplay Interruption Timer: مؤقت مقاطعة التشغيل التلقائي
   Privacy Settings:
-    Privacy Settings: الخصوصية
-    Remember History: "تذكر سجل المشاهدة"
-    Remember Search History: "تذكر سجل البحث"
-    Save Watched Progress: "حفظ نسبة المشاهدة"
+    Privacy Settings: 'الخصوصية'
+    Remember History: 'تذكر سجل المشاهدة'
+    Save Watched Progress: 'حفظ نسبة المشاهدة'
+    Clear Search Cache: 'مسح ذاكرة التخزين المؤقت للبحث'
+    Are you sure you want to clear out your search cache?: 'هل أنت متأكد أنك تريد مسح ذاكرة التخزين المؤقت للبحث؟'
+    Search cache has been cleared: 'تم مسح ذاكرة التخزين المؤقت للبحث'
+    Remove Watch History: 'إزالة سجل المشاهدة'
+    Are you sure you want to remove your entire watch history?: 'هل أنت متأكد من أنك تريد إزالة سجل المشاهدة بالكامل؟'
+    Watch history has been cleared: 'تم مسح سجل المشاهدة'
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: هل أنت متأكد أنك تريد إزالة جميع الاشتراكات والملفات الشخصية؟ لا يمكن التراجع عن هذا.
+    Remove All Subscriptions / Profiles: إزالة جميع الاشتراكات \ الملفات الشخصية
+    Save Watched Videos With Last Viewed Playlist: حفظ مقاطع الفيديو التي تمت مشاهدتها مع آخر قائمة تشغيل تم عرضها
+    All playlists have been removed: تمت إزالة جميع قوائم التشغيل
+    Remove All Playlists: إزالة كافة قوائم التشغيل
+    Are you sure you want to remove all your playlists?: هل أنت متأكد أنك تريد إزالة جميع قوائم التشغيل الخاصة بك؟
+    Are you sure you want to clear out your search history and cache?: هل أنت متأكد من أنك تريد مسح سجل البحث وذاكرة التخزين المؤقت؟
+    Remember Search History: تذكر سجل البحث
+    Clear Search History and Cache: مسح سجل البحث وذاكرة التخزين المؤقت
+    Search history and cache have been cleared: تم مسح سجل البحث وذاكرة التخزين المؤقت
     Watched Progress Saving Mode:
       Modes:
         Auto: تلقائي
         Semi-auto: شبه آلي
         Never: أبداً
-      Tooltip: "تلقائي = حفظ عند كل خروج من صفحة الفيديو، عند انتهاء الفيديو وظهور خطأ (مثلاً: معدل محدود أو انتهاء جلسة المشاهدة). شبه تلقائي = يُشبه الوضع التلقائي إلا عند الخروج من صفحة الفيديو، ويمكن حفظ التقدم يدويًا عبر زر \"حفظ تقدم المشاهدة\" الموجود أسفل مشغل الفيديو."
-    Save Watched Videos With Last Viewed Playlist: "حفظ مقاطع الفيديو التي تمت مشاهدتها مع آخر قائمة تشغيل تم عرضها"
-    Clear Search History and Cache: "مسح سجل البحث وذاكرة التخزين المؤقت"
-    Are you sure you want to clear out your search history and cache?: هل أنت متأكد من أنك تريد مسح سجل البحث وذاكرة التخزين المؤقت؟
-    Search history and cache have been cleared: تم مسح سجل البحث وذاكرة التخزين المؤقت
-    Remove Watch History: "إزالة سجل المشاهدة"
-    Are you sure you want to remove your entire watch history?: هل أنت متأكد من أنك تريد إزالة سجل المشاهدة بالكامل؟
-    Watch history has been cleared: تم مسح سجل المشاهدة
-    Remove All Subscriptions / Profiles: "إزالة جميع الاشتراكات \\ الملفات الشخصية"
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: هل أنت متأكد أنك تريد إزالة جميع الاشتراكات والملفات الشخصية؟ لا يمكن التراجع عن هذا.
-    Remove All Playlists: "إزالة كافة قوائم التشغيل"
-    All playlists have been removed: تمت إزالة جميع قوائم التشغيل
-    Are you sure you want to remove all your playlists?: هل أنت متأكد أنك تريد إزالة جميع قوائم التشغيل الخاصة بك؟
+      Tooltip: 'تلقائي = حفظ عند كل خروج من صفحة الفيديو، عند انتهاء الفيديو وظهور خطأ (مثلاً: معدل محدود أو انتهاء جلسة المشاهدة). شبه تلقائي = يُشبه الوضع التلقائي إلا عند الخروج من صفحة الفيديو، ويمكن حفظ التقدم يدويًا عبر زر "حفظ تقدم المشاهدة" الموجود أسفل مشغل الفيديو.'
   Subscription Settings:
-    Subscription Settings: الاشتراك
-    Fetch Feeds from RSS: "جلب المحتوى عن طريق RSS"
-    'Limit the number of videos displayed for each channel': 'تحديد عدد مقاطع الفيديو المعروضة لكل قناة'
+    Subscription Settings: 'الاشتراك'
+    Fetch Feeds from RSS: 'جلب المحتوى عن طريق RSS'
+    Confirm Before Unsubscribing: تجنب إلغاء الاشتراك عن طريق الخطأ
+
     To: إلى
-    Confirm Before Unsubscribing: "تجنب إلغاء الاشتراك عن طريق الخطأ"
-  Distraction Free Settings:
-    Distraction Free Settings: "عدم الإزعاج"
-    Sections:
-      Side Bar: "الشريط الجانبي"
-      Subscriptions Page: "صفحة الاشتراكات"
-      Channel Page: "صفحة القناة"
-      Watch Page: "صفحة المشاهدة"
-      General: عام
-    Hide Video Views: "اخف عدد مشاهدات الفيديو"
-    Hide Video Likes And Dislikes: "إخفاء الإعجاب وعدم الإعجاب للفيديو"
-    Hide Channel Subscribers: "اخف عدد اشتراكات القناة"
-    Hide Comment Likes: "اخفي اعجابات التعليقات"
-    Hide Recommended Videos: "اخفي الفيديوهات الموصّى بها"
-    Hide Playlists: "إخفاء قوائم التشغيل"
-    Hide Live Chat: "اخفي الدردشة المباشرة"
-    Hide Active Subscriptions: "اخفي الإشتراكات الناشطة"
-    Hide Comments: "إخفاء التعليقات"
-    Hide Profile Pictures in Comments: "إخفاء صور الملف الشخصي في التعليقات"
-    Display Titles Without Excessive Capitalisation: "عرض العناوين بدون استخدام الأحرف الكبيرة وعلامات الترقيم بشكل مفرط"
-    Hide Live Streams: "إخفاء البث المباشر"
-    Hide Upcoming Premieres: "إخفاء العروض الأولى القادمة"
-    Hide Sharing Actions: "إخفاء إجراءات المشاركة"
-    Hide Videos on Watch: "أخفِ الفيديوهات عند مشاهدتها"
-    Hide Chapters: "إخفاء الفصول"
-    Hide Channels: "إخفاء مقاطع الفيديو من القنوات"
-    Hide Channels Disabled Message: تم حظر بعض القنوات باستخدام المعرّف ولم تتم معالجتها. يتم حظر الميزة أثناء تحديث هذه المعرفات
-    Hide Channels Placeholder: معرف القناة
-    Hide Channels Invalid: معرف القناة المقدم غير صالح
-    Hide Channels API Error: '‬حدث خطأ أثناء استرداد المستخدم بالمعرف المدخل. يرجى التحقق مرة أخرى إذا كان المعرف صحيحا.'
-    Hide Channels Already Exists: معرف القناة موجود بالفعل
-    Hide Featured Channels: "إخفاء القنوات المميزة"
-    Hide Channel Playlists: "إخفاء علامة التبويب \"قوائم التشغيل\" للقناة"
-    Hide Channel Posts: "إخفاء علامة تبويب \"المنشورات\" للقناة"
-    Hide Channel Home: "إخفاء علامة التبويب \"الصفحة الرئيسية\" للقناة"
-    Hide Channel Shorts: "إخفاء علامة التبويب \"المقاطع القصيرة\" للقناة"
-    Hide Channel Podcasts: "إخفاء علامة التبويب \"بودكاستات\" للقناة"
-    Hide Channel Releases: "إخفاء علامة التبويب \"إصدارات\" للقناة"
-    Hide Channel Courses: "إخفاء علامة التبويب \"دورات\" القناة"
-    Hide Videos, Playlists and Channels Containing Text: "إخفاء مقاطع الفيديو وقوائم التشغيل التي تحتوي على نص"
-    Hide Videos, Playlists and Channels Containing Text Placeholder: كلمة أو جزء كلمة أو عبارة
-    Hide Subscriptions Videos: "إخفاء مقاطع فيديو الاشتراكات"
-    Hide Subscriptions Shorts: "إخفاء الاشتراكات الفيدوهات القصيرة"
-    Hide Subscriptions Live: "إخفاء الاشتراكات مباشرة"
-    Hide Subscriptions Posts: "إخفاء منشورات الاشتراكات"
-    Show Added Items: "إظهار العناصر المضافة"
+    'Limit the number of videos displayed for each channel': تحديد عدد مقاطع الفيديو المعروضة لكل قناة
   Data Settings:
-    Data Settings: البيانات
-    Select Export Type: "حدّد نوع التصدير"
-    Import Subscriptions: "استيراد الاشتراكات"
-    Subscription File: "Subscription ملف"
-    History File: "ملف التاريخ"
-    Playlist File: "Playlist ملف"
-    Search history file: ملف سجل البحث
-    Export Subscriptions: "تصدير الاشتراكات"
-    Export OpenTubeX: تصدير OpenTubeX
-    Export YouTube: تصدير Youtube
+    How do I import my subscriptions?: كيف استورد اشتراكاتي؟
+    Unknown data key: مفتاح البيانات مجهول
+    Unable to write file: غير قادر على كتابة الملف
+    Unable to read file: غير قادر على قراءة الملف
+    All watched history has been successfully exported: تم تصدير السجلّ بنجاح
+    All watched history has been successfully imported: تم استيراد السجلّ بنجاح
+    History object has insufficient data, skipping item: لا يحتوي عنصر السجلّ على بيانات كافية, تخطي العنصر
+    Subscriptions have been successfully exported: تم تصدير الاشتراكات بنجاح
+    Export History: تصدير السجلّ
+    Import History: استيراد السجلّ
+    Invalid history file: ملف السجلّ غير صالح
+    Invalid subscriptions file: ملف الاشتراكات غير صالح
+    All subscriptions have been successfully imported: تم استيراد جميع الاشتراكات بنجاح
+    All subscriptions and profiles have been successfully imported: تم استيراد جميع الاشتراكات والملفات الشخصية بنجاح
+    Profile object has insufficient data, skipping item: لا يحتوي عنصر الملف الشخصي على بيانات كافية, تخطي العنصر
     Export NewPipe: تصدير NewPipe
-    Import History: "استيراد السجلّ"
-    Export History: "تصدير السجلّ"
-    Import Playlists: "استيراد قوائم التشغيل"
-    Export Playlists: "تصدير قوائم التشغيل"
+    Export YouTube: تصدير Youtube
+    Export OpenTubeX: تصدير OpenTubeX
+    Export Subscriptions: تصدير الاشتراكات
+    Import Subscriptions: استيراد الاشتراكات
+    Select Export Type: حدّد نوع التصدير
+    Data Settings: البيانات
+    Manage Subscriptions: إدارة الإشتراكات
+    Playlist insufficient data: 'بيانات غير كافية لقائمة التشغيل "{playlist}" ، تخطي العنصر'
+    All playlists has been successfully exported: تم تصدير جميع قوائم التشغيل بنجاح
+    Import Playlists: استيراد قوائم التشغيل
+    Export Playlists: تصدير قوائم التشغيل
+    Subscription File: Subscription ملف
+    History File: ملف التاريخ
+    Playlist File: Playlist ملف
+    Export Playlists For Older OpenTubeX Versions:
+      Label: تصدير قوائم التشغيل لإصدارات OpenTubeX الأقدم
+      Tooltip: "يقوم هذا الخيار بتصدير مقاطع الفيديو من جميع قوائم التشغيل إلى قائمة تشغيل واحدة تسمى \"المفضلة\".\nكيفية تصدير واستيراد مقاطع الفيديو في قوائم التشغيل لإصدار أقدم من OpenTubeX:\n1. قم بتصدير قوائم التشغيل الخاصة بك مع تمكين هذا الخيار.\n2. احذف جميع قوائم التشغيل الموجودة لديك باستخدام خيار إزالة جميع قوائم التشغيل ضمن إعدادات الخصوصية.\n3. قم بتشغيل الإصدار الأقدم من OpenTubeX واستورد قوائم التشغيل المصدرة.\""
+    Search history file: ملف سجل البحث
     Search history: سجل البحث
     Import search history: استيراد سجل البحث
     Export search history: تصدير سجل البحث
-    Profile object has insufficient data, skipping item: لا يحتوي عنصر الملف الشخصي على بيانات كافية, تخطي العنصر
-    All subscriptions and profiles have been successfully imported: تم استيراد جميع الاشتراكات والملفات الشخصية بنجاح
-    All subscriptions have been successfully imported: تم استيراد جميع الاشتراكات بنجاح
-    Invalid subscriptions file: ملف الاشتراكات غير صالح
-    Invalid history file: ملف السجلّ غير صالح
-    Subscriptions have been successfully exported: تم تصدير الاشتراكات بنجاح
-    History object has insufficient data, skipping item: لا يحتوي عنصر السجلّ على بيانات كافية, تخطي العنصر
-    All watched history has been successfully imported: تم استيراد السجلّ بنجاح
-    All watched history has been successfully exported: تم تصدير السجلّ بنجاح
-    Playlist insufficient data: بيانات غير كافية لقائمة التشغيل "{playlist}" ، تخطي العنصر
-    All playlists has been successfully exported: تم تصدير جميع قوائم التشغيل بنجاح
     All search history has been successfully imported: تم استيراد جميع سجلات البحث بنجاح
-    All search history has been successfully exported: '­تم تصدير جميع سجلات البحث بنجاح.'
-    Unable to read file: غير قادر على قراءة الملف
-    Unable to write file: غير قادر على كتابة الملف
-    Unknown data key: مفتاح البيانات مجهول
-    How do I import my subscriptions?: كيف استورد اشتراكاتي؟
+    All search history has been successfully exported: ­تم تصدير جميع سجلات البحث بنجاح.
+  Distraction Free Settings:
+    Hide Live Chat: اخفي الدردشة المباشرة
+    Hide Popular Videos: اخفي الفيديوهات الأكثر شعبية
+    Hide Trending Videos: اخفي الفيديوهات الرائجة
+    Hide Recommended Videos: اخفي الفيديوهات الموصّى بها
+    Hide Comment Likes: اخفي اعجابات التعليقات
+    Hide Channel Subscribers: اخف عدد اشتراكات القناة
+    Hide Video Views: اخف عدد مشاهدات الفيديو
+    Hide Video Likes And Dislikes: إخفاء الإعجاب وعدم الإعجاب للفيديو
+    Distraction Free Settings: عدم الإزعاج
+    Hide Active Subscriptions: اخفي الإشتراكات الناشطة
+    Hide Playlists: إخفاء قوائم التشغيل
+    Hide Video Description: إخفاء وصف الفيديو
+    Hide Comments: إخفاء التعليقات
+    Hide Sharing Actions: إخفاء إجراءات المشاركة
+    Hide Videos on Watch: 'أخفِ الفيديوهات عند مشاهدتها'
+    Hide Live Streams: إخفاء البث المباشر
+    Hide Chapters: إخفاء الفصول
+    Hide Upcoming Premieres: إخفاء العروض الأولى القادمة
+    Hide Channels: إخفاء مقاطع الفيديو من القنوات
+    Hide Channels Placeholder: معرف القناة
+    Display Titles Without Excessive Capitalisation: عرض العناوين بدون استخدام الأحرف الكبيرة وعلامات الترقيم بشكل مفرط
+    Hide Featured Channels: إخفاء القنوات المميزة
+    Hide Channel Playlists: إخفاء علامة التبويب "قوائم التشغيل" للقناة
+    Hide Channel Shorts: إخفاء علامة التبويب "المقاطع القصيرة" للقناة
+    Sections:
+      Side Bar: الشريط الجانبي
+      Channel Page: صفحة القناة
+      Watch Page: صفحة المشاهدة
+      General: عام
+      Subscriptions Page: صفحة الاشتراكات
+    Hide Channel Podcasts: إخفاء علامة التبويب "بودكاستات" للقناة
+    Hide Channel Releases: إخفاء علامة التبويب "إصدارات" للقناة
+    Hide Subscriptions Live: إخفاء الاشتراكات مباشرة
+    Hide Subscriptions Shorts: إخفاء الاشتراكات الفيدوهات القصيرة
+    Hide Subscriptions Videos: إخفاء مقاطع فيديو الاشتراكات
+    Hide Profile Pictures in Comments: إخفاء صور الملف الشخصي في التعليقات
+    Hide Channels Invalid: معرف القناة المقدم غير صالح
+    Hide Channels Disabled Message: تم حظر بعض القنوات باستخدام المعرّف ولم تتم معالجتها. يتم حظر الميزة أثناء تحديث هذه المعرفات
+    Hide Channels Already Exists: معرف القناة موجود بالفعل
+    Hide Channels API Error: ‬حدث خطأ أثناء استرداد المستخدم بالمعرف المدخل. يرجى التحقق مرة أخرى إذا كان المعرف صحيحا.
+    Hide Videos, Playlists and Channels Containing Text: إخفاء مقاطع الفيديو وقوائم التشغيل التي تحتوي على نص
+    Hide Videos, Playlists and Channels Containing Text Placeholder: كلمة أو جزء كلمة أو عبارة
+    Hide Channel Home: إخفاء علامة التبويب "الصفحة الرئيسية" للقناة
+    Show Added Items: إظهار العناصر المضافة
+    Hide Channel Courses: إخفاء علامة التبويب "دورات" القناة
+    Hide Channel Posts: إخفاء علامة تبويب "المنشورات" للقناة
+    Hide Subscriptions Posts: إخفاء منشورات الاشتراكات
+  The app needs to restart for changes to take effect. Restart and apply change?: البرنامج يحتاج لإعادة التشغيل كي يسري مفعول التغييرات. هل تريد إعادة التشغيل و تطبيق التغييرات؟
   Proxy Settings:
-    Proxy Warning: لا يحتوي OpenTubeX على وكيل مدمج ولكن يمكنه الاتصال بوكيل خارجي، مثل وكيل يعمل على جهازك مثل Tor أو وكيل خارجي مثل وكيل SOCKS5 الذي توفره بعض شبكات VPN. إذا تم التمكين، فتأكد من تكوين الوكيل/الاختصاص الخاص بك بشكل صحيح، وإلا فلن يتمكن OpenTubeX من جلب أي بيانات.
-    Proxy Settings: البروكسي
-    Enable Tor / Proxy: "تفعيل تور / البروكسي"
-    Proxy Protocol: "بروتوكول البروكسي"
-    Proxy Host: "خادوم البروكسي"
-    Proxy Port Number: رقم منفذ البروكسي
-    Proxy Username: "اسم مستخدم الوكيل"
-    Proxy Password: "كلمة مرور الوكيل"
-    Clicking on Test Proxy will send a request to: "النقر على اختبار البروكسي سيؤدي إلى إرسال طلب إلى"
-    Test Proxy: "اختبار البروكسي"
-    Your Info: "معلوماتك"
-    Ip: عنوان الإيبي
-    Country: البلد
-    Region: المنطقة
     City: المدينة
+    Region: المنطقة
+    Country: البلد
+    Ip: عنوان الإيبي
+    Your Info: معلوماتك
+    Test Proxy: اختبار البروكسي
+    Proxy Port Number: رقم منفذ البروكسي
+    Proxy Host: خادوم البروكسي
+    Proxy Protocol: بروتوكول البروكسي
+    Enable Tor / Proxy: تفعيل تور / البروكسي
+    Proxy Settings: البروكسي
     Error getting network information. Is your proxy configured properly?: هنالك خطأ في جلب معلومات الشبكة. هل ضبطت إعدادات وكيلك بصورة صحيحة؟
+    Clicking on Test Proxy will send a request to: النقر على اختبار البروكسي سيؤدي إلى إرسال طلب إلى
+    Proxy Warning: لا يحتوي OpenTubeX على وكيل مدمج ولكن يمكنه الاتصال بوكيل خارجي، مثل وكيل يعمل على جهازك مثل Tor أو وكيل خارجي مثل وكيل SOCKS5 الذي توفره بعض شبكات VPN. إذا تم التمكين، فتأكد من تكوين الوكيل/الاختصاص الخاص بك بشكل صحيح، وإلا فلن يتمكن OpenTubeX من جلب أي بيانات.
+    Proxy Username: اسم مستخدم الوكيل
+    Proxy Password: كلمة مرور الوكيل
   SponsorBlock Settings:
-    SponsorBlock Settings: حظر الرعاة
-    Enable SponsorBlock: تفعيل حجب الرعاة
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock API عنوان (الافتراضي هو https://sponsor.ajay.app)
     Notify when sponsor segment is skipped: إظهار إشعار بعد تخطي فقرة ما
-    UseDeArrowTitles: "استخدام عناوين فيديو DeArrow"
-    UseDeArrowThumbnails: استخدم DeArarrow للصور المصغرة
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': عنوان URL لواجهة برمجة التطبيقات DeArrow Thumbnail Generator (الافتراضي هو https://dearrow-thumb.ajay.app)
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock API عنوان (الافتراضي هو https://sponsor.ajay.app)
+    Enable SponsorBlock: تفعيل حجب الرعاة
+    SponsorBlock Settings: حظر الرعاة
+    Category Color: لون الفئة
     Skip Options:
-      Skip Option: "تخطي الخِيار"
-      Auto Skip: "تخطي تلقائي"
-      Show In Seek Bar: "إظهار في الشريط"
-      Prompt To Skip: "موجه للتخطي"
-      Do Nothing: "لا تفعل شيئا"
-    Category Color: "لون الفئة"
+      Auto Skip: تخطي تلقائي
+      Prompt To Skip: موجه للتخطي
+      Skip Option: تخطي الخِيار
+      Show In Seek Bar: إظهار في الشريط
+      Do Nothing: لا تفعل شيئا
+    UseDeArrowTitles: استخدام عناوين فيديو DeArrow
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': عنوان URL لواجهة برمجة التطبيقات DeArrow Thumbnail Generator (الافتراضي هو https://dearrow-thumb.ajay.app)
+    UseDeArrowThumbnails: استخدم DeArarrow للصور المصغرة
+  External Player Settings:
+    External Player: المشغل الخارجي
+    Custom External Player Arguments: وسيطات المشغل الخارجي المخصصة
+    Custom External Player Executable: مشغل خارجي مخصص قابل للتنفيذ
+    Ignore Unsupported Action Warnings: تجاهل تحذيرات الإجراءات غير المدعومة
+    External Player Settings: المشغل الخارجي
+    Players:
+      None:
+        Name: لاشيء
+    Ignore Default Arguments: تجاهل الحجج الافتراضية
   Parental Control Settings:
-    Parental Control Settings: "الرقابة الأبوية"
-    Hide Unsubscribe Button: "إخفاء زر إلغاء الاشتراك"
-    Hide Uploader on Watch page: "إخفاء الرافع من صفحة المشاهدة"
-    Show Family Friendly Only: "عرض مناسب للعائلة فقط"
-    Hide Search Bar: "إخفاء شريط البحث"
+    Hide Search Bar: إخفاء شريط البحث
+    Parental Control Settings: الرقابة الأبوية
+    Hide Unsubscribe Button: إخفاء زر إلغاء الاشتراك
+    Show Family Friendly Only: عرض مناسب للعائلة فقط
+    Hide Uploader on Watch page: إخفاء الرافع من صفحة المشاهدة
   Experimental Settings:
+    Replace HTTP Cache: استبدال ذاكرة التخزين المؤقت HTTP
     Experimental Settings: الاختبارية
     Warning: هذه الإعدادات تجريبية ، فهي تسبب أعطال أثناء تمكينها. يوصى بشدة بعمل نسخ احتياطية. استخدمها على مسؤوليتك الخاصة!
-    Replace HTTP Cache: "استبدال ذاكرة التخزين المؤقت HTTP"
+  Password Settings:
+    Set Password To Prevent Access: تعيين كلمة مرور لمنع الوصول إلى الإعدادات
+    Remove Password: إزالة كلمة المرور
+    Password Settings: كلمة المرور
+    Set Password: ضبط كلمة السر
   Password Dialog:
     Password: كلمة السر
     Enter Password To Unlock: أدخل كلمة المرور لإلغاء قفل الإعدادات
-  Password Settings:
-    Password Settings: كلمة المرور
-    Set Password To Prevent Access: تعيين كلمة مرور لمنع الوصول إلى الإعدادات
-    Set Password: "ضبط كلمة السر"
-    Remove Password: "إزالة كلمة المرور"
+  Sort Settings Sections (A-Z): أقسام إعدادات الفرز (من الألف إلى الياء)
+  Return to Settings Menu: العودة إلى قائمة الإعدادات
 About:
   #On About page
-  About: حول
-  Beta: تجريبي
-  Source code: الشفرة المصدرية
-  "Licensed under the {licenseLink}": مرخص بموجب {licenseLink}
-  AGPLv3: رخصة أفيرو العمومية الإصدار ٣
-  GitHub releases: إصدارات GitHub
-  Help: المساعدة
-  OpenTubeX Wiki: ويكي OpenTubeX
-  FAQ: الأسئلة المتداولة
-  Discussions: المناقشات
-  Report a problem: الإبلاغ عن مشكلة
-  GitHub issues: مشاكل GitHub
-  Please check for duplicates before posting: يرجى التحقق من التكرارات قبل النشر
-  Website: موقع الويب
-  Mastodon: ماستدون
-  Chat on Matrix: الدردشة على ماتريكس
-  "Please read the {roomRulesLink}": '­يرجى قراءة {roomRulesLink}'
-  room rules: قواعد الغرفة
-  Translate: ساعدنا في ترجمة OpenTubeX
-  Credits: الاعتمادات
-  "OpenTubeX is made possible by {creditsPageLink}": أصبح موقع OpenTubeX ممكناً بفضل {creditsPageLink}
-  these people and projects: هؤلاء الناس والمشاريع
+  About: 'حول'
+  #& About
   Donate: التبرع
+  Translate: ساعدنا في ترجمة OpenTubeX
+  Chat on Matrix: الدردشة على ماتريكس
+  Mastodon: ماستدون
+  Website: موقع الويب
+  Report a problem: الإبلاغ عن مشكلة
+  FAQ: الأسئلة المتداولة
+  Help: المساعدة
+  Source code: الشفرة المصدرية
+  Beta: تجريبي
+  these people and projects: هؤلاء الناس والمشاريع
+  Credits: الاعتمادات
+  room rules: قواعد الغرفة
+  Please check for duplicates before posting: يرجى التحقق من التكرارات قبل النشر
+  GitHub issues: مشاكل GitHub
+  OpenTubeX Wiki: ويكي OpenTubeX
+  GitHub releases: إصدارات GitHub
+  Downloads / Changelog: التحميلات\التغييرات
+  Discussions: المناقشات
+  AGPLv3: رخصة أفيرو العمومية الإصدار ٣
+  Licensed under the {licenseLink}: مرخص بموجب {licenseLink}
+  Please read the {roomRulesLink}: ­يرجى قراءة {roomRulesLink}
+  OpenTubeX is made possible by {creditsPageLink}: أصبح موقع OpenTubeX ممكناً بفضل {creditsPageLink}
 Profile:
+  All Channels: 'جميع القنوات'
+  Profile Manager: 'مدير الملف الشخصي'
+  Create New Profile: 'إنشاء ملف شخصي جديد'
+  Edit Profile: 'تعديل الملف الشخصي'
+  Color Picker: 'أداة انتقاء اللون'
+  Custom Color: 'لون مخصص'
+  Profile Preview: 'معاينة الملف الشخصي'
+  Create Profile: 'إنشاء ملف شخصي'
+  Update Profile: 'تحديث الملف الشخصي'
+  Make Default Profile: 'اجعله ملف شخصي افتراضي'
+  Delete Profile: 'حذف الملف الشخصي'
+  Are you sure you want to delete this profile?: 'هل أنت متأكد أنك تريد حذف هذا الملف الشخصي؟'
+  All subscriptions will also be deleted.: 'ستُمحى جميع الاشتراكات أيضاً.'
+  Your profile name cannot be empty: 'لا يمكن أن يكون اسم ملفك الشخصي فارغاً'
+  Profile has been created: 'تم إنشاء الملف الشخصي'
+  Profile has been updated: 'تم تحديث الملف الشخصي'
+  Your default profile has been set to {profile}: 'تم تعيين ملف التعريف الافتراضي الخاص بك إلى {profile}'
+  Removed {profile} from your profiles: 'تمت إزالة {profile} من ملفاتك الشخصية'
+  Your default profile has been changed to your primary profile: 'تم تغيير ملفك الشخصي الافتراضي إلى ملفك الشخصي الأساسي'
+  '{profile} is now the active profile': '{profile} هو الآن الملف الشخصي النشط'
+#On Channel Page
+  Profile Select: اختيار الملف الشخصي
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ لن يؤدي هذا إلى حذف القناة من أي ملف شخصي آخر.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": هذا هو ملفك الشخصي الأساسي. هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ سيتم حذف القنوات نفسها إن وجدت في أي ملف شخصي.
+  No channel(s) have been selected: لم يتم تحديد أي قناة/قنوات
+  Add Selected To Profile: إضافة المُحدد إلى الملف الشخصي
+  Delete Selected: حذف المُحدد
+  Select None: إلغاء التحديد
+  Select All: تحديد الكل
+  '{number} selected': '{number} محدد'
+  Other Channels: قنوات أُخرى
+  Subscription List: قائمة الاشتراكات
+  Profile Filter: مرشح الملف الشخصي
   Profile Settings: الملف الشخصي
   Toggle Profile List: تبديل قائمة الملف الشخصي
-  Profile Select: اختيار الملف الشخصي
-  Profile Filter: مرشح الملف الشخصي
-  All Channels: جميع القنوات
-  Profile Manager: مدير الملف الشخصي
-  Create New Profile: إنشاء ملف شخصي جديد
-  Edit Profile: تعديل الملف الشخصي
+  Open Profile Dropdown: فتح القائمة المنسدلة للملف الشخصي
+  Close Profile Dropdown: إغلاق القائمة المنسدلة للملف الشخصي
+  Profile Name: اسم الملف الشخصي
   Edit Profile Name: تحرير اسم الملف الشخصي
   Create Profile Name: إنشاء اسم الملف الشخصي
-  Profile Name: اسم الملف الشخصي
-  Color Picker: أداة انتقاء اللون
-  Custom Color: لون مخصص
-  Profile Preview: معاينة الملف الشخصي
-  Create Profile: إنشاء ملف شخصي
-  Update Profile: تحديث الملف الشخصي
-  Make Default Profile: اجعله ملف شخصي افتراضي
-  Delete Profile: حذف الملف الشخصي
-  Are you sure you want to delete this profile?: هل أنت متأكد أنك تريد حذف هذا الملف الشخصي؟
-  All subscriptions will also be deleted.: ستُمحى جميع الاشتراكات أيضاً.
-  Your profile name cannot be empty: لا يمكن أن يكون اسم ملفك الشخصي فارغاً
-  Profile has been created: تم إنشاء الملف الشخصي
-  Profile has been updated: تم تحديث الملف الشخصي
-  "Your default profile has been set to {profile}": تم تعيين ملف التعريف الافتراضي الخاص بك إلى {profile}
-  "Removed {profile} from your profiles": تمت إزالة {profile} من ملفاتك الشخصية
-  Your default profile has been changed to your primary profile: تم تغيير ملفك الشخصي الافتراضي إلى ملفك الشخصي الأساسي
-  '{profile} is now the active profile': '{profile} هو الآن الملف الشخصي النشط'
-  Subscription List: قائمة الاشتراكات
-  Other Channels: قنوات أُخرى
-  '{number} selected': '{number} محدد'
-  Select All: تحديد الكل
-  Select None: إلغاء التحديد
-  Delete Selected: حذف المُحدد
-  Add Selected To Profile: إضافة المُحدد إلى الملف الشخصي
-  No channel(s) have been selected: لم يتم تحديد أي قناة/قنوات
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": هذا هو ملفك الشخصي الأساسي. هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ سيتم حذف القنوات نفسها إن وجدت في أي ملف شخصي.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: هل أنت متأكد أنك تريد حذف القنوات المُحددة؟ لن يؤدي هذا إلى حذف القناة من أي ملف شخصي آخر.
-  Close Profile Dropdown: إغلاق القائمة المنسدلة للملف الشخصي
-  Open Profile Dropdown: فتح القائمة المنسدلة للملف الشخصي
-#On Channel Page
 Channel:
-  Subscribe: اشتراك
-  Unsubscribe: إلغاء الاشتراك
-  Channel has been removed from your subscriptions: تمت إزالة القناة من اشتراكاتك
-  "Removed subscription from {count} other channel(s)": تمت إزالة الاشتراك من {count} قناة (قنوات) أخرى
-  Added channel to your subscriptions: تم إضافة القناة إلى اشتراكاتك
-  Search Channel: ابحث في القناة
-  Your search results have returned 0 results: لم تُعد نتيجة بحثك أي نتائج
-  This channel does not exist: هذه القناة غير موجودة
-  This channel does not allow searching: هذه القناة لا تسمح بالبحث
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: هذه القناة مصنفة حسب العمر ولا يمكن عرضها حاليا في OpenTubeX.
-  Channel Tabs: علامات تبويب القنوات
+  Subscribe: 'اشتراك'
+  Unsubscribe: 'إلغاء الاشتراك'
+  Search Channel: 'ابحث في القناة'
+  Your search results have returned 0 results: 'لم تُعد نتيجة بحثك أي نتائج'
   Videos:
-    Videos: الفيديوهات
+    Videos: 'الفيديوهات'
     Sort Types:
-      Newest: الأحدث
-      Oldest: الأقدم
-      Most Popular: الأكثر شهرة
-    This channel does not currently have any videos: لا تحتوي هذه القناة على أي فيديوهات حالياً
-  Shorts:
-    This channel does not currently have any shorts: هذه القناة ليس لديها حاليا أي أفلام قصيرة (shorts)
-  Live:
-    Live: مباشر
-    This channel does not currently have any live streams: لا يوجد حاليا أي بث مباشر على هذه القناة
+      Newest: 'الأحدث'
+      Oldest: 'الأقدم'
+      Most Popular: 'الأكثر شهرة'
+    This channel does not currently have any videos: 'لا تحتوي هذه القناة على أي فيديوهات حالياً'
   Playlists:
-    Playlists: قوائم التشغيل
-    This channel does not currently have any playlists: لا تحتوي هذه القناة حالياً على أي قوائم تشغيل
+    Playlists: 'قوائم التشغيل'
+    This channel does not currently have any playlists: 'لا تحتوي هذه القناة حالياً على أي قوائم تشغيل'
     Sort Types:
-      Last Video Added: آخر فيديو تمت إضافته
-      Newest: الأحدث
-      Oldest: الأقدم
-  Home:
-    Home: الصفحة الرئيسية
-    View Playlist: إظهار قائمة التشغيل
-  Podcasts:
-    Podcasts: البودكاست
-    This channel does not currently have any podcasts: لا تحتوي هذه القناة حاليا على أي بودكاست
-  Releases:
-    Releases: الاصدارات
-    This channel does not currently have any releases: هذه القناة ليس لديها أي إصدارات حاليا
-  Courses:
-    Courses: الدورات
-    This channel does not currently have any courses: هذه القناة لا تحتوي حاليًا على أي دورات
+      Last Video Added: 'آخر فيديو تمت إضافته'
+      Newest: 'الأحدث'
+      Oldest: 'الأقدم'
   About:
-    About: حول
-    Channel Description: وصف القناة
+    About: 'حول'
+    Channel Description: 'وصف القناة'
+    Featured Channels: 'القنوات المميزة'
     Tags:
       Tags: الوسوم
       Search for: ابحث عن «{tag}»
     Details: التفاصيل
     Joined: انضم
     Location: الموقع
-    Featured Channels: القنوات المميزة
+  Added channel to your subscriptions: تم إضافة القناة إلى اشتراكاتك
+  Removed subscription from {count} other channel(s): 'تمت إزالة الاشتراك من {count} قناة (قنوات) أخرى'
+  Channel has been removed from your subscriptions: تمت إزالة القناة من اشتراكاتك
+  Channel Tabs: علامات تبويب القنوات
+  This channel does not exist: هذه القناة غير موجودة
+  This channel does not allow searching: هذه القناة لا تسمح بالبحث
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: هذه القناة مصنفة حسب العمر ولا يمكن عرضها حاليا في OpenTubeX.
   Posts:
     This channel currently does not have any posts: لا تحتوي هذه القناة حاليا على أي مشاركات
-    votes: '{votes} أصوات'
-    View Full Post: عرض المنشور كاملا
-    Reveal Answers: كشف الإجابات
     Hide Answers: إخفاء الأجوبة
+    votes: '{votes} أصوات'
+    Reveal Answers: كشف الإجابات
+    Video hidden by OpenTubeX: تم إخفاء الفيديو بواسطة OpenTubeX
+    Viewing Posts Only Supported By Invidious: عرض المنشورات مدعوم فقط من قبل Invidious. توجه إلى علامة التبويب مجتمع القناة لعرض المحتوى هناك دون Invidious.
+    View Full Post: عرض المنشور كاملا
+  Live:
+    Live: مباشر
+    This channel does not currently have any live streams: لا يوجد حاليا أي بث مباشر على هذه القناة
+  Shorts:
+    This channel does not currently have any shorts: هذه القناة ليس لديها حاليا أي أفلام قصيرة (shorts)
+  Podcasts:
+    Podcasts: البودكاست
+    This channel does not currently have any podcasts: لا تحتوي هذه القناة حاليا على أي بودكاست
+  Releases:
+    Releases: الاصدارات
+    This channel does not currently have any releases: هذه القناة ليس لديها أي إصدارات حاليا
+  Home:
+    Home: الصفحة الرئيسية
+    View Playlist: إظهار قائمة التشغيل
+  Courses:
+    Courses: الدورات
+    This channel does not currently have any courses: هذه القناة لا تحتوي حاليًا على أي دورات
 Video:
-  IP block: 'حظر YouTube عنوان IP الخاص بك من مشاهدة مقاطع الفيديو. يرجى محاولة التبديل إلى VPN أو وكيل مختلف.'
-  MembersOnly: لا يمكن مشاهدة مقاطع الفيديو الخاصة بالأعضاء فقط مع OpenTubeX لأنها تتطلب تسجيل الدخول إلى Google والعضوية المدفوعة لقناة القائم بالتحميل.
-  AgeRestricted: لا يمكن مشاهدة مقاطع الفيديو المقيدة حسب العمر مع OpenTubeX لأنها تتطلب تسجيل الدخول إلى Google واستخدام حساب YouTube تم التحقق من عمره.
-  DRMProtected: لا يمكن تشغيل مقاطع الفيديو المحمية بنظام إدارة الحقوق الرقمية في OpenTubeX، لأنها تتطلب مكونات خاصة ومغلقة المصدر. إذا كنت ترغب في مشاهدة هذا الفيديو، فيرجى مشاهدته على موقع يوتيوب الرسمي في متصفح ويب يدعم إدارة الحقوق الرقمية.
-  More Options: المزيد من الخيارات
-  Mark As Watched: علّمه كفيديو تمت مشاهدته
-  Remove From History: إزالة من سجلّ المشاهدة
-  Video has been marked as watched: تم تعليم الفيديو كمُشاهد
-  Video has been removed from your history: تم إزالة الفيديو من سجّلك
-  Save Watched Progress: حفظ التقدم الذي تمت مشاهدته
-  Watched Progress Saved: تم مشاهدة التقدم المحفوظ
-  Save Video: احفظ الفيديو
-  Video has been saved: تم حفظ الفيديو
-  Video has been removed from your saved list: تمت إزالة الفيديو من قائمتك المحفوظة
-  Open in YouTube: افتح في اليوتيوب
+  Mark As Watched: 'علّمه كفيديو تمت مشاهدته'
+  Remove From History: 'إزالة من سجلّ المشاهدة'
+  Video has been marked as watched: 'تم تعليم الفيديو كمُشاهد'
+  Video has been removed from your history: 'تم إزالة الفيديو من سجّلك'
+  Open in YouTube: 'افتح في اليوتيوب'
   Copy YouTube Link: '‫انسخ رابط اليوتيوب'
-  Open YouTube Embedded Player: افتح في مشغّل اليوتيوب المُضمّن
-  Copy YouTube Embedded Player Link: انسخ رابط مشغل اليوتيوب المُضمّن
-  Open in Invidious: إفتح على انفيديوس
-  Copy Invidious Link: انسخ رابط انفيديوس
-  Open Channel in YouTube: افتح القناة على يوتيوب
-  Copy YouTube Channel Link: انسخ رابط قناة اليوتيوب
-  Open Channel in Invidious: افتح القناة على انفيديوس
-  Copy Invidious Channel Link: انسخ رابط قناة انفيديوس
-  Hide Channel: إخفاء القناة
-  Unhide Channel: عرض القناة
-  Views: مشاهدات
-  Loop Playlist: تكرار قائمة التشغيل
-  Shuffle Playlist: '‮خلط قائمة التشغيل'
-  Reverse Playlist: عكس قائمة التشغيل
-  Previous: السابق
-  Next: التالي
-  Watched: مُشاهد
-  Autoplay: تشغيل تلقائي
-  Starting soon, please refresh the page to check again: سيبدأ قريباً ، يرجى تحديث الصفحة للتحقق مرة أخرى
-  Premieres: العرض الأولي
-  Upcoming: القادمة
-  Unlisted: غير مدرج
+  Open YouTube Embedded Player: 'افتح في مشغّل اليوتيوب المُضمّن'
+  Copy YouTube Embedded Player Link: 'انسخ رابط مشغل اليوتيوب المُضمّن'
+  Open in Invidious: 'إفتح على انفيديوس'
+  Copy Invidious Link: 'انسخ رابط انفيديوس'
+  Views: 'مشاهدات'
+  Watched: 'مُشاهد'
+  # As in a Live Video
   Live: '‏‏‪مُباشر'
-  Live Now: مُباشر الآن
-  Live Chat: محادثة مباشرة
-  Enable Live Chat: فعّل المحادثة المباشرة
-  Popout Live Chat: دردشة منبثقة
-  Live Chat is currently not supported in this build.: المحادثة المباشرة غير مدعومة حالياً في هذا الإصدار.
-  Live chat is enabled. Chat messages will appear here once sent.: تم تمكين المحادثة المباشرة. ستظهر رسائل المحادثة هنا بمجرد إرسالها.
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': المحادثة المباشرة غير مدعومة حالياً مع Invidious API. يلزم الاتصال المباشر بيوتيوب.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'الدردشة المباشرة غير متاحة لهذا البث. ربما تم تعطيلها من قبل القائم بالتحميل.'
-  Show Super Chat Comment: إظهار تعليق Super Chat
-  Scroll to Bottom: انتقل إلى الأسفل
+  Live Now: 'مُباشر الآن'
+  Live Chat: 'محادثة مباشرة'
+  Enable Live Chat: 'فعّل المحادثة المباشرة'
+  Live Chat is currently not supported in this build.: 'المحادثة المباشرة غير مدعومة حالياً في هذا الإصدار.'
+  Live chat is enabled. Chat messages will appear here once sent.: 'تم تمكين المحادثة المباشرة. ستظهر رسائل المحادثة هنا بمجرد إرسالها.'
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'المحادثة المباشرة غير مدعومة حالياً مع Invidious API. يلزم الاتصال المباشر بيوتيوب.'
   Published:
     In less than a minute: في أقل من دقيقة
-  Published on: نُشر في
-  Streamed on: تبث على
+  Published on: 'نُشر في'
+#& Videos
+  Autoplay: تشغيل تلقائي
+  Previous: السابق
+  Next: التالي
+  Reverse Playlist: عكس قائمة التشغيل
+  Shuffle Playlist: ‮خلط قائمة التشغيل
+  Loop Playlist: تكرار قائمة التشغيل
+  Starting soon, please refresh the page to check again: سيبدأ قريباً ، يرجى تحديث الصفحة للتحقق مرة أخرى
   Started streaming on: بدأ البث على
-  DeArrow:
-    Show Original Details: إظهار التفاصيل الأصلية
-    Show Modified Details: إظهار التفاصيل المعدلة
+  Streamed on: تبث على
+  Copy Invidious Channel Link: انسخ رابط قناة انفيديوس
+  Open Channel in Invidious: افتح القناة على انفيديوس
+  Copy YouTube Channel Link: انسخ رابط قناة اليوتيوب
+  Open Channel in YouTube: افتح القناة على يوتيوب
+  Video has been saved: تم حفظ الفيديو
+  Save Video: احفظ الفيديو
+  Video has been removed from your saved list: تمت إزالة الفيديو من قائمتك المحفوظة
   Sponsor Block category:
-    sponsor: رعاية
-    intro: المقدمة/فاصل
-    outro: شاشات نهاية/الشكر و التقدير
-    self-promotion: دعاية غير مدفوعة/ذاتية
-    interaction: التذكير بالتفاعل (الاشتراك)
     music offtopic: 'الموسيقى: مقطع لا موسيقي'
+    interaction: التذكير بالتفاعل (الاشتراك)
+    self-promotion: دعاية غير مدفوعة/ذاتية
+    outro: شاشات نهاية/الشكر و التقدير
+    intro: المقدمة/فاصل
+    sponsor: رعاية
+    filler: المتهمين/النكات
     recap: معاينة/خلاصة
     hook: الجذب/التحيات
-    filler: المتهمين/النكات
     highlight: ابراز
     exclusive access: وصول حصري
-  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: انترو
     interaction: تذكير بالتفاعل
     music offtopic: غير موسيقي
     filler: المتهمين
   External Player:
-    OpenInTemplate: فتح في {externalPlayer}
-    video: فيديو
-    playlist: قائمة التشغيل
-    OpeningTemplate: جارٍ فتح {videoOrPlaylist} في {externalPlayer} ...
-    UnsupportedActionTemplate: '{externalPlayer} لا يدعم: {action}'
     Unsupported Actions:
-      starting video at offset: بدء تشغيل الفيديو عند الإزاحة
-      setting a playback rate: ضبط معدل التشغيل
-      opening playlists: فتح قوائم التشغيل
-      opening specific video in a playlist (falling back to opening the video): فتح فيديو محدد في قائمة التشغيل (العودة إلى فتح الفيديو)
-      reversing playlists: عكس قوائم التشغيل
-      shuffling playlists: خلط قوائم التشغيل
       looping playlists: تكرار قوائم التشغيل
+      shuffling playlists: خلط قوائم التشغيل
+      reversing playlists: عكس قوائم التشغيل
+      opening specific video in a playlist (falling back to opening the video): فتح فيديو محدد في قائمة التشغيل (العودة إلى فتح الفيديو)
+      opening playlists: فتح قوائم التشغيل
+      setting a playback rate: ضبط معدل التشغيل
+      starting video at offset: بدء تشغيل الفيديو عند الإزاحة
+    UnsupportedActionTemplate: '{externalPlayer} لا يدعم: {action}'
+    OpeningTemplate: 'جارٍ فتح {videoOrPlaylist} في {externalPlayer} ...'
+    playlist: قائمة التشغيل
+    video: فيديو
+    OpenInTemplate: فتح في {externalPlayer}
+  Premieres: العرض الأولي
+  Scroll to Bottom: انتقل إلى الأسفل
+  Show Super Chat Comment: إظهار تعليق Super Chat
+  Upcoming: القادمة
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': الدردشة المباشرة غير متاحة لهذا البث. ربما تم تعطيلها من قبل القائم بالتحميل.
+  Unhide Channel: عرض القناة
+  Hide Channel: إخفاء القناة
+  More Options: المزيد من الخيارات
   Player:
     TranslatedCaptionTemplate: '{language} (مترجمة من "{originalLanguage}")'
-    Audio Tracks: المسارات الصوتية
-    Autoplay is off: التشغيل التلقائي متوقف
-    Autoplay is on: التشغيل التلقائي مفعل
+    Stats:
+      Volume: 'الحجم: {volumePercentage}%'
+      CodecAudio: 'برنامج الترميز: {audioCodec} ({audioItag})'
+      Media Formats: 'تنسيقات الوسائط: {formats}'
+      Player Dimensions: 'أبعاد المشغل: {width}×{height}'
+      Bitrate: 'معدل البت: {bitrate} كيلوبت في الثانية'
+      CodecsVideoAudioNoItags: 'برامج الترميز: {videoCodec} / {audioCodec}'
+      Buffered: 'المخزن المؤقت: {bufferedPercentage}%'
+      Dropped Frames / Total Frames: 'الإطارات المسقطة: {droppedFrames} / إجمالي الإطارات: {totalFrames}'
+      CodecsVideoAudio: 'برامج الترميز: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      Stats: الاحصائيات
+      Video ID: 'معرف الفيديو: {videoId}'
+      Resolution: 'الدقة: {width}x{height}{''@''}{frameRate}'
+      Bandwidth: 'عرض النطاق الترددي: {bandwidth} كيلوبت في الثانية'
+    Skipped segment: 'تم تخطي {segmentCategory}'
     Theatre Mode: وضع المسرح
     Exit Theatre Mode: الخروج من وضع المسرح
+    Show Stats: عرض الاحصائيات
+    You appear to be offline: يبدو أنك غير متصل بالإنترنت.
+    Playback will resume automatically when your connection comes back: سيتم استئناف التشغيل تلقائيًا عندما يعود اتصالك.
+    Audio Tracks: المسارات الصوتية
     Full Window: الشاشة كاملة
     Exit Full Window: الخروج من وضع الشاشة الكاملة
     Take Screenshot: اخذ لقطة الشاشة
-    Show Stats: عرض الاحصائيات
     Hide Stats: اخفاء الاحصائيات
-    Stats:
-      Stats: الاحصائيات
-      Video ID: 'معرف الفيديو: {videoId}'
-      Media Formats: 'تنسيقات الوسائط: {formats}'
-      Resolution: 'الدقة: {width}x{height}{''@''}{frameRate}'
-      Player Dimensions: 'أبعاد المشغل: {width}×{height}'
-      Bitrate: 'معدل البت: {bitrate} كيلوبت في الثانية'
-      Volume: 'الحجم: {volumePercentage}%'
-      Bandwidth: 'عرض النطاق الترددي: {bandwidth} كيلوبت في الثانية'
-      Buffered: 'المخزن المؤقت: {bufferedPercentage}%'
-      Dropped Frames / Total Frames: 'الإطارات المسقطة: {droppedFrames} / إجمالي الإطارات: {totalFrames}'
-      CodecAudio: 'برنامج الترميز: {audioCodec} ({audioItag})'
-      CodecsVideoAudio: 'برامج الترميز: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      CodecsVideoAudioNoItags: 'برامج الترميز: {videoCodec} / {audioCodec}'
-    You appear to be offline: يبدو أنك غير متصل بالإنترنت.
-    Playback will resume automatically when your connection comes back: سيتم استئناف التشغيل تلقائيًا عندما يعود اتصالك.
-    Skipped segment: 'تم تخطي {segmentCategory}'
+    Autoplay is off: التشغيل التلقائي متوقف
+    Autoplay is on: التشغيل التلقائي مفعل
+  IP block: حظر YouTube عنوان IP الخاص بك من مشاهدة مقاطع الفيديو. يرجى محاولة التبديل إلى VPN أو وكيل مختلف.
+  Unlisted: غير مدرج
+  AgeRestricted: لا يمكن مشاهدة مقاطع الفيديو المقيدة حسب العمر مع OpenTubeX لأنها تتطلب تسجيل الدخول إلى Google واستخدام حساب YouTube تم التحقق من عمره.
+  MembersOnly: لا يمكن مشاهدة مقاطع الفيديو الخاصة بالأعضاء فقط مع OpenTubeX لأنها تتطلب تسجيل الدخول إلى Google والعضوية المدفوعة لقناة القائم بالتحميل.
+#& Playlists
+  DeArrow:
+    Show Modified Details: إظهار التفاصيل المعدلة
+    Show Original Details: إظهار التفاصيل الأصلية
+  DRMProtected: لا يمكن تشغيل مقاطع الفيديو المحمية بنظام إدارة الحقوق الرقمية في OpenTubeX، لأنها تتطلب مكونات خاصة ومغلقة المصدر. إذا كنت ترغب في مشاهدة هذا الفيديو، فيرجى مشاهدته على موقع يوتيوب الرسمي في متصفح ويب يدعم إدارة الحقوق الرقمية.
+  Save Watched Progress: حفظ التقدم الذي تمت مشاهدته
+  Watched Progress Saved: تم مشاهدة التقدم المحفوظ
+  Popout Live Chat: دردشة منبثقة
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '–الوقت المتبقي لعرض الإعلان التمهيدي: {remindingTimeSeconds} ثانية'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'الوقت المتبقي لتراجع SABR: {remindingTimeSeconds} ثانية'
-#& Playlists
 Playlist:
   #& About
+  View Full Playlist: 'عرض قائمة التشغيل بالكامل'
+  Last Updated On: 'تم إجراء التعديل الأخير في'
+
+# On Video Watch Page
+#* Published
+#& Views
   Playlist: قائمة التشغيل
-  View Full Playlist: عرض قائمة التشغيل بالكامل
-  Last Updated On: تم إجراء التعديل الأخير في
   Sort By:
     DateAddedNewest: تاريخ الإضافة (الأحدث)
     DateAddedOldest: تاريخ الإضافة (الأقدم)
-    PublishedNewest: تاريخ النشر (الأحدث)
-    PublishedOldest: تاريخ النشر (الأقدم)
     AuthorAscending: الكاتب (A-Z)
     AuthorDescending: الكاتب (Z-A)
     VideoTitleAscending: العنوان (A-Z)
     VideoTitleDescending: العنوان (Z-A)
-    VideoDurationAscending: المدة (الأقصر)
-    VideoDurationDescending: المدة (الأطول)
     Custom: مُخصّص
-# On Video Watch Page
-#* Published
-#& Views
+    VideoDurationDescending: المدة (الأطول)
+    VideoDurationAscending: المدة (الأقصر)
+    PublishedNewest: تاريخ النشر (الأحدث)
+    PublishedOldest: تاريخ النشر (الأقدم)
 Change Format:
-  Change Media Formats: تغيير تنسيقات الفيديو
-  Use Dash Formats: استخدم تنسيقات DASH
-  Use Legacy Formats: استخدم التنسيقات التراثية
-  Use Audio Formats: استخدم تنسيقات الصوت
-  Dash formats are not available for this video: تنسيقات DASH غير متوفرة لهذا الفيديو
+  Change Media Formats: 'تغيير تنسيقات الفيديو'
+  Use Dash Formats: 'استخدم تنسيقات DASH'
+  Use Legacy Formats: 'استخدم التنسيقات التراثية'
+  Use Audio Formats: 'استخدم تنسيقات الصوت'
   Audio formats are not available for this video: تنسيقات الصوت غير متوفرة لهذا الفيديو
+  Dash formats are not available for this video: تنسيقات DASH غير متوفرة لهذا الفيديو
   Legacy formats are not available for this video: لا تتوفر التنسيقات القديمة لهذا الفيديو
 Share:
-  Share Video: شارك الفيديو
-  Share Post: مشاركة المنشور
-  Share Channel: مشاركة القناة
-  Share Playlist: مشاركة قائمة التشغيل
-  Include Timestamp: تضمين الختم الزمني
-  Copy Link: انسخ الرابط
-  Open Link: افتح الرابط
-  Copy Embed: انسخ المُضمّن
-  Open Embed: افتح التضمين
+  Share Video: 'شارك الفيديو'
+  Share Playlist: 'مشاركة قائمة التشغيل'
+  Copy Link: 'انسخ الرابط'
+  Open Link: 'افتح الرابط'
+  Copy Embed: 'انسخ المُضمّن'
+  Open Embed: 'افتح التضمين'
   # On Click
-  Invidious URL copied to clipboard: تم نسخ رابط Invidious إلى الحافظة
-  Invidious Embed URL copied to clipboard: تم نسخ رابط Invidious المُضمّن إلى الحافظة
-  Invidious Channel URL copied to clipboard: تم نسخ رابط قناة انفيديوس
-  YouTube URL copied to clipboard: تم نسخ رابط اليوتيوب إلى الحافظة
-  YouTube Embed URL copied to clipboard: تم نسخ رابط يوتيوب المُضمّن إلى الحافظة
+  Invidious URL copied to clipboard: 'تم نسخ رابط Invidious إلى الحافظة'
+  Invidious Embed URL copied to clipboard: 'تم نسخ رابط Invidious المُضمّن إلى الحافظة'
+  YouTube URL copied to clipboard: 'تم نسخ رابط اليوتيوب إلى الحافظة'
+  YouTube Embed URL copied to clipboard: 'تم نسخ رابط يوتيوب المُضمّن إلى الحافظة'
+  Include Timestamp: تضمين الختم الزمني
   YouTube Channel URL copied to clipboard: تم نسخ رابط قناة اليوتيوب
-Clipboard:
-  Copy failed: فشل النسخ إلى الحافظة
-  Cannot access clipboard without a secure connection: لا يمكن الوصول إلى الحافظة دون اتصال آمن
-Chapters:
-  Chapters: الفصول
-  Key Moments: '‌العناصر الرئيسية'
-Mini Player: المشغل المصغّر
+  Invidious Channel URL copied to clipboard: تم نسخ رابط قناة انفيديوس
+  Share Channel: مشاركة القناة
+  Share Post: مشاركة المنشور
+Mini Player: 'المشغل المصغّر'
 Comments:
-  Comments: التعليقات
-  Click to View Comments: انقر لمشاهدة التعليقات
+  Comments: 'التعليقات'
+  Click to View Comments: 'انقر لمشاهدة التعليقات'
+  Hide Comments: 'إخفاء التعليقات'
+  # Context: View 10 Replies, View 1 Reply
+  There are no comments available for this video: 'لا يتوفر تعليقات لهذا الفيديو'
+  Load More Comments: 'تحميل المزيد من التعليقات'
   There are no more comments for this video: لا يوجد المزيد من التعليقات لهذا الفيديو
-  Hide Comments: إخفاء التعليقات
-  Top comments: أهم التعليقات
   Newest first: الأحدث أولاً
-  "View {replyCount} replies": عرض {replyCount} ردود
-  "Hide {replyCount} replies": '­إخفاء رد واحد | إخفاء {replyCount} ردود'
-  "View 1 reply from {channelName}": عرض رد واحد من {channelName}
-  "View {replyCount} replies from {channelName} and others": عرض {replyCount} ردًا من {channelName} وآخرين
+  Top comments: أهم التعليقات
   Show More Replies: إظهار المزيد من الردود
-  There are no comments available for this video: لا يتوفر تعليقات لهذا الفيديو
-  There are no comments available for this post: لا توجد تعليقات متاحة لهذا المنشور
-  Load More Comments: تحميل المزيد من التعليقات
   Pinned by: تم التثبيت بواسطة
   Member: عضو
-  Subscribed: مشترك
+  View {replyCount} replies: عرض {replyCount} ردود
   Hearted: القلب
-Up Next: التالي
-Description:
-  Expand Description: ...المزيد
-  Collapse Description: إظهار أقل
-#Tooltips
+  Subscribed: مشترك
+  There are no comments available for this post: لا توجد تعليقات متاحة لهذا المنشور
+  Hide {replyCount} replies: ­إخفاء رد واحد | إخفاء {replyCount} ردود
+  View 1 reply from {channelName}: عرض رد واحد من {channelName}
+  View {replyCount} replies from {channelName} and others: عرض {replyCount} ردًا من {channelName} وآخرين
+Up Next: 'التالي'
+
+# Toast Messages
+Local API Error (Click to copy): 'خطأ API المحلي (انقر للنسخ)'
+Invidious API Error (Click to copy): 'خطأ Invidious API ( انقر للنسخ)'
+Falling back to Invidious API: 'التراجع إلى Invidious API'
+Falling back to Local API: 'التراجع إلى API المحلي'
+Loop is now disabled: 'تم تعطيل التكرار'
+Loop is now enabled: 'تم تمكين التكرار'
+Shuffle is now disabled: 'تم تعطيل التبديل العشوائي'
+Shuffle is now enabled: 'تم تمكين التبديل العشوائي'
+Playing Next Video: 'جاري تشغيل الفيديو التالي'
+Playing Previous Video: 'جاري تشغيل الفيديو السابق'
+Canceled next video autoplay: 'تم إلغاء التشغيل التلقائي للفيديو التالي'
+'The playlist has ended. Enable loop to continue playing': 'انتهت قائمة التشغيل. قم بتمكن التكرار لمواصلة التشغيل'
+
+Yes: 'نعم'
+No: 'لا'
+The playlist has been reversed: تم عكس قائمة التشغيل
+Download From Site: تنزيل من الموقع
+Version {versionNumber} is now available!  Click for more details: 'الإصدار {versionNumber} متاح الآن!  انقر لمزيد من التفاصيل'
 Tooltips:
   General Settings:
-    Preferred API Backend: اختر الواجهة الخلفية التي يستخدمها OpenTubeX لجلب البيانات. الواجهة البرمجية المحلية للتطبيق هي مستخرج محلي. الواجهة البرمجية للتطبيق التابعة لInvidious (بديل لموقع يوتيوب) يتطلب التواصل مع خادم شبكة Invidious.
-    Fallback to Non-Preferred Backend on Failure: عند التفعيل اذا واجه الAPI المفضّل لديك أيّ مشكلة، سيحاول OpenTubeX استخدام الAPI الغير مفضّل لديك تلقائيّاً كإجراء التراجع.
     Thumbnail Preference: كلّ الصّور المصغّرة في OpenTubeX سيتمّ استبدالها بإطار من الفيديو، يكون ضبابيًا أو مخفيًا، بدل من الصّورة المصغّرة الافتراضيّة.
+    Preferred API Backend: اختر الواجهة الخلفية التي يستخدمها OpenTubeX لجلب البيانات. الواجهة البرمجية المحلية للتطبيق هي مستخرج محلي. الواجهة البرمجية للتطبيق التابعة لInvidious (بديل لموقع يوتيوب) يتطلب التواصل مع خادم شبكة Invidious.
     Invidious Instance: مثيل Invidious الذي سيتصل به OpenTubeX لاستدعاءات API.
+    Fallback to Non-Preferred Backend on Failure: عند التفعيل اذا واجه الAPI المفضّل لديك أيّ مشكلة، سيحاول OpenTubeX استخدام الAPI الغير مفضّل لديك تلقائيّاً كإجراء التراجع.
+    External Link Handling: "اختر السلوك الافتراضي عند النقر فوق رابط، لا يمكن فتحه في OpenTubeX.\nبشكل افتراضي، سيفتح OpenTubeX الرابط الذي تم النقر عليه في المتصفح الافتراضي.\n"
     Region for Trending: الانتشار المحلي (Trend) يسمح لك بأن تشاهد الفيديوهات الأكثر انتشارا حسب الدولة. ليست كل الدول المعروضة في هذه القائمة مدعومة من طرف يوتيوب.
-    External Link Handling: |
-      اختر السلوك الافتراضي عند النقر فوق رابط، لا يمكن فتحه في OpenTubeX.
-      بشكل افتراضي، سيفتح OpenTubeX الرابط الذي تم النقر عليه في المتصفح الافتراضي.
-
     Open Deep Links In New Window: يتم فتح عناوين URL التي تم تمريرها إلى OpenTubeX، مثل إعادة توجيه ملحقات المتصفح أو حجج سطر الأوامر، في نافذة جديدة.
   Player Settings:
     Proxy Videos Through Invidious: سيتم الاتصال بـ Invidious لعرض مقاطع الفيديو بدلاً من إجراء اتصال مباشر بـ YouTube.
     Default Media Format: حدّد التنسيقات المستخدمة عند تشغيل الفيديو. تنسيق داش (التدفق الميكانيكي المتكيّف عبر بروتوكول نقل النص التشعبي) يمكنها أن تُشغِّل جودات أعلى. التنسيقات القديمة محدودة بجودة 360p كحدّ أقصى لكنها تستخدم عرضًا أقل للنطاق. التنسيقات الصوتية هي للتدفق الصوتي فقط.
     Scroll Playback Rate Over Video Player: أثناء وجود المؤشر فوق الفيديو، اضغط مع الاستمرار على مفتاح التحكم (مفتاح القيادة على Mac) ومرر عجلة الماوس للأمام أو للخلف للتحكم في معدل التشغيل. اضغط مع الاستمرار على مفتاح التحكم (مفتاح الأوامر على Mac) ثم انقر فوق الماوس للعودة بسرعة إلى معدل التشغيل الافتراضي (1x ما لم يتم تغييره في الإعدادات).
     Skip by Scrolling Over Video Player: استخدم عجلة التمرير لتخطي الفيديو بنمط MPV.
-  External Player Settings:
-    External Player: سيؤدي اختيار مشغل خارجي إلى عرض رمز لفتح الفيديو (قائمة التشغيل إذا كانت مدعومة) في المشغل الخارجي على الصورة المصغرة. تحذير ، لا تؤثر إعدادات Invidious على المشغلات الخارجية.
-    Custom External Player Executable: بشكل افتراضي ، ستفترض OpenTubeX أنه يمكن العثور على المشغل الخارجي المختار عبر متغير بيئة PATH. إذا لزم الأمر ، يمكن تعيين مسار مخصص هنا.
-    Ignore Warnings: منع التحذيرات عندما لا يدعم اللاعب الخارجي الحالي الإجراء الحالي (على سبيل المثال، عكس قوائم التشغيل، وما إلى ذلك).
-    Ignore Default Arguments: لا ترسل أي وسائط افتراضية إلى المشغل الخارجي بخلاف عنوان URL للفيديو (مثل معدل التشغيل وعنوان URL لقائمة التشغيل وما إلى ذلك). سيستمر تمرير الوسائط المخصصة.
-    Custom External Player Arguments: أي وسيطات سطر أوامر مخصصة تريد تمريرها إلى المشغل الخارجي.
-    DefaultCustomArgumentsTemplate: "(الافتراضي: '{defaultCustomArguments}')"
-  Distraction Free Settings:
-    Hide Channels: أدخل معرف القناة لإخفاء جميع مقاطع الفيديو وقوائم التشغيل والقناة نفسها من الظهور في نتائج البحث والشائعة والأكثر شهرة والموصى بها. يجب أن يكون معرف القناة الذي تم إدخاله متطابقًا تمامًا وأن يكون حساسًا لحالة الأحرف.
-    Hide Subscriptions Live: 'يتم تجاوز هذا الإعداد من خلال إعداد "{appWideSetting}" على مستوى التطبيق، في قسم "{subsection}" من "{settingsSection}"'
-    Hide Videos, Playlists and Channels Containing Text: أدخل كلمة أو جزء كلمة أو عبارة (غير حساسة لحالة الأحرف) لإخفاء جميع مقاطع الفيديو وقوائم التشغيل التي تحتوي عناوينها الأصلية عليها في جميع أنحاء OpenTubeX، باستثناء السجل وقوائم التشغيل الخاصة بك ومقاطع الفيديو الموجودة داخل قوائم التشغيل فقط.
-    Hide Videos on Watch: 'إخفاء مقاطع الفيديو التي تمت مشاهدتها من علامات التبويب "مقاطع الفيديو" و "الفيديوهات القصيرة" و "البث المباشر" في صفحتي الاشتراك والقناة. هذا لا يؤثر على علامة التبويب الرئيسية على صفحات القناة'
   Subscription Settings:
     Fetch Feeds from RSS: عند التفعيل، سيستخدم OpenTubeX بروتوكول RSS بدلاً من طريقته الافتراضية لجلب خلاصة الاشتراكات. يعتبر RSS أسرع ويساعد على منع حظر عنوان الـIP، لكنه لا يوفر بعض المعلومات مثل مدة الفيديو، حالة البث المباشر أو المنشورات
+  External Player Settings:
+    Custom External Player Arguments: أي وسيطات سطر أوامر مخصصة تريد تمريرها إلى المشغل الخارجي.
+    Ignore Warnings: منع التحذيرات عندما لا يدعم اللاعب الخارجي الحالي الإجراء الحالي (على سبيل المثال، عكس قوائم التشغيل، وما إلى ذلك).
+    Custom External Player Executable: بشكل افتراضي ، ستفترض OpenTubeX أنه يمكن العثور على المشغل الخارجي المختار عبر متغير بيئة PATH. إذا لزم الأمر ، يمكن تعيين مسار مخصص هنا.
+    External Player: سيؤدي اختيار مشغل خارجي إلى عرض رمز لفتح الفيديو (قائمة التشغيل إذا كانت مدعومة) في المشغل الخارجي على الصورة المصغرة. تحذير ، لا تؤثر إعدادات Invidious على المشغلات الخارجية.
+    DefaultCustomArgumentsTemplate: "(الافتراضي: '{defaultCustomArguments}')"
+    Ignore Default Arguments: لا ترسل أي وسائط افتراضية إلى المشغل الخارجي بخلاف عنوان URL للفيديو (مثل معدل التشغيل وعنوان URL لقائمة التشغيل وما إلى ذلك). سيستمر تمرير الوسائط المخصصة.
   Experimental Settings:
     Replace HTTP Cache: تعطيل ذاكرة التخزين المؤقت HTTP المستندة إلى قرص Electron وتمكين ذاكرة تخزين مؤقت للصور في الذاكرة. سيؤدي إلى زيادة استخدام ذاكرة الوصول العشوائي.
+  Distraction Free Settings:
+    Hide Channels: أدخل معرف القناة لإخفاء جميع مقاطع الفيديو وقوائم التشغيل والقناة نفسها من الظهور في نتائج البحث والشائعة والأكثر شهرة والموصى بها. يجب أن يكون معرف القناة الذي تم إدخاله متطابقًا تمامًا وأن يكون حساسًا لحالة الأحرف.
+    Hide Subscriptions Live: يتم تجاوز هذا الإعداد من خلال إعداد "{appWideSetting}" على مستوى التطبيق، في قسم "{subsection}" من "{settingsSection}"
+    Hide Videos, Playlists and Channels Containing Text: أدخل كلمة أو جزء كلمة أو عبارة (غير حساسة لحالة الأحرف) لإخفاء جميع مقاطع الفيديو وقوائم التشغيل التي تحتوي عناوينها الأصلية عليها في جميع أنحاء OpenTubeX، باستثناء السجل وقوائم التشغيل الخاصة بك ومقاطع الفيديو الموجودة داخل قوائم التشغيل فقط.
+    Hide Videos on Watch: إخفاء مقاطع الفيديو التي تمت مشاهدتها من علامات التبويب "مقاطع الفيديو" و "الفيديوهات القصيرة" و "البث المباشر" في صفحتي الاشتراك والقناة. هذا لا يؤثر على علامة التبويب الرئيسية على صفحات القناة
   SponsorBlock Settings:
     UseDeArrowTitles: استبدل عناوين الفيديو بالعناوين التي أرسلها المستخدم من DeArrow.
     UseDeArrowThumbnails: استبدل الصور المصغرة للفيديو بالصور المصغرة من DeArrow.
-# Toast Messages
-Local API Error (Click to copy): خطأ API المحلي (انقر للنسخ)
-Invidious API Error (Click to copy): خطأ Invidious API ( انقر للنسخ)
-Falling back to Invidious API: التراجع إلى Invidious API
-Falling back to Local API: التراجع إلى API المحلي
 This video is unavailable because of missing formats. This can happen due to country unavailability.: هذا الفيديو غير متاح الآن لعدم وجود ملفات فيديو . هذا قد يكون بسبب أن الفيديو غير متاح في بلدك.
+More: المزيد
+Playing Next Video Interval: سيتم تشغيل الفيديو التالي على الفور.| إضغط للإلغاء.| سيبدأ الفيديو التالي في {nextVideoInterval} ثانية.| إضغط للإلغاء.
 Unknown YouTube url type, cannot be opened in app: نوع URL غير معروف على YouTube، لا يمكن فتحه في التطبيق
-Loop is now disabled: تم تعطيل التكرار
-Loop is now enabled: تم تمكين التكرار
-Shuffle is now disabled: تم تعطيل التبديل العشوائي
-Shuffle is now enabled: تم تمكين التبديل العشوائي
-The playlist has been reversed: تم عكس قائمة التشغيل
-Playing Next Video: جاري تشغيل الفيديو التالي
-Playing Previous Video: جاري تشغيل الفيديو السابق
-Canceled next video autoplay: تم إلغاء التشغيل التلقائي للفيديو التالي
-Autoplay Interruption Timer: تم إلغاء التشغيل التلقائي بسبب {autoplayInterruptionIntervalHours} ساعات من عدم النشاط
-"Default Invidious instance has been set to {instance}": تم تعيين المثيل الافتراضي Invidious إلى {instance}
+Open New Window: افتح نافذة جديدة
 Default Invidious instance has been cleared: تم مسح مثيل Invidious الافتراضي
-'The playlist has ended. Enable loop to continue playing': 'انتهت قائمة التشغيل. قم بتمكن التكرار لمواصلة التشغيل'
+Default Invidious instance has been set to {instance}: تم تعيين المثيل الافتراضي Invidious إلى {instance}
+Search Bar:
+  Clear Input: مسح المدخلات
+  Remove: إزالة
+External link opening has been disabled in the general settings: تم تعطيل فتح الارتباط الخارجي في الإعدادات العامة
+Are you sure you want to open this link?: هل أنت متأكد أنك تريد فتح هذا الرابط؟
+Screenshot Success: تم حفظ لقطة الشاشة
+Screenshot Error: فشل أخذ لقطة للشاشة. {error}
+New Window: نافذة جديدة
+Channels:
+  Count: تم العثور على قناة (قنوات) {number}.
+  Channels: القنوات
+  Title: قائمة القنوات
+  Search bar placeholder: البحث في القنوات
+  Empty: قائمة قنواتك فارغة حاليا.
+  Unsubscribe Prompt: 'هل أنت متأكد من أنك تريد إلغاء الاشتراك من "{channelName}"؟'
+Clipboard:
+  Cannot access clipboard without a secure connection: لا يمكن الوصول إلى الحافظة دون اتصال آمن
+  Copy failed: فشل النسخ إلى الحافظة
+Chapters:
+  Chapters: الفصول
+  Key Moments: ‌العناصر الرئيسية
+Preferences: التفضيلات
+Ok: موافق
+Hashtag:
+  This hashtag does not currently have any videos: هذا الهاشتاج ليس لديه حاليا أي مقاطع فيديو
+  Hashtag: هاشتاج
+Channel Hidden: تم إضافة {channel} إلى مرشح القناة
+Go to page: إذهب إلى {page}
+Channel Unhidden: تمت إزالة {channel} من مرشح القناة
+Trimmed input must be at least N characters long: يجب أن يكون طول الإدخال المقتطع حرفًا واحدًا على الأقل | يجب أن يبلغ طول الإدخال المقتطع {length} من الأحرف على الأقل
+Tag already exists: العلامة "{tagName}" موجودة بالفعل
 Age Restricted:
   This channel is age restricted: هذه القناة مقيدة بالعمر
   This video is age restricted: هذا الفيديو مقيد بالفئة العمرية
-Screenshot Success: تم حفظ لقطة الشاشة
-Screenshot Clipboard Success: تم حفظ لقطة الشاشة في الحافظة
-Screenshot Error: فشل أخذ لقطة للشاشة. {error}
-Screenshot Clipboard Error: فشلت عملية نسخ لقطة الشاشة إلى الحافظة
-Channel Hidden: 'تم إضافة {channel} إلى مرشح القناة'
-Channel Unhidden: 'تمت إزالة {channel} من مرشح القناة'
-Trimmed input must be at least N characters long: يجب أن يكون طول الإدخال المقتطع حرفًا واحدًا على الأقل | يجب أن يبلغ طول الإدخال المقتطع {length} من الأحرف على الأقل
-Tag already exists: 'العلامة "{tagName}" موجودة بالفعل'
-Hashtag:
-  Hashtag: هاشتاج
-  This hashtag does not currently have any videos: هذا الهاشتاج ليس لديه حاليا أي مقاطع فيديو
+Close Banner: إغلاق الشعار
+checkmark: ✓
+Display Label: '{label}: {value}'
 Moments Ago: منذ لحظات
-Yes: 'نعم'
-No: 'لا'
-Ok: موافق
+Feed:
+  Feed Last Updated: 'آخر تحديث لخلاصة {feedName}: {date}'
+  Refresh Feed: تحديث {subscriptionName}
 Yes, Delete: نعم ، احذف
 Yes, Restart: نعم، إعادة تشغيل
 Yes, Open Link: نعم، افتح الرابط
 Cancel: إلغاء
-# symbol used to indicate that an item is correct
-checkmark: '✓'
-# French is the only language that should change this (they have a space before the colon)
-Display Label: '{label}: {value}'
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-shortcutJoinOperator: +
-shortcutLabelSeparator: '{''|''}'
-Keys:
-  alt: Alt
-  ctrl: Ctrl
-  shift: Shift
-  enter: Enter
-  plus: Plus
-  arrowdown: السهم لأسفل
-  arrowleft: السهم الأيسر
-  arrowright: '‫ السهم الأيمن'
-  arrowup: السهم لأعلى
+Search character limit: تجاوز استعلام البحث حد الأحرف {searchCharacterLimit}
+Search Listing:
+  Label:
+    4K: 4K
+    Closed Captions: التعاليق مغلقة
+    Subtitles: التسميات التوضيحية
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    New: جديد
+    3D: ثلاثي الابعاد
+Right-click or hold to see history: انقر زر الفارة الأيمن أو اضغط مطولا لعرض السجل
 KeyboardShortcutPrompt:
+  Toggle Developer Tools: تبديل أدوات المطور
+  Zoom In: تقريب
+  Zoom Out: تبعيد
+  Last Frame: الإطار السابق (أثناء التوقف مؤقتا)
+  Next Frame: الإطار التالي (أثناء التوقف مؤقتا)
+  Minimize Window: تصغير النافذة
+  Close Window: أغلاق النافذة
+  Reset Zoom: إعادة تعيين مستوى التكبير/مقياس واجهة المستخدم
+  Skip by Tenths: تخطي الفيديو حسب النسبة المئوية (3 تخطيات إلى 30٪ من المدة)
+  Small Fast Forward: للأمام السريع X ثواني استنادا إلى الفاصل الزمني للأمام السريع ومعدل تشغيل الفيديو الحالي
   Keyboard Shortcuts: اختصارات لوحة المفاتيح
   Sections:
     Video:
       Playback: 'فيديو: تشغيل'
       General: 'فيديو: عام'
     App:
+      Situational: 'التطبيق: ظرفي'
       General: 'التطبيق: عام'
   Show Keyboard Shortcuts: إظهار اختصارات لوحة المفاتيح
   History Backward: انتقل إلى الخلف صفحة واحدة
-  History Forward: انتقل إلى الأمام صفحة واحدة
-  New Window: إنشاء نافذة جديدة
-  Navigate to Settings: انتقل إلى صفحة الإعدادات
   Navigate to History: انتقل إلى صفحة السجل التاريخي
   Refresh: تحديث الخلاصة بأحدث محتوى
-  Captions: تبديل التسميات التوضيحية مفعل/معطل
-  Stats: إظهار إحصائيات الفيديو
-  Fullscreen: تبديل ملء الشاشة
-  Picture in Picture: تبديل وضع الصورة داخل الصورة
-  Large Rewind: 'الترجيع 10 ثوان / الترجيع الفيديو استنادا إلى معدل تشغيل الفيديو الحالي'
-  Play: تبديل التشغيل/الإيقاف المؤقت
-  Large Fast Forward: 'إلى الأمام 10 ثوان / فيديو سريع إلى الأمام استنادا إلى معدل تشغيل الفيديو الحالي'
+  Focus Secondary Search: التركيز على شريط البحث الثانوي (إذا كان موجودا)
   Mute: تبديل كتم الصوت
-  Decrease Video Speed: "تقليل سرعة الفيديو بناء على الفاصل الزمني لمعدل تشغيل الفيديو"
-  Increase Video Speed: "زيادة سرعة الفيديو استنادا إلى الفاصل الزمني لمعدل تشغيل الفيديو"
+  Focus Search: التركيز على شريط البحث
+  Search in New Window: البحث في نافذة جديدة
+  Volume Up: زيادة الحجم
+  Volume Down: تقليل الحجم
+  Small Rewind: الترجيع X ثانية استنادا إلى فاصل الترجيع ومعدل تشغيل الفيديو الحالي
+  Last Chapter: الفصل الأخير
+  Next Chapter: الفصل التالي
+  Decrease Video Speed: تقليل سرعة الفيديو بناء على الفاصل الزمني لمعدل تشغيل الفيديو
+  Increase Video Speed: زيادة سرعة الفيديو استنادا إلى الفاصل الزمني لمعدل تشغيل الفيديو
   Full Window: تبديل النافذة الكاملة
   Theatre Mode: تبديل وضع المسرح
   Take Screenshot: أخذ لقطة شاشة
-  Minimize Window: تصغير النافذة
-  Close Window: أغلاق النافذة
-  Toggle Developer Tools: تبديل أدوات المطور
-  Reset Zoom: إعادة تعيين مستوى التكبير/مقياس واجهة المستخدم
-  Zoom In: تقريب
-  Zoom Out: تبعيد
-  Focus Search: التركيز على شريط البحث
-  Search in New Window: البحث في نافذة جديدة
-  Last Frame: الإطار السابق (أثناء التوقف مؤقتا)
-  Next Frame: الإطار التالي (أثناء التوقف مؤقتا)
-  Volume Up: زيادة الحجم
-  Volume Down: تقليل الحجم
-  Small Rewind: 'الترجيع X ثانية استنادا إلى فاصل الترجيع ومعدل تشغيل الفيديو الحالي'
-  Small Fast Forward: 'للأمام السريع X ثواني استنادا إلى الفاصل الزمني للأمام السريع ومعدل تشغيل الفيديو الحالي'
-  Last Chapter: الفصل الأخير
-  Next Chapter: الفصل التالي
-  Skip by Tenths: تخطي الفيديو حسب النسبة المئوية (3 تخطيات إلى 30٪ من المدة)
+  History Forward: انتقل إلى الأمام صفحة واحدة
+  New Window: إنشاء نافذة جديدة
+  Navigate to Settings: انتقل إلى صفحة الإعدادات
+  Captions: تبديل التسميات التوضيحية مفعل/معطل
+  Large Fast Forward: إلى الأمام 10 ثوان / فيديو سريع إلى الأمام استنادا إلى معدل تشغيل الفيديو الحالي
+  Fullscreen: تبديل ملء الشاشة
+  Stats: إظهار إحصائيات الفيديو
+  Picture in Picture: تبديل وضع الصورة داخل الصورة
+  Large Rewind: الترجيع 10 ثوان / الترجيع الفيديو استنادا إلى معدل تشغيل الفيديو الحالي
+  Play: تبديل التشغيل/الإيقاف المؤقت
   Home: انتقل إلى بداية الفيديو
   End: انتقل إلى نهاية الفيديو
   Skip to Next Video: تخطي إلى الفيديو التالي في قائمة التشغيل أو الفيديو الموصى التالي
   Skip to Previous Video: تخطي إلى الفيديو السابق في قائمة التشغيل
+Keys:
+  arrowright: ‫ السهم الأيمن
+  enter: Enter
+  plus: Plus
+  arrowup: السهم لأعلى
+  ctrl: Ctrl
+  alt: Alt
+  shift: Shift
+  arrowdown: السهم لأسفل
+  arrowleft: السهم الأيسر
+Description:
+  Collapse Description: إظهار أقل
+  Expand Description: '...المزيد'
+Autoplay Interruption Timer: تم إلغاء التشغيل التلقائي بسبب {autoplayInterruptionIntervalHours} ساعات من عدم النشاط
+shortcutJoinOperator: +
+shortcutLabelSeparator: '{''|''}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+Compact side navigation: قائمة جانبية مُختصرة
+Expand side navigation: عرض تفاصيل القائمة
+Screenshot Clipboard Success: تم حفظ لقطة الشاشة في الحافظة
+Screenshot Clipboard Error: فشلت عملية نسخ لقطة الشاشة إلى الحافظة

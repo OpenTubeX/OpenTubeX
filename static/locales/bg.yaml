@@ -1,374 +1,307 @@
 # Put the name of your locale in the same language
-Locale Name: Български
-Color Picker:
-  Copy Color: Копирай
+Locale Name: 'Български'
+
 # Webkit Menu Bar
-File: Файл
-New Window: Нов прозорец
-New Tab: Нов прозорец
-New Incognito Tab: Нов анонимен прозорец
-Incognito Tab: Анонимен прозорец
-Preferences: Настройки
-Quit: Излез
-Edit: Редакция
-Undo: Отмени
-Redo: Върни
-Cut: Изрязване
-Copy: Копиране
-Paste: Поставяне
-Delete: Изтриване
-Select all: Избери всичко
-Toggle Developer Tools: Показване на инструменти за разработчици
-Actual size: Реален размер
-Zoom in: Увеличи
-Zoom out: Намали
-Toggle fullscreen: Превключване на цял екран
-Window: Прозорец
-Minimize: Свиване
-Close: Затваряне
-Restore: Възстанови
-App Menu:
-  Show All: Покажи всички
-Compact side navigation: Компактно странично меню
-Expand side navigation: Разгърни страничното меню
-Back: Назад
-Forward: Напред
-Right-click or hold to see history: Щракнете с десния бутон или задръжте, за да видите историята
-Open New Window: Отвори нов прозорец
-Go to page: Отиди на {page}
-Close Banner: Затвори банера
-Download From Site: Изтегли от сайта
-Are you sure you want to open this link?: Сигурни ли сте, че искате да отворите тази връзка?
+File: 'Файл'
+Quit: 'Излез'
+Edit: 'Редакция'
+Undo: 'Отмени'
+Redo: 'Върни'
+Cut: 'Изрязване'
+Copy: 'Копиране'
+Paste: 'Поставяне'
+Delete: 'Изтриване'
+Select all: 'Избери всичко'
+Toggle Developer Tools: 'Показване на инструменти за разработчици'
+Actual size: 'Реален размер'
+Zoom in: 'Увеличи'
+Zoom out: 'Намали'
+Toggle fullscreen: 'Превключване на цял екран'
+Window: 'Прозорец'
+Minimize: 'Свиване'
+Close: 'Затваряне'
+Back: 'Назад'
+Forward: 'Напред'
+
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: Видеа
+  Videos: 'Видеа'
   Shorts: Кратки
   Live: На живо
   Posts: Публикации
   Sort By: Подреждане по
+
   Counts:
     Video Count: 1 видео | {count} видеа
     Channel Count: 1 канал | {count} канала
     Subscriber Count: 1 абонат | {count} абоната
     View Count: 1 преглед | {count} прегледа
+    Watching Count: 1 гледане | {count} гледания
     Like Count: 1 харесване | {count} харесвания
     Comment Count: 1 коментар | {count} коментара
-    Watching Count: 1 гледане | {count} гледания
+Version {versionNumber} is now available!  Click for more details: 'Вече е налична версия {versionNumber} !  Щракнете за повече детайли'
+Download From Site: 'Изтегли от сайта'
+
 # Search Bar
-Search / Go to URL: Търсене / Отиване на адрес
-Search Bar:
-  Clear Input: Изчисти въведеното
-  Remove: Премахни
-Search character limit: Заявката за търсене е над лимита от {searchCharacterLimit} символа
-Search Listing:
-  Label:
-    4K: 4K
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    Subtitles: Субтитри
-    New: Нов
-    3D: 3D
-    # Aria labels
-    Closed Captions: Скрити субтитри
-# In Filter Button
+Search / Go to URL: 'Търсене / Отиване на адрес'
+  # In Filter Button
 Search Filters:
-  Search Filters: Филтри за търсене
+  Search Filters: 'Филтри за търсене'
   Prioritize:
-    Prioritize: Приоритизирай
-    Most Relevant: Най-уместно
+    Most Relevant: 'Най-уместно'
     Popularity: Популярност
+    Prioritize: Приоритизирай
   Time:
-    Time: Време
-    Any Time: Независимо кога
-    Today: Днес
-    This Week: Тази седмица
-    This Month: Този месец
-    This Year: Тази година
+    Time: 'Време'
+    Any Time: 'Независимо кога'
+    Today: 'Днес'
+    This Week: 'Тази седмица'
+    This Month: 'Този месец'
+    This Year: 'Тази година'
   Type:
-    Type: Тип
-    All Types: Всички видове
-    Videos: Видеа
-    Channels: Канали
+    Type: 'Тип'
+    All Types: 'Всички видове'
+    Videos: 'Видеа'
+    Channels: 'Канали'
+    #& Playlists
     Movies: Филми
-  #& Playlists
   Duration:
-    Duration: Продължителност
-    All Durations: Всички времетраения
-    '< 3 minutes': < 3 минути
-    '3 - 20 minutes': 3 - 20 минути
+    Duration: 'Продължителност'
+    All Durations: 'Всички времетраения'
+    '< 3 minutes': '< 3 минути'
     '> 20 minutes': '> 20 минути'
+    '3 - 20 minutes': 3 - 20 минути
+  Search Results: 'Резултати от търсенето'
+  Fetching results. Please wait: 'Извличане на резултати. Моля, изчакайте'
+  Fetch more results: 'Намиране на още резултати'
+# Sidebar
+  There are no more results for this search: Няма повече резултати за това търсене
   Features:
     Features: Функции
-    HD: HD
     Subtitles: Субтитри
-    Creative Commons: '"Криейтив комънс"'
-    3D: 3D
     Live: На живо
-    4K: 4K
+    Creative Commons: '"Криейтив комънс"'
     360 Video: 360°
     Location: Местоположение
     HDR: HDR
     VR180: VR180
-  # On Search Page
-  Search Results: Резултати от търсенето
-  Fetching results. Please wait: Извличане на резултати. Моля, изчакайте
-  Fetch more results: Намиране на още резултати
-  There are no more results for this search: Няма повече резултати за това търсене
+    HD: HD
+    3D: 3D
+    4K: 4K
   Clear Filters: Изчисти филтрите
-# Sidebar
-Stats:
-  Today: Днес
-  This week: Тази седмица
-  Day by day: Ден по ден
-  Week by week: Седмица по седмица
-  Last 14 days: Последните 14 дни
-  Last 8 weeks: Последните 8 седмици
-  Last 7 days: Последните 7 дни
-  Last 30 days: Последните 30 дни
 Subscriptions:
-  # On Subscriptions Page
-  Subscriptions: Абонаменти
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Този профил има голям брой абонаменти. Принудително използване на RSS, за да се избегне ограничаването на скоростта
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Списъкът с абонаменти е празен. Ако искате да внесете абонаментите си, отидете в "Настройки на данни" и изберете "Внасяне на абонаменти" или да потърсете канал и да се абонирате за него.
+    # On Subscriptions Page
+  Subscriptions: 'Абонаменти'
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Списъкът с абонаменти е празен. Ако искате да внесете абонаментите си, отидете в "Настройки на данни" и изберете "Внасяне на абонаменти" или да потърсете канал и да се абонирате за него.'
+  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Този профил има голям брой абонаменти. Принудително използване на RSS, за да се избегне ограничаването на скоростта
+  Load More Videos: Зареждане на още видеа
+  Error Channels: Канали с грешки
   Disabled Automatic Fetching: Автоматичното извличане на абонаменти е деактивирано. Обновете абонаментите, за да ги видите тук.
   Empty Channels: Каналите, за които сте абонирани, в момента нямат никакви видеа.
-  Empty Posts: В момента в абонираните от вас канали няма публикации.
-  Load More Videos: Зареждане на още видеа
-  Load More Posts: Зареждане на още публикации
   Subscriptions Tabs: Раздели с абонаменти
-  All Subscription Tabs Hidden: 'Всички раздели на абонамента са скрити. За да видите съдържанието тук, моля, премахнете скриването на някои раздели в секция "{subsection}" на "{settingsSection}".'
-More: Още
-Channels:
-  Channels: Канали
-  Title: Списък с канали
-  Search bar placeholder: Търсене на канали
-  Count: 'Намерени са {number} канала.'
-  Empty: Вашият писък с канали е празен.
-  Unsubscribe Prompt: Сигурни ли сте, че искате да се отпишете от "{channelName}"?
+  All Subscription Tabs Hidden: Всички раздели на абонамента са скрити. За да видите съдържанието тук, моля, премахнете скриването на някои раздели в секция "{subsection}" на "{settingsSection}".
+  Load More Posts: Зареждане на още публикации
+  Empty Posts: В момента в абонираните от вас канали няма публикации.
 Trending:
-  Trending: Популярни
+  Trending: 'Популярни'
+  Trending Tabs: Популярни раздели
   Gaming: Игри
   Sports: Спорт
-  Trending Tabs: Популярни раздели
-Most Popular: Най-популярни
-Feed:
-  Feed Last Updated: 'Последна актуализация на {feedName}: {date}'
-  Refresh Feed: Обновяване на {subscriptionName}
-Playlists: Плейлисти
+Most Popular: 'Най-популярни'
+Playlists: 'Плейлисти'
 User Playlists:
-  Your Playlists: Вашите плейлисти
-  You have no playlists. Click on the create new playlist button to create a new one.: Нямате плейлисти. Кликнете върху бутона „Създай нов плейлист“, за да създадете такъв.
-  Empty Search Message: В този плейлист няма видеа, които да отговарят на търсенето ви
+  Your Playlists: 'Вашите плейлисти'
   Search bar placeholder: Търсене за плейлисти
-  Playlists with Matching Videos: Плейлисти със съответстващи видеа
+  Empty Search Message: В този плейлист няма видеа, които да отговарят на търсенето ви
   This playlist currently has no videos.: Този плейлист е празен.
-  Create New Playlist: Създай нов плейлист
-  Add to Playlist: Добави към плейлист
   Add to Favorites: Добавяне към {playlistName}
-  Remove from Favorites: Премахване от {playlistName}
-  Move Video Up: Премести нагоре
-  Move Video Down: Премести надолу
-  Move Video to the Top: Премести най-отгоре
-  Move Video to the Bottom: Премести най-отдолу
-  Remove from Playlist: Премахни от плейлиста
-  Playlist Name: Име на плейлиста
-  Playlist Description: Описание
-  Save Changes: Запази промените
-  Cancel: Отказ
-  Edit Playlist Info: Редактиране на инфо
-  Copy Playlist: Копирай плейлиста
-  Remove Duplicate Videos: Премахни дублирани видеа
-  Remove Watched Videos: Премахни изгледаните видеа
-  Enable Quick Bookmark With This Playlist: Активирай "бърза отметка" с този плейлист
-  Quick Bookmark Enabled: Бързите отметки са активирани
-  Export Playlist: Изнасяне на плейлиста
-  Export list of URLs: Експортиране на списък с URL адреси
-  The playlist has been successfully exported: Плейлистът беше успешно експортиран
-  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Сигурни ли сте, че искате да премахнете 1 дублиращо се видео от този плейлист? Това не може да бъде отменено. | Сигурни ли сте, че искате да премахнете {playlistItemCount} дублиращи се видеа от този плейлист? Това не може да бъде отменено.
-  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Сигурни ли сте, че искате да премахнете 1 гледано видео от този плейлист? Това не може да бъде отменено. | Сигурни ли сте, че искате да премахнете {playlistItemCount} гледани видеа от този плейлист? Това не може да бъде отменено.
-  Delete Playlist: Изтриване на плейлиста
-  Cannot delete the quick bookmark target playlist.: Не е възможно да се изтрие плейлистът, зададен като бърза отметка.
   Are you sure you want to delete this playlist? This cannot be undone: Сигурни ли сте, че искате да изтриете този плейлист? Това не може да бъде отменено.
-  TotalTimePlaylist: "Общо време: {duration}"
-  Sort By:
-    NameAscending: 'А-Я'
-    NameDescending: 'Я-А'
-    LatestCreatedFirst: 'Дата на създаване (най-нови)'
-    EarliestCreatedFirst: 'Дата на създаване (най-стари)'
-    LatestUpdatedFirst: 'Дата на обновяване (най-нови)'
-    EarliestUpdatedFirst: 'Дата на обновяване (най-стари)'
-    LatestPlayedFirst: 'Дата на показване (най-нови)'
-    EarliestPlayedFirst: 'Дата на показване (най-стари)'
   SinglePlaylistView:
-    Search for Videos: Търсене на видеа
     Toast:
+      Reverted to use {oldPlaylistName} for quick bookmark: Възстановено е използването на {oldPlaylistName} за бързи отметки
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Някои видеа в плейлиста все още не са заредени. Щракнете тук, за да копирате все пак.
+      Playlist {playlistName} has been deleted.: Плейлиста {playlistName} е изтрит.
+      There were no videos to remove.: Няма видеа за премахване.
       This video cannot be moved up.: Видеото не може да се премести нагоре.
       This video cannot be moved down.: Видеото не може да се премести надолу.
       Video has been removed: Видеото е премахнато
-      Video has been removed. Click here to undo.: Видеото е премахнато. Щракнете тук, за отмяна.
       There was a problem with removing this video: Имаше проблем с премахването на това видео
-      This playlist is already being used for quick bookmark.: Този плейлист вече се използва за бързи отметки.
+      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Този плейлист ще се използва за бързи отметки вместо {oldPlaylistName}. Щракнете тук, за отмяна
       This playlist is now used for quick bookmark: Този плейлист ще се използва за бързи отметки
-      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Този плейлист ще се използва за бързи отметки вместо {oldPlaylistName}. Щракнете тук, за отмяна
-      "Reverted to use {oldPlaylistName} for quick bookmark": Възстановено е използването на {oldPlaylistName} за бързи отметки
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Някои видеа в плейлиста все още не са заредени. Щракнете тук, за да копирате все пак.
       Playlist name cannot be empty. Please input a name.: Името на плейлиста не може да бъде празно. Моля, въведете име.
       Playlist has been updated.: Плейлиста е актуализиран.
       There was an issue with updating this playlist.: Възникна проблем при актуализирането на този плейлист.
-      "{videoCount} video(s) have been removed": "1 видео е премахнато | {videoCount} видеа са премахнати"
-      There were no videos to remove.: Няма видеа за премахване.
+      "{videoCount} video(s) have been removed": 1 видео е премахнато | {videoCount} видеа са премахнати
       This playlist is protected and cannot be removed.: Този плейлист е защитен и не може да бъде изтрит.
-      "Playlist {playlistName} has been deleted.": Плейлиста {playlistName} е изтрит.
       This playlist does not exist: Този плейлист не съществува
+      This playlist is already being used for quick bookmark.: Този плейлист вече се използва за бързи отметки.
       This playlist has a video with a duration error: Този плейлист съдържа поне едно видео, което няма продължителност, той ще бъде подреден така, сякаш продължителността му е нула.
+      Video has been removed. Click here to undo.: Видеото е премахнато. Щракнете тук, за отмяна.
+    Search for Videos: Търсене на видеа
+  CreatePlaylistPrompt:
+    Toast:
+      Playlist {playlistName} has been successfully created.: Плейлистът {playlistName} е създаден успешно.
+      There is already a playlist with this name. Please pick a different name.: Вече има плейлист с това име. Моля, изберете друго.
+      There was an issue with creating the playlist.: Възникна проблем при създаването на плейлиста.
+    New Playlist Name: Име на нов плейлист
+    Create: Създай
+  You have no playlists. Click on the create new playlist button to create a new one.: Нямате плейлисти. Кликнете върху бутона „Създай нов плейлист“, за да създадете такъв.
+  Create New Playlist: Създай нов плейлист
+  Add to Playlist: Добави към плейлист
+  Move Video Up: Премести нагоре
+  Playlist Description: Описание
+  Cancel: Отказ
+  Sort By:
+    LatestCreatedFirst: Дата на създаване (най-нови)
+    EarliestCreatedFirst: Дата на създаване (най-стари)
+    EarliestPlayedFirst: Дата на показване (най-стари)
+    NameAscending: А-Я
+    NameDescending: Я-А
+    LatestUpdatedFirst: Дата на обновяване (най-нови)
+    EarliestUpdatedFirst: Дата на обновяване (най-стари)
+    LatestPlayedFirst: Дата на показване (най-нови)
   AddVideoPrompt:
-    Select a playlist to add your N videos to: 'Изберете плейлист, в който да добавите своето видео | Изберете плейлист, в който да добавите своите {videoCount} видеа'
-    N playlists selected: '{playlistCount} избрани'
     Search in Playlists: Търсене в плейлисти
-    Allow Adding Duplicate Video(s): Разреши добавяне на дублиращи се видеа
-    Save: Запазване
-    "Added {count} Times": 'Вече е добавено | Добавено {count} пъти'
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'Ще бъдат добавени {videoCount}/{totalVideoCount} видеа'
-    "{videoCount}/{totalVideoCount} Videos Already Added": 'Вече са добавени {videoCount}/{totalVideoCount} видеа'
+    Select a playlist to add your N videos to: Изберете плейлист, в който да добавите своето видео | Изберете плейлист, в който да добавите своите {videoCount} видеа
+    N playlists selected: '{playlistCount} избрани'
     Toast:
       You haven't selected any playlist yet.: Все още не сте избрали плейлист.
       "Video(s) added to {playlistCount} playlists": "Видеа, добавени към 1 плейлист | Видеа, добавени към {playlistCount} плейлиста"
-  CreatePlaylistPrompt:
-    New Playlist Name: Име на нов плейлист
-    Create: Създай
-    Toast:
-      There is already a playlist with this name. Please pick a different name.: Вече има плейлист с това име. Моля, изберете друго.
-      "Playlist {playlistName} has been successfully created.": Плейлистът {playlistName} е създаден успешно.
-      There was an issue with creating the playlist.: Възникна проблем при създаването на плейлиста.
+    Save: Запазване
+    Added {count} Times: Вече е добавено | Добавено {count} пъти
+    "{videoCount}/{totalVideoCount} Videos Already Added": Вече са добавени {videoCount}/{totalVideoCount} видеа
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": Ще бъдат добавени {videoCount}/{totalVideoCount} видеа
+    Allow Adding Duplicate Video(s): Разреши добавяне на дублиращи се видеа
+  Remove from Playlist: Премахни от плейлиста
+  Playlist Name: Име на плейлиста
+  Save Changes: Запази промените
+  Edit Playlist Info: Редактиране на инфо
+  Copy Playlist: Копирай плейлиста
+  Remove Watched Videos: Премахни изгледаните видеа
+  Enable Quick Bookmark With This Playlist: Активирай "бърза отметка" с този плейлист
+  Delete Playlist: Изтриване на плейлиста
+  Remove from Favorites: Премахване от {playlistName}
+  Move Video Down: Премести надолу
+  Playlists with Matching Videos: Плейлисти със съответстващи видеа
+  Quick Bookmark Enabled: Бързите отметки са активирани
+  Cannot delete the quick bookmark target playlist.: Не е възможно да се изтрие плейлистът, зададен като бърза отметка.
+  Remove Duplicate Videos: Премахни дублирани видеа
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Сигурни ли сте, че искате да премахнете 1 дублиращо се видео от този плейлист? Това не може да бъде отменено. | Сигурни ли сте, че искате да премахнете {playlistItemCount} дублиращи се видеа от този плейлист? Това не може да бъде отменено.
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Сигурни ли сте, че искате да премахнете 1 гледано видео от този плейлист? Това не може да бъде отменено. | Сигурни ли сте, че искате да премахнете {playlistItemCount} гледани видеа от този плейлист? Това не може да бъде отменено.
+  Export Playlist: Изнасяне на плейлиста
+  The playlist has been successfully exported: Плейлистът беше успешно експортиран
+  TotalTimePlaylist: 'Общо време: {duration}'
+  Export list of URLs: Експортиране на списък с URL адреси
+  Move Video to the Top: Премести най-отгоре
+  Move Video to the Bottom: Премести най-отдолу
 History:
   # On History Page
-  History: История
-  Watch History: История на гледанията
-  Your history list is currently empty.: Списъкът с историята ви е празен.
+  History: 'История'
+  Watch History: 'История на гледанията'
+  Your history list is currently empty.: 'Списъкът с историята ви е празен.'
+  Search bar placeholder: Търсене в историята
   Empty Search Message: В историята няма видеа, които да отговарят на търсенето ви
-  Search bar placeholder: "Търсене в историята"
   Case Sensitive Search: Търсене с различаване на главни и малки букви
   DateOldestHistory: Дата на гледане (най-стари)
   DateNewestHistory: Дата на гледане (най-нови)
 Settings:
   # On Settings Page
-  Settings: Настройки
-  Return to Settings Menu: "Върни се към менюто „Настройки“"
-  The app needs to restart for changes to take effect. Restart and apply change?: Приложението трябва да се рестартира, за да се приложат промените. Рестартиране?
+  Settings: 'Настройки'
   General Settings:
-    General Settings: Общи
-    Check for Updates: "Проверка за актуализации"
-    Fallback to Non-Preferred Backend on Failure: "При грешка, връщане към непредпочитан интерфейс"
-    Enable Search Suggestions: "Активиране на препоръките при търсене"
-    Open Deep Links In New Window: "Отваряне в нов прозорец на URL адреси, преминаващи през OpenTubeX"
-    Auto Load Next Page:
-      Label: "Автоматично зареждане на следващата страница"
-    Default Landing Page: "Страница по подразбиране"
-    Locale Preference: "Език"
-    System Default: "Стандартен за системата"
+    General Settings: 'Общи'
+    Check for Updates: 'Проверка за актуализации'
+    Fallback to Non-Preferred Backend on Failure: 'При грешка, връщане към непредпочитан интерфейс'
+    Enable Search Suggestions: 'Активиране на препоръките при търсене'
+    Default Landing Page: 'Страница по подразбиране'
+    Locale Preference: 'Език'
     Preferred API Backend:
-      Preferred API Backend: "Предпочитан вътрешен интерфейс"
-      Local API: Локален
-      Invidious API: Invidious
+      Preferred API Backend: 'Предпочитан вътрешен интерфейс'
+      Local API: 'Локален'
+      Invidious API: 'Invidious'
     Video View Type:
-      Video View Type: "Подредба на видеата"
-      Grid: Решетка
-      List: Списък
+      Video View Type: 'Подредба на видеата'
+      Grid: 'Решетка'
+      List: 'Списък'
     Thumbnail Preference:
-      Thumbnail Preference: "Настройки на миниатюри"
-      Default: По подразбиране
-      Beginning: Начало на видео
-      Middle: Среда на видео
-      End: Край на видео
+      Thumbnail Preference: 'Настройки на миниатюри'
+      Default: 'По подразбиране'
+      Beginning: 'Начало на видео'
+      Middle: 'Среда на видео'
+      End: 'Край на видео'
       Hidden: Скриване
       Blur: Размазано
-    Current Invidious Instance: Текущ Invidious сървър
-    "The currently set default instance is {instance}": Текущо зададеният сървър по подразбиране е {instance}
-    No default instance has been set: Няма зададен сървър по подразбиране
-    Current instance will be randomized on startup: Текущият сървър при стартиране ще бъде случаен
-    Set Current Instance as Default: "Задаване на текущият сървър като по подразбиране"
-    Clear Default Instance: "Изчистване на сървъра по подразбиране"
+    Region for Trending: 'Регион за набиращи популярност'
+        #! List countries
     View all Invidious instance information: Преглед на пълна информация за Invidious обекта
-    Region for Trending: "Регион за набиращи популярност"
-    #! List countries
+    System Default: Стандартен за системата
+    Clear Default Instance: Изчистване на сървъра по подразбиране
+    Set Current Instance as Default: Задаване на текущият сървър като по подразбиране
+    Current instance will be randomized on startup: Текущият сървър при стартиране ще бъде случаен
+    No default instance has been set: Няма зададен сървър по подразбиране
+    The currently set default instance is {instance}: Текущо зададеният сървър по подразбиране е {instance}
+    Current Invidious Instance: Текущ Invidious сървър
     External Link Handling:
-      External Link Handling: "Работа с външни връзки"
-      Open Link: "Отваряне на връзка"
-      Ask Before Opening Link: "Питане, преди отворяне на връзка"
-      No Action: "Без действие"
+      No Action: Без действие
+      Ask Before Opening Link: Питане, преди отворяне на връзка
+      Open Link: Отваряне на връзка
+      External Link Handling: Работа с външни връзки
+    Auto Load Next Page:
+      Label: Автоматично зареждане на следващата страница
+      Tooltip: Автоматично зареждане на допълнителни страници и коментари.
+    Open Deep Links In New Window: Отваряне в нов прозорец на URL адреси, преминаващи през OpenTubeX
+    Minimize to system tray: Намаляване в системната лента
   Theme Settings:
-    Theme Settings: Тема
-    Expand Side Bar by Default: "Разширяване на страничната лента по подразбиране"
-    Disable Smooth Scrolling: "Изключване на плавното превъртане"
-    UI Scale: "Мащаб на интерфейса"
-    Hide Side Bar Labels: "Скриване етикетите на страничната лента"
-    Hide OpenTubeX Header Logo: "Скриване логото на OpenTubeX"
+    Theme Settings: 'Тема'
+    Match Top Bar with Main Color: 'Съвпадане на горната лента с основната цветова тема'
     Base Theme:
-      Base Theme: Основна тема
-      Black: Черна
-      Dark: Тъмна
-      System Default: Стандартна за системата
-      Light: Светла
+      Base Theme: 'Основна тема'
+      Black: 'Черна'
+      Dark: 'Тъмна'
+      Light: 'Светла'
       Dracula: Dracula
-      Catppuccin Frappe: Catppuccin Frappe
-      Catppuccin Latte: Catppuccin Latte
+      System Default: Стандартна за системата
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Пастелно розово
       Hot Pink: Горещо розово
       Nordic: Nordic
-      Gruvbox Dark: Gruvbox тъмна
-      Gruvbox Light: Gruvbox светла
       Solarized Dark: Solarized тъмна
       Solarized Light: Solarized светла
+      Gruvbox Dark: Gruvbox тъмна
+      Gruvbox Light: Gruvbox светла
+      Catppuccin Frappe: Catppuccin Frappe
+      Everforest Light Low: Everforest светло ниско
+      Everforest Light Hard: Everforest светло твърдо
       Everforest Dark Hard: Everforest Тъмно твърдо
+      Everforest Light Medium: Everforest светло средно
       Everforest Dark Medium: Everforest Тъмно средно
       Everforest Dark Low: Everforest Тъмно ниско
-      Everforest Light Hard: Everforest светло твърдо
-      Everforest Light Medium: Everforest светло средно
-      Everforest Light Low: Everforest светло ниско
+      Catppuccin Latte: Catppuccin Latte
     Main Color Theme:
-      Main Color Theme: Основна цветова тема
-      Red: Червено
-      Pink: Розово
-      Purple: Пурпурно
-      Deep Purple: Наситено пурпурно
-      Indigo: Наситено синьо
-      Blue: Синьо
-      Light Blue: Светло синьо
-      Cyan: Синьозелено
-      Teal: Наситено синьозелено
-      Green: Зелено
-      Light Green: Светло зелено
-      Lime: Жълтозелено
-      Yellow: Жълто
-      Amber: Кехлибарено
-      Orange: Оранжево
-      Deep Orange: Наситено оранжево
-      Dracula Cyan: Dracula Синьозелено
-      Dracula Green: Dracula Зелено
-      Dracula Orange: Dracula Оранжево
-      Dracula Pink: Dracula Розово
-      Dracula Purple: Dracula Пурпурно
-      Dracula Red: Dracula Червено
-      Dracula Yellow: Dracula Жълто
-      Catppuccin Frappe Rosewater: Catppuccin Frappe Розова вода
-      Catppuccin Frappe Flamingo: Catppuccin Frappe Фламинго
-      Catppuccin Frappe Pink: Catppuccin Frappe Розово
-      Catppuccin Frappe Mauve: Catppuccin Frappe Мораво
-      Catppuccin Frappe Red: Catppuccin Frappe Червено
-      Catppuccin Frappe Maroon: Catppuccin Frappe Кестеняво
-      Catppuccin Frappe Peach: Catppuccin Frappe Праскова
-      Catppuccin Frappe Yellow: Catppuccin Frappe Жълто
-      Catppuccin Frappe Green: Catppuccin Frappe Зелено
-      Catppuccin Frappe Teal: Catppuccin Frappe Синьозелено
-      Catppuccin Frappe Sky: Catppuccin Frappe Небесносиньо
-      Catppuccin Frappe Sapphire: Catppuccin Frappe Сапфир
-      Catppuccin Frappe Blue: Catppuccin Frappe Синьо
-      Catppuccin Frappe Lavender: Catppuccin Frappe Лавандула
-      Catppuccin Latte Mauve: Catppuccin Latte Лилаво
-      Catppuccin Latte Red: Catppuccin Latte Червено
+      Main Color Theme: 'Основна цветова тема'
+      Red: 'Червено'
+      Pink: 'Розово'
+      Purple: 'Пурпурно'
+      Deep Purple: 'Наситено пурпурно'
+      Indigo: 'Наситено синьо'
+      Blue: 'Синьо'
+      Light Blue: 'Светло синьо'
+      Cyan: 'Синьозелено'
+      Teal: 'Наситено синьозелено'
+      Green: 'Зелено'
+      Light Green: 'Светло зелено'
+      Lime: 'Жълтозелено'
+      Yellow: 'Жълто'
+      Amber: 'Кехлибарено'
+      Orange: 'Оранжево'
+      Deep Orange: 'Наситено оранжево'
+      Dracula Cyan: 'Dracula Синьозелено'
+      Dracula Green: 'Dracula Зелено'
+      Dracula Orange: 'Dracula Оранжево'
+      Dracula Pink: 'Dracula Розово'
+      Dracula Purple: 'Dracula Пурпурно'
+      Dracula Red: 'Dracula Червено'
+      Dracula Yellow: 'Dracula Жълто'
       Catppuccin Mocha Rosewater: Catppuccin Mocha Розова вода
       Catppuccin Mocha Flamingo: Catppuccin Mocha Фламинго
       Catppuccin Mocha Pink: Catppuccin Mocha Розово
@@ -377,22 +310,12 @@ Settings:
       Catppuccin Mocha Maroon: Catppuccin Mocha Кестеняво
       Catppuccin Mocha Peach: Catppuccin Mocha Праскова
       Catppuccin Mocha Yellow: Catppuccin Mocha Жълто
-      Catppuccin Mocha Green: Catppuccin Mocha Зелено
-      Catppuccin Mocha Teal: Catppuccin Mocha Синьозелено
       Catppuccin Mocha Sky: Catppuccin Mocha Небесносиньо
       Catppuccin Mocha Sapphire: Catppuccin Mocha Сапфир
-      Catppuccin Mocha Blue: Catppuccin Mocha Синьо
+      Catppuccin Mocha Teal: Catppuccin Mocha Синьозелено
       Catppuccin Mocha Lavender: Catppuccin Mocha Лавандула
-      Gruvbox Dark Green: Gruvbox Тъмнозелено
-      Gruvbox Dark Yellow: Gruvbox Тъмножълто
-      Gruvbox Dark Blue: Gruvbox Тъмносиньо
-      Gruvbox Dark Purple: Gruvbox Тъмнопурпурно
-      Gruvbox Dark Aqua: Gruvbox Тъмна вода
-      Gruvbox Dark Orange: Gruvbox Тъмнооранжево
-      Gruvbox Light Red: Gruvbox Светлочервено
-      Gruvbox Light Blue: Gruvbox Светлосиньо
-      Gruvbox Light Purple: Gruvbox Светлопурпурно
-      Gruvbox Light Orange: Gruvbox Светлооранжево
+      Catppuccin Mocha Blue: Catppuccin Mocha Синьо
+      Catppuccin Mocha Green: Catppuccin Mocha Зелено
       Solarized Yellow: Solarized Жълто
       Solarized Orange: Solarized Оранжево
       Solarized Red: Solarized Червено
@@ -401,682 +324,763 @@ Settings:
       Solarized Blue: Solarized Синьо
       Solarized Cyan: Solarized Синьозелено
       Solarized Green: Solarized Зелено
+      Gruvbox Dark Yellow: Gruvbox Тъмножълто
+      Gruvbox Dark Blue: Gruvbox Тъмносиньо
+      Gruvbox Dark Purple: Gruvbox Тъмнопурпурно
+      Gruvbox Dark Aqua: Gruvbox Тъмна вода
+      Gruvbox Light Blue: Gruvbox Светлосиньо
+      Gruvbox Light Purple: Gruvbox Светлопурпурно
+      Gruvbox Light Orange: Gruvbox Светлооранжево
+      Gruvbox Dark Green: Gruvbox Тъмнозелено
+      Gruvbox Dark Orange: Gruvbox Тъмнооранжево
+      Gruvbox Light Red: Gruvbox Светлочервено
+      Catppuccin Frappe Pink: Catppuccin Frappe Розово
+      Catppuccin Frappe Blue: Catppuccin Frappe Синьо
+      Catppuccin Frappe Lavender: Catppuccin Frappe Лавандула
+      Catppuccin Frappe Flamingo: Catppuccin Frappe Фламинго
+      Catppuccin Frappe Red: Catppuccin Frappe Червено
+      Catppuccin Frappe Yellow: Catppuccin Frappe Жълто
+      Catppuccin Frappe Peach: Catppuccin Frappe Праскова
+      Catppuccin Frappe Mauve: Catppuccin Frappe Мораво
+      Catppuccin Frappe Rosewater: Catppuccin Frappe Розова вода
+      Catppuccin Frappe Maroon: Catppuccin Frappe Кестеняво
+      Catppuccin Frappe Green: Catppuccin Frappe Зелено
+      Catppuccin Frappe Sky: Catppuccin Frappe Небесносиньо
+      Catppuccin Frappe Teal: Catppuccin Frappe Синьозелено
+      Catppuccin Frappe Sapphire: Catppuccin Frappe Сапфир
       Everforest Dark Red: Everforest Тъмночервено
+      Everforest Light Red: Everforest Светлочервено
+      Everforest Dark Blue: Everforest Тъмносиньо
+      Everforest Light Yellow: Everforest Светложълто
+      Everforest Light Green: Everforest Светлозелено
       Everforest Dark Orange: Everforest Тъмнооранжево
       Everforest Dark Yellow: Everforest Тъмножълто
       Everforest Dark Green: Everforest Тъмнозелено
       Everforest Dark Aqua: Everforest Тъмна вода
-      Everforest Dark Blue: Everforest Тъмносиньо
-      Everforest Dark Purple: Everforest Тъмнопурпурно
-      Everforest Light Red: Everforest Светлочервено
       Everforest Light Orange: Everforest Светлооранжево
-      Everforest Light Yellow: Everforest Светложълто
-      Everforest Light Green: Everforest Светлозелено
+      Everforest Dark Purple: Everforest Тъмнопурпурно
       Everforest Light Aqua: Everforest Светла вода
       Everforest Light Blue: Everforest Светлосиньо
       Everforest Light Purple: Everforest Светлопурпурно
-    Secondary Color Theme: Вторична цветова тема
-  #* Main Color Theme
+      Catppuccin Latte Mauve: Catppuccin Latte Лилаво
+      Catppuccin Latte Red: Catppuccin Latte Червено
+    Secondary Color Theme: 'Вторична цветова тема'
+        #* Main Color Theme
+    UI Scale: Мащаб на интерфейса
+    Disable Smooth Scrolling: Изключване на плавното превъртане
+    Expand Side Bar by Default: Разширяване на страничната лента по подразбиране
+    Hide Side Bar Labels: Скриване етикетите на страничната лента
+    Hide OpenTubeX Header Logo: Скриване логото на OpenTubeX
   Player Settings:
-    Player Settings: Плейър
-    Play Next Video: "Автоматично пускане на препоръчаните видеа"
-    Autoplay Playlists: "Автоматично пускане на видеата в плейлистите"
-    Autoplay Videos: "Автоматично пускане на видеата"
-    Turn on Subtitles by Default: "Включване на субтитрите по подразбиране"
-    Proxy Videos Through Invidious: "Прекарване на видеата през Invidious"
-    Default Viewing Mode:
-      Theater: Широк екран
-      Default Viewing Mode: "Режим на гледане по подразбиране"
-      Full Screen: "Цял екран"
-      Picture in Picture: Картина в картината
-      External Player: "Външен плейър ({externalPlayerName})"
-      Full Window (Always On): "Пълен прозорец (Винаги включен)"
-      Full Screen (Always On): "Пълен екран (винаги включен)"
-      Tooltip: Повечето режими на гледане по подразбиране се прилагат само в началото на всяка сесия на гледане. Промените, направени по време на сесията, се запазват до нейния край. Режимите на гледане „Винаги включено“ се прилагат всеки път, когато превключите към ново видео, независимо от промените в режима на гледане, направени при гледането на предишното видео.
-    Scroll Volume Over Video Player: "Промяна на звука при превъртане над видео плейъра"
-    Scroll Playback Rate Over Video Player: "Промяна на скоростта на възпроизвеждане над видео плейъра"
-    Skip by Scrolling Over Video Player: "Превъртане над видео плейъра"
-    Display Play Button In Video Player: "Показване на бутона за възпроизвеждане във видео плейъра"
-    Enter Fullscreen on Display Rotate: Режим на цял екран при завъртане на дисплея
-    Next Video Interval: "Таймер за обратно броене при автоматично възпроизвеждане"
-    Autoplay Interruption Timer: "Таймер за прекъсване на автоматичното възпроизвеждане"
-    Fast-Forward / Rewind Interval: "Интервал за бързо превъртане напред / назад"
-    Default Volume: "Сила на звука"
-    Default Playback Rate: "Скорост на възпроизвеждане"
-    Max Video Playback Rate: "Максимална скорост на възпроизвеждане"
-    Video Playback Rate Interval: "Интервал на скоростта на възпроизвеждане"
+    Player Settings: 'Плейър'
+    Play Next Video: 'Автоматично пускане на препоръчаните видеа'
+    Turn on Subtitles by Default: 'Включване на субтитрите по подразбиране'
+    Autoplay Videos: 'Автоматично пускане на видеата'
+    Proxy Videos Through Invidious: 'Прекарване на видеата през Invidious'
+    Autoplay Playlists: 'Автоматично пускане на видеата в плейлистите'
+    Enable Theatre Mode by Default: 'Активиране на широкоекранен режим по подразбиране'
+    Default Volume: 'Сила на звука'
+    Default Playback Rate: 'Скорост на възпроизвеждане'
     Default Media Format:
-      Dash Formats: "DASH формати"
-      Legacy Formats: "Стари формати"
-      Audio Formats: "Аудио формати"
+      Dash Formats: 'DASH формати'
+      Legacy Formats: 'Стари формати'
+      Audio Formats: 'Аудио формати'
     Default Quality:
-      Default Quality: "Качество"
-      Auto: Автоматично
-      144p: 144p
-      240p: 240p
-      360p: 360p
-      480p: 480p
-      720p: 720p
-      1080p: 1080p
-      1440p: 1440p
-      4k: 4k
-      8k: 8k
+      Default Quality: 'Качество'
+      Auto: 'Автоматично'
+      144p: '144p'
+      240p: '240p'
+      360p: '360p'
+      480p: '480p'
+      720p: '720p'
+      1080p: '1080p'
+      1440p: '1440p'
+      4k: '4k'
+      8k: '8k'
+    Next Video Interval: Таймер за обратно броене при автоматично възпроизвеждане
+    Display Play Button In Video Player: Показване на бутона за възпроизвеждане във видео плейъра
+    Scroll Volume Over Video Player: Промяна на звука при превъртане над видео плейъра
+    Fast-Forward / Rewind Interval: Интервал за бързо превъртане напред / назад
+    Scroll Playback Rate Over Video Player: Промяна на скоростта на възпроизвеждане над видео плейъра
+    Max Video Playback Rate: Максимална скорост на възпроизвеждане
+    Video Playback Rate Interval: Интервал на скоростта на възпроизвеждане
     Screenshot:
-      Enable: "Включване на снимки на екрана"
-      Mode: "Режим на екранна снимка"
+      Enable: Включване на снимки на екрана
+      Quality Label: Качество
       Modes:
-        Ask Path: "Питане за папка за запазване"
-        Save To Folder: "Запиши в папка"
-        Clipboard: "Копирай в Клипборда"
-      Format Label: "Формат"
-      Quality Label: "Качество"
-      Folder Label: "Папка"
-      Folder Button: "Избор на папка"
-      File Name Label: "Модел за име на файл"
-      File Name Tooltip: Можете да използвате променливите по-долу. %Y - година - 4 цифри. %M - месец - 2 цифри. %D - ден - 2 цифри. %H - час - 2 цифри. %N - минути - 2 цифри. %S - секунди - 2 цифри. %T - милисекунди - 3 цифри. %s - видеосекунди. %t - видео милисекунди - 3 цифри. %i ID на видеото.
+        Ask Path: Питане за папка за запазване
+        Save To Folder: Запиши в папка
+        Clipboard: Копирай в Клипборда
+      Folder Label: Папка
+      File Name Label: Модел за име на файл
       Error:
-        Forbidden Characters: "Забранени символи"
-        Empty File Name: "Празно име на файл"
-  External Player Settings:
-    External Player Settings: "Външен плейър"
-    External Player: "Външен плейър"
-    Ignore Unsupported Action Warnings: "Игнориране на предупрежденията за неподдържани действия"
-    Ignore Default Arguments: "Игнориране на аргументите по подразбиране"
-    Custom External Player Executable: Персонализирано изпълнение на външен плейър
-    Custom External Player Arguments: Персонализирани аргументи за външен плейър
-    Players:
-      None:
-        Name: Няма
+        Forbidden Characters: Забранени символи
+        Empty File Name: Празно име на файл
+      File Name Tooltip: Можете да използвате променливите по-долу. %Y - година - 4 цифри. %M - месец - 2 цифри. %D - ден - 2 цифри. %H - час - 2 цифри. %N - минути - 2 цифри. %S - секунди - 2 цифри. %T - милисекунди - 3 цифри. %s - видеосекунди. %t - видео милисекунди - 3 цифри. %i ID на видеото.
+      Format Label: Формат
+      Folder Button: Избор на папка
+      Mode: Режим на екранна снимка
+    Enter Fullscreen on Display Rotate: Режим на цял екран при завъртане на дисплея
+    Skip by Scrolling Over Video Player: Превъртане над видео плейъра
+    Autoplay Interruption Timer: Таймер за прекъсване на автоматичното възпроизвеждане
+    Default Viewing Mode:
+      Full Screen: Цял екран
+      External Player: Външен плейър ({externalPlayerName})
+      Theater: Широк екран
+      Default Viewing Mode: Режим на гледане по подразбиране
+      Picture in Picture: Картина в картината
+      Full Window (Always On): Пълен прозорец (Винаги включен)
+      Full Screen (Always On): Пълен екран (винаги включен)
+      Tooltip: Повечето режими на гледане по подразбиране се прилагат само в началото на всяка сесия на гледане. Промените, направени по време на сесията, се запазват до нейния край. Режимите на гледане „Винаги включено“ се прилагат всеки път, когато превключите към ново видео, независимо от промените в режима на гледане, направени при гледането на предишното видео.
   Privacy Settings:
-    Privacy Settings: Поверителност
-    Remember History: "Запазване на историята с гледания"
-    Remember Search History: "Запазване на историята с търсения"
-    Save Watched Progress: "Запазване напредъка на гледането"
+    Privacy Settings: 'Поверителност'
+    Remember History: 'Запазване на историята с гледания'
+    Save Watched Progress: 'Запазване напредъка на гледането'
+    Clear Search Cache: 'Изчистване кеша на търсенията'
+    Are you sure you want to clear out your search cache?: 'Сигурни ли сте, че искате да изчистите кеша на търсенията си?'
+    Search cache has been cleared: 'Кешът на търсенията беше изчистен'
+    Remove Watch History: 'Премахване на историята на гледанията'
+    Are you sure you want to remove your entire watch history?: 'Сигурни ли сте, че искате да премахнете цялата история на гледанията?'
+    Watch history has been cleared: 'Историята на гледанията беше изчистена'
+    Remove All Subscriptions / Profiles: 'Премахване на всички абонаменти / профили'
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: 'Сигурни ли сте, че искате да премахнете всички абонаменти и профили? Това не може да бъде възстановено.'
+    Save Watched Videos With Last Viewed Playlist: Запазване на гледани видеа с последно гледан плейлист
+    Remove All Playlists: Премахване на всички плейлисти
+    All playlists have been removed: Всички плейлисти са премахнати
+    Are you sure you want to remove all your playlists?: Сигурни ли сте, че искате да премахнете всичките си плейлисти?
+    Remember Search History: Запазване на историята с търсения
+    Clear Search History and Cache: Изчистване на историята с търсения и кеша
+    Are you sure you want to clear out your search history and cache?: Сигурни ли сте, че искате да изчистите историята с търсения и кеша?
+    Search history and cache have been cleared: Историята на търсенията и кеша бяха изчистени
     Watched Progress Saving Mode:
       Modes:
         Auto: Автоматично
         Semi-auto: Полуавтоматично
         Never: Никога
-      Tooltip: "Автоматично = Записване при всяко излизане от страницата с видеото, при приключването му и възникване на грешка (напр. ограничена скорост и изтичане на сесията за гледане). Полуавтоматично = Като Автоматично, с изключение на това, че при излизане от страницата с видеото може да се запазва напредъка ръчно чрез бутона Запазване на напредъка, разположен под видеоплейъра."
-    Save Watched Videos With Last Viewed Playlist: "Запазване на гледани видеа с последно гледан плейлист"
-    Clear Search History and Cache: "Изчистване на историята с търсения и кеша"
-    Are you sure you want to clear out your search history and cache?: Сигурни ли сте, че искате да изчистите историята с търсения и кеша?
-    Search history and cache have been cleared: Историята на търсенията и кеша бяха изчистени
-    Remove Watch History: "Премахване на историята на гледанията"
-    Are you sure you want to remove your entire watch history?: Сигурни ли сте, че искате да премахнете цялата история на гледанията?
-    Watch history has been cleared: Историята на гледанията беше изчистена
-    Remove All Subscriptions / Profiles: "Премахване на всички абонаменти / профили"
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Сигурни ли сте, че искате да премахнете всички абонаменти и профили? Това не може да бъде възстановено.
-    Remove All Playlists: "Премахване на всички плейлисти"
-    All playlists have been removed: Всички плейлисти са премахнати
-    Are you sure you want to remove all your playlists?: Сигурни ли сте, че искате да премахнете всичките си плейлисти?
+      Tooltip: Автоматично = Записване при всяко излизане от страницата с видеото, при приключването му и възникване на грешка (напр. ограничена скорост и изтичане на сесията за гледане). Полуавтоматично = Като Автоматично, с изключение на това, че при излизане от страницата с видеото може да се запазва напредъка ръчно чрез бутона Запазване на напредъка, разположен под видеоплейъра.
   Subscription Settings:
-    Subscription Settings: Абонаменти
-    Fetch Feeds from RSS: "Извличане на съдържания през RSS"
-    'Limit the number of videos displayed for each channel': 'Ограничаване на броя на показваните видеа за всеки канал'
+    Subscription Settings: 'Абонаменти'
+    Fetch Feeds from RSS: 'Извличане на съдържания през RSS'
+    Confirm Before Unsubscribing: Избягване на случайно отписване
+    'Limit the number of videos displayed for each channel': Ограничаване на броя на показваните видеа за всеки канал
     To: на
-    Confirm Before Unsubscribing: "Избягване на случайно отписване"
-  Distraction Free Settings:
-    Distraction Free Settings: "Без разсейване"
-    Sections:
-      Side Bar: "Странична лента"
-      Subscriptions Page: "Страница с абонаменти"
-      Channel Page: "Страница на канала"
-      Watch Page: "Страница за гледане"
-      General: Общи
-    Hide Video Views: "Скриване броя показвания на видеата"
-    Hide Video Likes And Dislikes: "Скриване оценките на видеата"
-    Hide Channel Subscribers: "Скриване броя на абонатите на канали"
-    Hide Comment Likes: "Скриване оценките на коментарите"
-    Hide Recommended Videos: "Скриване на препоръчаните видеа"
-    Hide Playlists: "Скриване на плейлисти"
-    Hide Live Chat: "Скриване на чата на живо"
-    Hide Active Subscriptions: "Скриване на активните абонаменти"
-    Hide Comments: "Скриване на коментари"
-    Hide Profile Pictures in Comments: "Скриване на профилните снимки в коментарите"
-    Display Titles Without Excessive Capitalisation: "Показване на заглавията без излишни главни букви и препинателни знаци"
-    Hide Live Streams: "Скриване на предавания на живо"
-    Hide Upcoming Premieres: "Скриване на предстоящите премиери"
-    Hide Sharing Actions: "Скриване на действията за споделяне"
-    Hide Videos on Watch: "Скриване на видеата при гледане"
-    Hide Chapters: "Скриване на главите"
-    Hide Channels: "Скриване видеата от каналите"
-    Hide Channels Disabled Message: Някои канали бяха блокирани с чрез идентификатор и не бяха обработени. Функцията е блокирана, докато тези идентификатори се актуализират
-    Hide Channels Placeholder: Идентификатор на канала
-    Hide Channels Invalid: Предоставеният идентификатор на канала е невалиден
-    Hide Channels API Error: Грешка при извличането на потребител с предоставения идентификатор. Моля, проверете отново дали идентификаторът е правилен.
-    Hide Channels Already Exists: Идентификаторът на канала вече съществува
-    Hide Featured Channels: "Скриване на препоръчаните канали"
-    Hide Channel Playlists: "Скриване на раздел \"Плейлисти\""
-    Hide Channel Posts: "Скриване на раздел \"Публикации\""
-    Hide Channel Home: "Скриване на раздел \"Начало\""
-    Hide Channel Shorts: "Скриване на раздел \"Кратки видеа\""
-    Hide Channel Podcasts: "Скриване на раздел \"Подкасти\""
-    Hide Channel Releases: "Скриване на раздел \"Издания\""
-    Hide Channel Courses: "Скриване на раздел \"Курсове\""
-    Hide Videos, Playlists and Channels Containing Text: "Скриване на видеа и плейлисти, съдържащи текст"
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Дума, част от дума или фраза
-    Hide Subscriptions Videos: "Скриване на видеата в абонаментите"
-    Hide Subscriptions Shorts: "Скриване на кратките видеа в абонаментите"
-    Hide Subscriptions Live: "Скриване на абонаментите на живо"
-    Hide Subscriptions Posts: "Скриване на публикациите в абонаментите"
-    Show Added Items: "Показване на добавените елементи"
   Data Settings:
-    Data Settings: Данни
-    Select Export Type: "Избор на тип за изнасяне"
-    Import Subscriptions: "Внасяне на абонаменти"
-    Subscription File: "Файл с абонаменти"
-    History File: "Файл с история"
-    Playlist File: "Файл с плейлисти"
+    Data Settings: 'Данни'
+    Select Export Type: 'Избор на тип за изнасяне'
+    Import Subscriptions: 'Внасяне на абонаменти'
+    Export Subscriptions: 'Изнасяне на абонаменти'
+    Export OpenTubeX: 'Изнасяне във OpenTubeX формат'
+    Export YouTube: 'Изнасяне в YouTube формат'
+    Export NewPipe: 'Изнасяне в NewPipe формат'
+    Import History: 'Внасяне на история'
+    Export History: 'Изнасяне на история'
+    Profile object has insufficient data, skipping item: 'В профила няма достатъчно данни, прескачане на обекта'
+    All subscriptions and profiles have been successfully imported: 'Всички абонаменти и профили бяха внесени успешно'
+    All subscriptions have been successfully imported: 'Всички абонаменти бяха внесени успешно'
+    Invalid subscriptions file: 'Невалиден файл с абонаменти'
+    Invalid history file: 'Невалиден файл с история'
+    Subscriptions have been successfully exported: 'Абонаментите бяха изнесени успешно'
+    History object has insufficient data, skipping item: 'Историята няма достатъчно данни, прескачане на обекта'
+    All watched history has been successfully imported: 'Цялата история на гледанията беше внесена успешно'
+    All watched history has been successfully exported: 'Цялата история на гледанията беше изнесена успешно'
+    Unable to read file: 'Файлът не се прочете'
+    Unable to write file: 'Файлът не се записа'
+    Unknown data key: 'Непознат ключ данни'
+    How do I import my subscriptions?: 'Как да внеса абонаментите си?'
+    Manage Subscriptions: Управление на абонаменти
+    Export Playlists: Изнасяне на плейлисти
+    Import Playlists: Внасяне на плейлисти
+    Playlist insufficient data: Недостатъчно данни за плейлист "{playlist}", прескачане на елемент
+    All playlists has been successfully exported: Всички плейлисти са изнесени успешно
+    History File: Файл с история
+    Playlist File: Файл с плейлисти
+    Subscription File: Файл с абонаменти
+    Export Playlists For Older OpenTubeX Versions:
+      Tooltip: "Тази опция изнася видеа от всички плейлисти в един плейлист с име \"Предпочитани\".\nКак да изнесете и внесете видеа в плейлисти за по-стара версия на OpenTubeX:\n1. Изнесете плейлистите си с включена тази опция.\n2. Изтрийте всичките си съществуващи плейлисти, като използвате опцията \"Премахване на всички плейлисти\" в Настройки за поверителност.\n3. Стартирайте по-старата версия на OpenTubeX и внесете изнесените плейлисти.\""
+      Label: Изнасяне на плейлисти за по-стари версии на OpenTubeX
+
     Search history file: Файл с история на търсенията
-    Settings File: "Файл с настройки"
-    Export Subscriptions: "Изнасяне на абонаменти"
-    Export OpenTubeX: Изнасяне във OpenTubeX формат
-    Export YouTube: Изнасяне в YouTube формат
-    Export NewPipe: Изнасяне в NewPipe формат
-    Import History: "Внасяне на история"
-    Export History: "Изнасяне на история"
-    Import Playlists: "Внасяне на плейлисти"
-    Export Playlists: "Изнасяне на плейлисти"
     Search history: История с търсения
     Import search history: Внасяне на история с търсения
     Export search history: Изнасяне на история с търсения
-    Import Settings: "Импорт на настройките"
-    Export Settings: "Експорт на настройките"
-    Settings Tooltip: Настройки, специфични за ОС/потребител или експериментални, не могат да бъдат експортирани или импортирани (напр. прокси, външен плейър, папка за скрийншотове...).
-    Profile object has insufficient data, skipping item: В профила няма достатъчно данни, прескачане на обекта
-    All subscriptions and profiles have been successfully imported: Всички абонаменти и профили бяха внесени успешно
-    All subscriptions have been successfully imported: Всички абонаменти бяха внесени успешно
-    Invalid subscriptions file: Невалиден файл с абонаменти
-    Invalid history file: Невалиден файл с история
-    Subscriptions have been successfully exported: Абонаментите бяха изнесени успешно
-    History object has insufficient data, skipping item: Историята няма достатъчно данни, прескачане на обекта
-    All watched history has been successfully imported: Цялата история на гледанията беше внесена успешно
-    All watched history has been successfully exported: Цялата история на гледанията беше изнесена успешно
-    Playlist insufficient data: Недостатъчно данни за плейлист "{playlist}", прескачане на елемент
-    All playlists has been successfully exported: Всички плейлисти са изнесени успешно
     All search history has been successfully imported: Цялата история на търсенията е внесена успешно
     All search history has been successfully exported: Цялата история на търсенията е изнесена успешно
+    Settings File: Файл с настройки
+    Import Settings: Импорт на настройките
+    Export Settings: Експорт на настройките
+    Settings Tooltip: Настройки, специфични за ОС/потребител или експериментални, не могат да бъдат експортирани или импортирани (напр. прокси, външен плейър, папка за скрийншотове...).
     All settings have been successfully imported: Всички настройки са успешно импортирани
     All settings have been successfully exported: Всички настройки са успешно експортирани
-    Unable to read file: Файлът не се прочете
-    Unable to write file: Файлът не се записа
-    Unknown data key: Непознат ключ данни
     Setting object has insufficient data, skipping item: Обектът на настройка няма достатъчно данни, пропускане на елемент
     Unknown setting key: 'Непознат ключ за настройка: {key}'
     Non-transferable setting key: 'Непрехвърляем ключ за настройка: {key}'
-    How do I import my subscriptions?: Как да внеса абонаментите си?
+  Distraction Free Settings:
+    Hide Live Chat: Скриване на чата на живо
+    Hide Popular Videos: Скриване на популярните видеа
+    Hide Trending Videos: Скриване на набиращите популярност видеа
+    Hide Recommended Videos: Скриване на препоръчаните видеа
+    Hide Comment Likes: Скриване оценките на коментарите
+    Hide Channel Subscribers: Скриване броя на абонатите на канали
+    Hide Video Likes And Dislikes: Скриване оценките на видеата
+    Hide Video Views: Скриване броя показвания на видеата
+    Distraction Free Settings: Без разсейване
+    Hide Active Subscriptions: Скриване на активните абонаменти
+    Hide Playlists: Скриване на плейлисти
+    Hide Video Description: Скриване описанието на видеото
+    Hide Comments: Скриване на коментари
+    Hide Sharing Actions: Скриване на действията за споделяне
+    Hide Videos on Watch: 'Скриване на видеата при гледане'
+    Hide Live Streams: Скриване на предавания на живо
+    Hide Chapters: Скриване на главите
+    Hide Upcoming Premieres: Скриване на предстоящите премиери
+    Hide Channels: Скриване видеата от каналите
+    Hide Channels Placeholder: Идентификатор на канала
+    Display Titles Without Excessive Capitalisation: Показване на заглавията без излишни главни букви и препинателни знаци
+    Hide Featured Channels: Скриване на препоръчаните канали
+    Hide Channel Playlists: Скриване на раздел "Плейлисти"
+    Hide Channel Shorts: Скриване на раздел "Кратки видеа"
+    Sections:
+      Channel Page: Страница на канала
+      Side Bar: Странична лента
+      Watch Page: Страница за гледане
+      General: Общи
+      Subscriptions Page: Страница с абонаменти
+    Hide Channel Releases: Скриване на раздел "Издания"
+    Hide Subscriptions Videos: Скриване на видеата в абонаментите
+    Hide Subscriptions Shorts: Скриване на кратките видеа в абонаментите
+    Hide Subscriptions Live: Скриване на абонаментите на живо
+    Hide Channel Podcasts: Скриване на раздел "Подкасти"
+    Hide Profile Pictures in Comments: Скриване на профилните снимки в коментарите
+    Hide Channels Disabled Message: Някои канали бяха блокирани с чрез идентификатор и не бяха обработени. Функцията е блокирана, докато тези идентификатори се актуализират
+    Hide Channels API Error: Грешка при извличането на потребител с предоставения идентификатор. Моля, проверете отново дали идентификаторът е правилен.
+    Hide Channels Invalid: Предоставеният идентификатор на канала е невалиден
+    Hide Channels Already Exists: Идентификаторът на канала вече съществува
+    Hide Videos, Playlists and Channels Containing Text: Скриване на видеа и плейлисти, съдържащи текст
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Дума, част от дума или фраза
+    Hide Channel Home: Скриване на раздел "Начало"
+    Show Added Items: Показване на добавените елементи
+    Hide Channel Courses: Скриване на раздел "Курсове"
+    Hide Channel Posts: Скриване на раздел "Публикации"
+    Hide Subscriptions Posts: Скриване на публикациите в абонаментите
+  The app needs to restart for changes to take effect. Restart and apply change?: Приложението трябва да се рестартира, за да се приложат промените. Рестартиране?
   Proxy Settings:
-    Proxy Warning: OpenTubeX не разполага с вграден прокси сървър, но може да се свърже с външен, например такъв, който работи на вашата машина, като Tor или SOCKS5 прокси сървър, предоставян от някои VPN услуги. Ако е активирано, уверете се, че прокси сървърът/Tor е конфигуриран правилно, тъй като OpenTubeX няма да може да извлича данни.
-    Proxy Settings: Прокси
-    Enable Tor / Proxy: "Активиране на Tor / Proxy"
-    Proxy Protocol: "Протокол"
-    Proxy Host: "Хост"
-    Proxy Port Number: Порт
-    Proxy Username: "Потребителско име"
-    Proxy Password: "Парола"
-    Clicking on Test Proxy will send a request to: "Щракването върху \"Тестване на прокси\" ще изпрати заявка до"
-    Test Proxy: "Тестване на прокси"
-    Your Info: "Вашата информация"
-    Ip: Ip
-    Country: Държава
-    Region: Регион
-    City: Град
     Error getting network information. Is your proxy configured properly?: Грешка при получаване на информация за мрежата. Правилно ли е конфигуриран вашият прокси сървър?
+    City: Град
+    Region: Регион
+    Country: Държава
+    Ip: Ip
+    Your Info: Вашата информация
+    Test Proxy: Тестване на прокси
+    Clicking on Test Proxy will send a request to: Щракването върху "Тестване на прокси" ще изпрати заявка до
+    Proxy Port Number: Порт
+    Proxy Host: Хост
+    Proxy Protocol: Протокол
+    Enable Tor / Proxy: Активиране на Tor / Proxy
+    Proxy Settings: Прокси
+    Proxy Warning: OpenTubeX не разполага с вграден прокси сървър, но може да се свърже с външен, например такъв, който работи на вашата машина, като Tor или SOCKS5 прокси сървър, предоставян от някои VPN услуги. Ако е активирано, уверете се, че прокси сървърът/Tor е конфигуриран правилно, тъй като OpenTubeX няма да може да извлича данни.
+    Proxy Username: Потребителско име
+    Proxy Password: Парола
   SponsorBlock Settings:
-    SponsorBlock Settings: SponsorBlock
-    Enable SponsorBlock: Активиране на SponsorBlock
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock API адрес (по подразбиране е https://sponsor.ajay.app)
     Notify when sponsor segment is skipped: Показване на известие след пропускане на сегмент
-    UseDeArrowTitles: "Използване на DeArrow за заглавия на видео"
-    UseDeArrowThumbnails: Използване на DeArrow за миниатюри
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow API адрес за генератор на миниатюри (по подразбиране е https://dearrow-thumb.ajay.app)
+    Enable SponsorBlock: Активиране на SponsorBlock
+    SponsorBlock Settings: SponsorBlock
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock API адрес (по подразбиране е https://sponsor.ajay.app)
     Skip Options:
-      Skip Option: "Опция за пропускане"
-      Auto Skip: "Автоматично пропускане"
-      Show In Seek Bar: "Показване в лентата за търсене"
-      Prompt To Skip: "Подкана за пропускане"
-      Do Nothing: "Не правете нищо"
-    Category Color: "Категория Цвят"
+      Skip Option: Опция за пропускане
+      Auto Skip: Автоматично пропускане
+      Show In Seek Bar: Показване в лентата за търсене
+      Prompt To Skip: Подкана за пропускане
+      Do Nothing: Не правете нищо
+    Category Color: Категория Цвят
+    UseDeArrowTitles: Използване на DeArrow за заглавия на видео
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow API адрес за генератор на миниатюри (по подразбиране е https://dearrow-thumb.ajay.app)
+    UseDeArrowThumbnails: Използване на DeArrow за миниатюри
+  External Player Settings:
+    Custom External Player Arguments: Персонализирани аргументи за външен плейър
+    Custom External Player Executable: Персонализирано изпълнение на външен плейър
+    Ignore Unsupported Action Warnings: Игнориране на предупрежденията за неподдържани действия
+    External Player: Външен плейър
+    External Player Settings: Външен плейър
+    Players:
+      None:
+        Name: Няма
+    Ignore Default Arguments: Игнориране на аргументите по подразбиране
   Parental Control Settings:
-    Parental Control Settings: "Родителски контрол"
-    Hide Unsubscribe Button: "Скриване на бутона за отписване"
-    Hide Uploader on Watch page: "Скриване името на канала от страницата за гледане"
-    Show Family Friendly Only: "Показване само за семейства"
-    Hide Search Bar: "Скриване на лентата за търсене"
-    Disable Channel Links: "Деактивиране на връзките към канали"
+    Parental Control Settings: Родителски контрол
+    Hide Unsubscribe Button: Скриване на бутона за отписване
+    Show Family Friendly Only: Показване само за семейства
+    Hide Search Bar: Скриване на лентата за търсене
+    Hide Uploader on Watch page: Скриване името на канала от страницата за гледане
+    Disable Channel Links: Деактивиране на връзките към канали
   Experimental Settings:
     Experimental Settings: Експериментални
+    Replace HTTP Cache: Замяна на HTTP кеша
     Warning: Тези настройки са експериментални и може да причинят сривове, докато са разрешени. Силно се препоръчва създаването на резервни копия. Използвайте на свой риск!
-    Replace HTTP Cache: "Замяна на HTTP кеша"
-  Password Dialog:
-    Password: Парола
-    Enter Password To Unlock: Въведете парола за отключване на настройките
   Password Settings:
     Password Settings: Парола
     Set Password To Prevent Access: Задаване на парола, за ограничаване на достъпа до настройките
-    Set Password: "Задаване на парола"
-    Remove Password: "Премахване на паролата"
+    Set Password: Задаване на парола
+    Remove Password: Премахване на паролата
+  Password Dialog:
+    Enter Password To Unlock: Въведете парола за отключване на настройките
+    Password: Парола
+  Sort Settings Sections (A-Z): Подреждане на разделите по настройките (А-Я)
+  Return to Settings Menu: Върни се към менюто „Настройки“
 About:
   #On About page
-  About: Относно
-  Beta: Бета
-  Source code: Програмен код
-  "Licensed under the {licenseLink}": Лицензирано под {licenseLink}
-  AGPLv3: AGPLv3
-  GitHub releases: GitHub издания
-  Help: Помощ
-  OpenTubeX Wiki: OpenTubeX Wiki
-  FAQ: ЧЗВ
-  Discussions: Дискусии
-  Report a problem: Съобщаване за проблем
-  GitHub issues: GitHub проблеми
-  Please check for duplicates before posting: Моля, проверете за дубликати преди публикуване
-  Website: Уебсайт
-  Mastodon: Mastodon
-  Chat on Matrix: Чат в Matrix
-  "Please read the {roomRulesLink}": Моля, прочетете {roomRulesLink}
-  room rules: Правилата за общуване
-  Translate: Превод
-  Credits: Заслуги
-  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX е възможен, благодарение на {creditsPageLink}
-  these people and projects: тези хора и проекти
+  About: 'Относно'
+  #& About
   Donate: Дарение
+  these people and projects: тези хора и проекти
+  Translate: Превод
+  room rules: Правилата за общуване
+  Chat on Matrix: Чат в Matrix
+  Mastodon: Mastodon
+  Website: Уебсайт
+  Please check for duplicates before posting: Моля, проверете за дубликати преди публикуване
+  GitHub issues: GitHub проблеми
+  Report a problem: Съобщаване за проблем
+  FAQ: ЧЗВ
+  OpenTubeX Wiki: OpenTubeX Wiki
+  Help: Помощ
+  GitHub releases: GitHub издания
+  Downloads / Changelog: Изтегляния / Дневник с промени
+  Source code: Програмен код
+  Beta: Бета
+  Credits: Заслуги
+  Discussions: Дискусии
+  AGPLv3: AGPLv3
+  Licensed under the {licenseLink}: Лицензирано под {licenseLink}
+  Please read the {roomRulesLink}: Моля, прочетете {roomRulesLink}
+  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX е възможен, благодарение на {creditsPageLink}
 Profile:
+  Profile Select: 'Избор на профил'
+  All Channels: 'Всички канали'
+  Profile Manager: 'Управление на профили'
+  Create New Profile: 'Създаване на нов профил'
+  Edit Profile: 'Редактиране на профил'
+  Color Picker: 'Избор на цвят'
+  Custom Color: 'Потребителски цвят'
+  Profile Preview: 'Преглед на профила'
+  Create Profile: 'Създаване на профил'
+  Update Profile: 'Актуализиране на профила'
+  Make Default Profile: 'Задаване профил по подразбиране'
+  Delete Profile: 'Изтриване на профила'
+  Are you sure you want to delete this profile?: 'Сигурни ли сте, че искате да изтриете профила?'
+  All subscriptions will also be deleted.: 'Всички абонаменти също ще бъдат изтрити.'
+  Your profile name cannot be empty: 'Името на профила не може да е празно'
+  Profile has been created: 'Профилът беше създаден'
+  Profile has been updated: 'Профилът беше актуализиран'
+  Your default profile has been set to {profile}: 'Вашият профил по подразбиране беше указан да е {profile}'
+  Removed {profile} from your profiles: '{profile} е премахнат от вашите профили'
+  Your default profile has been changed to your primary profile: 'Профилът по подразбиране е променен на вашия първоначален профил'
+  '{profile} is now the active profile': 'Активният профил сега е {profile}'
+  Subscription List: 'Списък с абонаменти'
+  Other Channels: 'Други канали'
+  '{number} selected': '{number} избран(и)'
+  Select All: 'Избиране на всички'
+  Select None: 'Без избиране'
+  Delete Selected: 'Изтриване на избраните'
+  Add Selected To Profile: 'Добавяне на избраното към профила'
+  No channel(s) have been selected: 'Няма избрани канали'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Това е основният ви профил. Сигурни ли сте, че искате да изтриете избраните канали? Същите канали ще бъдат изтрити във всички профили, в които бъдат намерени.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Сигурни ли сте, че искате да изтриете избраните канали? Така каналът няма да бъде изтрит от другите профили.'
+#On Channel Page
+  Profile Filter: Профилен филтър
   Profile Settings: Профил
   Toggle Profile List: Превключване на списъка с профили
-  Profile Select: Избор на профил
-  Profile Filter: Профилен филтър
-  All Channels: Всички канали
-  Profile Manager: Управление на профили
-  Create New Profile: Създаване на нов профил
-  Edit Profile: Редактиране на профил
+  Profile Name: Име на профила
+  Open Profile Dropdown: Отваряне на падащото меню на профила
+  Close Profile Dropdown: Затваряне на падащото меню на профила
   Edit Profile Name: Редактиране на името на профила
   Create Profile Name: Създаване на име на профил
-  Profile Name: Име на профила
-  Color Picker: Избор на цвят
-  Custom Color: Потребителски цвят
-  Profile Preview: Преглед на профила
-  Create Profile: Създаване на профил
-  Update Profile: Актуализиране на профила
-  Make Default Profile: Задаване профил по подразбиране
-  Delete Profile: Изтриване на профила
-  Are you sure you want to delete this profile?: Сигурни ли сте, че искате да изтриете профила?
-  All subscriptions will also be deleted.: Всички абонаменти също ще бъдат изтрити.
-  Your profile name cannot be empty: Името на профила не може да е празно
-  Profile has been created: Профилът беше създаден
-  Profile has been updated: Профилът беше актуализиран
-  "Your default profile has been set to {profile}": Вашият профил по подразбиране беше указан да е {profile}
-  "Removed {profile} from your profiles": '{profile} е премахнат от вашите профили'
-  Your default profile has been changed to your primary profile: Профилът по подразбиране е променен на вашия първоначален профил
-  '{profile} is now the active profile': 'Активният профил сега е {profile}'
-  Subscription List: Списък с абонаменти
-  Other Channels: Други канали
-  '{number} selected': '{number} избран(и)'
-  Select All: Избиране на всички
-  Select None: Без избиране
-  Delete Selected: Изтриване на избраните
-  Add Selected To Profile: Добавяне на избраното към профила
-  No channel(s) have been selected: Няма избрани канали
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Това е основният ви профил. Сигурни ли сте, че искате да изтриете избраните канали? Същите канали ще бъдат изтрити във всички профили, в които бъдат намерени.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Сигурни ли сте, че искате да изтриете избраните канали? Така каналът няма да бъде изтрит от другите профили.
-  Close Profile Dropdown: Затваряне на падащото меню на профила
-  Open Profile Dropdown: Отваряне на падащото меню на профила
-#On Channel Page
 Channel:
-  Subscribe: Абониране
-  Unsubscribe: Отписване
-  Channel has been removed from your subscriptions: Каналът беше премахнат от вашите абонаменти
-  "Removed subscription from {count} other channel(s)": Премахнат абонамент от {count} друг(и) канал(и)
-  Added channel to your subscriptions: Каналът е добавен към вашите абонаменти
-  Search Channel: Търсене в канала
-  Your search results have returned 0 results: Търсенето върна 0 резултата
-  This channel does not exist: Каналът не съществува
-  This channel does not allow searching: Каналът не позволява търсене
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Каналът е възрастово ограничен и в момента не може да бъде гледан във OpenTubeX.
-  Channel Tabs: Раздели на каналите
-  View All: Виж всичко
+  Subscribe: 'Абониране'
+  Unsubscribe: 'Отписване'
+  Channel has been removed from your subscriptions: 'Каналът беше премахнат от вашите абонаменти'
+  Removed subscription from {count} other channel(s): 'Премахнат абонамент от {count} друг(и) канал(и)'
+  Added channel to your subscriptions: 'Каналът е добавен към вашите абонаменти'
+  Search Channel: 'Търсене в канала'
+  Your search results have returned 0 results: 'Търсенето върна 0 резултата'
   Videos:
-    Videos: Видеа
+    Videos: 'Видеа'
     Sort Types:
-      Newest: Най-нови
-      Oldest: Най-стари
-      Most Popular: Най-популярни
-    This channel does not currently have any videos: В този канал по настоящем няма видеа
-  Shorts:
-    This channel does not currently have any shorts: В момента този канал няма никакви кратки видеа
-  Live:
-    Live: На живо
-    This channel does not currently have any live streams: В момента този канал няма никакви потоци на живо
+      Newest: 'Най-нови'
+      Oldest: 'Най-стари'
+      Most Popular: 'Най-популярни'
+    This channel does not currently have any videos: 'В този канал по настоящем няма видеа'
   Playlists:
-    Playlists: Плейлисти
-    This channel does not currently have any playlists: В този канал по настоящем няма плейлисти
+    Playlists: 'Плейлисти'
+    This channel does not currently have any playlists: 'В този канал по настоящем няма плейлисти'
     Sort Types:
-      Last Video Added: Последно добавени
-      Newest: Най-нови
-      Oldest: Най-стари
-  Home:
-    Home: Начало
-    View Playlist: Преглед на плейлиста
-  Podcasts:
-    Podcasts: Подкасти
-    This channel does not currently have any podcasts: В момента този канал няма никакви подкасти
-  Releases:
-    Releases: Издания
-    This channel does not currently have any releases: В момента този канал няма никакви издания
-  Courses:
-    Courses: Курсове
-    This channel does not currently have any courses: В момента този канал няма никакви курсове
+      Last Video Added: 'Последно добавени'
+      Newest: 'Най-нови'
+      Oldest: 'Най-стари'
   About:
-    About: Относно
-    Channel Description: Описание на канала
+    About: 'Относно'
+    Channel Description: 'Описание на канала'
+    Featured Channels: 'Препоръчани канали'
     Tags:
       Tags: Етикети
       Search for: Търсене за „{tag}“
     Details: Детайли
     Joined: Присъединен на
     Location: Местоположение
-    Featured Channels: Препоръчани канали
   Posts:
     This channel currently does not have any posts: В момента този канал няма никакви публикации
     votes: '{votes} гласа'
-    View Full Post: Преглед на цялата публикация
     Reveal Answers: Разкриване на отговорите
     Hide Answers: Скриване на отговорите
+    Video hidden by OpenTubeX: Видео, скрито от OpenTubeX
+    Viewing Posts Only Supported By Invidious: Преглеждането на публикации се поддържа само от Invidious. Отидете в раздела на общността на канала, за да видите съдържанието там без Invidious.
+    View Full Post: Преглед на цялата публикация
+  This channel does not exist: Каналът не съществува
+  This channel does not allow searching: Каналът не позволява търсене
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Каналът е възрастово ограничен и в момента не може да бъде гледан във OpenTubeX.
+  Channel Tabs: Раздели на каналите
+  Live:
+    Live: На живо
+    This channel does not currently have any live streams: В момента този канал няма никакви потоци на живо
+  Shorts:
+    This channel does not currently have any shorts: В момента този канал няма никакви кратки видеа
+  Podcasts:
+    Podcasts: Подкасти
+    This channel does not currently have any podcasts: В момента този канал няма никакви подкасти
+  Releases:
+    Releases: Издания
+    This channel does not currently have any releases: В момента този канал няма никакви издания
+  Home:
+    Home: Начало
+    View Playlist: Преглед на плейлиста
+  Courses:
+    Courses: Курсове
+    This channel does not currently have any courses: В момента този канал няма никакви курсове
+  View All: Виж всичко
 Video:
-  IP block: 'YouTube е блокирал вашия IP адрес за гледане на видеа. Опитайте да преминете към друга VPN услуга или прокси сървър.'
-  MembersOnly: Видеата, предназначени само за членове, не могат да се гледат с OpenTubeX, тъй като изискват вход в Google и платено членство в канала на качващия.
-  AgeRestricted: Видеата с възрастови ограничения не могат да се гледат с OpenTubeX, тъй като изискват вход в Google и използване на проверен по възраст акаунт в YouTube.
-  DRMProtected: Видеата, защитени с DRM не могат да се възпроизвеждат във OpenTubeX, тъй като изискват собствени компоненти със затворен код. Ако искате да гледате това видео, моля, използвайте официалния уебсайт на YouTube в уеб браузър поддържащ DRM.
-  Private: Частни видеоклипове не могат да се гледат във OpenTubeX, тъй като изискват влизане в Google и собственост върху видеото.
-  More Options: Още опции
-  Mark As Watched: Отбелязване като гледано
-  Remove From History: Премахване от историята
-  Video has been marked as watched: Видеото беше отбелязано като гледано
-  Video has been removed from your history: Видеото беше премахнато от историята
-  Save Watched Progress: Запазване на напредъка
-  Watched Progress Saved: Напредъка на гледането е запазен
-  Save Video: Запазване на видео
-  Video has been saved: Видеото е запазено
-  Video has been removed from your saved list: Видеото е премахнато от вашия списък със запазени
-  Open in YouTube: Отваряне в YouTube
-  Copy YouTube Link: Копиране на връзка за YouTube
-  Open YouTube Embedded Player: Отваряне на вградения YouTube плейър
-  Copy YouTube Embedded Player Link: Копиране на връзка за вградения YouTube плейър
-  Open in Invidious: Отваряне в Invidious
-  Copy Invidious Link: Копиране на връзка за Invidious
-  Open Channel in YouTube: Отваряне на канала в YouTube
-  Copy YouTube Channel Link: Копиране на връзка за канала в YouTube
-  Open Channel in Invidious: Отваряне на канала в Invidious
-  Copy Invidious Channel Link: Копиране на връзка за канала в Invidious
-  Hide Channel: Скриване на канала
-  Unhide Channel: Показване на канала
-  Views: Показвания
-  Loop Playlist: Повтаряне на плейлиста
-  Shuffle Playlist: Разбъркване на плейлиста
-  Reverse Playlist: Обръщане на плейлиста
-  Previous: Пускане пак
-  Next: Следващ
-  Watched: Гледано
-  Autoplay: Автоматично пускане
-  Starting soon, please refresh the page to check again: Започва скоро, моля опреснете страницата за актуализация
-  Premieres: Премиерa
-  Upcoming: Предстои
-  Unlisted: Непосочен в списъка
-  Live: На живо
-  Live Now: На живо сега
-  Live Chat: Чат на живо
-  Enable Live Chat: Активиране чата на живо
-  Popout Live Chat: Изскачащ чат
-  Live Chat is currently not supported in this build.: Чатът на живо не се поддръжа в тази версия.
-  Live chat is enabled. Chat messages will appear here once sent.: Чатът на живо е активиран. Съобщенията ще се появят тук когато бъдат изпратени.
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Чатът на живо не се поддържа от интерфейса на Invidious. Изисква се директна връзка с YouTube.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Чатът на живо не е наличен за този поток. Възможно е да е бил деактивиран от качващия.'
-  Show Super Chat Comment: Показване на Super Chat коментар
-  Scroll to Bottom: Превъртане в долната част
+  Mark As Watched: 'Отбелязване като гледано'
+  Remove From History: 'Премахване от историята'
+  Video has been marked as watched: 'Видеото беше отбелязано като гледано'
+  Video has been removed from your history: 'Видеото беше премахнато от историята'
+  Open in YouTube: 'Отваряне в YouTube'
+  Copy YouTube Link: 'Копиране на връзка за YouTube'
+  Open YouTube Embedded Player: 'Отваряне на вградения YouTube плейър'
+  Copy YouTube Embedded Player Link: 'Копиране на връзка за вградения YouTube плейър'
+  Open in Invidious: 'Отваряне в Invidious'
+  Copy Invidious Link: 'Копиране на връзка за Invidious'
+  Views: 'Показвания'
+  Loop Playlist: 'Повтаряне на плейлиста'
+  Shuffle Playlist: 'Разбъркване на плейлиста'
+  Reverse Playlist: 'Обръщане на плейлиста'
+  Previous: 'Пускане пак'
+  Next: 'Следващ'
+  Watched: 'Гледано'
+  Autoplay: 'Автоматично пускане'
+  Starting soon, please refresh the page to check again: 'Започва скоро, моля опреснете страницата за актуализация'
+  # As in a Live Video
+  Live: 'На живо'
+  Live Now: 'На живо сега'
+  Live Chat: 'Чат на живо'
+  Enable Live Chat: 'Активиране чата на живо'
+  Live Chat is currently not supported in this build.: 'Чатът на живо не се поддръжа в тази версия.'
+  Live chat is enabled. Chat messages will appear here once sent.: 'Чатът на живо е активиран. Съобщенията ще се появят тук когато бъдат изпратени.'
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Чатът на живо не се поддържа от интерфейса на Invidious. Изисква се директна връзка с YouTube.'
   Published:
     In less than a minute: След по-малко от минута
-  Published on: Публикувано на
-  Streamed on: На живо на
+  Published on: 'Публикувано на'
+#& Videos
+  Copy Invidious Channel Link: Копиране на връзка за канала в Invidious
+  Open Channel in Invidious: Отваряне на канала в Invidious
+  Copy YouTube Channel Link: Копиране на връзка за канала в YouTube
+  Open Channel in YouTube: Отваряне на канала в YouTube
   Started streaming on: Начало на предаването
-  DeArrow:
-    Show Original Details: Показване на оригиналните детайли
-    Show Modified Details: Показване на изменените подробности
+  Streamed on: На живо на
+  Video has been removed from your saved list: Видеото е премахнато от вашия списък със запазени
+  Video has been saved: Видеото е запазено
+  Save Video: Запазване на видео
   Sponsor Block category:
-    sponsor: Спонсорство
-    intro: Антракт/Начална анимация
-    outro: Крайни картички/Заслуги
-    self-promotion: Неплатена/Самореклама
     interaction: Напомняне за действие (абониране)
+    self-promotion: Неплатена/Самореклама
+    outro: Крайни картички/Заслуги
+    intro: Антракт/Начална анимация
+    sponsor: Спонсорство
     music offtopic: 'Музика: Част без музика'
     recap: Кратко резюме/Обобщение
-    hook: Кукичка/Поздрави
     filler: Несвързани теми/Шеги
+    hook: Кукичка/Поздрави
     highlight: Акцент
     exclusive access: Ексклузивен достъп
-  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Антракт
     interaction: Напомняне за взаимодействие
     music offtopic: Без музика
     filler: Несвързани теми
   External Player:
-    OpenInTemplate: Отваряне във {externalPlayer}
-    video: видео
-    playlist: плейлист
-    OpeningTemplate: Отваряне на {videoOrPlaylist} във {externalPlayer}...
-    UnsupportedActionTemplate: '{externalPlayer} не поддържа: {action}'
     Unsupported Actions:
-      starting video at offset: стартиране на видео при отместване
-      setting a playback rate: задаване на скорост за възпроизвеждане
-      opening playlists: отваряне на плейлист
-      opening specific video in a playlist (falling back to opening the video): отваряне на определено видео в плейлист (връщане към отваряне на видеото)
-      reversing playlists: обръщане на плейлист
-      shuffling playlists: разбъркване на плейлисти
       looping playlists: повтаряне на плейлисти
+      shuffling playlists: разбъркване на плейлисти
+      reversing playlists: обръщане на плейлист
+      opening specific video in a playlist (falling back to opening the video): отваряне на определено видео в плейлист (връщане към отваряне на видеото)
+      opening playlists: отваряне на плейлист
+      setting a playback rate: задаване на скорост за възпроизвеждане
+      starting video at offset: стартиране на видео при отместване
+    UnsupportedActionTemplate: '{externalPlayer} не поддържа: {action}'
+    OpeningTemplate: Отваряне на {videoOrPlaylist} във {externalPlayer}...
+    playlist: плейлист
+    video: видео
+    OpenInTemplate: Отваряне във {externalPlayer}
+  Premieres: Премиерa
+  Show Super Chat Comment: Показване на Super Chat коментар
+  Scroll to Bottom: Превъртане в долната част
+  Upcoming: Предстои
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Чатът на живо не е наличен за този поток. Възможно е да е бил деактивиран от качващия.
+  Unhide Channel: Показване на канала
+  Hide Channel: Скриване на канала
+  More Options: Още опции
   Player:
-    TranslatedCaptionTemplate: '{language} (преведено от "{originalLanguage}")'
     Audio Tracks: Аудио пътеки
-    Autoplay is off: Автоматичното пускане е спряно
-    Autoplay is on: Автоматичното пускане е включено
-    Theatre Mode: Широкоекранен режим
-    Exit Theatre Mode: Изход от широкоекранния режим
-    Full Window: Цял прозорец
     Exit Full Window: Изход от цял прозорец
     Take Screenshot: Екранна снимка
     Show Stats: Показване на статистика
-    Hide Stats: Скриване на статистиката
+    Exit Theatre Mode: Изход от широкоекранния режим
     Stats:
       Stats: Статистика
       Video ID: 'Видео ID: {videoId}'
       Media Formats: 'Медиен формат: {formats}'
-      Resolution: 'Разделителна способност: {width}x{height}{''@''}{frameRate}'
-      Player Dimensions: 'Размери на плейъра: {width}x{height}'
-      Bitrate: 'Скорост на предаване: {bitrate} kbps'
       Volume: 'Сила на звука: {volumePercentage}%'
       Bandwidth: 'Честотна лента: {bandwidth} kbps'
       Buffered: 'Буферирани: {bufferedPercentage}%'
-      Dropped Frames / Total Frames: 'Изпуснати кадри: {droppedFrames} / Общо кадри: {totalFrames}'
       CodecAudio: 'Кодек: {audioCodec} ({audioItag})'
       CodecsVideoAudio: 'Кодеци: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
       CodecsVideoAudioNoItags: 'Кодеци: {videoCodec} / {audioCodec}'
+      Resolution: 'Разделителна способност: {width}x{height}{''@''}{frameRate}'
+      Player Dimensions: 'Размери на плейъра: {width}x{height}'
+      Bitrate: 'Скорост на предаване: {bitrate} kbps'
+      Dropped Frames / Total Frames: 'Изпуснати кадри: {droppedFrames} / Общо кадри: {totalFrames}'
     You appear to be offline: Изглежда, че сте офлайн.
     Playback will resume automatically when your connection comes back: Възпроизвеждането ще се възобнови автоматично, когато връзката ви се възстанови.
     Skipped segment: '{segmentCategory} пропуснат'
+    TranslatedCaptionTemplate: '{language} (преведено от "{originalLanguage}")'
+    Theatre Mode: Широкоекранен режим
+    Full Window: Цял прозорец
+    Hide Stats: Скриване на статистиката
+    Autoplay is off: Автоматичното пускане е спряно
+    Autoplay is on: Автоматичното пускане е включено
+  IP block: YouTube е блокирал вашия IP адрес за гледане на видеа. Опитайте да преминете към друга VPN услуга или прокси сървър.
+  AgeRestricted: Видеата с възрастови ограничения не могат да се гледат с OpenTubeX, тъй като изискват вход в Google и използване на проверен по възраст акаунт в YouTube.
+  Unlisted: Непосочен в списъка
+  MembersOnly: Видеата, предназначени само за членове, не могат да се гледат с OpenTubeX, тъй като изискват вход в Google и платено членство в канала на качващия.
+  DeArrow:
+    Show Original Details: Показване на оригиналните детайли
+    Show Modified Details: Показване на изменените подробности
+  DRMProtected: Видеата, защитени с DRM не могат да се възпроизвеждат във OpenTubeX, тъй като изискват собствени компоненти със затворен код. Ако искате да гледате това видео, моля, използвайте официалния уебсайт на YouTube в уеб браузър поддържащ DRM.
+#& Playlists
+  Watched Progress Saved: Напредъка на гледането е запазен
+  Save Watched Progress: Запазване на напредъка
+  Popout Live Chat: Изскачащ чат
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Оставащо време за реклама преди видеото: {remindingTimeSeconds} сек'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Оставащо време за отлагане на SABR: {remindingTimeSeconds} сек'
-#& Playlists
+  Private: Частни видеоклипове не могат да се гледат във OpenTubeX, тъй като изискват влизане в Google и собственост върху видеото.
 Playlist:
   #& About
-  Playlist: Плейлист
-  View Full Playlist: Преглед на пълен плейлист
-  Last Updated On: Последна актуализиция на
-  Sort By:
-    DateAddedNewest: Дата на добавяне (най-нови)
-    DateAddedOldest: Дата на добавяне (най-стари)
-    PublishedNewest: Дата на публикуване (най-нови)
-    PublishedOldest: Дата на публикуване (най-стари)
-    AuthorAscending: Автор (A-Z)
-    AuthorDescending: Автор (Z-A)
-    VideoTitleAscending: Заглавие (A-Z)
-    VideoTitleDescending: Заглавие (Z-A)
-    VideoDurationAscending: Продължителност (най-кратки)
-    VideoDurationDescending: Продължителност (най-дълги)
-    Custom: Потребителски
+  View Full Playlist: 'Преглед на пълен плейлист'
+  Last Updated On: 'Последна актуализиция на'
+
 # On Video Watch Page
 #* Published
 #& Views
+  Playlist: Плейлист
+  Sort By:
+    DateAddedNewest: Дата на добавяне (най-нови)
+    DateAddedOldest: Дата на добавяне (най-стари)
+    AuthorAscending: Автор (A-Z)
+    AuthorDescending: Автор (Z-A)
+    VideoTitleAscending: Заглавие (A-Z)
+    Custom: Потребителски
+    VideoTitleDescending: Заглавие (Z-A)
+    VideoDurationAscending: Продължителност (най-кратки)
+    VideoDurationDescending: Продължителност (най-дълги)
+    PublishedNewest: Дата на публикуване (най-нови)
+    PublishedOldest: Дата на публикуване (най-стари)
 Change Format:
-  Change Media Formats: Смяна видео формати
-  Use Dash Formats: Използване на DASH формати
-  Use Legacy Formats: Използване на стари формати
-  Use Audio Formats: Използване на аудио формати
-  Dash formats are not available for this video: DASH форматите не са достъпни за това видео
-  Audio formats are not available for this video: Аудио форматите не са достъпни за това видео
+  Change Media Formats: 'Смяна видео формати'
+  Use Dash Formats: 'Използване на DASH формати'
+  Use Legacy Formats: 'Използване на стари формати'
+  Use Audio Formats: 'Използване на аудио формати'
+  Dash formats are not available for this video: 'DASH форматите не са достъпни за това видео'
+  Audio formats are not available for this video: 'Аудио форматите не са достъпни за това видео'
   Legacy formats are not available for this video: За това видео не са налични наследени формати
 Share:
-  Share Video: Споделяне на видео
-  Share Post: Споделяне на публикация
-  Share Channel: Споделяне на канал
-  Share Playlist: Споделяне на плейлиста
-  Include Timestamp: Включване на текущото време
-  Copy Link: Копиране на връзка
-  Open Link: Отваряне на връзка
-  Copy Embed: Копиране за вграждане
-  Open Embed: Отваряне на връзка за вграждане
+  Share Video: 'Споделяне на видео'
+  Share Playlist: 'Споделяне на плейлиста'
+  Include Timestamp: 'Включване на текущото време'
+  Copy Link: 'Копиране на връзка'
+  Open Link: 'Отваряне на връзка'
+  Copy Embed: 'Копиране за вграждане'
+  Open Embed: 'Отваряне на връзка за вграждане'
   # On Click
-  Invidious URL copied to clipboard: Invidious адресът е копиран
-  Invidious Embed URL copied to clipboard: Invidious адресът за вграждане е копиран
-  Invidious Channel URL copied to clipboard: Invidious адресът на канала е копиран
-  YouTube URL copied to clipboard: YouTube адресът е копиран
-  YouTube Embed URL copied to clipboard: YouTube адресът за вграждане е копиран
+  Invidious URL copied to clipboard: 'Invidious адресът е копиран'
+  Invidious Embed URL copied to clipboard: 'Invidious адресът за вграждане е копиран'
+  YouTube URL copied to clipboard: 'YouTube адресът е копиран'
+  YouTube Embed URL copied to clipboard: 'YouTube адресът за вграждане е копиран'
   YouTube Channel URL copied to clipboard: YouTube адресът на канала е копиран
-Clipboard:
-  Copy failed: Неуспешно копиране в клипборда
-  Cannot access clipboard without a secure connection: Не може да се получи достъп до клипборда без защитена връзка
-Chapters:
-  Chapters: Глави
-  Key Moments: Основни моменти
-Mini Player: Мини плейър
+  Invidious Channel URL copied to clipboard: Invidious адресът на канала е копиран
+  Share Channel: Споделяне на канал
+  Share Post: Споделяне на публикация
+Mini Player: 'Мини плейър'
 Comments:
-  Comments: Коментари
-  Click to View Comments: Щракнете, за да видите коментарите
-  There are no more comments for this video: Към това видео няма повече коментари
-  Hide Comments: Скриване на коментарите
-  Top comments: Последни коментари
+  Comments: 'Коментари'
+  Click to View Comments: 'Щракнете, за да видите коментарите'
+  There are no more comments for this video: 'Към това видео няма повече коментари'
+  Hide Comments: 'Скриване на коментарите'
+  # Context: View 10 Replies, View 1 Reply
+  There are no comments available for this video: 'Към това видео няма коментари'
+  Load More Comments: 'Зареждане на още коментари'
   Newest first: Първо най-новите
-  "View {replyCount} replies": Преглед на 1 отговор | Преглед на {replyCount} отговора
-  "Hide {replyCount} replies": Скриване на 1 отговор | Скриване на {replyCount} отговора
-  "View 1 reply from {channelName}": Преглед на 1 отговор от {channelName}
-  "View {replyCount} replies from {channelName} and others": Преглед на {replyCount} отговора от {channelName} и други
+  Top comments: Последни коментари
   Show More Replies: Показване на още отговори
-  There are no comments available for this video: Към това видео няма коментари
-  There are no comments available for this post: За тази публикация няма налични коментари
-  Load More Comments: Зареждане на още коментари
   Pinned by: Закачено от
   Member: Член
-  Subscribed: Абониран
+  View {replyCount} replies: Преглед на 1 отговор | Преглед на {replyCount} отговора
   Hearted: Сърдечно
-Up Next: Следващ
-Description:
-  Expand Description: ...още
-  Collapse Description: По-малко
-#Tooltips
-Tooltips:
-  General Settings:
-    Preferred API Backend: Избиране на начина, по който OpenTubeX получава данните. Локалният интерфейс има вградено извличане. Invidious интерфейсът изисква Invidious сървър, към който да се свърже.
-    Fallback to Non-Preferred Backend on Failure: Когато избраният интерфейс срещне проблем, OpenTubeX ще опита да премине автоматично към друг метод, ако има избран такъв.
-    Thumbnail Preference: Всички миниатюри във OpenTubeX ще бъдат подменени с кадър от видеото, замъглени или скрити, вместо тези по подразбиране.
-    Invidious Instance: Сървър на Invidious, към който OpenTubeX ще се свързва.
-    Region for Trending: Регионът на набиращите популярност дава възможност да се избере страната, за която това се отнася.
-    External Link Handling: |
-      Избор на поведението по подразбиране, когато щракнете върху връзка, която не може да бъде отворена във OpenTubeX.
-      По подразбиране OpenTubeX ще отвори връзката в браузъра по подразбиране.
+  Subscribed: Абониран
+  There are no comments available for this post: За тази публикация няма налични коментари
+  Hide {replyCount} replies: Скриване на 1 отговор | Скриване на {replyCount} отговора
+  View 1 reply from {channelName}: Преглед на 1 отговор от {channelName}
+  View {replyCount} replies from {channelName} and others: Преглед на {replyCount} отговора от {channelName} и други
+  Loading replies: Зареждане на отговорите...
+Up Next: 'Следващ'
 
-    Open Deep Links In New Window: URL адресите, преминаващи през OpenTubeX, например чрез разширения на браузъра или аргументи от командния ред, се отварят в нов прозорец.
-  Player Settings:
-    Proxy Videos Through Invidious: Ще се свърже с Invidious, за да изтегли видеото, вместо да прави дирекна връзка с YouTube.
-    Default Media Format: Настройка на използваните формати. DASH форматите могат да показват видеа с по-високо качество. Старите формати са ограничени до макс. 360р, но пък генерират по-малък трафик. Аудио форматите предават само звук.
-    Scroll Playback Rate Over Video Player: Докато курсорът е върху видеото, натиснете и задръжте клавиша Control (Command Key за Mac) и превъртете колелцето на мишката напред или назад, за да контролирате скоростта на възпроизвеждане. Натиснете и задръжте клавиша Control (Command Key за Mac) и щракнете с левия бутон на мишката, за да се върнете бързо към стандартната скорост на възпроизвеждане (1x, освен ако не е променена в настройките).
-    Skip by Scrolling Over Video Player: Използване колелцето на мишката за превъртане на видео в стил MPV.
-  External Player Settings:
-    External Player: При избора на външен плейър, върху миниатюрата ще се покаже икона за отваряне на видеото (плейлиста, ако се поддържа) във външния плейър. Внимание, настройките на Invidious не влияят на външните плейъри.
-    Custom External Player Executable: По подразбиране OpenTubeX предполага, че избраният външен плейър може да бъде намерен чрез променливата на средата 'PATH'. Ако е необходимо, тук може да се зададе потребителски път.
-    Ignore Warnings: Премахване на предупрежденията, когато текущият външен плейър не поддържа текущото действие (напр. обръщане на плейлисти и др.).
-    Ignore Default Arguments: Без изпращане на аргументи по подразбиране към външния плейър, освен URL адреса на видеото (напр. скорост на възпроизвеждане, URL адрес на плейлиста за възпроизвеждане и т.н.). Потребителските аргументи все пак ще бъдат изпратени.
-    Custom External Player Arguments: Всички персонализирани аргументи от командния ред, които искате да бъдат предадени на външния плейър.
-    DefaultCustomArgumentsTemplate: "(По подразбиране: '{defaultCustomArguments}')"
-  Distraction Free Settings:
-    Hide Channels: Въведете идентификатор на канал, за да скриете всички видеа, плейлисти и самия канал от показване в търсенето, тенденциите, най-популярните и препоръчаните. Въведеният идентификатор трябва да съвпада напълно и е чувствителен към главни и малки букви.
-    Hide Subscriptions Live: 'Тази настройка се отменя от настройката за цялото приложение "{appWideSetting}" в секция "{subsection}" на "{settingsSection}"'
-    Hide Videos, Playlists and Channels Containing Text: Въведете дума, част от дума или фраза (без значение от главни и малки букви), за да скриете всички видеа и плейлисти, чиито оригинални заглавия ги съдържат в целия OpenTubeX, с изключение само на Историята, Вашите плейлисти и видеата в плейлистите.
-    Hide Videos on Watch: 'Скрива гледаните видеа от разделите "Видеа", "Кратки видеа" и "На живо" на страниците "Абонамент" и "Канал". Това не засяга раздел "Начало" на страниците на канала'
+# Toast Messages
+Local API Error (Click to copy): 'Грешка в локалния интерфейс (щракнете за копиране)'
+Invidious API Error (Click to copy): 'Грешка в Invidious интерфейса (щракнете за копиране)'
+Falling back to Invidious API: 'Връщане към Invidious интерфейса'
+Falling back to Local API: 'Връщане към локалния интерфейс'
+This video is unavailable because of missing formats. This can happen due to country unavailability.: 'Видеото не е достъпно поради липсващи формати. Това може да се дължи на ограничен достъп за страната.'
+Loop is now disabled: 'Повтарянето е изключено'
+Loop is now enabled: 'Повтарянето е включено'
+Shuffle is now disabled: 'Разбъркването е изключено'
+Shuffle is now enabled: 'Разбъркването е включено'
+The playlist has been reversed: 'Плейлистата е в обърнат ред'
+Playing Next Video: 'Пускане на следващото видео'
+Playing Previous Video: 'Пускане на предишното видео'
+Canceled next video autoplay: 'Следващото видео е отказано'
+'The playlist has ended. Enable loop to continue playing': 'Плейлиста приключи. Включете повторението за да продължи'
+
+Yes: 'Да'
+No: 'Не'
+Tooltips:
   Subscription Settings:
     Fetch Feeds from RSS: OpenTubeX ще използва RSS вместо метода по подразбиране за получаване на абонаментите. RSS е по-бърз метод и преодолява блокиранията на IP адреса, но не получава някои съпътстващи данни, като продължителност на видеото, дали е на живо или публикации
+  Player Settings:
+    Default Media Format: Настройка на използваните формати. DASH форматите могат да показват видеа с по-високо качество. Старите формати са ограничени до макс. 360р, но пък генерират по-малък трафик. Аудио форматите предават само звук.
+    Proxy Videos Through Invidious: Ще се свърже с Invidious, за да изтегли видеото, вместо да прави дирекна връзка с YouTube.
+    Scroll Playback Rate Over Video Player: Докато курсорът е върху видеото, натиснете и задръжте клавиша Control (Command Key за Mac) и превъртете колелцето на мишката напред или назад, за да контролирате скоростта на възпроизвеждане. Натиснете и задръжте клавиша Control (Command Key за Mac) и щракнете с левия бутон на мишката, за да се върнете бързо към стандартната скорост на възпроизвеждане (1x, освен ако не е променена в настройките).
+    Skip by Scrolling Over Video Player: Използване колелцето на мишката за превъртане на видео в стил MPV.
+  General Settings:
+    Region for Trending: Регионът на набиращите популярност дава възможност да се избере страната, за която това се отнася.
+    Invidious Instance: Сървър на Invidious, към който OpenTubeX ще се свързва.
+    Thumbnail Preference: Всички миниатюри във OpenTubeX ще бъдат подменени с кадър от видеото, замъглени или скрити, вместо тези по подразбиране.
+    Fallback to Non-Preferred Backend on Failure: Когато избраният интерфейс срещне проблем, OpenTubeX ще опита да премине автоматично към друг метод, ако има избран такъв.
+    Preferred API Backend: Избиране на начина, по който OpenTubeX получава данните. Локалният интерфейс има вградено извличане. Invidious интерфейсът изисква Invidious сървър, към който да се свърже.
+    External Link Handling: "Избор на поведението по подразбиране, когато щракнете върху връзка, която не може да бъде отворена във OpenTubeX.\nПо подразбиране OpenTubeX ще отвори връзката в браузъра по подразбиране.\n"
+    Open Deep Links In New Window: URL адресите, преминаващи през OpenTubeX, например чрез разширения на браузъра или аргументи от командния ред, се отварят в нов прозорец.
+  External Player Settings:
+    Custom External Player Arguments: Всички персонализирани аргументи от командния ред, които искате да бъдат предадени на външния плейър.
+    Ignore Warnings: Премахване на предупрежденията, когато текущият външен плейър не поддържа текущото действие (напр. обръщане на плейлисти и др.).
+    Custom External Player Executable: По подразбиране OpenTubeX предполага, че избраният външен плейър може да бъде намерен чрез променливата на средата 'PATH'. Ако е необходимо, тук може да се зададе потребителски път.
+    External Player: При избора на външен плейър, върху миниатюрата ще се покаже икона за отваряне на видеото (плейлиста, ако се поддържа) във външния плейър. Внимание, настройките на Invidious не влияят на външните плейъри.
+    DefaultCustomArgumentsTemplate: "(По подразбиране: '{defaultCustomArguments}')"
+    Ignore Default Arguments: Без изпращане на аргументи по подразбиране към външния плейър, освен URL адреса на видеото (напр. скорост на възпроизвеждане, URL адрес на плейлиста за възпроизвеждане и т.н.). Потребителските аргументи все пак ще бъдат изпратени.
   Experimental Settings:
     Replace HTTP Cache: Деактивира HTTP кеша на Electron върху носителя и активира персонализиран кеш за изображения в паметта. Ще доведе до увеличаване на използването на RAM паметта.
+  Distraction Free Settings:
+    Hide Channels: Въведете идентификатор на канал, за да скриете всички видеа, плейлисти и самия канал от показване в търсенето, тенденциите, най-популярните и препоръчаните. Въведеният идентификатор трябва да съвпада напълно и е чувствителен към главни и малки букви.
+    Hide Subscriptions Live: Тази настройка се отменя от настройката за цялото приложение "{appWideSetting}" в секция "{subsection}" на "{settingsSection}"
+    Hide Videos, Playlists and Channels Containing Text: Въведете дума, част от дума или фраза (без значение от главни и малки букви), за да скриете всички видеа и плейлисти, чиито оригинални заглавия ги съдържат в целия OpenTubeX, с изключение само на Историята, Вашите плейлисти и видеата в плейлистите.
+    Hide Videos on Watch: Скрива гледаните видеа от разделите "Видеа", "Кратки видеа" и "На живо" на страниците "Абонамент" и "Канал". Това не засяга раздел "Начало" на страниците на канала
   SponsorBlock Settings:
     UseDeArrowTitles: Заменя заглавията на видеата с подадени от потребителите заглавия от DeArrow.
     UseDeArrowThumbnails: Заменя миниатюрите на видеата с миниатюри от DeArrow.
-# Toast Messages
-Local API Error (Click to copy): Грешка в локалния интерфейс (щракнете за копиране)
-Invidious API Error (Click to copy): Грешка в Invidious интерфейса (щракнете за копиране)
-Falling back to Invidious API: Връщане към Invidious интерфейса
-Falling back to Local API: Връщане към локалния интерфейс
-This video is unavailable because of missing formats. This can happen due to country unavailability.: Видеото не е достъпно поради липсващи формати. Това може да се дължи на ограничен достъп за страната.
+More: Още
+Playing Next Video Interval: Пускане на следващото видео веднага. Щракнете за отказ. | Пускане на следващото видео след {nextVideoInterval} секунда. Щракнете за отказ. | Пускане на следващото видео след {nextVideoInterval} секунди. Щракнете за отказ.
 Unknown YouTube url type, cannot be opened in app: Неизвестен тип URL адрес за YouTube, не може да се отвори в приложението
-Loop is now disabled: Повтарянето е изключено
-Loop is now enabled: Повтарянето е включено
-Shuffle is now disabled: Разбъркването е изключено
-Shuffle is now enabled: Разбъркването е включено
-The playlist has been reversed: Плейлистата е в обърнат ред
-Playing Next Video: Пускане на следващото видео
-Playing Previous Video: Пускане на предишното видео
-Canceled next video autoplay: Следващото видео е отказано
-Autoplay Interruption Timer: Автоматичното възпроизвеждане е отменено поради {autoplayInterruptionIntervalHours} час(а) неактивност
-"Default Invidious instance has been set to {instance}": Сървъра по подразбиране за Invidious е зададен на {instance}
+Open New Window: Отвори нов прозорец
 Default Invidious instance has been cleared: Сървъра по подразбиране за Invidious е изчистен
-'The playlist has ended. Enable loop to continue playing': 'Плейлиста приключи. Включете повторението за да продължи'
-Age Restricted:
-  This channel is age restricted: Този канал е с възрастово ограничение
-  This video is age restricted: Това видео е с възрастово ограничение
-Screenshot Success: Запазена снимка на екрана
-Screenshot Clipboard Success: Запазена екранна снимка в клипборда
+Default Invidious instance has been set to {instance}: Сървъра по подразбиране за Invidious е зададен на {instance}
+External link opening has been disabled in the general settings: Отварянето на външни връзки е изключено в общите настройки
+Search Bar:
+  Clear Input: Изчисти въведеното
+  Remove: Премахни
+Are you sure you want to open this link?: Сигурни ли сте, че искате да отворите тази връзка?
 Screenshot Error: Снимката на екрана е неуспешна. {error}
-Screenshot Clipboard Error: Копирането на екранната снимка в клипборда не бе успешно
-Channel Hidden: '{channel} е добавен към филтъра за канали'
-Channel Unhidden: '{channel} е премахнат от филтъра за канали'
-Trimmed input must be at least N characters long: Орязаният вход трябва да бъде дълъг поне 1 символ | Орязаният вход трябва да бъде дълъг поне {length} символа
-Tag already exists: 'Етикетът "{tagName}" вече съществува'
+Screenshot Success: Запазена снимка на екрана
+New Window: Нов прозорец
+Channels:
+  Count: Намерени са {number} канала.
+  Unsubscribe Prompt: Сигурни ли сте, че искате да се отпишете от "{channelName}"?
+  Search bar placeholder: Търсене на канали
+  Channels: Канали
+  Title: Списък с канали
+  Empty: Вашият писък с канали е празен.
+Clipboard:
+  Cannot access clipboard without a secure connection: Не може да се получи достъп до клипборда без защитена връзка
+  Copy failed: Неуспешно копиране в клипборда
+Chapters:
+  Chapters: Глави
+  Key Moments: Основни моменти
+Preferences: Настройки
+Ok: Добре
 Hashtag:
   Hashtag: Хаштаг
   This hashtag does not currently have any videos: В момента този хаштаг няма видеа
-Moments Ago: току що
-Yes: 'Да'
-No: 'Не'
-Ok: Добре
+Channel Hidden: '{channel} е добавен към филтъра за канали'
+Channel Unhidden: '{channel} е премахнат от филтъра за канали'
+Go to page: Отиди на {page}
+Tag already exists: Етикетът "{tagName}" вече съществува
+Trimmed input must be at least N characters long: Орязаният вход трябва да бъде дълъг поне 1 символ | Орязаният вход трябва да бъде дълъг поне {length} символа
+Age Restricted:
+  This channel is age restricted: Този канал е с възрастово ограничение
+  This video is age restricted: Това видео е с възрастово ограничение
+Close Banner: Затвори банера
+Search character limit: Заявката за търсене е над лимита от {searchCharacterLimit} символа
+Feed:
+  Feed Last Updated: 'Последна актуализация на {feedName}: {date}'
+  Refresh Feed: Обновяване на {subscriptionName}
 Yes, Delete: Да, изтрий
 Yes, Restart: Да, рестартирай
 Yes, Open Link: Да, отваряне на връзката
 Cancel: Отказ
-# symbol used to indicate that an item is correct
-checkmark: '✓'
-# French is the only language that should change this (they have a space before the colon)
+Moments Ago: току що
+checkmark: ✓
 Display Label: '{label}: {value}'
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-shortcutJoinOperator: +
-shortcutLabelSeparator: '{''|''}'
+Search Listing:
+  Label:
+    4K: 4K
+    Subtitles: Субтитри
+    Closed Captions: Скрити субтитри
+    VR180: VR180
+    3D: 3D
+    8K: 8K
+    360 Video: 360°
+    New: Нов
+Description:
+  Collapse Description: По-малко
+  Expand Description: '...още'
 Keys:
+  arrowleft: Стрелка наляво
+  arrowright: Стрелка надясно
+  arrowup: Стрелка нагоре
   alt: Alt
+  arrowdown: Стрелка надолу
   ctrl: Ctrl
   shift: Shift
   enter: Enter
   plus: Плюс
-  arrowdown: Стрелка надолу
-  arrowleft: Стрелка наляво
-  arrowright: Стрелка надясно
-  arrowup: Стрелка нагоре
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+Right-click or hold to see history: Щракнете с десния бутон или задръжте, за да видите историята
+Autoplay Interruption Timer: Автоматичното възпроизвеждане е отменено поради {autoplayInterruptionIntervalHours} час(а) неактивност
 KeyboardShortcutPrompt:
   Keyboard Shortcuts: Бързи клавиши
   Sections:
@@ -1084,24 +1088,24 @@ KeyboardShortcutPrompt:
       Playback: 'Видео: Възпроизвеждане'
       General: 'Видео: Общи'
     App:
+      Situational: 'Приложение: Ситуационно'
       General: 'Приложение: Общи'
   Show Keyboard Shortcuts: Показване на бързи клавиши
-  History Backward: Връщане с една страница назад
-  History Forward: Отиване с една страница напред
   New Window: Създаване на нов прозорец
+  History Forward: Отиване с една страница напред
   Navigate to Settings: Отиване на страницата с настройки
   Navigate to History: Отиване на страницата с история
   Refresh: Обновяване на емисията с най-новото съдържание
+  Focus Secondary Search: Фокусиране върху допълнителната лента за търсене (ако има такава)
   Captions: Вкл/Изкл на надписите
   Stats: Показване на статистика за видеото
   Fullscreen: Превключване на цял екран
   Picture in Picture: Превключване на режим "Картина в картината"
-  Large Rewind: 'Превъртане с 10 секунди назад / Превъртане на видеото въз основа на текущата скорост на възпроизвеждане'
+  Large Rewind: Превъртане с 10 секунди назад / Превъртане на видеото въз основа на текущата скорост на възпроизвеждане
   Play: Възпроизвеждане/Пауза
-  Large Fast Forward: 'Превъртане с 10 секунди напред / Бързо превъртане на видеото въз основа на текущата скорост на възпроизвеждане'
+  Decrease Video Speed: Намаляване скоростта на видеото въз основа на интервала за скорост на възпроизвеждане
   Mute: Вкл/Изкл на звука
-  Decrease Video Speed: "Намаляване скоростта на видеото въз основа на интервала за скорост на възпроизвеждане"
-  Increase Video Speed: "Увеличаване скоростта на видеото въз основа на интервала за скорост на възпроизвеждане"
+  Increase Video Speed: Увеличаване скоростта на видеото въз основа на интервала за скорост на възпроизвеждане
   Full Window: Превключване на цял прозорец
   Theatre Mode: Превключване на широкоекранен режим
   Take Screenshot: Снимка на екрана
@@ -1112,17 +1116,41 @@ KeyboardShortcutPrompt:
   Zoom In: Увеличаване на мащаба
   Zoom Out: Намаляване на мащаба
   Focus Search: Фокусиране върху лентата за търсене
-  Search in New Window: Търсене в нов прозорец
   Last Frame: Предишен кадър (докато е на пауза)
   Next Frame: Следващ кадър (докато е на пауза)
   Volume Up: Увеличаване на звука
   Volume Down: Намаляване на звука
-  Small Rewind: 'Превъртане назад с X секунди въз основа на интервала и текущата скорост на възпроизвеждане на видео'
-  Small Fast Forward: 'Превъртане напред с X секунди въз основа на интервала и текущата скорост на възпроизвеждане на видео'
+  Small Rewind: Превъртане назад с X секунди въз основа на интервала и текущата скорост на възпроизвеждане на видео
   Last Chapter: Последна глава
   Next Chapter: Следваща глава
   Skip by Tenths: Прескачане на видео по проценти (3 прескачания до 30% от продължителността)
+  History Backward: Връщане с една страница назад
+  Large Fast Forward: Превъртане с 10 секунди напред / Бързо превъртане на видеото въз основа на текущата скорост на възпроизвеждане
+  Search in New Window: Търсене в нов прозорец
+  Small Fast Forward: Превъртане напред с X секунди въз основа на интервала и текущата скорост на възпроизвеждане на видео
   Home: Преминаване към началото на видеото
   End: Преминаване към края на видеото
   Skip to Next Video: Преминаване към следващото видео в плейлиста или към следващото препоръчано
   Skip to Previous Video: Преминаване към предходното видео в плейлиста
+shortcutLabelSeparator: '{''|''}'
+Compact side navigation: Компактно странично меню
+Expand side navigation: Разгърни страничното меню
+Screenshot Clipboard Success: Запазена екранна снимка в клипборда
+Screenshot Clipboard Error: Копирането на екранната снимка в клипборда не бе успешно
+Color Picker:
+  Copy Color: Копирай
+New Tab: Нов прозорец
+New Incognito Tab: Нов анонимен прозорец
+Incognito Tab: Анонимен прозорец
+Restore: Възстанови
+App Menu:
+  Show All: Покажи всички
+Stats:
+  Today: Днес
+  This week: Тази седмица
+  Day by day: Ден по ден
+  Week by week: Седмица по седмица
+  Last 14 days: Последните 14 дни
+  Last 8 weeks: Последните 8 седмици
+  Last 7 days: Последните 7 дни
+  Last 30 days: Последните 30 дни

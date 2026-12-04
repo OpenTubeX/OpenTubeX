@@ -1,13 +1,14 @@
 name: Crowdin
 
-# Uploads source strings to Crowdin when they change, and collects the
-# translations into one pull request a day.
+# Uploads source strings to Crowdin when they change, along with translations
+# that changed in the repository, such as ones from upstream merges, and
+# collects Crowdin's translations into one pull request a day.
 on:
   push:
     branches: [ development ]
     paths:
-    - static/locales/en-US.yaml
-    - browser-extension/_locales/en/messages.json
+    - static/locales/*.yaml
+    - browser-extension/_locales/*/messages.json
     - crowdin.yml
   schedule:
   - cron: '0 3 * * *'
@@ -16,17 +17,18 @@ on:
 cache-mode: none
 permissions: {}
 
-# Crowdin builds one export per project at a time.
-concurrency:
-  group: ${{ github.workflow }}
-  cancel-in-progress: false
-
 jobs:
   upload:
     if: github.repository == 'OpenTubeX/OpenTubeX' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Uploads run in push order. A newer push can replace a pending run, so
+    # each run uploads the translations changed since the last successful one.
+    concurrency:
+      group: ${{ github.workflow }}-upload
+      cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,11 +44,64 @@ jobs:
       env:
         CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
+    - if: github.event_name == 'push'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+
+    - if: github.event_name == 'push'
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: false
+
+    - if: github.event_name == 'push'
+      run: pnpm install --frozen-lockfile --ignore-scripts
+
+    # Only the strings that commits since the last upload changed, apart
+    # from Crowdin's own, so that they don't outrank translations changed on
+    # Crowdin since the last download.
+    - id: translations
+      if: github.event_name == 'push'
+      env:
+        BEFORE: ${{ github.event.before }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow crowdin.yml --branch development --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+        base="${base:-$BEFORE}"
+        # A re-run of an older push comes after newer successful runs, and
+        # would upload its older translations over theirs.
+        compare="$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$GITHUB_SHA" --jq '"\(.status) \(.ahead_by)"')"
+        read -r status ahead <<< "$compare"
+        if [ "$status" != ahead ]; then
+          echo "Skipping translations: comparing $base...$GITHUB_SHA gives $status"
+          echo "count=0" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # prepare-upload reads every first-parent commit since the base.
+        git fetch --no-tags --depth="$((ahead + 1))" origin "$GITHUB_SHA"
+        count="$(node _scripts/crowdinPostprocess.mjs prepare-upload "$base")"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
+
+    - if: steps.translations.outputs.count != '' && steps.translations.outputs.count != '0'
+      uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
+      with:
+        upload_sources: false
+        upload_translations: true
+        download_translations: false
+        crowdin_branch_name: development
+      env:
+        CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
   download:
     needs: upload
     if: ${{ !cancelled() && github.repository == 'OpenTubeX/OpenTubeX' && github.event_name != 'push' && needs.upload.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Crowdin builds one export per project at a time.
+    concurrency:
+      group: ${{ github.workflow }}-download
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
@@ -78,7 +133,7 @@ jobs:
 
     - run: pnpm install --frozen-lockfile --ignore-scripts
 
-    - run: node _scripts/crowdinPostprocess.mjs
+    - run: node _scripts/crowdinPostprocess.mjs download
 
     - run: node _scripts/aiTranslations.mjs cleanup --all --write
 
@@ -95,6 +150,7 @@ jobs:
           static/locales
           browser-extension/_locales
         commit-message: 'chore(i18n): update translations from Crowdin'
+        # _scripts/crowdinPostprocess.mjs recognizes the squash commits by this title.
         title: New Crowdin translations
         body: |
           Translations from [Crowdin](https://translate.opentubex.org), downloaded by the [Crowdin workflow](https://github.com/OpenTubeX/OpenTubeX/actions/workflows/crowdin.yml).

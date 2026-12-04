@@ -1,362 +1,308 @@
 # Put the name of your locale in the same language
-Locale Name: Norsk bokmål
+Locale Name: 'Norsk bokmål'
+
 # Webkit Menu Bar
-File: Fil
-New Window: Nytt vindu
-Preferences: Innstillinger
-Quit: Avslutt
-Edit: Rediger
-Undo: Angre
-Redo: Gjenta
-Cut: Klipp ut
-Copy: Kopier
-Paste: Lim inn
-Delete: Slett
-Select all: Velg alt
-Toggle Developer Tools: Utviklerverktøy
-Actual size: Faktisk størrelse
-Zoom in: Zoom inn
-Zoom out: Zoom ut
-Toggle fullscreen: Fullskjermsvisning
-Window: Vindu
-Minimize: Minimer
-Close: Lukk
-Compact side navigation: Kompakt sidenavigasjon
-Expand side navigation: Utvid sidenavigasjon
-Back: Tilbake
-Forward: Framover
-Right-click or hold to see history: Høyreklikk eller hold musepekeren over for å se historikk
-Open New Window: Åpne et nytt vindu
-Go to page: Gå til {page}
-Close Banner: Lukk banner
-Download From Site: Last ned fra siden
-Are you sure you want to open this link?: Er du sikker på at du vil åpne denne lenken?
+File: 'Fil'
+Quit: 'Avslutt'
+Edit: 'Rediger'
+Undo: 'Angre'
+Redo: 'Gjenta'
+Cut: 'Klipp ut'
+Copy: 'Kopier'
+Paste: 'Lim inn'
+Delete: 'Slett'
+Select all: 'Velg alt'
+Toggle Developer Tools: 'Utviklerverktøy'
+Actual size: 'Faktisk størrelse'
+Zoom in: 'Zoom inn'
+Zoom out: 'Zoom ut'
+Toggle fullscreen: 'Fullskjermsvisning'
+Window: 'Vindu'
+Minimize: 'Minimer'
+Close: 'Lukk'
+Back: 'Tilbake'
+Forward: 'Framover'
+
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: Videoer
+  Videos: 'Videoer'
   Shorts: Shorts-videoer
   Live: Direktesendinger
   Posts: Innlegg
   Sort By: Sorter etter
+
+# Search Bar
   Counts:
-    Video Count: 1 video | {count} videoer
-    Channel Count: 1 kanal | {count} kanaler
     Subscriber Count: 1 abonnent | {count} abonnenter
+    Watching Count: 1 seer | {count} seere
+    Channel Count: 1 kanal | {count} kanaler
+    Comment Count: 1 kommentar | {count} kommentarer
+    Video Count: 1 video | {count} videoer
     View Count: 1 visning | {count} visninger
     Like Count: 1 liker | {count} liker
-    Comment Count: 1 kommentar | {count} kommentarer
-    Watching Count: 1 seer | {count} seere
-# Search Bar
-Search / Go to URL: Søk / gå til nettadresse
-Search Bar:
-  Clear Input: Tøm inndata
-  Remove: Fjern
-  Open Search Container: Åpne søkecontainer
-  Search: Søk
-Search character limit: Søket ditt har for mange tegn. Grensen er på {searchCharacterLimit} tegn
-Search Listing:
-  Label:
-    4K: 4K
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    Subtitles: Undertekster
-    New: Ny
-    3D: 3D
-    # Aria labels
-    Closed Captions: Undertekster
-# In Filter Button
+Search / Go to URL: 'Søk / gå til nettadresse'
+  # In Filter Button
 Search Filters:
-  Search Filters: Søkefiltre
+  Search Filters: 'Søkefiltre'
   Prioritize:
+    Most Relevant: 'Mest relevant'
     Prioritize: Prioriter
-    Most Relevant: Mest relevant
     Popularity: Popularitet
   Time:
-    Time: Tid
-    Any Time: Når som helst
-    Today: I dag
-    This Week: Denne uken
-    This Month: Denne måneden
-    This Year: Dette året
+    Time: 'Tid'
+    Any Time: 'Når som helst'
+    Today: 'I dag'
+    This Week: 'Denne uken'
+    This Month: 'Denne måneden'
+    This Year: 'Dette året'
   Type:
-    Type: Type
-    All Types: Alle typer
-    Videos: Videoer
-    Channels: Kanaler
+    Type: 'Type'
+    All Types: 'Alle typer'
+    Videos: 'Videoer'
+    Channels: 'Kanaler'
+    #& Playlists
     Movies: Filmer
-  #& Playlists
   Duration:
-    Duration: Varighet
-    All Durations: Alle varigheter
-    '< 3 minutes': < 3 minutter
-    '3 - 20 minutes': 3–20 minutter
+    Duration: 'Varighet'
+    All Durations: 'Alle varigheter'
+    '< 3 minutes': '< 3 minutter'
     '> 20 minutes': '> 20 minutter'
+    '3 - 20 minutes': 3–20 minutter
+  Search Results: 'Søkeresultater'
+  Fetching results. Please wait: 'Henter resultater. Vennligst vent'
+  Fetch more results: 'Hent flere resultater'
+# Sidebar
+  There are no more results for this search: Søket ga ingen flere resultater
   Features:
-    Features: Funksjoner
     HD: HD
+    VR180: VR180
     Subtitles: Underskrifter
     Creative Commons: Creative Commons
     3D: 3D
     Live: Direktesendt
     4K: 4K
-    360 Video: 360 Video
     Location: Sted
     HDR: HDR
-    VR180: VR180
-  # On Search Page
-  Search Results: Søkeresultater
-  Fetching results. Please wait: Henter resultater. Vennligst vent
-  Fetch more results: Hent flere resultater
-  There are no more results for this search: Søket ga ingen flere resultater
+    Features: Funksjoner
+    360 Video: 360 Video
   Clear Filters: Tilbakestill filtere
+  No results found: Ingen resultater ble funnet. Prøv andre nøkkelord eller juster søkefilterene
 Subscriptions:
-  # On Subscriptions Page
-  Subscriptions: Abonnementer
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Denne profilen har mange abonnementer. Tvinger bruk av RSS for å unngå adgangsbegrensning
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Du har ikke lagt til noen abonnementer i listen din. Hvis du vil importere abonnementene dine, kan du gå til «Datainnstillinger» og velge «Importer abonnementer», eller så kan du søke etter en kanal og abonnere på dem.
+    # On Subscriptions Page
+  Subscriptions: 'Abonnementer'
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Du har ikke lagt til noen abonnementer i listen din. Hvis du vil importere abonnementene dine, kan du gå til «Datainnstillinger» og velge «Importer abonnementer», eller så kan du søke etter en kanal og abonnere på dem.'
+  Load More Videos: Last inn flere videoer
+  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Denne profilen har mange abonnementer. Tvinger bruk av RSS for å unngå adgangsbegrensning
+  Error Channels: Kanaler med feil
   Disabled Automatic Fetching: Du har skrudd av automatisk innhenting av abonnementer. Gjenoppfrisk abonnementer for å se dem her.
   Empty Channels: Kanalene du abonnerer på har for øyeblikket ingen videoer.
-  Empty Posts: Kanalene du abonnerer på, har ikke noen innlegg for øyeblikket.
-  Load More Videos: Last inn flere videoer
-  Load More Posts: Last inn flere poster
   Subscriptions Tabs: Abonnementsfaner
-  All Subscription Tabs Hidden: 'Alle abonnementsfaner er skjult. For å vise innhold her, opphev skjuling av noen faner i «{subsection}»-delen av «{settingsSection}».'
+  All Subscription Tabs Hidden: Alle abonnementsfaner er skjult. For å vise innhold her, opphev skjuling av noen faner i «{subsection}»-delen av «{settingsSection}».
+  Empty Posts: Kanalene du abonnerer på, har ikke noen innlegg for øyeblikket.
+  Load More Posts: Last inn flere poster
   Posts:
     RSS Message: YouTube tilbyr ikke RSS-feeder for innlegg. Deaktiver innstillingen «{rssSetting}» for å se innlegg, eller aktiver innstillingen «{hideSetting}» for å skjule denne fanen.
-More: Mer
-Channels:
-  Channels: Kanaler
-  Title: Kanalliste
-  Search bar placeholder: Søk i kanaler
-  Count: 'Fant {number} kanal(er).'
-  Empty: Kanallisten din er tom.
-  Unsubscribe Prompt: Er du sikker på at du ikke lenger vil abonnere på «{channelName}»?
 Trending:
-  Trending: På vei opp
+  Trending: 'På vei opp'
+  Trending Tabs: På vei opp-faner
   Gaming: Videospill
   Sports: Sport
-  Trending Tabs: På vei opp-faner
-Most Popular: Mest populære
-Feed:
-  Feed Last Updated: '{feedName} sist oppdatert: {date}'
-  Refresh Feed: Oppdater {subscriptionName}
-Playlists: Spillelister
+Most Popular: 'Mest populære'
+Playlists: 'Spillelister'
 User Playlists:
-  Your Playlists: Dine spillelister
-  You have no playlists. Click on the create new playlist button to create a new one.: Du har ingen spillelister. Trykk på knappen for å lage en ny.
+  Your Playlists: 'Dine spillelister'
   Empty Search Message: Ingen videoer i denne spillelisten samsvarer med søket ditt
   Search bar placeholder: Søk etter spillelister
-  Playlists with Matching Videos: Spillelister med videoer som matcher
-  This playlist is private or does not exist.: Denne spillelisten er privat eller finnes ikke.
-  This playlist currently has no videos.: Denne spillelisten har ingen videoer for øyeblikket.
-  Create New Playlist: Opprett ny spilleliste
-  Add to Playlist: Legg til i spilleliste
-  Add to Favorites: Legg til {playlistName}
-  Remove from Favorites: Fjern fra {playlistName}
-  Move Video Up: Flytt video opp
-  Move Video Down: Flytt video ned
-  Move Video to the Top: Flytt videoen til toppen
-  Move Video to the Bottom: Flytt videoen til bunnen
-  Remove from Playlist: Fjern fra spilleliste
-  Playlist Name: Spillelistenavn
-  Playlist Description: Beskrivelse på spilleliste
-  Save Changes: Lagre endringer
-  Cancel: Avbryt
-  Edit Playlist Info: Endre spillelisteinfo
-  Copy Playlist: Kopier spilleliste
-  Remove Duplicate Videos: Fjern duplikatvideoer
-  Remove Watched Videos: Fjern sette videoer
-  Enable Quick Bookmark With This Playlist: Slå på hurtigbokmerket med denne spillelisten
-  Quick Bookmark Enabled: Hurtigbokmerket aktivert
-  Export Playlist: Eksporter denne spillelisten
-  Export list of URLs: Eksporter liste over URL-er
-  The playlist has been successfully exported: Spillelisten ble eksportert
-  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Er du sikker på at du vil fjerne en duplikatvideo fra denne spillelisten? Dette kan ikke bli omgjort. | Er du sikker på at du vil fjerne {playlistItemCount} duplikate videoer fra denne spillelisten? Denne kan ikke bli omgjort.
-  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Er du sikker på at du vil fjerne 1 sett video fra denne spillelisten? Dette kan ikke bli omgjort. | Er du sikker på at du vil fjerne {playlistItemCount} sette videoer fra denne spillelisten? Dette kan ikke bli omgjort.
-  Delete Playlist: Slett spilleliste
-  Cannot delete the quick bookmark target playlist.: Kan ikke slette spillelisten til hurtigbokmerket.
-  Are you sure you want to delete this playlist? This cannot be undone: Er du sikker på at du vil fjerne denne spillelisten? Dette kan ikke bli omgjort.
-  TotalTimePlaylist: "Total tid: {duration}"
-  Sort By:
-    NameAscending: 'A-Å'
-    NameDescending: 'Å-A'
-    LatestCreatedFirst: 'Opprettelsesdato (nyeste)'
-    EarliestCreatedFirst: 'Opprettelsesdato (eldste)'
-    LatestUpdatedFirst: 'Oppdateringsdato (nyeste)'
-    EarliestUpdatedFirst: 'Oppdateringsdato (eldste)'
-    LatestPlayedFirst: 'Dato spilt av (nyeste)'
-    EarliestPlayedFirst: 'Dato spilt av (eldste)'
   SinglePlaylistView:
-    Search for Videos: Søk etter videoer
     Toast:
-      This video cannot be moved up.: Denne videoen kan ikke bli flyttet opp.
+      This playlist does not exist: Denne spillelisten finnes ikke
       This video cannot be moved down.: Denne videoen kan ikke bli flyttet ned.
       Video has been removed: Videoen har blitt fjernet
-      Video has been removed. Click here to undo.: Videoen har blitt fjernet. Klikk her for å angre.
+      There were no videos to remove.: Det var ingen videoer å fjerne.
+      There was an issue with updating this playlist.: Det oppstod et problem ved oppdateringen av denne spillelisten.
+      "{videoCount} video(s) have been removed": 1 video har blitt fjernet | {videoCount} videoer har blitt fjernet
+      Playlist has been updated.: Spillelisten har blitt endret.
       There was a problem with removing this video: Det oppstod et problem ved fjerningen av denne videoen
-      This playlist is already being used for quick bookmark.: Denne spillelisten er allerede i bruk for hurtigbokmerket.
-      This playlist is now used for quick bookmark: Denne spillelisten blir nå brukt for hurtigbokmerket
-      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Denne spillelisten blir nå brukt for hurtigbokmerket istedenfor {oldPlaylistName}. Klikk her for å angre
-      "Reverted to use {oldPlaylistName} for quick bookmark": Satt tilbake til å bruke {oldPlaylistName} for hurtigbokmerket
+      This video cannot be moved up.: Denne videoen kan ikke bli flyttet opp.
+      Playlist {playlistName} has been deleted.: Spillelisten {playlistName} har blitt slettet.
+      This playlist is protected and cannot be removed.: Denne spillelisten er beskyttet og kan derfor ikke fjernes.
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Noen av videoene i spillelisten har ikke blitt lastet inn skikkelig, enda. Trykk her for å kopiere alikevel.
       Playlist name cannot be empty. Please input a name.: Spillelisten må ha et navn. Vennligst gi den et navn.
-      Playlist has been updated.: Spillelisten har blitt endret.
-      There was an issue with updating this playlist.: Det oppstod et problem ved oppdateringen av denne spillelisten.
-      "{videoCount} video(s) have been removed": "1 video har blitt fjernet | {videoCount} videoer har blitt fjernet"
-      There were no videos to remove.: Det var ingen videoer å fjerne.
-      This playlist is protected and cannot be removed.: Denne spillelisten er beskyttet og kan derfor ikke fjernes.
-      "Playlist {playlistName} has been deleted.": Spillelisten {playlistName} har blitt slettet.
-      This playlist does not exist: Denne spillelisten finnes ikke
+      This playlist is now used for quick bookmark: Denne spillelisten blir nå brukt for hurtigbokmerket
+      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Denne spillelisten blir nå brukt for hurtigbokmerket istedenfor {oldPlaylistName}. Klikk her for å angre
+      Reverted to use {oldPlaylistName} for quick bookmark: Satt tilbake til å bruke {oldPlaylistName} for hurtigbokmerket
       This playlist has a video with a duration error: Denne spillelisten inneholder minst en video som ikke har en lengde. Den blir sortert som om lengden dens er null.
+      Video has been removed. Click here to undo.: Videoen har blitt fjernet. Klikk her for å angre.
+      This playlist is already being used for quick bookmark.: Denne spillelisten er allerede i bruk for hurtigbokmerket.
+    Search for Videos: Søk etter videoer
   AddVideoPrompt:
-    Select a playlist to add your N videos to: 'Velg en spilleliste å legge videoen til | Velg en spilleliste å legge dine {videoCount} videoer til'
-    N playlists selected: '{playlistCount} valgt'
-    Search in Playlists: Søk i spillelister
     Allow Adding Duplicate Video(s): Tillat å legge til dupliserte videoer
+    Search in Playlists: Søk i spillelister
     Save: Lagre
-    "Added {count} Times": 'Allerede lagt til | Lagt til {count} ganger'
+    N playlists selected: '{playlistCount} valgt'
     "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} videoer vil bli lagt til'
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} videoer allerede lagt til'
     Toast:
       You haven't selected any playlist yet.: Du har ikke valgt noen spillelister enda.
       "Video(s) added to {playlistCount} playlists": "Video(er) lagt til 1 spilleliste | Video(er) lagt til {playlistCount} spillelister"
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} videoer allerede lagt til'
+    Added {count} Times: Allerede lagt til | Lagt til {count} ganger
+    Select a playlist to add your N videos to: Velg en spilleliste å legge videoen til | Velg en spilleliste å legge dine {videoCount} videoer til
+  Cancel: Avbryt
+  Add to Playlist: Legg til i spilleliste
+  This playlist currently has no videos.: Denne spillelisten har ingen videoer for øyeblikket.
+  Export Playlist: Eksporter denne spillelisten
+  Sort By:
+    EarliestCreatedFirst: Opprettelsesdato (eldste)
+    EarliestUpdatedFirst: Oppdateringsdato (eldste)
+    LatestPlayedFirst: Dato spilt av (nyeste)
+    EarliestPlayedFirst: Dato spilt av (eldste)
+    LatestUpdatedFirst: Oppdateringsdato (nyeste)
+    NameAscending: A-Å
+    NameDescending: Å-A
+    LatestCreatedFirst: Opprettelsesdato (nyeste)
+  Add to Favorites: Legg til {playlistName}
+  Move Video Up: Flytt video opp
+  Move Video Down: Flytt video ned
+  Playlist Description: Beskrivelse på spilleliste
+  Save Changes: Lagre endringer
+  Copy Playlist: Kopier spilleliste
+  Playlist Name: Spillelistenavn
+  Remove Watched Videos: Fjern sette videoer
+  Playlists with Matching Videos: Spillelister med videoer som matcher
+  Create New Playlist: Opprett ny spilleliste
+  Remove from Favorites: Fjern fra {playlistName}
+  The playlist has been successfully exported: Spillelisten ble eksportert
+  Delete Playlist: Slett spilleliste
   CreatePlaylistPrompt:
-    New Playlist Name: Nytt navn på spilleliste
     Create: Opprett
+    New Playlist Name: Nytt navn på spilleliste
     Toast:
-      There is already a playlist with this name. Please pick a different name.: Det finnes allerede en spilleliste med det navnet. Vennligst velg et annet navn.
-      "Playlist {playlistName} has been successfully created.": Spillelisten {playlistName} har blitt opprettet.
       There was an issue with creating the playlist.: Det oppstod et problem ved opprettelsen av spillelisten.
+      There is already a playlist with this name. Please pick a different name.: Det finnes allerede en spilleliste med det navnet. Vennligst velg et annet navn.
+      Playlist {playlistName} has been successfully created.: Spillelisten {playlistName} har blitt opprettet.
+  Edit Playlist Info: Endre spillelisteinfo
+  Remove Duplicate Videos: Fjern duplikatvideoer
+  Remove from Playlist: Fjern fra spilleliste
+  You have no playlists. Click on the create new playlist button to create a new one.: Du har ingen spillelister. Trykk på knappen for å lage en ny.
+  Are you sure you want to delete this playlist? This cannot be undone: Er du sikker på at du vil fjerne denne spillelisten? Dette kan ikke bli omgjort.
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Er du sikker på at du vil fjerne en duplikatvideo fra denne spillelisten? Dette kan ikke bli omgjort. | Er du sikker på at du vil fjerne {playlistItemCount} duplikate videoer fra denne spillelisten? Denne kan ikke bli omgjort.
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Er du sikker på at du vil fjerne 1 sett video fra denne spillelisten? Dette kan ikke bli omgjort. | Er du sikker på at du vil fjerne {playlistItemCount} sette videoer fra denne spillelisten? Dette kan ikke bli omgjort.
+  Cannot delete the quick bookmark target playlist.: Kan ikke slette spillelisten til hurtigbokmerket.
+  Enable Quick Bookmark With This Playlist: Slå på hurtigbokmerket med denne spillelisten
+  Quick Bookmark Enabled: Hurtigbokmerket aktivert
+  TotalTimePlaylist: 'Total tid: {duration}'
+  Export list of URLs: Eksporter liste over URL-er
+  Move Video to the Top: Flytt videoen til toppen
+  Move Video to the Bottom: Flytt videoen til bunnen
+  This playlist is private or does not exist.: Denne spillelisten er privat eller finnes ikke.
 History:
   # On History Page
-  History: Historikk
-  Watch History: Visningshistorikk
-  Your history list is currently empty.: Din historikk er for øyeblikket tom.
+  History: 'Historikk'
+  Watch History: 'Visningshistorikk'
+  Your history list is currently empty.: 'Din historikk er for øyeblikket tom.'
   Empty Search Message: Ingen videoer i historikken din samsvarer med søket ditt
-  Search bar placeholder: "Søk i historikken"
+  Search bar placeholder: Søk i historikken
   Case Sensitive Search: Søket skiller mellom store og små bokstaver
   DateOldestHistory: Dato sett (eldste)
   DateNewestHistory: Dato sett (nyeste)
 Settings:
   # On Settings Page
-  Settings: Innstillinger
-  Return to Settings Menu: "Gå tilbake til menyen med innstillinger"
-  The app needs to restart for changes to take effect. Restart and apply change?: Start programmet på nytt for å ta i bruk endringene?
+  Settings: 'Innstillinger'
   General Settings:
-    General Settings: Generelle
-    Check for Updates: "Se etter oppdateringer"
-    Fallback to Non-Preferred Backend on Failure: "Tilbakefall til alternativ bakende ved feil"
-    Enable Search Suggestions: "Slå på søkeforslag"
-    Open Deep Links In New Window: "Åpne linker sendt til OpenTubeX i et nytt vindu"
-    Auto Load Next Page:
-      Label: "Last inn den neste siden automatisk"
-    Default Landing Page: "Standard landingsside"
-    Locale Preference: "Språkinnstillinger"
-    System Default: "Standardinnstillinger"
+    General Settings: 'Generelle'
+    Fallback to Non-Preferred Backend on Failure: 'Tilbakefall til alternativ bakende ved feil'
+    Enable Search Suggestions: 'Slå på søkeforslag'
+    Default Landing Page: 'Standard landingsside'
+    Locale Preference: 'Språkinnstillinger'
     Preferred API Backend:
-      Preferred API Backend: "Foretrukket API-bakende"
-      Local API: Lokalt API
-      Invidious API: Invidious-API
+      Preferred API Backend: 'Foretrukket API-bakende'
+      Local API: 'Lokalt API'
+      Invidious API: 'Invidious-API'
     Video View Type:
-      Video View Type: "Videovisningstype"
-      Grid: Rutenett
-      List: Liste
+      Video View Type: 'Videovisningstype'
+      Grid: 'Rutenett'
+      List: 'Liste'
     Thumbnail Preference:
-      Thumbnail Preference: "Innstillinger for miniatyrbilder"
-      Default: Standard
-      Beginning: Begynnelsen
-      Middle: Midten
-      End: Slutten
+      Thumbnail Preference: 'Innstillinger for miniatyrbilder'
+      Default: 'Standard'
+      Beginning: 'Begynnelsen'
+      Middle: 'Midten'
+      End: 'Slutten'
       Hidden: Skjult
       Blur: Uskarpt
-    Current Invidious Instance: Gjeldende Invidious-instans
-    "The currently set default instance is {instance}": Valgt instans er {instance}
-    No default instance has been set: Ingen standard instans har blitt valgt
-    Current instance will be randomized on startup: Den valgte instansen vil bli valgt tilfeldig ved oppstart
-    Set Current Instance as Default: "Bruk den gjeldende instansen som standard"
-    Clear Default Instance: "Fjern standardinstans"
+    Region for Trending: 'Region for «På vei opp»'
+        #! List countries
+    Check for Updates: Se etter oppdateringer
     View all Invidious instance information: Vis informasjon om alle Invidious-instanser
-    Region for Trending: "Region for «På vei opp»"
-    #! List countries
+    System Default: Standardinnstillinger
+    Clear Default Instance: Fjern standardinstans
+    Set Current Instance as Default: Bruk den gjeldende instansen som standard
+    Current instance will be randomized on startup: Den valgte instansen vil bli valgt tilfeldig ved oppstart
+    No default instance has been set: Ingen standard instans har blitt valgt
+    The currently set default instance is {instance}: Valgt instans er {instance}
+    Current Invidious Instance: Gjeldende Invidious-instans
     External Link Handling:
-      External Link Handling: "Håndtering av eksterne lenker"
-      Open Link: "Åpne lenke"
-      Ask Before Opening Link: "Spør før lenker åpnes"
-      No Action: "Ingen handling"
+      No Action: Ingen handling
+      Ask Before Opening Link: Spør før lenker åpnes
+      Open Link: Åpne lenke
+      External Link Handling: Håndtering av eksterne lenker
+    Auto Load Next Page:
+      Label: Last inn den neste siden automatisk
+      Tooltip: Last inn flere sider og kommentarer automatisk.
+    Open Deep Links In New Window: Åpne linker sendt til OpenTubeX i et nytt vindu
+    Minimize to system tray: Minimer til systemkurven
   Theme Settings:
-    Theme Settings: Tema
-    Expand Side Bar by Default: "Utvidet sidefelt som standard"
-    Disable Smooth Scrolling: "Slå av jevn skrolling"
-    UI Scale: "Grensesnittskalering"
-    Hide Side Bar Labels: "Skjul etiketter i sidefeiltet"
-    Hide OpenTubeX Header Logo: "Skjul OpenTubeXs tittel og logo"
+    Theme Settings: 'Tema'
+    Match Top Bar with Main Color: 'Tilpass topplinjen slik at den har samme farge som hovedfargen'
     Base Theme:
-      Base Theme: Hovedtema
-      Black: Svart
-      Dark: Mørk
+      Base Theme: 'Hovedtema'
+      Black: 'Svart'
+      Dark: 'Mørk'
+      Light: 'Lys'
+      Dracula: 'Dracula'
       System Default: Systemstandard
-      Light: Lys
-      Dracula: Dracula
-      Catppuccin Frappe: Catppuccin-frappe
-      Catppuccin Latte: Catppuccin-latte
       Catppuccin Mocha: Catppuccin-mokka
       Pastel Pink: Pastellrosa
-      Hot Pink: Varm rosa
       Nordic: Nordisk
-      Gruvbox Dark: Gruvbox mørk
       Gruvbox Light: Gruvbox lys
+      Gruvbox Dark: Gruvbox mørk
       Solarized Dark: Solarisert mørk
+      Catppuccin Frappe: Catppuccin-frappe
       Solarized Light: Solarisert lys
+      Hot Pink: Varm rosa
+      Everforest Light Hard: Everforest hard og lys
+      Everforest Dark Low: Everforest lav og mørk
       Everforest Dark Hard: Everforest hard og mørk
       Everforest Dark Medium: Everforest medium og mørk
-      Everforest Dark Low: Everforest lav og mørk
-      Everforest Light Hard: Everforest hard og lys
       Everforest Light Medium: Everforest medium og lys
       Everforest Light Low: Everforest lav og lys
+      Catppuccin Latte: Catppuccin-latte
     Main Color Theme:
-      Main Color Theme: Hovedfarge
-      Red: Rød
-      Pink: Rosa
-      Purple: Lilla
-      Deep Purple: Mørkelilla
-      Indigo: Indigo
-      Blue: Blå
-      Light Blue: Lyseblå
-      Cyan: Cyanblå
-      Teal: Blågrønn
-      Green: Grønn
-      Light Green: Lysegrønn
-      Lime: Lime
-      Yellow: Gul
-      Amber: Ravgul
-      Orange: Oransje
-      Deep Orange: Dyp oransje
-      Dracula Cyan: Dracula Cyanblå
-      Dracula Green: Dracula Grønn
-      Dracula Orange: Dracula Oransje
-      Dracula Pink: Dracula Rosa
-      Dracula Purple: Dracula Lilla
-      Dracula Red: Dracula Rød
-      Dracula Yellow: Dracula Gul
-      Catppuccin Frappe Rosewater: Catppuccin-frappe-rosevann
-      Catppuccin Frappe Flamingo: Catppuccin-frappe Flamingo
-      Catppuccin Frappe Pink: Catppuccin-frappe-rosa
-      Catppuccin Frappe Mauve: Catppuccin-frappe-fiolett
-      Catppuccin Frappe Red: Catppuccin-frappe-rød
-      Catppuccin Frappe Maroon: Catppuccin-frappe-rødbrun
-      Catppuccin Frappe Peach: Catppuccin-frappe-fersken
-      Catppuccin Frappe Yellow: Catppuccin-frappe-gul
-      Catppuccin Frappe Green: Catppuccin-frappe-grønn
-      Catppuccin Frappe Teal: Catppuccin-frappe-blågrønn
-      Catppuccin Frappe Sky: Catppuccin-frappe-himmelblå
-      Catppuccin Frappe Sapphire: Catppuccin-frappe-safirblå
-      Catppuccin Frappe Blue: Catppuccin-frappe-blå
-      Catppuccin Frappe Lavender: Catppuccin-frappe-lavendel
-      Catppuccin Latte Mauve: Catppuccin-latte-fiolett
-      Catppuccin Latte Red: Catppuccin-latte-rød
-      Catppuccin Mocha Rosewater: Catppuccin-mokka-rosévann
+      Main Color Theme: 'Hovedfarge'
+      Red: 'Rød'
+      Pink: 'Rosa'
+      Purple: 'Lilla'
+      Deep Purple: 'Mørkelilla'
+      Indigo: 'Indigo'
+      Blue: 'Blå'
+      Light Blue: 'Lyseblå'
+      Cyan: 'Cyanblå'
+      Teal: 'Blågrønn'
+      Green: 'Grønn'
+      Light Green: 'Lysegrønn'
+      Lime: 'Lime'
+      Yellow: 'Gul'
+      Amber: 'Ravgul'
+      Orange: 'Oransje'
+      Deep Orange: 'Dyp oransje'
+      Dracula Cyan: 'Dracula Cyanblå'
+      Dracula Green: 'Dracula Grønn'
+      Dracula Orange: 'Dracula Oransje'
+      Dracula Pink: 'Dracula Rosa'
+      Dracula Purple: 'Dracula Lilla'
+      Dracula Red: 'Dracula Rød'
+      Dracula Yellow: 'Dracula Gul'
       Catppuccin Mocha Flamingo: Catppuccin-mokka-flamingo
       Catppuccin Mocha Pink: Catppuccin-mokka-rosa
       Catppuccin Mocha Mauve: Catppuccin-mokka-blålilla
@@ -364,32 +310,41 @@ Settings:
       Catppuccin Mocha Maroon: Catppuccin-mokka-kastanjebrun
       Catppuccin Mocha Peach: Catppuccin-mokka-fersken
       Catppuccin Mocha Yellow: Catppuccin-mokka-gul
-      Catppuccin Mocha Green: Catppuccin-mokka-grønn
-      Catppuccin Mocha Teal: Catppuccin-mokka-blågrønn
-      Catppuccin Mocha Sky: Catppuccin-mokka-himmelblå
+      Catppuccin Mocha Lavender: Catppuccin-mokka-lavendel
       Catppuccin Mocha Sapphire: Catppuccin-mokka-saffir
       Catppuccin Mocha Blue: Catppuccin-mokka-blå
-      Catppuccin Mocha Lavender: Catppuccin-mokka-lavendel
-      Gruvbox Dark Green: Gruvbox-mørkegrønn
-      Gruvbox Dark Yellow: Gruvbox-mørkegul
-      Gruvbox Dark Blue: Gruvbox-mørkeblå
-      Gruvbox Dark Purple: Gruvbox-mørkelilla
-      Gruvbox Dark Aqua: Gruvbox-mørkaqua
-      Gruvbox Dark Orange: Gruvbox-mørkeoransje
-      Gruvbox Light Red: Gruvbox-lyserød
-      Gruvbox Light Blue: Gruvbox-lyseblå
-      Gruvbox Light Purple: Gruvbox-lyselilla
-      Gruvbox Light Orange: Gruvbox-lyseoransje
+      Catppuccin Mocha Sky: Catppuccin-mokka-himmelblå
+      Catppuccin Mocha Green: Catppuccin-mokka-grønn
+      Catppuccin Mocha Teal: Catppuccin-mokka-blågrønn
+      Catppuccin Mocha Rosewater: Catppuccin-mokka-rosévann
       Solarized Yellow: Solarisert gul
       Solarized Orange: Solarisert oransje
       Solarized Red: Solarisert rød
       Solarized Magenta: Solarisert magenta
-      Solarized Violet: Solarisert fiolett
-      Solarized Blue: Solarisert blå
       Solarized Cyan: Solarisert cyan
+      Solarized Blue: Solarisert blå
       Solarized Green: Solarisert grønn
-      Everforest Dark Red: Everforest-mørkerød
-      Everforest Dark Orange: Everforest-mørkeoransje
+      Solarized Violet: Solarisert fiolett
+      Catppuccin Frappe Red: Catppuccin-frappe-rød
+      Catppuccin Frappe Maroon: Catppuccin-frappe-rødbrun
+      Catppuccin Frappe Teal: Catppuccin-frappe-blågrønn
+      Catppuccin Frappe Sky: Catppuccin-frappe-himmelblå
+      Catppuccin Frappe Sapphire: Catppuccin-frappe-safirblå
+      Gruvbox Dark Yellow: Gruvbox-mørkegul
+      Gruvbox Light Red: Gruvbox-lyserød
+      Gruvbox Light Blue: Gruvbox-lyseblå
+      Gruvbox Light Purple: Gruvbox-lyselilla
+      Catppuccin Frappe Yellow: Catppuccin-frappe-gul
+      Gruvbox Dark Green: Gruvbox-mørkegrønn
+      Gruvbox Light Orange: Gruvbox-lyseoransje
+      Gruvbox Dark Orange: Gruvbox-mørkeoransje
+      Catppuccin Frappe Pink: Catppuccin-frappe-rosa
+      Catppuccin Frappe Flamingo: Catppuccin-frappe Flamingo
+      Catppuccin Frappe Mauve: Catppuccin-frappe-fiolett
+      Catppuccin Frappe Peach: Catppuccin-frappe-fersken
+      Catppuccin Frappe Green: Catppuccin-frappe-grønn
+      Catppuccin Frappe Blue: Catppuccin-frappe-blå
+      Catppuccin Frappe Lavender: Catppuccin-frappe-lavendel
       Everforest Dark Yellow: Everforest-mørkegul
       Everforest Dark Green: Everforest-mørkegrønn
       Everforest Dark Aqua: Everforest-mørkaqua
@@ -399,743 +354,827 @@ Settings:
       Everforest Light Orange: Everforest-lyseoransje
       Everforest Light Yellow: Everforest-lysegul
       Everforest Light Green: Everforest-lysegrønn
+      Catppuccin Frappe Rosewater: Catppuccin-frappe-rosevann
+      Gruvbox Dark Blue: Gruvbox-mørkeblå
+      Gruvbox Dark Purple: Gruvbox-mørkelilla
+      Gruvbox Dark Aqua: Gruvbox-mørkaqua
+      Everforest Dark Red: Everforest-mørkerød
+      Everforest Dark Orange: Everforest-mørkeoransje
       Everforest Light Aqua: Everforest-lysaqua
       Everforest Light Blue: Everforest-lyseblå
       Everforest Light Purple: Everforest-lyselilla
-    Secondary Color Theme: Sekundærfarge
-  #* Main Color Theme
+      Catppuccin Latte Mauve: Catppuccin-latte-fiolett
+      Catppuccin Latte Red: Catppuccin-latte-rød
+    Secondary Color Theme: 'Sekundærfarge'
+        #* Main Color Theme
+    UI Scale: Grensesnittskalering
+    Disable Smooth Scrolling: Slå av jevn skrolling
+    Expand Side Bar by Default: Utvidet sidefelt som standard
+    Hide Side Bar Labels: Skjul etiketter i sidefeiltet
+    Hide OpenTubeX Header Logo: Skjul OpenTubeXs tittel og logo
   Player Settings:
-    Player Settings: Videoavspiller
-    Play Next Video: "Spill av neste anbefalte video automatisk"
-    Autoplay Playlists: "Spill av videoer i spillelister automatisk"
-    Autoplay Videos: "Start videoer automatisk"
-    Turn on Subtitles by Default: "Skru på undertekster som standard"
-    Proxy Videos Through Invidious: "Hent videoer gjennom Invidious-proxy"
-    Default Viewing Mode:
-      Theater: Teater
-      Default Viewing Mode: "Standard visningsmodus"
-      Full Screen: "Fullskjerm"
-      Picture in Picture: Bilde-i-bilde
-      External Player: "Ekstern avspiller ({externalPlayerName})"
-      Full Window (Always On): "Maksimert vindu (alltid på)"
-      Full Screen (Always On): "Fullskjerm (Alltid på)"
-      Tooltip: De fleste standardvisningsmoduser brukes bare ved starten av hver seerøkt. Endringer som gjøres i løpet av økten, varer til den slutter. Alltid på-visningsmoduser brukes hver gang du bytter til en ny video, uavhengig av eventuelle endringer i visningsmodus som ble gjort da du så på den forrige videoen.
-    Scroll Volume Over Video Player: "Juster volum ved å rulle over videospilleren"
-    Scroll Playback Rate Over Video Player: "Juster avspillingshastighet ved rulling over videoavspiller"
-    Skip by Scrolling Over Video Player: "Hopp over ved å rulle over videoavspiller"
-    Display Play Button In Video Player: "Vis avspillingsknappen i videoavspilleren"
-    Enter Fullscreen on Display Rotate: Bytt til fullskjermsvisning når skjermen roteres
-    Next Video Interval: "Nedtelling mellom videoer"
-    Autoplay Interruption Timer: "Automatisk avspilling avbruddstidtaker"
-    Fast-Forward / Rewind Interval: "Intervall for spoling frem og tilbake"
-    Default Volume: "Standardvolum"
-    Default Playback Rate: "Standard avspillingshastighet"
-    Max Video Playback Rate: "Maksimal hastighet for videoavspilling"
-    Video Playback Rate Interval: "Intervall for videoavspillingshastighet"
+    Player Settings: 'Videoavspiller'
+    Play Next Video: 'Spill av neste anbefalte video automatisk'
+    Turn on Subtitles by Default: 'Skru på undertekster som standard'
+    Autoplay Videos: 'Start videoer automatisk'
+    Proxy Videos Through Invidious: 'Hent videoer gjennom Invidious-proxy'
+    Autoplay Playlists: 'Spill av videoer i spillelister automatisk'
+    Enable Theatre Mode by Default: 'Kinomodus som forvalg'
+    Default Volume: 'Standardvolum'
+    Default Playback Rate: 'Standard avspillingshastighet'
     Default Media Format:
-      Default Media Format: "Standard medieformat"
-      Dash Formats: "DASH-formater"
-      Legacy Formats: "Gamle formater"
-      Audio Formats: "Lydformater"
+      Dash Formats: 'DASH-formater'
+      Legacy Formats: 'Gamle formater'
+      Audio Formats: 'Lydformater'
+      Default Media Format: Standard medieformat
     Default Quality:
-      Default Quality: "Standardkvalitet"
-      Auto: Automatisk
-      144p: 144p
-      240p: 240p
-      360p: 360p
-      480p: 480p
-      720p: 720p
-      1080p: 1080p
-      1440p: 1440p
-      4k: 4k
-      8k: 8k
+      Default Quality: 'Standardkvalitet'
+      Auto: 'Automatisk'
+      144p: '144p'
+      240p: '240p'
+      360p: '360p'
+      480p: '480p'
+      720p: '720p'
+      1080p: '1080p'
+      1440p: '1440p'
+      4k: '4k'
+      8k: '8k'
+    Next Video Interval: Nedtelling mellom videoer
+    Scroll Volume Over Video Player: Juster volum ved å rulle over videospilleren
+    Display Play Button In Video Player: Vis avspillingsknappen i videoavspilleren
+    Fast-Forward / Rewind Interval: Intervall for spoling frem og tilbake
     Screenshot:
-      Enable: "Aktiver skjermbilde"
-      Mode: "Skjermbildemodus"
-      Modes:
-        Ask Path: "Spør om hvor ting skal lagres"
-        Save To Folder: "Lagre i mappe"
-        Clipboard: "Kopier til utklippstavlen"
-      Format Label: "Skjermbildeformat"
-      Quality Label: "Skjermbildekvalitet"
-      Folder Label: "Skjermbildemappe"
-      Folder Button: "Velg mappe"
-      File Name Label: "Filnavnsmønster"
-      File Name Tooltip: Du kan bruke variablene nedenfor. %Y år, i 4 siffer. %M måned, i 2 siffer. %D dag, i to siffer. %H time, i to siffer. %N minutt, i to siffer. %s sekund, i to siffer. %T millisekunder, i tre siffer. %s videosekund. %t videomillisekunder, i tre siffer. %i video-ID.
+      File Name Label: Filnavnsmønster
       Error:
-        Forbidden Characters: "Forbudte tegn"
-        Empty File Name: "Tomt filnavn"
-  External Player Settings:
-    External Player Settings: "Ekstern avspiller"
-    External Player: "Ekstern avspiller"
-    Ignore Unsupported Action Warnings: "Ignorer advarsler om handlinger som ikke er støttet"
-    Ignore Default Arguments: "Ignorer standardargumenter"
-    Custom External Player Executable: Egendefinert kjørbar fil for ekstern avspiller
-    Custom External Player Arguments: Egendefinerte argumenter for ekstern avspiller
-    Players:
-      None:
-        Name: Ingen
+        Forbidden Characters: Forbudte tegn
+        Empty File Name: Tomt filnavn
+      Enable: Aktiver skjermbilde
+      Folder Label: Skjermbildemappe
+      Folder Button: Velg mappe
+      Format Label: Skjermbildeformat
+      Quality Label: Skjermbildekvalitet
+      Modes:
+        Ask Path: Spør om hvor ting skal lagres
+        Save To Folder: Lagre i mappe
+        Clipboard: Kopier til utklippstavlen
+      File Name Tooltip: Du kan bruke variablene nedenfor. %Y år, i 4 siffer. %M måned, i 2 siffer. %D dag, i to siffer. %H time, i to siffer. %N minutt, i to siffer. %s sekund, i to siffer. %T millisekunder, i tre siffer. %s videosekund. %t videomillisekunder, i tre siffer. %i video-ID.
+      Mode: Skjermbildemodus
+    Max Video Playback Rate: Maksimal hastighet for videoavspilling
+    Scroll Playback Rate Over Video Player: Juster avspillingshastighet ved rulling over videoavspiller
+    Video Playback Rate Interval: Intervall for videoavspillingshastighet
+    Enter Fullscreen on Display Rotate: Bytt til fullskjermsvisning når skjermen roteres
+    Skip by Scrolling Over Video Player: Hopp over ved å rulle over videoavspiller
+    Default Viewing Mode:
+      Default Viewing Mode: Standard visningsmodus
+      Full Screen: Fullskjerm
+      Theater: Teater
+      Picture in Picture: Bilde-i-bilde
+      External Player: Ekstern avspiller ({externalPlayerName})
+      Full Screen (Always On): Fullskjerm (Alltid på)
+      Full Window (Always On): Maksimert vindu (alltid på)
+      Tooltip: De fleste standardvisningsmoduser brukes bare ved starten av hver seerøkt. Endringer som gjøres i løpet av økten, varer til den slutter. Alltid på-visningsmoduser brukes hver gang du bytter til en ny video, uavhengig av eventuelle endringer i visningsmodus som ble gjort da du så på den forrige videoen.
+    Autoplay Interruption Timer: Automatisk avspilling avbruddstidtaker
   Privacy Settings:
-    Privacy Settings: Personvern
-    Remember History: "Husk visningshistorikk"
-    Remember Search History: "Husk søkshistorikk"
-    Save Watched Progress: "Husk avspillingsposisjon"
+    Privacy Settings: 'Personvern'
+    Remember History: 'Husk visningshistorikk'
+    Save Watched Progress: 'Husk avspillingsposisjon'
+    Clear Search Cache: 'Tøm hurtiglager for søk'
+    Are you sure you want to clear out your search cache?: 'Er du sikker på at du vil tømme hurtiglageret for søk?'
+    Search cache has been cleared: 'Hurtiglageret for søk har blitt tømt'
+    Remove Watch History: 'Fjern visningshistorikk'
+    Are you sure you want to remove your entire watch history?: 'Er du sikker på at du vil tømme hele visningshistorikken din?'
+    Watch history has been cleared: 'Visningshistorikken har blitt tømt'
+    Remove All Subscriptions / Profiles: Fjern alle abonnementer/profiler
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Er du sikker på at du vil fjerne alle abonnementer og profiler? Dette kan ikke bli omgjort.
+    Save Watched Videos With Last Viewed Playlist: Lagre sette videoer med sist sette spilleliste
+    Remove All Playlists: Fjern alle spillelister
+    Are you sure you want to remove all your playlists?: Er du sikker på at du vil fjerne alle spillelistene dine?
+    All playlists have been removed: Alle spillelister har blitt fjernet
+    Remember Search History: Husk søkshistorikk
     Watched Progress Saving Mode:
       Modes:
         Auto: Automatisk
         Semi-auto: Halvautomatisk
         Never: Aldri
-      Tooltip: "Automatisk = Lagre for hver enkelt video når den lukkes, avsluttes og når en feil oppstår (f.eks ved tilgangsbegrensning eller sesjonen din utløper). Halvautomatisk = Som automatisk utenom at det ikke skjer når en video lukkes som vanlig, og man kan lagre det manuelt med en egen knapp under videoavspilleren."
-    Save Watched Videos With Last Viewed Playlist: "Lagre sette videoer med sist sette spilleliste"
-    Clear Search History and Cache: "Tøm søkshistorikken og mellomlageret"
+      Tooltip: Automatisk = Lagre for hver enkelt video når den lukkes, avsluttes og når en feil oppstår (f.eks ved tilgangsbegrensning eller sesjonen din utløper). Halvautomatisk = Som automatisk utenom at det ikke skjer når en video lukkes som vanlig, og man kan lagre det manuelt med en egen knapp under videoavspilleren.
+    Clear Search History and Cache: Tøm søkshistorikken og mellomlageret
     Are you sure you want to clear out your search history and cache?: Er du sikker på at du vil tømme søkshistorikken og mellomlageret?
     Search history and cache have been cleared: Søkshistorikken og mellomlageret har blitt tømt
-    Remove Watch History: "Fjern visningshistorikk"
-    Are you sure you want to remove your entire watch history?: Er du sikker på at du vil tømme hele visningshistorikken din?
-    Watch history has been cleared: Visningshistorikken har blitt tømt
-    Remove All Subscriptions / Profiles: "Fjern alle abonnementer/profiler"
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Er du sikker på at du vil fjerne alle abonnementer og profiler? Dette kan ikke bli omgjort.
-    Remove All Playlists: "Fjern alle spillelister"
-    All playlists have been removed: Alle spillelister har blitt fjernet
-    Are you sure you want to remove all your playlists?: Er du sikker på at du vil fjerne alle spillelistene dine?
   Subscription Settings:
-    Subscription Settings: Abonnementer
-    Fetch Feeds from RSS: "Hent informasjonskanaler via RSS"
-    'Limit the number of videos displayed for each channel': 'Begrens antallet videoer vist for hver kanal'
+    Subscription Settings: 'Abonnementer'
+    Fetch Feeds from RSS: Hent informasjonskanaler via RSS
+
+    Confirm Before Unsubscribing: Bekreft avslutning av abonnement
+    'Limit the number of videos displayed for each channel': Begrens antallet videoer vist for hver kanal
     To: Til
-    Confirm Before Unsubscribing: "Bekreft avslutning av abonnement"
-  Distraction Free Settings:
-    Distraction Free Settings: "Distraksjonsfri modus"
-    Sections:
-      Side Bar: "Sidefelt"
-      Subscriptions Page: "Abonnementsside"
-      Channel Page: "Kanalside"
-      Watch Page: "Seerlogg"
-      General: Generelt
-    Hide Video Views: "Skjul videovisninger"
-    Hide Video Likes And Dislikes: "Skjul antall liker/ikke liker på videoer"
-    Hide Channel Subscribers: "Skjul kanalabonnementer"
-    Hide Comment Likes: "Skjul antall liker på kommentarer"
-    Hide Recommended Videos: "Skjul anbefalte videoer"
-    Hide Playlists: "Skjul spillelister"
-    Hide Live Chat: "Skjul direktechat"
-    Hide Active Subscriptions: "Skjul aktive abonnementer"
-    Hide Comments: "Skjul kommentarer"
-    Hide Profile Pictures in Comments: "Skjul profilbilder i kommentarfeltet"
-    Display Titles Without Excessive Capitalisation: "Vis titler uten overdreven bruk av store bokstaver"
-    Hide Live Streams: "Skjul direktesendinger"
-    Hide Upcoming Premieres: "Skjul kommende premièrer"
-    Hide Sharing Actions: "Skjul delingshandlinger"
-    Hide Videos on Watch: "Skjul sette videoer"
-    Hide Chapters: "Skjul kapitler"
-    Hide Channels: "Skjul videoer fra kanaler"
-    Hide Channels Disabled Message: Noen kanaler ble blokkert med ID og ble ikke prosessert. Funksjonen er blokkert mens disse ID-ene blir oppdatert
-    Hide Channels Placeholder: Kanal-ID
-    Hide Channels Invalid: Kanal-ID-en var ugyldig
-    Hide Channels API Error: En feil oppsto ved henting av brukeren med den oppgitte ID-en. Vennligst sjekk om ID-en er riktig.
-    Hide Channels Already Exists: Kanal-ID-en finnes allerede
-    Hide Featured Channels: "Skjul fremhevede kanaler"
-    Hide Channel Playlists: "Skjul «Spillelister»-fanen i kanaler"
-    Hide Channel Posts: "Skjul «Innlegg»-fanen i kanaler"
-    Hide Channel Home: "Skjule «Start»-fanen i kanaler"
-    Hide Channel Shorts: "Skjul «Shorts»-fanen i kanaler"
-    Hide Channel Podcasts: "Skjul «Podcaster»-fanen i kanaler"
-    Hide Channel Releases: "Skjul «Utgivelser»-fanen i kanaler"
-    Hide Channel Courses: "Skjul «Kurs»-fanen i kanaler"
-    Hide Channel Shows: "Skjul «Serier»-fanen i kanaler"
-    Hide Videos, Playlists and Channels Containing Text: "Skjul videoer og spillelister som inneholder tekst"
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Ord, del av ord eller setning
-    Hide Subscriptions Videos: "Skjul abonnementsvideoer"
-    Hide Subscriptions Shorts: "Skjul Shorts"
-    Hide Subscriptions Live: "Skjul abonnements direktesendinger"
-    Hide Subscriptions Posts: "Skjul innlegg fra abonnementer"
-    Show Added Items: "Vis videoer lagt til"
-    Add: Legg til
-    Remove: Fjern
   Data Settings:
-    Data Settings: Data
-    Select Export Type: "Velg eksporttype"
-    Import Subscriptions: "Importer abonnementer"
-    Subscription File: "Abonnementsfil"
-    History File: "Historikkfil"
-    Playlist File: "Spillelistefil"
-    Search history file: Søkshistorikkfil
-    Settings File: "Innstillingsfil"
-    Export Subscriptions: "Eksporter abonnementer"
-    Export OpenTubeX: Eksporter OpenTubeX
-    Export YouTube: Eksporter YouTube
+    How do I import my subscriptions?: Hvordan importerer jeg abonnementene mine?
+    Unknown data key: Ukjent datanøkkel
+    Unable to write file: Kunne ikke skrive fil
+    Invalid history file: Ugyldig historikkfil
+    All watched history has been successfully exported: All visningshistorikk har blitt eksportert
+    All watched history has been successfully imported: All visningshistorikk har blitt importert
+    History object has insufficient data, skipping item: Hopper over historikkobjekt siden det har utilstrekkelig data
+    All subscriptions have been successfully imported: Alle abonnementer har blitt importert
+    All subscriptions and profiles have been successfully imported: Alle abonnementer og profiler har blitt importert
+    Manage Subscriptions: Behandle abonnementer
+    Unable to read file: Kunne ikke lese fil
+    Invalid subscriptions file: Ugyldig abonnementsfil
+    Profile object has insufficient data, skipping item: Hopper over profilobjektet siden det har utilstrekkelig data
+    Subscriptions have been successfully exported: Alle abonnementer har blitt eksportert
+    Export History: Eksporter historikk
+    Import History: Importer historikk
     Export NewPipe: Eksporter NewPipe
-    Import History: "Importer historikk"
-    Export History: "Eksporter historikk"
-    Import Playlists: "Importer spillelister"
-    Export Playlists: "Eksporter spillelister"
+    Export YouTube: Eksporter YouTube
+    Export OpenTubeX: Eksporter OpenTubeX
+    Export Subscriptions: Eksporter abonnementer
+    Import Subscriptions: Importer abonnementer
+    Select Export Type: Velg eksporttype
+    Data Settings: Data
+    Subscription File: Abonnementsfil
+    History File: Historikkfil
+    Playlist File: Spillelistefil
+    Export Playlists: Eksporter spillelister
+    Import Playlists: Importer spillelister
+    All playlists has been successfully exported: Alle spillelister har blitt eksportert
+    Playlist insufficient data: Utilstrekkelig data i «{playlist}»-spillelisten. Hopper over elementet
+    Export Playlists For Older OpenTubeX Versions:
+      Label: Eksporter spillelister for eldre OpenTubeX-versjoner
+      Tooltip: "Denne funksjonen eksporterer videoer fra alle spillelister inn i en spilleliste med navnet «Favoritter».\nFor å eksportere og importere videoer i spillelister i eldre versjoner av OpenTubeX:\n1.) Eksporter spillelistene dine med denne funksjonen skrudd på.\n2.) Slett alle spillelistene dine med «Fjern alle spillelister» under «Personvern».\n3.) Start opp den eldre versjonen av OpenTubeX og importer de eksporterte spillelistene dine."
+    Search history file: Søkshistorikkfil
     Search history: Søkshistorikk
     Import search history: Importer søkshistorikk
     Export search history: Eksporter søkshistorikk
-    Import Settings: "Importer innstillinger"
-    Export Settings: "Eksporter innstillinger"
-    Settings Tooltip: Innstillinger som er OS-/brukerspesifikke eller eksperimentelle kan ikke eksporteres eller importeres (f.eks. proxy, ekstern avspiller, skjermbildemappe...)
-    Profile object has insufficient data, skipping item: Hopper over profilobjektet siden det har utilstrekkelig data
-    All subscriptions and profiles have been successfully imported: Alle abonnementer og profiler har blitt importert
-    All subscriptions have been successfully imported: Alle abonnementer har blitt importert
-    Invalid subscriptions file: Ugyldig abonnementsfil
-    Invalid history file: Ugyldig historikkfil
-    Subscriptions have been successfully exported: Alle abonnementer har blitt eksportert
-    History object has insufficient data, skipping item: Hopper over historikkobjekt siden det har utilstrekkelig data
-    All watched history has been successfully imported: All visningshistorikk har blitt importert
-    All watched history has been successfully exported: All visningshistorikk har blitt eksportert
-    Playlist insufficient data: Utilstrekkelig data i «{playlist}»-spillelisten. Hopper over elementet
-    Playlists have been successfully imported: 1/{total} spilleliste har blitt importert | {count}/{total} spillelister har blitt importert
-    All playlists has been successfully exported: Alle spillelister har blitt eksportert
     All search history has been successfully imported: Søkshistorikken har blitt importert
     All search history has been successfully exported: Søkshistorikken har blitt eksportert
+    Settings File: Innstillingsfil
+    Import Settings: Importer innstillinger
+    Export Settings: Eksporter innstillinger
+    Settings Tooltip: Innstillinger som er OS-/brukerspesifikke eller eksperimentelle kan ikke eksporteres eller importeres (f.eks. proxy, ekstern avspiller, skjermbildemappe...)
     All settings have been successfully imported: Alle innstillinger er importert
     All settings have been successfully exported: Alle innstillinger er eksportert
-    Unable to read file: Kunne ikke lese fil
-    Unable to write file: Kunne ikke skrive fil
-    Unknown data key: Ukjent datanøkkel
     Setting object has insufficient data, skipping item: Innstillingsobjektet har utilstrekkelige data, hopper over komponenten
     Unknown setting key: 'Ukjent innstillingsnøkkel: {key}'
     Non-transferable setting key: 'Uoverførbar innstillingsnøkkel: {key}'
-    How do I import my subscriptions?: Hvordan importerer jeg abonnementene mine?
+    Playlists have been successfully imported: 1/{total} spilleliste har blitt importert | {count}/{total} spillelister har blitt importert
   Proxy Settings:
-    Proxy Warning: OpenTubeX har ikke en innebygd mellomtjener (proxy), men det kan koble til en ekstern en, for eksempel en som kjører på din egen maskin, som Tor, eller en ekstern mellomtjener som SOCKS5 som tilbys av enkelte VPN-er. Hvis dette skrus på, pass på at mellomtjeneren din er konfigurert riktig; hvis ikke kommer ikke OpenTubeX til å klare å hente noen data.
-    Proxy Settings: Mellomtjener (proxy)
-    Enable Tor / Proxy: "Skru på Tor / mellomtjener"
-    Proxy Protocol: "Mellomtjenerprotokoll"
-    Proxy Host: "Mellomtjenervert"
-    Proxy Port Number: Mellomtjener-portnummer
-    Proxy Username: "Mellomtjener-brukernavn"
-    Proxy Password: "Mellomtjener-passord"
-    Clicking on Test Proxy will send a request to: "Klikk på «Test mellomtjener» for å sende en forespørsel til"
-    Test Proxy: "Test mellomtjener"
-    Your Info: "Din informasjon"
-    Ip: IP-adresse
-    Country: Land
     Region: Region
-    City: By
+    Clicking on Test Proxy will send a request to: Klikk på «Test mellomtjener» for å sende en forespørsel til
     Error getting network information. Is your proxy configured properly?: Kunne ikke hente nettverksinformasjon. Er mellomtjeneren din satt opp riktig?
+    Test Proxy: Test mellomtjener
+    City: By
+    Country: Land
+    Ip: IP-adresse
+    Your Info: Din informasjon
+    Proxy Port Number: Mellomtjener-portnummer
+    Proxy Host: Mellomtjenervert
+    Proxy Protocol: Mellomtjenerprotokoll
+    Enable Tor / Proxy: Skru på Tor / mellomtjener
+    Proxy Settings: Mellomtjener (proxy)
+    Proxy Warning: OpenTubeX har ikke en innebygd mellomtjener (proxy), men det kan koble til en ekstern en, for eksempel en som kjører på din egen maskin, som Tor, eller en ekstern mellomtjener som SOCKS5 som tilbys av enkelte VPN-er. Hvis dette skrus på, pass på at mellomtjeneren din er konfigurert riktig; hvis ikke kommer ikke OpenTubeX til å klare å hente noen data.
+    Proxy Username: Mellomtjener-brukernavn
+    Proxy Password: Mellomtjener-passord
+  Distraction Free Settings:
+    Hide Trending Videos: Skjul «På vei opp»
+    Hide Video Likes And Dislikes: Skjul antall liker/ikke liker på videoer
+    Distraction Free Settings: Distraksjonsfri modus
+    Hide Active Subscriptions: Skjul aktive abonnementer
+    Hide Recommended Videos: Skjul anbefalte videoer
+    Hide Comment Likes: Skjul antall liker på kommentarer
+    Hide Channel Subscribers: Skjul kanalabonnementer
+    Hide Popular Videos: Skjul «Mest populære»
+    Hide Video Views: Skjul videovisninger
+    Hide Live Chat: Skjul direktechat
+    Hide Playlists: Skjul spillelister
+    Hide Comments: Skjul kommentarer
+    Hide Live Streams: "Skjul direktesendinger"
+    Hide Chapters: Skjul kapitler
+    Hide Channels Placeholder: Kanal-ID
+    Hide Channels: Skjul videoer fra kanaler
+    Hide Sharing Actions: Skjul delingshandlinger
+    Hide Videos on Watch: 'Skjul sette videoer'
+    Hide Upcoming Premieres: Skjul kommende premièrer
+    Hide Video Description: Skjul videobeskrivelse
+    Display Titles Without Excessive Capitalisation: Vis titler uten overdreven bruk av store bokstaver
+    Hide Featured Channels: Skjul fremhevede kanaler
+    Hide Channel Shorts: Skjul «Shorts»-fanen i kanaler
+    Sections:
+      Side Bar: Sidefelt
+      Channel Page: Kanalside
+      General: Generelt
+      Watch Page: Seerlogg
+      Subscriptions Page: Abonnementsside
+    Hide Channel Playlists: Skjul «Spillelister»-fanen i kanaler
+    Hide Channel Releases: Skjul «Utgivelser»-fanen i kanaler
+    Hide Channel Podcasts: Skjul «Podcaster»-fanen i kanaler
+    Hide Subscriptions Videos: Skjul abonnementsvideoer
+    Hide Subscriptions Shorts: Skjul Shorts
+    Hide Subscriptions Live: Skjul abonnements direktesendinger
+    Hide Profile Pictures in Comments: Skjul profilbilder i kommentarfeltet
+    Hide Channel Home: Skjule «Start»-fanen i kanaler
+    Hide Videos, Playlists and Channels Containing Text: Skjul videoer og spillelister som inneholder tekst
+    Hide Channels Already Exists: Kanal-ID-en finnes allerede
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Ord, del av ord eller setning
+    Hide Channels Invalid: Kanal-ID-en var ugyldig
+    Hide Channels Disabled Message: Noen kanaler ble blokkert med ID og ble ikke prosessert. Funksjonen er blokkert mens disse ID-ene blir oppdatert
+    Show Added Items: Vis videoer lagt til
+    Hide Channels API Error: En feil oppsto ved henting av brukeren med den oppgitte ID-en. Vennligst sjekk om ID-en er riktig.
+    Hide Channel Courses: Skjul «Kurs»-fanen i kanaler
+    Hide Subscriptions Posts: Skjul innlegg fra abonnementer
+    Hide Channel Posts: Skjul «Innlegg»-fanen i kanaler
+    Add: Legg til
+    Remove: Fjern
+    Hide Channel Shows: Skjul «Serier»-fanen i kanaler
+    More Items Count: +{count} flere…
+  The app needs to restart for changes to take effect. Restart and apply change?: Start programmet på nytt for å ta i bruk endringene?
   SponsorBlock Settings:
-    SponsorBlock Settings: SponsorBlock
-    Enable SponsorBlock: Skru på SponsorBlock
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-nettadresse (standard er https://sponsor.ajay.app)
     Notify when sponsor segment is skipped: Vis varsel etter at et segment har blitt hoppet over
-    UseDeArrowTitles: "Bruk DeArrow-videotitler"
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-nettadresse (standard er https://sponsor.ajay.app)
+    Enable SponsorBlock: Skru på SponsorBlock
+    SponsorBlock Settings: SponsorBlock
+    Skip Options:
+      Do Nothing: Ikke gjør noe
+      Prompt To Skip: Spør om å hoppe over
+      Skip Option: Alternativ for å hoppe over
+      Auto Skip: Hopp over automatisk
+      Show In Seek Bar: Vis i tidslinjen
+    Category Color: Kategorifarge
+    UseDeArrowTitles: Bruk DeArrow-videotitler
     UseDeArrowThumbnails: Bruk DeArrow for miniatyrbilder
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow miniatyrbildegenerator API-adresse (standard er https://dearrow-thumb.ajay.app)
-    Skip Options:
-      Skip Option: "Alternativ for å hoppe over"
-      Auto Skip: "Hopp over automatisk"
-      Show In Seek Bar: "Vis i tidslinjen"
-      Prompt To Skip: "Spør om å hoppe over"
-      Do Nothing: "Ikke gjør noe"
-    Category Color: "Kategorifarge"
     Excluded Channels:
-      Excluded Channels: "Ekskluderte kanaler"
+      Disabled Message: Noen kanaler ble ekskludert utifra ID og ble ikke prossesert. Denne funksjonen er deaktivtert inntil ID-ene er oppdatert
+      Excluded Channels: Ekskluderte kanaler
       Tooltip: Skriv inn en kanal-ID for å deaktive SponsorBlock på deres videoer. Sponsorsegmenter på deres videoer vil da ikke hoppes over. Kanal-ID-en må samsvare fullstendig og skiller mellom store og små bokstaver.
+  External Player Settings:
+    Custom External Player Arguments: Egendefinerte argumenter for ekstern avspiller
+    Custom External Player Executable: Egendefinert kjørbar fil for ekstern avspiller
+    Ignore Unsupported Action Warnings: Ignorer advarsler om handlinger som ikke er støttet
+    External Player Settings: Ekstern avspiller
+    External Player: Ekstern avspiller
+    Players:
+      None:
+        Name: Ingen
+    Ignore Default Arguments: Ignorer standardargumenter
   Parental Control Settings:
-    Parental Control Settings: "Foreldrekontroll"
-    Hide Unsubscribe Button: "Skjul knapp for opphevelse av abonnement"
-    Hide Uploader on Watch page: "Skjul opplasteren på visningssiden"
-    Show Family Friendly Only: "Vis kun familievennlig innhold"
-    Hide Search Bar: "Skjul søkefeltet"
-    Disable Channel Links: "Deaktiver kanallenker"
+    Parental Control Settings: Foreldrekontroll
+    Hide Search Bar: Skjul søkefeltet
+    Show Family Friendly Only: Vis kun familievennlig innhold
+    Hide Unsubscribe Button: Skjul knapp for opphevelse av abonnement
+    Hide Uploader on Watch page: Skjul opplasteren på visningssiden
+    Disable Channel Links: Deaktiver kanallenker
   Experimental Settings:
     Experimental Settings: Eksperimentelt
+    Replace HTTP Cache: Erstatt HTTP-hurtiglager
     Warning: Disse innstillingene er eksperimentelle, og kan gjøre at programmet krasjer. Det anbefales at du tar kopi av dataene dine. Bruk på egen risiko!
-    Replace HTTP Cache: "Erstatt HTTP-hurtiglager"
-    Disable Hardware Acceleration: "Deaktiver maskinvareakselerering"
-  Password Dialog:
-    Password: Passord
-    Enter Password To Unlock: Skriv inn passord for å låse opp innstillingene
-  Search Settings: Søkeinnstillinger
+    Disable Hardware Acceleration: Deaktiver maskinvareakselerering
   Password Settings:
+    Remove Password: Fjern passord
     Password Settings: Passord
     Set Password To Prevent Access: Sett et passord for å låse tilgang til innstillingene
-    Set Password: "Sett passord"
-    Remove Password: "Fjern passord"
+    Set Password: Sett passord
+  Password Dialog:
+    Enter Password To Unlock: Skriv inn passord for å låse opp innstillingene
+    Password: Passord
+  Return to Settings Menu: Gå tilbake til menyen med innstillinger
+  Sort Settings Sections (A-Z): Sorter innstillingsseksjonene (A-Å)
+  Search Settings: Søkeinnstillinger
+  Settings found: 1 innstilling funnet | {count} innstillinger funnet
+  No Matching Settings: Ingen innstillinger samsvarer med søket ditt.
 About:
   #On About page
-  About: Om
-  Beta: Beta
-  Source code: Kildekode
-  "Licensed under the {licenseLink}": Lisensiert under {licenseLink}
-  AGPLv3: AGPLv3
-  GitHub releases: GitHub-utgivelser
-  Help: Hjelp
-  OpenTubeX Wiki: OpenTubeX-wiki
+  About: 'Om'
+  #& About
+
   FAQ: OSS
-  Discussions: Diskusjoner
-  Report a problem: Rapporter et problem
-  GitHub issues: GitHub-problemsporer
-  Please check for duplicates before posting: Vennligst sjekk om problemet ditt allerede har blitt sendt inn før du sender inn en melding
-  Website: Nettsted
-  Mastodon: Mastodon
-  Chat on Matrix: Snakk med oss på Matrix
-  "Please read the {roomRulesLink}": Les {roomRulesLink}
-  room rules: rommreglene
-  Translate: Oversett
-  Credits: Bidragsytere
-  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX blir til takket være {creditsPageLink}
-  these people and projects: disse folkene og prosjektene
+  Downloads / Changelog: Nedlastninger / Endringslogg
+  Help: Hjelp
   Donate: Doner
-Profile:
-  Profile Settings: Profil
-  Toggle Profile List: Slå av/på profilliste
-  Profile Select: Velg profil
-  Profile Filter: Profilfilter
-  All Channels: Alle kanaler
-  Profile Manager: Profilbehandler
-  Create New Profile: Lag ny profil
-  Edit Profile: Rediger profil
-  Edit Profile Name: Endre profilnavn
-  Create Profile Name: Lag profilnavn
-  Profile Name: Profilnavn
-  Color Picker: Fargevelger
-  Custom Color: Egendefinert farge
-  Profile Preview: Profilforhåndsvisning
-  Create Profile: Lag profil
-  Update Profile: Oppdater profil
-  Make Default Profile: Angi som standardprofil
-  Delete Profile: Slett profil
-  Are you sure you want to delete this profile?: Er du sikker på at du vil slette denne profilen?
-  All subscriptions will also be deleted.: Alle abonnementer vil også bli slettet.
-  Your profile name cannot be empty: Profilnavnet ditt kan ikke være tomt
-  Profile has been created: Profilen har blitt opprettet
-  Profile has been updated: Profilen har blitt oppdatert
-  "Your default profile has been set to {profile}": Standardprofilen din har blitt satt som {profile}
-  "Removed {profile} from your profiles": Fjernet {profile} fra dine profiler
-  Your default profile has been changed to your primary profile: Standardprofilen din har blitt endret til din hovedprofil
-  '{profile} is now the active profile': '{profile} er nå den aktive profilen'
-  Subscription List: Abonnementsliste
-  Other Channels: Andre kanaler
-  '{number} selected': '{number} valgt'
-  Select All: Velg alle
-  Select None: Velg ingen
-  Delete Selected: Slett valgte
-  Add Selected To Profile: Legg de valgte kanalene til profilen
-  No channel(s) have been selected: Ingen kanal(er) har blitt valgt
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dette er din hovedprofil.  Er du sikker på at du vil slette de valgte kanalene?  De samme kanalene vil bli slettet i enhver profil de finnes i.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Er du sikker på at du vil fjerne de valgte kanalene?  Disse vil ikke bli slettet fra noen andre profiler.
-  Close Profile Dropdown: Lukk profilrullgardinmenyen
-  Open Profile Dropdown: Åpne profilrullgardinmenyen
-  Go To Profile Manager: Gå til profiladministrasjon
-#On Channel Page
+  Website: Nettsted
+  Report a problem: Rapporter et problem
+  Source code: Kildekode
+  Mastodon: Mastodon
+  Translate: Oversett
+  Please check for duplicates before posting: Vennligst sjekk om problemet ditt allerede har blitt sendt inn før du sender inn en melding
+  these people and projects: disse folkene og prosjektene
+  Credits: Bidragsytere
+  room rules: rommreglene
+  GitHub issues: GitHub-problemsporer
+  OpenTubeX Wiki: OpenTubeX-wiki
+  GitHub releases: GitHub-utgivelser
+  Beta: Beta
+  Chat on Matrix: Snakk med oss på Matrix
+  Discussions: Diskusjoner
+  AGPLv3: AGPLv3
+  Licensed under the {licenseLink}: Lisensiert under {licenseLink}
+  Please read the {roomRulesLink}: Les {roomRulesLink}
+  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX blir til takket være {creditsPageLink}
 Channel:
-  Subscribe: Abonner
-  Unsubscribe: Opphev abonnement
-  Channel has been removed from your subscriptions: Kanalen har blitt fjernet fra dine abonnement
-  "Removed subscription from {count} other channel(s)": Fjernet abonnement fra {count} andre kanal(er)
-  Added channel to your subscriptions: Lagt kanal til i dine abonnenter
-  Search Channel: Søk i kanal
-  Your search results have returned 0 results: Søktet ditt ga 0 resultater
-  This channel does not exist: Denne kanalen finnes ikke
-  This channel does not allow searching: Denne kanalen tillater ikke søk
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Denne kanalen er aldersbegrenset og kan derfor ikke vises i OpenTubeX.
-  Channel Tabs: Kanalfaner
-  View All: Vis alt
+  Subscribe: 'Abonner'
+  Unsubscribe: 'Opphev abonnement'
+  Search Channel: 'Søk i kanal'
+  Your search results have returned 0 results: 'Søktet ditt ga 0 resultater'
   Videos:
-    Videos: Videoer
+    Videos: 'Videoer'
+    Sort Types:
+      Newest: 'Nyeste'
+      Oldest: 'Eldste'
+      Most Popular: 'Mest populære'
+    This channel does not currently have any videos: 'Kanalen har ingen videoer enda'
     This channel has videos but none could be displayed, try fetching more: Denne kanalen har videoer, men ingen kunne vises. Prøv å hente inn flere.
-    Sort Types:
-      Newest: Nyeste
-      Oldest: Eldste
-      Most Popular: Mest populære
-    This channel does not currently have any videos: Kanalen har ingen videoer enda
-  Shorts:
-    This channel does not currently have any shorts: Denne kanalen har ingen Shorts-videoer
-  Live:
-    Live: Direkte
-    This channel does not currently have any live streams: Denne kanalen har ingen direktesendinger
   Playlists:
-    Playlists: Spillelister
-    This channel does not currently have any playlists: Kanalen har ingen spillelister
+    Playlists: 'Spillelister'
+    This channel does not currently have any playlists: 'Kanalen har ingen spillelister'
     Sort Types:
-      Last Video Added: Siste video lagt til
-      Newest: Nyeste
-      Oldest: Eldste
-  Home:
-    Home: Hjem
-    View Playlist: Vis spilleliste
-  Podcasts:
-    Podcasts: Podcaster
-    This channel does not currently have any podcasts: Denne kanalen har ingen podcaster
-  Releases:
-    Releases: Utgivelser
-    This channel does not currently have any releases: Denne kanalen har ingen utgivelser
-  Courses:
-    Courses: Kurs
-    This channel does not currently have any courses: Denne kanalen har ingen kurs
-  Shows:
-    Shows: Serier
-    This channel does not currently have any shows: Denne kanalen har ingen serier for øyeblikket
+      Last Video Added: 'Siste video lagt til'
+      Newest: 'Nyeste'
+      Oldest: 'Eldste'
   About:
-    About: Om
-    Channel Description: Kanalbeskrivelse
-    Links: Lenker
+    About: 'Om'
+    Channel Description: 'Kanalbeskrivelse'
+    Featured Channels: 'Framhevede kanaler'
     Tags:
       Tags: Etiketter
       Search for: Søk etter «{tag}»
     Details: Detaljer
     Joined: Registrert
     Location: Posisjon
-    Featured Channels: Framhevede kanaler
+    Links: Lenker
+  Added channel to your subscriptions: Lagt kanal til i dine abonnenter
+  Removed subscription from {count} other channel(s): Fjernet abonnement fra {count} andre kanal(er)
+  Channel has been removed from your subscriptions: Kanalen har blitt fjernet fra dine abonnement
+  This channel does not exist: Denne kanalen finnes ikke
+  This channel does not allow searching: Denne kanalen tillater ikke søk
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Denne kanalen er aldersbegrenset og kan derfor ikke vises i OpenTubeX.
+  Channel Tabs: Kanalfaner
   Posts:
     This channel currently does not have any posts: Denne kanalen har ingen oppføringer
+    Hide Answers: Skjul svar
     votes: '{votes} stemmer'
     View Full Post: Se hele innlegget
+    Video hidden by OpenTubeX: Video skjult av OpenTubeX
+    Viewing Posts Only Supported By Invidious: Innlegg kan bare vises gjennom Invidious. Gå til kanalens fellesskapside for å se innholdet der uten Invidious.
     Reveal Answers: Vis svar
-    Hide Answers: Skjul svar
+  Shorts:
+    This channel does not currently have any shorts: Denne kanalen har ingen Shorts-videoer
+  Live:
+    Live: Direkte
+    This channel does not currently have any live streams: Denne kanalen har ingen direktesendinger
+  Podcasts:
+    Podcasts: Podcaster
+    This channel does not currently have any podcasts: Denne kanalen har ingen podcaster
+  Releases:
+    Releases: Utgivelser
+    This channel does not currently have any releases: Denne kanalen har ingen utgivelser
+  Home:
+    Home: Hjem
+    View Playlist: Vis spilleliste
+  Courses:
+    Courses: Kurs
+    This channel does not currently have any courses: Denne kanalen har ingen kurs
+  View All: Vis alt
+  Shows:
+    Shows: Serier
+    This channel does not currently have any shows: Denne kanalen har ingen serier for øyeblikket
 Video:
-  IP block: 'YouTube har blokkert din IP adresse fra å se videoer, eller så avbilder denne videoen mindreårige, som gjør at YouTube begrenser tilgang til videoen til innloggede brukere. Hvis dette er en IP-blokkering, prøv å bytte til en annen VPN eller mellomtjener.'
-  MembersOnly: Videoer kun for medlemmer kan ikke bli sett med OpenTubeX ettersom de krever en Google-pålogging og et betalt medlemsskap i opplasterens kanal.
-  AgeRestricted: Videoer med aldersbegrensning kan ikke bli sett med OpenTubeX ettersom det kreves en Google-pålogging og at man bruker en YouTube-bruker med verifisert alder.
-  DRMProtected: Kopibeskyttede videoer kan ikke bli avspilt i OpenTubeX, ettersom det krever proprietære komponenter med lukket kildekode. Gå til den offisielle YouTube-nettsiden i en støttet nettleser for å spille av denne videoen.
-  Private: Private videoer kan ikke sees i OpenTubeX, da de krever Google-innlogging og eierskap over videoen.
-  More Options: Flere valg
-  Mark As Watched: Marker som sett
-  Remove From History: Fjern fra historikk
-  Video has been marked as watched: Videoen har blitt markert som sett
-  Video has been removed from your history: Videoen har blitt fjernet fra historikken din
-  Save Watched Progress: Lagre sted i videoen
-  Watched Progress Saved: Sted i videoen lagret
-  Save Video: Lagre video
-  Video has been saved: Videoen har blitt lagret
-  Video has been removed from your saved list: Videoen har blitt fjernet fra din liste over lagrede videoer
-  Open in YouTube: Åpne i YouTube
-  Copy YouTube Link: Kopier YouTube-lenke
-  Open YouTube Embedded Player: Åpne innebygd YouTube-avspiller
-  Copy YouTube Embedded Player Link: Kopier lenke til innebygd YouTube-avspiller
-  Open in Invidious: Åpne i Invidious
-  Copy Invidious Link: Kopier Invidious-lenke
-  Open Channel in YouTube: Åpne kanal i YouTube
-  Copy YouTube Channel Link: Kopier YouTube-kanallenke
-  Open Channel in Invidious: Åpne kanal i Invidious
-  Copy Invidious Channel Link: Kopier Invidious-kanallenke
-  Hide Channel: Skjul kanal
-  Unhide Channel: Vis kanal
-  Views: Visninger
-  Loop Playlist: Gjenta spilleliste
-  Shuffle Playlist: Spill av spillelisten i tilfeldig rekkefølge
-  Reverse Playlist: Snu spillelisten
-  Collapse Playlist: Minske spilleliste
-  Expand Playlist: Utvid spilleliste
-  Previous: Forrige
-  Next: Neste
-  Watched: Sett
-  Autoplay: Automatisk avspilling
-  Starting soon, please refresh the page to check again: Starter snart. Oppdater siden for å sjekke igjen
+  Mark As Watched: 'Marker som sett'
+  Remove From History: 'Fjern fra historikk'
+  Video has been marked as watched: 'Videoen har blitt markert som sett'
+  Video has been removed from your history: 'Videoen har blitt fjernet fra historikken din'
+  Open in YouTube: 'Åpne i YouTube'
+  Copy YouTube Link: 'Kopier YouTube-lenke'
+  Open YouTube Embedded Player: 'Åpne innebygd YouTube-avspiller'
+  Copy YouTube Embedded Player Link: 'Kopier lenke til innebygd YouTube-avspiller'
+  Open in Invidious: 'Åpne i Invidious'
+  Copy Invidious Link: 'Kopier Invidious-lenke'
+  Views: 'Visninger'
+  Watched: 'Sett'
   # As in a Live Video
-  Premiere: Premiere
-  Premieres: Première
-  Upcoming: Kommende
-  Unlisted: Ikke oppført
-  AI: KI
-  Station: Stasjon
-  Live: Direkte
-  Live Now: Direkte
-  Live Chat: Direktechat
-  Enable Live Chat: Slå på direktechat
-  Popout Live Chat: Chat i eget vindu
-  Live Chat is currently not supported in this build.: Direktechat støttes ikke i denne versjonen.
-  Live chat is enabled. Chat messages will appear here once sent.: Direktechat er påslått.  Meldinger vil vises her når de er sendt.
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Direktechat støttes for tiden ikke med Invidious-API-et. Direkte tilkobling til YouTube kreves.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Direktechat er ikke tilgjengelig for denne strømmen. Opplasteren kan ha skrudd det av.'
-  Show Super Chat Comment: Vis superchatkommentar
-  Scroll to Bottom: Rull til bunnen
+  Live: 'Direkte'
+  Live Now: 'Direkte'
+  Live Chat: 'Direktechat'
+  Enable Live Chat: 'Slå på direktechat'
+  Live Chat is currently not supported in this build.: 'Direktechat støttes ikke i denne versjonen.'
+  Live chat is enabled. Chat messages will appear here once sent.: 'Direktechat er påslått.  Meldinger vil vises her når de er sendt.'
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Direktechat støttes for tiden ikke med Invidious-API-et. Direkte tilkobling til YouTube kreves.'
   Published:
     In less than a minute: Om mindre enn ett minutt
-  Published on: Publisert
-  Streamed on: Strømmet
+  Published on: 'Publisert'
+#& Videos
+  Video has been saved: Videoen har blitt lagret
+  Save Video: Lagre video
+  Copy Invidious Channel Link: Kopier Invidious-kanallenke
+  Reverse Playlist: Snu spillelisten
   Started streaming on: Startet strømming
-  DeArrow:
-    Show Original Details: Vis opprinnelige detaljer
-    Show Modified Details: Vis endrede detaljer
+  Streamed on: Strømmet
+  Starting soon, please refresh the page to check again: Starter snart. Oppdater siden for å sjekke igjen
+  Autoplay: Automatisk avspilling
+  Shuffle Playlist: Spill av spillelisten i tilfeldig rekkefølge
+  Loop Playlist: Gjenta spilleliste
+  Open Channel in Invidious: Åpne kanal i Invidious
+  Copy YouTube Channel Link: Kopier YouTube-kanallenke
+  Video has been removed from your saved list: Videoen har blitt fjernet fra din liste over lagrede videoer
+  Open Channel in YouTube: Åpne kanal i YouTube
+  Previous: 'Forrige'
+  Next: 'Neste'
   Sponsor Block category:
-    sponsor: Sponsor
-    intro: Midtpause-/Introanimasjon
-    outro: Rulletekster
-    self-promotion: Ubetalt/Selvpromotering
     interaction: Samhandlingspåminnelse (Abonner)
+    outro: Rulletekster
+    intro: Midtpause-/Introanimasjon
+    sponsor: Sponsor
     music offtopic: 'Musikk: Seksjon uten musikk'
+    self-promotion: Ubetalt/Selvpromotering
     recap: Oppsummering
     filler: Fyllstoff
     highlight: Høydepunkt
     exclusive access: Ekslusiv tilgang
-  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Midtpause
     interaction: Samhandlingspåminnelse
     music offtopic: Ikke-musikk
   External Player:
-    OpenInTemplate: Åpne i {externalPlayer}
-    video: video
-    playlist: spilleliste
-    OpeningTemplate: Åpner {videoOrPlaylist} i {externalPlayer} …
-    UnsupportedActionTemplate: '{externalPlayer} støtter ikke: {action}'
     Unsupported Actions:
-      starting video at offset: starter video ved forskyvning
-      setting a playback rate: setting av avspillingshastighet
-      opening playlists: åpner spillelister
-      opening specific video in a playlist (falling back to opening the video): åpner spesifikk video i en spilleliste (faller tilbake til å åpne videoen)
-      reversing playlists: spiller av spilleliste baklengs
       shuffling playlists: spiller av spillelister i tilfeldig rekkefølge
+      opening specific video in a playlist (falling back to opening the video): åpner spesifikk video i en spilleliste (faller tilbake til å åpne videoen)
+      opening playlists: åpner spillelister
+      setting a playback rate: setting av avspillingshastighet
+      starting video at offset: starter video ved forskyvning
       looping playlists: gjentakelse av spillelister
+      reversing playlists: spiller av spilleliste baklengs
+    UnsupportedActionTemplate: '{externalPlayer} støtter ikke: {action}'
+    OpeningTemplate: Åpner {videoOrPlaylist} i {externalPlayer} …
+    playlist: spilleliste
+    video: video
+    OpenInTemplate: Åpne i {externalPlayer}
+  Show Super Chat Comment: Vis superchatkommentar
+  Scroll to Bottom: Rull til bunnen
+  Premieres: Première
+  Upcoming: Kommende
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Direktechat er ikke tilgjengelig for denne strømmen. Opplasteren kan ha skrudd det av.
+#& Playlists
   Player:
-    TranslatedCaptionTemplate: '{language} (Oversatt fra "{originalLanguage}")'
-    Audio Tracks: Lydspor
-    Autoplay is off: Automatisk avspilling er slått av
-    Autoplay is on: Automatisk avspilling er slått på
-    Theatre Mode: Teatermodus
-    Exit Theatre Mode: Avslutt teatermodus
-    Full Window: Fullt vindu
-    Exit Full Window: Avslutt fullskjerm
     Take Screenshot: Ta et skjermbilde
-    Show Stats: Vis statistikk
-    Hide Stats: Skjul statistikk
     Stats:
-      Stats: Statistikk
       Video ID: 'Video-ID: {videoId}'
       Media Formats: 'Medieformater: {formats}'
-      Resolution: 'Oppløsning: {width}x{height}{''@''}{frameRate}'
-      Player Dimensions: 'Avspillerdimensjoner: {width}x{height}'
-      Bitrate: 'Bitrate: {bitrate} kbps'
-      Volume: 'Lydstyrke: {volumePercentage}%'
-      Bandwidth: 'Båndbredde: {bandwidth} kbps'
       Buffered: 'Bufret: {bufferedPercentage}%'
-      Dropped Frames / Total Frames: 'Tapte bilder: {droppedFrames} / Totale antall bilder: {totalFrames}'
+      Volume: 'Lydstyrke: {volumePercentage}%'
+      Resolution: 'Oppløsning: {width}x{height}{''@''}{frameRate}'
+      Stats: Statistikk
       CodecAudio: 'Kodek: {audioCodec} ({audioItag})'
       CodecsVideoAudio: 'Kodeker: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      Player Dimensions: 'Avspillerdimensjoner: {width}x{height}'
       CodecsVideoAudioNoItags: 'Kodeker: {videoCodec} / {audioCodec}'
-    You appear to be offline: Du ser ut til å være frakoblet.
-    Playback will resume automatically when your connection comes back: Avspilling vil fortsette automatisk når din tilkobling kommer tilbake.
+      Bandwidth: 'Båndbredde: {bandwidth} kbps'
+      Dropped Frames / Total Frames: 'Tapte bilder: {droppedFrames} / Totale antall bilder: {totalFrames}'
+      Bitrate: 'Bitrate: {bitrate} kbps'
+    Audio Tracks: Lydspor
+    Show Stats: Vis statistikk
+    Theatre Mode: Teatermodus
+    Hide Stats: Skjul statistikk
+    Full Window: Fullt vindu
+    TranslatedCaptionTemplate: '{language} (Oversatt fra "{originalLanguage}")'
     Skipped segment: '{segmentCategory} hoppet over'
+    Autoplay is on: Automatisk avspilling er slått på
+    Exit Full Window: Avslutt fullskjerm
+    Autoplay is off: Automatisk avspilling er slått av
+    Exit Theatre Mode: Avslutt teatermodus
+    Playback will resume automatically when your connection comes back: Avspilling vil fortsette automatisk når din tilkobling kommer tilbake.
+    You appear to be offline: Du ser ut til å være frakoblet.
+  Unlisted: Ikke oppført
+  Unhide Channel: Vis kanal
+  More Options: Flere valg
+  Hide Channel: Skjul kanal
+  AgeRestricted: Videoer med aldersbegrensning kan ikke bli sett med OpenTubeX ettersom det kreves en Google-pålogging og at man bruker en YouTube-bruker med verifisert alder.
+  MembersOnly: Videoer kun for medlemmer kan ikke bli sett med OpenTubeX ettersom de krever en Google-pålogging og et betalt medlemsskap i opplasterens kanal.
+  IP block: YouTube har blokkert din IP adresse fra å se videoer, eller så avbilder denne videoen mindreårige, som gjør at YouTube begrenser tilgang til videoen til innloggede brukere. Hvis dette er en IP-blokkering, prøv å bytte til en annen VPN eller mellomtjener.
+  DRMProtected: Kopibeskyttede videoer kan ikke bli avspilt i OpenTubeX, ettersom det krever proprietære komponenter med lukket kildekode. Gå til den offisielle YouTube-nettsiden i en støttet nettleser for å spille av denne videoen.
+  Save Watched Progress: Lagre sted i videoen
+  Watched Progress Saved: Sted i videoen lagret
+  DeArrow:
+    Show Modified Details: Vis endrede detaljer
+    Show Original Details: Vis opprinnelige detaljer
+  Popout Live Chat: Chat i eget vindu
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Tid før reklamen før videoen kan hoppes over: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Tid før en SABR-strømmen blir tilgjengelig: {remindingTimeSeconds}s'
+  Private: Private videoer kan ikke sees i OpenTubeX, da de krever Google-innlogging og eierskap over videoen.
+  Collapse Playlist: Minske spilleliste
+  Expand Playlist: Utvid spilleliste
+  Enable SponsorBlock on Channel: Aktiver SponsorBlock på en kanal
+  Disable SponsorBlock on Channel: Deaktiver SponsorBlock på en kanal
+  AI: KI
+  'AI: Content was made with AI': 'KI: Innholdet ble laget med KI'
+  How this was made: Hvordan dette ble laget
+  Station: Stasjon
+  Premiere: Premiere
+  Reload Page: Last inn side på nytt
   Playlist:
     Unavailable videos are hidden: 1 utilgjengelig video vises ikke | {count} utilgjengelige videoer vises ikke
-  How this was made: Hvordan dette ble laget
-#& Playlists
 Playlist:
   #& About
-  Playlist: Spilleliste
-  View Full Playlist: Vis full spilleliste
-  Last Updated On: Sist oppdatert
-  Unavailable videos are hidden: Utilgjengelige videoer vises ikke
-  Sort By:
-    DateAddedNewest: Dato lagt til (nyeste)
-    DateAddedOldest: Dato lagt til (eldst)
-    PublishedNewest: Dato lagt ut (nyeste)
-    PublishedOldest: Dato lagt ut (eldste)
-    AuthorAscending: Forfatter (A-Å)
-    AuthorDescending: Forfatter (Å-A)
-    VideoTitleAscending: Tittel (A-Å)
-    VideoTitleDescending: Tittel (Å-A)
-    VideoDurationAscending: Varighet (korteste)
-    VideoDurationDescending: Varighet (lengste)
-    Custom: Tilpasset
+  View Full Playlist: 'Vis full spilleliste'
+  Last Updated On: 'Sist oppdatert'
+
 # On Video Watch Page
 #* Published
 #& Views
+  Playlist: Spilleliste
+  Sort By:
+    PublishedNewest: Dato lagt ut (nyeste)
+    AuthorAscending: Forfatter (A-Å)
+    VideoDurationDescending: Varighet (lengste)
+    PublishedOldest: Dato lagt ut (eldste)
+    DateAddedNewest: Dato lagt til (nyeste)
+    VideoTitleAscending: Tittel (A-Å)
+    DateAddedOldest: Dato lagt til (eldst)
+    AuthorDescending: Forfatter (Å-A)
+    VideoTitleDescending: Tittel (Å-A)
+    Custom: Tilpasset
+    VideoDurationAscending: Varighet (korteste)
+  Unavailable videos are hidden: Utilgjengelige videoer vises ikke
 Change Format:
-  Change Media Formats: Endre videoformater
-  Use Dash Formats: Bruk DASH-formater
-  Use Legacy Formats: Bruk foreldede formater
-  Use Audio Formats: Bruk lydformater
-  Dash formats are not available for this video: DASH-formater er ikke tilgjengelig for denne videoen
+  Change Media Formats: 'Endre videoformater'
+  Use Dash Formats: 'Bruk DASH-formater'
+  Use Legacy Formats: 'Bruk foreldede formater'
+  Use Audio Formats: 'Bruk lydformater'
   Audio formats are not available for this video: Lydformater er ikke tilgjengelig for denne videoen
+  Dash formats are not available for this video: DASH-formater er ikke tilgjengelig for denne videoen
   Legacy formats are not available for this video: Eldre formater er ikke tilgjengelig for denne videoen
 Share:
-  Share Video: Del video
-  Share Post: Del innlegg
-  Share Channel: Del kanal
-  Share Playlist: Del spilleliste
-  Include Timestamp: Inkluder tidsstempel
-  Copy Link: Kopier lenke
-  Open Link: Åpne lenke
-  Copy Embed: Kopier innebyggingslenke
-  Open Embed: Åpne innebyggingslenke
+  Share Video: 'Del video'
+  Share Playlist: 'Del spilleliste'
+  Copy Link: 'Kopier lenke'
+  Open Link: 'Åpne lenke'
+  Copy Embed: 'Kopier innebyggingslenke'
+  Open Embed: 'Åpne innebyggingslenke'
   # On Click
-  Invidious URL copied to clipboard: Invidious-nettadresse kopiert til utklippstavle
-  Invidious Embed URL copied to clipboard: Innebyggingslenke til Invidious kopiert til utklippstavle
-  Invidious Channel URL copied to clipboard: Invidious-kanalnettadresse kopiert til utklippstavle
-  YouTube URL copied to clipboard: YouTube-nettadresse kopiert til utklippstavle
-  YouTube Embed URL copied to clipboard: Innebygd YouTube-nettadresse kopiert til utklippstavle
+  Invidious URL copied to clipboard: 'Invidious-nettadresse kopiert til utklippstavle'
+  Invidious Embed URL copied to clipboard: 'Innebyggingslenke til Invidious kopiert til utklippstavle'
+  YouTube URL copied to clipboard: 'YouTube-nettadresse kopiert til utklippstavle'
+  YouTube Embed URL copied to clipboard: 'Innebygd YouTube-nettadresse kopiert til utklippstavle'
   YouTube Channel URL copied to clipboard: YouTube-kanalnettadresse kopiert til utklippstavle
-Clipboard:
-  Copy failed: Kunne ikke kopiere til utklippstavlen
-  Cannot access clipboard without a secure connection: Får ikke tilgang til utklippstavlen uten sikker forbindelse
-Chapters:
-  Chapters: Kapitler
-  Key Moments: Høydepunkter
-Mini Player: Miniavspiller
+  Include Timestamp: Inkluder tidsstempel
+  Invidious Channel URL copied to clipboard: Invidious-kanalnettadresse kopiert til utklippstavle
+  Share Channel: Del kanal
+  Share Post: Del innlegg
+Mini Player: 'Miniavspiller'
 Comments:
-  Comments: Kommentarer
-  Click to View Comments: Klikk her for å vise kommentarer
-  There are no more comments for this video: Ingen flere kommentarer på denne videoen
-  Hide Comments: Skjul kommentarer
-  Top comments: Toppkommentarer
+  Comments: 'Kommentarer'
+  Click to View Comments: 'Klikk her for å vise kommentarer'
+  Hide Comments: 'Skjul kommentarer'
+  # Context: View 10 Replies, View 1 Reply
+  There are no comments available for this video: 'Det er ingen kommentarer tilgjengelig på denne videoen'
+  Load More Comments: 'Last inn flere kommentarer'
   Newest first: Nyeste først
-  "View {replyCount} replies": Vis 1 svar | Vis {replyCount} svar
-  "Hide {replyCount} replies": Skjul 1 svar | Skjul {replyCount} svar
-  "View 1 reply from {channelName}": Vis 1 svar fra {channelName}
-  "View {replyCount} replies from {channelName} and others": Vis {replyCount} svar fra {channelName} og andre
+  There are no more comments for this video: Ingen flere kommentarer på denne videoen
+  Top comments: Toppkommentarer
   Show More Replies: Vis flere svar
-  There are no comments available for this video: Det er ingen kommentarer tilgjengelig på denne videoen
-  There are no comments available for this post: Det er ingen kommentarer tilgjengelig på denne posten
-  Comments are turned off: Kommentarer er skrudd av
-  Load More Comments: Last inn flere kommentarer
   Pinned by: Festet av
   Member: Medlem
-  Subscribed: Abonnert
+  View {replyCount} replies: Vis 1 svar | Vis {replyCount} svar
   Hearted: Hjertemerket
-Up Next: Neste
-Description:
-  Expand Description: ...mer
-  Collapse Description: Vis mindre
-#Tooltips
+  Subscribed: Abonnert
+  There are no comments available for this post: Det er ingen kommentarer tilgjengelig på denne posten
+  Hide {replyCount} replies: Skjul 1 svar | Skjul {replyCount} svar
+  View 1 reply from {channelName}: Vis 1 svar fra {channelName}
+  View {replyCount} replies from {channelName} and others: Vis {replyCount} svar fra {channelName} og andre
+  Loading replies: Laster inn svar...
+  Comments are turned off: Kommentarer er skrudd av
+  Show Replies: Vis svar
+Up Next: 'Neste'
+
+# Toast Messages
+Local API Error (Click to copy): 'Lokal API-feil (Klikk her for å kopiere)'
+Invidious API Error (Click to copy): 'Invidious-API-feil (Klikk her for å kopiere)'
+Falling back to Invidious API: 'Faller tilbake til Invidious-API-et'
+Falling back to Local API: 'Faller tilbake til det lokale API-et'
+Loop is now disabled: 'Gjenta er nå deaktivert'
+Loop is now enabled: 'Gjenta er nå aktivert'
+Shuffle is now disabled: 'Tilfeldig avspilling er nå deaktivert'
+Shuffle is now enabled: 'Tilfeldig avspilling er nå aktivert'
+Playing Next Video: 'Spiller av neste video'
+Playing Previous Video: 'Spiller av forrige video'
+Canceled next video autoplay: 'Avbryter automatisk avspilling av neste video'
+'The playlist has ended. Enable loop to continue playing': 'Spillelisten har nådd slutten. Klikk på «Gjenta» for å fortsette avspillingen'
+
+Yes: 'Ja'
+No: 'Nei'
+Profile:
+  '{profile} is now the active profile': '{profile} er nå den aktive profilen'
+  Your default profile has been changed to your primary profile: Standardprofilen din har blitt endret til din hovedprofil
+  Removed {profile} from your profiles: Fjernet {profile} fra dine profiler
+  Your default profile has been set to {profile}: 'Standardprofilen din har blitt satt som {profile}'
+  Profile has been updated: Profilen har blitt oppdatert
+  Profile has been created: Profilen har blitt opprettet
+  Your profile name cannot be empty: Profilnavnet ditt kan ikke være tomt
+  All subscriptions will also be deleted.: Alle abonnementer vil også bli slettet.
+  Are you sure you want to delete this profile?: Er du sikker på at du vil slette denne profilen?
+  Delete Profile: Slett profil
+  Make Default Profile: Angi som standardprofil
+  Update Profile: Oppdater profil
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Er du sikker på at du vil fjerne de valgte kanalene?  Disse vil ikke bli slettet fra noen andre profiler.
+  No channel(s) have been selected: Ingen kanal(er) har blitt valgt
+  Select All: Velg alle
+  '{number} selected': '{number} valgt'
+  Other Channels: Andre kanaler
+  Color Picker: Fargevelger
+  Profile Select: Velg profil
+  Create Profile: Lag profil
+  Edit Profile: Rediger profil
+  Create New Profile: Lag ny profil
+  Profile Manager: Profilbehandler
+  All Channels: Alle kanaler
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dette er din hovedprofil.  Er du sikker på at du vil slette de valgte kanalene?  De samme kanalene vil bli slettet i enhver profil de finnes i.
+  Select None: Velg ingen
+  Delete Selected: Slett valgte
+  Add Selected To Profile: Legg de valgte kanalene til profilen
+  Subscription List: Abonnementsliste
+  Profile Preview: Profilforhåndsvisning
+  Custom Color: Egendefinert farge
+  Profile Filter: Profilfilter
+  Profile Settings: Profil
+  Toggle Profile List: Slå av/på profilliste
+  Profile Name: Profilnavn
+  Create Profile Name: Lag profilnavn
+  Edit Profile Name: Endre profilnavn
+  Close Profile Dropdown: Lukk profilrullgardinmenyen
+  Open Profile Dropdown: Åpne profilrullgardinmenyen
+  Go To Profile Manager: Gå til profiladministrasjon
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Denne videoen er utilgjengelig på grunn av manglende formater. Dette kan skyldes tilgangbegrensninger i landet ditt.
 Tooltips:
   General Settings:
-    Preferred API Backend: Velg metoden OpenTubeX bruker til å hente data. Det lokale API-et er en innebygd utpakker. Invidious-API-et krever en Invidious-tjener å koble til.
-    Fallback to Non-Preferred Backend on Failure: Når ditt foretrukne API har et problem, vil OpenTubeX automatisk prøve å bruke ditt ikke-foretrukne API som en reservemetode dersom det er aktivert.
-    Thumbnail Preference: Alle miniatyrbilder i OpenTubeX vil bli erstattet av et enkeltbilde fra videoen som har blitt skjult eller blurret, i stedet for standard miniatyrbildet.
     Invidious Instance: Invidious-forekomsten OpenTubeX kobler til for API-kall.
+    Thumbnail Preference: Alle miniatyrbilder i OpenTubeX vil bli erstattet av et enkeltbilde fra videoen som har blitt skjult eller blurret, i stedet for standard miniatyrbildet.
+    Fallback to Non-Preferred Backend on Failure: Når ditt foretrukne API har et problem, vil OpenTubeX automatisk prøve å bruke ditt ikke-foretrukne API som en reservemetode dersom det er aktivert.
     Region for Trending: Trendregionen lar deg enkelt velge hvilket lands populære videoer du ønsker å se.
-    External Link Handling: |
-      Velg hva som skjer når en link som ikke kan åpnes i OpenTubeX klikkes.
-      Som standard vil OpenTubeX åpne lenken i nettleseren din.
-
+    Preferred API Backend: Velg metoden OpenTubeX bruker til å hente data. Det lokale API-et er en innebygd utpakker. Invidious-API-et krever en Invidious-tjener å koble til.
+    External Link Handling: "Velg hva som skjer når en link som ikke kan åpnes i OpenTubeX klikkes.\nSom standard vil OpenTubeX åpne lenken i nettleseren din.\n"
     Open Deep Links In New Window: Lenker sent til OpenTubeX, som for eksempel via omdirigeringer fra nettleseren eller via terminalprosesser, åpnes i et nytt vindu.
-  Player Settings:
-    Proxy Videos Through Invidious: Kobler til Invidious for å servere videoer istedenfor å koble direkte til YouTube.
-    Default Media Format: Velg formater som blir brukt når en video spilles. DASH-formater kan spilles i høyere kvalitet. Foreldede formater er begrenset opptil 360p, men bruker mindre båndbredde. Lydformater er kun lydstrømmer.
-    Scroll Playback Rate Over Video Player: Når pekeren er over videoen kan du trykke og holde Ctrl-tasten (⌘ på Mac) og rulle musehjulet forover eller bakover for å kontrollere avspillingshastigheten. Trykk og hold Ctrl-tasten (⌘ på Mac) og venstreklikk på musen for å gå tilbake til den vanlige avspillingshastighet (1x med mindre det har blitt endret i innstillingene).
-    Skip by Scrolling Over Video Player: Bruk rullehjulet for å hoppe rundt gjennom videoen i MPV-stil.
-  External Player Settings:
-    External Player: Hvis en velger å bruke ekstern avspiller, vises et ikon for åpning av video (eller spilleliste hvis det støttes) i den eksterne avspilleren, i miniatyrbildet. Invidious-innstillinger gjelder ikke for eksterne avspillere.
-    Custom External Player Executable: Som standard vil OpenTubeX anta at den valgte eksterne avspilleren er tilgjengelig via PATH-miljøvariabelen. Hvis det trengs kan en egendefinert sti settes her.
-    Ignore Warnings: Skjuler advarsler når nåværende eksterne avspiller ikke støtter den gjeldende handlingen (f.eks. reversering av spillelister, osv.).
-    Ignore Default Arguments: Ikke send noen standardargumenter til den eksterne spilleren utenom videolenken (f.eks avspillingshastighet, spillelistelenke, osv.). Egenvalgte argumenter vil fortsatt bli videresendt.
-    Custom External Player Arguments: Alle egendefinerte kommandolinjeargumenter du ønsker å sende til den eksterne avspilleren.
-    DefaultCustomArgumentsTemplate: "(Standard: '{defaultCustomArguments}')"
-  Distraction Free Settings:
-    Hide Channels: Skiv inn en kanal-ID for å skjule alle videoer, spillelister og selve kanalen fra å vises i søk eller andre steder. Kanal-ID-en må være et nøyaktig treff, og skiller mellom små og store bokstaver.
-    Hide Subscriptions Live: 'Innstillingen overstyres av «{appWideSetting}» for hele programmet, i «{subsection}»-delen av «{settingsSection}»'
-    Hide Videos, Playlists and Channels Containing Text: Tast inn et ord, en del av et ord eller en frase (det skilles ikke mellom store og små bokstaver) for å gjemme alle videoer og spillelister med det i seg, med unntak av i historikken din, og videoer inne i spillelister.
-    Hide Videos on Watch: 'Skjul sette videoer fra Videoer, Shorts og Live-fanene på abonnementsider og kanalsider. Dette påvirker ikke Hjemme-fanen på kanalsider.'
   Subscription Settings:
     Fetch Feeds from RSS: Bruk RSS istedenfor OpenTubeX sin standardmetode for innhenting av abonnementsstrømmen din. RSS er raskere og forhindrer IP-blokkering, men mangler noe informasjon som videovarighet, sanntidsstatus og innlegg
+  Player Settings:
+    Default Media Format: Velg formater som blir brukt når en video spilles. DASH-formater kan spilles i høyere kvalitet. Foreldede formater er begrenset opptil 360p, men bruker mindre båndbredde. Lydformater er kun lydstrømmer.
+    Proxy Videos Through Invidious: Kobler til Invidious for å servere videoer istedenfor å koble direkte til YouTube.
+    Skip by Scrolling Over Video Player: Bruk rullehjulet for å hoppe rundt gjennom videoen i MPV-stil.
+    Scroll Playback Rate Over Video Player: Når pekeren er over videoen kan du trykke og holde Ctrl-tasten (⌘ på Mac) og rulle musehjulet forover eller bakover for å kontrollere avspillingshastigheten. Trykk og hold Ctrl-tasten (⌘ på Mac) og venstreklikk på musen for å gå tilbake til den vanlige avspillingshastighet (1x med mindre det har blitt endret i innstillingene).
+  External Player Settings:
+    Custom External Player Arguments: Alle egendefinerte kommandolinjeargumenter du ønsker å sende til den eksterne avspilleren.
+    Ignore Warnings: Skjuler advarsler når nåværende eksterne avspiller ikke støtter den gjeldende handlingen (f.eks. reversering av spillelister, osv.).
+    Custom External Player Executable: Som standard vil OpenTubeX anta at den valgte eksterne avspilleren er tilgjengelig via PATH-miljøvariabelen. Hvis det trengs kan en egendefinert sti settes her.
+    External Player: Hvis en velger å bruke ekstern avspiller, vises et ikon for åpning av video (eller spilleliste hvis det støttes) i den eksterne avspilleren, i miniatyrbildet. Invidious-innstillinger gjelder ikke for eksterne avspillere.
+    DefaultCustomArgumentsTemplate: "(Standard: '{defaultCustomArguments}')"
+    Ignore Default Arguments: Ikke send noen standardargumenter til den eksterne spilleren utenom videolenken (f.eks avspillingshastighet, spillelistelenke, osv.). Egenvalgte argumenter vil fortsatt bli videresendt.
   Experimental Settings:
     Replace HTTP Cache: Skrur av Electrons diskbaserte HTTP-hurtiglager og skrur på bildehurtiglager i minne. Medfører økt minnebruk.
     Disable Hardware Acceleration: Skrur av maskinvareakselerasjon som bruker grafikkortet ditt. Dette kan fikse grafikkproblemer, men du vil se redusert ytelse.
+  Distraction Free Settings:
+    Hide Channels: Skiv inn en kanal-ID for å skjule alle videoer, spillelister og selve kanalen fra å vises i søk eller andre steder. Kanal-ID-en må være et nøyaktig treff, og skiller mellom små og store bokstaver.
+    Hide Subscriptions Live: Innstillingen overstyres av «{appWideSetting}» for hele programmet, i «{subsection}»-delen av «{settingsSection}»
+    Hide Videos, Playlists and Channels Containing Text: Tast inn et ord, en del av et ord eller en frase (det skilles ikke mellom store og små bokstaver) for å gjemme alle videoer og spillelister med det i seg, med unntak av i historikken din, og videoer inne i spillelister.
+    Hide Videos on Watch: Skjul sette videoer fra Videoer, Shorts og Live-fanene på abonnementsider og kanalsider. Dette påvirker ikke Hjemme-fanen på kanalsider.
   SponsorBlock Settings:
     UseDeArrowTitles: Erstatt videonavn med brukerinnsendte navn fra DeArrow.
     UseDeArrowThumbnails: Erstatt miniatyrbilder på videoer med bilder fra DeArrow.
-# Toast Messages
-Local API Error (Click to copy): Lokal API-feil (Klikk her for å kopiere)
-Invidious API Error (Click to copy): Invidious-API-feil (Klikk her for å kopiere)
-Falling back to Invidious API: Faller tilbake til Invidious-API-et
-Falling back to Local API: Faller tilbake til det lokale API-et
-This video is unavailable because of missing formats. This can happen due to country unavailability.: Denne videoen er utilgjengelig på grunn av manglende formater. Dette kan skyldes tilgangbegrensninger i landet ditt.
-Unknown YouTube url type, cannot be opened in app: Ukjent YouTube-nettadressetype, kan ikke åpnes i programmet
-Loop is now disabled: Gjenta er nå deaktivert
-Loop is now enabled: Gjenta er nå aktivert
-Shuffle is now disabled: Tilfeldig avspilling er nå deaktivert
-Shuffle is now enabled: Tilfeldig avspilling er nå aktivert
 The playlist has been reversed: Spillelisten har blitt snudd
-Playing Next Video: Spiller av neste video
-Playing Previous Video: Spiller av forrige video
-Canceled next video autoplay: Avbryter automatisk avspilling av neste video
-Autoplay Interruption Timer: Automatisk avspilling stoppet på grunn av {autoplayInterruptionIntervalHours} timer med inaktivitet
-"Default Invidious instance has been set to {instance}": Standard Invidious-instans satt til {instance}
+Download From Site: Last ned fra siden
+Version {versionNumber} is now available!  Click for more details: Versjon {versionNumber} er nå tilgjengelig! Klikk her for detaljer
+Playing Next Video Interval: Spiller av neste video nå. Klikk her for å avbryte. | Spiller av neste video om {nextVideoInterval} sekund. Klikk her for å avbryte. | Spiller av neste video om {nextVideoInterval} sekunder. Klikk her for å avbryte.
+More: Mer
+Unknown YouTube url type, cannot be opened in app: Ukjent YouTube-nettadressetype, kan ikke åpnes i programmet
+Open New Window: Åpne et nytt vindu
 Default Invidious instance has been cleared: Fjernet standard Invidious-instans
-'The playlist has ended. Enable loop to continue playing': 'Spillelisten har nådd slutten. Klikk på «Gjenta» for å fortsette avspillingen'
-Age Restricted:
-  This channel is age restricted: Denne kanalen er aldersbegrenset
-  This video is age restricted: Denne videoen er aldersbegrenset
+Default Invidious instance has been set to {instance}: Standard Invidious-instans satt til {instance}
+External link opening has been disabled in the general settings: Åpning av eksterne lenker er skrudd av i de generelle innstillingene
+Search Bar:
+  Clear Input: Tøm inndata
+  Remove: Fjern
+  Open Search Container: Åpne søkecontainer
+  Search: Søk
+Are you sure you want to open this link?: Er du sikker på at du vil åpne denne lenken?
+New Window: Nytt vindu
+Channels:
+  Channels: Kanaler
+  Title: Kanalliste
+  Search bar placeholder: Søk i kanaler
+  Count: Fant {number} kanal(er).
+  Empty: Kanallisten din er tom.
+  Unsubscribe Prompt: Er du sikker på at du ikke lenger vil abonnere på «{channelName}»?
+Chapters:
+  Chapters: Kapitler
+  Key Moments: Høydepunkter
 Screenshot Success: Lagret skjermbilde
-Screenshot Clipboard Success: Lagret skjermbilde til utklippstavlen
 Screenshot Error: Skjermavbildning mislyktes. {error}
-Screenshot Clipboard Error: Kopiering av skjermbilde til utklippstavlen mislyktes
-Channel Hidden: '{channel} lagt til i kanalfilteret'
-Channel Unhidden: '{channel} fjernet fra kanalfilteret'
-Trimmed input must be at least N characters long: Trimmet input må være minst ett tegn langt | Trimmet input må være minst {length} tegn langt
-Tag already exists: '«{tagName}»-taggen eksisterer allerede'
+Ok: OK
+Preferences: Innstillinger
+Clipboard:
+  Cannot access clipboard without a secure connection: Får ikke tilgang til utklippstavlen uten sikker forbindelse
+  Copy failed: Kunne ikke kopiere til utklippstavlen
 Hashtag:
   Hashtag: Emneknagg
   This hashtag does not currently have any videos: Denne emneknaggen har ingen videoer enda
-Moments Ago: for et øyeblikk siden
-Yes: 'Ja'
-No: 'Nei'
-Ok: OK
-Yes, Delete: Ja, slett
-Yes, Restart: Ja, start på nytt
-Yes, Open Link: Ja, åpne lenke
+checkmark: ✓
 Cancel: Avbryt
-# symbol used to indicate that an item is correct
-checkmark: '✓'
-# French is the only language that should change this (they have a space before the colon)
-Display Label: '{label}: {value}'
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-shortcutJoinOperator: +
-shortcutLabelSeparator: '｜'
+Yes, Restart: Ja, start på nytt
+Search Listing:
+  Label:
+    Subtitles: Undertekster
+    4K: 4K
+    Closed Captions: Undertekster
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    New: Ny
+    3D: 3D
+Feed:
+  Refresh Feed: Oppdater {subscriptionName}
+  Feed Last Updated: '{feedName} sist oppdatert: {date}'
+Yes, Delete: Ja, slett
 Keys:
   alt: Alt
-  ctrl: Ctrl
-  shift: Skift
-  enter: Enter
-  plus: Pluss
-  arrowdown: Piltast ned
+  arrowup: Piltast opp
   arrowleft: Venstre piltast
   arrowright: Høyre piltast
-  arrowup: Piltast opp
+  ctrl: Ctrl
+  arrowdown: Piltast ned
+  enter: Enter
+  plus: Pluss
+  shift: Skift
+Right-click or hold to see history: Høyreklikk eller hold musepekeren over for å se historikk
+Close Banner: Lukk banner
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+Yes, Open Link: Ja, åpne lenke
+Display Label: '{label}: {value}'
+Go to page: Gå til {page}
+Search character limit: Søket ditt har for mange tegn. Grensen er på {searchCharacterLimit} tegn
 KeyboardShortcutPrompt:
-  Keyboard Shortcuts: Tastatursnarveier
+  Last Chapter: Forrige kapittel
+  Next Chapter: Neste kapittel
+  Navigate to History: Naviger til historikk
+  Fullscreen: Fullskjermsvisning
   Sections:
     Video:
-      Playback: Video: Avspilling
       General: Video: Generelt
+      Playback: Video: Avspilling
     App:
+      Situational: 'App: Situasjonsmessig'
       General: App: Generelt
   Show Keyboard Shortcuts: Vis tastatursnarveier
-  History Backward: Gå tilbake en side
-  History Forward: Gå fremover en side
-  New Window: Opprett nytt vindu
-  Navigate to Settings: Naviger til innstillinger
-  Navigate to History: Naviger til historikk
+  Large Rewind: Spol tilbake 10 sekunder / Spol tilbake video basert på gjeldende videoavspillingshastighet
+  Play: Spill av/pause
   Refresh: Oppdater feed med siste innhold
+  Focus Secondary Search: Fokuser på det sekundære søkefeltet (hvis synlig)
   Captions: Slå bildetekst PÅ/AV
   Stats: Vis videostatistikk
-  Fullscreen: Fullskjermsvisning
   Picture in Picture: Veksle Bilde-i-bilde modus
-  Large Rewind: 'Spol tilbake 10 sekunder / Spol tilbake video basert på gjeldende videoavspillingshastighet'
-  Play: Spill av/pause
-  Large Fast Forward: 'Spol fremover 10 sekunder / spol video basert på gjeldende videoavspillingshastighet'
-  Mute: Slå lyd av/på
-  Decrease Video Speed: "Senk videohastighet basert på gjeldende avspillingshastighetsintervallet"
-  Increase Video Speed: "Øk videohastighet basert på gjeldende avspillingshastighetsintervallet"
+  Large Fast Forward: Spol fremover 10 sekunder / spol video basert på gjeldende videoavspillingshastighet
+  Increase Video Speed: Øk videohastighet basert på gjeldende avspillingshastighetsintervallet
   Full Window: Fullt vindu av/på
-  Theatre Mode: Skru teatermodus av/på
-  Take Screenshot: Ta et skjermbilde
-  Minimize Window: Minimer vinduet
   Close Window: Lukk vinduet
-  Toggle Developer Tools: Utviklerverktøy
-  Reset Zoom: Tilbakestill zoom nivå / UI-skala
+  Volume Down: Senk volumet
   Zoom In: Zoom inn
   Zoom Out: Zoom ut
+  Next Frame: Neste bilde (pauset)
+  Volume Up: Øk volumet
   Focus Search: Fokuser på søkefeltet
   Search in New Window: Søk i et nytt vindu
   Last Frame: Forrige bilde (pauset)
-  Next Frame: Neste bilde (pauset)
-  Volume Up: Øk volumet
-  Volume Down: Senk volumet
-  Small Rewind: 'Spol tilbake X sekunder basert på spoleintervallet og gjeldende avspillingshastighet'
-  Small Fast Forward: 'Spol fremover X sekunder basert på spoleintervallet og gjeldende avspillingshastighet'
-  Last Chapter: Forrige kapittel
-  Next Chapter: Neste kapittel
+  Reset Zoom: Tilbakestill zoom nivå / UI-skala
   Skip by Tenths: Hopp gjennom videoen basert på prosent (3 hopp for 30% av varigheten)
-  Home: Gå til starten av videoen
+  Small Rewind: Spol tilbake X sekunder basert på spoleintervallet og gjeldende avspillingshastighet
+  Small Fast Forward: Spol fremover X sekunder basert på spoleintervallet og gjeldende avspillingshastighet
+  Decrease Video Speed: Senk videohastighet basert på gjeldende avspillingshastighetsintervallet
+  Take Screenshot: Ta et skjermbilde
+  Mute: Slå lyd av/på
+  History Backward: Gå tilbake en side
+  New Window: Opprett nytt vindu
+  Navigate to Settings: Naviger til innstillinger
+  Keyboard Shortcuts: Tastatursnarveier
+  History Forward: Gå fremover en side
+  Toggle Developer Tools: Utviklerverktøy
+  Minimize Window: Minimer vinduet
+  Theatre Mode: Skru teatermodus av/på
   End: Gå til slutten av videoen
+  Home: Gå til starten av videoen
   Skip to Next Video: Hopp til neste video i en spilleliste eller neste anbefalte video
   Skip to Previous Video: Hopp til forrige video i en spilleliste
+Moments Ago: for et øyeblikk siden
+shortcutLabelSeparator: ｜
+Description:
+  Expand Description: '...mer'
+  Collapse Description: Vis mindre
+Autoplay Interruption Timer: Automatisk avspilling stoppet på grunn av {autoplayInterruptionIntervalHours} timer med inaktivitet
+Age Restricted:
+  This video is age restricted: Denne videoen er aldersbegrenset
+  This channel is age restricted: Denne kanalen er aldersbegrenset
+Channel Hidden: '{channel} lagt til i kanalfilteret'
+Channel Unhidden: '{channel} fjernet fra kanalfilteret'
+Tag already exists: «{tagName}»-taggen eksisterer allerede
+Trimmed input must be at least N characters long: Trimmet input må være minst ett tegn langt | Trimmet input må være minst {length} tegn langt
+Compact side navigation: Kompakt sidenavigasjon
+Expand side navigation: Utvid sidenavigasjon
+Screenshot Clipboard Success: Lagret skjermbilde til utklippstavlen
+Screenshot Clipboard Error: Kopiering av skjermbilde til utklippstavlen mislyktes
+SponsorBlock Disabled on Channel: SponsorBlock deaktivert på {channel}
+SponsorBlock Enabled on Channel: SponsorBlock aktivert på {channel}

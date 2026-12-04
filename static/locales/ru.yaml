@@ -1,112 +1,78 @@
-# Put the name of your locale in the same language
-Locale Name: Русский
 # Webkit Menu Bar
-File: Файл
-New Window: Новое окно
-New Tab: Новая вкладка
-Preferences: Предпочтения
-Quit: Выход
-Edit: Редактировать
-Undo: Отменить
-Redo: Вернуть
-Cut: Вырезать
-Copy: Копировать
-Paste: Вставить
-Delete: Удалить
-Select all: Выбрать все
-Toggle Developer Tools: Показать инструменты для разработчиков
-Actual size: Оригинальный масштаб
-Zoom in: Увеличить
-Zoom out: Уменьшить
-Toggle fullscreen: Во весь экран
-Window: Окно
-Minimize: Свернуть
-Close: Закрыть
-Close Tab: Закрыть вкладку
-Close Confirmation:
-  Title: Выйти из OpenTubeX?
-  Message: Вы уверены что хотите выйти из OpenTubeX?
-  Quit: Выйти
-  Never Ask Again: Больше не спрашивать
-Compact side navigation: Свернуть боковую панель
-Expand side navigation: Развернуть боковую панель
-Back: Назад
-Forward: Вперёд
-Right-click or hold to see history: ПКМ или удерживать чтобы посмотреть историю
-Open New Window: Открыть новое окно
-Go to page: Перейти на {page}
-Close Banner: Закрыть баннер
-Find in page: Найти на странице
-Previous match: Предидущий результат
-Next match: Следующий результат
-Close find bar: Закрыть панель поиска
-No matches: Результатов не найдено
-Download From Site: Скачать с сайта
-Are you sure you want to open this link?: Вы действительно хотите открыть эту ссылку?
+File: 'Файл'
+Quit: 'Выход'
+Edit: 'Редактировать'
+Undo: 'Отменить'
+Redo: 'Вернуть'
+Cut: 'Вырезать'
+Copy: 'Копировать'
+Paste: 'Вставить'
+Delete: 'Удалить'
+Select all: 'Выбрать все'
+Toggle Developer Tools: 'Показать инструменты для разработчиков'
+Actual size: 'Оригинальный масштаб'
+Zoom in: 'Увеличить'
+Zoom out: 'Уменьшить'
+Toggle fullscreen: 'Во весь экран'
+Window: 'Окно'
+Minimize: 'Свернуть'
+Close: 'Закрыть'
+Back: 'Назад'
+Forward: 'Вперёд'
+
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Ambient Mode: Режим амбиентной подсветки
-  Videos: Видео
+  Videos: 'Видео'
   Shorts: Шортс
   Live: Трансляции
   Posts: Записи
-  New: Новое
   Sort By: Сортировать по
+
+# Search Bar
   Counts:
     Video Count: 1 видео | {count} видео
-    Channel Count: 1 канал | {count} канала(ов)
     Subscriber Count: 1 подписчик | {count} подписчика(ов)
     View Count: 1 просмотр | {count} просмотра(ов)
-    Like Count: 1 лайк | {count} лайков
-    Comment Count: 1 комментарий | {count} комментариев
     Watching Count: 1 смотрящий | {count} смотрящих
-# Search Bar
-Search / Go to URL: Поиск / Перейти по адресу
-Search Bar:
-  Clear Input: Очистить
-  Remove: Удалить
-  Open Search Container: Открыть поле поиска
-  Search: Поиск
-Search character limit: Поисковый запрос превышает лимит в {searchCharacterLimit} символов
-Search Listing:
-  Label:
-    4K: 4K
-    8K: 8К
-    VR180: VR180
-    360 Video: 360°
-    Subtitles: Субтитры
-    New: Новинка
-    3D: 3D
-    # Aria labels
-    Closed Captions: Субтитры
-# In Filter Button
+    Channel Count: 1 канал | {count} канала(ов)
+    Comment Count: 1 комментарий | {count} комментариев
+    Like Count: 1 лайк | {count} лайков
+  Ambient Mode: Режим амбиентной подсветки
+  New: Новое
+Search / Go to URL: 'Поиск / Перейти по адресу'
+  # In Filter Button
 Search Filters:
-  Search Filters: Фильтры поиска
+  Search Filters: 'Фильтры поиска'
   Prioritize:
+    Most Relevant: 'Наиболее актуальным'
     Prioritize: Приоритет
-    Most Relevant: Наиболее актуальным
     Popularity: Популярность
   Time:
-    Time: Время
-    Any Time: Любое время
-    Today: Сегодня
-    This Week: На этой неделе
-    This Month: В этом месяце
-    This Year: В этом году
+    Time: 'Время'
+    Any Time: 'Любое время'
+    Today: 'Сегодня'
+    This Week: 'На этой неделе'
+    This Month: 'В этом месяце'
+    This Year: 'В этом году'
   Type:
-    Type: Тип
-    All Types: Все типы
-    Videos: Видео
-    Channels: Каналы
+    Type: 'Тип'
+    All Types: 'Все типы'
+    Videos: 'Видео'
+    Channels: 'Каналы'
+    #& Playlists
     Movies: Фильмы
-  #& Playlists
   Duration:
-    Duration: Длительность
-    All Durations: Любая длительность
-    '< 3 minutes': < 3 минут
-    '3 - 20 minutes': 3—20 мин
+    Duration: 'Длительность'
+    All Durations: 'Любая длительность'
+    '< 3 minutes': '< 3 минут'
     '> 20 minutes': '> 20 минут'
+    '3 - 20 minutes': 3—20 мин
+  Search Results: 'Результаты поиска'
+  Fetching results. Please wait: 'Получение результатов. Подождите'
+  Fetch more results: 'Получить больше результатов'
+# Sidebar
+  There are no more results for this search: Больше результатов по этому запросу нет
   Features:
     Features: Дополнительно
     HD: HD
@@ -117,15 +83,1107 @@ Search Filters:
     4K: 4K
     360 Video: 360 видео
     Location: Местоположение
-    HDR: HDR
     VR180: VR180
-  # On Search Page
-  Search Results: Результаты поиска
-  Fetching results. Please wait: Получение результатов. Подождите
-  Fetch more results: Получить больше результатов
-  There are no more results for this search: Больше результатов по этому запросу нет
+    HDR: HDR
   Clear Filters: Очистить фильтры
-# Sidebar
+Subscriptions:
+    # On Subscriptions Page
+  Subscriptions: 'Подписки'
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'В настоящее время подписок нет. Если вы хотите импортировать свои подписки, вы можете перейти в Настройки Данных и выбрать Импорт Подписок или найти канал и подписаться на него.'
+  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Эта учётная запись имеет большое количество подписок. Принудительно используется RSS, чтобы избежать ограничения скорости
+  Load More Videos: Загрузить больше видео
+  Error Channels: Каналы с ошибками
+  Disabled Automatic Fetching: Вы отключили автоматическое получение подписок. Обновите подписки, чтобы отобразить результат.
+  Empty Channels: Ваши подписанные каналы в настоящее время не имеют видео.
+  Subscriptions Tabs: Вкладки подписок
+  All Subscription Tabs Hidden: Все вкладки подписок скрыты. Чтобы увидеть содержимое здесь, пожалуйста, раскройте некоторые вкладки в разделе «{subsection}» в «{settingsSection}».
+  Empty Posts: Ваши подписанные каналы в настоящее время не имеют записей.
+  Load More Posts: Загрузить больше записей
+  Posts:
+    RSS Message: YouTube не предоставляет RSS-ленты для публикаций. Отключите настройку «{rssSetting}», чтобы просматривать публикации, или включите настройку «{hideSetting}», чтобы скрыть эту вкладку.
+Trending:
+  Trending: 'В тренде'
+  Trending Tabs: Вкладки В тренде
+  Gaming: Игры
+  Sports: Спорт
+Most Popular: 'Самые популярные'
+Playlists: 'Плейлисты'
+User Playlists:
+  Your Playlists: 'Ваши плейлисты'
+  Search bar placeholder: Поиск плейлистов
+  Empty Search Message: В этом плейлисте нет видео, соответствующих вашему запросу
+  This playlist currently has no videos.: В этом плейлисте нет видео.
+  Add to Playlist: Добавить в плейлист
+  Move Video Up: Передвинуть видео вверх
+  Move Video Down: Передвинуть видео вниз
+  Remove from Playlist: Удалить из плейлиста
+  Playlist Name: Название плейлиста
+  Copy Playlist: Скопировать плейлист
+  Delete Playlist: Удалить плейлист
+  Are you sure you want to delete this playlist? This cannot be undone: Вы действительно хотите удалить этот плейлист? Это действие нелья отменить.
+  Sort By:
+    NameAscending: А-Я
+    NameDescending: Я-А
+    EarliestCreatedFirst: Дата создания (Сначала старые)
+    LatestCreatedFirst: Дата создания (Сначала новые)
+    LatestUpdatedFirst: Дата обновления (сначала новые)
+    EarliestUpdatedFirst: Дата обновления (сначала старые)
+    LatestPlayedFirst: Дата воспроизведения (Сначала новые)
+    EarliestPlayedFirst: Дата воспроизведения (Сначала старые)
+  SinglePlaylistView:
+    Toast:
+      There was a problem with removing this video: Возникла проблема с удалением этого видео
+      Playlist name cannot be empty. Please input a name.: Название плейлиста не может быть пустым. Пожалуйста, вставьте название.
+      Playlist has been updated.: Плейлист обновлён.
+      "{videoCount} video(s) have been removed": 1 видео было удалено | {videoCount} видео было удалено
+      This playlist does not exist: Этот плейлист не существует
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Некоторые видео в плейлисте ещё не загружены. Нажмите сюда, чтобы всё равно скопировать.
+      There were no videos to remove.: Нет видео для удаления.
+      This playlist is protected and cannot be removed.: Этот плейлист защищён и не может быть удалён.
+      There was an issue with updating this playlist.: Возникли проблемы с обновлением плейлиста.
+      Playlist {playlistName} has been deleted.: Плейлист {playlistName} удалён.
+      This video cannot be moved up.: Это видео нельзя передвинуть вверх.
+      This video cannot be moved down.: Это видео нельзя передвинуть вниз.
+      Video has been removed: Видео было удалено
+      Reverted to use {oldPlaylistName} for quick bookmark: Плейлист {oldPlaylistName} снова используется для закладок
+      This playlist is now used for quick bookmark: Этот плейлист теперь используется для быстрого создания закладок
+      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Этот плейлист теперь используется для закладок вместо {oldPlaylistName}. Нажмите здесь, чтобы отменить
+      This playlist is already being used for quick bookmark.: Этот плейлист уже используется для быстрого создания закладок.
+      This playlist has a video with a duration error: Этот плейлист содержит хотя-бы одно видео без указанной продолжительности, он будет отсортирован как если бы их продолжительность была равна нулю.
+      Video has been removed. Click here to undo.: Видео было удалено. Нажмите здесь, чтобы отменить просмотр.
+    Search for Videos: Поиск видео
+  AddVideoPrompt:
+    N playlists selected: '{playlistCount} выбрано'
+    Search in Playlists: Поиск в плейлистах
+    Save: Сохранить
+    Toast:
+      You haven't selected any playlist yet.: Вы не выбрали ни одного плейлиста.
+      "Video(s) added to {playlistCount} playlists": "Видео добавлено в 1 плейлист | Видео добавлено в {playlistCount} плейлиста(ов)"
+    Select a playlist to add your N videos to: Выберите плейлист для добавления видео | Выберите плейлист для добавления {videoCount} видео
+    Added {count} Times: Уже добавлено | Добавлено {count} раз
+    Allow Adding Duplicate Video(s): Разрешить добавление дубликатов видео
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'Будет добавлено {videoCount} из {totalVideoCount} видео'
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} видео уже добавлено'
+  CreatePlaylistPrompt:
+    Toast:
+      Playlist {playlistName} has been successfully created.: Плейлист {playlistName} успешно создан.
+      There is already a playlist with this name. Please pick a different name.: Уже есть плейлист с таким названием. Пожалуйста, выберите другое название.
+      There was an issue with creating the playlist.: Возникли проблемы с созданием плейлиста.
+    New Playlist Name: Новое название плейлиста
+    Create: Создать
+  Playlist Description: Описание плейлиста
+  Save Changes: Сохранить изменения
+  Edit Playlist Info: Изменить сведения о плейлисте
+  Remove Watched Videos: Удалить просмотренные видео
+  Cancel: Отмена
+  You have no playlists. Click on the create new playlist button to create a new one.: У вас нет плейлистов. Нажмите кнопку «Создать плейлист», чтобы добавить новый.
+  Create New Playlist: Создать новый плейлист
+  Add to Favorites: Добавить в {playlistName}
+  Remove from Favorites: Убрать из {playlistName}
+  Playlists with Matching Videos: Плейлисты с соответствующими видеороликами
+  Enable Quick Bookmark With This Playlist: Добавлять Закладки в этот плейлист
+  Quick Bookmark Enabled: Закладка включена
+  Cannot delete the quick bookmark target playlist.: Нельзя удалить плейлист, который используется для Закладок.
+  Remove Duplicate Videos: Удалить дубликаты видео
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Вы уверены, что хотите удалить 1 дублирующее видео из этого плейлиста? Это нельзя отменить. | Вы уверены, что хотите удалить {playlistItemCount} дубликатов видео из этого плейлиста? Это нельзя отменить.
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Вы уверены, что хотите удалить 1 просмотренное видео из этого плейлиста? Это нельзя отменить. | Вы уверены, что хотите удалить {playlistItemCount} просмотренных видео из этого плейлиста? Это нельзя отменить.
+  Export Playlist: Экспортировать этот плейлист
+  The playlist has been successfully exported: Плейлист успешно экспортирован
+  TotalTimePlaylist: 'Общее время: {duration}'
+  Export list of URLs: Экспортировать список URL-адресов
+  This playlist is private or does not exist.: Этот плейлист является приватным или не существует.
+  Move Video to the Top: Переместить видео в начало
+  Move Video to the Bottom: Переместить видео в конец
+History:
+  # On History Page
+  History: 'История'
+  Watch History: 'Посмотреть историю'
+  Your history list is currently empty.: 'История просмотров в настоящее время пуста.'
+  Search bar placeholder: Поиск в Истории
+  Empty Search Message: В истории нет видео, соответствующих критериям поиска
+  Case Sensitive Search: Поиск с учетом регистра
+  DateNewestHistory: Дата просмотра (Сначала новые)
+  DateOldestHistory: Дата просмотра (Сначала старые)
+Settings:
+  # On Settings Page
+  Settings: 'Настройки'
+  General Settings:
+    General Settings: 'Общие'
+    Fallback to Non-Preferred Backend on Failure: 'Откатить к непредпочтительному движку при сбое'
+    Enable Search Suggestions: 'Включить поисковые предложения'
+    Default Landing Page: 'Страница по умолчанию'
+    Locale Preference: 'Язык приложения'
+    Preferred API Backend:
+      Preferred API Backend: 'Предпочитаемый движок API'
+      Local API: 'Локальный API'
+      Invidious API: 'Клиент Invidious API'
+    Video View Type:
+      Video View Type: 'Способ отображения видео'
+      Grid: 'Сеткой'
+      List: 'Списком'
+    Thumbnail Preference:
+      Thumbnail Preference: 'Выбор миниатюры'
+      Default: 'По умолчанию'
+      Beginning: 'Начало'
+      Middle: 'Середина'
+      End: 'Конец'
+      Blur: Размыть
+      Hidden: Скрыть
+    Region for Trending: 'Регион для В тренде'
+        #! List countries
+    Check for Updates: Проверять наличие новых версий
+    View all Invidious instance information: Просмотреть все инстанции Invidious
+    System Default: Системные настройки по умолчанию
+    Clear Default Instance: Очистить инстанцию по умолчанию
+    Set Current Instance as Default: Установить текущую инстанцию по умолчанию
+    Current instance will be randomized on startup: Текущая инстанция при запуске будет выбрана случайно
+    No default instance has been set: Не установлена инстанция по умолчанию
+    The currently set default instance is {instance}: 'Текущая установленная инстанция по умолчанию: {instance}'
+    Current Invidious Instance: Текущая инстанция Invidious
+    External Link Handling:
+      No Action: Ничего не делать
+      Ask Before Opening Link: Спрашивать перед переходом по ссылке
+      Open Link: Переходить по ссылке
+      External Link Handling: Обращение со сторонними ссылками
+    Auto Load Next Page:
+      Label: Авто-загрузка следующей страницы
+      Tooltip: Автоматическая загрузка дополнительных страниц и комментариев.
+    Open Deep Links In New Window: Открыть URL-адреса, переданные в OpenTubeX, в новом окне
+    Minimize to system tray: Сворачивать в область уведомлений
+  Theme Settings:
+    Theme Settings: 'Внешний вид'
+    Match Top Bar with Main Color: 'Использовать основной цвет к верхней панели'
+    Base Theme:
+      Base Theme: 'Основная тема'
+      Black: 'Чёрная'
+      Dark: 'Тёмная'
+      Light: 'Светлая'
+      Dracula: 'Дракула'
+      System Default: Системная
+      Catppuccin Mocha: Катпучино Мока
+      Pastel Pink: Пастельно-розовый
+      Hot Pink: Ярко-розовый
+      Nordic: Северный
+      Solarized Dark: Solarized Тёмный
+      Solarized Light: Solarized Светлый
+      Gruvbox Dark: Gruvbox Темный
+      Gruvbox Light: Gruvbox Светлый
+      Catppuccin Frappe: Катпучино Фраппе
+      Everforest Dark Hard: Everforest Тёмный Глубокий
+      Everforest Dark Medium: Everforest Тёмный Средний
+      Everforest Dark Low: Everforest Тёмный Лёгкий
+      Everforest Light Hard: Everforest Светлый Глубокий
+      Everforest Light Medium: Everforest Светлый Средний
+      Everforest Light Low: Everforest Светлый Лёгкий
+      Catppuccin Latte: Catppuccin Latte
+    Main Color Theme:
+      Main Color Theme: 'Основной цвет темы'
+      Red: 'Красный'
+      Pink: 'Розовый'
+      Purple: 'Фиолетовый'
+      Deep Purple: 'Тёмно-фиолетовый'
+      Indigo: 'Индиго'
+      Blue: 'Синий'
+      Light Blue: 'Голубой'
+      Cyan: 'Бирюзовый'
+      Teal: 'Бирюзово-зелёный'
+      Green: 'Зелёный'
+      Light Green: 'Салатовый'
+      Lime: 'Лайм'
+      Yellow: 'Жёлтый'
+      Amber: 'Янтарный'
+      Orange: 'Оранжевый'
+      Deep Orange: 'Тёмно-оранжевый'
+      Dracula Cyan: 'Бирюзовый - Dracula'
+      Dracula Green: 'Зелёный - Dracula'
+      Dracula Orange: 'Оранжевый - Dracula'
+      Dracula Pink: 'Розовый - Dracula'
+      Dracula Purple: 'Фиолетовый - Dracula'
+      Dracula Red: 'Красный - Dracula'
+      Dracula Yellow: 'Жёлтый - Dracula'
+      Catppuccin Mocha Green: Зелёный - Catppuccin Mocha
+      Catppuccin Mocha Teal: Тёмно-бирюзовый - Catppuccin Mocha
+      Catppuccin Mocha Rosewater: Розовая вода - Catppuccin Mocha
+      Catppuccin Mocha Flamingo: Фламинго - Catppuccin Mocha
+      Catppuccin Mocha Pink: Розовый - Catppuccin Mocha
+      Catppuccin Mocha Mauve: Сиреневый - Catppuccin Mocha
+      Catppuccin Mocha Red: Красный - Catppuccin Mocha
+      Catppuccin Mocha Maroon: Бордовый - Catppuccin Mocha
+      Catppuccin Mocha Peach: Персиковый - Catppuccin Mocha
+      Catppuccin Mocha Yellow: Жёлтый - Catppuccin Mocha
+      Catppuccin Mocha Sky: Светло-голубой - Catppuccin Mocha
+      Catppuccin Mocha Sapphire: Сапфировый - Catppuccin Mocha
+      Catppuccin Mocha Blue: Синий - Catppuccin Mocha
+      Catppuccin Mocha Lavender: Лавандовый - Catppuccin Mocha
+      Solarized Yellow: Жёлтый - Solarized
+      Solarized Orange: Оранжевый - Solarized
+      Solarized Red: Красный - Solarized
+      Solarized Magenta: Пурпурный - Solarized
+      Solarized Blue: Синий - Solarized
+      Solarized Cyan: Бирюзовый - Solarized
+      Solarized Violet: Фиолетовый - Solarized
+      Solarized Green: Зелёный - Solarized
+      Gruvbox Dark Green: Зелёный - Gruvbox Dark
+      Gruvbox Dark Blue: Синий - Gruvbox Dark
+      Gruvbox Dark Purple: Фиолетовый - Gruvbox Dark
+      Gruvbox Dark Aqua: Аква - Gruvbox Dark
+      Gruvbox Light Red: Красный - Gruvbox Light
+      Gruvbox Light Blue: Синий - Gruvbox Light
+      Gruvbox Light Purple: Фиолетовый - Gruvbox Light
+      Gruvbox Light Orange: Оранжевый - Gruvbox Light
+      Gruvbox Dark Yellow: Жёлтый - Gruvbox Dark
+      Gruvbox Dark Orange: Оранжевый - Gruvbox Dark
+      Catppuccin Frappe Sky: Светло-голубой - Catppuccin Frappe
+      Catppuccin Frappe Teal: Тёмно-бирюзовый - Catppuccin Frappe
+      Catppuccin Frappe Yellow: Жёлтый - Catppuccin Frappe
+      Catppuccin Frappe Green: Зелёный - Catppuccin Frappe
+      Catppuccin Frappe Rosewater: Розовая Вода - Catppuccin Frappe
+      Catppuccin Frappe Flamingo: Фламинго - Catppuccin Frappe
+      Catppuccin Frappe Pink: Розовый - Catppuccin Frappe
+      Catppuccin Frappe Mauve: Сиреневый - Catppuccin Frappe
+      Catppuccin Frappe Red: Красный - Catppuccin Frappe
+      Catppuccin Frappe Maroon: Бордовый - Catppuccin Frappe
+      Catppuccin Frappe Peach: Персиковый - Catppuccin Frappe
+      Catppuccin Frappe Sapphire: Сапфировый - Catppuccin Frappe
+      Catppuccin Frappe Blue: Синий - Catppuccin Frappe
+      Catppuccin Frappe Lavender: Лавандовый - Catppuccin Frappe
+      Everforest Dark Aqua: Аква - Everforest Dark
+      Everforest Dark Green: Зелёный - Everforest Dark
+      Everforest Dark Red: Красный - Everforest Dark
+      Everforest Dark Orange: Оранжевый - Everforest Dark
+      Everforest Dark Yellow: Жёлтый - Everforest Dark
+      Everforest Dark Blue: Синий - Everforest Dark
+      Everforest Dark Purple: Фиолетовый - Everforest Dark
+      Everforest Light Red: Красный - Everforest Light
+      Everforest Light Orange: Оранжевый - Everforest Light
+      Everforest Light Yellow: Жёлтый - Everforest Light
+      Everforest Light Green: Зелёный - Everforest Light
+      Everforest Light Aqua: Аква - Everforest Light
+      Everforest Light Blue: Синий - Everforest Light
+      Everforest Light Purple: Фиолетовый - Everforest Light
+      Catppuccin Latte Mauve: Catppuccin Latte Mauve
+      Catppuccin Latte Red: Catppuccin Latte Red
+    Secondary Color Theme: 'Дополнительный цвет темы'
+        #* Main Color Theme
+    UI Scale: Масштаб интерфейса
+    Expand Side Bar by Default: Расширить боковую панель
+    Disable Smooth Scrolling: Отключить плавную прокрутку
+    Hide Side Bar Labels: Скрыть надписи боковой панели
+    Hide OpenTubeX Header Logo: Скрыть значок OpenTubeX
+  Player Settings:
+    Player Settings: 'Проигрыватель'
+    Play Next Video: 'Автоматическое воспроизведение рекомендуемых видеороликов'
+    Turn on Subtitles by Default: 'Субтитры по умолчанию включены'
+    Autoplay Videos: 'Автовоспроизведение видео'
+    Proxy Videos Through Invidious: 'Смотреть видео через прокси Invidious'
+    Autoplay Playlists: 'Автовоспроизведение видео из плейлиста'
+    Enable Theatre Mode by Default: 'Включать режим широкого экрана'
+    Default Volume: 'Громкость по умолчанию'
+    Default Playback Rate: 'Скорость воспроизведения по умолчанию'
+    Default Media Format:
+      Dash Formats: 'DASH форматы'
+      Legacy Formats: 'Устаревшие форматы'
+      Audio Formats: 'Звуковые форматы'
+      Default Media Format: Формат медиа по умолчанию
+    Default Quality:
+      Default Quality: 'Качество по умолчанию'
+      Auto: 'Авто'
+      144p: '144p'
+      240p: '240p'
+      360p: '360p'
+      480p: '480p'
+      720p: '720p'
+      1080p: '1080p'
+      1440p: '1440p'
+      4k: '4k'
+      8k: '8k'
+    Scroll Volume Over Video Player: Прокрутка громкости поверх видеопроигрывателя
+    Next Video Interval: Таймер обратного отсчета для автопроигрывания
+    Display Play Button In Video Player: Отображать кнопку воспроизведения в видеопроигрывателе
+    Fast-Forward / Rewind Interval: Шаг перемотки вперёд/назад
+    Scroll Playback Rate Over Video Player: Прокрутка скорости воспроизведения поверх видеопроигрывателя
+    Max Video Playback Rate: Предельная скорость воспроизведения
+    Video Playback Rate Interval: Интервал скорости воспроизведения видео
+    Screenshot:
+      Modes:
+        Ask Path: Спрашивать папку для сохранения
+        Save To Folder: Сохранить в папку
+        Clipboard: Скопировать в буфер обмена
+      Error:
+        Forbidden Characters: Запрещенные символы
+        Empty File Name: Пустое имя файла
+      Format Label: Формат скриншотов
+      Folder Label: Папка для скриншотов
+      Folder Button: Выбрать папку
+      Enable: Включить скриншоты
+      Quality Label: Качество скриншотов
+      File Name Label: Шаблон имени файла
+      File Name Tooltip: Вы можете использовать эти переменные. %Y Год 4 цифры. %M Месяц 2 цифры. %D День 2 цифры. %H Час 2 цифры. %N Минуты 2 цифры. %S Секунды 2 цифры. %T Миллисекунды 3 цифры. %s Секунды видео. %t Миллисекунды видео 3 цифры. %i Идентификатор видео.
+      Mode: Режим скриншотов
+    Enter Fullscreen on Display Rotate: Входить в полноэкранный режим при повороте дисплея
+    Skip by Scrolling Over Video Player: Пропустить, прокручивая видеопроигрыватель
+    Autoplay Interruption Timer: Таймер прерывания автопроигрывания
+    Default Viewing Mode:
+      Theater: Широкий экран
+      Default Viewing Mode: Режим просмотра по умолчанию
+      Full Screen: На весь экран
+      Picture in Picture: Картинка в картинке
+      External Player: Внешний проигрыватель ({externalPlayerName})
+      Full Window (Always On): Полное окно (всегда включено)
+      Full Screen (Always On): Полноэкранный режим (всегда включён)
+      Tooltip: Большинство режимов просмотра по умолчанию применяются только в начале каждого сеанса просмотра. Изменения, внесённые во время сеанса, действуют до его окончания. Постоянно включённые режимы просмотра применяются при каждом переключении на новое видео, независимо от любых изменений режима просмотра, сделанных при просмотре предыдущего видео.
+  Subscription Settings:
+    Subscription Settings: 'Подписки'
+    Fetch Feeds from RSS: Загружать Ленты из RSS
+    Confirm Before Unsubscribing: Запрашивать подтверждение перед отпиской
+
+    'Limit the number of videos displayed for each channel': Ограничить количество видео, отображаемых на каждом канале
+    To: В
+  Privacy Settings:
+    Watch history has been cleared: История просмотра очищена
+    Are you sure you want to remove your entire watch history?: Вы уверены, что хотите удалить всю историю просмотра?
+    Remove Watch History: Удалить историю просмотра
+    Search cache has been cleared: Поисковой кэш был очищен
+    Are you sure you want to clear out your search cache?: Выполнить очистку кэша поиска?
+    Clear Search Cache: Очистить кэш поиска
+    Save Watched Progress: Сохранять Прогресс Просмотра
+    Remember History: Сохранять Историю Просмотра
+    Privacy Settings: Конфиденциальность
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Вы уверены, что хотите удалить все подписки и профили? Это действие нельзя отменить.
+    Remove All Subscriptions / Profiles: Удалить все подписки/профили
+    Save Watched Videos With Last Viewed Playlist: Сохранять просмотренные видео в плейлист Недавно просмотренные
+    Are you sure you want to remove all your playlists?: Вы действительно хотите удалить все свои плейлисты?
+    All playlists have been removed: Все плейлисты были удалены
+    Remove All Playlists: Удалить все плейлисты
+    Clear Search History and Cache: Очистить историю поиска и кэш
+    Are you sure you want to clear out your search history and cache?: Вы уверены, что хотите очистить историю поиска и кэш?
+    Search history and cache have been cleared: История поиска и кэш были очищены
+    Remember Search History: Сохранять Историю Поиска
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Автоматически
+        Semi-auto: Полуавтоматически
+        Never: Никогда
+      Tooltip: Автоматически = Сохранение при каждом выходе со страницы с видео, когда видео закончилось и произошла ошибка (например, скорость просмотра ограничена, а сеанс просмотра истек). Полуавтоматически = Поддерживает автоматическое сохранение, за исключением выхода со страницы с видео, и может сохранять прогресс вручную с помощью кнопки "Сохранить просмотренный прогресс", расположенной под видеоплеером.
+  Data Settings:
+    How do I import my subscriptions?: Как импортировать подписки?
+    Unknown data key: Неизвестный ключ данных
+    Unable to write file: Невозможно записать файл
+    Unable to read file: Невозможно прочитать файл
+    All watched history has been successfully exported: Вся история просмотров успешно экспортирована
+    All watched history has been successfully imported: Вся история просмотров успешно импортирована
+    History object has insufficient data, skipping item: Объект истории имеет недостаточно данных, пропуск элемента
+    Subscriptions have been successfully exported: Подписки успешно экспортированы
+    Invalid history file: Неверный файл истории
+    Invalid subscriptions file: Неверный файл подписок
+    All subscriptions have been successfully imported: Все подписки успешно импортированы
+    All subscriptions and profiles have been successfully imported: Все подписки и профили успешно импортированы
+    Profile object has insufficient data, skipping item: Объект профиля имеет недостаточно данных, пропуск элемента
+    Export History: Экспортировать историю
+    Import History: Импортировать историю
+    Export NewPipe: Экспортировать NewPipe
+    Export YouTube: Экспортировать YouTube
+    Export OpenTubeX: Экспортировать OpenTubeX
+    Export Subscriptions: Экспортировать подписки
+    Import Subscriptions: Импортировать подписки
+    Select Export Type: Выбрать тип экспорта
+    Data Settings: Данные
+    Manage Subscriptions: Управление подписками
+    Import Playlists: Импортировать плейлисты
+    All playlists has been successfully exported: Все плейлисты успешно экспортированы
+    Export Playlists: Экспортировать плейлисты
+    Playlist insufficient data: Недостаточно данных для плейлиста «{playlist}», пропуск элемента
+    Playlist File: Файл плейлистов
+    Subscription File: Файл подписок
+    History File: Файл истории
+    Export Playlists For Older OpenTubeX Versions:
+      Label: Экспортировать подборки для старых выпусков OpenTubeX
+      Tooltip: "Эта настройка экспортирует видео из всех плейлистов в один с названием «Избранное».\nКак экспортировать и импортировать видео в плейлистах для старых версий OpenTubeX:\n1. Экспортируй свои плейлисты с этой включённой настройкой.\n 2. Удали все свои существующие плейлисты, используя настройку удаления всех плейлистов под разделом Настройки Конфиденциальности.\n3. Запусти старую версию OpenTubeX и импортируй экспортированные ранее плейлисты."
+    Search history file: Файл истории поиска
+    Search history: История поиска
+    Import search history: Импортировать историю поиска
+    Export search history: Экспортировать историю поиска
+    All search history has been successfully imported: Вся история поиска успешно импортирована
+    All search history has been successfully exported: Вся история поиска успешно экспортирована
+    Settings File: Файл настроек
+    Import Settings: Импортировать настройки
+    Export Settings: Экспортировать настройки
+    Settings Tooltip: Настройки, зависящие от ОС или пользователя, а также экспериментальные, нельзя экспортировать или импортировать (например, прокси, внешний проигрыватель, папка скриншотов...).
+    All settings have been successfully imported: Все настройки успешно импортированы
+    All settings have been successfully exported: Все настройки успешно экспортированы
+    Setting object has insufficient data, skipping item: В объекте настройки недостаточно данных, элемент пропускается
+    Unknown setting key: 'Неизвестный ключ настройки: {key}'
+    Non-transferable setting key: 'Непередаваемый ключ настройки: {key}'
+  Distraction Free Settings:
+    Hide Live Chat: Скрыть чат прямой трансляции
+    Hide Popular Videos: Скрыть популярные видео
+    Hide Trending Videos: Скрыть Видео в Тренде
+    Hide Recommended Videos: Скрыть Рекомендуемые Видео
+    Distraction Free Settings: Ничего Лишнего
+    Hide Comment Likes: Скрыть Лайки Комментариев
+    Hide Channel Subscribers: Скрыть Количество Подписчиков
+    Hide Video Likes And Dislikes: Скрыть Лайки и Дизлайки
+    Hide Video Views: Скрыть Количество Просмотров
+    Hide Active Subscriptions: Скрыть действующие подписки
+    Hide Playlists: Скрыть плейлисты
+    Hide Live Streams: Скрыть прямые трансляции
+    Hide Sharing Actions: Скрыть действия Поделиться
+    Hide Videos on Watch: 'Скрывать видео после просмотра'
+    Hide Comments: Скрыть комментарии
+    Hide Video Description: Скрыть описание видео
+    Hide Chapters: Скрыть разделы
+    Hide Upcoming Premieres: Скрыть предстоящие премьеры
+    Hide Channels Placeholder: ID канала
+    Hide Channels: Скрыть видео с каналов
+    Display Titles Without Excessive Capitalisation: Отображать заголовки без сплошных заглавных букв и знаков препинания
+    Hide Featured Channels: Скрыть избранные каналы
+    Hide Channel Playlists: Скрыть вкладку "Плейлисты" канала
+    Hide Channel Shorts: Скрыть вкладку "Шортс" канала
+    Sections:
+      Side Bar: Боковая Панель
+      Channel Page: Страница Канала
+      Watch Page: Страница Просмотра
+      General: Основные
+      Subscriptions Page: Страница Подписок
+    Hide Channel Releases: Скрыть вкладку "Релизы" канала
+    Hide Subscriptions Videos: Скрыть видео из подписок
+    Hide Subscriptions Live: Скрыть трансляции из подписок
+    Hide Channel Podcasts: Скрыть вкладку "Подкасты" канала
+    Hide Subscriptions Shorts: Скрыть шортсы из подписок
+    Hide Profile Pictures in Comments: Скрыть изображения профилей в комментариях
+    Hide Channels Invalid: Указанный ID канала недействителен
+    Hide Channels Disabled Message: Некоторые каналы были заблокированы по ID и не были обработаны. Функция заблокирована, пока эти идентификаторы обновляются
+    Hide Channels Already Exists: ID канала уже существует
+    Hide Channels API Error: Ошибка при получении пользователя с предоставленным ID. Пожалуйста, проверьте еще раз, правильно ли указан ID.
+    Hide Videos, Playlists and Channels Containing Text: Скрыть видео и плейлисты, содержащие текст
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Слово, часть слова, или выражение
+    Hide Channel Home: Скрыть вкладку "Главная" канала
+    Show Added Items: Показать добавленные элементы
+    Hide Channel Courses: Скрыть вкладку «Курсы» канала
+    Hide Channel Posts: Скрыть вкладку "Записи" канала
+    Hide Subscriptions Posts: Скрывать записи в подписках
+    Add: Добавить
+    Remove: Удалить
+  The app needs to restart for changes to take effect. Restart and apply change?: Чтобы изменения вступили в силу, необходимо перезапустить приложение. Перезапустить и применить изменения?
+  Proxy Settings:
+    Error getting network information. Is your proxy configured properly?: Ошибка при получении информации о сети. Правильно ли настроен ваш прокси-сервер?
+    Your Info: Ваша информация
+    Clicking on Test Proxy will send a request to: Нажмите «Протестировать прокси», чтобы отправить запрос на
+    Test Proxy: Тест прокси
+    Proxy Port Number: Порт прокси-сервера
+    Proxy Host: Адрес прокси-сервера
+    Proxy Protocol: Протокол прокси
+    City: Город
+    Region: Регион
+    Country: Страна
+    Ip: Ip
+    Enable Tor / Proxy: Включить Tor/Прокси
+    Proxy Settings: Прокси
+    Proxy Warning: OpenTubeX не имеет встроенного прокси, но может подключаться к внешнему прокси, например, к запущенному на вашей машине Tor или к внешнему прокси, например, SOCKS5, предоставляемому некоторыми VPN. Если он включен, убедитесь, что Ваш прокси/Tor настроен правильно, иначе OpenTubeX не сможет получить данные.
+    Proxy Username: Имя пользователя прокси
+    Proxy Password: Пароль прокси
+  SponsorBlock Settings:
+    Notify when sponsor segment is skipped: Показывать уведомление после пропуска сегмента
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Адрес SponsorBlock API (По умолчанию https://sponsor.ajay.app)
+    Enable SponsorBlock: Включить SponsorBlock
+    SponsorBlock Settings: SponsorBlock
+    Skip Options:
+      Skip Option: Опция пропуска
+      Prompt To Skip: Предлагать пропустить
+      Auto Skip: Автопропуск
+      Show In Seek Bar: Показать сегмент
+      Do Nothing: Ничего не делать
+    Category Color: Цвет категории
+    UseDeArrowTitles: Использовать заголовки видео DeArrow
+    UseDeArrowThumbnails: Использовать миниатюры видео DeArrow
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL-адрес DeArrow API для генерации миниатюр (по умолчанию https://dearrow-thumb.ajay.app)
+    Excluded Channels:
+      Disabled Message: Некоторые каналы были исключены по ID и не были обработаны. Функция заблокирована, пока эти ID обновляются
+      Excluded Channels: Исключённые каналы
+      Tooltip: Введите ID канала, чтобы отключить SponsorBlock. Спонсорские сегменты в видео с этого канала не будут пропускаться. Введённый ID канала должен полностью совпадать и учитывать регистр.
+  External Player Settings:
+    Custom External Player Arguments: Аргументы внешнего проигрывателя
+    Custom External Player Executable: Исполняемый файл внешнего проигрывателя
+    Ignore Unsupported Action Warnings: Пропускать предупреждения о неподдерживаемых действиях
+    External Player: Внешний проигрыватель
+    External Player Settings: Внешний проигрыватель
+    Players:
+      None:
+        Name: Нет
+    Ignore Default Arguments: Не учитывать аргументы по умолчанию
+  Parental Control Settings:
+    Show Family Friendly Only: Показывать только семейный контент
+    Parental Control Settings: Родительский Контроль
+    Hide Unsubscribe Button: Скрыть кнопку отписки
+    Hide Search Bar: Скрыть строку поиска
+    Hide Uploader on Watch page: Скрыть канал на странице просмотра
+    Disable Channel Links: Отключить ссылки на каналы
+  Experimental Settings:
+    Experimental Settings: Эксперименты
+    Replace HTTP Cache: Заменить HTTP-кэш
+    Warning: Экспериментальные настройки. При их включении возможны ошибки. Настоятельно рекомендуется делать резервные копии. Используйте на свой страх и риск!
+    Disable Hardware Acceleration: Отключить аппаратное ускорение
+  Password Dialog:
+    Password: Пароль
+    Enter Password To Unlock: Введите пароль для разблокировки настроек
+  Password Settings:
+    Password Settings: Пароль
+    Set Password To Prevent Access: Установите пароль для предотвращения доступа к настройкам
+    Set Password: Установить пароль
+    Remove Password: Удалить пароль
+  Sort Settings Sections (A-Z): Сортировка разделов настроек (A-Z)
+  Return to Settings Menu: Вернуться в Настройки
+  SABR:
+    Label: Включить SABR как движок DASH
+    Tooltip: SABR станет единственным движком DASH в будущих версиях и не сможет быть отключён. Этот переключатель предусмотрен на случай, если ранняя реализация будет содержать неустранимые ошибки.
+About:
+  #On About page
+  About: 'О приложении'
+  #& About
+#On Channel Page
+  Donate: Пожертвовать
+  these people and projects: этим людям и проектам
+  Credits: Участники
+  Translate: Перевод
+  room rules: правила комнаты
+  Chat on Matrix: Чат на Matrix
+  Mastodon: Mastodon
+  Website: Сайт
+  Report a problem: Сообщить о проблеме
+  FAQ: ЧАВО
+  OpenTubeX Wiki: Вики OpenTubeX
+  Help: Помощь
+  GitHub releases: Релизы на GitHub
+  Downloads / Changelog: Скачать / Список изменений
+  Source code: Исходный код
+  Beta: Бета
+  Please check for duplicates before posting: Перед публикацией проблемы, проверьте нет ли дубликатов
+  GitHub issues: Проблемы на GitHub
+  Discussions: Обсуждения
+  AGPLv3: Лицензия AGPLv3
+  Licensed under the {licenseLink}: Лицензируется на условиях {licenseLink}
+  Please read the {roomRulesLink}: Пожалуйста, прочтите {roomRulesLink}
+  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX стал возможен благодаря {creditsPageLink}
+Channel:
+  Subscribe: 'Подписаться'
+  Unsubscribe: 'Отписаться'
+  Search Channel: 'Поиск на канале'
+  Your search results have returned 0 results: 'По вашему запросу ничего не найдено'
+  Videos:
+    Videos: 'Видео'
+    Sort Types:
+      Newest: 'Новым'
+      Oldest: 'Старым'
+      Most Popular: 'Самым популярным'
+    This channel does not currently have any videos: 'На этом канале в настоящее время нет видео'
+    This channel has videos but none could be displayed, try fetching more: У этого канала есть видео, но ни одно не удалось отобразить, попробуйте загрузить больше
+  Playlists:
+    Playlists: 'Плейлисты'
+    This channel does not currently have any playlists: 'На этом канале в настоящее время нет плейлистов'
+    Sort Types:
+      Last Video Added: 'Последнему добавленному видео'
+      Newest: 'Новым'
+      Oldest: 'Старым'
+  About:
+    About: 'О канале'
+    Channel Description: 'Описание канала'
+    Featured Channels: 'Избранные каналы'
+    Tags:
+      Tags: Метки
+      Search for: Поиск по «{tag}»
+    Details: Подробности
+    Joined: Дата присоединения
+    Location: Расположение
+  Added channel to your subscriptions: Канал добавлен в ваши подписки
+  Removed subscription from {count} other channel(s): Подписка удалена с {count} другого(их) канала(ов)
+  Channel has been removed from your subscriptions: Канал был удалён из подписок
+  This channel does not exist: Этого канала не существует
+  This channel does not allow searching: Этот канал не позволяет выполнять поиск
+  Channel Tabs: Вкладки каналов
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Этот канал ограничен по возрасту и в настоящее время не может быть просмотрен во OpenTubeX.
+  Posts:
+    This channel currently does not have any posts: На этом канале в настоящее время нет никаких записей
+    votes: 'Голосов: {votes}'
+    Hide Answers: Скрыть ответы
+    Reveal Answers: Раскрыть ответы
+    Video hidden by OpenTubeX: Видео скрыто OpenTubeX'ом
+    Viewing Posts Only Supported By Invidious: Просмотр постов поддерживается только в Invidious. Перейдите на вкладку "Сообщество" канала, чтобы просматривать контент там без Invidious.
+    View Full Post: Просмотреть полный пост
+  Live:
+    Live: Трансляции
+    This channel does not currently have any live streams: На этом канале в настоящее время нет прямых трансляций
+  Shorts:
+    This channel does not currently have any shorts: На этом канале пока что нет шортс
+  Podcasts:
+    Podcasts: Подкасты
+    This channel does not currently have any podcasts: На этом канале пока нет подкастов
+  Releases:
+    Releases: Релизы
+    This channel does not currently have any releases: На этом канале пока нет ни одного музыкального релиза
+  Home:
+    Home: Главная
+    View Playlist: Просмотреть плейлист
+  Courses:
+    Courses: Курсы
+    This channel does not currently have any courses: На этом канале в настоящее время нет курсов
+  View All: Показать все
+Video:
+  Mark As Watched: 'Отметить как просмотренное'
+  Remove From History: 'Удалить из истории'
+  Video has been marked as watched: 'Видео было отмечено как просмотренное'
+  Video has been removed from your history: 'Видео было удалено из истории просмотров'
+  Open in YouTube: 'Открыть в YouTube'
+  Copy YouTube Link: 'Скопировать ссылку YouTube'
+  Open YouTube Embedded Player: 'Открыть встроенный проигрыватель YouTube'
+  Copy YouTube Embedded Player Link: 'Скопировать ссылку на встроенный проигрыватель YouTube'
+  Open in Invidious: 'Открыть в Invidious'
+  Copy Invidious Link: 'Скопировать ссылку Invidious'
+  Views: 'Просмотров'
+  Watched: 'Просмотрено'
+  # As in a Live Video
+  Live: 'Трансляция'
+  Live Now: 'Трансляция'
+  Live Chat: 'Чат трансляции'
+  Enable Live Chat: 'Включить чат трансляции'
+  Live Chat is currently not supported in this build.: 'В настоящее время чат трансляции в этой версии не поддерживается.'
+  Live chat is enabled. Chat messages will appear here once sent.: 'Чат трансляции включён. Сообщения чата будут отображаться здесь после отправки.'
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Чат трансляции в настоящее время не поддерживается Invidious API. Требуется прямое подключение к YouTube.'
+  Published:
+    In less than a minute: Меньше чем через минуту
+  Published on: 'Размещено'
+#& Videos
+  Autoplay: Автовоспроизведение
+  Previous: Назад
+  Next: Следующее
+  Reverse Playlist: Обратный порядок плейлиста
+  Shuffle Playlist: Перемешать плейлист
+  Loop Playlist: Повторять плейлист
+  Starting soon, please refresh the page to check again: Скоро начнется, обновите страницу, чтобы проверить ещё раз
+  Copy Invidious Channel Link: Скопировать ссылку на канал Invidious
+  Open Channel in Invidious: Открыть канал в Invidious
+  Copy YouTube Channel Link: Скопировать ссылку на канал YouTube
+  Open Channel in YouTube: Открыть канал в YouTube
+  Streamed on: Транслировано
+  Started streaming on: Трансляция начата на
+  Video has been removed from your saved list: Видео было удалено из списка сохранённых
+  Video has been saved: Видео было добавлено в сохранённые
+  Save Video: Добавить видео в сохранённые
+  Sponsor Block category:
+    music offtopic: 'Музыка: Сегмент без музыки'
+    interaction: Напоминание о взаимодействии (подписка)
+    self-promotion: Безвозмездная или самореклама
+    outro: Конечная заставка/титры
+    intro: Пауза/интро
+    sponsor: Спонсор
+    recap: Предпросмотр/краткое содержание
+    filler: Отвлечённые темы/шутки
+    hook: Завязка/приветствие
+    highlight: Важное
+    exclusive access: Эксклюзивный доступ
+  Sponsor Block category short:
+    intro: Заставка
+    interaction: Напоминание о взаимодействии
+    music offtopic: Без музыки
+    filler: Отвлечённые темы
+  External Player:
+    Unsupported Actions:
+      looping playlists: повторение плейлистов
+      shuffling playlists: перемешивание плейлистов
+      reversing playlists: реверсирование плейлистов
+      opening specific video in a playlist (falling back to opening the video): открытие определённого видео в плейлисте (возврат к открытию видео)
+      opening playlists: открытие плейлистов
+      setting a playback rate: настройка скорости воспроизведения
+      starting video at offset: начинать видео со смещением
+    UnsupportedActionTemplate: '{externalPlayer} не поддерживает: {action}'
+    OpeningTemplate: Открытие {videoOrPlaylist} в {externalPlayer}...
+    playlist: плейлист
+    video: видео
+    OpenInTemplate: Открыть в {externalPlayer}
+  Premieres: Премьеры
+  Show Super Chat Comment: Показать комментарий «Супер Чата»
+  Scroll to Bottom: Прокрутить вниз
+  Upcoming: Предстоящее
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Чат прямой трансляции недоступен. Возможно, он был отключён владельцем канала.
+  Hide Channel: Скрыть канал
+  Unhide Channel: Показать канал
+  More Options: Больше настроек
+  Player:
+    TranslatedCaptionTemplate: '{language} (переведено с "{originalLanguage}")'
+    Stats:
+      CodecsVideoAudioNoItags: 'Кодеки: {videoCodec} / {audioCodec}'
+      CodecAudio: 'Кодек: {audioCodec} ({audioItag})'
+      Stats: Статистики
+      Video ID: 'ID Видео: {videoId}'
+      Media Formats: 'Медиа Форматы: {formats}'
+      Buffered: 'Буферизовано: {bufferedPercentage}%'
+      Dropped Frames / Total Frames: 'Пропущенные кадры: {droppedFrames} / Всего кадров: {totalFrames}'
+      CodecsVideoAudio: 'Кодеки: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      Resolution: 'Разрешение: {width}x{height}{''@''}{frameRate}'
+      Player Dimensions: 'Разрешение проигрывателя: {width}x{height}'
+      Bitrate: 'Битрейт: {bitrate} кбит/с'
+      Volume: 'Громкость: {volumePercentage}%'
+      Bandwidth: 'Пропускная способность: {bandwidth} кбит/с'
+    You appear to be offline: Похоже, вы Оффлайн.
+    Skipped segment: 'Пропущено: {segmentCategory}'
+    Playback will resume automatically when your connection comes back: Воспроизведение будет возобновлено автоматически, когда соединение будет восстановлено.
+    Audio Tracks: Аудиодорожки
+    Theatre Mode: Широкий экран
+    Exit Theatre Mode: Выйти из широкого экрана
+    Full Window: Полноэкранный Режим
+    Exit Full Window: Выйти из Полноэкранного Режима
+    Take Screenshot: Сделать Снимок Экрана
+    Show Stats: Показать Статистику
+    Hide Stats: Скрыть Статистику
+    Autoplay is on: Автопроигрывание включено
+    Autoplay is off: Автопроигрывание выключено
+  IP block: YouTube заблокировал ваш IP-адрес для просмотра видео. Пожалуйста, попробуйте переключиться на другой VPN или прокси.
+  MembersOnly: Видео только для подписчиков нельзя смотреть на OpenTubeX, так как для них требуется вход в Google и платная подписка на автора канала.
+  Unlisted: Отсутствует в списках
+  AgeRestricted: Видео с возрастными ограничениями нельзя смотреть через OpenTubeX, так как для этого требуется вход в Google и использование подтвержденной учетной записи YouTube.
+  DeArrow:
+    Show Original Details: Показать изначальные сведения
+    Show Modified Details: Показать изменённые сведения
+#& Playlists
+  DRMProtected: Видео, защищенное DRM, не может быть воспроизведено в OpenTubeX, так как оно требует использования проприетарных компонентов с закрытым исходным кодом. Если вы хотите посмотреть это видео, пожалуйста, смотрите его на официальном сайте YouTube в веб-браузере с поддержкой DRM.
+  Save Watched Progress: Сохранение прогресса просмотренного видео
+  Watched Progress Saved: Прогресс просмотренного видео сохранён
+  Watch:
+    'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Оставшееся время preroll-рекламы: {remindingTimeSeconds} сек'
+    'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Оставшееся время задержки SABR: {remindingTimeSeconds} сек'
+  Popout Live Chat: Вынести чат в отдельное окно
+  Private: Приватные видео нельзя смотреть в OpenTubeX, так как они требуют входа в Google и владения видео.
+  Enable SponsorBlock on Channel: Включить SponsorBlock для канала
+  Disable SponsorBlock on Channel: Отключить SponsorBlock для канала
+  Collapse Playlist: Свернуть плейлист
+  Expand Playlist: Развернуть плейлист
+  AI: ИИ
+  'AI: Content was made with AI': 'ИИ: контент создан с помощью ИИ'
+  How this was made: Как это сделано
+  Station: Станция
+  Premiere: Премьера
+  Reload Page: Перезагрузить страницу
+  Playlist:
+    Unavailable videos are hidden: 1 недоступное видео скрыто | {count} недоступных видео скрыто | {count} недоступных видео скрыто
+Playlist:
+  #& About
+  View Full Playlist: 'Посмотреть весь плейлист'
+  Last Updated On: 'Последнее обновление'
+
+# On Video Watch Page
+#* Published
+#& Views
+  Playlist: Плейлист
+  Sort By:
+    AuthorAscending: Автор (А-Я)
+    AuthorDescending: Автор (Я-А)
+    DateAddedNewest: Дата добавления (Сначала новые)
+    DateAddedOldest: Дата добавления (Сначала старые)
+    VideoTitleAscending: Название (А-Я)
+    VideoTitleDescending: Название (Я-А)
+    Custom: Пользовательский
+    VideoDurationAscending: Продолжительность (Кратчайшие)
+    VideoDurationDescending: Продолжительность (Длиннейшие)
+    PublishedNewest: Дата публикации (Сначала новые)
+    PublishedOldest: Дата публикации (Сначала старые)
+  Unavailable videos are hidden: Недоступные видео скрыты
+Change Format:
+  Change Media Formats: 'Изменить форматы видео'
+  Use Dash Formats: 'Использовать форматы DASH'
+  Use Legacy Formats: 'Использовать устаревшие форматы'
+  Use Audio Formats: 'Использовать звуковые форматы'
+  Audio formats are not available for this video: Звуковые форматы недоступны для этого видео
+  Dash formats are not available for this video: Форматы DASH недоступны для этого видео
+  Legacy formats are not available for this video: Устаревшие форматы недоступны для этого видео
+Share:
+  Share Video: 'Поделиться видео'
+  Share Playlist: 'Поделиться плейлистом'
+  Copy Link: 'Скопировать ссылку'
+  Open Link: 'Открыть ссылку'
+  Copy Embed: 'Скопировать встраиваемые'
+  Open Embed: 'Открыть встраиваемые'
+  # On Click
+  Invidious URL copied to clipboard: 'Адрес Invidious скопирован в буфер обмена'
+  Invidious Embed URL copied to clipboard: 'Адрес Invidious Embed скопирован в буфер обмена'
+  YouTube URL copied to clipboard: 'Адрес YouTube скопирован в буфер обмена'
+  YouTube Embed URL copied to clipboard: 'Адрес YouTube Embed скопирован в буфер обмена'
+  Include Timestamp: Включить отметку времени
+  YouTube Channel URL copied to clipboard: Адрес канала YouTube скопирован в буфер обмена
+  Invidious Channel URL copied to clipboard: Адрес канала Invidious скопирован в буфер обмена
+  Share Channel: Поделиться каналом
+  Share Post: Поделиться записью
+Mini Player: 'Мини-проигрыватель'
+Comments:
+  Comments: 'Комментарии'
+  Click to View Comments: 'Нажмите, чтобы просмотреть комментарии'
+  Hide Comments: 'Скрыть комментарии'
+  # Context: View 10 Replies, View 1 Reply
+  There are no comments available for this video: 'К этому видео нет комментариев'
+  Load More Comments: 'Загрузить больше комментариев'
+  There are no more comments for this video: К этому видео больше нет комментариев
+  Newest first: Новым
+  Top comments: Лучшим комментариям
+  Show More Replies: Показать больше ответов
+  Pinned by: Закреплено
+  Member: Участник
+  View {replyCount} replies: Смотреть 1 ответ | Смотреть {replyCount} ответа(ов)
+  Hearted: С сердечком
+  Subscribed: Подписан(а)
+  There are no comments available for this post: Для этой записи нет доступных комментариев
+  Hide {replyCount} replies: Скрыть 1 ответ | Скрыть {replyCount} ответа(ов)
+  View 1 reply from {channelName}: Смотреть 1 ответ от {channelName}
+  View {replyCount} replies from {channelName} and others: Смотреть {replyCount} ответа(ов) от {channelName} и других
+  Loading replies: Загрузка ответов...
+  Comments are turned off: Комментарии отключены
+Up Next: 'Следующий'
+
+# Toast Messages
+Local API Error (Click to copy): 'Ошибка локального набора функций (Нажмите, чтобы скопировать)'
+Invidious API Error (Click to copy): 'Ошибка набора функций Invidious (Нажмите, чтобы скопировать)'
+Falling back to Invidious API: 'Возврат к набору функций Invidious'
+Falling back to Local API: 'Возврат к локальному набору функций'
+Loop is now disabled: 'Повторение теперь отключено'
+Loop is now enabled: 'Повторение теперь включено'
+Shuffle is now disabled: 'Перемешивание теперь отключено'
+Shuffle is now enabled: 'Перемешивание теперь включено'
+Playing Next Video: 'Воспроизведение следующего видео'
+Playing Previous Video: 'Воспроизведение предыдущего видео'
+Canceled next video autoplay: 'Отменено автовоспроизведение следующего видео'
+'The playlist has ended. Enable loop to continue playing': 'Плейлист закончился. Включите повторение, чтобы продолжить воспроизведение'
+
+Yes: 'Да'
+No: 'Нет'
+Locale Name: Русский
+Profile:
+  '{profile} is now the active profile': Теперь {profile} активный профиль
+  Your default profile has been changed to your primary profile: Профиль по умолчанию был изменен на ваш основной
+  Profile has been updated: Профиль был обновлён
+  Removed {profile} from your profiles: Теперь {profile} удалён из профилей
+  Your default profile has been set to {profile}: Теперь {profile} установлен профилем по умолчанию
+  Profile has been created: Профиль был создан
+  Your profile name cannot be empty: Имя профиля не может быть пустым
+  All subscriptions will also be deleted.: Все подписки также будут удалены.
+  Are you sure you want to delete this profile?: Хотите удалить этот профиль?
+  Delete Profile: Удалить профиль
+  Make Default Profile: Сделать профилем по умолчанию
+  Update Profile: Обновить профиль
+  Create Profile: Создать профиль
+  Profile Preview: Предпросмотр профиля
+  Custom Color: Свой цвет
+  Color Picker: Выбор цвета
+  Edit Profile: Изменить профиль
+  Create New Profile: Создать новый профиль
+  Profile Manager: Менеджер профилей
+  All Channels: Все каналы
+  Profile Select: Выбор профиля
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Хотите удалить выбранные каналы? Это не приведёт к удалению каналов из любого другого профиля.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Это ваш основной профиль.  Вы уверены, что хотите удалить выбранные каналы?  Те же каналы будут удалены из любого профиля, в котором они находятся.
+  No channel(s) have been selected: Не выбран(ы) канал(ы)
+  Add Selected To Profile: Добавить выбранное в профиль
+  Delete Selected: Удалить выбранное
+  Select None: Отменить выделение
+  Select All: Выбрать все
+  '{number} selected': Выбрано {number}
+  Other Channels: Другие каналы
+  Subscription List: Подписки
+  Profile Filter: Фильтр профилей
+  Profile Settings: Профиль
+  Toggle Profile List: Переключить список профилей
+  Create Profile Name: Создать название профия
+  Profile Name: Название профиля
+  Edit Profile Name: Изменить название профиля
+  Close Profile Dropdown: Закрыть выпадающий список профилей
+  Open Profile Dropdown: Открыть выпадающий список профилей
+  Go To Profile Manager: Перейти в менеджер профилей
+The playlist has been reversed: Порядок плейлиста был обёрнут
+Download From Site: Скачать с сайта
+Version {versionNumber} is now available!  Click for more details: Версия {versionNumber} теперь доступна!  Нажмите для получения более подробной информации
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Это видео недоступно из-за отсутствия форматов. Это может произойти из-за региональных ограничений.
+Tooltips:
+  General Settings:
+    Thumbnail Preference: Все заставки на OpenTubeX будут заменены снимком из видео, размытым или скрытым, вместо заставки по умолчанию.
+    Invidious Instance: Экземпляр Invidious, к которому OpenTubeX будет подключаться для вызовов API. Изменения этой настройки применяются только к текущему окну, если только вы не сделаете этот экземпляр экземпляром по умолчанию.
+    Fallback to Non-Preferred Backend on Failure: Если у вашего предпочитаемого набора функций есть проблема, OpenTubeX автоматически попытается использовать ваш нежелательный набор функций в качестве запасного метода, если он включен.
+    Preferred API Backend: Выберите движок, который OpenTubeX будет использовать для получения данных. Локальный набор функций — это встроенный экстрактор. Набор функций Invidious требует подключения к серверу Invidious.
+    Region for Trending: Регион трендов позволяет выбрать, в какой стране будут отображаться трендовые видео.
+    External Link Handling: "Выберите действие при нажатии на ссылку, которая не может быть открыта во OpenTubeX.\nПо умолчанию, OpenTubeX откроет ссылку в браузере по умолчанию.\n"
+    Open Deep Links In New Window: URL-адреса, передаваемые OpenTubeX, например, с помощью расширений браузера или аргументов командной строки, открываются в новом окне.
+  Subscription Settings:
+    Fetch Feeds from RSS: Если эта настройка включена, OpenTubeX будет получать вашу ленту подписок с помощью RSS, вместо метода по умолчанию. RSS работает быстрее и предотвращает блокировку IP, но не предоставляет определённую информацию, такую как продолжительность видео , статус прямого эфира или публикации
+  Player Settings:
+    Default Media Format: Устанавливает форматы, используемые при воспроизведении видео. Формат DASH может воспроизводить более высокое качество. Устаревшие форматы ограничены пределом в 360p, но используют меньшую пропускную способность. Звуковые форматы — только звуковые потоки.
+    Proxy Videos Through Invidious: Будет подключаться к Invidious для показа видео вместо прямого подключения к YouTube.
+    Scroll Playback Rate Over Video Player: Пока указатель мыши находится над видео, нажмите и удерживайте клавишу Control (клавиша Command на Mac) и прокрутите колесо мыши вперед или назад, чтобы изменять скорость воспроизведения. Нажмите и удерживайте клавишу Control (клавиша Command на Mac) и щелкните левой кнопкой мыши, чтобы быстро вернуться к обычной скорости воспроизведения (1x, если она не была изменена в настройках).
+    Skip by Scrolling Over Video Player: Используйте колесо прокрутки, чтобы пропустить видео в стиле MPV.
+  External Player Settings:
+    Custom External Player Arguments: Любые пользовательские аргументы командной строки, которые вы хотите передать внешнему проигрывателю.
+    Ignore Warnings: Скрыть предупреждения, когда текущий внешний проигрыватель не поддерживает текущее действие (например, обратный порядок плейлистов и т.д.).
+    Custom External Player Executable: По умолчанию OpenTubeX будет считать, что выбранный внешний проигрыватель можно найти через переменную окружения PATH. При необходимости здесь можно задать собственный путь.
+    External Player: При выборе внешнего проигрывателя на миниатюре появится значок, позволяющий открыть видео (плейлист, если поддерживается) во внешнем проигрывателе. Внимание, настройки Invidious не применяются ко внешним проигрывателям.
+    DefaultCustomArgumentsTemplate: "(По умолчанию: '{defaultCustomArguments}')"
+    Ignore Default Arguments: 'Не передавать никаких аргументов внешнему проигрывателю по умолчанию, кроме адреса видео (напр.: частота проигрывания, адрес плейлиста и т. д.). Пользовательские аргументы всё ещё будут передаваться.'
+  Experimental Settings:
+    Replace HTTP Cache: Отключает дисковый HTTP-кэш Electron и включает пользовательский кэш изображений в памяти. Приведёт к увеличению использования оперативной памяти.
+    Disable Hardware Acceleration: Отключает аппаратное ускорение ГП. Может исправить графические проблемы, но, вероятно, будет работать медленнее.
+  Distraction Free Settings:
+    Hide Channels: Введите ID канала, чтобы скрыть все видео, плейлисты и сам канал от появления в результатах поиска, трендах, самых популярных и рекомендуемых. Введенный ID канала должен полностью совпадать и чувствителен к регистру.
+    Hide Subscriptions Live: Эта настройка переопределена общей настройкой «{appWideSetting}», в подразделе «{subsection}» раздела «{settingsSection}»
+    Hide Videos, Playlists and Channels Containing Text: 'Вставьте слово, часть слова, или выражение (вне зависимости от регистра), чтобы скрыть все видео и плейлисты, в чьих названиях содержится что-либо вставленное сюда; за исключением только: истории, плейлистов и видео в плейлистах.'
+    Hide Videos on Watch: Скрывает просмотренные видео из вкладок Видео, Шортс и Трансляции на страницах подписок и индивидуальных каналов. Это не влияет на Главную вкладку на страницах каналов
+  SponsorBlock Settings:
+    UseDeArrowTitles: Заменить пользовательски-размещённые заголовки на заголовки, предоставляемые «DeArrow».
+    UseDeArrowThumbnails: Заменить миниатюры видео на миниатюры от DeArrow.
+More: Больше
+Playing Next Video Interval: Воспроизведение следующего видео без задержки. Нажмите для отмены. | Воспроизведение следующего видео через {nextVideoInterval} сек. Нажмите для отмены. | Воспроизведение следующего видео через {nextVideoInterval} сек. Нажмите для отмены.
+Unknown YouTube url type, cannot be opened in app: Неизвестный тип адреса YouTube, невозможно открыть в приложении
+Open New Window: Открыть новое окно
+Default Invidious instance has been cleared: Образец Invidious по умолчанию очищен
+Default Invidious instance has been set to {instance}: Образец Invidious по умолчанию установлен на {instance}
+External link opening has been disabled in the general settings: Открытие внешних ссылок отключено в настройках
+Search Bar:
+  Clear Input: Очистить
+  Remove: Удалить
+  Open Search Container: Открыть поле поиска
+  Search: Поиск
+Are you sure you want to open this link?: Вы действительно хотите открыть эту ссылку?
+Screenshot Success: Сохраненный скриншот
+Screenshot Error: Не удалось сделать скриншот. {error}
+New Window: Новое окно
+Channels:
+  Title: Список каналов
+  Count: '{number} канал(ов) найдено.'
+  Empty: Ваш список каналов на данный момент пуст.
+  Channels: Каналы
+  Search bar placeholder: Поиск каналов
+  Unsubscribe Prompt: Вы уверены, что хотите отписаться от «{channelName}»?
+Clipboard:
+  Copy failed: Не удалось скопировать в буфер обмена
+  Cannot access clipboard without a secure connection: Невозможно получить доступ к буферу обмена без защищенного соединения
+Chapters:
+  Chapters: Разделы
+  Key Moments: Ключевые моменты
+Preferences: Предпочтения
+Ok: Хорошо
+Hashtag:
+  Hashtag: Распределительная метка
+  This hashtag does not currently have any videos: Этой распределительной метки пока нет ни у одного видео
+Channel Unhidden: '{channel} удалён из канального фильтровщика'
+Channel Hidden: '{channel} добавлен в канальный фильтровщик'
+Age Restricted:
+  This channel is age restricted: Канал с возрастным ограничением
+  This video is age restricted: Видео с возрастным ограничением
+Tag already exists: «{tagName}» метка уже существует
+Search character limit: Поисковый запрос превышает лимит в {searchCharacterLimit} символов
+Moments Ago: несколько минут назад
+Yes, Delete: Да, удалить
+Yes, Restart: Да, перезагрузка
+Yes, Open Link: Да, открыть ссылку
+Cancel: Отмена
+checkmark: ✓
+Display Label: '{label}: {value}'
+Go to page: Перейти на {page}
+Close Banner: Закрыть баннер
+Feed:
+  Feed Last Updated: 'Последнее обновление ленты {feedName}: {date}'
+  Refresh Feed: Обновить {subscriptionName}
+Trimmed input must be at least N characters long: Обрезанный ввод должен быть длиной не менее 1 символа | Обрезанный ввод должен быть длиной не менее {length} символов
+Search Listing:
+  Label:
+    4K: 4K
+    Subtitles: Субтитры
+    Closed Captions: Субтитры
+    8K: 8К
+    VR180: VR180
+    360 Video: 360°
+    New: Новинка
+    3D: 3D
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+Keys:
+  alt: Alt
+  ctrl: Ctrl
+  arrowdown: Стрелка вниз
+  arrowleft: Стрелка влево
+  arrowright: Стрелка вправо
+  arrowup: Стрелка вверх
+  shift: Shift
+  enter: Enter
+  plus: Плюс
+Right-click or hold to see history: ПКМ или удерживать чтобы посмотреть историю
+KeyboardShortcutPrompt:
+  Captions: Включение/выключение титров
+  Focus Secondary Search: Сосредоточьтесь на вторичной строке поиска (если она есть)
+  Picture in Picture: Переключение режима картинка в картинке
+  Large Rewind: Перемотка на 10 секунд / Перемотка видео на основе текущей скорости воспроизведения видео
+  Play: Переключение воспроизведения/паузы
+  Large Fast Forward: Перемотка на 10 секунд вперед / ускоренная перемотка видео на основе текущей скорости воспроизведения видео
+  Mute: Отключить звук
+  Sections:
+    App:
+      Situational: 'Приложение: Ситуационный'
+      General: 'Приложение: Общее'
+    Video:
+      Playback: 'Видео: Воспроизведение'
+      General: 'Видео: Общее'
+  Show Keyboard Shortcuts: Показать сочетания клавиш
+  History Backward: Вернуться на одну страницу
+  Keyboard Shortcuts: Ярлыки клавиатуры
+  History Forward: Переместить одну страницу
+  New Window: Создать новое окно
+  Navigate to Settings: Перейдите на страницу Настройки
+  Navigate to History: Перейдите на страницу История
+  Refresh: Обновляйте ленту с последними материалами
+  Stats: Показать статистику видео
+  Fullscreen: Переключить полноэкранный режим
+  Close Window: Закрыть окно
+  Volume Down: Уменьшить громкость
+  Last Frame: Предыдущий кадр (при паузе)
+  Last Chapter: Последняя глава
+  Next Chapter: Следующая глава
+  Small Rewind: Перемотать назад на X секунд на основе интервала перемотки и текущей скорости воспроизведения видео
+  Small Fast Forward: Перемотать вперед на X секунд на основе интервала быстрой перемотки и текущей скорости воспроизведения видео
+  Decrease Video Speed: Уменьшить скорость воспроизведения видео на основе интервала скорости воспроизведения
+  Increase Video Speed: Увеличить скорость воспроизведения видео на основе интервала скорости воспроизведения
+  Full Window: Переключить на полноэкранный режим
+  Theatre Mode: Переключить широкий экран
+  Toggle Developer Tools: Включить/выключить инструменты разработчика
+  Reset Zoom: Сбросить уровень масштабирования
+  Zoom In: Увеличить масштаб
+  Zoom Out: Уменьшить масштаб
+  Focus Search: Перевести фокус на строку поиска
+  Next Frame: Следующий кадр (при паузе)
+  Volume Up: Увеличить громкость
+  Take Screenshot: Сделать снимок экрана
+  Minimize Window: Свернуть окно
+  Search in New Window: Выполнить поиск в отдельном окне
+  Skip by Tenths: Пропустить видео на определённый процент (3 пропуска для 30%)
+  End: Перейти к концу видео
+  Home: Перейти к началу видео
+  Skip to Next Video: Перейти к следующему видео в плейлисте или в списке рекомендуемых видео
+  Skip to Previous Video: Перейти к следующему видео в плейлисте
+Description:
+  Expand Description: '...больше'
+  Collapse Description: Показать меньше
+Autoplay Interruption Timer: Автоигра отменена из-за {autoplayInterruptionIntervalHours} часов бездействия
+shortcutLabelSeparator: ｜
+Compact side navigation: Свернуть боковую панель
+Expand side navigation: Развернуть боковую панель
+New Tab: Новая вкладка
+Close Tab: Закрыть вкладку
+Close Confirmation:
+  Title: Выйти из OpenTubeX?
+  Message: Вы уверены что хотите выйти из OpenTubeX?
+  Quit: Выйти
+  Never Ask Again: Больше не спрашивать
+Use Vertical Tabs: Использовать вертикальные вкладки
+Use Horizontal Tabs: Использовать горизонтальные вкладки
+Find in page: Найти на странице
+Previous match: Предидущий результат
+Next match: Следующий результат
+Close find bar: Закрыть панель поиска
+No matches: Результатов не найдено
+Downloads:
+  Download: Скачать
+  Download Video: Скачать видео
 Stats:
   Stats: Статистика
   Today: Сегодня
@@ -136,1029 +1194,7 @@ Stats:
   Since: Начиная с
   All recorded time: За все время
   Per calendar day: За календарный день
-Subscriptions:
-  # On Subscriptions Page
-  Subscriptions: Подписки
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Эта учётная запись имеет большое количество подписок. Принудительно используется RSS, чтобы избежать ограничения скорости
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': В настоящее время подписок нет. Если вы хотите импортировать свои подписки, вы можете перейти в Настройки Данных и выбрать Импорт Подписок или найти канал и подписаться на него.
-  Disabled Automatic Fetching: Вы отключили автоматическое получение подписок. Обновите подписки, чтобы отобразить результат.
-  Empty Channels: Ваши подписанные каналы в настоящее время не имеют видео.
-  Empty Posts: Ваши подписанные каналы в настоящее время не имеют записей.
-  Load More Videos: Загрузить больше видео
-  Load More Posts: Загрузить больше записей
-  Subscriptions Tabs: Вкладки подписок
-  All Subscription Tabs Hidden: 'Все вкладки подписок скрыты. Чтобы увидеть содержимое здесь, пожалуйста, раскройте некоторые вкладки в разделе «{subsection}» в «{settingsSection}».'
-  Posts:
-    RSS Message: YouTube не предоставляет RSS-ленты для публикаций. Отключите настройку «{rssSetting}», чтобы просматривать публикации, или включите настройку «{hideSetting}», чтобы скрыть эту вкладку.
-More: Больше
-Channels:
-  Channels: Каналы
-  Title: Список каналов
-  Search bar placeholder: Поиск каналов
-  Count: '{number} канал(ов) найдено.'
-  Empty: Ваш список каналов на данный момент пуст.
-  Unsubscribe Prompt: Вы уверены, что хотите отписаться от «{channelName}»?
-Trending:
-  Trending: В тренде
-  Gaming: Игры
-  Sports: Спорт
-  Trending Tabs: Вкладки В тренде
-Most Popular: Самые популярные
-Feed:
-  Feed Last Updated: 'Последнее обновление ленты {feedName}: {date}'
-  Refresh Feed: Обновить {subscriptionName}
-Playlists: Плейлисты
-User Playlists:
-  Your Playlists: Ваши плейлисты
-  You have no playlists. Click on the create new playlist button to create a new one.: У вас нет плейлистов. Нажмите кнопку «Создать плейлист», чтобы добавить новый.
-  Empty Search Message: В этом плейлисте нет видео, соответствующих вашему запросу
-  Search bar placeholder: Поиск плейлистов
-  Playlists with Matching Videos: Плейлисты с соответствующими видеороликами
-  This playlist is private or does not exist.: Этот плейлист является приватным или не существует.
-  This playlist currently has no videos.: В этом плейлисте нет видео.
-  Create New Playlist: Создать новый плейлист
-  Add to Playlist: Добавить в плейлист
-  Add to Favorites: Добавить в {playlistName}
-  Remove from Favorites: Убрать из {playlistName}
-  Move Video Up: Передвинуть видео вверх
-  Move Video Down: Передвинуть видео вниз
-  Move Video to the Top: Переместить видео в начало
-  Move Video to the Bottom: Переместить видео в конец
-  Remove from Playlist: Удалить из плейлиста
-  Playlist Name: Название плейлиста
-  Playlist Description: Описание плейлиста
-  Save Changes: Сохранить изменения
-  Cancel: Отмена
-  Edit Playlist Info: Изменить сведения о плейлисте
-  Copy Playlist: Скопировать плейлист
-  Remove Duplicate Videos: Удалить дубликаты видео
-  Remove Watched Videos: Удалить просмотренные видео
-  Enable Quick Bookmark With This Playlist: Добавлять Закладки в этот плейлист
-  Quick Bookmark Enabled: Закладка включена
-  Export Playlist: Экспортировать этот плейлист
-  Export list of URLs: Экспортировать список URL-адресов
-  The playlist has been successfully exported: Плейлист успешно экспортирован
-  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Вы уверены, что хотите удалить 1 дублирующее видео из этого плейлиста? Это нельзя отменить. | Вы уверены, что хотите удалить {playlistItemCount} дубликатов видео из этого плейлиста? Это нельзя отменить.
-  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Вы уверены, что хотите удалить 1 просмотренное видео из этого плейлиста? Это нельзя отменить. | Вы уверены, что хотите удалить {playlistItemCount} просмотренных видео из этого плейлиста? Это нельзя отменить.
-  Delete Playlist: Удалить плейлист
-  Cannot delete the quick bookmark target playlist.: Нельзя удалить плейлист, который используется для Закладок.
-  Are you sure you want to delete this playlist? This cannot be undone: Вы действительно хотите удалить этот плейлист? Это действие нелья отменить.
-  TotalTimePlaylist: "Общее время: {duration}"
-  Sort By:
-    NameAscending: 'А-Я'
-    NameDescending: 'Я-А'
-    LatestCreatedFirst: 'Дата создания (Сначала новые)'
-    EarliestCreatedFirst: 'Дата создания (Сначала старые)'
-    LatestUpdatedFirst: 'Дата обновления (сначала новые)'
-    EarliestUpdatedFirst: 'Дата обновления (сначала старые)'
-    LatestPlayedFirst: 'Дата воспроизведения (Сначала новые)'
-    EarliestPlayedFirst: 'Дата воспроизведения (Сначала старые)'
-  SinglePlaylistView:
-    Search for Videos: Поиск видео
-    Toast:
-      This video cannot be moved up.: Это видео нельзя передвинуть вверх.
-      This video cannot be moved down.: Это видео нельзя передвинуть вниз.
-      Video has been removed: Видео было удалено
-      Video has been removed. Click here to undo.: Видео было удалено. Нажмите здесь, чтобы отменить просмотр.
-      There was a problem with removing this video: Возникла проблема с удалением этого видео
-      This playlist is already being used for quick bookmark.: Этот плейлист уже используется для быстрого создания закладок.
-      This playlist is now used for quick bookmark: Этот плейлист теперь используется для быстрого создания закладок
-      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Этот плейлист теперь используется для закладок вместо {oldPlaylistName}. Нажмите здесь, чтобы отменить
-      "Reverted to use {oldPlaylistName} for quick bookmark": Плейлист {oldPlaylistName} снова используется для закладок
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Некоторые видео в плейлисте ещё не загружены. Нажмите сюда, чтобы всё равно скопировать.
-      Playlist name cannot be empty. Please input a name.: Название плейлиста не может быть пустым. Пожалуйста, вставьте название.
-      Playlist has been updated.: Плейлист обновлён.
-      There was an issue with updating this playlist.: Возникли проблемы с обновлением плейлиста.
-      "{videoCount} video(s) have been removed": "1 видео было удалено | {videoCount} видео было удалено"
-      There were no videos to remove.: Нет видео для удаления.
-      This playlist is protected and cannot be removed.: Этот плейлист защищён и не может быть удалён.
-      "Playlist {playlistName} has been deleted.": Плейлист {playlistName} удалён.
-      This playlist does not exist: Этот плейлист не существует
-      This playlist has a video with a duration error: Этот плейлист содержит хотя-бы одно видео без указанной продолжительности, он будет отсортирован как если бы их продолжительность была равна нулю.
-  AddVideoPrompt:
-    Select a playlist to add your N videos to: 'Выберите плейлист для добавления видео | Выберите плейлист для добавления {videoCount} видео'
-    N playlists selected: '{playlistCount} выбрано'
-    Search in Playlists: Поиск в плейлистах
-    Allow Adding Duplicate Video(s): Разрешить добавление дубликатов видео
-    Save: Сохранить
-    "Added {count} Times": 'Уже добавлено | Добавлено {count} раз'
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'Будет добавлено {videoCount} из {totalVideoCount} видео'
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} видео уже добавлено'
-    Toast:
-      You haven't selected any playlist yet.: Вы не выбрали ни одного плейлиста.
-      "Video(s) added to {playlistCount} playlists": "Видео добавлено в 1 плейлист | Видео добавлено в {playlistCount} плейлиста(ов)"
-  CreatePlaylistPrompt:
-    New Playlist Name: Новое название плейлиста
-    Create: Создать
-    Toast:
-      There is already a playlist with this name. Please pick a different name.: Уже есть плейлист с таким названием. Пожалуйста, выберите другое название.
-      "Playlist {playlistName} has been successfully created.": Плейлист {playlistName} успешно создан.
-      There was an issue with creating the playlist.: Возникли проблемы с созданием плейлиста.
-History:
-  # On History Page
-  History: История
-  Watch History: Посмотреть историю
-  Your history list is currently empty.: История просмотров в настоящее время пуста.
-  Empty Search Message: В истории нет видео, соответствующих критериям поиска
-  Search bar placeholder: "Поиск в Истории"
-  Case Sensitive Search: Поиск с учетом регистра
-  DateOldestHistory: Дата просмотра (Сначала старые)
-  DateNewestHistory: Дата просмотра (Сначала новые)
-Settings:
-  # On Settings Page
-  Settings: Настройки
-  Return to Settings Menu: "Вернуться в Настройки"
-  The app needs to restart for changes to take effect. Restart and apply change?: Чтобы изменения вступили в силу, необходимо перезапустить приложение. Перезапустить и применить изменения?
-  General Settings:
-    General Settings: Общие
-    Check for Updates: "Проверять наличие новых версий"
-    Fallback to Non-Preferred Backend on Failure: "Откатить к непредпочтительному движку при сбое"
-    Enable Search Suggestions: "Включить поисковые предложения"
-    Open Deep Links In New Window: "Открыть URL-адреса, переданные в OpenTubeX, в новом окне"
-    Auto Load Next Page:
-      Label: "Авто-загрузка следующей страницы"
-    Default Landing Page: "Страница по умолчанию"
-    Locale Preference: "Язык приложения"
-    System Default: "Системные настройки по умолчанию"
-    Preferred API Backend:
-      Preferred API Backend: "Предпочитаемый движок API"
-      Local API: Локальный API
-      Invidious API: Клиент Invidious API
-    Video View Type:
-      Video View Type: "Способ отображения видео"
-      Grid: Сеткой
-      List: Списком
-    Thumbnail Preference:
-      Thumbnail Preference: "Выбор миниатюры"
-      Default: По умолчанию
-      Beginning: Начало
-      Middle: Середина
-      End: Конец
-      Hidden: Скрыть
-      Blur: Размыть
-    Current Invidious Instance: Текущая инстанция Invidious
-    "The currently set default instance is {instance}": 'Текущая установленная инстанция по умолчанию: {instance}'
-    No default instance has been set: Не установлена инстанция по умолчанию
-    Current instance will be randomized on startup: Текущая инстанция при запуске будет выбрана случайно
-    Set Current Instance as Default: "Установить текущую инстанцию по умолчанию"
-    Clear Default Instance: "Очистить инстанцию по умолчанию"
-    View all Invidious instance information: Просмотреть все инстанции Invidious
-    Region for Trending: "Регион для В тренде"
-    #! List countries
-    External Link Handling:
-      External Link Handling: "Обращение со сторонними ссылками"
-      Open Link: "Переходить по ссылке"
-      Ask Before Opening Link: "Спрашивать перед переходом по ссылке"
-      No Action: "Ничего не делать"
-  Theme Settings:
-    Theme Settings: Внешний вид
-    Expand Side Bar by Default: "Расширить боковую панель"
-    Disable Smooth Scrolling: "Отключить плавную прокрутку"
-    UI Scale: "Масштаб интерфейса"
-    Hide Side Bar Labels: "Скрыть надписи боковой панели"
-    Hide OpenTubeX Header Logo: "Скрыть значок OpenTubeX"
-    Base Theme:
-      Base Theme: Основная тема
-      Black: Чёрная
-      Dark: Тёмная
-      System Default: Системная
-      Light: Светлая
-      Dracula: Дракула
-      Catppuccin Frappe: Катпучино Фраппе
-      Catppuccin Latte: Catppuccin Latte
-      Catppuccin Mocha: Катпучино Мока
-      Pastel Pink: Пастельно-розовый
-      Hot Pink: Ярко-розовый
-      Nordic: Северный
-      Gruvbox Dark: Gruvbox Темный
-      Gruvbox Light: Gruvbox Светлый
-      Solarized Dark: Solarized Тёмный
-      Solarized Light: Solarized Светлый
-      Everforest Dark Hard: Everforest Тёмный Глубокий
-      Everforest Dark Medium: Everforest Тёмный Средний
-      Everforest Dark Low: Everforest Тёмный Лёгкий
-      Everforest Light Hard: Everforest Светлый Глубокий
-      Everforest Light Medium: Everforest Светлый Средний
-      Everforest Light Low: Everforest Светлый Лёгкий
-    Main Color Theme:
-      Main Color Theme: Основной цвет темы
-      Red: Красный
-      Pink: Розовый
-      Purple: Фиолетовый
-      Deep Purple: Тёмно-фиолетовый
-      Indigo: Индиго
-      Blue: Синий
-      Light Blue: Голубой
-      Cyan: Бирюзовый
-      Teal: Бирюзово-зелёный
-      Green: Зелёный
-      Light Green: Салатовый
-      Lime: Лайм
-      Yellow: Жёлтый
-      Amber: Янтарный
-      Orange: Оранжевый
-      Deep Orange: Тёмно-оранжевый
-      Dracula Cyan: Бирюзовый - Dracula
-      Dracula Green: Зелёный - Dracula
-      Dracula Orange: Оранжевый - Dracula
-      Dracula Pink: Розовый - Dracula
-      Dracula Purple: Фиолетовый - Dracula
-      Dracula Red: Красный - Dracula
-      Dracula Yellow: Жёлтый - Dracula
-      Catppuccin Frappe Rosewater: Розовая Вода - Catppuccin Frappe
-      Catppuccin Frappe Flamingo: Фламинго - Catppuccin Frappe
-      Catppuccin Frappe Pink: Розовый - Catppuccin Frappe
-      Catppuccin Frappe Mauve: Сиреневый - Catppuccin Frappe
-      Catppuccin Frappe Red: Красный - Catppuccin Frappe
-      Catppuccin Frappe Maroon: Бордовый - Catppuccin Frappe
-      Catppuccin Frappe Peach: Персиковый - Catppuccin Frappe
-      Catppuccin Frappe Yellow: Жёлтый - Catppuccin Frappe
-      Catppuccin Frappe Green: Зелёный - Catppuccin Frappe
-      Catppuccin Frappe Teal: Тёмно-бирюзовый - Catppuccin Frappe
-      Catppuccin Frappe Sky: Светло-голубой - Catppuccin Frappe
-      Catppuccin Frappe Sapphire: Сапфировый - Catppuccin Frappe
-      Catppuccin Frappe Blue: Синий - Catppuccin Frappe
-      Catppuccin Frappe Lavender: Лавандовый - Catppuccin Frappe
-      Catppuccin Latte Mauve: Catppuccin Latte Mauve
-      Catppuccin Latte Red: Catppuccin Latte Red
-      Catppuccin Mocha Rosewater: Розовая вода - Catppuccin Mocha
-      Catppuccin Mocha Flamingo: Фламинго - Catppuccin Mocha
-      Catppuccin Mocha Pink: Розовый - Catppuccin Mocha
-      Catppuccin Mocha Mauve: Сиреневый - Catppuccin Mocha
-      Catppuccin Mocha Red: Красный - Catppuccin Mocha
-      Catppuccin Mocha Maroon: Бордовый - Catppuccin Mocha
-      Catppuccin Mocha Peach: Персиковый - Catppuccin Mocha
-      Catppuccin Mocha Yellow: Жёлтый - Catppuccin Mocha
-      Catppuccin Mocha Green: Зелёный - Catppuccin Mocha
-      Catppuccin Mocha Teal: Тёмно-бирюзовый - Catppuccin Mocha
-      Catppuccin Mocha Sky: Светло-голубой - Catppuccin Mocha
-      Catppuccin Mocha Sapphire: Сапфировый - Catppuccin Mocha
-      Catppuccin Mocha Blue: Синий - Catppuccin Mocha
-      Catppuccin Mocha Lavender: Лавандовый - Catppuccin Mocha
-      Gruvbox Dark Green: Зелёный - Gruvbox Dark
-      Gruvbox Dark Yellow: Жёлтый - Gruvbox Dark
-      Gruvbox Dark Blue: Синий - Gruvbox Dark
-      Gruvbox Dark Purple: Фиолетовый - Gruvbox Dark
-      Gruvbox Dark Aqua: Аква - Gruvbox Dark
-      Gruvbox Dark Orange: Оранжевый - Gruvbox Dark
-      Gruvbox Light Red: Красный - Gruvbox Light
-      Gruvbox Light Blue: Синий - Gruvbox Light
-      Gruvbox Light Purple: Фиолетовый - Gruvbox Light
-      Gruvbox Light Orange: Оранжевый - Gruvbox Light
-      Solarized Yellow: Жёлтый - Solarized
-      Solarized Orange: Оранжевый - Solarized
-      Solarized Red: Красный - Solarized
-      Solarized Magenta: Пурпурный - Solarized
-      Solarized Violet: Фиолетовый - Solarized
-      Solarized Blue: Синий - Solarized
-      Solarized Cyan: Бирюзовый - Solarized
-      Solarized Green: Зелёный - Solarized
-      Everforest Dark Red: Красный - Everforest Dark
-      Everforest Dark Orange: Оранжевый - Everforest Dark
-      Everforest Dark Yellow: Жёлтый - Everforest Dark
-      Everforest Dark Green: Зелёный - Everforest Dark
-      Everforest Dark Aqua: Аква - Everforest Dark
-      Everforest Dark Blue: Синий - Everforest Dark
-      Everforest Dark Purple: Фиолетовый - Everforest Dark
-      Everforest Light Red: Красный - Everforest Light
-      Everforest Light Orange: Оранжевый - Everforest Light
-      Everforest Light Yellow: Жёлтый - Everforest Light
-      Everforest Light Green: Зелёный - Everforest Light
-      Everforest Light Aqua: Аква - Everforest Light
-      Everforest Light Blue: Синий - Everforest Light
-      Everforest Light Purple: Фиолетовый - Everforest Light
-    Secondary Color Theme: Дополнительный цвет темы
-  #* Main Color Theme
-  Player Settings:
-    Player Settings: Проигрыватель
-    Play Next Video: "Автоматическое воспроизведение рекомендуемых видеороликов"
-    Autoplay Playlists: "Автовоспроизведение видео из плейлиста"
-    Autoplay Videos: "Автовоспроизведение видео"
-    Turn on Subtitles by Default: "Субтитры по умолчанию включены"
-    Proxy Videos Through Invidious: "Смотреть видео через прокси Invidious"
-    Default Viewing Mode:
-      Theater: Широкий экран
-      Default Viewing Mode: "Режим просмотра по умолчанию"
-      Full Screen: "На весь экран"
-      Picture in Picture: Картинка в картинке
-      External Player: "Внешний проигрыватель ({externalPlayerName})"
-      Full Window (Always On): "Полное окно (всегда включено)"
-      Full Screen (Always On): "Полноэкранный режим (всегда включён)"
-      Tooltip: Большинство режимов просмотра по умолчанию применяются только в начале каждого сеанса просмотра. Изменения, внесённые во время сеанса, действуют до его окончания. Постоянно включённые режимы просмотра применяются при каждом переключении на новое видео, независимо от любых изменений режима просмотра, сделанных при просмотре предыдущего видео.
-    Scroll Volume Over Video Player: "Прокрутка громкости поверх видеопроигрывателя"
-    Scroll Playback Rate Over Video Player: "Прокрутка скорости воспроизведения поверх видеопроигрывателя"
-    Skip by Scrolling Over Video Player: "Пропустить, прокручивая видеопроигрыватель"
-    Display Play Button In Video Player: "Отображать кнопку воспроизведения в видеопроигрывателе"
-    Enter Fullscreen on Display Rotate: Входить в полноэкранный режим при повороте дисплея
-    Next Video Interval: "Таймер обратного отсчета для автопроигрывания"
-    Autoplay Interruption Timer: "Таймер прерывания автопроигрывания"
-    Fast-Forward / Rewind Interval: "Шаг перемотки вперёд/назад"
-    Default Volume: "Громкость по умолчанию"
-    Default Playback Rate: "Скорость воспроизведения по умолчанию"
-    Max Video Playback Rate: "Предельная скорость воспроизведения"
-    Video Playback Rate Interval: "Интервал скорости воспроизведения видео"
-    Default Media Format:
-      Default Media Format: "Формат медиа по умолчанию"
-      Dash Formats: "DASH форматы"
-      Legacy Formats: "Устаревшие форматы"
-      Audio Formats: "Звуковые форматы"
-    Default Quality:
-      Default Quality: "Качество по умолчанию"
-      Auto: Авто
-      144p: 144p
-      240p: 240p
-      360p: 360p
-      480p: 480p
-      720p: 720p
-      1080p: 1080p
-      1440p: 1440p
-      4k: 4k
-      8k: 8k
-    Screenshot:
-      Enable: "Включить скриншоты"
-      Mode: "Режим скриншотов"
-      Modes:
-        Ask Path: "Спрашивать папку для сохранения"
-        Save To Folder: "Сохранить в папку"
-        Clipboard: "Скопировать в буфер обмена"
-      Format Label: "Формат скриншотов"
-      Quality Label: "Качество скриншотов"
-      Folder Label: "Папка для скриншотов"
-      Folder Button: "Выбрать папку"
-      File Name Label: "Шаблон имени файла"
-      File Name Tooltip: Вы можете использовать эти переменные. %Y Год 4 цифры. %M Месяц 2 цифры. %D День 2 цифры. %H Час 2 цифры. %N Минуты 2 цифры. %S Секунды 2 цифры. %T Миллисекунды 3 цифры. %s Секунды видео. %t Миллисекунды видео 3 цифры. %i Идентификатор видео.
-      Error:
-        Forbidden Characters: "Запрещенные символы"
-        Empty File Name: "Пустое имя файла"
-  External Player Settings:
-    External Player Settings: "Внешний проигрыватель"
-    External Player: "Внешний проигрыватель"
-    Ignore Unsupported Action Warnings: "Пропускать предупреждения о неподдерживаемых действиях"
-    Ignore Default Arguments: "Не учитывать аргументы по умолчанию"
-    Custom External Player Executable: Исполняемый файл внешнего проигрывателя
-    Custom External Player Arguments: Аргументы внешнего проигрывателя
-    Players:
-      None:
-        Name: Нет
-  Privacy Settings:
-    Privacy Settings: Конфиденциальность
-    Remember History: "Сохранять Историю Просмотра"
-    Remember Search History: "Сохранять Историю Поиска"
-    Save Watched Progress: "Сохранять Прогресс Просмотра"
-    Watched Progress Saving Mode:
-      Modes:
-        Auto: Автоматически
-        Semi-auto: Полуавтоматически
-        Never: Никогда
-      Tooltip: "Автоматически = Сохранение при каждом выходе со страницы с видео, когда видео закончилось и произошла ошибка (например, скорость просмотра ограничена, а сеанс просмотра истек). Полуавтоматически = Поддерживает автоматическое сохранение, за исключением выхода со страницы с видео, и может сохранять прогресс вручную с помощью кнопки \"Сохранить просмотренный прогресс\", расположенной под видеоплеером."
-    Save Watched Videos With Last Viewed Playlist: "Сохранять просмотренные видео в плейлист Недавно просмотренные"
-    Clear Search History and Cache: "Очистить историю поиска и кэш"
-    Are you sure you want to clear out your search history and cache?: Вы уверены, что хотите очистить историю поиска и кэш?
-    Search history and cache have been cleared: История поиска и кэш были очищены
-    Remove Watch History: "Удалить историю просмотра"
-    Are you sure you want to remove your entire watch history?: Вы уверены, что хотите удалить всю историю просмотра?
-    Watch history has been cleared: История просмотра очищена
-    Remove All Subscriptions / Profiles: "Удалить все подписки/профили"
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Вы уверены, что хотите удалить все подписки и профили? Это действие нельзя отменить.
-    Remove All Playlists: "Удалить все плейлисты"
-    All playlists have been removed: Все плейлисты были удалены
-    Are you sure you want to remove all your playlists?: Вы действительно хотите удалить все свои плейлисты?
-  Subscription Settings:
-    Subscription Settings: Подписки
-    Fetch Feeds from RSS: "Загружать Ленты из RSS"
-    'Limit the number of videos displayed for each channel': 'Ограничить количество видео, отображаемых на каждом канале'
-    To: В
-    Confirm Before Unsubscribing: "Запрашивать подтверждение перед отпиской"
-  Distraction Free Settings:
-    Distraction Free Settings: "Ничего Лишнего"
-    Sections:
-      Side Bar: "Боковая Панель"
-      Subscriptions Page: "Страница Подписок"
-      Channel Page: "Страница Канала"
-      Watch Page: "Страница Просмотра"
-      General: Основные
-    Hide Video Views: "Скрыть Количество Просмотров"
-    Hide Video Likes And Dislikes: "Скрыть Лайки и Дизлайки"
-    Hide Channel Subscribers: "Скрыть Количество Подписчиков"
-    Hide Comment Likes: "Скрыть Лайки Комментариев"
-    Hide Recommended Videos: "Скрыть Рекомендуемые Видео"
-    Hide Playlists: "Скрыть плейлисты"
-    Hide Live Chat: "Скрыть чат прямой трансляции"
-    Hide Active Subscriptions: "Скрыть действующие подписки"
-    Hide Comments: "Скрыть комментарии"
-    Hide Profile Pictures in Comments: "Скрыть изображения профилей в комментариях"
-    Display Titles Without Excessive Capitalisation: "Отображать заголовки без сплошных заглавных букв и знаков препинания"
-    Hide Live Streams: "Скрыть прямые трансляции"
-    Hide Upcoming Premieres: "Скрыть предстоящие премьеры"
-    Hide Sharing Actions: "Скрыть действия Поделиться"
-    Hide Videos on Watch: "Скрывать видео после просмотра"
-    Hide Chapters: "Скрыть разделы"
-    Hide Channels: "Скрыть видео с каналов"
-    Hide Channels Disabled Message: Некоторые каналы были заблокированы по ID и не были обработаны. Функция заблокирована, пока эти идентификаторы обновляются
-    Hide Channels Placeholder: ID канала
-    Hide Channels Invalid: Указанный ID канала недействителен
-    Hide Channels API Error: Ошибка при получении пользователя с предоставленным ID. Пожалуйста, проверьте еще раз, правильно ли указан ID.
-    Hide Channels Already Exists: ID канала уже существует
-    Hide Featured Channels: "Скрыть избранные каналы"
-    Hide Channel Playlists: "Скрыть вкладку \"Плейлисты\" канала"
-    Hide Channel Posts: "Скрыть вкладку \"Записи\" канала"
-    Hide Channel Home: "Скрыть вкладку \"Главная\" канала"
-    Hide Channel Shorts: "Скрыть вкладку \"Шортс\" канала"
-    Hide Channel Podcasts: "Скрыть вкладку \"Подкасты\" канала"
-    Hide Channel Releases: "Скрыть вкладку \"Релизы\" канала"
-    Hide Channel Courses: "Скрыть вкладку «Курсы» канала"
-    Hide Videos, Playlists and Channels Containing Text: "Скрыть видео и плейлисты, содержащие текст"
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Слово, часть слова, или выражение
-    Hide Subscriptions Videos: "Скрыть видео из подписок"
-    Hide Subscriptions Shorts: "Скрыть шортсы из подписок"
-    Hide Subscriptions Live: "Скрыть трансляции из подписок"
-    Hide Subscriptions Posts: "Скрывать записи в подписках"
-    Show Added Items: "Показать добавленные элементы"
-    Add: Добавить
-    Remove: Удалить
-  Data Settings:
-    Data Settings: Данные
-    Select Export Type: "Выбрать тип экспорта"
-    Import Subscriptions: "Импортировать подписки"
-    Subscription File: "Файл подписок"
-    History File: "Файл истории"
-    Playlist File: "Файл плейлистов"
-    Search history file: Файл истории поиска
-    Settings File: "Файл настроек"
-    Export Subscriptions: "Экспортировать подписки"
-    Export OpenTubeX: Экспортировать OpenTubeX
-    Export YouTube: Экспортировать YouTube
-    Export NewPipe: Экспортировать NewPipe
-    Import History: "Импортировать историю"
-    Export History: "Экспортировать историю"
-    Import Playlists: "Импортировать плейлисты"
-    Export Playlists: "Экспортировать плейлисты"
-    Search history: История поиска
-    Import search history: Импортировать историю поиска
-    Export search history: Экспортировать историю поиска
-    Import Settings: "Импортировать настройки"
-    Export Settings: "Экспортировать настройки"
-    Settings Tooltip: Настройки, зависящие от ОС или пользователя, а также экспериментальные, нельзя экспортировать или импортировать (например, прокси, внешний проигрыватель, папка скриншотов...).
-    Profile object has insufficient data, skipping item: Объект профиля имеет недостаточно данных, пропуск элемента
-    All subscriptions and profiles have been successfully imported: Все подписки и профили успешно импортированы
-    All subscriptions have been successfully imported: Все подписки успешно импортированы
-    Invalid subscriptions file: Неверный файл подписок
-    Invalid history file: Неверный файл истории
-    Subscriptions have been successfully exported: Подписки успешно экспортированы
-    History object has insufficient data, skipping item: Объект истории имеет недостаточно данных, пропуск элемента
-    All watched history has been successfully imported: Вся история просмотров успешно импортирована
-    All watched history has been successfully exported: Вся история просмотров успешно экспортирована
-    Playlist insufficient data: Недостаточно данных для плейлиста «{playlist}», пропуск элемента
-    All playlists has been successfully exported: Все плейлисты успешно экспортированы
-    All search history has been successfully imported: Вся история поиска успешно импортирована
-    All search history has been successfully exported: Вся история поиска успешно экспортирована
-    All settings have been successfully imported: Все настройки успешно импортированы
-    All settings have been successfully exported: Все настройки успешно экспортированы
-    Unable to read file: Невозможно прочитать файл
-    Unable to write file: Невозможно записать файл
-    Unknown data key: Неизвестный ключ данных
-    Setting object has insufficient data, skipping item: В объекте настройки недостаточно данных, элемент пропускается
-    Unknown setting key: 'Неизвестный ключ настройки: {key}'
-    Non-transferable setting key: 'Непередаваемый ключ настройки: {key}'
-    How do I import my subscriptions?: Как импортировать подписки?
-  Proxy Settings:
-    Proxy Warning: OpenTubeX не имеет встроенного прокси, но может подключаться к внешнему прокси, например, к запущенному на вашей машине Tor или к внешнему прокси, например, SOCKS5, предоставляемому некоторыми VPN. Если он включен, убедитесь, что Ваш прокси/Tor настроен правильно, иначе OpenTubeX не сможет получить данные.
-    Proxy Settings: Прокси
-    Enable Tor / Proxy: "Включить Tor/Прокси"
-    Proxy Protocol: "Протокол прокси"
-    Proxy Host: "Адрес прокси-сервера"
-    Proxy Port Number: Порт прокси-сервера
-    Proxy Username: "Имя пользователя прокси"
-    Proxy Password: "Пароль прокси"
-    Clicking on Test Proxy will send a request to: "Нажмите «Протестировать прокси», чтобы отправить запрос на"
-    Test Proxy: "Тест прокси"
-    Your Info: "Ваша информация"
-    Ip: Ip
-    Country: Страна
-    Region: Регион
-    City: Город
-    Error getting network information. Is your proxy configured properly?: Ошибка при получении информации о сети. Правильно ли настроен ваш прокси-сервер?
-  SponsorBlock Settings:
-    SponsorBlock Settings: SponsorBlock
-    Enable SponsorBlock: Включить SponsorBlock
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Адрес SponsorBlock API (По умолчанию https://sponsor.ajay.app)
-    Notify when sponsor segment is skipped: Показывать уведомление после пропуска сегмента
-    UseDeArrowTitles: "Использовать заголовки видео DeArrow"
-    UseDeArrowThumbnails: Использовать миниатюры видео DeArrow
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL-адрес DeArrow API для генерации миниатюр (по умолчанию https://dearrow-thumb.ajay.app)
-    Skip Options:
-      Skip Option: "Опция пропуска"
-      Auto Skip: "Автопропуск"
-      Show In Seek Bar: "Показать сегмент"
-      Prompt To Skip: "Предлагать пропустить"
-      Do Nothing: "Ничего не делать"
-    Category Color: "Цвет категории"
-    Excluded Channels:
-      Excluded Channels: "Исключённые каналы"
-      Tooltip: Введите ID канала, чтобы отключить SponsorBlock. Спонсорские сегменты в видео с этого канала не будут пропускаться. Введённый ID канала должен полностью совпадать и учитывать регистр.
-  Parental Control Settings:
-    Parental Control Settings: "Родительский Контроль"
-    Hide Unsubscribe Button: "Скрыть кнопку отписки"
-    Hide Uploader on Watch page: "Скрыть канал на странице просмотра"
-    Show Family Friendly Only: "Показывать только семейный контент"
-    Hide Search Bar: "Скрыть строку поиска"
-    Disable Channel Links: "Отключить ссылки на каналы"
-  Experimental Settings:
-    Experimental Settings: Эксперименты
-    Warning: Экспериментальные настройки. При их включении возможны ошибки. Настоятельно рекомендуется делать резервные копии. Используйте на свой страх и риск!
-    Replace HTTP Cache: "Заменить HTTP-кэш"
-    Disable Hardware Acceleration: "Отключить аппаратное ускорение"
-  Password Dialog:
-    Password: Пароль
-    Enter Password To Unlock: Введите пароль для разблокировки настроек
-  Password Settings:
-    Password Settings: Пароль
-    Set Password To Prevent Access: Установите пароль для предотвращения доступа к настройкам
-    Set Password: "Установить пароль"
-    Remove Password: "Удалить пароль"
-About:
-  #On About page
-  About: О приложении
-  Beta: Бета
-  Source code: Исходный код
-  "Licensed under the {licenseLink}": Лицензируется на условиях {licenseLink}
-  AGPLv3: Лицензия AGPLv3
-  GitHub releases: Релизы на GitHub
-  Help: Помощь
-  OpenTubeX Wiki: Вики OpenTubeX
-  FAQ: ЧАВО
-  Discussions: Обсуждения
-  Report a problem: Сообщить о проблеме
-  GitHub issues: Проблемы на GitHub
-  Please check for duplicates before posting: Перед публикацией проблемы, проверьте нет ли дубликатов
-  Website: Сайт
-  Mastodon: Mastodon
-  Chat on Matrix: Чат на Matrix
-  "Please read the {roomRulesLink}": Пожалуйста, прочтите {roomRulesLink}
-  room rules: правила комнаты
-  Translate: Перевод
-  Credits: Участники
-  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX стал возможен благодаря {creditsPageLink}
-  these people and projects: этим людям и проектам
-  Donate: Пожертвовать
-Profile:
-  Profile Settings: Профиль
-  Toggle Profile List: Переключить список профилей
-  Profile Select: Выбор профиля
-  Profile Filter: Фильтр профилей
-  All Channels: Все каналы
-  Profile Manager: Менеджер профилей
-  Create New Profile: Создать новый профиль
-  Edit Profile: Изменить профиль
-  Edit Profile Name: Изменить название профиля
-  Create Profile Name: Создать название профия
-  Profile Name: Название профиля
-  Color Picker: Выбор цвета
-  Custom Color: Свой цвет
-  Profile Preview: Предпросмотр профиля
-  Create Profile: Создать профиль
-  Update Profile: Обновить профиль
-  Make Default Profile: Сделать профилем по умолчанию
-  Delete Profile: Удалить профиль
-  Are you sure you want to delete this profile?: Хотите удалить этот профиль?
-  All subscriptions will also be deleted.: Все подписки также будут удалены.
-  Your profile name cannot be empty: Имя профиля не может быть пустым
-  Profile has been created: Профиль был создан
-  Profile has been updated: Профиль был обновлён
-  "Your default profile has been set to {profile}": Теперь {profile} установлен профилем по умолчанию
-  "Removed {profile} from your profiles": Теперь {profile} удалён из профилей
-  Your default profile has been changed to your primary profile: Профиль по умолчанию был изменен на ваш основной
-  '{profile} is now the active profile': 'Теперь {profile} активный профиль'
-  Subscription List: Подписки
-  Other Channels: Другие каналы
-  '{number} selected': 'Выбрано {number}'
-  Select All: Выбрать все
-  Select None: Отменить выделение
-  Delete Selected: Удалить выбранное
-  Add Selected To Profile: Добавить выбранное в профиль
-  No channel(s) have been selected: Не выбран(ы) канал(ы)
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Это ваш основной профиль.  Вы уверены, что хотите удалить выбранные каналы?  Те же каналы будут удалены из любого профиля, в котором они находятся.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Хотите удалить выбранные каналы? Это не приведёт к удалению каналов из любого другого профиля.
-  Close Profile Dropdown: Закрыть выпадающий список профилей
-  Open Profile Dropdown: Открыть выпадающий список профилей
-  Go To Profile Manager: Перейти в менеджер профилей
-#On Channel Page
-Channel:
-  Subscribe: Подписаться
-  Unsubscribe: Отписаться
-  Channel has been removed from your subscriptions: Канал был удалён из подписок
-  "Removed subscription from {count} other channel(s)": Подписка удалена с {count} другого(их) канала(ов)
-  Added channel to your subscriptions: Канал добавлен в ваши подписки
-  Search Channel: Поиск на канале
-  Your search results have returned 0 results: По вашему запросу ничего не найдено
-  This channel does not exist: Этого канала не существует
-  This channel does not allow searching: Этот канал не позволяет выполнять поиск
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Этот канал ограничен по возрасту и в настоящее время не может быть просмотрен во OpenTubeX.
-  Channel Tabs: Вкладки каналов
-  View All: Показать все
-  Videos:
-    Videos: Видео
-    This channel has videos but none could be displayed, try fetching more: У этого канала есть видео, но ни одно не удалось отобразить, попробуйте загрузить больше
-    Sort Types:
-      Newest: Новым
-      Oldest: Старым
-      Most Popular: Самым популярным
-    This channel does not currently have any videos: На этом канале в настоящее время нет видео
-  Shorts:
-    This channel does not currently have any shorts: На этом канале пока что нет шортс
-  Live:
-    Live: Трансляции
-    This channel does not currently have any live streams: На этом канале в настоящее время нет прямых трансляций
-  Playlists:
-    Playlists: Плейлисты
-    This channel does not currently have any playlists: На этом канале в настоящее время нет плейлистов
-    Sort Types:
-      Last Video Added: Последнему добавленному видео
-      Newest: Новым
-      Oldest: Старым
-  Home:
-    Home: Главная
-    View Playlist: Просмотреть плейлист
-  Podcasts:
-    Podcasts: Подкасты
-    This channel does not currently have any podcasts: На этом канале пока нет подкастов
-  Releases:
-    Releases: Релизы
-    This channel does not currently have any releases: На этом канале пока нет ни одного музыкального релиза
-  Courses:
-    Courses: Курсы
-    This channel does not currently have any courses: На этом канале в настоящее время нет курсов
-  About:
-    About: О канале
-    Channel Description: Описание канала
-    Tags:
-      Tags: Метки
-      Search for: Поиск по «{tag}»
-    Details: Подробности
-    Joined: Дата присоединения
-    Location: Расположение
-    Featured Channels: Избранные каналы
-  Posts:
-    This channel currently does not have any posts: На этом канале в настоящее время нет никаких записей
-    votes: 'Голосов: {votes}'
-    View Full Post: Просмотреть полный пост
-    Reveal Answers: Раскрыть ответы
-    Hide Answers: Скрыть ответы
-Video:
-  IP block: 'YouTube заблокировал ваш IP-адрес для просмотра видео. Пожалуйста, попробуйте переключиться на другой VPN или прокси.'
-  MembersOnly: Видео только для подписчиков нельзя смотреть на OpenTubeX, так как для них требуется вход в Google и платная подписка на автора канала.
-  AgeRestricted: Видео с возрастными ограничениями нельзя смотреть через OpenTubeX, так как для этого требуется вход в Google и использование подтвержденной учетной записи YouTube.
-  DRMProtected: Видео, защищенное DRM, не может быть воспроизведено в OpenTubeX, так как оно требует использования проприетарных компонентов с закрытым исходным кодом. Если вы хотите посмотреть это видео, пожалуйста, смотрите его на официальном сайте YouTube в веб-браузере с поддержкой DRM.
-  Private: Приватные видео нельзя смотреть в OpenTubeX, так как они требуют входа в Google и владения видео.
-  More Options: Больше настроек
-  Mark As Watched: Отметить как просмотренное
-  Remove From History: Удалить из истории
-  Video has been marked as watched: Видео было отмечено как просмотренное
-  Video has been removed from your history: Видео было удалено из истории просмотров
-  Save Watched Progress: Сохранение прогресса просмотренного видео
-  Watched Progress Saved: Прогресс просмотренного видео сохранён
-  Save Video: Добавить видео в сохранённые
-  Video has been saved: Видео было добавлено в сохранённые
-  Video has been removed from your saved list: Видео было удалено из списка сохранённых
-  Open in YouTube: Открыть в YouTube
-  Copy YouTube Link: Скопировать ссылку YouTube
-  Open YouTube Embedded Player: Открыть встроенный проигрыватель YouTube
-  Copy YouTube Embedded Player Link: Скопировать ссылку на встроенный проигрыватель YouTube
-  Open in Invidious: Открыть в Invidious
-  Copy Invidious Link: Скопировать ссылку Invidious
-  Open Channel in YouTube: Открыть канал в YouTube
-  Copy YouTube Channel Link: Скопировать ссылку на канал YouTube
-  Open Channel in Invidious: Открыть канал в Invidious
-  Copy Invidious Channel Link: Скопировать ссылку на канал Invidious
-  Hide Channel: Скрыть канал
-  Unhide Channel: Показать канал
-  Views: Просмотров
-  Loop Playlist: Повторять плейлист
-  Shuffle Playlist: Перемешать плейлист
-  Reverse Playlist: Обратный порядок плейлиста
-  Collapse Playlist: Свернуть плейлист
-  Expand Playlist: Развернуть плейлист
-  Previous: Назад
-  Next: Следующее
-  Watched: Просмотрено
-  Autoplay: Автовоспроизведение
-  Starting soon, please refresh the page to check again: Скоро начнется, обновите страницу, чтобы проверить ещё раз
-  # As in a Live Video
-  Premiere: Премьера
-  Premieres: Премьеры
-  Upcoming: Предстоящее
-  Unlisted: Отсутствует в списках
-  AI: ИИ
-  Station: Станция
-  Live: Трансляция
-  Live Now: Трансляция
-  Live Chat: Чат трансляции
-  Enable Live Chat: Включить чат трансляции
-  Popout Live Chat: Вынести чат в отдельное окно
-  Live Chat is currently not supported in this build.: В настоящее время чат трансляции в этой версии не поддерживается.
-  Live chat is enabled. Chat messages will appear here once sent.: Чат трансляции включён. Сообщения чата будут отображаться здесь после отправки.
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Чат трансляции в настоящее время не поддерживается Invidious API. Требуется прямое подключение к YouTube.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Чат прямой трансляции недоступен. Возможно, он был отключён владельцем канала.'
-  Show Super Chat Comment: Показать комментарий «Супер Чата»
-  Scroll to Bottom: Прокрутить вниз
-  Published:
-    In less than a minute: Меньше чем через минуту
-  Published on: Размещено
-  Streamed on: Транслировано
-  Started streaming on: Трансляция начата на
-  DeArrow:
-    Show Original Details: Показать изначальные сведения
-    Show Modified Details: Показать изменённые сведения
-  Sponsor Block category:
-    sponsor: Спонсор
-    intro: Пауза/интро
-    outro: Конечная заставка/титры
-    self-promotion: Безвозмездная или самореклама
-    interaction: Напоминание о взаимодействии (подписка)
-    music offtopic: 'Музыка: Сегмент без музыки'
-    recap: Предпросмотр/краткое содержание
-    hook: Завязка/приветствие
-    filler: Отвлечённые темы/шутки
-    highlight: Важное
-    exclusive access: Эксклюзивный доступ
-  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
-  Sponsor Block category short:
-    intro: Заставка
-    interaction: Напоминание о взаимодействии
-    music offtopic: Без музыки
-    filler: Отвлечённые темы
-  External Player:
-    OpenInTemplate: Открыть в {externalPlayer}
-    video: видео
-    playlist: плейлист
-    OpeningTemplate: Открытие {videoOrPlaylist} в {externalPlayer}...
-    UnsupportedActionTemplate: '{externalPlayer} не поддерживает: {action}'
-    Unsupported Actions:
-      starting video at offset: начинать видео со смещением
-      setting a playback rate: настройка скорости воспроизведения
-      opening playlists: открытие плейлистов
-      opening specific video in a playlist (falling back to opening the video): открытие определённого видео в плейлисте (возврат к открытию видео)
-      reversing playlists: реверсирование плейлистов
-      shuffling playlists: перемешивание плейлистов
-      looping playlists: повторение плейлистов
-  Player:
-    TranslatedCaptionTemplate: '{language} (переведено с "{originalLanguage}")'
-    Audio Tracks: Аудиодорожки
-    Autoplay is off: Автопроигрывание выключено
-    Autoplay is on: Автопроигрывание включено
-    Theatre Mode: Широкий экран
-    Exit Theatre Mode: Выйти из широкого экрана
-    Full Window: Полноэкранный Режим
-    Exit Full Window: Выйти из Полноэкранного Режима
-    Take Screenshot: Сделать Снимок Экрана
-    Show Stats: Показать Статистику
-    Hide Stats: Скрыть Статистику
-    Stats:
-      Stats: Статистики
-      Video ID: 'ID Видео: {videoId}'
-      Media Formats: 'Медиа Форматы: {formats}'
-      Resolution: 'Разрешение: {width}x{height}{''@''}{frameRate}'
-      Player Dimensions: 'Разрешение проигрывателя: {width}x{height}'
-      Bitrate: 'Битрейт: {bitrate} кбит/с'
-      Volume: 'Громкость: {volumePercentage}%'
-      Bandwidth: 'Пропускная способность: {bandwidth} кбит/с'
-      Buffered: 'Буферизовано: {bufferedPercentage}%'
-      Dropped Frames / Total Frames: 'Пропущенные кадры: {droppedFrames} / Всего кадров: {totalFrames}'
-      CodecAudio: 'Кодек: {audioCodec} ({audioItag})'
-      CodecsVideoAudio: 'Кодеки: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      CodecsVideoAudioNoItags: 'Кодеки: {videoCodec} / {audioCodec}'
-    You appear to be offline: Похоже, вы Оффлайн.
-    Playback will resume automatically when your connection comes back: Воспроизведение будет возобновлено автоматически, когда соединение будет восстановлено.
-    Skipped segment: 'Пропущено: {segmentCategory}'
-  Watch:
-    'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Оставшееся время preroll-рекламы: {remindingTimeSeconds} сек'
-    'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Оставшееся время задержки SABR: {remindingTimeSeconds} сек'
-  Playlist:
-    Unavailable videos are hidden: 1 недоступное видео скрыто | {count} недоступных видео скрыто | {count} недоступных видео скрыто
-  How this was made: Как это сделано
-#& Playlists
-Playlist:
-  #& About
-  Playlist: Плейлист
-  View Full Playlist: Посмотреть весь плейлист
-  Last Updated On: Последнее обновление
-  Unavailable videos are hidden: Недоступные видео скрыты
-  Sort By:
-    DateAddedNewest: Дата добавления (Сначала новые)
-    DateAddedOldest: Дата добавления (Сначала старые)
-    PublishedNewest: Дата публикации (Сначала новые)
-    PublishedOldest: Дата публикации (Сначала старые)
-    AuthorAscending: Автор (А-Я)
-    AuthorDescending: Автор (Я-А)
-    VideoTitleAscending: Название (А-Я)
-    VideoTitleDescending: Название (Я-А)
-    VideoDurationAscending: Продолжительность (Кратчайшие)
-    VideoDurationDescending: Продолжительность (Длиннейшие)
-    Custom: Пользовательский
-# On Video Watch Page
-#* Published
-#& Views
-Change Format:
-  Change Media Formats: Изменить форматы видео
-  Use Dash Formats: Использовать форматы DASH
-  Use Legacy Formats: Использовать устаревшие форматы
-  Use Audio Formats: Использовать звуковые форматы
-  Dash formats are not available for this video: Форматы DASH недоступны для этого видео
-  Audio formats are not available for this video: Звуковые форматы недоступны для этого видео
-  Legacy formats are not available for this video: Устаревшие форматы недоступны для этого видео
-Share:
-  Share Video: Поделиться видео
-  Share Post: Поделиться записью
-  Share Channel: Поделиться каналом
-  Share Playlist: Поделиться плейлистом
-  Include Timestamp: Включить отметку времени
-  Copy Link: Скопировать ссылку
-  Open Link: Открыть ссылку
-  Copy Embed: Скопировать встраиваемые
-  Open Embed: Открыть встраиваемые
-  # On Click
-  Invidious URL copied to clipboard: Адрес Invidious скопирован в буфер обмена
-  Invidious Embed URL copied to clipboard: Адрес Invidious Embed скопирован в буфер обмена
-  Invidious Channel URL copied to clipboard: Адрес канала Invidious скопирован в буфер обмена
-  YouTube URL copied to clipboard: Адрес YouTube скопирован в буфер обмена
-  YouTube Embed URL copied to clipboard: Адрес YouTube Embed скопирован в буфер обмена
-  YouTube Channel URL copied to clipboard: Адрес канала YouTube скопирован в буфер обмена
-Clipboard:
-  Copy failed: Не удалось скопировать в буфер обмена
-  Cannot access clipboard without a secure connection: Невозможно получить доступ к буферу обмена без защищенного соединения
-Chapters:
-  Chapters: Разделы
-  Key Moments: Ключевые моменты
-Mini Player: Мини-проигрыватель
-Comments:
-  Comments: Комментарии
-  Click to View Comments: Нажмите, чтобы просмотреть комментарии
-  There are no more comments for this video: К этому видео больше нет комментариев
-  Hide Comments: Скрыть комментарии
-  Top comments: Лучшим комментариям
-  Newest first: Новым
-  "View {replyCount} replies": Смотреть 1 ответ | Смотреть {replyCount} ответа(ов)
-  "Hide {replyCount} replies": Скрыть 1 ответ | Скрыть {replyCount} ответа(ов)
-  "View 1 reply from {channelName}": Смотреть 1 ответ от {channelName}
-  "View {replyCount} replies from {channelName} and others": Смотреть {replyCount} ответа(ов) от {channelName} и других
-  Show More Replies: Показать больше ответов
-  There are no comments available for this video: К этому видео нет комментариев
-  There are no comments available for this post: Для этой записи нет доступных комментариев
-  Comments are turned off: Комментарии отключены
-  Load More Comments: Загрузить больше комментариев
-  Pinned by: Закреплено
-  Member: Участник
-  Subscribed: Подписан(а)
-  Hearted: С сердечком
-Up Next: Следующий
-Description:
-  Expand Description: ...больше
-  Collapse Description: Показать меньше
-#Tooltips
-Tooltips:
-  General Settings:
-    Preferred API Backend: Выберите движок, который OpenTubeX будет использовать для получения данных. Локальный набор функций — это встроенный экстрактор. Набор функций Invidious требует подключения к серверу Invidious.
-    Fallback to Non-Preferred Backend on Failure: Если у вашего предпочитаемого набора функций есть проблема, OpenTubeX автоматически попытается использовать ваш нежелательный набор функций в качестве запасного метода, если он включен.
-    Thumbnail Preference: Все заставки на OpenTubeX будут заменены снимком из видео, размытым или скрытым, вместо заставки по умолчанию.
-    Invidious Instance: Экземпляр Invidious, к которому OpenTubeX будет подключаться для вызовов API. Изменения этой настройки применяются только к текущему окну, если только вы не сделаете этот экземпляр экземпляром по умолчанию.
-    Region for Trending: Регион трендов позволяет выбрать, в какой стране будут отображаться трендовые видео.
-    External Link Handling: |
-      Выберите действие при нажатии на ссылку, которая не может быть открыта во OpenTubeX.
-      По умолчанию, OpenTubeX откроет ссылку в браузере по умолчанию.
-
-    Open Deep Links In New Window: URL-адреса, передаваемые OpenTubeX, например, с помощью расширений браузера или аргументов командной строки, открываются в новом окне.
-  Player Settings:
-    Proxy Videos Through Invidious: Будет подключаться к Invidious для показа видео вместо прямого подключения к YouTube.
-    Default Media Format: Устанавливает форматы, используемые при воспроизведении видео. Формат DASH может воспроизводить более высокое качество. Устаревшие форматы ограничены пределом в 360p, но используют меньшую пропускную способность. Звуковые форматы — только звуковые потоки.
-    Scroll Playback Rate Over Video Player: Пока указатель мыши находится над видео, нажмите и удерживайте клавишу Control (клавиша Command на Mac) и прокрутите колесо мыши вперед или назад, чтобы изменять скорость воспроизведения. Нажмите и удерживайте клавишу Control (клавиша Command на Mac) и щелкните левой кнопкой мыши, чтобы быстро вернуться к обычной скорости воспроизведения (1x, если она не была изменена в настройках).
-    Skip by Scrolling Over Video Player: Используйте колесо прокрутки, чтобы пропустить видео в стиле MPV.
-  External Player Settings:
-    External Player: При выборе внешнего проигрывателя на миниатюре появится значок, позволяющий открыть видео (плейлист, если поддерживается) во внешнем проигрывателе. Внимание, настройки Invidious не применяются ко внешним проигрывателям.
-    Custom External Player Executable: По умолчанию OpenTubeX будет считать, что выбранный внешний проигрыватель можно найти через переменную окружения PATH. При необходимости здесь можно задать собственный путь.
-    Ignore Warnings: Скрыть предупреждения, когда текущий внешний проигрыватель не поддерживает текущее действие (например, обратный порядок плейлистов и т.д.).
-    Ignore Default Arguments: 'Не передавать никаких аргументов внешнему проигрывателю по умолчанию, кроме адреса видео (напр.: частота проигрывания, адрес плейлиста и т. д.). Пользовательские аргументы всё ещё будут передаваться.'
-    Custom External Player Arguments: Любые пользовательские аргументы командной строки, которые вы хотите передать внешнему проигрывателю.
-    DefaultCustomArgumentsTemplate: "(По умолчанию: '{defaultCustomArguments}')"
-  Distraction Free Settings:
-    Hide Channels: Введите ID канала, чтобы скрыть все видео, плейлисты и сам канал от появления в результатах поиска, трендах, самых популярных и рекомендуемых. Введенный ID канала должен полностью совпадать и чувствителен к регистру.
-    Hide Subscriptions Live: 'Эта настройка переопределена общей настройкой «{appWideSetting}», в подразделе «{subsection}» раздела «{settingsSection}»'
-    Hide Videos, Playlists and Channels Containing Text: 'Вставьте слово, часть слова, или выражение (вне зависимости от регистра), чтобы скрыть все видео и плейлисты, в чьих названиях содержится что-либо вставленное сюда; за исключением только: истории, плейлистов и видео в плейлистах.'
-    Hide Videos on Watch: 'Скрывает просмотренные видео из вкладок Видео, Шортс и Трансляции на страницах подписок и индивидуальных каналов. Это не влияет на Главную вкладку на страницах каналов'
-  Subscription Settings:
-    Fetch Feeds from RSS: Если эта настройка включена, OpenTubeX будет получать вашу ленту подписок с помощью RSS, вместо метода по умолчанию. RSS работает быстрее и предотвращает блокировку IP, но не предоставляет определённую информацию, такую как продолжительность видео , статус прямого эфира или публикации
-  Experimental Settings:
-    Replace HTTP Cache: Отключает дисковый HTTP-кэш Electron и включает пользовательский кэш изображений в памяти. Приведёт к увеличению использования оперативной памяти.
-    Disable Hardware Acceleration: Отключает аппаратное ускорение ГП. Может исправить графические проблемы, но, вероятно, будет работать медленнее.
-  SponsorBlock Settings:
-    UseDeArrowTitles: Заменить пользовательски-размещённые заголовки на заголовки, предоставляемые «DeArrow».
-    UseDeArrowThumbnails: Заменить миниатюры видео на миниатюры от DeArrow.
-# Toast Messages
-Local API Error (Click to copy): Ошибка локального набора функций (Нажмите, чтобы скопировать)
-Invidious API Error (Click to copy): Ошибка набора функций Invidious (Нажмите, чтобы скопировать)
-Falling back to Invidious API: Возврат к набору функций Invidious
-Falling back to Local API: Возврат к локальному набору функций
-This video is unavailable because of missing formats. This can happen due to country unavailability.: Это видео недоступно из-за отсутствия форматов. Это может произойти из-за региональных ограничений.
-Unknown YouTube url type, cannot be opened in app: Неизвестный тип адреса YouTube, невозможно открыть в приложении
-Loop is now disabled: Повторение теперь отключено
-Loop is now enabled: Повторение теперь включено
-Shuffle is now disabled: Перемешивание теперь отключено
-Shuffle is now enabled: Перемешивание теперь включено
-The playlist has been reversed: Порядок плейлиста был обёрнут
-Playing Next Video: Воспроизведение следующего видео
-Playing Previous Video: Воспроизведение предыдущего видео
-Canceled next video autoplay: Отменено автовоспроизведение следующего видео
-Autoplay Interruption Timer: Автоигра отменена из-за {autoplayInterruptionIntervalHours} часов бездействия
-"Default Invidious instance has been set to {instance}": Образец Invidious по умолчанию установлен на {instance}
-Default Invidious instance has been cleared: Образец Invidious по умолчанию очищен
-'The playlist has ended. Enable loop to continue playing': 'Плейлист закончился. Включите повторение, чтобы продолжить воспроизведение'
-Age Restricted:
-  This channel is age restricted: Канал с возрастным ограничением
-  This video is age restricted: Видео с возрастным ограничением
-Screenshot Success: Сохраненный скриншот
 Screenshot Clipboard Success: Скриншот сохранён в буфер обмена
-Screenshot Error: Не удалось сделать скриншот. {error}
 Screenshot Clipboard Error: Не удалось скопировать скриншот в буфер обмена
-Channel Hidden: '{channel} добавлен в канальный фильтровщик'
-Channel Unhidden: '{channel} удалён из канального фильтровщика'
-Trimmed input must be at least N characters long: Обрезанный ввод должен быть длиной не менее 1 символа | Обрезанный ввод должен быть длиной не менее {length} символов
-Tag already exists: '«{tagName}» метка уже существует'
-Hashtag:
-  Hashtag: Распределительная метка
-  This hashtag does not currently have any videos: Этой распределительной метки пока нет ни у одного видео
-Moments Ago: несколько минут назад
-Yes: 'Да'
-No: 'Нет'
-Ok: Хорошо
-Yes, Delete: Да, удалить
-Yes, Restart: Да, перезагрузка
-Yes, Open Link: Да, открыть ссылку
-Cancel: Отмена
-# symbol used to indicate that an item is correct
-checkmark: '✓'
-# French is the only language that should change this (they have a space before the colon)
-Display Label: '{label}: {value}'
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-shortcutJoinOperator: +
-shortcutLabelSeparator: '｜'
-Keys:
-  alt: Alt
-  ctrl: Ctrl
-  shift: Shift
-  enter: Enter
-  plus: Плюс
-  arrowdown: Стрелка вниз
-  arrowleft: Стрелка влево
-  arrowright: Стрелка вправо
-  arrowup: Стрелка вверх
-KeyboardShortcutPrompt:
-  Keyboard Shortcuts: Ярлыки клавиатуры
-  Sections:
-    Video:
-      Playback: 'Видео: Воспроизведение'
-      General: 'Видео: Общее'
-    App:
-      General: 'Приложение: Общее'
-  Show Keyboard Shortcuts: Показать сочетания клавиш
-  History Backward: Вернуться на одну страницу
-  History Forward: Переместить одну страницу
-  New Window: Создать новое окно
-  Navigate to Settings: Перейдите на страницу Настройки
-  Navigate to History: Перейдите на страницу История
-  Refresh: Обновляйте ленту с последними материалами
-  Captions: Включение/выключение титров
-  Stats: Показать статистику видео
-  Fullscreen: Переключить полноэкранный режим
-  Picture in Picture: Переключение режима картинка в картинке
-  Large Rewind: 'Перемотка на 10 секунд / Перемотка видео на основе текущей скорости воспроизведения видео'
-  Play: Переключение воспроизведения/паузы
-  Large Fast Forward: 'Перемотка на 10 секунд вперед / ускоренная перемотка видео на основе текущей скорости воспроизведения видео'
-  Mute: Отключить звук
-  Decrease Video Speed: "Уменьшить скорость воспроизведения видео на основе интервала скорости воспроизведения"
-  Increase Video Speed: "Увеличить скорость воспроизведения видео на основе интервала скорости воспроизведения"
-  Full Window: Переключить на полноэкранный режим
-  Theatre Mode: Переключить широкий экран
-  Take Screenshot: Сделать снимок экрана
-  Minimize Window: Свернуть окно
-  Close Window: Закрыть окно
-  Toggle Developer Tools: Включить/выключить инструменты разработчика
-  Reset Zoom: Сбросить уровень масштабирования
-  Zoom In: Увеличить масштаб
-  Zoom Out: Уменьшить масштаб
-  Focus Search: Перевести фокус на строку поиска
-  Search in New Window: Выполнить поиск в отдельном окне
-  Last Frame: Предыдущий кадр (при паузе)
-  Next Frame: Следующий кадр (при паузе)
-  Volume Up: Увеличить громкость
-  Volume Down: Уменьшить громкость
-  Small Rewind: 'Перемотать назад на X секунд на основе интервала перемотки и текущей скорости воспроизведения видео'
-  Small Fast Forward: 'Перемотать вперед на X секунд на основе интервала быстрой перемотки и текущей скорости воспроизведения видео'
-  Last Chapter: Последняя глава
-  Next Chapter: Следующая глава
-  Skip by Tenths: Пропустить видео на определённый процент (3 пропуска для 30%)
-  Home: Перейти к началу видео
-  End: Перейти к концу видео
-  Skip to Next Video: Перейти к следующему видео в плейлисте или в списке рекомендуемых видео
-  Skip to Previous Video: Перейти к следующему видео в плейлисте
-Downloads:
-  Download: Скачать
-  Download Video: Скачать видео
+SponsorBlock Disabled on Channel: SponsorBlock отключён для канала {channel}
+SponsorBlock Enabled on Channel: SponsorBlock включён для канала {channel}
