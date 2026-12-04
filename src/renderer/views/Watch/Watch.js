@@ -1710,6 +1710,8 @@ export default defineComponent({
     },
     errorMessage(error) {
       if (error) {
+        // The route stands in for the title of a video that is still loading
+        if (this.videoTitle === this.tabRoute.fullPath) this.videoTitle = ''
         if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
