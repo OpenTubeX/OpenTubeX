@@ -1,311 +1,367 @@
 # Put the name of your locale in the same language
-Locale Name: 'Svenska'
-
+Locale Name: Svenska
 # Webkit Menu Bar
-File: 'Arkiv'
-Quit: 'Avsluta'
-Edit: 'Redigera'
-Undo: 'Ångra'
-Redo: 'Gör om'
-Cut: 'Klipp ut'
-Copy: 'Kopiera'
-Paste: 'Klistra in'
-Delete: 'Ta bort'
-Select all: 'Markera allt'
-Toggle Developer Tools: 'Visa/dölj utvecklarverktyg'
-Actual size: 'Faktisk storlek'
-Zoom in: 'Zooma in'
-Zoom out: 'Zooma ut'
-Toggle fullscreen: 'Växla helskärmsläge'
-Window: 'Fönster'
-Minimize: 'Minimera'
-Close: 'Stäng'
-Back: 'Tillbaka'
-Forward: 'Framåt'
-
+File: Arkiv
+New Window: Nytt fönster
+Preferences: Inställningar
+Quit: Avsluta
+Edit: Redigera
+Undo: Ångra
+Redo: Gör om
+Cut: Klipp ut
+Copy: Kopiera
+Paste: Klistra in
+Delete: Ta bort
+Select all: Markera allt
+Toggle Developer Tools: Visa/dölj utvecklarverktyg
+Actual size: Faktisk storlek
+Zoom in: Zooma in
+Zoom out: Zooma ut
+Toggle fullscreen: Växla helskärmsläge
+Window: Fönster
+Minimize: Minimera
+Close: Stäng
+Compact side navigation: Fäll in sidpanelen
+Expand side navigation: Fäll ut sidpanelen
+Back: Tillbaka
+Forward: Framåt
+Right-click or hold to see history: Högerklicka eller håll ned för att visa historiken
+Open New Window: Öppna ett nytt fönster
+Go to page: Gå till {page}
+Close Banner: Stäng banderollen
+Download From Site: Ladda ned från webbplatsen
+Are you sure you want to open this link?: Är du säker på att du vill öppna den här länken?
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Videor'
+  Videos: Videor
   Shorts: Shorts
   Live: Live
   Posts: Inlägg
   Sort By: Sortera efter
-
   Counts:
     Video Count: 1 video | {count} videor
+    Channel Count: 1 kanal | {count} kanaler
     Subscriber Count: 1 prenumerant | {count} prenumeranter
     View Count: 1 visning | {count} visningar
-    Watching Count: 1 tittare | {count} tittare
-    Channel Count: 1 kanal | {count} kanaler
     Like Count: 1 gillamarkering | {count} gillamarkeringar
     Comment Count: 1 kommentar | {count} kommentarer
-Version {versionNumber} is now available!  Click for more details: 'Version {versionNumber} är nu tillgänglig! Klicka för mer information'
-Download From Site: 'Ladda ned från webbplatsen'
-
+    Watching Count: 1 tittare | {count} tittare
 # Search Bar
-Search / Go to URL: 'Sök eller ange en webbadress'
-  # In Filter Button
+Search / Go to URL: Sök eller ange en webbadress
+Search Bar:
+  Clear Input: Rensa inmatning
+  Remove: Ta bort
+  Open Search Container: Öppna sökfältet
+  Search: Sök
+Search character limit: Sökfrågan överskrider gränsen på {searchCharacterLimit} tecken
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Undertexter
+    New: Ny
+    3D: 3D
+    # Aria labels
+    Closed Captions: Undertexter för hörselskadade
+# In Filter Button
 Search Filters:
-  Search Filters: 'Sökfilter'
+  Search Filters: Sökfilter
   Prioritize:
-    Most Relevant: 'Mest relevant'
     Prioritize: Prioritera
+    Most Relevant: Mest relevant
     Popularity: Popularitet
   Time:
-    Time: 'Tid'
-    Any Time: 'När som helst'
-    Today: 'Idag'
-    This Week: 'Den här veckan'
-    This Month: 'Den här månaden'
-    This Year: 'I år'
+    Time: Tid
+    Any Time: När som helst
+    Today: Idag
+    This Week: Den här veckan
+    This Month: Den här månaden
+    This Year: I år
   Type:
-    Type: 'Typ'
-    All Types: 'Alla typer'
-    Videos: 'Videor'
-    Channels: 'Kanaler'
-    #& Playlists
+    Type: Typ
+    All Types: Alla typer
+    Videos: Videor
+    Channels: Kanaler
     Movies: Filmer
+  #& Playlists
   Duration:
-    Duration: 'Längd'
-    All Durations: 'Alla längder'
-    '< 3 minutes': '< 3 minuter'
-    '> 20 minutes': '> 20 minuter'
+    Duration: Längd
+    All Durations: Alla längder
+    '< 3 minutes': < 3 minuter
     '3 - 20 minutes': 3–20 minuter
-  Search Results: 'Sökresultat'
-  Fetching results. Please wait: 'Hämtar resultat. Vänta…'
-  Fetch more results: 'Hämta fler resultat'
-# Sidebar
-  There are no more results for this search: Det finns inga fler resultat för den här sökningen
+    '> 20 minutes': '> 20 minuter'
   Features:
-    360 Video: 360°-video
-    Location: Plats
-    HDR: HDR
+    Features: Funktioner
     HD: HD
     Subtitles: Undertexter
     Creative Commons: Creative Commons
     3D: 3D
     Live: Live
     4K: 4K
+    360 Video: 360°-video
+    Location: Plats
+    HDR: HDR
     VR180: VR180
-    Features: Funktioner
+  # On Search Page
+  Search Results: Sökresultat
+  Fetching results. Please wait: Hämtar resultat. Vänta…
+  Fetch more results: Hämta fler resultat
+  There are no more results for this search: Det finns inga fler resultat för den här sökningen
   Clear Filters: Rensa filter
-  No results found: Inga resultat hittades. Prova med andra sökord eller justera sökfilter
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Prenumerationer'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Din prenumerationslista är tom. Välj ”Importera prenumerationer” under ”Datahantering” i inställningarna om du vill importera en lista. Du kan också söka efter en kanal och prenumerera på den.'
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Den här profilen har många prenumerationer. OpenTubeX använder därför RSS för att hålla sig inom gränsen för antalet förfrågningar.
-  Load More Videos: Hämta fler videor
-  Error Channels: Kanaler med fel
+  # On Subscriptions Page
+  Subscriptions: Prenumerationer
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Den här profilen har många prenumerationer. OpenTubeX använder därför RSS för att hålla sig inom gränsen för antalet förfrågningar.
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Din prenumerationslista är tom. Välj ”Importera prenumerationer” under ”Datahantering” i inställningarna om du vill importera en lista. Du kan också söka efter en kanal och prenumerera på den.
   Disabled Automatic Fetching: Automatisk hämtning av prenumerationsflödet är inaktiverad. Uppdatera flödet för att visa innehållet här.
   Empty Channels: Kanalerna du prenumererar på har inga videor.
-  Subscriptions Tabs: Prenumerationsflikar
-  All Subscription Tabs Hidden: Alla prenumerationsflikar är dolda. Visa några flikar igen under ”{subsection}” i ”{settingsSection}” för att se innehåll här.
-  Load More Posts: Hämta fler inlägg
   Empty Posts: Kanalerna du prenumererar på har för närvarande inga inlägg.
+  Load More Videos: Hämta fler videor
+  Load More Posts: Hämta fler inlägg
+  Subscriptions Tabs: Prenumerationsflikar
+  All Subscription Tabs Hidden: 'Alla prenumerationsflikar är dolda. Visa några flikar igen under ”{subsection}” i ”{settingsSection}” för att se innehåll här.'
   Posts:
     RSS Message: YouTube tillhandahåller inga RSS-flöden för inlägg. Stäng av inställningen ”{rssSetting}” för att visa inlägg, eller slå på ”{hideSetting}” för att dölja den här fliken.
+More: Mer
+Channels:
+  Channels: Kanaler
+  Title: Kanallista
+  Search bar placeholder: Sök efter kanaler
+  Count: 'Antal kanaler som hittades: {number}'
+  Empty: Din kanallista är tom.
+  Unsubscribe Prompt: Vill du avsluta prenumerationen på ”{channelName}”?
 Trending:
-  Trending: 'Populärt just nu'
+  Trending: Populärt just nu
   Gaming: Spel
-  Trending Tabs: Flikar för populärt just nu
   Sports: Sport
-Most Popular: 'Mest populärt'
-Playlists: 'Spellistor'
+  Trending Tabs: Flikar för populärt just nu
+Most Popular: Mest populärt
+Feed:
+  Feed Last Updated: 'Flödet ”{feedName}” uppdaterades senast {date}'
+  Refresh Feed: Uppdatera {subscriptionName}
+Playlists: Spellistor
 User Playlists:
-  Your Playlists: 'Dina spellistor'
-  Search bar placeholder: Sök efter spellistor
+  Your Playlists: Dina spellistor
+  You have no playlists. Click on the create new playlist button to create a new one.: Du har inga spellistor. Klicka på ”Skapa ny spellista” för att skapa en.
   Empty Search Message: Det finns inga videor i den här spellistan som matchar din sökning
-  Playlist Name: Spellistans namn
-  Playlist Description: Spellistans beskrivning
-  Delete Playlist: Ta bort spellista
+  Search bar placeholder: Sök efter spellistor
+  Playlists with Matching Videos: Spellistor med matchande videor
+  This playlist is private or does not exist.: Den här spellistan är privat eller finns inte.
+  This playlist currently has no videos.: Den här spellistan har för närvarande inga videor.
   Create New Playlist: Skapa ny spellista
-  Save Changes: Spara ändringar
-  Cancel: Avbryt
-  Edit Playlist Info: Redigera spellistans uppgifter
-  Copy Playlist: Kopiera spellista
+  Add to Playlist: Lägg till i spellista
   Add to Favorites: Lägg till i {playlistName}
   Remove from Favorites: Ta bort från {playlistName}
   Move Video Up: Flytta videon uppåt
   Move Video Down: Flytta videon nedåt
+  Move Video to the Top: Flytta videon högst upp
+  Move Video to the Bottom: Flytta videon längst ned
   Remove from Playlist: Ta bort från spellistan
-  You have no playlists. Click on the create new playlist button to create a new one.: Du har inga spellistor. Klicka på ”Skapa ny spellista” för att skapa en.
-  This playlist currently has no videos.: Den här spellistan har för närvarande inga videor.
-  Add to Playlist: Lägg till i spellista
-  Sort By:
-    EarliestPlayedFirst: Spelad (äldst först)
-    EarliestUpdatedFirst: Uppdaterad (äldst först)
-    NameAscending: Namn (A–Ö)
-    NameDescending: Namn (Ö–A)
-    LatestCreatedFirst: Skapad (nyast först)
-    EarliestCreatedFirst: Skapad (äldst först)
-    LatestUpdatedFirst: Uppdaterad (nyast först)
-    LatestPlayedFirst: Spelad (nyast först)
+  Playlist Name: Spellistans namn
+  Playlist Description: Spellistans beskrivning
+  Save Changes: Spara ändringar
+  Cancel: Avbryt
+  Edit Playlist Info: Redigera spellistans uppgifter
+  Copy Playlist: Kopiera spellista
+  Remove Duplicate Videos: Ta bort dubbletter
+  Remove Watched Videos: Ta bort sedda videor
+  Enable Quick Bookmark With This Playlist: Använd den här spellistan för snabbokmärket
+  Quick Bookmark Enabled: Snabbokmärke aktiverat
+  Export Playlist: Exportera den här spellistan
+  Export list of URLs: Exportera lista med webbadresser
+  The playlist has been successfully exported: Spellistan har exporterats
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Är du säker på att du vill ta bort en dubblett från den här spellistan? Detta kan inte ångras. | Är du säker på att du vill ta bort {playlistItemCount} dubbletter från den här spellistan? Detta kan inte ångras.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Är du säker på att du vill ta bort 1 sedd video från den här spellistan? Detta kan inte ångras. | Är du säker på att du vill ta bort {playlistItemCount} sedda videor från den här spellistan? Detta kan inte ångras.
+  Delete Playlist: Ta bort spellista
+  Cannot delete the quick bookmark target playlist.: Det går inte att ta bort spellistan som används för snabbokmärket.
   Are you sure you want to delete this playlist? This cannot be undone: Är du säker på att du vill ta bort den här spellistan? Detta kan inte ångras.
-  AddVideoPrompt:
-    Added {count} Times: Redan tillagd | Tillagd {count} gånger
-    Save: Spara
-    Search in Playlists: Sök i spellistor
-    Select a playlist to add your N videos to: Välj en spellista att lägga till videon i | Välj en spellista att lägga till dina {videoCount} videor i
-    N playlists selected: 'Valda spellistor: {playlistCount}'
-    Toast:
-      You haven't selected any playlist yet.: Du har inte valt någon spellista ännu.
-      "Video(s) added to {playlistCount} playlists": "Tillagt i en spellista | Tillagt i {playlistCount} spellistor"
-    Allow Adding Duplicate Video(s): Tillåt att samma video läggs till flera gånger
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount} av {totalVideoCount} videor kommer att läggas till'
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount} av {totalVideoCount} videor har redan lagts till'
+  TotalTimePlaylist: "Total speltid: {duration}"
+  Sort By:
+    NameAscending: 'Namn (A–Ö)'
+    NameDescending: 'Namn (Ö–A)'
+    LatestCreatedFirst: 'Skapad (nyast först)'
+    EarliestCreatedFirst: 'Skapad (äldst först)'
+    LatestUpdatedFirst: 'Uppdaterad (nyast först)'
+    EarliestUpdatedFirst: 'Uppdaterad (äldst först)'
+    LatestPlayedFirst: 'Spelad (nyast först)'
+    EarliestPlayedFirst: 'Spelad (äldst först)'
   SinglePlaylistView:
+    Search for Videos: Sök efter videor
     Toast:
-      Video has been removed: Videon har tagits bort
-      "{videoCount} video(s) have been removed": 1 video har tagits bort | {videoCount} videor har tagits bort
-      There were no videos to remove.: Det fanns inga videor att ta bort.
       This video cannot be moved up.: Den här videon kan inte flyttas längre upp.
+      This video cannot be moved down.: Den här videon kan inte flyttas längre ned.
+      Video has been removed: Videon har tagits bort
+      Video has been removed. Click here to undo.: Videon har tagits bort. Klicka här för att ångra.
       There was a problem with removing this video: Det gick inte att ta bort videon
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Den här spellistan används nu för snabbokmärket i stället för {oldPlaylistName}. Klicka här för att ångra
+      This playlist is already being used for quick bookmark.: Den här spellistan används redan för snabbokmärket.
       This playlist is now used for quick bookmark: Den här spellistan används nu för snabbokmärket
-      Reverted to use {oldPlaylistName} for quick bookmark: '{oldPlaylistName} används återigen för snabbokmärket'
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Den här spellistan används nu för snabbokmärket i stället för {oldPlaylistName}. Klicka här för att ångra
+      "Reverted to use {oldPlaylistName} for quick bookmark": '{oldPlaylistName} används återigen för snabbokmärket'
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Vissa videor i spellistan är inte inlästa ännu. Klicka här för att kopiera ändå.
       Playlist name cannot be empty. Please input a name.: Spellistans namn får inte vara tomt. Ange ett namn.
       Playlist has been updated.: Spellistan har uppdaterats.
       There was an issue with updating this playlist.: Det gick inte att uppdatera spellistan.
+      "{videoCount} video(s) have been removed": "1 video har tagits bort | {videoCount} videor har tagits bort"
+      There were no videos to remove.: Det fanns inga videor att ta bort.
       This playlist is protected and cannot be removed.: Den här spellistan är skyddad och kan inte tas bort.
-      Playlist {playlistName} has been deleted.: Spellistan {playlistName} har tagits bort.
+      "Playlist {playlistName} has been deleted.": Spellistan {playlistName} har tagits bort.
       This playlist does not exist: Den här spellistan finns inte
-      This video cannot be moved down.: Den här videon kan inte flyttas längre ned.
-      Video has been removed. Click here to undo.: Videon har tagits bort. Klicka här för att ångra.
       This playlist has a video with a duration error: Den här spellistan innehåller minst en video som saknar längd. Sådana videor sorteras som om längden vore noll.
-      This playlist is already being used for quick bookmark.: Den här spellistan används redan för snabbokmärket.
-    Search for Videos: Sök efter videor
-  Playlists with Matching Videos: Spellistor med matchande videor
-  Enable Quick Bookmark With This Playlist: Använd den här spellistan för snabbokmärket
-  Remove Watched Videos: Ta bort sedda videor
+  AddVideoPrompt:
+    Select a playlist to add your N videos to: 'Välj en spellista att lägga till videon i | Välj en spellista att lägga till dina {videoCount} videor i'
+    N playlists selected: 'Valda spellistor: {playlistCount}'
+    Search in Playlists: Sök i spellistor
+    Allow Adding Duplicate Video(s): Tillåt att samma video läggs till flera gånger
+    Save: Spara
+    "Added {count} Times": 'Redan tillagd | Tillagd {count} gånger'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount} av {totalVideoCount} videor kommer att läggas till'
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount} av {totalVideoCount} videor har redan lagts till'
+    Toast:
+      You haven't selected any playlist yet.: Du har inte valt någon spellista ännu.
+      "Video(s) added to {playlistCount} playlists": "Tillagt i en spellista | Tillagt i {playlistCount} spellistor"
   CreatePlaylistPrompt:
+    New Playlist Name: Namn på den nya spellistan
     Create: Skapa
     Toast:
       There is already a playlist with this name. Please pick a different name.: Det finns redan en spellista med det här namnet. Välj ett annat namn.
+      "Playlist {playlistName} has been successfully created.": Spellistan {playlistName} har skapats.
       There was an issue with creating the playlist.: Det gick inte att skapa spellistan.
-      Playlist {playlistName} has been successfully created.: Spellistan {playlistName} har skapats.
-    New Playlist Name: Namn på den nya spellistan
-  The playlist has been successfully exported: Spellistan har exporterats
-  Export Playlist: Exportera den här spellistan
-  Quick Bookmark Enabled: Snabbokmärke aktiverat
-  TotalTimePlaylist: 'Total speltid: {duration}'
-  Remove Duplicate Videos: Ta bort dubbletter
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Är du säker på att du vill ta bort en dubblett från den här spellistan? Detta kan inte ångras. | Är du säker på att du vill ta bort {playlistItemCount} dubbletter från den här spellistan? Detta kan inte ångras.
-  Cannot delete the quick bookmark target playlist.: Det går inte att ta bort spellistan som används för snabbokmärket.
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Är du säker på att du vill ta bort 1 sedd video från den här spellistan? Detta kan inte ångras. | Är du säker på att du vill ta bort {playlistItemCount} sedda videor från den här spellistan? Detta kan inte ångras.
-  Export list of URLs: Exportera lista med webbadresser
-  Move Video to the Top: Flytta videon högst upp
-  Move Video to the Bottom: Flytta videon längst ned
-  This playlist is private or does not exist.: Den här spellistan är privat eller finns inte.
 History:
   # On History Page
-  History: 'Historik'
-  Watch History: 'Visningshistorik'
-  Your history list is currently empty.: 'Historiken är för närvarande tom.'
+  History: Historik
+  Watch History: Visningshistorik
+  Your history list is currently empty.: Historiken är för närvarande tom.
   Empty Search Message: Det finns inga videor i din historik som matchar din sökning
-  Search bar placeholder: Sök i historiken
+  Search bar placeholder: "Sök i historiken"
   Case Sensitive Search: Skiftlägeskänslig sökning
   DateOldestHistory: Visad (äldst först)
   DateNewestHistory: Visad (nyast först)
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'Inställningar'
+  Settings: Inställningar
+  Return to Settings Menu: "Återgå till inställningsmenyn"
+  The app needs to restart for changes to take effect. Restart and apply change?: Appen måste startas om för att ändringarna ska träda i kraft. Vill du starta om den nu?
   General Settings:
-    General Settings: 'Allmänt'
-    Check for Updates: 'Sök efter uppdateringar'
-    Fallback to Non-Preferred Backend on Failure: 'Använd en alternativ API-källa vid fel'
-    Enable Search Suggestions: 'Aktivera sökförslag'
-    Default Landing Page: 'Förvald startsida'
-    Locale Preference: 'Språk'
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: Allmänt
+    Check for Updates: "Sök efter uppdateringar"
+    Fallback to Non-Preferred Backend on Failure: "Använd en alternativ API-källa vid fel"
+    Enable Search Suggestions: "Aktivera sökförslag"
+    Open Deep Links In New Window: "Öppna URL:er som skickats till OpenTubeX i ett nytt fönster"
+    Auto Load Next Page:
+      Label: "Ladda nästa sida automatiskt"
+    Default Landing Page: "Förvald startsida"
+    Locale Preference: "Språk"
+    System Default: "Systemstandard"
     Preferred API Backend:
-      Preferred API Backend: 'Föredragen API-källa'
-      Local API: 'Lokalt API'
-      Invidious API: 'Invidious-API'
+      Preferred API Backend: "Föredragen API-källa"
+      Local API: Lokalt API
+      Invidious API: Invidious-API
     Video View Type:
-      Video View Type: 'Visningsläge för videor'
-      Grid: 'Rutnät'
-      List: 'Lista'
+      Video View Type: "Visningsläge för videor"
+      Grid: Rutnät
+      List: Lista
     Thumbnail Preference:
-      Thumbnail Preference: 'Inställning för miniatyrbilder'
-      Default: 'Förvald'
-      Beginning: 'Början'
-      Middle: 'Mitten'
-      End: 'Slutet'
+      Thumbnail Preference: "Inställning för miniatyrbilder"
+      Default: Förvald
+      Beginning: Början
+      Middle: Mitten
+      End: Slutet
       Hidden: Dold
       Blur: Oskärpa
-    Region for Trending: 'Region för populärt just nu'
-        #! List countries
-    View all Invidious instance information: Visa information om alla Invidious-instanser
-    System Default: Systemstandard
-    Clear Default Instance: Sluta använda instansen som förval
-    Set Current Instance as Default: Ange den aktuella instansen som förvald
-    Current instance will be randomized on startup: En slumpmässig instans väljs vid start
-    No default instance has been set: Ingen förvald instans har angetts
-    The currently set default instance is {instance}: Den förvalda instansen är {instance}
     Current Invidious Instance: Aktuell Invidious-instans
+    "The currently set default instance is {instance}": Den förvalda instansen är {instance}
+    No default instance has been set: Ingen förvald instans har angetts
+    Current instance will be randomized on startup: En slumpmässig instans väljs vid start
+    Set Current Instance as Default: "Ange den aktuella instansen som förvald"
+    Clear Default Instance: "Sluta använda instansen som förval"
+    View all Invidious instance information: Visa information om alla Invidious-instanser
+    Region for Trending: "Region för populärt just nu"
+    #! List countries
     External Link Handling:
-      No Action: Ingen åtgärd
-      Ask Before Opening Link: Fråga innan länken öppnas
-      Open Link: Öppna länk
-      External Link Handling: Hantering av externa länkar
-    Auto Load Next Page:
-      Tooltip: Ladda ytterligare sidor och kommentarer automatiskt.
-      Label: Ladda nästa sida automatiskt
-    Open Deep Links In New Window: Öppna URL:er som skickats till OpenTubeX i ett nytt fönster
-    Minimize to system tray: Minimera till systemfältet
+      External Link Handling: "Hantering av externa länkar"
+      Open Link: "Öppna länk"
+      Ask Before Opening Link: "Fråga innan länken öppnas"
+      No Action: "Ingen åtgärd"
+    Notifications:
+      Off: Off
   Theme Settings:
-    Theme Settings: 'Tema'
-    Match Top Bar with Main Color: 'Använd huvudfärgen i det övre fältet'
+    Theme Settings: Tema
+    Expand Side Bar by Default: "Visa sidpanelen utfälld som standard"
+    Disable Smooth Scrolling: "Inaktivera mjuk rullning"
+    UI Scale: "Gränssnittsskala"
+    Hide Side Bar Labels: "Dölj etiketter i sidpanelen"
+    Hide OpenTubeX Header Logo: "Dölj OpenTubeX-logotypen i sidhuvudet"
     Base Theme:
-      Base Theme: 'Grundtema'
-      Black: 'Svart'
-      Dark: 'Mörkt'
-      Light: 'Ljust'
-      Dracula: 'Dracula'
+      Base Theme: Grundtema
+      Black: Svart
+      Dark: Mörkt
       System Default: Systemstandard
+      Light: Ljust
+      Dracula: Dracula
+      Catppuccin Frappe: Catppuccin Frappe
+      Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
-      Hot Pink: Knallrosa
       Pastel Pink: Pastellrosa
-      Solarized Dark: Solarized mörk
+      Hot Pink: Knallrosa
       Nordic: Nordic
-      Everforest Dark Hard: Everforest mörk – hög kontrast
       Gruvbox Dark: Gruvbox mörk
       Gruvbox Light: Gruvbox ljus
+      Solarized Dark: Solarized mörk
       Solarized Light: Solarized ljus
+      Everforest Dark Hard: Everforest mörk – hög kontrast
       Everforest Dark Medium: Everforest mörk – medelkontrast
       Everforest Dark Low: Everforest mörk – låg kontrast
       Everforest Light Hard: Everforest ljus – hög kontrast
       Everforest Light Medium: Everforest ljus – medelkontrast
       Everforest Light Low: Everforest ljus – låg kontrast
-      Catppuccin Frappe: Catppuccin Frappe
-      Catppuccin Latte: Catppuccin Latte
     Main Color Theme:
-      Main Color Theme: 'Huvudfärg'
-      Red: 'Röd'
-      Pink: 'Rosa'
-      Purple: 'Lila'
-      Deep Purple: 'Mörklila'
-      Indigo: 'Indigo'
-      Blue: 'Blå'
-      Light Blue: 'Ljusblå'
-      Cyan: 'Cyan'
-      Teal: 'Blågrön'
-      Green: 'Grön'
-      Light Green: 'Ljusgrön'
-      Lime: 'Limegrön'
-      Yellow: 'Gul'
-      Amber: 'Bärnstensgul'
-      Orange: 'Orange'
-      Deep Orange: 'Mörkorange'
-      Dracula Cyan: 'Dracula cyan'
-      Dracula Green: 'Dracula grön'
-      Dracula Orange: 'Dracula orange'
-      Dracula Pink: 'Dracula rosa'
-      Dracula Purple: 'Dracula lila'
-      Dracula Red: 'Dracula röd'
-      Dracula Yellow: 'Dracula gul'
+      Main Color Theme: Huvudfärg
+      Red: Röd
+      Pink: Rosa
+      Purple: Lila
+      Deep Purple: Mörklila
+      Indigo: Indigo
+      Blue: Blå
+      Light Blue: Ljusblå
+      Cyan: Cyan
+      Teal: Blågrön
+      Green: Grön
+      Light Green: Ljusgrön
+      Lime: Limegrön
+      Yellow: Gul
+      Amber: Bärnstensgul
+      Orange: Orange
+      Deep Orange: Mörkorange
+      Dracula Cyan: Dracula cyan
+      Dracula Green: Dracula grön
+      Dracula Orange: Dracula orange
+      Dracula Pink: Dracula rosa
+      Dracula Purple: Dracula lila
+      Dracula Red: Dracula röd
+      Dracula Yellow: Dracula gul
+      Catppuccin Frappe Rosewater: Catppuccin Frappe rosenvatten
+      Catppuccin Frappe Flamingo: Catppuccin Frappe flamingo
+      Catppuccin Frappe Pink: Catppuccin Frappe rosa
+      Catppuccin Frappe Mauve: Catppuccin Frappe malva
+      Catppuccin Frappe Red: Catppuccin Frappe röd
+      Catppuccin Frappe Maroon: Catppuccin Frappe rödbrun
+      Catppuccin Frappe Peach: Catppuccin Frappe persika
+      Catppuccin Frappe Yellow: Catppuccin Frappe gul
+      Catppuccin Frappe Green: Catppuccin Frappe grön
+      Catppuccin Frappe Teal: Catppuccin Frappe blågrön
+      Catppuccin Frappe Sky: Catppuccin Frappe himmelsblå
+      Catppuccin Frappe Sapphire: Catppuccin Frappe safir
+      Catppuccin Frappe Blue: Catppuccin Frappe blå
+      Catppuccin Frappe Lavender: Catppuccin Frappe lavendel
+      Catppuccin Latte Mauve: Catppuccin Latte malva
+      Catppuccin Latte Red: Catppuccin Latte röd
       Catppuccin Mocha Rosewater: Catppuccin Mocha rosenvatten
       Catppuccin Mocha Flamingo: Catppuccin Mocha flamingo
       Catppuccin Mocha Pink: Catppuccin Mocha rosa
@@ -315,856 +371,722 @@ Settings:
       Catppuccin Mocha Peach: Catppuccin Mocha persika
       Catppuccin Mocha Yellow: Catppuccin Mocha gul
       Catppuccin Mocha Green: Catppuccin Mocha grön
-      Catppuccin Mocha Sapphire: Catppuccin Mocha safir
-      Catppuccin Mocha Lavender: Catppuccin Mocha lavendel
-      Catppuccin Mocha Blue: Catppuccin Mocha blå
       Catppuccin Mocha Teal: Catppuccin Mocha blågrön
       Catppuccin Mocha Sky: Catppuccin Mocha himmelsblå
-      Catppuccin Frappe Mauve: Catppuccin Frappe malva
-      Catppuccin Frappe Red: Catppuccin Frappe röd
-      Catppuccin Frappe Blue: Catppuccin Frappe blå
-      Catppuccin Frappe Lavender: Catppuccin Frappe lavendel
-      Solarized Cyan: Solarized cyan
-      Solarized Red: Solarized röd
+      Catppuccin Mocha Sapphire: Catppuccin Mocha safir
+      Catppuccin Mocha Blue: Catppuccin Mocha blå
+      Catppuccin Mocha Lavender: Catppuccin Mocha lavendel
       Gruvbox Dark Green: Gruvbox mörk – grön
       Gruvbox Dark Yellow: Gruvbox mörk – gul
-      Gruvbox Dark Orange: Gruvbox mörk – orange
-      Solarized Blue: Solarized blå
-      Gruvbox Dark Purple: Gruvbox mörk – lila
-      Gruvbox Light Purple: Gruvbox ljus – lila
-      Everforest Light Blue: Everforest ljus – blå
-      Everforest Light Purple: Everforest ljus – lila
-      Catppuccin Frappe Rosewater: Catppuccin Frappe rosenvatten
-      Catppuccin Frappe Flamingo: Catppuccin Frappe flamingo
-      Catppuccin Frappe Pink: Catppuccin Frappe rosa
-      Catppuccin Frappe Sky: Catppuccin Frappe himmelsblå
-      Catppuccin Frappe Sapphire: Catppuccin Frappe safir
-      Catppuccin Frappe Yellow: Catppuccin Frappe gul
-      Catppuccin Frappe Green: Catppuccin Frappe grön
-      Catppuccin Frappe Teal: Catppuccin Frappe blågrön
       Gruvbox Dark Blue: Gruvbox mörk – blå
+      Gruvbox Dark Purple: Gruvbox mörk – lila
+      Gruvbox Dark Aqua: Gruvbox mörk – turkos
+      Gruvbox Dark Orange: Gruvbox mörk – orange
       Gruvbox Light Red: Gruvbox ljus – röd
       Gruvbox Light Blue: Gruvbox ljus – blå
-      Catppuccin Frappe Maroon: Catppuccin Frappe rödbrun
-      Catppuccin Frappe Peach: Catppuccin Frappe persika
+      Gruvbox Light Purple: Gruvbox ljus – lila
       Gruvbox Light Orange: Gruvbox ljus – orange
       Solarized Yellow: Solarized gul
+      Solarized Orange: Solarized orange
+      Solarized Red: Solarized röd
       Solarized Magenta: Solarized magenta
+      Solarized Violet: Solarized violett
+      Solarized Blue: Solarized blå
+      Solarized Cyan: Solarized cyan
       Solarized Green: Solarized grön
       Everforest Dark Red: Everforest mörk – röd
+      Everforest Dark Orange: Everforest mörk – orange
       Everforest Dark Yellow: Everforest mörk – gul
       Everforest Dark Green: Everforest mörk – grön
+      Everforest Dark Aqua: Everforest mörk – turkos
       Everforest Dark Blue: Everforest mörk – blå
       Everforest Dark Purple: Everforest mörk – lila
       Everforest Light Red: Everforest ljus – röd
+      Everforest Light Orange: Everforest ljus – orange
+      Everforest Light Yellow: Everforest ljus – gul
       Everforest Light Green: Everforest ljus – grön
       Everforest Light Aqua: Everforest ljus – turkos
-      Everforest Light Yellow: Everforest ljus – gul
-      Gruvbox Dark Aqua: Gruvbox mörk – turkos
-      Solarized Orange: Solarized orange
-      Everforest Dark Aqua: Everforest mörk – turkos
-      Solarized Violet: Solarized violett
-      Everforest Dark Orange: Everforest mörk – orange
-      Everforest Light Orange: Everforest ljus – orange
-      Catppuccin Latte Red: Catppuccin Latte röd
-      Catppuccin Latte Mauve: Catppuccin Latte malva
-    Secondary Color Theme: 'Sekundärfärg'
-        #* Main Color Theme
-    UI Scale: Gränssnittsskala
-    Expand Side Bar by Default: Visa sidpanelen utfälld som standard
-    Disable Smooth Scrolling: Inaktivera mjuk rullning
-    Hide Side Bar Labels: Dölj etiketter i sidpanelen
-    Hide OpenTubeX Header Logo: Dölj OpenTubeX-logotypen i sidhuvudet
+      Everforest Light Blue: Everforest ljus – blå
+      Everforest Light Purple: Everforest ljus – lila
+    Secondary Color Theme: Sekundärfärg
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'Spelare'
-    Play Next Video: 'Spela upp rekommenderade videor automatiskt'
-    Turn on Subtitles by Default: 'Aktivera undertexter som standard'
-    Autoplay Videos: 'Spela upp videor automatiskt'
-    Proxy Videos Through Invidious: 'Hämta videor via Invidious'
-    Autoplay Playlists: 'Spela upp videor i spellistor automatiskt'
-    Enable Theatre Mode by Default: 'Aktivera Bioläge som standard'
-    Default Volume: 'Förvald volym'
-    Default Playback Rate: 'Förvald uppspelningshastighet'
-    Default Media Format:
-      Dash Formats: 'DASH-format'
-      Legacy Formats: 'Äldre format'
-      Audio Formats: 'Ljudformat'
-      Default Media Format: Förvalt medieformat
-    Default Quality:
-      Default Quality: 'Förvald kvalitet'
-      Auto: 'Automatisk'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4K'
-      8k: '8K'
-    Next Video Interval: Nedräkning till nästa video
-    Display Play Button In Video Player: Visa uppspelningsknappen i videospelaren
-    Scroll Volume Over Video Player: Justera volymen med mushjulet över videospelaren
-    Fast-Forward / Rewind Interval: Intervall för snabbspolning framåt och bakåt
-    Screenshot:
-      File Name Label: Filnamnsformat
-      Enable: Aktivera skärmdumpar
-      Error:
-        Empty File Name: Tomt filnamn
-        Forbidden Characters: Otillåtna tecken
-      Modes:
-        Ask Path: Fråga var filen ska sparas
-        Save To Folder: Spara i mapp
-        Clipboard: Kopiera till urklipp
-      Folder Label: Skärmdumpsmapp
-      Quality Label: Skärmdumpskvalitet
-      Format Label: Skärmdumpsformat
-      File Name Tooltip: 'I filnamnet kan du använda %Y för år (fyra siffror), %M för månad, %D för dag, %H för timme, %N för minut och %S för sekund (två siffror vardera). %T anger millisekunder (tre siffror). För positionen i videon anger %s antalet hela sekunder och %t millisekunddelen. %i anger videons ID.'
-      Folder Button: Välj mapp
-      Mode: Skärmdumpsläge
-    Skip by Scrolling Over Video Player: Spola i videon med mushjulet över videospelaren
-    Max Video Playback Rate: Maximal uppspelningshastighet
-    Video Playback Rate Interval: Steg för uppspelningshastighet
-    Scroll Playback Rate Over Video Player: Justera uppspelningshastigheten med mushjulet över videospelaren
-    Enter Fullscreen on Display Rotate: Aktivera helskärm när skärmen roteras
+    Player Settings: Spelare
+    Play Next Video: "Spela upp rekommenderade videor automatiskt"
+    Autoplay Playlists: "Spela upp videor i spellistor automatiskt"
+    Autoplay Videos: "Spela upp videor automatiskt"
+    Turn on Subtitles by Default: "Aktivera undertexter som standard"
+    Proxy Videos Through Invidious: "Hämta videor via Invidious"
     Default Viewing Mode:
-      Default Viewing Mode: Förvalt visningsläge
       Theater: Bioläge
+      Default Viewing Mode: "Förvalt visningsläge"
+      Full Screen: "Helskärm"
       Picture in Picture: Bild-i-bild
-      Full Screen: Helskärm
-      External Player: Extern spelare ({externalPlayerName})
-      Full Window (Always On): Helfönsterläge (alltid aktiverat)
-      Full Screen (Always On): Helskärmsläge (alltid aktiverat)
+      External Player: "Extern spelare ({externalPlayerName})"
+      Full Window (Always On): "Helfönsterläge (alltid aktiverat)"
+      Full Screen (Always On): "Helskärmsläge (alltid aktiverat)"
       Tooltip: De flesta förvalda visningslägen tillämpas endast i början av varje visningssession. Ändringar som görs under sessionen gäller tills den avslutas. Visningslägen som alltid är aktiverade tillämpas varje gång du byter till en ny video, oavsett vilka ändringar av visningsläget du gjorde när du tittade på föregående video.
-    Autoplay Interruption Timer: Avbryt automatisk uppspelning efter inaktivitet
-  Privacy Settings:
-    Privacy Settings: 'Integritet'
-    Remember History: 'Spara visningshistorik'
-    Save Watched Progress: 'Spara visningsposition'
-    Clear Search Cache: 'Rensa sökcache'
-    Are you sure you want to clear out your search cache?: 'Vill du verkligen rensa din sökcache?'
-    Search cache has been cleared: 'Sök cachen har blivit rensad'
-    Remove Watch History: 'Rensa visningshistorik'
-    Are you sure you want to remove your entire watch history?: 'Vill du verkligen rensa hela visningshistoriken?'
-    Watch history has been cleared: 'Visningshistoriken har rensats'
-    Remove All Subscriptions / Profiles: 'Ta bort alla prenumerationer och profiler'
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: 'Vill du verkligen ta bort alla prenumerationer och profiler? Detta kan inte ångras.'
-    Save Watched Videos With Last Viewed Playlist: Spara även den senast visade spellistan för varje video i historiken
-    Remember Search History: Spara sökhistorik
-    Clear Search History and Cache: Rensa sökhistorik och cacheminne
-    All playlists have been removed: Alla spellistor har tagits bort
-    Are you sure you want to remove all your playlists?: Vill du verkligen ta bort alla dina spellistor?
-    Search history and cache have been cleared: Sökhistoriken och cacheminnet har rensats
-    Remove All Playlists: Ta bort alla spellistor
-    Are you sure you want to clear out your search history and cache?: Vill du verkligen rensa sökhistoriken och cacheminnet?
-    Watched Progress Saving Mode:
-      Tooltip: 'I automatiskt läge sparas visningspositionen när du lämnar videosidan, när videon tar slut eller när ett fel uppstår, till exempel om för många förfrågningar skickas eller visningssessionen har löpt ut. I semiautomatiskt läge gäller samma sak, förutom att positionen inte sparas när du lämnar videosidan. Du kan också spara den manuellt med knappen ”Spara visningsposition” under videospelaren.'
+    Scroll Volume Over Video Player: "Justera volymen med mushjulet över videospelaren"
+    Scroll Playback Rate Over Video Player: "Justera uppspelningshastigheten med mushjulet över videospelaren"
+    Skip by Scrolling Over Video Player: "Spola i videon med mushjulet över videospelaren"
+    Display Play Button In Video Player: "Visa uppspelningsknappen i videospelaren"
+    Enter Fullscreen on Display Rotate: Aktivera helskärm när skärmen roteras
+    Next Video Interval: "Nedräkning till nästa video"
+    Autoplay Interruption Timer: "Avbryt automatisk uppspelning efter inaktivitet"
+    Fast-Forward / Rewind Interval: "Intervall för snabbspolning framåt och bakåt"
+    Default Volume: "Förvald volym"
+    Default Playback Rate: "Förvald uppspelningshastighet"
+    Max Video Playback Rate: "Maximal uppspelningshastighet"
+    Video Playback Rate Interval: "Steg för uppspelningshastighet"
+    Default Media Format:
+      Default Media Format: "Förvalt medieformat"
+      Dash Formats: "DASH-format"
+      Legacy Formats: "Äldre format"
+      Audio Formats: "Ljudformat"
+    Default Quality:
+      Default Quality: "Förvald kvalitet"
+      Auto: Automatisk
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4K
+      8k: 8K
+    Screenshot:
+      Enable: "Aktivera skärmdumpar"
+      Mode: "Skärmdumpsläge"
       Modes:
-        Semi-auto: Semiautomatiskt
-        Auto: Automatiskt
-        Never: Aldrig
-  Subscription Settings:
-    Subscription Settings: 'Prenumerationer'
-    Fetch Feeds from RSS: 'Hämta flöden via RSS'
-    Fetch Automatically: Hämta prenumerationsflödet automatiskt
-    'Limit the number of videos displayed for each channel': Begränsa antalet videor som visas för varje kanal
-    To: Till
-    Confirm Before Unsubscribing: Bekräfta innan du avslutar prenumerationen
-  Data Settings:
-    Data Settings: 'Datahantering'
-    Select Export Type: 'Välj exporttyp'
-    Import Subscriptions: 'Importera prenumerationer'
-    Export Subscriptions: 'Exportera prenumerationer'
-    Export OpenTubeX: 'Exportera OpenTubeX'
-    Export YouTube: 'Exportera YouTube'
-    Export NewPipe: 'Exportera NewPipe'
-    Import History: 'Importera historik'
-    Export History: 'Exportera historik'
-    Profile object has insufficient data, skipping item: 'Profilen saknar nödvändiga uppgifter och hoppas över'
-    All subscriptions and profiles have been successfully imported: 'Alla prenumerationer och profiler har importerats'
-    All subscriptions have been successfully imported: 'Alla prenumerationer har importerats'
-    Invalid subscriptions file: 'Ogiltig prenumerationsfil'
-    Invalid history file: 'Ogiltig historikfil'
-    Subscriptions have been successfully exported: 'Prenumerationerna har exporterats'
-    History object has insufficient data, skipping item: 'Historikposten saknar nödvändiga uppgifter och hoppas över'
-    All watched history has been successfully imported: 'Hela visningshistoriken har importerats'
-    All watched history has been successfully exported: 'Hela visningshistoriken har exporterats'
-    Unable to read file: 'Det gick inte att läsa filen'
-    Unable to write file: 'Det gick inte att skriva filen'
-    Unknown data key: 'Okänd datanyckel'
-    How do I import my subscriptions?: 'Hur importerar jag mina prenumerationer?'
-    Manage Subscriptions: Hantera prenumerationer
-    History File: Historikfil
-    Subscription File: Prenumerationsfil
-    Playlist File: Spellistefil
-    Export Playlists: Exportera spellistor
-    All playlists has been successfully exported: Alla spellistor har exporterats
-    Import Playlists: Importera spellistor
-    Playlist insufficient data: Spellistan ”{playlist}” saknar nödvändiga uppgifter och hoppas över
-
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportera spellistor för äldre versioner av OpenTubeX
-      Tooltip: "Det här alternativet exporterar videor från alla spellistor till en spellista med namnet \"Favoriter\".\nSå här exporterar och importerar du videor i spellistor för en äldre version av OpenTubeX:\n1. Exportera dina spellistor med det här alternativet aktiverat.\n2. Ta bort alla dina befintliga spellistor med alternativet Ta bort alla spellistor under Sekretessinställningar.\n3. Starta den äldre versionen av OpenTubeX och importera de exporterade spellistorna.\""
-    Search history file: Sökhistorikfil
-    Search history: Sökhistorik
-    Import search history: Importera sökhistorik
-    Export search history: Exportera sökhistorik
-    All search history has been successfully imported: Hela sökhistoriken har importerats
-    All search history has been successfully exported: Hela sökhistoriken har exporterats
-    Settings File: Inställningsfil
-    Import Settings: Importera inställningar
-    Export Settings: Exportera inställningar
-    Settings Tooltip: Inställningar som är specifika för operativsystemet eller användaren, eller som är experimentella, kan inte exporteras eller importeras (till exempel proxyinställningar, extern spelare och skärmdumpsmapp).
-    All settings have been successfully imported: Alla inställningar har importerats
-    All settings have been successfully exported: Alla inställningar har exporterats
-    Setting object has insufficient data, skipping item: Inställningsposten saknar nödvändiga uppgifter och hoppas över
-    Unknown setting key: 'Okänd inställningsnyckel: {key}'
-    Non-transferable setting key: 'Inställningsnyckel som inte kan överföras: {key}'
-    Playlists have been successfully imported: 1/{total} spellista har importerats framgångsrikt | {count}/{total} spellistor har importerats framgångsrikt
-  Distraction Free Settings:
-    Hide Live Chat: Dölj livechatt
-    Hide Popular Videos: Dölj populära videor
-    Hide Trending Videos: Dölj videor som är populära just nu
-    Hide Recommended Videos: Dölj rekommenderade videor
-    Hide Comment Likes: Dölj gillamarkeringar på kommentarer
-    Hide Video Likes And Dislikes: Dölj gilla- och ogillamarkeringar för videor
-    Hide Channel Subscribers: Dölj antalet prenumeranter på kanalen
-    Hide Video Views: Dölj antalet videovisningar
-    Distraction Free Settings: Distraktionsfritt läge
-    Hide Active Subscriptions: Dölj aktiva prenumerationer
-    Hide Playlists: Dölj spellistor
-    Hide Comments: Dölj kommentarer
-    Hide Chapters: Dölj kapitel
-    Hide Channels: Dölj videor från angivna kanaler
-    Hide Video Description: Dölj videobeskrivning
-    Hide Sharing Actions: Dölj delningsåtgärder
-    Hide Videos on Watch: 'Dölj sedda videor'
-    Hide Live Streams: Dölj direktsändningar
-    Hide Upcoming Premieres: Dölj kommande premiärer
-    Display Titles Without Excessive Capitalisation: Visa titlar utan överdrivet många versaler och skiljetecken
-    Hide Channels Placeholder: Kanal-ID
-    Hide Featured Channels: Dölj utvalda kanaler
-    Hide Channel Shorts: Dölj kanalfliken ”Shorts”
-    Sections:
-      Side Bar: Sidpanel
-      General: Allmänt
-      Channel Page: Kanalsida
-      Watch Page: Visningssida
-      Subscriptions Page: Prenumerationssida
-    Hide Channel Playlists: Dölj kanalfliken ”Spellistor”
-    Hide Channel Podcasts: Dölj kanalfliken ”Poddar”
-    Hide Channel Releases: Dölj kanalfliken ”Utgåvor”
-    Hide Subscriptions Videos: Dölj videor från prenumerationer
-    Hide Subscriptions Shorts: Dölj Shorts-videor från prenumerationer
-    Hide Subscriptions Live: Dölj direktsändningar från prenumerationer
-    Hide Profile Pictures in Comments: Dölj profilbilder i kommentarer
-    Hide Channels Invalid: Det angivna kanal-ID:t är ogiltigt
-    Hide Channels Disabled Message: Vissa kanaler har blockerats med kanal-ID:n som ännu inte har bearbetats. Funktionen är inaktiverad medan dessa ID:n uppdateras
-    Hide Channels Already Exists: Kanal-ID:t finns redan
-    Hide Channels API Error: Det gick inte att hämta kanalen med det angivna ID:t. Kontrollera att ID:t är korrekt.
-    Hide Videos, Playlists and Channels Containing Text: Dölj videor, spellistor och kanaler som innehåller den angivna texten
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Ord, ordfragment eller fras
-    Hide Channel Courses: Dölj kanalfliken ”Kurser”
-    Hide Channel Home: Dölj kanalfliken ”Hem”
-    Show Added Items: Visa tillagda objekt
-    Hide Subscriptions Posts: Dölj inlägg från prenumerationer
-    Hide Channel Posts: Dölj kanalfliken ”Inlägg”
-    Hide Channel Shows: Dölj kanalfliken ”Serier”
-    Add: Lägg till
-    Remove: Ta bort
-    More Items Count: +{count} mer…
-  The app needs to restart for changes to take effect. Restart and apply change?: Appen måste startas om för att ändringarna ska träda i kraft. Vill du starta om den nu?
-  Proxy Settings:
-    Error getting network information. Is your proxy configured properly?: Det gick inte att hämta nätverksinformationen. Är proxyn korrekt konfigurerad?
-    City: Stad
-    Region: Region
-    Country: Land
-    Ip: IP-adress
-    Your Info: Dina nätverksuppgifter
-    Test Proxy: Testa proxy
-    Clicking on Test Proxy will send a request to: Om du klickar på ”Testa proxy” skickas en begäran till
-    Proxy Port Number: Proxyport
-    Proxy Host: Proxyvärd
-    Proxy Protocol: Proxyprotokoll
-    Enable Tor / Proxy: Aktivera Tor/proxy
-    Proxy Settings: Proxy
-    Proxy Warning: OpenTubeX har ingen inbyggd proxy, men kan ansluta till en extern proxy, exempelvis Tor som körs på datorn eller en SOCKS5-proxy från en VPN-tjänst. Kontrollera att proxyn eller Tor är korrekt konfigurerad. Annars kan OpenTubeX inte hämta några data.
-    Proxy Username: Proxyanvändarnamn
-    Proxy Password: Proxylösenord
-  SponsorBlock Settings:
-    Excluded Channels:
-      Excluded Channels: Undantagna kanaler
-      Tooltip: Ange ett kanal-ID för att förhindra att SponsorBlock-segment hoppas över i videor från den kanalen. ID:t måste matcha exakt och är skiftlägeskänsligt.
-    Notify when sponsor segment is skipped: Visa ett meddelande efter att ett segment har hoppats över
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': 'URL till SponsorBlock-API:t (förvald: https://sponsor.ajay.app)'
-    Enable SponsorBlock: Använd sponsorblockering (SponsorBlock)
-    SponsorBlock Settings: SponsorBlock
-    Skip Options:
-      Skip Option: Åtgärd för segment
-      Show In Seek Bar: Visa på tidslinjen
-      Do Nothing: Gör ingenting
-      Auto Skip: Hoppa över automatiskt
-      Prompt To Skip: Fråga om segmentet ska hoppas över
-    Category Color: Kategorifärg
-    UseDeArrowTitles: Använd DeArrow för videotitlar
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': 'Webbadress till DeArrows API för att generera miniatyrbilder (förvald: https://dearrow-thumb.ajay.app)'
-    UseDeArrowThumbnails: Använd DeArrow för miniatyrbilder
+        Ask Path: "Fråga var filen ska sparas"
+        Save To Folder: "Spara i mapp"
+        Clipboard: "Kopiera till urklipp"
+      Format Label: "Skärmdumpsformat"
+      Quality Label: "Skärmdumpskvalitet"
+      Folder Label: "Skärmdumpsmapp"
+      Folder Button: "Välj mapp"
+      File Name Label: "Filnamnsformat"
+      File Name Tooltip: I filnamnet kan du använda %Y för år (fyra siffror), %M för månad, %D för dag, %H för timme, %N för minut och %S för sekund (två siffror vardera). %T anger millisekunder (tre siffror). För positionen i videon anger %s antalet hela sekunder och %t millisekunddelen. %i anger videons ID.
+      Error:
+        Forbidden Characters: "Otillåtna tecken"
+        Empty File Name: "Tomt filnamn"
   External Player Settings:
-    Ignore Unsupported Action Warnings: Ignorera varningar för åtgärder som inte stöds
-    External Player: Extern spelare
-    External Player Settings: Extern spelare
-    Custom External Player Arguments: Anpassade argument för extern spelare
+    External Player Settings: "Extern spelare"
+    External Player: "Extern spelare"
+    Ignore Unsupported Action Warnings: "Ignorera varningar för åtgärder som inte stöds"
+    Ignore Default Arguments: "Ignorera förvalda argument"
     Custom External Player Executable: Anpassad körbar fil för extern spelare
+    Custom External Player Arguments: Anpassade argument för extern spelare
     Players:
       None:
         Name: Ingen
-    Ignore Default Arguments: Ignorera förvalda argument
+  Privacy Settings:
+    Privacy Settings: Integritet
+    Remember History: "Spara visningshistorik"
+    Remember Search History: "Spara sökhistorik"
+    Save Watched Progress: "Spara visningsposition"
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Automatiskt
+        Semi-auto: Semiautomatiskt
+        Never: Aldrig
+      Tooltip: "I automatiskt läge sparas visningspositionen när du lämnar videosidan, när videon tar slut eller när ett fel uppstår, till exempel om för många förfrågningar skickas eller visningssessionen har löpt ut. I semiautomatiskt läge gäller samma sak, förutom att positionen inte sparas när du lämnar videosidan. Du kan också spara den manuellt med knappen ”Spara visningsposition” under videospelaren."
+    Save Watched Videos With Last Viewed Playlist: "Spara även den senast visade spellistan för varje video i historiken"
+    Clear Search History and Cache: "Rensa sökhistorik och cacheminne"
+    Are you sure you want to clear out your search history and cache?: Vill du verkligen rensa sökhistoriken och cacheminnet?
+    Search history and cache have been cleared: Sökhistoriken och cacheminnet har rensats
+    Remove Watch History: "Rensa visningshistorik"
+    Are you sure you want to remove your entire watch history?: Vill du verkligen rensa hela visningshistoriken?
+    Watch history has been cleared: Visningshistoriken har rensats
+    Remove All Subscriptions / Profiles: "Ta bort alla prenumerationer och profiler"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Vill du verkligen ta bort alla prenumerationer och profiler? Detta kan inte ångras.
+    Remove All Playlists: "Ta bort alla spellistor"
+    All playlists have been removed: Alla spellistor har tagits bort
+    Are you sure you want to remove all your playlists?: Vill du verkligen ta bort alla dina spellistor?
+  Subscription Settings:
+    Subscription Settings: Prenumerationer
+    Fetch Feeds from RSS: "Hämta flöden via RSS"
+    'Limit the number of videos displayed for each channel': 'Begränsa antalet videor som visas för varje kanal'
+    To: Till
+    Confirm Before Unsubscribing: "Bekräfta innan du avslutar prenumerationen"
+  Distraction Free Settings:
+    Distraction Free Settings: "Distraktionsfritt läge"
+    Sections:
+      Side Bar: "Sidpanel"
+      Subscriptions Page: "Prenumerationssida"
+      Channel Page: "Kanalsida"
+      Watch Page: "Visningssida"
+      General: Allmänt
+    Hide Video Views: "Dölj antalet videovisningar"
+    Hide Video Likes And Dislikes: "Dölj gilla- och ogillamarkeringar för videor"
+    Hide Channel Subscribers: "Dölj antalet prenumeranter på kanalen"
+    Hide Comment Likes: "Dölj gillamarkeringar på kommentarer"
+    Hide Recommended Videos: "Dölj rekommenderade videor"
+    Hide Playlists: "Dölj spellistor"
+    Hide Live Chat: "Dölj livechatt"
+    Hide Active Subscriptions: "Dölj aktiva prenumerationer"
+    Hide Comments: "Dölj kommentarer"
+    Hide Profile Pictures in Comments: "Dölj profilbilder i kommentarer"
+    Display Titles Without Excessive Capitalisation: "Visa titlar utan överdrivet många versaler och skiljetecken"
+    Hide Live Streams: "Dölj direktsändningar"
+    Hide Upcoming Premieres: "Dölj kommande premiärer"
+    Hide Sharing Actions: "Dölj delningsåtgärder"
+    Hide Videos on Watch: "Dölj sedda videor"
+    Hide Chapters: "Dölj kapitel"
+    Hide Channels: "Dölj videor från angivna kanaler"
+    Hide Channels Disabled Message: Vissa kanaler har blockerats med kanal-ID:n som ännu inte har bearbetats. Funktionen är inaktiverad medan dessa ID:n uppdateras
+    Hide Channels Placeholder: Kanal-ID
+    Hide Channels Invalid: Det angivna kanal-ID:t är ogiltigt
+    Hide Channels API Error: Det gick inte att hämta kanalen med det angivna ID:t. Kontrollera att ID:t är korrekt.
+    Hide Channels Already Exists: Kanal-ID:t finns redan
+    Hide Featured Channels: "Dölj utvalda kanaler"
+    Hide Channel Playlists: "Dölj kanalfliken ”Spellistor”"
+    Hide Channel Posts: "Dölj kanalfliken ”Inlägg”"
+    Hide Channel Home: "Dölj kanalfliken ”Hem”"
+    Hide Channel Shorts: "Dölj kanalfliken ”Shorts”"
+    Hide Channel Podcasts: "Dölj kanalfliken ”Poddar”"
+    Hide Channel Releases: "Dölj kanalfliken ”Utgåvor”"
+    Hide Channel Courses: "Dölj kanalfliken ”Kurser”"
+    Hide Channel Shows: "Dölj kanalfliken ”Serier”"
+    Hide Videos, Playlists and Channels Containing Text: "Dölj videor, spellistor och kanaler som innehåller den angivna texten"
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Ord, ordfragment eller fras
+    Hide Subscriptions Videos: "Dölj videor från prenumerationer"
+    Hide Subscriptions Shorts: "Dölj Shorts-videor från prenumerationer"
+    Hide Subscriptions Live: "Dölj direktsändningar från prenumerationer"
+    Hide Subscriptions Posts: "Dölj inlägg från prenumerationer"
+    Show Added Items: "Visa tillagda objekt"
+    Add: Lägg till
+    Remove: Ta bort
+  Data Settings:
+    Data Settings: Datahantering
+    Select Export Type: "Välj exporttyp"
+    Import Subscriptions: "Importera prenumerationer"
+    Subscription File: "Prenumerationsfil"
+    History File: "Historikfil"
+    Playlist File: "Spellistefil"
+    Search history file: Sökhistorikfil
+    Settings File: "Inställningsfil"
+    Export Subscriptions: "Exportera prenumerationer"
+    Export OpenTubeX: Exportera OpenTubeX
+    Export YouTube: Exportera YouTube
+    Export NewPipe: Exportera NewPipe
+    Import History: "Importera historik"
+    Export History: "Exportera historik"
+    Import Playlists: "Importera spellistor"
+    Export Playlists: "Exportera spellistor"
+    Search history: Sökhistorik
+    Import search history: Importera sökhistorik
+    Export search history: Exportera sökhistorik
+    Import Settings: "Importera inställningar"
+    Export Settings: "Exportera inställningar"
+    Settings Tooltip: Inställningar som är specifika för operativsystemet eller användaren, eller som är experimentella, kan inte exporteras eller importeras (till exempel proxyinställningar, extern spelare och skärmdumpsmapp).
+    Profile object has insufficient data, skipping item: Profilen saknar nödvändiga uppgifter och hoppas över
+    All subscriptions and profiles have been successfully imported: Alla prenumerationer och profiler har importerats
+    All subscriptions have been successfully imported: Alla prenumerationer har importerats
+    Invalid subscriptions file: Ogiltig prenumerationsfil
+    Invalid history file: Ogiltig historikfil
+    Subscriptions have been successfully exported: Prenumerationerna har exporterats
+    History object has insufficient data, skipping item: Historikposten saknar nödvändiga uppgifter och hoppas över
+    All watched history has been successfully imported: Hela visningshistoriken har importerats
+    All watched history has been successfully exported: Hela visningshistoriken har exporterats
+    Playlist insufficient data: Spellistan ”{playlist}” saknar nödvändiga uppgifter och hoppas över
+    Playlists have been successfully imported: 1/{total} spellista har importerats framgångsrikt | {count}/{total} spellistor har importerats framgångsrikt
+    All playlists has been successfully exported: Alla spellistor har exporterats
+    All search history has been successfully imported: Hela sökhistoriken har importerats
+    All search history has been successfully exported: Hela sökhistoriken har exporterats
+    All settings have been successfully imported: Alla inställningar har importerats
+    All settings have been successfully exported: Alla inställningar har exporterats
+    Unable to read file: Det gick inte att läsa filen
+    Unable to write file: Det gick inte att skriva filen
+    Unknown data key: Okänd datanyckel
+    Setting object has insufficient data, skipping item: Inställningsposten saknar nödvändiga uppgifter och hoppas över
+    Unknown setting key: 'Okänd inställningsnyckel: {key}'
+    Non-transferable setting key: 'Inställningsnyckel som inte kan överföras: {key}'
+    How do I import my subscriptions?: Hur importerar jag mina prenumerationer?
+  Proxy Settings:
+    Proxy Settings: Proxy
+    Enable Tor / Proxy: "Aktivera Tor/proxy"
+    Proxy Protocol: "Proxyprotokoll"
+    Proxy Host: "Proxyvärd"
+    Proxy Port Number: Proxyport
+    Proxy Username: "Proxyanvändarnamn"
+    Proxy Password: "Proxylösenord"
+    Clicking on Test Proxy will send a request to: "Om du klickar på ”Testa proxy” skickas en begäran till"
+    Test Proxy: "Testa proxy"
+    Your Info: "Dina nätverksuppgifter"
+    Ip: IP-adress
+    Country: Land
+    Region: Region
+    City: Stad
+    Error getting network information. Is your proxy configured properly?: Det gick inte att hämta nätverksinformationen. Är proxyn korrekt konfigurerad?
+  SponsorBlock Settings:
+    SponsorBlock Settings: SponsorBlock
+    Enable SponsorBlock: Använd sponsorblockering (SponsorBlock)
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': 'URL till SponsorBlock-API:t (förvald: https://sponsor.ajay.app)'
+    Notify when sponsor segment is skipped: Visa ett meddelande efter att ett segment har hoppats över
+    UseDeArrowTitles: "Använd DeArrow för videotitlar"
+    UseDeArrowThumbnails: Använd DeArrow för miniatyrbilder
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': 'Webbadress till DeArrows API för att generera miniatyrbilder (förvald: https://dearrow-thumb.ajay.app)'
+    Skip Options:
+      Skip Option: "Åtgärd för segment"
+      Auto Skip: "Hoppa över automatiskt"
+      Show In Seek Bar: "Visa på tidslinjen"
+      Prompt To Skip: "Fråga om segmentet ska hoppas över"
+      Do Nothing: "Gör ingenting"
+    Category Color: "Kategorifärg"
+    Excluded Channels:
+      Excluded Channels: "Undantagna kanaler"
+      Tooltip: Ange ett kanal-ID för att förhindra att SponsorBlock-segment hoppas över i videor från den kanalen. ID:t måste matcha exakt och är skiftlägeskänsligt.
   Parental Control Settings:
-    Hide Unsubscribe Button: Dölj knappen ”Avsluta prenumeration”
-    Parental Control Settings: Föräldrakontroll
-    Show Family Friendly Only: Visa endast familjevänligt innehåll
-    Hide Search Bar: Dölj sökfältet
-    Hide Uploader on Watch page: Dölj uppladdaren på visningssidan
-    Disable Channel Links: Inaktivera kanallänkar
-  Password Dialog:
-    Password: Lösenord
-    Enter Password To Unlock: Ange lösenordet för att låsa upp inställningarna
-  Password Settings:
-    Remove Password: Ta bort lösenord
-    Password Settings: Lösenord
-    Set Password: Ange lösenord
-    Set Password To Prevent Access: Skydda inställningarna med ett lösenord
+    Parental Control Settings: "Föräldrakontroll"
+    Hide Unsubscribe Button: "Dölj knappen ”Avsluta prenumeration”"
+    Hide Uploader on Watch page: "Dölj uppladdaren på visningssidan"
+    Show Family Friendly Only: "Visa endast familjevänligt innehåll"
+    Hide Search Bar: "Dölj sökfältet"
+    Disable Channel Links: "Inaktivera kanallänkar"
   Experimental Settings:
     Experimental Settings: Experimentellt
     Warning: De här inställningarna är experimentella och kan få appen att krascha. Säkerhetskopiera dina data innan du aktiverar dem. Använd dem på egen risk!
-    Replace HTTP Cache: Ersätt HTTP-cacheminnet
-    Disable Hardware Acceleration: Inaktivera maskinvaruacceleration
-  Return to Settings Menu: Återgå till inställningsmenyn
-  Sort Settings Sections (A-Z): Sortera inställningsavsnitt (A–Ö)
+    Replace HTTP Cache: "Ersätt HTTP-cacheminnet"
+    Disable Hardware Acceleration: "Inaktivera maskinvaruacceleration"
+  Password Dialog:
+    Password: Lösenord
+    Enter Password To Unlock: Ange lösenordet för att låsa upp inställningarna
   Search Settings: Sök inställningar
-  Settings found: 1 inställning hittades | {count} inställningar hittades
-  No Matching Settings: Inga inställningar matchar din sökning.
+  Password Settings:
+    Password Settings: Lösenord
+    Set Password To Prevent Access: Skydda inställningarna med ett lösenord
+    Set Password: "Ange lösenord"
+    Remove Password: "Ta bort lösenord"
 About:
   #On About page
-  About: 'Om'
-  #& About
-  Donate: Donera
-  these people and projects: dessa personer och projekt
-  Credits: Tack till
-  Translate: Översätt
-  room rules: reglerna för rummet
-  Chat on Matrix: Chatta på Matrix
-  Mastodon: Mastodon
-  Website: Webbplats
-  Please check for duplicates before posting: Kontrollera om det finns dubbletter innan du publicerar
-  GitHub issues: GitHub-ärenden
-  Report a problem: Rapportera ett problem
-  FAQ: Frågor och svar
-  OpenTubeX Wiki: OpenTubeX Wiki
-  Help: Hjälp
-  GitHub releases: GitHub-utgåvor
-  Downloads / Changelog: Nedladdningar / ändringslogg
-  Source code: Källkod
+  About: Om
   Beta: Beta
-  Discussions: Diskussioner
+  Source code: Källkod
+  "Licensed under the {licenseLink}": Licensierat enligt {licenseLink}
   AGPLv3: AGPLv3
-  Licensed under the {licenseLink}: Licensierat enligt {licenseLink}
-  Please read the {roomRulesLink}: Läs {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX är möjligt tack vare {creditsPageLink}
+  GitHub releases: GitHub-utgåvor
+  Help: Hjälp
+  OpenTubeX Wiki: OpenTubeX Wiki
+  FAQ: Frågor och svar
+  Discussions: Diskussioner
+  Report a problem: Rapportera ett problem
+  GitHub issues: GitHub-ärenden
+  Please check for duplicates before posting: Kontrollera om det finns dubbletter innan du publicerar
+  Website: Webbplats
+  Mastodon: Mastodon
+  Chat on Matrix: Chatta på Matrix
+  "Please read the {roomRulesLink}": Läs {roomRulesLink}
+  room rules: reglerna för rummet
+  Translate: Översätt
+  Credits: Tack till
+  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX är möjligt tack vare {creditsPageLink}
+  these people and projects: dessa personer och projekt
+  Donate: Donera
 Profile:
-  Profile Select: 'Välj profil'
-  All Channels: 'Alla kanaler'
-  Profile Manager: 'Profilhanterare'
-  Create New Profile: 'Skapa ny profil'
-  Edit Profile: 'Redigera profil'
-  Color Picker: 'Färgväljare'
-  Custom Color: 'Anpassad färg'
-  Profile Preview: 'Förhandsvisning av profilen'
-  Create Profile: 'Skapa profil'
-  Update Profile: 'Uppdatera profil'
-  Make Default Profile: 'Gör till förvald profil'
-  Delete Profile: 'Ta bort profil'
-  Are you sure you want to delete this profile?: 'Vill du verkligen ta bort profilen?'
-  All subscriptions will also be deleted.: 'Alla prenumerationer i profilen tas också bort.'
-  Your profile name cannot be empty: 'Ditt profilnamn får inte vara tomt'
-  Profile has been created: 'Profilen har skapats'
-  Profile has been updated: 'Profilen har uppdaterats'
-  Your default profile has been set to {profile}: '{profile} har angetts som förvald profil'
-  Removed {profile} from your profiles: '{profile} har tagits bort från dina profiler'
-  Your default profile has been changed to your primary profile: 'Din primära profil har angetts som förvald profil'
-  '{profile} is now the active profile': '{profile} är nu den aktiva profilen'
-  Subscription List: 'Prenumerationslista'
-  Other Channels: 'Andra kanaler'
-  '{number} selected': 'Antal markerade: {number}'
-  Select All: 'Markera alla'
-  Select None: 'Avmarkera alla'
-  Delete Selected: 'Ta bort markerade'
-  Add Selected To Profile: 'Lägg till markerade i profilen'
-  No channel(s) have been selected: 'Inga kanaler har markerats'
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Det här är din primära profil. Vill du ta bort de markerade kanalerna? De tas även bort från alla andra profiler där de finns.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Vill du ta bort de markerade kanalerna från den här profilen? Övriga profiler påverkas inte.'
-#On Channel Page
-  Profile Filter: Profilfilter
   Profile Settings: Profil
   Toggle Profile List: Visa/dölj profillistan
-  Open Profile Dropdown: Öppna profilmenyn
-  Close Profile Dropdown: Stäng profilmenyn
-  Profile Name: Profilnamn
+  Profile Select: Välj profil
+  Profile Filter: Profilfilter
+  All Channels: Alla kanaler
+  Profile Manager: Profilhanterare
+  Create New Profile: Skapa ny profil
+  Edit Profile: Redigera profil
   Edit Profile Name: Redigera profilnamn
   Create Profile Name: Ange profilnamn
+  Profile Name: Profilnamn
+  Color Picker: Färgväljare
+  Custom Color: Anpassad färg
+  Profile Preview: Förhandsvisning av profilen
+  Create Profile: Skapa profil
+  Update Profile: Uppdatera profil
+  Make Default Profile: Gör till förvald profil
+  Delete Profile: Ta bort profil
+  Are you sure you want to delete this profile?: Vill du verkligen ta bort profilen?
+  All subscriptions will also be deleted.: Alla prenumerationer i profilen tas också bort.
+  Your profile name cannot be empty: Ditt profilnamn får inte vara tomt
+  Profile has been created: Profilen har skapats
+  Profile has been updated: Profilen har uppdaterats
+  "Your default profile has been set to {profile}": '{profile} har angetts som förvald profil'
+  "Removed {profile} from your profiles": '{profile} har tagits bort från dina profiler'
+  Your default profile has been changed to your primary profile: Din primära profil har angetts som förvald profil
+  '{profile} is now the active profile': '{profile} är nu den aktiva profilen'
+  Subscription List: Prenumerationslista
+  Other Channels: Andra kanaler
+  '{number} selected': 'Antal markerade: {number}'
+  Select All: Markera alla
+  Select None: Avmarkera alla
+  Delete Selected: Ta bort markerade
+  Add Selected To Profile: Lägg till markerade i profilen
+  No channel(s) have been selected: Inga kanaler har markerats
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Det här är din primära profil. Vill du ta bort de markerade kanalerna? De tas även bort från alla andra profiler där de finns.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Vill du ta bort de markerade kanalerna från den här profilen? Övriga profiler påverkas inte.
+  Close Profile Dropdown: Stäng profilmenyn
+  Open Profile Dropdown: Öppna profilmenyn
   Go To Profile Manager: Gå till profilhanteraren
+#On Channel Page
 Channel:
-  Subscribe: 'Prenumerera'
-  Unsubscribe: 'Avsluta prenumeration'
-  Channel has been removed from your subscriptions: 'Kanalen har tagits bort från dina prenumerationer'
-  Removed subscription from {count} other channel(s): 'Prenumerationen togs även bort från en annan profil | Prenumerationen togs även bort från {count} andra profiler'
-  Added channel to your subscriptions: 'Kanalen har lagts till bland dina prenumerationer'
-  Search Channel: 'Sök på kanalen'
-  Your search results have returned 0 results: 'Din sökning gav inga resultat'
+  Subscribe: Prenumerera
+  Unsubscribe: Avsluta prenumeration
+  Channel has been removed from your subscriptions: Kanalen har tagits bort från dina prenumerationer
+  "Removed subscription from {count} other channel(s)": Prenumerationen togs även bort från en annan profil | Prenumerationen togs även bort från {count} andra profiler
+  Added channel to your subscriptions: Kanalen har lagts till bland dina prenumerationer
+  Search Channel: Sök på kanalen
+  Your search results have returned 0 results: Din sökning gav inga resultat
+  This channel does not exist: Den här kanalen finns inte
+  This channel does not allow searching: Den här kanalen tillåter inte sökning
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Den här kanalen är åldersbegränsad och kan för närvarande inte visas i OpenTubeX.
+  Channel Tabs: Kanalflikar
+  View All: Visa alla
   Videos:
-    Videos: 'Videor'
-    Sort Types:
-      Newest: 'Nyast först'
-      Oldest: 'Äldst först'
-      Most Popular: 'Populärast först'
-    This channel does not currently have any videos: 'Den här kanalen har för närvarande inga videor'
+    Videos: Videor
     This channel has videos but none could be displayed, try fetching more: Kanalen har videor, men ingen av dem kunde visas. Försök hämta fler.
-  Playlists:
-    Playlists: 'Spellistor'
-    This channel does not currently have any playlists: 'Den här kanalen har för närvarande inga spellistor'
     Sort Types:
-      Last Video Added: 'Senast tillagda video'
-      Newest: 'Nyast först'
-      Oldest: 'Äldst först'
+      Newest: Nyast först
+      Oldest: Äldst först
+      Most Popular: Populärast först
+    This channel does not currently have any videos: Den här kanalen har för närvarande inga videor
+  Shorts:
+    This channel does not currently have any shorts: Den här kanalen har för närvarande inga Shorts-videor
+  Live:
+    Live: Live
+    This channel does not currently have any live streams: Den här kanalen har för närvarande inga direktsändningar
+  Playlists:
+    Playlists: Spellistor
+    This channel does not currently have any playlists: Den här kanalen har för närvarande inga spellistor
+    Sort Types:
+      Last Video Added: Senast tillagda video
+      Newest: Nyast först
+      Oldest: Äldst först
+  Home:
+    Home: Hem
+    View Playlist: Visa spellista
+  Podcasts:
+    Podcasts: Poddar
+    This channel does not currently have any podcasts: Den här kanalen har för närvarande inga poddar
+  Releases:
+    Releases: Utgåvor
+    This channel does not currently have any releases: Den här kanalen har för närvarande inga utgåvor
+  Courses:
+    Courses: Kurser
+    This channel does not currently have any courses: Den här kanalen har för närvarande inga kurser
+  Shows:
+    Shows: Serier
+    This channel does not currently have any shows: Den här kanalen har för närvarande inga serier
   About:
-    About: 'Om'
-    Channel Description: 'Kanalbeskrivning'
-    Featured Channels: 'Utvalda kanaler'
+    About: Om
+    Channel Description: Kanalbeskrivning
+    Links: Länkar
     Tags:
       Tags: Taggar
       Search for: Sök efter ”{tag}”
     Details: Detaljer
     Joined: Gick med
     Location: Plats
-    Links: Länkar
-  This channel does not exist: Den här kanalen finns inte
-  This channel does not allow searching: Den här kanalen tillåter inte sökning
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Den här kanalen är åldersbegränsad och kan för närvarande inte visas i OpenTubeX.
-  Channel Tabs: Kanalflikar
+    Featured Channels: Utvalda kanaler
   Posts:
     This channel currently does not have any posts: Den här kanalen har för närvarande inga inlägg
     votes: 'Röster: {votes}'
+    View Full Post: Visa hela inlägget
     Reveal Answers: Visa svar
     Hide Answers: Dölj svar
-    View Full Post: Visa hela inlägget
-    Video hidden by OpenTubeX: Videon har dolts av OpenTubeX
-    Viewing Posts Only Supported By Invidious: Visa Inlägg stöds endast av Invidious. Gå till en kanals community-flik för att se innehåll där utan Invidious.
-  Shorts:
-    This channel does not currently have any shorts: Den här kanalen har för närvarande inga Shorts-videor
-  Live:
-    Live: Live
-    This channel does not currently have any live streams: Den här kanalen har för närvarande inga direktsändningar
-  Releases:
-    Releases: Utgåvor
-    This channel does not currently have any releases: Den här kanalen har för närvarande inga utgåvor
-  Podcasts:
-    Podcasts: Poddar
-    This channel does not currently have any podcasts: Den här kanalen har för närvarande inga poddar
-  Courses:
-    This channel does not currently have any courses: Den här kanalen har för närvarande inga kurser
-    Courses: Kurser
-  Home:
-    Home: Hem
-    View Playlist: Visa spellista
-  View All: Visa alla
-  Shows:
-    Shows: Serier
-    This channel does not currently have any shows: Den här kanalen har för närvarande inga serier
 Video:
-  Mark As Watched: 'Markera som sedd'
-  Remove From History: 'Ta bort från historiken'
-  Video has been marked as watched: 'Videon har markerats som sedd'
-  Video has been removed from your history: 'Videon har tagits bort från din visningshistorik'
-  Open in YouTube: 'Öppna på YouTube'
-  Copy YouTube Link: 'Kopiera YouTube-länk'
-  Open YouTube Embedded Player: 'Öppna YouTubes inbäddade spelare'
-  Copy YouTube Embedded Player Link: 'Kopiera länken till den inbäddade YouTube-spelaren'
-  Open in Invidious: 'Öppna på Invidious'
-  Copy Invidious Link: 'Kopiera Invidious-länk'
-  Views: 'Visningar'
-  Loop Playlist: 'Upprepa spellista'
-  Shuffle Playlist: 'Blanda spellista'
-  Reverse Playlist: 'Vänd spellistans ordning'
-  Previous: 'Föregående'
-  Next: 'Nästa'
-  Watched: 'Sedd'
-  Autoplay: 'Automatisk uppspelning'
-  Starting soon, please refresh the page to check again: 'Sändningen börjar snart. Uppdatera sidan och kontrollera igen'
+  IP block: 'YouTube kan ha blockerat videouppspelning från din IP-adress. En annan möjlig orsak är att minderåriga medverkar i videon och att YouTube därför begränsar åtkomsten för användare som inte är inloggade. Om din IP-adress är blockerad kan du prova att byta VPN-server eller proxy.'
+  MembersOnly: Videor för kanalmedlemmar kan inte spelas upp i OpenTubeX. För att se dem måste du logga in hos Google och ha ett betalt medlemskap på uppladdarens kanal.
+  AgeRestricted: Åldersbegränsade videor kan inte spelas upp i OpenTubeX. För att se dem måste du logga in hos Google med ett åldersverifierat YouTube-konto.
+  DRMProtected: DRM-skyddade videor kan inte spelas upp i OpenTubeX eftersom de kräver proprietära komponenter med sluten källkod. För att se videon behöver du öppna den på YouTubes webbplats i en webbläsare där DRM är aktiverat.
+  Private: Privata videor kan inte visas i OpenTubeX eftersom de kräver Google-inloggning och behörighet att visa videon.
+  More Options: Fler alternativ
+  Mark As Watched: Markera som sedd
+  Remove From History: Ta bort från historiken
+  Video has been marked as watched: Videon har markerats som sedd
+  Video has been removed from your history: Videon har tagits bort från din visningshistorik
+  Save Watched Progress: Spara visningsposition
+  Watched Progress Saved: Visningspositionen har sparats
+  Save Video: Spara videon
+  Video has been saved: Videon har sparats
+  Video has been removed from your saved list: Videon har tagits bort från din sparade lista
+  Open in YouTube: Öppna på YouTube
+  Copy YouTube Link: Kopiera YouTube-länk
+  Open YouTube Embedded Player: Öppna YouTubes inbäddade spelare
+  Copy YouTube Embedded Player Link: Kopiera länken till den inbäddade YouTube-spelaren
+  Open in Invidious: Öppna på Invidious
+  Copy Invidious Link: Kopiera Invidious-länk
+  Open Channel in YouTube: Öppna kanalen på YouTube
+  Copy YouTube Channel Link: Kopiera länken till kanalen på YouTube
+  Open Channel in Invidious: Öppna kanalen på Invidious
+  Copy Invidious Channel Link: Kopiera länken till kanalen på Invidious
+  Hide Channel: Dölj kanalen
+  Unhide Channel: Visa kanalen igen
+  Views: Visningar
+  Loop Playlist: Upprepa spellista
+  Shuffle Playlist: Blanda spellista
+  Reverse Playlist: Vänd spellistans ordning
+  Collapse Playlist: Fäll ihop spellistan
+  Expand Playlist: Fäll ut spellistan
+  Previous: Föregående
+  Next: Nästa
+  Watched: Sedd
+  Autoplay: Automatisk uppspelning
+  Starting soon, please refresh the page to check again: Sändningen börjar snart. Uppdatera sidan och kontrollera igen
   # As in a Live Video
-  Live: 'Direktsändning'
-  Live Now: 'Live nu'
-  Live Chat: 'Livechatt'
-  Enable Live Chat: 'Aktivera livechatt'
-  Live Chat is currently not supported in this build.: 'Livechatt stöds för närvarande inte i den här versionen.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'Livechatten är aktiverad. Chattmeddelanden visas här när de skickas.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Livechatt stöds för närvarande inte via Invidious-API:et. En direktanslutning till YouTube krävs.'
+  Premiere: Premiär
+  Premieres: Premiär
+  Upcoming: Kommande
+  Unlisted: Olistad
+  AI: AI
+  Station: Station
+  Live: Direktsändning
+  Live Now: Live nu
+  Live Chat: Livechatt
+  Enable Live Chat: Aktivera livechatt
+  Popout Live Chat: Öppna livechatten i ett eget fönster
+  Live Chat is currently not supported in this build.: Livechatt stöds för närvarande inte i den här versionen.
+  Live chat is enabled. Chat messages will appear here once sent.: Livechatten är aktiverad. Chattmeddelanden visas här när de skickas.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Livechatt stöds för närvarande inte via Invidious-API:et. En direktanslutning till YouTube krävs.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Livechatten är inte tillgänglig för den här direktsändningen. Den kan ha inaktiverats av uppladdaren.'
+  Show Super Chat Comment: Visa Super Chat-kommentar
+  Scroll to Bottom: Rulla längst ned
   Published:
     In less than a minute: Om mindre än en minut
-  Published on: 'Publicerad den'
-#& Videos
-  Copy Invidious Channel Link: Kopiera länken till kanalen på Invidious
-  Open Channel in Invidious: Öppna kanalen på Invidious
-  Copy YouTube Channel Link: Kopiera länken till kanalen på YouTube
-  Open Channel in YouTube: Öppna kanalen på YouTube
-  Started streaming on: Började sändas den
+  Published on: Publicerad den
   Streamed on: Sändes den
-  Video has been removed from your saved list: Videon har tagits bort från din sparade lista
-  Video has been saved: Videon har sparats
-  Save Video: Spara videon
+  Started streaming on: Började sändas den
+  DeArrow:
+    Show Original Details: Visa ursprungliga uppgifter
+    Show Modified Details: Visa ändrade uppgifter
   Sponsor Block category:
-    music offtopic: 'Musik: Icke-musikavsnitt'
-    interaction: Interaktionspåminnelse (prenumerera)
-    self-promotion: Obetald reklam​/egenreklam
-    outro: Slutkort/eftertexter
-    intro: Uppehåll/introduktion
     sponsor: Sponsor
+    intro: Uppehåll/introduktion
+    outro: Slutkort/eftertexter
+    self-promotion: Obetald reklam​/egenreklam
+    interaction: Interaktionspåminnelse (prenumerera)
+    music offtopic: 'Musik: Icke-musikavsnitt'
     recap: Förhandstitt/Sammanfattning
-    filler: Ämnesavvikelse/skämt
     hook: Hook/Hälsningar
+    filler: Ämnesavvikelse/skämt
     highlight: Höjdpunkt
     exclusive access: Exklusiv tillgång
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Uppehåll
     interaction: Interaktions­påminnelse
     music offtopic: Icke-musik
     filler: Ämnesavvikelse
   External Player:
-    Unsupported Actions:
-      shuffling playlists: blanda spellistor
-      reversing playlists: vända på ordningen i spellistor
-      opening specific video in a playlist (falling back to opening the video): öppna en viss video i en spellista (bara videon öppnas)
-      opening playlists: öppna spellistor
-      setting a playback rate: ange uppspelningshastighet
-      starting video at offset: starta videon vid en viss tidsposition
-      looping playlists: upprepa spellistor
-    UnsupportedActionTemplate: '{externalPlayer} har inte stöd för att {action}'
-    OpeningTemplate: Öppnar {videoOrPlaylist} i {externalPlayer}…
-    playlist: spellistan
-    video: videon
     OpenInTemplate: Öppna i {externalPlayer}
-  Premieres: Premiär
-  Upcoming: Kommande
-  Show Super Chat Comment: Visa Super Chat-kommentar
-  Scroll to Bottom: Rulla längst ned
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Livechatten är inte tillgänglig för den här direktsändningen. Den kan ha inaktiverats av uppladdaren.
-  Unhide Channel: Visa kanalen igen
-  Hide Channel: Dölj kanalen
-#& Playlists
+    video: videon
+    playlist: spellistan
+    OpeningTemplate: Öppnar {videoOrPlaylist} i {externalPlayer}…
+    UnsupportedActionTemplate: '{externalPlayer} har inte stöd för att {action}'
+    Unsupported Actions:
+      starting video at offset: starta videon vid en viss tidsposition
+      setting a playback rate: ange uppspelningshastighet
+      opening playlists: öppna spellistor
+      opening specific video in a playlist (falling back to opening the video): öppna en viss video i en spellista (bara videon öppnas)
+      reversing playlists: vända på ordningen i spellistor
+      shuffling playlists: blanda spellistor
+      looping playlists: upprepa spellistor
   Player:
-    Full Window: Helfönsterläge
-    Exit Full Window: Avsluta helfönsterläget
-    Stats:
-      CodecAudio: 'Kodek: {audioCodec} ({audioItag})'
-      Media Formats: 'Medieformat: {formats}'
-      Video ID: 'Video-ID: {videoId}'
-      Player Dimensions: 'Spelarens mått: {width} × {height}'
-      Bandwidth: 'Bandbredd: {bandwidth} kbit/s'
-      Buffered: 'Buffrat: {bufferedPercentage} %'
-      CodecsVideoAudioNoItags: 'Kodekar: {videoCodec} / {audioCodec}'
-      Resolution: 'Upplösning: {width} × {height}{''@''}{frameRate}'
-      Stats: Statistik
-      Bitrate: 'Bithastighet: {bitrate} kbit/s'
-      Volume: 'Volym: {volumePercentage} %'
-      CodecsVideoAudio: 'Kodekar: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      Dropped Frames / Total Frames: 'Tappade bildrutor: {droppedFrames} / totalt antal bildrutor: {totalFrames}'
-    Hide Stats: Dölj statistik
-    You appear to be offline: Du verkar vara offline.
-    Playback will resume automatically when your connection comes back: Uppspelningen återupptas automatiskt när anslutningen återkommer.
-    Skipped segment: '{segmentCategory} hoppades över'
+    TranslatedCaptionTemplate: '{language} (översatt från ”{originalLanguage}”)'
     Audio Tracks: Ljudspår
     Autoplay is off: Automatisk uppspelning är inaktiverad
     Autoplay is on: Automatisk uppspelning är aktiverad
     Theatre Mode: Bioläge
     Exit Theatre Mode: Avsluta bioläget
+    Full Window: Helfönsterläge
+    Exit Full Window: Avsluta helfönsterläget
     Take Screenshot: Ta en skärmdump
     Show Stats: Visa statistik
-    TranslatedCaptionTemplate: '{language} (översatt från ”{originalLanguage}”)'
-  More Options: Fler alternativ
-  AgeRestricted: Åldersbegränsade videor kan inte spelas upp i OpenTubeX. För att se dem måste du logga in hos Google med ett åldersverifierat YouTube-konto.
-  IP block: YouTube kan ha blockerat videouppspelning från din IP-adress. En annan möjlig orsak är att minderåriga medverkar i videon och att YouTube därför begränsar åtkomsten för användare som inte är inloggade. Om din IP-adress är blockerad kan du prova att byta VPN-server eller proxy.
-  DRMProtected: DRM-skyddade videor kan inte spelas upp i OpenTubeX eftersom de kräver proprietära komponenter med sluten källkod. För att se videon behöver du öppna den på YouTubes webbplats i en webbläsare där DRM är aktiverat.
-  DeArrow:
-    Show Original Details: Visa ursprungliga uppgifter
-    Show Modified Details: Visa ändrade uppgifter
-  Unlisted: Olistad
-  MembersOnly: Videor för kanalmedlemmar kan inte spelas upp i OpenTubeX. För att se dem måste du logga in hos Google och ha ett betalt medlemskap på uppladdarens kanal.
-  Watched Progress Saved: Visningspositionen har sparats
-  Save Watched Progress: Spara visningsposition
-  Popout Live Chat: Öppna livechatten i ett eget fönster
+    Hide Stats: Dölj statistik
+    Stats:
+      Stats: Statistik
+      Video ID: 'Video-ID: {videoId}'
+      Media Formats: 'Medieformat: {formats}'
+      Resolution: 'Upplösning: {width} × {height}{''@''}{frameRate}'
+      Player Dimensions: 'Spelarens mått: {width} × {height}'
+      Bitrate: 'Bithastighet: {bitrate} kbit/s'
+      Volume: 'Volym: {volumePercentage} %'
+      Bandwidth: 'Bandbredd: {bandwidth} kbit/s'
+      Buffered: 'Buffrat: {bufferedPercentage} %'
+      Dropped Frames / Total Frames: 'Tappade bildrutor: {droppedFrames} / totalt antal bildrutor: {totalFrames}'
+      CodecAudio: 'Kodek: {audioCodec} ({audioItag})'
+      CodecsVideoAudio: 'Kodekar: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      CodecsVideoAudioNoItags: 'Kodekar: {videoCodec} / {audioCodec}'
+    You appear to be offline: Du verkar vara offline.
+    Playback will resume automatically when your connection comes back: Uppspelningen återupptas automatiskt när anslutningen återkommer.
+    Skipped segment: '{segmentCategory} hoppades över'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Återstående tid för annonsen före videon: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Återstående SABR-väntetid: {remindingTimeSeconds} s'
-  Private: Privata videor kan inte visas i OpenTubeX eftersom de kräver Google-inloggning och behörighet att visa videon.
-  Enable SponsorBlock on Channel: Aktivera SponsorBlock för den här kanalen
-  Disable SponsorBlock on Channel: Inaktivera SponsorBlock för den här kanalen
-  Collapse Playlist: Fäll ihop spellistan
-  Expand Playlist: Fäll ut spellistan
-  AI: AI
-  'AI: Content was made with AI': 'AI: Innehållet har skapats med AI'
-  How this was made: Så skapades innehållet
-  Station: Station
-  Premiere: Premiär
-  Reload Page: Läs in sidan igen
   Playlist:
     Unavailable videos are hidden: 1 otillgänglig video döljs | {count} otillgängliga videor döljs
+  How this was made: Så skapades innehållet
+#& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Visa hela spellistan'
-  Last Updated On: 'Senast uppdaterad den'
-
+  Playlist: Spellista
+  View Full Playlist: Visa hela spellistan
+  Last Updated On: Senast uppdaterad den
+  Unavailable videos are hidden: Otillgängliga videor döljs
+  Sort By:
+    DateAddedNewest: Tillagd (nyast först)
+    DateAddedOldest: Tillagd (äldst först)
+    PublishedNewest: Publiceringsdatum (nyast först)
+    PublishedOldest: Publiceringsdatum (äldst först)
+    AuthorAscending: Upphovsperson (A–Ö)
+    AuthorDescending: Upphovsperson (Ö–A)
+    VideoTitleAscending: Titel (A–Ö)
+    VideoTitleDescending: Titel (Ö–A)
+    VideoDurationAscending: Längd (kortast först)
+    VideoDurationDescending: Längd (längst först)
+    Custom: Anpassad
 # On Video Watch Page
 #* Published
 #& Views
-  Playlist: Spellista
-  Sort By:
-    AuthorAscending: Upphovsperson (A–Ö)
-    VideoDurationDescending: Längd (längst först)
-    AuthorDescending: Upphovsperson (Ö–A)
-    VideoDurationAscending: Längd (kortast först)
-    DateAddedOldest: Tillagd (äldst först)
-    VideoTitleAscending: Titel (A–Ö)
-    VideoTitleDescending: Titel (Ö–A)
-    DateAddedNewest: Tillagd (nyast först)
-    PublishedNewest: Publiceringsdatum (nyast först)
-    PublishedOldest: Publiceringsdatum (äldst först)
-    Custom: Anpassad
-  Unavailable videos are hidden: Otillgängliga videor döljs
 Change Format:
-  Change Media Formats: 'Ändra medieformat'
-  Use Dash Formats: 'Använd DASH-format'
-  Use Legacy Formats: 'Använd äldre format'
-  Use Audio Formats: 'Använd ljudformat'
-  Dash formats are not available for this video: 'DASH-format är inte tillgängliga för den här videon'
-  Audio formats are not available for this video: 'Ljudformat är inte tillgängliga för den här videon'
+  Change Media Formats: Ändra medieformat
+  Use Dash Formats: Använd DASH-format
+  Use Legacy Formats: Använd äldre format
+  Use Audio Formats: Använd ljudformat
+  Dash formats are not available for this video: DASH-format är inte tillgängliga för den här videon
+  Audio formats are not available for this video: Ljudformat är inte tillgängliga för den här videon
   Legacy formats are not available for this video: Äldre format är inte tillgängliga för den här videon
 Share:
-  Share Video: 'Dela video'
-  Share Playlist: 'Dela spellista'
-  Include Timestamp: 'Inkludera tidsstämpel'
-  Copy Link: 'Kopiera länk'
-  Open Link: 'Öppna länk'
-  Copy Embed: 'Kopiera inbäddningslänk'
-  Open Embed: 'Öppna inbäddad spelare'
-  # On Click
-  Invidious URL copied to clipboard: 'Invidious-länken har kopierats till urklipp'
-  Invidious Embed URL copied to clipboard: 'Länken till Invidious inbäddade spelare har kopierats till urklipp'
-  YouTube URL copied to clipboard: 'YouTube-länken har kopierats till urklipp'
-  YouTube Embed URL copied to clipboard: 'Länken till YouTubes inbäddade spelare har kopierats till urklipp'
-  YouTube Channel URL copied to clipboard: Länken till YouTube-kanalen har kopierats till urklipp
-  Invidious Channel URL copied to clipboard: Länken till Invidious-kanalen har kopierats till urklipp
-  Share Channel: Dela kanal
+  Share Video: Dela video
   Share Post: Dela inlägg
-Mini Player: 'Minispelare'
+  Share Channel: Dela kanal
+  Share Playlist: Dela spellista
+  Include Timestamp: Inkludera tidsstämpel
+  Copy Link: Kopiera länk
+  Open Link: Öppna länk
+  Copy Embed: Kopiera inbäddningslänk
+  Open Embed: Öppna inbäddad spelare
+  # On Click
+  Invidious URL copied to clipboard: Invidious-länken har kopierats till urklipp
+  Invidious Embed URL copied to clipboard: Länken till Invidious inbäddade spelare har kopierats till urklipp
+  Invidious Channel URL copied to clipboard: Länken till Invidious-kanalen har kopierats till urklipp
+  YouTube URL copied to clipboard: YouTube-länken har kopierats till urklipp
+  YouTube Embed URL copied to clipboard: Länken till YouTubes inbäddade spelare har kopierats till urklipp
+  YouTube Channel URL copied to clipboard: Länken till YouTube-kanalen har kopierats till urklipp
+Clipboard:
+  Copy failed: Det gick inte att kopiera till urklipp
+  Cannot access clipboard without a secure connection: Det går inte att komma åt urklipp utan en säker anslutning
+Chapters:
+  Chapters: Kapitel
+  Key Moments: Viktiga ögonblick
+Mini Player: Minispelare
 Comments:
-  Comments: 'Kommentarer'
-  Click to View Comments: 'Klicka för att visa kommentarer'
-  There are no more comments for this video: 'Det finns inga fler kommentarer för videon'
-  Hide Comments: 'Dölj kommentarer'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'Det finns inga kommentarer tillgängliga för videon'
-  Load More Comments: 'Hämta fler kommentarer'
-  Newest first: Nyaste först
+  Comments: Kommentarer
+  Click to View Comments: Klicka för att visa kommentarer
+  There are no more comments for this video: Det finns inga fler kommentarer för videon
+  Hide Comments: Dölj kommentarer
   Top comments: Populäraste kommentarerna
+  Newest first: Nyaste först
+  "View {replyCount} replies": Visa 1 svar | Visa {replyCount} svar
+  "Hide {replyCount} replies": Dölj 1 svar | Dölj {replyCount} svar
+  "View 1 reply from {channelName}": Visa 1 svar från {channelName}
+  "View {replyCount} replies from {channelName} and others": Visa {replyCount} svar från {channelName} och andra
   Show More Replies: Visa fler svar
-  Member: Medlem
-  View {replyCount} replies: Visa 1 svar | Visa {replyCount} svar
-  Pinned by: Fäst av
-  Hearted: Kanalägaren har gett kommentaren ett hjärta
-  Subscribed: Du prenumererar på den här kanalen
+  There are no comments available for this video: Det finns inga kommentarer tillgängliga för videon
   There are no comments available for this post: Det finns inga kommentarer tillgängliga för det här inlägget
-  Hide {replyCount} replies: Dölj 1 svar | Dölj {replyCount} svar
-  View 1 reply from {channelName}: Visa 1 svar från {channelName}
-  View {replyCount} replies from {channelName} and others: Visa {replyCount} svar från {channelName} och andra
-  Loading replies: Läser in svar…
   Comments are turned off: Kommentarerna är avstängda
-Up Next: 'Kommer härnäst'
-
-# Toast Messages
-Local API Error (Click to copy): 'Fel i det lokala API:et (klicka för att kopiera)'
-Invidious API Error (Click to copy): 'Fel i Invidious-API:et (klicka för att kopiera)'
-Falling back to Invidious API: 'Växlar till Invidious-API:et'
-Falling back to Local API: 'Växlar till det lokala API:et'
-This video is unavailable because of missing formats. This can happen due to country unavailability.: 'Den här videon är inte tillgänglig eftersom det saknas format som kan spelas upp. Det kan bero på att videon inte är tillgänglig i ditt land.'
-Loop is now disabled: 'Upprepning har inaktiverats'
-Loop is now enabled: 'Upprepning har aktiverats'
-Shuffle is now disabled: 'Blandning är nu inaktiverad'
-Shuffle is now enabled: 'Blandning är nu aktiverad'
-The playlist has been reversed: 'Spellistans ordning har vänts'
-Playing Next Video: 'Spelar upp nästa video'
-Playing Previous Video: 'Spelar upp föregående video'
-Canceled next video autoplay: 'Automatisk uppspelning av nästa video avbröts'
-'The playlist has ended. Enable loop to continue playing': 'Spellistan är slut. Aktivera upprepning för att spela upp den igen.'
-
-Yes: 'Ja'
-No: 'Nej'
+  Load More Comments: Hämta fler kommentarer
+  Pinned by: Fäst av
+  Member: Medlem
+  Subscribed: Du prenumererar på den här kanalen
+  Hearted: Kanalägaren har gett kommentaren ett hjärta
+Up Next: Kommer härnäst
+Description:
+  Expand Description: '…mer'
+  Collapse Description: Visa mindre
+#Tooltips
 Tooltips:
-  Subscription Settings:
-    Fetch Feeds from RSS: När alternativet är aktiverat använder OpenTubeX RSS i stället för den vanliga metoden för att hämta prenumerationsflödet. RSS är snabbare och minskar risken för IP-blockering, men saknar information som videolängd, direktsändningsstatus och inlägg
-    Fetch Automatically: När det här alternativet är aktiverat hämtar OpenTubeX automatiskt ditt prenumerationsflöde när appen startar och när du öppnar ett nytt fönster.
-  Player Settings:
-    Default Media Format: Välj vilka format som ska användas vid videouppspelning. Med DASH-format kan videor spelas upp i högre kvalitet. Äldre format är begränsade till högst 360p men använder mindre bandbredd. Ljudformat innehåller endast ljudströmmar.
-    Proxy Videos Through Invidious: Hämta videor via Invidious i stället för att ansluta direkt till YouTube.
-    Skip by Scrolling Over Video Player: Spola i videon genom att rulla mushjulet över spelaren, på samma sätt som i mpv.
-    Scroll Playback Rate Over Video Player: När markören är över videon håller du ned Ctrl-tangenten (kommandotangenten på Mac) och rullar mushjulet framåt eller bakåt för att ändra uppspelningshastigheten. Håll ned Ctrl-tangenten (kommandotangenten på Mac) och vänsterklicka för att snabbt återgå till standardhastigheten (1× om den inte har ändrats i inställningarna).
   General Settings:
-    Region for Trending: Välj vilket lands trendande videor som ska visas.
-    Invidious Instance: Välj vilken Invidious-instans OpenTubeX ska använda för API-anrop. Valet gäller bara det aktuella fönstret om du inte anger instansen som förvald.
-    Thumbnail Preference: I hela OpenTubeX kan du ersätta videornas miniatyrbilder med en bildruta från respektive video. Du kan också göra miniatyrbilderna suddiga eller dölja dem.
-    Fallback to Non-Preferred Backend on Failure: Om du aktiverar det här alternativet försöker OpenTubeX automatiskt använda den andra API-källan när den föredragna inte fungerar.
     Preferred API Backend: Välj vilken datakälla OpenTubeX ska använda. Det lokala API:et använder OpenTubeXs inbyggda extraktor. Invidious-API:t kräver anslutning till en Invidious-instans.
-    External Link Handling: "Välj vad som ska hända när du klickar på en länk som inte kan öppnas i OpenTubeX.\nSom standard öppnas länken i den förvalda webbläsaren.\n"
+    Fallback to Non-Preferred Backend on Failure: Om du aktiverar det här alternativet försöker OpenTubeX automatiskt använda den andra API-källan när den föredragna inte fungerar.
+    Thumbnail Preference: I hela OpenTubeX kan du ersätta videornas miniatyrbilder med en bildruta från respektive video. Du kan också göra miniatyrbilderna suddiga eller dölja dem.
+    Invidious Instance: Välj vilken Invidious-instans OpenTubeX ska använda för API-anrop. Valet gäller bara det aktuella fönstret om du inte anger instansen som förvald.
+    Region for Trending: Välj vilket lands trendande videor som ska visas.
+    External Link Handling: |
+      Välj vad som ska hända när du klickar på en länk som inte kan öppnas i OpenTubeX.
+      Som standard öppnas länken i den förvalda webbläsaren.
+
     Open Deep Links In New Window: URL:er som skickas till OpenTubeX, till exempel via omdirigering av webbläsartillägg eller kommandoradsargument, öppnas i ett nytt fönster.
+  Player Settings:
+    Proxy Videos Through Invidious: Hämta videor via Invidious i stället för att ansluta direkt till YouTube.
+    Default Media Format: Välj vilka format som ska användas vid videouppspelning. Med DASH-format kan videor spelas upp i högre kvalitet. Äldre format är begränsade till högst 360p men använder mindre bandbredd. Ljudformat innehåller endast ljudströmmar.
+    Scroll Playback Rate Over Video Player: När markören är över videon håller du ned Ctrl-tangenten (kommandotangenten på Mac) och rullar mushjulet framåt eller bakåt för att ändra uppspelningshastigheten. Håll ned Ctrl-tangenten (kommandotangenten på Mac) och vänsterklicka för att snabbt återgå till standardhastigheten (1× om den inte har ändrats i inställningarna).
+    Skip by Scrolling Over Video Player: Spola i videon genom att rulla mushjulet över spelaren, på samma sätt som i mpv.
   External Player Settings:
-    Custom External Player Arguments: Anpassade kommandoradsargument som ska skickas till den externa spelaren.
-    Ignore Warnings: Dölj varningar när den valda externa spelaren inte stöder en åtgärd, exempelvis att vända en spellistas ordning.
-    Custom External Player Executable: Som standard antar OpenTubeX att den valda externa spelaren kan hittas via PATH-miljövariabeln. Om det behövs kan en anpassad sökväg ställas in här.
     External Player: När en extern spelare har valts visas en ikon på miniatyrbilden för att öppna videon, eller spellistan om det stöds, i den externa spelaren. Invidious-inställningarna påverkar inte externa videospelare.
-    DefaultCustomArgumentsTemplate: "(Förvalt: ”{defaultCustomArguments}”)"
+    Custom External Player Executable: Som standard antar OpenTubeX att den valda externa spelaren kan hittas via PATH-miljövariabeln. Om det behövs kan en anpassad sökväg ställas in här.
+    Ignore Warnings: Dölj varningar när den valda externa spelaren inte stöder en åtgärd, exempelvis att vända en spellistas ordning.
     Ignore Default Arguments: Av de förvalda argumenten skickas bara videons webbadress till den externa spelaren. Uppspelningshastigheten och spellistans webbadress utelämnas till exempel. Anpassade argument skickas fortfarande.
+    Custom External Player Arguments: Anpassade kommandoradsargument som ska skickas till den externa spelaren.
+    DefaultCustomArgumentsTemplate: "(Förvalt: ”{defaultCustomArguments}”)"
   Distraction Free Settings:
     Hide Channels: Ange ett kanal-ID för att dölja kanalens videor, spellistor och kanalsida från sökresultat, trendande innehåll, populärt innehåll och rekommendationer. Kanal-ID:t måste matcha exakt och är skiftlägeskänsligt.
-    Hide Subscriptions Live: Den här inställningen åsidosätts av inställningen ”{appWideSetting}” för hela appen under ”{subsection}” i ”{settingsSection}”.
+    Hide Subscriptions Live: 'Den här inställningen åsidosätts av inställningen ”{appWideSetting}” för hela appen under ”{subsection}” i ”{settingsSection}”.'
     Hide Videos, Playlists and Channels Containing Text: Ange ett ord, en del av ett ord eller en fras för att dölja videor, spellistor och kanaler vars ursprungliga titlar innehåller den angivna texten. Stora och små bokstäver behandlas lika. Filtret gäller i hela OpenTubeX med undantag för historiken, dina spellistor och videor i spellistor.
-    Hide Videos on Watch: Dölj sedda videor på flikarna Videor, Shorts och Live på prenumerations- och kanalsidor. Kanalernas Hem-flik påverkas inte
+    Hide Videos on Watch: 'Dölj sedda videor på flikarna Videor, Shorts och Live på prenumerations- och kanalsidor. Kanalernas Hem-flik påverkas inte'
+  Subscription Settings:
+    Fetch Feeds from RSS: När alternativet är aktiverat använder OpenTubeX RSS i stället för den vanliga metoden för att hämta prenumerationsflödet. RSS är snabbare och minskar risken för IP-blockering, men saknar information som videolängd, direktsändningsstatus och inlägg
   Experimental Settings:
     Replace HTTP Cache: Inaktivera Electrons diskbaserade HTTP-cache och använd ett anpassat cacheminne för bilder i arbetsminnet. Det ökar minnesanvändningen.
     Disable Hardware Acceleration: Stänger av grafikprocessorns maskinvaruacceleration. Det kan lösa grafikproblem, men ger troligen sämre prestanda.
   SponsorBlock Settings:
     UseDeArrowTitles: Ersätt videotitlar med titlar som användare har skickat in till DeArrow.
     UseDeArrowThumbnails: Ersätt videornas miniatyrbilder med miniatyrbilder från DeArrow.
-More: Mer
-Open New Window: Öppna ett nytt fönster
-Playing Next Video Interval: Nästa video spelas upp strax. Klicka för att avbryta. | Nästa video spelas upp om {nextVideoInterval} sekund. Klicka för att avbryta. | Nästa video spelas upp om {nextVideoInterval} sekunder. Klicka för att avbryta.
+# Toast Messages
+Local API Error (Click to copy): Fel i det lokala API:et (klicka för att kopiera)
+Invidious API Error (Click to copy): Fel i Invidious-API:et (klicka för att kopiera)
+Falling back to Invidious API: Växlar till Invidious-API:et
+Falling back to Local API: Växlar till det lokala API:et
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Den här videon är inte tillgänglig eftersom det saknas format som kan spelas upp. Det kan bero på att videon inte är tillgänglig i ditt land.
 Unknown YouTube url type, cannot be opened in app: Okänd typ av YouTube-webbadress. Den kan inte öppnas i appen.
+Loop is now disabled: Upprepning har inaktiverats
+Loop is now enabled: Upprepning har aktiverats
+Shuffle is now disabled: Blandning är nu inaktiverad
+Shuffle is now enabled: Blandning är nu aktiverad
+The playlist has been reversed: Spellistans ordning har vänts
+Playing Next Video: Spelar upp nästa video
+Playing Previous Video: Spelar upp föregående video
+Canceled next video autoplay: Automatisk uppspelning av nästa video avbröts
+Autoplay Interruption Timer: Den automatiska uppspelningen avbröts efter {autoplayInterruptionIntervalHours} h utan aktivitet
+"Default Invidious instance has been set to {instance}": Den förvalda Invidious-instansen har angetts till {instance}
 Default Invidious instance has been cleared: Valet av förvald Invidious-instans har tagits bort
-Default Invidious instance has been set to {instance}: Den förvalda Invidious-instansen har angetts till {instance}
-External link opening has been disabled in the general settings: Öppning av externa länkar har inaktiverats i de allmänna inställningarna
-Search Bar:
-  Clear Input: Rensa inmatning
-  Remove: Ta bort
-  Open Search Container: Öppna sökfältet
-  Search: Sök
-Are you sure you want to open this link?: Är du säker på att du vill öppna den här länken?
-New Window: Nytt fönster
-Channels:
-  Channels: Kanaler
-  Title: Kanallista
-  Search bar placeholder: Sök efter kanaler
-  Unsubscribe Prompt: Vill du avsluta prenumerationen på ”{channelName}”?
-  Count: 'Antal kanaler som hittades: {number}'
-  Empty: Din kanallista är tom.
-Preferences: Inställningar
-Ok: OK
+'The playlist has ended. Enable loop to continue playing': 'Spellistan är slut. Aktivera upprepning för att spela upp den igen.'
+Age Restricted:
+  This channel is age restricted: Den här kanalen är åldersbegränsad
+  This video is age restricted: Den här videon är åldersbegränsad
 Screenshot Success: Skärmdumpen har sparats
+Screenshot Clipboard Success: Skärmdumpen har kopierats till urklipp
 Screenshot Error: Det gick inte att ta skärmdumpen. {error}
-Clipboard:
-  Cannot access clipboard without a secure connection: Det går inte att komma åt urklipp utan en säker anslutning
-  Copy failed: Det gick inte att kopiera till urklipp
-Chapters:
-  Chapters: Kapitel
-  Key Moments: Viktiga ögonblick
+Screenshot Clipboard Error: Det gick inte att kopiera skärmdumpen till urklipp
+Channel Hidden: '{channel} har lagts till i kanalfiltret'
+Channel Unhidden: '{channel} har tagits bort från kanalfiltret'
+Trimmed input must be at least N characters long: Texten måste vara minst 1 tecken lång, exklusive inledande och avslutande blanksteg | Texten måste vara minst {length} tecken lång, exklusive inledande och avslutande blanksteg
+Tag already exists: 'Taggen ”{tagName}” finns redan'
 Hashtag:
   Hashtag: Hashtagg
   This hashtag does not currently have any videos: Den här hashtaggen har för närvarande inga videor
-Channel Hidden: '{channel} har lagts till i kanalfiltret'
-Go to page: Gå till {page}
-Channel Unhidden: '{channel} har tagits bort från kanalfiltret'
-Close Banner: Stäng banderollen
-Feed:
-  Feed Last Updated: 'Flödet ”{feedName}” uppdaterades senast {date}'
-  Refresh Feed: Uppdatera {subscriptionName}
-checkmark: ✓
-Display Label: '{label}: {value}'
-Search Listing:
-  Label:
-    4K: 4K
-    Subtitles: Undertexter
-    VR180: VR180
-    360 Video: 360°
-    New: Ny
-    3D: 3D
-    8K: 8K
-    Closed Captions: Undertexter för hörselskadade
-Yes, Open Link: Ja, öppna länken
-Yes, Restart: Ja, starta om
-Age Restricted:
-  This video is age restricted: Den här videon är åldersbegränsad
-  This channel is age restricted: Den här kanalen är åldersbegränsad
 Moments Ago: För några ögonblick sedan
-Cancel: Avbryt
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-Tag already exists: Taggen ”{tagName}” finns redan
-Trimmed input must be at least N characters long: Texten måste vara minst 1 tecken lång, exklusive inledande och avslutande blanksteg | Texten måste vara minst {length} tecken lång, exklusive inledande och avslutande blanksteg
-Description:
-  Expand Description: '…mer'
-  Collapse Description: Visa mindre
+Yes: Yes
+No: No
+Ok: OK
 Yes, Delete: Ja, ta bort
-Autoplay Interruption Timer: Den automatiska uppspelningen avbröts efter {autoplayInterruptionIntervalHours} h utan aktivitet
+Yes, Restart: Ja, starta om
+Yes, Open Link: Ja, öppna länken
+Cancel: Avbryt
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
+Display Label: '{label}: {value}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
-shortcutLabelSeparator: ｜
-KeyboardShortcutPrompt:
-  Volume Up: Öka volymen
-  Next Chapter: Nästa kapitel
-  Small Fast Forward: Spola framåt det antal sekunder som bestäms av snabbspolningsintervallet och den aktuella uppspelningshastigheten
-  Play: Spela upp eller pausa
-  Zoom In: Zooma in
-  Decrease Video Speed: Minska uppspelningshastigheten med det inställda steget
-  Take Screenshot: Ta en skärmdump
-  Toggle Developer Tools: Visa/dölj utvecklarverktyg
-  History Forward: Gå framåt en sida
-  New Window: Öppna ett nytt fönster
-  History Backward: Gå tillbaka en sida
-  Captions: Visa/dölj undertexter
-  Stats: Visa videostatistik
-  Fullscreen: Växla helskärmsläge
-  Minimize Window: Minimera fönstret
-  Navigate to Settings: Gå till inställningarna
-  Focus Secondary Search: Flytta fokus till det sekundära sökfältet (om ett sådant finns)
-  Zoom Out: Zooma ut
-  Focus Search: Flytta fokus till sökfältet
-  Search in New Window: Sök i ett nytt fönster
-  Close Window: Stäng fönstret
-  Next Frame: Nästa bildruta (när videon är pausad)
-  Skip by Tenths: Hoppa till en viss tiondel av videon (tryck på 3 för att hoppa till 30 % av videons längd)
-  Keyboard Shortcuts: Kortkommandon
-  Sections:
-    App:
-      General: 'App: Allmänt'
-      Situational: 'App: Kontextberoende'
-    Video:
-      Playback: 'Video: Uppspelning'
-      General: 'Video: Allmänt'
-  Show Keyboard Shortcuts: Visa kortkommandon
-  Large Fast Forward: Spola framåt 10 sekunder eller snabbspola framåt utifrån den aktuella uppspelningshastigheten
-  Increase Video Speed: Öka uppspelningshastigheten med det inställda steget
-  Full Window: Växla helfönsterläge
-  Theatre Mode: Växla bioläge
-  Navigate to History: Gå till historiken
-  Last Frame: Föregående bildruta (när videon är pausad)
-  Refresh: Uppdatera flödet med det senaste innehållet
-  Mute: Slå på eller av ljudet
-  Large Rewind: Spola tillbaka 10 sekunder eller snabbspola bakåt utifrån den aktuella uppspelningshastigheten
-  Reset Zoom: Återställ zoomnivån eller användargränssnittets skala
-  Volume Down: Minska volymen
-  Last Chapter: Föregående kapitel
-  Small Rewind: Spola tillbaka det antal sekunder som bestäms av återspolningsintervallet och den aktuella uppspelningshastigheten
-  Picture in Picture: Växla bild-i-bild-läge
-  Home: Hoppa till början av videon
-  End: Hoppa till slutet av videon
-  Skip to Next Video: Hoppa till nästa video i en spellista eller nästa rekommenderade video
-  Skip to Previous Video: Hoppa till föregående video i en spellista
-Search character limit: Sökfrågan överskrider gränsen på {searchCharacterLimit} tecken
-Right-click or hold to see history: Högerklicka eller håll ned för att visa historiken
+shortcutLabelSeparator: '｜'
 Keys:
   alt: Alt
   ctrl: Ctrl
@@ -1175,9 +1097,52 @@ Keys:
   arrowleft: Vänsterpil
   arrowright: Högerpil
   arrowup: Uppåtpil
-Compact side navigation: Fäll in sidpanelen
-Expand side navigation: Fäll ut sidpanelen
-Screenshot Clipboard Success: Skärmdumpen har kopierats till urklipp
-Screenshot Clipboard Error: Det gick inte att kopiera skärmdumpen till urklipp
-SponsorBlock Disabled on Channel: SponsorBlock har inaktiverats för {channel}
-SponsorBlock Enabled on Channel: SponsorBlock har aktiverats för {channel}
+KeyboardShortcutPrompt:
+  Keyboard Shortcuts: Kortkommandon
+  Sections:
+    Video:
+      Playback: 'Video: Uppspelning'
+      General: 'Video: Allmänt'
+    App:
+      General: 'App: Allmänt'
+  Show Keyboard Shortcuts: Visa kortkommandon
+  History Backward: Gå tillbaka en sida
+  History Forward: Gå framåt en sida
+  New Window: Öppna ett nytt fönster
+  Navigate to Settings: Gå till inställningarna
+  Navigate to History: Gå till historiken
+  Refresh: Uppdatera flödet med det senaste innehållet
+  Captions: Visa/dölj undertexter
+  Stats: Visa videostatistik
+  Fullscreen: Växla helskärmsläge
+  Picture in Picture: Växla bild-i-bild-läge
+  Large Rewind: 'Spola tillbaka 10 sekunder eller snabbspola bakåt utifrån den aktuella uppspelningshastigheten'
+  Play: Spela upp eller pausa
+  Large Fast Forward: 'Spola framåt 10 sekunder eller snabbspola framåt utifrån den aktuella uppspelningshastigheten'
+  Mute: Slå på eller av ljudet
+  Decrease Video Speed: "Minska uppspelningshastigheten med det inställda steget"
+  Increase Video Speed: "Öka uppspelningshastigheten med det inställda steget"
+  Full Window: Växla helfönsterläge
+  Theatre Mode: Växla bioläge
+  Take Screenshot: Ta en skärmdump
+  Minimize Window: Minimera fönstret
+  Close Window: Stäng fönstret
+  Toggle Developer Tools: Visa/dölj utvecklarverktyg
+  Reset Zoom: Återställ zoomnivån eller användargränssnittets skala
+  Zoom In: Zooma in
+  Zoom Out: Zooma ut
+  Focus Search: Flytta fokus till sökfältet
+  Search in New Window: Sök i ett nytt fönster
+  Last Frame: Föregående bildruta (när videon är pausad)
+  Next Frame: Nästa bildruta (när videon är pausad)
+  Volume Up: Öka volymen
+  Volume Down: Minska volymen
+  Small Rewind: 'Spola tillbaka det antal sekunder som bestäms av återspolningsintervallet och den aktuella uppspelningshastigheten'
+  Small Fast Forward: 'Spola framåt det antal sekunder som bestäms av snabbspolningsintervallet och den aktuella uppspelningshastigheten'
+  Last Chapter: Föregående kapitel
+  Next Chapter: Nästa kapitel
+  Skip by Tenths: Hoppa till en viss tiondel av videon (tryck på 3 för att hoppa till 30 % av videons längd)
+  Home: Hoppa till början av videon
+  End: Hoppa till slutet av videon
+  Skip to Next Video: Hoppa till nästa video i en spellista eller nästa rekommenderade video
+  Skip to Previous Video: Hoppa till föregående video i en spellista
