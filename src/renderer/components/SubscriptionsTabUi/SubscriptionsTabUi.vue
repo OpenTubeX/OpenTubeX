@@ -34,7 +34,10 @@
       name="before-list"
       :has-visible-content="activeVideoList.length > 0"
     />
+    <!-- Another category is another list, so its cards replace the previous
+    ones instead of fading out below the new category's content -->
     <FtElementList
+      :key="subscriptionFeedType ?? refreshTab"
       :data="activeVideoList"
       :data-overrides="dataOverrides"
       :subscription-feed-type="subscriptionFeedType ?? refreshTab"

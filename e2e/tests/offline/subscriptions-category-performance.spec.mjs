@@ -13,7 +13,7 @@ test.use({
   }
 })
 
-test('batches New category leave layouts under CPU load', async ({ page }) => {
+test('switches New categories without per-card layouts under CPU load', async ({ page }) => {
   test.setTimeout(120000)
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await goTo(page, 'subscriptions')
@@ -62,7 +62,7 @@ test('batches New category leave layouts under CPU load', async ({ page }) => {
   }
   expect(measurements.every(result => result.rendered)).toBe(true)
   // A per-card reflow needs at least 100 layouts. Allow unrelated windowing
-  // observer deliveries while still requiring that the leaving batch is cheap.
+  // observer deliveries while still requiring that replacing the cards is cheap.
   expect(measurements.slice(3, 6).every(result => result.layouts < 60)).toBe(true)
   await session.detach()
 })
