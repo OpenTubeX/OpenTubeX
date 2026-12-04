@@ -1,8 +1,12 @@
-preserve_hierarchy: false
+project_id: "951743"
+api_token_env: CROWDIN_PERSONAL_TOKEN
+# Matches the file paths in the project's `development` version branch.
+preserve_hierarchy: true
 
 files:
   - source: /static/locales/en-US.yaml
     translation: /static/locales/%locale%.yaml
+    skip_untranslated_strings: true
     languages_mapping:
       locale:
         af: af
@@ -74,7 +78,7 @@ files:
   - source: /browser-extension/_locales/en/messages.json
     translation: /browser-extension/_locales/%locale%/messages.json
     type: chrome
-    skip_untranslated_files: true
+    skip_untranslated_strings: true
     languages_mapping:
       locale:
         af: af
