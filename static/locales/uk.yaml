@@ -1,1070 +1,1117 @@
 # Put the name of your locale in the same language
-Locale Name: 'Українська'
-
+Locale Name: Українська
 # Webkit Menu Bar
-File: 'Файл'
-Quit: 'Вийти'
-Edit: 'Змінити'
-Undo: 'Повернути'
-Redo: 'Повторити'
-Cut: 'Вирізати'
-Copy: 'Скопіювати'
-Paste: 'Вставити'
-Delete: 'Видалити'
-Select all: 'Вибрати все'
-Toggle Developer Tools: 'Перемкнути інструменти розробника'
-Actual size: 'Дійсний розмір'
-Zoom in: 'Збільшити'
-Zoom out: 'Зменшити'
-Toggle fullscreen: 'Перемкнути повноекранний режим'
-Window: 'Вікно'
-Minimize: 'Згорнути'
-Close: 'Закрити'
-Back: 'Назад'
-Forward: 'Вперед'
-
+File: Файл
+New Window: Нове вікно
+Preferences: Налаштування
+Quit: Вийти
+Edit: Змінити
+Undo: Повернути
+Redo: Повторити
+Cut: Вирізати
+Copy: Скопіювати
+Paste: Вставити
+Delete: Видалити
+Select all: Вибрати все
+Toggle Developer Tools: Перемкнути інструменти розробника
+Actual size: Дійсний розмір
+Zoom in: Збільшити
+Zoom out: Зменшити
+Toggle fullscreen: Перемкнути повноекранний режим
+Window: Вікно
+Minimize: Згорнути
+Close: Закрити
+Close Confirmation:
+  Quit: Вийти
+Compact side navigation: Згорнути бічну панель
+Expand side navigation: Розгорнути бічну панель
+Back: Назад
+Forward: Вперед
+Right-click or hold to see history: Клацніть правою кнопкою миші або утримуйте, щоб переглянути історію
+Open New Window: Відкрити нове вікно
+Go to page: Перейти до {page}
+Close Banner: Закрити банер
+Download From Site: Звантажити з мережі
+Are you sure you want to open this link?: Ви впевнені, що хочете відкрити це посилання?
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Відео'
+  Videos: Відео
   Shorts: Shorts
   Live: Наживо
   Posts: Дописи
   Sort By: Сортувати за
-
   Counts:
     Video Count: 1 відео | {count} відео
     Channel Count: 1 канал | {count} канал
     Subscriber Count: 1 підписник | {count} підписників
     View Count: 1 перегляд | {count} переглядів
-    Watching Count: 1 глядач | {count} глядачів
     Like Count: 1 вподобання | {count} вподобань
     Comment Count: 1 коментар | {count} коментарів
-Version {versionNumber} is now available!  Click for more details: 'Доступна нова версія {versionNumber}!  Натисніть, щоб переглянути подробиці'
-Download From Site: 'Звантажити з мережі'
-
+    Watching Count: 1 глядач | {count} глядачів
 # Search Bar
-Search / Go to URL: 'Пошук / Перейти по URL'
-  # In Filter Button
+Search / Go to URL: Пошук / Перейти по URL
+Search Bar:
+  Clear Input: Очистити поле
+  Remove: Видалити
+Search character limit: Запит перевищує ліміт у {searchCharacterLimit} символів
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Субтитри
+    New: Новинка
+    3D: 3D
+    # Aria labels
+    Closed Captions: Субтитри
+# In Filter Button
 Search Filters:
-  Search Filters: 'Фільтри пошуку'
+  Search Filters: Фільтри пошуку
   Prioritize:
-    Most Relevant: 'Найвідповідніші'
     Prioritize: Пріоритетність
+    Most Relevant: Найвідповідніші
     Popularity: Популярність
   Time:
-    Time: 'Час'
-    Any Time: 'Будь-який час'
-    Today: 'Сьогодні'
-    This Week: 'Цього тижня'
-    This Month: 'Цього місяця'
-    This Year: 'Цього року'
+    Time: Час
+    Any Time: Будь-який час
+    Today: Сьогодні
+    This Week: Цього тижня
+    This Month: Цього місяця
+    This Year: Цього року
   Type:
-    Type: 'Тип'
-    All Types: 'Усі типи'
-    Videos: 'Відео'
-    Channels: 'Канали'
-    #& Playlists
+    Type: Тип
+    All Types: Усі типи
+    Videos: Відео
+    Channels: Канали
     Movies: Фільми
+  #& Playlists
   Duration:
-    Duration: 'Тривалість'
-    All Durations: 'Будь-яка тривалість'
-    '< 3 minutes': '< 3 хвилини'
-    '> 20 minutes': '> 20 хвилин'
+    Duration: Тривалість
+    All Durations: Будь-яка тривалість
+    '< 3 minutes': < 3 хвилини
     '3 - 20 minutes': 3 - 20 хвилин
-  Search Results: 'Результати пошуку'
-  Fetching results. Please wait: 'Завантажуються результати. Будь ласка, зачекайте'
-  Fetch more results: 'Завантажити більше результатів'
-# Sidebar
-  There are no more results for this search: Більше результатів для цього пошуку немає
+    '> 20 minutes': '> 20 хвилин'
   Features:
     Features: Функції
     HD: HD
     Subtitles: Субтитри
+    Creative Commons: Творчі Спільноти
+    3D: 3D
     Live: Наживо
     4K: 4K
     360 Video: 360 Відео
     Location: Розташування
     HDR: HDR
     VR180: VR180
-    3D: 3D
-    Creative Commons: Творчі Спільноти
+  # On Search Page
+  Search Results: Результати пошуку
+  Fetching results. Please wait: Завантажуються результати. Будь ласка, зачекайте
+  Fetch more results: Завантажити більше результатів
+  There are no more results for this search: Більше результатів для цього пошуку немає
   Clear Filters: Очистити фільтри
+# Sidebar
+Stats:
+  Today: Сьогодні
+  Channels: Канали
+  Videos: Відео
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Підписки'
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: 'Цей профіль має велику кількість підписок. Використайте RSS щоб уникнути обмеження швидкості'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Ваш список підписок наразі порожній. Якщо ви хочете імпортувати свої підписки, перейдіть до налаштувань даних і виберіть "Імпортувати підписки", або ви можете знайти канал і підписатися на нього.'
-  Load More Videos: 'Завантажити більше відео'
-  Error Channels: Канали з помилками
+  # On Subscriptions Page
+  Subscriptions: Підписки
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Цей профіль має велику кількість підписок. Використайте RSS щоб уникнути обмеження швидкості
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Ваш список підписок наразі порожній. Якщо ви хочете імпортувати свої підписки, перейдіть до налаштувань даних і виберіть "Імпортувати підписки", або ви можете знайти канал і підписатися на нього.
   Disabled Automatic Fetching: Ви вимкнули автоматичне отримання підписок. Оновіть підписки, щоб вони з'явились тут.
   Empty Channels: Канали, на які ви підписалися, наразі не містять відео.
-  Subscriptions Tabs: Вкладки підписок
-  All Subscription Tabs Hidden: Усі вкладки підписки сховані. Щоб побачити вміст, будь ласка, відкрийте деякі вкладки в розділі "{subsection}" в "{settingsSection}".
-  Load More Posts: Завантажити ще дописи
   Empty Posts: На каналах, на які ви підписані, наразі немає дописів.
+  Load More Videos: Завантажити більше відео
+  Load More Posts: Завантажити ще дописи
+  Subscriptions Tabs: Вкладки підписок
+  All Subscription Tabs Hidden: 'Усі вкладки підписки сховані. Щоб побачити вміст, будь ласка, відкрийте деякі вкладки в розділі "{subsection}" в "{settingsSection}".'
+More: Докладніше
+Channels:
+  Channels: Канали
+  Title: Список каналів
+  Search bar placeholder: Пошук каналів
+  Count: 'Знайдено каналів: {number}.'
+  Empty: Ваш список каналів наразі порожній.
+  Unsubscribe Prompt: Ви впевнені, що хочете відписатися від «{channelName}»?
 Trending:
-  Trending: 'Популярне'
-  Trending Tabs: Популярні вкладки
+  Trending: Популярне
   Gaming: Ігри
   Sports: Спорт
-Most Popular: 'Найпопулярніші'
-Playlists: 'Добірки'
+  Trending Tabs: Популярні вкладки
+Most Popular: Найпопулярніші
+Feed:
+  Feed Last Updated: 'Останнє оновлення стрічки {feedName}: {date}'
+  Refresh Feed: Оновити {subscriptionName}
+Playlists: Добірки
 User Playlists:
-  Your Playlists: 'Ваші добірки'
-  Search bar placeholder: Шукати добірки
+  Your Playlists: Ваші добірки
+  You have no playlists. Click on the create new playlist button to create a new one.: У вас немає списків відтворення. Натисніть на кнопку створити новий список відтворення, щоб створити його.
   Empty Search Message: Немає відео в цій добірці, які відповідають вашому запиту
+  Search bar placeholder: Шукати добірки
+  Playlists with Matching Videos: Добірки з відповідними відео
+  This playlist currently has no videos.: Наразі у цьому списку відтворення немає відео.
   Create New Playlist: Створити новий список відтворення
   Add to Playlist: Додати список відтворення
+  Add to Favorites: Додати до {playlistName}
   Remove from Favorites: Вилучити з {playlistName}
   Move Video Up: Посунути відео вгору
   Move Video Down: Посунути відео вниз
   Remove from Playlist: Вилучити зі списку відтворення
+  Remove: Видалити
+  Playlist Name: Назва списку відтворення
   Playlist Description: Опис списку відтворення
   Save Changes: Зберегти зміни
   Cancel: Скасувати
-  Copy Playlist: Скопіювати список відтворення
-  You have no playlists. Click on the create new playlist button to create a new one.: У вас немає списків відтворення. Натисніть на кнопку створити новий список відтворення, щоб створити його.
-  This playlist currently has no videos.: Наразі у цьому списку відтворення немає відео.
-  Add to Favorites: Додати до {playlistName}
-  Playlist Name: Назва списку відтворення
+  Edit: Змінити
   Edit Playlist Info: Змінити інформацію списку відтворення
+  Copy Playlist: Скопіювати список відтворення
+  Remove Duplicate Videos: Видалити дублікати відео
   Remove Watched Videos: Вилучити з переглянутих відео
+  Enable Quick Bookmark With This Playlist: Увімкнути швидке додавання в закладки для цієї добірки
+  Quick Bookmark Enabled: Швидке додавання в закладки увімкнено
+  Export Playlist: Експортувати цю добірку
+  Export list of URLs: Експорт списку URL-адрес
+  The playlist has been successfully exported: Добірку успішно експортовано
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Ви впевнені, що хочете видалити 1 дубльоване відео з цієї добірки? Цю дію не можна скасувати. | Ви впевнені, що хочете видалити {playlistItemCount} дубльованих відео з цієї добірки? Цю дію не можна скасувати.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Ви впевнені, що хочете видалити 1 переглянуте відео з цієї добірки? Цю дію не можна скасувати. | Ви впевнені, що хочете видалити {playlistItemCount} переглянутих відео з цієї добірки? Цю дію не можна скасувати.
   Delete Playlist: Видалити добірку
+  Cannot delete the quick bookmark target playlist.: Неможливо видалити добірку швидких закладок.
+  Are you sure you want to delete this playlist? This cannot be undone: Ви впевнені, що хочете видалити цю добірку? Це неможливо скасувати.
+  TotalTimePlaylist: "Загальний час: {duration}"
   Sort By:
-    LatestPlayedFirst: Дата відтворення (найновіша)
-    EarliestPlayedFirst: Дата відтворення (найстаріша)
-    NameAscending: А-Я
-    LatestCreatedFirst: Дата створення (найновіша)
-    EarliestCreatedFirst: Дата створення (найстаріша)
-    NameDescending: Я-А
-    EarliestUpdatedFirst: Дата оновлення (найстаріша)
-    LatestUpdatedFirst: Дата оновлення (найновіша)
+    NameAscending: 'А-Я'
+    NameDescending: 'Я-А'
+    LatestCreatedFirst: 'Дата створення (найновіша)'
+    EarliestCreatedFirst: 'Дата створення (найстаріша)'
+    LatestUpdatedFirst: 'Дата оновлення (найновіша)'
+    EarliestUpdatedFirst: 'Дата оновлення (найстаріша)'
+    LatestPlayedFirst: 'Дата відтворення (найновіша)'
+    EarliestPlayedFirst: 'Дата відтворення (найстаріша)'
   SinglePlaylistView:
+    Search for Videos: Пошук відео
     Toast:
-      This playlist is now used for quick bookmark: Ця добірка тепер використовується для швидких закладок
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Ця добірка тепер використовується для швидких закладок замість {oldPlaylistName}. Натисніть тут, щоб скасувати
       This video cannot be moved up.: Це відео не можна перемістити вгору.
       This video cannot be moved down.: Це відео не можна перемістити вниз.
       Video has been removed: Відео було видалено
-      This playlist is already being used for quick bookmark.: Ця добірка вже використовується для швидких закладок.
+      Video has been removed. Click here to undo.: Відео видалено. Натисніть тут, щоб скасувати.
       There was a problem with removing this video: Сталася помилка під час видалення цього відео
-      Reverted to use {oldPlaylistName} for quick bookmark: Повернуто до використання {oldPlaylistName} для швидких закладок
-      This playlist is protected and cannot be removed.: Цю добірку захищено, тому її не можна видалити.
-      "{videoCount} video(s) have been removed": 1 відео було видалено | {videoCount} відео було видалено
-      Playlist {playlistName} has been deleted.: Добірку {playlistName} було видалено.
-      This playlist does not exist: Ця добірка не існує
-      This playlist has a video with a duration error: Ця добірка містить принаймні одне відео, яке не має тривалості, тому воно буде відсортоване так, ніби його тривалість дорівнює нулю.
+      This playlist is already being used for quick bookmark.: Ця добірка вже використовується для швидких закладок.
+      This playlist is now used for quick bookmark: Ця добірка тепер використовується для швидких закладок
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Ця добірка тепер використовується для швидких закладок замість {oldPlaylistName}. Натисніть тут, щоб скасувати
+      "Reverted to use {oldPlaylistName} for quick bookmark": Повернуто до використання {oldPlaylistName} для швидких закладок
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Деякі відео в добірці ще не завантажено. Натисніть тут, щоб все одно скопіювати.
       Playlist name cannot be empty. Please input a name.: Назва добірки не може бути порожньою. Будь ласка, введіть назву.
       Playlist has been updated.: Добірка була оновлена.
       There was an issue with updating this playlist.: Сталася помилка при оновленні цієї добірки.
+      "{videoCount} video(s) have been removed": "1 відео було видалено | {videoCount} відео було видалено"
       There were no videos to remove.: Відео для видалення не знайдено.
-      Video has been removed. Click here to undo.: Відео видалено. Натисніть тут, щоб скасувати.
-    Search for Videos: Пошук відео
-  The playlist has been successfully exported: Добірку успішно експортовано
-  Export Playlist: Експортувати цю добірку
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Ви впевнені, що хочете видалити 1 переглянуте відео з цієї добірки? Цю дію не можна скасувати. | Ви впевнені, що хочете видалити {playlistItemCount} переглянутих відео з цієї добірки? Цю дію не можна скасувати.
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Ви впевнені, що хочете видалити 1 дубльоване відео з цієї добірки? Цю дію не можна скасувати. | Ви впевнені, що хочете видалити {playlistItemCount} дубльованих відео з цієї добірки? Цю дію не можна скасувати.
-  Are you sure you want to delete this playlist? This cannot be undone: Ви впевнені, що хочете видалити цю добірку? Це неможливо скасувати.
-  Enable Quick Bookmark With This Playlist: Увімкнути швидке додавання в закладки для цієї добірки
-  Quick Bookmark Enabled: Швидке додавання в закладки увімкнено
-  Cannot delete the quick bookmark target playlist.: Неможливо видалити добірку швидких закладок.
-  Playlists with Matching Videos: Добірки з відповідними відео
-  Remove Duplicate Videos: Видалити дублікати відео
+      This playlist is protected and cannot be removed.: Цю добірку захищено, тому її не можна видалити.
+      "Playlist {playlistName} has been deleted.": Добірку {playlistName} було видалено.
+      This playlist does not exist: Ця добірка не існує
+      This playlist has a video with a duration error: Ця добірка містить принаймні одне відео, яке не має тривалості, тому воно буде відсортоване так, ніби його тривалість дорівнює нулю.
   AddVideoPrompt:
-    Save: Зберегти
+    Select a playlist to add your N videos to: 'Виберіть добірку, до якої ви хочете додати своє відео | Виберіть добірку, до якої ви хочете додати свої {videoCount} відео'
+    N playlists selected: '{playlistCount} вибрано'
     Search in Playlists: Пошук в добірках
     Allow Adding Duplicate Video(s): Дозволити додавати дублікатів відео
-    Added {count} Times: Вже додано | Додано {count} разів
+    Save: Зберегти
+    "Added {count} Times": 'Вже додано | Додано {count} разів'
     "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Відео буде додано'
     "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} Відео вже додано'
     Toast:
-      "Video(s) added to {playlistCount} playlists": "Відео додано до 1 списку відтворення | Відео додано до {playlistCount} списків відтворення"
       You haven't selected any playlist yet.: Ви ще не вибрали жодної добірки.
-    N playlists selected: '{playlistCount} вибрано'
-    Select a playlist to add your N videos to: Виберіть добірку, до якої ви хочете додати своє відео | Виберіть добірку, до якої ви хочете додати свої {videoCount} відео
+      "Video(s) added to {playlistCount} playlists": "Відео додано до 1 списку відтворення | Відео додано до {playlistCount} списків відтворення"
   CreatePlaylistPrompt:
+    New Playlist Name: Нова назва добірки
     Create: Створити
     Toast:
-      Playlist {playlistName} has been successfully created.: Добірку {playlistName} успішно створено.
-      There was an issue with creating the playlist.: Сталася помилка під час створення добірки.
       There is already a playlist with this name. Please pick a different name.: Вже існує добірка з такою назвою. Будь ласка, виберіть іншу назву.
-    New Playlist Name: Нова назва добірки
-  TotalTimePlaylist: 'Загальний час: {duration}'
-  Export list of URLs: Експорт списку URL-адрес
+      "Playlist {playlistName} has been successfully created.": Добірку {playlistName} успішно створено.
+      There was an issue with creating the playlist.: Сталася помилка під час створення добірки.
 History:
   # On History Page
-  History: 'Історія'
-  Watch History: 'Історія переглядів'
-  Your history list is currently empty.: 'Ваша історія переглядів на разі порожня.'
-  Search bar placeholder: Шукати в історії
+  History: Історія
+  Watch History: Історія переглядів
+  Your history list is currently empty.: Ваша історія переглядів на разі порожня.
   Empty Search Message: У вашій історії немає відео, що відповідають вашому пошуку
+  Search bar placeholder: "Шукати в історії"
   Case Sensitive Search: Пошук з урахуванням регістру
   DateOldestHistory: Дата перегляду (найстаріша)
   DateNewestHistory: Дата перегляду (найновіша)
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'Налаштування'
-  The app needs to restart for changes to take effect. Restart and apply change?: 'Щоб зміни набули чинності, необхідно перезавантижити застосунок. Перезавантажити та застосувати зміни?'
+  Settings: Налаштування
+  Return to Settings Menu: "Повернутися до налаштувань"
+  The app needs to restart for changes to take effect. Restart and apply change?: Щоб зміни набули чинності, необхідно перезавантижити застосунок. Перезавантажити та застосувати зміни?
   General Settings:
-    General Settings: 'Загальні'
-    Check for Updates: 'Перевіряти наявність оновлень'
-    Fallback to Non-Preferred Backend on Failure: 'Повернення до допоміжного бекенду у разі невдачі'
-    Enable Search Suggestions: 'Увімкнути рекомендації пошуку'
-    Default Landing Page: 'Типова головна сторінка'
-    Locale Preference: 'Локальні налаштування'
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: Загальні
+    Check for Updates: "Перевіряти наявність оновлень"
+    Fallback to Non-Preferred Backend on Failure: "Повернення до допоміжного бекенду у разі невдачі"
+    Enable Search Suggestions: "Увімкнути рекомендації пошуку"
+    Open Deep Links In New Window: "Відкривати URL-адреси, передані в OpenTubeX, в новому вікні"
+    Auto Load Next Page:
+      Label: "Автозавантаження наступної сторінки"
+    Default Landing Page: "Типова головна сторінка"
+    Locale Preference: "Локальні налаштування"
+    System Default: "За системними налаштуваннями"
+    Content Language:
+      App Language: "Локальні налаштування"
     Preferred API Backend:
-      Preferred API Backend: 'Головний API бекенд'
-      Local API: 'Локальний API'
-      Invidious API: 'Invidious API'
+      Preferred API Backend: "Головний API бекенд"
+      Local API: Локальний API
+      Invidious API: Invidious API
     Video View Type:
-      Video View Type: 'Тип перегляду відео'
-      Grid: 'Сітка'
-      List: 'Список'
+      Video View Type: "Тип перегляду відео"
+      Grid: Сітка
+      List: Список
     Thumbnail Preference:
-      Thumbnail Preference: 'Налаштування мініатюр'
-      Default: 'Типово'
-      Beginning: 'На початку'
-      Middle: 'У середині'
-      End: 'У кінці'
+      Thumbnail Preference: "Налаштування мініатюр"
+      Default: Типово
+      Beginning: На початку
+      Middle: У середині
+      End: У кінці
       Hidden: Сховано
       Blur: Розмиття
-    Region for Trending: 'Регіон для Популярних'
-        #! List countries
-    View all Invidious instance information: Перегляд усіх відомостей про екземпляр Invidious
-    System Default: За системними налаштуваннями
-    Clear Default Instance: Очистити типовий екземпляр
-    Set Current Instance as Default: Установити поточний екземпляр типовим
-    Current instance will be randomized on startup: Поточний випадковий екземпляр буде обрано під час запуску
-    No default instance has been set: Типовий екземпляр не встановлено
-    The currently set default instance is {instance}: Поточний встановлений типовим екземпляр — {instance}
     Current Invidious Instance: Поточний екземпляр Invidious
+    "The currently set default instance is {instance}": Поточний встановлений типовим екземпляр — {instance}
+    No default instance has been set: Типовий екземпляр не встановлено
+    Current instance will be randomized on startup: Поточний випадковий екземпляр буде обрано під час запуску
+    Set Current Instance as Default: "Установити поточний екземпляр типовим"
+    Clear Default Instance: "Очистити типовий екземпляр"
+    View all Invidious instance information: Перегляд усіх відомостей про екземпляр Invidious
+    Region for Trending: "Регіон для Популярних"
+    #! List countries
     External Link Handling:
-      No Action: Без дій
-      Ask Before Opening Link: Запитувати, перш ніж відкрити посилання
-      Open Link: Відкрити посилання
-      External Link Handling: Обробка зовнішніх посилань
-    Auto Load Next Page:
-      Label: Автозавантаження наступної сторінки
-      Tooltip: Автоматично завантажувати додаткові сторінки та коментарі.
-    Open Deep Links In New Window: Відкривати URL-адреси, передані в OpenTubeX, в новому вікні
-    Minimize to system tray: Згорнути в системний трей
+      External Link Handling: "Обробка зовнішніх посилань"
+      Open Link: "Відкрити посилання"
+      Ask Before Opening Link: "Запитувати, перш ніж відкрити посилання"
+      No Action: "Без дій"
+    Notifications:
+      Off: Off
   Theme Settings:
-    Theme Settings: 'Теми'
-    Match Top Bar with Main Color: 'Верхня панель основного кольору'
-    Expand Side Bar by Default: 'Розгортати бічну панель за замовчуванням'
-    Disable Smooth Scrolling: 'Вимкнути плавне прокручування'
-    UI Scale: 'Масштаб інтерфейсу'
+    Theme Settings: Теми
+    Expand Side Bar by Default: "Розгортати бічну панель за замовчуванням"
+    Disable Smooth Scrolling: "Вимкнути плавне прокручування"
+    UI Scale: "Масштаб інтерфейсу"
+    Font:
+      System Default: За системними налаштуваннями
+    Hide Side Bar Labels: "Приховати мітки бічної панелі"
+    UI Density:
+      Default: Типово
+    Hide OpenTubeX Header Logo: "Приховати логотип OpenTubeX із заголовка"
     Base Theme:
-      Base Theme: 'Базова тема'
-      Black: 'Чорна'
-      Dark: 'Темна'
-      Light: 'Світла'
-      Dracula: 'Дракула'
+      Base Theme: Базова тема
+      Black: Чорна
+      Dark: Темна
       System Default: Тема системи
+      Light: Світла
+      Dracula: Дракула
+      Catppuccin Frappe: Капучино фрапе
+      Catppuccin Latte: Катпучін Латте
       Catppuccin Mocha: Капучино мокко
-      Hot Pink: Гарячий рожевий
       Pastel Pink: Пастельний рожевий
-      Gruvbox Dark: Gruvbox Темний
-      Solarized Light: Solarized Світлий
+      Hot Pink: Гарячий рожевий
       Nordic: Нордичний
+      Gruvbox Dark: Gruvbox Темний
       Gruvbox Light: Gruvbox Світлий
       Solarized Dark: Solarized Темна
-      Catppuccin Frappe: Капучино фрапе
+      Solarized Light: Solarized Світлий
       Everforest Dark Hard: Everforest Dark Hard (Темний ліс)
       Everforest Dark Medium: Everforest Dark Medium (Темний середній)
       Everforest Dark Low: Вічнозелений ліс Темний низький
       Everforest Light Hard: Everforest Light Твердий
       Everforest Light Medium: Everforest Light Середній
       Everforest Light Low: вічнозелене світло низьке
-      Catppuccin Latte: Катпучін Латте
     Main Color Theme:
-      Main Color Theme: 'Основна кольорова тема'
-      Red: 'Червона'
-      Pink: 'Рожева'
-      Purple: 'Фіолетова'
-      Deep Purple: 'Темно-фіолетова'
-      Indigo: 'Індіго'
-      Blue: 'Синя'
-      Light Blue: 'Світло-синя'
-      Cyan: 'Блакитна'
-      Teal: 'Бірюзова'
-      Green: 'Зелена'
-      Light Green: 'Світло-зелена'
-      Lime: 'Лаймова'
-      Yellow: 'Жовта'
-      Amber: 'Бурштинова'
-      Orange: 'Жовтогаряча'
-      Deep Orange: 'Насичена жовтогаряча'
-      Dracula Cyan: 'Дракула Блакитна'
-      Dracula Green: 'Дракула Зелена'
-      Dracula Orange: 'Дракула Жовтогаряча'
-      Dracula Pink: 'Дракула Рожева'
-      Dracula Purple: 'Дракула Фіолетова'
-      Dracula Red: 'Дракула Червона'
-      Dracula Yellow: 'Дракула Жовта'
+      Main Color Theme: Основна кольорова тема
+      Red: Червона
+      Pink: Рожева
+      Purple: Фіолетова
+      Deep Purple: Темно-фіолетова
+      Indigo: Індіго
+      Blue: Синя
+      Light Blue: Світло-синя
+      Cyan: Блакитна
+      Teal: Бірюзова
+      Green: Зелена
+      Light Green: Світло-зелена
+      Lime: Лаймова
+      Yellow: Жовта
+      Amber: Бурштинова
+      Orange: Жовтогаряча
+      Deep Orange: Насичена жовтогаряча
+      Dracula Cyan: Дракула Блакитна
+      Dracula Green: Дракула Зелена
+      Dracula Orange: Дракула Жовтогаряча
+      Dracula Pink: Дракула Рожева
+      Dracula Purple: Дракула Фіолетова
+      Dracula Red: Дракула Червона
+      Dracula Yellow: Дракула Жовта
+      Catppuccin Frappe Rosewater: Капучино фрапе з рожевою водою
+      Catppuccin Frappe Flamingo: Капучино фрапе Фламінго
+      Catppuccin Frappe Pink: Капучино фрапе рожевий
+      Catppuccin Frappe Mauve: Капучино фрапе фіолетовий
+      Catppuccin Frappe Red: Капучино фрапе червоний
+      Catppuccin Frappe Maroon: Капучино фрапе бордовий
+      Catppuccin Frappe Peach: Капучино фрапе персиковий
+      Catppuccin Frappe Yellow: Капучино фрапе жовтий
+      Catppuccin Frappe Green: Капучино фрапе зелений
+      Catppuccin Frappe Teal: Капучино фрапе бірюзовий
+      Catppuccin Frappe Sky: Капучино фрапе небесний
+      Catppuccin Frappe Sapphire: Капучино фрапе сапфіровий
+      Catppuccin Frappe Blue: Капучино фрапе синій
+      Catppuccin Frappe Lavender: Капучино фрапе лавандовий
+      Catppuccin Latte Mauve: Катпучін Латте Маув
+      Catppuccin Latte Red: Катпучін Латте Червоний
+      Catppuccin Mocha Rosewater: Catppuccin Mocha Rosewater
+      Catppuccin Mocha Flamingo: Catppuccin Mocha Flamingo
       Catppuccin Mocha Pink: Catppuccin Mocha Pink
       Catppuccin Mocha Mauve: Catppuccin Mocha Mauve
       Catppuccin Mocha Red: Catppuccin Mocha Red
+      Catppuccin Mocha Maroon: Catppuccin Mocha Maroon
       Catppuccin Mocha Peach: Catppuccin Mocha Peach
+      Catppuccin Mocha Yellow: Catppuccin Mocha Yellow
       Catppuccin Mocha Green: Catppuccin Mocha Green
       Catppuccin Mocha Teal: Catppuccin Mocha Teal
       Catppuccin Mocha Sky: Catppuccin Mocha Sky
       Catppuccin Mocha Sapphire: Catppuccin Mocha Sapphire
       Catppuccin Mocha Blue: Catppuccin Mocha Blue
-      Catppuccin Mocha Maroon: Catppuccin Mocha Maroon
       Catppuccin Mocha Lavender: Catppuccin Мокко Лаванда
-      Catppuccin Mocha Flamingo: Catppuccin Mocha Flamingo
-      Catppuccin Mocha Yellow: Catppuccin Mocha Yellow
-      Catppuccin Mocha Rosewater: Catppuccin Mocha Rosewater
-      Gruvbox Dark Purple: Gruvbox Темно Фіолетовий
-      Gruvbox Light Blue: Gruvbox Світло Голубий
-      Solarized Cyan: Solarized Голубий
-      Solarized Green: Solarized Зелений
-      Gruvbox Light Orange: Gruvbox Світло Оранжевий
-      Solarized Yellow: Solarized Жовтий
       Gruvbox Dark Green: Gruvbox Темно Зелений
+      Gruvbox Dark Yellow: Gruvbox Темно Жовтий
       Gruvbox Dark Blue: Gruvbox Темно Синій
+      Gruvbox Dark Purple: Gruvbox Темно Фіолетовий
       Gruvbox Dark Aqua: Gruvbox Темна Аква
       Gruvbox Dark Orange: Gruvbox Темно Оранжевий
       Gruvbox Light Red: Gruvbox Світло Червоний
+      Gruvbox Light Blue: Gruvbox Світло Голубий
       Gruvbox Light Purple: Gruvbox Світло Фіолетовий
-      Solarized Magenta: Solarized Пурпурний
-      Solarized Violet: Solarized Фіолетовий
+      Gruvbox Light Orange: Gruvbox Світло Оранжевий
+      Solarized Yellow: Solarized Жовтий
       Solarized Orange: Solarized Оранжевий
       Solarized Red: Solarized Червоний
-      Gruvbox Dark Yellow: Gruvbox Темно Жовтий
+      Solarized Magenta: Solarized Пурпурний
+      Solarized Violet: Solarized Фіолетовий
       Solarized Blue: Solarized Голубий
-      Catppuccin Frappe Rosewater: Капучино фрапе з рожевою водою
-      Catppuccin Frappe Sapphire: Капучино фрапе сапфіровий
-      Catppuccin Frappe Blue: Капучино фрапе синій
-      Catppuccin Frappe Lavender: Капучино фрапе лавандовий
-      Catppuccin Frappe Teal: Капучино фрапе бірюзовий
-      Catppuccin Frappe Flamingo: Капучино фрапе Фламінго
-      Catppuccin Frappe Green: Капучино фрапе зелений
-      Catppuccin Frappe Red: Капучино фрапе червоний
-      Catppuccin Frappe Peach: Капучино фрапе персиковий
-      Catppuccin Frappe Pink: Капучино фрапе рожевий
-      Catppuccin Frappe Sky: Капучино фрапе небесний
-      Catppuccin Frappe Mauve: Капучино фрапе фіолетовий
-      Catppuccin Frappe Maroon: Капучино фрапе бордовий
-      Catppuccin Frappe Yellow: Капучино фрапе жовтий
-      Everforest Light Red: Everforest Light Червоний
-      Everforest Dark Yellow: Темно-жовтий вічнозелений ліс
+      Solarized Cyan: Solarized Голубий
+      Solarized Green: Solarized Зелений
       Everforest Dark Red: Вічнозелений темно-червоний
       Everforest Dark Orange: Еверфорест Темно-помаранчевий
+      Everforest Dark Yellow: Темно-жовтий вічнозелений ліс
       Everforest Dark Green: Темно-зелений вічнозелений ліс
       Everforest Dark Aqua: Еверфорест Темна Аква
       Everforest Dark Blue: Темно-синій Everforest
       Everforest Dark Purple: Еверфорест Темно-фіолетовий
+      Everforest Light Red: Everforest Light Червоний
+      Everforest Light Orange: Everforest Світло-помаранчевий
       Everforest Light Yellow: Еверфорест світло-жовтий
       Everforest Light Green: Еверфорест Світло-зелений
-      Everforest Light Orange: Everforest Світло-помаранчевий
       Everforest Light Aqua: Еверфорест Лайт Аква
       Everforest Light Blue: Еверфорест Світло-блакитний
       Everforest Light Purple: Світло-фіолетовий Everforest
-      Catppuccin Latte Mauve: Катпучін Латте Маув
-      Catppuccin Latte Red: Катпучін Латте Червоний
-    Secondary Color Theme: 'Другорядна кольорова тема'
-        #* Main Color Theme
-    Hide Side Bar Labels: Приховати мітки бічної панелі
-    Hide OpenTubeX Header Logo: Приховати логотип OpenTubeX із заголовка
+    Secondary Color Theme: Другорядна кольорова тема
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'Програвач'
-    Play Next Video: 'Автовідтворення рекомендованих відео'
-    Turn on Subtitles by Default: 'Увімкнути субтитри за замовчуванням'
-    Autoplay Videos: 'Автоматично запускати відео'
-    Proxy Videos Through Invidious: 'Проксі-відео через Invidious'
-    Autoplay Playlists: 'Автовідтворювати відео з добірки'
-    Enable Theatre Mode by Default: 'Типово увімкнути режим театру'
-    Default Volume: 'Типова гучність'
-    Default Playback Rate: 'Типова швидкість відтворення'
-    Default Media Format:
-      Dash Formats: 'Формати DASH'
-      Legacy Formats: 'Застарілі формати'
-      Audio Formats: 'Аудіо формати'
-    Default Quality:
-      Default Quality: 'Типова якість'
-      Auto: 'Автоматично'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4k'
-      8k: '8k'
-    Next Video Interval: Таймер автозапуску
-    Scroll Volume Over Video Player: Змінювати гучність над відеопрогравачем
-    Display Play Button In Video Player: Показувати кнопку відтворення у відеопрогравачі
-    Fast-Forward / Rewind Interval: Інтервал перемотування вперед/назад
-    Scroll Playback Rate Over Video Player: Змінювати швидкість відтворення прокручуванням над відеопрогравачем
-    Video Playback Rate Interval: Інтервал швидкості відтворення відео
-    Max Video Playback Rate: Максимальна швидкість відтворення відео
-    Screenshot:
-      Folder Label: Тека зі знімками екрана
-      File Name Label: Шаблон назви файлу
-      Error:
-        Forbidden Characters: Заборонені символи
-        Empty File Name: Порожня назва файлу
-      Enable: Увімкнути знімок екрана
-      Format Label: Формат знімка екрана
-      Folder Button: Вибрати теку
-      Quality Label: Якість знімка екрана
-      Modes:
-        Ask Path: Запитувати у якій теці зберігати
-        Save To Folder: Зберегти в папку
-        Clipboard: Копіювати в буфер обміну
-      File Name Tooltip: Нижче ви можете використовувати змінні. %Y Рік 4 цифри. %M Місяць 2 цифри. %D день 2 цифри. %H Година 2 цифри. %N Хвилина 2 цифри. %S Секунда 2 цифри. %T Мілісекунда 3 цифри. %s Секунда відео. %t Мілісекунда відео 3 цифри. %i ID відео.
-      Mode: Режим знімка екрана
-    Enter Fullscreen on Display Rotate: Переходити в повноекранний режим за обертання екрана
-    Skip by Scrolling Over Video Player: Пропустити гортанням відеопрогравача
-    Autoplay Interruption Timer: Таймер переривання автозапуску
+    Sections:
+      Shorts: Shorts
+    Player Settings: Програвач
+    Play Next Video: "Автовідтворення рекомендованих відео"
+    Autoplay Playlists: "Автовідтворювати відео з добірки"
+    Autoplay Videos: "Автоматично запускати відео"
+    Turn on Subtitles by Default: "Увімкнути субтитри за замовчуванням"
+    Caption Appearance:
+      Default: Типово
+      Colors:
+        Yellow: Жовта
+        Green: Зелена
+        Cyan: Блакитна
+        Blue: Синя
+        Red: Червона
+        Black: Чорна
+    Proxy Videos Through Invidious: "Проксі-відео через Invidious"
     Default Viewing Mode:
-      Picture in Picture: Картинка в картинці
       Theater: Театр
-      External Player: Зовнішній програвач ({externalPlayerName})
-      Default Viewing Mode: Режим перегляду за замовчуванням
-      Full Screen: Повноекранний режим
+      Default Viewing Mode: "Режим перегляду за замовчуванням"
+      Full Screen: "Повноекранний режим"
+      Picture in Picture: Картинка в картинці
+      External Player: "Зовнішній програвач ({externalPlayerName})"
+    Scroll Volume Over Video Player: "Змінювати гучність над відеопрогравачем"
+    Scroll Playback Rate Over Video Player: "Змінювати швидкість відтворення прокручуванням над відеопрогравачем"
+    Skip by Scrolling Over Video Player: "Пропустити гортанням відеопрогравача"
+    Display Play Button In Video Player: "Показувати кнопку відтворення у відеопрогравачі"
+    Enter Fullscreen on Display Rotate: Переходити в повноекранний режим за обертання екрана
+    Next Video Interval: "Таймер автозапуску"
+    Autoplay Interruption Timer: "Таймер переривання автозапуску"
+    Fast-Forward / Rewind Interval: "Інтервал перемотування вперед/назад"
+    Default Volume: "Типова гучність"
+    Default Playback Rate: "Типова швидкість відтворення"
+    Max Video Playback Rate: "Максимальна швидкість відтворення відео"
+    Video Playback Rate Interval: "Інтервал швидкості відтворення відео"
+    Default Media Format:
+      Dash Formats: "Формати DASH"
+      Legacy Formats: "Застарілі формати"
+      Audio Formats: "Аудіо формати"
+    Default Quality:
+      Default Quality: "Типова якість"
+      Auto: Автоматично
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4k
+      8k: 8k
+    Buffering:
+      Presets:
+        Default: Типово
+    Screenshot:
+      Enable: "Увімкнути знімок екрана"
+      Mode: "Режим знімка екрана"
+      Modes:
+        Ask Path: "Запитувати у якій теці зберігати"
+        Save To Folder: "Зберегти в папку"
+        Clipboard: "Копіювати в буфер обміну"
+      Format Label: "Формат знімка екрана"
+      Quality Label: "Якість знімка екрана"
+      Folder Label: "Тека зі знімками екрана"
+      Folder Button: "Вибрати теку"
+      File Name Label: "Шаблон назви файлу"
+      File Name Tooltip: Нижче ви можете використовувати змінні. %Y Рік 4 цифри. %M Місяць 2 цифри. %D день 2 цифри. %H Година 2 цифри. %N Хвилина 2 цифри. %S Секунда 2 цифри. %T Мілісекунда 3 цифри. %s Секунда відео. %t Мілісекунда відео 3 цифри. %i ID відео.
+      Error:
+        Forbidden Characters: "Заборонені символи"
+        Empty File Name: "Порожня назва файлу"
+  External Player Settings:
+    External Player Settings: "Зовнішній програвач"
+    External Player: "Зовнішній програвач"
+    Ignore Unsupported Action Warnings: "Нехтувати попередженнями про непідтримувані дії"
+    Ignore Default Arguments: "Ігнорувати стандартні аргументи"
+    Custom External Player Executable: Власний виконуваний файл зовнішнього програвача
+    Custom External Player Arguments: Власні аргументи зовнішнього програвача
+    Players:
+      None:
+        Name: Немає
+  Thumbnail Saving:
+    File Name Label: "Шаблон назви файлу"
+  External Software Settings:
+    Cookie Sources:
+      File: Файл
+    Cookie Uses:
+      Subtitles: Субтитри
   Privacy Settings:
-    Privacy Settings: 'Конфіденційність'
-    Remember History: 'Зберігати історію переглядів'
-    Save Watched Progress: 'Зберігати прогрес перегляду'
-    Clear Search Cache: 'Очистити пошуковий кеш'
-    Are you sure you want to clear out your search cache?: 'Дійсно бажаєте очистити кеш пошуку?'
-    Search cache has been cleared: 'Кеш пошуку очищено'
-    Remove Watch History: 'Видалити історію переглядів'
-    Are you sure you want to remove your entire watch history?: 'Дійсно бажаєте вилучити всю історію переглядів?'
-    Watch history has been cleared: 'Історію переглядів було очищено'
-    Remove All Subscriptions / Profiles: 'Видалити всі підписки / профілі'
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: 'Справді хочете вилучити всі підписки та профілі? Цю дію не можна скасувати.'
-    Save Watched Videos With Last Viewed Playlist: Зберегти переглянуті відео з останнім переглянутим списком відтворення
-    All playlists have been removed: Усі добірки були видалені
-    Remove All Playlists: Видалити всі добірки
-    Are you sure you want to remove all your playlists?: Ви впевнені, що хочете видалити всі свої добірки?
-    Remember Search History: Зберігати історію пошуку
-    Search history and cache have been cleared: Історію пошуку та кеш очищено
-    Clear Search History and Cache: Очистити історію пошуку та кеш
-    Are you sure you want to clear out your search history and cache?: Ви впевнені, що хочете очистити історію пошуку та кеш?
+    Privacy Settings: Конфіденційність
+    Remember History: "Зберігати історію переглядів"
+    Remember Search History: "Зберігати історію пошуку"
+    Save Watched Progress: "Зберігати прогрес перегляду"
     Watched Progress Saving Mode:
-      Tooltip: Авто = Зберігати при кожному виході зі сторінки відео, коли відео завершене або виникла помилка (наприклад, обмеження швидкості або завершення сеансу перегляду). Напівавтомат = Як і Авто, але без збереження при виході зі сторінки відео; можна зберегти прогрес вручну через кнопку "Зберегти переглянутий прогрес", що розташована під відеопрогравачем.
       Modes:
         Auto: Авто
         Semi-auto: Напівавтомат
         Never: Ніколи
+      Tooltip: "Авто = Зберігати при кожному виході зі сторінки відео, коли відео завершене або виникла помилка (наприклад, обмеження швидкості або завершення сеансу перегляду). Напівавтомат = Як і Авто, але без збереження при виході зі сторінки відео; можна зберегти прогрес вручну через кнопку \"Зберегти переглянутий прогрес\", що розташована під відеопрогравачем."
+    Save Watched Videos With Last Viewed Playlist: "Зберегти переглянуті відео з останнім переглянутим списком відтворення"
+    Clear Search History and Cache: "Очистити історію пошуку та кеш"
+    Are you sure you want to clear out your search history and cache?: Ви впевнені, що хочете очистити історію пошуку та кеш?
+    Search history and cache have been cleared: Історію пошуку та кеш очищено
+    Remove Watch History: "Видалити історію переглядів"
+    Are you sure you want to remove your entire watch history?: Дійсно бажаєте вилучити всю історію переглядів?
+    Watch history has been cleared: Історію переглядів було очищено
+    Remove All Subscriptions / Profiles: "Видалити всі підписки / профілі"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Справді хочете вилучити всі підписки та профілі? Цю дію не можна скасувати.
+    Remove All Playlists: "Видалити всі добірки"
+    All playlists have been removed: Усі добірки були видалені
+    Are you sure you want to remove all your playlists?: Ви впевнені, що хочете видалити всі свої добірки?
   Subscription Settings:
-    Subscription Settings: 'Підписка'
-    Fetch Feeds from RSS: 'Отримувати канали з RSS'
-    Confirm Before Unsubscribing: Підтвердити перед скасуванням підписки
-    'Limit the number of videos displayed for each channel': Обмежити кількість відео, що відображаються для кожного каналу
+    Subscription Settings: Підписка
+    Fetch Feeds from RSS: "Отримувати канали з RSS"
+    'Limit the number of videos displayed for each channel': 'Обмежити кількість відео, що відображаються для кожного каналу'
     To: До
+    Confirm Before Unsubscribing: "Підтвердити перед скасуванням підписки"
   Distraction Free Settings:
-    Distraction Free Settings: 'Без відволікань'
-    Hide Video Views: 'Приховати перегляди відео'
-    Hide Video Likes And Dislikes: 'Приховати вподобайки до відео'
-    Hide Channel Subscribers: 'Приховати підписників каналу'
-    Hide Comment Likes: 'Приховати вподобання коментарів'
-    Hide Recommended Videos: 'Приховати рекомендовані відео'
-    Hide Trending Videos: 'Приховати трендові відео'
-    Hide Popular Videos: 'Приховати популярні відео'
-    Hide Live Chat: 'Приховати живий чат'
-    Hide Active Subscriptions: Приховати активні підписки
-    Hide Playlists: Приховати добірки
-    Hide Video Description: Приховати опис відео
-    Hide Comments: Приховати коментарі
-    Hide Sharing Actions: Приховати дії поширення
-    Hide Videos on Watch: 'Приховати відео при перегляді'
-    Hide Live Streams: Приховати прямі трансляції
-    Hide Chapters: Приховати розділи
-    Hide Upcoming Premieres: Приховати майбутні прем'єри
-    Hide Channels: Приховати відео з каналів
-    Hide Channels Placeholder: ID каналу
-    Display Titles Without Excessive Capitalisation: Відображати заголовки без зайвої капіталізації та пунктуації
-    Hide Featured Channels: Приховати пропоновані канали
-    Hide Channel Playlists: Приховати добірки каналу
-    Hide Channel Shorts: Приховати вкладку "Shorts" каналу
+    Level:
+      Light: Світла
+    Distraction Free Settings: "Без відволікань"
     Sections:
-      Side Bar: Бічна панель
-      Channel Page: Сторінка каналу
-      Watch Page: Сторінка перегляду
+      Side Bar: "Бічна панель"
+      Subscriptions Page: "Сторінка підписок"
+      Channel Page: "Сторінка каналу"
+      Watch Page: "Сторінка перегляду"
       General: Загальні
-      Subscriptions Page: Сторінка підписок
-    Hide Subscriptions Videos: Приховати відео з підписок
-    Hide Channel Podcasts: Приховати вкладку "Подкасти" каналу
-    Hide Channel Releases: Приховати вкладку "Випуски" каналу
-    Hide Subscriptions Shorts: Приховати Shorts із підписок
-    Hide Subscriptions Live: Приховати трансляції з підписок
-    Hide Profile Pictures in Comments: Приховати зображення профілю в коментарях
-    Hide Channels Invalid: Вказаний ID каналу недійсний
+    Hide Video Views: "Приховати перегляди відео"
+    Hide Video Likes And Dislikes: "Приховати вподобайки до відео"
+    Hide Channel Subscribers: "Приховати підписників каналу"
+    Hide Comment Likes: "Приховати вподобання коментарів"
+    Hide Recommended Videos: "Приховати рекомендовані відео"
+    Hide Playlists: "Приховати добірки"
+    Hide Live Chat: "Приховати живий чат"
+    Hide Active Subscriptions: "Приховати активні підписки"
+    Hide Comments: "Приховати коментарі"
+    Hide Profile Pictures in Comments: "Приховати зображення профілю в коментарях"
+    Display Titles Without Excessive Capitalisation: "Відображати заголовки без зайвої капіталізації та пунктуації"
+    Hide Live Streams: "Приховати прямі трансляції"
+    Hide Upcoming Premieres: "Приховати майбутні прем'єри"
+    Hide Sharing Actions: "Приховати дії поширення"
+    Hide Videos on Watch: "Приховати відео при перегляді"
+    Hide Chapters: "Приховати розділи"
+    Blocked Items:
+      Blur: Розмиття
+    Hide Channels: "Приховати відео з каналів"
     Hide Channels Disabled Message: Деякі канали були заблоковані за допомогою ID і не були оброблені. Функція заблокована в той час, як ці ID оновлювалися
-    Hide Channels Already Exists: ID каналу вже існує
+    Hide Channels Placeholder: ID каналу
+    Hide Channels Invalid: Вказаний ID каналу недійсний
     Hide Channels API Error: Помилка під час пошуку користувача з наданим ID. Перевірте ще раз, чи правильний ID.
-    Hide Channel Home: Приховати вкладку "Головна" каналу
+    Hide Channels Already Exists: ID каналу вже існує
+    Hide Featured Channels: "Приховати пропоновані канали"
+    Hide Channel Playlists: "Приховати добірки каналу"
+    Hide Channel Posts: "Приховати вкладку \"Пости\" каналу"
+    Hide Channel Home: "Приховати вкладку \"Головна\" каналу"
+    Hide Channel Shorts: "Приховати вкладку \"Shorts\" каналу"
+    Hide Channel Podcasts: "Приховати вкладку \"Подкасти\" каналу"
+    Hide Channel Releases: "Приховати вкладку \"Випуски\" каналу"
+    Hide Channel Courses: "Приховати вкладку «Курси» каналу"
+    Hide Videos, Playlists and Channels Containing Text: "Приховати відео та добірки, що містять текст"
     Hide Videos, Playlists and Channels Containing Text Placeholder: Слово, фрагмент слова або фраза
-    Hide Videos, Playlists and Channels Containing Text: Приховати відео та добірки, що містять текст
-    Show Added Items: Показати додані елементи
-    Hide Channel Courses: Приховати вкладку «Курси» каналу
-    Hide Channel Posts: Приховати вкладку "Пости" каналу
-    Hide Subscriptions Posts: Приховати пости підписок
+    Hide Subscriptions Videos: "Приховати відео з підписок"
+    Hide Subscriptions Shorts: "Приховати Shorts із підписок"
+    Hide Subscriptions Live: "Приховати трансляції з підписок"
+    Hide Subscriptions Posts: "Приховати пости підписок"
+    Show Added Items: "Показати додані елементи"
+    Remove: Видалити
   Data Settings:
-    Data Settings: 'Дані'
-    Select Export Type: 'Оберіть тип експорту'
-    Import Subscriptions: 'Імпортувати підписки'
-    Export Subscriptions: 'Експортувати підписки'
-    Export OpenTubeX: 'Експортувати OpenTubeX'
-    Export YouTube: 'Експортувати YouTube'
-    Export NewPipe: 'Експортувати NewPipe'
-    Import History: 'Імпортувати історію'
-    Export History: 'Експортувати історію'
-    Profile object has insufficient data, skipping item: 'Об’єкт профілю має недостатньо даних, пропуск елемента'
-    All subscriptions and profiles have been successfully imported: 'Усі підписки та профілі успішно імпортовано'
-    All subscriptions have been successfully imported: 'Усі підписки успішно імпортовано'
-    Invalid subscriptions file: 'Недійсний файл підписок'
-    Invalid history file: 'Недійсний файл історії'
-    Subscriptions have been successfully exported: 'Підписки успішно експортовано'
-    History object has insufficient data, skipping item: 'У об’єкта історії недостатньо даних, пропуск елемента'
-    All watched history has been successfully imported: 'Всю історію переглядів успішно імпортовано'
-    All watched history has been successfully exported: 'Всю історію переглядів успішно експортовано'
-    Unable to read file: 'Не вдалося прочитати файл'
-    Unable to write file: 'Не вдалося записати файл'
-    Unknown data key: 'Невідомий ключ даних'
-    How do I import my subscriptions?: 'Як імпортувати свої підписки?'
-    Manage Subscriptions: Керування підписками
-    Playlist insufficient data: Недостатньо даних для списку відтворення "{playlist}", пропуск елемента
-    All playlists has been successfully exported: Усі добірки успішно експортовано
-    Import Playlists: Імпорт добірок
-    Export Playlists: Експорт добірок
-    Playlist File: Файл списку відтворення
-    Subscription File: Файл підписки
-    History File: Файл історії
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Експортувати добірки для старих версій OpenTubeX
-      Tooltip: "Ця опція експортує відео з усіх добірок в одну добірку під назвою \"Улюблені\".\nЯк експортувати та імпортувати відео з добірок для старої версії OpenTubeX:\n1. Експортуйте свої добірки увімкнувши цю опцію.\n2. Видаліть усі свої наявні добірки за допомогою опції \"Вилучити всі добірки\" в налаштуваннях приватності..\n3. Запустіть стару версію OpenTubeX та імпортуйте експортовані добірки."
+    Data Settings: Дані
+    Select Export Type: "Оберіть тип експорту"
+    Import Subscriptions: "Імпортувати підписки"
+    Subscription File: "Файл підписки"
+    History File: "Файл історії"
+    Playlist File: "Файл списку відтворення"
     Search history file: Файл історії пошуку
+    Export Subscriptions: "Експортувати підписки"
+    Export OpenTubeX: Експортувати OpenTubeX
+    Export YouTube: Експортувати YouTube
+    Export NewPipe: Експортувати NewPipe
+    Import History: "Імпортувати історію"
+    Export History: "Експортувати історію"
+    Import Playlists: "Імпорт добірок"
+    Export Playlists: "Експорт добірок"
     Search history: Історія пошуку
     Import search history: Імпортувати історію пошуку
     Export search history: Експортувати історію пошуку
+    Profile object has insufficient data, skipping item: Об’єкт профілю має недостатньо даних, пропуск елемента
+    All subscriptions and profiles have been successfully imported: Усі підписки та профілі успішно імпортовано
+    All subscriptions have been successfully imported: Усі підписки успішно імпортовано
+    Invalid subscriptions file: Недійсний файл підписок
+    Invalid history file: Недійсний файл історії
+    Subscriptions have been successfully exported: Підписки успішно експортовано
+    History object has insufficient data, skipping item: У об’єкта історії недостатньо даних, пропуск елемента
+    All watched history has been successfully imported: Всю історію переглядів успішно імпортовано
+    All watched history has been successfully exported: Всю історію переглядів успішно експортовано
+    Playlist insufficient data: Недостатньо даних для списку відтворення "{playlist}", пропуск елемента
+    All playlists has been successfully exported: Усі добірки успішно експортовано
     All search history has been successfully imported: Всю історію пошуку успішно імпортовано
     All search history has been successfully exported: Всю історію пошуку успішно експортовано
+    Unable to read file: Не вдалося прочитати файл
+    Unable to write file: Не вдалося записати файл
+    Unknown data key: Невідомий ключ даних
+    How do I import my subscriptions?: Як імпортувати свої підписки?
   Proxy Settings:
-    Error getting network information. Is your proxy configured properly?: Помилка отримання відомостей про мережу. Чи правильно налаштовано ваш проксі?
-    City: Місто
-    Region: Регіон
-    Country: Країна
-    Ip: IP
-    Your Info: Ваші дані
-    Test Proxy: Перевірка проксі
-    Clicking on Test Proxy will send a request to: Натискання кнопки Перевірити проксі надішле запит
-    Proxy Port Number: Номер порту проксі
-    Proxy Host: Проксі-вузол
-    Proxy Protocol: Проксі-протокол
-    Enable Tor / Proxy: Увімкнути Tor / Проксі
     Proxy Settings: Проксі
-    Proxy Warning: OpenTubeX не має вбудованого проксі, але може підключатися до зовнішнього проксі, такого як Tor, що працює на вашому комп'ютері, або зовнішній проксі, наприклад, SOCKS5 проксі, який надають деякі VPN-сервіси. Якщо ця опція увімкнена, переконайтеся, що ваш проксі/Tor налаштовані правильно, інакше OpenTubeX не зможе завантажувати дані.
-    Proxy Username: Ім'я користувача проксі-сервера
-    Proxy Password: Пароль проксі-сервера
+    Enable Tor / Proxy: "Увімкнути Tor / Проксі"
+    Proxy Protocol: "Проксі-протокол"
+    Proxy Host: "Проксі-вузол"
+    Proxy Port Number: Номер порту проксі
+    Proxy Username: "Ім'я користувача проксі-сервера"
+    Proxy Password: "Пароль проксі-сервера"
+    Clicking on Test Proxy will send a request to: "Натискання кнопки Перевірити проксі надішле запит"
+    Test Proxy: "Перевірка проксі"
+    Your Info: "Ваші дані"
+    Ip: IP
+    Country: Країна
+    Region: Регіон
+    City: Місто
+    Error getting network information. Is your proxy configured properly?: Помилка отримання відомостей про мережу. Чи правильно налаштовано ваш проксі?
   SponsorBlock Settings:
-    Notify when sponsor segment is skipped: Показувати сповіщення після пропуску сегмента
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL-адреса API SponsorBlock (типово https://sponsor.ajay.app)
-    Enable SponsorBlock: Увімкнути SponsorBlock
     SponsorBlock Settings: SponsorBlock
-    Skip Options:
-      Skip Option: Опція пропуску
-      Auto Skip: Автопропуск
-      Show In Seek Bar: Показати на панелі прокрутки
-      Prompt To Skip: Запит на пропуск
-      Do Nothing: Нічого не робити
-    Category Color: Колір категорії
-    UseDeArrowTitles: Використовувати назви для відео DeArrow
+    Enable SponsorBlock: Увімкнути SponsorBlock
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL-адреса API SponsorBlock (типово https://sponsor.ajay.app)
+    Notify when sponsor segment is skipped: Показувати сповіщення після пропуску сегмента
+    UseDeArrowTitles: "Використовувати назви для відео DeArrow"
     UseDeArrowThumbnails: Використовувати DeArrow для ескізів
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': 'URL API генератора ескізів DeArrow (за замовчуванням: https://dearrow-thumb.ajay.app)'
-  External Player Settings:
-    Custom External Player Arguments: Власні аргументи зовнішнього програвача
-    Custom External Player Executable: Власний виконуваний файл зовнішнього програвача
-    Ignore Unsupported Action Warnings: Нехтувати попередженнями про непідтримувані дії
-    External Player: Зовнішній програвач
-    External Player Settings: Зовнішній програвач
-    Players:
-      None:
-        Name: Немає
-    Ignore Default Arguments: Ігнорувати стандартні аргументи
+    Skip Options:
+      Skip Option: "Опція пропуску"
+      Auto Skip: "Автопропуск"
+      Show In Seek Bar: "Показати на панелі прокрутки"
+      Prompt To Skip: "Запит на пропуск"
+      Do Nothing: "Нічого не робити"
+    Category Color: "Колір категорії"
   Parental Control Settings:
-    Parental Control Settings: Батьківський контроль
-    Hide Unsubscribe Button: Приховати кнопку скасування підписки
-    Show Family Friendly Only: Показувати лише для сімейного перегляду
-    Hide Search Bar: Приховати панель пошуку
-    Hide Uploader on Watch page: Приховати канал на сторінці перегляду
+    Parental Control Settings: "Батьківський контроль"
+    Hide Unsubscribe Button: "Приховати кнопку скасування підписки"
+    Hide Uploader on Watch page: "Приховати канал на сторінці перегляду"
+    Show Family Friendly Only: "Показувати лише для сімейного перегляду"
+    Hide Search Bar: "Приховати панель пошуку"
   Experimental Settings:
-    Replace HTTP Cache: Заміна кешу HTTP
     Experimental Settings: Експериментальні
     Warning: Ці налаштування експериментальні, вони можуть спричиняти збої, якщо їх увімкнути. Наполегливо рекомендується створювати резервні копії. Використовуйте їх на свій страх і ризик!
+    Replace HTTP Cache: "Заміна кешу HTTP"
   Password Dialog:
-    Enter Password To Unlock: Введіть пароль, щоб розблокувати налаштування
     Password: Пароль
+    Enter Password To Unlock: Введіть пароль, щоб розблокувати налаштування
   Password Settings:
     Password Settings: Пароль
-    Set Password: Установити пароль
-    Remove Password: Вилучити пароль
     Set Password To Prevent Access: Встановіть пароль, щоб запобігти доступу до налаштувань
-  Return to Settings Menu: Повернутися до налаштувань
-  Sort Settings Sections (A-Z): Сортувати розділи налаштувань (А-Я)
+    Set Password: "Установити пароль"
+    Remove Password: "Вилучити пароль"
 About:
   #On About page
-  About: 'Про програму'
-  #& About
-  Donate: Підтримати
-  these people and projects: цим людям та проєктам
-  Credits: Про авторів
-  Translate: Переклад
-  room rules: правила кімнати
-  Chat on Matrix: Чат у Matrix
-  Mastodon: Mastodon
-  Website: Сайт
-  Please check for duplicates before posting: Перевірте, чи подібне звернення ще не створено
-  GitHub issues: Створити звернення на GitHub
-  Report a problem: Повідомити про ваду
-  FAQ: ЧаПи
-  OpenTubeX Wiki: Вікі OpenTubeX
-  Help: Довідка
-  GitHub releases: Останні випуски на GitHub
-  Downloads / Changelog: Звантаження / Журнал змін
-  Source code: Джерельний код
+  About: Про програму
   Beta: Бета
-  Discussions: Питання
+  Source code: Джерельний код
+  "Licensed under the {licenseLink}": Ліцензовано за ліцензією {licenseLink}
   AGPLv3: AGPLv3
-  Licensed under the {licenseLink}: Ліцензовано за ліцензією {licenseLink}
-  Please read the {roomRulesLink}: Будь ласка, прочитайте {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX став можливим завдяки {creditsPageLink}
+  GitHub releases: Останні випуски на GitHub
+  Help: Довідка
+  OpenTubeX Wiki: Вікі OpenTubeX
+  FAQ: ЧаПи
+  Discussions: Питання
+  Report a problem: Повідомити про ваду
+  GitHub issues: Створити звернення на GitHub
+  Please check for duplicates before posting: Перевірте, чи подібне звернення ще не створено
+  Website: Сайт
+  Mastodon: Mastodon
+  Chat on Matrix: Чат у Matrix
+  "Please read the {roomRulesLink}": Будь ласка, прочитайте {roomRulesLink}
+  room rules: правила кімнати
+  Translate: Переклад
+  Credits: Про авторів
+  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX став можливим завдяки {creditsPageLink}
+  these people and projects: цим людям та проєктам
+  Donate: Підтримати
 Profile:
-  Profile Select: 'Вибір профілю'
-  All Channels: 'Усі канали'
-  Profile Manager: 'Керування профілями'
-  Create New Profile: 'Створити новий профіль'
-  Edit Profile: 'Редагувати профіль'
-  Color Picker: 'Вибір кольору'
-  Custom Color: 'Власний колір'
-  Profile Preview: 'Попередній перегляд профілю'
-  Create Profile: 'Створити профіль'
-  Update Profile: 'Оновити профіль'
-  Make Default Profile: 'Зробити профіль типовим'
-  Delete Profile: 'Видалити профіль'
-  Are you sure you want to delete this profile?: 'Справді видалити цей профіль?'
-  All subscriptions will also be deleted.: 'Усі підписки також буде видалено.'
-  Your profile name cannot be empty: 'Ім''я профілю не може бути порожнім'
-  Profile has been created: 'Профіль створено'
-  Profile has been updated: 'Профіль оновлено'
-  Your default profile has been set to {profile}: 'Типовим профілем встановлено {profile}'
-  Removed {profile} from your profiles: '{profile} вилучено з профілів'
-  Your default profile has been changed to your primary profile: 'Ваш типовий профіль змінено на основний'
-  '{profile} is now the active profile': '{profile} активний профіль зараз'
-  Subscription List: 'Перелік підписок'
-  Other Channels: 'Інші канали'
-  '{number} selected': '{number} вибрано'
-  Select All: 'Вибрати все'
-  Select None: 'Нічого не вибрано'
-  Delete Selected: 'Видалити вибране'
-  Add Selected To Profile: 'Додати вибране до профілю'
-  No channel(s) have been selected: 'Не вибрано жодного каналу'
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Це ваш основний профіль. Ви впевнені, що хочете видалити вибрані канали? Ті ж канали буде видалені в будь-якому профілі, в якому вони перебувають.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Дійсно бажаєте видалити вибрані канали?  Канал не буде видалено з будь-якого іншого профілю.'
-#On Channel Page
-  Profile Filter: Фільтр профілю
+  Icon Names:
+    Gaming: Ігри
   Profile Settings: Профіль
   Toggle Profile List: Перемкнути список профілів
-  Profile Name: Назва профілю
+  Profile Select: Вибір профілю
+  Profile Filter: Фільтр профілю
+  All Channels: Усі канали
+  Profile Manager: Керування профілями
+  Create New Profile: Створити новий профіль
+  Edit Profile: Редагувати профіль
   Edit Profile Name: Змінити назву профілю
   Create Profile Name: Створити назву профілю
-  Open Profile Dropdown: Відкрити спадне меню профілю
+  Profile Name: Назва профілю
+  Color Picker: Вибір кольору
+  Custom Color: Власний колір
+  Profile Preview: Попередній перегляд профілю
+  Create Profile: Створити профіль
+  Update Profile: Оновити профіль
+  Make Default Profile: Зробити профіль типовим
+  Delete Profile: Видалити профіль
+  Are you sure you want to delete this profile?: Справді видалити цей профіль?
+  All subscriptions will also be deleted.: Усі підписки також буде видалено.
+  Your profile name cannot be empty: Ім'я профілю не може бути порожнім
+  Profile has been created: Профіль створено
+  Profile has been updated: Профіль оновлено
+  "Your default profile has been set to {profile}": Типовим профілем встановлено {profile}
+  "Removed {profile} from your profiles": '{profile} вилучено з профілів'
+  Your default profile has been changed to your primary profile: Ваш типовий профіль змінено на основний
+  '{profile} is now the active profile': '{profile} активний профіль зараз'
+  Subscription List: Перелік підписок
+  Other Channels: Інші канали
+  '{number} selected': '{number} вибрано'
+  Select All: Вибрати все
+  Select None: Нічого не вибрано
+  Delete Selected: Видалити вибране
+  Add Selected To Profile: Додати вибране до профілю
+  No channel(s) have been selected: Не вибрано жодного каналу
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Це ваш основний профіль. Ви впевнені, що хочете видалити вибрані канали? Ті ж канали буде видалені в будь-якому профілі, в якому вони перебувають.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Дійсно бажаєте видалити вибрані канали?  Канал не буде видалено з будь-якого іншого профілю.
   Close Profile Dropdown: Закрити спадне меню профілю
+  Open Profile Dropdown: Відкрити спадне меню профілю
+#On Channel Page
 Channel:
-  Subscribe: 'Підписатися'
-  Unsubscribe: 'Відписатися'
-  Channel has been removed from your subscriptions: 'Канал прибрано з ваших підписок'
-  Removed subscription from {count} other channel(s): 'Вилучено підписку з {count} інших каналів'
-  Added channel to your subscriptions: 'Додано канал до підписок'
-  Search Channel: 'Шукати на каналі'
-  Your search results have returned 0 results: 'Пошук дав 0 результатів'
+  Subscribe: Підписатися
+  Unsubscribe: Відписатися
+  Channel has been removed from your subscriptions: Канал прибрано з ваших підписок
+  "Removed subscription from {count} other channel(s)": Вилучено підписку з {count} інших каналів
+  Added channel to your subscriptions: Додано канал до підписок
+  Search Channel: Шукати на каналі
+  Your search results have returned 0 results: Пошук дав 0 результатів
+  This channel does not exist: Цей канал не існує
+  This channel does not allow searching: Цей канал не дозволяє здійснювати пошук
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Цей канал має вікові обмеження і наразі не може бути переглянутий на OpenTubeX.
+  Channel Tabs: Вкладки каналів
   Videos:
-    Videos: 'Відео'
+    Videos: Відео
     Sort Types:
-      Newest: 'Найновіші'
-      Oldest: 'Найдавніші'
-      Most Popular: 'Найпопулярніші'
-    This channel does not currently have any videos: 'Наразі на цьому каналі немає жодного відео'
+      Newest: Найновіші
+      Oldest: Найдавніші
+      Most Popular: Найпопулярніші
+    This channel does not currently have any videos: Наразі на цьому каналі немає жодного відео
+  Shorts:
+    This channel does not currently have any shorts: На цьому каналі немає Shorts
+  Live:
+    Live: Наживо
+    This channel does not currently have any live streams: Наразі на цьому каналі немає прямих трансляцій
   Playlists:
-    Playlists: 'Добірки'
-    This channel does not currently have any playlists: 'Цей канал наразі не має добірок'
+    Playlists: Добірки
+    This channel does not currently have any playlists: Цей канал наразі не має добірок
     Sort Types:
-      Last Video Added: 'Останнє додане відео'
-      Newest: 'Найновіші'
-      Oldest: 'Найдавніші'
+      Last Video Added: Останнє додане відео
+      Newest: Найновіші
+      Oldest: Найдавніші
+  Home:
+    Home: Головна
+    View Playlist: Переглянути добірку
+  Podcasts:
+    Podcasts: Подкасти
+    This channel does not currently have any podcasts: На цьому каналі наразі немає подкастів
+  Releases:
+    Releases: Випуски
+    This channel does not currently have any releases: Наразі на цьому каналі немає випусків
+  Courses:
+    Courses: курси
+    This channel does not currently have any courses: На цьому каналі наразі немає курсів
   About:
-    About: 'Про канал'
-    Channel Description: 'Опис каналу'
-    Featured Channels: 'Рекомендовані канали'
+    About: Про канал
+    Channel Description: Опис каналу
     Tags:
       Tags: Мітки
       Search for: Шукати «{tag}»
     Details: Подробиці
     Joined: Дата приєднання
     Location: Розташування
-  This channel does not exist: Цей канал не існує
-  This channel does not allow searching: Цей канал не дозволяє здійснювати пошук
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Цей канал має вікові обмеження і наразі не може бути переглянутий на OpenTubeX.
-  Channel Tabs: Вкладки каналів
+    Featured Channels: Рекомендовані канали
   Posts:
     This channel currently does not have any posts: Зараз на цьому каналі немає публікацій
     votes: 'Голосів: {votes}'
+    View Full Post: Переглянути повний пост
     Reveal Answers: Розгорнути відповіді
     Hide Answers: Приховати відповіді
-    Video hidden by OpenTubeX: Відео приховане OpenTubeX
-    View Full Post: Переглянути повний пост
-    Viewing Posts Only Supported By Invidious: Перегляд постів підтримується лише через Invidious. Перейдіть до вкладки спільноти каналу, щоб переглядати контент без Invidious.
-  Live:
-    This channel does not currently have any live streams: Наразі на цьому каналі немає прямих трансляцій
-    Live: Наживо
-  Shorts:
-    This channel does not currently have any shorts: На цьому каналі немає Shorts
-  Podcasts:
-    Podcasts: Подкасти
-    This channel does not currently have any podcasts: На цьому каналі наразі немає подкастів
-  Releases:
-    This channel does not currently have any releases: Наразі на цьому каналі немає випусків
-    Releases: Випуски
-  Home:
-    Home: Головна
-    View Playlist: Переглянути добірку
-  Courses:
-    Courses: курси
-    This channel does not currently have any courses: На цьому каналі наразі немає курсів
 Video:
-  Mark As Watched: 'Позначити переглянутим'
-  Remove From History: 'Прибрати з історії'
-  Video has been marked as watched: 'Відео позначено переглянутим'
-  Video has been removed from your history: 'Відео вилучено з історії'
-  Open in YouTube: 'Відкрити в YouTube'
-  Copy YouTube Link: 'Копіювати посилання youTube'
-  Open YouTube Embedded Player: 'Відкрити вбудований програвач YouTube'
-  Copy YouTube Embedded Player Link: 'Копіювати посилання вбудованого програвача YouTube'
-  Open in Invidious: 'Відкрито в Invidious'
-  Copy Invidious Link: 'Копіювати посилання Invidious'
-  Open Channel in YouTube: 'Відкрити канал на YouTube'
-  Copy YouTube Channel Link: 'Копіювати посилання на канал YouTube'
-  Open Channel in Invidious: 'Відкрити канал у Invidious'
-  Copy Invidious Channel Link: 'Копіювати посилання на канал Invidious'
-  Views: 'Перегляди'
-  Loop Playlist: 'Повторювати список відтворення'
-  Shuffle Playlist: 'Перемішати список відтворення'
-  Reverse Playlist: 'Зворотний напрямок списку відтворення'
-  Previous: 'Назад'
-  Next: 'Далі'
-  Watched: 'Переглянуто'
-  Autoplay: 'Автовідтворення'
-  Starting soon, please refresh the page to check again: 'Початок незабаром, оновіть сторінку, щоб перевірити ще раз'
-  # As in a Live Video
-  Live: 'Наживо'
-  Live Now: 'Зараз в етері'
-  Live Chat: 'Чат в режимі реального часу'
-  Enable Live Chat: 'Увімкнути чат у реальному часі'
-  Live Chat is currently not supported in this build.: 'Чат в режимі реального часу наразі не підтримується в цій збірці.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'Чат увімкнено.  Повідомлення чату з''являться тут після надсилання.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Чат в режимі реального часу наразі не підтримується API Invidious.  Потрібне пряме з''єднання з YouTube.'
+  IP block: 'YouTube заблокував вашу IP-адресу для перегляду відео. Будь ласка, спробуйте змінити VPN або проксі.'
+  MembersOnly: Відео, доступні лише для учасників, не можна переглядати за допомогою OpenTubeX, оскільки вони вимагають входу через Google та платної підписки на канал завантажувача.
+  AgeRestricted: Відео з віковими обмеженнями не можна переглядати за допомогою OpenTubeX, оскільки вони вимагають входу через Google та використання відео-аккаунту YouTube з підтвердженням віку.
+  DRMProtected: Відео, захищені DRM, неможливо відтворити у OpenTubeX, оскільки для цього потрібні пропрієтарні компоненти з закритим вихідним кодом. Щоб переглянути це відео, скористайтеся офіційним сайтом YouTube у веб-браузері з підтримкою DRM.
+  More Options: Більше опцій
+  Mark As Watched: Позначити переглянутим
+  Remove From History: Прибрати з історії
+  Video has been marked as watched: Відео позначено переглянутим
+  Video has been removed from your history: Відео вилучено з історії
+  Save Watched Progress: Зберегти переглянутий прогрес
+  Watched Progress Saved: Переглянутий прогрес збережено
+  Save Video: Зберегти відео
+  Video has been saved: Відео збережено
+  Video has been removed from your saved list: Відео вилучено зі списку збережених
+  Open in YouTube: Відкрити в YouTube
+  Copy YouTube Link: Копіювати посилання youTube
+  Open YouTube Embedded Player: Відкрити вбудований програвач YouTube
+  Copy YouTube Embedded Player Link: Копіювати посилання вбудованого програвача YouTube
+  Open in Invidious: Відкрито в Invidious
+  Copy Invidious Link: Копіювати посилання Invidious
+  Open Channel in YouTube: Відкрити канал на YouTube
+  Copy YouTube Channel Link: Копіювати посилання на канал YouTube
+  Open Channel in Invidious: Відкрити канал у Invidious
+  Copy Invidious Channel Link: Копіювати посилання на канал Invidious
+  Hide Channel: Приховати канал
+  Unhide Channel: Показати канал
+  Views: Перегляди
+  Loop Playlist: Повторювати список відтворення
+  Shuffle Playlist: Перемішати список відтворення
+  Reverse Playlist: Зворотний напрямок списку відтворення
+  Previous: Назад
+  Next: Далі
+  Watched: Переглянуто
+  Autoplay: Автовідтворення
+  Starting soon, please refresh the page to check again: Початок незабаром, оновіть сторінку, щоб перевірити ще раз
+  Premieres: Прем'єри
+  Upcoming: Незабаром
+  Unlisted: Не в списку
+  Live: Наживо
+  Live Now: Зараз в етері
+  Live Chat: Чат в режимі реального часу
+  Enable Live Chat: Увімкнути чат у реальному часі
+  Popout Live Chat: Випадаючий чат
+  Live Chat is currently not supported in this build.: Чат в режимі реального часу наразі не підтримується в цій збірці.
+  Live chat is enabled. Chat messages will appear here once sent.: Чат увімкнено.  Повідомлення чату з'являться тут після надсилання.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Чат в режимі реального часу наразі не підтримується API Invidious.  Потрібне пряме з'єднання з YouTube.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Спілкування наживо недоступне для цієї трансляції. Можливо, вивантажувач вимкнув його.'
+  Show Super Chat Comment: Показати коментар із суперчату
+  Scroll to Bottom: Прокрутити до кінця
   Published:
     In less than a minute: Менше ніж за хвилину
-  Published on: 'Опубліковано'
-#& Videos
-  Started streaming on: Почато трансляцію
+  Published on: Опубліковано
   Streamed on: Потокове передавання
-  Video has been removed from your saved list: Відео вилучено зі списку збережених
-  Video has been saved: Відео збережено
-  Save Video: Зберегти відео
+  Started streaming on: Почато трансляцію
+  DeArrow:
+    Show Original Details: Показати оригінальну інформацію
+    Show Modified Details: Показати змінену інформацію
   Sponsor Block category:
-    music offtopic: 'Музика: Немузичний фрагмент'
-    interaction: Нагадування про взаємодію (підписка)
-    self-promotion: Неоплачена / самореклама
-    outro: Кінцеві заставки / Титри
-    intro: Перебивка / Заставка
     sponsor: Спонсор
+    intro: Перебивка / Заставка
+    outro: Кінцеві заставки / Титри
+    self-promotion: Неоплачена / самореклама
+    interaction: Нагадування про взаємодію (підписка)
+    music offtopic: 'Музика: Немузичний фрагмент'
     recap: Анонс / Повтор
-    filler: Відступи / Жарти
     hook: Зачіпка / Привітання
+    filler: Відступи / Жарти
     highlight: Найцікавіший момент
     exclusive access: Ексклюзивний доступ
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Заставка
     interaction: Нагадування про взаємодію
     music offtopic: Без музики
     filler: Відступи
   External Player:
-    Unsupported Actions:
-      looping playlists: зациклювання добірок
-      shuffling playlists: перемішування добірок
-      reversing playlists: зміна добірок
-      opening specific video in a playlist (falling back to opening the video): відкриття певного відео у добірці (повернення до відкриття відео)
-      opening playlists: відкриття добірок
-      setting a playback rate: встановлення швидкості відтворення
-      starting video at offset: запуск відео зі зміщенням
-    UnsupportedActionTemplate: '{externalPlayer} не підтримує: {action}'
-    OpeningTemplate: Відкриття {videoOrPlaylist} у {externalPlayer}...
-    playlist: список відтворення
-    video: відео
     OpenInTemplate: Відкрити у {externalPlayer}
-  Premieres: Прем'єри
-  Scroll to Bottom: Прокрутити до кінця
-  Show Super Chat Comment: Показати коментар із суперчату
-  Upcoming: Незабаром
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Спілкування наживо недоступне для цієї трансляції. Можливо, вивантажувач вимкнув його.
-  Unhide Channel: Показати канал
-  Hide Channel: Приховати канал
+    video: відео
+    playlist: список відтворення
+    OpeningTemplate: Відкриття {videoOrPlaylist} у {externalPlayer}...
+    UnsupportedActionTemplate: '{externalPlayer} не підтримує: {action}'
+    Unsupported Actions:
+      starting video at offset: запуск відео зі зміщенням
+      setting a playback rate: встановлення швидкості відтворення
+      opening playlists: відкриття добірок
+      opening specific video in a playlist (falling back to opening the video): відкриття певного відео у добірці (повернення до відкриття відео)
+      reversing playlists: зміна добірок
+      shuffling playlists: перемішування добірок
+      looping playlists: зациклювання добірок
   Player:
+    Voice-over Translation:
+      Start: Переклад
+      Cancel: Скасувати
     TranslatedCaptionTemplate: '{language} (перекладено з "{originalLanguage}")'
+    Audio Tracks: Аудіотреки
+    Autoplay is off: Автовідтворення вимкнено
+    Autoplay is on: Автовідтворення увімкнено
+    Theatre Mode: Режим кінотеатру
+    Exit Theatre Mode: Вийти з режиму кінотеатру
+    Full Window: Повний екран
+    Exit Full Window: Вийти з повного екрану
+    Take Screenshot: Зробити скріншот
+    Show Stats: Показати статистику
+    Hide Stats: Приховати статистику
     Stats:
-      Bandwidth: 'Пропускна здатність: {bandwidth} кбіт/с'
-      CodecsVideoAudio: 'Кодеки: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      Bitrate: 'Бітрейт: {bitrate} кбіт/с'
-      Volume: 'Гучність: {volumePercentage}%'
-      Buffered: 'Буферизація: {bufferedPercentage}%'
-      Dropped Frames / Total Frames: 'Втрачені кадри: {droppedFrames} / Загальні кадри: {totalFrames}'
-      Player Dimensions: 'Розміри програвача: {width}x{height}'
-      CodecAudio: 'Кодек: {audioCodec} ({audioItag})'
       Stats: Статистика
       Video ID: 'ID відео: {videoId}'
       Media Formats: 'Медійні формати: {formats}'
       Resolution: 'Роздільна здатність: {width}x{height}{''@''}{frameRate}'
+      Player Dimensions: 'Розміри програвача: {width}x{height}'
+      Bitrate: 'Бітрейт: {bitrate} кбіт/с'
+      Volume: 'Гучність: {volumePercentage}%'
+      Bandwidth: 'Пропускна здатність: {bandwidth} кбіт/с'
+      Buffered: 'Буферизація: {bufferedPercentage}%'
+      Dropped Frames / Total Frames: 'Втрачені кадри: {droppedFrames} / Загальні кадри: {totalFrames}'
+      CodecAudio: 'Кодек: {audioCodec} ({audioItag})'
+      CodecsVideoAudio: 'Кодеки: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
       CodecsVideoAudioNoItags: 'Кодеки: {videoCodec} / {audioCodec}'
-    Show Stats: Показати статистику
-    Full Window: Повний екран
-    Take Screenshot: Зробити скріншот
     You appear to be offline: Виглядає, що ви не в мережі.
     Playback will resume automatically when your connection comes back: Відтворення відновиться автоматично, коли ваше підключення відновиться.
-    Exit Theatre Mode: Вийти з режиму кінотеатру
-    Exit Full Window: Вийти з повного екрану
-    Audio Tracks: Аудіотреки
-    Theatre Mode: Режим кінотеатру
-    Hide Stats: Приховати статистику
     Skipped segment: 'Пропущено: {segmentCategory}'
-    Autoplay is off: Автовідтворення вимкнено
-    Autoplay is on: Автовідтворення увімкнено
-  IP block: YouTube заблокував вашу IP-адресу для перегляду відео. Будь ласка, спробуйте змінити VPN або проксі.
-  Unlisted: Не в списку
-  AgeRestricted: Відео з віковими обмеженнями не можна переглядати за допомогою OpenTubeX, оскільки вони вимагають входу через Google та використання відео-аккаунту YouTube з підтвердженням віку.
-  More Options: Більше опцій
-  DeArrow:
-    Show Original Details: Показати оригінальну інформацію
-    Show Modified Details: Показати змінену інформацію
-  MembersOnly: Відео, доступні лише для учасників, не можна переглядати за допомогою OpenTubeX, оскільки вони вимагають входу через Google та платної підписки на канал завантажувача.
-  DRMProtected: Відео, захищені DRM, неможливо відтворити у OpenTubeX, оскільки для цього потрібні пропрієтарні компоненти з закритим вихідним кодом. Щоб переглянути це відео, скористайтеся офіційним сайтом YouTube у веб-браузері з підтримкою DRM.
-#& Playlists
-  Save Watched Progress: Зберегти переглянутий прогрес
-  Watched Progress Saved: Переглянутий прогрес збережено
-  Popout Live Chat: Випадаючий чат
+    SponsorBlock:
+      EndActionLabel: У кінці
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Залишок часу до початку реклами: {remindingTimeSeconds}с'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Залишок часу відкладення SABR: {remindingTimeSeconds}с'
+#& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Переглянути весь список відтворення'
-  Last Updated On: 'Востаннє оновлено'
-
+  Playlist: Список відтворення
+  View Full Playlist: Переглянути весь список відтворення
+  Last Updated On: Востаннє оновлено
+  Sort By:
+    DateAddedNewest: Дата додавання (найновіша)
+    DateAddedOldest: Дата додавання (найстаріша)
+    PublishedNewest: Дата публікації (найновіша)
+    PublishedOldest: Дата публікації (найстаріша)
+    AuthorAscending: Автор (А-Я)
+    AuthorDescending: Автор (Я-А)
+    VideoTitleAscending: Заголовок (А-Я)
+    VideoTitleDescending: Заголовок (Я-А)
+    VideoDurationAscending: Тривалість (найкоротші)
+    VideoDurationDescending: Тривалість (найдовші)
+    Custom: Користувацький
+    Default: Типово
 # On Video Watch Page
 #* Published
 #& Views
-  Playlist: Список відтворення
-  Sort By:
-    VideoDurationDescending: Тривалість (найдовші)
-    Custom: Користувацький
-    VideoTitleDescending: Заголовок (Я-А)
-    VideoTitleAscending: Заголовок (А-Я)
-    DateAddedOldest: Дата додавання (найстаріша)
-    AuthorAscending: Автор (А-Я)
-    AuthorDescending: Автор (Я-А)
-    VideoDurationAscending: Тривалість (найкоротші)
-    DateAddedNewest: Дата додавання (найновіша)
-    PublishedNewest: Дата публікації (найновіша)
-    PublishedOldest: Дата публікації (найстаріша)
 Change Format:
-  Change Media Formats: 'Зміна форматів відео'
-  Use Dash Formats: 'Використовувати формати DASH'
-  Use Legacy Formats: 'Використовувати застарілі формати'
-  Use Audio Formats: 'Використовувати аудіоформати'
-  Dash formats are not available for this video: 'Формати DASH недоступні для цього відео'
-  Audio formats are not available for this video: 'Аудіоформати недоступні для цього відео'
+  Change Media Formats: Зміна форматів відео
+  Use Dash Formats: Використовувати формати DASH
+  Use Legacy Formats: Використовувати застарілі формати
+  Use Audio Formats: Використовувати аудіоформати
+  Dash formats are not available for this video: Формати DASH недоступні для цього відео
+  Audio formats are not available for this video: Аудіоформати недоступні для цього відео
   Legacy formats are not available for this video: Застарілі формати недоступні для цього відео
 Share:
-  Share Video: 'Поділитися відео'
-  Share Playlist: 'Поділитися списком відтворення'
-  Include Timestamp: 'Включити позначку часу'
-  Copy Link: 'Копіювати посилання'
-  Open Link: 'Відкрити посилання'
-  Copy Embed: 'Копіювати вбудоване'
-  Open Embed: 'Відкрити вбудовуване'
-  # On Click
-  Invidious URL copied to clipboard: 'URL-адресу Invidious скопійовано в буфер обміну'
-  Invidious Embed URL copied to clipboard: 'URL-адресу вбудовування Invidious скопійовано до буфера обміну'
-  Invidious Channel URL copied to clipboard: 'URL-адресу каналу Invidious скопійовано в буфер обміну'
-  YouTube URL copied to clipboard: 'URL-адресу YouTube скопійовано до буфера обміну'
-  YouTube Embed URL copied to clipboard: 'URL-адресу вбудовування YouTube скопійовано до буфера обміну'
-  YouTube Channel URL copied to clipboard: 'URL-адресу каналу YouTube скопійовано до буфера обміну'
-
-  Share Channel: Поділитися каналом
+  Share Video: Поділитися відео
   Share Post: Поділитися публікацією
-Mini Player: 'Мініпрогравач'
-Comments:
-  Comments: 'Коментарі'
-  Click to View Comments: 'Клацніть, щоб переглянути коментарі'
-  There are no more comments for this video: 'Більше немає коментарів до цього відео'
-  Hide Comments: 'Приховати коментарі'
-  Top comments: 'Найпопулярніші коментарі'
-  Newest first: 'Спочатку новіші'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'Немає коментарів до цього відео'
-  Load More Comments: 'Завантажити більше коментарів'
-  Show More Replies: Показати інші відповіді
-  Pinned by: Закріплено
-  Member: Учасник
-  Hearted: З сердечком
-  View {replyCount} replies: Переглянути 1 відповідь | Переглянути {replyCount} відповідей
-  Subscribed: Слідкують
-  There are no comments available for this post: Коментарі для цього поста відсутні
-  Hide {replyCount} replies: Приховати 1 відповідь | Приховати {replyCount} відповідей
-  View 1 reply from {channelName}: Переглянути 1 відповідь від {channelName}
-  View {replyCount} replies from {channelName} and others: Переглянути {replyCount} відповідей від {channelName} та інших
-Up Next: 'Далі'
-
-#Tooltips
-Tooltips:
-  General Settings:
-    Preferred API Backend: 'Виберіть сервер, який OpenTubeX використовує для отримання даних. Локальний API є вбудованим видобувачем. Для API Invidious потрібен сервер Invidious для з'' єднання.'
-    Fallback to Non-Preferred Backend on Failure: 'Коли бажаний API має проблеми, OpenTubeX автоматично спробує використовувати ваш не вибраний API як запасний метод, коли його увімкнено.'
-    Thumbnail Preference: 'Усі ескізи у OpenTubeX будуть замінені на кадр з відео, розмитий або схований замість стандартного ескізу.'
-    Invidious Instance: 'Сервер Invidious, до якого OpenTubeX під''єднуватиметься для викликів API.'
-    Region for Trending: 'Регіон популярного дозволяє вам вибрати популярні відео країни, які ви хочете бачити.'
-    External Link Handling: "Визначте типову поведінку, коли натиснено на посилання, яке не можна відкрити у OpenTubeX.\nТипово OpenTubeX відкриває натиснуте посилання у вашому типовому переглядачі.\n"
-    Open Deep Links In New Window: URL-адреси, передані в OpenTubeX, наприклад через розширення для браузера або аргументи командного рядка, відкриваються в новому вікні.
-  Player Settings:
-    Proxy Videos Through Invidious: 'Під’єднається до Invidious, щоб дивитися відео, а не встановлювати пряме з’єднання з YouTube.'
-    Default Media Format: 'Встановіть формати, що використовуються при відтворенні відео. Формати DASH підтримують вищі якості. Старі формати обмежені максимальним роздільною здатністю 360p, але використовують менше пропускної здатності. Аудіоформати — це потоки тільки з аудіо.'
-    Scroll Playback Rate Over Video Player: Поки курсор знаходиться над відео, натисніть і утримуйте клавішу Control (клавіша Command на Mac) і прокрутіть коліщатко миші вперед або назад, щоб контролювати швидкість відтворення. Натисніть і утримуйте клавішу Control (клавіша Command на Mac) і клацніть лівою кнопкою миші, щоб швидко повернутися до типової швидкості відтворення (1x, якщо вона не була змінена в налаштуваннях).
-    Skip by Scrolling Over Video Player: Використовувати колесо прокрутки для прокручування відео в стилі MPV.
-  Subscription Settings:
-    Fetch Feeds from RSS: 'При увімкненні, OpenTubeX використовуватиме RSS замість стандартного методу для отримання вашого фіду підписок. RSS є швидшим і запобігає блокуванню IP-адрес, але не надає певну інформацію, таку як тривалість відео, статус в прямому ефірі або пости'
-
-# Toast Messages
-  External Player Settings:
-    Custom External Player Arguments: Будь-які користувацькі аргументи командного рядка, які ви хочете передати зовнішньому програвачу.
-    Ignore Warnings: Заборонити попередження, якщо поточний зовнішній програвач не підтримує поточну дію (наприклад, зворотна почерговість відтворення добірок тощо).
-    Custom External Player Executable: За замовчуванням OpenTubeX вважатиме, що вибраний зовнішній програвач можна знайти за допомогою змінної середовища PATH. Якщо потрібно, тут можна призначити нетиповий шлях.
-    External Player: Якщо обрано зовнішній програвач, з'явиться піктограма для відкриття відео (список відтворення, якщо підтримується) у зовнішньому програвачі, на мініатюрі. Увага, налаштування Invidious не застосовуються до сторонніх програвачів.
-    DefaultCustomArgumentsTemplate: "(Типово: '{defaultCustomArguments}')"
-    Ignore Default Arguments: Не надсилати жодних стандартних аргументів зовнішньому програвачу, окрім URL-адреси відео (наприклад, швидкість відтворення, URL-адреса добірки тощо). Користувацькі аргументи все одно будуть передаватися.
-  Experimental Settings:
-    Replace HTTP Cache: Вимикає дисковий HTTP-кеш Electron і вмикає власний кеш зображень у пам'яті. Призведе до збільшення використання оперативної пам'яті.
-  Distraction Free Settings:
-    Hide Channels: Введіть ідентифікатор каналу, щоб приховати всі відео, списки відтворення та сам канал від відображення в пошуку, трендах, найпопулярніших та рекомендованих. Введений ідентифікатор каналу має бути повним збігом і враховувати регістр.
-    Hide Subscriptions Live: Цей параметр перевизначається загальнодоступним налаштуванням "{appWideSetting}" у розділі "{subsection}" "{settingsSection}"
-    Hide Videos, Playlists and Channels Containing Text: Введіть слово, фрагмент слова або фразу (незалежно від регістру), щоб приховати всі відео та добірки, у заголовках яких вона міститься, по всьому OpenTubeX, за винятком Історії, Ваших Добірок і відео в межах добірок.
-    Hide Videos on Watch: Приховує переглянуті відео з вкладок Відео,Shorts, та Наживо на сторінках підписок та каналу. Це не впливає на Домашню вкладку сторінок каналів
-  SponsorBlock Settings:
-    UseDeArrowTitles: Замінити назви відео на надіслані користувачем назви з DeArrow.
-    UseDeArrowThumbnails: Замінити ескізи відео на ескізи з DeArrow.
-Local API Error (Click to copy): 'Помилка локального API (натисніть, щоб скопіювати)'
-Invidious API Error (Click to copy): 'Помилка Invidious API (натисніть, щоб скопіювати)'
-Falling back to Invidious API: 'Повернення до API Invidious'
-Falling back to Local API: 'Повернення до локального API'
-This video is unavailable because of missing formats. This can happen due to country unavailability.: 'Це відео недоступне через відсутність форматів. Це може статися через недоступність країни.'
-Loop is now disabled: 'Цикл вимкнено'
-Loop is now enabled: 'Цикл увімкнено'
-Shuffle is now disabled: 'Випадковий порядок вимкнено'
-Shuffle is now enabled: 'Випадковий порядок увімкнено'
-The playlist has been reversed: 'Список відтворення обернено'
-Playing Next Video: 'Відтворення наступного відео'
-Playing Previous Video: 'Відтворення попереднього відео'
-Canceled next video autoplay: 'Скасовано автовідтворення наступного відео'
-'The playlist has ended. Enable loop to continue playing': 'Список відтворення завершився. Увімкніть повторення, щоб продовжити відтворення'
-
-Yes: 'Так'
-No: 'Ні'
-Playing Next Video Interval: Відтворення наступного відео в будь-який час. Клацніть, щоб скасувати. | Відтворення наступного відео через {nextVideoInterval} секунду. Клацніть, щоб скасувати. | Відтворення наступного відео через {nextVideoInterval} секунд. Клацніть, щоб скасувати.
-More: Докладніше
-Unknown YouTube url type, cannot be opened in app: Невідомий тип URL-адреси YouTube, не вдається відкрити в додатку
-Open New Window: Відкрити нове вікно
-Default Invidious instance has been cleared: Типовий екземпляр Invidious очищено
-Default Invidious instance has been set to {instance}: 'Типовим екземпляром Invidious встановлено {instance}'
-Search Bar:
-  Clear Input: Очистити поле
-  Remove: Видалити
-External link opening has been disabled in the general settings: Відкриття зовнішнього посилання вимкнено в загальних налаштуваннях
-Are you sure you want to open this link?: Ви впевнені, що хочете відкрити це посилання?
-Screenshot Success: Збережений знімок екрана
-Screenshot Error: Не вдалося зробити знімок екрана. {error}
-New Window: Нове вікно
-Channels:
-  Count: 'Знайдено каналів: {number}.'
-  Empty: Ваш список каналів наразі порожній.
-  Unsubscribe Prompt: Ви впевнені, що хочете відписатися від «{channelName}»?
-  Channels: Канали
-  Title: Список каналів
-  Search bar placeholder: Пошук каналів
+  Share Channel: Поділитися каналом
+  Share Playlist: Поділитися списком відтворення
+  Include Timestamp: Включити позначку часу
+  Copy Link: Копіювати посилання
+  Open Link: Відкрити посилання
+  Copy Embed: Копіювати вбудоване
+  Open Embed: Відкрити вбудовуване
+  # On Click
+  Invidious URL copied to clipboard: URL-адресу Invidious скопійовано в буфер обміну
+  Invidious Embed URL copied to clipboard: URL-адресу вбудовування Invidious скопійовано до буфера обміну
+  Invidious Channel URL copied to clipboard: URL-адресу каналу Invidious скопійовано в буфер обміну
+  YouTube URL copied to clipboard: URL-адресу YouTube скопійовано до буфера обміну
+  YouTube Embed URL copied to clipboard: URL-адресу вбудовування YouTube скопійовано до буфера обміну
+  YouTube Channel URL copied to clipboard: URL-адресу каналу YouTube скопійовано до буфера обміну
 Clipboard:
   Copy failed: Не вдалося скопіювати до буфера обміну
   Cannot access clipboard without a secure connection: Неможливо отримати доступ до буфера обміну без захищеного з'єднання
+Context Menu:
+  Select All: Вибрати все
+  Copy YouTube Link: Копіювати посилання youTube
+  Default: Типово
+  Purple: Фіолетова
+  Copy Link: Копіювати посилання
+  Copy Invidious Link: Копіювати посилання Invidious
+Tab Organizer:
+  Icon Labels:
+    Videos: Відео
+    Gaming: Ігри
+    History: Історія
+    Sports: Спорт
+    Trending: Популярне
+  Select All: Вибрати все
+  Select None: Нічого не вибрано
 Chapters:
   Chapters: Розділи
   Key Moments: Ключові моменти
-Preferences: Налаштування
-Ok: Гаразд
-Hashtag:
-  Hashtag: Хештег
-  This hashtag does not currently have any videos: За цим хештегом наразі немає відео
-Channel Hidden: '{channel} додано до фільтра каналу'
-Go to page: Перейти до {page}
-Channel Unhidden: '{channel} вилучено з фільтра каналу'
-Close Banner: Закрити банер
-Search character limit: Запит перевищує ліміт у {searchCharacterLimit} символів
-Feed:
-  Refresh Feed: Оновити {subscriptionName}
-  Feed Last Updated: 'Останнє оновлення стрічки {feedName}: {date}'
-Search Listing:
-  Label:
-    4K: 4K
-    Subtitles: Субтитри
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    New: Новинка
-    3D: 3D
-    Closed Captions: Субтитри
-Right-click or hold to see history: Клацніть правою кнопкою миші або утримуйте, щоб переглянути історію
-Display Label: '{label}: {value}'
-Tag already exists: Тег "{tagName}" вже існує
-shortcutJoinOperator: +
-Keys:
-  arrowright: Стрілка вправо
-  alt: Alt
-  ctrl: Ctrl
-  arrowdown: Стрілка вниз
-  arrowleft: Стрілка вліво
-  arrowup: Стрілка вгору
-  shift: Shift
-  enter: Enter
-  plus: Плюс
-checkmark: ✓
-KeyboardShortcutTemplate: '{label} ({shortcut})'
+Mini Player: Мініпрогравач
+Comments:
+  Comments: Коментарі
+  Click to View Comments: Клацніть, щоб переглянути коментарі
+  There are no more comments for this video: Більше немає коментарів до цього відео
+  Hide Comments: Приховати коментарі
+  Top comments: Найпопулярніші коментарі
+  Newest first: Спочатку новіші
+  "View {replyCount} replies": Переглянути 1 відповідь | Переглянути {replyCount} відповідей
+  "Hide {replyCount} replies": Приховати 1 відповідь | Приховати {replyCount} відповідей
+  "View 1 reply from {channelName}": Переглянути 1 відповідь від {channelName}
+  "View {replyCount} replies from {channelName} and others": Переглянути {replyCount} відповідей від {channelName} та інших
+  Show More Replies: Показати інші відповіді
+  There are no comments available for this video: Немає коментарів до цього відео
+  There are no comments available for this post: Коментарі для цього поста відсутні
+  Load More Comments: Завантажити більше коментарів
+  Pinned by: Закріплено
+  Member: Учасник
+  Subscribed: Слідкують
+  Hearted: З сердечком
+Up Next: Далі
+Description:
+  Expand Description: ...докладніше
+  Collapse Description: Показати менше
+#Tooltips
+Tooltips:
+  General Settings:
+    Preferred API Backend: Виберіть сервер, який OpenTubeX використовує для отримання даних. Локальний API є вбудованим видобувачем. Для API Invidious потрібен сервер Invidious для з' єднання.
+    Fallback to Non-Preferred Backend on Failure: Коли бажаний API має проблеми, OpenTubeX автоматично спробує використовувати ваш не вибраний API як запасний метод, коли його увімкнено.
+    Thumbnail Preference: Усі ескізи у OpenTubeX будуть замінені на кадр з відео, розмитий або схований замість стандартного ескізу.
+    Invidious Instance: Сервер Invidious, до якого OpenTubeX під'єднуватиметься для викликів API.
+    Region for Trending: Регіон популярного дозволяє вам вибрати популярні відео країни, які ви хочете бачити.
+    External Link Handling: |
+      Визначте типову поведінку, коли натиснено на посилання, яке не можна відкрити у OpenTubeX.
+      Типово OpenTubeX відкриває натиснуте посилання у вашому типовому переглядачі.
+
+    Open Deep Links In New Window: URL-адреси, передані в OpenTubeX, наприклад через розширення для браузера або аргументи командного рядка, відкриваються в новому вікні.
+  Player Settings:
+    Proxy Videos Through Invidious: Під’єднається до Invidious, щоб дивитися відео, а не встановлювати пряме з’єднання з YouTube.
+    Default Media Format: Встановіть формати, що використовуються при відтворенні відео. Формати DASH підтримують вищі якості. Старі формати обмежені максимальним роздільною здатністю 360p, але використовують менше пропускної здатності. Аудіоформати — це потоки тільки з аудіо.
+    Scroll Playback Rate Over Video Player: Поки курсор знаходиться над відео, натисніть і утримуйте клавішу Control (клавіша Command на Mac) і прокрутіть коліщатко миші вперед або назад, щоб контролювати швидкість відтворення. Натисніть і утримуйте клавішу Control (клавіша Command на Mac) і клацніть лівою кнопкою миші, щоб швидко повернутися до типової швидкості відтворення (1x, якщо вона не була змінена в налаштуваннях).
+    Skip by Scrolling Over Video Player: Використовувати колесо прокрутки для прокручування відео в стилі MPV.
+  External Player Settings:
+    External Player: Якщо обрано зовнішній програвач, з'явиться піктограма для відкриття відео (список відтворення, якщо підтримується) у зовнішньому програвачі, на мініатюрі. Увага, налаштування Invidious не застосовуються до сторонніх програвачів.
+    Custom External Player Executable: За замовчуванням OpenTubeX вважатиме, що вибраний зовнішній програвач можна знайти за допомогою змінної середовища PATH. Якщо потрібно, тут можна призначити нетиповий шлях.
+    Ignore Warnings: Заборонити попередження, якщо поточний зовнішній програвач не підтримує поточну дію (наприклад, зворотна почерговість відтворення добірок тощо).
+    Ignore Default Arguments: Не надсилати жодних стандартних аргументів зовнішньому програвачу, окрім URL-адреси відео (наприклад, швидкість відтворення, URL-адреса добірки тощо). Користувацькі аргументи все одно будуть передаватися.
+    Custom External Player Arguments: Будь-які користувацькі аргументи командного рядка, які ви хочете передати зовнішньому програвачу.
+    DefaultCustomArgumentsTemplate: "(Типово: '{defaultCustomArguments}')"
+  Distraction Free Settings:
+    Hide Channels: Введіть ідентифікатор каналу, щоб приховати всі відео, списки відтворення та сам канал від відображення в пошуку, трендах, найпопулярніших та рекомендованих. Введений ідентифікатор каналу має бути повним збігом і враховувати регістр.
+    Hide Subscriptions Live: 'Цей параметр перевизначається загальнодоступним налаштуванням "{appWideSetting}" у розділі "{subsection}" "{settingsSection}"'
+    Hide Videos, Playlists and Channels Containing Text: Введіть слово, фрагмент слова або фразу (незалежно від регістру), щоб приховати всі відео та добірки, у заголовках яких вона міститься, по всьому OpenTubeX, за винятком Історії, Ваших Добірок і відео в межах добірок.
+    Hide Videos on Watch: 'Приховує переглянуті відео з вкладок Відео,Shorts, та Наживо на сторінках підписок та каналу. Це не впливає на Домашню вкладку сторінок каналів'
+  Subscription Settings:
+    Fetch Feeds from RSS: При увімкненні, OpenTubeX використовуватиме RSS замість стандартного методу для отримання вашого фіду підписок. RSS є швидшим і запобігає блокуванню IP-адрес, але не надає певну інформацію, таку як тривалість відео, статус в прямому ефірі або пости
+  Experimental Settings:
+    Replace HTTP Cache: Вимикає дисковий HTTP-кеш Electron і вмикає власний кеш зображень у пам'яті. Призведе до збільшення використання оперативної пам'яті.
+  SponsorBlock Settings:
+    UseDeArrowTitles: Замінити назви відео на надіслані користувачем назви з DeArrow.
+    UseDeArrowThumbnails: Замінити ескізи відео на ескізи з DeArrow.
+# Toast Messages
+Local API Error (Click to copy): Помилка локального API (натисніть, щоб скопіювати)
+Invidious API Error (Click to copy): Помилка Invidious API (натисніть, щоб скопіювати)
+Falling back to Invidious API: Повернення до API Invidious
+Falling back to Local API: Повернення до локального API
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Це відео недоступне через відсутність форматів. Це може статися через недоступність країни.
+Unknown YouTube url type, cannot be opened in app: Невідомий тип URL-адреси YouTube, не вдається відкрити в додатку
+Loop is now disabled: Цикл вимкнено
+Loop is now enabled: Цикл увімкнено
+Shuffle is now disabled: Випадковий порядок вимкнено
+Shuffle is now enabled: Випадковий порядок увімкнено
+The playlist has been reversed: Список відтворення обернено
+Playing Next Video: Відтворення наступного відео
+Playing Previous Video: Відтворення попереднього відео
+Canceled next video autoplay: Скасовано автовідтворення наступного відео
+Autoplay Interruption Timer: Автозапуск скасовано через {autoplayInterruptionIntervalHours} годин бездіяльності
+"Default Invidious instance has been set to {instance}": Типовим екземпляром Invidious встановлено {instance}
+Default Invidious instance has been cleared: Типовий екземпляр Invidious очищено
+'The playlist has ended. Enable loop to continue playing': 'Список відтворення завершився. Увімкніть повторення, щоб продовжити відтворення'
 Age Restricted:
   This channel is age restricted: Цей канал має вікові обмеження
   This video is age restricted: Це відео має вікові обмеження
+Screenshot Success: Збережений знімок екрана
+Screenshot Clipboard Success: Знімок екрану збережено до буферу обміну
+Screenshot Error: Не вдалося зробити знімок екрана. {error}
+Screenshot Clipboard Error: Не вдалося скопіювати знімок екрана в буфер обміну
+Channel Hidden: '{channel} додано до фільтра каналу'
+Channel Unhidden: '{channel} вилучено з фільтра каналу'
 Trimmed input must be at least N characters long: Обрізаний ввід повинен бути хоча б 1 символ довжиною | Обрізаний ввід повинен бути хоча б {length} символів довжиною
+Tag already exists: 'Тег "{tagName}" вже існує'
+Hashtag:
+  Hashtag: Хештег
+  This hashtag does not currently have any videos: За цим хештегом наразі немає відео
 Moments Ago: щойно
+Yes: Yes
+No: No
+Ok: Гаразд
+Yes, Delete: Так, видалити
 Yes, Restart: Так, перезапустити
 Yes, Open Link: Так, відкрити посилання
-Yes, Delete: Так, видалити
 Cancel: Скасувати
-Autoplay Interruption Timer: Автозапуск скасовано через {autoplayInterruptionIntervalHours} годин бездіяльності
-Description:
-  Expand Description: '...докладніше'
-  Collapse Description: Показати менше
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
+Display Label: '{label}: {value}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+shortcutLabelSeparator: '｜'
+Keys:
+  alt: Alt
+  ctrl: Ctrl
+  shift: Shift
+  enter: Enter
+  plus: Плюс
+  arrowdown: Стрілка вниз
+  arrowleft: Стрілка вліво
+  arrowright: Стрілка вправо
+  arrowup: Стрілка вгору
 KeyboardShortcutPrompt:
   Keyboard Shortcuts: Гарячі клавіші
   Sections:
@@ -1072,31 +1119,29 @@ KeyboardShortcutPrompt:
       Playback: 'Відео: Відтворення'
       General: 'Відео: Загальне'
     App:
-      Situational: 'Програма: Ситуаційне'
       General: 'Програма: Загальне'
   Show Keyboard Shortcuts: Показати клавіатурні скорочення
   History Backward: Повернутися на одну сторінку назад
   History Forward: Перейти на одну сторінку вперед
+  New Window: Створити нове вікно
   Navigate to Settings: Перейти до сторінки налаштувань
   Navigate to History: Перейти на сторінку Історії
-  Focus Secondary Search: Зосередитись на вторинній панелі пошуку (якщо вона є)
+  Refresh: Оновити стрічку з останнім вмістом
   Captions: Перемикати субтитри УВІМК/ВИМК
   Stats: Показати статистику відео
   Fullscreen: Перемкнути на повний екран
   Picture in Picture: Перемкнути режим "Картинка в картинці"
-  Large Rewind: Перемотати на 10 секунд / Перемотати відео в залежності від поточної швидкості відтворення
+  Large Rewind: 'Перемотати на 10 секунд / Перемотати відео в залежності від поточної швидкості відтворення'
   Play: Перемикання відтворення/паузи
+  Large Fast Forward: 'Перемотати вперед на 10 секунд / Швидка перемотка відео відповідно до поточної швидкості відтворення'
   Mute: Перемкнути беззвучний режим
-  Increase Video Speed: Збільшити швидкість відео відповідно до інтервалу швидкості відтворення відео
+  Decrease Video Speed: "Зменшити швидкість відео відповідно до інтервалу швидкості відтворення відео"
+  Increase Video Speed: "Збільшити швидкість відео відповідно до інтервалу швидкості відтворення відео"
   Full Window: Переключити на повний екран
+  Theatre Mode: Переключити на театральний режим
   Take Screenshot: Зробити скріншот
   Minimize Window: Згорнути вікно
   Close Window: Закрити вікно
-  Refresh: Оновити стрічку з останнім вмістом
-  Large Fast Forward: Перемотати вперед на 10 секунд / Швидка перемотка відео відповідно до поточної швидкості відтворення
-  Decrease Video Speed: Зменшити швидкість відео відповідно до інтервалу швидкості відтворення відео
-  New Window: Створити нове вікно
-  Theatre Mode: Переключити на театральний режим
   Toggle Developer Tools: Перемикнути інструменти розробника
   Reset Zoom: Скинути рівень масштабування / шкалу інтерфейсу
   Zoom In: Масштабувати вперед
@@ -1107,17 +1152,30 @@ KeyboardShortcutPrompt:
   Next Frame: Наступний кадр (під час паузи)
   Volume Up: Збільшити гучність
   Volume Down: Зменшити гучність
-  Small Rewind: Перемотати на X секунд згідно з інтервалом перемотування та поточним коефіцієнтом відтворення відео
-  Small Fast Forward: Перемотати вперед на X секунд згідно з інтервалом перемотування вперед та поточним коефіцієнтом відтворення відео
+  Small Rewind: 'Перемотати на X секунд згідно з інтервалом перемотування та поточним коефіцієнтом відтворення відео'
+  Small Fast Forward: 'Перемотати вперед на X секунд згідно з інтервалом перемотування вперед та поточним коефіцієнтом відтворення відео'
   Last Chapter: Останній розділ
-  Skip by Tenths: Пропустити відео на певний відсоток (3 пропуски до 30% тривалості)
   Next Chapter: Наступний розділ
+  Skip by Tenths: Пропустити відео на певний відсоток (3 пропуски до 30% тривалості)
+  Home: Перейти на початок відео
   End: Перемотати вкінець відео
   Skip to Next Video: Перейти до наступного відео у списку відтворення або до наступного рекомендованого відео
   Skip to Previous Video: Пеерейти до минулого відео у списку відтворенн
-  Home: Перейти на початок відео
-shortcutLabelSeparator: ｜
-Compact side navigation: Згорнути бічну панель
-Expand side navigation: Розгорнути бічну панель
-Screenshot Clipboard Success: Знімок екрану збережено до буферу обміну
-Screenshot Clipboard Error: Не вдалося скопіювати знімок екрана в буфер обміну
+# Android and iOS home screen widgets; they follow the system language.
+Home Widgets:
+  Subscriptions: Підписки
+  History: Історія
+  Playlists: Добірки
+  Today: Сьогодні
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Cancel: Скасувати
+# Short, single-line bottom-navigation labels; keep them readable in 64px slots.
+Mobile Navigation:
+  userplaylists: "Добірки"
+  history: "Історія"
+  subscribedchannels: "Канали"
+  trending: "Популярне"
+  more: "Докладніше"
+Platforms:
+  Playlists: Добірки
