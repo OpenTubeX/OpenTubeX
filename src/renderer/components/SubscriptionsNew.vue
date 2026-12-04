@@ -42,10 +42,11 @@
     </template>
   </div>
   <SubscriptionsTabUi
-    v-else-if="!clearingVisibleContent"
+    v-else
     ref="feed"
     v-bind="$attrs"
     class="newFeed"
+    :hide-entries="clearingVisibleContent"
     :is-loading="isLoading"
     :video-list="displayedEntries"
     :data-overrides="newFeedDataOverrides"
@@ -148,16 +149,6 @@
       </Transition>
     </template>
   </SubscriptionsTabUi>
-  <SubscriptionsTabUi
-    v-else
-    v-bind="$attrs"
-    class="newFeed"
-    :error-feeds="errorFeeds"
-    :only-show-new="true"
-    :track-global-refresh="false"
-    :show-loading-placeholder="false"
-    @refresh="refreshNewContent"
-  />
   <FtPrompt
     v-if="showRefreshWarning"
     theme="readable-width"
@@ -254,11 +245,14 @@ async function markAllAsSeen(markSeen) {
       // but the requested seen marks still need to be saved.
       if (removalAnimation === animation) {
         clearingVisibleContent.value = true
+        // The feed stays mounted to show the empty message, which would
+        // otherwise enter hidden and appear only after saving.
+        animation.cancel()
       }
     } else {
       clearingVisibleContent.value = true
     }
-    // Dispose the whole feed before updating its entries. Hundreds of
+    // Dispose the whole list before updating its entries. Hundreds of
     // individual Vue leave hooks otherwise each force their own reflow.
     await nextTick()
     await markSeen()

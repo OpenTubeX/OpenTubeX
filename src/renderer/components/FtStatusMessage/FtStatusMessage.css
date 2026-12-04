@@ -84,6 +84,12 @@
   animation: status-message-shape-enter var(--motion-slow-spatial) backwards;
 }
 
+/* Outranks the card's fade and its text's rise */
+.statusMessage.replacesSameMessage,
+.statusMessage.replacesSameMessage :is(.statusMessageShape, .statusMessageBody) {
+  animation: none;
+}
+
 .statusMessageShape::before {
   content: '';
   position: absolute;
