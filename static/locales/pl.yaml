@@ -1,105 +1,213 @@
+# Put the name of your locale in the same language
+Locale Name: polski
+Color Picker:
+  Hue: Odcień
+  Opacity: Nieprzezroczystość
+  Backdrop Blur: Rozmycie tła
+  Hex Color: Kolor w systemie szesnastkowym
+  Apply Color: Zastosuj
+  Reset Color: Zresetuj
+  Copy Color: Kopiuj
+  Copy From Another Color: Skopiuj z innego koloru
+  Color Copied: Kolor skopiowany
+  Invalid Color: Wprowadź prawidłowy kod szesnastkowy koloru
+  Clipboard Unavailable: Schowek niedostępny
+  Saturation and Brightness: Nasycenie i jasność
 # Webkit Menu Bar
-File: 'Plik'
-Quit: 'Wyjdź'
-Edit: 'Edytuj'
-Undo: 'Cofnij'
-Redo: 'Ponów'
-Cut: 'Wytnij'
-Copy: 'Kopiuj'
-Paste: 'Wklej'
-Delete: 'Usuń'
-Select all: 'Zaznacz wszystko'
-Toggle Developer Tools: 'Włącz/wyłącz narzędzia deweloperskie'
-Actual size: 'Rzeczywisty rozmiar'
-Zoom in: 'Powiększ'
-Zoom out: 'Zmniejsz'
-Toggle fullscreen: 'Przełącz na pełny ekran'
-Window: 'Okno'
-Minimize: 'Zminimalizuj'
-Close: 'Zamknij'
-Back: 'Wstecz'
-Forward: 'Naprzód'
-
+File: Plik
+New Window: Nowe okno
+New Tab: Nowa karta
+Preferences: Preferencje
+Quit: Wyjdź
+Edit: Edytuj
+Undo: Cofnij
+Redo: Ponów
+Cut: Wytnij
+Copy: Kopiuj
+Paste: Wklej
+Delete: Usuń
+Select all: Zaznacz wszystko
+Toggle Developer Tools: Włącz/wyłącz narzędzia deweloperskie
+Actual size: Rzeczywisty rozmiar
+Zoom in: Powiększ
+Zoom out: Zmniejsz
+Toggle fullscreen: Przełącz na pełny ekran
+Window: Okno
+Minimize: Zminimalizuj
+Close: Zamknij
+Maximize: Maksymalizuj
+Restore: Przywróć
+Close Tab: Zamknij kartę
+Close Confirmation:
+  Title: Zamykanie OpenTubeX
+  Message: Czy na pewno chcesz wyjść z OpenTubeX?
+  Quit: Wyjdź
+  Never Ask Again: Nie pytaj ponownie
+Close Window Confirmation:
+  Title: Zamknąć okno?
+  Message: To okno zawiera {count} karty. Czy na pewno chcesz je zamknąć? | To okno zawiera {count} kart. Czy na pewno chcesz je zamknąć?
+  Close Window: Zamknij okno
+Confirmations:
+  Never Ask Again: Nie pytaj ponownie
+  Settings Hint: Możesz ponownie włączyć to potwierdzenie w Ustawienia → Ogólne → Potwierdź przed…
+Close Multiple Tabs Confirmation:
+  Title: Zamknąć wiele kart?
+  Message: Spowoduje to zamknięcie {count} kart.
+  Close Tabs: Zamknij {count} karty | Zamknij {count} kart
+Load Multiple Tabs Confirmation:
+  Title: Załadować wiele kart?
+  Message: Spowoduje to załadowanie {count} kart.
+  Load Tabs: Załaduj {count} karty | Załaduj {count} kart
+Unload Multiple Tabs Confirmation:
+  Title: Uśpić wiele kart?
+  Message: Spowoduje to uśpienie {count} kart.
+  Unload Tabs: Uśpij {count} karty | Uśpij {count} kart
+Compact side navigation: Skompresuj boczną nawigację
+Expand side navigation: Rozwiń boczną nawigację
+Back: Wstecz
+Forward: Naprzód
+Right-click or hold to see history: Kliknij prawym lub przytrzymaj, by zobaczyć historię
+Open New Window: Otwórz nowe okno
+Resize Tab Bar: Zmień rozmiar paska kart
+Go to page: Idź do {page}
+Close Banner: Zamknij Baner
+Find in page: Znajdź na stronie
+Previous match: Poprzednie trafienie
+Next match: Następne trafienie
+Close find bar: Zamknij pasek wyszukiwania
+No matches: Brak dopasowań
+"Update to {version}": Zaktualizuj do wersji {version}
+Download From Site: Pobierz ze strony
+Are you sure you want to open this link?: Czy na pewno chcesz otworzyć ten odnośnik?
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Filmy'
+  Ambient Mode: Tryb otoczenia (ambientowy)
+  Videos: Filmy
   Shorts: Filmy Short
   Live: Na żywo
   Posts: Wpisy
+  New: Nowe
   Sort By: Sortuj według
-
-# Search Bar
   Counts:
     Video Count: 1 film | {count} film(y/ów)
     Channel Count: 1 kanał | {count} kanał(y/ów)
     Subscriber Count: 1 subskrybujący | {count} subskrybentów
     View Count: 1 wyświetlenie | {count} wyświetle(nia/ń)
-    Watching Count: 1 oglądający | {count} oglądających
     Like Count: Jedno polubienie | {count} polubie(ń/nia)
     Comment Count: Jeden komentarz | {count} komentarz(e/y)
-  Ambient Mode: Tryb otoczenia (ambientowy)
-  New: Nowe
-Search / Go to URL: 'Szukaj / Przejdź do adresu URL'
-  # In Filter Button
+    Watching Count: 1 oglądający | {count} oglądających
+# Search Bar
+Search / Go to URL: Szukaj / Przejdź do adresu URL
+Search Bar:
+  Clear Input: Wyczyść pole
+  Remove: Usuń
+  Open Search Container: Otwórz pole wyszukiwania
+  Search: Szukaj
+Search character limit: Zapytanie przekroczyło limit {searchCharacterLimit} znaków
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Napisy
+    New: Nowe
+    3D: 3D
+    # Aria labels
+    Closed Captions: Napisy z opisami
+# In Filter Button
 Search Filters:
-  Search Filters: 'Filtry wyszukiwania'
+  Search Filters: Filtry wyszukiwania
   Prioritize:
-    Most Relevant: 'Trafność'
     Prioritize: Ustal priorytety
+    Most Relevant: Trafność
     Popularity: Popularność
   Time:
-    Time: 'Czas przesłania'
-    Any Time: 'Kiedykolwiek'
-    Today: 'Dzisiaj'
-    This Week: 'W tym tygodniu'
-    This Month: 'W tym miesiącu'
-    This Year: 'W tym roku'
+    Time: Czas przesłania
+    Any Time: Kiedykolwiek
+    Today: Dzisiaj
+    This Week: W tym tygodniu
+    This Month: W tym miesiącu
+    This Year: W tym roku
   Type:
-    Type: 'Typ'
-    All Types: 'Wszystkie typy'
-    Videos: 'Filmy'
-    Channels: 'Kanały'
-    #& Playlists
+    Type: Typ
+    All Types: Wszystkie typy
+    Videos: Filmy
+    Channels: Kanały
     Movies: Filmy kinowe
+  #& Playlists
   Duration:
-    Duration: 'Długość'
-    All Durations: 'Każda'
-    '< 3 minutes': '< 3 minuty'
-    '> 20 minutes': '> 20 minut'
+    Duration: Długość
+    All Durations: Każda
+    '< 3 minutes': < 3 minuty
     '3 - 20 minutes': 3 - 20 minut
-  Search Results: 'Wyniki wyszukiwania'
-  Fetching results. Please wait: 'Trwa wyszukiwanie. Proszę poczekać'
-  Fetch more results: 'Pokaż więcej wyników'
-# Sidebar
-  There are no more results for this search: Nie ma więcej wyników dla tego wyszukiwania
+    '> 20 minutes': '> 20 minut'
   Features:
     Features: Cechy
-    Subtitles: Napisy
-    4K: 4K
     HD: HD
+    Subtitles: Napisy
     Creative Commons: Creative Commons
     3D: 3D
     Live: Transmisja
+    4K: 4K
     360 Video: Film 360°
+    Location: Miejsce
     HDR: HDR
     VR180: VR180
-    Location: Miejsce
+  # On Search Page
+  Search Results: Wyniki wyszukiwania
+  Fetching results. Please wait: Trwa wyszukiwanie. Proszę poczekać
+  Fetch more results: Pokaż więcej wyników
+  There are no more results for this search: Nie ma więcej wyników dla tego wyszukiwania
   Clear Filters: Odznacz filtry
-  No results found: Nie znaleziono żadnych wyników. Spróbuj wpisać inne słowa kluczowe lub dostosuj filtry wyszukiwania
+# Sidebar
+Stats:
+  Stats: Statystyki
+  Watch time summary: Podsumowanie czasu oglądania
+  Today: Dzisiaj
+  This week: W tym tygodniu
+  Total watch time: Całkowity czas oglądania
+  Daily average: Średnia dzienna
+  So far today: Do tej pory dzisiaj
+  Since: Od {day}
+  All recorded time: Cały zarejestrowany czas
+  Per calendar day: Na każdy dzień kalendarzowy
+  Day by day: Dzień po dniu
+  Highest: 'Największy: {duration}'
+  Week by week: Tydzień po tygodniu
+  Last 14 days: Ostatnie 14 dni
+  Last 8 weeks: Ostatnie 8 tygodni
+  Weekly chart aria: Tygodniowy czas oglądania w ciągu ostatnich 8 tygodni
+  No data: Czas oglądania będzie wyświetlany tutaj, jak zaczniesz oglądać filmy.
+  Estimate note: Czas oglądania sprzed tej aktualizacji jest szacowany na podstawie zapisanego postępu odtwarzania.
+  Adjust imported watch time: Dostosuj zaimportowany czas oglądania
+  Imported watch time: Zaimportowany czas oglądania
+  Imported watch time explanation: Wybierz prędkość odtwarzania, z której zazwyczaj korzystasz. Zaimportowany czas trwania filmów zostanie podzielony przez tę prędkość, aby oszacować rzeczywisty czas spędzony na oglądaniu.
+  Playback speed: Prędkość odtwarzania
+  Channel speed note: Zamiast tego używane będą zapisane prędkości odtwarzania kanałów, jeśli są dostępne.
+  Apply playback speed: Zastosuj prędkość odtwarzania
+  Imported watch time adjusted: Zaimportowany czas oglądania został dostosowany
+  Reset statistics: Zresetuj statystyki
+  Reset: Zresetuj
+  Reset confirmation: Czy na pewno chcesz zresetować wszystkie statystyki oglądania? Tej czynności nie można cofnąć.
+  Reset success: Statystyki oglądania zostały zresetowane
+  Less than a minute: < 1 min
+  Minutes: '{minutes} min'
+  Hours: '{hours} hr'
+  Hours and minutes: '{hours} hr {minutes} min'
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Subskrypcje'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Twoja lista subskrypcji jest obecnie pusta. Możesz zaimportować swoje subskrypcje w Ustawieniach danych, klikając w „Zaimportuj subskrypcje”.'
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Ten profil posiada dużą liczbę subskrypcji. Wymuszenie RSS w celu uniknięcia ograniczenia dostępu
-  Load More Videos: Załaduj więcej filmów
-  Error Channels: Kanały z błędami
+  # On Subscriptions Page
+  Subscriptions: Subskrypcje
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Ten profil posiada dużą liczbę subskrypcji. Wymuszenie RSS w celu uniknięcia ograniczenia dostępu
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Twoja lista subskrypcji jest obecnie pusta. Możesz zaimportować swoje subskrypcje w Ustawieniach danych, klikając w „Zaimportuj subskrypcje”.
   Disabled Automatic Fetching: Wyłączyłeś automatyczne pobieranie subskrypcji. Odśwież subskrypcje, by je zobaczyć.
   Empty Channels: Twoje zasubskrybowane kanały nie mają obecnie żadnych filmów.
-  All Subscription Tabs Hidden: Wszystkie karty subskrypcji są pochowane. Aby je zobaczyć, proszę odznaczyć ich ukrycie w podgrupie „{subsection}” grupy „{settingsSection}”.
-  Subscriptions Tabs: Karty subskrypcji
-  Load More Posts: Załaduj więcej wpisów
   Empty Posts: Zasubskrybowane przez Ciebie kanały nie mają żadnych wpisów.
+  Load More Videos: Załaduj więcej filmów
+  Load More Posts: Załaduj więcej wpisów
+  Subscriptions Tabs: Karty subskrypcji
+  All Subscription Tabs Hidden: 'Wszystkie karty subskrypcji są pochowane. Aby je zobaczyć, proszę odznaczyć ich ukrycie w podgrupie „{subsection}” grupy „{settingsSection}”.'
   Refreshing Subscription Videos: Odświeżanie subskrypcji Filmów
   Refreshing Subscription Shorts: Odświeżanie subskrypcji Shortów
   Refreshing Subscription Live Streams: Odświeżanie subskrypcji transmisji na żywo
@@ -108,119 +216,135 @@ Subscriptions:
   New Feed Refresh Warning Title: Odświeżyć wszystkie subskrypcje?
   New Feed Refresh Warning: Odświeżanie wszystkich typów treści bez RSS dla {count} subskrypcji może zająć dużo czasu. Czy chcesz kontynuować?
   New Since Last Refresh: Nowości od ostatniego odświeżenia
+  Mark As Seen: Oznacz jako widziane
   Mark All as Seen: Oznacz wszystkie jako widziane
   No New Content: Brak nowych treści.
-  Mark As Seen: Oznacz jako widziane
   Newest First: Najnowsze na początku
   Oldest First: Najstarsze na początku
   Posts:
     RSS Message: Serwis YouTube nie udostępnia kanałów RSS dla postów. Wyłącz opcję " {rssSetting}" , aby wyświetlić posty, lub włącz opcję " {hideSetting}" , aby ukryć tę zakładkę.
+More: Więcej
+Channels:
+  Channels: Kanały
+  Title: Lista kanałów
+  Search bar placeholder: Przeszukaj kanały
+  Count: 'Znaleziono {number} kanał. | Znaleziono {number} kanały. | Znaleziono {number} kanałów.'
+  Empty: Twoja lista kanałów jest na razie pusta.
+  Unsubscribe Prompt: Czy na pewno chcesz zrezygnować z subskrypcji „{channelName}”?
 Trending:
-  Trending: 'Na czasie'
-  Trending Tabs: Karty „Na czasie”
+  Trending: Na czasie
   Gaming: Gry
   Sports: Sport
-Most Popular: 'Popularne'
-Playlists: 'Playlisty'
+  Trending Tabs: Karty „Na czasie”
+Most Popular: Popularne
+Feed:
+  Cancel Refresh: Anuluj odświeżanie
+  Feed Last Updated: 'Ostatnia aktualizacja „{feedName}”: {date}'
+  Next Auto Refresh: 'Następne odświeżenie: {date}'
+  Refresh Feed: Odśwież „{subscriptionName}”
+Playlists: Playlisty
 User Playlists:
-  Your Playlists: 'Twoje playlisty'
-  Search bar placeholder: Szukaj playlist
-  Empty Search Message: Na tej playliście nie ma filmów, które pasowałyby do Twojego zapytania
-  AddVideoPrompt:
-    Search in Playlists: Szukaj w playlistach
-    Save: Zapisz
-    Toast:
-      "Video(s) added to {playlistCount} playlists": "Film(y) dodan(y/e) do playlisty | Film(y) dodan(y/e) do {playlistCount} playlist"
-      You haven't selected any playlist yet.: Nie wybrano jeszcze żadnych playlist.
-    Select a playlist to add your N videos to: Wybierz playlistę, do której chcesz dodać swój film | Wybierz playlistę, do której chcesz dodać swoje {videoCount} film(y/ów)
-    N playlists selected: Zaznaczono {playlistCount}
-    Added {count} Times: Dodano już wcześniej | Dodano {count} razy
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} filmów zostanie dodanych'
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} film(y/ów) już dodano'
-    Allow Adding Duplicate Video(s): Zezwól na dodawanie duplikatów
-  SinglePlaylistView:
-    Toast:
-      There were no videos to remove.: Nie było żadnych filmów do usunięcia.
-      Video has been removed: Film został usunięty
-      Playlist has been updated.: Playlista została zmieniona.
-      There was an issue with updating this playlist.: Pojawił się problem podczas wprowadzania zmian w playliście.
-      This video cannot be moved up.: Ten film nie może zostać przeniesiony wyżej.
-      This playlist is protected and cannot be removed.: Ta playlista jest zabezpieczona i nie może zostać usunięta.
-      Playlist {playlistName} has been deleted.: Playlista {playlistName} została usunięta.
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Niektóre filmy z playlisty nie zostały jeszcze załadowane. Kliknij tutaj, by powielić playlistę mimo wszystko.
-      This playlist does not exist: Ta playlista nie istnieje
-      Playlist name cannot be empty. Please input a name.: Nazwa playlisty nie może być pusta. Proszę, nadaj nazwę.
-      There was a problem with removing this video: Pojawił się problem z usunięciem tego filmu
-      "{videoCount} video(s) have been removed": 1 film został usunięty | Usunięto {videoCount} film(y/ów)
-      This video cannot be moved down.: Ten film nie może zostać przeniesiony niżej.
-      This playlist is now used for quick bookmark: Ta playlista będzie używana dla funkcji Szybkiej Zakładki
-      Reverted to use {oldPlaylistName} for quick bookmark: Cofnięto zmianę. „{oldPlaylistName}” będzie używana dla funkcji Szybkiej Zakładki
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Teraz ta playlista, zamiast „{oldPlaylistName}”, będzie używana dla funkcji Szybkiej Zakładki . Kliknij tutaj, by cofnąć zmianę
-      This playlist is already being used for quick bookmark.: Ta playlista jest już używana dla funkcji Szybkiej Zakładki.
-      This playlist has a video with a duration error: Ta playlista zawiera przynajmniej jeden film bez określonego czasu trwania. Będą one rozmieszczone tak, jakby ich czas trwania wynosił zero.
-      Video has been removed. Click here to undo.: Wideo zostało usunięte. Kliknij aby powrócić.
-    Search for Videos: Szukaj filmów
-  Are you sure you want to delete this playlist? This cannot be undone: Czy na pewno chcesz usunąć tę playlistę? Nie można cofnąć tej czynności.
-  Sort By:
-    LatestPlayedFirst: Daty odtworzenia (od najświeższej)
-    EarliestCreatedFirst: Daty utworzenia (od najdawniejszej)
-    LatestCreatedFirst: Daty utworzenia (od najświeższej)
-    EarliestUpdatedFirst: Daty ostatniej zmiany (od najdawniejszej)
-    NameDescending: Z-A
-    EarliestPlayedFirst: Daty odtworzenia (od najdawniejszej)
-    LatestUpdatedFirst: Daty ostatniej zmiany (od najświeższej)
-    NameAscending: A-Z
+  Your Playlists: Twoje playlisty
   You have no playlists. Click on the create new playlist button to create a new one.: Nie masz żadnych playlist. Kliknij na przycisk „Utwórz nową playlistę”, by dodać jedną.
-  Remove from Playlist: Usuń z playlisty
-  Save Changes: Zapisz zmiany
-  CreatePlaylistPrompt:
-    Create: Utwórz
-    Toast:
-      There was an issue with creating the playlist.: Pojawił się problem z utworzeniem playlisty.
-      Playlist {playlistName} has been successfully created.: Playlista „{playlistName}” została utworzona..
-      There is already a playlist with this name. Please pick a different name.: Istnieje już playlista z taką nazwą. Proszę wybrać inną nazwę.
-    New Playlist Name: Nowa nazwa playlisty
+  Empty Search Message: Na tej playliście nie ma filmów, które pasowałyby do Twojego zapytania
+  Search bar placeholder: Szukaj playlist
+  Playlists with Matching Videos: Playlisty z pasującymi filmami
+  This playlist is private or does not exist.: Ta playlista jest prywatna albo nie istnieje.
   This playlist currently has no videos.: Ta playlista nie ma żadnych filmów.
-  Add to Playlist: Dodaj do playlisty
-  Move Video Down: Przenieś film niżej
-  Playlist Name: Nazwa playlisty
-  Remove Watched Videos: Usuń obejrzane filmy
-  Move Video Up: Przenieś film wyżej
-  Cancel: Anuluj
-  Delete Playlist: Usuń playlistę
   Create New Playlist: Utwórz nową playlistę
-  Edit Playlist Info: Zmień opis playlisty
-  Copy Playlist: Powiel playlistę
-  Playlist Description: Opis playlisty
+  Add to Playlist: Dodaj do playlisty
+  Save to: Zapisz do…
   Add to Favorites: Dodaj do „{playlistName}”
   Remove from Favorites: Usuń z „{playlistName}”
-  Enable Quick Bookmark With This Playlist: Włącz Szybką Zakładkę z tą playlistą
-  Playlists with Matching Videos: Playlisty z pasującymi filmami
-  Quick Bookmark Enabled: Włączono Szybką Zakładkę
-  Cannot delete the quick bookmark target playlist.: Nie można usunąć playlisty wskazanej dla Szybkiej Zakładki.
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Czy na pewno chcesz usunąć 1 obejrzany film z tej listy odtwarzania? Nie można tego cofnąć. | Czy na pewno chcesz usunąć {playlistItemCount} obejrzanych filmów z tej listy odtwarzania? Nie można tego cofnąć.
-  Remove Duplicate Videos: Usuń zduplikowane filmy
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Czy na pewno chcesz usunąć 1 zduplikowany film z tej listy odtwarzania? Nie można tego cofnąć. | Czy na pewno chcesz usunąć {playlistItemCount} duplikatów wideo z tej listy odtwarzania? Nie można tego cofnąć.
-  Export Playlist: Eksportuj listę odtwarzania
-  The playlist has been successfully exported: Lista odtwarzania została pomyślnie wyeksportowana
-  TotalTimePlaylist: 'Całkowita długość: {duration}'
-  Export list of URLs: Eksportuj listę adresów URL
-  Quick Bookmark Icon: Ikona szybkiej zakładki
-  Save to: Zapisz do…
+  Move Video Up: Przenieś film wyżej
+  Move Video Down: Przenieś film niżej
   Move Video to the Top: Przenieś wideo na górę
   Move Video to the Bottom: Przesuń wideo na dół
-  This playlist is private or does not exist.: Ta playlista jest prywatna albo nie istnieje.
+  Remove from Playlist: Usuń z playlisty
+  Playlist Name: Nazwa playlisty
+  Playlist Description: Opis playlisty
+  Quick Bookmark Icon: Ikona szybkiej zakładki
   Custom Emoji: Niestandardowe emoji
   Choose Image: Wybierz obraz
   Use Bookmark Icon: Użyj ikony zakładki
+  Save Changes: Zapisz zmiany
+  Cancel: Anuluj
+  Edit Playlist Info: Zmień opis playlisty
+  Copy Playlist: Powiel playlistę
+  Remove Duplicate Videos: Usuń zduplikowane filmy
+  Remove Watched Videos: Usuń obejrzane filmy
+  Enable Quick Bookmark With This Playlist: Włącz Szybką Zakładkę z tą playlistą
+  Quick Bookmark Enabled: Włączono Szybką Zakładkę
+  Export Playlist: Eksportuj listę odtwarzania
+  Export list of URLs: Eksportuj listę adresów URL
+  The playlist has been successfully exported: Lista odtwarzania została pomyślnie wyeksportowana
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Czy na pewno chcesz usunąć 1 zduplikowany film z tej listy odtwarzania? Nie można tego cofnąć. | Czy na pewno chcesz usunąć {playlistItemCount} duplikatów wideo z tej listy odtwarzania? Nie można tego cofnąć.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Czy na pewno chcesz usunąć 1 obejrzany film z tej listy odtwarzania? Nie można tego cofnąć. | Czy na pewno chcesz usunąć {playlistItemCount} obejrzanych filmów z tej listy odtwarzania? Nie można tego cofnąć.
+  Delete Playlist: Usuń playlistę
+  Cannot delete the quick bookmark target playlist.: Nie można usunąć playlisty wskazanej dla Szybkiej Zakładki.
+  Are you sure you want to delete this playlist? This cannot be undone: Czy na pewno chcesz usunąć tę playlistę? Nie można cofnąć tej czynności.
+  TotalTimePlaylist: "Całkowita długość: {duration}"
+  Sort By:
+    NameAscending: 'A-Z'
+    NameDescending: 'Z-A'
+    LatestCreatedFirst: 'Daty utworzenia (od najświeższej)'
+    EarliestCreatedFirst: 'Daty utworzenia (od najdawniejszej)'
+    LatestUpdatedFirst: 'Daty ostatniej zmiany (od najświeższej)'
+    EarliestUpdatedFirst: 'Daty ostatniej zmiany (od najdawniejszej)'
+    LatestPlayedFirst: 'Daty odtworzenia (od najświeższej)'
+    EarliestPlayedFirst: 'Daty odtworzenia (od najdawniejszej)'
+  SinglePlaylistView:
+    Search for Videos: Szukaj filmów
+    Toast:
+      This video cannot be moved up.: Ten film nie może zostać przeniesiony wyżej.
+      This video cannot be moved down.: Ten film nie może zostać przeniesiony niżej.
+      Video has been removed: Film został usunięty
+      Video has been removed. Click here to undo.: Wideo zostało usunięte. Kliknij aby powrócić.
+      There was a problem with removing this video: Pojawił się problem z usunięciem tego filmu
+      This playlist is already being used for quick bookmark.: Ta playlista jest już używana dla funkcji Szybkiej Zakładki.
+      This playlist is now used for quick bookmark: Ta playlista będzie używana dla funkcji Szybkiej Zakładki
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Teraz ta playlista, zamiast „{oldPlaylistName}”, będzie używana dla funkcji Szybkiej Zakładki . Kliknij tutaj, by cofnąć zmianę
+      "Reverted to use {oldPlaylistName} for quick bookmark": Cofnięto zmianę. „{oldPlaylistName}” będzie używana dla funkcji Szybkiej Zakładki
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Niektóre filmy z playlisty nie zostały jeszcze załadowane. Kliknij tutaj, by powielić playlistę mimo wszystko.
+      Playlist name cannot be empty. Please input a name.: Nazwa playlisty nie może być pusta. Proszę, nadaj nazwę.
+      Playlist has been updated.: Playlista została zmieniona.
+      There was an issue with updating this playlist.: Pojawił się problem podczas wprowadzania zmian w playliście.
+      "{videoCount} video(s) have been removed": "1 film został usunięty | Usunięto {videoCount} film(y/ów)"
+      There were no videos to remove.: Nie było żadnych filmów do usunięcia.
+      This playlist is protected and cannot be removed.: Ta playlista jest zabezpieczona i nie może zostać usunięta.
+      "Playlist {playlistName} has been deleted.": Playlista {playlistName} została usunięta.
+      This playlist does not exist: Ta playlista nie istnieje
+      This playlist has a video with a duration error: Ta playlista zawiera przynajmniej jeden film bez określonego czasu trwania. Będą one rozmieszczone tak, jakby ich czas trwania wynosił zero.
+  AddVideoPrompt:
+    Select a playlist to add your N videos to: 'Wybierz playlistę, do której chcesz dodać swój film | Wybierz playlistę, do której chcesz dodać swoje {videoCount} film(y/ów)'
+    N playlists selected: 'Zaznaczono {playlistCount}'
+    Search in Playlists: Szukaj w playlistach
+    Allow Adding Duplicate Video(s): Zezwól na dodawanie duplikatów
+    Save: Zapisz
+    "Added {count} Times": 'Dodano już wcześniej | Dodano {count} razy'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} filmów zostanie dodanych'
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} film(y/ów) już dodano'
+    Toast:
+      You haven't selected any playlist yet.: Nie wybrano jeszcze żadnych playlist.
+      "Video(s) added to {playlistCount} playlists": "Film(y) dodan(y/e) do playlisty | Film(y) dodan(y/e) do {playlistCount} playlist"
+  CreatePlaylistPrompt:
+    New Playlist Name: Nowa nazwa playlisty
+    Create: Utwórz
+    Toast:
+      There is already a playlist with this name. Please pick a different name.: Istnieje już playlista z taką nazwą. Proszę wybrać inną nazwę.
+      "Playlist {playlistName} has been successfully created.": Playlista „{playlistName}” została utworzona..
+      There was an issue with creating the playlist.: Pojawił się problem z utworzeniem playlisty.
 History:
   # On History Page
-  History: 'Historia'
-  Watch History: 'Historia oglądania'
-  Your history list is currently empty.: 'Twoja historia jest obecnie pusta.'
-  Search bar placeholder: Przeszukaj historię
+  History: Historia
+  Watch History: Historia oglądania
+  Your history list is currently empty.: Twoja historia jest obecnie pusta.
   Empty Search Message: W historii nie ma filmów, które pasowałyby do Twojego zapytania
+  Search bar placeholder: "Przeszukaj historię"
   Case Sensitive Search: Rozróżniaj wielkość liter
+  Mark All As Watched: Oznacz wszystkie jako obejrzane
+  Mark All As Watched Confirmation: Czy na pewno chcesz oznaczyć wszystkie filmy w historii jako obejrzane?
+  All History Marked as Watched: Wszystkie filmy w Twojej historii zostały oznaczone jako obejrzane
   DateOldestHistory: Daty obejrzenia (od najdawniejszej)
   DateNewestHistory: Daty obejrzenia (od najświeższej)
   Select History Age: Wybierz, jak stary musi być wpis, aby został usunięty.
@@ -234,94 +358,43 @@ History:
   1 Year: 1 rok
   Custom: Własny okres
   History Older Than Days Removed: Historia oglądania starsza niż 1 dzień została usunięta | Historia oglądania starsza niż {days} dni została usunięta
-  Mark All As Watched: Oznacz wszystkie jako obejrzane
-  Mark All As Watched Confirmation: Czy na pewno chcesz oznaczyć wszystkie filmy w historii jako obejrzane?
-  All History Marked as Watched: Wszystkie filmy w Twojej historii zostały oznaczone jako obejrzane
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'Ustawienia'
+  Settings: Ustawienia
+  Quick Settings:
+    Quick Settings: Szybkie ustawienia
+    Appearance: Wygląd
+    Playback: Odtwarzanie
+    Content: Treści
+    Language and Region: Język i region
+    All Settings: Wszystkie ustawienia
+    Profile Selector Hint: Możesz również kliknąć prawym przyciskiem myszy ikonę profilu, aby przełączać profile
+  Highlight Changed Settings: Podświetl ustawienia zmienione z domyślnych
+  Reset Setting to Default: Zresetuj to ustawienie do wartości domyślnej
+  Performance Impact:
+    Show Performance Impact: Pokaż wskaźniki wpływu na wydajność
+    Moderate: Umiarkowany wpływ
+    High: Wysoki wpływ
+    Description: To ustawienie może zwiększyć wykorzystanie {resources}
+    Resources:
+      CPU: CPU
+      GPU: GPU
+      Memory: pamięci
+      Network: transmisji danych
+      Disk: dysku
+  Return to Settings Menu: "Wróć do menu „Ustawienia”"
+  The app needs to restart for changes to take effect. Restart and apply change?: Aplikacja musi zostać ponownie uruchomiona, aby zmiany zostały wprowadzone. Uruchomić ponownie i zastosować zmiany?
   General Settings:
-    General Settings: 'Ogólne'
-    Fallback to Non-Preferred Backend on Failure: 'Wycofaj się do niepreferowanego back-endu przy niepowodzeniu'
-    Enable Search Suggestions: 'Włącz sugestie wyszukiwania'
-    Default Landing Page: 'Domyślna karta startowa'
-    Locale Preference: 'Ustawienia regionalne'
-    Preferred API Backend:
-      Preferred API Backend: 'Preferowany back-end API'
-      Local API: 'Lokalne API'
-      Invidious API: 'API Invidious'
-    Video View Type:
-      Video View Type: 'Sposób prezentacji filmów'
-      Grid: 'Siatka'
-      List: 'Lista'
-    Thumbnail Preference:
-      Thumbnail Preference: 'Ustawienia miniaturek'
-      Default: 'Domyślnie'
-      Beginning: 'Początek'
-      Middle: 'Środek'
-      End: 'Koniec'
-      Hidden: Nie pokazuj
-      Blur: Rozmyte
-    Region for Trending: '„Na czasie” z obszaru'
-        #! List countries
-    Check for Updates: Szukaj aktualizacji
-    View all Invidious instance information: Pokaż informacje o wszystkich instancjach Invidious
-    System Default: Ustawienie systemowe
-    Clear Default Instance: Wyczyść domyślną instancję
-    Set Current Instance as Default: Ustaw obecną instancję jako domyślną
-    Current instance will be randomized on startup: Obecna instancja będzie losowana przy uruchamianiu
-    No default instance has been set: Nie ustawiono domyślnej instancji
-    The currently set default instance is {instance}: Obecnie domyślną instancją jest {instance}
-    Current Invidious Instance: Obecna instancja Invidious
-    External Link Handling:
-      No Action: Brak akcji
-      Ask Before Opening Link: Zapytaj przed otworzeniem odnośnika
-      Open Link: Otwórz odnośnik
-      External Link Handling: Obsługa zewnętrznych odnośników
-    Auto Load Next Page:
-      Tooltip: Wczytuj kolejne strony oraz komentarze automatycznie.
-      Label: Automatycznie wczytaj kolejną stronę
-    Open Deep Links In New Window: Odnośniki URL przekazane do OpenTubeX otwieraj w nowym oknie
-    Minimize to system tray: Minimalizuj do zasobnika systemowego
-    New Tab Position:
-      New Tab Position: Położenie Nowej Karty
-      At the end: Na końcu
-      After current tab: Za aktywną kartą
-      After current tab in opened order: Po bieżącej karcie, w kolejności otwierania
-    Startup Behavior:
-      Startup Behavior: Przy uruchomieniu
-      Load all tabs: Załaduj wszystkie karty
-      Load last active tab: Załaduj tylko aktywną kartę
-      Start with an empty session: Uruchom nową sesję
-      Load previously loaded tabs: Załaduj poprzednio załadowane karty
-    Avoid translation:
-      Avoid translation: Zachowaj oryginalny tekst
-      Disabled: Wyłączone
-      Entire App: Cała aplikacja
-      Watch Only: Tylko na stronie odtwarzacza
-    Confirm Before Closing App: Potwierdzaj zamknięcie OpenTubeX
-    Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Dodatkowy przycisk akcji na miniaturze
-      None: Żaden
-      Mark as Watched: Oznacz jako obejrzany
-      Copy YouTube Link: Skopiuj odnośnik do YouTube
-      Open in YouTube: Otwórz na stronie YouTube
-    Remember Tab Navigation History: Zapamiętaj historię przeglądania na każdej karcie
-    Reduced Motion:
-      Reduced Motion: Ogranicz animacje
-      System: systemowe
-      Force On: wymuś włączenie
-      Force Off: wymuś wyłączenie
-    Show Tab Icons: Pokaż ikony kart
-    Tab Close Focus:
-      Tab Close Focus: Po zamknięciu karty
-      Previous tab: Przełącz na poprzednią kartę
-      Next tab: Przełącz na następną kartę
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: Ogólne
     Stream Extraction Method:
       Stream Extraction Method: Metoda ekstrakcji strumienia
       yt-dlp: yt-dlp
       Built-in: Wbudowany
-    Update Relative Timestamps: Aktualizuj względne znaczniki czasu
+    Check for Updates: "Szukaj aktualizacji"
     Confirm Before: Potwierdź przed…
     Confirmation Options:
       Closing App: Zamknięciem OpenTubeX
@@ -329,140 +402,120 @@ Settings:
       Closing Tabs: Zamknięciem wielu kart
       Loading Tabs: Ładowaniem wielu kart
       Unloading Tabs: Usypianiem wielu kart
+    Fallback to Non-Preferred Backend on Failure: "Wycofaj się do niepreferowanego back-endu przy niepowodzeniu"
+    Enable Search Suggestions: "Włącz sugestie wyszukiwania"
+    Open Deep Links In New Window: "Odnośniki URL przekazane do OpenTubeX otwieraj w nowym oknie"
+    Remember Tab Navigation History: "Zapamiętaj historię przeglądania na każdej karcie"
+    Auto Load Next Page:
+      Label: "Automatycznie wczytaj kolejną stronę"
+    Default Landing Page: "Domyślna karta startowa"
+    New Tab Position:
+      New Tab Position: "Położenie Nowej Karty"
+      At the end: Na końcu
+      After current tab: Za aktywną kartą
+      After current tab in opened order: Po bieżącej karcie, w kolejności otwierania
+    Tab Close Focus:
+      Tab Close Focus: "Po zamknięciu karty"
+    Startup Behavior:
+      Startup Behavior: "Przy uruchomieniu"
+      Load all tabs: Załaduj wszystkie karty
+      Load previously loaded tabs: Załaduj poprzednio załadowane karty
+      Load last active tab: Załaduj tylko aktywną kartę
+      Start with an empty session: Uruchom nową sesję
+    Locale Preference: "Ustawienia regionalne"
+    Reduced Motion:
+      Reduced Motion: "Ogranicz animacje"
+      System: systemowe
+      Force On: wymuś włączenie
+      Force Off: wymuś wyłączenie
+    System Default: "Ustawienie systemowe"
+    Avoid translation:
+      Avoid translation: Zachowaj oryginalny tekst
+      Disabled: Wyłączone
+      Watch Only: "Tylko na stronie odtwarzacza"
+      Entire App: "Cała aplikacja"
+    Preferred API Backend:
+      Preferred API Backend: "Preferowany back-end API"
+      Local API: Lokalne API
+      Invidious API: API Invidious
+    Video View Type:
+      Video View Type: "Sposób prezentacji filmów"
+      Grid: Siatka
+      List: Lista
+    Thumbnail Preference:
+      Thumbnail Preference: "Ustawienia miniaturek"
+      Default: Domyślnie
+      Beginning: Początek
+      Middle: Środek
+      End: Koniec
+      Hidden: Nie pokazuj
+      Blur: Rozmyte
+    Extra Thumbnail Action Button:
+      Extra Thumbnail Action Button: "Dodatkowy przycisk akcji na miniaturze"
+      None: Żaden
+      Mark as Watched: "Oznacz jako obejrzany"
+      Copy YouTube Link: "Skopiuj odnośnik do YouTube"
+      Open in YouTube: Otwórz na stronie YouTube
+    Current Invidious Instance: Obecna instancja Invidious
+    "The currently set default instance is {instance}": Obecnie domyślną instancją jest {instance}
+    No default instance has been set: Nie ustawiono domyślnej instancji
+    Current instance will be randomized on startup: Obecna instancja będzie losowana przy uruchamianiu
+    Set Current Instance as Default: "Ustaw obecną instancję jako domyślną"
+    Clear Default Instance: "Wyczyść domyślną instancję"
+    View all Invidious instance information: Pokaż informacje o wszystkich instancjach Invidious
+    Region for Trending: "„Na czasie” z obszaru"
+    #! List countries
+    External Link Handling:
+      External Link Handling: "Obsługa zewnętrznych odnośników"
+      Open Link: "Otwórz odnośnik"
+      Ask Before Opening Link: "Zapytaj przed otworzeniem odnośnika"
+      No Action: "Brak akcji"
+    Notifications:
+      Off: Off
+  Context Menu Search Settings:
+    Context Menu Search Settings: "Wyszukiwanie z menu kontekstowego"
+    Description: Wybierz, które wyszukiwarki będą wyświetlane po kliknięciu zaznaczonego tekstu prawym przyciskiem myszy. Wyszukiwania otwierają się w domyślnej przeglądarce.
+    Icon Hint: Włączenie wyszukiwarki powoduje nawiązanie połączenia z jej stroną internetową w celu załadowania ikony favicon.
+    Engine Name: Nazwa wyszukiwarki
+    Search URL: Adres URL wyszukiwarki
+    URL Hint: Użyj %s, gdzie adres URL powinien zawierać zakodowany zaznaczony tekst.
+    Add Custom Engine: Dodaj niestandardową wyszukiwarkę
+    Add Engine: Dodaj wyszukiwarkę
+    Remove Engine: Usuń {engine}
+    Invalid Engine: Wprowadź nazwę i prawidłowy adres URL wyszukiwania HTTP lub HTTPS zawierający %s.
+    Engine Limit: Możesz dodać maksymalnie {count} niestandardowych wyszukiwarek.
   Theme Settings:
-    Theme Settings: 'Motyw'
-    Match Top Bar with Main Color: 'Dopasuj górną belkę do głównego koloru'
-    Base Theme:
-      Base Theme: 'Bazowy motyw'
-      Black: 'Czarny'
-      Dark: 'Ciemny'
-      Light: 'Jasny'
-      Dracula: 'Drakula'
-      System Default: Domyślny systemu
-      Catppuccin Mocha: Catppuccin Mocha
-      Hot Pink: Gorący róż
-      Pastel Pink: Pastelowy róż
-      Nordic: Nordycki
-      Solarized Light: Nasłoneczniony jasny
-      Solarized Dark: Nasłoneczniony ciemny
-      Gruvbox Dark: Gruvbox ciemny
-      Gruvbox Light: Gruvbox jasny
-      Catppuccin Frappe: Catppuccin Frappe
-      Everforest Dark Medium: Everforest Ciemny
-      Everforest Light Hard: Everforest Mocno Jasny
-      Everforest Light Low: Everforest Lekko Jasny
-      Everforest Dark Hard: Everforest Mocno Ciemny
-      Everforest Dark Low: Everforest Lekko Ciemny
-      Everforest Light Medium: Everforest Jasny
-      Catppuccin Latte: Catppuccin Latte
-      Custom: Niestandardowe
-    Main Color Theme:
-      Main Color Theme: 'Główny kolor motywu'
-      Red: 'Czerwony'
-      Pink: 'Różowy'
-      Purple: 'Fioletowy'
-      Deep Purple: 'Granatowy'
-      Indigo: 'Indygo'
-      Blue: 'Niebieski'
-      Light Blue: 'Jasnoniebieski'
-      Cyan: 'Turkusowy'
-      Teal: 'Morski'
-      Green: 'Zielony'
-      Light Green: 'Jasnozielony'
-      Lime: 'Limonkowy'
-      Yellow: 'Żółty'
-      Amber: 'Bursztynowy'
-      Orange: 'Pomarańczowy'
-      Deep Orange: 'Głęboka pomarańcza'
-      Dracula Cyan: 'Dracula Turkusowy'
-      Dracula Green: 'Dracula Zielony'
-      Dracula Orange: 'Dracula Pomarańczowy'
-      Dracula Pink: 'Dracula Różowy'
-      Dracula Purple: 'Dracula Fioletowy'
-      Dracula Red: 'Dracula Czerwony'
-      Dracula Yellow: 'Dracula Żółty'
-      Catppuccin Mocha Pink: Catppuccin Mocha Różowy
-      Catppuccin Mocha Red: Catppuccin Mocha Czerwony
-      Catppuccin Mocha Yellow: Catppuccin Mocha Żółty
-      Catppuccin Mocha Green: Catppuccin Mocha Zielony
-      Catppuccin Mocha Teal: Catppuccin Mocha Turkusowy
-      Catppuccin Mocha Lavender: Catppuccin Mocha Lawendowy
-      Catppuccin Mocha Sapphire: Catppuccin Mocha Szafirowy
-      Catppuccin Mocha Blue: Catppuccin Mocha Niebieski
-      Catppuccin Mocha Rosewater: Catppuccin Mocha Woda Różana
-      Catppuccin Mocha Flamingo: Catppuccin Mocha Flaming
-      Catppuccin Mocha Mauve: Catppuccin Mocha Mauve
-      Catppuccin Mocha Peach: Catppuccin Mocha Brzoskwiniowy
-      Catppuccin Mocha Sky: Catppuccin Mocha Kolor Nieba
-      Catppuccin Mocha Maroon: Catppuccin Mocha Kasztanowy
-      Solarized Orange: Nasłoneczniony pomarańczowy
-      Solarized Red: Nasłoneczniony czerwony
-      Solarized Magenta: Nasłoneczniony magenta
-      Solarized Violet: Nasłoneczniony fioletowy
-      Solarized Blue: Nasłoneczniony niebieski
-      Solarized Cyan: Nasłoneczniony cyjan
-      Solarized Green: Nasłoneczniony zielony
-      Solarized Yellow: Nasłoneczniony żółty
-      Gruvbox Dark Green: Gruvbox ciemnozielony
-      Gruvbox Dark Yellow: Gruvbox żółty
-      Gruvbox Dark Blue: Gruvbox niebieski
-      Gruvbox Dark Purple: Gruvbox ciemnopurpurowy
-      Gruvbox Dark Aqua: Gruvbox ciemny wodny
-      Gruvbox Dark Orange: Gruvbox ciemnopomarańczowy
-      Gruvbox Light Red: Gruvbox jasnoczerwony
-      Gruvbox Light Blue: Gruvbox jasnoniebieski
-      Gruvbox Light Purple: Gruvbox jasnopurpurowy
-      Gruvbox Light Orange: Gruvbox jasnopomarańczowy
-      Catppuccin Frappe Sapphire: Catppuccin Frappe Szafirowy
-      Catppuccin Frappe Rosewater: Catppuccin Frappe Woda Różana
-      Catppuccin Frappe Blue: Catppuccin Frappe Niebieski
-      Catppuccin Frappe Pink: Catppuccin Frappe Różowy
-      Catppuccin Frappe Red: Catppuccin Frappe Czerwony
-      Catppuccin Frappe Sky: Catppuccin Frappe Kolor nieba
-      Catppuccin Frappe Teal: Catppuccin Frappe Turkusowy
-      Catppuccin Frappe Flamingo: Catppuccin Frappe Flaming
-      Catppuccin Frappe Mauve: Catppuccin Frappe Mauve
-      Catppuccin Frappe Maroon: Catppuccin Frappe Kasztanowy
-      Catppuccin Frappe Peach: Catppuccin Frappe Brzoskwiniowy
-      Catppuccin Frappe Yellow: Catppuccin Frappe Żółty
-      Catppuccin Frappe Green: Catppuccin Frappe Zielony
-      Catppuccin Frappe Lavender: Catppuccin Frappe Lawendowy
-      Everforest Dark Red: Everforest Ciemny Czerwony
-      Everforest Dark Orange: Everforest Ciemny Pomarańczowy
-      Everforest Dark Yellow: Everforest Ciemny Żółty
-      Everforest Dark Green: Everforest Ciemny Zielony
-      Everforest Dark Purple: Everforest Ciemny Fiolet
-      Everforest Light Red: Everforest Jasny Czerwony
-      Everforest Light Orange: Everforest Jasny Pomarańczowy
-      Everforest Light Yellow: Everforest Jasny Żółty
-      Everforest Light Green: Everforest Jasny Zielony
-      Everforest Light Aqua: Everforest Jasny Aqua
-      Everforest Light Blue: Everforest Jasny Niebieski
-      Everforest Dark Aqua: Everforest Ciemny Aqua
-      Everforest Light Purple: Everforest Jasny Fioletowy
-      Everforest Dark Blue: Everforest Ciemny Niebieski
-      Catppuccin Latte Mauve: Catppuccin Latte Mauve
-      Catppuccin Latte Red: Catppuccin Latte Czerwony
-    Secondary Color Theme: 'Drugi kolor motywu'
-        #* Main Color Theme
-    UI Scale: Skala UI
-    Expand Side Bar by Default: Domyślnie rozwiń pasek boczny
-    Disable Smooth Scrolling: Wyłącz płynne przewijanie
-    Hide Side Bar Labels: Schowaj etykiety paska bocznego
-    Hide OpenTubeX Header Logo: Schowaj logo OpenTubeX z paska górnego
-    Hide Side Bar on Watch Pages: Ukryj pasek boczny na stronie odtwarzacza
-    Thumbnail Size: Rozmiar miniatury
-    UI Roundness: Zaokrąglenie elementów UI
-    Always Show Scrollbars: Zawsze pokazuj paski przewijania
-    Animation Speed: Szybkość animacji
-    Show Tab Icons: Pokaż ikony kart
-    Use Fixed Tab Width: Użyj stałej szerokości kart w trybie poziomym
-    Tab Width: Szerokość karty
-    Show Toast Timeout Indicator: Pokaż wskaźnik czasu powiadomień
+    Theme Settings: Motyw
+    Expand Side Bar by Default: "Domyślnie rozwiń pasek boczny"
+    Move Downloads to App Header: "Przenieś „pobrane” do nagłówka aplikacji"
+    Move Settings to App Header: "Przenieś „ustawienia” do nagłówka aplikacji"
+    Hide Side Bar on Watch Pages: "Ukryj pasek boczny na stronie odtwarzacza"
+    Disable Smooth Scrolling: "Wyłącz płynne przewijanie"
+    UI Scale: "Skala UI"
+    UI Roundness: "Zaokrąglenie elementów UI"
+    Scrollbar Width: "Szerokość paska przewijania"
+    Animation Speed: "Szybkość animacji"
+    Thumbnail Size: "Rozmiar miniatury"
+    Show Tab Icons: "Pokaż ikony kart"
+    Load Missing Tab Icons: "Załaduj brakujące ikony kart"
+    Loading Missing Tab Icons: "Ładowanie brakujących ikon kart…"
+    No Missing Tab Icons: Wszystkie obsługiwane ikony kart są już załadowane
+    Loaded Tab Icons: 'Załadowano brakującą ikonę karty: {count} | Załadowano brakujące ikony kart: {count}'
+    Loaded Tab Icons With Failures: Załadowano {loaded} ikony kart; {failed} nie udało się załadować | Załadowano {loaded} ikon kart; {failed} nie udało się załadować
+    Show Tab Previews: "Pokazuj podglądy kart"
+    Tab Width: "Szerokość karty"
+    Tab Layout:
+      Tab Layout: "Układ kart"
+      Horizontal Top: Poziomy na górze
+      Horizontal Bottom: Poziomy na dole
+      Vertical Left: Pionowy po lewej
+      Vertical Right: Pionowy po prawej
+    Show Toast Timeout Indicator: "Pokaż wskaźnik czasu powiadomień"
+    Use Grid Player Menu: "Użyj menu odtwarzacza w układzie siatki"
     Show Progress as Notification: Pokaż postęp jako powiadomienie
     Operation in Progress: Operacja w toku
     Toast Position:
-      Toast Position: Pozycja powiadomienia
+      Toast Position: "Pozycja powiadomienia"
       Bottom Left: Dolny lewy
       Bottom Center: Dolny środek
       Bottom Right: Dolny prawy
@@ -470,13 +523,40 @@ Settings:
       Top Center: Górny środek
       Top Right: Górny prawy
     Icon Pack:
-      Icon Pack: Pakiet ikon
+      Icon Pack: "Pakiet ikon"
       Material Symbols: Material Symbols
       Remix Icon: Remix Icon
     Font:
       App Font: Czcionka aplikacji
       System Default: Domyślna systemowa
       Unable to Load: Nie można załadować zainstalowanych czcionek systemowych
+    Always Show Scrollbars: "Zawsze pokazuj paski przewijania"
+    Hide Side Bar Labels: "Schowaj etykiety paska bocznego"
+    Hide OpenTubeX Header Logo: "Schowaj logo OpenTubeX z paska górnego"
+    Base Theme:
+      Base Theme: Bazowy motyw
+      Black: Czarny
+      Custom: Niestandardowe
+      Dark: Ciemny
+      System Default: Domyślny systemu
+      Light: Jasny
+      Dracula: Drakula
+      Catppuccin Frappe: Catppuccin Frappe
+      Catppuccin Latte: Catppuccin Latte
+      Catppuccin Mocha: Catppuccin Mocha
+      Pastel Pink: Pastelowy róż
+      Hot Pink: Gorący róż
+      Nordic: Nordycki
+      Gruvbox Dark: Gruvbox ciemny
+      Gruvbox Light: Gruvbox jasny
+      Solarized Dark: Nasłoneczniony ciemny
+      Solarized Light: Nasłoneczniony jasny
+      Everforest Dark Hard: Everforest Mocno Ciemny
+      Everforest Dark Medium: Everforest Ciemny
+      Everforest Dark Low: Everforest Lekko Ciemny
+      Everforest Light Hard: Everforest Mocno Jasny
+      Everforest Light Medium: Everforest Jasny
+      Everforest Light Low: Everforest Lekko Jasny
     Light Theme: Jasny motyw
     Dark Theme: Ciemny motyw
     Custom Theme:
@@ -484,7 +564,6 @@ Settings:
       Edit Custom Theme: Edytuj niestandardowy motyw
       Custom Theme Creator: Kreator niestandardowych motywów
       Theme Name: Nazwa motywu
-      Is Dark Theme: Ciemny motyw
       Based On: Na podstawie
       Import Theme: Importuj motyw
       Export Theme: Eksportuj motyw
@@ -510,445 +589,274 @@ Settings:
         Borders and dividers: Granice i podziały
         Subtle surfaces and indicators: Subtelne powierzchnie i wskaźniki
         Title text: Tekst tytułowy
-        Logo icon: Ikona logo
-        Logo text: Tekst logo
         Selected text background: Tło zaznaczonego tekstu
         Selected text: Zaznaczony tekst
+        Logo icon: Ikona logo
+        Logo text: Tekst logo
         Text and icons on destructive actions: Tekst i ikony dotyczące działań destrukcyjnych
-    Move Downloads to App Header: Przenieś „pobrane” do nagłówka aplikacji
-    Move Settings to App Header: Przenieś „ustawienia” do nagłówka aplikacji
-    Scrollbar Width: Szerokość paska przewijania
-    Load Missing Tab Icons: Załaduj brakujące ikony kart
-    Loading Missing Tab Icons: Ładowanie brakujących ikon kart…
-    No Missing Tab Icons: Wszystkie obsługiwane ikony kart są już załadowane
-    Loaded Tab Icons: 'Załadowano brakującą ikonę karty: {count} | Załadowano brakujące ikony kart: {count}'
-    Loaded Tab Icons With Failures: Załadowano {loaded} ikony kart; {failed} nie udało się załadować | Załadowano {loaded} ikon kart; {failed} nie udało się załadować
-    Show Tab Previews: Pokazuj podglądy kart
-    Tab Layout:
-      Tab Layout: Układ kart
-      Horizontal Top: Poziomy na górze
-      Horizontal Bottom: Poziomy na dole
-      Vertical Left: Pionowy po lewej
-      Vertical Right: Pionowy po prawej
-    Use Grid Player Menu: Użyj menu odtwarzacza w układzie siatki
+    Main Color Theme:
+      Main Color Theme: Główny kolor motywu
+      Red: Czerwony
+      Pink: Różowy
+      Purple: Fioletowy
+      Deep Purple: Granatowy
+      Indigo: Indygo
+      Blue: Niebieski
+      Light Blue: Jasnoniebieski
+      Cyan: Turkusowy
+      Teal: Morski
+      Green: Zielony
+      Light Green: Jasnozielony
+      Lime: Limonkowy
+      Yellow: Żółty
+      Amber: Bursztynowy
+      Orange: Pomarańczowy
+      Deep Orange: Głęboka pomarańcza
+      Dracula Cyan: Dracula Turkusowy
+      Dracula Green: Dracula Zielony
+      Dracula Orange: Dracula Pomarańczowy
+      Dracula Pink: Dracula Różowy
+      Dracula Purple: Dracula Fioletowy
+      Dracula Red: Dracula Czerwony
+      Dracula Yellow: Dracula Żółty
+      Catppuccin Frappe Rosewater: Catppuccin Frappe Woda Różana
+      Catppuccin Frappe Flamingo: Catppuccin Frappe Flaming
+      Catppuccin Frappe Pink: Catppuccin Frappe Różowy
+      Catppuccin Frappe Mauve: Catppuccin Frappe Mauve
+      Catppuccin Frappe Red: Catppuccin Frappe Czerwony
+      Catppuccin Frappe Maroon: Catppuccin Frappe Kasztanowy
+      Catppuccin Frappe Peach: Catppuccin Frappe Brzoskwiniowy
+      Catppuccin Frappe Yellow: Catppuccin Frappe Żółty
+      Catppuccin Frappe Green: Catppuccin Frappe Zielony
+      Catppuccin Frappe Teal: Catppuccin Frappe Turkusowy
+      Catppuccin Frappe Sky: Catppuccin Frappe Kolor nieba
+      Catppuccin Frappe Sapphire: Catppuccin Frappe Szafirowy
+      Catppuccin Frappe Blue: Catppuccin Frappe Niebieski
+      Catppuccin Frappe Lavender: Catppuccin Frappe Lawendowy
+      Catppuccin Latte Mauve: Catppuccin Latte Mauve
+      Catppuccin Latte Red: Catppuccin Latte Czerwony
+      Catppuccin Mocha Rosewater: Catppuccin Mocha Woda Różana
+      Catppuccin Mocha Flamingo: Catppuccin Mocha Flaming
+      Catppuccin Mocha Pink: Catppuccin Mocha Różowy
+      Catppuccin Mocha Mauve: Catppuccin Mocha Mauve
+      Catppuccin Mocha Red: Catppuccin Mocha Czerwony
+      Catppuccin Mocha Maroon: Catppuccin Mocha Kasztanowy
+      Catppuccin Mocha Peach: Catppuccin Mocha Brzoskwiniowy
+      Catppuccin Mocha Yellow: Catppuccin Mocha Żółty
+      Catppuccin Mocha Green: Catppuccin Mocha Zielony
+      Catppuccin Mocha Teal: Catppuccin Mocha Turkusowy
+      Catppuccin Mocha Sky: Catppuccin Mocha Kolor Nieba
+      Catppuccin Mocha Sapphire: Catppuccin Mocha Szafirowy
+      Catppuccin Mocha Blue: Catppuccin Mocha Niebieski
+      Catppuccin Mocha Lavender: Catppuccin Mocha Lawendowy
+      Gruvbox Dark Green: Gruvbox ciemnozielony
+      Gruvbox Dark Yellow: Gruvbox żółty
+      Gruvbox Dark Blue: Gruvbox niebieski
+      Gruvbox Dark Purple: Gruvbox ciemnopurpurowy
+      Gruvbox Dark Aqua: Gruvbox ciemny wodny
+      Gruvbox Dark Orange: Gruvbox ciemnopomarańczowy
+      Gruvbox Light Red: Gruvbox jasnoczerwony
+      Gruvbox Light Blue: Gruvbox jasnoniebieski
+      Gruvbox Light Purple: Gruvbox jasnopurpurowy
+      Gruvbox Light Orange: Gruvbox jasnopomarańczowy
+      Solarized Yellow: Nasłoneczniony żółty
+      Solarized Orange: Nasłoneczniony pomarańczowy
+      Solarized Red: Nasłoneczniony czerwony
+      Solarized Magenta: Nasłoneczniony magenta
+      Solarized Violet: Nasłoneczniony fioletowy
+      Solarized Blue: Nasłoneczniony niebieski
+      Solarized Cyan: Nasłoneczniony cyjan
+      Solarized Green: Nasłoneczniony zielony
+      Everforest Dark Red: Everforest Ciemny Czerwony
+      Everforest Dark Orange: Everforest Ciemny Pomarańczowy
+      Everforest Dark Yellow: Everforest Ciemny Żółty
+      Everforest Dark Green: Everforest Ciemny Zielony
+      Everforest Dark Aqua: Everforest Ciemny Aqua
+      Everforest Dark Blue: Everforest Ciemny Niebieski
+      Everforest Dark Purple: Everforest Ciemny Fiolet
+      Everforest Light Red: Everforest Jasny Czerwony
+      Everforest Light Orange: Everforest Jasny Pomarańczowy
+      Everforest Light Yellow: Everforest Jasny Żółty
+      Everforest Light Green: Everforest Jasny Zielony
+      Everforest Light Aqua: Everforest Jasny Aqua
+      Everforest Light Blue: Everforest Jasny Niebieski
+      Everforest Light Purple: Everforest Jasny Fioletowy
+    Secondary Color Theme: Drugi kolor motywu
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'Odtwarzacz'
-    Play Next Video: 'Automatycznie otwórz polecane wideo'
-    Turn on Subtitles by Default: 'Domyślnie odtwarzaj z napisami'
-    Autoplay Videos: 'Autoodtwarzanie filmów'
-    Proxy Videos Through Invidious: 'Odtwarzaj filmy przez proxy Invidious'
-    Autoplay Playlists: 'Autoodtwarzanie playlist'
-    Enable Theatre Mode by Default: 'Domyślnie włącz tryb kinowy'
-    Default Volume: 'Domyślna głośność'
-    Default Playback Rate: 'Domyślna prędkość odtwarzania'
-    Default Media Format:
-      Dash Formats: 'Formaty DASH'
-      Legacy Formats: 'Stare formaty'
-      Audio Formats: 'Formaty audio'
-      Default Media Format: Domyślny format filmów
-    Default Quality:
-      Default Quality: 'Domyślna jakość'
-      Auto: 'Auto'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4k'
-      8k: '8k'
-    Next Video Interval: Czas do następnego autoodtwarzania
-    Scroll Volume Over Video Player: Kontroluj głośność kółkiem myszy na obszarze odtwarzacza
-    Display Play Button In Video Player: Pokaż przycisk odtwarzania na odtwarzaczu
-    Fast-Forward / Rewind Interval: Interwał przewijania
-    Scroll Playback Rate Over Video Player: Kontroluj prędkość odtwarzania kółkiem myszy na obszarze odtwarzacza
-    Max Video Playback Rate: Maksymalna prędkość odtwarzania
-    Video Playback Rate Interval: Przeskoki w prędkości odtwarzania
-    Screenshot:
-      Format Label: Format zrzutu
-      Quality Label: Jakość zrzutu
-      Modes:
-        Ask Path: Pytaj o folder zapisu
-        Save To Folder: Zapisz w folderze
-        Clipboard: Skopiuj do schowka
-      Folder Label: Folder ze zrzutami
-      Folder Button: Wybierz folder
-      File Name Label: Wzorzec nazwy pliku
-      File Name Tooltip: 'Możesz użyć następujących zmiennych: %Y Rok 4 cyfry. %M Miesiąc 2 cyfry. %D Dzień 2 cyfry. %H Godzina 2 cyfry. %N Minuta 2 cyfry. %S Sekunda 2 cyfry. %T Milisekunda 3 cyfry. %s Sekunda filmu. %t Milisekunda filmu 3 cyfry. %i ID filmu.'
-      Error:
-        Forbidden Characters: Niedozwolone znaki
-        Empty File Name: Pusta nazwa pliku
-      Enable: Włącz zrzuty ekranu
-      Mode: Tryb - zrzut ekranu
-    Enter Fullscreen on Display Rotate: Przełącz na pełny ekran przy obrocie wyświetlacza
-    Skip by Scrolling Over Video Player: Przewijaj film kółkiem myszy na obszarze odtwarzacza
-    Autoplay Interruption Timer: Czas do przerwania autoodtwarzania
-    Default Viewing Mode:
-      Theater: Tryb kina
-      Picture in Picture: Obraz w obrazie
-      External Player: Zewnętrzny odtwarzacz ({externalPlayerName})
-      Default Viewing Mode: Domyślny tryb odtwarzania
-      Full Screen: Pełny ekran
-      Full Window (Always On): Pełne okno (zawsze włączone)
-      Full Screen (Always On): Pełny ekran (zawsze włączony)
-      Tooltip: Większość domyślnych trybów oglądania jest stosowana tylko na początku każdej sesji oglądania. Zmiany wprowadzone w trakcie sesji są zachowywane do jej zakończenia. Tryby oglądania „zawsze włączony” są stosowane za każdym razem, gdy przełączasz się na nowy film, niezależnie od zmian trybu oglądania dokonanych podczas oglądania poprzedniego filmu.
-    Auto Picture in Picture on Tab Change: Automatycznie włączaj obraz w obrazie podczas przełączania kart
-    Multiply Seek Interval by Playback Rate: Dostosuj interwał przewijania do prędkości odtwarzania
-    Show Playback Rate Adjusted Timestamp: Pokaż znacznik czasu dostosowany do prędkości odtwarzania
-    Remember Volume: Zapamiętaj głośność odtwarzania
-    Remember Playback Speed Per Channel: Pamiętaj prędkość odtwarzania na każdym kanale
-    Auto Update Channel Playback Speed: Zapamiętuj automatycznie przy każdej zmianie
-    Use Quick Playback Speed Bar: Wyświetl podręczny pasek wyboru prędkości odtwarzania
-    Manage Channel Playback Speeds: Zarządzaj zapisanymi prędkościami odtwarzania
-    Channel Playback Speed Manager: Menedżer zarządzania prędkościami odtwarzania
-    No Saved Playback Speeds: Brak zapisanych prędkości odtwarzania
-    Remember Video Quality Per Channel: Zapamiętuj rozdzielczość obrazu na każdym kanale
-    Auto Update Channel Video Quality: Zapamiętuj automatycznie przy każdej zmianie
-    Manage Channel Video Qualities: Zarządzaj zapisanymi ustawieniami rozdzielczości wideo
-    Channel Video Quality Manager: Menedżer zarządzania zapisanymi rozdzielczościami wideo
-    No Saved Video Qualities: Brak zapisanych ustawień rozdzielczości
-    Playback Speed: Prędkość odtwarzania
-    Scroll Mini Player:
-      When Scrolling Down: Utrzymuj mini odtwarzacz na widoku podczas przewijania w dół
-    Customize Quick Playback Speed Bar: Dostosuj pasek wyboru prędkości odtwarzania
-    Quick Playback Speed Bar Manager: Pasek wyboru prędkości odtwarzania
-    Add Playback Speed: Dodaj prędkość odtwarzania
-    Reset Quick Playback Speed Bar: Przywróć ustawienia domyślne
-    Playback Speed Name: Nazwa
-    Edit Playback Speed Name: Edytuj nazwę prędkości odtwarzania
-    Use Automatic Playback Speed Name: Użyj automatycznej nazwy prędkości odtwarzania
-    Reorder Playback Speed: Przeciągnij, aby zmienić prędkość odtwarzania
+    Player Settings: Odtwarzacz
+    Play Next Video: "Automatycznie otwórz polecane wideo"
+    Autoplay Playlists: "Autoodtwarzanie playlist"
+    Autoplay Videos: "Autoodtwarzanie filmów"
+    Automatically Open Chapters: "Automatycznie otwieraj rozdziały"
+    Turn on Subtitles by Default: "Domyślnie odtwarzaj z napisami"
     Caption Appearance:
-      Caption Appearance: Wygląd napisów
+      Caption Appearance: "Wygląd napisów"
       Captions: Napisy
-      Preferred Language: Preferowany język napisów
-      Application Language: Język aplikacji
-      Auto-select Translated Captions: Automatycznie wybieraj przetłumaczone napisy
-      Text Color: Kolor tekstu
-      Background Color: Kolor tła
-      Background Opacity: Przezroczystość tła
-      Font Size: Rozmiar czcionki
-      Vertical Position: Pozycja pionowa
-      Edge Color: Kolor krawędzi
+      Preferred Language: "Preferowany język napisów"
+      Application Language: "Język aplikacji"
+      Auto-select Translated Captions: "Automatycznie wybieraj przetłumaczone napisy"
+      Text Color: "Kolor tekstu"
+      Background Color: "Kolor tła"
+      Background Opacity: "Przezroczystość tła"
+      Font Size: "Rozmiar czcionki"
       Anchor:
         Anchor: Położenie
-        Top Left: Górny lewy
-        Top Center: Górny środek
-        Top Right: Górny prawy
-        Bottom Left: Dolny lewy
-        Bottom Center: Dolny środek
-        Bottom Right: Dolny prawy
+        Top Left: "Górny lewy"
+        Top Center: "Górny środek"
+        Top Right: "Górny prawy"
+        Bottom Left: "Dolny lewy"
+        Bottom Center: "Dolny środek"
+        Bottom Right: "Dolny prawy"
       Edge Style:
-        Edge Style: Styl krawędzi
+        Edge Style: "Styl krawędzi"
         None: Żaden
         Outline: Kontur
-        Drop Shadow: Rzucający cień
-      Reset: Zresetuj wygląd napisów
+        Drop Shadow: "Rzucający cień"
+      Reset: "Zresetuj wygląd napisów"
+    Proxy Videos Through Invidious: "Odtwarzaj filmy przez proxy Invidious"
+    Default Viewing Mode:
+      Theater: Tryb kina
+      Default Viewing Mode: "Domyślny tryb odtwarzania"
+      Full Screen: "Pełny ekran"
+      Picture in Picture: Obraz w obrazie
+      External Player: "Zewnętrzny odtwarzacz ({externalPlayerName})"
+      Full Window (Always On): "Pełne okno (zawsze włączone)"
+      Full Screen (Always On): "Pełny ekran (zawsze włączony)"
+      Tooltip: Większość domyślnych trybów oglądania jest stosowana tylko na początku każdej sesji oglądania. Zmiany wprowadzone w trakcie sesji są zachowywane do jej zakończenia. Tryby oglądania „zawsze włączony” są stosowane za każdym razem, gdy przełączasz się na nowy film, niezależnie od zmian trybu oglądania dokonanych podczas oglądania poprzedniego filmu.
     Auto Picture in Picture:
       Auto Picture in Picture: Automatycznie przejdź w tryb „obraz w obrazie”
       On Tab Change: Podczas przełączania kart
       On Window Minimize: Podczas minimalizowania okna
       On Window Hide: Gdy okno traci skupienie lub jest przełączane
       Wayland Minimize Unsupported: Wayland nie zgłasza aplikacjom minimalizacji okna, więc ten wyzwalacz jest niedostępny. Zamiast tego użyj opcji „Gdy okno traci skupienie lub jest przełączane”, która obejmuje również minimalizowanie.
-    Skip Silence: Pomijanie ciszy
-    Show Skip Silence Toggle: Pokaż przełącznik pomijania ciszy
-    Hold to Double Playback Speed: Przytrzymaj, aby podwoić prędkość odtwarzania
-    Automatically Open Chapters: Automatycznie otwieraj rozdziały
+    Scroll Volume Over Video Player: "Kontroluj głośność kółkiem myszy na obszarze odtwarzacza"
+    Scroll Playback Rate Over Video Player: "Kontroluj prędkość odtwarzania kółkiem myszy na obszarze odtwarzacza"
+    Skip by Scrolling Over Video Player: "Przewijaj film kółkiem myszy na obszarze odtwarzacza"
+    Multiply Seek Interval by Playback Rate: "Dostosuj interwał przewijania do prędkości odtwarzania"
+    Display Play Button In Video Player: "Pokaż przycisk odtwarzania na odtwarzaczu"
+    Enter Fullscreen on Display Rotate: Przełącz na pełny ekran przy obrocie wyświetlacza
+    Show Playback Rate Adjusted Timestamp: "Pokaż znacznik czasu dostosowany do prędkości odtwarzania"
     Use YouTube-style Shorts: Użyj stylu Filmów Short z YouTube
     Loop Shorts: Zapętlaj filmy short
-    Enable Video Zoom: Włącz powiększanie wideo
+    Next Video Interval: "Czas do następnego autoodtwarzania"
+    Autoplay Interruption Timer: "Czas do przerwania autoodtwarzania"
+    Fast-Forward / Rewind Interval: "Interwał przewijania"
+    Default Volume: "Domyślna głośność"
+    Remember Volume: "Zapamiętaj głośność odtwarzania"
+    Skip Silence: "Pomijanie ciszy"
+    Enable Video Zoom: "Włącz powiększanie wideo"
     Voice-over Translation:
       Title: Tłumaczenie głosowe
       Enable: Włącz tłumaczenie głosowe
       Prepare in Background: Rozpocznij przygotowywanie tłumaczeń głosowych w tle
       Background Preparation Tooltip: Wysyła identyfikator, czas trwania i wybrany język bieżącego filmu do usługi tłumaczeniowej natychmiast po załadowaniu obsługiwanego filmu.
       Language: Język tłumaczenia głosowego
-      Supported Source Languages: 'Obsługiwane języki źródłowe: rosyjski, angielski, chiński, koreański, litewski, łotewski, arabski, francuski, włoski, hiszpański, niemiecki i japoński.'
+      Supported Source Languages: "Obsługiwane języki źródłowe: rosyjski, angielski, chiński, koreański, litewski, łotewski, arabski, francuski, włoski, hiszpański, niemiecki i japoński."
       Voice Volume: Głośność przetłumaczonego głosu
       Original Volume: Głośność oryginalnego dźwięku
       Russian: rosyjski
       English: angielski
       Kazakh: kazachski
-    Parallel Segment Loading: Równoległe ładowanie segmentów
-  Subscription Settings:
-    Subscription Settings: 'Subskrypcje'
-    Fetch Feeds from RSS: Pobierz subskrypcje z RSS
-    Confirm Before Unsubscribing: Uniknij przypadkowego usunięcia subskrypcji
-
-    To: Do
-    'Limit the number of videos displayed for each channel': Ogranicz liczbę filmów wyświetlanych dla każdego z kanałów
-    Auto Refresh Interval: Interwał odświeżania
-    Videos Auto Refresh Interval: Interwał odświeżania filmów
-    Shorts Auto Refresh Interval: Interwał odświeżania filmów short
-    Live Auto Refresh Interval: Interwał odświeżania transmisji na żywo
-    Fetch Feed on Startup: Pobierz subskrypcje przy uruchomieniu
-    Show New Content Feed: Pokaż zakładkę z nowymi subskrypcjami
-    Show New Content Indicators: Pokaż wskaźniki nowych treści
-    Posts Auto Refresh Interval: Interwał odświeżania wpisów
-  Privacy Settings:
-    Watch history has been cleared: Historia oglądania została wyczyszczona
-    Are you sure you want to remove your entire watch history?: Jesteś pewny/a, że chcesz usunąć całą historię oglądania?
-    Remove Watch History: Usuń historię oglądania
-    Search cache has been cleared: Plik pamięci podręcznej wyszukiwań został wyczyszczony
-    Are you sure you want to clear out your search cache?: Jesteś pewny/a, że chcesz wyczyścić plik pamięci podręcznej wyszukiwań?
-    Clear Search Cache: Wyczyść plik pamięci podręcznej wyszukiwań
-    Save Watched Progress: Zapisuj postęp odtwarzania
-    Remember History: Pamiętaj historię
-    Privacy Settings: Prywatność
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Czy jesteś pewny/a, że chcesz usunąć wszystkie subskrypcje i profile? Nie będzie można tego cofnąć.
-    Remove All Subscriptions / Profiles: Usuń wszystkie subskrypcje / profile
-    Save Watched Videos With Last Viewed Playlist: Zapisuj do historii film wraz z ostatnią odtwarzaną playlistą, która go zawierała
-    All playlists have been removed: Wszystkie playlisty zostały usunięte
-    Remove All Playlists: Usuń wszystkie playlisty
-    Are you sure you want to remove all your playlists?: Czy na pewno usunąć wszystkie Twoje playlisty?
-    Are you sure you want to clear out your search history and cache?: Na pewno usunąć historię wyszukiwania i pamięć podręczną?
-    Remember Search History: Pamiętaj historię wyszukiwania
-    Clear Search History and Cache: Wyczyść historię wyszukiwania i pamięć podręczną
-    Search history and cache have been cleared: Historia wyszukiwania i pamięć podręczna została wyczyszczona
-    Watched Progress Saving Mode:
+    Default Playback Rate: "Domyślna prędkość odtwarzania"
+    Use Quick Playback Speed Bar: "Wyświetl podręczny pasek wyboru prędkości odtwarzania"
+    Customize Quick Playback Speed Bar: "Dostosuj pasek wyboru prędkości odtwarzania"
+    Quick Playback Speed Bar Manager: "Pasek wyboru prędkości odtwarzania"
+    Add Playback Speed: "Dodaj prędkość odtwarzania"
+    Reset Quick Playback Speed Bar: "Przywróć ustawienia domyślne"
+    Playback Speed Name: Nazwa
+    Edit Playback Speed Name: Edytuj nazwę prędkości odtwarzania
+    Use Automatic Playback Speed Name: Użyj automatycznej nazwy prędkości odtwarzania
+    Reorder Playback Speed: Przeciągnij, aby zmienić prędkość odtwarzania
+    Playback Speed: "Prędkość odtwarzania"
+    Max Video Playback Rate: "Maksymalna prędkość odtwarzania"
+    Parallel Segment Loading: "Równoległe ładowanie segmentów"
+    Video Playback Rate Interval: "Przeskoki w prędkości odtwarzania"
+    Default Media Format:
+      Default Media Format: "Domyślny format filmów"
+      Dash Formats: "Formaty DASH"
+      Legacy Formats: "Stare formaty"
+      Audio Formats: "Formaty audio"
+    Default Quality:
+      Default Quality: "Domyślna jakość"
+      Auto: Auto
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4k
+      8k: 8k
+    Screenshot:
+      Enable: "Włącz zrzuty ekranu"
+      Mode: "Tryb - zrzut ekranu"
       Modes:
-        Semi-auto: Półautomatyczny
-        Never: Nie zapisuj
-        Auto: Automatyczny
-      Tooltip: Automatyczny – zapisuje przy każdym zamknięciu strony odtwarzania, po zakończeniu odtwarzania oraz gdy wystąpi błąd (np. ograniczenie przesyłu, wygaśnięcie sesji odtwarzania). Półautomatyczny – podobny do automatycznego, ale bez zapisu przy zamknięciu strony oraz z możliwością ręcznego zapisu postępu przyciskiem „Zapisz postęp odtwarzania”, umieszczonym pod odtwarzaczem.
-    Automatic History Retention: Przechowywanie historii (dni)
-    Automatic History Retention Placeholder: Pozostaw puste, aby zachować na zawsze
-    Automatic History Retention Tooltip: Pozostaw puste, aby historia została zachowana na zawsze. Wpisanie liczby usuwa starsze wpisy teraz i automatycznie, gdy aplikacja jest otwierana.
-    History Retention Saved: Tryb zachowywania historii został zapisany
-    Invalid History Retention Days: Wprowadź liczbę całkowitą dni większą od zera
-    Enable Watch Statistics: Włącz statystyki oglądania
-    Week Starts On: Tydzień zaczyna się w
-    Watched Percentage Threshold: Próg oznaczenia jako „obejrzany” (%)
-    Watched Percentage Threshold Tooltip: Filmy są oznaczane jako obejrzane po osiągnięciu wybranego procentu i gdy pozostały nie więcej niż 2 minuty. Przy wartości 0% są one oznaczane w momencie rozpoczęcia odtwarzania. Przy wartości 100% są one oznaczane po zakończeniu odtwarzania.
-  Data Settings:
-    How do I import my subscriptions?: Jak mogę zaimportować swoje subskrypcje?
-    Unknown data key: Nieznany klucz danych
-    Unable to write file: Nie można zapisać pliku
-    Unable to read file: Nie można odczytać pliku
-    All watched history has been successfully exported: Cała historia oglądania została pomyślnie wyeksportowana
-    All watched history has been successfully imported: Cała historia oglądania została pomyślnie zaimportowana
-    History object has insufficient data, skipping item: Obiekt historii ma niewystarczającą ilość danych, pomijam element
-    Subscriptions have been successfully exported: Subskrypcje zostały z powodzeniem wyeksportowane
-    Invalid history file: Nieprawidłowy plik historii
-    Invalid subscriptions file: Nieprawidłowy plik subskrypcji
-    All subscriptions have been successfully imported: Wszystkie subskrypcje zostały z powodzeniem zaimportowane
-    All subscriptions and profiles have been successfully imported: Wszystkie subskrypcje i profile zostały z powodzeniem zaimportowane
-    Profile object has insufficient data, skipping item: Obiekt profilu ma niewystarczającą ilość danych, pomijam element
-    Export History: Wyeksportuj historię
-    Import History: Zaimportuj historię
-    Export OpenTubeX: Eksport do OpenTubeX
-    Export YouTube: Eksport do YouTube
-    Export NewPipe: Eksport do NewPipe
-    Export Subscriptions: Wyeksportuj subskrypcje
-    Import Subscriptions: Zaimportuj subskrypcje
-    Select Export Type: Wybierz typ eksportu
-    Data Settings: Dane
-    Manage Subscriptions: Zarządzaj subskrypcjami
-    Export Playlists: Wyeksportuj playlisty
-    All playlists has been successfully exported: Wszystkie playlisty pomyślnie wyeksportowano
-    Playlist insufficient data: Niewystarczająca ilość danych dla playlisty „{playlist}”, pomijam element
-    Import Playlists: Zaimportuj playlisty
-    History File: Plik historii
-    Playlist File: Plik playlist
-    Subscription File: Plik subskrypcji
-    Export Playlists For Older OpenTubeX Versions:
-      Tooltip: "Opcja ta wyeksportuje filmy ze wszystkich playlist, jako jedną playlistę o nazwie „Ulubione”.\nOto jak wyeksportować i zaimportować filmy z playlist do starszych wersji OpenTubeX:\n1. Wyeksportuj swoje playlisty z tą opcją włączoną.\n 2. Usuń wszystkie swoje istniejące playlisty przy użyciu opcji „Usuń wszystkie playlisty” z ustawień prywatności.\n3. Uruchom starszą wersję OpenTubeX, następnie zaimportuj wyeksportowane playlisty."
-      Label: Wyeksportuj playlisty dla starszych wersji OpenTubeX
-    Search history file: Plik historii wyszukiwania
-    Search history: Historia wyszukiwania
-    Import search history: Zaimportuj historię wyszukiwania
-    Export search history: Wyeksportuj historię wyszukiwania
-    All search history has been successfully imported: Cała historia wyszukiwania została pomyślnie zaimportowana
-    All search history has been successfully exported: Cała historia wyszukiwania została pomyślnie wyeksportowana
-    Import subscriptions formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), LibreTube backup lub FreeTube export (.json)'
-    Import history formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json)'
-    Import playlists formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db)'
-    Import search history formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json)'
-    Settings File: Plik ustawień
-    Import Settings: Zaimportuj ustawienia
-    Export Settings: Wyeksportuj ustawienia
-    Settings Tooltip: Ustawień specyficznych dla systemu operacyjnego/użytkownika lub eksperymentalnych nie można eksportować ani importować (np. proxy, odtwarzacz zewnętrzny, folder zrzutów ekranu...)
-    All settings have been successfully imported: Wszystkie ustawienia zostały pomyślnie zaimportowane
-    All settings have been successfully exported: Wszystkie ustawienia zostały pomyślnie wyeksportowane
-    Unknown setting key: 'Nieznany klucz ustawień: {key}'
-    Non-transferable setting key: 'Nieprzenoszalny klucz ustawień: {key}'
-    Setting object has insufficient data, skipping item: Obiekt ustawień ma niewystarczające dane, pominięto element
-  Distraction Free Settings:
-    Distraction Free Settings: Skupienie uwagi
-    Hide Live Chat: Schowaj czat na żywo
-    Hide Popular Videos: Schowaj filmy „Popularne”
-    Hide Trending Videos: Schowaj filmy „Na czasie”
-    Hide Recommended Videos: Schowaj polecane filmy
-    Hide Comment Likes: Schowaj polubienia komentarzy
-    Hide Channel Subscribers: Schowaj subskrybentów kanału
-    Hide Video Likes And Dislikes: Schowaj łapki w górę i w dół
-    Hide Video Views: Schowaj wyświetlenia filmów
-    Hide Active Subscriptions: Schowaj aktywne subskrypcje
-    Hide Playlists: Schowaj playlisty
-    Hide Video Description: Schowaj opis filmu
-    Hide Comments: Schowaj komentarze
-    Hide Sharing Actions: Schowaj opcje udostępniania
-    Hide Videos on Watch: 'Ukrywaj filmy po obejrzeniu'
-    Hide Live Streams: Schowaj transmisje na żywo
-    Hide Chapters: Schowaj rozdziały
-    Hide Upcoming Premieres: Schowaj nadchodzące premiery
-    Hide Channels: Schowaj filmy z kanałów
-    Hide Channels Placeholder: ID kanału
-    Display Titles Without Excessive Capitalisation: Wyświetlaj tytuły nie nadużywając wielkich liter i interpunkcji
-    Hide Channel Shorts: Schowaj kartę kanału „Filmy Short”
-    Hide Featured Channels: Schowaj polecane kanały
-    Hide Channel Playlists: Schowaj kartę kanału „Playlisty”
-    Sections:
-      Side Bar: Pasek boczny
-      Channel Page: Strona kanału
-      General: Ogólne
-      Watch Page: Strona odtwarzacza
-      Subscriptions Page: Strona subskrypcji
-    Hide Channel Releases: Schowaj kartę kanału „Wydawnictwa”
-    Hide Channel Podcasts: Schowaj kartę kanału „Podkasty”
-    Hide Subscriptions Videos: Schowaj filmy z subskrypcji
-    Hide Subscriptions Shorts: Schowaj filmy Short z subskrypcji
-    Hide Subscriptions Live: Schowaj transmisje na żywo z subskrypcji
-    Hide Profile Pictures in Comments: Nie pokazuj zdjęć profilowych w komentarzach
-    Hide Channels Invalid: Podane ID kanału jest niepoprawne
-    Hide Channels Disabled Message: Niektóre z kanałów nie zostały przetworzone, ponieważ zostały zablokowane po swoim ID. Funkcja jest zablokowana, aż do momentu, w którym zostaną one zaktualizowane
-    Hide Channels Already Exists: To ID kanału już jest
-    Hide Channels API Error: Nie udało się wyszukać użytkownika po podanym ID. Proszę sprawdzić, czy wpisane ID jest poprawne.
-    Hide Videos, Playlists and Channels Containing Text: Schowaj filmy i playlisty zawierające poniższy tekst
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Słowo, fragment słowa, lub wyrażenie
-    Hide Channel Home: Schowaj kartę kanału „Główna”
-    Show Added Items: Pokaż dodane rzeczy
-    Hide Channel Courses: Schowaj kartę kanału „Kursy”
-    Hide Channel Posts: Schowaj kartę kanału „Wpisy”
-    Hide Subscriptions Posts: Schowaj wpisy z subskrypcji
-    Hide End-Screen Annotations: Ukryj adnotacje na ekranie końcowym
-    Add: Dodaj
-    Remove: Usuń
-    Hide Channel Shows: Ukryj zakładkę „Programy” w kanale
-    More Items Count: +{count} więcej…
-  The app needs to restart for changes to take effect. Restart and apply change?: Aplikacja musi zostać ponownie uruchomiona, aby zmiany zostały wprowadzone. Uruchomić ponownie i zastosować zmiany?
-  Proxy Settings:
-    Your Info: O Tobie
-    Error getting network information. Is your proxy configured properly?: Wystąpił błąd przy pozyskiwaniu informacji o sieci. Czy Twoje proxy jest poprawnie ustawione?
-    City: Miasto
-    Region: Region
-    Country: Kraj
-    Ip: IP
-    Test Proxy: Sprawdź proxy
-    Clicking on Test Proxy will send a request to: Kliknięcie „Sprawdź proxy” wyśle żądanie do
-    Proxy Port Number: Numer portu proxy
-    Proxy Host: Host proxy
-    Proxy Protocol: Protokół proxy
-    Enable Tor / Proxy: Włącz Tor / Proxy
-    Proxy Settings: Proxy
-    Proxy Warning: OpenTubeX nie ma wbudowanego proxy, ale może połączyć z zewnętrznym proxy. Na przykład z uruchomionym na Twoim komputerze, jak Tor, albo z uruchomionym na zewnętrznym serwerze, takim jak SOCKS5 proxy, oferowanym przez niektórych dostawców VPN. Po włączeniu upewnij się, że Twoje proxy lub Tor są skonfigurowane poprawnie, by OpenTubeX był w stanie wymieniać jakiekolwiek dane.
-    Proxy Username: Nazwa użytkownika usługi proxy
-    Proxy Password: Hasło do usługi proxy
-    IP Block Recovery Script Path: Ścieżka do skryptu omijania blokady IP
-    Running IP block recovery script: Uruchom skrypt omijania blokady IP
-    IP block recovery script failed: 'Błąd skryptu omijania blokady IP (kod błędu: {exitCode})'
-    IP block recovery script finished: Zakończono wykonywanie skryptu omijania blokady IP
-    Reloading video after IP block recovery: Przeładuj wideo po ominięciu blokady IP
-    Failed to select IP block recovery script: Nie udało się wybrać skryptu omijania blokady IP
-  SponsorBlock Settings:
-    Notify when sponsor segment is skipped: Pokaż informację po pominięciu segmentu
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Adres URL interfejsu API SponsorBlock (Domyślnie jest https://sponsor.ajay.app)
-    Enable SponsorBlock: Włącz SponsorBlock
-    SponsorBlock Settings: SponsorBlock
-    Skip Options:
-      Skip Option: Opcja pominięcia
-      Auto Skip: Pomijaj automatycznie
-      Show In Seek Bar: Pokazuj na pasku postępu
-      Prompt To Skip: Zapytaj, czy pominąć
-      Do Nothing: Nic nie rób
-    Category Color: Kolor segmentu
-    UseDeArrowTitles: Użyj tytułów filmów z DeArrow
-    UseDeArrowThumbnails: Użyj DeArrow do miniaturek
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL do API generatora miniaturek DeArrow (Domyślny jest https://dearrow-thumb.ajay.app)
-    Enable SponsorBlock Submission: Włącz raportowanie SponsorBlock
-    SponsorBlock Private User ID (optional): Prywatny ID użytkownika SponsorBlock (opcjonalny)
-    SponsorBlock Private User ID Tooltip: Prywatny ID użytkownika SponsorBlock skopiowany z rozszerzenia przeglądarki. Pozostaw puste by używać ID użytkownika wygenerowane przez OpenTubeX.
-    Generated SponsorBlock User ID: Wygenerowany ID użytkownika SponsorBlock
-    Generated SponsorBlock User ID Tooltip: Ten wygenerowany przez OpenTubeX ID użytkownika SponsorBlock może być używany w rozszerzeniu przeglądarki, lub w OpenTubeX na innym komputerze.
-    Export Generated User ID: Wyeksportuj wygenerowany ID
-    Generated SponsorBlock User ID Copy Button: Skopiuj wygenerowany ID użytkownika SponsorBlock
-    Generated SponsorBlock User ID Copied: Wygenerowany ID użytkownika SponsorBlock został skopiowany do schowka
-    Skip notification timeout: Czas trwania powiadomienia o cofnięciu pominięcia
-    Excluded Channels:
-      Disabled Message: Niektóre kanały zostały wykluczone na podstawie identyfikatorów i nie zostały przetworzone. Funkcja jest zablokowana na czas aktualizacji tych identyfikatorów
-      Excluded Channels: Wykluczone Kanały
-      Tooltip: Wprowadź identyfikator kanału, aby wyłączyć funkcję SponsorBlock. Segmenty reklamowe w filmach z tego kanału nie będą pomijane. Wprowadzony identyfikator kanału musi być dokładnie taki sam, przy czym należy uwzględnić wielkość liter.
+        Ask Path: "Pytaj o folder zapisu"
+        Save To Folder: "Zapisz w folderze"
+        Clipboard: "Skopiuj do schowka"
+      Format Label: "Format zrzutu"
+      Quality Label: "Jakość zrzutu"
+      Folder Label: "Folder ze zrzutami"
+      Folder Button: "Wybierz folder"
+      File Name Label: "Wzorzec nazwy pliku"
+      File Name Tooltip: 'Możesz użyć następujących zmiennych: %Y Rok 4 cyfry. %M Miesiąc 2 cyfry. %D Dzień 2 cyfry. %H Godzina 2 cyfry. %N Minuta 2 cyfry. %S Sekunda 2 cyfry. %T Milisekunda 3 cyfry. %s Sekunda filmu. %t Milisekunda filmu 3 cyfry. %i ID filmu.'
+      Error:
+        Forbidden Characters: "Niedozwolone znaki"
+        Empty File Name: "Pusta nazwa pliku"
+  Channel Settings:
+    Channel Settings: "Ustawienia kanału"
+    Channel Settings Description: Zapamiętuje ustawienia wybrane podczas oglądania każdego kanału osobno, dzięki czemu zostaną one zastosowane ponownie przy następnym oglądaniu danego kanału.
+    Manage Saved Channels: "Zarządzaj zapisanymi kanałami ({channelCount})"
+    Saved Channels: "Zapisane ustawienia kanału"
+    Enable Saved Channel Settings Sync: Synchronizuj zapisane ustawienia kanału
+    Disable Saved Channel Settings Sync: Zatrzymaj synchronizację zapisanych ustawień kanału
+    Search Channels: Wyszukaj kanały
+    No Saved Channels: Nie zapisano jeszcze żadnych ustawień specyficznych dla kanału
+    No Matching Channels: Żadne kanały nie pasują do Twojego wyszukiwania
+    Forget Channel: Wyczyść wszystkie ustawienia dla tego kanału
+    Forget Value: Wyczyść to ustawienie
+    Add Setting: Zapamiętaj inne ustawienie dla tego kanału
+    Video Quality: "Rozdzielczość wideo"
+    Subtitles Enabled: "Napisy włączone"
+    Volume: Głośność
   External Player Settings:
-    Custom External Player Arguments: Niestandardowe argumenty zewnętrznego odtwarzacza
+    External Player Settings: "Zewnętrzny odtwarzacz"
+    External Player: "Zewnętrzny odtwarzacz"
+    Ignore Unsupported Action Warnings: "Ignoruj ostrzeżenia o nieobsługiwanych działaniach"
+    Ignore Default Arguments: "Zignoruj argumenty domyślne"
     Custom External Player Executable: Niestandardowy plik wykonywalny zewnętrznego odtwarzacza
-    Ignore Unsupported Action Warnings: Ignoruj ostrzeżenia o nieobsługiwanych działaniach
-    External Player: Zewnętrzny odtwarzacz
-    External Player Settings: Zewnętrzny odtwarzacz
+    Custom External Player Arguments: Niestandardowe argumenty zewnętrznego odtwarzacza
     Players:
       None:
         Name: Żaden
-    Ignore Default Arguments: Zignoruj argumenty domyślne
-  Parental Control Settings:
-    Parental Control Settings: Kontrola rodzicielska
-    Hide Unsubscribe Button: Schowaj przycisk „Odsubskrybuj”
-    Show Family Friendly Only: Pokazuj tylko filmy przyjazne rodzinie
-    Hide Search Bar: Schowaj pole wyszukiwania
-    Hide Uploader on Watch page: Ukryj przesyłającego na stronie obserwowanych
-    Disable Channel Links: Wyłącz odnośniki do kanałów
-  Experimental Settings:
-    Replace HTTP Cache: Zastąp pamięć podręczną HTTP
-    Experimental Settings: Eksperymentalne
-    Warning: Te ustawienia są w fazie testów i po włączeniu mogą powodować wywalanie się programu. Zalecane jest stworzenie kopii zapasowej. Używaj na własne ryzyko!
-    Disable Hardware Acceleration: Wyłącz wspomaganie sprzętowe
-  Password Dialog:
-    Enter Password To Unlock: Wprowadź hasło, by odblokować ustawienia
-    Password: Hasło
-  Password Settings:
-    Password Settings: Hasło
-    Set Password To Prevent Access: Ustaw hasło, aby zabezpieczyć dostęp do ustawień
-    Set Password: Ustaw hasło
-    Remove Password: Usuń hasło
-  Sort Settings Sections (A-Z): Sortuj sekcje ustawień (A-Z)
-  Return to Settings Menu: Wróć do menu „Ustawienia”
-  SABR:
-    Label: Włącz SABR jako back-end dla DASH-a
-    Tooltip: W przyszłości SABR będzie jedynym back-endem DASH-a i nie będzie można go wyłączyć. Ten przełącznik został wprowadzony na wypadek, gdyby wczesna implementacja powodowała problemy.
-  Return YouTube Dislike Settings:
-    Return YouTube Dislike Settings: Wyświetlanie łapek w dół z YouTube
-    Enable Return YouTube Dislike: Włącz wyświetlanie łapek w dół z YouTube
-    Return YouTube Dislike Url: 'Adres URL do API wyświetlania łapek w dół z YouTube (Domyślnie: https://ryd-proxy.kavin.rocks)'
   Download Settings:
     Download Settings: Pobieranie
+    Enable Downloads: "Włącz pobieranie filmów"
     Managed Tools Download Started Template: 'Nie znaleziono wymaganego oprogramowania zewnętrznego: {tools}. Pobieranie zarządzanych kopii…'
-    Managed Tools Download Finished Template: Zakończono pobieranie {tools}
-    Managed Tools Update Started Template: Znaleziono aktualizację dla {tools}. Pobieranie…
-    Managed Tools Update Finished Template: Zakończono aktualizację {tools}
-    Managed Tools Download Error Template: 'Nie można pobrać zarządzanych narzędzi: {errors}'
-    Download Folder: 'Pobierane pliki zapisuj do:'
-    Choose Download Folder: Wybierz folder pobierania
-    Templates Hint: Niestandardowe szablony pobierania można tworzyć i zarządzać nimi w oknie pobierania, które znajduje się pod odtwarzaczem wideo.
-    Enable Downloads: Włącz pobieranie filmów
-    Managed Tools Update Available Template: Dostępna jest aktualizacja dla {tools}.
+    Managed Tools Download Finished Template: 'Zakończono pobieranie {tools}'
+    Managed Tools Update Started Template: 'Znaleziono aktualizację dla {tools}. Pobieranie…'
+    Managed Tools Update Finished Template: 'Zakończono aktualizację {tools}'
+    Managed Tools Update Available Template: 'Dostępna jest aktualizacja dla {tools}.'
     Update Managed Tools: Aktualizuj
+    Managed Tools Download Error Template: 'Nie można pobrać zarządzanych narzędzi: {errors}'
+    Download Folder: "Pobierane pliki zapisuj do:"
     Global Additional yt-dlp Arguments: Dodatkowe globalne argumenty yt-dlp
-    External Software Hint: yt-dlp, FFmpeg i FFprobe są konfigurowane w ustawieniach oprogramowania zewnętrznego.
-    Download Templates: Szablony pobierania
-    Manage Download Templates: Zarządzaj szablonami pobierania ({templateCount})
-    New Template: Nowy szablon
-    Template Source: Szablon do edycji lub wykorzystania jako baza
-    Built-in Template: '{name} (wbudowany)'
-    Custom Template Name: '{name} (niestandardowy)'
-    Create Template Copy: Utwórz kopię
-    Template Copy Name: '{name} Kopia'
-    Automatic Downloads: Automatyczne pobieranie
-    Manage Automatic Downloads: Zarządzaj automatycznym pobieraniem ({channelCount})
+    Download Templates: "Szablony pobierania"
+    Manage Download Templates: "Zarządzaj szablonami pobierania ({templateCount})"
+    New Template: "Nowy szablon"
+    Template Source: "Szablon do edycji lub wykorzystania jako baza"
+    Built-in Template: "{name} (wbudowany)"
+    Custom Template Name: "{name} (niestandardowy)"
+    Create Template Copy: "Utwórz kopię"
+    Template Copy Name: "{name} Kopia"
+    Automatic Downloads: "Automatyczne pobieranie"
+    Manage Automatic Downloads: "Zarządzaj automatycznym pobieraniem ({channelCount})"
     Automatic Downloads Description: Wybierz szablon pobierania i filtry dla każdego subskrybowanego kanału. Pasujące filmy będą pobierane w tle po odświeżeniu kanałów subskrypcji.
     Automatic Downloads New Only: Włączenie kanału rozpocznie się wraz z jego kolejnym przesłaniem. Istniejące filmy i lista zaległości kanału nie zostaną pobrane.
     Automatic Downloads No Channels: Zanim skonfigurujesz automatyczne pobieranie, zasubskrybuj kanał.
-    Search Automatic Download Channels: Wyszukaj kanały
     No Matching Automatic Download Channels: Brak kanałów odpowiadających Twojemu wyszukiwaniu.
-    Automatic Downloads Videos: Filmy
     Automatic Downloads Livestreams: Transmisje na żywo
     Minimum Duration Seconds: Minimalny czas trwania (sekundy)
     Maximum Duration Seconds: Maksymalny czas trwania (sekundy)
@@ -959,8 +867,9 @@ Settings:
     Title Excludes: Tytuł nie zawiera
     Title Filter Hint: Oddzielaj wiele wyrażeń przecinkami. Tytuł filmu musi pasować do co najmniej jednego wyrażenia i nie może zawierać wyrażeń wykluczonych.
   External Software Settings:
-    yt-dlp Source: Źródło yt-dlp
-    yt-dlp Channel: Kanał wersji yt-dlp
+    External Software Settings: "Oprogramowanie zewnętrzne"
+    yt-dlp Source: "Źródło yt-dlp"
+    yt-dlp Channel: "Kanał wersji yt-dlp"
     Sources:
       System: System (PATH lub ścieżka niestandardowa)
       Managed: Zarządzane przez OpenTubeX
@@ -973,7 +882,7 @@ Settings:
     Downloading yt-dlp: Pobieranie yt-dlp…
     yt-dlp Downloaded Template: Pobrano yt-dlp w wersji {version}
     yt-dlp Download Error Template: 'Pobieranie yt-dlp nie powiodło się: {error}'
-    FFmpeg Source: Źródło FFmpeg
+    FFmpeg Source: "Źródło FFmpeg"
     Detected FFmpeg Version Template: 'Wykryta wersja FFmpeg: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg nie został jeszcze pobrany. Kliknij przycisk poniżej, aby go pobrać.
     System FFmpeg Missing Warning: FFmpeg nie został znaleziony w Twoim systemie. Jest on wymagany do scalania wideo i dźwięku oraz do konwersji audio. Zainstaluj go, ustaw poniżej niestandardową ścieżkę lub zmień źródło na „Zarządzane przez OpenTubeX”.
@@ -981,23 +890,167 @@ Settings:
     Update FFmpeg: Zaktualizuj FFmpeg
     Checking FFmpeg: Sprawdzanie FFmpeg…
     Downloading FFmpeg: Pobieranie FFmpeg…
-    FFmpeg Downloaded Template: Pobrano FFmpeg w wersji {version}
-    FFmpeg Download Error Template: 'Pobieranie FFmpeg nie powiodło się: {error}'
-    Managed Tool Already Current Template: '{tool} {version} jest już aktualne'
-    yt-dlp Executable Path: Ścieżka do pliku wykonywalnego yt-dlp
-    FFmpeg Executable Path: Ścieżka do pliku wykonywalnego FFmpeg
-    External Software Settings: Oprogramowanie zewnętrzne
     Detected FFprobe Version Template: 'Wykryta wersja FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe nie został jeszcze pobrany. Kliknij poniższy przycisk, aby pobrać go z FFmpeg.
     System FFprobe Missing Warning: FFprobe nie został znaleziony w Twoim systemie. Jest on wymagany do inspekcji multimediów podczas postprodukcji. Zainstaluj go obok FFmpeg lub zmień źródło na „Zarządzane przez OpenTubeX”.
     Checking FFprobe: Sprawdzanie FFprobe…
+    Managed Tool Already Current Template: '{tool} {version} jest już aktualne'
+    yt-dlp Executable Path: Ścieżka do pliku wykonywalnego yt-dlp
+    FFmpeg Executable Path: Ścieżka do pliku wykonywalnego FFmpeg
+  Privacy Settings:
+    Privacy Settings: Prywatność
+    Remember History: "Pamiętaj historię"
+    Automatic History Retention Tooltip: Pozostaw puste, aby historia została zachowana na zawsze. Wpisanie liczby usuwa starsze wpisy teraz i automatycznie, gdy aplikacja jest otwierana.
+    History Retention Saved: Tryb zachowywania historii został zapisany
+    Invalid History Retention Days: Wprowadź liczbę całkowitą dni większą od zera
+    Enable Watch Statistics: "Włącz statystyki oglądania"
+    Week Starts On: "Tydzień zaczyna się w"
+    Remember Search History: "Pamiętaj historię wyszukiwania"
+    Save Watched Progress: "Zapisuj postęp odtwarzania"
+    Watched Percentage Threshold: "Próg oznaczenia jako „obejrzany” (%)"
+    Watched Percentage Threshold Tooltip: Filmy są oznaczane jako obejrzane po osiągnięciu wybranego procentu i gdy pozostały nie więcej niż 2 minuty. Przy wartości 0% są one oznaczane w momencie rozpoczęcia odtwarzania. Przy wartości 100% są one oznaczane po zakończeniu odtwarzania.
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Automatyczny
+        Semi-auto: Półautomatyczny
+        Never: Nie zapisuj
+      Tooltip: "Automatyczny – zapisuje przy każdym zamknięciu strony odtwarzania, po zakończeniu odtwarzania oraz gdy wystąpi błąd (np. ograniczenie przesyłu, wygaśnięcie sesji odtwarzania). Półautomatyczny – podobny do automatycznego, ale bez zapisu przy zamknięciu strony oraz z możliwością ręcznego zapisu postępu przyciskiem „Zapisz postęp odtwarzania”, umieszczonym pod odtwarzaczem."
+    Save Watched Videos With Last Viewed Playlist: "Zapisuj do historii film wraz z ostatnią odtwarzaną playlistą, która go zawierała"
+    Clear Search History and Cache: "Wyczyść historię wyszukiwania i pamięć podręczną"
+    Are you sure you want to clear out your search history and cache?: Na pewno usunąć historię wyszukiwania i pamięć podręczną?
+    Search history and cache have been cleared: Historia wyszukiwania i pamięć podręczna została wyczyszczona
+    Remove Watch History: "Usuń historię oglądania"
+    Are you sure you want to remove your entire watch history?: Jesteś pewny/a, że chcesz usunąć całą historię oglądania?
+    Watch history has been cleared: Historia oglądania została wyczyszczona
+    Remove All Subscriptions / Profiles: "Usuń wszystkie subskrypcje / profile"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Czy jesteś pewny/a, że chcesz usunąć wszystkie subskrypcje i profile? Nie będzie można tego cofnąć.
+    Remove All Playlists: "Usuń wszystkie playlisty"
+    All playlists have been removed: Wszystkie playlisty zostały usunięte
+    Are you sure you want to remove all your playlists?: Czy na pewno usunąć wszystkie Twoje playlisty?
+  Subscription Settings:
+    Subscription Settings: Subskrypcje
+    Fetch Feeds from RSS: "Pobierz subskrypcje z RSS"
+    Fetch Feed on Startup: "Pobierz subskrypcje przy uruchomieniu"
+    Show New Content Feed: "Pokaż zakładkę z nowymi subskrypcjami"
+    Show New Content Indicators: "Pokaż wskaźniki nowych treści"
+    Auto Refresh Interval: "Interwał odświeżania"
+    Videos Auto Refresh Interval: "Interwał odświeżania filmów"
+    Shorts Auto Refresh Interval: "Interwał odświeżania filmów short"
+    Live Auto Refresh Interval: "Interwał odświeżania transmisji na żywo"
+    Posts Auto Refresh Interval: "Interwał odświeżania wpisów"
+    'Limit the number of videos displayed for each channel': 'Ogranicz liczbę filmów wyświetlanych dla każdego z kanałów'
+    To: Do
+    Confirm Before Unsubscribing: "Uniknij przypadkowego usunięcia subskrypcji"
+  Distraction Free Settings:
+    Distraction Free Settings: "Skupienie uwagi"
+    Sections:
+      Side Bar: "Pasek boczny"
+      Subscriptions Page: "Strona subskrypcji"
+      Channel Page: "Strona kanału"
+      Watch Page: "Strona odtwarzacza"
+      General: Ogólne
+    Hide Video Views: "Schowaj wyświetlenia filmów"
+    Hide Video Likes And Dislikes: "Schowaj łapki w górę i w dół"
+    Hide Channel Subscribers: "Schowaj subskrybentów kanału"
+    Hide Comment Likes: "Schowaj polubienia komentarzy"
+    Hide Recommended Videos: "Schowaj polecane filmy"
+    Hide Playlists: "Schowaj playlisty"
+    Hide Live Chat: "Schowaj czat na żywo"
+    Hide Active Subscriptions: "Schowaj aktywne subskrypcje"
+    Hide Comments: "Schowaj komentarze"
+    Hide Profile Pictures in Comments: "Nie pokazuj zdjęć profilowych w komentarzach"
+    Display Titles Without Excessive Capitalisation: "Wyświetlaj tytuły nie nadużywając wielkich liter i interpunkcji"
+    Hide Live Streams: "Schowaj transmisje na żywo"
+    Hide Upcoming Premieres: "Schowaj nadchodzące premiery"
+    Hide Sharing Actions: "Schowaj opcje udostępniania"
+    Hide Videos on Watch: "Ukrywaj filmy po obejrzeniu"
+    Hide Chapters: "Schowaj rozdziały"
+    Hide End-Screen Annotations: "Ukryj adnotacje na ekranie końcowym"
+    Hide Channels: "Schowaj filmy z kanałów"
+    Hide Channels Disabled Message: Niektóre z kanałów nie zostały przetworzone, ponieważ zostały zablokowane po swoim ID. Funkcja jest zablokowana, aż do momentu, w którym zostaną one zaktualizowane
+    Hide Channels Placeholder: ID kanału
+    Hide Channels Invalid: Podane ID kanału jest niepoprawne
+    Hide Channels API Error: Nie udało się wyszukać użytkownika po podanym ID. Proszę sprawdzić, czy wpisane ID jest poprawne.
+    Hide Channels Already Exists: To ID kanału już jest
+    Hide Featured Channels: "Schowaj polecane kanały"
+    Hide Channel Playlists: "Schowaj kartę kanału „Playlisty”"
+    Hide Channel Posts: "Schowaj kartę kanału „Wpisy”"
+    Hide Channel Home: "Schowaj kartę kanału „Główna”"
+    Hide Channel Shorts: "Schowaj kartę kanału „Filmy Short”"
+    Hide Channel Podcasts: "Schowaj kartę kanału „Podkasty”"
+    Hide Channel Releases: "Schowaj kartę kanału „Wydawnictwa”"
+    Hide Channel Courses: "Schowaj kartę kanału „Kursy”"
+    Hide Channel Shows: "Ukryj zakładkę „Programy” w kanale"
+    Hide Videos, Playlists and Channels Containing Text: "Schowaj filmy i playlisty zawierające poniższy tekst"
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Słowo, fragment słowa, lub wyrażenie
+    Hide Subscriptions Videos: "Schowaj filmy z subskrypcji"
+    Hide Subscriptions Shorts: "Schowaj filmy Short z subskrypcji"
+    Hide Subscriptions Live: "Schowaj transmisje na żywo z subskrypcji"
+    Hide Subscriptions Posts: "Schowaj wpisy z subskrypcji"
+    Show Added Items: "Pokaż dodane rzeczy"
+    Add: Dodaj
+    Remove: Usuń
+  Data Settings:
+    Data Settings: Dane
+    Select Export Type: "Wybierz typ eksportu"
+    Import Subscriptions: "Zaimportuj subskrypcje"
+    Subscription File: "Plik subskrypcji"
+    History File: "Plik historii"
+    Playlist File: "Plik playlist"
+    Search history file: Plik historii wyszukiwania
+    Settings File: "Plik ustawień"
+    Export Subscriptions: "Wyeksportuj subskrypcje"
+    Export OpenTubeX: Eksport do OpenTubeX
+    Export YouTube: Eksport do YouTube
+    Export NewPipe: Eksport do NewPipe
+    Import History: "Zaimportuj historię"
+    Export History: "Wyeksportuj historię"
+    Import Playlists: "Zaimportuj playlisty"
+    Export Playlists: "Wyeksportuj playlisty"
+    Search history: Historia wyszukiwania
+    Import search history: Zaimportuj historię wyszukiwania
+    Export search history: Wyeksportuj historię wyszukiwania
+    Import Settings: "Zaimportuj ustawienia"
+    Export Settings: "Wyeksportuj ustawienia"
+    Settings Tooltip: Ustawień specyficznych dla systemu operacyjnego/użytkownika lub eksperymentalnych nie można eksportować ani importować (np. proxy, odtwarzacz zewnętrzny, folder zrzutów ekranu...)
+    Profile object has insufficient data, skipping item: Obiekt profilu ma niewystarczającą ilość danych, pomijam element
+    All subscriptions and profiles have been successfully imported: Wszystkie subskrypcje i profile zostały z powodzeniem zaimportowane
+    All subscriptions have been successfully imported: Wszystkie subskrypcje zostały z powodzeniem zaimportowane
+    Invalid subscriptions file: Nieprawidłowy plik subskrypcji
+    Invalid history file: Nieprawidłowy plik historii
+    Subscriptions have been successfully exported: Subskrypcje zostały z powodzeniem wyeksportowane
+    History object has insufficient data, skipping item: Obiekt historii ma niewystarczającą ilość danych, pomijam element
+    All watched history has been successfully imported: Cała historia oglądania została pomyślnie zaimportowana
+    All watched history has been successfully exported: Cała historia oglądania została pomyślnie wyeksportowana
+    Playlist insufficient data: Niewystarczająca ilość danych dla playlisty „{playlist}”, pomijam element
+    All playlists has been successfully exported: Wszystkie playlisty pomyślnie wyeksportowano
+    All search history has been successfully imported: Cała historia wyszukiwania została pomyślnie zaimportowana
+    All search history has been successfully exported: Cała historia wyszukiwania została pomyślnie wyeksportowana
+    All settings have been successfully imported: Wszystkie ustawienia zostały pomyślnie zaimportowane
+    All settings have been successfully exported: Wszystkie ustawienia zostały pomyślnie wyeksportowane
+    Unable to read file: Nie można odczytać pliku
+    Unable to write file: Nie można zapisać pliku
+    Unknown data key: Nieznany klucz danych
+    Setting object has insufficient data, skipping item: Obiekt ustawień ma niewystarczające dane, pominięto element
+    Unknown setting key: 'Nieznany klucz ustawień: {key}'
+    Non-transferable setting key: 'Nieprzenoszalny klucz ustawień: {key}'
+    How do I import my subscriptions?: Jak mogę zaimportować swoje subskrypcje?
+    Import subscriptions formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), LibreTube backup lub FreeTube export (.json)'
+    Import history formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json)'
+    Import playlists formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db)'
+    Import search history formats: 'Obsługiwane formaty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json)'
   Sync Settings:
     Sync Settings: Synchronizacja
-    Privacy Passphrase Hint: Użyj osobnego hasła, które nie jest tym samym co hasło do Twojego konta. Nigdy nie opuszcza tego urządzenia i jest wymagane na każdym urządzeniu; jeśli je utracisz, nie będzie można odzyskać zaszyfrowanych danych synchronizacji.
     Privacy Passphrase: Hasło dostępu
+    Privacy Passphrase Hint: Użyj osobnego hasła, które nie jest tym samym co hasło do Twojego konta. Nigdy nie opuszcza tego urządzenia i jest wymagane na każdym urządzeniu; jeśli je utracisz, nie będzie można odzyskać zaszyfrowanych danych synchronizacji.
+    Privacy Policy: Polityka prywatności dla tego serwera
     Enhanced Privacy Enabled: Włączono rozszerzoną prywatność. Serwer przechowuje tylko zaszyfrowane dane synchronizacji.
     Enhanced Privacy Unsupported: Ostrzeżenie — ten serwer nie obsługuje rozszerzonej prywatności. Zsynchronizowane dane są widoczne dla jego operatora.
-    Password: Hasło
+    Description: Synchronizuj subskrypcje, profile, playlisty, historię oglądania, ustawienia i otwarte karty z serwerem synchronizacji OpenTubeX lub LibreTube. Serwery LibreTube mogą nie obsługiwać wszystkich funkcji synchronizacji.
+    Server URL: Adres URL serwera
+    Checking Server: Sprawdzanie serwera synchronizacji…
+    Server Unavailable: Nie można połączyć się z tym serwerem synchronizacji. Sprawdź adres URL i spróbuj ponownie.
+    Username: Nazwa użytkownika
     Log In: Zaloguj się
     Register: Rejestracja
     Disconnect: Rozłącz
@@ -1007,11 +1060,9 @@ Settings:
     Confirm Delete Account: Usuwanie konta
     Password Required: Hasło jest wymagane
     Account Deleted: Konto synchronizacji zostało usunięte
-    Connected as: Połączono jako {username}
-    Automatic Sync: Synchronizuj automatycznie po dokonaniu zmian i co pięć minut
-    Channel Playback Speeds: Prędkości odtwarzania poszczególnych kanałów
+    Connected as: 'Połączono jako {username}'
     Profiles: Profile
-    Settings: Ustawienia
+    Open Tabs: Otwarte karty i sesję
     Disable Setting Sync: Zatrzymaj synchronizację tego ustawienia
     Enable Setting Sync: Zsynchronizuj to ustawienie
     Sync Now: Zsynchronizuj teraz
@@ -1019,268 +1070,400 @@ Settings:
     Syncing subscriptions: Synchronizowanie subskrypcji…
     Syncing playlists: Synchronizowanie playlist…
     Syncing history: Synchronizowanie historii oglądania…
-    Syncing playback speeds: Synchronizowanie prędkości odtwarzania kanałów…
     Syncing profiles: Synchronizowanie profili…
+    Syncing open tabs: Synchronizowanie otwartych kart i sesji…
     Syncing settings: Synchronizowanie ustawień…
     Uploading encrypted data: Przesyłanie zaszyfrowanych danych synchronizacji…
     Finishing sync: Kończenie synchronizacji…
     Sync progress percentage: '{percentage}%'
     Last synced: 'Ostatnia synchronizacja: {date}'
     History not supported: Ta wersja serwera nie obsługuje synchronizacji historii oglądania.
-    Playback speeds not supported: Ta wersja serwera nie obsługuje synchronizacji prędkości odtwarzania kanałów.
-    Playback speeds and settings not supported: Ta wersja serwera nie obsługuje prędkości odtwarzania kanałów ani synchronizacji ustawień.
     Settings not supported: Ta wersja serwera nie obsługuje synchronizacji ustawień.
     Sync completed: Synchronizacja zakończona
     Data Loss Confirmation: Potwierdzić synchronizację z ryzykiem utraty danych?
-    Data Loss Warning: Stan serwera spowoduje usunięcie {deleted} z {previous} wcześniej zsynchronizowanych elementów {collection}. Może to wskazywać na nieudaną migrację serwera lub jego reset. Kontynuuj tylko wtedy, gdy usunięcie jest celowe i masz kopię zapasową.
+    Data Loss Warning: 'Stan serwera spowoduje usunięcie {deleted} z {previous} wcześniej zsynchronizowanych elementów {collection}. Może to wskazywać na nieudaną migrację serwera lub jego reset. Kontynuuj tylko wtedy, gdy usunięcie jest celowe i masz kopię zapasową.'
     Confirm Data Loss: Usuń i kontynuuj
-    Description: Synchronizuj subskrypcje, profile, playlisty, historię oglądania, ustawienia i otwarte karty z serwerem synchronizacji OpenTubeX lub LibreTube. Serwery LibreTube mogą nie obsługiwać wszystkich funkcji synchronizacji.
-    Server URL: Adres URL serwera
-    Checking Server: Sprawdzanie serwera synchronizacji…
-    Server Unavailable: Nie można połączyć się z tym serwerem synchronizacji. Sprawdź adres URL i spróbuj ponownie.
-    Username: Nazwa użytkownika
-    Open Tabs: Otwarte karty i sesję
-    Syncing open tabs: Synchronizowanie otwartych kart i sesji…
-    Privacy Policy: Polityka prywatności dla tego serwera
-  Highlight Changed Settings: Podświetl ustawienia zmienione z domyślnych
-  Reset Setting to Default: Zresetuj to ustawienie do wartości domyślnej
-  Context Menu Search Settings:
-    Context Menu Search Settings: Wyszukiwanie z menu kontekstowego
-    Description: Wybierz, które wyszukiwarki będą wyświetlane po kliknięciu zaznaczonego tekstu prawym przyciskiem myszy. Wyszukiwania otwierają się w domyślnej przeglądarce.
-    Icon Hint: Włączenie wyszukiwarki powoduje nawiązanie połączenia z jej stroną internetową w celu załadowania ikony favicon.
-    Engine Name: Nazwa wyszukiwarki
-    Search URL: Adres URL wyszukiwarki
-    URL Hint: Użyj %s, gdzie adres URL powinien zawierać zakodowany zaznaczony tekst.
-    Add Custom Engine: Dodaj niestandardową wyszukiwarkę
-    Add Engine: Dodaj wyszukiwarkę
-    Remove Engine: Usuń {engine}
-    Invalid Engine: Wprowadź nazwę i prawidłowy adres URL wyszukiwania HTTP lub HTTPS zawierający %s.
-    Engine Limit: Możesz dodać maksymalnie {count} niestandardowych wyszukiwarek.
-  Quick Settings:
-    Quick Settings: Szybkie ustawienia
-    Appearance: Wygląd
-    Playback: Odtwarzanie
-    Content: Treści
-    Language and Region: Język i region
-    All Settings: Wszystkie ustawienia
-    Profile Selector Hint: Możesz również kliknąć prawym przyciskiem myszy ikonę profilu, aby przełączać profile
-  Performance Impact:
-    Show Performance Impact: Pokaż wskaźniki wpływu na wydajność
-    Moderate: Umiarkowany wpływ
-    High: Wysoki wpływ
-    Description: To ustawienie może zwiększyć wykorzystanie {resources}
-    Resources:
-      CPU: CPU
-      GPU: GPU
-      Memory: pamięci
-      Network: transmisji danych
-      Disk: dysku
-  Channel Settings:
-    Channel Settings: Ustawienia kanału
-    Channel Settings Description: Zapamiętuje ustawienia wybrane podczas oglądania każdego kanału osobno, dzięki czemu zostaną one zastosowane ponownie przy następnym oglądaniu danego kanału.
-    Manage Saved Channels: Zarządzaj zapisanymi kanałami ({channelCount})
-    Saved Channels: Zapisane ustawienia kanału
-    Enable Saved Channel Settings Sync: Synchronizuj zapisane ustawienia kanału
-    Disable Saved Channel Settings Sync: Zatrzymaj synchronizację zapisanych ustawień kanału
-    Search Channels: Wyszukaj kanały
-    No Saved Channels: Nie zapisano jeszcze żadnych ustawień specyficznych dla kanału
-    No Matching Channels: Żadne kanały nie pasują do Twojego wyszukiwania
-    Forget Channel: Wyczyść wszystkie ustawienia dla tego kanału
-    Forget Value: Wyczyść to ustawienie
-    Add Setting: Zapamiętaj inne ustawienie dla tego kanału
-    Playback Speed: Prędkość odtwarzania
-    Video Quality: Rozdzielczość wideo
-    Subtitles State: Napisy
-    Subtitles Enabled: Napisy włączone
-    Volume: Głośność
+  Proxy Settings:
+    Proxy Settings: Proxy
+    Enable Tor / Proxy: "Włącz Tor / Proxy"
+    Proxy Protocol: "Protokół proxy"
+    Proxy Host: "Host proxy"
+    Proxy Port Number: Numer portu proxy
+    Proxy Username: "Nazwa użytkownika usługi proxy"
+    Proxy Password: "Hasło do usługi proxy"
+    IP Block Recovery Script Path: Ścieżka do skryptu omijania blokady IP
+    Clicking on Test Proxy will send a request to: "Kliknięcie „Sprawdź proxy” wyśle żądanie do"
+    Test Proxy: "Sprawdź proxy"
+    Your Info: "O Tobie"
+    Ip: IP
+    Country: Kraj
+    Region: Region
+    City: Miasto
+    Error getting network information. Is your proxy configured properly?: Wystąpił błąd przy pozyskiwaniu informacji o sieci. Czy Twoje proxy jest poprawnie ustawione?
+    Running IP block recovery script: Uruchom skrypt omijania blokady IP
+    IP block recovery script failed: 'Błąd skryptu omijania blokady IP (kod błędu: {exitCode})'
+    IP block recovery script finished: Zakończono wykonywanie skryptu omijania blokady IP
+    Reloading video after IP block recovery: Przeładuj wideo po ominięciu blokady IP
+    Failed to select IP block recovery script: Nie udało się wybrać skryptu omijania blokady IP
+  SponsorBlock Settings:
+    SponsorBlock Settings: SponsorBlock
+    Enable SponsorBlock: Włącz SponsorBlock
+    Enable SponsorBlock Submission: "Włącz raportowanie SponsorBlock"
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Adres URL interfejsu API SponsorBlock (Domyślnie jest https://sponsor.ajay.app)
+    SponsorBlock Private User ID (optional): Prywatny ID użytkownika SponsorBlock (opcjonalny)
+    SponsorBlock Private User ID Tooltip: Prywatny ID użytkownika SponsorBlock skopiowany z rozszerzenia przeglądarki. Pozostaw puste by używać ID użytkownika wygenerowane przez OpenTubeX.
+    Generated SponsorBlock User ID: "Wygenerowany ID użytkownika SponsorBlock"
+    Generated SponsorBlock User ID Tooltip: Ten wygenerowany przez OpenTubeX ID użytkownika SponsorBlock może być używany w rozszerzeniu przeglądarki, lub w OpenTubeX na innym komputerze.
+    Generated SponsorBlock User ID Copy Button: Skopiuj wygenerowany ID użytkownika SponsorBlock
+    Generated SponsorBlock User ID Copied: Wygenerowany ID użytkownika SponsorBlock został skopiowany do schowka
+    Notify when sponsor segment is skipped: Pokaż informację po pominięciu segmentu
+    Skip notification timeout: Czas trwania powiadomienia o cofnięciu pominięcia
+    UseDeArrowTitles: "Użyj tytułów filmów z DeArrow"
+    UseDeArrowThumbnails: Użyj DeArrow do miniaturek
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL do API generatora miniaturek DeArrow (Domyślny jest https://dearrow-thumb.ajay.app)
+    Skip Options:
+      Skip Option: "Opcja pominięcia"
+      Auto Skip: "Pomijaj automatycznie"
+      Show In Seek Bar: "Pokazuj na pasku postępu"
+      Prompt To Skip: "Zapytaj, czy pominąć"
+      Do Nothing: "Nic nie rób"
+    Category Color: "Kolor segmentu"
+    Excluded Channels:
+      Excluded Channels: "Wykluczone Kanały"
+      Tooltip: Wprowadź identyfikator kanału, aby wyłączyć funkcję SponsorBlock. Segmenty reklamowe w filmach z tego kanału nie będą pomijane. Wprowadzony identyfikator kanału musi być dokładnie taki sam, przy czym należy uwzględnić wielkość liter.
+  Return YouTube Dislike Settings:
+    Return YouTube Dislike Settings: Wyświetlanie łapek w dół z YouTube
+    Enable Return YouTube Dislike: Włącz wyświetlanie łapek w dół z YouTube
+    Return YouTube Dislike Url: 'Adres URL do API wyświetlania łapek w dół z YouTube (Domyślnie: https://ryd-proxy.kavin.rocks)'
+  Parental Control Settings:
+    Parental Control Settings: "Kontrola rodzicielska"
+    Hide Unsubscribe Button: "Schowaj przycisk „Odsubskrybuj”"
+    Hide Uploader on Watch page: "Ukryj przesyłającego na stronie obserwowanych"
+    Show Family Friendly Only: "Pokazuj tylko filmy przyjazne rodzinie"
+    Hide Search Bar: "Schowaj pole wyszukiwania"
+    Disable Channel Links: "Wyłącz odnośniki do kanałów"
+  Experimental Settings:
+    Experimental Settings: Eksperymentalne
+    Warning: Te ustawienia są w fazie testów i po włączeniu mogą powodować wywalanie się programu. Zalecane jest stworzenie kopii zapasowej. Używaj na własne ryzyko!
+    Replace HTTP Cache: "Zastąp pamięć podręczną HTTP"
+    Disable Hardware Acceleration: "Wyłącz wspomaganie sprzętowe"
+  Password Dialog:
+    Password: Hasło
+    Enter Password To Unlock: Wprowadź hasło, by odblokować ustawienia
+  Password Settings:
+    Password Settings: Hasło
+    Set Password To Prevent Access: Ustaw hasło, aby zabezpieczyć dostęp do ustawień
+    Set Password: "Ustaw hasło"
+    Remove Password: "Usuń hasło"
 About:
   #On About page
-  About: 'O projekcie'
-  #& About
-#On Channel Page
-  Website: Strona internetowa
-  Credits: Zasługi
-  FAQ: FAQ
-  Email: E-mail
+  About: O projekcie
   Beta: Beta
-  Donate: Wesprzyj
-  Help: Pomoc
-  these people and projects: tym ludziom i projektom
-  Translate: Przetłumacz
-  room rules: zasady pokoju
-  Chat on Matrix: Czat na Matrix
-  Mastodon: Mastodon
-  Please check for duplicates before posting: Proszę poszukać duplikatów przed wysłaniem
-  GitHub issues: problemy na GitHub
-  Report a problem: Zgłoś problem
-  OpenTubeX Wiki: Wiki OpenTubeX
-  GitHub releases: Wydania na GitHub
-  Downloads / Changelog: Wydania / Lista zmian
   Source code: Kod źródłowy
-  Discussions: Dyskusje
+  "Licensed under the {licenseLink}": Licencjonowany na {licenseLink}
   AGPLv3: AGPLv3
-  Licensed under the {licenseLink}: Licencjonowany na {licenseLink}
-  Please read the {roomRulesLink}: Proszę przeczytać {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX powstał dzięki {creditsPageLink}
+  GitHub releases: Wydania na GitHub
+  Help: Pomoc
+  OpenTubeX Wiki: Wiki OpenTubeX
+  FAQ: FAQ
+  Discussions: Dyskusje
+  Report a problem: Zgłoś problem
+  GitHub issues: problemy na GitHub
+  Please check for duplicates before posting: Proszę poszukać duplikatów przed wysłaniem
+  Website: Strona internetowa
+  Email: E-mail
+  Mastodon: Mastodon
+  Chat on Matrix: Czat na Matrix
+  "Please read the {roomRulesLink}": Proszę przeczytać {roomRulesLink}
+  room rules: zasady pokoju
+  Translate: Przetłumacz
+  Credits: Zasługi
+  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX powstał dzięki {creditsPageLink}
+  these people and projects: tym ludziom i projektom
+  Donate: Wesprzyj
+Profile:
+  Profile Settings: Profil
+  Toggle Profile List: Włącz/wyłącz listę profili
+  Profile Select: Wybór profilu
+  Profile Filter: Filtr profilu
+  All Channels: Wszystkie kanały
+  Profile Manager: Menadżer profili
+  Create New Profile: Utwórz nowy profil
+  Edit Profile: Edytuj profil
+  Edit Profile Name: Edytuj nazwę profilu
+  Create Profile Name: Nadaj nazwę profilowi
+  Profile Name: Nazwa profilu
+  Color Picker: Wybór koloru
+  Custom Color: Własny kolor
+  Profile Preview: Podgląd profilu
+  Create Profile: Utwórz profil
+  Update Profile: Zaktualizuj profil
+  Make Default Profile: Ustaw jako profil domyślny
+  Delete Profile: Usuń profil
+  Are you sure you want to delete this profile?: Czy jesteś pewny/a, że chcesz usunąć ten profil?
+  All subscriptions will also be deleted.: Wszystkie subskrypcje również zostaną usunięte.
+  Your profile name cannot be empty: Nazwa profilu nie może być pusta
+  Profile has been created: Utworzono profil
+  Profile has been updated: Zaktualizowano profil
+  "Your default profile has been set to {profile}": '{profile} został ustawiony jako Twój domyślny profil'
+  "Removed {profile} from your profiles": Usunięto {profile} z twoich profili
+  Your default profile has been changed to your primary profile: Twój domyślny profil został zmieniony na profil główny
+  '{profile} is now the active profile': '{profile} jest teraz aktywnym profilem'
+  Subscription List: Lista subskrypcji
+  Other Channels: Inne kanały
+  '{number} selected': 'Wybrano {number}'
+  Select All: Wybierz wszystkie
+  Select None: Nic nie wybieraj
+  Delete Selected: Usuń wybrane
+  Add Selected To Profile: Dodaj wybrane do profilu
+  No channel(s) have been selected: Nie wybrano żadnego kanału
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": To jest Twój główny profil. Czy jesteś pewny/a, że chcesz usunąć wybrane kanały? Te kanały zostaną usunięte we wszystkich profilach, w których się znajdują.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Czy jesteś pewny/a, że chcesz usunąć wybrane kanały? Te kanały nie  zostaną usunięte w żadnym innym profilu.
+  Close Profile Dropdown: Zamknij rozwijane menu profilu
+  Open Profile Dropdown: Otwórz rozwijane menu profilu
+  Go To Profile Manager: Przejdź do menadżera profili
+#On Channel Page
 Channel:
-  Subscribe: 'Zasubskrybuj'
-  Unsubscribe: 'Odsubskrybuj'
-  Search Channel: 'Przeszukaj kanał'
-  Your search results have returned 0 results: 'Twoje zapytanie zwróciło 0 wyników'
-  Videos:
-    Videos: 'Filmy'
-    Sort Types:
-      Newest: 'Najnowsze'
-      Oldest: 'Najstarsze'
-      Most Popular: 'Najpopularniejsze'
-    This channel does not currently have any videos: 'Ten kanał nie ma obecnie żadnych filmów'
-    This channel has videos but none could be displayed, try fetching more: Ten kanał zawiera filmy, ale nie udało się wyświetlić żadnego z nich. Spróbuj pobrać więcej
-  Playlists:
-    Playlists: 'Playlisty'
-    This channel does not currently have any playlists: 'Ten kanał nie ma żadnych playlist'
-    Sort Types:
-      Last Video Added: 'Ostatnio dodany film'
-      Newest: 'Najnowsze'
-      Oldest: 'Najstarsze'
-  About:
-    About: 'O kanale'
-    Channel Description: 'Opis kanału'
-    Featured Channels: 'Polecane kanały'
-    Details: Szczegóły
-    Joined: Data dołączenia
-    Location: Lokalizacja
-    Tags:
-      Tags: Tagi kanału
-      Search for: Szukaj „{tag}”
-    Links: Linki
-  Added channel to your subscriptions: Dodano kanał do twoich subskrypcji
-  Removed subscription from {count} other channel(s): Usunięto subskrypcję z 1 innego kanału | Usunięto subskrypcję z {count} innych kanałów
+  Subscribe: Zasubskrybuj
+  Unsubscribe: Odsubskrybuj
   Channel has been removed from your subscriptions: Kanał został usunięty z twoich subskrypcji
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Kanał ten ma ograniczenie wiekowe, dlatego nie zostanie wyświetlony we OpenTubeX.
-  Channel Tabs: Karty kanału
+  "Removed subscription from {count} other channel(s)": Usunięto subskrypcję z 1 innego kanału | Usunięto subskrypcję z {count} innych kanałów
+  Added channel to your subscriptions: Dodano kanał do twoich subskrypcji
+  Search Channel: Przeszukaj kanał
+  Your search results have returned 0 results: Twoje zapytanie zwróciło 0 wyników
   This channel does not exist: Nie ma takiego kanału
   This channel does not allow searching: Ten kanał nie zezwala na przeszukiwanie
-  Posts:
-    This channel currently does not have any posts: Ten kanał nie ma obecnie żadnych wpisów
-    votes: '{votes} głos | {votes} głosy | {votes} głosów'
-    Reveal Answers: Pokaż odpowiedzi
-    Hide Answers: Schowaj odpowiedzi
-    Video hidden by OpenTubeX: Film schowany przez OpenTubeX
-    View Full Post: Zobacz całe wpisy
-    Viewing Posts Only Supported By Invidious: Wyświetlanie postów jest wspierane tylko przez Invidious. Możesz zobaczyć zawartość nie korzystając z Invidious, przechodząc do karty „Społeczność” danego kanału.
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Kanał ten ma ograniczenie wiekowe, dlatego nie zostanie wyświetlony we OpenTubeX.
+  Channel Tabs: Karty kanału
+  View All: Wyświetl wszystko
+  Videos:
+    Videos: Filmy
+    This channel has videos but none could be displayed, try fetching more: Ten kanał zawiera filmy, ale nie udało się wyświetlić żadnego z nich. Spróbuj pobrać więcej
+    Sort Types:
+      Newest: Najnowsze
+      Oldest: Najstarsze
+      Most Popular: Najpopularniejsze
+    This channel does not currently have any videos: Ten kanał nie ma obecnie żadnych filmów
+  Shorts:
+    This channel does not currently have any shorts: Ten kanał nie ma obecnie żadnych filmów Short
   Live:
     Live: Transmisje
     This channel does not currently have any live streams: Ten kanał nie ma obecnie żadnych transmisji
-  Shorts:
-    This channel does not currently have any shorts: Ten kanał nie ma obecnie żadnych filmów Short
-  Releases:
-    Releases: Wydania
-    This channel does not currently have any releases: Ten kanał nie ma obecnie żadnych wydawnictw
-  Podcasts:
-    Podcasts: Podkasty
-    This channel does not currently have any podcasts: Ten kanał nie ma żadnych podkastów
+  Playlists:
+    Playlists: Playlisty
+    This channel does not currently have any playlists: Ten kanał nie ma żadnych playlist
+    Sort Types:
+      Last Video Added: Ostatnio dodany film
+      Newest: Najnowsze
+      Oldest: Najstarsze
   Home:
     Home: Główna
     View Playlist: Zobacz playlistę
+  Podcasts:
+    Podcasts: Podkasty
+    This channel does not currently have any podcasts: Ten kanał nie ma żadnych podkastów
+  Releases:
+    Releases: Wydania
+    This channel does not currently have any releases: Ten kanał nie ma obecnie żadnych wydawnictw
   Courses:
     Courses: Kursy
     This channel does not currently have any courses: Na tym kanale nie ma obecnie żadnych kursów
-  View All: Wyświetl wszystko
   Shows:
     Shows: Programy
     This channel does not currently have any shows: Ten kanał nie ma obecnie żadnych programów
+  About:
+    About: O kanale
+    Channel Description: Opis kanału
+    Links: Linki
+    Tags:
+      Tags: Tagi kanału
+      Search for: Szukaj „{tag}”
+    Details: Szczegóły
+    Joined: Data dołączenia
+    Location: Lokalizacja
+    Featured Channels: Polecane kanały
+  Posts:
+    This channel currently does not have any posts: Ten kanał nie ma obecnie żadnych wpisów
+    votes: '{votes} głos | {votes} głosy | {votes} głosów'
+    View Full Post: Zobacz całe wpisy
+    Reveal Answers: Pokaż odpowiedzi
+    Hide Answers: Schowaj odpowiedzi
 Video:
-  Mark As Watched: 'Oznacz jako obejrzany'
-  Remove From History: 'Usuń z historii'
-  Video has been marked as watched: 'Film został oznaczony jako obejrzany'
-  Video has been removed from your history: 'Film został usunięty z Twojej historii'
-  Open in YouTube: 'Otwórz na stronie YouTube'
-  Copy YouTube Link: 'Skopiuj odnośnik do YouTube'
-  Open YouTube Embedded Player: 'Otwórz odtwarzacz YouTube'
-  Copy YouTube Embedded Player Link: 'Skopiuj odnośnik do odtwarzacza YouTube'
-  Open in Invidious: 'Otwórz na stronie Invidious'
-  Copy Invidious Link: 'Skopiuj odnośnik do strony Invidious'
-  Views: 'wyświetleń'
-  Watched: 'Obejrzany'
-  # As in a Live Video
-  Live: 'Transmisja'
-  Live Now: 'Teraz na żywo'
-  Live Chat: 'Czat na żywo'
-  Enable Live Chat: 'Włącz czat na żywo'
-  Live Chat is currently not supported in this build.: 'Czat na żywo nie jest obecnie wspierany w tej kompilacji.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'Czat na żywo jest włączony. Wiadomości z czatu pojawią się tutaj po wysłaniu.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Czat na żywo nie wspiera obecnie API Invidious. Konieczne jest połączenie bezpośrednie z YouTube.'
-  Published:
-    In less than a minute: Za mniej niż minutę
-  Published on: 'Opublikowano'
-#& Videos
-  Autoplay: Autoodtwarzanie
+  Queue: Kolejka
+  Play Next: Odtwórz jako następne
+  Add to Queue: Dodaj do kolejki
+  Added to Play Next: Wideo zostanie odtworzone jako następne
+  Added to Queue: Wideo dodane do kolejki
+  Clear Queue: Wyczyść kolejkę
+  Queue Video Count: '{count} film(y/ów) | {count} film(y/ów)'
+  Remove from Queue: 'Usuń {title} z kolejki'
+  Drag to Reorder Queue: 'Przeciągnij {title}, aby zmienić kolejność w kolejce'
+  Metadata: Informacje o wideo
+  Close Metadata: Zamknij informacje o wideo
+  Transcript:
+    Title: Transkrypcja
+    Search: Wyszukaj transkrypcję
+    Language: Język transkrypcji
+    Save: Zapisz
+    Show: Pokaż transkrypcję
+    Hide: Ukryj transkrypcję
+    Close: Zamknij transkrypcję
+    Copied: Transkrypcja skopiowana do schowka
+    Saved: Transkrypcja została zapisana
+    Save Error: Nie można zapisać transkrypcji
+    Text File: Plik tekstowy
+    Unavailable: Transkrypcja tego filmu nie jest dostępna.
+    Load Error: Nie udało się wczytać transkrypcji.
+    Empty: Ten transkrypt nie zawiera żadnego tekstu.
+    No Results: Żadne segmenty transkrypcji nie pasują do Twojego wyszukiwania.
+  IP block: 'Serwis YouTube zablokował Twój adres IP, uniemożliwiając oglądanie filmów, lub ten film może zawierać treści przedstawiające osoby niepełnoletnie, do których serwis YouTube ogranicza dostęp użytkownikom niezalogowanym. Jeśli jest to blokada adresu IP, spróbuj przełączyć się na inną sieć VPN lub serwer proxy.'
+  MembersOnly: Filmy tylko dla wspierających nie mogą być odtwarzane przez OpenTubeX, ponieważ wymagają danych logowania do konta Googla oraz płatną subskrypcje kanału.
+  AgeRestricted: Filmy z ograniczeniem wiekowym nie mogą być odtwarzane przez OpenTubeX, ponieważ wymagają danych logowania do konta Google z potwierdzonym wiekiem użytkownika.
+  DRMProtected: OpenTubeX nie może odtwarzać filmów chronionych przez DRM, ponieważ wymagają one obsługi zastrzeżonych prawnie komponentów o zamkniętym kodzie. By obejrzeć ten film, możesz odwiedzić oficjalną stronę YouTube, korzystając z przeglądarki z włączoną obsługą DRM.
+  Private: Prywatnych filmów nie można oglądać w OpenTubeX, ponieważ do oglądania filmu wymagane jest zalogowanie się przez Google i potwierdzenie, że jest się właścicielem filmu.
+  More Options: Więcej opcji
+  Mark As Watched: Oznacz jako obejrzany
+  Unmark As Watched: Oznacz jako nieobejrzany
+  Remove From History: Usuń z historii
+  Video has been marked as watched: Film został oznaczony jako obejrzany
+  Video has been unmarked as watched: Film został oznaczony jako nieobejrzany
+  Video has been removed from your history: Film został usunięty z Twojej historii
+  Save Watched Progress: Zapisz postęp odtwarzania
+  Watched Progress Saved: Postęp odtwarzania zapisany
+  Save Channel Playback Speed: Zapisz prędkość odtwarzania kanału
+  Channel Playback Speed Saved: Zapisano prędkość odtwarzania kanału
+  Save Channel Video Quality: Zapisz jakość wideo kanału
+  Channel Video Quality Saved: Jakość wideo kanału zapisana
+  Save Video: Zapisz film
+  Video has been saved: Film został zapisany
+  "Video has been saved to {playlistName}": Film został zapisany na liście odtwarzania {playlistName}
+  Video has been removed from your saved list: Film został usunięty z Twojej listy zapisanych
+  "Video has been removed from {playlistName}": Film został usunięty z listy odtwarzania {playlistName}
+  "There was a problem saving the video to {playlistName}": Wystąpił problem z zapisaniem filmu na liście odtwarzania {playlistName}
+  "There was a problem removing the video from {playlistName}": Wystąpił problem podczas usuwania filmu z listy odtwarzania {playlistName}
+  Failed to load collaborators: Nie udało się załadować współautorów
+  Open in YouTube: Otwórz na stronie YouTube
+  Copy YouTube Link: Skopiuj odnośnik do YouTube
+  Open YouTube Embedded Player: Otwórz odtwarzacz YouTube
+  Copy YouTube Embedded Player Link: Skopiuj odnośnik do odtwarzacza YouTube
+  Open in Invidious: Otwórz na stronie Invidious
+  Copy Invidious Link: Skopiuj odnośnik do strony Invidious
+  Open Channel in YouTube: Otwórz kanał na stronie YouTube
+  Copy YouTube Channel Link: Skopiuj odnośnik do kanału na stronie YouTube
+  Open Channel in Invidious: Otwórz kanał na stronie Invidious
+  Copy Invidious Channel Link: Skopiuj odnośnik do kanału na stronie Invidious
+  Hide Channel: Ukryj kanał
+  Unhide Channel: Pokaż kanał
+  Views: wyświetleń
+  Loop Playlist: Zapętl playlistę
+  Shuffle Playlist: Losuj z playlisty
+  Reverse Playlist: Odwróć playlistę
+  Collapse Playlist: Zwiń listę odtwarzania
+  Expand Playlist: Rozwiń listę odtwarzania
   Previous: Poprzedni
   Next: Dalej
-  Reverse Playlist: Odwróć playlistę
-  Shuffle Playlist: Losuj z playlisty
-  Loop Playlist: Zapętl playlistę
+  Watched: Obejrzany
+  Autoplay: Autoodtwarzanie
   Starting soon, please refresh the page to check again: Wkrótce się zacznie. Proszę odświeżyć stronę, aby ponownie sprawdzić
-  Copy Invidious Channel Link: Skopiuj odnośnik do kanału na stronie Invidious
-  Open Channel in Invidious: Otwórz kanał na stronie Invidious
-  Copy YouTube Channel Link: Skopiuj odnośnik do kanału na stronie YouTube
-  Open Channel in YouTube: Otwórz kanał na stronie YouTube
-  Started streaming on: Transmisję rozpoczęto
+  # As in a Live Video
+  Premiere: Premiera
+  Premieres: Premiery
+  Upcoming: Nadchodzące
+  Unlisted: Niepubliczny
+  AI: SI
+  AI-generated content: Treści generowane przez SI
+  Collaborators: Współautorzy
+  Station: Stacja
+  Live: Transmisja
+  Live Now: Teraz na żywo
+  Live Chat: Czat na żywo
+  Enable Live Chat: Włącz czat na żywo
+  Popout Live Chat: Czat w okienku
+  Live Chat is currently not supported in this build.: Czat na żywo nie jest obecnie wspierany w tej kompilacji.
+  Live chat is enabled. Chat messages will appear here once sent.: Czat na żywo jest włączony. Wiadomości z czatu pojawią się tutaj po wysłaniu.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Czat na żywo nie wspiera obecnie API Invidious. Konieczne jest połączenie bezpośrednie z YouTube.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Czat na żywo jest nie dostępny dla tej transmisji. Być może został on wyłączony przez osobę wstawiającą.'
+  Show Super Chat Comment: Pokazuj komentarze z „Superczatu”
+  Scroll to Bottom: Przewiń do końca
+  Published:
+    In less than a minute: Za mniej niż minutę
+  Published on: Opublikowano
+  Premiere started: Premiera w toku. Rozpoczęto {timeAgo}
   Streamed on: Transmitowane dnia
-  Video has been removed from your saved list: Film został usunięty z Twojej listy zapisanych
-  Video has been saved: Film został zapisany
-  Save Video: Zapisz film
+  Started streaming on: Transmisję rozpoczęto
+  DeArrow:
+    Show Original Details: Pokaż oryginał
+    Show Modified Details: Pokaż zmienione szczegóły
   Sponsor Block category:
-    music offtopic: 'Muzyka: Sekcja niemuzyczna'
-    interaction: Przypomnienie o interakcji (Subskrybuj)
-    self-promotion: Nieopłacona/Własna promocja
-    outro: Ekran końcowy/Napisy
-    intro: Przerwa/Animowane intro
     sponsor: Sponsor
-    filler: Wypełniacze/Żarty
+    intro: Przerwa/Animowane intro
+    outro: Ekran końcowy/Napisy
+    self-promotion: Nieopłacona/Własna promocja
+    interaction: Przypomnienie o interakcji (Subskrybuj)
+    music offtopic: 'Muzyka: Sekcja niemuzyczna'
     recap: Zapowiedź/Podsumowanie
     hook: Zaczepka/Powitanie
+    filler: Wypełniacze/Żarty
     highlight: Wyróżnione
     exclusive access: Dostęp na wyłączność
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Przerwa
     interaction: Przypomnienie o interakcji
     music offtopic: Bez muzyki
     filler: Wypełniacze
   External Player:
+    OpenInTemplate: Otwórz w {externalPlayer}
+    video: filmu
+    playlist: playlisty
+    OpeningTemplate: Otwieranie {videoOrPlaylist} w {externalPlayer}...
+    UnsupportedActionTemplate: '{externalPlayer} nie obsługuje: {action}'
     Unsupported Actions:
+      starting video at offset: rozpoczynania filmu z przesunięciem
+      setting a playback rate: ustawienia prędkości odtwarzania
+      opening playlists: otwierania playlist
+      opening specific video in a playlist (falling back to opening the video): otwierania wskazanego filmu na playliście (zamiast tego nastąpi otwarcie filmu)
       reversing playlists: odwracania playlist
       shuffling playlists: losowania z playlist
       looping playlists: zapętlania playlist
-      opening specific video in a playlist (falling back to opening the video): otwierania wskazanego filmu na playliście (zamiast tego nastąpi otwarcie filmu)
-      opening playlists: otwierania playlist
-      setting a playback rate: ustawienia prędkości odtwarzania
-      starting video at offset: rozpoczynania filmu z przesunięciem
-    UnsupportedActionTemplate: '{externalPlayer} nie obsługuje: {action}'
-    OpeningTemplate: Otwieranie {videoOrPlaylist} w {externalPlayer}...
-    playlist: playlisty
-    video: filmu
-    OpenInTemplate: Otwórz w {externalPlayer}
-  Premieres: Premiery
-  Show Super Chat Comment: Pokazuj komentarze z „Superczatu”
-  Scroll to Bottom: Przewiń do końca
-  Upcoming: Nadchodzące
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Czat na żywo jest nie dostępny dla tej transmisji. Być może został on wyłączony przez osobę wstawiającą.
-  Unhide Channel: Pokaż kanał
-  Hide Channel: Ukryj kanał
-  More Options: Więcej opcji
   Player:
+    Caption Appearance:
+      Options: Opcje
+      Sample: Napisy wyglądają tak
+    Sleep Timer:
+      Sleep Timer: Wyłącznik czasowy
+      Off: 'Wyłączony'
+      Minutes: '{minutes} min'
+      End of video: Koniec filmu
+      Remaining: '{time} pozostało'
+      Cancel timer: Anuluj timer
+      Timer ended: Wyłącznik czasowy zakończony
     TranslatedCaptionTemplate: '{language} (przetłumaczono z: "{originalLanguage}")'
     Audio Tracks: Ścieżki audio
+    Autoplay is off: Autoodtwarzanie jest wyłączone
+    Autoplay is on: Autoodtwarzanie jest włączone
+    "Up next in {seconds}": Następny za {seconds}
+    Resize dock: Zmień rozmiar doku
+    Play now: Odtwórz teraz
+    MusicPlaybackRateOverride: Wykryto wideo z muzyką, odtwarzanie z prędkością 1x
+    Normal: Normalna
+    Set Default: Ustaw domyślne
     Theatre Mode: Tryb kina
     Exit Theatre Mode: Wyłącz tryb kina
+    Full Window: Pełne okno
     Exit Full Window: Wyłącz pełne okno
     Take Screenshot: Zrób zrzut ekranu
     Show Stats: Pokaż statystyki
     Hide Stats: Schowaj statystyki
+    Hide Annotations: Ukryj adnotacje
+    Show Annotations: Pokaż adnotacje
+    Hide: Ukryj
+    Show: Pokaż
     Stats:
       Stats: Statystyki
       Video ID: 'ID filmu: {videoId}'
+      Media Formats: 'Formaty ścieżek: {formats}'
+      Resolution: 'Rozdzielczość: {width}x{height}{''@''}{frameRate}'
       Player Dimensions: 'Rozmiary odtwarzacza: {width}x{height}'
       Bitrate: 'Bitrate: {bitrate} kbps'
       Volume: 'Głośność: {volumePercentage}%'
@@ -1290,37 +1473,33 @@ Video:
       CodecAudio: 'Kodek: {audioCodec} ({audioItag})'
       CodecsVideoAudio: 'Kodeki: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
       CodecsVideoAudioNoItags: 'Kodeki: {videoCodec} / {audioCodec}'
-      Media Formats: 'Formaty ścieżek: {formats}'
-      Resolution: 'Rozdzielczość: {width}x{height}{''@''}{frameRate}'
     You appear to be offline: Zdaje się, że jesteś rozłączony.
     Playback will resume automatically when your connection comes back: Odtwarzanie zostanie wznowione, jak tylko połączenie zostanie odzyskane.
+    Scroll Mini Player:
+      Back to Top: Powrót na górę
+      Play: Odtwarzaj
+      Pause: Pauza
+      Drag Handle: Przesuń mini odtwarzacz
     Skipped segment: '{segmentCategory} — pominięto'
-    Full Window: Pełne okno
-    Autoplay is off: Autoodtwarzanie jest wyłączone
-    Autoplay is on: Autoodtwarzanie jest włączone
-    Normal: Normalna
-    Set Default: Ustaw domyślne
     SponsorBlock:
       CancelCurrentSegment: Anuluj tworzenie segmentu
       ClearSegments: Wyczyść segmenty
       ClearSegmentsPrompt: Czy na pewno chcesz wyczyścić wszystkie utworzone segmenty SponsorBlock dla tego filmu?
       CompleteSegmentsBeforeSubmitting: Przed wysłaniem należy dokończyć tworzenie każdego segmentu.
       CategoryLabel: Kategoria
-      DeleteSegment: Usuń
       DuplicateSegments: Duplikowanie segmentów roboczych jest niedozwolone.
-      EditSegment: Edytuj
       EndAction: (Koniec)
       EndActionLabel: Koniec
       EndTimeAfterStart: Czas zakończenia segmentu musi przypadać po czasie rozpoczęcia.
       EndTimeBeforeVideoEnd: Czas zakończenia segmentu musi mieścić się w czasie trwania filmu.
       EndTimeLabel: Czas zakończenia segmentu
-      DisableAutoSkipTemporarily: Tymczasowo wyłącz automatyczne pomijanie SponsorBlock
-      EnableAutoSkipTemporarily: Włącz ponownie automatyczne pomijanie SponsorBlock
       Guidelines: Wytyczne
       InspectSegment: Sprawdź
       InvalidStartTime: Wprowadź prawidłowy czas rozpoczęcia segmentu.
       NoSegmentsToSubmit: Przed wysłaniem utwórz co najmniej jeden kompletny segment.
       NowAction: (Teraz)
+      CloseInfoPanel: Zamknij panel SponsorBlock
+      OpenInfoPanel: Otwórz panel SponsorBlock
       OpenSubmissionMenu: Otwórz menu zgłoszenia
       PreviewRequired: Przed wysłaniem należy przejrzeć każdy segment.
       PreviewSegment: Podgląd
@@ -1340,20 +1519,16 @@ Video:
       TimeDivider: do
       SkipPrompt: '{segmentCategory} — pominąć?'
       SkipPromptAction: Pomiń
+      SkipToHighlight: Przejść do Wyróżnione?
+      SkippedToHighlight: Przewinięto do Wyróżnione
       SkipToastUnskip: Cofnij
       SkipToastReskip: Pomiń
-      SkipToHighlight: 'Przejść do Wyróżnione?'
-      SkippedToHighlight: Przewinięto do Wyróżnione
-      CloseInfoPanel: Zamknij panel SponsorBlock
-      OpenInfoPanel: Otwórz panel SponsorBlock
-      InfoPanelTitle: SponsorBlock
       InfoPanelLoading: Segmenty nadal się ładują...
       InfoPanelHasSegments: 'Ten film ma segmenty w bazie danych!'
       InfoPanelNoSegments: Nie znaleziono segmentów
-      RefreshSegments: Odśwież segmenty
       AutoSkipEnabled: Automatyczne pomijanie segmentów
-      AutoSkipOn: włączone
-      AutoSkipOff: wyłączone
+      AutoSkipOn: 'włączone'
+      AutoSkipOff: 'wyłączone'
       WhitelistChannel: Dodaj kanał do białej listy
       ChannelWhitelisted: Dodano do białej listy
       RemoveChannelFromWhitelist: Usuń kanał z białej listy
@@ -1361,546 +1536,78 @@ Video:
       CloseSegmentActions: Zamknij działania segmentu
       FullVideo: Cały film
       LockedSegment: Zablokowany segment
-      DownvoteSegment: Głos przeciw
       UpvoteSegment: Głos za
+      DownvoteSegment: Głos przeciw
       VoteFailed: Nie udało się przesłać oceny segmentu do SponsorBlock.
-    Scroll Mini Player:
-      Back to Top: Powrót na górę
-      Volume: Głośność
-      Play: Odtwarzaj
-      Pause: Pauza
-      Drag Handle: Przesuń mini odtwarzacz
-    Caption Appearance:
-      Options: Opcje
-      Title: Wygląd napisów
-      Sample: Napisy wyglądają tak
-    Sleep Timer:
-      Sleep Timer: Wyłącznik czasowy
-      Off: Wyłączony
-      Minutes: '{minutes} min'
-      End of video: Koniec filmu
-      Remaining: '{time} pozostało'
-      Cancel timer: Anuluj timer
-      Timer ended: Wyłącznik czasowy zakończony
-    MusicPlaybackRateOverride: Wykryto wideo z muzyką, odtwarzanie z prędkością 1x
-    Hide Annotations: Ukryj adnotacje
-    Show Annotations: Pokaż adnotacje
-    Hide: Ukryj
-    Show: Pokaż
-    Up next in {seconds}: Następny za {seconds}
-    Play now: Odtwórz teraz
-    Resize dock: Zmień rozmiar doku
-  IP block: Serwis YouTube zablokował Twój adres IP, uniemożliwiając oglądanie filmów, lub ten film może zawierać treści przedstawiające osoby niepełnoletnie, do których serwis YouTube ogranicza dostęp użytkownikom niezalogowanym. Jeśli jest to blokada adresu IP, spróbuj przełączyć się na inną sieć VPN lub serwer proxy.
-  AgeRestricted: Filmy z ograniczeniem wiekowym nie mogą być odtwarzane przez OpenTubeX, ponieważ wymagają danych logowania do konta Google z potwierdzonym wiekiem użytkownika.
-  MembersOnly: Filmy tylko dla wspierających nie mogą być odtwarzane przez OpenTubeX, ponieważ wymagają danych logowania do konta Googla oraz płatną subskrypcje kanału.
-  Unlisted: Niepubliczny
-  DeArrow:
-    Show Original Details: Pokaż oryginał
-    Show Modified Details: Pokaż zmienione szczegóły
-  DRMProtected: OpenTubeX nie może odtwarzać filmów chronionych przez DRM, ponieważ wymagają one obsługi zastrzeżonych prawnie komponentów o zamkniętym kodzie. By obejrzeć ten film, możesz odwiedzić oficjalną stronę YouTube, korzystając z przeglądarki z włączoną obsługą DRM.
-#& Playlists
-  Watched Progress Saved: Postęp odtwarzania zapisany
-  Save Watched Progress: Zapisz postęp odtwarzania
-  Popout Live Chat: Czat w okienku
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Do końca reklamy z początku pozostało: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR – do przeczekania pozostało: {remindingTimeSeconds}s'
-  Private: Prywatnych filmów nie można oglądać w OpenTubeX, ponieważ do oglądania filmu wymagane jest zalogowanie się przez Google i potwierdzenie, że jest się właścicielem filmu.
-  Save Channel Playback Speed: Zapisz prędkość odtwarzania kanału
-  Channel Playback Speed Saved: Zapisano prędkość odtwarzania kanału
-  Save Channel Video Quality: Zapisz jakość wideo kanału
-  Channel Video Quality Saved: Jakość wideo kanału zapisana
-  Failed to load collaborators: Nie udało się załadować współautorów
-  AI: SI
-  AI-generated content: Treści generowane przez SI
-  Collaborators: Współautorzy
-  Transcript:
-    Title: Transkrypcja
-    Search: Wyszukaj transkrypcję
-    Language: Język transkrypcji
-    Copy: Kopiuj
-    Save: Zapisz
-    Show: Pokaż transkrypcję
-    Hide: Ukryj transkrypcję
-    Close: Zamknij transkrypcję
-    Copied: Transkrypcja skopiowana do schowka
-    Saved: Transkrypcja została zapisana
-    Save Error: Nie można zapisać transkrypcji
-    Text File: Plik tekstowy
-    Unavailable: Transkrypcja tego filmu nie jest dostępna.
-    Load Error: Nie udało się wczytać transkrypcji.
-    Empty: Ten transkrypt nie zawiera żadnego tekstu.
-    No Results: Żadne segmenty transkrypcji nie pasują do Twojego wyszukiwania.
-  Premiere: Premiera
-  Premiere started: Premiera w toku. Rozpoczęto {timeAgo}
-  Unmark As Watched: Oznacz jako nieobejrzany
-  Video has been unmarked as watched: Film został oznaczony jako nieobejrzany
-  Queue: Kolejka
-  Play Next: Odtwórz jako następne
-  Add to Queue: Dodaj do kolejki
-  Added to Play Next: Wideo zostanie odtworzone jako następne
-  Added to Queue: Wideo dodane do kolejki
-  Clear Queue: Wyczyść kolejkę
-  Remove from Queue: Usuń {title} z kolejki
-  Queue Video Count: '{count} film(y/ów) | {count} film(y/ów)'
-  Drag to Reorder Queue: Przeciągnij {title}, aby zmienić kolejność w kolejce
-  Metadata: Informacje o wideo
-  Close Metadata: Zamknij informacje o wideo
-  Video has been saved to {playlistName}: Film został zapisany na liście odtwarzania {playlistName}
-  Video has been removed from {playlistName}: Film został usunięty z listy odtwarzania {playlistName}
-  There was a problem saving the video to {playlistName}: Wystąpił problem z zapisaniem filmu na liście odtwarzania {playlistName}
-  There was a problem removing the video from {playlistName}: Wystąpił problem podczas usuwania filmu z listy odtwarzania {playlistName}
-  Collapse Playlist: Zwiń listę odtwarzania
-  Expand Playlist: Rozwiń listę odtwarzania
-  Station: Stacja
   Playlist:
     Unavailable videos are hidden: 1 niedostępny film został ukryty | Ukryto {count} film(y/ów), które są niedostępne
-  Enable SponsorBlock on Channel: Włącz funkcję SponsorBlock na kanale
-  Disable SponsorBlock on Channel: Wyłącz funkcję SponsorBlock na kanale
   How this was made: Jak to powstało
+#& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Zobacz całą playlistę'
-  Last Updated On: 'Ostatnio zaktualizowano'
-
+  Playlist: Playlista
+  Close Playlist: Zamknij listę odtwarzania
+  View Full Playlist: Zobacz całą playlistę
+  Last Updated On: Ostatnio zaktualizowano
+  Sort By:
+    DateAddedNewest: Daty dodania (od najświeższej)
+    DateAddedOldest: Daty dodania (od najdawniejszej)
+    PublishedNewest: Daty publikacji (od najświeższej)
+    PublishedOldest: Daty publikacji (od najdawniejszej)
+    AuthorAscending: Po autorze (A-Z)
+    AuthorDescending: Po autorze (Z-A)
+    VideoTitleAscending: Tytułu (A-Z)
+    VideoTitleDescending: Tytułu (Z-A)
+    VideoDurationAscending: Czasu trwania (od najkrótszych)
+    VideoDurationDescending: Czasu trwania (od najdłuższych)
+    Custom: Własny porządek
 # On Video Watch Page
 #* Published
 #& Views
-  Playlist: Playlista
-  Sort By:
-    VideoTitleDescending: Tytułu (Z-A)
-    VideoTitleAscending: Tytułu (A-Z)
-    Custom: Własny porządek
-    DateAddedOldest: Daty dodania (od najdawniejszej)
-    DateAddedNewest: Daty dodania (od najświeższej)
-    AuthorAscending: Po autorze (A-Z)
-    AuthorDescending: Po autorze (Z-A)
-    VideoDurationDescending: Czasu trwania (od najdłuższych)
-    VideoDurationAscending: Czasu trwania (od najkrótszych)
-    PublishedNewest: Daty publikacji (od najświeższej)
-    PublishedOldest: Daty publikacji (od najdawniejszej)
-  Close Playlist: Zamknij listę odtwarzania
 Change Format:
-  Change Media Formats: 'Zmień formaty wideo'
-  Use Dash Formats: 'Użyj formatów DASH'
-  Use Legacy Formats: 'Użyj starych formatów'
-  Use Audio Formats: 'Użyj formatów audio'
-  Audio formats are not available for this video: Formaty audio nie są dostępne dla tego filmu
+  Change Media Formats: Zmień formaty wideo
+  Use Dash Formats: Użyj formatów DASH
+  Use Legacy Formats: Użyj starych formatów
+  Use Audio Formats: Użyj formatów audio
   Dash formats are not available for this video: Formaty DASH nie są dostępne dla tego filmu
+  Audio formats are not available for this video: Formaty audio nie są dostępne dla tego filmu
   Legacy formats are not available for this video: Ten film nie jest dostępny w starych formatach
 Share:
-  Share Video: 'Podziel się filmem'
-  Share Playlist: 'Podziel się playlistą'
-  Copy Link: 'Skopiuj odnośnik'
-  Open Link: 'Otwórz odnośnik'
-  Copy Embed: 'Skopiuj odnośnik do osadzenia'
-  Open Embed: 'Otwórz odnośnik do osadzenia'
-  # On Click
-  Invidious URL copied to clipboard: 'Skopiowano URL Invidious do schowka'
-  Invidious Embed URL copied to clipboard: 'Skopiowano URL odtwarzacza Invidious do schowka'
-  YouTube URL copied to clipboard: 'Skopiowano URL YouTube do schowka'
-  YouTube Embed URL copied to clipboard: 'Skopiowano URL odtwarzacza YouTube do schowka'
-  Include Timestamp: Dołącz znacznik czasu
-  YouTube Channel URL copied to clipboard: Skopiowano URL kanału na YouTube do schowka
-  Invidious Channel URL copied to clipboard: Skopiowano URL kanału na Invidious do schowka
-  Share Channel: Podziel się kanałem
+  Share Video: Podziel się filmem
   Share Post: Podziel się wpisem
+  Share Channel: Podziel się kanałem
+  Share Playlist: Podziel się playlistą
+  Include Timestamp: Dołącz znacznik czasu
+  Copy Link: Skopiuj odnośnik
+  Open Link: Otwórz odnośnik
+  Copy Embed: Skopiuj odnośnik do osadzenia
+  Open Embed: Otwórz odnośnik do osadzenia
+  # On Click
+  Invidious URL copied to clipboard: Skopiowano URL Invidious do schowka
+  Invidious Embed URL copied to clipboard: Skopiowano URL odtwarzacza Invidious do schowka
+  Invidious Channel URL copied to clipboard: Skopiowano URL kanału na Invidious do schowka
+  YouTube URL copied to clipboard: Skopiowano URL YouTube do schowka
+  YouTube Embed URL copied to clipboard: Skopiowano URL odtwarzacza YouTube do schowka
+  YouTube Channel URL copied to clipboard: Skopiowano URL kanału na YouTube do schowka
   Timestamp Link Copied: Odnośnik ze znacznikiem czasu skopiowany do schowka
-Mini Player: 'Mini odtwarzacz'
-Comments:
-  Comments: 'Komentarze'
-  Click to View Comments: 'Kliknij, aby zobaczyć komentarze'
-  Getting comment replies, please wait: 'Pobieranie odpowiedzi do komentarza, proszę poczekać'
-  Hide Comments: 'Schowaj komentarze'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'Nie ma żadnych komentarzy odnośnie tego filmu'
-  Load More Comments: 'Pokaż więcej komentarzy'
-  There are no more comments for this video: Nie ma więcej komentarzy pod tym filmem
-  Newest first: Najpierw najnowsze
-  Top comments: Najlepsze komentarze
-  Show More Replies: Pokaż więcej odpowiedzi
-  Pinned by: Przypięty przez
-  Member: Wspierający
-  Hearted: z serduszkiem
-  View {replyCount} replies: Zobacz 1 odpowiedź | Zobacz {replyCount} odpowiedzi
-  Subscribed: Zasubskrybowano
-  There are no comments available for this post: Nie ma żadnych komentarzy pod tym wpisem
-  Hide {replyCount} replies: Ukryj 1 odpowiedź | Ukryj {replyCount} odpowiedzi
-  View 1 reply from {channelName}: Zobacz 1 odpowiedź od {channelName}
-  View {replyCount} replies from {channelName} and others: Zobacz {replyCount} odpowiedzi od {channelName} i innych
-  Reload Comments: Przeładuj komentarze
-  Copy YouTube Link: Skopiuj odnośnik do YouTube
-  YouTube comment link copied to clipboard: Odnośnik do komentarza YouTube został skopiowany do schowka
-  Edited: (edytowano)
-Up Next: 'Następne'
-
-# Toast Messages
-Local API Error (Click to copy): 'Błąd lokalnego API (kliknij by skopiować)'
-Invidious API Error (Click to copy): 'Błąd API Invidious (kliknij by skopiować)'
-Falling back to Invidious API: 'Wycofywanie do API Invidious'
-Falling back to Local API: 'Wycofywanie do lokalnego API'
-Loop is now disabled: 'Zapętlenie jest teraz wyłączone'
-Loop is now enabled: 'Zapętlenie jest teraz włączone'
-Shuffle is now disabled: 'Losowanie jest teraz wyłączone'
-Shuffle is now enabled: 'Losowanie jest teraz włączone'
-Playing Next Video: 'Odtwarzanie następnego filmu'
-Playing Previous Video: 'Odtwórz poprzedni film'
-Canceled next video autoplay: 'Anulowano odtworzenie następnego filmu'
-'The playlist has ended. Enable loop to continue playing': 'Playlista się zakończyła. Włącz zapętlanie by kontynuować odtwarzanie'
-
-Yes: 'Tak'
-No: 'Nie'
-Locale Name: polski
-Profile:
-  '{profile} is now the active profile': '{profile} jest teraz aktywnym profilem'
-  Your default profile has been changed to your primary profile: Twój domyślny profil został zmieniony na profil główny
-  Removed {profile} from your profiles: Usunięto {profile} z twoich profili
-  Your default profile has been set to {profile}: '{profile} został ustawiony jako Twój domyślny profil'
-  Profile has been updated: Zaktualizowano profil
-  Profile has been created: Utworzono profil
-  Your profile name cannot be empty: Nazwa profilu nie może być pusta
-  All subscriptions will also be deleted.: Wszystkie subskrypcje również zostaną usunięte.
-  Are you sure you want to delete this profile?: Czy jesteś pewny/a, że chcesz usunąć ten profil?
-  Delete Profile: Usuń profil
-  Make Default Profile: Ustaw jako profil domyślny
-  Update Profile: Zaktualizuj profil
-  Create Profile: Utwórz profil
-  Profile Preview: Podgląd profilu
-  Custom Color: Własny kolor
-  Color Picker: Wybór koloru
-  Edit Profile: Edytuj profil
-  Create New Profile: Utwórz nowy profil
-  Profile Manager: Menadżer profili
-  All Channels: Wszystkie kanały
-  Profile Select: Wybór profilu
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Czy jesteś pewny/a, że chcesz usunąć wybrane kanały? Te kanały nie  zostaną usunięte w żadnym innym profilu.
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": To jest Twój główny profil. Czy jesteś pewny/a, że chcesz usunąć wybrane kanały? Te kanały zostaną usunięte we wszystkich profilach, w których się znajdują.
-  No channel(s) have been selected: Nie wybrano żadnego kanału
-  Add Selected To Profile: Dodaj wybrane do profilu
-  Delete Selected: Usuń wybrane
-  Select None: Nic nie wybieraj
-  Select All: Wybierz wszystkie
-  '{number} selected': Wybrano {number}
-  Other Channels: Inne kanały
-  Subscription List: Lista subskrypcji
-  Profile Filter: Filtr profilu
-  Profile Settings: Profil
-  Toggle Profile List: Włącz/wyłącz listę profili
-  Open Profile Dropdown: Otwórz rozwijane menu profilu
-  Close Profile Dropdown: Zamknij rozwijane menu profilu
-  Profile Name: Nazwa profilu
-  Edit Profile Name: Edytuj nazwę profilu
-  Create Profile Name: Nadaj nazwę profilowi
-  Go To Profile Manager: Przejdź do menadżera profili
-The playlist has been reversed: Playlista została odwrócona
-Download From Site: Pobierz ze strony
-Version {versionNumber} is now available!  Click for more details: Wersja {versionNumber} jest już dostępna!  Kliknij po więcej szczegółów
-This video is unavailable because of missing formats. This can happen due to country unavailability.: Ten film jest niedostępny z powodu brakujących formatów. Przyczyną może być blokada regionalna.
-Tooltips:
-  Subscription Settings:
-    Fetch Feeds from RSS: Po włączeniu OpenTubeX będzie używać RSS zamiast domyślnej metody pobierania subskrypcji. RSS jest szybszy i zapobiega blokadzie IP, ale nie dostarcza informacji, takich jak czas trwania filmu, status transmisji na żywo, czy wpisy
-    Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża subskrypcje, w czasie działania aplikacji.
-    Fetch Feed on Startup: Jeśli włączone, OpenTubeX będzie automatycznie pobierał subskrypcje po uruchomieniu, lub otwarciu nowego okna.
-    Show New Content Feed: Pokazuje nową zakładkę zawierającą subskrypcje, których nie było podczas poprzedniego odświeżania.
-    Show New Content Indicators: Pokazuje małą kropkę obok subskrypcji, które nie były obecne podczas poprzedniego odświeżania.
-  General Settings:
-    Fallback to Non-Preferred Backend on Failure: Po włączeniu, kiedy Twój preferowany API napotka problem, OpenTubeX automatycznie spróbuje użyć niepreferowanego API jako metody zapasowej.
-    Preferred API Backend: Wybierz back-end , który OpenTubeX użyje do uzyskiwania danych. Lokalne API jest wbudowanym ekstraktorem. API Invidious wymaga połączenia z serwerem Invidious.
-    Region for Trending: Obszar filmów „Na czasie” pozwala wybrać kraj, z którego chciałbyś zobaczyć filmy zdobywające popularność.
-    Invidious Instance: Serwer Invidious, z którym OpenTubeX będzie się łączył do wywołań API. Zmiana tego ustawienia wpływa tylko na aktywne okno, chyba że instancja zostanie ustawiona jako domyślna.
-    Thumbnail Preference: Wszystkie miniaturki na OpenTubeX zostaną ukryte, rozmazane albo zastąpione klatką z filmu zamiast miniaturki domyślnej.
-    External Link Handling: "Wybierz domyślne zachowanie kiedy odnośnik, który nie może zostać otworzony w OpenTubeX, został kliknięty.\nDomyślnie OpenTubeX otworzy kliknięty odnośnik w domyślnej przeglądarce.\n"
-    Open Deep Links In New Window: Odnośniki URL przekazane do OpenTubeX (np. przez rozszerzenie przeglądarki, albo argumenty linii komend) są otwierane w nowym oknie.
-    Avoid translation: |
-      Wyłącz automatyczne tłumaczenie tytułu, opisu i rozdziałów filmu przez YouTube.
-      Może to poprawić responsywność aplikacji, a także bywa pomocne, gdy YouTube
-      niepotrzebnie tłumaczy z języka narodowego na angielski.
-    Startup Behavior: |
-      Wybierz, co OpenTubeX zrobi po uruchomieniu:
-      Opcja „Załaduj wszystkie karty” ładuje do pamięci wszystkie zapisane karty (zwiększa czas uruchomienia i użycie zasobów przy dużej liczbie kart).
-      Opcja „Załaduj wcześniej załadowane karty” ładuje karty, które były załadowane w momencie zamknięcia OpenTubeX, i pozostawia pozostałe karty niezaładowane.
-      Opcja „Załaduj aktywną kartę” ładuje tylko aktywną kartę, pozostałe ładują się dopiero po kliknięciu na nie.
-      Opcja „Uruchom nową sesję” anuluje zapisane karty i otwiera nowe okno z pustą sesją.
-    Remember Tab Navigation History: Historia nawigacji wstecz i do przodu dla każdej karty jest zapisywana i przywracana po ponownym uruchomieniu OpenTubeX.
-  Player Settings:
-    Default Media Format: Ustaw formaty, które zostaną użyte do odtwarzania filmów. Formaty DASH obsługują wyższe rozdzielczości. Stare formaty są ograniczone do 360p, ale zużywają mniej przepustowości. Formaty audio odtwarzają tylko dźwięk.
-    Proxy Videos Through Invidious: Filmy dostarczane będą poprzez Invidious, a nie przez bezpośrednie połączenie z YouTube.
-    Scroll Playback Rate Over Video Player: Umieść kursor nad odtwarzaczem, przytrzymaj klawisz „Ctrl” („Command” na Mac-u) i przewijaj kółkiem myszy w górę i w dół, aby kontrolować prędkość odtwarzania. Przytrzymaj klawisz „Ctrl” („Command” na Mac-u) i kliknij lewym przyciskiem myszy, by szybko powrócić do domyślnej wartości (1x, chyba że została zmieniona w ustawieniach).
-    Skip by Scrolling Over Video Player: Użyj kółka myszy, by przewijać film tak jak w MPV.
-    Use Quick Playback Speed Bar: Wyświetla pasek szybkiego wyboru prędkości odtwarzania po prawej stronie odtwarzacza. Jeśli włączona jest funkcja ręcznego zapisywania prędkości odtwarzania dla poszczególnych kanałów, pasek zawiera również przycisk do zapisywania prędkości dla bieżącego kanału.
-    Multiply Seek Interval by Playback Rate: Jeśli włączone, interwały przewijania (klawisze strzałek i J/L) są mnożone przez aktualną prędkość odtwarzania. Jeśli wyłączone, interwały przewijania pozostają stałe, niezależnie od prędkości odtwarzania.
-    Show Playback Rate Adjusted Timestamp: Jeśli włączone, a prędkość odtwarzania jest inna niż 1x, odtwarzacz wyświetla w nawiasach po normalnym wyświetlaniu znaczników czasu znaczniki czasu dostosowane do prędkości odtwarzania.
-    Default Volume: Wyłączone, gdy opcja zapamiętywania głośności na kanale jest włączona. Wyłącz zapamiętywanie głośności na kanale, aby ustawić stałą głośność początkową dla każdego filmu.
-    Auto-select Translated Captions: Po włączeniu, przycisk napisów i skrót C będą preferować automatycznie przetłumaczoną ścieżkę w preferowanym języku napisów, jeśli film nie zawiera pasującej oryginalnej ścieżki. Przetłumaczone ścieżki pozostają dostępne w menu napisów niezależnie od tego ustawienia.
-    Show Skip Silence Toggle: Pokazuje przełącznik pomijania ciszy w menu ustawień odtwarzacza.
-    Hold to Double Playback Speed: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo podwoić aktualną prędkość odtwarzania.
-    Ambient Mode: Rzutuje kolory odtwarzanego wideo na obszar wokół odtwarzacza.
-  External Player Settings:
-    Ignore Warnings: Nie pokazuj ostrzeżeń o nieobsługiwanych akcjach przez zewnętrzny odtwarzacz (n.p. odwracanie playlist, itp.).
-    External Player: Wybranie zewnętrznego odtwarzacza spowoduje wyświetlenie na miniaturkach ikony, która otworzy film (playlistę, jeśli są obsługiwane) w zewnętrznym odtwarzaczu. Uwaga! Ustawienia Invidious nie mają wpływu na zewnętrzny odtwarzacz.
-    Custom External Player Arguments: Wszelkie niestandardowe argumenty wiersza poleceń, które chcesz przekazać do zewnętrznego odtwarzacza.
-    Custom External Player Executable: OpenTubeX domyślnie przyjmie, że wybrany odtwarzacz jest do znalezienia za pomocą zmiennej środowiskowej PATH. Jeśli trzeba, można tutaj ustawić niestandardową ścieżkę.
-    DefaultCustomArgumentsTemplate: "(Domyślnie: '{defaultCustomArguments}')"
-    Ignore Default Arguments: Nie wysyłaj do zewnętrznego odtwarzacza żadnych domyślnych argumentów (takich jak prędkość odtwarzania, URL playlisty itp.), oprócz URL-u filmu. Niestandardowe argumenty zostaną wysłane.
-  Experimental Settings:
-    Replace HTTP Cache: Wyłącza opartą na przestrzeni dyskowej pamięć podręczną HTTP Electrona i włącza własny obraz pamięci podręcznej wewnątrz pamięci RAM. Spowoduje to większe użycie pamięci RAM.
-    Disable Hardware Acceleration: Wyłącza wspomaganie sprzętowe GPU. Być może naprawi to problemy z wyświetlaniem, ale prawdopodobnie pogorszy wydajność.
-  Distraction Free Settings:
-    Hide Channels: Wprowadź ID kanału, aby schować wszystkie filmy i playlisty tego kanału, oraz sam kanał z wyszukiwań, z zakładek „Na czasie” i „Popularne” oraz z polecanych. ID kanału musi być dokładnym dopasowaniem, z uwzględnieniem wielkości liter.
-    Hide Subscriptions Live: Ta opcja została nadpisana opcją ogólną „{appWideSetting}” z podgrupy „{subsection}” grupy „{settingsSection}”
-    Hide Videos, Playlists and Channels Containing Text: Wprowadź słowo, fragment słowa, lub wyrażenie (bez znaczenia jest wielkość liter), by schować wszystkie filmy i playlisty zawierające w tytule podane sformułowanie w całym programie OpenTubeX, poza Historią, Twoimi playlistami i filmami w tych playlistach.
-    Hide Videos on Watch: Ukryj obejrzane filmy z kart „Filmy”, „Filmy Short” oraz z „Na żywo” na stronie subskrypcji oraz na stronie kanału. Opcja ta nie wpływa na kartę „Główna” ze strony kanału
-  SponsorBlock Settings:
-    UseDeArrowTitles: Zastąp tytuły filmów tytułami zasugerowanymi przez użytkowników DeArrow.
-    UseDeArrowThumbnails: Zastąp miniaturki filmów miniaturkami z DeArrow.
-  Proxy Settings:
-    IP Block Recovery Script Path: Ścieżka do pliku skryptu uruchamianego po wykryciu blokady IP. OpenTubeX czeka na zakończenie skryptu, a następnie przeładowuje wideo. Jeśli włączony jest tryb awaryjny, skrypt uruchamia się tylko wtedy, gdy tryb awaryjny również zawiedzie.
-  Theme Settings:
-    Always Show Scrollbars: Utrzymuje paski przewijania widoczne przez cały czas. Po wyłączeniu, znikają one wkrótce po zatrzymaniu ruchu myszy i pojawiają się ponownie, gdy tylko ponownie nią poruszysz.
-  Download Settings:
-    Download Folder: Filmy będą zapisywane w tym folderze. Pozostaw puste, aby użyć systemowego folderu Pobrane.
-  External Software Settings:
-    yt-dlp Source: OpenTubeX może wykorzystać zainstalowany w systemie pakiet yt-dlp lub pobrać i zarządzać własną kopią pakietu yt-dlp, która jest przechowywana w katalogu danych użytkownika.
-    yt-dlp Channel: Wybierz kanał wydania yt-dlp, który OpenTubeX będzie pobierał i zarządzał. Dla większości użytkowników zalecana jest wersja stabilna.
-    FFmpeg Source: OpenTubeX może używać FFmpeg i FFprobe zainstalowanych w twoim systemie lub pobierać i zarządzać własnymi kompilacjami statycznymi, które są przechowywane w katalogu danych użytkownika.
-    yt-dlp Executable Path: Domyślnie OpenTubeX zakłada, że yt-dlp można znaleźć za pomocą zmiennej środowiskowej PATH. W razie potrzeby można tutaj ustawić własną ścieżkę.
-    FFmpeg Executable Path: FFmpeg jest wymagany do łączenia oddzielnych strumieni wideo i audio oraz do konwersji audio. Domyślnie OpenTubeX zakłada, że FFmpeg można znaleźć za pomocą zmiennej środowiskowej PATH. W razie potrzeby można tutaj ustawić własną ścieżkę.
-Playing Next Video Interval: Odtwarzanie kolejnego filmu już za chwilę. Wciśnij aby przerwać. | Odtwarzanie kolejnego filmu za {nextVideoInterval} sekundę. Wciśnij aby przerwać. | Odtwarzanie kolejnego filmu za {nextVideoInterval} sekund. Wciśnij aby przerwać.
-More: Więcej
-Unknown YouTube url type, cannot be opened in app: Nieznany typ adresu URL YouTube. Nie można go otworzyć w aplikacji
-Open New Window: Otwórz nowe okno
-Default Invidious instance has been cleared: Domyślna instancja Invidious została wyczyszczona
-Default Invidious instance has been set to {instance}: Domyślna instancja Invidious została ustawiona na {instance}
-Search Bar:
-  Clear Input: Wyczyść pole
-  Remove: Usuń
-  Search: Szukaj
-  Open Search Container: Otwórz pole wyszukiwania
-External link opening has been disabled in the general settings: Otwieranie zewnętrznych odnośników zostało wyłączone w ustawieniach ogólnych
-Are you sure you want to open this link?: Czy na pewno chcesz otworzyć ten odnośnik?
-Screenshot Error: Wykonanie zrzutu nie powiodło się. {error}
-Screenshot Success: Zapisano zrzut ekranu jako „{filePath}”
-New Window: Nowe okno
-Channels:
-  Title: Lista kanałów
-  Count: Znaleziono {number} kanał. | Znaleziono {number} kanały. | Znaleziono {number} kanałów.
-  Empty: Twoja lista kanałów jest na razie pusta.
-  Unsubscribe Prompt: Czy na pewno chcesz zrezygnować z subskrypcji „{channelName}”?
-  Channels: Kanały
-  Search bar placeholder: Przeszukaj kanały
 Clipboard:
   Copy failed: Skopiowanie do schowka nie powiodło się
   Cannot access clipboard without a secure connection: Bez bezpiecznego połączenia nie można uzyskać dostępu do schowka
-Chapters:
-  Chapters: Rozdziały
-  Key Moments: Kluczowe momenty
-  Open Chapters: Otwórz rozdziały
-  Close Chapters: Zamknij rozdziały
-  Copy Timestamp Link: Kopiuj odnośnik do {timestamp}
-Preferences: Preferencje
-Ok: Ok
-Hashtag:
-  Hashtag: Hasztag
-  This hashtag does not currently have any videos: Nie ma na razie żadnych filmów z takim hasztagiem
-Channel Hidden: '{channel} dodany do filtra kanałów'
-Go to page: Idź do {page}
-Channel Unhidden: '{channel} usunięty z filtra kanału'
-Tag already exists: Tag „{tagName}” już istnieje
-Trimmed input must be at least N characters long: Przycięte wyrażenie musi mieć przynajmniej 1 znak | Przycięte wyrażenie musi mieć przynajmniej {length} znaki/ów
-Age Restricted:
-  This video is age restricted: Ten film ma ograniczenie wiekowe
-  This channel is age restricted: Ten kanał ma ograniczenie wiekowe
-Close Banner: Zamknij Baner
-checkmark: ✓
-Display Label: '{label}: {value}'
-Feed:
-  Refresh Feed: Odśwież „{subscriptionName}”
-  Feed Last Updated: 'Ostatnia aktualizacja „{feedName}”: {date}'
-  Next Auto Refresh: 'Następne odświeżenie: {date}'
-  Cancel Refresh: Anuluj odświeżanie
-Moments Ago: chwilę temu
-Yes, Delete: Tak, usuń
-Search character limit: Zapytanie przekroczyło limit {searchCharacterLimit} znaków
-Yes, Restart: Tak, uruchom ponownie
-Yes, Open Link: Tak, otwórz odnośnik
-Cancel: Anuluj
-Search Listing:
-  Label:
-    Subtitles: Napisy
-    Closed Captions: Napisy z opisami
-    4K: 4K
-    New: Nowe
-    3D: 3D
-    VR180: VR180
-    8K: 8K
-    360 Video: 360°
-Keys:
-  arrowup: Strzałka do góry
-  arrowright: Strzałka w prawo
-  arrowleft: Strzałka w lewo
-  arrowdown: Strzałka w dół
-  alt: Alt
-  ctrl: Ctrl
-  enter: Enter
-  plus: Plus
-  shift: Shift
-Right-click or hold to see history: Kliknij prawym lub przytrzymaj, by zobaczyć historię
-shortcutJoinOperator: +
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-Autoplay Interruption Timer: Automatyczne odtwarzanie zostało anulowane, z powodu {autoplayInterruptionIntervalHours} godzin(y) braku aktywności
-Description:
-  Expand Description: '...więcej'
-  Collapse Description: Zwiń
-  Video Category: 'Kategoria wideo:'
-KeyboardShortcutPrompt:
-  Keyboard Shortcuts: Skróty
-  Sections:
-    Video:
-      Playback: Filmy: Odtwarzanie
-      General: Filmy: Ogólne
-    App:
-      Situational: 'Aplikacja: Kontekstowe'
-      General: Aplikacja: Ogólne
-      Search and Page: 'Aplikacja: wyszukiwanie i strony'
-      Window and View: 'Aplikacja: Okno i widok'
-      Tabs: Aplikacja: Karty
-  New Window: Otwórz nowe okno
-  Navigate to Settings: Przejdź do strony Ustawień
-  Navigate to History: Przejdź do strony Historii
-  Focus Secondary Search: Przełącz na drugi pasek wyszukiwania (jeżeli dostępny)
-  Captions: Przełącz napisy WŁĄCZ/WYŁĄCZ
-  Show Keyboard Shortcuts: Pokaż skróty
-  History Forward: Dalej o jedną stronę
-  Refresh: Wczytaj ponownie subskrypcje z nową zawartością
-  History Backward: Wróć o jedną stronę
-  Fullscreen: Przełącz na pełny ekran
-  Picture in Picture: Przełącz na tryb obraz w obrazie
-  Decrease Video Speed: Zwolnij odtwarzanie filmu o wartość przeskoku w wyborze prędkości odtwarzania filmu
-  Full Window: Przełącz na pełne okno
-  Take Screenshot: Zrób zrzut ekranu
-  Minimize Window: Zminimalizuj okno
-  Volume Up: Podgłośnij
-  Volume Down: Ścisz
-  Last Chapter: Poprzedni rozdział
-  Next Chapter: Następny rozdział
-  Skip by Tenths: Przeskakuj przez film o wartość procentową („3” przeskakuje do 30% długości)
-  Small Rewind: Przewiń o X sekund wstecz, bazując na interwale przewijania oraz obecnej prędkości odtwarzania
-  Small Fast Forward: Przewiń o X sekund do przodu, bazując na interwale przewijania oraz obecnej prędkości odtwarzania
-  Reset Zoom: Resetuj stopień przybliżenia / skalę UI
-  Zoom Out: Pomniejsz
-  Play: Przełącz na odtwarzanie/wstrzymanie
-  Mute: Przełącz na wyciszony
-  Search in New Window: Wyszukaj w nowym oknie
-  Increase Video Speed: Przyśpiesz odtwarzanie filmu o wartość przeskoku w wyborze prędkości odtwarzania filmu
-  Theatre Mode: Przełącz na tryb kina
-  Close Window: Zamknij okno
-  Toggle Developer Tools: Przełącz narzędzia deweloperskie
-  Zoom In: Powiększ
-  Focus Search: Przełącz na pasek wyszukiwania
-  Last Frame: Poprzednia klatka (podczas wstrzymania)
-  Next Frame: Następna klatka (podczas wstrzymania)
-  Large Rewind: Przewiń o 10 sekund wstecz / Przewiń film wstecz, bazując na obecnej prędkości odtwarzania
-  Large Fast Forward: Przewiń o 10 sekund do przodu / Przewiń film do przodu, bazując na obecnej prędkości odtwarzania
-  Stats: Pokaż statystyki filmu
-  End: Przeskocz na koniec filmu
-  Home: Przeskocz na początek filmu
-  Skip to Next Video: Odtwórz następny film z playlisty lub z rekomendowanych filmów
-  Skip to Previous Video: Odtwórz poprzedni film z playlisty lub z rekomendowanych filmów
-  Toggle Normal Playback Speed: Przełączaj się między prędkością 1x a poprzednią prędkością odtwarzania
-  Tab Switcher: Przełącznik kart
-  New Tab: Utwórz nową kartę
-  Close Tab: Zamknij bieżącą kartę
-  Reload Tab: Przeładuj bieżącą kartę
-  Reopen Closed Tab: Otwórz ponownie ostatnią zamkniętą kartę
-  Next Tab: Przejdź do następnej karty
-  Previous Tab: Przejdź do poprzedniej karty
-  Switch to Tab: Przejdź do karty 1–9
-  Find in Page: Znajdź tekst na bieżącej stronie
-  Find Next Match: Przejdź do następnego dopasowania
-  Find Previous Match: Przejdź do poprzedniego dopasowania
-  Edit Hint: Wybierz skrót, a następnie naciśnij nową kombinację klawiszy. Naciśnij Backspace lub Delete, aby usunąć przypisanie.
-  Change Shortcut: Zmień skrót dla {action}
-  Press Shortcut: Naciśnij skrót klawiszowy…
-  Unassigned: Nieprzypisany
-  Reset Shortcut: Zresetuj skrót dla {action}
-  Reset to Defaults: Przywróć ustawienia domyślne
-  Shortcut Already Assigned: Skrót jest już przypisany
-  Shortcut Conflict: '{shortcut} jest już przypisany do {actions}. Czy chcesz go ponownie przypisać?'
-  Reserved Shortcut Conflict: '{shortcut} jest zarezerwowany dla {actions} i nie można go ponownie przypisać.'
-  Reassign: Przypisz ponownie
-  Undo: Cofnij
-  Toggle Skip Silence: Przełącz pomijanie ciszy
-  Toggle Tab Orientation: Przełączanie między układami kart
-shortcutLabelSeparator: ｜
-Compact side navigation: Skompresuj boczną nawigację
-Expand side navigation: Rozwiń boczną nawigację
-Screenshot Clipboard Success: Zapisano zrzut ekranu do schowka
-Screenshot Clipboard Error: Zapisanie kopii zrzutu do schowka nie powiodło się
-New Tab: Nowa karta
-Close Tab: Zamknij kartę
-Close Confirmation:
-  Title: Zamykanie OpenTubeX
-  Message: Czy na pewno chcesz wyjść z OpenTubeX?
-  Quit: Wyjdź
-  Never Ask Again: Nie pytaj ponownie
-Find in page: Znajdź na stronie
-Previous match: Poprzednie trafienie
-Next match: Następne trafienie
-Close find bar: Zamknij pasek wyszukiwania
-No matches: Brak dopasowań
-Stats:
-  Stats: Statystyki
-  Watch time summary: Podsumowanie czasu oglądania
-  Today: Dzisiaj
-  This week: W tym tygodniu
-  Total watch time: Całkowity czas oglądania
-  Daily average: Średnia dzienna
-  So far today: Do tej pory dzisiaj
-  Since: Od {day}
-  All recorded time: Cały zarejestrowany czas
-  Per calendar day: Na każdy dzień kalendarzowy
-  Day by day: Dzień po dniu
-  Highest: 'Największy: {duration}'
-  Week by week: Tydzień po tygodniu
-  Last 14 days: Ostatnie 14 dni
-  Last 8 weeks: Ostatnie 8 tygodni
-  Daily chart aria: Dzienny czas oglądania w ciągu ostatnich 14 dni
-  Weekly chart aria: Tygodniowy czas oglądania w ciągu ostatnich 8 tygodni
-  No data: Czas oglądania będzie wyświetlany tutaj, jak zaczniesz oglądać filmy.
-  Estimate note: Czas oglądania sprzed tej aktualizacji jest szacowany na podstawie zapisanego postępu odtwarzania.
-  Adjust imported watch time: Dostosuj zaimportowany czas oglądania
-  Imported watch time: Zaimportowany czas oglądania
-  Imported watch time explanation: Wybierz prędkość odtwarzania, z której zazwyczaj korzystasz. Zaimportowany czas trwania filmów zostanie podzielony przez tę prędkość, aby oszacować rzeczywisty czas spędzony na oglądaniu.
-  Playback speed: Prędkość odtwarzania
-  Channel speed note: Zamiast tego używane będą zapisane prędkości odtwarzania kanałów, jeśli są dostępne.
-  Apply playback speed: Zastosuj prędkość odtwarzania
-  Imported watch time adjusted: Zaimportowany czas oglądania został dostosowany
-  Reset statistics: Zresetuj statystyki
-  Reset: Zresetuj
-  Reset confirmation: Czy na pewno chcesz zresetować wszystkie statystyki oglądania? Tej czynności nie można cofnąć.
-  Reset success: Statystyki oglądania zostały zresetowane
-  Less than a minute: < 1 min
-  Minutes: '{minutes} min'
-  Hours: '{hours} hr'
-  Hours and minutes: '{hours} hr {minutes} min'
-Use Vertical Tabs: Używaj pionowych kart
-Use Horizontal Tabs: Używaj poziomych kart
-Resize Tab Bar: Zmień rozmiar paska kart
 Context Menu:
   Context Menu: Menu kontekstowe
-  Cut: Wytnij
-  Copy: Kopiuj
-  Paste: Wklej
   Select All: Zaznacz wszystko
   Save Image As…: Zapisz obraz jako…
   Copy Image: Kopiuj obraz
   Copy Image Address: Kopiuj adres do obrazu
+  Cancel Refresh: Anuluj odświeżanie
   Reload Videos: Załaduj ponownie filmy
   Reload Shorts: Załaduj ponownie shorty
   Reload Live: Załaduj ponownie transmisje na żywo
   Reload Posts: Załaduj ponownie wpisy
   Reload All Feeds: Załaduj ponownie wszystkie subskrypcje
-  Close Tab: Zamknij kartę
   Close Multiple Tabs: Zamknij {count} kart(y)
   Duplicate Tab: Duplikuj kartę
   Duplicate Multiple Tabs: Duplikuj {count} kart(y)
@@ -1922,13 +1629,7 @@ Context Menu:
   Unpin Tabs: Odepnij karty
   Tab Color: Kolor karty
   Default: Domyślny
-  Red: Czerwony
-  Orange: Pomarańczowy
-  Yellow: Żółty
-  Green: Zielony
-  Blue: Niebieski
   Purple: Fioletowy
-  New Tab: Nowa karta
   Reopen Closed Tab: Otwórz ponownie zamkniętą kartę
   Reload Tab: Załaduj ponownie kartę
   Reload Tabs: Załaduj ponownie karty
@@ -1942,17 +1643,252 @@ Context Menu:
   Open in a New Window: Otwórz w nowym oknie
   Copy Link: Kopiuj odnośnik
   Copy Invidious Link: Kopiuj odnośnik do Invidious
-  Search Selection in New Tab: Wyszukaj „{selection}” w nowej karcie
-  Search Selection in New Window: Wyszukaj „{selection}” w nowym oknie
-  Selection Too Long: Zaznaczona fraza jest za długa do wyszukiwania (> {count} znaków)
-  Cancel Refresh: Anuluj odświeżanie
+  Search Selection in New Tab: 'Wyszukaj „{selection}” w nowej karcie'
+  Search Selection in New Window: 'Wyszukaj „{selection}” w nowym oknie'
+  Selection Too Long: 'Zaznaczona fraza jest za długa do wyszukiwania (> {count} znaków)'
+Chapters:
+  Chapters: Rozdziały
+  Key Moments: Kluczowe momenty
+  Open Chapters: Otwórz rozdziały
+  Close Chapters: Zamknij rozdziały
+  Copy Timestamp Link: Kopiuj odnośnik do {timestamp}
+Mini Player: Mini odtwarzacz
+Comments:
+  Comments: Komentarze
+  Click to View Comments: Kliknij, aby zobaczyć komentarze
+  Getting comment replies, please wait: Pobieranie odpowiedzi do komentarza, proszę poczekać
+  There are no more comments for this video: Nie ma więcej komentarzy pod tym filmem
+  Hide Comments: Schowaj komentarze
+  Reload Comments: Przeładuj komentarze
+  Top comments: Najlepsze komentarze
+  Newest first: Najpierw najnowsze
+  "View {replyCount} replies": Zobacz 1 odpowiedź | Zobacz {replyCount} odpowiedzi
+  "Hide {replyCount} replies": Ukryj 1 odpowiedź | Ukryj {replyCount} odpowiedzi
+  "View 1 reply from {channelName}": Zobacz 1 odpowiedź od {channelName}
+  "View {replyCount} replies from {channelName} and others": Zobacz {replyCount} odpowiedzi od {channelName} i innych
+  Show More Replies: Pokaż więcej odpowiedzi
+  There are no comments available for this video: Nie ma żadnych komentarzy odnośnie tego filmu
+  There are no comments available for this post: Nie ma żadnych komentarzy pod tym wpisem
+  Load More Comments: Pokaż więcej komentarzy
+  Pinned by: Przypięty przez
+  Member: Wspierający
+  Subscribed: Zasubskrybowano
+  Edited: (edytowano)
+  Hearted: z serduszkiem
+  YouTube comment link copied to clipboard: Odnośnik do komentarza YouTube został skopiowany do schowka
+Up Next: Następne
+Description:
+  Expand Description: ...więcej
+  Collapse Description: Zwiń
+  Video Category: 'Kategoria wideo:'
+#Tooltips
+Tooltips:
+  General Settings:
+    Avoid translation: "Wyłącz automatyczne tłumaczenie tytułu, opisu i rozdziałów filmu przez YouTube.\nMoże to poprawić responsywność aplikacji, a także bywa pomocne, gdy YouTube\nniepotrzebnie tłumaczy z języka narodowego na angielski."
+    Preferred API Backend: Wybierz back-end , który OpenTubeX użyje do uzyskiwania danych. Lokalne API jest wbudowanym ekstraktorem. API Invidious wymaga połączenia z serwerem Invidious.
+    Fallback to Non-Preferred Backend on Failure: Po włączeniu, kiedy Twój preferowany API napotka problem, OpenTubeX automatycznie spróbuje użyć niepreferowanego API jako metody zapasowej.
+    Thumbnail Preference: Wszystkie miniaturki na OpenTubeX zostaną ukryte, rozmazane albo zastąpione klatką z filmu zamiast miniaturki domyślnej.
+    Startup Behavior: |
+      Wybierz, co OpenTubeX zrobi po uruchomieniu:
+      Opcja „Załaduj wszystkie karty” ładuje do pamięci wszystkie zapisane karty (zwiększa czas uruchomienia i użycie zasobów przy dużej liczbie kart).
+      Opcja „Załaduj wcześniej załadowane karty” ładuje karty, które były załadowane w momencie zamknięcia OpenTubeX, i pozostawia pozostałe karty niezaładowane.
+      Opcja „Załaduj aktywną kartę” ładuje tylko aktywną kartę, pozostałe ładują się dopiero po kliknięciu na nie.
+      Opcja „Uruchom nową sesję” anuluje zapisane karty i otwiera nowe okno z pustą sesją.
+    Invidious Instance: Serwer Invidious, z którym OpenTubeX będzie się łączył do wywołań API. Zmiana tego ustawienia wpływa tylko na aktywne okno, chyba że instancja zostanie ustawiona jako domyślna.
+    Region for Trending: Obszar filmów „Na czasie” pozwala wybrać kraj, z którego chciałbyś zobaczyć filmy zdobywające popularność.
+    External Link Handling: |
+      Wybierz domyślne zachowanie kiedy odnośnik, który nie może zostać otworzony w OpenTubeX, został kliknięty.
+      Domyślnie OpenTubeX otworzy kliknięty odnośnik w domyślnej przeglądarce.
+
+    Open Deep Links In New Window: Odnośniki URL przekazane do OpenTubeX (np. przez rozszerzenie przeglądarki, albo argumenty linii komend) są otwierane w nowym oknie.
+    Remember Tab Navigation History: Historia nawigacji wstecz i do przodu dla każdej karty jest zapisywana i przywracana po ponownym uruchomieniu OpenTubeX.
+  Proxy Settings:
+    IP Block Recovery Script Path: Ścieżka do pliku skryptu uruchamianego po wykryciu blokady IP. OpenTubeX czeka na zakończenie skryptu, a następnie przeładowuje wideo. Jeśli włączony jest tryb awaryjny, skrypt uruchamia się tylko wtedy, gdy tryb awaryjny również zawiedzie.
+  Player Settings:
+    Auto-select Translated Captions: Po włączeniu, przycisk napisów i skrót C będą preferować automatycznie przetłumaczoną ścieżkę w preferowanym języku napisów, jeśli film nie zawiera pasującej oryginalnej ścieżki. Przetłumaczone ścieżki pozostają dostępne w menu napisów niezależnie od tego ustawienia.
+    Proxy Videos Through Invidious: Filmy dostarczane będą poprzez Invidious, a nie przez bezpośrednie połączenie z YouTube.
+    Default Media Format: Ustaw formaty, które zostaną użyte do odtwarzania filmów. Formaty DASH obsługują wyższe rozdzielczości. Stare formaty są ograniczone do 360p, ale zużywają mniej przepustowości. Formaty audio odtwarzają tylko dźwięk.
+    Use Quick Playback Speed Bar: Wyświetla pasek szybkiego wyboru prędkości odtwarzania po prawej stronie odtwarzacza. Jeśli włączona jest funkcja ręcznego zapisywania prędkości odtwarzania dla poszczególnych kanałów, pasek zawiera również przycisk do zapisywania prędkości dla bieżącego kanału.
+    Scroll Playback Rate Over Video Player: Umieść kursor nad odtwarzaczem, przytrzymaj klawisz „Ctrl” („Command” na Mac-u) i przewijaj kółkiem myszy w górę i w dół, aby kontrolować prędkość odtwarzania. Przytrzymaj klawisz „Ctrl” („Command” na Mac-u) i kliknij lewym przyciskiem myszy, by szybko powrócić do domyślnej wartości (1x, chyba że została zmieniona w ustawieniach).
+    Skip by Scrolling Over Video Player: Użyj kółka myszy, by przewijać film tak jak w MPV.
+    Multiply Seek Interval by Playback Rate: Jeśli włączone, interwały przewijania (klawisze strzałek i J/L) są mnożone przez aktualną prędkość odtwarzania. Jeśli wyłączone, interwały przewijania pozostają stałe, niezależnie od prędkości odtwarzania.
+    Show Playback Rate Adjusted Timestamp: Jeśli włączone, a prędkość odtwarzania jest inna niż 1x, odtwarzacz wyświetla w nawiasach po normalnym wyświetlaniu znaczników czasu znaczniki czasu dostosowane do prędkości odtwarzania.
+    Ambient Mode: Rzutuje kolory odtwarzanego wideo na obszar wokół odtwarzacza.
+  External Player Settings:
+    External Player: Wybranie zewnętrznego odtwarzacza spowoduje wyświetlenie na miniaturkach ikony, która otworzy film (playlistę, jeśli są obsługiwane) w zewnętrznym odtwarzaczu. Uwaga! Ustawienia Invidious nie mają wpływu na zewnętrzny odtwarzacz.
+    Custom External Player Executable: OpenTubeX domyślnie przyjmie, że wybrany odtwarzacz jest do znalezienia za pomocą zmiennej środowiskowej PATH. Jeśli trzeba, można tutaj ustawić niestandardową ścieżkę.
+    Ignore Warnings: Nie pokazuj ostrzeżeń o nieobsługiwanych akcjach przez zewnętrzny odtwarzacz (n.p. odwracanie playlist, itp.).
+    Ignore Default Arguments: Nie wysyłaj do zewnętrznego odtwarzacza żadnych domyślnych argumentów (takich jak prędkość odtwarzania, URL playlisty itp.), oprócz URL-u filmu. Niestandardowe argumenty zostaną wysłane.
+    Custom External Player Arguments: Wszelkie niestandardowe argumenty wiersza poleceń, które chcesz przekazać do zewnętrznego odtwarzacza.
+    DefaultCustomArgumentsTemplate: "(Domyślnie: '{defaultCustomArguments}')"
+  Download Settings:
+    Download Folder: Filmy będą zapisywane w tym folderze. Pozostaw puste, aby użyć systemowego folderu Pobrane.
+  External Software Settings:
+    yt-dlp Source: OpenTubeX może wykorzystać zainstalowany w systemie pakiet yt-dlp lub pobrać i zarządzać własną kopią pakietu yt-dlp, która jest przechowywana w katalogu danych użytkownika.
+    yt-dlp Channel: Wybierz kanał wydania yt-dlp, który OpenTubeX będzie pobierał i zarządzał. Dla większości użytkowników zalecana jest wersja stabilna.
+    FFmpeg Source: OpenTubeX może używać FFmpeg i FFprobe zainstalowanych w twoim systemie lub pobierać i zarządzać własnymi kompilacjami statycznymi, które są przechowywane w katalogu danych użytkownika.
+    yt-dlp Executable Path: Domyślnie OpenTubeX zakłada, że yt-dlp można znaleźć za pomocą zmiennej środowiskowej PATH. W razie potrzeby można tutaj ustawić własną ścieżkę.
+    FFmpeg Executable Path: FFmpeg jest wymagany do łączenia oddzielnych strumieni wideo i audio oraz do konwersji audio. Domyślnie OpenTubeX zakłada, że FFmpeg można znaleźć za pomocą zmiennej środowiskowej PATH. W razie potrzeby można tutaj ustawić własną ścieżkę.
+  Distraction Free Settings:
+    Hide Channels: Wprowadź ID kanału, aby schować wszystkie filmy i playlisty tego kanału, oraz sam kanał z wyszukiwań, z zakładek „Na czasie” i „Popularne” oraz z polecanych. ID kanału musi być dokładnym dopasowaniem, z uwzględnieniem wielkości liter.
+    Hide Subscriptions Live: 'Ta opcja została nadpisana opcją ogólną „{appWideSetting}” z podgrupy „{subsection}” grupy „{settingsSection}”'
+    Hide Videos, Playlists and Channels Containing Text: Wprowadź słowo, fragment słowa, lub wyrażenie (bez znaczenia jest wielkość liter), by schować wszystkie filmy i playlisty zawierające w tytule podane sformułowanie w całym programie OpenTubeX, poza Historią, Twoimi playlistami i filmami w tych playlistach.
+    Hide Videos on Watch: 'Ukryj obejrzane filmy z kart „Filmy”, „Filmy Short” oraz z „Na żywo” na stronie subskrypcji oraz na stronie kanału. Opcja ta nie wpływa na kartę „Główna” ze strony kanału'
+  Subscription Settings:
+    Fetch Feeds from RSS: Po włączeniu OpenTubeX będzie używać RSS zamiast domyślnej metody pobierania subskrypcji. RSS jest szybszy i zapobiega blokadzie IP, ale nie dostarcza informacji, takich jak czas trwania filmu, status transmisji na żywo, czy wpisy
+    Fetch Feed on Startup: Jeśli włączone, OpenTubeX będzie automatycznie pobierał subskrypcje po uruchomieniu, lub otwarciu nowego okna.
+    Show New Content Feed: Pokazuje nową zakładkę zawierającą subskrypcje, których nie było podczas poprzedniego odświeżania.
+    Show New Content Indicators: Pokazuje małą kropkę obok subskrypcji, które nie były obecne podczas poprzedniego odświeżania.
+    Auto Refresh Interval: "Jak często OpenTubeX automatycznie odświeża subskrypcje, w czasie działania aplikacji."
+  Theme Settings:
+    Always Show Scrollbars: Utrzymuje paski przewijania widoczne przez cały czas. Po wyłączeniu, znikają one wkrótce po zatrzymaniu ruchu myszy i pojawiają się ponownie, gdy tylko ponownie nią poruszysz.
+  Experimental Settings:
+    Replace HTTP Cache: Wyłącza opartą na przestrzeni dyskowej pamięć podręczną HTTP Electrona i włącza własny obraz pamięci podręcznej wewnątrz pamięci RAM. Spowoduje to większe użycie pamięci RAM.
+    Disable Hardware Acceleration: Wyłącza wspomaganie sprzętowe GPU. Być może naprawi to problemy z wyświetlaniem, ale prawdopodobnie pogorszy wydajność.
+  SponsorBlock Settings:
+    UseDeArrowTitles: Zastąp tytuły filmów tytułami zasugerowanymi przez użytkowników DeArrow.
+    UseDeArrowThumbnails: Zastąp miniaturki filmów miniaturkami z DeArrow.
+# Toast Messages
+Local API Error (Click to copy): Błąd lokalnego API (kliknij by skopiować)
+Invidious API Error (Click to copy): Błąd API Invidious (kliknij by skopiować)
+Falling back to Invidious API: Wycofywanie do API Invidious
+Falling back to Local API: Wycofywanie do lokalnego API
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Ten film jest niedostępny z powodu brakujących formatów. Przyczyną może być blokada regionalna.
+Unknown YouTube url type, cannot be opened in app: Nieznany typ adresu URL YouTube. Nie można go otworzyć w aplikacji
+Loop is now disabled: Zapętlenie jest teraz wyłączone
+Loop is now enabled: Zapętlenie jest teraz włączone
+Shuffle is now disabled: Losowanie jest teraz wyłączone
+Shuffle is now enabled: Losowanie jest teraz włączone
+The playlist has been reversed: Playlista została odwrócona
+Playing Next Video: Odtwarzanie następnego filmu
+Playing Previous Video: Odtwórz poprzedni film
+Canceled next video autoplay: Anulowano odtworzenie następnego filmu
+Autoplay Interruption Timer: Automatyczne odtwarzanie zostało anulowane, z powodu {autoplayInterruptionIntervalHours} godzin(y) braku aktywności
+"Default Invidious instance has been set to {instance}": Domyślna instancja Invidious została ustawiona na {instance}
+Default Invidious instance has been cleared: Domyślna instancja Invidious została wyczyszczona
+'The playlist has ended. Enable loop to continue playing': 'Playlista się zakończyła. Włącz zapętlanie by kontynuować odtwarzanie'
+Age Restricted:
+  This channel is age restricted: Ten kanał ma ograniczenie wiekowe
+  This video is age restricted: Ten film ma ograniczenie wiekowe
+Screenshot Success: Zapisano zrzut ekranu jako „{filePath}”
+Screenshot Clipboard Success: Zapisano zrzut ekranu do schowka
+Screenshot Error: Wykonanie zrzutu nie powiodło się. {error}
+Screenshot Clipboard Error: Zapisanie kopii zrzutu do schowka nie powiodło się
+Channel Hidden: '{channel} dodany do filtra kanałów'
+Channel Unhidden: '{channel} usunięty z filtra kanału'
+Trimmed input must be at least N characters long: Przycięte wyrażenie musi mieć przynajmniej 1 znak | Przycięte wyrażenie musi mieć przynajmniej {length} znaki/ów
+Tag already exists: 'Tag „{tagName}” już istnieje'
+Hashtag:
+  Hashtag: Hasztag
+  This hashtag does not currently have any videos: Nie ma na razie żadnych filmów z takim hasztagiem
+Moments Ago: chwilę temu
+Yes: Yes
+No: No
+Ok: Ok
+Yes, Delete: Tak, usuń
+Yes, Restart: Tak, uruchom ponownie
+Yes, Open Link: Tak, otwórz odnośnik
+Cancel: Anuluj
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
+Display Label: '{label}: {value}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+shortcutLabelSeparator: '｜'
+Keys:
+  alt: Alt
+  ctrl: Ctrl
+  shift: Shift
+  enter: Enter
+  plus: Plus
+  arrowdown: Strzałka w dół
+  arrowleft: Strzałka w lewo
+  arrowright: Strzałka w prawo
+  arrowup: Strzałka do góry
+KeyboardShortcutPrompt:
+  Keyboard Shortcuts: Skróty
+  Edit Hint: Wybierz skrót, a następnie naciśnij nową kombinację klawiszy. Naciśnij Backspace lub Delete, aby usunąć przypisanie.
+  Change Shortcut: 'Zmień skrót dla {action}'
+  Press Shortcut: Naciśnij skrót klawiszowy…
+  Unassigned: Nieprzypisany
+  Reset Shortcut: 'Zresetuj skrót dla {action}'
+  Reset to Defaults: Przywróć ustawienia domyślne
+  Shortcut Already Assigned: Skrót jest już przypisany
+  Shortcut Conflict: '{shortcut} jest już przypisany do {actions}. Czy chcesz go ponownie przypisać?'
+  Reserved Shortcut Conflict: '{shortcut} jest zarezerwowany dla {actions} i nie można go ponownie przypisać.'
+  Reassign: Przypisz ponownie
+  Sections:
+    Video:
+      Playback: Filmy: Odtwarzanie
+      General: Filmy: Ogólne
+    App:
+      General: Aplikacja: Ogólne
+      Tabs: Aplikacja: Karty
+      Search and Page: 'Aplikacja: wyszukiwanie i strony'
+      Window and View: 'Aplikacja: Okno i widok'
+  Show Keyboard Shortcuts: Pokaż skróty
+  History Backward: Wróć o jedną stronę
+  History Forward: Dalej o jedną stronę
+  New Window: Otwórz nowe okno
+  New Tab: Utwórz nową kartę
+  Close Tab: Zamknij bieżącą kartę
+  Reload Tab: Przeładuj bieżącą kartę
+  Reopen Closed Tab: Otwórz ponownie ostatnią zamkniętą kartę
+  Next Tab: Przejdź do następnej karty
+  Previous Tab: Przejdź do poprzedniej karty
+  Switch to Tab: Przejdź do karty 1–9
+  Toggle Tab Orientation: Przełączanie między układami kart
+  Navigate to Settings: Przejdź do strony Ustawień
+  Navigate to History: Przejdź do strony Historii
+  Refresh: Wczytaj ponownie subskrypcje z nową zawartością
+  Find in Page: Znajdź tekst na bieżącej stronie
+  Find Next Match: Przejdź do następnego dopasowania
+  Find Previous Match: Przejdź do poprzedniego dopasowania
+  Captions: Przełącz napisy WŁĄCZ/WYŁĄCZ
+  Stats: Pokaż statystyki filmu
+  Fullscreen: Przełącz na pełny ekran
+  Picture in Picture: Przełącz na tryb obraz w obrazie
+  Large Rewind: 'Przewiń o 10 sekund wstecz / Przewiń film wstecz, bazując na obecnej prędkości odtwarzania'
+  Play: Przełącz na odtwarzanie/wstrzymanie
+  Large Fast Forward: 'Przewiń o 10 sekund do przodu / Przewiń film do przodu, bazując na obecnej prędkości odtwarzania'
+  Mute: Przełącz na wyciszony
+  Decrease Video Speed: "Zwolnij odtwarzanie filmu o wartość przeskoku w wyborze prędkości odtwarzania filmu"
+  Increase Video Speed: "Przyśpiesz odtwarzanie filmu o wartość przeskoku w wyborze prędkości odtwarzania filmu"
+  Toggle Normal Playback Speed: Przełączaj się między prędkością 1x a poprzednią prędkością odtwarzania
+  Toggle Skip Silence: Przełącz pomijanie ciszy
+  Full Window: Przełącz na pełne okno
+  Theatre Mode: Przełącz na tryb kina
+  Take Screenshot: Zrób zrzut ekranu
+  Minimize Window: Zminimalizuj okno
+  Close Window: Zamknij okno
+  Toggle Developer Tools: Przełącz narzędzia deweloperskie
+  Reset Zoom: Resetuj stopień przybliżenia / skalę UI
+  Zoom In: Powiększ
+  Zoom Out: Pomniejsz
+  Focus Search: Przełącz na pasek wyszukiwania
+  Search in New Window: Wyszukaj w nowym oknie
+  Tab Switcher: Przełącznik kart
+  Last Frame: Poprzednia klatka (podczas wstrzymania)
+  Next Frame: Następna klatka (podczas wstrzymania)
+  Volume Up: Podgłośnij
+  Volume Down: Ścisz
+  Small Rewind: 'Przewiń o X sekund wstecz, bazując na interwale przewijania oraz obecnej prędkości odtwarzania'
+  Small Fast Forward: 'Przewiń o X sekund do przodu, bazując na interwale przewijania oraz obecnej prędkości odtwarzania'
+  Last Chapter: Poprzedni rozdział
+  Next Chapter: Następny rozdział
+  Skip by Tenths: Przeskakuj przez film o wartość procentową („3” przeskakuje do 30% długości)
+  Home: Przeskocz na początek filmu
+  End: Przeskocz na koniec filmu
+  Skip to Next Video: Odtwórz następny film z playlisty lub z rekomendowanych filmów
+  Skip to Previous Video: Odtwórz poprzedni film z playlisty lub z rekomendowanych filmów
 Downloads:
   Download: Pobierz
   Download Video: Pobierz wideo
   Template Name: Nazwa szablonu
   Save Template: Zapisz szablon
   Delete Template: Usuń szablon
-  Template Saved: Zapisano szablon pobierania „{name}”
+  Template Saved: 'Zapisano szablon pobierania „{name}”'
   Choose Folder: Zmień
   Select Folder: Wybierz folder
   Folder Required: Wybierz folder pobierania, aby umożliwić pobieranie.
@@ -1962,49 +1898,11 @@ Downloads:
   Download Cancelled: Pobieranie anulowane
   Download Failed: Pobieranie nie powiodło się
   Cancel Download: Anuluj pobieranie
-  yt-dlp Not Found: Nie znaleziono yt-dlp. Zainstaluj go lub ustaw jego ścieżkę w ustawieniach pobierania.
-  Download Complete Template: Pobieranie „{title}” zostało zakończone
-  Download Failed Template: Pobieranie „{title}” nie powiodło się
+  yt-dlp Not Found: "Nie znaleziono yt-dlp. Zainstaluj go lub ustaw jego ścieżkę w ustawieniach pobierania."
+  Download Complete Template: 'Pobieranie „{title}” zostało zakończone'
+  Download Failed Template: 'Pobieranie „{title}” nie powiodło się'
   Templates:
     Video Best: Wideo - najlepsza jakość
     Video Resolution: Wideo - {resolution}
     Audio Best: Dźwięk - najlepsza jakość
     Audio Format: Dźwięk - {format}
-    Custom Arguments: Niestandardowe argumenty dla yt-dlp
-Update to {version}: Zaktualizuj do wersji {version}
-Maximize: Maksymalizuj
-Restore: Przywróć
-Close Window Confirmation:
-  Title: Zamknąć okno?
-  Close Window: Zamknij okno
-  Message: To okno zawiera {count} karty. Czy na pewno chcesz je zamknąć? | To okno zawiera {count} kart. Czy na pewno chcesz je zamknąć?
-Confirmations:
-  Never Ask Again: Nie pytaj ponownie
-  Settings Hint: Możesz ponownie włączyć to potwierdzenie w Ustawienia → Ogólne → Potwierdź przed…
-Close Multiple Tabs Confirmation:
-  Title: Zamknąć wiele kart?
-  Message: Spowoduje to zamknięcie {count} kart.
-  Close Tabs: Zamknij {count} karty | Zamknij {count} kart
-Color Picker:
-  Hue: Odcień
-  Opacity: Nieprzezroczystość
-  Backdrop Blur: Rozmycie tła
-  Hex Color: Kolor w systemie szesnastkowym
-  Apply Color: Zastosuj
-  Reset Color: Zresetuj
-  Copy Color: Kopiuj
-  Copy From Another Color: Skopiuj z innego koloru
-  Color Copied: Kolor skopiowany
-  Invalid Color: Wprowadź prawidłowy kod szesnastkowy koloru
-  Clipboard Unavailable: Schowek niedostępny
-  Saturation and Brightness: Nasycenie i jasność
-Load Multiple Tabs Confirmation:
-  Title: Załadować wiele kart?
-  Message: Spowoduje to załadowanie {count} kart.
-  Load Tabs: Załaduj {count} karty | Załaduj {count} kart
-Unload Multiple Tabs Confirmation:
-  Title: Uśpić wiele kart?
-  Message: Spowoduje to uśpienie {count} kart.
-  Unload Tabs: Uśpij {count} karty | Uśpij {count} kart
-SponsorBlock Disabled on Channel: Funkcja SponsorBlock została wyłączona na kanale {channel}
-SponsorBlock Enabled on Channel: Funkcja SponsorBlock została włączona na kanale {channel}
