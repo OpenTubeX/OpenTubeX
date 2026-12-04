@@ -1,716 +1,791 @@
+# Put the name of your locale in the same language
+Locale Name: español (MX)
 # Webkit Menu Bar
-File: 'Archivo'
-Quit: 'Salir'
-Edit: 'Editar'
-Undo: 'Deshacer'
-Redo: 'Rehacer'
-Cut: 'Cortar'
-Copy: 'Copiar'
-Paste: 'Pegar'
-Delete: 'Eliminar'
-Select all: 'Seleccionar todo'
-Toggle Developer Tools: 'Herramientas para desarrolladores'
+File: Archivo
+New Window: Nueva ventana
+Preferences: Preferencias
+Quit: Salir
+Edit: Editar
+Undo: Deshacer
+Redo: Rehacer
+Cut: Cortar
+Copy: Copiar
+Paste: Pegar
+Delete: Eliminar
+Select all: Seleccionar todo
+Toggle Developer Tools: Herramientas para desarrolladores
 Actual size: 'Escala : 100%'
-Zoom in: 'Ampliar'
-Zoom out: 'Reducir'
-Toggle fullscreen: 'Pantalla completa'
-Window: 'Ventana'
-Minimize: 'Minimizar'
-Close: 'Cerrar'
-Back: 'Volver'
-Forward: 'Adelante'
-
+Zoom in: Ampliar
+Zoom out: Reducir
+Toggle fullscreen: Pantalla completa
+Window: Ventana
+Minimize: Minimizar
+Close: Cerrar
+Close Confirmation:
+  Quit: Salir
+Back: Volver
+Forward: Adelante
+Right-click or hold to see history: Haz clic derecho o mantén presionado para ver el historial
+Open New Window: Abrir nueva ventana
+Go to page: Ir a {page}
+Close Banner: Cerrar banner
+Download From Site: Descargar desde el sitio
+Are you sure you want to open this link?: '¿Estás seguro de abrir este link?'
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Videos'
-
-# Search Bar
-  Posts: Publicaciones
+  Videos: Videos
+  Shorts: Shorts
   Live: En vivo
-  Sort By: 'Ordenar por'
+  Posts: Publicaciones
+  Sort By: Ordenar por
   Counts:
-    View Count: 1 vista | {count} vistas
-    Channel Count: 1 canal | {count} canales
     Video Count: 1 video | {count} vídeos
+    Channel Count: 1 canal | {count} canales
     Subscriber Count: 1 suscriptor | {count} suscriptores
-    Watching Count: 1 viendo | {count} viendo
+    View Count: 1 vista | {count} vistas
     Like Count: 1 me gusta | {count} me gustas
     Comment Count: 1 comentario | {count} comentarios
-  Shorts: Shorts
-Search / Go to URL: 'Buscar / Ir a la URL'
-  # In Filter Button
+    Watching Count: 1 viendo | {count} viendo
+# Search Bar
+Search / Go to URL: Buscar / Ir a la URL
+Search Bar:
+  Clear Input: Limpiar entrada
+  Remove: Eliminar
+Search character limit: La consulta de búsqueda supera el límite de {searchCharacterLimit} caracteres
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Subtítulos
+    New: Nuevo
+    3D: 3D
+    # Aria labels
+    Closed Captions: Subtítulos cerrados
+# In Filter Button
 Search Filters:
-  Search Filters: 'Filtros de búsqueda'
+  Search Filters: Filtros de búsqueda
   Prioritize:
-    Most Relevant: 'Más relevante'
+    Most Relevant: Más relevante
   Time:
-    Time: 'Tiempo'
-    Any Time: 'Cualquier momento'
-    Today: 'Hoy'
-    This Week: 'Esta semana'
-    This Month: 'Este mes'
-    This Year: 'Este año'
+    Time: Tiempo
+    Any Time: Cualquier momento
+    Today: Hoy
+    This Week: Esta semana
+    This Month: Este mes
+    This Year: Este año
   Type:
-    Type: 'Tipo'
-    All Types: 'Todos tipos'
-    Videos: 'Videos'
-    Channels: 'Canales'
-    #& Playlists
+    Type: Tipo
+    All Types: Todos tipos
+    Videos: Videos
+    Channels: Canales
     Movies: Películas
+  #& Playlists
   Duration:
-    Duration: 'Duración'
-    All Durations: 'Todas las duraciones'
-    '< 3 minutes': '< 3 minutos'
-    '> 20 minutes': '> 20 minutos'
+    Duration: Duración
+    All Durations: Todas las duraciones
+    '< 3 minutes': < 3 minutos
     '3 - 20 minutes': 3 - 20 minutos
-  Search Results: 'Resultados de búsqueda'
-  Fetching results. Please wait: 'Obteniendo más resultados. Por favor espere'
-  Fetch more results: 'Obtener más resultados'
-# Sidebar
-  There are no more results for this search: No hay más resultados para ésta búsqueda
+    '> 20 minutes': '> 20 minutos'
   Features:
     Features: Características
-    Subtitles: Subtitulos
     HD: HD
+    Subtitles: Subtitulos
+    Creative Commons: Comunes Creativos
+    3D: 3D
     Live: En vivo
     4K: 4K
     360 Video: Video 360
     Location: Ubicación
     HDR: HDR
     VR180: VR180
-    Creative Commons: Comunes Creativos
-    3D: 3D
+  # On Search Page
+  Search Results: Resultados de búsqueda
+  Fetching results. Please wait: Obteniendo más resultados. Por favor espere
+  Fetch more results: Obtener más resultados
+  There are no more results for this search: No hay más resultados para ésta búsqueda
   Clear Filters: Limpiar Filtros
+# Sidebar
+Stats:
+  Today: Hoy
+  Channels: Canales
+  Videos: Videos
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Suscripciones'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Tu lista de suscripciones está actualmente vacía. Si deseas importar tus suscripciones, puedes ir a Configuración de datos y seleccionar Importar suscripciones, o puedes buscar un canal y suscribirte a él.'
-  Load More Videos: Cargar más videos
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Este perfil tiene un gran número de suscripciones. Forzando RSS para evitar limitaciones
-  Error Channels: Canales con errores
-  Empty Channels: Sus canales suscritos no tienen ningún video actualmente.
+  # On Subscriptions Page
+  Subscriptions: Suscripciones
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Este perfil tiene un gran número de suscripciones. Forzando RSS para evitar limitaciones
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Tu lista de suscripciones está actualmente vacía. Si deseas importar tus suscripciones, puedes ir a Configuración de datos y seleccionar Importar suscripciones, o puedes buscar un canal y suscribirte a él.
   Disabled Automatic Fetching: Has deshabilitado la obtención automática de suscripciones. Actualiza las suscripciones para verlas aquí.
-  All Subscription Tabs Hidden: Todas las pestañas de suscripciones están ocultas. Para ver contenido aquí, por favor desoculta algunas pestañas en la sección '{subsection}' en '{settingsSection}'.
-  Subscriptions Tabs: Pestañas de suscripciones
+  Empty Channels: Sus canales suscritos no tienen ningún video actualmente.
   Empty Posts: Tus canales suscritos actualmente no tienen publicaciones.
+  Load More Videos: Cargar más videos
   Load More Posts: Cargar más publicaciones
+  Subscriptions Tabs: Pestañas de suscripciones
+  All Subscription Tabs Hidden: 'Todas las pestañas de suscripciones están ocultas. Para ver contenido aquí, por favor desoculta algunas pestañas en la sección ''{subsection}'' en ''{settingsSection}''.'
+More: Más
+Channels:
+  Channels: Canales
+  Title: Lista de Canales
+  Search bar placeholder: Buscar Canales
+  Count: '{number} canal(es) encontrados.'
+  Empty: Tu lista de canales está actualmente vacía.
+  Unsubscribe Prompt: '¿Estás seguro de que deseas darte de baja de "{channelName}"?'
 Trending:
-  Trending: 'Tendencias'
+  Trending: Tendencias
   Gaming: Juegos
   Trending Tabs: Tendencias
-Most Popular: 'Más Popular'
-Playlists: 'Listas de Reproducción'
+Most Popular: Más Popular
+Feed:
+  Feed Last Updated: 'El feed de {feedName} se actualizó por última vez: {date}'
+  Refresh Feed: Actualizar {subscriptionName}
+Playlists: Listas de Reproducción
 User Playlists:
-  Your Playlists: 'Tus Listas de Reproducción'
-  Search bar placeholder: Buscar en la listas de reproducción
-  Empty Search Message: No hay videos en esta lista de reproducción que coincidan con su búsqueda
-  SinglePlaylistView:
-    Toast:
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Esta lista de reproducción ahora se usa para marcadores rápidos en lugar de {oldPlaylistName}. Haz clic aquí para deshacer.
-      Reverted to use {oldPlaylistName} for quick bookmark: Se revertió para usar {oldPlaylistName} como marcador rápido.
-      This playlist is protected and cannot be removed.: Esta lista de reproducción está protegida y no se puede eliminar.
-      Playlist {playlistName} has been deleted.: La lista de reproducción {playlistName} ha sido eliminada.
-      "{videoCount} video(s) have been removed": 1 video ha sido eliminado | {videoCount} videos han sido eliminados
-      There was an issue with updating this playlist.: Hubo un problema al actualizar esta lista de reproducción.
-      Playlist has been updated.: La lista de reproducción ha sido actualizada.
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Algunos videos en la lista de reproducción aún no se han cargado. Haz clic aquí para copiar de todos modos.
-      Playlist name cannot be empty. Please input a name.: El nombre de la lista de reproducción no puede estar vacío. Por favor, ingresa un nombre.
-      There were no videos to remove.: No había videos para eliminar.
-      This video cannot be moved up.: Este vídeo no se puede mover.
-    Search for Videos: Buscar videos
+  Your Playlists: Tus Listas de Reproducción
   You have no playlists. Click on the create new playlist button to create a new one.: No tienes listas de reproducción. Haz clic en el botón de crear nueva lista de reproducción para crear una nueva.
+  Empty Search Message: No hay videos en esta lista de reproducción que coincidan con su búsqueda
+  Search bar placeholder: Buscar en la listas de reproducción
   Playlists with Matching Videos: Listas de reproducción con videos coincidentes
-  Remove from Favorites: Eliminar de {playlistName}
-  Move Video Down: Mover video hacia abajo
-  Enable Quick Bookmark With This Playlist: Habilitar marcador rápido con esta lista de reproducción
-  Delete Playlist: Eliminar lista de reproducción
-  Are you sure you want to delete this playlist? This cannot be undone: ¿Estás seguro de que deseas eliminar esta lista de reproducción? Esto no se puede deshacer.
-  Sort By:
-    LatestCreatedFirst: Fecha de creación (más reciente)
-    EarliestCreatedFirst: Fecha de creación (más antiguo)
-    NameAscending: A-Z
-    NameDescending: Z-A
-    LatestUpdatedFirst: Fecha de actualización (más reciente)
-    EarliestUpdatedFirst: Fecha de actualización (más antigua)
-    EarliestPlayedFirst: Fecha de reproducción (más antiguo)
-    LatestPlayedFirst: Fecha de reproducción (más reciente)
-  Export Playlist: Exportar esta lista de reproducción
-  The playlist has been successfully exported: La lista de reproducción ha sido exportada con éxito
   This playlist currently has no videos.: Esta lista de reproducción no tiene videos actualmente.
-  Cancel: Cancelar
-  Save Changes: Guardar cambios
-  Remove Watched Videos: Eliminar videos vistos
   Create New Playlist: Crear nueva lista de reproducción
   Add to Playlist: Agregar a la lista de reproducción
   Add to Favorites: Agregar a {playlistName}
+  Remove from Favorites: Eliminar de {playlistName}
+  Move Video Up: Mover video hacia arriba
+  Move Video Down: Mover video hacia abajo
+  Remove from Playlist: Eliminar de la lista de reproducción
+  Remove: Eliminar
+  Playlist Name: Nombre de la lista de reproducción
   Playlist Description: Descripción de la lista de reproducción
+  Save Changes: Guardar cambios
+  Cancel: Cancelar
+  Edit: Editar
   Edit Playlist Info: Editar información de la lista de reproducción
   Copy Playlist: Copiar lista de reproducción
-  Cannot delete the quick bookmark target playlist.: No se puede eliminar la lista de reproducción objetivo del marcador rápido.
-  Quick Bookmark Enabled: Marcador rápido habilitado
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Estás seguro de que deseas eliminar 1 video duplicado de esta lista de reproducción? Esto no se puede deshacer.
-  Move Video Up: Mover video hacia arriba
-  TotalTimePlaylist: 'Tiempo total: {duration}'
-  Remove from Playlist: Eliminar de la lista de reproducción
-  Playlist Name: Nombre de la lista de reproducción
   Remove Duplicate Videos: Eliminar videos duplicados
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: ¿Estás seguro de que deseas eliminar 1 video visto de esta lista de reproducción? Esto no se puede deshacer.
+  Remove Watched Videos: Eliminar videos vistos
+  Enable Quick Bookmark With This Playlist: Habilitar marcador rápido con esta lista de reproducción
+  Quick Bookmark Enabled: Marcador rápido habilitado
+  Export Playlist: Exportar esta lista de reproducción
+  Export list of URLs: Exportar lista de URL
+  The playlist has been successfully exported: La lista de reproducción ha sido exportada con éxito
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Estás seguro de que deseas eliminar 1 video duplicado de esta lista de reproducción? Esto no se puede deshacer.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": '¿Estás seguro de que deseas eliminar 1 video visto de esta lista de reproducción? Esto no se puede deshacer.'
+  Delete Playlist: Eliminar lista de reproducción
+  Cannot delete the quick bookmark target playlist.: No se puede eliminar la lista de reproducción objetivo del marcador rápido.
+  Are you sure you want to delete this playlist? This cannot be undone: '¿Estás seguro de que deseas eliminar esta lista de reproducción? Esto no se puede deshacer.'
+  TotalTimePlaylist: "Tiempo total: {duration}"
+  Sort By:
+    NameAscending: 'A-Z'
+    NameDescending: 'Z-A'
+    LatestCreatedFirst: 'Fecha de creación (más reciente)'
+    EarliestCreatedFirst: 'Fecha de creación (más antiguo)'
+    LatestUpdatedFirst: 'Fecha de actualización (más reciente)'
+    EarliestUpdatedFirst: 'Fecha de actualización (más antigua)'
+    LatestPlayedFirst: 'Fecha de reproducción (más reciente)'
+    EarliestPlayedFirst: 'Fecha de reproducción (más antiguo)'
+  SinglePlaylistView:
+    Search for Videos: Buscar videos
+    Toast:
+      This video cannot be moved up.: Este vídeo no se puede mover.
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Esta lista de reproducción ahora se usa para marcadores rápidos en lugar de {oldPlaylistName}. Haz clic aquí para deshacer.
+      "Reverted to use {oldPlaylistName} for quick bookmark": Se revertió para usar {oldPlaylistName} como marcador rápido.
+      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Algunos videos en la lista de reproducción aún no se han cargado. Haz clic aquí para copiar de todos modos.
+      Playlist name cannot be empty. Please input a name.: El nombre de la lista de reproducción no puede estar vacío. Por favor, ingresa un nombre.
+      Playlist has been updated.: La lista de reproducción ha sido actualizada.
+      There was an issue with updating this playlist.: Hubo un problema al actualizar esta lista de reproducción.
+      "{videoCount} video(s) have been removed": "1 video ha sido eliminado | {videoCount} videos han sido eliminados"
+      There were no videos to remove.: No había videos para eliminar.
+      This playlist is protected and cannot be removed.: Esta lista de reproducción está protegida y no se puede eliminar.
+      "Playlist {playlistName} has been deleted.": La lista de reproducción {playlistName} ha sido eliminada.
   AddVideoPrompt:
-    Toast:
-      "Video(s) added to {playlistCount} playlists": ""
-      You haven't selected any playlist yet.: Aún no has seleccionado ninguna playlist.
-    Save: Guardar
     Allow Adding Duplicate Video(s): Permitir agregar videos duplicados
-    Added {count} Times: Ya agregado | Agregado {count} veces
+    Save: Guardar
+    "Added {count} Times": 'Ya agregado | Agregado {count} veces'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'Se agregarán {videoCount}/{totalVideoCount} videos'
     "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} videos ya agregados'
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": Se agregarán {videoCount}/{totalVideoCount} videos
-  CreatePlaylistPrompt:
     Toast:
-      Playlist {playlistName} has been successfully created.: La playlist {playlistName} ha sido creada exitosamente.
-      There is already a playlist with this name. Please pick a different name.: Ya existe una playlist con este nombre. Por favor, elige otro nombre.
-      There was an issue with creating the playlist.: Hubo un problema al crear la playlist.
+      You haven't selected any playlist yet.: Aún no has seleccionado ninguna playlist.
+  CreatePlaylistPrompt:
     New Playlist Name: Nombre de la nueva playlist
     Create: Crear
-  Export list of URLs: Exportar lista de URL
+    Toast:
+      There is already a playlist with this name. Please pick a different name.: Ya existe una playlist con este nombre. Por favor, elige otro nombre.
+      "Playlist {playlistName} has been successfully created.": La playlist {playlistName} ha sido creada exitosamente.
+      There was an issue with creating the playlist.: Hubo un problema al crear la playlist.
 History:
   # On History Page
-  History: 'Historial'
-  Watch History: 'Ver Historial'
-  Your history list is currently empty.: 'Tu lista de historial está actualmente vacía.'
+  History: Historial
+  Watch History: Ver Historial
+  Your history list is currently empty.: Tu lista de historial está actualmente vacía.
   Empty Search Message: No hay videos en su historial que coincidan con su búsqueda
-  Search bar placeholder: Buscar en el Historial
+  Search bar placeholder: "Buscar en el Historial"
   Case Sensitive Search: Búsqueda sensible a mayúsculas/minúsculas
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'Ajustes'
+  Settings: Ajustes
+  Return to Settings Menu: "Volver al menú de configuración"
+  The app needs to restart for changes to take effect. Restart and apply change?: El programa requiere reiniciarse para que los cambios hagan efecto. ¿Desea reiniciar para aplicar los cambios?
   General Settings:
-    General Settings: 'Ajustes generales'
-    Fallback to Non-Preferred Backend on Failure: 'Recurrir a otro motor en caso de fallo'
-    Enable Search Suggestions: 'Activar sugerencias de búsqueda'
-    Default Landing Page: 'Página de destino predeterminada'
-    Locale Preference: 'Ajustes de ubicación'
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: Ajustes generales
+    Check for Updates: "Buscar actualizaciones"
+    Fallback to Non-Preferred Backend on Failure: "Recurrir a otro motor en caso de fallo"
+    Enable Search Suggestions: "Activar sugerencias de búsqueda"
+    Open Deep Links In New Window: "Abrir las URL enviadas a OpenTubeX en una nueva ventana"
+    Auto Load Next Page:
+      Label: "Cargar automáticamente la siguiente página"
+    Default Landing Page: "Página de destino predeterminada"
+    Locale Preference: "Ajustes de ubicación"
+    System Default: "Por defecto"
+    Content Language:
+      App Language: "Ajustes de ubicación"
     Preferred API Backend:
-      Preferred API Backend: 'API principal'
-      Local API: 'API Local'
-      Invidious API: 'API Invidious'
+      Preferred API Backend: "API principal"
+      Local API: API Local
+      Invidious API: API Invidious
     Video View Type:
-      Video View Type: 'Tipo de vista de video'
-      Grid: 'Cuadrícula'
-      List: 'Lista'
+      Video View Type: "Tipo de vista de video"
+      Grid: Cuadrícula
+      List: Lista
     Thumbnail Preference:
-      Thumbnail Preference: 'Preferencias de miniatura'
-      Default: 'Predeterminado'
-      Beginning: 'Comienzo'
-      Middle: 'Medio'
-      End: 'Fin'
+      Thumbnail Preference: "Preferencias de miniatura"
+      Default: Predeterminado
+      Beginning: Comienzo
+      Middle: Medio
+      End: Fin
       Hidden: Oculto
       Blur: Desenfoque
-    Region for Trending: 'Tendencia por región'
-        #! List countries
-    Check for Updates: Buscar actualizaciones
-    Current instance will be randomized on startup: La dirección actual será aleatorizada al iniciar la app
-    System Default: Por defecto
     Current Invidious Instance: 'Dirección de Invidious actual:'
-    The currently set default instance is {instance}: La dirección por defecto actualmente establecida es {instance}
+    "The currently set default instance is {instance}": La dirección por defecto actualmente establecida es {instance}
     No default instance has been set: No se ha establecido ninguna dirección por defecto
-    Set Current Instance as Default: Establecer la dirección actual por defecto
-    Clear Default Instance: Borrar dirección por defecto
+    Current instance will be randomized on startup: La dirección actual será aleatorizada al iniciar la app
+    Set Current Instance as Default: "Establecer la dirección actual por defecto"
+    Clear Default Instance: "Borrar dirección por defecto"
     View all Invidious instance information: Ver la información de todas las direcciones de Invidious
+    Region for Trending: "Tendencia por región"
+    #! List countries
     External Link Handling:
-      No Action: No proceder
-      Ask Before Opening Link: Preguntar antes de abrir
-      External Link Handling: 'Al abrir un link externo:'
-      Open Link: Abrir enlace
-    Auto Load Next Page:
-      Label: Cargar automáticamente la siguiente página
-      Tooltip: Cargar automáticamente páginas y comentarios adicionales.
-    Open Deep Links In New Window: Abrir las URL enviadas a OpenTubeX en una nueva ventana
+      External Link Handling: "Al abrir un link externo:"
+      Open Link: "Abrir enlace"
+      Ask Before Opening Link: "Preguntar antes de abrir"
+      No Action: "No proceder"
+    Notifications:
+      Off: Off
   Theme Settings:
-    Theme Settings: 'Ajustes de apariencia'
-    Match Top Bar with Main Color: 'Igualar la barra superior con el color principal'
-    Base Theme:
-      Base Theme: 'Apariencia base'
-      Black: 'Negro'
-      Dark: 'Oscuro'
-      Light: 'Claro'
-      Dracula: 'Drácula'
+    Theme Settings: Ajustes de apariencia
+    Expand Side Bar by Default: "Expandir barra lateral por defecto"
+    Disable Smooth Scrolling: "Desactivar desplazamiento suave"
+    UI Scale: "Escala de la interfaz"
+    Font:
       System Default: Por defecto
-      Nordic: Nórdico
-      Pastel Pink: Rosa Pastel
-      Hot Pink: Rosa Fucsia
-      Solarized Dark: Solarized Dark
+    Hide Side Bar Labels: "Ocultar etiquetas de la barra lateral"
+    UI Density:
+      Default: Predeterminado
+    Hide OpenTubeX Header Logo: "Ocultar el logo del encabezado de OpenTubeX"
+    Base Theme:
+      Base Theme: Apariencia base
+      Black: Negro
+      Dark: Oscuro
+      System Default: Por defecto
+      Light: Claro
+      Dracula: Drácula
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Mocha: Catppuccin Mocha
-      Gruvbox Light: Gruvbox Light
+      Pastel Pink: Rosa Pastel
+      Hot Pink: Rosa Fucsia
+      Nordic: Nórdico
       Gruvbox Dark: Gruvbox Dark
+      Gruvbox Light: Gruvbox Light
+      Solarized Dark: Solarized Dark
     Main Color Theme:
-      Main Color Theme: 'Color principal de la apariencia'
-      Red: 'Rojo'
-      Pink: 'Rosado'
-      Purple: 'Morado'
-      Deep Purple: 'Morado profundo'
-      Indigo: 'Indigo'
-      Blue: 'Azul'
-      Light Blue: 'Azul claro'
-      Cyan: 'Cian'
-      Teal: 'Verde agua'
-      Green: 'Verde'
-      Light Green: 'Verde claro'
-      Lime: 'Lima'
-      Yellow: 'Amarillo'
-      Amber: 'Ámbar'
-      Orange: 'Naranja'
-      Deep Orange: 'Naranja profundo'
-      Dracula Cyan: 'Drácula Cian'
-      Dracula Green: 'Drácula Verde'
-      Dracula Orange: 'Drácula Naranja'
-      Dracula Pink: 'Drácula Rosado'
-      Dracula Purple: 'Drácula Púrpura'
-      Dracula Red: 'Drácula Rojo'
-      Dracula Yellow: 'Drácula Amarillo'
-    Secondary Color Theme: 'Color secundario de la apariencia'
-        #* Main Color Theme
-    Expand Side Bar by Default: Expandir barra lateral por defecto
-    UI Scale: Escala de la interfaz
-    Disable Smooth Scrolling: Desactivar desplazamiento suave
-    Hide Side Bar Labels: Ocultar etiquetas de la barra lateral
-    Hide OpenTubeX Header Logo: Ocultar el logo del encabezado de OpenTubeX
+      Main Color Theme: Color principal de la apariencia
+      Red: Rojo
+      Pink: Rosado
+      Purple: Morado
+      Deep Purple: Morado profundo
+      Indigo: Indigo
+      Blue: Azul
+      Light Blue: Azul claro
+      Cyan: Cian
+      Teal: Verde agua
+      Green: Verde
+      Light Green: Verde claro
+      Lime: Lima
+      Yellow: Amarillo
+      Amber: Ámbar
+      Orange: Naranja
+      Deep Orange: Naranja profundo
+      Dracula Cyan: Drácula Cian
+      Dracula Green: Drácula Verde
+      Dracula Orange: Drácula Naranja
+      Dracula Pink: Drácula Rosado
+      Dracula Purple: Drácula Púrpura
+      Dracula Red: Drácula Rojo
+      Dracula Yellow: Drácula Amarillo
+    Secondary Color Theme: Color secundario de la apariencia
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'Reproductor'
-    Play Next Video: 'Reproducir automáticamente videos recomendados'
-    Turn on Subtitles by Default: 'Habilitar subtítulos por defecto'
-    Autoplay Videos: 'Iniciar videos automáticamente'
-    Proxy Videos Through Invidious: 'Enmascarar videos a través de invidious'
-    Autoplay Playlists: 'Reproducir automáticamente los videos de la lista de reproducción'
-    Enable Theatre Mode by Default: 'Activar modo teatro por defecto'
-    Default Volume: 'Volumen predeterminado'
-    Default Playback Rate: 'Velocidad de reproducción predeterminada'
-    Default Media Format:
-      Dash Formats: 'Formatos DASH'
-      Legacy Formats: 'Formatos heredados'
-      Audio Formats: 'Formatos de audio'
-    Default Quality:
-      Default Quality: 'Calidad predeterminada'
-      Auto: 'Automático'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4k'
-      8k: '8k'
-    Display Play Button In Video Player: Mostrar botón de reproducir antes de empezar el video
-    Scroll Playback Rate Over Video Player: Acelerar video con la rueda del ratón
-    Next Video Interval: Intervalo para el video siguiente
-    Scroll Volume Over Video Player: Barra de volumen sobre el reproductor
-    Max Video Playback Rate: Velocidad máxima del video
-    Video Playback Rate Interval: Intervalo entre velocidades del video
-    Fast-Forward / Rewind Interval: Intervalo para adelantar/retrasar el video
+    Sections:
+      Shorts: Shorts
+    Player Settings: Reproductor
+    Play Next Video: "Reproducir automáticamente videos recomendados"
+    Autoplay Playlists: "Reproducir automáticamente los videos de la lista de reproducción"
+    Autoplay Videos: "Iniciar videos automáticamente"
+    Turn on Subtitles by Default: "Habilitar subtítulos por defecto"
+    Caption Appearance:
+      Default: Predeterminado
+      Colors:
+        Yellow: Amarillo
+        Green: Verde
+        Cyan: Cian
+        Blue: Azul
+        Red: Rojo
+        Black: Negro
+    Proxy Videos Through Invidious: "Enmascarar videos a través de invidious"
     Default Viewing Mode:
-      Full Screen: Pantalla completa
-      Picture in Picture: Imagen en imagen
       Theater: Teatro
-      Default Viewing Mode: Modo de visualización predeterminado
-      External Player: Reproductor externo ({externalPlayerName})
-    Skip by Scrolling Over Video Player: Saltar desplazando sobre el reproductor de video
+      Default Viewing Mode: "Modo de visualización predeterminado"
+      Full Screen: "Pantalla completa"
+      Picture in Picture: Imagen en imagen
+      External Player: "Reproductor externo ({externalPlayerName})"
+    Scroll Volume Over Video Player: "Barra de volumen sobre el reproductor"
+    Scroll Playback Rate Over Video Player: "Acelerar video con la rueda del ratón"
+    Skip by Scrolling Over Video Player: "Saltar desplazando sobre el reproductor de video"
+    Display Play Button In Video Player: "Mostrar botón de reproducir antes de empezar el video"
+    Next Video Interval: "Intervalo para el video siguiente"
+    Fast-Forward / Rewind Interval: "Intervalo para adelantar/retrasar el video"
+    Default Volume: "Volumen predeterminado"
+    Default Playback Rate: "Velocidad de reproducción predeterminada"
+    Max Video Playback Rate: "Velocidad máxima del video"
+    Video Playback Rate Interval: "Intervalo entre velocidades del video"
+    Default Media Format:
+      Dash Formats: "Formatos DASH"
+      Legacy Formats: "Formatos heredados"
+      Audio Formats: "Formatos de audio"
+    Default Quality:
+      Default Quality: "Calidad predeterminada"
+      Auto: Automático
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4k
+      8k: 8k
+    Buffering:
+      Presets:
+        Default: Predeterminado
     Screenshot:
-      Error:
-        Empty File Name: Nombre de archivo vacío
-        Forbidden Characters: Caracteres Prohibidos
       File Name Tooltip: Puedes usar las siguientes variables. %Y Año 4 dígitos. %M Mes 2 dígitos. %D Día 2 dígitos. %H Hora 2 dígitos. %N Minuto 2 dígitos. %S Segundo 2 dígitos. %T Milisegundo 3 dígitos. %s Segundo del video. %t Milisegundo del video 3 dígitos. %i ID del video.
-  Subscription Settings:
-    Subscription Settings: 'Ajustes de suscripción'
-    Fetch Feeds from RSS: Buscar Información desde RSS
-
-  Privacy Settings:
-    Search cache has been cleared: Se ha borrado la caché de búsqueda
-    Are you sure you want to clear out your search cache?: ¿Está seguro de que desea borrar su caché de búsqueda?
-    Clear Search Cache: Borrar Caché de Búsqueda
-    Remember History: Recuerda Historial
-    Privacy Settings: Ajustes de privacidad
-    Watch history has been cleared: El historial de vistas ha sido borrado
-    Are you sure you want to remove your entire watch history?: Estas seguro que quiere eliminar todo tu historial de vistas?
-    Remove Watch History: Eliminar historial de vistas
-    Save Watched Progress: Guardar el progreso observado
-    Remove All Subscriptions / Profiles: Eliminar todos los suscripciones / perfiles
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: ¿Estás seguro de que deseas eliminar todos los suscripciones y perfiles? Esto no puede ser deshecho.
-    Watched Progress Saving Mode:
-      Modes:
-        Semi-auto: Semi-automático
-        Auto: Automático
-        Never: Nunca
-      Tooltip: Automático = Guardar en cada salida de página de video, cuando el video termine y se encuentre un error (por ejemplo, cuando se limite la tasa o la sesión de visualización haya expirado). Semi-automático = Igual que Automático, excepto al salir de la página del video y se puede guardar el progreso manualmente mediante un botón llamado 'Guardar progreso visto', ubicado debajo del reproductor de video.
-    Remember Search History: Recordar el historial de búsquedas
-  Data Settings:
-    How do I import my subscriptions?: ¿Cómo puedo importar mis suscripciones?
-    Export History: Exportar Historia
-    Import History: Importar Historia
-    Export NewPipe: Exportar NewPipe
-    Export YouTube: Exportar YouTube
-    Export OpenTubeX: Exportar OpenTubeX
-    Export Subscriptions: Exportar Suscripciones
-    Import Subscriptions: Importar Suscripciones
-    Select Export Type: Seleccionar tipo de exportación
-    Data Settings: Ajustes de datos
-    All watched history has been successfully exported: Historial de reproducciones se exportó con éxito
-    All watched history has been successfully imported: Historial de reproducciones se importó con éxito
-    All subscriptions and profiles have been successfully imported: Suscripciones y perfiles se importaron con éxito
-    All subscriptions have been successfully imported: Suscripciones se importaron con éxito
-    Subscriptions have been successfully exported: Suscripciones se exportaron con éxito
-    Invalid subscriptions file: Archivo de suscripciones no válido
-    Invalid history file: Archivo de historia no válido
-    Unknown data key: Clave de datos desconocida
-    Unable to write file: El archivo no se puede escribir
-    Unable to read file: El archivo no se puede leer
-    History object has insufficient data, skipping item: El objeto de historial tiene datos insuficientes, ignorando artículo
-    Profile object has insufficient data, skipping item: El objeto de perfil tiene datos insuficientes, ignorando artículo
-    Import Playlists: Importar listas de reproducción
-    Export Playlists: Exportar listas de reproducción
-    All playlists has been successfully exported: Todas sus listas de reproducción han sido exportadas con éxito
-    Playlist insufficient data: Datos insuficientes de la lista "{playlist}", omitiendo
-    Manage Subscriptions: Administrar suscripciones
-  The app needs to restart for changes to take effect. Restart and apply change?: El programa requiere reiniciarse para que los cambios hagan efecto. ¿Desea reiniciar para aplicar los cambios?
-  Proxy Settings:
-    Proxy Host: Host del Proxy
-    Enable Tor / Proxy: Habilitar Tor/Proxy
-    Region: Estado
-    City: Ciudad
-    Error getting network information. Is your proxy configured properly?: Error al recibir datos de la red. ¿Configuró bien su Proxy?
-    Proxy Settings: Configuración del Proxy
-    Proxy Port Number: Puerto del Proxy
-    Proxy Protocol: Protocolo de Proxy
-    Test Proxy: Probar Proxy
-    Clicking on Test Proxy will send a request to: Al cliquear "Probar Proxy" se enviará una solicitud a
-    Your Info: Sus datos
-    Country: País
-    Ip: Ip
-  Distraction Free Settings:
-    Hide Video Likes And Dislikes: Ocultar los "Me gusta" y "No me gusta" del video
-    Hide Popular Videos: Ocultar los videos populares
-    Hide Playlists: Ocultar las listas de reproducción
-    Distraction Free Settings: Configuración de distractores
-    Hide Video Views: Ocultar vistas del video
-    Hide Channel Subscribers: Ocultar los suscriptores del canal
-    Hide Comment Likes: Ocultar los "Me gusta" de los comentarios
-    Hide Recommended Videos: Ocultar videos recomendados
-    Hide Trending Videos: Ocultar los videos en tendencia
-    Hide Live Chat: Ocultar chat en vivo
-    Hide Active Subscriptions: Ocultar suscripciones activas
-    Hide Chapters: Ocultar capítulos
-    Hide Live Streams: Ocultar transmisiones en vivo
-    Hide Channels: Ocultar videos de los canales
-    Hide Channels Disabled Message: Algunos canales fueron bloqueados usando ID y no fueron procesados. La función está bloqueada mientras esos IDs se actualizan.
-    Hide Upcoming Premieres: Ocultar estrenos próximos
-    Hide Channels Placeholder: ID del canal
-    Hide Channels Invalid: El ID del canal proporcionado no es válido.
-    Hide Sharing Actions: Ocultar acciones de compartición
-    Hide Videos on Watch: 'Ocultar videos vistos'
+      Error:
+        Forbidden Characters: "Caracteres Prohibidos"
+        Empty File Name: "Nombre de archivo vacío"
   External Player Settings:
-    External Player: 'Reproductor externo:'
-    Ignore Unsupported Action Warnings: Ignorar advertencias de acciones inválidas
+    External Player Settings: "Opciones de reproductor externo"
+    External Player: "Reproductor externo:"
+    Ignore Unsupported Action Warnings: "Ignorar advertencias de acciones inválidas"
+    Ignore Default Arguments: "Ignorar los argumentos predeterminados"
     Custom External Player Executable: Ejecutable del reproductor externo
     Custom External Player Arguments: Argumentos para el reproductor externo
-    External Player Settings: Opciones de reproductor externo
-    Ignore Default Arguments: Ignorar los argumentos predeterminados
     Players:
       None:
         Name: Ninguno
+  External Software Settings:
+    Cookie Sources:
+      File: Archivo
+    Cookie Uses:
+      Subtitles: Subtítulos
+  Privacy Settings:
+    Privacy Settings: Ajustes de privacidad
+    Remember History: "Recuerda Historial"
+    Remember Search History: "Recordar el historial de búsquedas"
+    Save Watched Progress: "Guardar el progreso observado"
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Automático
+        Semi-auto: Semi-automático
+        Never: Nunca
+      Tooltip: "Automático = Guardar en cada salida de página de video, cuando el video termine y se encuentre un error (por ejemplo, cuando se limite la tasa o la sesión de visualización haya expirado). Semi-automático = Igual que Automático, excepto al salir de la página del video y se puede guardar el progreso manualmente mediante un botón llamado 'Guardar progreso visto', ubicado debajo del reproductor de video."
+    Remove Watch History: "Eliminar historial de vistas"
+    Are you sure you want to remove your entire watch history?: Estas seguro que quiere eliminar todo tu historial de vistas?
+    Watch history has been cleared: El historial de vistas ha sido borrado
+    Remove All Subscriptions / Profiles: "Eliminar todos los suscripciones / perfiles"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: '¿Estás seguro de que deseas eliminar todos los suscripciones y perfiles? Esto no puede ser deshecho.'
+  Subscription Settings:
+    Subscription Settings: Ajustes de suscripción
+    Fetch Feeds from RSS: "Buscar Información desde RSS"
+  Distraction Free Settings:
+    Level:
+      Light: Claro
+    Distraction Free Settings: "Configuración de distractores"
+    Sections:
+      General: Ajustes generales
+    Hide Video Views: "Ocultar vistas del video"
+    Hide Video Likes And Dislikes: "Ocultar los \"Me gusta\" y \"No me gusta\" del video"
+    Hide Channel Subscribers: "Ocultar los suscriptores del canal"
+    Hide Comment Likes: "Ocultar los \"Me gusta\" de los comentarios"
+    Hide Recommended Videos: "Ocultar videos recomendados"
+    Hide Playlists: "Ocultar las listas de reproducción"
+    Hide Live Chat: "Ocultar chat en vivo"
+    Hide Active Subscriptions: "Ocultar suscripciones activas"
+    Hide Live Streams: "Ocultar transmisiones en vivo"
+    Hide Upcoming Premieres: "Ocultar estrenos próximos"
+    Hide Sharing Actions: "Ocultar acciones de compartición"
+    Hide Videos on Watch: "Ocultar videos vistos"
+    Hide Chapters: "Ocultar capítulos"
+    Blocked Items:
+      Blur: Desenfoque
+    Hide Channels: "Ocultar videos de los canales"
+    Hide Channels Disabled Message: Algunos canales fueron bloqueados usando ID y no fueron procesados. La función está bloqueada mientras esos IDs se actualizan.
+    Hide Channels Placeholder: ID del canal
+    Hide Channels Invalid: El ID del canal proporcionado no es válido.
+    Remove: Eliminar
+  Data Settings:
+    Data Settings: Ajustes de datos
+    Select Export Type: "Seleccionar tipo de exportación"
+    Import Subscriptions: "Importar Suscripciones"
+    Export Subscriptions: "Exportar Suscripciones"
+    Export OpenTubeX: Exportar OpenTubeX
+    Export YouTube: Exportar YouTube
+    Export NewPipe: Exportar NewPipe
+    Import History: "Importar Historia"
+    Export History: "Exportar Historia"
+    Import Playlists: "Importar listas de reproducción"
+    Export Playlists: "Exportar listas de reproducción"
+    Profile object has insufficient data, skipping item: El objeto de perfil tiene datos insuficientes, ignorando artículo
+    All subscriptions and profiles have been successfully imported: Suscripciones y perfiles se importaron con éxito
+    All subscriptions have been successfully imported: Suscripciones se importaron con éxito
+    Invalid subscriptions file: Archivo de suscripciones no válido
+    Invalid history file: Archivo de historia no válido
+    Subscriptions have been successfully exported: Suscripciones se exportaron con éxito
+    History object has insufficient data, skipping item: El objeto de historial tiene datos insuficientes, ignorando artículo
+    All watched history has been successfully imported: Historial de reproducciones se importó con éxito
+    All watched history has been successfully exported: Historial de reproducciones se exportó con éxito
+    Playlist insufficient data: Datos insuficientes de la lista "{playlist}", omitiendo
+    All playlists has been successfully exported: Todas sus listas de reproducción han sido exportadas con éxito
+    Unable to read file: El archivo no se puede leer
+    Unable to write file: El archivo no se puede escribir
+    Unknown data key: Clave de datos desconocida
+    How do I import my subscriptions?: '¿Cómo puedo importar mis suscripciones?'
+  Proxy Settings:
+    Proxy Settings: Configuración del Proxy
+    Enable Tor / Proxy: "Habilitar Tor/Proxy"
+    Proxy Protocol: "Protocolo de Proxy"
+    Proxy Host: "Host del Proxy"
+    Proxy Port Number: Puerto del Proxy
+    Clicking on Test Proxy will send a request to: "Al cliquear \"Probar Proxy\" se enviará una solicitud a"
+    Test Proxy: "Probar Proxy"
+    Your Info: "Sus datos"
+    Ip: Ip
+    Country: País
+    Region: Estado
+    City: Ciudad
+    Error getting network information. Is your proxy configured properly?: Error al recibir datos de la red. ¿Configuró bien su Proxy?
   SponsorBlock Settings:
     SponsorBlock Settings: Configuración de SponsorBlock
     Enable SponsorBlock: Habilitar SponsorBlock
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL de la API de SponsorBlock (https://sponsor.ajay.app por defecto)
     Notify when sponsor segment is skipped: Mostrar aviso después de que se omita un segmento
-  Sort Settings Sections (A-Z): Ordenar secciones de configuración (A-Z)
-  Return to Settings Menu: Volver al menú de configuración
 About:
   #On About page
-  About: 'Acerca de'
-  #& About
-#On Channel Page
-  Website: Sitio web
-  Mastodon: Mastodon
-  Source code: Código fuente
+  About: Acerca de
   Beta: Beta
-  Downloads / Changelog: Descargas / Informe de cambios
+  Source code: Código fuente
   GitHub releases: Lanzamientos en GitHub
   Help: Ayuda
   OpenTubeX Wiki: Wiki de OpenTubeX
-  Please check for duplicates before posting: Por favor evite repetir preguntas
   FAQ: Preguntas Frecuentes
   Report a problem: Reportar un problema
   GitHub issues: Reportar en GitHub
-  room rules: reglas de la sala
+  Please check for duplicates before posting: Por favor evite repetir preguntas
+  Website: Sitio web
+  Mastodon: Mastodon
   Chat on Matrix: Contáctenos en Matrix
+  room rules: reglas de la sala
   Translate: Traducir
+  Credits: Créditos
   these people and projects: estas personas y proyectos
   Donate: Donar
-  Credits: Créditos
+Profile:
+  Icon Names:
+    Gaming: Juegos
+  Profile Settings: Configuración de perfil
+  Profile Select: Selección de perfil
+  Profile Filter: Filtro de Perfil
+  All Channels: Todos Los Canales
+  Profile Manager: Gestor de Perfiles
+  Create New Profile: Crear Perfil Nuevo
+  Edit Profile: Editar Perfil
+  Color Picker: Selector de color
+  Custom Color: Color personalizado
+  Profile Preview: Vista previa del perfil
+  Create Profile: Crear Perfil
+  Update Profile: Actualizar Perfil
+  Make Default Profile: Hacer perfil predeterminado
+  Delete Profile: Borrar Perfil
+  Are you sure you want to delete this profile?: '¿Está seguro que quiere borrar este perfil?'
+  All subscriptions will also be deleted.: Todas las suscripciones serán borradas también.
+  Your profile name cannot be empty: Su nombre de perfil no puede estar vacío
+  Profile has been created: El profil ha sido creado
+  Profile has been updated: El perfil ha sido actualizado
+  "Your default profile has been set to {profile}": Su perfil predeterminado ha sido establecido a {profile}
+  "Removed {profile} from your profiles": Se eliminó {profile} de sus perfiles
+  Your default profile has been changed to your primary profile: Su perfil predeterminado se ha cambiado a su perfil principal
+  '{profile} is now the active profile': '{profile} ahora es el perfil activo'
+  Subscription List: Lista de Suscripciones
+  Other Channels: Otros Canales
+  '{number} selected': '{number} seleccionado'
+  Select All: Seleccionar Todo
+  Select None: No Seleccionar Ninguno
+  Delete Selected: Borrar Seleccionado
+  Add Selected To Profile: Añadir Seleccionado al Perfil
+  No channel(s) have been selected: Ningún canal ha sido seleccionado
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Este es su perfil principal. ¿Estás seguro de que quieres borrar los canales seleccionados? Los mismos canales serán borrados de cualquier perfil en el que se encuentren.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: '¿Estás seguro de que quieres borrar los canales seleccionados? Esto no se borrará el canal de ningún otro perfil.'
+#On Channel Page
 Channel:
-  Subscribe: 'Suscribir'
-  Unsubscribe: 'Desuscribir'
-  Search Channel: 'Buscar canal'
-  Your search results have returned 0 results: 'Los resultados de su búsqueda han arrojado 0 resultados'
+  Subscribe: Suscribir
+  Unsubscribe: Desuscribir
+  Channel has been removed from your subscriptions: El canal ha sido eliminado de sus suscripciones
+  "Removed subscription from {count} other channel(s)": Suscripción eliminada de {count} otros canales
+  Added channel to your subscriptions: Canal añadido a sus suscripciones
+  Search Channel: Buscar canal
+  Your search results have returned 0 results: Los resultados de su búsqueda han arrojado 0 resultados
   Videos:
-    Videos: 'Videos'
+    Videos: Videos
     Sort Types:
-      Newest: 'Mas nuevo'
-      Oldest: 'Mas viejo'
-      Most Popular: 'Mas popular'
-    This channel does not currently have any videos: 'Este canal no tiene ningun video actualmente'
+      Newest: Mas nuevo
+      Oldest: Mas viejo
+      Most Popular: Mas popular
+    This channel does not currently have any videos: Este canal no tiene ningun video actualmente
+  Live:
+    Live: En vivo
   Playlists:
-    Playlists: 'Listas de Reproducción'
-    This channel does not currently have any playlists: 'Este canal no tiene ninguna lista de reproducción actualmente'
+    Playlists: Listas de Reproducción
+    This channel does not currently have any playlists: Este canal no tiene ninguna lista de reproducción actualmente
     Sort Types:
-      Last Video Added: 'Último Vídeo Añadido'
-      Newest: 'Mas nuevo'
-      Oldest: 'Mas viejo'
+      Last Video Added: Último Vídeo Añadido
+      Newest: Mas nuevo
+      Oldest: Mas viejo
   About:
-    About: 'Acerca de'
-    Channel Description: 'Descripción del canal'
-    Featured Channels: 'Canales destacados'
+    About: Acerca de
+    Channel Description: Descripción del canal
     Tags:
       Search for: Buscar por «{tag}»
     Details: Detalles
-  Added channel to your subscriptions: Canal añadido a sus suscripciones
-  Removed subscription from {count} other channel(s): Suscripción eliminada de {count} otros canales
-  Channel has been removed from your subscriptions: El canal ha sido eliminado de sus suscripciones
+    Location: Ubicación
+    Featured Channels: Canales destacados
 Video:
-  Mark As Watched: 'Marcar como visto'
-  Remove From History: 'Borrar del historial'
-  Video has been marked as watched: 'El vídeo ha sido marcado como visto'
-  Video has been removed from your history: 'El vídeo se ha borrado de tu historial'
-  Open in YouTube: 'Abrir en Youtube'
-  Copy YouTube Link: 'Copiar enlace de YouTube'
-  Open YouTube Embedded Player: 'Abrir el reproductor incrustado de YouTube'
-  Copy YouTube Embedded Player Link: 'Copiar enlace del reproductor incrustado de YouTube'
-  Open in Invidious: 'Abrir en Invidious'
-  Copy Invidious Link: 'Copiar enlace de Invidious'
-  Views: 'Vistas'
-  Watched: 'Visto'
-  # As in a Live Video
-  Live: 'En vivo'
-  Live Now: 'En vivo'
-  Live Chat: 'Chat en vivo'
-  Enable Live Chat: 'Activar chat en vivo'
-  Live Chat is currently not supported in this build.: 'El chat en vivo no esta soportado actualmente en esta compilación.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'El chat en vivo esta activado. Los mensajes del chat aparecerán aquí cuando sean enviados.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'El chat en vivo no esta soportado actualmente con la API de Invidious. Es necesaria una conexión directa a YouTube.'
-  Published on: 'Publicado en'
-#& Videos
-  Autoplay: Reproducción Automática
+  Mark As Watched: Marcar como visto
+  Remove From History: Borrar del historial
+  Video has been marked as watched: El vídeo ha sido marcado como visto
+  Video has been removed from your history: El vídeo se ha borrado de tu historial
+  Save Video: Guardar video
+  Video has been saved: Video guardado
+  Video has been removed from your saved list: El video se ha eliminado de su lista de guardado
+  Open in YouTube: Abrir en Youtube
+  Copy YouTube Link: Copiar enlace de YouTube
+  Open YouTube Embedded Player: Abrir el reproductor incrustado de YouTube
+  Copy YouTube Embedded Player Link: Copiar enlace del reproductor incrustado de YouTube
+  Open in Invidious: Abrir en Invidious
+  Copy Invidious Link: Copiar enlace de Invidious
+  Open Channel in YouTube: Abrir canal en YouTube
+  Copy YouTube Channel Link: Copiar link del canal en YouTube
+  Open Channel in Invidious: Abrir canal en Invidious
+  Copy Invidious Channel Link: Copiar link del canal en Invidious
+  Views: Vistas
+  Loop Playlist: Lista de reproducción en bucle
+  Shuffle Playlist: Lista de reproducción aleatoria
+  Reverse Playlist: Lista de reproducción invertida
   Previous: Anterior
   Next: Siguiente
-  Reverse Playlist: Lista de reproducción invertida
-  Shuffle Playlist: Lista de reproducción aleatoria
-  Loop Playlist: Lista de reproducción en bucle
-  Video has been removed from your saved list: El video se ha eliminado de su lista de guardado
-  Video has been saved: Video guardado
+  Watched: Visto
+  Autoplay: Reproducción Automática
   Starting soon, please refresh the page to check again: Empezará pronto, por favor actualice la página para volver a revisar
-  External Player:
-    Unsupported Actions:
-      reversing playlists: revirtiendo listas
-      starting video at offset: Video iniciando con retraso
-      setting a playback rate: fijando velocidad de reproducción
-      opening playlists: abriendo listas de reproducción
-      opening specific video in a playlist (falling back to opening the video): abriendo el video específico en una lista (reponiéndolo para abrir el video)
-      looping playlists: listas de reproducción en bucle
-      shuffling playlists: listas de reproducción mezcladas
-    OpeningTemplate: Abriendo {videoOrPlaylist} en {externalPlayer}...
-    UnsupportedActionTemplate: '{externalPlayer} no soporta: {action}'
-    OpenInTemplate: Abrir en {externalPlayer}
-    video: video
-    playlist: lista de reproducción
+  Live: En vivo
+  Live Now: En vivo
+  Live Chat: Chat en vivo
+  Enable Live Chat: Activar chat en vivo
+  Live Chat is currently not supported in this build.: El chat en vivo no esta soportado actualmente en esta compilación.
+  Live chat is enabled. Chat messages will appear here once sent.: El chat en vivo esta activado. Los mensajes del chat aparecerán aquí cuando sean enviados.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': El chat en vivo no esta soportado actualmente con la API de Invidious. Es necesaria una conexión directa a YouTube.
+  Published on: Publicado en
+  Streamed on: Transmitido en
+  Started streaming on: Empezó a transmitir
   Sponsor Block category:
-    interaction: Recordatorio de Interacción (Suscribir)
     sponsor: Sponsor
     intro: Intermisión/Animación de Introducción
     outro: Tarjetas/Créditos
     self-promotion: Promoción Propia/No Remunerada
+    interaction: Recordatorio de Interacción (Suscribir)
     music offtopic: 'Música: Sección sin musica'
     recap: Vista previa/Recapitulación
     hook: Gancho/Saludos
     filler: Desvíos/Bromas
     highlight: Destacado
     exclusive access: Acceso Exclusivo
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Intermisión
     interaction: Recordatorio de Interacción
     music offtopic: Sin Música
     filler: Tangentes
-  Save Video: Guardar video
-  Streamed on: Transmitido en
-  Open Channel in YouTube: Abrir canal en YouTube
-  Started streaming on: Empezó a transmitir
-  Open Channel in Invidious: Abrir canal en Invidious
-  Copy Invidious Channel Link: Copiar link del canal en Invidious
-  Copy YouTube Channel Link: Copiar link del canal en YouTube
+  External Player:
+    OpenInTemplate: Abrir en {externalPlayer}
+    video: video
+    playlist: lista de reproducción
+    OpeningTemplate: Abriendo {videoOrPlaylist} en {externalPlayer}...
+    UnsupportedActionTemplate: '{externalPlayer} no soporta: {action}'
+    Unsupported Actions:
+      starting video at offset: Video iniciando con retraso
+      setting a playback rate: fijando velocidad de reproducción
+      opening playlists: abriendo listas de reproducción
+      opening specific video in a playlist (falling back to opening the video): abriendo el video específico en una lista (reponiéndolo para abrir el video)
+      reversing playlists: revirtiendo listas
+      shuffling playlists: listas de reproducción mezcladas
+      looping playlists: listas de reproducción en bucle
+  Player:
+    Voice-over Translation:
+      Start: Traducir
+      Cancel: Cancelar
+    SponsorBlock:
+      EndActionLabel: Fin
 #& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Ver lista de reproducción completa'
-  Last Updated On: 'Última actualización el'
-
+  Playlist: Lista de reproducción
+  View Full Playlist: Ver lista de reproducción completa
+  Last Updated On: Última actualización el
+  Sort By:
+    Default: Predeterminado
 # On Video Watch Page
 #* Published
 #& Views
-  Playlist: Lista de reproducción
 Change Format:
-  Change Media Formats: 'Cambia formatos de vídeo'
-  Use Dash Formats: 'Usar formatos DASH'
-  Use Legacy Formats: 'Usar formatos heredados'
-  Use Audio Formats: 'Usa formatos de audio'
-  Audio formats are not available for this video: Los formatos de audio no están disponibles por este video
+  Change Media Formats: Cambia formatos de vídeo
+  Use Dash Formats: Usar formatos DASH
+  Use Legacy Formats: Usar formatos heredados
+  Use Audio Formats: Usa formatos de audio
   Dash formats are not available for this video: Formatos DASH no disponibles para este video
+  Audio formats are not available for this video: Los formatos de audio no están disponibles por este video
 Share:
-  Share Video: 'Compartir Video'
-  Share Playlist: 'Compartir lista de reproducción'
-  Copy Link: 'Copiar enlace'
-  Open Link: 'Abrir enlace'
-  Copy Embed: 'Copiar incrustado'
-  Open Embed: 'Abrir incrustado'
-  # On Click
-  Invidious URL copied to clipboard: 'La URL de Invidious ha sido copiado al portapapeles'
-  Invidious Embed URL copied to clipboard: 'URL incrustada de Invidious copiada al portapapeles'
-  YouTube URL copied to clipboard: 'La URL de Youtube ha sido copiado al portapapeles'
-  YouTube Embed URL copied to clipboard: 'URL incrustada de YouTube copiada al portapapeles'
+  Share Video: Compartir Video
+  Share Playlist: Compartir lista de reproducción
   Include Timestamp: Incluir marca del tiempo
-  YouTube Channel URL copied to clipboard: Link del canal en YouTube copiado al portapapeles
+  Copy Link: Copiar enlace
+  Open Link: Abrir enlace
+  Copy Embed: Copiar incrustado
+  Open Embed: Abrir incrustado
+  # On Click
+  Invidious URL copied to clipboard: La URL de Invidious ha sido copiado al portapapeles
+  Invidious Embed URL copied to clipboard: URL incrustada de Invidious copiada al portapapeles
   Invidious Channel URL copied to clipboard: Link del canal en Invidious copiado al portapapeles
-Mini Player: 'Mini reproductor'
+  YouTube URL copied to clipboard: La URL de Youtube ha sido copiado al portapapeles
+  YouTube Embed URL copied to clipboard: URL incrustada de YouTube copiada al portapapeles
+  YouTube Channel URL copied to clipboard: Link del canal en YouTube copiado al portapapeles
+Context Menu:
+  Select All: Seleccionar Todo
+  Copy YouTube Link: Copiar enlace de YouTube
+  Default: Predeterminado
+  Purple: Morado
+  Copy Link: Copiar enlace
+  Copy Invidious Link: Copiar enlace de Invidious
+Tab Organizer:
+  Icon Labels:
+    Videos: Videos
+    Gaming: Juegos
+    History: Historial
+    Trending: Tendencias
+  Select All: Seleccionar Todo
+  Select None: No Seleccionar Ninguno
+Mini Player: Mini reproductor
 Comments:
-  Comments: 'Comentarios'
-  Click to View Comments: 'Presione para Ver Comentarios'
-  Hide Comments: 'Esconde comentarios'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'No hay comentarios disponibles para este video'
-  Load More Comments: 'Cargar Más Comentarios'
-  Top comments: Más populares
-  Member: Miembro
-  Pinned by: Fijado por
+  Comments: Comentarios
+  Click to View Comments: Presione para Ver Comentarios
   There are no more comments for this video: No hay más comentarios en este video
+  Hide Comments: Esconde comentarios
+  Top comments: Más populares
   Newest first: Más recientes
   Show More Replies: Mostrar más respuestas
-Up Next: 'A continuación'
-
-# Toast Messages
-Local API Error (Click to copy): 'Error de la API local (Presione para copiar)'
-Invidious API Error (Click to copy): 'Error de la API de Invidious (Presione para copiar)'
-Falling back to Invidious API: 'Recurriendo a la API de Invidious'
-Falling back to Local API: 'Recurriendo a la API local'
-Loop is now disabled: 'El bucle esta desactivado'
-Loop is now enabled: 'El bucle esta activado'
-Shuffle is now disabled: 'La reproducción aleatoria se ha desactivada'
-Shuffle is now enabled: 'La reproducción aleatoria se ha activado'
-Playing Next Video: 'Reproduciendo el video siguiente'
-Playing Previous Video: 'Reproduciendo el video anterior'
-Canceled next video autoplay: 'Reproducción automática del siguiente video cancelado'
-'The playlist has ended. Enable loop to continue playing': 'La lista de reproducción ha terminado. Activa el bucle para continuar reproduciendo'
-
-Yes: 'Sí'
-No: 'No'
-Locale Name: español (MX)
-Profile:
-  '{profile} is now the active profile': '{profile} ahora es el perfil activo'
-  Your default profile has been changed to your primary profile: Su perfil predeterminado se ha cambiado a su perfil principal
-  Removed {profile} from your profiles: Se eliminó {profile} de sus perfiles
-  Your default profile has been set to {profile}: Su perfil predeterminado ha sido establecido a {profile}
-  Profile has been updated: El perfil ha sido actualizado
-  Profile has been created: El profil ha sido creado
-  Your profile name cannot be empty: Su nombre de perfil no puede estar vacío
-  All subscriptions will also be deleted.: Todas las suscripciones serán borradas también.
-  Are you sure you want to delete this profile?: ¿Está seguro que quiere borrar este perfil?
-  Delete Profile: Borrar Perfil
-  Make Default Profile: Hacer perfil predeterminado
-  Update Profile: Actualizar Perfil
-  Create Profile: Crear Perfil
-  Profile Preview: Vista previa del perfil
-  Custom Color: Color personalizado
-  Color Picker: Selector de color
-  Edit Profile: Editar Perfil
-  Create New Profile: Crear Perfil Nuevo
-  Profile Manager: Gestor de Perfiles
-  All Channels: Todos Los Canales
-  Profile Select: Selección de perfil
-  Select None: No Seleccionar Ninguno
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Este es su perfil principal. ¿Estás seguro de que quieres borrar los canales seleccionados? Los mismos canales serán borrados de cualquier perfil en el que se encuentren.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: ¿Estás seguro de que quieres borrar los canales seleccionados? Esto no se borrará el canal de ningún otro perfil.
-  No channel(s) have been selected: Ningún canal ha sido seleccionado
-  Add Selected To Profile: Añadir Seleccionado al Perfil
-  Delete Selected: Borrar Seleccionado
-  Select All: Seleccionar Todo
-  '{number} selected': '{number} seleccionado'
-  Other Channels: Otros Canales
-  Subscription List: Lista de Suscripciones
-  Profile Filter: Filtro de Perfil
-  Profile Settings: Configuración de perfil
-The playlist has been reversed: La lista de reproducción ha sido invertida
-Download From Site: Descargar desde el sitio
-Version {versionNumber} is now available!  Click for more details: Versión {versionNumber} ya está disponible! Presione para más detalles
-Open New Window: Abrir nueva ventana
-More: Más
-Are you sure you want to open this link?: ¿Estás seguro de abrir este link?
-Search Bar:
-  Clear Input: Limpiar entrada
-  Remove: Eliminar
+  There are no comments available for this video: No hay comentarios disponibles para este video
+  Load More Comments: Cargar Más Comentarios
+  Pinned by: Fijado por
+  Member: Miembro
+Up Next: A continuación
+#Tooltips
 Tooltips:
   General Settings:
     Preferred API Backend: Elija el método que usará OpenTubeX para obtener datos. La API local es un recolector integrado. La API de Invidious requerirá un servidor al cual conectarse.
+    Fallback to Non-Preferred Backend on Failure: Si la API que eligió sufre algún problema, OpenTubeX intentará usar automáticamente otra API como método de respaldo al activar esta opción.
+    Thumbnail Preference: Todas las miniaturas a través de OpenTubeX serán reemplazadas con un fotograma del video en vez de su miniatura por defecto.
     Invidious Instance: La dirección de Invidious a la que OpenTubeX se conectará para solicitudes de la API.
     Region for Trending: La región de tendencias le permitirá elegir las tendencias del país que deseé ver mostradas.
-    Thumbnail Preference: Todas las miniaturas a través de OpenTubeX serán reemplazadas con un fotograma del video en vez de su miniatura por defecto.
-    External Link Handling: "Elija el comportamiento previsto para cuando un link, que no pueda ser abierto en OpenTubeX, sea cliqueado.\nPor defecto OpenTubeX abrirá el link cliqueado en su navegador predeterminado.\n"
-    Fallback to Non-Preferred Backend on Failure: Si la API que eligió sufre algún problema, OpenTubeX intentará usar automáticamente otra API como método de respaldo al activar esta opción.
-  External Player Settings:
-    Custom External Player Arguments: Cualquier argumento, que deseé anticipar al reproductor externo.
-    DefaultCustomArgumentsTemplate: "(Por defecto: '{defaultCustomArguments}')"
-    External Player: Elegir un reproductor externo mostrará un ícono, para abrir el video (o lista, si es compatible) en el reproductor externo, sobre la miniatura del video.
-    Custom External Player Executable: Por defecto, OpenTubeX asumirá que el reproductor externo elegido estará en la ruta variable del entorno (PATH environment variable). De ser necesario, coloque aquí una ruta personalizada.
-    Ignore Warnings: Ignorar advertencias en caso de que el reproductor externo sea incompatible con la acción solicitada (p. ej. revertir listas de reproducción, etc.).
+    External Link Handling: |
+      Elija el comportamiento previsto para cuando un link, que no pueda ser abierto en OpenTubeX, sea cliqueado.
+      Por defecto OpenTubeX abrirá el link cliqueado en su navegador predeterminado.
+
   Player Settings:
     Proxy Videos Through Invidious: Se conectará a Invidious para obtener videos en lugar de conectarse directamente a YouTube.
     Default Media Format: Establezca los formatos a usar cuando reproduce un video. Los formatos DASH pueden alcanzar mejores calidades. Los formatos heredados están limitados a un máximo de 720 píxeles de ancho, pero usan menos ancho de banda. Los formatos de audio permiten escuchar solamente el audio.
     Scroll Playback Rate Over Video Player: Mientras el cursor esté sobre el video, mantenga presionada la tecla Ctrl (tecla Comando en Mac) y use la rueda del ratón hacia adelante o atrás para controlar la velocidad de reproducción. Mantenga presionada la tecla Ctrl (tecla Comando en Mac) y haga clic izquierdo para reestablecer la velocidad de reproducción predeterminada (que es de 1x, a menos que la haya cambiado en configuración).
+  External Player Settings:
+    External Player: Elegir un reproductor externo mostrará un ícono, para abrir el video (o lista, si es compatible) en el reproductor externo, sobre la miniatura del video.
+    Custom External Player Executable: Por defecto, OpenTubeX asumirá que el reproductor externo elegido estará en la ruta variable del entorno (PATH environment variable). De ser necesario, coloque aquí una ruta personalizada.
+    Ignore Warnings: Ignorar advertencias en caso de que el reproductor externo sea incompatible con la acción solicitada (p. ej. revertir listas de reproducción, etc.).
+    Custom External Player Arguments: Cualquier argumento, que deseé anticipar al reproductor externo.
+    DefaultCustomArgumentsTemplate: "(Por defecto: '{defaultCustomArguments}')"
+  Distraction Free Settings:
+    Hide Subscriptions Live: 'Esta configuración se reemplaza por la configuración «{appWideSetting}» de toda la aplicación, en la sección «{subsection}» de «{settingsSection}»'
   Subscription Settings:
     Fetch Feeds from RSS: Si se habilita, OpenTubeX usará RSS en lugar del método predeterminado para recibir videos de sus suscripciones. RSS es más rápido y previene que bloqueen su IP, pero no es capaz de proveer ciertos datos del video, como su duración, o si está en directo
-  Distraction Free Settings:
-    Hide Subscriptions Live: Esta configuración se reemplaza por la configuración «{appWideSetting}» de toda la aplicación, en la sección «{subsection}» de «{settingsSection}»
-Default Invidious instance has been cleared: La dirección de Invidious predeterminada se ha borrado
-External link opening has been disabled in the general settings: La apertura de links externos está deshabilitada en la configuración general
+# Toast Messages
+Local API Error (Click to copy): Error de la API local (Presione para copiar)
+Invidious API Error (Click to copy): Error de la API de Invidious (Presione para copiar)
+Falling back to Invidious API: Recurriendo a la API de Invidious
+Falling back to Local API: Recurriendo a la API local
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Este video no está disponible debido a que no se encontraron formatos. Esto puede suceder a causa de indisponibilidad en su región.
-Default Invidious instance has been set to {instance}: La dirección de Invidious predeterminada se ha establecido en {instance}
 Unknown YouTube url type, cannot be opened in app: Tipo de URL de YouTube desconocida, imposible de abrir en la app
-Playing Next Video Interval: El próximo video se abrirá inmediatamente. Haga clic aquí para cancelar. | Se abrirá el siguiente video en {nextVideoInterval} segundo. Haga clic aquí para cancelar. | Se abrirá el siguiente video en {nextVideoInterval} segundos. Haga clic aquí para cancelar.
-New Window: Nueva ventana
-Preferences: Preferencias
-Channels:
-  Channels: Canales
-  Title: Lista de Canales
-  Search bar placeholder: Buscar Canales
-  Unsubscribe Prompt: ¿Estás seguro de que deseas darte de baja de "{channelName}"?
-  Count: '{number} canal(es) encontrados.'
-  Empty: Tu lista de canales está actualmente vacía.
-Search Listing:
-  Label:
-    Subtitles: Subtítulos
-    New: Nuevo
-    Closed Captions: Subtítulos cerrados
-    4K: 4K
-    360 Video: 360°
-    VR180: VR180
-    3D: 3D
-    8K: 8K
-Go to page: Ir a {page}
-Search character limit: La consulta de búsqueda supera el límite de {searchCharacterLimit} caracteres
-Right-click or hold to see history: Haz clic derecho o mantén presionado para ver el historial
-Feed:
-  Feed Last Updated: 'El feed de {feedName} se actualizó por última vez: {date}'
-  Refresh Feed: Actualizar {subscriptionName}
-Close Banner: Cerrar banner
+Loop is now disabled: El bucle esta desactivado
+Loop is now enabled: El bucle esta activado
+Shuffle is now disabled: La reproducción aleatoria se ha desactivada
+Shuffle is now enabled: La reproducción aleatoria se ha activado
+The playlist has been reversed: La lista de reproducción ha sido invertida
+Playing Next Video: Reproduciendo el video siguiente
+Playing Previous Video: Reproduciendo el video anterior
+Canceled next video autoplay: Reproducción automática del siguiente video cancelado
+"Default Invidious instance has been set to {instance}": La dirección de Invidious predeterminada se ha establecido en {instance}
+Default Invidious instance has been cleared: La dirección de Invidious predeterminada se ha borrado
+'The playlist has ended. Enable loop to continue playing': 'La lista de reproducción ha terminado. Activa el bucle para continuar reproduciendo'
+Yes: Yes
+No: No
+Cancel: Cancelar
 KeyboardShortcutPrompt:
-  Toggle Developer Tools: Herramientas para desarrolladores
-  Zoom Out: Reducir
-  Zoom In: Ampliar
   Fullscreen: Pantalla completa
+  Toggle Developer Tools: Herramientas para desarrolladores
+  Zoom In: Ampliar
+  Zoom Out: Reducir
+# Android and iOS home screen widgets; they follow the system language.
+Home Widgets:
+  Subscriptions: Suscripciones
+  History: Historial
+  Playlists: Listas de Reproducción
+  Today: Hoy
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Cancel: Cancelar
+# Short, single-line bottom-navigation labels; keep them readable in 64px slots.
+Mobile Navigation:
+  userplaylists: "Listas de Reproducción"
+  history: "Historial"
+  subscribedchannels: "Canales"
+  trending: "Tendencias"
+  more: "Más"
+Platforms:
+  Playlists: Listas de Reproducción
