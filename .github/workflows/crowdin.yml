@@ -82,9 +82,10 @@ jobs:
 
     - run: node _scripts/aiTranslations.mjs cleanup --all --write
 
-    # A personal token, so that the pull request's checks run. The branch is
-    # rebuilt from development on every run, so its pull request can be
-    # squash-merged.
+    # A personal token, so that the pull request's checks run. GitHub signs
+    # API-created commits only for bot tokens, so the commit stays unsigned
+    # until the squash merge. The branch is rebuilt from development on every
+    # run, so its pull request can be squash-merged.
     - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
       with:
         token: ${{ secrets.PUSH_TOKEN }}
@@ -94,7 +95,6 @@ jobs:
           static/locales
           browser-extension/_locales
         commit-message: 'chore(i18n): update translations from Crowdin'
-        sign-commits: true
         title: New Crowdin translations
         body: |
           Translations from [Crowdin](https://translate.opentubex.org), downloaded by the [Crowdin workflow](https://github.com/OpenTubeX/OpenTubeX/actions/workflows/crowdin.yml).
