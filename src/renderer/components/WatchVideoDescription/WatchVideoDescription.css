@@ -170,8 +170,11 @@
   min-block-size: 0;
 }
 
-/* Without text, the empty paragraph's top margin spaces the first metadata section from the card edge. */
-.description:empty + * {
+/* Without text, the empty paragraph's top margin spaces the first metadata section from the card edge.
+   Not `+ *`: a universal selector after a sibling combinator is checked against every element, and
+   together with other sibling rules makes Chromium restyle all siblings of removed elements, such as
+   the rows of a long list. */
+.description:empty + :is(.contentDisclosureSection, .license, .gamesHeading, .musicHeading, .descriptionSectionHeading, .videoTags) {
   margin-block-start: 0;
 }
 

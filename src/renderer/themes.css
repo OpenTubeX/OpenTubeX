@@ -27,6 +27,44 @@
   inherits: false;
 }
 
+/* getAnchoredPosition writes these to anchored popups whenever it places them.
+   Only the popup reads them; inherited, each change would restyle all of its
+   content, such as every notification when one is dismissed. */
+@property --anchor-gap {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-bottom-margin {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-shift-y {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-min-left {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-max-left {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-min-top {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-max-top {
+  syntax: '*';
+  inherits: false;
+}
+
 /* The player controls' fade, shared with glass and icons. */
 @property --ft-controls-fade {
   syntax: '<number>';

@@ -146,6 +146,51 @@ test('loading the player styles does not restyle the page', async ({ page }) => 
   expect(restyled, 'loading the player styles restyled the page').toBeLessThan(documentSize / 10)
 })
 
+// A sibling combinator next to a universal selector, as in `* + *` or
+// `.a + *`, makes Chromium restyle all siblings of every removed element and
+// their contents, such as every notification when one is dismissed. Lazily
+// loaded views bring such rules too.
+test('removing a list item restyles only its neighbors', async ({ page }) => {
+  await page.evaluate(() => Promise.all(window.$router.getRoutes().map(route => route.components?.default?.__asyncLoader?.())))
+  const { result: listSize, events } = await traceBetweenStamps(page, 'list item removal', () => page.evaluate(() => {
+    const list = document.createElement('ul')
+    for (let i = 0; i < 100; i++) {
+      list.insertAdjacentHTML('beforeend', '<li><a href="#"><span><strong>Title</strong><span>Body</span><time>Time</time></span></a><button><span></span></button></li>')
+    }
+    document.body.append(list)
+    const flushStyles = () => getComputedStyle(list).getPropertyValue('color')
+    flushStyles()
+    console.timeStamp('list item removal start')
+    list.children[50].remove()
+    flushStyles()
+    console.timeStamp('list item removal end')
+    const size = list.querySelectorAll('*').length
+    list.remove()
+    return size
+  }))
+  const restyled = countRestyled(events)
+  console.log(`Removing a list item restyled ${restyled} of ${listSize} list elements`)
+  expect(restyled, 'removing a list item restyled its siblings').toBeLessThan(20)
+})
+
+// Anchored popups such as the notification center get their viewport limits
+// as custom properties whenever they are placed, which changes them while
+// notifications are dismissed. Inherited, each change restyled the popup's content.
+test('anchored popup placement restyles only the popup', async ({ page }) => {
+  await page.evaluate(async () => {
+    for (let index = 0; index < 60; index++) {
+      await window.ftElectron.notificationHistory.record({ kind: 'download-failed', title: `Download ${index}`, body: `Failed download ${index}`, path: '/downloads' })
+    }
+  })
+  await page.getByRole('button', { name: 'Notifications (60 unread)', exact: true }).click()
+  await expect(page.locator('.notificationCenterDropdown .notificationRow')).toHaveCount(60)
+  await expect(page.locator('.notificationCenterDropdown')).toHaveCSS('--anchor-max-top', /px$/)
+  // The popup itself and its scrollbars restyle: about 12 elements.
+  await expectLocalRestyle(page, 'anchored popup placement', '.notificationCenterDropdown', {
+    properties: ['--anchor-max-left', '--anchor-max-top']
+  }, 30)
+})
+
 test.describe('thumbnail grid', () => {
   test.use({
     seed: {
