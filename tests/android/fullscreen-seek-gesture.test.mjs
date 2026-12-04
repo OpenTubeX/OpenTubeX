@@ -359,7 +359,8 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     await expect(toggle.locator('input')).toBeChecked()
     await toggle.locator('label').click()
     await expect(toggle.locator('input')).not.toBeChecked()
-    await expect(previewToggle.locator('input')).toBeDisabled()
+    // The preview only applies to swipe to seek, so it hides while that is off.
+    await expect(previewToggle).toBeHidden()
     await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getEnableMobileFullscreenSeek)).toBe(false)
     await toggle.locator('label').click()
     await expect(toggle.locator('input')).toBeChecked()
