@@ -3,7 +3,7 @@
   - any-glob-to-any-file: '**'
 
 translations:
-- head-branch: ['^weblate-opentubex-application$']
+- head-branch: ['^l10n_development$']
 
 'PR: dependencies':
 - any:

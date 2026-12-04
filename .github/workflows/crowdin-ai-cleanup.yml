@@ -1,7 +1,6 @@
-name: Weblate AI translation cleanup
+name: Crowdin AI translation cleanup
 
-# Weblate force-pushes weblate-opentubex-application from development, dropping earlier
-# cleanup commits, so this reapplies the cleanup after every Weblate push.
+# Reapplies AI translation cleanup after every Crowdin push to its sync branch.
 on:
   pull_request:
     branches: [ development ]
@@ -16,7 +15,7 @@ concurrency:
 
 jobs:
   cleanup:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'weblate-opentubex-application'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'l10n_development'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -49,5 +48,5 @@ jobs:
         git config user.name 'github-actions[bot]'
         git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
         git commit -m 'chore(i18n): drop AI entries covered by human translations' -- static/locales/ai
-        # Fails without overwriting if Weblate pushed meanwhile; the newer run retries.
+        # Fails without overwriting if Crowdin pushed meanwhile; the newer run retries.
         git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"

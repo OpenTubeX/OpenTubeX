@@ -1,6 +1,6 @@
 import Foundation
 
-/// The app's strings, from the shared locales in `static/locales`, which Weblate
+/// The app's strings, from the shared locales in `static/locales`, which Crowdin
 /// translates. The core returns them in the interface language; the English text
 /// shows until it has.
 enum L: String, CaseIterable {
