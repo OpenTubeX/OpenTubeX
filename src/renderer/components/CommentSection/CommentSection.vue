@@ -2018,6 +2018,7 @@ watch(() => props.commentsDisabled, (disabled) => {
   localCommentsInstance = undefined
   replyTokens.clear()
   closeCommentMenus()
+  closeSortSheet()
 })
 
 watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
