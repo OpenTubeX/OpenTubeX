@@ -15,8 +15,8 @@
 //   the options page needs, including the `{}` files Crowdin exports for
 //   languages nobody has translated yet.
 //
-// `prepare-upload <base commit>` keeps only the translations that changed
-// since that commit, such as ones from an upstream merge, so that
+// `prepare-upload <base commit>` keeps only the translations that commits
+// since that commit changed, such as ones from an upstream merge, so that
 // `crowdin upload translations` sends Crowdin nothing else.
 
 import { execFileSync } from 'node:child_process'
@@ -112,14 +112,14 @@ export function mergeTranslations(baseText, overlay, source) {
     return value?.range ? value.range[1] : pair.key.range[1]
   }
 
-  /** @type {{ start: number, end: number, text: string }[]} */
+  /** @type {{ start: number, end: number, text: string, depth: number }[]} */
   const edits = []
-  const insert = (offset, pairText) => {
+  const insert = (offset, pairText, depth) => {
     if (offset === text.length && !text.endsWith('\n')) pairText = `\n${pairText}`
-    edits.push({ start: offset, end: offset, text: pairText })
+    edits.push({ start: offset, end: offset, text: pairText, depth })
   }
 
-  const visit = (map, values, sourceMap, indent) => {
+  const visit = (map, values, sourceMap, indent, depth) => {
     const pairs = new Map(map.items.map(pair => [String(pair.key?.value), pair]))
     const sourceKeys = isObject(sourceMap) ? Object.keys(sourceMap) : []
     const order = [...sourceKeys, ...Object.keys(values).filter(key => !sourceKeys.includes(key))]
@@ -137,33 +137,36 @@ export function mergeTranslations(baseText, overlay, source) {
         if (previous != null) offset = lineEnd(contentEnd(pairs.get(previous)))
         else if (next != null) offset = lineStart(pairs.get(next).key.range[0])
         else offset = lineEnd(contentEnd(map.items.at(-1)))
-        insert(offset, serializePair(key, value, indent))
+        insert(offset, serializePair(key, value, indent), depth)
         continue
       }
 
       const old = pair.value
       if (isObject(value) && isMap(old) && !old.flow && old.items.length > 0) {
         const firstKey = old.items[0].key.range[0]
-        visit(old, value, sourceMap?.[key], firstKey - lineStart(firstKey))
+        visit(old, value, sourceMap?.[key], firstKey - lineStart(firstKey), depth + 1)
       } else if (!(isScalar(old) && typeof old.value === 'string' && typeof value === 'string' && sameText(old.value, value))) {
         const oldValue = old?.toJSON?.()
         const merged = isObject(value) && isObject(oldValue) ? deepMerge(oldValue, value) : value
         edits.push({
           start: lineStart(pair.key.range[0]),
           end: lineEnd(contentEnd(pair)),
-          text: serializePair(key, merged, indent)
+          text: serializePair(key, merged, indent),
+          depth
         })
       }
     }
   }
-  visit(document.contents, overlay, source, 0)
+  visit(document.contents, overlay, source, 0, 0)
 
-  // Apply from the end. An insertion at the start of a replaced pair belongs
-  // before it, so the replacement goes first, and insertions at the same
-  // offset go in reverse so that they end up in en-US order.
+  // Apply from the end, so an edit applied later at the same offset ends up
+  // before the earlier ones. An insertion at the start of a replaced pair
+  // belongs before it, so the replacement goes first. Insertions at the same
+  // offset must end up with nested keys first, inside their parent, and
+  // siblings in en-US order.
   const ordered = edits
     .map((edit, index) => ({ ...edit, index }))
-    .sort((a, b) => b.start - a.start || b.end - a.end || b.index - a.index)
+    .sort((a, b) => b.start - a.start || b.end - a.end || a.depth - b.depth || b.index - a.index)
   let output = text
   for (const edit of ordered) {
     output = output.slice(0, edit.start) + edit.text + output.slice(edit.end)
@@ -215,49 +218,77 @@ function download() {
   }
 }
 
-/** Returns the entries of `after` that are new or differ from `before`, nested like `after`. */
-function changedEntries(before, after, leaf) {
-  const output = {}
+// The title of the pull requests the Crowdin workflow opens. Their squash
+// commits bring Crowdin's own translations, which must not go back.
+const CROWDIN_COMMIT_PREFIX = 'New Crowdin translations'
+
+/** Calls `onChange` with the key path of every translated string in `after` that is new or differs from `before`. */
+function forEachChange(before, after, isLeaf, onChange, path = []) {
   for (const [key, value] of Object.entries(after ?? {})) {
-    if (leaf(value)) {
-      if (JSON.stringify(value) !== JSON.stringify(before?.[key]) && !(value == null || value === '')) output[key] = value
+    if (isLeaf(value)) {
+      if (!(value == null || value === '') && JSON.stringify(value) !== JSON.stringify(before?.[key])) onChange([...path, key])
     } else if (isObject(value)) {
-      const child = changedEntries(isObject(before?.[key]) ? before[key] : {}, value, leaf)
-      if (Object.keys(child).length > 0) output[key] = child
+      forEachChange(isObject(before?.[key]) ? before[key] : {}, value, isLeaf, onChange, [...path, key])
     }
   }
-  return output
 }
 
 /**
- * Prepares the working tree for `crowdin upload translations`: every
- * translation file that changed since `base` is reduced to its changed
- * strings, and the others are deleted. Uploading whole files would replace
- * translations that translators changed on Crowdin since the last download.
- * Prints how many files are left to upload.
+ * Prepares the working tree for `crowdin upload translations`. Every
+ * translation file is reduced to the strings that commits since `base`
+ * changed, except for strings last changed by a Crowdin pull request, and
+ * files without such strings are deleted. Uploading anything else would
+ * outrank translations that translators changed on Crowdin since the last
+ * download. Prints how many files are left to upload.
  */
 function prepareUpload(base) {
-  const changed = new Set(lines(git('diff', '--name-only', base, 'HEAD', '--', LOCALE_FILES, EXTENSION_FILES)))
-  let count = 0
+  /** @type {Map<string, Map<string, string[]>>} */
+  const changes = new Map()
 
+  for (const commit of lines(git('rev-list', '--first-parent', '--reverse', `${base}..HEAD`))) {
+    const fromCrowdin = git('log', '-1', '--format=%s', commit).startsWith(CROWDIN_COMMIT_PREFIX)
+    for (const path of lines(git('diff', '--name-only', `${commit}^1`, commit, '--', LOCALE_FILES, EXTENSION_FILES))) {
+      if (SOURCE_FILES.has(path)) continue
+      const isExtension = path.endsWith('.json')
+      const read = revision => {
+        try {
+          const text = git('show', `${revision}:${path}`)
+          return (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
+        } catch {
+          return {}
+        }
+      }
+      const isLeaf = isExtension ? value => isObject(value) && 'message' in value : value => !isObject(value)
+      const fileChanges = changes.get(path) ?? new Map()
+      changes.set(path, fileChanges)
+      forEachChange(read(`${commit}^1`), read(commit), isLeaf, keyPath => {
+        const id = JSON.stringify(keyPath)
+        if (fromCrowdin) fileChanges.delete(id)
+        else fileChanges.set(id, keyPath)
+      })
+    }
+  }
+
+  let count = 0
   for (const path of lines(git('ls-files', '--', LOCALE_FILES, EXTENSION_FILES))) {
     if (SOURCE_FILES.has(path)) continue
     const fullPath = join(ROOT, path)
     const isExtension = path.endsWith('.json')
-    let entries = {}
+    const keyPaths = [...(changes.get(path)?.values() ?? [])]
+    if (keyPaths.length === 0) {
+      rmSync(fullPath)
+      continue
+    }
 
-    if (changed.has(path)) {
-      const read = text => isExtension ? JSON.parse(text) : readYaml(text)
-      let before = {}
-      try {
-        before = read(git('show', `${base}:${path}`)) ?? {}
-      } catch {
-        // The file is new.
-      }
-      const after = read(readFileSync(fullPath, 'utf8')) ?? {}
-      entries = isExtension
-        ? changedEntries(before, after, value => isObject(value) && 'message' in value)
-        : changedEntries(before, after, value => !isObject(value))
+    const text = readFileSync(fullPath, 'utf8')
+    const current = (isExtension ? JSON.parse(text) : readYaml(text)) ?? {}
+    const entries = {}
+    for (const keyPath of keyPaths) {
+      const value = keyPath.reduce((object, key) => object?.[key], current)
+      if (value == null || value === '') continue
+      let target = entries
+      for (const key of keyPath.slice(0, -1)) target = target[key] ??= {}
+      target[keyPath.at(-1)] = value
     }
 
     if (Object.keys(entries).length === 0) {

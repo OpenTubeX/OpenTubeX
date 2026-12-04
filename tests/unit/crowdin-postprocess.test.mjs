@@ -61,3 +61,12 @@ test('Crowdin translations for an untranslated language leave no file', () => {
   assert.equal(mergeTranslations('{}\n', { Quit: null }, source), '{}\n')
   assert.equal(mergeTranslations('', { Close: 'Fermer', File: 'Fichier' }, source), 'File: Fichier\nClose: Fermer\n')
 })
+
+test('new nested and top-level keys at the same position keep their parents', () => {
+  const output = mergeTranslations(
+    'Group:\n  Old: ancien\nTail: fin\n',
+    { New: 'nouveau', Tail: 'fin', Group: { Old: 'ancien', Added: 'ajout' } },
+    { New: 'New', Tail: 'Tail', Group: { Old: 'Old', Added: 'Added' } }
+  )
+  assert.equal(output, 'Group:\n  Old: ancien\n  Added: ajout\nNew: nouveau\nTail: fin\n')
+})

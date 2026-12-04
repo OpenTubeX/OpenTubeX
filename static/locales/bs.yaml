@@ -415,7 +415,8 @@ Settings:
       Enable: Omogući snimak ekrana
       Format Label: Format snimke ekrana
       Quality Label: Kvalitet snimke ekrana
-      Ask Path: Zatraži spremanje mape
+      Modes:
+        Ask Path: Zatraži spremanje mape
       Folder Label: Mapa sa snimcima ekrana
       Folder Button: Odaberite mapu
       File Name Label: Uzorak naziva datoteke

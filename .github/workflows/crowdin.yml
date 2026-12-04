@@ -58,8 +58,9 @@ jobs:
     - if: github.event_name == 'push'
       run: pnpm install --frozen-lockfile --ignore-scripts
 
-    # Only the strings that changed since the last upload, so that
-    # translations changed on Crowdin since the last download stay.
+    # Only the strings that commits since the last upload changed, apart
+    # from Crowdin's own, so that they don't outrank translations changed on
+    # Crowdin since the last download.
     - id: translations
       if: github.event_name == 'push'
       env:
@@ -68,7 +69,17 @@ jobs:
       run: |
         base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow crowdin.yml --branch development --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
         base="${base:-$BEFORE}"
-        git fetch --no-tags --depth=1 origin "$base"
+        # A re-run of an older push comes after newer successful runs, and
+        # would upload its older translations over theirs.
+        compare="$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$GITHUB_SHA" --jq '"\(.status) \(.ahead_by)"')"
+        read -r status ahead <<< "$compare"
+        if [ "$status" != ahead ]; then
+          echo "Skipping translations: comparing $base...$GITHUB_SHA gives $status"
+          echo "count=0" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # prepare-upload reads every first-parent commit since the base.
+        git fetch --no-tags --depth="$((ahead + 1))" origin "$GITHUB_SHA"
         count="$(node _scripts/crowdinPostprocess.mjs prepare-upload "$base")"
         echo "count=$count" >> "$GITHUB_OUTPUT"
 
@@ -139,6 +150,7 @@ jobs:
           static/locales
           browser-extension/_locales
         commit-message: 'chore(i18n): update translations from Crowdin'
+        # _scripts/crowdinPostprocess.mjs recognizes the squash commits by this title.
         title: New Crowdin translations
         body: |
           Translations from [Crowdin](https://translate.opentubex.org), downloaded by the [Crowdin workflow](https://github.com/OpenTubeX/OpenTubeX/actions/workflows/crowdin.yml).
