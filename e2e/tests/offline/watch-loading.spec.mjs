@@ -824,7 +824,9 @@ test.describe('local player request concurrency', () => {
           await openMockedVideo(page)
           const watch = await watchViewHandle(page)
           const infoCard = page.locator(`${activeTab} .watchVideoInfo`)
-          const cardBelow = page.locator(`${activeTab} :is(.videoDescription, .phoneDescriptionPreview)`).first()
+          // The card right below the details. On phones that is the Comments
+          // button, which grows on its own once its preview comments load.
+          const cardBelow = page.locator(`${activeTab} :is(.phoneCommentsButton, .videoDescription, .phoneDescriptionPreview):visible`).first()
           await expect(infoCard.locator('.profileRowSkeleton')).toBeVisible()
           await expect(infoCard.locator('.metadataLineSkeleton')).toBeVisible()
           await expect(infoCard.locator('.likesSkeleton')).toBeVisible()
