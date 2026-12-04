@@ -2574,6 +2574,7 @@ Video:
   Watched On: Прагледжана {date}
   Expires: Тэрмін мінае {time}
   Muted Duration: 'Без гуку: {duration}'
+  Video Title Unavailable: Назва відэа недаступная
 Playlist:
   Playlist Already Preloaded: "Усе відэа плэйліста ўжо папярэдне загружаны"
   Playlist Preload Progress: "Папярэдняя загрузка відэа: {completed} з {requested}"
@@ -2590,6 +2591,7 @@ Playlist:
   Playlist Added to Queue: "Плэй-ліст дададзены ў чаргу"
   Sort By:
     Default: Па змаўчанні
+  Playlist Title Unavailable: Назва плэй-ліста недаступная
 Change Format:
   yt-dlp Error Template: "yt-dlp не змог атрымаць патокі: {error}"
   Local Video File: Лакальны відэафайл
@@ -3479,6 +3481,7 @@ Platforms:
     Highlight: "Лепшыя моманты"
     Upload: "Загрузкі"
   Anonymous: "Ананімна"
+  Category Name Unavailable: Назва катэгорыі недаступная
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} адказаў карыстальніку {commentAuthor}"
   Like: "Падабаецца"

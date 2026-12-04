@@ -2526,6 +2526,7 @@ Video:
   Watched On: Vizionat pe {date}
   Expires: Expiră {time}
   Muted Duration: 'Fără sonor: {duration}'
+  Video Title Unavailable: Titlul videoclipului nu este disponibil
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2542,6 +2543,7 @@ Playlist:
   Playlist Added to Queue: "Lista de redare a fost adăugată în coadă"
   Sort By:
     Default: Implicit
+  Playlist Title Unavailable: Titlul listei de redare nu este disponibil
 Change Format:
   yt-dlp Error Template: "yt-dlp nu a putut furniza fluxurile: {error}"
   Local Video File: Fișier video local
@@ -3435,6 +3437,7 @@ Platforms:
     Highlight: "Momente importante"
     Upload: "Încărcări"
   Anonymous: "Anonim"
+  Category Name Unavailable: Numele categoriei nu este disponibil
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} i-a răspuns lui {commentAuthor}"
   Like: "Îmi place"

@@ -2537,6 +2537,7 @@ Video:
   Watched On: Visto o {date}
   Expires: Caduca {time}
   Muted Duration: 'Silenciado: {duration}'
+  Video Title Unavailable: O título do vídeo non está dispoñible
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista xa están precargados"
   Playlist Preload Progress: "Precargando vídeos: {completed} de {requested}"
@@ -2553,6 +2554,7 @@ Playlist:
   Playlist Added to Queue: "Engadiuse a lista de reprodución á cola"
   Sort By:
     Default: Por defecto
+  Playlist Title Unavailable: O título da lista de reprodución non está dispoñible
 Change Format:
   yt-dlp Error Template: "yt-dlp non puido proporcionar os fluxos: {error}"
   Local Video File: Ficheiro de vídeo local
@@ -3442,6 +3444,7 @@ Platforms:
     Highlight: "Destacados"
     Upload: "Cargas"
   Anonymous: "Anónimo"
+  Category Name Unavailable: O nome da categoría non está dispoñible
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} respondeu a {commentAuthor}"
   Like: "Gústame"

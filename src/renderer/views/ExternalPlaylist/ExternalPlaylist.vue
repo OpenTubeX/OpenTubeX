@@ -155,6 +155,7 @@ async function loadPlaylist() {
   continuation.value = null
   if (!platform.value || !playlistId.value) {
     notFound.value = true
+    setTabTitle(platform.value?.name ?? t('Playlist.Playlist Title Unavailable'))
     isLoading.value = false
     return
   }

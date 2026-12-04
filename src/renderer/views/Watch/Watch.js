@@ -61,6 +61,7 @@ import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
+import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched, withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-preferences-sync'
@@ -1709,6 +1710,7 @@ export default defineComponent({
     },
     errorMessage(error) {
       if (error) {
+        if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
         if (process.env.IS_ELECTRON) {
@@ -8134,9 +8136,16 @@ export default defineComponent({
     updateTitle: function () {
       if (this.hasResolvedVideoTitle) reportLoadedPageTitle(`video:${this.videoId}`, this.videoTitle)
       this.setTabTitle(
-        this.videoTitle || this.getPendingVideoTitle(),
+        this.videoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
         { resolveHistoryEntry: this.hasResolvedVideoTitle }
       )
+    },
+
+    /** Names a video that failed to load without its metadata, rather than leaving its route as the title */
+    getUnavailableVideoTitle: function () {
+      const pendingTitle = this.getPendingVideoTitle()
+      if (pendingTitle !== this.tabRoute.fullPath) return pendingTitle
+      return findSavedTitle(this.tabRoute.path, this.tabRoute.query) ?? this.t('Video.Video Title Unavailable')
     },
 
     isHiddenVideo: function (video) {

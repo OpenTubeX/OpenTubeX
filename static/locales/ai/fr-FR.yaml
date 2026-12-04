@@ -2475,6 +2475,7 @@ Video:
   Watched On: Vu le {date}
   Expires: Expire {time}
   Muted Duration: 'Muet : {duration}'
+  Video Title Unavailable: Titre de la vidéo indisponible
 Playlist:
   Playlist Already Preloaded: "Toutes les vidéos de la playlist sont déjà préchargées"
   Playlist Preload Progress: "Préchargement des vidéos : {completed} sur {requested}"
@@ -2490,6 +2491,7 @@ Playlist:
   Playlist Added to Queue: "Playlist ajoutée à la file d’attente"
   Sort By:
     Default: Par défaut
+  Playlist Title Unavailable: Titre de la playlist indisponible
 Change Format:
   yt-dlp Error Template: "yt-dlp n’a pas pu fournir les flux : {error}"
   Local Video File: Fichier vidéo local
@@ -3374,6 +3376,7 @@ Platforms:
     Highlight: "Temps forts"
     Upload: "Mises en ligne"
   Anonymous: "Anonyme"
+  Category Name Unavailable: Nom de la catégorie indisponible
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} a répondu à {commentAuthor}"
   Like: "J’aime"

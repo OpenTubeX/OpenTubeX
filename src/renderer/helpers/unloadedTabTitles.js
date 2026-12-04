@@ -77,7 +77,7 @@ async function fetchChannelName(channelId, usesInvidious) {
  * @param {Record<string, unknown>} query
  * @returns {string | undefined}
  */
-function findSavedTitle(path, query) {
+export function findSavedTitle(path, query) {
   if (path === '/external-media') {
     // Like the page before its media loads
     return URL.parse(String(query.url ?? ''))?.hostname || undefined

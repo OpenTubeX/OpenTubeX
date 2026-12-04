@@ -2513,6 +2513,7 @@ Video:
   Watched On: Wedi gwylio ar {date}
   Expires: Yn dod i ben {time}
   Muted Duration: 'Wedi’i dawelu: {duration}'
+  Video Title Unavailable: Nid yw teitl y fideo ar gael
 Playlist:
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
@@ -2529,6 +2530,7 @@ Playlist:
   Playlist Added to Queue: "Wedi ychwanegu'r rhestr chwarae at y ciw"
   Sort By:
     Default: Rhagosodedig
+  Playlist Title Unavailable: Nid yw teitl y rhestr chwarae ar gael
 Change Format:
   yt-dlp Error Template: "Ni allai yt-dlp ddarparu’r ffrydiau: {error}"
   Local Video File: Ffeil fideo leol
@@ -3416,6 +3418,7 @@ Platforms:
     Highlight: "Uchafbwyntiau"
     Upload: "Uwchlwythiadau"
   Anonymous: "Dienw"
+  Category Name Unavailable: Nid yw enw'r categori ar gael
 YouTube Account:
   "{author} replied to {commentAuthor}": "Atebodd {author} {commentAuthor}"
   Like: "Hoffi"

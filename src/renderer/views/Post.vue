@@ -77,6 +77,7 @@ import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorTo
 import { markWatchedThreadOpened } from '../helpers/commentReplyNotifications'
 import { markPostNotificationsRead } from '../helpers/notificationHistory'
 import { getPostTabTitle } from '../helpers/tabTitles'
+import { findSavedTitle } from '../helpers/unloadedTabTitles'
 import { useIncognitoTab, useTabContext, useTabTitle } from '../tabs/TabContext'
 
 const { t } = useI18n()
@@ -162,6 +163,17 @@ function showLoadedPost(loadedPost) {
   }
 }
 
+/**
+ * @param {boolean} isUnsupported whether the backend cannot show posts
+ */
+function showLoadError(isUnsupported) {
+  unsupported.value = isUnsupported
+  loadFailed.value = !isUnsupported
+  // Not the route, which tabs show until a page names itself
+  setTabTitle(findSavedTitle(route.path, route.query) ?? getPostTabTitle())
+  isLoading.value = false
+}
+
 async function loadDataLocalAsync(generation) {
   try {
     const loadedPost = await getLocalCommunityPost(id.value, authorId.value)
@@ -176,8 +188,7 @@ async function loadDataLocalAsync(generation) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       await loadDataInvidiousAsync(generation)
     } else {
-      loadFailed.value = true
-      isLoading.value = false
+      showLoadError(false)
     }
   }
 }
@@ -199,9 +210,7 @@ async function loadDataInvidiousAsync(generation) {
       showInvidiousFallbackToast(backendPreference.value)
       await loadDataLocalAsync(generation)
     } else {
-      unsupported.value = isUnsupported
-      loadFailed.value = !isUnsupported
-      isLoading.value = false
+      showLoadError(isUnsupported)
     }
   }
 }

@@ -2528,6 +2528,7 @@ Video:
   Watched On: شوهد في {date}
   Expires: تنتهي صلاحيته {time}
   Muted Duration: 'مكتوم: {duration}'
+  Video Title Unavailable: عنوان الفيديو غير متاح
 Playlist:
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
@@ -2544,6 +2545,7 @@ Playlist:
   Playlist Added to Queue: "تمت إضافة قائمة التشغيل إلى قائمة الانتظار"
   Sort By:
     Default: الافتراضي
+  Playlist Title Unavailable: عنوان قائمة التشغيل غير متاح
 Change Format:
   yt-dlp Error Template: "تعذّر على yt-dlp توفير التدفقات: {error}"
   Local Video File: ملف فيديو محلي
@@ -3440,6 +3442,7 @@ Platforms:
     Highlight: "المقاطع البارزة"
     Upload: "الفيديوهات المرفوعة"
   Anonymous: "مجهول"
+  Category Name Unavailable: اسم الفئة غير متاح
 YouTube Account:
   "{author} replied to {commentAuthor}": "ردّ {author} على {commentAuthor}"
   Like: "إعجاب"

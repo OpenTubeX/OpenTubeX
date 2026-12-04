@@ -2672,6 +2672,7 @@ Channel:
     Shows: Shows
     This channel does not currently have any shows: Dieser Kanal hat derzeit keine Shows
 Video:
+  Video Title Unavailable: Videotitel nicht verfügbar
   Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
   AI-generated video summary: "KI-generierte Videozusammenfassung"
@@ -3209,6 +3210,7 @@ Playlist:
   Playlist Preload Pagination Failed: Die vollständige Playlist konnte nicht geladen werden. Das Vorladen wurde abgebrochen.
   Last Updated On: Zuletzt aktualisiert am
   Playlist: Playlist
+  Playlist Title Unavailable: Playlist-Titel nicht verfügbar
 
 # On Video Watch Page
 #* Published
@@ -4598,6 +4600,7 @@ Platforms:
   Verify: "Bestätigen"
   Categories: "Kategorien"
   Category Not Found: "Diese Kategorie wurde nicht gefunden."
+  Category Name Unavailable: "Kategoriename nicht verfügbar"
   Category Tags: "Kategorie-Tags"
   Stream Tags: "Stream-Tags"
   Language: "Sprache"

@@ -2477,6 +2477,7 @@ Video:
   Watched On: Pozerané {date}
   Expires: Vyprší {time}
   Muted Duration: 'Stlmené: {duration}'
+  Video Title Unavailable: Názov videa nie je dostupný
 Playlist:
   Playlist Already Preloaded: "Všetky videá v playliste sú už predbežne načítané"
   Playlist Preload Progress: "Predbežné načítavanie videí: {completed} z {requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Playlist bol pridaný do poradia"
   Sort By:
     Default: Predvolené
+  Playlist Title Unavailable: Názov playlistu nie je dostupný
 Change Format:
   yt-dlp Error Template: "yt-dlp nedokázal poskytnúť streamy: {error}"
   Local Video File: Miestny súbor videa
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "Najlepšie momenty"
     Upload: "Nahrané videá"
   Anonymous: "Anonymné"
+  Category Name Unavailable: Názov kategórie nie je dostupný
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} odpovedal(a) používateľovi {commentAuthor}"
   Like: "Páči sa mi to"

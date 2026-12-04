@@ -2410,6 +2410,7 @@ Video:
   Watched On: Vaadatud {date}
   Expires: Aegub {time}
   Muted Duration: 'Vaigistatud: {duration}'
+  Video Title Unavailable: Video pealkiri pole saadaval
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -2425,6 +2426,7 @@ Playlist:
   Playlist Added to Queue: "Esitusloend lisati esitusjärjekorda"
   Sort By:
     Default: Vaikimisi
+  Playlist Title Unavailable: Esitusloendi pealkiri pole saadaval
 Change Format:
   yt-dlp Error Template: "yt-dlp ei saanud vooge hankida: {error}"
   Local Video File: Kohalik videofail
@@ -3303,6 +3305,7 @@ Platforms:
     Highlight: "Esiletõstetud hetked"
     Upload: "Üleslaaditud"
   Anonymous: "Anonüümne"
+  Category Name Unavailable: Kategooria nimi pole saadaval
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} vastas kasutajale {commentAuthor}"
   Like: "Meeldib"

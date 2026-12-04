@@ -1685,8 +1685,13 @@ function updatePageTitle() {
     }
   }
 
-  setTabTitle(titleText)
+  // Not the route, which tabs show until a page names itself
+  setTabTitle(titleText || (playlistError.value ? t('Playlist.Playlist Title Unavailable') : titleText))
 }
+
+watch(playlistError, error => {
+  if (error) updatePageTitle()
+})
 
 /**
  * @param {string} value

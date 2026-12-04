@@ -2573,6 +2573,7 @@ Video:
   Watched On: دیده شده در {date}
   Expires: '{time} منقضی می‌شود'
   Muted Duration: 'بی‌صدا: {duration}'
+  Video Title Unavailable: عنوان ویدیو در دسترس نیست
 Playlist:
   Playlist Already Preloaded: "همه ویدیوهای فهرست پخش از قبل پیش‌بارگذاری شده‌اند"
   Playlist Preload Progress: "در حال پیش‌بارگذاری ویدیوها: {completed} از {requested}"
@@ -2589,6 +2590,7 @@ Playlist:
   Playlist Added to Queue: "فهرست پخش به صف افزوده شد"
   Sort By:
     Default: پیش‌فرض
+  Playlist Title Unavailable: عنوان فهرست پخش در دسترس نیست
 Change Format:
   yt-dlp Error Template: "yt-dlp نتوانست جریان‌ها را فراهم کند: {error}"
   Local Video File: فایل ویدیویی محلی
@@ -3475,6 +3477,7 @@ Platforms:
     Highlight: "لحظات برجسته"
     Upload: "آپلودها"
   Anonymous: "ناشناس"
+  Category Name Unavailable: نام دسته در دسترس نیست
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} به {commentAuthor} پاسخ داد"
   Like: "پسندیدن"

@@ -2764,6 +2764,7 @@ Video:
   Watched On: Sett {date}
   Expires: Går ut {time}
   Muted Duration: 'Dempa: {duration}'
+  Video Title Unavailable: Videotittelen er ikkje tilgjengeleg
 Playlist:
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
@@ -2791,6 +2792,7 @@ Playlist:
   Unavailable videos are hidden: Utilgjengelege videoar er gøymde
   Add Playlist to Queue: "Legg til spelelista i køen"
   Playlist Added to Queue: "Spelelista er lagd til i køen"
+  Playlist Title Unavailable: Spelelistetittelen er ikkje tilgjengeleg
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikkje hente straumane: {error}"
   Local Video File: Lokal videofil
@@ -3773,6 +3775,7 @@ Platforms:
     Highlight: "Høgdepunkt"
     Upload: "Opplastingar"
   Anonymous: "Anonym"
+  Category Name Unavailable: Kategorinamnet er ikkje tilgjengeleg
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svarte {commentAuthor}"
   Like: "Lik"

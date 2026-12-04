@@ -323,6 +323,7 @@ async function loadCategory() {
   if (!platform.value?.getCategory || !categoryId.value) {
     notFound.value = true
     category.value = null
+    setTabTitle(platform.value?.name ?? t('Platforms.Category Name Unavailable'))
     isLoading.value = false
     itemsLoading.value = false
     return

@@ -2477,6 +2477,7 @@ Video:
   Watched On: Zhlédnuto {date}
   Expires: Vyprší {time}
   Muted Duration: 'Ztlumeno: {duration}'
+  Video Title Unavailable: Název videa není dostupný
 Playlist:
   Playlist Already Preloaded: "Všechna videa v playlistu jsou již přednačtena"
   Playlist Preload Progress: "Přednačítání videí: {completed} z {requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Playlist byl přidán do fronty"
   Sort By:
     Default: Výchozí
+  Playlist Title Unavailable: Název playlistu není dostupný
 Change Format:
   yt-dlp Error Template: "yt-dlp nemohl poskytnout streamy: {error}"
   Local Video File: Místní soubor videa
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "Nejzajímavější momenty"
     Upload: "Nahraná videa"
   Anonymous: "Anonymní"
+  Category Name Unavailable: Název kategorie není dostupný
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} odpověděl(a) uživateli {commentAuthor}"
   Like: "Líbí se mi"

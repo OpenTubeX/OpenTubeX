@@ -2874,6 +2874,7 @@ Video:
   Watched On: Žiūrėta {date}
   Expires: Baigsis {time}
   Muted Duration: 'Nutildyta: {duration}'
+  Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -2901,6 +2902,7 @@ Playlist:
   Unavailable videos are hidden: Nepasiekiami vaizdo įrašai paslėpti
   Add Playlist to Queue: "Pridėti grojaraštį į eilę"
   Playlist Added to Queue: "Grojaraštis pridėtas į eilę"
+  Playlist Title Unavailable: Grojaraščio pavadinimas nepasiekiamas
 Change Format:
   yt-dlp Error Template: "yt-dlp nepavyko pateikti srautų: {error}"
   Local Video File: Vietinis vaizdo įrašo failas
@@ -3880,6 +3882,7 @@ Platforms:
     Highlight: "Svarbiausi momentai"
     Upload: "Įkėlimai"
   Anonymous: "Anonimas"
+  Category Name Unavailable: Kategorijos pavadinimas nepasiekiamas
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} atsakė naudotojui {commentAuthor}"
   Like: "Patinka"

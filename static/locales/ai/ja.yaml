@@ -2477,6 +2477,7 @@ Video:
   Watched On: '{date} に視聴'
   Expires: '{time}に期限切れ'
   Muted Duration: ミュート：{duration}
+  Video Title Unavailable: 動画のタイトルを取得できません
 Playlist:
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "再生リストをキューに追加しました"
   Sort By:
     Default: デフォルト
+  Playlist Title Unavailable: 再生リストのタイトルを取得できません
 Change Format:
   yt-dlp Error Template: "yt-dlpでストリームを取得できませんでした: {error}"
   Local Video File: ローカル動画ファイル
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "ハイライト"
     Upload: "アップロード"
   Anonymous: "匿名"
+  Category Name Unavailable: カテゴリー名を取得できません
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} さんが {commentAuthor} さんに返信しました"
   Like: "高く評価"

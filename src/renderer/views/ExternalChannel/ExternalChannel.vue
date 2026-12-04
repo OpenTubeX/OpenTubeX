@@ -252,6 +252,7 @@ async function loadChannel() {
   for (const key of Object.keys(pages)) delete pages[key]
   if (!platform.value || !channelId.value) {
     notFound.value = true
+    setTabTitle(platform.value?.name ?? t('Channel.Channel Name Unavailable'))
     isLoading.value = false
     return
   }
