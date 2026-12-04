@@ -301,7 +301,7 @@
                 v-if="creatorName || creatorChannel"
                 class="externalMediaCreatorIdentity"
               >
-                <!-- Channels of supported platforms open in the app. The name is the link's tab stop,
+                <!-- Channels of the platforms the user uses open in the app. The name is the link's tab stop,
                      so the avatar only shows beside it. -->
                 <component
                   :is="creatorLinkTag"
@@ -329,9 +329,9 @@
                     {{ creatorName }}
                   </component>
                   <PlatformFollowButton
-                    v-if="creatorChannel"
-                    :platform="creatorChannel.platform"
-                    :channel-id="creatorChannel.id"
+                    v-if="followableCreatorChannel"
+                    :platform="followableCreatorChannel.platform"
+                    :channel-id="followableCreatorChannel.id"
                   />
                 </div>
               </div>
@@ -612,6 +612,7 @@ import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
 import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../helpers/history'
 import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
+import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
@@ -1047,10 +1048,13 @@ const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .filter(type => !(type === 'playbackSpeed' && source.value?.isLive) &&
     !(type === 'videoQuality' && source.value?.audioOnly) &&
     !(type === 'subtitlesState' && !source.value?.captions.length)))
-const creatorLinkTag = computed(() => creatorChannel.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
+// Only channels on the platforms the user uses open and follow in the app
+const followableCreatorChannel = computed(() => isPlatformEnabled(creatorChannel.value?.platform) ? creatorChannel.value : null)
+const creatorLinkTag = computed(() => followableCreatorChannel.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
 // A fallthrough href, even an undefined one, would replace the router link's own
 const creatorLinkAttributes = computed(() => {
-  if (creatorChannel.value) return { to: getPlatformChannelRoute(creatorChannel.value.platform, creatorChannel.value.id) }
+  const channel = followableCreatorChannel.value
+  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id) }
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)

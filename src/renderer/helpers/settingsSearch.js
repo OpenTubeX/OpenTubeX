@@ -11,6 +11,8 @@ import { isLiteBuild } from './ytDlpCapabilities.js'
 import { isSignedInToYouTube } from './youtube-account-state.js'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/tabBarPosition.js'
 import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
+import { PLATFORMS } from '../../platforms/index.js'
+import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -173,6 +175,7 @@ function getSettingsSearchSourceValues(source, options) {
   if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
   if (options.isCapacitor && source.type === 'context-menu-search') return []
   if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
+  if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
   /** @type {{ label: string, path: string[] }[]} */
@@ -300,10 +303,15 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return supportsLocalApi
   }
 
-  // Items from other platforms open through yt-dlp
+  // Items from other platforms open through yt-dlp, and the settings for them
+  // show while the user uses their platforms
   if (sectionType === 'subscription' && group === 'Platforms') {
-    return (usingElectron || isCapacitor) && !isLiteBuild &&
-      (item !== 'Notify When Live' || store.getters.getNotificationMode !== 'off')
+    if (!(usingElectron || isCapacitor) || isLiteBuild) return false
+    const disabledPlatforms = normalizeDisabledPlatforms(store.getters.getDisabledPlatforms)
+    if (PLATFORMS.every(platform => disabledPlatforms.includes(platform.id))) return false
+    if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
+    if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
+    return true
   }
 
   // RSS feed items open through yt-dlp, and the manager needs the feature enabled
@@ -369,6 +377,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     }
     if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout
     if (group === 'Extra Thumbnail Action Button') return !isCapacitor && !phoneLayout
+    // Other platforms play through yt-dlp
+    if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
     if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
     if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
       return isCapacitor

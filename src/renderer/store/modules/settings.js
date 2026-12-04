@@ -11,6 +11,7 @@ import { DBProfileHandlers, DBSettingHandlers, getDataScope } from '../../../dat
 import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId, shownSeenMarksSetting } from '../../../subscriptionSeenMarkSettings.js'
 import { hashPassword } from '../../helpers/passwords'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { isTwitchPageEnabled, normalizeDisabledPlatforms } from '../../../disabledPlatforms.js'
 import { ANDROID_PROXY_SETTING_KEYS, configureAndroidProxy, readAndroidProxySettings } from '../../helpers/androidProxy'
 import { ensureAndroidLocalNetworkAccess } from '../../helpers/androidLocalNetwork'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
@@ -975,6 +976,9 @@ const customState = {
 
 const customGetters = {
   getEnableDownloads: (state) => state.enableDownloads,
+  getDisabledPlatforms: (state) => normalizeDisabledPlatforms(state.disabledPlatforms),
+  // Its switch hides while Twitch isn't used, and the saved choice stays for when it is again.
+  getEnableTwitchPage: (state) => isTwitchPageEnabled(state.enableTwitchPage, state.disabledPlatforms),
   // A synchronized preference must not expose a service absent on this device.
   getUseVoiceOverTranslation: (state) => !process.env.IS_IOS && state.useVoiceOverTranslation,
   // The web app loses the local API when its browser extension is removed.
@@ -1014,7 +1018,7 @@ const customGetters = {
       backendFallback: state.backendFallback,
       showWatchStats: state.rememberHistory && state.enableWatchStats,
       supportsYtDlp,
-      enableTwitchPage: state.enableTwitchPage,
+      enableTwitchPage: getters.getEnableTwitchPage,
     })
   ),
 
@@ -1392,6 +1396,8 @@ const customActions = {
     'fullscreenActions',
     normalizeFullscreenActions(value)
   ),
+  // Applied right away, so a quick second choice in a list starts from the first
+  updateDisabledPlatforms: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'disabledPlatforms', value),
   updateSubscriptionTabs: ({ commit, state }, value) => updateOrderedSetting(
     commit,
     state,

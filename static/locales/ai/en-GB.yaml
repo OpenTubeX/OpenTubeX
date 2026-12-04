@@ -316,6 +316,7 @@ Subscriptions:
     Refresh Errors: 1 channel could not be refreshed. | {count} channels could not be refreshed.
     Content Tabs: Platform content tabs
     Unfollow: Unfollow
+    Invalid Channel On Platforms: Enter the address of a channel page on {platforms}.
 Trending:
   Music: Music
   Load Error: Trending could not be loaded.
@@ -712,6 +713,7 @@ Settings:
       Language and Region: Language and region
       System: System
       Browsing: Browsing
+    Platforms You Use: Platforms you use
   Context Menu Search Settings:
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.
     Icon Hint: Enabling an engine contacts its website to load the favicon.
@@ -1874,6 +1876,9 @@ Tutorial:
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
     Remote Description: Your profile menu holds quick settings, downloads, and all other settings. Press and hold it to switch profiles.
+  Platforms:
+    Title: Which platforms do you use?
+    Description: Besides YouTube, OpenTubeX can search and follow channels on these platforms. Uncheck the ones you don't use to keep them out of your way. You can change this in Settings at any time.
 About:
   Project: Project
   Community: Community
@@ -2658,6 +2663,7 @@ Tooltips:
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
     Share Menu Playlist: The playlist entry of the system share menu saves videos to this playlist.
     Untranslated Languages: "Languages you read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text."
+    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again. YouTube always stays on.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:

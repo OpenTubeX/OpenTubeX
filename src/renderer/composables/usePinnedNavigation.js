@@ -4,7 +4,7 @@ import store from '../store/index'
 
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
 import { getVideoThumbnailUrl } from '../helpers/utils'
-import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
+import { isPlatformEnabled } from '../helpers/enabledPlatforms'
 import { getPlatformChannelRoute } from '../../platforms/index'
 
 /**
@@ -14,11 +14,12 @@ export function usePinnedNavigation() {
   const backendPreference = computed(() => store.getters.getBackendPreference)
   const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
 
-  // Channels of other platforms only have pages where yt-dlp plays their media
+  // Channels of other platforms only show while the user uses their platform,
+  // which needs yt-dlp to play their media
   const pinnedChannels = computed(() => store.getters.getPinnedChannels.flatMap(channel => {
     channel = { ...channel, ...store.getters.getPinnedChannelMetadata[channel.id] }
     if (channel.platform) {
-      return supportsYtDlp ? [{ ...channel, route: getPlatformChannelRoute(channel.platform, channel.channelId) }] : []
+      return isPlatformEnabled(channel.platform) ? [{ ...channel, route: getPlatformChannelRoute(channel.platform, channel.channelId) }] : []
     }
     let thumbnail = channel.thumbnail?.replace(/=s\d+/, '=s35')
     if (backendPreference.value === 'invidious') {

@@ -351,6 +351,7 @@ Subscriptions:
     Refresh Errors: Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų.
     Content Tabs: Platformų turinio kortelės
     Unfollow: Nebesekti
+    Invalid Channel On Platforms: Įveskite kanalo puslapio adresą platformoje {platforms}.
 Trending:
   Music: Muzika
   Load Error: Nepavyko įkelti tendencijų.
@@ -856,6 +857,7 @@ Settings:
     Content Language:
       Content Language: Turinio kalba
       App Language: Programos kalba
+    Platforms You Use: Jūsų naudojamos platformos
   Context Menu Search Settings:
     Context Menu Search Settings: "Ieškoti pažymėto teksto"
     Description: Pasirinkite paieškos sistemas, rodomas spustelėjus pažymėtą tekstą dešiniuoju pelės mygtuku. Paieškos rezultatai atveriami numatytojoje naršyklėje.
@@ -2276,6 +2278,9 @@ Tutorial:
     Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, spustelėkite jį dešiniuoju pelės mygtuku.
     Touch Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, palieskite ir palaikykite jį.
     Remote Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, paspauskite ir palaikykite jį.
+  Platforms:
+    Title: Kokias platformas naudojate?
+    Description: Be YouTube, OpenTubeX gali ieškoti ir sekti kanalus šiose platformose. Atžymėkite tas, kurių nenaudojate, kad jos netrukdytų. Tai galite bet kada pakeisti nustatymuose.
 About:
   Project: Projektas
   Community: Bendruomenė
@@ -3201,6 +3206,7 @@ Tooltips:
     Share Menu Playlist: Sistemos bendrinimo meniu grojaraščio įrašas išsaugo vaizdo įrašus į šį grojaraštį.
     Content Language: Kalba, į kurią „YouTube“ verčia vaizdo įrašų pavadinimus ir aprašus, jei yra vertimas, ir kurią naudoja datoms bei skaičiams. Taikoma tik vietinei API.
     Untranslated Languages: „Kalbos, kurias suprantate“ palieka YouTube vertimus kitomis kalbomis esančių vaizdo įrašų pavadinimams, aprašams ir skyriams bei kanalų aprašams. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Vaizdo įrašo kalba imama iš garso, kai YouTube ją nurodo, kitaip ji nustatoma iš teksto. Kanalų pavadinimai visada rodomi originaliu tekstu.
+    Platforms You Use: OpenTubeX siūlo paiešką, kanalų puslapius ir sekimą tik pažymėtose platformose. Kanalai, kuriuos sekate kitose, lieka išsaugoti ir sugrįžta, kai vėl pažymite jų platformą. YouTube visada lieka įjungtas.
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:

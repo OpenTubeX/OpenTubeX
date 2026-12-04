@@ -8,6 +8,7 @@ import {
   normalizeNavigationItems,
 } from '../../navigationItems.js'
 import { filterAvailableNavigationItems } from '../../navigationAvailability.js'
+import { isTwitchPageEnabled } from '../../disabledPlatforms.js'
 import * as baseHandlers from '../../datastores/handlers/base.js'
 import { canHaveOwnSettings, isPlainObject, profileSettingsId } from '../../profileSettings.js'
 import { normalizeRoutePath } from './tabRoutes.js'
@@ -158,6 +159,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
       rememberHistorySetting,
       enableWatchStatsSetting,
       enableTwitchPageSetting,
+      disabledPlatformsSetting,
     ] = await Promise.all([
       findSetting('landingPage'),
       findSetting('navigationItems'),
@@ -167,6 +169,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
       findSetting('rememberHistory'),
       findSetting('enableWatchStats'),
       findSetting('enableTwitchPage'),
+      findSetting('disabledPlatforms'),
     ])
 
     let landingPage = landingPageSetting?.value
@@ -192,7 +195,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
         (enableWatchStatsSetting?.value ?? true),
       // Electron always has yt-dlp
       supportsYtDlp: true,
-      enableTwitchPage: enableTwitchPageSetting?.value ?? true,
+      enableTwitchPage: isTwitchPageEnabled(enableTwitchPageSetting?.value, disabledPlatformsSetting?.value),
     })
 
     return normalizeRoutePath(resolveLandingPage(landingPage, availablePages))

@@ -239,6 +239,11 @@
   text-align: start;
 }
 
+/* Centered under the centered step text, like its other controls */
+.tutorialControls > :deep(.filterChips .filterChipList) {
+  justify-content: center;
+}
+
 .tutorialSwitches {
   display: grid;
   gap: 4px;

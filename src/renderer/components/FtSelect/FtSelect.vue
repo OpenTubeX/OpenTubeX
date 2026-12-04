@@ -656,7 +656,10 @@ const hasOptionVisuals = computed(() =>
   props.optionIcons.some(icon => Array.isArray(icon))
 )
 const selectedOptionColor = computed(() => props.optionColors[selectedIndex.value])
-const selectedOptionIcon = computed(() => props.optionIcons[selectedIndex.value] ?? null)
+// The field lists several chosen options by name, so no single one's icon leads it
+const selectedOptionIcon = computed(() => props.multiple && selectedIndices.value.length !== 1
+  ? null
+  : props.optionIcons[selectedIndex.value] ?? null)
 const selectedLocale = computed(() => {
   if (!props.isLocaleSelector || props.value === 'system' || props.value === '') {
     return null

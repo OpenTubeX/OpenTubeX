@@ -135,6 +135,19 @@
               </div>
             </div>
             <div
+              v-if="step.id === 'platforms'"
+              class="tutorialControls"
+            >
+              <FtFilterChips
+                v-model="usedPlatforms"
+                multiple
+                :title="t('Settings.General Settings.Platforms You Use')"
+                :labels="PLATFORM_NAMES"
+                :values="PLATFORM_IDS"
+                :icons="PLATFORM_CHIP_ICONS"
+              />
+            </div>
+            <div
               v-if="step.id === 'playback'"
               class="tutorialControls"
             >
@@ -249,9 +262,13 @@ import { normalizeTabBarPosition, TAB_BAR_POSITIONS } from '../../constants/tabB
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useLandingPageOptions } from '../../composables/useLandingPageOptions'
+import { enabledPlatforms, setEnabledPlatforms } from '../../helpers/enabledPlatforms'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
+import FtFilterChips from '../FtFilterChips/FtFilterChips.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtSettingsSubpage from '../FtSettingsSubpage/FtSettingsSubpage.vue'
@@ -359,6 +376,9 @@ async function showSubpage(scrollTop) {
 }
 
 const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
+const PLATFORM_IDS = PLATFORMS.map(platform => platform.id)
+const PLATFORM_NAMES = PLATFORMS.map(platform => platform.name)
+const PLATFORM_CHIP_ICONS = PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])
 
 const steps = computed(() => [
   {
@@ -375,6 +395,16 @@ const steps = computed(() => [
     description: t('Tutorial.Preferences.Description'),
     target: null
   },
+  // Other platforms play through yt-dlp
+  ...(supportsYtDlp
+    ? [{
+        id: 'platforms',
+        icon: ['fas', 'globe'],
+        title: t('Tutorial.Platforms.Title'),
+        description: t('Tutorial.Platforms.Description'),
+        target: null
+      }]
+    : []),
   {
     id: 'playback',
     icon: ['fas', 'circle-play'],
@@ -472,6 +502,11 @@ const playbackToggles = computed(() => [
     tooltip: t('Tooltips.SponsorBlock Settings.UseDeArrowThumbnails')
   }
 ].map(toggle => ({ tooltip: '', disabled: false, ...toggle })))
+
+const usedPlatforms = computed({
+  get: () => enabledPlatforms.value.map(platform => platform.id),
+  set: setEnabledPlatforms
+})
 
 const defaultQuality = computed(() => {
   const value = store.getters.getDefaultQuality

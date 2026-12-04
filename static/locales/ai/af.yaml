@@ -365,6 +365,7 @@ Subscriptions:
     Refresh Errors: 1 kanaal kon nie verfris word nie. | {count} kanale kon nie verfris word nie.
     Content Tabs: Oortjies vir platforminhoud
     Unfollow: Ontvolg
+    Invalid Channel On Platforms: Voer die adres van ’n kanaalbladsy op {platforms} in.
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale
@@ -905,6 +906,7 @@ Settings:
     Content Language:
       Content Language: Inhoudtaal
       App Language: Programtaal
+    Platforms You Use: Platforms wat jy gebruik
   Context Menu Search Settings:
     Context Menu Search Settings: "Soek geselekteerde teks"
     Description: Kies watter soekenjins verskyn wanneer u regs op geselekteerde teks klik. Soektogte word in u verstekblaaier oopgemaak.
@@ -2224,6 +2226,9 @@ Tutorial:
     Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Regskliek daarop om van profiel te wissel.
     Touch Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Tik en hou daarop om van profiel te wissel.
     Remote Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Hou dit ingedruk om van profiel te wissel.
+  Platforms:
+    Title: Watter platforms gebruik jy?
+    Description: Behalwe YouTube kan OpenTubeX op hierdie platforms soek en kanale volg. Ontmerk dié wat jy nie gebruik nie sodat hulle nie in die pad is nie. Jy kan dit enige tyd in Instellings verander.
 About:
   Project: Projek
   Community: Gemeenskap
@@ -3042,6 +3047,7 @@ Tooltips:
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
     Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke, en van kanaalbeskrywings, in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. ’n Video se taal kom uit sy oudio wanneer YouTube dit noem, anders word dit uit die teks bespeur. Kanaalname behou altyd hul oorspronklike teks.
+    Platforms You Use: OpenTubeX bied soek, kanaalbladsye en volg net vir die gemerkte platforms. Kanale wat jy op die ander volg, bly gestoor en kom terug sodra jy hul platform weer merk. YouTube bly altyd aan.
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:

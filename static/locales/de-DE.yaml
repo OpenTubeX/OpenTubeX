@@ -281,6 +281,7 @@ Subscriptions:
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
     Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion oder media.ccc.de ein.
+    Invalid Channel On Platforms: Gib die Adresse einer Kanalseite auf {platforms} ein.
     Channel Not Found: Unter dieser Adresse gibt es keinen Kanal.
     Channel Already Followed: Du folgst diesem Kanal bereits.
     Channel Could Not Be Loaded: Der Kanal konnte nicht geladen werden.
@@ -803,6 +804,7 @@ Settings:
     Auto Load Comments:
       Label: Kommentare automatisch laden
       Tooltip: Kommentare beim Öffnen der Seite laden und beim Scrollen weitere Kommentare nachladen.
+    Platforms You Use: Genutzte Plattformen
     Open Deep Links In New Window: An OpenTubeX übergebene URLs in einem neuen Fenster öffnen
     Close Window With Last Tab: Fenster beim Schließen des letzten Tabs schließen
     Switch to New Tabs: Zu neuen Tabs wechseln
@@ -3514,6 +3516,7 @@ Tooltips:
       Mit leerer Sitzung starten überspringt die gespeicherten Tabs und öffnet ein frisches Fenster.
     Region for Trending: Die Trendregion erlaubt es dir auszuwählen, aus welchem Land die Trends angezeigt werden sollen.
     External Link Handling: "Wähle das Standardverhalten, wenn ein Link angeklickt wird, der nicht in OpenTubeX geöffnet werden kann.\nStandardmäßig wird OpenTubeX den angeklickten Link in deinem Standardbrowser öffnen.\n"
+    Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst. YouTube bleibt immer aktiviert.
     Open Deep Links In New Window: URLs, die an OpenTubeX übergeben werden, z. B. durch Redirect-Browser-Erweiterungen oder Befehlszeilenargumente, werden in einem neuen Fenster geöffnet.
     Close Window With Last Tab: Wenn deaktiviert, öffnet das Schließen des letzten Tabs stattdessen einen neuen Tab, sodass das Fenster geöffnet bleibt, bis du es schließt.
     Switch to New Tabs: „In neuem Tab öffnen“ wechselt zum neuen Tab, statt ihn im Hintergrund zu öffnen. Ein Mittelklick auf einen Link öffnet ihn weiterhin im Hintergrund.
@@ -4394,6 +4397,9 @@ Tutorial:
   Preferences:
     Title: Passe alles an dich an
     Description: Wähle dein Design, deine Startseite und deine Region. Das und mehr kannst du jederzeit in den Einstellungen ändern.
+  Platforms:
+    Title: Welche Plattformen nutzt du?
+    Description: Neben YouTube kann OpenTubeX auf diesen Plattformen suchen und Kanälen folgen. Wähle die ab, die du nicht nutzt, damit sie dir nicht im Weg sind. Du kannst das jederzeit in den Einstellungen ändern.
   Playback:
     Title: Wiedergabe und Datenschutz
     Description: Wähle, wie Videos abgespielt werden, ob OpenTubeX sich merkt, was du ansiehst, und welche Community-Erweiterungen es nutzt.

@@ -17,11 +17,11 @@ import { notificationThumbnailsAllowed, openNotificationEntry, showInAppNotifica
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
+import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { forEachConcurrently } from './forEachConcurrently'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
-  findPlatformChannel,
   getPlatform,
   getPlatformChannelKey,
   getPlatformItemKey,
@@ -295,9 +295,17 @@ if (typeof window !== 'undefined') {
  */
 export const supportsPlatformFollows = supportsYtDlp
 
-/** @returns {FollowedChannel[]} */
+/**
+ * The followed channels on the platforms the user uses. Those on the others
+ * stay saved, but nothing loads or shows them until their platform is used
+ * again.
+ * @returns {FollowedChannel[]}
+ */
 export function getFollowedChannels() {
-  return supportsPlatformFollows ? store.getters.getFollowedChannels : []
+  if (!supportsPlatformFollows) return []
+  const followed = store.getters.getFollowedChannels
+  const disabled = store.getters.getDisabledPlatforms
+  return disabled.length === 0 ? followed : followed.filter(channel => !disabled.includes(channel.platform))
 }
 
 /**
@@ -308,14 +316,15 @@ function itemChannelKey(item) {
 }
 
 /**
- * The followed channel that an ID from a channel's address or an earlier lookup belongs to.
+ * The followed channel that an ID from a channel's address or an earlier lookup
+ * belongs to, also on a platform the user doesn't use right now.
  * @param {string} platformId
  * @param {string} id
  * @returns {FollowedChannel | undefined}
  */
 export function findFollowedChannel(platformId, id) {
   const platform = getPlatform(platformId)
-  return getFollowedChannels().find(channel => channel.platform === platformId &&
+  return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => channel.platform === platformId &&
     (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
 }
 
@@ -483,6 +492,8 @@ function splitLoadedItems(items, channelKeys) {
  */
 export async function applyTwitchLiveStreams(live) {
   await platformFeedCacheLoaded
+  // A check that ends after Twitch was turned off keeps the cached streams, and with them their new marks
+  if (store.getters.getDisabledPlatforms.includes('twitch')) return
   const keys = new Set(getFollowedChannels().filter(channel => channel.platform === 'twitch').map(getPlatformChannelKey))
   // Channels that never loaded start comparing when their uploads load
   const loadedKeys = [...keys].filter(key => Array.isArray(channelHistory[key]))
@@ -691,7 +702,7 @@ export async function followPlatformChannel(platformId, id) {
     if (channel === null) return null
     followedChannel = toFollowedChannel(channel)
     const key = getPlatformChannelKey(channel)
-    if (getFollowedChannels().some(followed => getPlatformChannelKey(followed) === key)) {
+    if (store.getters.getFollowedChannels.some(followed => getPlatformChannelKey(followed) === key)) {
       return { channel: followedChannel, followed: false }
     }
     // Cached first, so that the tab shows the channel without a refresh. Its
@@ -706,7 +717,7 @@ export async function followPlatformChannel(platformId, id) {
       console.error('Failed to load the items of the followed channel', error)
     }
     // Another follow of the channel can have finished while its items loaded
-    if (getFollowedChannels().some(followed => getPlatformChannelKey(followed) === key)) {
+    if (store.getters.getFollowedChannels.some(followed => getPlatformChannelKey(followed) === key)) {
       return { channel: followedChannel, followed: false }
     }
     let saved = false
@@ -734,7 +745,7 @@ export async function followPlatformChannel(platformId, id) {
  * @param {string} input
  */
 export function followChannelByUrl(input) {
-  const found = findPlatformChannel(input.trim())
+  const found = findEnabledPlatformChannel(input.trim())
   if (!found) throw new PlatformChannelInputError('Not the address of a channel')
   return followPlatformChannel(found.platform, found.id)
 }

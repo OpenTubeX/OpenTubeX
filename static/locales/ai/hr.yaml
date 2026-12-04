@@ -319,6 +319,7 @@ Subscriptions:
     Refresh Errors: '{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti.'
     Content Tabs: Kartice sadržaja platformi
     Unfollow: Prestani pratiti
+    Invalid Channel On Platforms: Unesite adresu stranice kanala na {platforms}.
 Trending:
   Music: Glazba
   Load Error: Popularni sadržaj nije moguće učitati.
@@ -739,6 +740,7 @@ Settings:
     Content Language:
       Content Language: Jezik sadržaja
       App Language: Jezik aplikacije
+    Platforms You Use: Platforme koje koristite
   Context Menu Search Settings:
     Context Menu Search Settings: "Pretraži odabrani tekst"
     Description: Odaberite tražilice koje se prikazuju kada desnom tipkom miša kliknete odabrani tekst. Pretraživanja se otvaraju u zadanom pregledniku.
@@ -2014,6 +2016,9 @@ Tutorial:
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.
     Remote Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Pritisnite ga i zadržite za promjenu profila.
+  Platforms:
+    Title: Koje platforme koristite?
+    Description: Osim YouTubea, OpenTubeX može pretraživati i pratiti kanale na ovim platformama. Uklonite oznaku s onih koje ne koristite kako vam ne bi smetale. To možete promijeniti u Postavkama u bilo kojem trenutku.
 About:
   Project: Projekt
   Community: Zajednica
@@ -2816,6 +2821,7 @@ Tooltips:
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
     Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
     Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
+    Platforms You Use: OpenTubeX nudi pretraživanje, stranice kanala i praćenje samo za označene platforme. Kanali koje pratite na ostalima ostaju spremljeni i vraćaju se čim ponovno označite njihovu platformu. YouTube uvijek ostaje uključen.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:

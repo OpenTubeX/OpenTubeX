@@ -1269,11 +1269,15 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
 
     const rssItems = marksRssFeeds ? rssFeedItems.value.filter(item => item.isNew === true) : []
     // The Platforms tab marks what it shows, with its filter and tab
+    // The cache keeps the items of platforms the user stopped using, which stay new until they show again
+    const followedKeys = new Set(followedChannels.value.map(getPlatformChannelKey))
     const platformItems = !marksPlatforms
       ? []
       : tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
         ? platformsPanel.value.shownNewItems
-        : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => item.isNew === true)
+        : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => (
+            item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
+          ))
     const markSeen = async () => {
       markRssFeedItemsAsSeen(rssItems)
       markPlatformItemsAsSeen(platformItems)

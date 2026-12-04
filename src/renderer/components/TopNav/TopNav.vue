@@ -918,7 +918,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
   if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-    return { ...getExternalUrlRoute(queryText), searchQueryText: queryText }
+    return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
   }
 
   const result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -980,7 +980,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     case 'invalid_url':
     default: {
       if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-        return { ...getExternalUrlRoute(queryText), searchQueryText: queryText }
+        return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
       }
       return getTextSearchDestination(queryText, selectedSearchSettings)
     }
@@ -1030,7 +1030,8 @@ const resolvedUrlHrefs = shallowReactive(new Map())
 let pendingUrlHrefs = new Set()
 const searchHrefGeneration = ref(0)
 
-watch(searchSettings, () => {
+// Addresses of channels resolve by the platforms the user uses
+watch([searchSettings, () => store.getters.getDisabledPlatforms], () => {
   searchHrefGeneration.value++
   searchResultHrefs = new Map()
   pendingUrlHrefs = new Set()

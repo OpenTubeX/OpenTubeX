@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanál sa nepodarilo obnoviť. | {count} kanály sa nepodarilo obnoviť. | {count} kanálov sa nepodarilo obnoviť.
     Content Tabs: Karty obsahu platforiem
     Unfollow: Prestať sledovať
+    Invalid Channel On Platforms: Zadajte adresu stránky kanála na {platforms}.
 Trending:
   Music: Hudba
   Load Error: Trendy sa nepodarilo načítať.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Jazyk obsahu
       App Language: Jazyk aplikácie
+    Platforms You Use: Platformy, ktoré používate
   Context Menu Search Settings:
     Context Menu Search Settings: "Hľadať označený text"
     Description: Vyberte vyhľadávače, ktoré sa zobrazia po kliknutí pravým tlačidlom na označený text. Výsledky hľadania sa otvoria v predvolenom prehliadači.
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Kliknutím pravým tlačidlom na ňu prepnete profil.
     Touch Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Ťuknutím a podržaním prepnete profil.
     Remote Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Stlačením a podržaním prepnete profil.
+  Platforms:
+    Title: Ktoré platformy používate?
+    Description: Okrem YouTube dokáže OpenTubeX vyhľadávať a sledovať kanály na týchto platformách. Zrušte začiarknutie tých, ktoré nepoužívate, aby vám neprekážali. Kedykoľvek to môžete zmeniť v Nastaveniach.
 About:
   Project: Projekt
   Community: Komunita
@@ -2778,6 +2783,7 @@ Tooltips:
     Share Menu Playlist: Položka playlistu v systémovej ponuke zdieľania ukladá videá do tohto playlistu.
     Content Language: Jazyk, do ktorého YouTube prekladá názvy a popisy videí, ak majú preklad, a ktorý používa pre dátumy a počty. Platí len pre lokálne API.
     Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí a opisy kanálov v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Jazyk videa sa určuje podľa zvuku, ak ho YouTube uvádza, inak sa zisťuje z textu. Názvy kanálov si vždy ponechávajú pôvodný text.
+    Platforms You Use: OpenTubeX ponúka vyhľadávanie, stránky kanálov a sledovanie len pre začiarknuté platformy. Kanály, ktoré sledujete na ostatných, zostanú uložené a vrátia sa, keď ich platformu znova začiarknete. YouTube zostáva vždy zapnutý.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:

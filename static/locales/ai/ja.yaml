@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} 件のチャンネルを更新できませんでした。'
     Content Tabs: プラットフォームのコンテンツのタブ
     Unfollow: フォローを解除
+    Invalid Channel On Platforms: "{platforms} のチャンネルページのアドレスを入力してください。"
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: コンテンツの言語
       App Language: アプリの言語
+    Platforms You Use: 使用するプラットフォーム
   Context Menu Search Settings:
     Context Menu Search Settings: "選択したテキストを検索"
     Description: 選択したテキストを右クリックしたときに表示する検索エンジンを選択します。検索結果は既定のブラウザーで開きます。
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
     Remote Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
+  Platforms:
+    Title: どのプラットフォームを使いますか？
+    Description: OpenTubeX は YouTube のほかに、これらのプラットフォームで検索やチャンネルのフォローができます。使わないものはチェックを外すと表示されなくなります。設定からいつでも変更できます。
 About:
   Project: プロジェクト
   Community: コミュニティ
@@ -2778,6 +2783,7 @@ Tooltips:
     Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
     Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
     Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターとチャンネルの説明はYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。動画の言語は、YouTubeが示している場合は音声から判断し、それ以外の場合はテキストから検出します。チャンネル名は常に元のテキストのままです。
+    Platforms You Use: OpenTubeX は、チェックしたプラットフォームでのみ検索、チャンネルページ、フォローを提供します。ほかのプラットフォームでフォローしているチャンネルは保存されたままで、そのプラットフォームを再びチェックすると戻ります。YouTube は常にオンのままです。
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:

@@ -271,6 +271,7 @@ Subscriptions:
     Refresh Errors: Não foi possível atualizar 1 canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais.
     Content Tabs: Separadores de conteúdo das plataformas
     Unfollow: Deixar de seguir
+    Invalid Channel On Platforms: Introduza o endereço de uma página de canal em {platforms}.
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.
@@ -693,6 +694,7 @@ Settings:
     Content Language:
       Content Language: Idioma do conteúdo
       App Language: Idioma da aplicação
+    Platforms You Use: Plataformas que utiliza
   Context Menu Search Settings:
     Context Menu Search Settings: "Pesquisar texto selecionado"
     Description: Escolha os motores de pesquisa apresentados ao clicar com o botão direito em texto selecionado. As pesquisas são abertas no navegador predefinido.
@@ -1981,6 +1983,9 @@ Tutorial:
     Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Clique nele com o botão direito do rato para mudar de perfil.
     Touch Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
     Remote Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
+  Platforms:
+    Title: Que plataformas utiliza?
+    Description: Além do YouTube, o OpenTubeX pode pesquisar e seguir canais nestas plataformas. Desmarque as que não utiliza para não o incomodarem. Pode alterar isto nas Definições a qualquer momento.
 About:
   Project: Projeto
   Community: Comunidade
@@ -2779,6 +2784,7 @@ Tooltips:
     Share Menu Playlist: A entrada de lista de reprodução do menu de partilha do sistema guarda os vídeos nesta lista.
     Content Language: O idioma para o qual o YouTube traduz os títulos e as descrições dos vídeos, se tiverem tradução, e que utiliza para datas e contagens. Aplica-se apenas à API local.
     Untranslated Languages: '"Idiomas que consegue ler" mantém as traduções do YouTube de títulos, descrições e capítulos de vídeos, e de descrições de canais, noutros idiomas. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". O idioma de um vídeo vem do áudio quando o YouTube o indica; caso contrário, é detetado a partir do texto. Os nomes dos canais mantêm sempre o texto original.'
+    Platforms You Use: O OpenTubeX oferece pesquisa, páginas de canais e seguimento apenas para as plataformas marcadas. Os canais que segue nas outras ficam guardados e voltam assim que marcar de novo a respetiva plataforma. O YouTube fica sempre ativado.
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do ficheiro de script a executar quando é detetado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:

@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast.
     Content Tabs: Faner for plattforminnhald
     Unfollow: Slutt å følgja
+    Invalid Channel On Platforms: Skriv inn adressa til ei kanalside på {platforms}.
 Trending:
   Music: Musikk
   Load Error: Klarte ikkje å laste inn populært innhald.
@@ -754,6 +755,7 @@ Settings:
     Content Language:
       Content Language: Innhaldsspråk
       App Language: Appspråk
+    Platforms You Use: Plattformer du brukar
   Context Menu Search Settings:
     Context Menu Search Settings: "Søk etter markert tekst"
     Description: Vel kva søkjemotorar som skal visast når du høgreklikkar på merkt tekst. Søka blir opna i standardnettlesaren din.
@@ -2174,6 +2176,9 @@ Tutorial:
     Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Høgreklikk på menyen for å byta profil.
     Touch Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
     Remote Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
+  Platforms:
+    Title: Kva plattformer brukar du?
+    Description: I tillegg til YouTube kan OpenTubeX søkje og følgje kanalar på desse plattformene. Fjern avkryssinga for dei du ikkje brukar, så dei ikkje er i vegen. Du kan endre dette i Innstillingar når som helst.
 About:
   Project: Prosjekt
   Community: Fellesskap
@@ -3089,6 +3094,7 @@ Tooltips:
     Share Menu Playlist: Spelelisteoppføringa i delingsmenyen til systemet lagrar videoar i denne spelelista.
     Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
     Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
+    Platforms You Use: OpenTubeX tilbyr søk, kanalsider og følging berre for dei avkryssa plattformene. Kanalar du følgjer på dei andre, blir lagra og kjem tilbake når du kryssar av plattforma deira igjen. YouTube er alltid på.
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:

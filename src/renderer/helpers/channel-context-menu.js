@@ -2,7 +2,8 @@ import { shallowRef } from 'vue'
 
 import store from '../store/index'
 import { getPlatformFetch } from './platformFetch'
-import { findFollowedChannel, followPlatformChannel, supportsPlatformFollows, unfollowPlatformChannel } from './platformFeed'
+import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
+import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, showToast } from './utils'
 import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
 
@@ -144,11 +145,12 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
  */
 function getPlatformChannelLinkDetails(link, href, appUrl) {
   const prefix = `${appUrl}#/external-channel?`
-  if (!href.startsWith(prefix) || !supportsPlatformFollows) return null
+  if (!href.startsWith(prefix)) return null
   const query = new URLSearchParams(href.slice(prefix.length))
   const platform = getPlatform(query.get('platform'))
   const id = query.get('id')
-  if (!platform || !id) return null
+  // Channels on platforms the user doesn't use can't be followed or pinned from here
+  if (!platform || !id || !isPlatformEnabled(platform.id)) return null
 
   const name = link.dataset.tabTitle?.trim() ||
     link.closest('.ft-list-channel')?.querySelector('.h3Title')?.textContent?.trim() ||
