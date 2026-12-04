@@ -708,10 +708,10 @@ final class AppTests: XCTestCase {
             _ = try? await self.webView.callPageScript("await testStore.dispatch('updateDefaultVideoFormat', format); await testStore.dispatch('updatePlaybackEngineFallback', fallback)",
                                                        arguments: ["format": format, "fallback": fallback])
         }
-        // Without the fallback, a stream the built-in engine can't play shows
-        // an error instead of playing through yt-dlp.
-        _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultVideoFormat', 'legacy'); await testStore.dispatch('updatePlaybackEngineFallback', false)")
         do {
+            // Without the fallback, a stream the built-in engine can't play shows
+            // an error instead of playing through yt-dlp.
+            _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultVideoFormat', 'legacy'); await testStore.dispatch('updatePlaybackEngineFallback', false)")
             _ = try await evaluate("testRouter.push('/watch/jNQXAC9IVRw?oneTimeTimestamp=0'); true")
             let loading = "Loading video jNQXAC9IVRw from built-in extraction:"
             try await waitForPlayback("iosTestMessages.some(message => message.startsWith('\(loading)'))")
