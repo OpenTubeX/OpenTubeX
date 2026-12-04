@@ -48,14 +48,12 @@ test('keeps an allowed Up Next recommendation rendered through loading and filte
       .find(video => !hiddenTitles.some(title => video.title.toLowerCase().includes(title.toLowerCase())))
     return { allowedTitle: nextAllowedVideo.title, hiddenTitles }
   })
+  // Rows that mount from now on never become visible, so only the first rows
+  // render. Lazy images can keep the shared first-visible observer alive, so
+  // replacing the constructor would not reach it.
   await page.evaluate(() => {
-    window.__upNextIntersectionObserver = window.IntersectionObserver
-    window.IntersectionObserver = class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-      takeRecords() { return [] }
-    }
+    window.__upNextObserve = IntersectionObserver.prototype.observe
+    IntersectionObserver.prototype.observe = () => {}
   })
 
   await observeUpNextHandoff(page)
@@ -100,7 +98,7 @@ test('keeps an allowed Up Next recommendation rendered through loading and filte
   await expectPopulatedUpNextHandoff(page)
   await watchView.evaluate(view => view.$store.dispatch('updateForbiddenTitles', '[]'))
   await page.evaluate(() => {
-    window.IntersectionObserver = window.__upNextIntersectionObserver
+    IntersectionObserver.prototype.observe = window.__upNextObserve
   })
   await watchView.dispose()
 })
