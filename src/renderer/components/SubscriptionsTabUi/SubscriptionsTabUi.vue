@@ -30,38 +30,40 @@
       :icon="emptyState.icon"
       :message="emptyState.message"
     />
-    <slot
-      name="before-list"
-      :has-visible-content="activeVideoList.length > 0"
-    />
-    <!-- Another category is another list, so its cards replace the previous
-    ones instead of fading out below the new category's content -->
-    <FtElementList
-      :key="subscriptionFeedType ?? refreshTab"
-      :data="activeVideoList"
-      :data-overrides="dataOverrides"
-      :subscription-feed-type="subscriptionFeedType ?? refreshTab"
-      :use-channels-hidden-preference="false"
-      :display="isCommunity ? 'list' : ''"
-      :stable-item-keys="stableItemKeys"
-      :render-all-items-lazily="isElectron"
-      :youtube-style-shorts="youtubeStyleShorts"
-    />
-    <slot />
-    <FtAutoLoadNextPageWrapper
-      v-if="activeVideoList.length > 0 && filteredVideoList.length > dataLimit"
-      @load-next-page="increaseLimit"
-    >
-      <FtFlexBox>
-        <FtButton
-          :label="isCommunity ? $t('Subscriptions.Load More Posts') : $t('Subscriptions.Load More Videos')"
-          :icon="['fas', 'arrow-down']"
-          background-color="var(--primary-color)"
-          text-color="var(--text-with-main-color)"
-          @click="increaseLimit"
-        />
-      </FtFlexBox>
-    </FtAutoLoadNextPageWrapper>
+    <template v-if="!hideEntries">
+      <slot
+        name="before-list"
+        :has-visible-content="activeVideoList.length > 0"
+      />
+      <!-- Another category is another list, so its cards replace the previous
+      ones instead of fading out below the new category's content -->
+      <FtElementList
+        :key="subscriptionFeedType ?? refreshTab"
+        :data="activeVideoList"
+        :data-overrides="dataOverrides"
+        :subscription-feed-type="subscriptionFeedType ?? refreshTab"
+        :use-channels-hidden-preference="false"
+        :display="isCommunity ? 'list' : ''"
+        :stable-item-keys="stableItemKeys"
+        :render-all-items-lazily="isElectron"
+        :youtube-style-shorts="youtubeStyleShorts"
+      />
+      <slot />
+      <FtAutoLoadNextPageWrapper
+        v-if="activeVideoList.length > 0 && filteredVideoList.length > dataLimit"
+        @load-next-page="increaseLimit"
+      >
+        <FtFlexBox>
+          <FtButton
+            :label="isCommunity ? $t('Subscriptions.Load More Posts') : $t('Subscriptions.Load More Videos')"
+            :icon="['fas', 'arrow-down']"
+            background-color="var(--primary-color)"
+            text-color="var(--text-with-main-color)"
+            @click="increaseLimit"
+          />
+        </FtFlexBox>
+      </FtAutoLoadNextPageWrapper>
+    </template>
   </div>
 </template>
 
@@ -162,6 +164,15 @@ const props = defineProps({
     default: false
   },
   /**
+   * Removes the entries and slot content at once and shows the empty state,
+   * such as while the entries are marked as seen. Removing the whole list
+   * skips the leave transition of each card.
+   */
+  hideEntries: {
+    type: Boolean,
+    default: false
+  },
+  /**
    * Shows a skeleton instead of the empty state while an empty feed loads.
    * Without it, the empty state stays visible during refreshes.
    */
@@ -257,10 +268,11 @@ const emptyState = computed(() => {
 
 const showsEmptyState = computed(() => {
   // A failed cache load says nothing about whether the channels have content
-  return !subscriptionCacheLoadFailed.value &&
+  return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
     (props.showLoadingPlaceholder ? !displayIsLoading.value : store.getters.getSubscriptionCacheReady)
+  ))
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

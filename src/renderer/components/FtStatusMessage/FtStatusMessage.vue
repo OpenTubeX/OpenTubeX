@@ -2,7 +2,7 @@
   <component
     :is="card ? FtCard : 'div'"
     class="statusMessage"
-    :class="[`tone-${tone}`, { compact, small, statusMessageCard: card }]"
+    :class="[`tone-${tone}`, { compact, small, statusMessageCard: card, replacesSameMessage }]"
   >
     <span
       class="statusMessageShape"
@@ -39,7 +39,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { Comment, computed, useSlots } from 'vue'
+import { Comment, computed, onBeforeUnmount, useSlots } from 'vue'
 
 import FtCard from '../ft-card/ft-card.vue'
 
@@ -88,6 +88,17 @@ const props = defineProps({
   }
 })
 
+/** What the message shows, to recognize the same message in another component */
+const content = () => JSON.stringify([props.message, props.description, props.icon, props.tone, props.card, props.compact, props.small])
+
+/**
+ * Takes the place of the same message without a frame in between, such as when
+ * tabs switch between two empty feeds that each show it, so it doesn't enter again.
+ */
+const replacesSameMessage = replacesRemovedMessage(content())
+
+onBeforeUnmount(() => rememberRemovedMessage(content()))
+
 /** Longer than a headline, such as a message that explains what to do */
 const longMessage = computed(() => props.message.length > 80)
 
@@ -96,6 +107,31 @@ const slots = useSlots()
 /** Actions behind a false `v-if` leave only a comment, which needs no row. */
 function hasActions() {
   return slots.default?.().some(vnode => vnode.type !== Comment) ?? false
+}
+</script>
+
+<script>
+/** @type {{ content: string } | null} The message that the current render removed */
+let removedMessage = null
+
+/**
+ * @param {string} content
+ */
+function replacesRemovedMessage(content) {
+  return removedMessage?.content === content
+}
+
+/**
+ * Remembers a removed message until the render that removed it ends.
+ * @param {string} content
+ */
+function rememberRemovedMessage(content) {
+  const removed = { content }
+  removedMessage = removed
+  // A replacement mounts in the same render
+  queueMicrotask(() => {
+    if (removedMessage === removed) removedMessage = null
+  })
 }
 </script>
 
