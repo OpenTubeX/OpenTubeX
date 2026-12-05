@@ -141,8 +141,8 @@ public class SearchCookiesTest {
                 assertEquals("Recovered results stay out of the shared search cache", "false", evaluate(view,
                     STORE + ".getters.getSessionSearchHistory.some(entry => entry.data.some(result => result.title === 'Recovered cookie search result'))"));
                 evaluate(view, "window.__searchCookieEmpty = true; window.__searchCookieRouter.push('/search/empty%20search')");
-                await(view, "!!document.querySelector('.searchHint') && !!document.querySelector('.searchRetryButton')");
-                evaluate(view, "document.querySelector('.searchRetryButton').click()");
+                await(view, "!!document.querySelector('.searchStatus .statusMessageDescription') && !!document.querySelector('.searchStatus .statusMessageActions button')");
+                evaluate(view, "document.querySelector('.searchStatus .statusMessageActions button').click()");
                 await(view, "window.__searchCookieRequests.length === 4");
                 evaluate(view, "window.__searchCookieResolve({ stdout: JSON.stringify({ entries: [] }) })");
                 await(view, "!!document.querySelector('[role=alert]') && !document.querySelector('.searchRetryButton').disabled");
