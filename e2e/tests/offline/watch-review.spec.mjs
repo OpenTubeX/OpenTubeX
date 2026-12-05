@@ -6,7 +6,10 @@ import { expectVideoAction, mockPlayableWatchPage, watchViewHandle } from '../..
 async function expectWatchScrollRange(page) {
   await expect.poll(() => page.evaluate(() => {
     const layout = document.querySelector('.videoLayout')
-    const renderedEnd = layout.getBoundingClientRect().bottom + window.scrollY
+    const routeView = document.querySelector('.app > .routerView')
+    // The connection-status banner adds intentional clearance below the view.
+    const bannerSpace = routeView ? parseFloat(getComputedStyle(routeView).paddingBottom) || 0 : 0
+    const renderedEnd = layout.getBoundingClientRect().bottom + window.scrollY + bannerSpace
     const maximum = Math.max(0, renderedEnd - window.innerHeight)
     const documentMaximum = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
     const scrollbar = document.querySelector('body > .os-scrollbar-vertical')

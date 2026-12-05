@@ -151,7 +151,10 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
 
   expect(liveEdge.layoutCount, 'YouTube live-edge layout count for 100 messages').toBeLessThan(80)
   expect(liveEdge.recalcStyleCount, 'YouTube live-edge style recalcs for 100 messages').toBeLessThan(350)
-  expect(liveEdge.totalRestyled, 'YouTube live-edge restyled elements for 100 messages').toBeLessThan(600)
+  // UpdateLayoutTree includes initial style calculation for newly inserted
+  // message nodes (~7 elements/msg on YouTube); restyling all 150 mounted
+  // siblings per batch would exceed 15,000 elements.
+  expect(liveEdge.totalRestyled, 'YouTube live-edge restyled elements for 100 messages').toBeLessThan(1400)
   await expect(scroller.locator('.comment')).toHaveCount(150)
 
   // Read-back mode retains 500 messages and paces offscreen trimming gently.
@@ -182,7 +185,8 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
   })
 
   expect(readback.layoutCount, 'YouTube read-back layout count for 60 messages').toBeLessThan(30)
-  expect(readback.totalRestyled, 'YouTube read-back restyled elements for 60 messages').toBeLessThan(200)
+  // 60 newly inserted rows (~400 elements) without restyling the 500 mounted siblings.
+  expect(readback.totalRestyled, 'YouTube read-back restyled elements for 60 messages').toBeLessThan(700)
   await expect(scroller.locator('.comment')).toHaveCount(500)
 })
 
@@ -292,7 +296,9 @@ test('busy Twitch live chat bounds live-edge DOM and coalesces layouts', async (
   })
 
   expect(liveEdge.layoutCount, 'Twitch live-edge layout count for 200 messages').toBeLessThan(60)
-  expect(liveEdge.totalRestyled, 'Twitch live-edge restyled elements for 200 messages').toBeLessThan(500)
+  // 200 newly inserted Twitch rows (10 elements/msg = 2,000 elements) without
+  // restyling the 150 mounted siblings per batch (which would exceed 25,000).
+  expect(liveEdge.totalRestyled, 'Twitch live-edge restyled elements for 200 messages').toBeLessThan(3000)
   await expect(scroller.locator('.comment')).toHaveCount(150)
 
   // Read-back mode expands to 500 messages and restores the scroll anchor
