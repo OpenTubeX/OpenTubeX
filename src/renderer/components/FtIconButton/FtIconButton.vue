@@ -21,6 +21,7 @@
       }"
       :aria-disabled="disabled"
       :aria-expanded="ariaExpanded ?? dropdownShown"
+      :aria-haspopup="dropdownOptions.length > 0 ? 'listbox' : forceDropdown || null"
       :aria-pressed="ariaPressed"
       @pointerdown="handleIconPointerDown"
       @contextmenu.prevent="handleIconContextMenu"
