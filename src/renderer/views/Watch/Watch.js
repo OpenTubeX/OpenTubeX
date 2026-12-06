@@ -1490,12 +1490,13 @@ export default defineComponent({
     },
     /**
      * The video the player offers during the end screen or outro: the next queued
-     * video, else the playlist's next one, see `playUpNextVideo`. Recommendations
-     * change too often to announce in advance.
+     * video, else the playlist's next one, also after the queue interrupted the playlist,
+     * see `playUpNextVideo`. Recommendations change too often to announce in advance.
      */
     upNextPromptVideo: function () {
       if (this.isShort) return null
       if (this.nextQueuedVideo) return this.nextQueuedVideo
+      if (this.returnsToPlaylist) return this.playlistAfterQueue.video ?? null
       // Also recomputes once the playlist has mounted and reported its videos
       if (this.returnsToPlaylist || !this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
         this.upcomingPlaylistVideos.length === 0) return null
@@ -6849,7 +6850,7 @@ export default defineComponent({
 
     /** Plays the video of the player's Up Next prompt, see `upNextPromptVideo`. */
     playUpNextVideo: function () {
-      if (this.playNextQueuedVideo()) return
+      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue()) return
       if (this.watchingPlaylist) {
         this.queuedPlaybackVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: true }) ?? null
       }
@@ -6907,8 +6908,10 @@ export default defineComponent({
         if (this.playlistAfterQueue) {
           this.playlistAfterQueue = { ...this.playlistAfterQueue, queuedPath }
         } else if (this.watchingPlaylist) {
-          const playlistRoute = this.$refs.watchVideoPlaylist?.getNextVideoRoute() ?? null
-          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath }
+          const playlist = this.$refs.watchVideoPlaylist
+          const playlistRoute = playlist?.getNextVideoRoute() ?? null
+          // The video lets the Up Next card offer the playlist's return.
+          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath, video: playlist.nextVideo }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
         // Other media plays on its own page.
