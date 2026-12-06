@@ -46,7 +46,7 @@ const channelTab = (title, channelId) => ({
   }
 })
 
-const tile = ({ videoId, title, lines = [], duration, style = 'DEFAULT', contentType = 'TILE_CONTENT_TYPE_VIDEO' }) => ({
+const tile = ({ videoId, title, lines = [], duration, style = 'DEFAULT', icon, contentType = 'TILE_CONTENT_TYPE_VIDEO', onSelectCommand = { watchEndpoint: { videoId } } }) => ({
   tileRenderer: {
     contentId: videoId,
     contentType,
@@ -54,7 +54,7 @@ const tile = ({ videoId, title, lines = [], duration, style = 'DEFAULT', content
       tileHeaderRenderer: {
         thumbnailOverlays: duration === undefined
           ? []
-          : [{ thumbnailOverlayTimeStatusRenderer: { text: { simpleText: duration }, style } }]
+          : [{ thumbnailOverlayTimeStatusRenderer: { text: { simpleText: duration }, style, ...(icon && { icon: { iconType: icon } }) } }]
       }
     },
     metadata: {
@@ -63,7 +63,7 @@ const tile = ({ videoId, title, lines = [], duration, style = 'DEFAULT', content
         lines: lines.map(items => ({ lineRenderer: { items: items.map(item => ({ lineItemRenderer: item })) } }))
       }
     },
-    onSelectCommand: { watchEndpoint: { videoId } }
+    onSelectCommand
   }
 })
 const shelf = (...items) => ({ shelfRenderer: { content: { horizontalListRenderer: { items } } } })
@@ -361,6 +361,42 @@ test('reads videos and the next page from TV Home shelves', () => {
                     { adSlotRenderer: {} },
                     tile({ videoId: 'playlist001', title: 'Not a video', contentType: 'TILE_CONTENT_TYPE_PLAYLIST' })
                   ),
+                  shelf(
+                    // Home tiles have the channel, views and date on one line
+                    tile({
+                      videoId: 'music000001',
+                      title: 'Example song',
+                      duration: '3:21',
+                      icon: 'AUDIO',
+                      lines: [[
+                        { text: { simpleText: 'Example Artist' } },
+                        { text: { simpleText: '   ' } },
+                        { icon: { iconType: 'PLAY_ARROW_OUTLINED' } },
+                        { text: { simpleText: '121K' } },
+                        { text: { simpleText: '   ' } },
+                        { text: { simpleText: '2d ago' } }
+                      ]]
+                    }),
+                    // Music starts a radio mix of the video
+                    tile({
+                      videoId: 'music000002',
+                      title: 'Example music video',
+                      duration: '4:05',
+                      // A channel named like a count, and a line with only a badge
+                      lines: [
+                        [{ text: { simpleText: '71K' } }, { text: { simpleText: '24M' } }, { text: { simpleText: '8y ago' } }],
+                        [{ badge: { metadataBadgeRenderer: { style: 'BADGE_STYLE_TYPE_SIMPLE' } } }]
+                      ],
+                      onSelectCommand: {
+                        commandExecutorCommand: {
+                          commands: [
+                            { watchEndpoint: { videoId: 'music000002', playlistId: 'RDmusic000002' } },
+                            { feedbackEndpoint: { uiActions: { hideEnclosingContainer: true } } }
+                          ]
+                        }
+                      }
+                    })
+                  ),
                   { feedNudgeRenderer: {} },
                   shelf(tile({ videoId: 'short000001', title: 'Example short', contentType: 'TILE_CONTENT_TYPE_SHORTS' }))
                 ],
@@ -374,9 +410,17 @@ test('reads videos and the next page from TV Home shelves', () => {
   })
 
   assert.equal(firstPage.continuation, 'next-page')
-  assert.deepEqual(firstPage.videos.map(video => video.videoId), ['video000001', 'video000002', 'short000001'])
+  assert.deepEqual(firstPage.videos.map(video => video.videoId), ['video000001', 'video000002', 'music000001', 'music000002', 'short000001'])
+  assert.deepEqual(firstPage.videos.filter(video => video.isMusic).map(video => video.videoId), ['music000001', 'music000002'])
 
-  const [video, live, short] = firstPage.videos
+  const [video, live, song, musicVideo, short] = firstPage.videos
+  assert.equal(song.lengthSeconds, 201)
+  assert.equal(song.author, 'Example Artist')
+  assert.equal(song.viewCount, 121000)
+  assert.ok(Math.abs(song.published - (Date.now() - 2 * 86400000)) < 60000)
+  assert.equal(musicVideo.lengthSeconds, 245)
+  assert.equal(musicVideo.author, '71K')
+  assert.equal(musicVideo.viewCount, 24000000)
   assert.equal(video.title, 'Example video')
   assert.equal(video.author, 'Example Channel')
   assert.equal(video.viewCount, 1500)

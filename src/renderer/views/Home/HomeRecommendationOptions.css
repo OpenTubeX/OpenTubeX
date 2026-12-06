@@ -7,6 +7,11 @@
   padding-inline: 16px;
 }
 
+.youtubeRecommendationSettings {
+  padding-block: 8px;
+  padding-inline: 16px;
+}
+
 .recommendationDiscovery {
   min-inline-size: 0;
   margin: 0;

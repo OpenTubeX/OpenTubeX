@@ -328,10 +328,13 @@
         class="homeSection"
         data-home-section="youtubeRecommendations"
       >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fab', 'youtube']"
-        />
+        <div class="sectionHeading">
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fab', 'youtube']"
+          />
+          <HomeYouTubeRecommendationOptions />
+        </div>
         <HomeYouTubeRecommendations />
       </FtCard>
 
@@ -633,6 +636,7 @@ import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import HomeShelf from './HomeShelf.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
 import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
+import HomeYouTubeRecommendationOptions from './HomeYouTubeRecommendationOptions.vue'
 import HomeRecommendationOptions from './HomeRecommendationOptions.vue'
 
 import store from '../../store/index'
