@@ -226,20 +226,20 @@ test.describe('Reactive subscription title filtering', () => {
   }
 })
 
+const newFeedSeed = {
+  settings: {
+    ...commonSettings,
+    listType: 'grid',
+    showNewSubscriptionFeedIndicators: true,
+    thumbnailSize: 180
+  },
+  profiles: [profile()],
+  history: watchedHistory,
+  subscriptionCache: populatedCache
+}
+
 test.describe('new subscriptions feed', () => {
-  test.use({
-    seed: {
-      settings: {
-        ...commonSettings,
-        listType: 'grid',
-        showNewSubscriptionFeedIndicators: true,
-        thumbnailSize: 180
-      },
-      profiles: [profile()],
-      history: watchedHistory,
-      subscriptionCache: populatedCache
-    }
-  })
+  test.use({ seed: newFeedSeed })
 
   test('groups new content by feed category', async ({ page }) => {
     await goTo(page, 'subscriptions')
@@ -1016,6 +1016,34 @@ test.describe('new subscriptions feed', () => {
       const store = window.$store
       return [...store.getters.getSubscriptionSeenVideos.byId.values()].length
     })).toBe(10000)
+  })
+
+  test.describe('with notifications about new entries', () => {
+    /** @param {string} id @param {string} kind @param {string} path */
+    const notification = (id, kind, path) => ({ id, kind, title: 'New from Channel A', body: id, path, createdAt: now, read: false })
+    test.use({
+      seed: {
+        ...newFeedSeed,
+        notificationHistory: [
+          notification('video', 'video', '/watch/new-video-1'),
+          notification('post', 'post', '/post/new-post-1'),
+          notification('elsewhere', 'video', '/watch/not-in-feed')
+        ]
+      }
+    })
+
+    test('marking entries as seen marks their notifications read', async ({ page }) => {
+      const unread = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .filter(entry => !entry.read).map(entry => entry.id).sort())
+      expect(await unread()).toEqual(['elsewhere', 'post', 'video'])
+
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-subscription-feed-tab="all"]').click()
+      const markAllAsSeen = page.getByRole('button', { name: 'Mark all as seen' })
+      await markAllAsSeen.click()
+      await expect(markAllAsSeen).toHaveCount(0)
+      await expect.poll(unread).toEqual(['elsewhere'])
+    })
   })
 })
 

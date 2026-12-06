@@ -501,6 +501,10 @@ test.describe('Channels on other platforms', () => {
       // Live at the first check, so not news, but the Twitch tab shows it
       await expect.poll(cachedLiveStreams).toEqual(['stream-1'])
       expect(await liveEntries()).toEqual([])
+      // The feed loads the channel, so its next broadcast is new there
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      await expect(page.locator('#subscriptionsPanel [data-platform-section="live"] .h3Title')).toHaveText(['Going live'])
 
       // Following another channel checks again, and the channel went live with another broadcast
       await setMainUsers({
@@ -523,6 +527,19 @@ test.describe('Channels on other platforms', () => {
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.twitchRequests)).toBeGreaterThan(requests)
       await expect.poll(cachedLiveStreams).toEqual(['stream-2'])
       expect(await shown()).toHaveLength(1)
+
+      // Marking the broadcast as seen in the New feed reads its notification
+      const unreadLive = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .filter(entry => entry.kind === 'live' && !entry.read).length)
+      expect(await unreadLive()).toBe(1)
+      await page.locator('[data-subscription-feed-tab="all"]').click()
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Show tabbed view' }).click()
+      await page.locator('[data-new-feed-platforms-tab]').click()
+      const panel = page.locator('#subscriptionsPanel')
+      await expect(panel.locator('.ft-list-item .h3Title')).toContainText(['Live again'])
+      await page.getByRole('button', { name: 'Mark all as seen' }).click()
+      await expect(panel.getByText('There is no new content.')).toBeVisible()
+      await expect.poll(unreadLive).toBe(0)
     })
   })
 

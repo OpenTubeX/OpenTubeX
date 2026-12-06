@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Cele mai noi primele
   Oldest First: Cele mai vechi primele
   RSS Feeds:
+    Feed: Flux
+    All Feeds: Toate fluxurile
+    Empty Feed Items: Acest flux nu are momentan niciun element.
     Load More Items: Încarcă mai multe elemente
     Refreshing: Se reîmprospătează fluxurile RSS
     Tab: RSS
@@ -3092,7 +3095,9 @@ Downloads:
   Available Offline: Disponibil offline
   Remove File: Elimină fișierul
   Remove File Confirmation: Eliminați fișierul descărcat?
-  Remove File Warning: Această acțiune va muta „{title}” în coșul de gunoi al dispozitivului.
+  Remove File Choice: Mutați „{title}” în coșul de gunoi al dispozitivului, de unde îl puteți restaura, sau ștergeți-l definitiv.
+  Move to Trash: Mută în coșul de gunoi
+  Delete Permanently: Șterge definitiv
   File Not Found: Fișierul descărcat nu a putut fi găsit.
   Files Missing: Fișierul descărcat nu mai este disponibil în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere.
   Files Available: '{available} din {total} fișiere descărcate sunt disponibile.'
@@ -3384,6 +3389,7 @@ Intel Build on Apple Silicon: 'Folosești versiunea pentru Intel pe un Mac cu Ap
 Download for Apple Silicon: 'Descarcă pentru Apple silicon'
 x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și procesor Arm, așa că aplicația rulează mai lent. Instalează în schimb versiunea Arm64.'
 Download for Arm64: 'Descarcă pentru Arm64'
+Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot arăta defect sau nu pot funcționa. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"

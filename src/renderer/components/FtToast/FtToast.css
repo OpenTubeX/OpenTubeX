@@ -411,6 +411,19 @@
   max-inline-size: calc(100vi - var(--offset-left) - var(--offset-right));
 }
 
+/* Android WebViews before Chrome 108 lack viewport-relative logical units */
+/* stylelint-disable liberty/use-logical-spec -- vw is the fallback for engines without vi */
+@supports not (inline-size: 1vi) {
+  :is(.toast-holder, .progress-toast-holder) .toast {
+    max-inline-size: calc(100vw - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px));
+  }
+
+  .toast-holder .toast {
+    max-inline-size: calc(100vw - var(--offset-left) - var(--offset-right));
+  }
+}
+/* stylelint-enable liberty/use-logical-spec */
+
 :is(.toast-holder, .progress-toast-holder) .toast.actionable {
   cursor: pointer;
 }

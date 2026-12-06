@@ -206,6 +206,9 @@ Subscriptions:
   Newest First: Сначала новые
   Oldest First: Сначала старые
   RSS Feeds:
+    Feed: Лента
+    All Feeds: Все ленты
+    Empty Feed Items: В этой ленте пока нет элементов.
     Load More Items: Загрузить больше записей
     Refreshing: Обновление RSS-лент
     Tab: RSS
@@ -2999,7 +3002,9 @@ Downloads:
   Available Offline: Доступно без подключения к интернету
   Remove File: Удалить файл
   Remove File Confirmation: Удалить загруженный файл?
-  Remove File Warning: Файл «{title}» будет перемещён в корзину устройства.
+  Remove File Choice: Переместите «{title}» в корзину устройства, откуда его можно восстановить, или удалите навсегда.
+  Move to Trash: Переместить в корзину
+  Delete Permanently: Удалить навсегда
   File Not Found: Не удалось найти загруженный файл.
   Files Missing: Загруженный файл больше недоступен в файловой системе. | Загруженные файлы больше недоступны в файловой системе. | Загруженные файлы больше недоступны в файловой системе.
   Files Available: 'Доступно загруженных файлов: {available} из {total}.'
@@ -3294,6 +3299,7 @@ Intel Build on Apple Silicon: 'Вы используете версию для I
 Download for Apple Silicon: 'Скачать для Apple silicon'
 x64 Build on Windows on Arm: 'Вы используете версию x64 на компьютере с Windows и процессором Arm, поэтому приложение работает медленнее. Установите вместо неё версию Arm64.'
 Download for Arm64: 'Скачать для Arm64'
+Outdated WebView: 'Android System WebView {version} слишком старый для OpenTubeX, поэтому части приложения могут выглядеть сломанными или не работать. Обновите Android System WebView до версии {minimum} или новее либо выберите более новую реализацию WebView в разделе «Для разработчиков».'
 Digital Wellbeing:
   Watch time limit almost reached: "Осталось {duration} до дневного лимита времени просмотра"
   Shorts limit almost reached: "Осталось {duration} до дневного лимита Shorts"

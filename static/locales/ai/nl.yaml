@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube biedt geen RSS-feeds voor berichten. Schakel de instelling "{rssSetting}" uit om berichten te bekijken of schakel de instelling "{hideSetting}" in om dit tabblad te verbergen.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Deze feed bevat momenteel geen items.
     Load More Items: Meer items laden
     Refreshing: RSS-feeds vernieuwen
     Tab: RSS
@@ -3105,7 +3108,9 @@ Downloads:
   Available Offline: Offline beschikbaar
   Remove File: Bestand verwijderen
   Remove File Confirmation: Gedownload bestand verwijderen?
-  Remove File Warning: Hiermee wordt "{title}" naar de prullenbak van je apparaat verplaatst.
+  Remove File Choice: Verplaats "{title}" naar de prullenbak van je apparaat, waar je het kunt herstellen, of verwijder het definitief.
+  Move to Trash: Naar prullenbak verplaatsen
+  Delete Permanently: Definitief verwijderen
   File Not Found: Het gedownloade bestand is niet gevonden.
   Files Missing: Het gedownloade bestand is niet meer beschikbaar in het bestandssysteem. | De gedownloade bestanden zijn niet meer beschikbaar in het bestandssysteem.
   Files Available: '{available} van {total} gedownloade bestanden zijn beschikbaar.'
@@ -3399,6 +3404,7 @@ Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple 
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'
 Download for Arm64: 'Downloaden voor Arm64'
+Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Digital Wellbeing:
   Watch time limit almost reached: "Nog {duration} tot je daglimiet voor kijktijd"
   Shorts limit almost reached: "Nog {duration} tot je daglimiet voor Shorts"

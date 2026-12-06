@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: لا يوفّر YouTube خلاصات RSS للمنشورات. عطّل إعداد "{rssSetting}" لعرض المنشورات أو فعّل إعداد "{hideSetting}" لإخفاء علامة التبويب هذه.
   RSS Feeds:
+    Feed: الخلاصة
+    All Feeds: كل الخلاصات
+    Empty Feed Items: لا تحتوي هذه الخلاصة حاليًا على أي عناصر.
     Load More Items: تحميل المزيد من العناصر
     Refreshing: جارٍ تحديث موجزات RSS
     Tab: RSS
@@ -3095,7 +3098,9 @@ Downloads:
   Available Offline: متاح حاليا
   Remove File: إزالة الملف
   Remove File Confirmation: هل تريد إزالة الملف الذي تم تنزيله؟
-  Remove File Warning: سيؤدي هذا إلى نقل "{title}" إلى سلة المهملات بجهازك.
+  Remove File Choice: انقل "{title}" إلى سلة المهملات بجهازك حيث يمكنك استعادته، أو احذفه نهائيًا.
+  Move to Trash: نقل إلى سلة المهملات
+  Delete Permanently: حذف نهائي
   File Not Found: لا يمكن العثور على الملف الذي تم تنزيله.
   Files Missing: 'لا توجد ملفات منزّلة مفقودة من نظام الملفات. | لم يعد الملف المنزّل متاحًا على نظام الملفات. | لم يعد الملفان المنزّلان متاحين على نظام الملفات. | لم تعد الملفات المنزّلة متاحة على نظام الملفات. | لم تعد الملفات المنزّلة متاحة على نظام الملفات. | لم يعد الملف المنزّل متاحًا على نظام الملفات.'
   Files Available: '{available} من {total} الملفات التي تم تنزيلها متاحة.'
@@ -3389,6 +3394,7 @@ Intel Build on Apple Silicon: 'أنت تستخدم إصدار Intel على جه�
 Download for Apple Silicon: 'تنزيل لـ Apple silicon'
 x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز Windows بمعالج Arm، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Arm64 بدلًا منه.'
 Download for Arm64: 'تنزيل لـ Arm64'
+Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"

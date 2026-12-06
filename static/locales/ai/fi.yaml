@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Uusimmat ensin
   Oldest First: Vanhimmat ensin
   RSS Feeds:
+    Feed: Syöte
+    All Feeds: Kaikki syötteet
+    Empty Feed Items: Tässä syötteessä ei ole tällä hetkellä kohteita.
     Load More Items: Lataa lisää kohteita
     Refreshing: Päivitetään RSS-syötteitä
     Tab: RSS
@@ -3042,7 +3045,9 @@ Downloads:
   Available Offline: Käytettävissä ilman verkkoyhteyttä
   Remove File: Poista tiedosto
   Remove File Confirmation: Poistetaanko ladattu tiedosto?
-  Remove File Warning: Tämä siirtää tiedoston "{title}" laitteen roskakoriin.
+  Remove File Choice: Siirrä "{title}" laitteen roskakoriin, josta voit palauttaa sen, tai poista se pysyvästi.
+  Move to Trash: Siirrä roskakoriin
+  Delete Permanently: Poista pysyvästi
   File Not Found: Ladattua tiedostoa ei löytynyt.
   Files Missing: Ladattu tiedosto ei ole enää käytettävissä tiedostojärjestelmässä. | Ladatut tiedostot eivät ole enää käytettävissä tiedostojärjestelmässä.
   Files Available: '{available}/{total} ladatusta tiedostosta on käytettävissä.'
@@ -3335,6 +3340,7 @@ Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple s
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'
 Download for Arm64: 'Lataa Arm64:lle'
+Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} jäljellä päivittäisestä katseluaikarajastasi"
   Shorts limit almost reached: "{duration} jäljellä päivittäisestä Shorts-rajastasi"

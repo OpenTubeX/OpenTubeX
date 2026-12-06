@@ -220,6 +220,9 @@ Subscriptions:
   Newest First: Plus récents d’abord
   Oldest First: Plus anciens d’abord
   RSS Feeds:
+    Feed: Flux
+    All Feeds: Tous les flux
+    Empty Feed Items: Ce flux ne contient actuellement aucun élément.
     Load More Items: Charger plus d’éléments
     Refreshing: Actualisation des flux RSS
     Tab: RSS
@@ -3004,7 +3007,9 @@ Downloads:
   Available Offline: Disponible hors ligne
   Remove File: Supprimer le fichier
   Remove File Confirmation: Supprimer le fichier téléchargé ?
-  Remove File Warning: Cette action déplacera « {title} » dans la corbeille de votre appareil.
+  Remove File Choice: Déplacez « {title} » dans la corbeille de votre appareil, d’où vous pourrez le restaurer, ou supprimez-le définitivement.
+  Move to Trash: Déplacer dans la corbeille
+  Delete Permanently: Supprimer définitivement
   File Not Found: Le fichier téléchargé est introuvable.
   Files Missing: Le fichier téléchargé n’est plus disponible dans le système de fichiers. | Les fichiers téléchargés ne sont plus disponibles dans le système de fichiers. | Les fichiers téléchargés ne sont plus disponibles dans le système de fichiers.
   Files Available: '{available} fichiers téléchargés sur {total} sont disponibles.'
@@ -3297,6 +3302,7 @@ Intel Build on Apple Silicon: 'Vous utilisez la version Intel sur un Mac doté d
 Download for Apple Silicon: 'Télécharger pour Apple silicon'
 x64 Build on Windows on Arm: 'Vous utilisez la version x64 sur un PC Windows doté d’un processeur Arm, l’application est donc plus lente. Installez plutôt la version Arm64.'
 Download for Arm64: 'Télécharger pour Arm64'
+Outdated WebView: 'Android System WebView {version} est trop ancien pour OpenTubeX : certaines parties de l''application peuvent s''afficher mal ou ne pas fonctionner. Mettez à jour Android System WebView vers la version {minimum} ou ultérieure, ou choisissez une implémentation WebView plus récente dans les Options pour les développeurs.'
 Digital Wellbeing:
   Watch time limit almost reached: "Il vous reste {duration} avant votre limite quotidienne de temps de visionnage"
   Shorts limit almost reached: "Il vous reste {duration} avant votre limite quotidienne de Shorts"

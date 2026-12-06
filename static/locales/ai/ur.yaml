@@ -83,6 +83,7 @@ Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژ
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
+Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Global:
   Ambient Mode: ایمبیئنٹ موڈ
   Loading More: مزید لوڈ ہو رہا ہے
@@ -284,6 +285,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube پوسٹس کے لیے RSS فیڈز فراہم نہیں کرتا۔ پوسٹس دیکھنے کے لیے "{rssSetting}" سیٹنگ غیر فعال کریں یا یہ ٹیب چھپانے کے لیے "{hideSetting}" سیٹنگ فعال کریں۔
   RSS Feeds:
+    Feed: فیڈ
+    All Feeds: تمام فیڈز
+    Empty Feed Items: اس فیڈ میں فی الحال کوئی آئٹم نہیں ہے۔
     Load More Items: مزید آئٹمز لوڈ کریں
     Refreshing: RSS فیڈز تازہ ہو رہی ہیں
     Tab: RSS
@@ -3174,7 +3178,9 @@ Downloads:
   Available Offline: آف لائن دستیاب
   Remove File: فائل ہٹائیں
   Remove File Confirmation: ڈاؤن لوڈ کی گئی فائل ہٹائیں؟
-  Remove File Warning: اس سے "{title}" آپ کے ڈیوائس کے ردی دان میں منتقل ہو جائے گی۔
+  Remove File Choice: '"{title}" کو اپنے ڈیوائس کے ردی دان میں منتقل کریں جہاں سے آپ اسے بحال کر سکتے ہیں، یا اسے مستقل طور پر حذف کریں۔'
+  Move to Trash: ردی دان میں منتقل کریں
+  Delete Permanently: مستقل طور پر حذف کریں
   File Not Found: ڈاؤن لوڈ کی گئی فائل نہیں مل سکی۔
   Files Missing: ڈاؤن لوڈ کی گئی فائل اب فائل سسٹم پر دستیاب نہیں ہے۔ | ڈاؤن لوڈ کی گئی فائلیں اب فائل سسٹم پر دستیاب نہیں ہیں۔
   Files Available: '{total} میں سے {available} ڈاؤن لوڈ شدہ فائلیں دستیاب ہیں۔'

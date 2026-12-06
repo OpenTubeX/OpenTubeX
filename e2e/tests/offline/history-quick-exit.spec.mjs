@@ -94,6 +94,26 @@ for (const position of [0, 12]) {
   })
 }
 
+test('saves the position of a playing video when the app goes to the background', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(seekAsViewer, 3)
+  // Stops the saves every 2 seconds during playback, so that only hiding the app saves the position
+  await page.evaluate(() => {
+    const now = Date.now()
+    Date.now = () => now
+  })
+  await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime >= 5.5)).toBe(true)
+  const position = await video.evaluate(element => element.currentTime)
+  // Android can close a background app without notice, so this is the last chance to save.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect.poll(() => savedProgress(app)).toBeGreaterThanOrEqual(position)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
+})
+
 for (const exit of ['navigate', 'close tab']) {
   test(`retains successive seeks after reopening with ${exit}`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)

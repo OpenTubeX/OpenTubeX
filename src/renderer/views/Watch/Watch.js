@@ -86,6 +86,7 @@ import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
 import {
@@ -118,6 +119,7 @@ import {
   prefetchLocalVideoStreams
 } from '../../helpers/api/local'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
+import { clearMediaPrefixCache } from '../../helpers/player/mediaPrefixCache'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
@@ -1488,12 +1490,13 @@ export default defineComponent({
     },
     /**
      * The video the player offers during the end screen or outro: the next queued
-     * video, else the playlist's next one, see `playUpNextVideo`. Recommendations
-     * change too often to announce in advance.
+     * video, else the playlist's next one, also after the queue interrupted the playlist,
+     * see `playUpNextVideo`. Recommendations change too often to announce in advance.
      */
     upNextPromptVideo: function () {
       if (this.isShort) return null
       if (this.nextQueuedVideo) return this.nextQueuedVideo
+      if (this.returnsToPlaylist) return this.playlistAfterQueue.video ?? null
       // Also recomputes once the playlist has mounted and reported its videos
       if (this.returnsToPlaylist || !this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
         this.upcomingPlaylistVideos.length === 0) return null
@@ -1929,6 +1932,8 @@ export default defineComponent({
   created: function () {
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
+    /** @type {Promise<void> | null} */
+    this.backgroundWatchTimeFlush = null
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -1999,11 +2004,15 @@ export default defineComponent({
     this.shortsNavigation.addListeners()
     window.addEventListener('resize', this.updateShortsViewportHeight)
     window.addEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.addEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
+    document.addEventListener('visibilitychange', this.handleAppVisibilityChange)
+    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+      // Recents keeps the app visible until a swipe there ends it.
+      window.addEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    }
     if (process.env.IS_IOS) {
       // The native scene events can arrive after WebKit's visibilitychange.
-      window.addEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-      window.addEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+      window.addEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+      window.addEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     }
     this.removeTabLifecycle = this.tabLifecycle?.register(this.tabId, {
       activate: this.activateWatchRuntime,
@@ -2053,9 +2062,10 @@ export default defineComponent({
     this.shortsNavigation.removeListeners()
     window.removeEventListener('resize', this.updateShortsViewportHeight)
     window.removeEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.removeEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+    document.removeEventListener('visibilitychange', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    window.removeEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
@@ -2892,8 +2902,10 @@ export default defineComponent({
       this.activeFormat = 'audio'
     },
 
-    handleBackgroundAudioVisibility() {
+    handleAppVisibilityChange() {
       if (isAppInBackground()) {
+        // Before switching formats, which tears down the player
+        this.saveBeforeAppHides()
         this.switchToAudioInBackground()
         return
       }
@@ -2959,6 +2971,7 @@ export default defineComponent({
       await this.handleRouteChange()
       window.removeEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.removeEventListener('beforeunload', this.flushWatchTime)
+      removeAppExitTask(this.saveBeforeAppExit)
       this.deactivateWatchRuntime()
 
       if (player) {
@@ -2995,7 +3008,7 @@ export default defineComponent({
 
       try {
         this.saveShortsPlaybackPosition()
-        await this.handleRouteChange()
+        await this.handleRouteChange({ waitForFlush: false })
         if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
 
         if (this.$refs.player) {
@@ -3010,7 +3023,7 @@ export default defineComponent({
             if (waitingError) this.$refs.player.deferErrorUntilActivated(waitingError)
             this.$refs.player.suspendForShortsNavigation()
           } else {
-            await this.destroyPlayer()
+            await this.destroyPlayer(this.$refs.player, { preservePoster: requestedVideoId === this.videoId })
             if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
             if (this.customShortsPlayerActive) {
               this.shortsPlayerReloads[this.videoId] = (this.shortsPlayerReloads[this.videoId] ?? 0) + 1
@@ -3499,6 +3512,7 @@ export default defineComponent({
 
       window.addEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.addEventListener('beforeunload', this.flushWatchTime)
+      addAppExitTask(this.saveBeforeAppExit)
       if (!process.env.IS_ELECTRON) {
         this.activateWatchRuntime()
       }
@@ -4955,7 +4969,12 @@ export default defineComponent({
             this.videoDislikeCount = result.dislikeCount
 
             if (this.useReturnYouTubeDislikes) {
-              this.fetchVideoDislikes()
+              this.getAfterPlaybackStarts()().then(() => {
+                if (!backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId) &&
+                  !this.hideVideoLikesAndDislikes && this.useReturnYouTubeDislikes) {
+                  this.fetchVideoDislikes()
+                }
+              })
             }
           }
 
@@ -5059,9 +5078,12 @@ export default defineComponent({
             if (chapters.length > 0) {
               this.finalizeChapters(chapters, result.lengthSeconds)
             } else {
-              this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+              this.getAfterPlaybackStarts()().then(() => {
                 if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
-                this.videoChapters = chapters
+                this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+                  if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
+                  this.videoChapters = chapters
+                })
               })
             }
           }
@@ -5699,7 +5721,7 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = this.updateHistory(videoData)
+      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
       return this.latestHistoryWrite
     },
 
@@ -5940,6 +5962,20 @@ export default defineComponent({
       if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
+    /**
+     * The system can end a hidden app, or one swiped away in Android's
+     * recents, without notice, which would lose the progress since the last save.
+     */
+    saveBeforeAppHides() {
+      this.handleWatchProgressAutoSave()
+      this.flushWatchTime()
+    },
+    /** Quitting the Android app destroys the page without `beforeunload`. */
+    async saveBeforeAppExit() {
+      this.handleWatchProgressAutoSave()
+      // Quitting also waits for the history writes, see trackAppExitWrite.
+      await this.flushWatchTime()
+    },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
       if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
       this._saveWatchProgress()
@@ -6009,6 +6045,13 @@ export default defineComponent({
         // Playing again retries.
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
       })
+    },
+    handleVideoPlaying() {
+      // First decoded playback frame is now active: release held late metadata
+      // immediately instead of waiting for the next timeupdate tick (~250ms).
+      if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null) {
+        this.playbackStartGate?.open()
+      }
     },
     handleVideoPlay() {
       this.videoPlaying = true
@@ -6147,16 +6190,17 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        this.addToHistory(currentTime)
+        // Like the watched mark still on its way, which this record must not undo
+        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
         return
       }
       const payload = {
         videoId: this.videoId,
         watchProgress: currentTime
       }
-      this.latestHistoryWrite = whilePlaying
+      this.latestHistoryWrite = trackAppExitWrite(whilePlaying
         ? this.updatePlaybackWatchProgress(payload)
-        : this.updateWatchProgress(payload)
+        : this.updateWatchProgress(payload))
     },
 
     fetchVideoDislikes: function () {
@@ -6806,7 +6850,7 @@ export default defineComponent({
 
     /** Plays the video of the player's Up Next prompt, see `upNextPromptVideo`. */
     playUpNextVideo: function () {
-      if (this.playNextQueuedVideo()) return
+      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue()) return
       if (this.watchingPlaylist) {
         this.queuedPlaybackVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: true }) ?? null
       }
@@ -6864,8 +6908,10 @@ export default defineComponent({
         if (this.playlistAfterQueue) {
           this.playlistAfterQueue = { ...this.playlistAfterQueue, queuedPath }
         } else if (this.watchingPlaylist) {
-          const playlistRoute = this.$refs.watchVideoPlaylist?.getNextVideoRoute() ?? null
-          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath }
+          const playlist = this.$refs.watchVideoPlaylist
+          const playlistRoute = playlist?.getNextVideoRoute() ?? null
+          // The video lets the Up Next card offer the playlist's return.
+          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath, video: playlist.nextVideo }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
         // Other media plays on its own page.
@@ -6949,10 +6995,22 @@ export default defineComponent({
       }
     },
 
-    handleRouteChange: async function () {
-      await this.$refs.chromecast?.stopCasting(false)
+    handleRouteChange: async function ({ waitForFlush = true } = {}) {
+      if (this.chromecastActive) {
+        await this.$refs.chromecast?.stopCasting(false)
+      }
       this.abortAutoplayCountdown(true)
       this.handleWatchProgressAutoSave()
+      if (!waitForFlush) {
+        // Keeps every flush still pending, also those of earlier switches
+        this.backgroundWatchTimeFlush = Promise.all([
+          this.backgroundWatchTimeFlush,
+          this.flushWatchTime().catch(() => {}),
+        ]).then(() => {})
+        return
+      }
+      // Time a video switch failed to save without waiting is retried with this flush
+      await this.backgroundWatchTimeFlush
       await this.flushWatchTime()
     },
 
@@ -7411,6 +7469,7 @@ export default defineComponent({
                 // Expired streams say nothing about that, so they reload from visionOS.
                 if (!streamsExpired) {
                   disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
+                  clearMediaPrefixCache()
                   // Cached Shorts would reload with the same streams
                   this.shortsPlaybackCache.clearEntries()
                 }
@@ -7982,6 +8041,9 @@ export default defineComponent({
      * @param {boolean} includeThumbnails
      */
     createLocalDashManifest: async function (videoInfo, includeThumbnails = false) {
+      if (!includeThumbnails && typeof videoInfo._cachedDashManifest === 'string') {
+        return videoInfo._cachedDashManifest
+      }
       const formats = new Set(getCompatibleAdaptiveFormats(videoInfo.streaming_data.adaptive_formats))
       const xmlData = await videoInfo.toDash({
         format_filter: format => format.has_video && !format.has_audio && !formats.has(format),
@@ -7990,7 +8052,11 @@ export default defineComponent({
         },
       })
 
-      return `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      const dataUri = `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      if (!includeThumbnails && videoInfo.streaming_data?.adaptive_formats?.every(f => typeof f.url === 'string' && f.url.length > 0)) {
+        videoInfo._cachedDashManifest = dataUri
+      }
+      return dataUri
     },
 
     /**
@@ -8543,12 +8609,12 @@ export default defineComponent({
       this.currentVideoQuality = limitQualityOnMeteredNetwork(quality, this.$store.getters.getMeteredNetworkQualityLimit)
     },
 
-    destroyPlayer: async function(player = this.$refs.player) {
+    destroyPlayer: async function(player = this.$refs.player, options = undefined) {
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
-        const uiState = await player.destroyPlayer()
+        const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip

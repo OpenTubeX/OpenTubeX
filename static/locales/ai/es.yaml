@@ -190,6 +190,9 @@ Subscriptions:
   Newest First: Más reciente primero
   Oldest First: Más antiguo primero
   RSS Feeds:
+    Feed: Fuente
+    All Feeds: Todas las fuentes
+    Empty Feed Items: Esta fuente no tiene elementos por ahora.
     Load More Items: Cargar más elementos
     Refreshing: Actualizando los feeds RSS
     Tab: RSS
@@ -2994,7 +2997,9 @@ Downloads:
   Available Offline: Disponible sin conexión
   Remove File: Eliminar archivo
   Remove File Confirmation: ¿Eliminar el archivo descargado?
-  Remove File Warning: Esto moverá «{title}» a la papelera del dispositivo.
+  Remove File Choice: Mueve «{title}» a la papelera del dispositivo, donde puedes restaurarlo, o elimínalo de forma permanente.
+  Move to Trash: Mover a la papelera
+  Delete Permanently: Eliminar permanentemente
   File Not Found: No se encontró el archivo descargado.
   Files Missing: El archivo descargado ya no está disponible en el sistema de archivos. | Los archivos descargados ya no están disponibles en el sistema de archivos. | Los archivos descargados ya no están disponibles en el sistema de archivos.
   Files Available: '{available} de {total} archivos descargados están disponibles.'
@@ -3279,6 +3284,7 @@ Intel Build on Apple Silicon: 'Estás usando la versión para Intel en un Mac co
 Download for Apple Silicon: 'Descargar para Apple silicon'
 x64 Build on Windows on Arm: 'Estás usando la versión x64 en un PC con Windows y procesador Arm, por lo que la aplicación va más lenta. Instala la versión Arm64.'
 Download for Arm64: 'Descargar para Arm64'
+Outdated WebView: 'Android System WebView {version} es demasiado antiguo para OpenTubeX, por lo que algunas partes de la aplicación pueden verse mal o no funcionar. Actualiza Android System WebView a la versión {minimum} o posterior, o elige una implementación de WebView más reciente en las Opciones para desarrolladores.'
 Digital Wellbeing:
   Watch time limit almost reached: "Te quedan {duration} de tu límite diario de tiempo de visualización"
   Shorts limit almost reached: "Te quedan {duration} de tu límite diario de Shorts"

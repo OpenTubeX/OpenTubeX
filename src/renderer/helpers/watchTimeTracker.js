@@ -33,6 +33,10 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
   let unsaved = new Map()
   // Writes that fail after a clear() must not restore the cleared time.
   let generation = 0
+  // Writes still running, which a flush also waits for, so quitting the app
+  // right after an earlier flush does not cut that one off.
+  /** @type {Set<Promise<unknown>>} */
+  const writes = new Set()
   // The videos already counted as completed on their day
   /** @type {Set<string>} */
   let completed = new Set()
@@ -77,12 +81,16 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
     pending = new Map()
     unsaved = new Map()
     const written = generation
-    return Promise.all(batches.map(async ({ entry, retry }) => {
+    const write = Promise.all(batches.map(async ({ entry, retry }) => {
       if (await record(entry.date, entry.milliseconds / 1000, retry, entry.source) === false && written === generation) {
         const failed = entryFor(unsaved, entry.date, entry.source)
         failed.milliseconds += entry.milliseconds
       }
     }))
+    const settle = () => writes.delete(write)
+    write.then(settle, settle)
+    writes.add(write)
+    return Promise.all(writes)
   }
 
   /** @param {Map<string, PendingWatchTime>} entries */

@@ -90,6 +90,9 @@ Subscriptions:
   Show Tabbed View: Pokaż widok kart
   Show Combined View: Pokaż widok łączny
   RSS Feeds:
+    Feed: Kanał
+    All Feeds: Wszystkie kanały
+    Empty Feed Items: Ten kanał nie ma obecnie żadnych elementów.
     Load More Items: Wczytaj więcej elementów
     Refreshing: Odświeżanie kanałów RSS
     Tab: RSS
@@ -2201,7 +2204,9 @@ Downloads:
   Available Offline: Dostępne offline
   Remove File: Usuń plik
   Remove File Confirmation: Usunąć pobrany plik?
-  Remove File Warning: Plik „{title}” zostanie przeniesiony do kosza na tym urządzeniu.
+  Remove File Choice: Przenieś „{title}” do kosza na urządzeniu, skąd możesz go przywrócić, albo usuń go trwale.
+  Move to Trash: Przenieś do kosza
+  Delete Permanently: Usuń trwale
   File Not Found: Nie znaleziono pobranego pliku.
   Files Missing: Pobrany plik nie jest już dostępny w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików.
   Files Available: 'Dostępnych pobranych plików: {available} z {total}.'
@@ -2573,6 +2578,7 @@ Intel Build on Apple Silicon: 'Używasz wersji dla procesorów Intel na Macu z A
 Download for Apple Silicon: 'Pobierz dla Apple silicon'
 x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windows i procesorem Arm, więc aplikacja działa wolniej. Zainstaluj zamiast niej wersję Arm64.'
 Download for Arm64: 'Pobierz dla Arm64'
+Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'

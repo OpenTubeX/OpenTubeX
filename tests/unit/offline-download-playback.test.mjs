@@ -266,7 +266,7 @@ test('metadata that arrives after a download started playing is cached', () => {
 
 test('history keeps its stored metadata while a download plays without metadata', () => {
   const saved = []
-  const methods = runInNewContext(`({ ${method('addToHistory', 'keepHistoryEntryAlive(')} })`, { Date })
+  const methods = runInNewContext(`({ ${method('addToHistory', 'keepHistoryEntryAlive(')} })`, { Date, trackAppExitWrite: write => write })
   const watch = {
     ...methods,
     localFilePlayback: true,

@@ -373,6 +373,19 @@ public class AndroidProxyIntegrationTest {
             finally { connection.disconnect(); }
             proxy.assertContacted();
         }
+        // The API requests of the renderer use their own client
+        try (RecordingProxy proxy = new RecordingProxy()) {
+            proxy.configure();
+            assertThrows(Exception.class, () -> AndroidHttpPlugin.executeRequest(apiRequest(TARGET)));
+            proxy.assertContacted();
+        }
+    }
+
+    private static AndroidHttpPlugin.RequestOptions apiRequest(String url) throws org.json.JSONException {
+        return new AndroidHttpPlugin.RequestOptions(new com.getcapacitor.JSObject()
+            .put("url", url).put("method", "GET").put("disableRedirects", true)
+            .put("headers", new com.getcapacitor.JSObject().put("User-Agent", "test"))
+            .put("connectTimeout", 3000).put("readTimeout", 3000));
     }
 
     /** HttpURLConnection tries a direct connection after a failed proxy route unless the proxy
@@ -407,6 +420,7 @@ public class AndroidProxyIntegrationTest {
                 try { assertThrows(java.io.IOException.class, connection::getInputStream); }
                 finally { connection.disconnect(); }
             }
+            assertThrows(java.io.IOException.class, () -> AndroidHttpPlugin.executeRequest(apiRequest(url.toString())));
             origin.setSoTimeout(500);
             assertThrows("A request bypassed the proxy", SocketTimeoutException.class, origin::accept);
         } finally {
@@ -419,16 +433,19 @@ public class AndroidProxyIntegrationTest {
     @Test public void nativeHttpPostsPlainHttpBodiesThroughTheRelay() throws Exception {
         AndroidProxy.ready().get(10, TimeUnit.SECONDS);
         try (ServerSocket upstream = new ServerSocket(0, 20, InetAddress.getByName("127.0.0.1"))) {
-            AtomicReference<String> received = new AtomicReference<>();
+            java.util.concurrent.LinkedBlockingQueue<String> received = new java.util.concurrent.LinkedBlockingQueue<>();
             Thread thread = new Thread(() -> {
-                try (Socket socket = upstream.accept()) {
-                    String headers = AndroidProxyRelay.readHeaders(socket.getInputStream());
-                    byte[] body = new byte[7];
-                    new java.io.DataInputStream(socket.getInputStream()).readFully(body);
-                    received.set(headers.split("\r\n", 2)[0] + " " + new String(body, StandardCharsets.US_ASCII));
-                    socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
-                        .getBytes(StandardCharsets.US_ASCII));
-                } catch (Exception ignored) { /* The assertions report a missing request. */ }
+                // HttpURLConnection, then the renderer's API client
+                for (int i = 0; i < 2; i++) {
+                    try (Socket socket = upstream.accept()) {
+                        String headers = AndroidProxyRelay.readHeaders(socket.getInputStream());
+                        byte[] body = new byte[7];
+                        new java.io.DataInputStream(socket.getInputStream()).readFully(body);
+                        received.add(headers.split("\r\n", 2)[0] + " " + new String(body, StandardCharsets.US_ASCII));
+                        socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                            .getBytes(StandardCharsets.US_ASCII));
+                    } catch (Exception ignored) { /* The assertions report a missing request. */ }
+                }
             }, "test-upstream");
             thread.setDaemon(true);
             thread.start();
@@ -443,7 +460,16 @@ public class AndroidProxyIntegrationTest {
                 connection.setDoOutput(true);
                 connection.getOutputStream().write("payload".getBytes(StandardCharsets.US_ASCII));
                 assertEquals(200, connection.getResponseCode());
-                assertEquals("POST http://never-resolve.invalid/sync HTTP/1.1 payload", received.get());
+                assertEquals("POST http://never-resolve.invalid/sync HTTP/1.1 payload", received.poll(5, TimeUnit.SECONDS));
+
+                // The relay's proxy challenge must not stop the plugin's POST
+                com.getcapacitor.JSObject response = AndroidHttpPlugin.executeRequest(new AndroidHttpPlugin.RequestOptions(
+                    new com.getcapacitor.JSObject().put("url", "http://never-resolve.invalid/sync").put("method", "POST")
+                        .put("headers", new com.getcapacitor.JSObject().put("User-Agent", "test").put("Content-Type", "text/plain"))
+                        .put("data", "payload").put("disableRedirects", true)
+                        .put("connectTimeout", 3000).put("readTimeout", 3000)));
+                assertEquals(200, response.getInt("status"));
+                assertEquals("POST http://never-resolve.invalid/sync HTTP/1.1 payload", received.poll(5, TimeUnit.SECONDS));
             } finally {
                 connection.disconnect();
                 AndroidProxy.configure(new JSONObject().put("enabled", false));

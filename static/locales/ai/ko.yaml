@@ -263,6 +263,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube는 게시물용 RSS 피드를 제공하지 않습니다. 게시물을 보려면 "{rssSetting}" 설정을 끄거나 이 탭을 숨기려면 "{hideSetting}" 설정을 켜세요.
   RSS Feeds:
+    Feed: 피드
+    All Feeds: 모든 피드
+    Empty Feed Items: 현재 이 피드에 항목이 없습니다.
     Load More Items: 항목 더 불러오기
     Refreshing: RSS 피드 새로고침 중
     Tab: RSS
@@ -3498,7 +3501,9 @@ Downloads:
   Available Offline: 오프라인에서 사용 가능
   Remove File: 파일 제거
   Remove File Confirmation: 다운로드한 파일을 제거하시겠습니까?
-  Remove File Warning: '"{title}"을(를) 기기의 휴지통으로 이동합니다.'
+  Remove File Choice: '"{title}"을(를) 복원할 수 있는 기기의 휴지통으로 이동하거나 영구적으로 삭제합니다.'
+  Move to Trash: 휴지통으로 이동
+  Delete Permanently: 영구 삭제
   File Not Found: 다운로드한 파일을 찾을 수 없습니다.
   Files Missing: 다운로드한 파일을 파일 시스템에서 더 이상 사용할 수 없습니다.
   Files Available: '다운로드한 파일 {total}개 중 {available}개를 사용할 수 있습니다.'
@@ -3783,6 +3788,7 @@ Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'
 Download for Arm64: 'Arm64용 다운로드'
+Outdated WebView: 'Android System WebView {version}은(는) OpenTubeX에 비해 너무 오래되어 앱 일부가 깨져 보이거나 작동하지 않을 수 있습니다. Android System WebView를 {minimum} 이상 버전으로 업데이트하거나 개발자 옵션에서 더 최신 WebView 구현을 선택하세요.'
 Digital Wellbeing:
   Watch time limit almost reached: "일일 시청 시간 한도까지 {duration} 남음"
   Shorts limit almost reached: "일일 Shorts 한도까지 {duration} 남음"

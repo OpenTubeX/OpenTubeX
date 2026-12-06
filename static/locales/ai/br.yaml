@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: "Ar re nevesañ da gentañ"
   Oldest First: "Ar re goshañ da gentañ"
   RSS Feeds:
+    Feed: Gwazh
+    All Feeds: An holl wazhioù
+    Empty Feed Items: N'eus elfenn ebet er gwazh-mañ evit poent.
     Load More Items: Kargañ muioc'h a elfennoù
     Refreshing: O freskaat ar gwazhioù RSS
     Tab: RSS
@@ -3044,7 +3047,9 @@ Downloads:
   Available Offline: "Hegerz ezlinenn"
   Remove File: "Dilemel ar restr"
   Remove File Confirmation: "Dilemel ar restr pellgarget?"
-  Remove File Warning: "Kaset e vo «{title}» da lastez ho trevnad."
+  Remove File Choice: Kasit «{title}» da lastez ho trevnad, e-lec’h ma c’hallit e adtapout, pe dilamit anezhañ da viken.
+  Move to Trash: Kas d’al lastez
+  Delete Permanently: Dilemel da viken
   File Not Found: "N'eus ket bet gallet kavout ar restr pellgarget."
   Files Missing: "N'eo ket hegerz ken ar restr pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù."
   Files Available: "{available} diwar {total} restr pellgarget zo hegerz."
@@ -3337,6 +3342,7 @@ Intel Build on Apple Silicon: 'Implijout a rit stumm Intel war ur Mac gant Apple
 Download for Apple Silicon: 'Pellgargañ evit Apple silicon'
 x64 Build on Windows on Arm: 'Implijout a rit stumm x64 war un urzhiataer Windows gant ur prosesor Arm, setu e ya an arload gorrekoc’h. Staliit stumm Arm64 e-lec’h.'
 Download for Arm64: 'Pellgargañ evit Arm64'
+Outdated WebView: 'Re gozh eo Android System WebView {version} evit OpenTubeX, neuze e c''hall lodennoù eus an arload bezañ torret pe chom hep mont en-dro. Hizivait Android System WebView d''ar stumm {minimum} pe nevesoc''h, pe dibabit un implementadur WebView nevesoc''h en dibarzhioù an diorroerien.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek amzer sellet"
   Shorts limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek Shorts"

@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: 最新优先
   Oldest First: 最早优先
   RSS Feeds:
+    Feed: 订阅源
+    All Feeds: 所有订阅源
+    Empty Feed Items: 此订阅源目前没有任何项目。
     Load More Items: 加载更多条目
     Refreshing: 正在刷新 RSS 订阅源
     Tab: RSS
@@ -3033,7 +3036,9 @@ Downloads:
   Available Offline: 可离线使用
   Remove File: 删除文件
   Remove File Confirmation: 是否删除已下载的文件？
-  Remove File Warning: 这会将“{title}”移至设备的回收站。
+  Remove File Choice: 将“{title}”移至设备的回收站（可从中恢复），或将其永久删除。
+  Move to Trash: 移至回收站
+  Delete Permanently: 永久删除
   File Not Found: 找不到已下载的文件。
   Files Missing: 文件系统中已不存在这些下载文件。
   Files Available: '{available} 个已下载文件可用，共 {total} 个。'
@@ -3326,6 +3331,7 @@ Intel Build on Apple Silicon: '你正在搭载 Apple 芯片的 Mac 上使用 Int
 Download for Apple Silicon: '下载 Apple 芯片版本'
 x64 Build on Windows on Arm: '你正在搭载 Arm 处理器的 Windows 电脑上使用 x64 版本，因此应用运行较慢。请改为安装 Arm64 版本。'
 Download for Arm64: '下载 Arm64 版本'
+Outdated WebView: 'Android System WebView {version} 对 OpenTubeX 来说太旧，应用的部分内容可能显示异常或无法使用。请将 Android System WebView 更新到 {minimum} 或更高版本，或在开发者选项中选择较新的 WebView 实现。'
 Digital Wellbeing:
   Watch time limit almost reached: "距离每日观看时长限额还剩 {duration}"
   Shorts limit almost reached: "距离每日 Shorts 限额还剩 {duration}"

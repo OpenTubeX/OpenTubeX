@@ -277,6 +277,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube ne zagotavlja virov RSS za objave. Izklopite nastavitev »{rssSetting}«, če želite videti objave, ali vklopite nastavitev »{hideSetting}«, če želite skriti ta zavihek.
   RSS Feeds:
+    Feed: Vir
+    All Feeds: Vsi viri
+    Empty Feed Items: Ta vir trenutno nima nobenih elementov.
     Load More Items: Naloži več elementov
     Refreshing: Osveževanje virov RSS
     Tab: RSS
@@ -3633,7 +3636,9 @@ Downloads:
   Available Offline: Na voljo brez povezave
   Remove File: Odstrani datoteko
   Remove File Confirmation: Želite odstraniti preneseno datoteko?
-  Remove File Warning: S tem boste datoteko »{title}« premaknili v smeti naprave.
+  Remove File Choice: Premaknite »{title}« v smeti naprave, od koder ga lahko obnovite, ali pa ga trajno izbrišite.
+  Move to Trash: Premakni v smeti
+  Delete Permanently: Trajno izbriši
   File Not Found: Prenesene datoteke ni bilo mogoče najti.
   Files Missing: Prenesena datoteka ni več na voljo v datotečnem sistemu. | Preneseni datoteki nista več na voljo v datotečnem sistemu. | Prenesene datoteke niso več na voljo v datotečnem sistemu. | Prenesene datoteke niso več na voljo v datotečnem sistemu.
   Files Available: 'Na voljo je {available} od {total} prenesenih datotek.'
@@ -3912,6 +3917,7 @@ Intel Build on Apple Silicon: 'Uporabljate različico za Intel na Macu z Apple s
 Download for Apple Silicon: 'Prenesi za Apple silicon'
 x64 Build on Windows on Arm: 'Uporabljate različico x64 na računalniku z Windows in procesorjem Arm, zato aplikacija deluje počasneje. Namesto nje namestite različico Arm64.'
 Download for Arm64: 'Prenesi za Arm64'
+Outdated WebView: 'Android System WebView {version} je prestar za OpenTubeX, zato so lahko deli aplikacije videti pokvarjeni ali ne delujejo. Posodobite Android System WebView na različico {minimum} ali novejšo ali v Možnostih za razvijalce izberite novejšo izvedbo WebView.'
 Digital Wellbeing:
   Watch time limit almost reached: "Še {duration} do vaše dnevne omejitve časa gledanja"
   Shorts limit almost reached: "Še {duration} do vaše dnevne omejitve kratkih videoposnetkov"

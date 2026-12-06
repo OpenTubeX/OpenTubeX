@@ -197,6 +197,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (appLock != null && appLock.interceptKeyEvent(event)) return true;
+        // TV boxes that run plain Android are recognized by their remote.
+        if (Television.recordRemoteKey(this, event) && bridge != null) {
+            bridge.triggerWindowJSEvent("opentubex:remote-used");
+        }
         if (isHeldRemoteCenter(event)) {
             if (event.getRepeatCount() == 1 && bridge != null) {
                 bridge.triggerWindowJSEvent("opentubex:remote-center-held");
@@ -215,7 +219,7 @@ public class MainActivity extends BridgeActivity {
         int key = event.getKeyCode();
         return event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0 &&
             (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
-            (getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION;
+            Television.isTelevision(this);
     }
 
     @Override

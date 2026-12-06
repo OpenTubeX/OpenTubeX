@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Nýjast fyrst
   Oldest First: Elst fyrst
   RSS Feeds:
+    Feed: Straumur
+    All Feeds: Allir straumar
+    Empty Feed Items: Þessi straumur inniheldur engin atriði eins og er.
     Load More Items: Hlaða fleiri atriðum
     Refreshing: Uppfæri RSS-strauma
     Tab: RSS
@@ -3049,7 +3052,9 @@ Downloads:
   Available Offline: Tiltækt án nettengingar
   Remove File: Fjarlægja skrá
   Remove File Confirmation: Fjarlægja sótta skrá?
-  Remove File Warning: Þetta færir "{title}" í ruslakörfu tækisins.
+  Remove File Choice: Færðu "{title}" í ruslakörfu tækisins, þaðan sem þú getur endurheimt það, eða eyddu því varanlega.
+  Move to Trash: Færa í ruslakörfu
+  Delete Permanently: Eyða varanlega
   File Not Found: Sótta skráin fannst ekki.
   Files Missing: Sótta skráin er ekki lengur tiltæk í skráakerfinu. | Sóttu skrárnar eru ekki lengur tiltækar í skráakerfinu.
   Files Available: 'Tiltækar skrár: {available} af {total} sóttum skrám.'
@@ -3342,6 +3347,7 @@ Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple sil
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
 Download for Arm64: 'Sækja fyrir Arm64'
+Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"

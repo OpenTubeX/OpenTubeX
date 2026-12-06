@@ -1190,6 +1190,11 @@ function updateSearchInputText(text) {
 function getSearchSuggestionsDebounce(query) {
   currentSearchText.value = query
   updateLinkPreview(query)
+  if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'local' && query.trim() !== '') {
+    import('../../helpers/api/local')
+      .then(({ warmLocalVisitorData }) => warmLocalVisitorData())
+      .catch(() => {})
+  }
   if (query === lastSuggestionQuery.value &&
       (suggestionController != null || completedSuggestionQuery === query.trim())) return
 

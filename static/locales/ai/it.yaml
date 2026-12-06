@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Prima i più recenti
   Oldest First: Prima i meno recenti
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Tutti i feed
+    Empty Feed Items: Al momento questo feed non contiene elementi.
     Load More Items: Carica altri elementi
     Refreshing: Aggiornamento dei feed RSS
     Tab: RSS
@@ -3033,7 +3036,9 @@ Downloads:
   Available Offline: Disponibile offline
   Remove File: Rimuovi file
   Remove File Confirmation: Rimuovere il file scaricato?
-  Remove File Warning: '"{title}" verrà spostato nel cestino del dispositivo.'
+  Remove File Choice: Sposta "{title}" nel cestino del dispositivo, da cui puoi ripristinarlo, oppure eliminalo definitivamente.
+  Move to Trash: Sposta nel cestino
+  Delete Permanently: Elimina definitivamente
   File Not Found: Impossibile trovare il file scaricato.
   Files Missing: Il file scaricato non è più disponibile nel file system. | I file scaricati non sono più disponibili nel file system. | I file scaricati non sono più disponibili nel file system.
   Files Available: '{available} di {total} file scaricati sono disponibili.'
@@ -3326,6 +3331,7 @@ Intel Build on Apple Silicon: 'Stai usando la versione Intel su un Mac con Apple
 Download for Apple Silicon: 'Scarica per Apple silicon'
 x64 Build on Windows on Arm: 'Stai usando la versione x64 su un PC Windows con processore Arm, quindi l’app è più lenta. Installa invece la versione Arm64.'
 Download for Arm64: 'Scarica per Arm64'
+Outdated WebView: 'Android System WebView {version} è troppo vecchio per OpenTubeX, quindi alcune parti dell''app potrebbero apparire danneggiate o non funzionare. Aggiorna Android System WebView alla versione {minimum} o successiva, oppure scegli un''implementazione WebView più recente nelle Opzioni sviluppatore.'
 Digital Wellbeing:
   Watch time limit almost reached: "Mancano {duration} al tuo limite giornaliero di tempo di visione"
   Shorts limit almost reached: "Mancano {duration} al tuo limite giornaliero di Shorts"

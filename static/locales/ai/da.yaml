@@ -251,6 +251,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube tilbyder ikke RSS-feeds til opslag. Deaktivér indstillingen "{rssSetting}" for at se opslag, eller aktivér indstillingen "{hideSetting}" for at skjule denne fane.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Dette feed har i øjeblikket ingen elementer.
     Load More Items: Indlæs flere elementer
     Refreshing: Opdaterer RSS-feeds
     Tab: RSS
@@ -3129,7 +3132,9 @@ Downloads:
   Available Offline: Tilgængelig offline
   Remove File: Fjern fil
   Remove File Confirmation: Fjern den downloadede fil?
-  Remove File Warning: Dette flytter "{title}" til enhedens papirkurv.
+  Remove File Choice: Flyt "{title}" til enhedens papirkurv, hvor du kan gendanne den, eller slet den permanent.
+  Move to Trash: Flyt til papirkurv
+  Delete Permanently: Slet permanent
   File Not Found: Den downloadede fil blev ikke fundet.
   Files Missing: Den downloadede fil er ikke længere tilgængelig i filsystemet. | De downloadede filer er ikke længere tilgængelige i filsystemet.
   Files Available: '{available} af {total} downloadede filer er tilgængelige.'
@@ -3423,6 +3428,7 @@ Intel Build on Apple Silicon: 'Du bruger Intel-versionen på en Mac med Apple si
 Download for Apple Silicon: 'Download til Apple silicon'
 x64 Build on Windows on Arm: 'Du bruger x64-versionen på en Windows-pc med en Arm-processor, så appen kører langsommere. Installer Arm64-versionen i stedet.'
 Download for Arm64: 'Download til Arm64'
+Outdated WebView: 'Android System WebView {version} er for gammel til OpenTubeX, så dele af appen kan se forkerte ud eller ikke virke. Opdater Android System WebView til version {minimum} eller nyere, eller vælg en nyere WebView-implementering under Indstillinger for udviklere.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} tilbage af din daglige grænse for visningstid"
   Shorts limit almost reached: "{duration} tilbage af din daglige grænse for Shorts"

@@ -251,6 +251,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube не пружа RSS изворе за објаве. Искључите подешавање „{rssSetting}“ да бисте видели објаве или укључите подешавање „{hideSetting}“ да бисте сакрили ову картицу.
   RSS Feeds:
+    Feed: Фид
+    All Feeds: Сви фидови
+    Empty Feed Items: Овај фид тренутно нема ниједну ставку.
     Load More Items: Учитај још ставки
     Refreshing: Освежавање RSS фидова
     Tab: RSS
@@ -3121,7 +3124,9 @@ Downloads:
   Available Offline: Доступно ван мреже
   Remove File: Уклони датотеку
   Remove File Confirmation: Уклонити преузету датотеку?
-  Remove File Warning: Ово ће преместити „{title}“ у смеће на вашем уређају.
+  Remove File Choice: Преместите „{title}“ у смеће на уређају, одакле можете да га вратите, или га трајно избришите.
+  Move to Trash: Премести у смеће
+  Delete Permanently: Трајно избриши
   File Not Found: Преузета датотека није пронађена.
   Files Missing: Преузета датотека више није доступна у систему датотека. | Преузете датотеке више нису доступне у систему датотека. | Преузете датотеке више нису доступне у систему датотека.
   Files Available: 'Доступно је {available} од {total} преузетих датотека.'
@@ -3415,6 +3420,7 @@ Intel Build on Apple Silicon: 'Користите верзију за Intel на
 Download for Apple Silicon: 'Преузми за Apple silicon'
 x64 Build on Windows on Arm: 'Користите x64 верзију на Windows рачунару са Arm процесором, па апликација ради спорије. Уместо ње инсталирајте Arm64 верзију.'
 Download for Arm64: 'Преузми за Arm64'
+Outdated WebView: 'Android System WebView {version} је превише стар за OpenTubeX, па делови апликације могу изгледати неисправно или не радити. Ажурирајте Android System WebView на верзију {minimum} или новију или изаберите новију примену WebView-а у Опцијама за програмере.'
 Digital Wellbeing:
   Watch time limit almost reached: "Преостало {duration} до вашег дневног ограничења времена гледања"
   Shorts limit almost reached: "Преостало {duration} до вашег дневног ограничења за Shorts"

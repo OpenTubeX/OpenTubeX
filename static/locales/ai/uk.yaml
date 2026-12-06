@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube не надає RSS-каналів для дописів. Вимкніть налаштування "{rssSetting}", щоб переглядати дописи, або ввімкніть "{hideSetting}", щоб приховати цю вкладку.'
   RSS Feeds:
+    Feed: Стрічка
+    All Feeds: Усі стрічки
+    Empty Feed Items: У цій стрічці поки немає елементів.
     Load More Items: Завантажити більше записів
     Refreshing: Оновлення RSS-стрічок
     Tab: RSS
@@ -3088,7 +3091,9 @@ Downloads:
   Available Offline: Доступно офлайн
   Remove File: Видалити файл
   Remove File Confirmation: Видалити завантажений файл?
-  Remove File Warning: Файл «{title}» буде переміщено до смітника на вашому пристрої.
+  Remove File Choice: Перемістіть «{title}» до смітника на пристрої, звідки його можна відновити, або видаліть назавжди.
+  Move to Trash: Перемістити до смітника
+  Delete Permanently: Видалити назавжди
   File Not Found: Не вдалося знайти завантажений файл.
   Files Missing: Завантажений файл більше не доступний у файловій системі. | Завантажені файли більше не доступні у файловій системі. | Завантажені файли більше не доступні у файловій системі.
   Files Available: 'Доступно завантажених файлів: {available} із {total}.'
@@ -3382,6 +3387,7 @@ Intel Build on Apple Silicon: 'Ви використовуєте версію д
 Download for Apple Silicon: 'Завантажити для Apple silicon'
 x64 Build on Windows on Arm: 'Ви використовуєте версію x64 на комп’ютері з Windows і процесором Arm, тому застосунок працює повільніше. Установіть натомість версію Arm64.'
 Download for Arm64: 'Завантажити для Arm64'
+Outdated WebView: 'Android System WebView {version} застарий для OpenTubeX, тому частини застосунку можуть виглядати зламаними або не працювати. Оновіть Android System WebView до версії {minimum} або новішої чи виберіть новішу реалізацію WebView у параметрах розробника.'
 Digital Wellbeing:
   Watch time limit almost reached: "Залишилося {duration} до денного ліміту часу перегляду"
   Shorts limit almost reached: "Залишилося {duration} до денного ліміту Shorts"

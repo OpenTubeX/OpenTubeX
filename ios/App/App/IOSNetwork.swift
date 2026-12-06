@@ -220,8 +220,20 @@ public class SabrHttpPlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 
+private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate {
+    static let shared = NoRedirectDelegate()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 // Small API requests need native cancellation too. Keep Capacitor's request and
-// response semantics, but retain each task until it finishes or is cancelled.
+// response semantics, pool HTTP/2 and TLS connections across requests, and stay
+// strictly stateless (no cookies, no URL cache) so YouTube cannot link loads.
 @objc(IOSHttpPlugin)
 public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "IOSHttpPlugin"
@@ -230,6 +242,37 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
     private var tasks: [String: URLSessionDataTask] = [:]
+
+    private static func makeStatelessSession(delegate: URLSessionDelegate?) -> URLSession {
+        // Keep API requests stateless like desktop: once YouTube recognizes a
+        // visitor it serves preroll ads, which SABR enforces as long backoffs.
+        // Without a cache, every response also proves reachability. Reusing the
+        // session avoids a full TCP + TLS handshake on every /visitor_id,
+        // /player, and /next request.
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
+    }
+
+    private var followRedirectsSession: URLSession?
+    private var noRedirectsSession: URLSession?
+
+    private func session(disableRedirects: Bool) -> URLSession {
+        if disableRedirects {
+            if let existing = noRedirectsSession { return existing }
+            let created = Self.makeStatelessSession(delegate: NoRedirectDelegate.shared)
+            noRedirectsSession = created
+            return created
+        }
+        if let existing = followRedirectsSession { return existing }
+        let created = Self.makeStatelessSession(delegate: nil)
+        followRedirectsSession = created
+        return created
+    }
 
     @objc func request(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -248,19 +291,10 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject(error.localizedDescription)
                 return
             }
-            // Each request owns its session so completion never invalidates
-            // other concurrent API requests. Keep them stateless like desktop:
-            // once YouTube recognizes a visitor it serves preroll ads, which
-            // SABR enforces as long backoffs. Without a cache, every response
-            // also proves to the renderer that the network is reachable.
-            let configuration = URLSessionConfiguration.ephemeral
-            configuration.urlCache = nil
-            configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-            let session = URLSession(configuration: configuration,
-                                     delegate: call.getBool("disableRedirects") == true ? request : nil,
-                                     delegateQueue: nil)
-            let task = session.dataTask(with: request.getUrlRequest()) { [weak self] data, response, error in
-                session.finishTasksAndInvalidate()
+            var urlRequest = request.getUrlRequest()
+            urlRequest.httpShouldHandleCookies = false
+            let session = self.session(disableRedirects: call.getBool("disableRedirects") == true)
+            let task = session.dataTask(with: urlRequest) { [weak self] data, response, error in
                 DispatchQueue.main.async {
                     self?.tasks.removeValue(forKey: id)
                     if let error {
@@ -291,6 +325,8 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     deinit {
         for task in tasks.values { task.cancel() }
+        followRedirectsSession?.invalidateAndCancel()
+        noRedirectsSession?.invalidateAndCancel()
     }
 }
 

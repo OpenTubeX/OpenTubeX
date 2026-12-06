@@ -609,14 +609,48 @@ test('external media keeps a watched mark that is still saving when the length c
     const entry = window.$store.getters.getHistoryCacheById[videoId]
     window.$store.commit('upsertToHistoryCache', { ...entry, lengthSeconds: 1 })
   }, new URL(mediaUrl).href)
-  await video.evaluate(element => { element.currentTime = 5; element.dispatchEvent(new Event('pause')) })
+  // Paused, so that no save during playback follows the mark
+  await video.evaluate(element => element.pause())
+  // The seek also saves once it completes, which must happen while the mark is pending.
+  await video.evaluate(element => new Promise(resolve => {
+    element.addEventListener('seeked', () => requestAnimationFrame(resolve), { once: true })
+    element.currentTime = 5
+  }))
+  await video.evaluate(element => element.dispatchEvent(new Event('pause')))
   await app.electronApp.evaluate(() => globalThis.releaseWatchedMark())
   await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
   expect((await storedEntry())?.isWatched).toBe(true)
+  // The position saved while the mark was pending follows it.
+  await expect.poll(async () => (await storedEntry())?.watchProgress).toBeCloseTo(5, 0)
   // Saves after the mark is stored keep it and save the position.
   await video.evaluate(element => { element.currentTime = 8; element.dispatchEvent(new Event('pause')) })
   await expect.poll(async () => (await storedEntry())?.watchProgress).toBeCloseTo(8, 0)
   expect((await storedEntry())?.isWatched).toBe(true)
+})
+
+test('external media saves the position of playing media when the app goes to the background', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThan(1)
+  // Stops the saves every 2 seconds during playback, so that only hiding the app saves the position
+  await page.evaluate(() => {
+    const now = Date.now()
+    Date.now = () => now
+  })
+  const saved = await savedExternalPosition(page, mediaUrl)
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(saved + 1)
+  const position = await video.evaluate(element => element.currentTime)
+  // Android can close a background app without notice, so this is the last chance to save.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThanOrEqual(position)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
 })
 
 test('external media saves on pause in semi-auto mode without periodically saving', async ({ app, page }) => {

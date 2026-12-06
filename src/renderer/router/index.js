@@ -99,6 +99,12 @@ export function preloadUtilityRoutes() {
     })
 }
 
+export function preloadWatchRoute() {
+  return routePreloaders.get(Watch)?.().catch((error) => {
+    console.error('Failed to preload Watch view', error)
+  }) ?? Promise.resolve()
+}
+
 export const routes = [
   {
     path: '/home',

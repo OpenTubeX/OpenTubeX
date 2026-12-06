@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Legújabb elöl
   Oldest First: Legrégebbi elöl
   RSS Feeds:
+    Feed: Hírcsatorna
+    All Feeds: Összes hírcsatorna
+    Empty Feed Items: Ebben a hírcsatornában jelenleg nincsenek elemek.
     Load More Items: További elemek betöltése
     Refreshing: RSS-hírcsatornák frissítése
     Tab: RSS
@@ -3034,7 +3037,9 @@ Downloads:
   Available Offline: Offline is elérhető
   Remove File: Fájl eltávolítása
   Remove File Confirmation: Eltávolítja a letöltött fájlt?
-  Remove File Warning: Ezzel a(z) „{title}” az eszköz kukájába kerül.
+  Remove File Choice: Helyezze át a(z) „{title}” fájlt az eszköz kukájába, ahonnan visszaállíthatja, vagy törölje véglegesen.
+  Move to Trash: Áthelyezés a kukába
+  Delete Permanently: Végleges törlés
   File Not Found: A letöltött fájl nem található.
   Files Missing: A letöltött fájl már nem érhető el a fájlrendszeren. | A letöltött fájlok már nem érhetők el a fájlrendszeren.
   Files Available: '{total} letöltött fájlból {available} érhető el.'
@@ -3327,6 +3332,7 @@ Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos 
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
 Download for Arm64: 'Letöltés Arm64-re'
+Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"

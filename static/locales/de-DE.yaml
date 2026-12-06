@@ -236,6 +236,9 @@ Subscriptions:
     Refresh Errors: 1 Feed konnte nicht aktualisiert werden. | {count} Feeds konnten nicht aktualisiert werden.
     Description: Füge einen RSS- oder Atom-Feed hinzu, um Kanälen auf anderen Plattformen zu folgen. {rssHub}-Instanzen stellen Feeds für viele Websites bereit, zum Beispiel Twitch.
     Empty Items: Deine Feeds enthalten derzeit keine Einträge.
+    Empty Feed Items: Dieser Feed enthält derzeit keine Einträge.
+    Feed: Feed
+    All Feeds: Alle Feeds
     No Feeds: Du hast noch keine RSS-Feeds abonniert.
     Load More Items: Weitere Einträge laden
     RSSHub:
@@ -3527,6 +3530,7 @@ Intel Build on Apple Silicon: Du verwendest die Intel-Version auf einem Mac mit 
 Download for Apple Silicon: Für Apple Silicon herunterladen
 x64 Build on Windows on Arm: Du verwendest die x64-Version auf einem Windows-PC mit Arm-Prozessor, daher läuft die App langsamer. Installiere stattdessen die Arm64-Version.
 Download for Arm64: Für Arm64 herunterladen
+Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Version {versionNumber} is now available.: Version {versionNumber} ist jetzt verfügbar.
 See changes and update: Änderungen ansehen und aktualisieren
 Dismiss: Ausblenden
@@ -4360,7 +4364,9 @@ Downloads:
   Available Offline: Offline verfügbar
   Remove File: Datei entfernen
   Remove File Confirmation: Heruntergeladene Datei entfernen?
-  Remove File Warning: Dadurch wird „{title}“ in den Papierkorb deines Geräts verschoben.
+  Remove File Choice: Verschiebe „{title}“ in den Papierkorb deines Geräts, wo du es wiederherstellen kannst, oder lösche es endgültig.
+  Move to Trash: In den Papierkorb verschieben
+  Delete Permanently: Endgültig löschen
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Files Missing: >-
