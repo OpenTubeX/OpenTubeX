@@ -1622,13 +1622,10 @@ function savePosition(whilePlaying = false) {
       videoId: historyId.value,
       watchProgress: seconds,
     }))
-  } else if (watchedMarkPending) {
-    // A full record from the cache would still say unwatched and undo the
-    // pending watched mark, so the position follows it.
-    const id = historyId.value
-    historyWrites.add(watchedMarkPending.then(() => { if (historyId.value === id) return addToHistory(seconds, true) }))
   } else {
-    addToHistory(seconds)
+    // A full record from the cache would still say unwatched and undo a
+    // watched mark that is still saving.
+    addToHistory(seconds, watchedMarkPending ? true : undefined)
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
