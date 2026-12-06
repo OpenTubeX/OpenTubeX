@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtGroupBar from '../FtGroupBar/FtGroupBar.vue'
@@ -60,8 +60,13 @@ function openEditor(group) {
   editorOpen.value = true
 }
 
-function closeEditor() {
+// The edit button is gone once its group is deleted, so All takes focus.
+async function closeEditor() {
+  const editedId = editedGroup.value?.id ?? null
   editorOpen.value = false
   editedGroup.value = null
+  if (editedId === null || groups.value.some(group => group.id === editedId)) return
+  await nextTick()
+  bar.value?.focusTab(null)
 }
 </script>

@@ -435,7 +435,15 @@ async function handleDeletePrompt(option) {
   showDeletePrompt.value = false
   if (option !== 'delete') return
 
-  if (await props.deleteGroup()) {
+  // Keeps Save from restoring the group while the deletion saves
+  saving.value = true
+  let deleted
+  try {
+    deleted = await props.deleteGroup()
+  } finally {
+    saving.value = false
+  }
+  if (deleted) {
     close()
   } else {
     showToast({ message: t('Subscription Groups.Delete Failed'), icon: ['fas', 'circle-exclamation'] })

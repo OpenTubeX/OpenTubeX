@@ -20,6 +20,7 @@
         <!-- The group bar offers this once a group exists -->
         <FtIconButton
           v-if="selectedPlatform === 'youtube' && hasSubscriptions && !hasSubscriptionGroups"
+          ref="newGroupButton"
           class="newGroupButton"
           :title="t('Subscription Groups.New Group')"
           :icon="['fas', 'layer-group']"
@@ -315,6 +316,17 @@ const activeProfileSubscriptions = computed(() => {
 const hasSubscriptionGroups = computed(() => store.getters.getSubscriptionGroupList.length > 0)
 const showGroupEditor = ref(false)
 const groupBar = useTemplateRef('groupBar')
+const newGroupButton = useTemplateRef('newGroupButton')
+
+// Deleting the last group removes the bar and the editor in it, so the
+// heading button takes the focus they had.
+watch(hasSubscriptionGroups, async (hasGroups, hadGroups) => {
+  if (hasGroups || !hadGroups) return
+  await nextTick()
+  if (document.activeElement === null || document.activeElement === document.body) {
+    newGroupButton.value?.$el.querySelector('button')?.focus()
+  }
+}, { flush: 'post' })
 
 let createdGroupId = null
 

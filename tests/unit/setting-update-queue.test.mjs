@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { settingEditedBetween } from '../../src/profileSettings.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../src/renderer/helpers/settingUpdateQueue.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 
@@ -527,6 +528,7 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
   const context = vm.createContext({
     ...profileSettingsContext,
     DEFAULT_SETTINGS: defaults,
+    settingEditedBetween,
     areSyncSettingValuesEqual,
     mergeSettingEntry,
     mergeSettingItemsEntry,
@@ -612,15 +614,25 @@ test('an untouched default stays off the server, so another device\'s edit befor
 
   // A device that never edited the setting syncs first.
   const untouched = device([], undefined)
-  await syncSettings(client, untouched.store, {})
+  const untouchedSnapshot = await syncSettings(client, untouched.store, {})
   assert.equal(client.entries.some(entry => entry.key === key), false)
 
   // A device that created a group before it first synced the setting keeps it.
+  const now = Date.now()
   const groups = [{ id: 'music', name: 'Music', playlistIds: ['a'] }]
-  const edited = device(groups, Date.now())
+  const edited = device(groups, now - 1000)
   await syncSettings(client, edited.store, {})
   assert.deepEqual(edited.dispatched, [])
   assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, groups)
+
+  // The first device still adopts it while untouched, and its own later edit wins over it.
+  await syncSettings(client, untouched.store, untouchedSnapshot)
+  assert.deepEqual(untouched.dispatched.map(([, value]) => value), [groups])
+  const later = [{ id: 'courses', name: 'Courses', playlistIds: ['b'] }]
+  const laterEdit = device(later, now)
+  await syncSettings(client, laterEdit.store, untouchedSnapshot)
+  assert.deepEqual(laterEdit.dispatched, [])
+  assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, later)
 })
 
 test('the sync server snapshot loads on first use, and a value committed meanwhile wins', async () => {

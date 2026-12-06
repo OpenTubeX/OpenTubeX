@@ -2015,6 +2015,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   const baselineOf = (key, entry) => profileSettingsProfiles.has(key) ? syncedEntry(entry) : entry
   // Lists and failed saves this sync didn't apply, which keep their previous baseline
   const skippedSettings = new Set()
+  // Untouched defaults this sync kept off the server, with their baseline
+  const untouchedDefaults = {}
   // Server entries of the settings this sync merged and applied
   const applied = {}
   try {
@@ -2028,9 +2030,15 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       }
       // A setting this device never edited, which no device shared yet, holds
       // only its default. Sharing it would replace what another device edits
-      // before it first syncs this setting, such as a setting new in this version.
-      if (!old && !remoteEntry && localUpdatedAt[key] === undefined && Object.hasOwn(DEFAULT_SETTINGS, key) &&
-          areSyncSettingValuesEqual(key, value, DEFAULT_SETTINGS[key])) continue
+      // before it first syncs this setting, such as a setting new in this
+      // version. The default is still its baseline, so an edit here later wins
+      // over an older entry that another device shares meanwhile.
+      if (!remoteEntry && localUpdatedAt[key] === undefined && Object.hasOwn(DEFAULT_SETTINGS, key) &&
+          areSyncSettingValuesEqual(key, value, DEFAULT_SETTINGS[key])) {
+        untouchedDefaults[key] = { key, value: deepCopy(DEFAULT_SETTINGS[key]), updatedAt: 0 }
+        applied[key] = untouchedDefaults[key]
+        continue
+      }
       const profileSettingsKey = profileSettingsProfiles.has(key)
       const mergeEntry = itemKeys.has(key)
         ? mergeSettingItemsEntry
@@ -2161,6 +2169,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       else delete snapshot[key]
     }
   }
+  Object.assign(snapshot, untouchedDefaults)
   // Items from the server that this device never applied must not count as removed here next time.
   for (const key of skippedSettings) {
     const old = mergesAgainstLists(key) ? previousLists[key] : previous[key]

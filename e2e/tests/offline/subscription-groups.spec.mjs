@@ -335,7 +335,17 @@ test.describe('editing subscription groups', () => {
     await expect(editor).toBeHidden()
     await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty'])
     await expect(groups(page).getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
+    // The edit button went with the group, so All takes its focus
+    await expect(groups(page).getByRole('tab', { name: 'All' })).toBeFocused()
     await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Beta Channel', 'Gamma Channel'])
+
+    // Without groups, the heading button takes the focus of the removed bar
+    await groups(page).getByRole('tab', { name: 'Empty' }).click()
+    await page.getByRole('button', { name: 'Edit Group' }).click()
+    await editor.getByRole('button', { name: 'Delete Group' }).click()
+    await confirmation.getByRole('button', { name: 'Yes, Delete' }).click()
+    await expect(groups(page)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'New Group' })).toBeFocused()
   })
 
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {

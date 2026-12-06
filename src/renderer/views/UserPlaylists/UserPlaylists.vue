@@ -37,6 +37,7 @@
             <!-- The group bar offers this once a group exists -->
             <FtIconButton
               v-if="allPlaylists.length > 0 && playlistGroups.length === 0"
+              ref="newGroupButton"
               :title="t('Subscription Groups.New Group')"
               :icon="['fas', 'layer-group']"
               theme="secondary"
@@ -468,17 +469,27 @@ function selectCreatedGroup(groupId) {
   createdGroupId = groupId
 }
 
+const newGroupButton = useTemplateRef('newGroupButton')
+
 /**
- * The button that opened the editor can be gone once the first group exists,
- * so the new group's tab takes focus. The page is inert until the editor closes.
+ * The button that opened the editor can be gone: the heading button once the
+ * first group exists, and the edit button once its group is deleted. Focus
+ * then moves to the new group's tab, or to All or the heading button. The page
+ * is inert until the editor closes.
  */
 async function closeGroupEditor() {
+  const editedId = groupEditor.value?.group?.id ?? null
   groupEditor.value = null
   const groupId = createdGroupId
   createdGroupId = null
-  if (groupId === null) return
+  const deleted = editedId !== null && !playlistGroups.value.some(group => group.id === editedId)
+  if (groupId === null && !deleted) return
   await nextTick()
-  groupBar.value?.focusTab(groupId)
+  if (groupBar.value) {
+    groupBar.value.focusTab(groupId)
+  } else {
+    newGroupButton.value?.$el.querySelector('button')?.focus()
+  }
 }
 
 // Lets the playlist cards add their playlist to a new group.
@@ -556,7 +567,11 @@ const { draggedId: draggedPlaylistId, onPointerDown: startPlaylistDrag } = useGr
   itemSelector: '[data-playlist-drag-item]',
   handleSelector: '.grabBar',
   getId: item => item.dataset.videoId,
-  commit: (id, order) => movePlaylist(id, () => droppedIndex(groupPlaylists.value.map(playlistKey), id, order))
+  commit: (id, order) => {
+    const index = droppedIndex(groupPlaylists.value.map(playlistKey), id, order)
+    // Another window can take the playlists beside the drop out of the group.
+    if (index !== -1) return movePlaylist(id, () => index)
+  }
 })
 
 const showRepairPrompt = ref(false)

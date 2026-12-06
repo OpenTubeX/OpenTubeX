@@ -64,6 +64,8 @@ test('playlist groups filter the playlists page, and deleting one keeps its play
   await page.getByRole('dialog', { name: 'Delete Group' }).getByRole('button', { name: 'Yes, Delete' }).click()
 
   await expect(groups(page)).toHaveCount(0)
+  // The heading button takes the focus of the removed bar
+  await expect(page.getByRole('button', { name: 'New Group' })).toBeFocused()
   await expect(shownPlaylists(page)).toHaveText(['Lecture Notes', 'Lofi Beats', 'Road Trip'])
   await expect.poll(() => page.evaluate(() => window.$store.getters.getAllPlaylists.length)).toBe(3)
 })
