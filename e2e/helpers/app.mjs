@@ -396,6 +396,7 @@ export async function expectOverlayScrollRange(scroller) {
  * @param {object[]} [seed.tabSessions] tab-session.db documents
  * @param {object[]} [seed.watchStats] watch-stats.db documents
  * @param {object[]} [seed.downloads] persisted downloads
+ * @param {object[]} [seed.notificationHistory] the bell's entries
  */
 export async function createUserDataDir(seed = {}) {
   const userDataDir = await mkdtemp(path.join(tmpdir(), 'opentubex-e2e-'))
@@ -422,6 +423,9 @@ export async function createUserDataDir(seed = {}) {
   }
   if (seed.downloads?.length) {
     await writeFile(path.join(userDataDir, 'downloads.json'), JSON.stringify(seed.downloads))
+  }
+  if (seed.notificationHistory?.length) {
+    await writeFile(path.join(userDataDir, 'notification-history.json'), JSON.stringify(seed.notificationHistory))
   }
 
   return userDataDir
