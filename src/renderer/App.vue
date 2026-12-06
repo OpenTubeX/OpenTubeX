@@ -861,7 +861,7 @@ import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
 import { tabPreviewFilter } from './tabs/tabPreviewFilter'
-import { preloadResolvedRoute, preloadUtilityRoutes, preloadWatchRoute, SettingsWindow } from './router/index'
+import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { prewarmCommonDecodingInfo } from './helpers/player/decodingInfoCache'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
@@ -1604,7 +1604,6 @@ function scheduleIdleStartupWork() {
   const run = () => {
     idleStartupWorkId = null
     preloadUtilityRoutes()
-    preloadWatchRoute()
     prewarmCommonDecodingInfo()
     const shakaLocale = new Map(process.env.SHAKA_LOCALE_MAPPINGS).get(locale.value) ?? 'en'
     if (!process.env.SHAKA_LOCALES_PREBUNDLED?.includes(shakaLocale) &&
