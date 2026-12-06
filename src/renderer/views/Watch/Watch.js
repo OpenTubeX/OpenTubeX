@@ -118,6 +118,7 @@ import {
   prefetchLocalVideoStreams
 } from '../../helpers/api/local'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
+import { clearMediaPrefixCache } from '../../helpers/player/mediaPrefixCache'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
@@ -2995,7 +2996,7 @@ export default defineComponent({
 
       try {
         this.saveShortsPlaybackPosition()
-        await this.handleRouteChange()
+        await this.handleRouteChange({ waitForFlush: false })
         if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
 
         if (this.$refs.player) {
@@ -3010,7 +3011,7 @@ export default defineComponent({
             if (waitingError) this.$refs.player.deferErrorUntilActivated(waitingError)
             this.$refs.player.suspendForShortsNavigation()
           } else {
-            await this.destroyPlayer()
+            await this.destroyPlayer(this.$refs.player, { preservePoster: requestedVideoId === this.videoId })
             if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
             if (this.customShortsPlayerActive) {
               this.shortsPlayerReloads[this.videoId] = (this.shortsPlayerReloads[this.videoId] ?? 0) + 1
@@ -4955,7 +4956,12 @@ export default defineComponent({
             this.videoDislikeCount = result.dislikeCount
 
             if (this.useReturnYouTubeDislikes) {
-              this.fetchVideoDislikes()
+              this.getAfterPlaybackStarts()().then(() => {
+                if (!backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId) &&
+                  !this.hideVideoLikesAndDislikes && this.useReturnYouTubeDislikes) {
+                  this.fetchVideoDislikes()
+                }
+              })
             }
           }
 
@@ -5059,9 +5065,12 @@ export default defineComponent({
             if (chapters.length > 0) {
               this.finalizeChapters(chapters, result.lengthSeconds)
             } else {
-              this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+              this.getAfterPlaybackStarts()().then(() => {
                 if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
-                this.videoChapters = chapters
+                this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+                  if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
+                  this.videoChapters = chapters
+                })
               })
             }
           }
@@ -6010,6 +6019,13 @@ export default defineComponent({
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
       })
     },
+    handleVideoPlaying() {
+      // First decoded playback frame is now active: release held late metadata
+      // immediately instead of waiting for the next timeupdate tick (~250ms).
+      if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null) {
+        this.playbackStartGate?.open()
+      }
+    },
     handleVideoPlay() {
       this.videoPlaying = true
       if (this.chromecastActive) {
@@ -6949,11 +6965,18 @@ export default defineComponent({
       }
     },
 
-    handleRouteChange: async function () {
-      await this.$refs.chromecast?.stopCasting(false)
+    handleRouteChange: async function ({ waitForFlush = true } = {}) {
+      if (this.chromecastActive) {
+        await this.$refs.chromecast?.stopCasting(false)
+      }
       this.abortAutoplayCountdown(true)
       this.handleWatchProgressAutoSave()
-      await this.flushWatchTime()
+      const flush = this.flushWatchTime()
+      if (waitForFlush) {
+        await flush
+      } else {
+        flush.catch(() => {})
+      }
     },
 
     /**
@@ -7411,6 +7434,7 @@ export default defineComponent({
                 // Expired streams say nothing about that, so they reload from visionOS.
                 if (!streamsExpired) {
                   disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
+                  clearMediaPrefixCache()
                   // Cached Shorts would reload with the same streams
                   this.shortsPlaybackCache.clearEntries()
                 }
@@ -7982,6 +8006,9 @@ export default defineComponent({
      * @param {boolean} includeThumbnails
      */
     createLocalDashManifest: async function (videoInfo, includeThumbnails = false) {
+      if (!includeThumbnails && typeof videoInfo._cachedDashManifest === 'string') {
+        return videoInfo._cachedDashManifest
+      }
       const formats = new Set(getCompatibleAdaptiveFormats(videoInfo.streaming_data.adaptive_formats))
       const xmlData = await videoInfo.toDash({
         format_filter: format => format.has_video && !format.has_audio && !formats.has(format),
@@ -7990,7 +8017,11 @@ export default defineComponent({
         },
       })
 
-      return `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      const dataUri = `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      if (!includeThumbnails && videoInfo.streaming_data?.adaptive_formats?.every(f => typeof f.url === 'string' && f.url.length > 0)) {
+        videoInfo._cachedDashManifest = dataUri
+      }
+      return dataUri
     },
 
     /**
@@ -8543,12 +8574,12 @@ export default defineComponent({
       this.currentVideoQuality = limitQualityOnMeteredNetwork(quality, this.$store.getters.getMeteredNetworkQualityLimit)
     },
 
-    destroyPlayer: async function(player = this.$refs.player) {
+    destroyPlayer: async function(player = this.$refs.player, options = undefined) {
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
-        const uiState = await player.destroyPlayer()
+        const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip

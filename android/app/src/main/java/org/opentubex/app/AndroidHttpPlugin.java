@@ -1,32 +1,86 @@
 package org.opentubex.app;
 
+import android.util.Base64;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.getcapacitor.plugin.util.CapacitorHttpUrlConnection;
-import com.getcapacitor.plugin.util.HttpRequestHandler;
 
 import org.json.JSONException;
 
+import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.Call;
+import okhttp3.Interceptor;
+import okhttp3.CookieJar;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
- * Capacitor's HTTP plugin with cancellation. Superseded requests, such as
- * search suggestions for an earlier query, close their connection instead of
- * running until the server responds or the native timeout expires.
+ * Pooled HTTP/2 native HTTP plugin with cancellation. Shares stateless OkHttp3
+ * connections across YouTube API requests (/visitor_id, /player, /next, /watch)
+ * instead of opening a fresh HTTP/1.1 HttpURLConnection per request, and closes
+ * superseded requests immediately via {@link Call#cancel()}.
  */
 @CapacitorPlugin(name = "AndroidHttp")
 public class AndroidHttpPlugin extends Plugin {
-    // Set by HttpRequestHandler before it opens its connection (see patches/@capacitor__android.patch).
-    private static final String ACTIVE_CONNECTION = "activeCapacitorHttpUrlConnection";
+    private static final int DEFAULT_TIMEOUT_MS = 30_000;
+
+    // Shared stateless client (no cookies, no cache) reusing OkHttp's HTTP/2
+    // connection pool and proxy authenticator across concurrent API calls.
+    private static final OkHttpClient BASE_CLIENT = new OkHttpClient.Builder()
+        .cookieJar(CookieJar.NO_COOKIES)
+        .cache(null)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .connectTimeout(DEFAULT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .readTimeout(DEFAULT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
+        .addNetworkInterceptor(AndroidHttpPlugin::sendMutationsOnce)
+        .build();
+
+    /** Whether a mutating request reached the server, and how that attempt ended. */
+    private static final class SendState {
+        boolean sent;
+        int lastStatus;
+    }
+
+    /**
+     * OkHttp sends a request again after a dropped connection or a 503 with
+     * Retry-After: 0, which can repeat a mutation such as a sync push. Only
+     * the relay's proxy challenge may send one again, as it never reached
+     * the server. The renderer retries what is safe to retry.
+     */
+    private static Response sendMutationsOnce(Interceptor.Chain chain) throws IOException {
+        SendState state = chain.request().tag(SendState.class);
+        if (state != null) {
+            if (state.sent && state.lastStatus != 407) {
+                throw new IOException("Not sending a request again that may have reached the server");
+            }
+            state.sent = true;
+            state.lastStatus = 0;
+        }
+        Response response = chain.proceed(chain.request());
+        if (state != null) state.lastStatus = response.code();
+        return response;
+    }
 
     private final Map<String, RequestOptions> activeRequests = new ConcurrentHashMap<>();
     private final ExecutorService executor = Executors.newCachedThreadPool();
@@ -45,15 +99,11 @@ public class AndroidHttpPlugin extends Plugin {
             call.reject("Invalid request ID");
             return;
         }
-        // HttpRequestHandler attaches its connection to the call's options,
-        // so options that can be aborted see it as soon as it exists.
-        PluginCall request = new PluginCall(null, null, PluginCall.CALLBACK_ID_DANGLING, null, options);
         try {
             executor.execute(() -> {
                 try {
-                    // Aborted before a thread became available.
                     if (options.isAborted()) throw new InterruptedIOException("Request aborted");
-                    call.resolve(HttpRequestHandler.request(request, null, getBridge()));
+                    call.resolve(executeRequest(options));
                 } catch (Exception error) {
                     call.reject(error.getLocalizedMessage(), error.getClass().getSimpleName(), error);
                 } finally {
@@ -66,15 +116,96 @@ public class AndroidHttpPlugin extends Plugin {
         }
     }
 
+    static JSObject executeRequest(RequestOptions options) throws IOException {
+        String url = options.getString("url");
+        if (url == null || url.isEmpty()) {
+            throw new IllegalArgumentException("Missing request URL");
+        }
+        String method = options.getString("method", "GET").toUpperCase(Locale.ROOT);
+        boolean disableRedirects = options.optBoolean("disableRedirects", false);
+        int connectTimeout = options.optInt("connectTimeout", DEFAULT_TIMEOUT_MS);
+        int readTimeout = options.optInt("readTimeout", DEFAULT_TIMEOUT_MS);
+        String responseType = options.getString("responseType", "text");
+
+        Request.Builder requestBuilder = new Request.Builder().url(url);
+        String contentTypeHeader = null;
+        JSObject headersObj = options.getJSObject("headers");
+        if (headersObj != null) {
+            Iterator<String> keys = headersObj.keys();
+            while (keys.hasNext()) {
+                String name = keys.next();
+                String value = headersObj.optString(name, null);
+                if (value == null) continue;
+                if ("content-type".equalsIgnoreCase(name)) {
+                    contentTypeHeader = value;
+                }
+                // An invalid header, such as a pasted token with a line break,
+                // fails the request instead of sending it without the header.
+                requestBuilder.header(name, value);
+            }
+        }
+
+        RequestBody body = null;
+        Object rawData = options.opt("data");
+        if (rawData != null && rawData != org.json.JSONObject.NULL) {
+            byte[] payload = rawData.toString().getBytes(StandardCharsets.UTF_8);
+            MediaType mediaType = contentTypeHeader != null ? MediaType.parse(contentTypeHeader) : null;
+            body = RequestBody.create(payload, mediaType);
+        } else if ("POST".equals(method) || "PUT".equals(method) || "PATCH".equals(method)
+                || "PROPPATCH".equals(method) || "REPORT".equals(method)) {
+            MediaType mediaType = contentTypeHeader != null ? MediaType.parse(contentTypeHeader) : null;
+            body = RequestBody.create(new byte[0], mediaType);
+        }
+        requestBuilder.method(method, body);
+        if (!"GET".equals(method) && !"HEAD".equals(method)) {
+            requestBuilder.tag(SendState.class, new SendState());
+        }
+
+        OkHttpClient client = BASE_CLIENT;
+        if (!disableRedirects || connectTimeout != DEFAULT_TIMEOUT_MS || readTimeout != DEFAULT_TIMEOUT_MS) {
+            client = client.newBuilder()
+                .followRedirects(!disableRedirects)
+                .followSslRedirects(!disableRedirects)
+                .connectTimeout(connectTimeout, TimeUnit.MILLISECONDS)
+                .readTimeout(readTimeout, TimeUnit.MILLISECONDS)
+                .build();
+        }
+
+        Call okCall = client.newCall(requestBuilder.build());
+        options.attach(okCall::cancel);
+
+        try (Response response = okCall.execute()) {
+            JSObject responseHeaders = new JSObject();
+            for (Map.Entry<String, String> entry : AndroidHttpUtils.flattenHeaders(response.headers().toMultimap()).entrySet()) {
+                responseHeaders.put(entry.getKey(), entry.getValue());
+            }
+
+            Object responseData = "";
+            ResponseBody responseBody = response.body();
+            if (responseBody != null) {
+                if ("arraybuffer".equalsIgnoreCase(responseType) || "blob".equalsIgnoreCase(responseType)) {
+                    responseData = Base64.encodeToString(responseBody.bytes(), Base64.NO_WRAP);
+                } else {
+                    responseData = responseBody.string();
+                }
+            }
+
+            JSObject result = new JSObject();
+            result.put("status", response.code());
+            result.put("url", response.request().url().toString());
+            result.put("headers", responseHeaders);
+            result.put("data", responseData);
+            return result;
+        }
+    }
+
     @PluginMethod
     public void abort(PluginCall call) {
         String requestId = call.getString("requestId");
         // The request stays tracked until its worker finishes, because an
-        // abort can arrive before the connection is open.
+        // abort can arrive before the call is created.
         RequestOptions request = requestId == null ? null : activeRequests.get(requestId);
         Runnable disconnect = request == null ? null : request.abort();
-        // Disconnecting can wait for the connection, which would hold up
-        // other plugin calls.
         if (disconnect != null) {
             try {
                 executor.execute(disconnect);
@@ -97,8 +228,8 @@ public class AndroidHttpPlugin extends Plugin {
     }
 
     /**
-     * Request options that close the connection HttpRequestHandler attaches
-     * to them once aborted, and fail requests aborted before the attachment.
+     * Request options that cancel the call attached to them once aborted, and
+     * fail requests aborted before attachment.
      */
     static final class RequestOptions extends JSObject {
         private boolean aborted;
@@ -108,23 +239,12 @@ public class AndroidHttpPlugin extends Plugin {
             super(options.toString());
         }
 
-        @Override
-        public JSObject put(String key, Object value) {
-            // Disconnecting from another thread fails the blocked connect or read.
-            if (ACTIVE_CONNECTION.equals(key) && value instanceof CapacitorHttpUrlConnection) {
-                attach(((CapacitorHttpUrlConnection) value)::disconnect);
-            }
-            return super.put(key, value);
-        }
-
         synchronized void attach(Runnable disconnect) {
-            // Disconnecting before the connection opens does nothing, so fail
-            // the request before HttpRequestHandler connects it.
             if (aborted) throw new CancellationException("Request aborted");
             this.disconnect = disconnect;
         }
 
-        /** Returns the disconnect of the attached connection, if any, for the caller to run. */
+        /** Returns the cancel hook of the attached request, if any, for the caller to run. */
         synchronized Runnable abort() {
             aborted = true;
             return disconnect;

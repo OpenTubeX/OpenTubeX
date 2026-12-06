@@ -43,6 +43,8 @@ import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './vi
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
+import { clearMediaPrefixCache, prefetchVisionOsMedia } from '../player/mediaPrefixCache.js'
+import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
@@ -79,12 +81,11 @@ export { isLocalPlaylistAlertError, normalizeLocalSubscriptionFeed, parseLocalPl
  * @param {RequestInit & { nativeTimeoutMs?: number }} [init]
  */
 export async function localApiFetch(input, init) {
+  let response
   if (process.env.IS_CAPACITOR) {
     const { capacitorHttpFetch } = await import('./capacitor-http')
-    return await capacitorHttpFetch(input, init)
-  }
-
-  if (!process.env.IS_ELECTRON) {
+    response = await capacitorHttpFetch(input, init)
+  } else if (!process.env.IS_ELECTRON) {
     // Firefox sends a script's User-Agent header, which makes every request a
     // preflighted one, and YouTube rejects preflights outside its API.
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
@@ -92,10 +93,22 @@ export async function localApiFetch(input, init) {
     // The browser extension allows any origin to read YouTube's responses,
     // which browsers only accept for requests without credentials. It also
     // keeps the browser's YouTube cookies out of these requests.
-    return await fetch(input, { ...init, headers, credentials: 'omit' })
+    response = await fetch(input, { ...init, headers, credentials: 'omit' })
+  } else {
+    response = await fetch(input, init)
   }
 
-  return await fetch(input, init)
+  // After any real YouTube browse/search/channel API call succeeds, warm one
+  // unlinkable visitorData so the very first video open (especially on mobile
+  // where there is no hover) does not pay a serial /visitor_id round trip.
+  if (response.ok) {
+    const rawUrl = typeof input === 'string' ? input : (input?.href ?? input?.url)
+    if (typeof rawUrl === 'string' && rawUrl.startsWith('https://www.youtube.com/youtubei/v1/') &&
+      !rawUrl.includes('/visitor_id') && !rawUrl.includes('/player')) {
+      warmLocalVisitorData()
+    }
+  }
+  return response
 }
 
 export const getOriginalChannelName = createOriginalChannelNameResolver(localApiFetch)
@@ -813,9 +826,15 @@ const DIRECT_PLAYER_CLIENT_FIELDS = ['gl', 'clientVersion', 'osName', 'osVersion
 
 // visionOS usually answers within half a second. A slower answer delays the WEB streams' token.
 const VISIONOS_STREAMS_TIMEOUT_MS = 5000
+// How long a load waits for visionOS before it requests the WEB metadata anyway
+const VISIONOS_STREAMS_HEAD_START_MS = 1500
+// The longest a load that started from visionOS holds back its WEB metadata, like the playback start gate
+const WATCH_PAGE_MAX_DEFER_MS = 2500
 
 /** @type {Promise<string> | null} */
 let spareVisitorData = null
+let lastVisitorWarmFailureAt = 0
+const VISITOR_WARM_RETRY_DELAY_MS = 15_000
 
 /**
  * BotGuard's run for later direct /player requests. Minting from the
@@ -859,15 +878,54 @@ function takeVisitorData() {
 }
 
 /**
+ * Pre-fetches one YouTube-issued visitorData ahead of the first video open so
+ * the very first visionOS `/player` call does not wait for a serial
+ * `/visitor_id` round trip. Only sends a generic visitor-id request with no
+ * video ID, and stays outside the network recovery queue so a failure never
+ * blocks other requests.
+ */
+export function warmLocalVisitorData() {
+  if (spareVisitorData || Date.now() - lastVisitorWarmFailureAt < VISITOR_WARM_RETRY_DELAY_MS ||
+    !process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
+    (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
+  const next = withoutNetworkRecovery(() => fetchVisitorData())
+  spareVisitorData = next
+  next.catch(() => {
+    lastVisitorWarmFailureAt = Date.now()
+    if (spareVisitorData === next) spareVisitorData = null
+  })
+}
+
+/**
  * @typedef {object} VisionOsStreams
  * @property {any} data the raw /player response
  * @property {import('youtubei.js').Session} session the session that requested it
  * @property {number} receivedAt when the response arrived
+ * @property {import('youtubei.js').YT.VideoInfo | null} [parsedInfo] cached VideoInfo for instant reopens
  */
+
+/** @type {Promise<import('youtubei.js').Session> | null} */
+let sharedVisionOsActionsSession = null
+
+/**
+ * Lazily provides a stateless local Innertube session solely for `YT.VideoInfo`
+ * construction (never writing visitorData onto it), avoiding per-video
+ * `createInnertube()` setup latency before `POST /youtubei/v1/player` leaves.
+ */
+function getVisionOsActionsSession() {
+  sharedVisionOsActionsSession ??= createInnertube({ generateSessionLocally: true })
+    .then(innertube => innertube.session)
+    .catch(error => {
+      sharedVisionOsActionsSession = null
+      throw error
+    })
+  return sharedVisionOsActionsSession
+}
 
 /**
  * Requests the visionOS client's /player response, whose direct streams need
- * neither a PO token nor the player script.
+ * neither a PO token nor the player script. Sends the POST directly via
+ * `localApiFetch` instead of constructing a fresh Innertube instance per open.
  * @param {string} videoId
  * @param {(playerResponse: any, videoId: string) => string | null} [fallbackReason] why the response cannot be used, `null` when it can
  * @returns {Promise<VisionOsStreams | null>} `null` when it cannot provide the streams
@@ -875,27 +933,51 @@ function takeVisitorData() {
 async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason) {
   try {
     const signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
-    const [visitorData, { session }] = await Promise.all([
-      takeVisitorData(),
-      createInnertube({ generateSessionLocally: true, signal })
-    ])
-    session.context.client.visitorData = visitorData
-    // The session already requests the content language, which the watch page may predate
-    if (lastWatchPageClient?.client?.gl !== undefined) session.context.client.gl = lastWatchPageClient.client.gl
-
-    const { data } = await session.actions.execute('/player', {
-      videoId,
-      client: 'VISIONOS',
-      racyCheckOk: true,
-      contentCheckOk: true,
-      parse: false,
+    const [visitorData, session] = await Promise.all([takeVisitorData(), getVisionOsActionsSession()])
+    // Build the request like youtubei.js does for `client: 'VISIONOS'`, but on a
+    // copy, so the shared session never carries a video's visitor data.
+    const visionOs = Constants.CLIENTS.VISIONOS
+    const context = JSON.parse(JSON.stringify(session.context))
+    Object.assign(context.client, {
+      clientName: visionOs.NAME,
+      clientVersion: visionOs.VERSION,
+      deviceMake: visionOs.DEVICE_MAKE,
+      deviceModel: visionOs.DEVICE_MODEL,
+      platform: 'MOBILE',
+      osName: visionOs.OS_NAME,
+      osVersion: visionOs.OS_VERSION,
+      userAgent: visionOs.USER_AGENT,
+      // The shared session keeps the content language it was created with
+      hl: getLocalContentLanguage(),
+      visitorData,
     })
+    delete context.client.browserName
+    delete context.client.browserVersion
+    // The session already requests the content language, which the watch page may predate
+    if (lastWatchPageClient?.client?.gl !== undefined) context.client.gl = lastWatchPageClient.client.gl
+
+    const response = await localApiFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false&alt=json', {
+      method: 'POST',
+      headers: {
+        Accept: '*/*',
+        'Accept-Language': '*',
+        'Content-Type': 'application/json',
+        'User-Agent': visionOs.USER_AGENT,
+        'X-Goog-Visitor-Id': visitorData,
+        'X-Youtube-Client-Name': Constants.CLIENT_NAME_IDS.VISIONOS,
+        'X-Youtube-Client-Version': visionOs.VERSION,
+      },
+      body: JSON.stringify({ videoId, racyCheckOk: true, contentCheckOk: true, context }),
+      signal,
+    })
+    if (!response.ok) throw new Error(`visionOS /player responded with HTTP ${response.status}`)
+    const data = await response.json()
     const reason = fallbackReason(data, videoId)
     if (reason !== null) {
       console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
-    return { data, session, receivedAt: Date.now() }
+    return { data, session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
     console.warn(`Using the WEB streams for ${videoId}, as the visionOS request failed`, error)
     return null
@@ -1027,20 +1109,66 @@ function canStartFromVisionOsStreams(data) {
     data.streamingData.adaptiveFormats.every(format => !format.projectionType || format.projectionType === 'RECTANGULAR')
 }
 
+/**
+ * The video the viewer most recently pressed or opened, whose media the
+ * prefix cache fetches ahead.
+ * @type {string | null}
+ */
+let mediaIntentVideoId = null
+
 /** @type {Map<string, number>} */
 const warmedGoogleVideoHosts = new Map()
 // Browsers close a connection that nothing used after about ten seconds
 const GOOGLE_VIDEO_WARM_INTERVAL_MS = 5000
 
 /**
- * Opens the connection to the server of a visionOS response's streams with a
- * one-byte request, so the player's first request does not wait for it. iOS
- * loads YouTube's streams natively, outside the WebView's connections.
+ * Starts streaming the initial bytes (`init` + `index` + Segment 0, or `init` +
+ * `index` + resumed segment) of a visionOS response's predicted starting video
+ * and audio tracks, and pre-warms MediaCapabilities for all of its tracks so
+ * Shaka mounts and starts decoding in a single round trip. Falls back to a
+ * one-byte connection warm when a response lacks byte ranges.
  * @param {any} data
+ * @param {string} [videoId]
+ * @param {{ kind?: 'intent' | 'upcoming', indexOnly?: boolean, startTime?: number, connectionOnly?: boolean }} [options]
+ *   `connectionOnly` only opens the connection, for loads that won't play right away
  */
-function warmGoogleVideoConnection(data) {
+function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?? '', options = {}) {
+  const formats = data?.streamingData?.adaptiveFormats ?? []
+  const kind = options.kind ?? 'intent'
+  // A late response for a video the viewer has since left must not replace the current one's prefetch
+  if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
+  const hasByteRanges = formats.some(format => typeof format?.url === 'string' && Number(format?.indexRange?.end) > 0)
+  if (hasByteRanges && options.connectionOnly !== true) {
+    const historyEntry = videoId && store.getters.getRememberHistory
+      ? store.getters.getHistoryCacheById?.[videoId]
+      : null
+    const historyStartTime = historyEntry && !historyEntry.isWatched && Number(historyEntry.watchProgress) > 2
+      ? Number(historyEntry.watchProgress)
+      : 0
+    const startTime = Number(options.startTime) > 2 ? Number(options.startTime) : historyStartTime
+    const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
+    // Start with the quality the player will, as in the watch view's initializeVideoQuality
+    let quality = String(store.getters.getDefaultQuality)
+    const channelId = data?.videoDetails?.channelId
+    if (channelId && store.getters.getEnableChannelSettings) {
+      try {
+        const channelQuality = JSON.parse(store.getters.getChannelVideoQualities || '{}')[channelId]
+        if (channelQuality != null) quality = String(channelQuality)
+      } catch {}
+    }
+    prefetchVisionOsMedia(videoId, data, {
+      kind,
+      startTime,
+      indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
+      defaultQuality: limitQualityOnMeteredNetwork(quality, store.getters.getMeteredNetworkQualityLimit),
+      defaultVideoFormat: store.getters.getDefaultVideoFormat,
+      preferredVideoCodec: store.getters.getPreferredVideoCodec,
+      meteredNetworkQualityLimit: store.getters.getMeteredNetworkQualityLimit,
+    }).catch(() => {})
+    return
+  }
+
   if (!process.env.IS_ELECTRON && !(process.env.IS_CAPACITOR && !process.env.IS_IOS)) return
-  const formats = data.streamingData?.adaptiveFormats ?? []
   const url = (formats.find(format => format.mimeType?.startsWith('audio/')) ?? formats[0])?.url
   if (typeof url !== 'string') return
   // The player will request the backup server instead when the user always wants it
@@ -1063,14 +1191,18 @@ function warmGoogleVideoConnection(data) {
  * one they are pressing or the next one to autoplay, so its Watch page finds
  * them ready.
  * @param {string} videoId
- * @param {{ warmConnection?: boolean }} [options] whether playback follows
+ * @param {{ warmConnection?: boolean, startTime?: number }} [options] whether playback follows
  *   right away, so the connection to the streams' server should be opened too
  */
-export function prefetchLocalVideoStreams(videoId, { warmConnection = true } = {}) {
+export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
+  if (warmConnection) mediaIntentVideoId = videoId
   const request = getVisionOsStreams(videoId)
-  if (warmConnection) request.then(streams => streams && warmGoogleVideoConnection(streams.data))
+  request.then(streams => {
+    if (!streams) return
+    warmGoogleVideoConnection(streams.data, videoId, { kind: warmConnection ? 'intent' : 'upcoming', startTime })
+  })
 }
 
 /**
@@ -1083,6 +1215,7 @@ export function forgetLocalApiIpAddressState() {
   sessionStorage.removeItem('playerHtmlHomepageFallback')
   sessionStorage.removeItem(WATCH_NEXT_REFUSED_KEY)
   visionOsStreamsCache.clear()
+  clearMediaPrefixCache()
   spareVisitorData = null
   lastWatchPageClient = null
 }
@@ -1417,6 +1550,9 @@ export async function prepareLocalPlayerScript() {
  * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>}
  */
 async function refreshVisionOsVideoInfo(id, cpn) {
+  clearMediaPrefixCache()
+  // Before the request, so a video opened meanwhile takes the intent over
+  mediaIntentVideoId = id
   const streams = isVisionOsStreamsEnabled() ? await requestVisionOsStreams(id) : null
   const refreshed = streams && new YT.VideoInfo([{ data: streams.data }], streams.session.actions, cpn)
   if (!refreshed || !(refreshed.streaming_data?.expires > new Date())) {
@@ -1425,6 +1561,7 @@ async function refreshVisionOsVideoInfo(id, cpn) {
     return refreshed
   }
   rememberVisionOsStreams(id, Promise.resolve(streams))
+  warmGoogleVideoConnection(streams.data, id, { kind: 'intent' })
   prepareCaptionUrls(refreshed.captions, undefined, 'VISIONOS')
   return refreshed
 }
@@ -1439,8 +1576,12 @@ async function refreshVisionOsVideoInfo(id, cpn) {
 function createVisionOsVideoInfo(id, streams, fullInfo) {
   const data = getVisionOsStreamsData(streams)
   const cpn = Utils.generateRandomString(16)
-  const info = new YT.VideoInfo([{ data }], streams.session.actions, cpn)
-  prepareCaptionUrls(info.captions, undefined, 'VISIONOS')
+  const info = streams.parsedInfo ?? (() => {
+    const parsed = new YT.VideoInfo([{ data }], streams.session.actions, cpn)
+    prepareCaptionUrls(parsed.captions, undefined, 'VISIONOS')
+    streams.parsedInfo = parsed
+    return parsed
+  })()
   const { clientName, clientVersion, osName, osVersion } = streams.session.context.client
 
   const watchNextPromise = fullInfo.then(async full => {
@@ -1539,19 +1680,61 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  * }>}
  */
 export async function getLocalVideoInfo(id, options = {}) {
-  const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false } = options
+  const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {} } = options
   // Playback loads take their streams from visionOS while the metadata loads,
   // unless the user chose SABR or the legacy formats, which visionOS lacks.
   // SABR reloads stay with the WEB streams that requested them.
-  const visionOsStreamsRequest = lateWatchNext && !reloadPlaybackContext && wantsVisionOsStreams() && shouldGeneratePoToken()
+  const canTryVisionOs = lateWatchNext && !reloadPlaybackContext && wantsVisionOsStreams() && shouldGeneratePoToken()
+  const visionOsStreamsRequest = canTryVisionOs
     ? getVisionOsStreams(id)
     : Promise.resolve(null)
-  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data))
-  const fullInfo = loadLocalVideoInfo(id, options, visionOsStreamsRequest)
+  // Preloads, such as the Shorts around the current one, pass no playback start
+  const playsNow = options.afterPlaybackStarts !== undefined
+  if (canTryVisionOs && playsNow) mediaIntentVideoId = id
+  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow }))
   // Hiding videos that aren't family friendly needs the WEB metadata first
-  if (!lateWatchNext || store.getters.getShowFamilyFriendlyOnly) return await fullInfo
+  if (!lateWatchNext || store.getters.getShowFamilyFriendlyOnly) {
+    return await loadLocalVideoInfo(id, options, visionOsStreamsRequest)
+  }
 
-  // The streams usually arrive long before the metadata, which then follows
+  if (canTryVisionOs) {
+    // visionOS usually answers long before the watch page would. Hold the WEB
+    // requests back until playback starts so they don't compete with the first
+    // segments, but don't let a slow visionOS answer hold up the WEB fallback.
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let headStartTimer
+    const early = await Promise.race([
+      visionOsStreamsRequest.then(streams => ({ streams })),
+      new Promise(resolve => { headStartTimer = setTimeout(resolve, VISIONOS_STREAMS_HEAD_START_MS, null) }),
+    ])
+    clearTimeout(headStartTimer)
+    if (early) {
+      const { streams } = early
+      if (!streams || !canStartFromVisionOsStreams(streams.data)) {
+        return await loadLocalVideoInfo(id, options, Promise.resolve(streams))
+      }
+      // A cached Short left before it played keeps this result, while its
+      // playback start never comes, so its metadata only waits so long
+      /** @type {Promise<void>} */
+      const playbackStartedOrLate = new Promise(resolve => {
+        const timer = setTimeout(resolve, WATCH_PAGE_MAX_DEFER_MS)
+        afterPlaybackStarts().catch(() => {}).then(() => {
+          clearTimeout(timer)
+          resolve()
+        })
+      })
+      const deferredFullInfo = playbackStartedOrLate.then(() => loadLocalVideoInfo(
+        id,
+        { ...options, afterPlaybackStarts: () => playbackStartedOrLate },
+        Promise.resolve(streams)
+      ))
+      deferredFullInfo.catch(() => {})
+      return createVisionOsVideoInfo(id, streams, deferredFullInfo)
+    }
+  }
+
+  const fullInfo = loadLocalVideoInfo(id, options, visionOsStreamsRequest)
+  // The streams usually arrive before the metadata, which then follows
   const first = await Promise.race([
     visionOsStreamsRequest.then(streams => ({ streams })),
     fullInfo.then(() => null, () => null),

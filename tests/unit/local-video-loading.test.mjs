@@ -35,7 +35,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [] } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [] } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -70,6 +70,9 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     // The setting that plays every such video with the account is off
     store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly, getYouTubeAccountPlayback: false } },
     isVisionOsStreamsEnabled: () => true,
+    VISIONOS_STREAMS_HEAD_START_MS: visionOsHeadStartMs,
+    WATCH_PAGE_MAX_DEFER_MS: 2500,
+    mediaIntentVideoId: null,
     wantsVisionOsStreams: () => builtInStreams !== 'sabr',
     getVisionOsStreams: async () => {
       requests.push('VISIONOS')
@@ -602,6 +605,7 @@ test('playback starts from the visionOS streams while the watch page and player 
 
 test('retries player script setup after a failed background load, and skips the panoramic manifest while it fails', async () => {
   let scriptAttempts = 0
+  const started = deferred()
   const { load } = loader({
     visionOs: visionOsResponse,
     embeddedNext: true,
@@ -618,20 +622,48 @@ test('retries player script setup after a failed background load, and skips the 
     }],
     createPlayer: async () => {
       scriptAttempts++
-      if (scriptAttempts <= 2) throw new Error('transient script error')
+      if (scriptAttempts <= 3) throw new Error('transient script error')
       return { signature_timestamp: 1, decipher: async url => url }
     },
   })
-  const result = await load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => new Promise(() => {}) })
+  const result = await load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => started.promise })
+  assert.equal(scriptAttempts, 0, 'The watch page and player script must wait until playback starts')
+  started.resolve()
   const late = await result.watchNextPromise
-  assert.equal(scriptAttempts, 1)
+  // The background load and the promotion lookup that follows playback each try once
+  assert.equal(scriptAttempts, 2)
   assert.equal(late.watchNextPromise, undefined)
   // The regular manifests stay usable when the retry fails too
   assert.equal(await late.getVrHlsManifest(), null)
-  assert.equal(scriptAttempts, 2)
-  const legacyFormats = await late.loadLegacyFormats()
   assert.equal(scriptAttempts, 3)
+  const legacyFormats = await late.loadLegacyFormats()
+  assert.equal(scriptAttempts, 4)
   assert.equal(legacyFormats.length, 1)
+})
+
+test('defers the watch page until playback starts', async () => {
+  const started = deferred()
+  const { load, watchPageLoads } = loader({ visionOs: visionOsResponse, embeddedNext: true })
+  const result = await load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => started.promise })
+  assert.equal(result.info.basic_info.title, 'Ready video')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(watchPageLoads.count, 0, 'Watch page must not compete with first media segments')
+
+  started.resolve()
+  await result.watchNextPromise
+  assert.equal(watchPageLoads.count, 1)
+})
+
+test('a slow visionOS answer does not hold up the watch page', async () => {
+  const visionOs = deferred()
+  const { load, watchPageLoads } = loader({ visionOs: visionOs.promise, embeddedNext: true, visionOsHeadStartMs: 0 })
+  const loading = load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => new Promise(() => {}) })
+  await new Promise(resolve => setTimeout(resolve, 0))
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(watchPageLoads.count, 1, 'The watch page loads while visionOS has not answered')
+  visionOs.resolve(null)
+  const result = await loading
+  assert.notEqual(result.info.page[1], undefined)
 })
 
 test('playback waits for the WEB metadata when the visionOS streams cannot start it', async (t) => {

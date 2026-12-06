@@ -4,6 +4,7 @@ import { parseMp4SegmentIndex } from './Mp4SegmentIndexParser'
 import { decodeSabrLiveHead, onSabrLiveHead, onSabrLiveSegment } from './sabrProtocol'
 import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
+import { getAdaptiveFormatsDecodingConfigs, prewarmDecodingInfo } from './decodingInfoCache'
 
 /**
  * @typedef {{
@@ -156,6 +157,7 @@ class SabrManifestParser {
 
     /** @type {SabrManifest} */
     const manifestData = JSON.parse(decodeURIComponent(uri.slice(uriPrefixLength)))
+    prewarmDecodingInfo(getAdaptiveFormatsDecodingConfigs(manifestData.formats))
 
     const worstVideoFormat = manifestData.formats.reduce((previousFormat, currentFormat) => {
       if (currentFormat.width === undefined) {
