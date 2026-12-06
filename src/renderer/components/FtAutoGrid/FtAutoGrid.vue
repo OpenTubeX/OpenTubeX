@@ -4,6 +4,7 @@
     tag="div"
     name="feed"
     :appear="appear"
+    :css="usesPerItemTransitions()"
     :duration="getTransitionDurations()"
     :move-class="getMoveClass()"
     :data-skip-move="getMoveClass() === 'feed-move-suppressed' ? '' : null"
@@ -117,7 +118,7 @@ let phoneWidthChangedWhileHidden = false
  * @param {Element} element
  */
 function isGridRendered(element) {
-  return !hidden && isRendered(element)
+  return !hidden && isTabPresented?.value !== false && isRendered(element)
 }
 
 function updateGridSliderLimit() {
@@ -126,6 +127,10 @@ function updateGridSliderLimit() {
 }
 
 watch(() => props.grid, updateGridSliderLimit)
+// Mirrors whether the grid's page is presented without making renders depend
+// on it: a render for that alone would measure every card.
+let pagePresented = isTabPresented?.value !== false
+watch(() => isTabPresented?.value, presented => { pagePresented = presented !== false }, { flush: 'sync' })
 watch(() => isTabPresented?.value, () => {
   updateGridSliderLimit()
   if (phoneWidthChangedWhileHidden) handlePhoneWidthChange()
@@ -173,6 +178,16 @@ function getTransitionDurations() {
   }
 }
 
+let hasMounted = false
+
+// Skip per-item CSS transition classes and timers when the whole grid fades in
+// together (initial appear or filling an empty grid) or motion is reduced.
+// Otherwise TransitionGroup mutates classes and schedules a timer on every card
+// even though CSS suppresses them under data-feed-enter-together.
+function usesPerItemTransitions() {
+  return !reducedMotion.value && !fillingEmptyGrid && (hasMounted || !props.appear)
+}
+
 // 'feed-move-suppressed' has no transition, and data-skip-move tells the
 // patched TransitionGroup not to measure every child before each update.
 function getMoveClass() {
@@ -181,7 +196,9 @@ function getMoveClass() {
     props.disableMoveTransition ||
     reducedMotion.value ||
     props.itemCount > MOVE_TRANSITION_MAX_ITEMS ||
-    (gridElement.value?.$el != null && !isRendered(gridElement.value.$el))
+    !pagePresented ||
+    hidden ||
+    (isTabPresented == null && gridElement.value?.$el != null && !isRendered(gridElement.value.$el))
 
   return suppressed ? 'feed-move-suppressed' : undefined
 }
@@ -477,6 +494,7 @@ function handlePhoneWidthChange() {
 }
 
 onMounted(() => {
+  hasMounted = true
   inNewFeed = gridElement.value.$el.closest('.newFeed') !== null
   phoneWidthQuery = window.matchMedia(`(width <= ${PHONE_THUMBNAIL_VIEWPORT_WIDTH}px)`)
   phoneWidthQuery.addEventListener('change', handlePhoneWidthChange)

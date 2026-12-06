@@ -26,9 +26,14 @@ function headerGesture(targetSelector = 'button') {
     findSwipeTab,
     shouldFinishPageSwipe,
     nextTick: async () => {},
+    CSS: { escape: value => value },
+    HTMLElement: class {},
+    getFixedBackgroundContainment: () => [],
+    applyAnimationSpeed: animation => animation,
+    requestAnimationFrame: callback => callback(),
     capacitorTabService: { activateTab: async id => activations.push(id) },
     window: { scrollY: 640, setTimeout: fn => { timers.set(++sequence, fn); return sequence }, clearTimeout: id => timers.delete(id) },
-    document: { documentElement: { dataset: { reducedMotion: 'reduce' } }, querySelector: () => ({ getBoundingClientRect: () => ({ width: 375 }) }) },
+    document: { documentElement: { dataset: { reducedMotion: 'reduce' } }, querySelector: () => ({ getBoundingClientRect: () => ({ width: 375, top: 56 }) }) },
   })
   vm.runInContext(handlers, context)
   const event = {
