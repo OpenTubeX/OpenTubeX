@@ -38,15 +38,20 @@ export function getUpNextPromptStartTime(duration, annotations, segments) {
  *   getDuration: () => number | null,
  *   getSegments: () => Array<{ category: string, startTime: number, endTime: number }>,
  *   hidden: import('vue').ComputedRef<boolean>,
- *   props: { videoId: string, annotations: Array<{ startTime: number }>, upNextVideo: { videoId: string, title?: string, route?: object } | null },
+ *   props: { videoId: string, annotations: Array<{ startTime: number }>, upNextVideo: { videoId: string, title?: string, route?: object, queueItemId?: string, playlistItemId?: string } | null },
  * }} options
  */
 export function useUpNextPrompt({ currentTime, getDuration, getSegments, hidden, props }) {
   const enabled = computed(() => store.getters.getShowUpNextPrompt)
-  const dismissedVideoId = ref(null)
+  // The current video and the offered entry, as another entry of the same video can follow
+  const promptKey = computed(() => {
+    const nextVideo = props.upNextVideo
+    return `${props.videoId}\n${nextVideo?.queueItemId ?? nextVideo?.playlistItemId ?? nextVideo?.videoId}`
+  })
+  const dismissedKey = ref(null)
 
   const upNextPromptVisible = computed(() => {
-    if (!enabled.value || hidden.value || !props.upNextVideo?.videoId || dismissedVideoId.value === props.videoId) return false
+    if (!enabled.value || hidden.value || !props.upNextVideo?.videoId || dismissedKey.value === promptKey.value) return false
 
     const startTime = getUpNextPromptStartTime(getDuration(), props.annotations, getSegments())
     return startTime !== null && currentTime.value >= startTime
@@ -76,7 +81,7 @@ export function useUpNextPrompt({ currentTime, getDuration, getSegments, hidden,
   const upNextPromptTitle = computed(() => preferredTitle.value ?? props.upNextVideo?.title ?? '')
 
   function dismissUpNextPrompt() {
-    dismissedVideoId.value = props.videoId
+    dismissedKey.value = promptKey.value
   }
 
   return {

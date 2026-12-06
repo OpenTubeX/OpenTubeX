@@ -1590,9 +1590,10 @@
             {{ upNextPromptTitle }}
           </div>
           <div class="skippedSegmentActions">
+            <!-- Hiding the card first keeps a second click from skipping another queued video. -->
             <button
               class="unskipButton"
-              @click.stop.prevent="$emit('up-next-play')"
+              @click.stop.prevent="dismissUpNextPrompt(); $emit('up-next-play')"
             >
               <ft-icon
                 :icon="['fas', 'play']"
