@@ -2300,6 +2300,7 @@ import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
 import { registerIOSMedia } from '../../helpers/ytDlp'
+import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
@@ -13751,6 +13752,11 @@ onUnmounted(() => {
   clearAbRepeatBoundarySchedule()
 })
 
+// The legacy formats that the player registers itself for iOS, and the streams
+// of yt-dlp's manifests, must keep loading while the source stays open.
+const loadedPlaybackSource = shallowRef(null)
+retainIosMediaSources(() => [loadedPlaybackSource.value])
+
 /**
  * @param {string} url
  * @param {number|null} startTime
@@ -13816,6 +13822,7 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   console.warn(`Loading video ${props.videoId} from ${props.playbackEngine} extraction: ${props.format} (${mimeType}) at ${Math.round(startTime ?? 0)}s`)
   progressivePlayback.value = /^(?:audio|video)\//.test(mimeType ?? '')
   loadingPlayer.configure({ streaming: bufferingConfig.value })
+  loadedPlaybackSource.value = url
   try {
     await loadingPlayer.load(url, startTime, mimeType)
   } finally {

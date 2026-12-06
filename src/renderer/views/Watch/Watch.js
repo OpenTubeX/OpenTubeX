@@ -1933,7 +1933,13 @@ export default defineComponent({
         }),
       }
     )
-    retainIosMediaSources(() => this.legacyFormats.map(format => format.url))
+    // yt-dlp's streams and captions on iOS, including the qualities and captions the viewer can switch to later
+    retainIosMediaSources(() => [
+      this.manifestSrc,
+      ...this.legacyFormats.map(format => format.url),
+      ...this.captions.map(caption => caption.url),
+      ...this.captionTranslations.map(caption => caption.url)
+    ])
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
       isActive: () => this.subscriptionShortsFeedActive,
