@@ -151,10 +151,22 @@ const LIST_SETTINGS = {
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
   // The later edit of a note wins
   timestampNotes: { json: false, id: item => item?.id, keepsRemote: (local, remote) => remote?.updatedAt > local?.updatedAt },
+  pinnedChannels: { json: false, id: item => item?.id },
+  pinnedPlaylistIds: { json: false, id: item => item },
+  userPlaylistsPinnedIds: { json: false, id: item => item },
+  followedChannels: { json: false, id: item => `${item?.platform}:${item?.id}` },
+  followedRssFeeds: { json: false, id: item => item?.url },
+}
+
+// Groups that devices create, edit and fill one at a time, by the field that
+// lists their members
+const GROUP_SETTINGS = {
+  subscriptionGroups: 'channelIds',
+  playlistGroups: 'playlistIds',
 }
 
 export function isListSetting(key) {
-  return Object.hasOwn(LIST_SETTINGS, key)
+  return Object.hasOwn(LIST_SETTINGS, key) || Object.hasOwn(GROUP_SETTINGS, key)
 }
 
 function parseListSetting(key, value) {
@@ -167,13 +179,22 @@ function parseListSetting(key, value) {
   }
 }
 
+// Whether the items that both lists hold are in the same order
+function haveSameOrder(first, second) {
+  const firstIds = new Set(first)
+  const secondIds = new Set(second)
+  return areJsonValuesEqual(first.filter(itemId => secondIds.has(itemId)), second.filter(itemId => firstIds.has(itemId)))
+}
+
 /**
  * Merges a list setting, such as Hide Channels, by item against the last
  * synced list, so items added or removed on two devices before they synced are
- * all kept. Without a synced list, both devices' items are kept.
+ * all kept. Without a synced list, both devices' items are kept. A device's
+ * reorder, such as of pins, is kept when the other device kept the order.
  */
 export function mergeSettingListEntry(options) {
   const { key, value, old, remoteEntry, localUpdatedAt, now } = options
+  if (Object.hasOwn(GROUP_SETTINGS, key)) return mergeGroupsEntry(options)
   const local = parseListSetting(key, value)
   const remote = remoteEntry && parseListSetting(key, remoteEntry.value)
   const base = old ? parseListSetting(key, old.value) : []
@@ -197,13 +218,74 @@ export function mergeSettingListEntry(options) {
     }
   }
 
-  const list = [...merged.values()]
+  // A reorder here wins when the other device kept the synced order.
+  const remoteIds = remote.map(id)
+  let ids = [...merged.keys()]
+  if (!haveSameOrder([...localItems.keys()], [...baseItems.keys()]) && haveSameOrder(remoteIds, [...baseItems.keys()])) {
+    ids = [...[...localItems.keys()].filter(itemId => merged.has(itemId)), ...ids.filter(itemId => !localItems.has(itemId))]
+  }
+  const list = ids.map(itemId => merged.get(itemId))
   if (areJsonValuesEqual(list, remote)) return remoteEntry
   return {
     key,
     value: json ? JSON.stringify(list) : list,
     updatedAt: Math.max(localUpdatedAt ?? now, remoteEntry.updatedAt),
   }
+}
+
+const membersOf = (group, membersKey) => Array.isArray(group?.[membersKey]) ? group[membersKey] : []
+
+/**
+ * Merges groups, such as subscription groups, by group against the last
+ * synced ones, and their members by those added and removed, so groups and
+ * members edited on two devices before they synced are all kept. When both
+ * devices edited the same field of a group, such as its name, the later edit
+ * wins. A group removed on either device stays removed.
+ */
+function mergeGroupsEntry(options) {
+  const { key, value, old, remoteEntry, localUpdatedAt, now } = options
+  if (!Array.isArray(value) || !Array.isArray(remoteEntry?.value) || (old && !Array.isArray(old.value))) {
+    return mergeSettingEntry(options)
+  }
+
+  const membersKey = GROUP_SETTINGS[key]
+  const byId = groups => new Map(groups.filter(group => typeof group?.id === 'string').map(group => [group.id, group]))
+  const baseGroups = byId(old?.value ?? [])
+  const localGroups = byId(value)
+  const merged = byId(remoteEntry.value)
+  const editedAt = localUpdatedAt ?? now
+  for (const groupId of baseGroups.keys()) {
+    if (!localGroups.has(groupId)) merged.delete(groupId)
+  }
+  for (const [groupId, local] of localGroups) {
+    const base = baseGroups.get(groupId)
+    const remote = merged.get(groupId)
+    // Removed on another device
+    if (base && !remote) continue
+    if (!remote) {
+      merged.set(groupId, local)
+      continue
+    }
+    if (base && areJsonValuesEqual(local, base)) continue
+
+    const group = { ...remote }
+    for (const field of new Set([...Object.keys(local), ...Object.keys(remote), ...Object.keys(base ?? {})])) {
+      if (field === membersKey) continue
+      if (areJsonValuesEqual(local[field], base?.[field])) continue
+      if (!areJsonValuesEqual(remote[field], base?.[field]) && editedAt < remoteEntry.updatedAt) continue
+      if (Object.hasOwn(local, field)) group[field] = local[field]
+      else delete group[field]
+    }
+    const baseMembers = new Set(membersOf(base, membersKey))
+    const localMembers = membersOf(local, membersKey)
+    const kept = membersOf(remote, membersKey).filter(id => !baseMembers.has(id) || localMembers.includes(id))
+    group[membersKey] = [...kept, ...localMembers.filter(id => !baseMembers.has(id) && !kept.includes(id))]
+    merged.set(groupId, group)
+  }
+
+  const groups = [...merged.values()]
+  if (areJsonValuesEqual(groups, remoteEntry.value)) return remoteEntry
+  return { key, value: groups, updatedAt: Math.max(editedAt, remoteEntry.updatedAt) }
 }
 
 const isSettingsObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)

@@ -6,6 +6,7 @@ import vm from 'node:vm'
 import { settingEditedBetween } from '../../src/profileSettings.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../src/renderer/helpers/settingUpdateQueue.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
+import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
 
 // The sync options that merge the settings collection
 const SYNC_OPTIONS = { syncServerSyncSettings: true, syncServerSyncSubscriptions: true, syncServerSyncPlaylists: true }
@@ -518,8 +519,8 @@ test('edit times stay with their values when windows edit settings at once or a 
 })
 
 /**
- * Loads `syncSettings` for one synced setting.
- * @param {string} key
+ * Loads `syncSettings` for the given synced settings.
+ * @param {string | string[]} key
  * @param {Record<string, unknown>} [defaults]
  * @param {ReturnType<typeof createSettingWriteTracker>} [settingWrites]
  */
@@ -533,6 +534,7 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
     mergeSettingEntry,
     mergeSettingItemsEntry,
     isListSetting,
+    ...settingPlaylistIds,
     mergeSettingListEntry,
     mergeProfileSettingsEntry,
     profileSettingTimesOf,
@@ -542,7 +544,7 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
     PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly'],
     normalizeCustomThemes: value => value,
-    getSyncableSettingKeys: () => [key],
+    getSyncableSettingKeys: () => [key].flat(),
     isSettingSyncEnabled: () => false,
     settingWritesSettled: () => settingWrites.settled(),
     deepCopy: structuredClone,
@@ -555,13 +557,14 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
 }
 
 test('settings sync waits for an optimistic edit to save its edit time', async () => {
-  const key = 'pinnedPlaylistIds'
+  // A setting that syncs as one value, which the later edit time decides
+  const key = 'userPlaylistsSortBy'
   const settingWrites = createSettingWriteTracker(async () => undefined)
   const syncSettings = await loadSyncSettings(key, {}, settingWrites)
 
   const now = Date.now()
-  const previous = { [key]: { key, value: ['first'], updatedAt: now - 2000 } }
-  const settings = { [key]: ['first'], syncServerSettingUpdatedAt: { [key]: now - 2000 }, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
+  const previous = { [key]: { key, value: 'first', updatedAt: now - 2000 } }
+  const settings = { [key]: 'first', syncServerSettingUpdatedAt: { [key]: now - 2000 }, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
   const dispatched = []
   const store = {
     state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
@@ -569,13 +572,13 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
   }
   // Another device edited the list after the last sync but before this window's edit.
   const client = {
-    entries: [{ key, value: ['remote'], updatedAt: now - 1000 }],
+    entries: [{ key, value: 'remote', updatedAt: now - 1000 }],
     async getSettings() { return this.entries },
     async putSettings(value) { this.entries = value },
   }
   const release = deferred()
   const update = createOptimisticSettingUpdater()
-  const edit = settingWrites.track(key, () => update(key, ['first', 'local'], {
+  const edit = settingWrites.track(key, () => update(key, 'local', {
     read: () => settings[key],
     commit: value => { settings[key] = value },
     persist: async () => {
@@ -589,7 +592,7 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
   await Promise.all([edit, syncing])
 
   assert.deepEqual(dispatched, [])
-  assert.deepEqual(client.entries.find(entry => entry.key === key).value, ['first', 'local'])
+  assert.deepEqual(client.entries.find(entry => entry.key === key).value, 'local')
 })
 
 test('an untouched default stays off the server, so another device\'s edit before its first sync survives', async () => {
@@ -606,8 +609,11 @@ test('an untouched default stays off the server, so another device\'s edit befor
     return {
       dispatched,
       store: {
-        state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
-        dispatch: async (action, update) => { dispatched.push([action, update]) },
+        state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] }, playlists: { playlists: [] } },
+        dispatch: async (action, update) => {
+          settings[key] = typeof update === 'function' ? update(settings[key]) : update
+          dispatched.push([action, settings[key]])
+        },
       },
     }
   }
@@ -625,15 +631,51 @@ test('an untouched default stays off the server, so another device\'s edit befor
   assert.deepEqual(edited.dispatched, [])
   assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, groups)
 
-  // The first device still adopts it while untouched, and its own later edit wins over it.
+  // The first device still adopts it while untouched, and a group it adds later joins it.
   await syncSettings(client, untouched.store, untouchedSnapshot)
   assert.deepEqual(untouched.dispatched.map(([, value]) => value), [groups])
   const later = [{ id: 'courses', name: 'Courses', playlistIds: ['b'] }]
-  // An edit after the other device's upload, which carries the time it synced
   const laterEdit = device(later, client.entries.find(entry => entry.key === key).updatedAt + 1)
   await syncSettings(client, laterEdit.store, untouchedSnapshot)
-  assert.deepEqual(laterEdit.dispatched, [])
-  assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, later)
+  assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, [...groups, ...later])
+  assert.deepEqual(laterEdit.dispatched.map(([, value]) => value), [[...groups, ...later]])
+})
+
+test('an untouched default that older versions derive from a shared setting is shared with it', async () => {
+  // Older versions only have Auto Load Next Page, which controlled comments too.
+  const syncSettings = await loadSyncSettings(
+    ['generalAutoLoadMorePaginatedItemsEnabled', 'autoLoadComments'],
+    { generalAutoLoadMorePaginatedItemsEnabled: true, autoLoadComments: true }
+  )
+  const uploads = []
+  const client = {
+    entries: [],
+    async getSettings() { return structuredClone(this.entries) },
+    async putSettings(value) {
+      if (JSON.stringify(value) !== JSON.stringify(this.entries)) uploads.push(structuredClone(value))
+      this.entries = value
+    },
+  }
+  const dispatched = []
+  const settings = {
+    generalAutoLoadMorePaginatedItemsEnabled: false,
+    autoLoadComments: true,
+    syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: Date.now() - 1000 },
+    syncServerSettingsExcluded: [],
+    ...SYNC_OPTIONS,
+  }
+  const store = {
+    state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
+    dispatch: async (action, update) => { dispatched.push([action, update]) },
+  }
+
+  let snapshot = await syncSettings(client, store, {})
+  // Without its own entry, devices would read the comments setting from Auto Load Next Page.
+  assert.deepEqual(client.entries.find(entry => entry.key === 'autoLoadComments')?.value, true)
+  snapshot = await syncSettings(client, store, snapshot)
+  await syncSettings(client, store, snapshot)
+  assert.deepEqual(dispatched, [])
+  assert.equal(uploads.length, 1)
 })
 
 test('the sync server snapshot loads on first use, and a value committed meanwhile wins', async () => {
@@ -675,4 +717,94 @@ test('the sync server snapshot loads on first use, and a value committed meanwhi
   reads[1].resolve('{"stale":true}')
   await pending
   assert.equal(state.syncServerSnapshot, '{}')
+})
+
+test('settings that name playlists name them the same way on every device', async () => {
+  const keys = ['userPlaylistsPinnedIds', 'quickBookmarkTargetPlaylistId', 'playlistGroups']
+  const syncSettings = await loadSyncSettings(keys, { userPlaylistsPinnedIds: [], quickBookmarkTargetPlaylistId: 'favorites', playlistGroups: [] })
+  const client = {
+    entries: [],
+    async getSettings() { return structuredClone(this.entries) },
+    async putSettings(value) { this.entries = structuredClone(value) },
+  }
+  const youTube = { accountKey: 'account', playlistId: 'PL-youtube' }
+  const device = (settings, playlists) => {
+    const dispatched = []
+    const state = { ...settings, syncServerSettingUpdatedAt: {}, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
+    return {
+      dispatched,
+      state,
+      store: {
+        state: { settings: state, profiles: { profileList: [] }, utils: { customThemes: [] }, playlists: { playlists } },
+        dispatch: async (action, update) => {
+          const key = action.charAt(6).toLowerCase() + action.slice(7)
+          state[key] = typeof update === 'function' ? update(state[key]) : update
+          dispatched.push(key)
+        },
+      },
+    }
+  }
+  const serverValue = key => client.entries.find(entry => entry.key === key)?.value
+
+  // A legacy server gave the playlist this device created another ID, and
+  // each device imports the YouTube playlist with an ID of its own.
+  const first = device({
+    userPlaylistsPinnedIds: ['created', 'youtube-first'],
+    quickBookmarkTargetPlaylistId: 'created',
+    playlistGroups: [{ id: 'music', name: 'Music', playlistIds: ['created', 'youtube:account:PL-youtube'] }],
+  }, [{ _id: 'created' }, { _id: 'youtube-first', youTube }])
+  const firstPlaylists = { created: { remoteId: 'server-created' } }
+  first.state.syncServerSettingUpdatedAt = { userPlaylistsPinnedIds: 1, quickBookmarkTargetPlaylistId: 1, playlistGroups: 1 }
+  let firstSnapshot = await syncSettings(client, first.store, {}, firstPlaylists)
+  assert.deepEqual(serverValue('userPlaylistsPinnedIds'), ['server-created', 'youtube:account:PL-youtube'])
+  assert.equal(serverValue('quickBookmarkTargetPlaylistId'), 'server-created')
+  assert.deepEqual(serverValue('playlistGroups')[0].playlistIds, ['server-created', 'youtube:account:PL-youtube'])
+
+  // Another device knows the created playlist by the server's ID.
+  const second = device({ userPlaylistsPinnedIds: [], quickBookmarkTargetPlaylistId: 'favorites', playlistGroups: [] },
+    [{ _id: 'server-created' }, { _id: 'youtube-second', youTube }])
+  await syncSettings(client, second.store, {}, { 'server-created': {} })
+  assert.deepEqual(second.state.userPlaylistsPinnedIds, ['server-created', 'youtube-second'])
+  assert.equal(second.state.quickBookmarkTargetPlaylistId, 'server-created')
+  // Groups name YouTube playlists by their key on each device.
+  assert.deepEqual(second.state.playlistGroups[0].playlistIds, ['server-created', 'youtube:account:PL-youtube'])
+
+  // The device that created the playlist keeps its own IDs, also while
+  // playlists don't sync, from the playlist baselines it keeps.
+  const uploaded = structuredClone(client.entries)
+  firstSnapshot = await syncSettings(client, first.store, firstSnapshot, firstPlaylists)
+  firstSnapshot = await syncSettings(client, first.store, firstSnapshot, null, { playlistIdSnapshot: firstPlaylists })
+  assert.deepEqual(first.dispatched, [])
+  assert.deepEqual(client.entries, uploaded)
+
+  // A separate profile's playlists can't translate them, so they wait for a
+  // sync of the main profile, also with an edit.
+  first.state.quickBookmarkTargetPlaylistId = 'youtube-first'
+  first.state.syncServerSettingUpdatedAt = { ...first.state.syncServerSettingUpdatedAt, quickBookmarkTargetPlaylistId: Date.now() }
+  first.store.state.playlists.playlists = [{ _id: 'separate' }]
+  assert.deepEqual(await syncSettings(client, first.store, firstSnapshot, null, { playlistIdSnapshot: null }), firstSnapshot)
+  assert.deepEqual(client.entries, uploaded)
+  first.store.state.playlists.playlists = [{ _id: 'created' }, { _id: 'youtube-first', youTube }]
+  await syncSettings(client, first.store, firstSnapshot, firstPlaylists)
+  assert.equal(serverValue('quickBookmarkTargetPlaylistId'), 'youtube:account:PL-youtube')
+  assert.deepEqual(first.dispatched, [])
+
+  // Older versions synced the local IDs. The device that has the playlists
+  // shares their keys, and the other device then finds them.
+  const legacyPins = { key: 'userPlaylistsPinnedIds', value: ['created', 'youtube-first'], updatedAt: 1 }
+  client.entries = [legacyPins]
+  first.state.syncServerSettingUpdatedAt = { userPlaylistsPinnedIds: 1 }
+  await syncSettings(client, first.store, { userPlaylistsPinnedIds: legacyPins }, firstPlaylists)
+  assert.deepEqual(serverValue('userPlaylistsPinnedIds'), ['server-created', 'youtube:account:PL-youtube'])
+  second.state.userPlaylistsPinnedIds = ['created', 'youtube-first']
+  await syncSettings(client, second.store, { userPlaylistsPinnedIds: legacyPins }, { 'server-created': {} })
+  assert.deepEqual(second.state.userPlaylistsPinnedIds, ['server-created', 'youtube-second'])
+  assert.deepEqual(first.dispatched, [])
+
+  // A legacy pin that an older version removed stays removed.
+  client.entries = [{ ...legacyPins, value: ['youtube-first'], updatedAt: 2 }]
+  await syncSettings(client, first.store, { userPlaylistsPinnedIds: legacyPins }, firstPlaylists)
+  assert.deepEqual(serverValue('userPlaylistsPinnedIds'), ['youtube:account:PL-youtube'])
+  assert.deepEqual(first.dispatched, ['userPlaylistsPinnedIds'])
+  assert.deepEqual(first.state.userPlaylistsPinnedIds, ['youtube-first'])
 })

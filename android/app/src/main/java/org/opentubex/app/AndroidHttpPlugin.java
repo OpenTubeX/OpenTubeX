@@ -23,6 +23,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.X509TrustManager;
+
 import okhttp3.Call;
 import okhttp3.Interceptor;
 import okhttp3.CookieJar;
@@ -57,6 +60,17 @@ public class AndroidHttpPlugin extends Plugin {
         .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
         .addNetworkInterceptor(AndroidHttpPlugin::sendMutationsOnce)
         .build();
+    private static volatile OkHttpClient apiClient = BASE_CLIENT;
+
+    /**
+     * Makes API requests trust a test server's own certificate, or trust the
+     * system's certificates again when both are null. For instrumentation tests.
+     */
+    static void trustForTests(SSLSocketFactory socketFactory, X509TrustManager trustManager) {
+        apiClient = socketFactory == null ? BASE_CLIENT : BASE_CLIENT.newBuilder()
+            .sslSocketFactory(socketFactory, trustManager)
+            .build();
+    }
 
     /** Whether a mutating request reached the server, and how that attempt ended. */
     private static final class SendState {
@@ -180,7 +194,7 @@ public class AndroidHttpPlugin extends Plugin {
             requestBuilder.tag(SendState.class, new SendState());
         }
 
-        OkHttpClient client = BASE_CLIENT;
+        OkHttpClient client = apiClient;
         if (!disableRedirects || connectTimeout != DEFAULT_TIMEOUT_MS || readTimeout != DEFAULT_TIMEOUT_MS) {
             client = client.newBuilder()
                 .followRedirects(!disableRedirects)

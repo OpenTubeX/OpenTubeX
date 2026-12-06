@@ -127,7 +127,7 @@
         class="profileRow"
         :class="{
           profileRowWithUploader: !hideUploader,
-          profileRowWithSubscribe: !hideUploader && !hideUnsubscribeButton
+          profileRowWithSubscribe: !hideUploader && !hideUnsubscribeButton && !hasMultipleCollaborators
         }"
       >
         <div

@@ -49,6 +49,7 @@ export class CapacitorTabService {
     this.navigation = navigation
     this.initialized = false
     this.persistTimer = null
+    this.persistIdleId = null
     this.lastPersistedContent = null
     this.budgetTimer = null
     this.lastPresented = new Map()
@@ -502,12 +503,22 @@ export class CapacitorTabService {
   }
 
   schedulePersistence() {
-    if (this.persistTimer !== null) return
-    this.persistTimer = setTimeout(() => this.persist(), SESSION_SAVE_DELAY_MS)
+    if (this.persistTimer !== null || this.persistIdleId !== null) return
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = null
+      if (typeof globalThis.requestIdleCallback === 'function') {
+        this.persistIdleId = globalThis.requestIdleCallback(() => {
+          this.persistIdleId = null
+          this.persist()
+        }, { timeout: 1000 })
+      } else {
+        this.persist()
+      }
+    }, SESSION_SAVE_DELAY_MS)
   }
 
   flushPersistence() {
-    if (this.persistTimer !== null) this.persist()
+    if (this.persistTimer !== null || this.persistIdleId !== null) this.persist()
   }
 
   scheduleTabBudget() {
@@ -576,6 +587,10 @@ export class CapacitorTabService {
   persist() {
     clearTimeout(this.persistTimer)
     this.persistTimer = null
+    if (this.persistIdleId !== null) {
+      globalThis.cancelIdleCallback?.(this.persistIdleId)
+      this.persistIdleId = null
+    }
     try {
       const session = toPersistedSession(
         this.currentSession(),

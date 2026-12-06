@@ -153,8 +153,10 @@ test.describe('settings', () => {
     await expect(settingsWindow).toBeVisible()
     await expect(page.locator('.shortcutColumns')).toHaveCount(0)
 
+    // The leave animation can finish before a polling assertion sees its class.
+    await recordAnimations(page)
     await pressSettingsShortcut(app)
-    await expect(settingsWindow).toHaveClass(/settings-window-leave-active/)
+    await expectAnimation(page, 'settings-window-leave')
     await expect(settingsWindow).toBeHidden()
 
     await page.keyboard.press('Shift+?')

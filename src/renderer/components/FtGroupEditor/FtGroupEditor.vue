@@ -15,59 +15,62 @@
       >
         {{ title }}
       </h2>
-      <FtInput
-        ref="nameInput"
-        class="groupNameInput"
-        :label="t('Subscription Groups.Group Name')"
-        :placeholder="t('Form Inputs.Example', { example: namePlaceholder })"
-        :show-action-button="false"
-        :value="name"
-        :maxlength="255"
-        @input="name = $event"
-        @click="save"
-      />
-      <FtInput
-        v-if="items.length > 1"
-        class="itemSearchInput"
-        input-type="search"
-        :label="searchLabel"
-        :icon="['fas', 'magnifying-glass']"
-        :placeholder="t('Form Inputs.Search Text Hint')"
-        :show-action-button="false"
-        :value="query"
-        :maxlength="255"
-        @input="query = $event"
-      />
-      <div class="selectionRow">
-        <p class="selectedCount">
-          {{ t('Profile.{number} selected', { number: selectedCount }) }}
-        </p>
-        <!-- With a search, these change only the matching items -->
-        <FtButtonGroup
-          v-if="displayedItems.length > 1"
-          class="selectionActions"
-        >
-          <FtButton
-            :label="t('Profile.Select All')"
-            :icon="['fas', 'check']"
-            :disabled="displayedItems.every(item => selected.has(item.id))"
-            @click="setDisplayedItemsSelected(true)"
-          />
-          <FtButton
-            :label="t('Profile.Select None')"
-            :icon="['fas', 'xmark']"
-            :disabled="!displayedItems.some(item => selected.has(item.id))"
-            @click="setDisplayedItemsSelected(false)"
-          />
-        </FtButtonGroup>
-        <Teleport
-          v-if="$slots.options"
-          defer
-          :to="phoneOptionsRef"
-          :disabled="!isCompactLayout || phoneOptionsRef === null"
-        >
-          <slot name="options" />
-        </Teleport>
+      <!-- Short landscape windows put these in one row to leave the list most of the height -->
+      <div class="editorControls">
+        <FtInput
+          ref="nameInput"
+          class="groupNameInput"
+          :label="t('Subscription Groups.Group Name')"
+          :placeholder="t('Form Inputs.Example', { example: namePlaceholder })"
+          :show-action-button="false"
+          :value="name"
+          :maxlength="255"
+          @input="name = $event"
+          @click="save"
+        />
+        <FtInput
+          v-if="items.length > 1"
+          class="itemSearchInput"
+          input-type="search"
+          :label="searchLabel"
+          :icon="['fas', 'magnifying-glass']"
+          :placeholder="t('Form Inputs.Search Text Hint')"
+          :show-action-button="false"
+          :value="query"
+          :maxlength="255"
+          @input="query = $event"
+        />
+        <div class="selectionRow">
+          <p class="selectedCount">
+            {{ t('Profile.{number} selected', { number: selectedCount }) }}
+          </p>
+          <!-- With a search, these change only the matching items -->
+          <FtButtonGroup
+            v-if="displayedItems.length > 1"
+            class="selectionActions"
+          >
+            <FtButton
+              :label="t('Profile.Select All')"
+              :icon="['fas', 'check']"
+              :disabled="displayedItems.every(item => selected.has(item.id))"
+              @click="setDisplayedItemsSelected(true)"
+            />
+            <FtButton
+              :label="t('Profile.Select None')"
+              :icon="['fas', 'xmark']"
+              :disabled="!displayedItems.some(item => selected.has(item.id))"
+              @click="setDisplayedItemsSelected(false)"
+            />
+          </FtButtonGroup>
+          <Teleport
+            v-if="$slots.options"
+            defer
+            :to="phoneOptionsRef"
+            :disabled="!isCompactLayout || phoneOptionsRef === null"
+          >
+            <slot name="options" />
+          </Teleport>
+        </div>
       </div>
     </template>
     <div
@@ -391,7 +394,8 @@ const nameInput = useTemplateRef('nameInput')
 const deleteButton = useTemplateRef('deleteButton')
 const phoneOptionsRef = useTemplateRef('phoneOptionsRef')
 
-const compactLayoutQuery = window.matchMedia('(max-width: 680px)')
+// Phones, also when turned sideways, move the options into the scroller.
+const compactLayoutQuery = window.matchMedia('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
 const isCompactLayout = ref(compactLayoutQuery.matches)
 function updateCompactLayout(event) {
   isCompactLayout.value = event.matches

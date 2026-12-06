@@ -65,6 +65,7 @@ import {
   migrateLegacySyncedSettings,
   resolveMergedThemeEntry,
 } from './sync-settings-conflict'
+import { createSettingPlaylistIdMapping, isPlaylistIdSetting } from './sync-setting-playlist-ids.js'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
 import { capacitorHttpFetch } from './api/capacitor-http'
 import { delegateRequests } from './networkRecovery'
@@ -1910,11 +1911,14 @@ const THEME_SELECTION_KEYS = new Set(['baseTheme', 'systemLightTheme', 'systemDa
 
 // `playlistSnapshot` holds the baselines of this sync's playlist merge, which
 // map local playlist IDs to the server's. Without it, playlist preferences stay
-// as the server has them. Lists and profiles' own settings merge against
-// `options.listSnapshot`, and `options.onRetryBaseline` receives a getter for
-// the one a retry after a rejected upload merges them against: those this sync
-// applied. The rejected result would drop this device's edits the server never
-// received.
+// as the server has them. Settings that name playlists translate them with
+// `options.playlistIdSnapshot`, the last playlist baselines of the playlists
+// the store shows, also while playlists don't sync. With `null`, such as for
+// a separate profile's playlists, they stay as the server has them. Lists and
+// profiles' own settings merge against `options.listSnapshot`, and
+// `options.onRetryBaseline` receives a getter for the one a retry after a
+// rejected upload merges them against: those this sync applied. The rejected
+// result would drop this device's edits the server never received.
 // `store.persistSettingsSyncBaseline` receives the server entries this sync
 // merged and applied, so a failed upload cannot make them look like local edits.
 // `store.readSavedSettingEditTimes` returns the saved edit times, which include
@@ -1924,6 +1928,7 @@ const THEME_SELECTION_KEYS = new Set(['baseTheme', 'systemLightTheme', 'systemDa
 // profiles in `options.removedProfileIds` are removed.
 export async function syncSettings(client, store, previousSnapshot = {}, playlistSnapshot = null, {
   listSnapshot = previousSnapshot, onRetryBaseline, dataScope = null, removedProfileIds = [],
+  playlistIdSnapshot = playlistSnapshot ?? {},
 } = {}) {
   const remoteEntries = await client.getSettings()
   // Optimistic edits show their value before saving its edit time. Wait for
@@ -1960,6 +1965,31 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
         )),
       ]
     : [])
+  // Settings that name playlists sync the server's keys for them, see
+  // `createSettingPlaylistIdMapping`. Older versions synced local IDs, which
+  // the device that has the playlist replaces with those keys.
+  const playlistIdKeys = Object.keys(local).filter(isPlaylistIdSetting)
+  const playlistIds = playlistIdKeys.length > 0 && playlistIdSnapshot !== null
+    ? createSettingPlaylistIdMapping(store.state.playlists.playlists, playlistIdSnapshot)
+    : null
+  const localValues = {}
+  for (const key of playlistIdKeys) {
+    // They keep their baseline and wait for a sync that can translate them.
+    if (!playlistIds) {
+      delete local[key]
+      continue
+    }
+    localValues[key] = local[key]
+    local[key] = playlistIds.toSync(key, local[key])
+  }
+  // The value of a setting as this device read it, before translating it for the server
+  const localValueOf = key => Object.hasOwn(localValues, key) ? localValues[key] : local[key]
+  // The server entry or baseline of a setting that names playlists, with the
+  // keys this device shares for them. A local ID that older versions synced
+  // then stays the same playlist as the key this device shares now.
+  const withSharedPlaylistIds = (key, entry) => entry && Object.hasOwn(localValues, key)
+    ? { ...entry, value: playlistIds.toSync(key, playlistIds.toLocal(key, entry.value)) }
+    : entry
 
   // The own settings of each profile, by their settings key. Those of a
   // profile this device lacks wait on the server until it syncs the profile.
@@ -2034,7 +2064,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       // version. The default is still its baseline, so an edit here later wins
       // over an older entry that another device shares meanwhile.
       if (!remoteEntry && localUpdatedAt[key] === undefined && Object.hasOwn(DEFAULT_SETTINGS, key) &&
-          areSyncSettingValuesEqual(key, value, DEFAULT_SETTINGS[key])) {
+          areSyncSettingValuesEqual(key, localValueOf(key), DEFAULT_SETTINGS[key])) {
         untouchedDefaults[key] = { key, value: deepCopy(DEFAULT_SETTINGS[key]), updatedAt: 0 }
         applied[key] = untouchedDefaults[key]
         continue
@@ -2050,8 +2080,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       let entry = mergeEntry({
         key,
         value,
-        old: profileSettingsKey ? syncedEntry(old) : old,
-        remoteEntry: profileSettingsKey ? syncedEntry(remoteEntry) : remoteEntry,
+        old: profileSettingsKey ? syncedEntry(old) : withSharedPlaylistIds(key, old),
+        remoteEntry: profileSettingsKey ? syncedEntry(remoteEntry) : withSharedPlaylistIds(key, remoteEntry),
         localUpdatedAt: localUpdatedAt[key],
         localSettingUpdatedAt: settingId => localUpdatedAt[profileSettingEditTimeId(key, settingId)],
         localSettingIds: profileSettingsKey
@@ -2080,9 +2110,13 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
         : profileSettingsProfiles.has(key)
           ? syncedOwnSettingsOf(profileSettingsProfiles.get(key))
           : sharedSettingValue(store.state.settings, key)
+      // The merged value as this device stores it
+      const mergedValue = profileSettingsKey
+        ? syncedProfileSettings(entry.value, isSynced)
+        : Object.hasOwn(localValues, key) ? playlistIds.toLocal(key, entry.value) : entry.value
       const valuesEqual = key === CUSTOM_THEMES_SYNC_KEY
         ? areSyncSettingValuesEqual(key, currentValue, entry.value)
-        : metadataEquals(currentValue, profileSettingsKey ? syncedProfileSettings(entry.value, isSynced) : entry.value)
+        : metadataEquals(currentValue, mergedValue)
       // Edited while this sync saved an earlier setting, also back to the value
       // it read. Applying the merge would undo the edit, so the server keeps its
       // entry and the next sync merges it.
@@ -2091,7 +2125,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
         else delete merged[key]
         if (mergesAgainstLists(key)) skippedSettings.add(key)
       }
-      const editedHere = () => !metadataEquals(profileSettingsKey ? currentValue : sharedSettingValue(store.state.settings, key), value) ||
+      const editedHere = () => !metadataEquals(profileSettingsKey ? currentValue : sharedSettingValue(store.state.settings, key), localValueOf(key)) ||
         settingEditedBetween(localUpdatedAt, editTimes(), key)
       if (!valuesEqual && !itemKeys.has(key) && key !== CUSTOM_THEMES_SYNC_KEY &&
           (editedHere() ||
@@ -2130,11 +2164,11 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
           // or a failed save keeps the server entry, and the next sync merges it.
           let applied = false
           const saved = await withSharedSettings(() => store.dispatch(settingUpdater(key), current => {
-            applied = metadataEquals(current, value)
-            return applied ? deepCopy(entry.value) : current
+            applied = metadataEquals(current, localValueOf(key))
+            return applied ? deepCopy(mergedValue) : current
           }))
           if (!applied || saved === false) skip()
-        } else if (await withSharedSettings(() => store.dispatch(settingUpdater(key), deepCopy(entry.value))) === false) {
+        } else if (await withSharedSettings(() => store.dispatch(settingUpdater(key), deepCopy(mergedValue))) === false) {
           // The local value did not change, so the next sync applies the server entry again
           skip()
           skippedSettings.add(key)
@@ -2145,6 +2179,13 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     }
   } finally {
     await store.persistSettingsSyncBaseline?.(applied)
+  }
+  // Devices read a setting that replaced an older one, such as Auto Load
+  // Comments, from the older setting's entry until a device shares it. Share
+  // the untouched default with that entry, so they keep the default instead.
+  const derived = migrateLegacySyncedSettings(merged)
+  for (const key of Object.keys(untouchedDefaults)) {
+    if (Object.hasOwn(derived, key) && !Object.hasOwn(merged, key)) merged[key] = untouchedDefaults[key]
   }
 
   onRetryBaseline?.(() => Object.fromEntries(Object.keys(local).filter(mergesAgainstLists).flatMap(key => {

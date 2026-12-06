@@ -106,10 +106,16 @@
 }
 
 /* Reserve the single-channel row height and natural inline footprint so late
-   collaborator and channel data cannot wrap the toolbar or shift the cards below. */
+   channel data cannot wrap the toolbar or shift the cards below. */
 .profileRowWithUploader {
   flex: 1 1 198px;
   min-block-size: 56px;
+}
+
+/* Collaborator rows have no Subscribe button or large avatar, so they keep
+   their compact height instead of leaving the reserved space empty. */
+.profileRowWithUploader:has(> .collaboratorSummary) {
+  min-block-size: 0;
 }
 
 .profileRowWithSubscribe {
@@ -258,17 +264,12 @@
 .collaboratorSummaryName {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   margin-block-end: 0;
   overflow-wrap: anywhere;
   inset-block-start: 0;
-}
-
-.profileRowWithUploader:not(.profileRowWithSubscribe) .collaboratorSummaryName {
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .datePublishedAndViewCount {

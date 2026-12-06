@@ -72,14 +72,25 @@ for (const reduced of [false, true]) {
       assert.ok(animations[0].frames[1].clipPath.endsWith(`round ${6 / (160.5 / 375.5)}px ${6 / (160.5 / 375.5)}px 0 0)`))
     }
     await transition.finish(true)
-    assert.ok(animations.slice(0, reduced ? 1 : 2).every(animation => animation.currentTime === 1000))
+    if (reduced) {
+      assert.equal(animations[0].currentTime, 1000)
+    } else {
+      // Settlement hands off to compositor animations from the current progress
+      // to the final card geometry, cancelling the paused scrub animations.
+      assert.ok(animations.slice(0, 2).every(animation => animation.cancelled))
+      assert.equal(animations.length, 4)
+      assert.equal(animations[2].options.duration, 240)
+      assert.equal(animations[2].frames[1].transform, animations[0].frames[1].transform)
+      assert.equal(animations[2].frames[1].clipPath, animations[0].frames[1].clipPath)
+    }
     transition.dispose()
     assert.equal(classes.size, 0)
     assert.equal(field.style.properties.size + page.style.properties.size, 0, 'the page and its card fields lose the morph styles')
     assert.equal(previewClasses.size, 0, 'the cached image returns after settling or cancellation')
     assert.ok(animations.every(animation => animation.cancelled))
     assert.equal(windowedListHolds, 0, 'rows catch up once the page is in place')
+    const currentTimesBefore = animations.map(animation => animation.currentTime)
     transition.update(0.1)
-    assert.equal(animations[0].currentTime, 1000, 'cleanup cannot be undone by an asynchronous continuation')
+    assert.deepEqual(animations.map(animation => animation.currentTime), currentTimesBefore, 'cleanup cannot be undone by an asynchronous continuation')
   })
 }

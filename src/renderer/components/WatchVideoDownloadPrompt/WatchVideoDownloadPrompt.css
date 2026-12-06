@@ -353,7 +353,8 @@
   }
 }
 
-@media (height <= 400px) {
+/* Short windows, such as phones turned sideways, put the header and the folder row on one line each */
+@media (height <= 400px), (orientation: landscape) and (height <= 600px) {
   .downloadHeader {
     display: flex;
     align-items: center;

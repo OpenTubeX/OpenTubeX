@@ -5980,7 +5980,11 @@ function configureUI(firstTime = false) {
 
 /** @param {() => void} configure */
 function configurePlayerControls(configure) {
-  if (!ui || !player) return
+  // DASH and audio start loading before this player registers its controls.
+  // A rebuild in that gap would use another player's factories, whose
+  // controls need context this player has not set yet. The first
+  // configureUI(true) applies the current configuration once they exist.
+  if (!ui || !player || !registeredCustomControls) return
   // Custom controls call Vue render(), which can flush another player's
   // watchers during Shaka's rebuild. Keep registry restoration and the
   // entire rebuild together so every control belongs to the right player.
@@ -13565,7 +13569,6 @@ let disableTwitchTsVideoGap = null
 // Released once the first media loads, or when the player unmounts before that.
 // Legacy formats load after performFirstLoad returns, so wait for `loaded`.
 let releasePlaybackStartup = () => {}
-let abortDeferredUiWait = null
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
@@ -13781,13 +13784,10 @@ onMounted(async () => {
   // cursor is in the video player area when the video first loads
   container.value.classList.add('no-cursor')
 
-  // Kick off adaptive media loading (DASH/SABR/HLS/audio) BEFORE constructing
-  // the 40+ custom Shaka UI controls, locale setup, and layout reads so
-  // MediaSource open, decodingInfo, segment appending, and first-frame decode
-  // run without main-thread UI contention. Wait for the first painted frame
-  // (or loadeddata for audio/paused, or immediate user interaction, with a
-  // bounded cap) so configureUI never stalls between addSourceBuffer and
-  // appendBuffer#1.
+  // Start loading DASH and audio media before building the custom controls,
+  // so their requests are already on the way while the controls are built.
+  // The controls are built right away, as anything the viewer opens in the
+  // default ones would be lost when they are replaced.
   const startMediaBeforeUi = props.format === 'dash' || props.format === 'audio'
   // A failed first load can switch to the legacy formats while the controls are built
   registerLegacyQualitySelection()
@@ -13800,74 +13800,6 @@ onMounted(async () => {
       refreshSponsorBlockContributionStats()
     }
   }
-  if (firstLoadPromise) {
-    await new Promise(resolve => {
-      let settled = false
-      let capTimer = null
-      let postLoadTimer = null
-      let rvfcId = null
-      const host = container.value
-
-      const finish = () => {
-        if (settled) return
-        settled = true
-        abortDeferredUiWait = null
-        clearTimeout(capTimer)
-        clearTimeout(postLoadTimer)
-        if (rvfcId !== null && typeof videoElement.cancelVideoFrameCallback === 'function') {
-          try { videoElement.cancelVideoFrameCallback(rvfcId) } catch {}
-          rvfcId = null
-        }
-        videoElement.removeEventListener('loadeddata', onLoadedData)
-        videoElement.removeEventListener('playing', finish)
-        videoElement.removeEventListener('error', finish)
-        host?.removeEventListener('pointerdown', finish, true)
-        host?.removeEventListener('keydown', finish, true)
-        resolve()
-      }
-
-      const onLoadedData = () => {
-        if (props.format === 'audio' || videoElement.paused || document.visibilityState !== 'visible') {
-          finish()
-        }
-      }
-
-      abortDeferredUiWait = finish
-      videoElement.addEventListener('loadeddata', onLoadedData, { once: true })
-      videoElement.addEventListener('playing', finish, { once: true })
-      videoElement.addEventListener('error', finish, { once: true })
-      host?.addEventListener('pointerdown', finish, { once: true, capture: true })
-      host?.addEventListener('keydown', finish, { once: true, capture: true })
-
-      if (props.format !== 'audio' && typeof videoElement.requestVideoFrameCallback === 'function') {
-        rvfcId = videoElement.requestVideoFrameCallback(() => {
-          rvfcId = null
-          finish()
-        })
-      }
-
-      // Hard ceiling even on slow/stalled streams so controls always appear promptly
-      capTimer = setTimeout(finish, 450)
-      firstLoadPromise.then(() => {
-        if (settled) return
-        if (!ui || !player) {
-          finish()
-          return
-        }
-        if (videoElement.readyState >= 2 && (props.format === 'audio' || videoElement.paused || document.visibilityState !== 'visible')) {
-          finish()
-          return
-        }
-        const remainingCap = document.visibilityState === 'visible' && !videoElement.paused ? 220 : 120
-        postLoadTimer = setTimeout(finish, remainingCap)
-      }, finish)
-    })
-    // Teardown ends the wait before it releases the player
-    if (!ui || !player || playerDestruction !== null) {
-      return
-    }
-  }
-
   await initializeActiveTab()
   if (!ui || !player || playerDestruction !== null) {
     return
@@ -15219,7 +15151,6 @@ function destroyPlayer(options = {}) {
 }
 
 async function destroyPlayerRuntime({ preservePoster = true } = {}) {
-  if (typeof abortDeferredUiWait === 'function') abortDeferredUiWait()
   foregroundLoadAbortController?.abort()
   clearSabrBackoffTimer()
   repeatStatsTracker?.destroy()

@@ -158,7 +158,9 @@ async function syncNow() {
 <style scoped src="../Accounts/accountSettings.css" />
 
 <style scoped>
+/* The signed-in account is the only entry, so center it instead of the shared list's column. */
 .profileList {
+  inline-size: fit-content;
   margin-inline: auto;
 }
 </style>

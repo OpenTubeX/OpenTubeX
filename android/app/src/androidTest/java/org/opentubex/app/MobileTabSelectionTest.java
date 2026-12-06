@@ -491,15 +491,20 @@ public class MobileTabSelectionTest {
                     STORE + ".commit('setAnimationSpeed', 25)");
                 try {
                     evaluate(view, """
-                    window.pageSwipeTransitions = [];
-                    for (const type of ['transitionrun', 'transitionend', 'transitioncancel']) {
-                        document.querySelector('.app > .routerView').addEventListener(type, event => {
-                            if (event.target.classList.contains('tabContent')) {
-                                window.pageSwipeTransitions.push(type + ':' + event.propertyName + ':' +
-                                    (event.target.dataset.tabId === String(window.pageSwipeFirstId) ? 'to' : 'from'));
+                    window.pageSwipeAnimations = new Set();
+                    window.pageSwipeObserverFrame = 0;
+                    const recordPageSwipeAnimations = () => {
+                        for (const [selector, role] of [['.pageSwipeFrom', 'from'], ['.pageSwipeTo', 'to']]) {
+                            const element = document.querySelector(selector);
+                            if (element?.getAnimations().some(animation =>
+                                animation.playState === 'running' &&
+                                animation.effect?.getKeyframes().some(frame => frame.transform))) {
+                                window.pageSwipeAnimations.add('transform:' + role);
                             }
-                        });
-                    }
+                        }
+                        window.pageSwipeObserverFrame = requestAnimationFrame(recordPageSwipeAnimations);
+                    };
+                    window.pageSwipeObserverFrame = requestAnimationFrame(recordPageSwipeAnimations);
                     """);
 
                     float x = emptyHeaderSwipeX(view);
@@ -513,21 +518,23 @@ public class MobileTabSelectionTest {
                     await(view, STORE + ".getters.getActiveTabId === window.pageSwipeFirstId && " +
                         "!document.querySelector('.pageSwipeTo')");
                     assertEquals("A fast release animates both pages before selecting the neighboring tab", "true",
-                        evaluate(view, "window.pageSwipeTransitions.includes('transitionrun:left:from') && " +
-                            "window.pageSwipeTransitions.includes('transitionrun:left:to')"));
+                        evaluate(view, "window.pageSwipeAnimations.has('transform:from') && " +
+                            "window.pageSwipeAnimations.has('transform:to')"));
 
-                    evaluate(view, "window.pageSwipeTransitions = []");
+                    evaluate(view, "window.pageSwipeAnimations.clear()");
                     downTime = SystemClock.uptimeMillis();
                     touchDownAndMove(view, downTime, x * scale, (x - 80) * scale, y * scale);
                     await(view, "!!document.querySelector('.pageSwipeTo')");
                     touch(view, downTime, MotionEvent.ACTION_CANCEL, (x - 80) * scale, y * scale);
                     await(view, "!document.querySelector('.pageSwipeTo')");
                     assertEquals("A cancelled drag animates back to the original tab", "true",
-                        evaluate(view, "window.pageSwipeTransitions.includes('transitionrun:left:from') && " +
-                            "window.pageSwipeTransitions.includes('transitionrun:left:to') && " +
+                        evaluate(view, "window.pageSwipeAnimations.has('transform:from') && " +
+                            "window.pageSwipeAnimations.has('transform:to') && " +
                             STORE + ".getters.getActiveTabId === window.pageSwipeFirstId"));
                 } finally {
-                    evaluate(view, STORE + ".commit('setAnimationSpeed', window.pageSwipeOriginalAnimationSpeed);" +
+                    evaluate(view, "cancelAnimationFrame(window.pageSwipeObserverFrame);" +
+                        "delete window.pageSwipeObserverFrame; delete window.pageSwipeAnimations;" +
+                        STORE + ".commit('setAnimationSpeed', window.pageSwipeOriginalAnimationSpeed);" +
                         "delete window.pageSwipeOriginalAnimationSpeed");
                 }
             } finally {

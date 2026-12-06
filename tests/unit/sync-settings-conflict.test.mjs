@@ -532,3 +532,55 @@ test('timestamp notes taken, edited and deleted on two devices before they synce
   const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })
   assert.deepEqual(firstSync, { key: 'timestampNotes', value, updatedAt: 40 })
 })
+
+test('groups and members edited on two devices before they sync are all kept', () => {
+  const key = 'subscriptionGroups'
+  const old = {
+    key,
+    value: [
+      { id: 'news', name: 'News', channelIds: ['a', 'b'] },
+      { id: 'music', name: 'Music', channelIds: ['c'] },
+      { id: 'old', name: 'Old', channelIds: ['d'] },
+    ],
+    updatedAt: 10,
+  }
+  // The other device renamed News, added E to it, removed C from Music, and deleted Old.
+  const remoteEntry = {
+    key,
+    value: [
+      { id: 'news', name: 'Headlines', channelIds: ['a', 'b', 'e'] },
+      { id: 'music', name: 'Music', channelIds: [] },
+    ],
+    updatedAt: 30,
+  }
+  // This device removed A from News, renamed Music and gave it an icon, and created Games.
+  const value = [
+    { id: 'news', name: 'News', channelIds: ['b'] },
+    { id: 'music', name: 'Songs', channelIds: ['c'], icon: 'music' },
+    { id: 'old', name: 'Old', channelIds: ['d', 'f'] },
+    { id: 'games', name: 'Games', channelIds: ['g'] },
+  ]
+  const entry = mergeSettingListEntry({ key, value, old, remoteEntry, localUpdatedAt: 20, now: 40 })
+  assert.deepEqual(entry.value, [
+    { id: 'news', name: 'Headlines', channelIds: ['b', 'e'] },
+    { id: 'music', name: 'Songs', channelIds: [], icon: 'music' },
+    { id: 'games', name: 'Games', channelIds: ['g'] },
+  ])
+  assert.ok(entry.updatedAt >= remoteEntry.updatedAt, 'The merged groups must replace the server ones on other devices')
+
+  // When both devices renamed the same group, the later edit wins.
+  const renamed = [{ id: 'news', name: 'Daily', channelIds: ['a', 'b'] }, ...old.value.slice(1)]
+  assert.equal(mergeSettingListEntry({ key, value: renamed, old, remoteEntry, localUpdatedAt: 35, now: 40 }).value[0].name, 'Daily')
+  assert.equal(mergeSettingListEntry({ key, value: renamed, old, remoteEntry, localUpdatedAt: 20, now: 40 }).value[0].name, 'Headlines')
+
+  assert.equal(mergeSettingListEntry({ key, value: old.value, old, remoteEntry, now: 40 }), remoteEntry, 'Unedited groups must take the server ones')
+})
+
+test('a reorder of pins on one device survives the other device\'s pin', () => {
+  const key = 'pinnedPlaylistIds'
+  const old = { key, value: ['a', 'b', 'c'], updatedAt: 10 }
+  // The other device pinned D; this device moved C to the top.
+  const remoteEntry = { key, value: ['a', 'b', 'c', 'd'], updatedAt: 30 }
+  const entry = mergeSettingListEntry({ key, value: ['c', 'a', 'b'], old, remoteEntry, localUpdatedAt: 20, now: 40 })
+  assert.deepEqual(entry.value, ['c', 'a', 'b', 'd'])
+})

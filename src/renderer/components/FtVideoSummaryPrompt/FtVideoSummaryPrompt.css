@@ -19,6 +19,21 @@
   overflow-wrap: anywhere;
 }
 
+/* Short landscape windows, such as phones turned sideways, keep the header to
+   two short lines to leave the summary most of the height. */
+@media (orientation: landscape) and (height <= 600px) {
+  .summaryTitle {
+    margin-block-start: 0;
+    font-size: 1.25rem;
+  }
+
+  .summaryVideoTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .summaryParagraph,
 .summaryStatus {
   margin-block: 0 12px;

@@ -214,17 +214,18 @@ export function continueWatching() {
 
 /**
  * Saves the position in a video, adding it to the history when it is new,
- * like the watch page.
- * @param {{ video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, viewCount?: number, published?: number }, seconds: number, watched?: boolean }} input
+ * like the watch page. `periodic` saves, made while the video plays, sync
+ * less often, like those of the watch page.
+ * @param {{ video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, viewCount?: number, published?: number }, seconds: number, watched?: boolean, periodic?: boolean }} input
  */
-export async function saveProgress({ video, seconds, watched = false }) {
+export async function saveProgress({ video, seconds, watched = false, periodic = false }) {
   if (!store.getters.getRememberHistory) return
   const entry = store.getters.getHistoryCacheById[video.id]
   const position = Math.max(0, Math.floor(seconds))
   // Marks the video watched once it reaches the threshold in the settings, like the watch page.
   watched ||= !entry?.isWatched && hasReachedWatchedThreshold(position, video.lengthSeconds ?? entry?.lengthSeconds ?? 0, store.getters.getWatchedPercentageThreshold)
   if (entry && !watched) {
-    await store.dispatch('updateWatchProgress', { videoId: video.id, watchProgress: position })
+    await store.dispatch(periodic ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', { videoId: video.id, watchProgress: position })
     return
   }
   await store.dispatch('updateHistory', {

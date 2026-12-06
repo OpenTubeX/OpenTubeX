@@ -69,8 +69,19 @@
             :aria-label="$t('Subscriptions.Platforms.Add Channel')"
           />
         </div>
+        <!-- On phones, sorting is a menu beside the search, so the channels start sooner -->
+        <FtIconButton
+          v-if="showSearchAndSort && phoneControls"
+          class="sortButton"
+          :title="$t('Global.Sort By')"
+          :icon="sortByIcon"
+          theme="secondary"
+          :dropdown-options="sortByOptions"
+          :mobile-actions="sortByMobileActions"
+          @click="updateSortBy"
+        />
         <FtSelect
-          v-if="showSearchAndSort"
+          v-else-if="showSearchAndSort"
           class="controlSelect"
           :value="sortBy"
           :select-names="sortByNames"
@@ -252,7 +263,9 @@ import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlT
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useListPagination } from '../../composables/useListPagination'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { ctrlFHandler, getIconForSortPreference, showToast, throttle } from '../../helpers/utils'
 import {
   followChannelByUrl,
@@ -424,6 +437,9 @@ const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
 function updateSortBy(value) {
   store.dispatch('updateSubscribedChannelsSortBy', value)
 }
+
+const phoneControls = usePhoneLayout('(max-width: 680px)')
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
 

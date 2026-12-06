@@ -842,6 +842,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     return {
       dataScope: separateProfilesSupported ? dataScope : null,
       removedProfileIds: removedProfileIds().filter(id => id !== dataScope),
+      // Settings that name playlists name the main profile's. The baselines
+      // stay while playlists don't sync, and still translate the IDs.
+      playlistIdSnapshot: dataScope === null ? next.playlists ?? {} : null,
     }
   }
 
