@@ -9,6 +9,7 @@
     :data-android-back-nested="!isInDesktopView && showBackButton ? '' : null"
     tabindex="-1"
     @keydown.esc.capture="handleSettingsEscape"
+    @auxclick="handleSettingsAuxClick"
   >
     <header
       class="settingsWindowHeader"
@@ -2089,6 +2090,23 @@ function handleSettingsEscape(event) {
   event.preventDefault()
   event.stopPropagation()
   if (!isInDesktopView.value && showBackButton.value) goBack()
+  else closeSettings()
+}
+
+/**
+ * The mouse's side buttons act on the window under the pointer, not on the tab
+ * behind it: Back steps back like the header's Back button, or closes the
+ * window where it has none. Sheets inside it are left to App, which closes
+ * them as Escape does.
+ * @param {MouseEvent} event
+ */
+function handleSettingsAuxClick(event) {
+  if (!USING_ELECTRON || (event.button !== 3 && event.button !== 4)) return
+  if (event.target.closest('dialog[open]')) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (event.button !== 3) return
+  if (showBackButton.value) goBack()
   else closeSettings()
 }
 

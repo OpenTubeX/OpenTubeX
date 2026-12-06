@@ -55,6 +55,28 @@ async function pressSettingsShortcut(app) {
   })
 }
 
+/**
+ * Presses a mouse side button over the center of the locator, as Chromium
+ * reports it for real mice.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} locator
+ * @param {'back' | 'forward'} button
+ */
+async function pressMouseSideButton(page, locator, button) {
+  const box = await locator.boundingBox()
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const session = await page.context().newCDPSession(page)
+  try {
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point })
+    await session.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed', ...point, button, buttons: button === 'back' ? 8 : 16, clickCount: 1
+    })
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button, buttons: 0, clickCount: 1 })
+  } finally {
+    await session.detach()
+  }
+}
+
 test.describe('settings', () => {
   test('opens from the application menu without remounting the current feed', async ({ app, page }) => {
     await goTo(page, 'subscriptions')
@@ -870,5 +892,34 @@ test.describe('settings', () => {
     await expect(playerSectionLink).toHaveClass(/active/)
 
     await expect.poll(() => settingsContent.evaluate(element => element.scrollTop)).toBe(scrollPosition)
+  })
+
+  test('steps back in Settings and modal layers with the mouse instead of moving the tab behind them', async ({ page }) => {
+    await goTo(page, 'history')
+    await goTo(page, 'subscriptions')
+    // The buttons still move the tab from its page.
+    await pressMouseSideButton(page, page.getByRole('main'), 'back')
+    await expect(page).toHaveURL(/#\/history/)
+
+    await page.keyboard.press('Control+k')
+    const commandPalette = page.locator('.commandPaletteBackdrop')
+    await expect(commandPalette).toBeVisible()
+    await pressMouseSideButton(page, commandPalette, 'forward')
+    await pressMouseSideButton(page, commandPalette, 'back')
+    await expect(commandPalette).toBeHidden()
+
+    await goTo(page, 'settings')
+    const settingsWindow = page.locator('.settingsWindow')
+    const shortcutsButton = page.getByRole('button', { name: 'Show Keyboard Shortcuts' })
+    await shortcutsButton.click()
+    await expect(page.locator('.shortcutColumns')).toBeVisible()
+    await pressMouseSideButton(page, settingsWindow, 'forward')
+    await pressMouseSideButton(page, settingsWindow, 'back')
+    await expect(page.locator('.shortcutColumns')).toBeHidden()
+    await expect(shortcutsButton).toBeVisible()
+
+    await pressMouseSideButton(page, settingsWindow, 'back')
+    await expect(settingsWindow).toBeHidden()
+    await expect(page).toHaveURL(/#\/history/)
   })
 })
