@@ -1541,7 +1541,7 @@ Settings:
     Clear Search History and Cache: Suchverlauf und Cache löschen
     Search history and cache have been cleared: Suchverlauf und Cache wurden gelöscht
     Watched Progress Saving Mode:
-      Tooltip: Automatisch = Beim Verlassen des Videos, nachdem das Video beendet wurde und wenn ein Fehler auftritt (z. B. bei einer Ratenbegrenzung oder wenn die Sitzung abgelaufen ist) speichern. Halbautomatisch = Wie automatisch, jedoch nur beim Verlassen des Videos, außerdem kann der Fortschritt manuell über einen Button namens „Videofortschritt speichern“, der sich unter dem Videoplayer befindet, gespeichert werden.
+      Tooltip: Automatisch = Alle 2 Sekunden, während ein Video läuft, bei jedem Verlassen der Videoseite, wenn das Video pausiert oder beendet wird und wenn ein Fehler auftritt (z. B. bei einer Ratenbegrenzung oder wenn die Sitzung abgelaufen ist) speichern. Halbautomatisch = Wie Automatisch, jedoch nicht alle 2 Sekunden und nicht beim Verlassen der Videoseite; außerdem kann der Fortschritt manuell über einen Button namens „Videofortschritt speichern“, der sich unter dem Videoplayer befindet, gespeichert werden.
       Modes:
         Semi-auto: Halbautomatisch
         Auto: Automatisch

@@ -1,6 +1,9 @@
 import { toRaw } from 'vue'
 import { isHistoryEntryWatched } from '../../history'
 
+/** How often the Auto watched progress saving mode saves the position while a video plays */
+export const WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS = 2000
+
 export {
   canMarkHistoryEntryAsWatched,
   compareHistoryRecordsNewestFirst,

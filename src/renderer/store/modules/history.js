@@ -278,6 +278,11 @@ const actions = {
     }
   },
 
+  // The saves every few seconds during playback, which sync less often
+  updatePlaybackWatchProgress(context, payload) {
+    return actions.updateWatchProgress(context, payload)
+  },
+
   async updateLastViewedPlaylist({ commit }, { videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId }) {
     try {
       await DBHistoryHandlers.updateLastViewedPlaylist(videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId)

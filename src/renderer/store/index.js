@@ -41,6 +41,8 @@ function syncOnLocalChanges(store) {
     return [key, JSON.stringify(sharedSettingValue(store.state.settings, key))]
   }))
 
+  // Saves during playback change the history, but sync on their own schedule.
+  const revisionReason = reason => reason === 'playbackHistory' ? 'history' : reason
   const incrementRevision = reason => {
     revisions.set(reason, (revisions.get(reason) ?? 0) + 1)
   }
@@ -73,7 +75,7 @@ function syncOnLocalChanges(store) {
       const reason = isSettingSyncable(setting)
         ? 'settings'
         : SYNC_ACTION_REASONS.get(action.type)
-      if (reason) actionRevisions.set(action, revisions.get(reason) ?? 0)
+      if (reason) actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
     },
     after: action => {
       if (remoteActions.has(action)) return
@@ -82,7 +84,7 @@ function syncOnLocalChanges(store) {
         : ''
       const syncableSetting = isSettingSyncable(setting)
       const reason = syncableSetting ? 'settings' : SYNC_ACTION_REASONS.get(action.type)
-      if (reason && (revisions.get(reason) ?? 0) !== actionRevisions.get(action)) {
+      if (reason && (revisions.get(revisionReason(reason)) ?? 0) !== actionRevisions.get(action)) {
         const syncEnabled = isSettingSyncEnabled(store.state.settings, setting)
         if (!syncableSetting || syncEnabled) {
           store.dispatch('scheduleSyncServer', reason)

@@ -63,7 +63,13 @@ import { createShortsFeedNavigation } from './shortsFeedNavigation'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched, withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import {
+  HISTORY_MIN_PLAYBACK_SECONDS,
+  WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+  withoutWatchedDiscoveryVideos,
+} from '../../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-preferences-sync'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail } from '../../helpers/notificationHistory'
@@ -702,6 +708,7 @@ export default defineComponent({
       recommendationWatchSession: null,
       recommendationLoadRetryAt: 0,
       historyLastTouchedAt: 0,
+      watchProgressAutoSavedAt: 0,
       // Natural playback of the loaded video, until it joins the history
       historyPlaybackSeconds: 0,
       // The viewer played the video for a few seconds or chose a position
@@ -5460,6 +5467,7 @@ export default defineComponent({
       this.watchTimeTracker.track()
       this.markAsWatchedIfFinished(currentSeconds)
       this.keepHistoryEntryAlive(currentSeconds)
+      this.saveWatchProgressWhilePlaying()
       this.syncCurrentChapterIndex(currentSeconds)
     },
 
@@ -5711,6 +5719,25 @@ export default defineComponent({
         : (this.historyEntry?.watchProgress ?? 0)
 
       this.addToHistory(watchProgress)
+    },
+
+    // Auto mode also keeps the position when the app closes without a pause or page exit
+    saveWatchProgressWhilePlaying() {
+      const now = Date.now()
+      if (
+        !this.rememberHistory ||
+        !this.autosaveWatchedProgress ||
+        !this.playbackHistoryStarted ||
+        // Until the first write reaches the cache, a save would write a whole record
+        !this.historyEntryExists ||
+        this.isPlaybackPaused() ||
+        now - this.watchProgressAutoSavedAt < WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS
+      ) {
+        return
+      }
+
+      this.watchProgressAutoSavedAt = now
+      this._saveWatchProgress(true)
     },
 
     markAsWatchedIfFinished(currentSeconds, isFinished = false) {
@@ -6057,7 +6084,10 @@ export default defineComponent({
       return this.isCurrentlyPresented() || this.$refs.player?.presentedOutsideTab === true
     },
 
-    _saveWatchProgress() {
+    /**
+     * @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often
+     */
+    _saveWatchProgress(whilePlaying = false) {
       if (!this.canSaveWatchProgress) { return }
       // A background tab force-pauses its brief autoplay attempt, which would
       // otherwise save a spurious ~1 second resume point. Only persist progress
@@ -6080,7 +6110,9 @@ export default defineComponent({
         videoId: this.videoId,
         watchProgress: currentTime
       }
-      this.latestHistoryWrite = this.updateWatchProgress(payload)
+      this.latestHistoryWrite = whilePlaying
+        ? this.updatePlaybackWatchProgress(payload)
+        : this.updateWatchProgress(payload)
     },
 
     fetchVideoDislikes: function () {
@@ -8559,6 +8591,7 @@ export default defineComponent({
     ...mapActions([
       'updateHistory',
       'updateWatchProgress',
+      'updatePlaybackWatchProgress',
       'updateLastViewedPlaylist',
       'updatePlaylistLastPlayedAt',
       'updateSubscriptionDetails',

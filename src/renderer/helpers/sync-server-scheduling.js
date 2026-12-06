@@ -63,6 +63,7 @@ export const SYNC_ACTION_REASONS = new Map([
   ['updateProfile', 'profilesOrSubscriptions'],
   ['updateProfileDetails', 'profiles'],
   ['updateWatchProgress', 'history'],
+  ['updatePlaybackWatchProgress', 'playbackHistory'],
   ['recordWatchTime', 'watchStats'],
   ['adjustHistoricalWatchTime', 'watchStats'],
   ['clearWatchStats', 'watchStats'],
@@ -121,6 +122,7 @@ export function isSyncReasonEnabled(settings, reason) {
     case 'playlists':
       return settings.syncServerSyncPlaylists
     case 'history':
+    case 'playbackHistory':
       return settings.syncServerSyncHistory
     case 'watchStats':
       return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncWatchStats
