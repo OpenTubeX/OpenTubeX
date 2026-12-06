@@ -166,6 +166,7 @@ function fixture(existing = true) {
     $refs: { player },
     isLoading: false,
     videoId: 'D8P-16SMdlg',
+    watchedMarkPendingVideoIds: new Set(),
     historyEntryExists: existing,
     historyEntry: existing ? history : undefined,
     videoTitle: 'Long video',
@@ -230,6 +231,16 @@ test('a seek before the first load creates a complete new history entry', () => 
   assert.equal(f.history.lengthSeconds, 52991)
   assert.equal(f.history.authorId, 'channel')
   assert.ok(f.history.timeWatched > 0)
+})
+
+test('a save before the first history write lands keeps a watched mark that is still saving', () => {
+  const f = fixture(false)
+  f.view.watchedMarkPendingVideoIds.add(f.view.videoId)
+  f.element.currentTime = 50000
+  f.element.dispatchEvent(new Event('seeking'))
+  f.save()
+  assert.equal(f.history.watchProgress, 50000)
+  assert.equal(f.history.isWatched, true)
 })
 
 test('late /next metadata replaces the /player metadata once the pending history write lands', async () => {

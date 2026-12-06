@@ -6160,7 +6160,8 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        this.addToHistory(currentTime)
+        // Like the watched mark still on its way, which this record must not undo
+        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
         return
       }
       const payload = {

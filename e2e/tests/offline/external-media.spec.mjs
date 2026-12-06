@@ -609,10 +609,19 @@ test('external media keeps a watched mark that is still saving when the length c
     const entry = window.$store.getters.getHistoryCacheById[videoId]
     window.$store.commit('upsertToHistoryCache', { ...entry, lengthSeconds: 1 })
   }, new URL(mediaUrl).href)
-  await video.evaluate(element => { element.currentTime = 5; element.dispatchEvent(new Event('pause')) })
+  // Paused, so that no save during playback follows the mark
+  await video.evaluate(element => element.pause())
+  // The seek also saves once it completes, which must happen while the mark is pending.
+  await video.evaluate(element => new Promise(resolve => {
+    element.addEventListener('seeked', () => requestAnimationFrame(resolve), { once: true })
+    element.currentTime = 5
+  }))
+  await video.evaluate(element => element.dispatchEvent(new Event('pause')))
   await app.electronApp.evaluate(() => globalThis.releaseWatchedMark())
   await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
   expect((await storedEntry())?.isWatched).toBe(true)
+  // The position saved while the mark was pending follows it.
+  await expect.poll(async () => (await storedEntry())?.watchProgress).toBeCloseTo(5, 0)
   // Saves after the mark is stored keep it and save the position.
   await video.evaluate(element => { element.currentTime = 8; element.dispatchEvent(new Event('pause')) })
   await expect.poll(async () => (await storedEntry())?.watchProgress).toBeCloseTo(8, 0)
