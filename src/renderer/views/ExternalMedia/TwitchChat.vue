@@ -948,7 +948,8 @@ const threadView = computed(() => {
       name: answer.reply.name,
       text: answer.reply.text,
       color: '',
-      timestamp: 0,
+      // Twitch doesn't tell when it was sent.
+      timestamp: null,
       emotes: [],
       badges: []
     }
@@ -1051,7 +1052,15 @@ const suggestions = computed(() => {
   const startsWith = ({ login, name }) => login.startsWith(query) || name.toLowerCase().startsWith(query)
   return [...matches.filter(startsWith), ...matches.filter(chatter => !startsWith(chatter))].slice(0, MAX_SUGGESTIONS)
 })
-watch(suggestions, () => { activeSuggestion.value = 0 })
+let suggestionQuery
+// New chat messages reorder the suggestions without moving the selection off its
+// chatter, while typing starts again at the best match.
+watch(suggestions, (list, previous) => {
+  const query = mentionQuery.value?.query
+  const login = query === suggestionQuery ? previous?.[activeSuggestion.value]?.login : undefined
+  suggestionQuery = query
+  activeSuggestion.value = Math.max(list.findIndex(chatter => chatter.login === login), 0)
+})
 // The suggestions float over the chat instead of pushing it up.
 watch(suggestionList, list => {
   if (list?.popover && !list.matches(':popover-open')) list.showPopover()
@@ -1125,9 +1134,8 @@ function handleComposerKeydown(event) {
 }
 
 function formatMessageTime(message) {
-  return props.target.type === 'replay'
-    ? formatDurationAsTimestamp(message.offset)
-    : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
+  if (props.target.type === 'replay') return message.offset == null ? '' : formatDurationAsTimestamp(message.offset)
+  return message.timestamp == null ? '' : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
 }
 
 function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
@@ -1501,7 +1509,9 @@ function sendMessage(text, queued = false, reply = replyTarget.value) {
     return
   }
   // Like Twitch's own chat, a reply starts with a mention, for chats that don't show replies.
-  const message = reply && getReplyMentionLength(typed, reply) === 0 ? toChatMessage(`${getMentionHandle(reply)} ${typed}`) : typed
+  // A message that fills the limit leaves it out, which keeps all of the text.
+  const mentioned = reply && getReplyMentionLength(typed, reply) === 0 ? `${getMentionHandle(reply)} ${typed}` : typed
+  const message = mentioned.length <= MAX_MESSAGE_LENGTH ? mentioned : typed
   socket.send(`${reply ? `@reply-parent-msg-id=${reply.id} ` : ''}PRIVMSG #${props.target.id} :${message}\r\n`)
   pendingMessage = { text: message, reply }
   // Twitch dropped it, so a new connection starts over without it.

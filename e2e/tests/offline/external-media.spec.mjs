@@ -4288,12 +4288,18 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect(thread.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'Sure @Helper', 'In the thread'])
     expect(ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter In the thread`)
+    // A reply that fills the limit is sent whole, without the mention.
+    const longReply = 'x'.repeat(500)
+    await composer.fill(longReply)
+    await composer.press('Enter')
+    await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :${longReply}`)
+    await expect(thread.locator('.comment')).toHaveCount(5)
 
     // A wider chat wraps the replies into fewer lines, which shortens the thread's scroll range.
     socket.send(Array.from({ length: 20 }, (_, index) =>
       `@display-name=Helper;id=22222222-0000-4000-8000-0000000000${String(index).padStart(2, '0')};reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};tmi-sent-ts=${1700000010000 + index} :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :${'A long reply that wraps across several lines of the thread. '.repeat(3)}`
     ).join('\r\n') + '\r\n')
-    await expect(thread.locator('.comment')).toHaveCount(24)
+    await expect(thread.locator('.comment')).toHaveCount(25)
     const threadScroller = thread.locator('.liveChatComments')
     await expect.poll(() => threadScroller.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
     const narrowHeight = await threadScroller.locator('.liveChatCommentList').evaluate(element => element.offsetHeight)
@@ -4304,7 +4310,7 @@ test.describe('with a Twitch account', () => {
     await composer.press('Escape')
     await expect(thread).toHaveCount(0)
     await expect(replyBar).toHaveCount(0)
-    await expect(messages).toHaveCount(25)
+    await expect(messages).toHaveCount(26)
   })
 
   test.describe('and chat emotes', () => {

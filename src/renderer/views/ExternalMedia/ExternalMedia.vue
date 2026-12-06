@@ -1146,9 +1146,12 @@ watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented
   })
 }, { immediate: true })
 const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
-const concurrentViewCount = computed(() => metadata.value.concurrentViewCount ??
-  liveStreamInfo.value?.viewerCount ??
-  (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null))
+const concurrentViewCount = computed(() => {
+  if (store.getters.getHideVideoViews) return null
+  return metadata.value.concurrentViewCount ??
+    liveStreamInfo.value?.viewerCount ??
+    (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null)
+})
 const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
 const liveCategory = computed(() => {
   const name = liveStreamInfo.value?.category
