@@ -511,7 +511,7 @@ import {
   saveIndexedChannel,
   searchIndexedChannel,
 } from '../../helpers/channelIndex'
-import { channelIndexItemPublished, compareChannelIndexItems, UNLISTED_VIDEOS } from '../../../channelIndex'
+import { channelIndexItemPublished, compareChannelIndexSearchResults, UNLISTED_VIDEOS } from '../../../channelIndex'
 import { useChannelTabIndexing } from './useChannelTabIndexing'
 import { connectionEvents, getConnectionState, getWaitingOrigins } from '../../helpers/networkRecovery'
 
@@ -3585,7 +3585,7 @@ const combinedSearchResults = computed(() => {
       return { tab: null, rank: null, ...saved, published: channelIndexItemPublished(item) ?? saved?.published ?? null, item }
     }),
     ...saved,
-  ].sort(compareChannelIndexItems).map(doc => doc.item)
+  ].sort(compareChannelIndexSearchResults).map(doc => doc.item)
   return searchSortBy.value === 'oldest' ? sorted.reverse() : sorted
 })
 

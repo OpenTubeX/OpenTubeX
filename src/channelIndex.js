@@ -116,6 +116,19 @@ export function channelIndexItemPublished(item) {
   return typeof time === 'number' && Number.isFinite(time) && time > 0 ? time : null
 }
 
+/**
+ * Whether a video is live or upcoming, which must not be marked watched when
+ * opened externally. Local API lists name live videos `liveNow`.
+ * @param {Record<string, any>} item
+ */
+export function channelIndexLiveState(item) {
+  return {
+    isLive: item.isLive === true || item.liveNow === true,
+    isUpcoming: item.isUpcoming === true,
+    premiereTimestamp: item.premiereTimestamp ?? null,
+  }
+}
+
 // The smallest gap between ranks that new items get, far above what doubles resolve
 const MIN_RANK_GAP = 2 ** -20
 
@@ -252,18 +265,35 @@ export function latestChannelIndexUpload(docs, now) {
 }
 
 /**
- * Orders items newest first: by rank within a tab, by date otherwise.
- * @param {{ rank: number | null, published: number | null, tab?: string, channelId?: string }} first
- * @param {{ rank: number | null, published: number | null, tab?: string, channelId?: string }} second
+ * Orders the items of one tab newest first, by rank.
+ * @param {{ rank: number | null, published: number | null }} first
+ * @param {{ rank: number | null, published: number | null }} second
  */
 export function compareChannelIndexItems(first, second) {
-  if (first.rank !== null && second.rank !== null && first.tab === second.tab && first.channelId === second.channelId) {
-    return second.rank - first.rank
+  if (first.rank !== null && second.rank !== null) return second.rank - first.rank
+  return compareChannelIndexSearchResults(first, second)
+}
+
+/**
+ * Orders items of any tabs newest first, by date, then undated ones. Ranks
+ * only order items of the same tab and date, as mixing them with dates would
+ * not give one order.
+ * @param {{ rank: number | null, published: number | null, tab?: string | null, channelId?: string }} first
+ * @param {{ rank: number | null, published: number | null, tab?: string | null, channelId?: string }} second
+ */
+export function compareChannelIndexSearchResults(first, second) {
+  if (first.published !== second.published) {
+    if (first.published === null) return 1
+    if (second.published === null) return -1
+    return second.published - first.published
   }
-  if (first.published !== null && second.published !== null) return second.published - first.published
-  if (first.published !== null) return -1
-  if (second.published !== null) return 1
-  return (second.rank ?? -Infinity) - (first.rank ?? -Infinity)
+  const firstGroup = `${first.channelId ?? ''}:${first.tab ?? ''}`
+  const secondGroup = `${second.channelId ?? ''}:${second.tab ?? ''}`
+  if (firstGroup !== secondGroup) return firstGroup < secondGroup ? -1 : 1
+  if (first.rank === second.rank) return 0
+  if (first.rank === null) return 1
+  if (second.rank === null) return -1
+  return second.rank - first.rank
 }
 
 /**

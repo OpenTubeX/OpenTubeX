@@ -8,6 +8,7 @@ import {
   channelIndexPlaylistSummary,
   channelIndexSearchTerms,
   compareChannelIndexItems,
+  compareChannelIndexSearchResults,
   countChannelIndexPlaylist,
   findUnlistedVideos,
   hasCompleteChannelIndexVideos,
@@ -52,9 +53,11 @@ export async function saveIndexedTab(channelId, tab, items, { order, complete, f
   const newestFirst = order === 'oldest' ? items.toReversed() : items
   const anchor = order === 'newest' ? 'top' : order === 'oldest' && fromStart ? 'bottom' : null
   try {
+    let latestUploadChanged = false
     for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, `${Date.now()}-${Math.random().toString(36).slice(2)}`)) {
-      await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write })
+      if (await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write }) === true) latestUploadChanged = true
     }
+    if (latestUploadChanged) announceLastUploadChange(channelId)
     return true
   } catch (error) {
     logFailure(error)
@@ -201,7 +204,7 @@ export function searchIndexedChannel(indexed, query, locale, tabs) {
     seen.add(video.videoId)
     results.push({ tab: UNLISTED_VIDEOS, itemId: video.videoId, title: video.title ?? '', published: channelIndexItemPublished(video), rank: null, item: video })
   }
-  return results.toSorted(compareChannelIndexItems)
+  return results.toSorted(compareChannelIndexSearchResults)
 }
 
 /**
@@ -254,10 +257,10 @@ export function clearChannelIndex() {
 const INDEXED_CHANNELS = 'opentubex-channel-index'
 
 /**
- * Tells the windows that the background indexer saved a channel.
+ * Tells the windows that a save changed when a channel last uploaded.
  * @param {string} channelId
  */
-export function announceIndexedChannel(channelId) {
+function announceLastUploadChange(channelId) {
   if (typeof BroadcastChannel === 'undefined') return
   const channel = new BroadcastChannel(INDEXED_CHANNELS)
   channel.postMessage(channelId)
@@ -265,11 +268,11 @@ export function announceIndexedChannel(channelId) {
 }
 
 /**
- * Calls `handler` with each channel the background indexer saves, in any window.
+ * Calls `handler` with each channel whose last upload a save changes, in any window.
  * @param {(channelId: string) => void} handler
  * @returns {() => void} stops it
  */
-export function onIndexedChannel(handler) {
+export function onLastUploadChange(handler) {
   if (typeof BroadcastChannel === 'undefined') return () => {}
   const channel = new BroadcastChannel(INDEXED_CHANNELS)
   channel.onmessage = event => handler(event.data)

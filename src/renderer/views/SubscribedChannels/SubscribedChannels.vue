@@ -134,7 +134,7 @@
         :description="selectedPlatform !== 'youtube' ? emptyDescription : ''"
       />
       <FtStatusMessage
-        v-else-if="inactiveFor > 0 && channelList.length === 0"
+        v-else-if="inactiveFor > 0 && activityFilteredChannels.length === 0"
         class="emptyState"
         tone="neutral"
         :icon="['fas', 'clock']"
@@ -304,7 +304,7 @@ import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { ctrlFHandler, getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
-import { onIndexedChannel } from '../../helpers/channelIndex'
+import { onLastUploadChange } from '../../helpers/channelIndex'
 import {
   followChannelByUrl,
   getFollowedChannels,
@@ -520,20 +520,20 @@ const showLastUploads = computed(() => inactiveFor.value > 0 ||
 
 const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
 
-// Counts the channels the background indexer saved while the page is open
-const indexedChannelCount = ref(0)
-const stopIndexedChannels = onIndexedChannel((channelId) => {
-  if (lastUploadChannelIds.value.includes(channelId)) indexedChannelCount.value++
+// Counts the channel index saves, in any window, that changed a listed channel's last upload
+const savedLastUploadChanges = ref(0)
+const stopLastUploadChanges = onLastUploadChange((channelId) => {
+  if (lastUploadChannelIds.value.includes(channelId)) savedLastUploadChanges.value++
 })
-onBeforeUnmount(stopIndexedChannels)
+onBeforeUnmount(stopLastUploadChanges)
 
-/** Changes when the loaded feeds, a refresh of them, or the indexer may change a last upload */
+/** Changes when the loaded feeds, a refresh of them, or the channel index may change a last upload */
 function lastUploadSources() {
   const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
   return [
     store.getters.getSubscriptionCacheReady,
     platformFeed.value,
-    indexedChannelCount.value,
+    savedLastUploadChanges.value,
     ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
   ]
 }
@@ -650,11 +650,16 @@ const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')
 const queryIsAddress = computed(() => /^https?:\/\//i.test(query.value.trim()))
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
-const channelList = computed(() => {
+const activityFilteredChannels = computed(() => {
   const now = Date.now()
-  const entries = inactiveFor.value > 0
+  return inactiveFor.value > 0
     ? activeChannelEntries.value.filter(entry => isInactive(lastUploads.value.get(entry.key), inactiveFor.value, now))
     : activeChannelEntries.value
+})
+
+/** @type {import('vue').ComputedRef<ChannelEntry[]>} */
+const channelList = computed(() => {
+  const entries = activityFilteredChannels.value
   if (query.value === '' || (canFollowByAddress.value && queryIsAddress.value)) {
     return entries
   }

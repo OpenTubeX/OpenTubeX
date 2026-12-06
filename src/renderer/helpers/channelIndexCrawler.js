@@ -3,7 +3,6 @@ import { watch } from 'vue'
 import { usesInvidiousApi } from '../../apiBackends'
 import { channelIndexItemId } from '../../channelIndex'
 import {
-  announceIndexedChannel,
   getIndexedChannels,
   loadIndexedChannel,
   saveIndexedChannel,
@@ -331,7 +330,6 @@ export function startChannelIndexCrawler(store) {
           failed = true
         }
         await setIndexedChannelCrawled(channelId, failed)
-        announceIndexedChannel(channelId)
         await pause(CHANNEL_PAUSE_MS, signal)
       }
     })

@@ -55,6 +55,15 @@ test('pages placed again and again above the same saved item keep their order', 
   assert.deepEqual(await tabOrder(Index), [...ids, 'oldest'])
 })
 
+test('search results of several tabs have one order, whatever order they come in', () => {
+  const undated = { tab: 'videos', rank: 2, published: null, itemId: 'undated' }
+  const ranked = { tab: 'videos', rank: 1, published: 30, itemId: 'ranked' }
+  const live = { tab: 'live', rank: 5, published: 20, itemId: 'live' }
+  for (const input of [[undated, ranked, live], [live, undated, ranked], [ranked, live, undated]]) {
+    assert.deepEqual(input.toSorted(channelIndex.compareChannelIndexSearchResults).map(doc => doc.itemId), ['ranked', 'live', 'undated'])
+  }
+})
+
 test('searches need every word and quoted phrase', () => {
   const normalize = text => text.toLowerCase()
   const terms = channelIndexSearchTerms('Film "director\'s cut"', normalize)
@@ -124,13 +133,20 @@ test('a save in three parts whose first part expired removes nothing', async t =
   Index.batches.clear()
   for (const part of parts.slice(1)) await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...part })
   assert.deepEqual(await tabOrder(Index), ids)
+
+  // Clearing the storage during a save leaves the rest of it incomplete
+  const cleared = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), 'top', true, 'cleared')
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[0] })
+  await Index.deleteAll()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[1] })
+  assert.equal((await Index.getChannel('UCchannel')).channel?.complete?.videos ?? null, null)
 })
 
 test('the videos of a channel include those only its playlists list, and partial playlists keep complete ones', async t => {
   const Index = createIndex(t)
   await Index.saveChannel({ channelId: 'UCchannel', name: 'Channel', tabs: ['videos', 'playlists'] })
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: false })
-  const playlistVideos = [video('listed'), video('unlisted'), { ...video('other'), authorId: 'UCother' }]
+  const playlistVideos = [video('listed'), video('unlisted', null, { liveNow: true }), { ...video('other'), authorId: 'UCother' }]
   await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: playlistVideos, complete: true, listedCount: 3 })
   // Until the videos tab is complete, a video only the playlist lists may just not be saved yet
   assert.deepEqual(Array.from(await Index.findVideos(['UCchannel']), found => found.videoId), ['listed'])
@@ -142,6 +158,8 @@ test('the videos of a channel include those only its playlists list, and partial
   assert.deepEqual({ ...counts, savedAt: 0 }, { playlistId: 'PLplaylist', complete: true, savedAt: 0, listedCount: 3, total: 3, membersOnly: 0 })
   const videos = await Index.findVideos(['UCchannel'])
   assert.deepEqual(Array.from(videos, found => `${found.videoId}:${found.unlisted === true}`), ['listed:false', 'unlisted:true'])
+  // Opened externally, a live video must not be marked watched
+  assert.equal(videos[1].isLive, true)
   assert.equal((await Index.getChannel('UCchannel')).playlists[0].videos[0].title, 'Renamed')
 
   // Videos the playlist lists more than once stay
@@ -151,10 +169,10 @@ test('the videos of a channel include those only its playlists list, and partial
   assert.equal(repeats.total, 4)
   assert.equal(repeats.complete, true)
 
-  // A first page with a new video keeps it and the saved rest, until the whole playlist loads again
-  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [video('added'), video('listed')], complete: false })
+  // A first page with new videos keeps them and the saved rest, until the whole playlist loads again
+  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [video('added'), video('new'), video('listed')], complete: false })
   const { playlists } = await Index.getChannel('UCchannel')
-  assert.deepEqual(Array.from(playlists.find(playlist => playlist.playlistId === 'PLplaylist').videos, saved => saved.videoId), ['added', 'listed', 'unlisted', 'other'])
+  assert.deepEqual(Array.from(playlists.find(playlist => playlist.playlistId === 'PLplaylist').videos, saved => saved.videoId), ['added', 'new', 'listed', 'unlisted', 'other'])
   assert.equal(playlists.find(playlist => playlist.playlistId === 'PLplaylist').complete, false)
 })
 
@@ -162,7 +180,10 @@ test('a premiere or stream takes its release date once it is out', async t => {
   const Index = createIndex(t)
   const now = Date.now()
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('old', now - 5000), video('premiere', now + 60_000, { isUpcoming: true })], anchor: 'top', complete: false })
-  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false })
+  const released = { channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false }
+  // Saves report a changed last upload, which lists of channels show
+  assert.equal(await Index.saveTab(released), true)
+  assert.equal(await Index.saveTab(released), false)
   const { channel, items } = await Index.getChannel('UCchannel')
   assert.equal(items.find(doc => doc.itemId === 'premiere').published, now - 1000)
   // Other dates stay as first saved, since relative ones move with each save

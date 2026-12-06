@@ -721,8 +721,9 @@ export class SqliteDatastore {
    * writes hundreds of channels; one commit costs one disk sync instead of
    * one per channel.
    * @param {object[]} docs documents with their `_id`
+   * @param {unknown[]} [removedIds] documents removed in the same transaction
    */
-  replaceManyAsync(docs) {
+  replaceManyAsync(docs, removedIds = []) {
     return this._exclusive(async () => {
       const statements = []
       for (const doc of docs) {
@@ -730,6 +731,7 @@ export class SqliteDatastore {
         model.checkObject(doc)
         statements.push(...await this._writeStatements(keyOf(doc._id), doc, true))
       }
+      for (const id of removedIds) statements.push([SQL.remove, [keyOf(id)]], [SQL.removeChildren, [keyOf(id)]])
       await this._execute(statements, true)
       return docs.length
     })
