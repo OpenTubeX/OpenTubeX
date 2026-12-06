@@ -62,8 +62,9 @@ async function requestWithRetry(options, signal, readOnly) {
       return await waitForRequest(CapacitorHttp.request(options), signal)
     } catch (error) {
       if (signal?.aborted) throw error
-      // Android's HttpURLConnection does not retry a request whose kept-alive
-      // connection was already closed. Open a new one at once, like browsers.
+      // The native clients don't retry a request whose kept-alive connection
+      // was already closed, as a POST may have reached the server. Read-only
+      // requests open a new one at once, like browsers.
       if (readOnly && !brokenConnectionRetried && BROKEN_CONNECTION_ERROR.test(error?.message)) {
         brokenConnectionRetried = true
         continue
@@ -103,10 +104,12 @@ async function getRequestBody(input, init) {
  * inactivity on Android, defaulting to 30 seconds so stalled requests release
  * the subscription queue. signal also cancels the native request.
  * @param {RequestInfo | URL} input
- * @param {RequestInit & { nativeTimeoutMs?: number, allowHttp?: boolean, responseType?: 'arraybuffer' }} [init]
+ * @param {RequestInit & { nativeTimeoutMs?: number, allowHttp?: boolean, responseType?: 'arraybuffer', skipNetworkRecovery?: boolean }} [init]
+ *   skipNetworkRecovery keeps an optional request from waiting in, or holding up, network recovery
  * @returns {Promise<Response>}
  */
 export async function capacitorHttpFetch(input, init = undefined) {
+  if (init?.skipNetworkRecovery) return await nativeHttpFetch(input, init)
   // Native HTTP keeps no response cache, so every response comes from the network.
   return await withNetworkRecovery(input, init, signal => nativeHttpFetch(input, { ...init, signal }), { uncached: true })
 }

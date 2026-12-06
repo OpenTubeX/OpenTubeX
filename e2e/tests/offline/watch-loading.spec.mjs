@@ -624,6 +624,12 @@ test.describe('local player request concurrency', () => {
     const watch = await watchViewHandle(page)
     // The WEB legacy formats come with the late metadata
     await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+    // That metadata waits until playback starts, and the demo streams are short,
+    // so the refusal must not come when they have already played to their end
+    await video.evaluate(element => {
+      element.currentTime = 0
+      return element.play()
+    })
     // A single refusal, such as around a network or VPN change
     await watch.evaluate(view => view.handlePlayerError({
       code: 1001,
@@ -709,7 +715,8 @@ test.describe('local player request concurrency', () => {
     })
     try {
       const video = await openMockedVideo(page)
-      expect(watchPagePending).toBe(true)
+      // The watch page waits until playback has started, so it can't slow that down
+      await expect.poll(() => watchPagePending).toBe(true)
       const watch = await watchViewHandle(page)
       expect(await watch.evaluate(vm => [vm.watchNextPending, vm.channelId])).toEqual([true, ''])
       await expect.poll(() => video.evaluate(element => element.currentTime > 0)).toBe(true)

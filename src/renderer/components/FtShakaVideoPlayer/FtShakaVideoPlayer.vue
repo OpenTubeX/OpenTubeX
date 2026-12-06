@@ -2299,6 +2299,7 @@ import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
+import { createCachedMediaTransport } from '../../helpers/player/mediaPrefixCache'
 import { registerIOSMedia } from '../../helpers/ytDlp'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
@@ -11071,7 +11072,13 @@ function registerLegacyQualitySelection() {
 
     mediaElement.autoplay = autoplay
   }
+}
 
+/**
+ * Registers the legacy quality controls, which the player removes from the
+ * global factories again once its custom controls are cleaned up.
+ */
+function registerLegacyQualityControls() {
   /**
    * @implements {shaka.extern.IUIElement.Factory}
    */
@@ -12978,6 +12985,8 @@ function refreshChapterMarkers() {
  */
 function addMarkers(markers) {
   const seekBarContainer = container.value.querySelector('.shaka-seek-bar-container')
+  // addUICustomizations draws them once the controls exist
+  if (!(seekBarContainer instanceof HTMLElement)) return
 
   if (seekBarContainer.firstElementChild?.classList.contains('markerContainer')) {
     /** @type {HTMLDivElement} */
@@ -13371,6 +13380,7 @@ let disableTwitchTsVideoGap = null
 // Released once the first media loads, or when the player unmounts before that.
 // Legacy formats load after performFirstLoad returns, so wait for `loaded`.
 let releasePlaybackStartup = () => {}
+let abortDeferredUiWait = null
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
@@ -13401,8 +13411,6 @@ onMounted(async () => {
   playerAudioOutput.setGain('boost', volumeBoost.value)
   playerAudioOutput.setMono(monoAudio.value)
   playerAudioOutput.setGain('loudness', loudnessGain.value)
-
-  await initializeActiveTab()
 
   if (props.twitchSubOnlyVod || props.twitchLiveRecording) {
     disableTwitchTsVideoGap = enableTwitchTsVideoGap(props.twitchLiveRecording?.manifestSrc ?? props.manifestSrc)
@@ -13545,6 +13553,141 @@ onMounted(async () => {
   // Runs after the other filters so it sees the final segment data, including redirects
   player.getNetworkingEngine().registerResponseFilter(webmProjectionResponseFilter)
 
+  applyInitialVolume(videoElement)
+
+  player.addEventListener('loading', () => {
+    activeAudioId.value = null
+    chapterThumbnailLoadGeneration++
+    chapterThumbnailsWanted = showChaptersOverlay.value || props.sidebarChaptersOpen
+    silenceSkipping.reset()
+    hasLoaded.value = false
+    hasPlaybackPosition.value = false
+    lastMediaPosition = 0
+    rewindOnResumePausedAt = null
+    videoLayoutReady.value = false
+    annotationVideoAspectRatio.value = null
+    if (props.shortsPlayer) {
+      shortsPaused.value = false
+      shortsCaptionsAvailable.value = false
+      shortsCaptionsEnabled.value = false
+    }
+    chapterThumbnails.value = []
+  })
+
+  player.addEventListener('loaded', handleLoaded)
+  // Dubbed and Stable Volume tracks, and ABR switches between audio formats, can change the loudness
+  player.addEventListener('loaded', updateActiveAudioId)
+  player.addEventListener('variantchanged', updateActiveAudioId)
+  player.addEventListener('adaptation', updateActiveAudioId)
+  player.addEventListener('loaded', () => releasePlaybackStartup())
+  player.addEventListener('variantchanged', () => {
+    if (props.format === 'legacy' || player.getConfiguration().abr.enabled) {
+      return
+    }
+
+    const quality = getActiveVariantQuality()
+
+    if (quality !== null) {
+      emit('video-quality-updated', quality)
+    }
+  })
+
+  // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
+  // cursor is in the video player area when the video first loads
+  container.value.classList.add('no-cursor')
+
+  // Kick off adaptive media loading (DASH/SABR/HLS/audio) BEFORE constructing
+  // the 40+ custom Shaka UI controls, locale setup, and layout reads so
+  // MediaSource open, decodingInfo, segment appending, and first-frame decode
+  // run without main-thread UI contention. Wait for the first painted frame
+  // (or loadeddata for audio/paused, or immediate user interaction, with a
+  // bounded cap) so configureUI never stalls between addSourceBuffer and
+  // appendBuffer#1.
+  const startMediaBeforeUi = props.format === 'dash' || props.format === 'audio'
+  // A failed first load can switch to the legacy formats while the controls are built
+  registerLegacyQualitySelection()
+  const firstLoadPromise = startMediaBeforeUi ? performFirstLoad() : null
+  // Segments that start at 0s must be known before the first frame plays.
+  // Their markers are drawn once the UI exists.
+  if (useSponsorBlock.value) {
+    setupSponsorBlock()
+    if (sponsorBlockInfoOpen.value) {
+      refreshSponsorBlockContributionStats()
+    }
+  }
+  if (firstLoadPromise) {
+    await new Promise(resolve => {
+      let settled = false
+      let capTimer = null
+      let postLoadTimer = null
+      let rvfcId = null
+      const host = container.value
+
+      const finish = () => {
+        if (settled) return
+        settled = true
+        abortDeferredUiWait = null
+        clearTimeout(capTimer)
+        clearTimeout(postLoadTimer)
+        if (rvfcId !== null && typeof videoElement.cancelVideoFrameCallback === 'function') {
+          try { videoElement.cancelVideoFrameCallback(rvfcId) } catch {}
+          rvfcId = null
+        }
+        videoElement.removeEventListener('loadeddata', onLoadedData)
+        videoElement.removeEventListener('playing', finish)
+        videoElement.removeEventListener('error', finish)
+        host?.removeEventListener('pointerdown', finish, true)
+        host?.removeEventListener('keydown', finish, true)
+        resolve()
+      }
+
+      const onLoadedData = () => {
+        if (props.format === 'audio' || videoElement.paused || document.visibilityState !== 'visible') {
+          finish()
+        }
+      }
+
+      abortDeferredUiWait = finish
+      videoElement.addEventListener('loadeddata', onLoadedData, { once: true })
+      videoElement.addEventListener('playing', finish, { once: true })
+      videoElement.addEventListener('error', finish, { once: true })
+      host?.addEventListener('pointerdown', finish, { once: true, capture: true })
+      host?.addEventListener('keydown', finish, { once: true, capture: true })
+
+      if (props.format !== 'audio' && typeof videoElement.requestVideoFrameCallback === 'function') {
+        rvfcId = videoElement.requestVideoFrameCallback(() => {
+          rvfcId = null
+          finish()
+        })
+      }
+
+      // Hard ceiling even on slow/stalled streams so controls always appear promptly
+      capTimer = setTimeout(finish, 450)
+      firstLoadPromise.then(() => {
+        if (settled) return
+        if (!ui || !player) {
+          finish()
+          return
+        }
+        if (videoElement.readyState >= 2 && (props.format === 'audio' || videoElement.paused || document.visibilityState !== 'visible')) {
+          finish()
+          return
+        }
+        const remainingCap = document.visibilityState === 'visible' && !videoElement.paused ? 220 : 120
+        postLoadTimer = setTimeout(finish, remainingCap)
+      }, finish)
+    })
+    // Teardown ends the wait before it releases the player
+    if (!ui || !player || playerDestruction !== null) {
+      return
+    }
+  }
+
+  await initializeActiveTab()
+  if (!ui || !player || playerDestruction !== null) {
+    return
+  }
+
   await setLocale(locale.value)
 
   if (isMusicVideoDetected.value) {
@@ -13553,7 +13696,7 @@ onMounted(async () => {
 
   // check if the component is already getting destroyed
   // which is possible because this function runs asynchronously
-  if (!ui || !player) {
+  if (!ui || !player || playerDestruction !== null) {
     return
   }
 
@@ -13599,7 +13742,7 @@ onMounted(async () => {
     emit('chapters-overlay-change', true)
   }
 
-  registerLegacyQualitySelection()
+  registerLegacyQualityControls()
   registerContextMenuButtons()
   registerStatsButton()
   registerSponsorBlockSubmissionButtons()
@@ -13634,8 +13777,6 @@ onMounted(async () => {
     }
   })
   configureUI(true)
-
-  applyInitialVolume(videoElement)
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
   document.addEventListener('keydown', keyboardShortcutHandler)
@@ -13681,55 +13822,7 @@ onMounted(async () => {
   window.addEventListener('blur', handleTemporaryPlaybackRateFocusLoss)
   window.addEventListener('blur', handleSeekBarWindowBlur)
 
-  player.addEventListener('loading', () => {
-    activeAudioId.value = null
-    chapterThumbnailLoadGeneration++
-    chapterThumbnailsWanted = showChaptersOverlay.value || props.sidebarChaptersOpen
-    silenceSkipping.reset()
-    hasLoaded.value = false
-    hasPlaybackPosition.value = false
-    lastMediaPosition = 0
-    rewindOnResumePausedAt = null
-    videoLayoutReady.value = false
-    annotationVideoAspectRatio.value = null
-    if (props.shortsPlayer) {
-      shortsPaused.value = false
-      shortsCaptionsAvailable.value = false
-      shortsCaptionsEnabled.value = false
-    }
-    chapterThumbnails.value = []
-  })
-
-  player.addEventListener('loaded', handleLoaded)
-  // Dubbed and Stable Volume tracks, and ABR switches between audio formats, can change the loudness
-  player.addEventListener('loaded', updateActiveAudioId)
-  player.addEventListener('variantchanged', updateActiveAudioId)
-  player.addEventListener('adaptation', updateActiveAudioId)
-  player.addEventListener('loaded', () => releasePlaybackStartup())
-  player.addEventListener('variantchanged', () => {
-    if (props.format === 'legacy' || player.getConfiguration().abr.enabled) {
-      return
-    }
-
-    const quality = getActiveVariantQuality()
-
-    if (quality !== null) {
-      emit('video-quality-updated', quality)
-    }
-  })
-
-  if (useSponsorBlock.value) {
-    setupSponsorBlock()
-    if (sponsorBlockInfoOpen.value) {
-      refreshSponsorBlockContributionStats()
-    }
-  }
-
-  // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
-  // cursor is in the video player area when the video first loads
-  container.value.classList.add('no-cursor')
-
-  await performFirstLoad()
+  await (firstLoadPromise ?? performFirstLoad())
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
 
   player?.addEventListener('ratechange', () => {
@@ -14931,14 +15024,15 @@ let playerDestruction = null
  *   dockedPanels: import('./opentubex/dockedPanels').DockedPanel[]
  * }>}
  */
-function destroyPlayer() {
+function destroyPlayer(options = {}) {
   // Watch cleanup and unmount can overlap. Share the teardown and its saved
   // UI state so no caller touches Shaka's proxy after its sender is released.
-  playerDestruction ??= destroyPlayerRuntime()
+  playerDestruction ??= destroyPlayerRuntime(options)
   return playerDestruction
 }
 
-async function destroyPlayerRuntime() {
+async function destroyPlayerRuntime({ preservePoster = true } = {}) {
+  if (typeof abortDeferredUiWait === 'function') abortDeferredUiWait()
   foregroundLoadAbortController?.abort()
   clearSabrBackoffTimer()
   repeatStatsTracker?.destroy()
@@ -14971,14 +15065,18 @@ async function destroyPlayerRuntime() {
   hasPlaybackPosition.value = false
 
   // Shaka clears the video's intrinsic dimensions before this component
-  // unmounts. Keep its ratio and restore the poster so recovery doesn't
-  // briefly collapse the player to the empty video's 150px default height.
+  // unmounts. Keep its ratio so the player doesn't briefly collapse to the
+  // empty video's 150px default height.
   if (video.value?.videoWidth > 0 && video.value.videoHeight > 0) {
     video.value.style.aspectRatio = `${video.value.videoWidth} / ${video.value.videoHeight}`
   }
-  showPoster.value = true
   const remotePlayback = video.value?.remote
-  await nextTick()
+  // Recovery shows the poster again. A player that makes way for another
+  // video unmounts right after, so it skips that render.
+  if (preservePoster) {
+    showPoster.value = true
+    await nextTick()
+  }
 
   let uiState = {
     startNextVideoInFullscreen: false,
@@ -15018,8 +15116,9 @@ async function destroyPlayerRuntime() {
   }
 
   // Concurrent Shaka UI updates can lose availability-watch IDs. Cancel
-  // every watch on this retired video so RemotePlayback releases its DOM.
-  await remotePlayback?.cancelWatchAvailability().catch(() => {})
+  // every watch on this retired video so RemotePlayback releases its DOM
+  // without holding up the next video's mount.
+  remotePlayback?.cancelWatchAvailability().catch(() => {})
 
   // shaka-player doesn't clear these itself, which prevents shaka.ui.Overlay from being garbage collected
   // Should really be fixed in shaka-player but it's easier just to do it ourselves
@@ -15205,10 +15304,13 @@ const defaultShakaElementFactories = new Map([
 // per-origin queue would hold manifests and segments behind unrelated failed
 // requests. Shaka retries, times out and resumes after reconnecting itself.
 const fetchPlugin = (...args) => withoutNetworkRecovery(() => shaka.net.HttpFetchPlugin.parse(...args))
+const baseHttpsPlugin = process.env.IS_IOS
+  ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin)
+  : fetchPlugin
 const { PluginPriority } = shaka.net.NetworkingEngine
 shaka.net.NetworkingEngine.registerScheme('http', fetchPlugin, PluginPriority.APPLICATION, true)
 shaka.net.NetworkingEngine.registerScheme('https',
-  process.env.IS_IOS ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin) : fetchPlugin,
+  createCachedMediaTransport(shaka, baseHttpsPlugin),
   PluginPriority.APPLICATION, true)
 if (process.env.IS_IOS) {
   shaka.net.NetworkingEngine.registerScheme('capacitor', fetchPlugin, PluginPriority.APPLICATION, true)

@@ -861,7 +861,8 @@ import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
 import { tabPreviewFilter } from './tabs/tabPreviewFilter'
-import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
+import { preloadResolvedRoute, preloadUtilityRoutes, preloadWatchRoute, SettingsWindow } from './router/index'
+import { prewarmCommonDecodingInfo } from './helpers/player/decodingInfoCache'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
@@ -1603,6 +1604,13 @@ function scheduleIdleStartupWork() {
   const run = () => {
     idleStartupWorkId = null
     preloadUtilityRoutes()
+    preloadWatchRoute()
+    prewarmCommonDecodingInfo()
+    const shakaLocale = new Map(process.env.SHAKA_LOCALE_MAPPINGS).get(locale.value) ?? 'en'
+    if (!process.env.SHAKA_LOCALES_PREBUNDLED?.includes(shakaLocale) &&
+      !Object.hasOwn(store.state.player.cachedPlayerLocales, shakaLocale)) {
+      store.dispatch('cachePlayerLocale', shakaLocale).catch(() => {})
+    }
     if (process.env.SUPPORTS_LOCAL_API) {
       stopPlayerScriptRefresh ??= startPlayerScriptRefresh({
         shouldRefresh: () => store.getters.getBackendPreference === 'local' && getConnectionState() !== 'offline' &&
@@ -2088,7 +2096,14 @@ onMounted(async () => {
   document.addEventListener('auxclick', handleAuxClick)
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
-    preload: path => preloadResolvedRoute(router.resolve(path))
+    preload: path => {
+      preloadResolvedRoute(router.resolve(path))
+      if (process.env.SUPPORTS_LOCAL_API && path.startsWith('/watch/')) {
+        import('./helpers/api/local')
+          .then(({ warmLocalVisitorData }) => warmLocalVisitorData())
+          .catch(() => {})
+      }
+    }
   })
   if (process.env.SUPPORTS_LOCAL_API) {
     removeVideoPrefetchIntent = installVideoPrefetchIntent({

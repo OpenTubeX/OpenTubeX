@@ -25,6 +25,7 @@ test('the web build requests YouTube without cookies or a script User-Agent', as
     Headers,
     Request,
     process: { env: { SUPPORTS_LOCAL_API: true } },
+    warmLocalVisitorData: () => {},
     fetch: async (input, init) => {
       requests.push({ input, init })
       return new Response('{}')
