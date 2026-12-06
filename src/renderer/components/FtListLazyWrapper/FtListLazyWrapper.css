@@ -3,6 +3,17 @@
   min-block-size: 264px;
 }
 
+/* A list row is at least as tall as its 16:9 thumbnail, as _ft-list-item.scss
+   sizes it, and the item's block padding. A taller minimum would leave empty
+   space below rows with small thumbnails, such as on phones. */
 .list {
-  min-block-size: 131px;
+  --list-thumbnail-width: min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-max-size, 25vi));
+
+  min-block-size: calc(var(--list-thumbnail-width) * 9 / 16 + 12px * var(--ui-density));
+}
+
+@media only screen and (width <= 680px) {
+  .list {
+    --list-thumbnail-width: min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-mobile-max-size, 30vi));
+  }
 }

@@ -17,14 +17,27 @@
             {{ $t("User Playlists.Your Playlists") }}
           </h2>
           <div class="headingActions">
-            <FtButton
-              v-if="repairPlaylists.length > 0 || playlistRepairState.running"
-              ref="repairAction"
-              :label="t('User Playlists.Repair Playlists')"
-              :icon="['fas', 'wrench']"
-              :disabled="metadataRepairBusy"
-              @click="showRepairPrompt = true"
-            />
+            <!-- Phones keep every action beside the heading as an icon button -->
+            <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
+              <FtIconButton
+                v-if="phoneControls"
+                ref="repairAction"
+                :title="t('User Playlists.Repair Playlists')"
+                :icon="['fas', 'wrench']"
+                :disabled="metadataRepairBusy"
+                theme="secondary"
+                class="headingIconButton"
+                @click="showRepairPrompt = true"
+              />
+              <FtButton
+                v-else
+                ref="repairAction"
+                :label="t('User Playlists.Repair Playlists')"
+                :icon="['fas', 'wrench']"
+                :disabled="metadataRepairBusy"
+                @click="showRepairPrompt = true"
+              />
+            </template>
             <!-- While a refresh runs, the same button cancels it -->
             <FtIconButton
               v-if="hasPlaylistBookmarks"
@@ -51,15 +64,31 @@
             ref="searchBar"
             class="playlistSearch"
             input-type="search"
+            :variant="phoneControls ? 'rounded' : 'outlined'"
             :label="$t('User Playlists.Search bar placeholder')"
             :icon="['fas', 'magnifying-glass']"
-            :placeholder="$t('Form Inputs.Search Text Hint')"
+            :placeholder="phoneControls ? $t('User Playlists.Search bar placeholder') : $t('Form Inputs.Search Text Hint')"
             :value="query"
             :show-action-button="false"
             :maxlength="255"
             @input="handleQueryChange"
           />
-          <div class="optionsRow">
+          <!-- On phones, sorting is a menu beside the search, so the playlists start right below it -->
+          <FtIconButton
+            v-if="phoneControls"
+            class="sortButton"
+            :title="$t('Global.Sort By')"
+            :icon="sortByIcon"
+            theme="secondary"
+            :dropdown-options="sortByOptions"
+            :mobile-actions="sortByMobileActions"
+            @click="updateUserPlaylistsSortBy"
+          />
+          <!-- The switch only changes search results, so phones show it while searching -->
+          <div
+            v-if="!phoneControls || query !== ''"
+            class="optionsRow"
+          >
             <FtToggleSwitch
               class="matchingVideosToggle"
               :label="$t('User Playlists.Playlists with Matching Videos')"
@@ -68,6 +97,7 @@
               @change="doSearchPlaylistsWithMatchingVideos = !doSearchPlaylistsWithMatchingVideos"
             />
             <FtSelect
+              v-if="!phoneControls"
               class="sortSelect"
               :value="sortBy"
               :select-names="sortByNames"
@@ -160,7 +190,6 @@
         :is-video-dragging="draggedPlaylistId != null"
         :disable-move-transition="draggedPlaylistId != null"
         :thumbnail-rows="getPlaylistGridRows"
-        :list-row-height="getPlaylistListRowHeight"
         @pointerdown.capture="startPlaylistDrag"
         @move-video-up="id => movePlaylist(id, index => index - 1)"
         @move-video-down="id => movePlaylist(id, index => index + 1)"
@@ -288,7 +317,7 @@ import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
-import { getThumbnailListWidth } from '../../constants/thumbnailSize'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
@@ -318,15 +347,6 @@ function getPlaylistGridRows({ contentWidth, viewportWidth, densityScale }) {
     thumbnailInset: 2 * 6 * densityScale,
     textHeight: 6 + 12 * densityScale + 18 * store.getters.getFontSize / 100
   }
-}
-
-/**
- * Playlist rows have no row shell minimum either, only their thumbnail's height
- * and _ft-list-item.scss's block padding (UserPlaylists.css).
- * @param {{ viewportWidth: number, densityScale: number, thumbnailSize: number }} layout
- */
-function getPlaylistListRowHeight({ viewportWidth, densityScale, thumbnailSize }) {
-  return getThumbnailListWidth(thumbnailSize, viewportWidth) * 9 / 16 + 2 * 6 * densityScale
 }
 
 const SORT_BY_VALUES = Object.values(SORT_BY_OPTIONS)
@@ -363,6 +383,24 @@ const sortByNames = computed(() => {
 const sortBy = computed(() => store.getters.getUserPlaylistsSortBy)
 
 const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
+
+// Matches the phone breakpoint of _ft-list-item.scss and UserPlaylists.css.
+const phoneControls = usePhoneLayout('(max-width: 680px)')
+
+const sortByOptions = computed(() => SORT_BY_VALUES.map((value, index) => ({
+  label: sortByNames.value[index],
+  value,
+  active: value === sortBy.value
+})))
+
+const sortByMobileActions = computed(() => sortByOptions.value.map(({ label, value, active }) => ({
+  label,
+  icon: active ? ['fas', 'check'] : undefined,
+  type: 'radio',
+  checked: active,
+  enabled: true,
+  run: () => updateUserPlaylistsSortBy(value)
+})))
 
 const cachedCollator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
@@ -507,7 +545,12 @@ function beginPlaylistRepair() {
 function closePlaylistRepairStatus() {
   if (playlistRepairState.running) return
   playlistRepairState.started = false
-  nextTick(() => (repairAction.value?.$el ?? playlistHeading.value)?.focus({ preventScroll: true }))
+  nextTick(() => {
+    // The icon button on phones wraps its button element.
+    const action = repairAction.value?.$el
+    const target = (action?.matches('button') ? action : action?.querySelector('button')) ?? playlistHeading.value
+    target?.focus({ preventScroll: true })
+  })
 }
 
 watch(() => playlistRepairState.running, running => {

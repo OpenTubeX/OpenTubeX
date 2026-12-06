@@ -58,6 +58,7 @@ function overview(store) {
     getIconForSortPreference() {},
     useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
     useFeedRefreshShortcut() {},
+    usePhoneLayout: () => ref(false),
     useTabLifecycle() {},
     playlistBookmarkRefreshState: { running: false },
     playlistKey,

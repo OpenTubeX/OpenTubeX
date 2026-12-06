@@ -88,7 +88,10 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
       await page.evaluate(value => window.$store.dispatch('updateListType', value), listType)
       await expect(page.locator('.ft-list-item').first()).toHaveClass(new RegExp(listType))
       if (listType === 'list') {
-        await expect(page.locator('.autoGrid > .list').first()).toHaveCSS('min-block-size', '131px')
+        // The row's shell leaves no empty space below the short phone row.
+        expect(await page.locator('.autoGrid > .list').first().evaluate(shell =>
+          shell.getBoundingClientRect().height - shell.querySelector('.ft-list-item').getBoundingClientRect().height
+        )).toBeLessThanOrEqual(0.5)
       }
       const titleBounds = await title.boundingBox()
       const channelBounds = await channel.boundingBox()
