@@ -73,19 +73,97 @@ function linkBody(issue, state) {
   return `${marker('link', issue.number)}\n<!-- ${prefix}:state:${state} -->\nThis report is tracked on [GitHub](${issue.html_url}). Comments, comment edits, and status changes are mirrored both ways. Edit this GitLab report to update its GitHub title and description. Triage is managed on GitHub.`
 }
 
-// Every form's required section headings, which the GitLab templates render as `### Label`.
-const templateHeadings = issueForms().map(form => form.body
-  .filter(field => field.validations?.required || field.attributes.options?.some(option => option.required))
-  .map(field => field.attributes.label.trim().toLowerCase()))
+const parse = body => fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] })
+
+function text(node) {
+  const parts = []
+  visit(node, ['text', 'inlineCode'], child => { parts.push(child.value) })
+  return parts.join('').replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+// The GitLab templates render each form field as a `### Label` section.
+const fieldLabel = field => field.attributes.label.trim().toLowerCase()
+const forms = issueForms().map(form => ({
+  ...form,
+  required: form.body
+    .filter(field => field.validations?.required || field.attributes.options?.some(option => option.required))
+    .map(fieldLabel),
+}))
+
+// The form whose required sections all appear in a GitLab report.
+function reportForm(tree) {
+  const headings = new Set()
+  visit(tree, 'heading', node => { headings.add(text(node)) })
+  return forms.find(form => form.required.every(heading => headings.has(heading)))
+}
 
 export function usesTemplate(description) {
-  const headings = new Set()
-  visit(fromMarkdown(description ?? '', { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }), 'heading', node => {
-    const text = []
-    visit(node, ['text', 'inlineCode'], child => { text.push(child.value) })
-    headings.add(text.join('').trim().toLowerCase())
-  })
-  return templateHeadings.some(required => required.every(heading => headings.has(heading)))
+  return Boolean(reportForm(parse(description ?? '')))
+}
+
+// The type labels GitHub reports get during triage, which skips the sync's issues.
+const formLabels = { Bug: 'bug', Feature: 'enhancement' }
+
+/**
+ * Renders a report filled in from a GitLab template the way GitHub renders a submitted
+ * issue form: fields in form order, without help comments, dropdowns as a comma-separated
+ * list of the checked options, and empty fields as "_No response_". The issue labeler
+ * and type detection then treat it like a GitHub report.
+ */
+export function formatReport(description) {
+  description ??= ''
+  const tree = parse(description)
+  const form = reportForm(tree)
+  if (!form) return description
+  const fields = form.body.filter(field => field.type !== 'markdown')
+  const intro = new Set(form.body.filter(field => field.type === 'markdown')
+    .flatMap(field => parse(field.attributes.value).children.map(text)))
+  const preamble = []
+  const sections = new Map()
+  let current = preamble
+  for (const node of tree.children) {
+    const field = node.type === 'heading' && fields.find(field => fieldLabel(field) === text(node) && !sections.has(field))
+    if (field) sections.set(field, current = [])
+    else current.push(node)
+  }
+  const source = node => node.type === 'html'
+    ? node.value.replace(/<!--[\s\S]*?-->/g, '').trim()
+    : description.slice(node.position.start.offset, node.position.end.offset)
+  const join = nodes => nodes.map(source).filter(Boolean).join('\n\n')
+  const optionText = node => text(node).replace(/ \(required\)$/, '')
+  const render = (field, nodes = []) => {
+    const { type, attributes } = field
+    if (type !== 'checkboxes' && type !== 'dropdown') return join(nodes) || '_No response_'
+    const options = attributes.options.map(option => type === 'checkboxes' ? option.label : option)
+    const optionTexts = options.map(option => optionText(parse(option)))
+    const checked = new Set()
+    // Text the form has no place for, such as added items, stays below the options.
+    const other = []
+    for (const node of nodes) {
+      if (node.type !== 'list' || !node.children.some(item => typeof item.checked === 'boolean')) {
+        other.push(node)
+        continue
+      }
+      for (const item of node.children) {
+        const index = optionTexts.indexOf(optionText(item))
+        if (index === -1) other.push(item)
+        else if (item.checked) checked.add(index)
+      }
+    }
+    const value = type === 'checkboxes'
+      ? options.map((option, index) => `- [${checked.has(index) ? 'x' : ' '}] ${option}`).join('\n')
+      : options.filter((_, index) => checked.has(index)).join(', ')
+    return [value, join(other)].filter(Boolean).join('\n\n') || '_No response_'
+  }
+  return [
+    join(preamble.filter(node => !intro.has(text(node)))),
+    ...fields.map(field => `### ${field.attributes.label}\n\n${render(field, sections.get(field))}`),
+  ].filter(Boolean).join('\n\n')
+}
+
+export function reportLabels(description) {
+  const label = formLabels[reportForm(parse(description ?? ''))?.type]
+  return label ? [label] : []
 }
 
 function rejectionBody(source) {
@@ -186,7 +264,7 @@ function githubBody(header, body) {
 
 function issueBody(issue, references, mirrored) {
   const header = `${marker('issue', issue.iid)}\nReported by ${content(issue.author.username)} on [GitLab](${issue.web_url}).`
-  return githubBody(header, references(content(issue.description, true, mirrored), 'gitlab'))
+  return githubBody(header, references(content(formatReport(issue.description), true, mirrored), 'gitlab'))
 }
 
 function commentBody(comment, side, issue, references, mirrored) {
@@ -440,7 +518,11 @@ export async function sync(client) {
       }
       await media.add([source.description, ...notes.filter(note => gitlabNote(note, bot)).map(note => note.body)])
       if (!target) {
-        target = await client.gh(ghBase, 'POST', { title: source.title, body: issueBody(source, references.rewrite, media.url) })
+        target = await client.gh(ghBase, 'POST', {
+          title: source.title,
+          body: issueBody(source, references.rewrite, media.url),
+          labels: reportLabels(source.description),
+        })
         targets.push(target)
       }
       references.pair(source, target)

@@ -241,6 +241,22 @@ test('rewrites GitLab uploads and escapes only GitHub-to-GitLab quick actions', 
   assert.equal(content('~~~~\n/close\n~~~\n/close\n~~~~'), '~~~~\n/close\n~~~\n/close\n~~~~')
 })
 
+test('copies filled-in GitLab templates in the layout and with the labels of GitHub form reports', async () => {
+  const { state, client } = fixture()
+  state.sources[0].description = template
+    .replace('- [ ] This issue contains only one feature request.', '- [x] This issue contains only one feature request.')
+    .replace(/(### Problem Description\n<!--[\s\S]*?-->)/, '$1\nThe feed is too long.')
+    .replace('- [ ] new feature', '- [x] new feature')
+    .replace('- [ ] visual improvement', '- [X] visual improvement\n- [x] something else')
+  await sync(client)
+  const [issue] = state.targets
+  assert.deepEqual(issue.labels, ['enhancement'])
+  assert.ok(!issue.body.includes('<!--\n') && !issue.body.includes('README'))
+  // The issue labeler reads the checked options from this line, like on GitHub reports.
+  assert.match(issue.body, /### Issue Labels\n\nnew feature, visual improvement\n\n- \[x\] something else\n\n### OpenTubeX Version\n\n_No response_\n/)
+  assert.match(issue.body, /### Guidelines\n\n- \[ \] I have \[searched[^\n]*\n- \[ \] [^\n]*\n- \[x\] This issue contains only one feature request\.\n\n### Problem Description\n\nThe feed is too long\.\n\n### Proposed Solution\n\n_No response_/)
+})
+
 test('the privileged workflow job runs only on the canonical default branch', async () => {
   const { readFileSync } = await import('node:fs')
   const { runInNewContext } = await import('node:vm')
