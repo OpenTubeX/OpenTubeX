@@ -188,7 +188,7 @@
                     variant="outlined"
                     size="extra-small"
                     :disabled="markingSeenTab !== null || currentTabRefreshing"
-                    @click="markAllAsSeen(currentTab)"
+                    @click="markAllAsSeen(currentTab, undefined, true)"
                   >
                     <FtIcon
                       :icon="['fas', 'check-double']"
@@ -1255,8 +1255,10 @@ const markingSeenTab = ref(null)
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
  * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} [newFeedTab=currentNewFeedTab.value]
+ * @param {boolean} [shownOnly=false] Whether to mark only what the RSS or Platforms tab shows with its filters,
+ * like its header's button does, instead of all its new items, like its context menu does
  */
-async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
+async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnly = false) {
   if (markingSeenTab.value !== null) {
     return
   }
@@ -1297,18 +1299,18 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
       })
     ]))
 
-    // The RSS tab marks what it shows, with its filter
+    // The RSS tab's button marks what it shows, with its filter
     const rssItems = !marksRssFeeds
       ? []
-      : tab === 'feeds' && currentTab.value === 'feeds' && feedsPanel.value
+      : shownOnly && tab === 'feeds' && currentTab.value === 'feeds' && feedsPanel.value
         ? feedsPanel.value.shownNewItems
         : rssFeedItems.value.filter(item => item.isNew === true)
-    // The Platforms tab marks what it shows, with its filter and tab
+    // The Platforms tab's button marks what it shows, with its filter and tab
     // The cache keeps the items of platforms the user stopped using, which stay new until they show again
     const followedKeys = new Set(followedChannels.value.map(getPlatformChannelKey))
     const platformItems = !marksPlatforms
       ? []
-      : tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
+      : shownOnly && tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
         ? platformsPanel.value.shownNewItems
         : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => (
             item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))

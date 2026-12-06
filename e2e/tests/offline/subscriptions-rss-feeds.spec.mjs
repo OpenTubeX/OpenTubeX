@@ -1448,9 +1448,18 @@ test.describe('with new items', () => {
       await goTo(page, 'subscriptions')
       await page.locator('[data-rss-feeds-tab]').click()
       await expect(titles).toHaveText(['New Atom video', 'Atom video'])
+
+      // The tab's context menu marks the new items of every feed
+      const rssTab = page.locator('[data-rss-feeds-tab]')
+      await expect(rssTab).toHaveAttribute('data-has-new-content', 'true')
+      await rssTab.click({ button: 'right' })
+      await page.getByRole('menu', { name: 'Context menu' }).getByRole('menuitem', { name: 'Mark all as seen' }).click()
+      await expect(rssTab).toHaveAttribute('data-has-new-content', 'false')
+      await expect.poll(() => cachedNewTitles(page)).toEqual([])
       await filter.click()
       await page.getByRole('option', { name: 'All feeds' }).click()
-      await expect(newItems.locator('.h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
+      await expect(titles).toHaveText(['New Atom video', 'Brand new VOD', 'Second new VOD', 'Newest VOD', 'Atom video', 'Older VOD'])
+      await expect(newItems).toHaveCount(0)
 
       // Unfollowing the filtered feed shows the items of every feed again
       await filter.click()
