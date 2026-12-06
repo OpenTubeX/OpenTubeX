@@ -3052,7 +3052,9 @@ Downloads:
   Available Offline: Oflayn əlçatandır
   Remove File: Faylı sil
   Remove File Confirmation: Endirilmiş fayl silinsin?
-  Remove File Warning: Bu, "{title}" faylını cihazınızın zibil qutusuna köçürəcək.
+  Remove File Choice: '"{title}" faylını bərpa edə biləcəyiniz cihaz zibil qutusuna köçürün və ya həmişəlik silin.'
+  Move to Trash: Zibil qutusuna köçür
+  Delete Permanently: Həmişəlik sil
   File Not Found: Endirilmiş fayl tapılmadı.
   Files Missing: Endirilmiş fayl artıq fayl sistemində mövcud deyil. | Endirilmiş fayllar artıq fayl sistemində mövcud deyil.
   Files Available: '{total} endirilmiş fayldan {available} əlçatandır.'

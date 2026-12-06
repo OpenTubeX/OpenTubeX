@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: オフラインで利用可能
   Remove File: ファイルを削除
   Remove File Confirmation: ダウンロード済みファイルを削除しますか？
-  Remove File Warning: 「{title}」をデバイスのごみ箱へ移動します。
+  Remove File Choice: 「{title}」を復元可能なデバイスのごみ箱へ移動するか、完全に削除します。
+  Move to Trash: ごみ箱へ移動
+  Delete Permanently: 完全に削除
   File Not Found: ダウンロード済みファイルが見つかりませんでした。
   Files Missing: ダウンロード済みファイルはファイルシステム上にありません。
   Files Available: 'ダウンロード済みファイル{total}件中{available}件を利用できます。'

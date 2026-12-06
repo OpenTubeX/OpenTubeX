@@ -3436,7 +3436,9 @@ Downloads:
   Available Offline: Tilgjengeleg utan nettilgang
   Remove File: Fjern fila
   Remove File Confirmation: Vil du fjerne den nedlasta fila?
-  Remove File Warning: Dette flyttar "{title}" til papirkorga på eininga di.
+  Remove File Choice: Flytt "{title}" til papirkorga på eininga di, der du kan gjenopprette ho, eller slett ho for godt.
+  Move to Trash: Flytt til papirkorga
+  Delete Permanently: Slett for godt
   File Not Found: Fann ikkje den nedlasta fila.
   Files Missing: Den nedlasta fila er ikkje lenger tilgjengeleg i filsystemet. | Dei nedlasta filene er ikkje lenger tilgjengelege i filsystemet.
   Files Available: '{available} av {total} nedlasta filer er tilgjengelege.'

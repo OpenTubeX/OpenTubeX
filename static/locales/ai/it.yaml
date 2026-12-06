@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: Disponibile offline
   Remove File: Rimuovi file
   Remove File Confirmation: Rimuovere il file scaricato?
-  Remove File Warning: '"{title}" verrà spostato nel cestino del dispositivo.'
+  Remove File Choice: Sposta "{title}" nel cestino del dispositivo, da cui puoi ripristinarlo, oppure eliminalo definitivamente.
+  Move to Trash: Sposta nel cestino
+  Delete Permanently: Elimina definitivamente
   File Not Found: Impossibile trovare il file scaricato.
   Files Missing: Il file scaricato non è più disponibile nel file system. | I file scaricati non sono più disponibili nel file system. | I file scaricati non sono più disponibili nel file system.
   Files Available: '{available} di {total} file scaricati sono disponibili.'

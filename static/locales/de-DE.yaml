@@ -4323,7 +4323,9 @@ Downloads:
   Available Offline: Offline verfügbar
   Remove File: Datei entfernen
   Remove File Confirmation: Heruntergeladene Datei entfernen?
-  Remove File Warning: Dadurch wird „{title}“ in den Papierkorb deines Geräts verschoben.
+  Remove File Choice: Verschiebe „{title}“ in den Papierkorb deines Geräts, wo du es wiederherstellen kannst, oder lösche es endgültig.
+  Move to Trash: In den Papierkorb verschieben
+  Delete Permanently: Endgültig löschen
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Files Missing: >-

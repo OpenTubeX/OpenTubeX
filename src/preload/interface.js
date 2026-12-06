@@ -827,9 +827,10 @@ export default {
 
   /**
    * @param {number} id
+   * @param {boolean} [permanent] Deletes the files instead of moving them to the trash
    */
-  ytDlpRemoveDownload: (id) => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id)
+  ytDlpRemoveDownload: (id, permanent = false) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id, permanent)
   },
 
   ytDlpListDownloads: () => {

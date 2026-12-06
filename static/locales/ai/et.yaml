@@ -2974,7 +2974,9 @@ Downloads:
   Available Offline: Võrguühenduseta saadaval
   Remove File: Eemalda fail
   Remove File Confirmation: Kas eemaldada allalaaditud fail?
-  Remove File Warning: See teisaldab faili "{title}" sinu seadme prügikasti.
+  Remove File Choice: Teisalda "{title}" seadme prügikasti, kust saad selle taastada, või kustuta see jäädavalt.
+  Move to Trash: Teisalda prügikasti
+  Delete Permanently: Kustuta jäädavalt
   File Not Found: Allalaaditud faili ei leitud.
   Files Missing: Allalaaditud fail pole enam failisüsteemis saadaval. | Allalaaditud failid pole enam failisüsteemis saadaval.
   Files Available: '{total} allalaaditud failist on saadaval {available}.'

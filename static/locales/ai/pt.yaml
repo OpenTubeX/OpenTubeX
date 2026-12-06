@@ -3041,7 +3041,9 @@ Downloads:
   Available Offline: Disponível sem ligação à Internet
   Remove File: Remover ficheiro
   Remove File Confirmation: Remover o ficheiro descarregado?
-  Remove File Warning: Esta ação move "{title}" para o Lixo do dispositivo.
+  Remove File Choice: Mova "{title}" para o Lixo do dispositivo, onde o pode restaurar, ou elimine-o permanentemente.
+  Move to Trash: Mover para o Lixo
+  Delete Permanently: Eliminar permanentemente
   File Not Found: Não foi possível encontrar o ficheiro descarregado.
   Files Missing: O ficheiro descarregado já não está disponível no sistema de ficheiros. | Os ficheiros descarregados já não estão disponíveis no sistema de ficheiros. | Os ficheiros descarregados já não estão disponíveis no sistema de ficheiros.
   Files Available: 'Estão disponíveis {available} de {total} ficheiros descarregados.'

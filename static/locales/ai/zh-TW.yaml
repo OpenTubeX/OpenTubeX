@@ -3043,7 +3043,9 @@ Downloads:
   Available Offline: 可離線使用
   Remove File: 移除檔案
   Remove File Confirmation: 要移除已下載的檔案嗎？
-  Remove File Warning: 這會將「{title}」移至裝置的垃圾桶。
+  Remove File Choice: 將「{title}」移至裝置的垃圾桶（可從中還原），或將其永久刪除。
+  Move to Trash: 移至垃圾桶
+  Delete Permanently: 永久刪除
   File Not Found: 找不到已下載的檔案。
   Files Missing: 檔案系統中已無法使用已下載的檔案。
   Files Available: '{total} 個已下載檔案中有 {available} 個可用。'

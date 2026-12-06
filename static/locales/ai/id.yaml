@@ -3067,7 +3067,9 @@ Downloads:
   Available Offline: Tersedia luring
   Remove File: Hapus Berkas
   Remove File Confirmation: Hapus berkas yang diunduh?
-  Remove File Warning: Tindakan ini akan memindahkan "{title}" ke tempat sampah perangkat.
+  Remove File Choice: Pindahkan "{title}" ke tempat sampah perangkat agar dapat dipulihkan, atau hapus secara permanen.
+  Move to Trash: Pindahkan ke Tempat Sampah
+  Delete Permanently: Hapus Permanen
   File Not Found: Berkas yang diunduh tidak dapat ditemukan.
   Files Missing: Berkas yang diunduh tidak lagi tersedia di sistem berkas.
   Files Available: '{available} dari {total} berkas unduhan tersedia.'

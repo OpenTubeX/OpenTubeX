@@ -6,7 +6,7 @@ import {
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readdir, readFile, rm, stat, statfs, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
@@ -1706,12 +1706,14 @@ export async function handleYtDlpOpenDownload(event, id) {
 }
 
 /**
- * Moves a completed download to the operating system trash.
+ * Moves a completed download to the operating system trash, or deletes it
+ * permanently.
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {number} id
+ * @param {boolean} [permanent]
  */
-export async function handleYtDlpRemoveDownload(event, id) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id)) {
+export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
+  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id) || typeof permanent !== 'boolean') {
     return false
   }
 
@@ -1727,9 +1729,10 @@ export async function handleYtDlpRemoveDownload(event, id) {
   for (const destination of destinations) {
     if (!existsSync(destination)) continue
     try {
-      await moveToTrash(destination)
+      // Destinations are files, so a corrupted record cannot delete a folder
+      await (permanent ? unlink(destination) : moveToTrash(destination))
     } catch (error) {
-      console.warn('Could not move download to trash', destination, error)
+      console.warn(permanent ? 'Could not delete download' : 'Could not move download to trash', destination, error)
     }
   }
   // Keep the record while any of its files remain

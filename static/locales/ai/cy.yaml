@@ -3080,7 +3080,9 @@ Downloads:
   Available Offline: Ar gael all-lein
   Remove File: Tynnu'r ffeil
   Remove File Confirmation: Tynnu'r ffeil a lawrlwythwyd?
-  Remove File Warning: Bydd hyn yn symud "{title}" i fin sbwriel eich dyfais.
+  Remove File Choice: Symudwch "{title}" i fin sbwriel eich dyfais, lle gallwch ei adfer, neu ei ddileu yn barhaol.
+  Move to Trash: Symud i’r Bin
+  Delete Permanently: Dileu’n Barhaol
   File Not Found: Nid oedd modd canfod y ffeil a lawrlwythwyd.
   Files Missing: Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeil a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach.
   Files Available: 'Mae {available} o {total} o ffeiliau a lawrlwythwyd ar gael.'

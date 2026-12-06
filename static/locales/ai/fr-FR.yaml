@@ -3011,7 +3011,9 @@ Downloads:
   Available Offline: Disponible hors ligne
   Remove File: Supprimer le fichier
   Remove File Confirmation: Supprimer le fichier téléchargé ?
-  Remove File Warning: Cette action déplacera « {title} » dans la corbeille de votre appareil.
+  Remove File Choice: Déplacez « {title} » dans la corbeille de votre appareil, d’où vous pourrez le restaurer, ou supprimez-le définitivement.
+  Move to Trash: Déplacer dans la corbeille
+  Delete Permanently: Supprimer définitivement
   File Not Found: Le fichier téléchargé est introuvable.
   Files Missing: Le fichier téléchargé n’est plus disponible dans le système de fichiers. | Les fichiers téléchargés ne sont plus disponibles dans le système de fichiers. | Les fichiers téléchargés ne sont plus disponibles dans le système de fichiers.
   Files Available: '{available} fichiers téléchargés sur {total} sont disponibles.'

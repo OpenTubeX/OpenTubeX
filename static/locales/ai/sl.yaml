@@ -3640,7 +3640,9 @@ Downloads:
   Available Offline: Na voljo brez povezave
   Remove File: Odstrani datoteko
   Remove File Confirmation: Želite odstraniti preneseno datoteko?
-  Remove File Warning: S tem boste datoteko »{title}« premaknili v smeti naprave.
+  Remove File Choice: Premaknite »{title}« v smeti naprave, od koder ga lahko obnovite, ali pa ga trajno izbrišite.
+  Move to Trash: Premakni v smeti
+  Delete Permanently: Trajno izbriši
   File Not Found: Prenesene datoteke ni bilo mogoče najti.
   Files Missing: Prenesena datoteka ni več na voljo v datotečnem sistemu. | Preneseni datoteki nista več na voljo v datotečnem sistemu. | Prenesene datoteke niso več na voljo v datotečnem sistemu. | Prenesene datoteke niso več na voljo v datotečnem sistemu.
   Files Available: 'Na voljo je {available} od {total} prenesenih datotek.'

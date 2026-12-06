@@ -3112,7 +3112,9 @@ Downloads:
   Available Offline: Offline beschikbaar
   Remove File: Bestand verwijderen
   Remove File Confirmation: Gedownload bestand verwijderen?
-  Remove File Warning: Hiermee wordt "{title}" naar de prullenbak van je apparaat verplaatst.
+  Remove File Choice: Verplaats "{title}" naar de prullenbak van je apparaat, waar je het kunt herstellen, of verwijder het definitief.
+  Move to Trash: Naar prullenbak verplaatsen
+  Delete Permanently: Definitief verwijderen
   File Not Found: Het gedownloade bestand is niet gevonden.
   Files Missing: Het gedownloade bestand is niet meer beschikbaar in het bestandssysteem. | De gedownloade bestanden zijn niet meer beschikbaar in het bestandssysteem.
   Files Available: '{available} van {total} gedownloade bestanden zijn beschikbaar.'

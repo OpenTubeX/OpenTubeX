@@ -3041,7 +3041,9 @@ Downloads:
   Available Offline: Tillgänglig offline
   Remove File: Ta bort fil
   Remove File Confirmation: Ta bort den nedladdade filen?
-  Remove File Warning: Detta flyttar "{title}" till enhetens papperskorg.
+  Remove File Choice: Flytta "{title}" till enhetens papperskorg, där du kan återställa den, eller ta bort den permanent.
+  Move to Trash: Flytta till papperskorgen
+  Delete Permanently: Ta bort permanent
   File Not Found: Den nedladdade filen kunde inte hittas.
   Files Missing: Den nedladdade filen finns inte längre i filsystemet. | De nedladdade filerna finns inte längre i filsystemet.
   Files Available: '{available} av {total} nedladdade filer är tillgängliga.'

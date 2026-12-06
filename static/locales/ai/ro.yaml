@@ -3099,7 +3099,9 @@ Downloads:
   Available Offline: Disponibil offline
   Remove File: Elimină fișierul
   Remove File Confirmation: Eliminați fișierul descărcat?
-  Remove File Warning: Această acțiune va muta „{title}” în coșul de gunoi al dispozitivului.
+  Remove File Choice: Mutați „{title}” în coșul de gunoi al dispozitivului, de unde îl puteți restaura, sau ștergeți-l definitiv.
+  Move to Trash: Mută în coșul de gunoi
+  Delete Permanently: Șterge definitiv
   File Not Found: Fișierul descărcat nu a putut fi găsit.
   Files Missing: Fișierul descărcat nu mai este disponibil în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere.
   Files Available: '{available} din {total} fișiere descărcate sunt disponibile.'

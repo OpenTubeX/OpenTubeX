@@ -79,8 +79,8 @@
                 :variant="optionVariants[index]"
                 :text-color="optionButtonTextColor(index)"
                 :background-color="optionButtonBackgroundColor(index)"
-                :theme="index === 0 && isFirstOptionDestructive ? 'destructive' : ''"
-                :icon="optionIcons[index] ?? (index === 0 && isFirstOptionDestructive ? ['fas', 'trash'] : null)"
+                :theme="isOptionDestructive(index) ? 'destructive' : ''"
+                :icon="optionIcons[index] ?? (isOptionDestructive(index) ? ['fas', 'trash'] : null)"
                 @click="click(optionValues[index])"
               />
             </FtButtonGroup>
@@ -138,6 +138,11 @@ const props = defineProps({
   isFirstOptionDestructive: {
     type: Boolean,
     default: false
+  },
+  /** Marks this many leading options as destructive, for prompts with several. */
+  destructiveOptionCount: {
+    type: Number,
+    default: 0
   },
   theme: {
     type: String,
@@ -259,8 +264,15 @@ function deactivatePrompt(vnode) {
 /**
  * @param {number} index
  */
+function isOptionDestructive(index) {
+  return index < Math.max(props.isFirstOptionDestructive ? 1 : 0, props.destructiveOptionCount)
+}
+
+/**
+ * @param {number} index
+ */
 function optionButtonTextColor(index) {
-  if (index === 0 && props.isFirstOptionDestructive) {
+  if (isOptionDestructive(index)) {
     return 'var(--destructive-text-color)'
   } else if (index === 0) {
     return 'var(--text-with-main-color)'
@@ -275,7 +287,7 @@ function optionButtonTextColor(index) {
  * @param {number} index
  */
 function optionButtonBackgroundColor(index) {
-  if (index === 0 && props.isFirstOptionDestructive) {
+  if (isOptionDestructive(index)) {
     return 'var(--destructive-color)'
   } else if (index === 0) {
     return 'var(--primary-color)'

@@ -3051,7 +3051,9 @@ Downloads:
   Available Offline: "Hegerz ezlinenn"
   Remove File: "Dilemel ar restr"
   Remove File Confirmation: "Dilemel ar restr pellgarget?"
-  Remove File Warning: "Kaset e vo «{title}» da lastez ho trevnad."
+  Remove File Choice: Kasit «{title}» da lastez ho trevnad, e-lec’h ma c’hallit e adtapout, pe dilamit anezhañ da viken.
+  Move to Trash: Kas d’al lastez
+  Delete Permanently: Dilemel da viken
   File Not Found: "N'eus ket bet gallet kavout ar restr pellgarget."
   Files Missing: "N'eo ket hegerz ken ar restr pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù. | N'eo ket hegerz ken ar restroù pellgarget war ar reizhiad restroù."
   Files Available: "{available} diwar {total} restr pellgarget zo hegerz."

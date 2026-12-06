@@ -3146,7 +3146,9 @@ Downloads:
   Available Offline: به‌صورت آفلاین در دسترس است
   Remove File: حذف فایل
   Remove File Confirmation: فایل بارگیری‌شده حذف شود؟
-  Remove File Warning: این کار "{title}" را به زباله‌دان دستگاه منتقل می‌کند.
+  Remove File Choice: '"{title}" را به زباله‌دان دستگاه منتقل کنید تا بتوانید آن را بازیابی کنید، یا آن را برای همیشه حذف کنید.'
+  Move to Trash: انتقال به زباله‌دان
+  Delete Permanently: حذف دائمی
   File Not Found: فایل بارگیری‌شده پیدا نشد.
   Files Missing: فایل بارگیری‌شده دیگر در فایل‌سیستم موجود نیست. | فایل‌های بارگیری‌شده دیگر در فایل‌سیستم موجود نیستند.
   Files Available: '{available} از {total} فایل بارگیری‌شده در دسترس است.'

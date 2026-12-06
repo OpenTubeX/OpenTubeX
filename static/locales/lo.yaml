@@ -2473,7 +2473,6 @@ Downloads:
   Available Offline: ໃຊ້ງານແບບອອບລາຍໄດ້
   Remove File: ລຶບໄຟລ໌
   Remove File Confirmation: ຕ້ອງການລຶບໄຟລ໌ທີ່ດາວໂຫຼດແລ້ວບໍ່?
-  Remove File Warning: ສິ່ງນີ້ຈະຍ້າຍ "{title}" ໄປທີ່ຖັງຂີ້ເຫຍື້ອຂອງເຄື່ອງ.
   File Not Found: ບໍ່ພົບໄຟລ໌ທີ່ດາວໂຫຼດ.
   Files Missing: ໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ມີຢູ່ໃນລະບົບໄຟລ໌ແລ້ວ.
   Files Available: ມີ {available} ຈາກ {total} ໄຟລ໌ທີ່ດາວໂຫຼດພ້ອມໃຊ້ງານ.

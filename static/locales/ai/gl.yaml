@@ -3104,7 +3104,9 @@ Downloads:
   Available Offline: Dispoñible sen conexión
   Remove File: Eliminar o ficheiro
   Remove File Confirmation: Queres eliminar o ficheiro descargado?
-  Remove File Warning: Isto moverá «{title}» ao lixo do dispositivo.
+  Remove File Choice: Move «{title}» ao lixo do dispositivo, onde podes restauralo, ou elimínao de forma permanente.
+  Move to Trash: Mover ao lixo
+  Delete Permanently: Eliminar permanentemente
   File Not Found: Non se atopou o ficheiro descargado.
   Files Missing: O ficheiro descargado xa non está dispoñible no sistema de ficheiros. | Os ficheiros descargados xa non están dispoñibles no sistema de ficheiros.
   Files Available: 'Están dispoñibles {available} de {total} ficheiros descargados.'

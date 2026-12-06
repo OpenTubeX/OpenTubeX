@@ -2994,7 +2994,9 @@ Downloads:
   Available Offline: Disponível sem conexão com a Internet
   Remove File: Remover arquivo
   Remove File Confirmation: Remover o arquivo baixado?
-  Remove File Warning: Esta ação move "{title}" para a Lixeira do dispositivo.
+  Remove File Choice: Mova "{title}" para a Lixeira do dispositivo, onde você pode restaurá-lo, ou exclua-o permanentemente.
+  Move to Trash: Mover para a Lixeira
+  Delete Permanently: Excluir permanentemente
   File Not Found: Não foi possível encontrar o arquivo baixado.
   Files Missing: O arquivo baixado já não está disponível no sistema de arquivos. | Os arquivos baixados já não estão disponíveis no sistema de arquivos. | Os arquivos baixados já não estão disponíveis no sistema de arquivos.
   Files Available: Estão disponíveis {available} de {total} arquivos baixados.

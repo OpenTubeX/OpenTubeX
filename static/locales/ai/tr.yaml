@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: Çevrim dışı kullanılabilir
   Remove File: Dosyayı Kaldır
   Remove File Confirmation: İndirilen dosya kaldırılsın mı?
-  Remove File Warning: Bu işlem "{title}" dosyasını cihazınızın çöp kutusuna taşıyacak.
+  Remove File Choice: '"{title}" dosyasını geri yükleyebileceğiniz cihaz çöp kutusuna taşıyın veya kalıcı olarak silin.'
+  Move to Trash: Çöp Kutusuna Taşı
+  Delete Permanently: Kalıcı Olarak Sil
   File Not Found: İndirilen dosya bulunamadı.
   Files Missing: İndirilen dosya artık dosya sisteminde yok. | İndirilen dosyalar artık dosya sisteminde yok.
   Files Available: 'İndirilen {total} dosyadan {available} tanesi kullanılabilir.'
