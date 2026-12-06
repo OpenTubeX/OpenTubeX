@@ -86,6 +86,7 @@ import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
 import {
@@ -1999,11 +2000,15 @@ export default defineComponent({
     this.shortsNavigation.addListeners()
     window.addEventListener('resize', this.updateShortsViewportHeight)
     window.addEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.addEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
+    document.addEventListener('visibilitychange', this.handleAppVisibilityChange)
+    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+      // Recents keeps the app visible until a swipe there ends it.
+      window.addEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    }
     if (process.env.IS_IOS) {
       // The native scene events can arrive after WebKit's visibilitychange.
-      window.addEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-      window.addEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+      window.addEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+      window.addEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     }
     this.removeTabLifecycle = this.tabLifecycle?.register(this.tabId, {
       activate: this.activateWatchRuntime,
@@ -2053,9 +2058,10 @@ export default defineComponent({
     this.shortsNavigation.removeListeners()
     window.removeEventListener('resize', this.updateShortsViewportHeight)
     window.removeEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.removeEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+    document.removeEventListener('visibilitychange', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    window.removeEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
@@ -2892,8 +2898,10 @@ export default defineComponent({
       this.activeFormat = 'audio'
     },
 
-    handleBackgroundAudioVisibility() {
+    handleAppVisibilityChange() {
       if (isAppInBackground()) {
+        // Before switching formats, which tears down the player
+        this.saveBeforeAppHides()
         this.switchToAudioInBackground()
         return
       }
@@ -2959,6 +2967,7 @@ export default defineComponent({
       await this.handleRouteChange()
       window.removeEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.removeEventListener('beforeunload', this.flushWatchTime)
+      removeAppExitTask(this.saveBeforeAppExit)
       this.deactivateWatchRuntime()
 
       if (player) {
@@ -3499,6 +3508,7 @@ export default defineComponent({
 
       window.addEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.addEventListener('beforeunload', this.flushWatchTime)
+      addAppExitTask(this.saveBeforeAppExit)
       if (!process.env.IS_ELECTRON) {
         this.activateWatchRuntime()
       }
@@ -5699,7 +5709,7 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = this.updateHistory(videoData)
+      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
       return this.latestHistoryWrite
     },
 
@@ -5940,6 +5950,20 @@ export default defineComponent({
       if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
+    /**
+     * The system can end a hidden app, or one swiped away in Android's
+     * recents, without notice, which would lose the progress since the last save.
+     */
+    saveBeforeAppHides() {
+      this.handleWatchProgressAutoSave()
+      this.flushWatchTime()
+    },
+    /** Quitting the Android app destroys the page without `beforeunload`. */
+    async saveBeforeAppExit() {
+      this.handleWatchProgressAutoSave()
+      // Quitting also waits for the history writes, see trackAppExitWrite.
+      await this.flushWatchTime()
+    },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
       if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
       this._saveWatchProgress()
@@ -6147,16 +6171,17 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        this.addToHistory(currentTime)
+        // Like the watched mark still on its way, which this record must not undo
+        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
         return
       }
       const payload = {
         videoId: this.videoId,
         watchProgress: currentTime
       }
-      this.latestHistoryWrite = whilePlaying
+      this.latestHistoryWrite = trackAppExitWrite(whilePlaying
         ? this.updatePlaybackWatchProgress(payload)
-        : this.updateWatchProgress(payload)
+        : this.updateWatchProgress(payload))
     },
 
     fetchVideoDislikes: function () {

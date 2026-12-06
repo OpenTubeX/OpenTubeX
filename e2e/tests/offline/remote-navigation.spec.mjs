@@ -13,14 +13,12 @@ test.use({
 })
 
 /**
- * Switches to the interface of Android TV and Google TV, whose remotes send
- * their D-pad as arrow keys and Enter.
+ * Switches to the interface of TVs, whose remotes send their D-pad as arrow
+ * keys and Enter, as MainActivity.java does once a TV box's remote is used.
  * @param {import('@playwright/test').Page} page
  */
 async function useTelevision(page) {
-  await page.evaluate(() => {
-    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setTelevision', true)
-  })
+  await page.evaluate(() => window.dispatchEvent(new Event('opentubex:remote-used')))
   await expect(page.locator('html')).toHaveClass(/\bappTelevision\b/)
 }
 

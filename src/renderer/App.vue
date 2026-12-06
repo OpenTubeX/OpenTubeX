@@ -748,6 +748,7 @@ import { SIGNAL_THEME_VALUES } from '../signalTheme.js'
 import { androidDynamicColors, desktopSystemAccentColor, getAndroidDynamicColors, onAndroidDynamicColorsChanged } from './helpers/dynamicColors'
 import {
   exitAndroidApp,
+  getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   isAndroidLauncherReturnInProgress,
   setAndroidIncognitoKeyboard,
@@ -3214,8 +3215,16 @@ watch(outlinesHidden, hidden => {
   document.documentElement.classList.toggle('hideOutlines', hidden)
 }, { flush: 'sync', immediate: true })
 
-// Android TV and Google TV: the remote's D-pad moves the focus, which therefore always shows.
+// TVs and TV boxes: the remote's D-pad moves the focus, which therefore always shows.
 const television = computed(() => store.getters.getTelevision)
+// TV boxes that run plain Android report neither Android TV nor a missing
+// touchscreen, so MainActivity.java recognizes them by their remote instead.
+const handleRemoteUsed = () => store.commit('setTelevision', true)
+window.addEventListener('opentubex:remote-used', handleRemoteUsed)
+// A remote used during startup, before this listened
+getAndroidTelevision().then(television => { if (television) handleRemoteUsed() })
+  .catch(error => console.error('Failed to read the Android TV state', error))
+onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
 let removeRemoteNavigation = null
 watch(television, enabled => {

@@ -176,7 +176,7 @@ test('metadata repair preserves watch state and does not recreate deleted histor
   const { db, History } = await fixture()
   const result = await History.updateSubscriptionState({
     metadata: [
-      { videoId: 'video', lengthSeconds: 120, isLive: false, title: 'Recovered', description: 'd'.repeat(HISTORY_DESCRIPTION_MAX_LENGTH + 100), pendingDurationRepair: true },
+      { videoId: 'video', lengthSeconds: 120, isLive: false, title: 'Recovered', description: 'd'.repeat(HISTORY_DESCRIPTION_MAX_LENGTH + 100), pendingDurationRepair: true, authorThumbnail: 'https://example.test/avatar.png' },
       { videoId: 'deleted', lengthSeconds: 120 }
     ]
   })
@@ -185,6 +185,7 @@ test('metadata repair preserves watch state and does not recreate deleted histor
   assert.equal(saved.lengthSeconds, 120)
   assert.equal(saved.description, 'd'.repeat(HISTORY_DESCRIPTION_MAX_LENGTH))
   assert.equal(saved.pendingDurationRepair, true)
+  assert.equal(saved.authorThumbnail, 'https://example.test/avatar.png')
   assert.equal(saved.watchProgress, 12)
   assert.equal(saved.timeWatched, 1)
   assert.equal(saved.isWatched, false)

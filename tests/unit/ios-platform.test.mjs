@@ -27,6 +27,7 @@ async function helper(name, exports, ios = true) {
     normalizeSystemAccentColor,
     Capacitor: { getPlatform: () => ios ? 'ios' : 'android', isNativePlatform: () => true, isPluginAvailable: () => false },
     createSubscriptionRefreshStartController: () => ({}),
+    runAppExitTasks: async () => {},
     Promise,
     console,
   })
