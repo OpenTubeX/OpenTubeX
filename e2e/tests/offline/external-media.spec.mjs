@@ -619,6 +619,31 @@ test('external media keeps a watched mark that is still saving when the length c
   expect((await storedEntry())?.isWatched).toBe(true)
 })
 
+test('external media saves the position of playing media when the app goes to the background', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThan(1)
+  // Stops the saves every 2 seconds during playback, so that only hiding the app saves the position
+  await page.evaluate(() => {
+    const now = Date.now()
+    Date.now = () => now
+  })
+  const saved = await savedExternalPosition(page, mediaUrl)
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(saved + 1)
+  const position = await video.evaluate(element => element.currentTime)
+  // Android can close a background app without notice, so this is the last chance to save.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect.poll(() => savedExternalPosition(page, mediaUrl)).toBeGreaterThanOrEqual(position)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
+})
+
 test('external media saves on pause in semi-auto mode without periodically saving', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'

@@ -98,6 +98,11 @@ test('saves the position of a playing video when the app goes to the background'
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
   await video.evaluate(seekAsViewer, 3)
+  // Stops the saves every 2 seconds during playback, so that only hiding the app saves the position
+  await page.evaluate(() => {
+    const now = Date.now()
+    Date.now = () => now
+  })
   await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime >= 5.5)).toBe(true)
   const position = await video.evaluate(element => element.currentTime)
   // Android can close a background app without notice, so this is the last chance to save.

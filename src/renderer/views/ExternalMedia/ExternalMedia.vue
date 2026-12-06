@@ -587,7 +587,8 @@ import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
 import { getTwitchChatTarget } from './twitchChat'
-import { addAppExitTask, removeAppExitTask } from '../../helpers/appExit.js'
+import { addAppExitTask, createPendingWrites, removeAppExitTask } from '../../helpers/appExit.js'
+import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
@@ -706,6 +707,8 @@ watch(() => isTabPresented?.value, presented => {
     if (phonePanelsEnabled.value) showChapters.value = false
   }
 })
+// History writes still running, which quitting the Android app waits for
+const historyWrites = createPendingWrites()
 // Like on the watch page, media joins the history once the viewer has played
 // it for a few seconds or chosen a position, see engageHistory.
 let historyAdded = false
@@ -1026,6 +1029,9 @@ function handleSeeked(time) {
 onMounted(() => {
   window.addEventListener('resize', updateTheatreLayoutAvailability)
   window.addEventListener('beforeunload', savePositionOnExit)
+  document.addEventListener('visibilitychange', savePositionWhenAppHides)
+  // Recents keeps the app visible until a swipe there ends it.
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
   addAppExitTask(savePositionBeforeAppExit)
 })
 function safeWebUrl(value) {
@@ -1297,7 +1303,7 @@ function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
-  return store.dispatch('updateHistory', {
+  return historyWrites.add(store.dispatch('updateHistory', {
     ...entry,
     videoId: historyId.value,
     title: info.value.title || entry?.title || historyId.value,
@@ -1319,7 +1325,7 @@ function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     isLive: source.value.isLive === true,
     isUpcoming: false,
     type: 'video',
-  })
+  }))
 }
 
 function engageHistory() {
@@ -1593,10 +1599,6 @@ function updateCurrentTime(seconds) {
     Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
 }
 
-// The last history write, which quitting the Android app also waits for
-// when there is nothing new to save.
-let positionWrite
-
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
 function savePosition(whilePlaying = false) {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
@@ -1615,34 +1617,38 @@ function savePosition(whilePlaying = false) {
   }
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
-  let write
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
-    write = store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
+    historyWrites.add(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
       videoId: historyId.value,
       watchProgress: seconds,
-    })
+    }))
   } else if (watchedMarkPending) {
     // The pending watched mark saves the length and position. A full record
     // from the cache would still say unwatched and replace it.
     return
   } else {
-    write = addToHistory(seconds)
+    addToHistory(seconds)
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
-  positionWrite = write
   lastSaveWhilePlaying = whilePlaying
 }
 
 /** @returns {Promise<unknown>} the writes, which quitting the Android app waits for */
 function savePositionBeforeAppExit() {
   if (store.getters.getWatchedProgressSavingMode === 'auto') savePosition()
-  return Promise.allSettled([watchTimeTracker.flush(), positionWrite])
+  return Promise.allSettled([watchTimeTracker.flush(), historyWrites.settled()])
 }
 
 /** Leaving the page does not wait for the writes. */
 function savePositionOnExit() {
   savePositionBeforeAppExit()
+}
+
+// The system can end a hidden app, or one swiped away in Android's recents,
+// without notice, which would lose the progress since the last periodic save.
+function savePositionWhenAppHides() {
+  if (isAppInBackground()) savePositionOnExit()
 }
 
 /** @param {boolean} [sleepTimerEnded] */
@@ -1922,6 +1928,8 @@ onBeforeUnmount(() => {
   if (seekTimer !== null) clearTimeout(seekTimer)
   window.removeEventListener('resize', updateTheatreLayoutAvailability)
   window.removeEventListener('beforeunload', savePositionOnExit)
+  document.removeEventListener('visibilitychange', savePositionWhenAppHides)
+  window.removeEventListener('opentubex:android-window-blur', savePositionOnExit)
   removeAppExitTask(savePositionBeforeAppExit)
 })
 </script>

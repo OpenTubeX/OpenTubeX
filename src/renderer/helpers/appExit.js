@@ -26,3 +26,29 @@ export async function runAppExitTasks() {
   ])
   clearTimeout(timeout)
 }
+
+/**
+ * Keeps the writes that are still running, so that quitting can wait for all
+ * of them, not only the latest.
+ */
+export function createPendingWrites() {
+  /** @type {Set<Promise<unknown>>} */
+  const writes = new Set()
+  return {
+    /**
+     * @template T
+     * @param {Promise<T>} write
+     * @returns {Promise<T>} the write
+     */
+    add(write) {
+      writes.add(write)
+      const settle = () => writes.delete(write)
+      write.then(settle, settle)
+      return write
+    },
+    /** @returns {Promise<unknown>} once every running write has settled */
+    settled() {
+      return Promise.allSettled(writes)
+    },
+  }
+}

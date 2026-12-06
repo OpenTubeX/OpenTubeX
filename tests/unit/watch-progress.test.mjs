@@ -3,13 +3,14 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { isHistoryEntryWatched } from '../../src/history.js'
+import { createPendingWrites } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { _saveWatchProgress, addToHistory } = runInNewContext(`({
   ${source.slice(source.indexOf('    _saveWatchProgress('), source.indexOf('    fetchVideoDislikes:'))}
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
-})`, { isHistoryEntryWatched })
+})`, { isHistoryEntryWatched, historyWrites: { add: write => write } })
 
 const timestampMethods = runInNewContext(`({
   ${source.slice(source.indexOf('    getWatchedProgress:'), source.indexOf('    getPlaylistState:'))}
@@ -282,4 +283,18 @@ test('a flush also waits for the writes of an earlier flush, which quitting the 
   finishWrite()
   await exitFlush
   assert.equal(flushed, true)
+})
+
+test('quitting waits for every running history write, such as a watched mark that a later save follows', async () => {
+  const writes = createPendingWrites()
+  let finishWatchedMark
+  writes.add(new Promise(resolve => { finishWatchedMark = resolve }))
+  await writes.add(Promise.resolve())
+  let settled = false
+  const quit = writes.settled().then(() => { settled = true })
+  await Promise.resolve()
+  assert.equal(settled, false)
+  finishWatchedMark()
+  await quit
+  assert.equal(settled, true)
 })
