@@ -674,7 +674,8 @@ const sizerNames = computed(() => {
 const cappedSizerNames = computed(() => defaultSizerIndex.value === -1 ? null : allSizerNames.value)
 const hasOptionVisuals = computed(() =>
   props.optionColors.some(color => color === null || (typeof color === 'string' && color.length > 0)) ||
-  props.optionIcons.some(icon => Array.isArray(icon))
+  props.optionIcons.some(icon => Array.isArray(icon)) ||
+  props.optionImages.some(image => typeof image === 'string' && image.length > 0)
 )
 const selectedOptionColor = computed(() => props.optionColors[selectedIndex.value])
 // The field lists several chosen options by name, so no single one's icon leads it
