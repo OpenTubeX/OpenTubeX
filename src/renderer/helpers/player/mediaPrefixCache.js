@@ -21,6 +21,7 @@ const MAX_CACHE_BYTES = process.env.IS_CAPACITOR ? 12 * 1024 * 1024 : 24 * 1024 
 const MAX_CACHEABLE_SHAKA_SEGMENT_BYTES = 1_536_000
 const MAX_CACHEABLE_SHAKA_OFFSET = 2_000_000
 const MIN_OVERLAP_FOR_TAIL_STITCH = 64 * 1024
+const MAX_REDIRECT_BODY_BYTES = 16_384
 
 // Byte-budget caps for the combined init + index + Segment 0 prefix request.
 // Sized from format bitrate so a single HTTP request covers the first media
@@ -590,8 +591,11 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
       }
-      // A server that ignored the range sends more than asked for, starting elsewhere
-      if (Number(response.headers.get('content-length')) > wantedBytes) {
+      // A server that ignored the range sends more than asked for, starting
+      // elsewhere. A redirect body can be larger than a small range, so on the
+      // redirecting POST path only bodies too large for one count.
+      const contentLength = Number(response.headers.get('content-length'))
+      if (contentLength > wantedBytes && (process.env.IS_CAPACITOR || contentLength > MAX_REDIRECT_BODY_BYTES)) {
         throw new Error('Range ignored')
       }
 
@@ -643,7 +647,7 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
           } else if (isRedirectBody) {
             alrProbeChunks.push(value)
             alrProbeBytes += value.byteLength
-            if (alrProbeBytes > 16_384) throw new Error('Oversized redirect body')
+            if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
           } else {
             const complete = append(value)
             notifyRangeWaiters(range)
