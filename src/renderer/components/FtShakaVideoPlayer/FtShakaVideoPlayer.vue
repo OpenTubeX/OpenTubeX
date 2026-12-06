@@ -13598,6 +13598,8 @@ onMounted(async () => {
   // bounded cap) so configureUI never stalls between addSourceBuffer and
   // appendBuffer#1.
   const startMediaBeforeUi = props.format === 'dash' || props.format === 'audio'
+  // A failed first load can switch to the legacy formats while the controls are built
+  registerLegacyQualitySelection()
   const firstLoadPromise = startMediaBeforeUi ? performFirstLoad() : null
   // Segments that start at 0s must be known before the first frame plays.
   // Their markers are drawn once the UI exists.
@@ -13734,7 +13736,6 @@ onMounted(async () => {
     emit('chapters-overlay-change', true)
   }
 
-  registerLegacyQualitySelection()
   registerContextMenuButtons()
   registerStatsButton()
   registerSponsorBlockSubmissionButtons()

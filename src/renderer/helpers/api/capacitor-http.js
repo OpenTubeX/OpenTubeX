@@ -104,10 +104,12 @@ async function getRequestBody(input, init) {
  * inactivity on Android, defaulting to 30 seconds so stalled requests release
  * the subscription queue. signal also cancels the native request.
  * @param {RequestInfo | URL} input
- * @param {RequestInit & { nativeTimeoutMs?: number, allowHttp?: boolean, responseType?: 'arraybuffer' }} [init]
+ * @param {RequestInit & { nativeTimeoutMs?: number, allowHttp?: boolean, responseType?: 'arraybuffer', skipNetworkRecovery?: boolean }} [init]
+ *   skipNetworkRecovery keeps an optional request from waiting in, or holding up, network recovery
  * @returns {Promise<Response>}
  */
 export async function capacitorHttpFetch(input, init = undefined) {
+  if (init?.skipNetworkRecovery) return await nativeHttpFetch(input, init)
   // Native HTTP keeps no response cache, so every response comes from the network.
   return await withNetworkRecovery(input, init, signal => nativeHttpFetch(input, { ...init, signal }), { uncached: true })
 }

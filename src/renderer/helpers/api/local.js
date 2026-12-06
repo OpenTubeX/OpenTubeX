@@ -43,7 +43,7 @@ import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './vi
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
-import { clearMediaPrefixCache, prefetchVisionOsMedia } from '../player/mediaPrefixCache.js'
+import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
@@ -78,7 +78,7 @@ export { isLocalPlaylistAlertError, normalizeLocalSubscriptionFeed, parseLocalPl
 /**
  * Uses native HTTP on Android, where YouTube does not allow WebView CORS access.
  * @param {RequestInfo | URL} input
- * @param {RequestInit & { nativeTimeoutMs?: number }} [init]
+ * @param {RequestInit & { nativeTimeoutMs?: number, skipNetworkRecovery?: boolean }} [init]
  */
 export async function localApiFetch(input, init) {
   let response
@@ -843,9 +843,15 @@ const VISITOR_WARM_RETRY_DELAY_MS = 15_000
  */
 let backgroundAttestation = null
 
-async function fetchVisitorData() {
+/**
+ * @param {object} [options]
+ * @param {boolean} [options.recover] whether a failure waits for network recovery,
+ *   which an optional request must not hold up other requests with
+ */
+async function fetchVisitorData({ recover = true } = {}) {
   const response = await localApiFetch('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false', {
     method: 'POST',
+    ...(recover ? {} : { skipNetworkRecovery: true }),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: Constants.CLIENTS.WEB.VERSION } } }),
     signal: AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
@@ -888,7 +894,7 @@ export function warmLocalVisitorData() {
   if (spareVisitorData || Date.now() - lastVisitorWarmFailureAt < VISITOR_WARM_RETRY_DELAY_MS ||
     !process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
-  const next = withoutNetworkRecovery(() => fetchVisitorData())
+  const next = withoutNetworkRecovery(() => fetchVisitorData({ recover: false }))
   spareVisitorData = next
   next.catch(() => {
     lastVisitorWarmFailureAt = Date.now()
@@ -1116,6 +1122,15 @@ function canStartFromVisionOsStreams(data) {
  */
 let mediaIntentVideoId = null
 
+/**
+ * Records the video the viewer opens, which also stops prefetching the one they left.
+ * @param {string} videoId
+ */
+function setMediaIntent(videoId) {
+  mediaIntentVideoId = videoId
+  setMediaIntentVideo(videoId)
+}
+
 /** @type {Map<string, number>} */
 const warmedGoogleVideoHosts = new Map()
 // Browsers close a connection that nothing used after about ten seconds
@@ -1197,7 +1212,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
 export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
-  if (warmConnection) mediaIntentVideoId = videoId
+  if (warmConnection) setMediaIntent(videoId)
   const request = getVisionOsStreams(videoId)
   request.then(streams => {
     if (!streams) return
@@ -1552,7 +1567,7 @@ export async function prepareLocalPlayerScript() {
 async function refreshVisionOsVideoInfo(id, cpn) {
   clearMediaPrefixCache()
   // Before the request, so a video opened meanwhile takes the intent over
-  mediaIntentVideoId = id
+  setMediaIntent(id)
   const streams = isVisionOsStreamsEnabled() ? await requestVisionOsStreams(id) : null
   const refreshed = streams && new YT.VideoInfo([{ data: streams.data }], streams.session.actions, cpn)
   if (!refreshed || !(refreshed.streaming_data?.expires > new Date())) {
@@ -1690,7 +1705,7 @@ export async function getLocalVideoInfo(id, options = {}) {
     : Promise.resolve(null)
   // Preloads, such as the Shorts around the current one, pass no playback start
   const playsNow = options.afterPlaybackStarts !== undefined
-  if (canTryVisionOs && playsNow) mediaIntentVideoId = id
+  if (playsNow) setMediaIntent(id)
   visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow }))
   // Hiding videos that aren't family friendly needs the WEB metadata first
   if (!lateWatchNext || store.getters.getShowFamilyFriendlyOnly) {

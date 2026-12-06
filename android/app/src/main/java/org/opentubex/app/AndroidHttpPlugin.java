@@ -32,6 +32,8 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import okhttp3.internal.http2.ErrorCode;
+import okhttp3.internal.http2.StreamResetException;
 
 /**
  * Pooled HTTP/2 native HTTP plugin with cancellation. Shares stateless OkHttp3
@@ -66,13 +68,19 @@ public class AndroidHttpPlugin extends Plugin {
     /**
      * OkHttp sends a request again after a dropped connection or a 503 with
      * Retry-After: 0, which can repeat a mutation such as a sync push. Only
-     * the relay's proxy challenge may send one again, as it never reached
-     * the server. The renderer retries what is safe to retry.
+     * the relay's proxy challenge and a refused HTTP/2 stream may send one
+     * again, as neither reached the server. The renderer retries what is safe
+     * to retry.
      */
     private static Response sendMutationsOnce(Interceptor.Chain chain) throws IOException {
-        SendState state = chain.request().tag(SendState.class);
+        // A redirect to a GET, such as after a 303, sends nothing again
+        String method = chain.request().method();
+        SendState state = "GET".equals(method) || "HEAD".equals(method) ? null : chain.request().tag(SendState.class);
         if (state != null) {
-            if (state.sent && state.lastStatus != 407) {
+            // A proxy challenge or a refused HTTP/2 stream never reached the server
+            boolean neverProcessed = state.lastStatus == 407 || (state.failure instanceof StreamResetException
+                && ((StreamResetException) state.failure).errorCode == ErrorCode.REFUSED_STREAM);
+            if (state.sent && !neverProcessed) {
                 // Report how the first attempt failed, such as a dropped pooled
                 // connection, so the renderer can retry the requests that are safe to
                 if (state.failure != null) throw state.failure;

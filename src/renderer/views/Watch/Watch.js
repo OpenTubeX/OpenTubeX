@@ -1930,6 +1930,8 @@ export default defineComponent({
   created: function () {
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
+    /** @type {Promise<void> | null} */
+    this.backgroundWatchTimeFlush = null
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -6971,12 +6973,13 @@ export default defineComponent({
       }
       this.abortAutoplayCountdown(true)
       this.handleWatchProgressAutoSave()
-      const flush = this.flushWatchTime()
-      if (waitForFlush) {
-        await flush
-      } else {
-        flush.catch(() => {})
+      if (!waitForFlush) {
+        this.backgroundWatchTimeFlush = this.flushWatchTime().catch(() => {})
+        return
       }
+      // Time a video switch failed to save without waiting is retried with this flush
+      await this.backgroundWatchTimeFlush
+      await this.flushWatchTime()
     },
 
     /**

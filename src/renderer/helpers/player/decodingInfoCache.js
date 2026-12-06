@@ -13,6 +13,9 @@
 const MAX_CACHED_TRACKS = 1000
 const MAX_PERSISTED_TRACKS = 500
 const STORAGE_KEY = 'opentubex:decodingInfoCache:v1'
+// The browser's smoothness predictions change as it records playback, so a
+// later session asks again for answers older than this
+const PERSISTED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
 // Some Android WebViews never answer a query. Shaka stops waiting for one after
 // five seconds, so a later query asks again instead of waiting for it too.
 const PENDING_QUERY_TIMEOUT_MS = 5000
@@ -21,6 +24,8 @@ const PENDING_QUERY_TIMEOUT_MS = 5000
 const trackInfos = new Map()
 /** @type {Map<string, MediaCapabilitiesDecodingInfo>} */
 const resolvedTrackInfos = new Map()
+/** @type {Map<string, number>} when the browser gave each answer */
+const answeredAt = new Map()
 
 /** @type {((config: MediaDecodingConfiguration) => Promise<MediaCapabilitiesDecodingInfo>) | null} */
 let queryDecodingInfo = null
@@ -46,13 +51,17 @@ function schedulePersist() {
     try {
       const ua = getDecodingEnvironment()
       if (!ua || typeof globalThis.localStorage === 'undefined') return
-      /** @type {Array<[string, [boolean, boolean, boolean]]>} */
+      /** @type {Array<[string, [boolean, boolean, boolean], number]>} */
       const entries = []
       const start = Math.max(0, resolvedTrackInfos.size - MAX_PERSISTED_TRACKS)
       let index = 0
       for (const [key, info] of resolvedTrackInfos) {
         if (index++ < start) continue
-        entries.push([key, [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)]])
+        entries.push([
+          key,
+          [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)],
+          answeredAt.get(key) ?? Date.now(),
+        ])
       }
       globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ua, entries }))
     } catch {
@@ -71,7 +80,8 @@ function hydratePersistedCache() {
     if (parsed?.ua !== ua || !Array.isArray(parsed.entries)) return
     for (const item of parsed.entries) {
       if (!Array.isArray(item) || typeof item[0] !== 'string' || !Array.isArray(item[1]) || item[1].length < 3) continue
-      const [key, flags] = item
+      const [key, flags, savedAt] = item
+      if (!(Date.now() - Number(savedAt) < PERSISTED_MAX_AGE_MS)) continue
       /** @type {MediaCapabilitiesDecodingInfo} */
       const info = {
         supported: Boolean(flags[0]),
@@ -80,6 +90,7 @@ function hydratePersistedCache() {
         keySystemAccess: null,
       }
       resolvedTrackInfos.set(key, info)
+      answeredAt.set(key, Number(savedAt))
       trackInfos.set(key, Promise.resolve(info))
     }
   } catch {
@@ -138,6 +149,7 @@ function queryTrack(key, config) {
       if (oldest !== undefined) {
         trackInfos.delete(oldest)
         resolvedTrackInfos.delete(oldest)
+        answeredAt.delete(oldest)
       }
     }
     const query = info
@@ -145,6 +157,7 @@ function queryTrack(key, config) {
       if (trackInfos.get(key) === query) {
         trackInfos.delete(key)
         resolvedTrackInfos.delete(key)
+        answeredAt.delete(key)
       }
     }
     const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
@@ -153,6 +166,7 @@ function queryTrack(key, config) {
       clearTimeout(timer)
       if (trackInfos.get(key) === query) {
         resolvedTrackInfos.set(key, result)
+        answeredAt.set(key, Date.now())
         schedulePersist()
       }
     }, () => {
@@ -229,7 +243,17 @@ export function queryDecodingInfoCached(config) {
     installDecodingInfoCache()
   }
   if (queryDecodingInfo === null) return Promise.resolve(null)
-  return cachedDecodingInfo(config).catch(() => null)
+  // Some Android WebViews never answer, so the caller goes on without one
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), PENDING_QUERY_TIMEOUT_MS)
+    cachedDecodingInfo(config).then(info => {
+      clearTimeout(timer)
+      resolve(info)
+    }, () => {
+      clearTimeout(timer)
+      resolve(null)
+    })
+  })
 }
 
 /**

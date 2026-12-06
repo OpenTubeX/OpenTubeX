@@ -72,7 +72,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     isVisionOsStreamsEnabled: () => true,
     VISIONOS_STREAMS_HEAD_START_MS: visionOsHeadStartMs,
     WATCH_PAGE_MAX_DEFER_MS: 2500,
-    mediaIntentVideoId: null,
+    setMediaIntent: () => {},
     wantsVisionOsStreams: () => builtInStreams !== 'sabr',
     getVisionOsStreams: async () => {
       requests.push('VISIONOS')

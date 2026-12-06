@@ -220,7 +220,8 @@ test('createCachedMediaTransport falls back cleanly to basePlugin when prefetch 
   const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=refused1&itag=248&lmt=100&clen=400000'
   const origWindow = globalThis.window
   globalThis.window = /** @type {any} */ ({
-    fetch: async () => new Response('', { status: 403 })
+    // Enough bytes to cover the request, so only the refusal itself makes the player fall back
+    fetch: async () => new Response(new Uint8Array(1000).fill(1), { status: 403 })
   })
 
   try {
@@ -309,6 +310,52 @@ test('createCachedMediaTransport falls back when the prefetch returned fewer byt
     assert.equal(baseCalls, 1)
     assert.equal(response.fromCache, false)
     assert.equal(response.data.byteLength, 220)
+  } finally {
+    globalThis.window = origWindow
+    clearMediaPrefixCache()
+  }
+})
+
+test('createCachedMediaTransport falls back when the server ignored the requested range', async () => {
+  clearMediaPrefixCache()
+  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=whole001&itag=248&lmt=100&clen=4000000'
+  const origWindow = globalThis.window
+  globalThis.window = /** @type {any} */ ({
+    // The whole file instead of the requested prefix
+    fetch: async () => new Response(new Uint8Array(4_000_000).fill(9), { status: 200, headers: { 'content-length': '4000000' } })
+  })
+
+  try {
+    await prefetchVisionOsMedia('vid00000004', {
+      streamingData: {
+        adaptiveFormats: [{
+          itag: 248,
+          url: baseUrl,
+          mimeType: 'video/webm; codecs="vp9"',
+          bitrate: 500_000,
+          width: 1280,
+          height: 720,
+          fps: 30,
+          initRange: { start: '0', end: '219' },
+          indexRange: { start: '220', end: '874' },
+          contentLength: '4000000',
+        }]
+      }
+    }, {
+      defaultQuality: '720',
+      defaultVideoFormat: 'dash',
+      preferredVideoCodec: 'auto',
+      meteredNetworkQualityLimit: 'unlimited',
+    })
+
+    let baseCalls = 0
+    const transport = createCachedMediaTransport(fakeShaka, () => {
+      baseCalls++
+      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(220), fromCache: false }))
+    })
+    const response = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
+    assert.equal(baseCalls, 1)
+    assert.equal(response.fromCache, false)
   } finally {
     globalThis.window = origWindow
     clearMediaPrefixCache()

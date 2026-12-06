@@ -69,6 +69,20 @@ let activeIntentPrefetch = null
 let activeUpcomingPrefetch = null
 // A newer prefetch of the same kind, or a cleared cache, supersedes one still picking its formats
 const prefetchGenerations = { intent: 0, upcoming: 0 }
+// A response requested before the cache was cleared must not fill it again
+let cacheGeneration = 0
+
+/**
+ * Aborts the prefetch of a video the viewer has left, as soon as they open
+ * another one, even when that one never prefetches its own media.
+ * @param {string} videoId the video the viewer opens now
+ */
+export function setMediaIntentVideo(videoId) {
+  if (activeIntentPrefetch?.videoId === videoId) return
+  abortPrefetchGroup(activeIntentPrefetch)
+  activeIntentPrefetch = null
+  prefetchGenerations.intent++
+}
 
 /** @type {any} */
 let cachedSabrHttpPlugin = null
@@ -300,6 +314,7 @@ function evictCacheIfNeeded(protectedKey = null) {
 
 /** Clears all cached media bytes and aborts in-flight prefetches. */
 export function clearMediaPrefixCache() {
+  cacheGeneration++
   prefetchGenerations.intent++
   prefetchGenerations.upcoming++
   abortPrefetchGroup(activeIntentPrefetch)
@@ -482,6 +497,25 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
   }
   entry.ranges.push(range)
 
+  const wantedBytes = end - start + 1
+  /**
+   * Keeps at most the requested bytes, as a server that ignored the range
+   * would send the whole file.
+   * @param {Uint8Array} chunk
+   * @returns {boolean} whether the range is complete
+   */
+  const append = chunk => {
+    const kept = chunk.byteLength > wantedBytes - range.receivedBytes
+      ? chunk.subarray(0, wantedBytes - range.receivedBytes)
+      : chunk
+    if (kept.byteLength > 0) {
+      range.chunks.push(kept)
+      range.receivedBytes += kept.byteLength
+      totalCachedBytes += kept.byteLength
+    }
+    return range.receivedBytes >= wantedBytes
+  }
+
   const run = async () => {
     const timeoutSignal = AbortSignal.timeout(PREFETCH_TIMEOUT_MS)
     const combinedSignal = AbortSignal.any([controller.signal, timeoutSignal])
@@ -543,6 +577,10 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
       }
+      // A server that ignored the range sends more than asked for, starting elsewhere
+      if (Number(response.headers.get('content-length')) > wantedBytes) {
+        throw new Error('Range ignored')
+      }
 
       /** @type {Record<string, string>} */
       const headers = {}
@@ -584,24 +622,23 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
               isRedirectBody = true
               continue
             }
-            for (const c of alrProbeChunks) {
-              range.chunks.push(c)
-              range.receivedBytes += c.byteLength
-              totalCachedBytes += c.byteLength
-            }
+            let complete = false
+            for (const c of alrProbeChunks) complete = append(c)
             alrProbeChunks = []
             notifyRangeWaiters(range)
+            if (complete) break
           } else if (isRedirectBody) {
             alrProbeChunks.push(value)
             alrProbeBytes += value.byteLength
             if (alrProbeBytes > 16_384) throw new Error('Oversized redirect body')
           } else {
-            range.chunks.push(value)
-            range.receivedBytes += value.byteLength
-            totalCachedBytes += value.byteLength
+            const complete = append(value)
             notifyRangeWaiters(range)
+            if (complete) break
           }
         }
+        // Stops a server that keeps sending past the range
+        if (!isRedirectBody) reader.cancel().catch(() => {})
 
         if (isRedirectBody) {
           const redirectBytes = new Uint8Array(alrProbeBytes)
@@ -620,11 +657,7 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
 
         // Handle tiny responses (<5 bytes) that finished before alrResolved flipped
         if (!alrResolved && alrProbeChunks.length > 0) {
-          for (const c of alrProbeChunks) {
-            range.chunks.push(c)
-            range.receivedBytes += c.byteLength
-            totalCachedBytes += c.byteLength
-          }
+          for (const c of alrProbeChunks) append(c)
         }
       } else {
         const buf = new Uint8Array(await response.arrayBuffer())
@@ -637,9 +670,7 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
           targetBase = normalized
           continue
         }
-        range.chunks.push(buf)
-        range.receivedBytes = buf.byteLength
-        totalCachedBytes += buf.byteLength
+        append(buf)
       }
 
       if (range.failed) throw new Error('Cache evicted')
@@ -1002,6 +1033,16 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
     abortPrefetchGroup(activeUpcomingPrefetch)
     activeUpcomingPrefetch = null
   }
+  // The group owns every request of this video, including the resumed
+  // segment requested later, so opening another video can abort them all.
+  // It is registered before the formats are picked, so a later call for the
+  // same video sees the resume position of one still picking them.
+  const activeGroup = kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch
+  const group = activeGroup?.videoId === videoId ? activeGroup : { videoId, startTime, controllers: [] }
+  if (startTime > 0) group.startTime = startTime
+  if (kind === 'intent') activeIntentPrefetch = group
+  else activeUpcomingPrefetch = group
+  const { controllers } = group
   const generation = ++prefetchGenerations[kind]
 
   // Pick the 1-3 narrowed target formats FIRST. Use the zero-await sync fast-path
@@ -1011,14 +1052,6 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   const { video, audio } = selectPrefetchFormatsSync(formats, options) ?? await selectPrefetchFormats(formats, options)
   if (generation !== prefetchGenerations[kind]) return
   const indexOnly = Boolean(options.indexOnly) || startTime > 0
-  // The group owns every request of this video, including the resumed
-  // segment requested later, so opening another video can abort them all
-  const activeGroup = kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch
-  const group = activeGroup?.videoId === videoId ? activeGroup : { videoId, startTime, controllers: [] }
-  if (startTime > 0) group.startTime = startTime
-  if (kind === 'intent') activeIntentPrefetch = group
-  else activeUpcomingPrefetch = group
-  const { controllers } = group
 
   /** @type {Array<{ format: any, isAudio: boolean }>} */
   const targets = []
@@ -1047,7 +1080,8 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
       if (Number.isFinite(indexStart) && Number.isFinite(indexEnd) && indexEnd > indexStart) {
         const activeRange = prefixRange
         waitForRangeBytes(activeRange, indexEnd + 1, activeRange.controller?.signal).then(() => {
-          if (activeRange.failed) return
+          // The prefix can belong to another group that outlives this one
+          if (activeRange.failed || (kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch) !== group) return
           const sidxBuf = new Uint8Array(sliceRangeBytes(activeRange, indexStart, indexEnd))
           const seg = findMp4SegmentRangeAtTime(sidxBuf, indexStart, startTime)
           if (!seg || seg.end - seg.start + 1 > RESUME_SEGMENT_MAX_BYTES) return
@@ -1264,9 +1298,10 @@ export function createCachedMediaTransport(shaka, basePlugin) {
     }
 
     // 3. Cache miss: delegate to base transport and cache small/initial responses
+    const requestedInGeneration = cacheGeneration
     const op = basePlugin(uri, request, ...rest)
     const wrappedPromise = op.promise.then((/** @type {any} */ response) => {
-      if (response) rememberShakaSegmentResponse(uri, request?.headers, response)
+      if (response && requestedInGeneration === cacheGeneration) rememberShakaSegmentResponse(uri, request?.headers, response)
       return response
     })
     return new shaka.util.AbortableOperation(wrappedPromise, () => op.abort())

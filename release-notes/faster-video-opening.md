@@ -2,4 +2,4 @@
 category: improvement
 ---
 
-Videos start playing much sooner after you open them, and videos you reopen start almost instantly.
+Videos start playing much sooner after you open them, and a video you just watched starts even faster when you open it again.
