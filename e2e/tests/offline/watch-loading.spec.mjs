@@ -596,6 +596,9 @@ test.describe('local player request concurrency', () => {
     })
 
     const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    // The demo streams are short, and a slow machine must not play them to their end before the switch
+    await video.evaluate(element => element.pause())
     await page.getByRole('button', { name: 'Change Media Formats' }).click()
     await page.getByRole('dialog', { name: 'Change Media Formats' })
       .getByRole('button', { name: /Use Legacy Formats/ }).click()
@@ -603,7 +606,7 @@ test.describe('local player request concurrency', () => {
     await expect.poll(() => legacyRequests.length).toBeGreaterThan(0)
     // The WEB stream needs the token that the visionOS streams skipped
     expect(new URL(legacyRequests[0]).searchParams.get('pot')).toBe('test-po-token')
-    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    await expect.poll(() => video.evaluate(element => element.paused && element.readyState >= 2)).toBe(true)
   })
 
   test('keeps the visionOS streams when fresh ones play after googlevideo refused a stream', async ({ app, page }) => {
