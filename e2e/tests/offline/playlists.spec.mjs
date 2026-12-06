@@ -1107,6 +1107,24 @@ test.describe('custom playlists overview order', () => {
     })
   }
 
+  test('sorts and searches playlists from the compact phone controls', async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 412, height: 850 })
+    await goTo(page, 'userplaylists')
+    const titles = page.locator('.playlistList .h3Title')
+    await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
+    // The switch only changes search results, so phones show it while searching.
+    await expect(page.locator('.matchingVideosToggle')).toHaveCount(0)
+
+    await page.getByRole('button', { name: /^Sort by$/i }).click()
+    await page.getByRole('menuitemradio', { name: 'A-Z', exact: true }).click()
+    await expect(titles).toHaveText(['Overview A', 'Overview B', 'Overview C'])
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsSortBy)).toBe('name_ascending')
+
+    await page.getByRole('searchbox', { name: /^Search for playlists$/i }).fill('Overview B')
+    await expect(titles).toHaveText(['Overview B'])
+    await expect(page.locator('.matchingVideosToggle')).toBeVisible()
+  })
+
   test('slides playlist cards aside while dragging and lets Escape cancel the drag', { tag: '@scale' }, async ({ page }) => {
     await goTo(page, 'userplaylists')
     const cards = page.locator('.playlistList [data-playlist-drag-item]')

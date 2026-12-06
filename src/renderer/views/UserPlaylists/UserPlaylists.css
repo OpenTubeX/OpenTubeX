@@ -9,9 +9,6 @@
   --playlist-heading-gap: calc(3px + var(--page-title-offset));
   --playlist-field-label-outset: 7px;
 
-  /* The 16:9 height of the list thumbnails, as _ft-list-item.scss sizes them */
-  --playlist-list-thumbnail-height: calc(min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-max-size, 25vi)) * 9 / 16);
-
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
@@ -20,12 +17,6 @@
   max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
-}
-
-@media only screen and (width <= 680px) {
-  .card {
-    --playlist-list-thumbnail-height: calc(min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-mobile-max-size, 30vi)) * 9 / 16);
-  }
 }
 
 .headingRow {
@@ -54,13 +45,6 @@
 .playlistList :deep(.ft-list-item.grid) {
   min-block-size: 0;
   padding-block: 6px;
-}
-
-/* Playlist rows need no reserved space for video metadata either. They are at
-   least as tall as their 16:9 list thumbnails and their block padding, which
-   getPlaylistListRowHeight in UserPlaylists.vue mirrors. */
-.playlistList > :deep(.list) {
-  min-block-size: calc(var(--playlist-list-thumbnail-height) + 12px * var(--ui-density));
 }
 
 /* The first row is as tall as the thumbnail and the info spans both, so the
@@ -198,4 +182,40 @@
 :global(.promptCard.fixedLayout.playlistRepairPrompt) {
   inline-size: min(520px, 100%);
   block-size: auto;
+}
+
+/* Phones keep the actions beside the heading and the sort menu beside the
+   search, so the playlists start right below one row of controls. */
+@media only screen and (width <= 680px) {
+  .headingRow {
+    flex-wrap: nowrap;
+  }
+
+  .headingActions {
+    flex-basis: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  .controlsRow {
+    gap: 8px;
+  }
+
+  .playlistSearch {
+    flex: 1 1 0;
+  }
+
+  .sortButton {
+    flex: 0 0 auto;
+  }
+
+  .sortButton :deep(.iconButton) {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+
+  .optionsRow {
+    flex-basis: 100%;
+  }
 }

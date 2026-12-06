@@ -3,7 +3,7 @@ import { test, expect, goTo, updateInputWithoutScrolling } from '../../helpers/a
 test.use({
   seed: {
     settings: { listType: 'grid', baseTheme: 'openTubeXDark' },
-    playlists: Array.from({ length: 8 }, (_, index) => ({
+    playlists: Array.from({ length: 12 }, (_, index) => ({
       _id: `grid-spacing-${index}`,
       playlistName: index === 7 ? 'Playlist 8 with a longer title that wraps on a phone' : `Playlist ${index + 1}`,
       protected: false,
