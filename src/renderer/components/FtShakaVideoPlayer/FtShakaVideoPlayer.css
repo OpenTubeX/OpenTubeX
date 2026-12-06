@@ -359,6 +359,22 @@
   cursor: default;
 }
 
+/* Long titles wrap instead of widening the card over the end screen. */
+.upNextPrompt {
+  max-inline-size: min(320px, calc(100vw - 32px));
+}
+
+.upNextPromptTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .sponsorBlockSubmissionWrapper {
   position: absolute;
   inset-inline-end: 2%;

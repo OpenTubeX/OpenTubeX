@@ -17,6 +17,16 @@
             <span class="visuallyHidden">{{ countLabel }}</span>
           </span>
         </h2>
+        <!-- The group bar offers this once a group exists -->
+        <FtIconButton
+          v-if="selectedPlatform === 'youtube' && hasSubscriptions && !hasSubscriptionGroups"
+          ref="newGroupButton"
+          class="newGroupButton"
+          :title="t('Subscription Groups.New Group')"
+          :icon="['fas', 'layer-group']"
+          theme="secondary"
+          @click="showGroupEditor = true"
+        />
         <!-- Beside the title, like on the search page, and below it only when it doesn't fit -->
         <FtSelect
           v-if="enabledPlatforms.length > 0"
@@ -71,9 +81,15 @@
         />
       </div>
       <FtSubscriptionGroupBar
-        v-if="selectedPlatform === 'youtube' && hasSubscriptions"
+        v-if="selectedPlatform === 'youtube' && hasSubscriptions && hasSubscriptionGroups"
+        ref="groupBar"
         class="groupBar"
         panel-id="subscribedChannelsList"
+      />
+      <FtSubscriptionGroupEditor
+        v-if="showGroupEditor"
+        @close="closeGroupEditor"
+        @created="selectCreatedGroup"
       />
       <FtStatusMessage
         v-if="activeChannelEntries.length === 0"
@@ -218,7 +234,7 @@
 <script setup>
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, onMounted, onBeforeUnmount, ref, watch, useTemplateRef, TransitionGroup } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch, useTemplateRef, TransitionGroup } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -227,7 +243,9 @@ import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
+import FtSubscriptionGroupEditor from '../../components/FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
@@ -296,6 +314,41 @@ const activeProfileSubscriptions = computed(() => {
 })
 
 const hasSubscriptionGroups = computed(() => store.getters.getSubscriptionGroupList.length > 0)
+const showGroupEditor = ref(false)
+const groupBar = useTemplateRef('groupBar')
+const newGroupButton = useTemplateRef('newGroupButton')
+
+// Deleting the last group removes the bar and the editor in it, so the
+// heading button takes the focus they had.
+watch(hasSubscriptionGroups, async (hasGroups, hadGroups) => {
+  if (hasGroups || !hadGroups) return
+  await nextTick()
+  if (document.activeElement === null || document.activeElement === document.body) {
+    newGroupButton.value?.$el.querySelector('button')?.focus()
+  }
+}, { flush: 'post' })
+
+let createdGroupId = null
+
+/** @param {string} groupId */
+function selectCreatedGroup(groupId) {
+  store.dispatch('selectSubscriptionGroup', groupId)
+  createdGroupId = groupId
+}
+
+/**
+ * The heading button that opened the editor is gone once the first group
+ * exists, so the new group's tab takes focus. The page is inert until the
+ * editor closes.
+ */
+async function closeGroupEditor() {
+  showGroupEditor.value = false
+  const groupId = createdGroupId
+  createdGroupId = null
+  if (groupId === null) return
+  await nextTick()
+  groupBar.value?.focusTab(groupId)
+}
 
 // Groups can hold any subscription, even while the active profile is empty.
 const hasSubscriptions = computed(() => store.getters.getSubscriptionRootProfile.subscriptions.length > 0)

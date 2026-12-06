@@ -27,6 +27,7 @@ const context = vm.createContext({
   syncVideoToRemote,
   ...subscriptionSync,
   ...playlistPreferencesSync,
+  DEFAULT_SETTINGS: {},
   areSyncSettingValuesEqual,
   mergeSettingEntry,
   mergeSettingItemsEntry,

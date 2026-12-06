@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Utzi freskatzeari
   Next Auto Refresh: 'Hurrengo freskatze automatikoa: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Talderik gabe"
+    Empty Group: "Talde honek ez du erreprodukzio-zerrendarik."
+    No Ungrouped Playlists: "Erreprodukzio-zerrenda guztiak talde batean daude."
+    Delete Prompt: "\"{groupName}\" taldea ezabatu nahi duzu? Bere erreprodukzio-zerrendak ez dira ezabatuko."
   Refresh Saved Playlists: 'Freskatu gordetako erreprodukzio-zerrendak'
   Saved Playlists Refresh Failed: 'Gordetako erreprodukzio-zerrenda batzuk ezin izan dira freskatu.'
   Save: "Gorde"
@@ -662,6 +667,10 @@ Settings:
       Enable: Gaitu iruzkinen itzulpena
       Enable Description Translations: Gaitu deskribapenen itzulpena
       Enable Post Translations: Gaitu argitalpenen itzulpena
+      Translate Automatically: Itzuli automatikoki
+      Auto-translate Comments: Itzuli iruzkinak automatikoki
+      Auto-translate Descriptions: Itzuli deskribapenak automatikoki
+      Auto-translate Posts: Itzuli argitalpenak automatikoki
       Never Translate: Ez itzuli hizkuntza honetako testua
       Choose Language: Aukeratu hizkuntza
       Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
     Enable DLNA Casting: "Gaitu DLNA bidezko igorpena"
     Skip Unavailable Playlist Videos: "Saltatu erabilgarri ez dauden bideoak erreprodukzio-zerrendetan"
+    Show Up Next Prompt: "Erakutsi hurrengoa bideoak amaitu aurretik"
+    Show Up Next Prompt Description: "Erreprodukzio-zerrendako edo ilarako hurrengo bideoa eskaintzen du amaierako pantaila edo amaiera hastean"
     Lights Off: Argiak itzali
     Mirror Video: "Bideoa ispilatu"
     Swipe Gestures:
@@ -2755,6 +2766,7 @@ Tooltips:
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
     Play With Account: "YouTube-k bideo bat saioa hasi gabe erreproduzitzeari uko egiten dionean, adibidez IP blokeo bat, «ez naiz robota» egiaztapen bat edo adin-murrizketa bat dela eta, OpenTubeX-ek berehala berriro eskatzen du zure kontuarekin, harekin berriro saiatzea eskaini beharrean. Orduan, YouTube-k jakingo du bideo horietatik zein erreproduzitzen dituzun, ikusitakoen historian gehitzen ez badira ere."
   General Settings:
+    Translate Automatically: "Itzulpen bakoitza YouTuberi egindako eskaera bat da. Itzulpen automatikoak askoz eskaera gehiago bidaltzen ditu, eta horrek handitu egiten du YouTubek zure konexioko eskaerak aldi baterako mugatzeko aukera."
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
     Reply Notifications: "OpenTubeX-ek egiaztatzen du jarraitzen dituzun iruzkinek erantzun berririk duten. Sortzaile batek zure iruzkinetako bati bihotz bat ematen dionean ere jakinarazten dizu. Iruzkin bat jarraituta egoten da, erantzun berririk, bihotzik edo zuk irekitzerik gabe 30 egun igaro arte. Gehienez 50 iruzkin jarrai daitezke aldi berean; beraz, gehiago jarraitzen badituzu, gehien denbora daramaten aktibitaterik gabe dauden iruzkinak jarraitzeari utziko zaio. Jarraitu edozein iruzkin ondoko kanpai-botoiarekin."
     Built-in Streams: |

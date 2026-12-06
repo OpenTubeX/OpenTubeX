@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Annulla aggiornamento
   Next Auto Refresh: 'Prossimo aggiornamento automatico: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Senza gruppo"
+    Empty Group: "Questo gruppo non contiene playlist."
+    No Ungrouped Playlists: "Ogni playlist è in un gruppo."
+    Delete Prompt: "Eliminare il gruppo \"{groupName}\"? Le sue playlist non verranno eliminate."
   Refresh Saved Playlists: 'Aggiorna le playlist salvate'
   Saved Playlists Refresh Failed: 'Non è stato possibile aggiornare alcune playlist salvate.'
   Save: "Salva"
@@ -662,6 +667,10 @@ Settings:
       Enable: Abilita traduzione dei commenti
       Enable Description Translations: Abilita traduzione delle descrizioni
       Enable Post Translations: Abilita traduzione dei post
+      Translate Automatically: Traduci automaticamente
+      Auto-translate Comments: Traduci automaticamente i commenti
+      Auto-translate Descriptions: Traduci automaticamente le descrizioni
+      Auto-translate Posts: Traduci automaticamente i post
       Never Translate: Non tradurre mai il testo in
       Choose Language: Scegli una lingua
       Description: Il testo nella lingua dell'app è già escluso. Aggiungi le altre lingue che sai leggere. Anche il testo non tradotto dei video e i doppiaggi automatici usano questo elenco.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Con i dati mobili e le altre reti a consumo, i video iniziano con questa qualità o inferiore. Puoi comunque scegliere una qualità più alta nel lettore."
     Enable DLNA Casting: "Abilita la trasmissione DLNA"
     Skip Unavailable Playlist Videos: "Salta i video non disponibili nelle playlist"
+    Show Up Next Prompt: "Mostra il prossimo video prima della fine dei video"
+    Show Up Next Prompt Description: "Propone il video successivo di una playlist o della coda quando inizia la schermata finale o l'outro"
     Lights Off: Spegni le luci
     Mirror Video: "Specchia video"
     Swipe Gestures:
@@ -2745,6 +2756,7 @@ Tooltips:
     Sync Playlists: "Le tue playlist di YouTube, «Guarda più tardi» e «Video piaciuti» compaiono in «Le tue playlist», e le modifiche che vi apporti qui vengono applicate anche su YouTube. Non vengono sincronizzate con gli altri tuoi dispositivi né incluse quando esporti tutte le playlist o esegui il backup dei tuoi dati. Quando disattivi questa opzione o esci, puoi mantenerle su questo dispositivo come playlist normali. In ogni caso, restano su YouTube."
     Play With Account: "Quando YouTube si rifiuta di riprodurre un video senza accesso, ad esempio a causa di un blocco dell'IP, di una verifica «non sono un robot» o di una limitazione d'età, OpenTubeX lo richiede subito di nuovo con il tuo account, invece di proporti di riprovare con esso. YouTube viene così a sapere quali di questi video riproduci, anche quando non vengono aggiunti alla cronologia visualizzazioni."
   General Settings:
+    Translate Automatically: "Ogni traduzione è una richiesta a YouTube. La traduzione automatica ne invia molte di più, aumentando la probabilità che YouTube limiti temporaneamente le richieste dalla tua connessione."
     Invidious Instance Credentials: 'Necessari solo se l''istanza richiede un nome utente e una password. Vengono salvati solo su questo dispositivo e inviati solo a questa istanza.'
     Reply Notifications: "OpenTubeX controlla se i commenti che segui ricevono nuove risposte. Ti avvisa anche quando un creator mette un cuore a uno dei tuoi commenti. Un commento resta seguito finché non passano 30 giorni senza nuove risposte, cuori o che tu lo apra. Si possono seguire fino a 50 commenti alla volta, quindi seguirne altri interrompe il follow dei commenti inattivi da più tempo. Segui qualsiasi commento con il pulsante a forma di campanella accanto."
     Built-in Streams: |

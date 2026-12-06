@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: "Nullañ an adkargañ"
   Next Auto Refresh: "Adkargañ emgefreek da-heul: {date}"
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Hep strollad"
+    Empty Group: "N'eus roll videoioù ebet er strollad-mañ."
+    No Ungrouped Playlists: "Emañ an holl rolloù videoioù en ur strollad."
+    Delete Prompt: "Dilemel ar strollad \"{groupName}\" ? Ne vo ket dilamet ar rolloù videoioù ennañ."
   Refresh Saved Playlists: 'Adkargañ ar rolloù-lenn enrollet'
   Saved Playlists Refresh Failed: 'N''eus ket bet gallet adkargañ rolloù-lenn enrollet zo.'
   Save: "Enrollañ"
@@ -662,6 +667,10 @@ Settings:
       Enable: "Gweredekaat treiñ an evezhiadennoù"
       Enable Description Translations: Gweredekaat treiñ an deskrivadurioù
       Enable Post Translations: Gweredekaat treiñ ar pennadoù
+      Translate Automatically: Treiñ ent emgefre
+      Auto-translate Comments: Treiñ an evezhiadennoù ent emgefre
+      Auto-translate Descriptions: Treiñ an deskrivadurioù ent emgefre
+      Auto-translate Posts: Treiñ ar pennadoù ent emgefre
       Never Translate: "Na dreiñ morse an testennoù e"
       Choose Language: "Dibab ur yezh"
       Description: "Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn. Testenn ar videoioù hep treiñ hag an advouezhiañ emgefreek a implij ar roll-mañ ivez."
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
     Enable DLNA Casting: "Gweredekaat skignañ DLNA"
     Skip Unavailable Playlist Videos: "Tremen ar videoioù dizimplij er rolloù lenn"
+    Show Up Next Prompt: "Diskouez Da-heul a-raok fin ar videoioù"
+    Show Up Next Prompt Description: "Kinnig a ra ar video da-heul eus ur roll-lenn pe eus al lostennad pa grog ar skramm diwezh pe an dibenn"
     Lights Off: Gouloù lazhet
     Mirror Video: "Melezourañ ar video"
     Swipe Gestures:
@@ -2756,6 +2767,7 @@ Tooltips:
     Rate Videos: "Diskouez a ra an nozelennoù plijout ha displijout war ar videoioù hag an embannadurioù. Evit diskouez ho priziadenn e vez klasket pep video a zigorit war YouTube gant ho kont, neuze e oar YouTube peseurt videoioù a zigorit, ha pa ne vezont ket ouzhpennet d'ho roll-istor sellet zoken. Ne vez ket klasket priziadennoù an embannadurioù, neuze ne vez diskouezet nemet ar re a roit amañ."
     Play With Account: "Pa nac'h YouTube lenn ur video hep kennaskañ, da skouer abalamour d'ur stankadur IP, d'ur gwiriadur « n'on ket ur robot » pe d'ur vevenn oad, e c'houlenn OpenTubeX anezhañ en-dro diouzhtu gant ho kont, e-lec'h kinnig klask en-dro ganti. Neuze e oar YouTube peseurt videoioù eus ar re-se a lennit, zoken pa ne vezont ket ouzhpennet d'ho roll-istor sellet."
   General Settings:
+    Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
     Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
     Built-in Streams: |

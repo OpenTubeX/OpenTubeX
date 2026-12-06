@@ -437,7 +437,7 @@
           <FtTimestampCatcher
             v-else
             class="commentText"
-            :input-html="comment.showTranslated && comment.translatedLanguage === translationLanguage
+            :input-html="translationEnabled && comment.showTranslated && comment.translatedLanguage === translationLanguage
               ? comment.translatedText
               : comment.text"
             :highlight="normalizedCommentSearchQuery"
@@ -450,7 +450,9 @@
             :target-language="translationLanguage"
             :target-language-name="translationLanguageName"
             :ignored-languages="commentTranslationIgnoredLanguages"
+            :automatic="autoTranslateComments"
             @translate-comment="toggleCommentTranslation"
+            @translate-comment-automatically="translateCommentAutomatically"
             @translation-unavailable="restoreCommentTranslation"
           />
           <CommentImageAttachment
@@ -563,6 +565,7 @@
               :translation-language="translationLanguage"
               :translation-language-name="translationLanguageName"
               :comment-translation-ignored-languages="commentTranslationIgnoredLanguages"
+              :auto-translate="autoTranslateComments"
               :highlighted-comment-id="highlightedCommentId"
               :highlight="normalizedCommentSearchQuery"
               :personal-pinned-comment-ids="personalPinnedCommentIds"
@@ -577,6 +580,7 @@
               @toggle-personal-pin="togglePersonalCommentPin($event, comment)"
               @timestamp-event="onTimestamp"
               @translate-comment="toggleCommentTranslation"
+              @translate-comment-automatically="translateCommentAutomatically"
               @translation-unavailable="restoreCommentTranslation"
             />
             <div
@@ -751,6 +755,7 @@ import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, getRelativeTimeFromDate, showApiErrorToast, showToast } from '../../helpers/utils'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
+import { queueAutomaticTranslation } from '../../helpers/comment-translations'
 import {
   getCommentReplyAccessibleLabel,
   getCommentReplyCount,
@@ -1917,10 +1922,48 @@ const {
   ignoredLanguages: commentTranslationIgnoredLanguages
 } = useTextTranslationSettings('getEnableCommentTranslations')
 
+/** @type {import('vue').ComputedRef<boolean>} */
+const autoTranslateComments = computed(() => store.getters.getAutoTranslateComments)
+/**
+ * Automatic translations that waited for another request for the same comment.
+ * @type {Map<string, { comment: Comment, isOffered: () => boolean }>}
+ */
+const waitingAutomaticTranslations = new Map()
+
+/**
+ * Translates a comment once its translation is offered, unless the user has
+ * shown its original text after an earlier automatic translation.
+ * @param {Comment} comment
+ * @param {() => boolean} isOffered
+ */
+function translateCommentAutomatically(comment, isOffered) {
+  const source = comment.translationText
+  const targetLanguage = translationLanguage.value
+  const key = `${targetLanguage}\n${source}`
+  const isWanted = () => isOffered() && autoTranslateComments.value &&
+    comment.automaticTranslationKey !== key && comment.translationText === source &&
+    translationLanguage.value === targetLanguage
+  if (!isWanted()) return
+
+  queueAutomaticTranslation(isWanted, async () => {
+    // Tried again once the comment's other request finishes
+    if (loadingTranslationIds.value.has(comment.id)) {
+      waitingAutomaticTranslations.set(comment.id, { comment, isOffered })
+      return
+    }
+    comment.automaticTranslationKey = key
+    if (comment.showTranslated && comment.translatedLanguage === targetLanguage) return
+    await toggleCommentTranslation(comment, true)
+  })
+}
+
 /**
  * @param {Comment} comment
+ * @param {boolean} [automatically] failed automatic translations leave the Translate button without a toast
  */
-async function toggleCommentTranslation(comment) {
+async function toggleCommentTranslation(comment, automatically = false) {
+  // A comment translated by hand is no longer translated automatically, so Show original sticks
+  if (!automatically) comment.automaticTranslationKey = `${translationLanguage.value}\n${comment.translationText}`
   if (comment.showTranslated && comment.translatedLanguage === translationLanguage.value) {
     comment.showTranslated = false
     return
@@ -1939,20 +1982,29 @@ async function toggleCommentTranslation(comment) {
   loadingTranslationIds.value = new Set(loadingTranslationIds.value).add(comment.id)
 
   const source = comment.translationText
+  const request = Symbol('translation request')
+  comment.translationRequest = request
   try {
     const translatedText = await translateCommentText(source, targetLanguage)
-    // An edit saved meanwhile replaced the text this translates.
-    if (comment.translationText !== source) return
+    // An edit saved meanwhile replaced the text this translates, or its translation is no longer offered.
+    if (comment.translationText !== source || comment.translationRequest !== request) return
     comment.translatedText = translatedText
     comment.translatedLanguage = targetLanguage
     comment.showTranslated = true
   } catch (error) {
     console.error(error)
-    showApiErrorToast(t('Comments.Comment translation failed'), error)
+    if (!automatically) showApiErrorToast(t('Comments.Comment translation failed'), error)
   } finally {
     const nextLoadingTranslationIds = new Set(loadingTranslationIds.value)
     nextLoadingTranslationIds.delete(comment.id)
     loadingTranslationIds.value = nextLoadingTranslationIds
+
+    // The comment may have been replaced meanwhile, so this retries the one that waited
+    const waiting = waitingAutomaticTranslations.get(comment.id)
+    if (waiting) {
+      waitingAutomaticTranslations.delete(comment.id)
+      translateCommentAutomatically(waiting.comment, waiting.isOffered)
+    }
   }
 }
 
@@ -1961,6 +2013,9 @@ async function toggleCommentTranslation(comment) {
  */
 function restoreCommentTranslation(comment) {
   comment.showTranslated = false
+  comment.translationRequest = undefined
+  // Translate it automatically again once it is offered again
+  comment.automaticTranslationKey = undefined
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

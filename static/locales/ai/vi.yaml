@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Hủy làm mới
   Next Auto Refresh: 'Lần tự động làm mới tiếp theo: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Chưa phân nhóm"
+    Empty Group: "Nhóm này không có danh sách phát nào."
+    No Ungrouped Playlists: "Mọi danh sách phát đều nằm trong một nhóm."
+    Delete Prompt: "Xóa nhóm \"{groupName}\"? Các danh sách phát trong nhóm sẽ không bị xóa."
   Refresh Saved Playlists: 'Làm mới danh sách phát đã lưu'
   Saved Playlists Refresh Failed: 'Không thể làm mới một số danh sách phát đã lưu.'
   Save: "Lưu"
@@ -662,6 +667,10 @@ Settings:
       Enable: Bật dịch bình luận
       Enable Description Translations: Bật dịch mô tả
       Enable Post Translations: Bật dịch bài đăng
+      Translate Automatically: Tự động dịch
+      Auto-translate Comments: Tự động dịch bình luận
+      Auto-translate Descriptions: Tự động dịch mô tả
+      Auto-translate Posts: Tự động dịch bài đăng
       Never Translate: Không bao giờ dịch văn bản bằng
       Choose Language: Chọn ngôn ngữ
       Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
     Enable DLNA Casting: "Bật truyền phát DLNA"
     Skip Unavailable Playlist Videos: "Bỏ qua video không khả dụng trong danh sách phát"
+    Show Up Next Prompt: "Hiển thị Tiếp theo trước khi video kết thúc"
+    Show Up Next Prompt Description: "Đề xuất video tiếp theo trong danh sách phát hoặc hàng đợi khi màn hình kết thúc hoặc đoạn kết bắt đầu"
     Lights Off: Tắt đèn
     Mirror Video: "Lật video"
     Swipe Gestures:
@@ -2762,6 +2773,7 @@ Tooltips:
     Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
     Play With Account: "Khi YouTube từ chối phát video nếu không đăng nhập, ví dụ do bị chặn IP, bước kiểm tra “không phải người máy” hoặc giới hạn độ tuổi, OpenTubeX sẽ yêu cầu lại video đó ngay bằng tài khoản của bạn, thay vì đề nghị thử lại bằng tài khoản đó. Khi đó, YouTube sẽ biết bạn phát những video nào trong số này, ngay cả khi chúng không được thêm vào lịch sử xem của bạn."
   General Settings:
+    Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
     Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
     Built-in Streams: |

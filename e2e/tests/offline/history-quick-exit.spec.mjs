@@ -146,6 +146,18 @@ test('persists the latest seek when quitting the desktop app', async ({ app, pag
   expect(await savedProgress(app)).toBe(15)
 })
 
+test('saves the progress while the video keeps playing', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  // Below the resumed position, so only a save made during playback moves past it
+  await video.evaluate(seekAsViewer, 1)
+  await expect.poll(async () => {
+    const progress = await savedProgress(app)
+    return progress > 1 && progress < 10
+  }).toBe(true)
+  expect(await video.evaluate(element => !element.paused && !element.ended)).toBe(true)
+})
+
 test('opening a video leaves its history unchanged until it plays for a few seconds', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await page.evaluate(() => window.$store.dispatch('updateAutoplayVideos', false))

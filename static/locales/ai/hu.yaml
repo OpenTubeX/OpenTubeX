@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Frissítés megszakítása
   Next Auto Refresh: 'Következő automatikus frissítés: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Csoport nélkül"
+    Empty Group: "Ebben a csoportban nincsenek lejátszási listák."
+    No Ungrouped Playlists: "Minden lejátszási lista csoportban van."
+    Delete Prompt: "Törli a(z) „{groupName}” csoportot? A lejátszási listái nem törlődnek."
   Refresh Saved Playlists: 'Mentett lejátszási listák frissítése'
   Saved Playlists Refresh Failed: 'Néhány mentett lejátszási listát nem sikerült frissíteni.'
   Save: "Mentés"
@@ -662,6 +667,10 @@ Settings:
       Enable: Hozzászólások fordításának engedélyezése
       Enable Description Translations: Leírások fordításának engedélyezése
       Enable Post Translations: Bejegyzések fordításának engedélyezése
+      Translate Automatically: Automatikus fordítás
+      Auto-translate Comments: Hozzászólások automatikus fordítása
+      Auto-translate Descriptions: Leírások automatikus fordítása
+      Auto-translate Posts: Bejegyzések automatikus fordítása
       Never Translate: Ne fordítsa az ilyen nyelvű szövegeket
       Choose Language: Nyelv kiválasztása
       Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
+    Show Up Next Prompt: "Következő megjelenítése a videók vége előtt"
+    Show Up Next Prompt Description: "Felajánlja a lejátszási lista vagy a várólista következő videóját, amikor a záróképernyő vagy az outro elkezdődik"
     Lights Off: Fények lekapcsolása
     Mirror Video: "Videó tükrözése"
     Swipe Gestures:
@@ -2746,6 +2757,7 @@ Tooltips:
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
     Play With Account: "Ha a YouTube bejelentkezés nélkül nem hajlandó lejátszani egy videót, például IP-tiltás, „nem vagyok robot” ellenőrzés vagy korhatár miatt, az OpenTubeX azonnal újra lekéri a fiókoddal ahelyett, hogy felajánlaná az újrapróbálkozást vele. A YouTube így megtudja, hogy ezek közül mely videókat játszod le, akkor is, ha nem kerülnek be a megtekintési előzményeidbe."
   General Settings:
+    Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
     Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
     Built-in Streams: |

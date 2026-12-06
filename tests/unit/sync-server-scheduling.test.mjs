@@ -196,9 +196,13 @@ test('remote actions do not schedule uploads while concurrent user actions still
         commit('setAutoplayVideos', value)
       },
       updateWatchProgress: ({ commit }, value) => commit('updateRecordWatchProgressInHistoryCache', value),
+      updatePlaybackWatchProgress: ({ commit }, value) => commit('updateRecordWatchProgressInHistoryCache', value),
       scheduleSyncServer: (_, reason) => { scheduled.push(reason) },
     },
   })
+  // Saves during playback change the history but sync on their own schedule
+  await store.dispatch('updatePlaybackWatchProgress', 41)
+  assert.deepEqual(scheduled.splice(0), ['playbackHistory'])
   const remote = dispatchRemoteSyncAction(store.dispatch, 'updateAutoplayVideos', false)
   assert.equal(isRemoteSyncDispatch(), false)
   try {
@@ -342,6 +346,20 @@ test('history sync has a maximum wait during continuous edits', async t => {
     await f.tick(1000)
     assert.equal(f.calls.length, elapsed + 1000 === 60000 ? 1 : 0)
   }
+})
+
+test('progress saved during playback syncs once playback stops, and only every few minutes before', async t => {
+  const f = await schedulingFixture(t)
+  for (let elapsed = 0; elapsed < 10 * 60000; elapsed += 2000) {
+    f.schedule('playbackHistory')
+    await f.tick(2000)
+  }
+  assert.equal(f.calls.length, 1)
+  f.schedule('playbackHistory')
+  await f.tick(30000 - 1)
+  assert.equal(f.calls.length, 1)
+  await f.tick(1)
+  assert.equal(f.calls.length, 2)
 })
 
 test('history edits do not postpone the tabs deadline', async t => {

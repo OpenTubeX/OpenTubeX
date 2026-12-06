@@ -143,6 +143,8 @@
                 :start-in-pip="defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay"
                 :can-skip-next="nextQueuedItem !== null"
+                :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
+                :up-next-timeline="soundtrackTimeline"
                 :queue-available="queueAvailable"
                 playback-engine="yt-dlp"
                 @tv-back="leaveTvPlayback(tabId, router)"
@@ -175,6 +177,7 @@
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
                 @skip-to-next="playNextQueuedItem"
+                @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
               <audio
@@ -187,6 +190,7 @@
                 aria-hidden="true"
                 @loadedmetadata="handleMediaLoaded"
                 @ended="handleCompanionAudioEnded"
+                @timeupdate="updateSoundtrackTimeline"
               />
             </template>
             <div
@@ -587,6 +591,7 @@ import { addAppExitTask, removeAppExitTask } from '../../helpers/appExit.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
+import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
@@ -611,7 +616,12 @@ import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
-import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../helpers/history'
+import {
+  HISTORY_MIN_PLAYBACK_SECONDS,
+  WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+} from '../../helpers/history'
 import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
@@ -640,9 +650,23 @@ const loading = ref(true)
 const errorMessage = ref('')
 const info = shallowRef(null)
 const source = shallowRef(null)
+// yt-dlp's streams and captions on iOS, including the ones the viewer can switch to later
+retainIosMediaSources(() => source.value
+  ? [
+      source.value.manifestSrc,
+      source.value.separateAudioUrl,
+      ...source.value.legacyFormats.map(format => format.url),
+      ...source.value.captions.map(caption => caption.url),
+      ...source.value.captionTranslations.map(caption => caption.url)
+    ]
+  : [])
 const player = useTemplateRef('player')
 const companionAudio = useTemplateRef('companionAudio')
 const companionAudioNeeded = ref(false)
+// Coub media loops both tracks without ending, so nothing plays next.
+const companionLoopsEndlessly = ref(false)
+// A video looping over a longer soundtrack ends with the soundtrack.
+const soundtrackTimeline = ref(null)
 const videoLayout = useTemplateRef('videoLayout')
 const phoneLayout = usePhoneLayout()
 provide('phonePanelPlayer', () => player.value?.$refs.container)
@@ -666,6 +690,8 @@ let appliedQueryTimestamp = null
 let historyChosenSeconds = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
+// Whether the last save ran during playback, which syncs less often
+let lastSaveWhilePlaying = false
 let lastPlaybackPosition = 0
 let hasBeenPresented = isTabPresented?.value ?? true
 watch(() => isTabPresented?.value, presented => {
@@ -1390,10 +1416,20 @@ function applyQueryTimestamp() {
 function updateCompanionLoop() {
   const video = getCompanionVideo()
   const audio = companionAudio.value
-  if (!video || !audio) return
-  video.loop = companionAudioNeeded.value && (isCoub.value ||
-    (Number.isFinite(video.duration) && Number.isFinite(audio.duration) && audio.duration > video.duration + 0.5))
-  audio.loop = companionAudioNeeded.value && isCoub.value
+  if (video && audio) {
+    video.loop = companionAudioNeeded.value && (isCoub.value ||
+      (Number.isFinite(video.duration) && Number.isFinite(audio.duration) && audio.duration > video.duration + 0.5))
+    audio.loop = companionAudioNeeded.value && isCoub.value
+  }
+  companionLoopsEndlessly.value = Boolean(audio?.loop)
+  updateSoundtrackTimeline()
+}
+
+function updateSoundtrackTimeline() {
+  const audio = companionAudio.value
+  soundtrackTimeline.value = audio && getPositionMedia() === audio
+    ? { currentTime: audio.currentTime, duration: audio.duration }
+    : null
 }
 
 function setCompanionFormat(format) {
@@ -1552,26 +1588,39 @@ function updateCurrentTime(seconds) {
   }
   lastPlaybackPosition = position
   markAsWatchedIfFinished(looped ? duration : position, looped)
-  if (store.getters.getWatchedProgressSavingMode === 'auto' && Date.now() - lastPositionSave >= 2000) savePosition()
+  // Pausing, seeking and ending save their position themselves.
+  if (store.getters.getWatchedProgressSavingMode === 'auto' && !seeking.value && media && !media.paused &&
+    Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
 }
 
 // The last history write, which quitting the Android app also waits for
 // when there is nothing new to save.
 let positionWrite
 
-function savePosition() {
+/** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
+function savePosition(whilePlaying = false) {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
     loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
   const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
-  if (seconds === lastSavedPosition) return
+  if (seconds === lastSavedPosition) {
+    // Pausing right after a save during playback still syncs it as soon as other saves.
+    if (!whilePlaying && lastSaveWhilePlaying) {
+      store.dispatch('scheduleSyncServer', 'history')
+      lastSaveWhilePlaying = false
+    }
+    return
+  }
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
   let write
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
-    write = store.dispatch('updateWatchProgress', { videoId: historyId.value, watchProgress: seconds })
+    write = store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
+      videoId: historyId.value,
+      watchProgress: seconds,
+    })
   } else if (watchedMarkPending) {
     // The pending watched mark saves the length and position. A full record
     // from the cache would still say unwatched and replace it.
@@ -1582,6 +1631,7 @@ function savePosition() {
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
   positionWrite = write
+  lastSaveWhilePlaying = whilePlaying
 }
 
 /** @returns {Promise<unknown>} the writes, which quitting the Android app waits for */

@@ -50,6 +50,12 @@
   margin-block: 0;
 }
 
+/* At the end of the heading, before the platform select */
+.newGroupButton {
+  flex: none;
+  margin-inline-start: auto;
+}
+
 .platformSelect {
   flex: 0 1 auto;
   inline-size: 200px;

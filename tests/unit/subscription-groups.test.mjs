@@ -9,6 +9,7 @@ import {
   sortSubscribedChannels,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS
 } from '../../src/renderer/helpers/subscription-groups.js'
+import { applyMemberChanges } from '../../src/renderer/helpers/groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import-preview.js'
 
@@ -113,6 +114,7 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   const start = source.indexOf('const actions = {')
   const actions = vm.runInNewContext(`${source.slice(start, source.indexOf('\nconst mutations', start))}\nactions`, {
     normalizeSubscriptionGroups,
+    applyMemberChanges,
     crypto,
   })
   let saved = []
@@ -129,8 +131,13 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   const news = { id: 'news', name: 'News', channelIds: ['UCc'] }
   saved = [news]
   const edited = { id, name: 'Songs', channelIds: ['UCa'] }
-  await actions.saveSubscriptionGroup(store, edited)
+  await actions.saveSubscriptionGroup(store, { group: edited, addedIds: ['UCa'], removedIds: [] })
   assert.deepEqual(structuredClone(saved), [news, edited])
+
+  // An editor that removed UCa and added UCe keeps UCd, which another window added meanwhile
+  saved = [news, { ...edited, channelIds: ['UCa', 'UCd'] }]
+  await actions.saveSubscriptionGroup(store, { group: { ...edited, channelIds: ['UCe'] }, addedIds: ['UCe'], removedIds: ['UCa'] })
+  assert.deepEqual(structuredClone(saved), [news, { ...edited, channelIds: ['UCd', 'UCe'] }])
 })
 
 test('imported CSV group columns add channels to existing groups and create missing ones', () => {

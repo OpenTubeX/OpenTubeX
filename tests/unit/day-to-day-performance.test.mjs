@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { computed, effectScope, isProxy, nextTick, ref, toRaw, watch } from 'vue'
+import { computed, effectScope, isProxy, nextTick, ref, shallowRef, toRaw, watch } from 'vue'
 import { createStore } from 'vuex'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
+import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
+import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 
 function source(path) {
   return readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
@@ -24,6 +26,8 @@ function playlistStore(playlists) {
   module.getters.getActiveQuickBookmarkTargetPlaylistId = state => state.targetId
   module.getters.getPlaylistBookmarks = () => []
   module.getters.getUserPlaylistsSortBy = () => 'name_ascending'
+  module.getters.getPlaylistGroupList = () => []
+  module.getters.getActivePlaylistGroupId = () => null
   const store = createStore(module)
   store.commit('setAllPlaylists', playlists)
   return store
@@ -38,6 +42,7 @@ function overview(store) {
     computed,
     provide() {},
     ref,
+    shallowRef,
     toRaw,
     watch,
     store,
@@ -58,10 +63,15 @@ function overview(store) {
     getIconForSortPreference() {},
     useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
     useFeedRefreshShortcut() {},
+    usePhoneLayout: () => ref(false),
     useTabLifecycle() {},
     playlistBookmarkRefreshState: { running: false },
     playlistKey,
     sortUserPlaylists,
+    filterPlaylistsByGroup,
+    playlistGroupKey,
+    moveItemByVisibleOffset,
+    UNGROUPED_PLAYLIST_GROUP_ID,
     SORT_BY_OPTIONS: USER_PLAYLISTS_SORT_BY_OPTIONS,
     isValidPlaylistBookmark: () => true,
     playlistBookmarkToListData: value => value,

@@ -22,6 +22,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
+  showUpNextPrompt: 'Settings.Player Settings.Show Up Next Prompt',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
   avoidTranslation: 'Settings.General Settings.Avoid translation.Avoid translation',
   avoidTranslationLanguages: 'Settings.General Settings.Avoid translation.Untranslated Languages',
@@ -92,6 +93,9 @@ export const SYNC_SETTING_LABELS = {
   enableCommentTranslations: 'Settings.General Settings.Comment Translation.Enable',
   enableDescriptionTranslations: 'Settings.General Settings.Comment Translation.Enable Description Translations',
   enablePostTranslations: 'Settings.General Settings.Comment Translation.Enable Post Translations',
+  autoTranslateComments: 'Settings.General Settings.Comment Translation.Auto-translate Comments',
+  autoTranslateDescriptions: 'Settings.General Settings.Comment Translation.Auto-translate Descriptions',
+  autoTranslatePosts: 'Settings.General Settings.Comment Translation.Auto-translate Posts',
   enableDownloads: 'Settings.Download Settings.Enable Downloads',
   enableHomeRecommendations: 'Home Page.Enable recommendations',
   enableMobileFullscreenSwipe: 'Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen',
@@ -250,6 +254,10 @@ export const SYNC_SETTING_LABELS = {
   ],
   playNextVideo: 'Settings.Player Settings.Play Next Video',
   playingInterfaceHideDelay: 'Settings.Distraction Free Settings.Playing Interface Hide Delay',
+  playlistGroups: [
+    'Playlists',
+    'Subscription Groups.Groups'
+  ],
   playlistReverseStates: [
     'Playlists',
     'Global.Sort By'

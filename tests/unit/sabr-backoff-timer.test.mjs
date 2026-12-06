@@ -76,6 +76,7 @@ function fixture() {
     pauseWhenMuted: { cancelResume() {} },
     progressivePlayback: { value: false },
     bufferingConfig: { value: {} },
+    loadedPlaybackSource: { value: null },
   }
   const methods = vm.runInNewContext(playbackLoadSource + '\n' + ['clearSabrBackoffTimer', 'startSabrBackoffTimer', 'handleEnded', 'pause', 'setFormatSwitchPaused', 'registerMediaSessionHandlers'].map(extract).join('\n') + '\n({ loadPlaybackSource, startSabrBackoffTimer, handleEnded, pause, registerMediaSessionHandlers })', context)
   return { ...methods, context, playbackStates, props: context.props, video, remaining, duration, intervals }

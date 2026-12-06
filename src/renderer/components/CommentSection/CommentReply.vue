@@ -166,7 +166,7 @@
       <FtTimestampCatcher
         v-else
         class="commentText"
-        :input-html="reply.showTranslated && reply.translatedLanguage === translationLanguage
+        :input-html="translationEnabled && reply.showTranslated && reply.translatedLanguage === translationLanguage
           ? reply.translatedText
           : reply.text"
         :highlight="highlight"
@@ -179,7 +179,9 @@
         :target-language="translationLanguage"
         :target-language-name="translationLanguageName"
         :ignored-languages="commentTranslationIgnoredLanguages"
+        :automatic="autoTranslate"
         @translate-comment="emit('translate-comment', $event)"
+        @translate-comment-automatically="(comment, isOffered) => emit('translate-comment-automatically', comment, isOffered)"
         @translation-unavailable="emit('translation-unavailable', $event)"
       />
       <CommentImageAttachment
@@ -251,6 +253,7 @@
           :translation-language="translationLanguage"
           :translation-language-name="translationLanguageName"
           :comment-translation-ignored-languages="commentTranslationIgnoredLanguages"
+          :auto-translate="autoTranslate"
           :highlighted-comment-id="highlightedCommentId"
           :highlight="highlight"
           :personal-pinned-comment-ids="personalPinnedCommentIds"
@@ -265,6 +268,7 @@
           @toggle-personal-pin="emit('toggle-personal-pin', $event)"
           @timestamp-event="emit('timestamp-event', $event)"
           @translate-comment="emit('translate-comment', $event)"
+          @translate-comment-automatically="(comment, isOffered) => emit('translate-comment-automatically', comment, isOffered)"
           @translation-unavailable="emit('translation-unavailable', $event)"
         />
         <div
@@ -408,6 +412,10 @@ const props = defineProps({
     type: Array,
     required: true
   },
+  autoTranslate: {
+    type: Boolean,
+    default: false
+  },
   highlightedCommentId: {
     type: String,
     default: null
@@ -511,6 +519,7 @@ const emit = defineEmits([
   'timestamp-event',
   'toggle-personal-pin',
   'translate-comment',
+  'translate-comment-automatically',
   'translation-unavailable'
 ])
 </script>

@@ -329,6 +329,11 @@ Feed:
   Cancel Refresh: Cancel refresh
   Next Auto Refresh: 'Next auto refresh: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Ungrouped"
+    Empty Group: "This group has no playlists."
+    No Ungrouped Playlists: "Every playlist is in a group."
+    Delete Prompt: "Delete the group ‘{groupName}’? Its playlists are not deleted."
   Refresh Saved Playlists: 'Refresh saved playlists'
   Saved Playlists Refresh Failed: 'Some saved playlists could not be refreshed.'
   Save: "Save"
@@ -651,6 +656,10 @@ Settings:
       Enable: Enable comment translations
       Enable Description Translations: Enable description translations
       Enable Post Translations: Enable post translations
+      Translate Automatically: Translate automatically
+      Auto-translate Comments: Translate comments automatically
+      Auto-translate Descriptions: Translate descriptions automatically
+      Auto-translate Posts: Translate posts automatically
       Never Translate: Never translate text in
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
@@ -965,6 +974,8 @@ Settings:
       Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
+    Show Up Next Prompt: "Show Up Next before videos end"
+    Show Up Next Prompt Description: "Offers the next video of a playlist or the queue when the end screen or outro begins"
     Lights Off: "Lights off"
     Mirror Video: "Mirror video"
     Swipe Gestures:
@@ -2630,6 +2641,7 @@ Tooltips:
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
     Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a ‘not a bot’ check or an age restriction, OpenTubeX requests it again with your account straight away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
   General Settings:
+    Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Built-in Streams: |

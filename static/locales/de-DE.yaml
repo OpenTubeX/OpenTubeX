@@ -424,6 +424,11 @@ User Playlists:
   Unpin from Top: "Oben lösen"
   Pinned to Top: "Oben angeheftet"
   Synced with YouTube: "Mit YouTube synchronisiert"
+  Playlist Groups:
+    Ungrouped: Ohne Gruppe
+    Empty Group: Diese Gruppe enthält keine Playlists.
+    No Ungrouped Playlists: Jede Playlist ist in einer Gruppe.
+    Delete Prompt: Gruppe „{groupName}“ löschen? Ihre Playlists werden nicht gelöscht.
   Cannot delete the quick bookmark target playlist.: Die Playlist, die für die Funktion „Schnelle Lesezeichen“ genutzt wird, kann nicht gelöscht werden.
   Remove Duplicate Videos: Doppelte Videos entfernen
   Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Bist du sicher, dass du ein doppeltes Video aus dieser Playlist entfernen möchtest? Dies kann nicht rückgängig gemacht werden. | Bist du sicher, dass du {playlistItemCount} doppelte Videos aus dieser Playlist entfernen möchtest? Dies kann nicht rückgängig gemacht werden.
@@ -783,6 +788,10 @@ Settings:
       Enable: Kommentarübersetzungen aktivieren
       Enable Description Translations: Beschreibungsübersetzungen aktivieren
       Enable Post Translations: Beitragsübersetzungen aktivieren
+      Translate Automatically: Automatisch übersetzen
+      Auto-translate Comments: Kommentare automatisch übersetzen
+      Auto-translate Descriptions: Beschreibungen automatisch übersetzen
+      Auto-translate Posts: Beiträge automatisch übersetzen
       Never Translate: Texte in diesen Sprachen nie übersetzen
       Choose Language: Sprache auswählen
       Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst. Auch nicht übersetzte Videotexte und automatische Synchronisationen verwenden diese Liste.
@@ -1254,6 +1263,8 @@ Settings:
     Proxy Videos Through Invidious: Videos durch Invidious leiten
     Autoplay Playlists: Videos in Playlist automatisch abspielen
     Skip Unavailable Playlist Videos: Nicht verfügbare Playlist-Videos überspringen
+    Show Up Next Prompt: Nächsten Titel vor dem Videoende anzeigen
+    Show Up Next Prompt Description: Bietet das nächste Video der Playlist oder Warteschlange an, sobald Abspann oder Outro beginnen
     Caption Appearance:
       Caption Appearance: Untertiteldarstellung
       Captions: Untertitel
@@ -1541,7 +1552,7 @@ Settings:
     Clear Search History and Cache: Suchverlauf und Cache löschen
     Search history and cache have been cleared: Suchverlauf und Cache wurden gelöscht
     Watched Progress Saving Mode:
-      Tooltip: Automatisch = Beim Verlassen des Videos, nachdem das Video beendet wurde und wenn ein Fehler auftritt (z. B. bei einer Ratenbegrenzung oder wenn die Sitzung abgelaufen ist) speichern. Halbautomatisch = Wie automatisch, jedoch nur beim Verlassen des Videos, außerdem kann der Fortschritt manuell über einen Button namens „Videofortschritt speichern“, der sich unter dem Videoplayer befindet, gespeichert werden.
+      Tooltip: Automatisch = Alle 2 Sekunden, während ein Video läuft, bei jedem Verlassen der Videoseite, wenn das Video pausiert oder beendet wird und wenn ein Fehler auftritt (z. B. bei einer Ratenbegrenzung oder wenn die Sitzung abgelaufen ist) speichern. Halbautomatisch = Wie Automatisch, jedoch nicht alle 2 Sekunden und nicht beim Verlassen der Videoseite; außerdem kann der Fortschritt manuell über einen Button namens „Videofortschritt speichern“, der sich unter dem Videoplayer befindet, gespeichert werden.
       Modes:
         Semi-auto: Halbautomatisch
         Auto: Automatisch
@@ -3490,6 +3501,7 @@ Tooltips:
     Sync Follows: "Kanälen, denen du auf Twitch folgst, folgst du auch hier, und Kanälen, denen du dort entfolgst, entfolgst du auch hier. Wenn du hier einem Twitch-Kanal folgst oder entfolgst, passiert das auch auf Twitch. Die erste Synchronisierung fügt nur Kanäle hinzu."
     Earn Channel Points: "Während du einen Livestream ansiehst, teilt OpenTubeX Twitch jede Minute mit, dass du zusiehst, wie es die Website von Twitch tut. So sammelst du Kanalpunkte und hältst deine Zuschauerserien. Bonuspunkte werden für dich eingelöst. Inkognito-Tabs melden nicht, was du ansiehst."
   General Settings:
+    Translate Automatically: "Jede Übersetzung ist eine Anfrage an YouTube. Automatisches Übersetzen sendet deutlich mehr davon, wodurch YouTube Anfragen von deiner Verbindung eher vorübergehend einschränkt."
     Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
       Auto bevorzugt Codecs, die dein Gerät per Hardware decodieren kann.

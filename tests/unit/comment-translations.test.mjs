@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { mock } from 'node:test'
 
 import {
   formatCommentTranslation,
   isTextInUnreadableLanguage,
+  queueAutomaticTranslation,
   requestCommentTranslation,
   shouldOfferCommentTranslation,
   terminateCommentTranslationLanguageDetector,
@@ -165,4 +166,64 @@ test('ignores links, hashtags and Latin labels when detecting the language', asy
     '•Weibo : weibo.com/n/example_band',
   ].join('\n')
   assert.equal(await shouldOfferCommentTranslation(koreanDescription, 'en'), true)
+})
+
+test('runs automatic translations two at a time and keeps going after failures', async () => {
+  const running = []
+  let maxRunning = 0
+  const started = []
+  const finishers = new Map()
+  const translate = id => () => new Promise((resolve, reject) => {
+    started.push(id)
+    running.push(id)
+    maxRunning = Math.max(maxRunning, running.length)
+    finishers.set(id, (error) => {
+      running.splice(running.indexOf(id), 1)
+      if (error) reject(error)
+      else resolve()
+    })
+  })
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+
+  const queued = [
+    queueAutomaticTranslation(() => true, translate('a')).catch(() => {}),
+    queueAutomaticTranslation(() => true, translate('b')),
+    // Gone before its turn
+    queueAutomaticTranslation(() => false, translate('c')),
+    queueAutomaticTranslation(() => true, translate('d')),
+  ]
+  await settle()
+  assert.deepEqual(started, ['a', 'b'])
+
+  finishers.get('a')(new Error('rejected'))
+  await settle()
+  assert.deepEqual(started, ['a', 'b', 'd'])
+
+  finishers.get('b')()
+  finishers.get('d')()
+  await Promise.all(queued)
+  assert.equal(maxRunning, 2)
+
+  // The slots are free again
+  await queueAutomaticTranslation(() => true, async () => { started.push('e') })
+  assert.deepEqual(started, ['a', 'b', 'd', 'e'])
+})
+
+test('frees the turn of a stalled automatic translation', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const started = []
+    const stalled = id => () => { started.push(id); return new Promise(() => {}) }
+    queueAutomaticTranslation(() => true, stalled('a'))
+    queueAutomaticTranslation(() => true, stalled('b'))
+    const next = queueAutomaticTranslation(() => true, async () => { started.push('c') })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(started, ['a', 'b'])
+
+    mock.timers.tick(30_000)
+    await next
+    assert.deepEqual(started, ['a', 'b', 'c'])
+  } finally {
+    mock.timers.reset()
+  }
 })

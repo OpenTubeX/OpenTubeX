@@ -7,7 +7,7 @@ import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTrac
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { _saveWatchProgress, addToHistory } = runInNewContext(`({
-  ${source.slice(source.indexOf('    _saveWatchProgress()'), source.indexOf('    fetchVideoDislikes:'))}
+  ${source.slice(source.indexOf('    _saveWatchProgress('), source.indexOf('    fetchVideoDislikes:'))}
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
 })`, { isHistoryEntryWatched })
 

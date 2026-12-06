@@ -170,6 +170,11 @@ Trending:
 Most Popular Feed Empty: Kanał „Najpopularniejsze” tej instancji Invidious jest pusty.
 Most Popular Load Error: "Nie udało się wczytać kanału „Najpopularniejsze”."
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez grupy"
+    Empty Group: "Ta grupa nie zawiera playlist."
+    No Ungrouped Playlists: "Każda playlista należy do grupy."
+    Delete Prompt: "Usunąć grupę „{groupName}”? Jej playlisty nie zostaną usunięte."
   Refresh Saved Playlists: 'Odśwież zapisane playlisty'
   Saved Playlists Refresh Failed: 'Nie udało się odświeżyć niektórych zapisanych playlist.'
   Save: "Zapisz"
@@ -409,6 +414,10 @@ Settings:
       Enable: Włącz tłumaczenie komentarzy
       Enable Description Translations: Włącz tłumaczenie opisów
       Enable Post Translations: Włącz tłumaczenie wpisów
+      Translate Automatically: Tłumacz automatycznie
+      Auto-translate Comments: Automatycznie tłumacz komentarze
+      Auto-translate Descriptions: Automatycznie tłumacz opisy
+      Auto-translate Posts: Automatycznie tłumacz wpisy
       Never Translate: Nigdy nie tłumacz tekstu w języku
       Choose Language: Wybierz język
       Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
@@ -655,6 +664,8 @@ Settings:
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
+    Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
+    Show Up Next Prompt Description: "Proponuje następny film z playlisty lub kolejki, gdy zaczyna się ekran końcowy lub zakończenie"
     Lights Off: Zgaś światło
     Mirror Video: "Odbicie lustrzane wideo"
     Swipe Gestures:
@@ -1974,6 +1985,7 @@ Tooltips:
     Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
     Play With Account: "Gdy YouTube odmawia odtworzenia filmu bez zalogowania, na przykład z powodu blokady adresu IP, weryfikacji „nie jestem robotem” lub ograniczenia wiekowego, OpenTubeX od razu ponownie żąda go za pomocą Twojego konta, zamiast proponować ponowną próbę z jego użyciem. YouTube dowiaduje się wtedy, które z tych filmów odtwarzasz, nawet jeśli nie są dodawane do Twojej historii oglądania."
   General Settings:
+    Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
     Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
     Built-in Streams: |
