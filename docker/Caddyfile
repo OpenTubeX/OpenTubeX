@@ -1,8 +1,10 @@
 {
 	admin off
+	# The certificates below are self-signed on purpose; there is no trust store to install them in.
+	skip_install_trust
 }
 
-:80 {
+(opentubex) {
 	encode zstd gzip
 
 	root * /srv
@@ -35,11 +37,35 @@
 	handle_path /ggpht/* {
 		reverse_proxy https://yt3.ggpht.com {
 			header_up -*
-			header_up Host {upstream_hostport}
 		}
 	}
 
 	handle {
 		reverse_proxy invidious:3000
 	}
+}
+
+# Plain HTTP, for localhost and for reverse proxies that add HTTPS
+:80 {
+	import opentubex
+}
+
+# Browsers only store app data on secure origins, so NAS app stores, which open
+# apps at http://<server address>:<port>, use this port instead. Caddy's own CA
+# signs a certificate for whatever name or address the browser asks for, so
+# users accept a warning once, or trust the CA's root certificate
+# (/data/caddy/pki/authorities/local/root.crt) and get none. The certificates
+# last a year, signed straight by the root, so browsers that remember the
+# accepted certificate don't warn again after hours; keep /data on a volume so
+# they survive updates. On-demand issuing is unlimited, but anyone who can
+# reach this port can use the whole server anyway.
+:443 {
+	tls {
+		on_demand
+		issuer internal {
+			lifetime 365d
+			sign_with_root
+		}
+	}
+	import opentubex
 }
