@@ -996,7 +996,7 @@ Settings:
     Enable DLNA Casting: "啟用 DLNA 投放"
     Skip Unavailable Playlist Videos: "略過播放清單中無法播放的影片"
     Show Up Next Prompt: "在影片結束前顯示下一部"
-    Show Up Next Prompt Description: "片尾畫面或片尾開始時，推薦播放清單或佇列中的下一部影片"
+    Show Up Next Prompt Description: "結束畫面或片尾開始時，推薦播放清單或佇列中的下一部影片"
     Lights Off: 關燈
     Mirror Video: "鏡像影片"
     Swipe Gestures:

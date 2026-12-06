@@ -2713,6 +2713,12 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  // `{ currentTime, duration }` of media that ends on another timeline than the video's,
+  // such as a video looping over a longer soundtrack
+  upNextTimeline: {
+    type: Object,
+    default: null
+  },
   autoOpenChapters: {
     type: Boolean,
     default: false
@@ -4751,8 +4757,8 @@ const {
   upNextPromptTitle,
   upNextPromptVisible,
 } = useUpNextPrompt({
-  currentTime: sponsorBlockCurrentTime,
-  getDuration: getSponsorBlockSubmissionVideoDuration,
+  currentTime: computed(() => props.upNextTimeline?.currentTime ?? sponsorBlockCurrentTime.value),
+  getDuration: () => props.upNextTimeline ? props.upNextTimeline.duration : getSponsorBlockSubmissionVideoDuration(),
   getSegments: () => sponsorBlockSegments,
   // The TV layout shows what plays next below the controls instead.
   hidden: computed(() => !hasLoaded.value || playbackEnded.value || !!props.autoplayCountdown ||

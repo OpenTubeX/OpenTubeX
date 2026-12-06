@@ -1488,12 +1488,15 @@ export default defineComponent({
         this.upcomingPlaylistVideos.length === 0) return null
       // Unlike its upcoming videos, the playlist's next video is null until it can be played,
       // such as while a sorted playlist loads its other pages.
-      const nextVideo = this.$refs.watchVideoPlaylist?.nextVideo
+      const playlist = this.$refs.watchVideoPlaylist
+      const nextVideo = playlist?.nextVideo
       if (!nextVideo) return null
-      // A looping single-video playlist would offer the current entry. Another entry
-      // of the same video has its own playlist item ID.
-      const currentEntry = nextVideo.videoId === this.videoId && (!this.playlistItemId ||
-        !nextVideo.playlistItemId || nextVideo.playlistItemId === this.playlistItemId)
+      // A looping single-video playlist would offer the current entry. Another entry of the
+      // same video has its own playlist item ID, even when the route names only the video.
+      const playingItem = playlist.getPlayingItem()
+      const currentEntry = nextVideo.playlistItemId && playingItem?.playlistItemId
+        ? nextVideo.playlistItemId === playingItem.playlistItemId
+        : nextVideo.videoId === this.videoId
       return currentEntry ? null : nextVideo
     },
     canSkipToPreviousVideo: function () {
