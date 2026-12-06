@@ -1008,6 +1008,8 @@ Settings:
       Tooltip: "على بيانات الجوال والشبكات المحدودة الأخرى، تبدأ الفيديوهات بهذه الجودة أو أقل. يمكنك مع ذلك اختيار جودة أعلى في المشغل."
     Enable DLNA Casting: "تفعيل البث عبر DLNA"
     Skip Unavailable Playlist Videos: "تخطي الفيديوهات غير المتاحة في قوائم التشغيل"
+    Show Up Next Prompt: "إظهار التالي قبل انتهاء الفيديو"
+    Show Up Next Prompt Description: "يعرض الفيديو التالي من قائمة التشغيل أو قائمة الانتظار عند بدء الشاشة النهائية أو الخاتمة"
     Lights Off: إطفاء الأنوار
     Mirror Video: "عكس الفيديو"
     Swipe Gestures:

@@ -1165,6 +1165,8 @@ Settings:
       Tooltip: "모바일 데이터 및 기타 종량제 네트워크에서는 동영상이 이 화질 이하로 시작됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
     Enable DLNA Casting: "DLNA 전송 활성화"
     Skip Unavailable Playlist Videos: "재생목록에서 볼 수 없는 동영상 건너뛰기"
+    Show Up Next Prompt: "동영상이 끝나기 전에 다음 동영상 표시"
+    Show Up Next Prompt Description: "최종 화면이나 아웃트로가 시작되면 재생목록 또는 대기열의 다음 동영상을 제안합니다"
     Lights Off: 조명 끄기
     Mirror Video: "동영상 좌우 반전"
     Swipe Gestures:

@@ -1183,6 +1183,8 @@ Settings:
       Tooltip: "Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti. V predvajalniku lahko še vedno izberete višjo kvaliteto."
     Enable DLNA Casting: "Omogoči predvajanje prek DLNA"
     Skip Unavailable Playlist Videos: "Preskoči nedostopne videoposnetke na seznamih predvajanja"
+    Show Up Next Prompt: "Pokaži naslednje pred koncem videoposnetkov"
+    Show Up Next Prompt Description: "Ponudi naslednji videoposnetek s seznama predvajanja ali iz čakalne vrste, ko se začne končni zaslon ali zaključek"
     Lights Off: Ugasni luči
     Mirror Video: "Zrcali videoposnetek"
     Swipe Gestures:

@@ -22,6 +22,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
+  showUpNextPrompt: 'Settings.Player Settings.Show Up Next Prompt',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
   avoidTranslation: 'Settings.General Settings.Avoid translation.Avoid translation',
   avoidTranslationLanguages: 'Settings.General Settings.Avoid translation.Untranslated Languages',

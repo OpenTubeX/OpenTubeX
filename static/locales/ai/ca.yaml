@@ -1222,6 +1222,8 @@ Settings:
       Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
+    Show Up Next Prompt: "Mostra A continuació abans que acabin els vídeos"
+    Show Up Next Prompt Description: "Ofereix el següent vídeo d'una llista de reproducció o de la cua quan comença la pantalla final o el tancament"
     Lights Off: Llums apagats
     Mirror Video: "Emmiralla el vídeo"
     Swipe Gestures:

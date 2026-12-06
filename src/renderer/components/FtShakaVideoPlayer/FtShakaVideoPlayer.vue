@@ -1400,7 +1400,7 @@
         </div>
       </Transition>
       <div
-        v-if="sponsorBlockShowSkippedToast && (promptSponsorBlockSegments.length > 0 || skippedSponsorBlockSegments.length > 0)"
+        v-if="upNextPromptVisible || (sponsorBlockShowSkippedToast && (promptSponsorBlockSegments.length > 0 || skippedSponsorBlockSegments.length > 0))"
         ref="sponsorBlockNoticesElement"
         class="skippedSegmentsWrapper shaka-no-propagation"
         @pointerdown.stop
@@ -1411,146 +1411,195 @@
         @focusin.stop
         @click.stop
       >
+        <template v-if="sponsorBlockShowSkippedToast">
+          <div
+            v-for="{ uuid, translatedCategory, color } in promptSponsorBlockSegments"
+            :key="uuid"
+            class="skippedSegment"
+          >
+            <div class="skippedSegmentHeader">
+              <div class="skippedSegmentTitle">
+                <ft-icon
+                  class="skippedSegmentShield"
+                  :icon="['fas', 'shield-halved']"
+                  :style="{ color }"
+                />
+                <span class="skippedSegmentText">
+                  {{ getSponsorBlockPromptLabel(translatedCategory, uuid) }}
+                </span>
+              </div>
+              <div class="skippedSegmentHeaderActions">
+                <span class="skippedSegmentTimer">
+                  <LiveText :text="() => getSponsorBlockPromptTimeLabel(uuid)" />
+                </span>
+                <button
+                  class="closeSkippedSegmentButton"
+                  :title="$t('Close')"
+                  @click.stop.prevent="dismissPromptSponsorBlockSegment(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'xmark']" />
+                </button>
+              </div>
+            </div>
+            <div class="skippedSegmentActions">
+              <button
+                class="unskipButton"
+                :title="getSponsorBlockPromptActionLabel(uuid)"
+                @click.stop.prevent="skipPromptSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('prompt', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockPromptActionLabel(uuid) }}
+              </button>
+            </div>
+          </div>
+          <div
+            v-for="{ uuid, translatedCategory, colors, unskipped, isHighlight } in skippedSponsorBlockSegments"
+            :key="uuid"
+            class="skippedSegment"
+            :class="{ editing: sponsorBlockToastEditingUuid === uuid }"
+            @click.stop
+            @mouseenter="pauseSponsorBlockToastCountdown(uuid)"
+            @mouseleave="resumeSponsorBlockToastCountdown(uuid)"
+            @focusin="pauseSponsorBlockToastCountdown(uuid)"
+            @focusout="resumeSponsorBlockToastCountdown(uuid)"
+          >
+            <div class="skippedSegmentHeader">
+              <div class="skippedSegmentTitle">
+                <span class="skippedSegmentShields">
+                  <ft-icon
+                    v-for="(color, index) in colors"
+                    :key="index"
+                    class="skippedSegmentShield"
+                    :icon="['fas', 'shield-halved']"
+                    :style="{ color }"
+                  />
+                </span>
+                <span class="skippedSegmentText">
+                  {{ getSponsorBlockToastLabel(uuid, translatedCategory, isHighlight) }}
+                </span>
+              </div>
+              <div class="skippedSegmentHeaderActions">
+                <span class="skippedSegmentTimer">
+                  <ft-icon
+                    v-if="isSponsorBlockToastCountdownPaused(uuid)"
+                    :icon="['fas', 'pause']"
+                  />
+                  <LiveText
+                    v-else
+                    :text="() => getSponsorBlockToastTimeLabel(uuid)"
+                  />
+                </span>
+                <button
+                  v-if="sponsorBlockEnableSubmission"
+                  class="editSkippedSegmentButton"
+                  :title="$t('Edit')"
+                  :aria-expanded="sponsorBlockToastEditingUuid === uuid"
+                  :disabled="sponsorBlockVotePending !== null"
+                  @click.stop.prevent="toggleSponsorBlockToastEditing(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'pencil']" />
+                </button>
+                <button
+                  class="closeSkippedSegmentButton"
+                  :title="$t('Close')"
+                  @click.stop.prevent="removeSponsorBlockToast(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'xmark']" />
+                </button>
+              </div>
+            </div>
+            <div
+              v-if="sponsorBlockToastEditingSegment?.uuid === uuid"
+              v-overlay-scrollbars
+              class="sponsorBlockToastEditor"
+            >
+              <SponsorBlockSegmentEditor
+                :segment="sponsorBlockToastEditingSegment"
+                :pending="sponsorBlockVotePending !== null"
+                center-wrapped-cancel
+                @category-vote="changeSponsorBlockInfoSegmentCategory"
+                @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
+                @resize="clampSponsorBlockToastEditorScroll"
+              />
+            </div>
+            <div
+              v-else
+              class="skippedSegmentActions"
+            >
+              <button
+                v-if="unskipped"
+                class="unskipButton"
+                :title="getSponsorBlockToastActionLabel(true, uuid)"
+                @click.stop.prevent="redoSkipSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('unskipped', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockToastActionLabel(true, uuid) }}
+              </button>
+              <button
+                v-else
+                class="unskipButton"
+                :title="getSponsorBlockToastActionLabel(false, uuid)"
+                @click.stop.prevent="unskipSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('skipped', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockToastActionLabel(false, uuid) }}
+              </button>
+            </div>
+          </div>
+        </template>
         <div
-          v-for="{ uuid, translatedCategory, color } in promptSponsorBlockSegments"
-          :key="uuid"
-          class="skippedSegment"
+          v-if="upNextPromptVisible"
+          class="skippedSegment upNextPrompt"
+          role="group"
+          :aria-label="$t('Up Next')"
         >
           <div class="skippedSegmentHeader">
             <div class="skippedSegmentTitle">
               <ft-icon
                 class="skippedSegmentShield"
-                :icon="['fas', 'shield-halved']"
-                :style="{ color }"
+                :icon="['fas', 'forward-step']"
+                aria-hidden="true"
               />
               <span class="skippedSegmentText">
-                {{ getSponsorBlockPromptLabel(translatedCategory, uuid) }}
+                {{ $t('Up Next') }}
               </span>
             </div>
             <div class="skippedSegmentHeaderActions">
-              <span class="skippedSegmentTimer">
-                <LiveText :text="() => getSponsorBlockPromptTimeLabel(uuid)" />
-              </span>
               <button
                 class="closeSkippedSegmentButton"
                 :title="$t('Close')"
-                @click.stop.prevent="dismissPromptSponsorBlockSegment(uuid)"
+                @click.stop.prevent="dismissUpNextPrompt"
               >
                 <ft-icon :icon="['fas', 'xmark']" />
               </button>
             </div>
+          </div>
+          <div
+            class="upNextPromptTitle"
+            dir="auto"
+          >
+            {{ upNextPromptTitle }}
           </div>
           <div class="skippedSegmentActions">
+            <!-- Hiding the card first keeps a second click from skipping another queued video. -->
             <button
               class="unskipButton"
-              :title="getSponsorBlockPromptActionLabel(uuid)"
-              @click.stop.prevent="skipPromptSponsorBlockSegment(uuid)"
+              @click.stop.prevent="dismissUpNextPrompt(); $emit('up-next-play')"
             >
               <ft-icon
-                :icon="getSponsorBlockActionIcon('prompt', uuid)"
+                :icon="['fas', 'play']"
                 aria-hidden="true"
               />
-              {{ getSponsorBlockPromptActionLabel(uuid) }}
-            </button>
-          </div>
-        </div>
-        <div
-          v-for="{ uuid, translatedCategory, colors, unskipped, isHighlight } in skippedSponsorBlockSegments"
-          :key="uuid"
-          class="skippedSegment"
-          :class="{ editing: sponsorBlockToastEditingUuid === uuid }"
-          @click.stop
-          @mouseenter="pauseSponsorBlockToastCountdown(uuid)"
-          @mouseleave="resumeSponsorBlockToastCountdown(uuid)"
-          @focusin="pauseSponsorBlockToastCountdown(uuid)"
-          @focusout="resumeSponsorBlockToastCountdown(uuid)"
-        >
-          <div class="skippedSegmentHeader">
-            <div class="skippedSegmentTitle">
-              <span class="skippedSegmentShields">
-                <ft-icon
-                  v-for="(color, index) in colors"
-                  :key="index"
-                  class="skippedSegmentShield"
-                  :icon="['fas', 'shield-halved']"
-                  :style="{ color }"
-                />
-              </span>
-              <span class="skippedSegmentText">
-                {{ getSponsorBlockToastLabel(uuid, translatedCategory, isHighlight) }}
-              </span>
-            </div>
-            <div class="skippedSegmentHeaderActions">
-              <span class="skippedSegmentTimer">
-                <ft-icon
-                  v-if="isSponsorBlockToastCountdownPaused(uuid)"
-                  :icon="['fas', 'pause']"
-                />
-                <LiveText
-                  v-else
-                  :text="() => getSponsorBlockToastTimeLabel(uuid)"
-                />
-              </span>
-              <button
-                v-if="sponsorBlockEnableSubmission"
-                class="editSkippedSegmentButton"
-                :title="$t('Edit')"
-                :aria-expanded="sponsorBlockToastEditingUuid === uuid"
-                :disabled="sponsorBlockVotePending !== null"
-                @click.stop.prevent="toggleSponsorBlockToastEditing(uuid)"
-              >
-                <ft-icon :icon="['fas', 'pencil']" />
-              </button>
-              <button
-                class="closeSkippedSegmentButton"
-                :title="$t('Close')"
-                @click.stop.prevent="removeSponsorBlockToast(uuid)"
-              >
-                <ft-icon :icon="['fas', 'xmark']" />
-              </button>
-            </div>
-          </div>
-          <div
-            v-if="sponsorBlockToastEditingSegment?.uuid === uuid"
-            v-overlay-scrollbars
-            class="sponsorBlockToastEditor"
-          >
-            <SponsorBlockSegmentEditor
-              :segment="sponsorBlockToastEditingSegment"
-              :pending="sponsorBlockVotePending !== null"
-              center-wrapped-cancel
-              @category-vote="changeSponsorBlockInfoSegmentCategory"
-              @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
-              @resize="clampSponsorBlockToastEditorScroll"
-            />
-          </div>
-          <div
-            v-else
-            class="skippedSegmentActions"
-          >
-            <button
-              v-if="unskipped"
-              class="unskipButton"
-              :title="getSponsorBlockToastActionLabel(true, uuid)"
-              @click.stop.prevent="redoSkipSponsorBlockSegment(uuid)"
-            >
-              <ft-icon
-                :icon="getSponsorBlockActionIcon('unskipped', uuid)"
-                aria-hidden="true"
-              />
-              {{ getSponsorBlockToastActionLabel(true, uuid) }}
-            </button>
-            <button
-              v-else
-              class="unskipButton"
-              :title="getSponsorBlockToastActionLabel(false, uuid)"
-              @click.stop.prevent="unskipSponsorBlockSegment(uuid)"
-            >
-              <ft-icon
-                :icon="getSponsorBlockActionIcon('skipped', uuid)"
-                aria-hidden="true"
-              />
-              {{ getSponsorBlockToastActionLabel(false, uuid) }}
+              {{ $t('Video.Player.Play now') }}
             </button>
           </div>
         </div>
@@ -2442,6 +2491,7 @@ import {
   isBeforeSponsorBlockSegmentEnd,
   useSponsorBlockPlayback,
 } from './opentubex/useSponsorBlockPlayback'
+import { useUpNextPrompt } from './opentubex/useUpNextPrompt'
 import { usePlayerAudioOutput } from './opentubex/usePlayerAudioOutput'
 import { useVideoZoom } from './opentubex/useVideoZoom'
 import { useVoiceOverTranslation } from './opentubex/useVoiceOverTranslation'
@@ -2658,6 +2708,17 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  // The next video of the playlist or queue, offered while the end screen or the outro plays
+  upNextVideo: {
+    type: Object,
+    default: null
+  },
+  // `{ currentTime, duration }` of media that ends on another timeline than the video's,
+  // such as a video looping over a longer soundtrack
+  upNextTimeline: {
+    type: Object,
+    default: null
+  },
   autoOpenChapters: {
     type: Boolean,
     default: false
@@ -2851,6 +2912,7 @@ const emit = defineEmits([
   'toggle-autoplay',
   'autoplay-cancel',
   'autoplay-play-now',
+  'up-next-play',
   'toggle-theatre-mode',
   'playback-rate-updated',
   'playback-rate-user-set',
@@ -4690,6 +4752,19 @@ const {
   updateSponsorBlockDraftEditField,
   updateSponsorBlockSubmissionState,
 } = sponsorBlockSubmission
+const {
+  dismissUpNextPrompt,
+  upNextPromptTitle,
+  upNextPromptVisible,
+} = useUpNextPrompt({
+  currentTime: computed(() => props.upNextTimeline?.currentTime ?? sponsorBlockCurrentTime.value),
+  getDuration: () => props.upNextTimeline ? props.upNextTimeline.duration : getSponsorBlockSubmissionVideoDuration(),
+  getSegments: () => sponsorBlockSegments,
+  // The TV layout shows what plays next below the controls instead.
+  hidden: computed(() => !hasLoaded.value || playbackEnded.value || !!props.autoplayCountdown ||
+    props.shortsPlayer || isLive.value || store.getters.getTvLayout),
+  props,
+})
 const currentChapterEndSeconds = computed(() => {
   if (isLive.value) return null
   const currentTime = sponsorBlockCurrentTime.value
@@ -12228,9 +12303,9 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  // Notice buttons, such as Retry now, activate like other buttons
+  // Notice buttons, such as Retry now or Play now, activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
-    event.target.closest('.streamRecoveryNotice button')) {
+    event.target.closest('.streamRecoveryNotice button, .skippedSegment button')) {
     return
   }
 

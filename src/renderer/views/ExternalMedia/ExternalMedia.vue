@@ -143,6 +143,8 @@
                 :start-in-pip="defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay"
                 :can-skip-next="nextQueuedItem !== null"
+                :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
+                :up-next-timeline="soundtrackTimeline"
                 :queue-available="queueAvailable"
                 playback-engine="yt-dlp"
                 @tv-back="leaveTvPlayback(tabId, router)"
@@ -175,6 +177,7 @@
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
                 @skip-to-next="playNextQueuedItem"
+                @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
               <audio
@@ -187,6 +190,7 @@
                 aria-hidden="true"
                 @loadedmetadata="handleMediaLoaded"
                 @ended="handleCompanionAudioEnded"
+                @timeupdate="updateSoundtrackTimeline"
               />
             </template>
             <div
@@ -642,6 +646,10 @@ const source = shallowRef(null)
 const player = useTemplateRef('player')
 const companionAudio = useTemplateRef('companionAudio')
 const companionAudioNeeded = ref(false)
+// Coub media loops both tracks without ending, so nothing plays next.
+const companionLoopsEndlessly = ref(false)
+// A video looping over a longer soundtrack ends with the soundtrack.
+const soundtrackTimeline = ref(null)
 const videoLayout = useTemplateRef('videoLayout')
 const phoneLayout = usePhoneLayout()
 provide('phonePanelPlayer', () => player.value?.$refs.container)
@@ -1388,10 +1396,20 @@ function applyQueryTimestamp() {
 function updateCompanionLoop() {
   const video = getCompanionVideo()
   const audio = companionAudio.value
-  if (!video || !audio) return
-  video.loop = companionAudioNeeded.value && (isCoub.value ||
-    (Number.isFinite(video.duration) && Number.isFinite(audio.duration) && audio.duration > video.duration + 0.5))
-  audio.loop = companionAudioNeeded.value && isCoub.value
+  if (video && audio) {
+    video.loop = companionAudioNeeded.value && (isCoub.value ||
+      (Number.isFinite(video.duration) && Number.isFinite(audio.duration) && audio.duration > video.duration + 0.5))
+    audio.loop = companionAudioNeeded.value && isCoub.value
+  }
+  companionLoopsEndlessly.value = Boolean(audio?.loop)
+  updateSoundtrackTimeline()
+}
+
+function updateSoundtrackTimeline() {
+  const audio = companionAudio.value
+  soundtrackTimeline.value = audio && getPositionMedia() === audio
+    ? { currentTime: audio.currentTime, duration: audio.duration }
+    : null
 }
 
 function setCompanionFormat(format) {

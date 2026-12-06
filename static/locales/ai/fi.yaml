@@ -1001,6 +1001,8 @@ Settings:
       Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
+    Show Up Next Prompt: "Näytä Seuraavaksi ennen videoiden loppua"
+    Show Up Next Prompt Description: "Tarjoaa soittolistan tai jonon seuraavan videon, kun loppuruutu tai lopetus alkaa"
     Lights Off: Valot pois
     Mirror Video: "Peilaa video"
     Swipe Gestures:

@@ -1172,6 +1172,8 @@ Settings:
     yt-dlp Streaming: yt-dlp-stroming
     Music Visualizer: Musiekvisualiseerder
     Skip Unavailable Playlist Videos: Slaan onbeskikbare afspeellysvideo’s oor
+    Show Up Next Prompt: "Wys Volgende voor video's eindig"
+    Show Up Next Prompt Description: "Bied die volgende video van 'n snitlys of die tou aan wanneer die eindskerm of uitleiding begin"
     Automatically Open Chapters: Maak hoofstukke outomaties oop
     Caption Appearance:
       Caption Appearance: Voorkoms van onderskrifte

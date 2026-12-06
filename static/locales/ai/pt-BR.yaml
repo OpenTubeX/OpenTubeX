@@ -954,6 +954,8 @@ Settings:
       Tooltip: "Em dados móveis e outras redes limitadas, os vídeos começam nesta qualidade ou inferior. Ainda é possível escolher uma qualidade mais alta no player."
     Enable DLNA Casting: "Ativar a transmissão DLNA"
     Skip Unavailable Playlist Videos: "Pular vídeos indisponíveis nas playlists"
+    Show Up Next Prompt: "Mostrar o próximo antes de os vídeos terminarem"
+    Show Up Next Prompt Description: "Sugere o próximo vídeo de uma playlist ou da fila quando começa a tela final ou o encerramento"
     Lights Off: Apagar as luzes
     Mirror Video: "Espelhar vídeo"
     Swipe Gestures:

@@ -1008,6 +1008,8 @@ Settings:
       Tooltip: "בחבילת גלישה סלולרית וברשתות אחרות עם הגבלת נתונים, סרטונים מתחילים באיכות זו או נמוכה ממנה. עדיין אפשר לבחור איכות גבוהה יותר בנגן."
     Enable DLNA Casting: "הפעלת שידור DLNA"
     Skip Unavailable Playlist Videos: "דילוג על סרטונים לא זמינים ברשימות השמעה"
+    Show Up Next Prompt: "הצגת הסרטון הבא לפני סיום הסרטונים"
+    Show Up Next Prompt Description: "מציע את הסרטון הבא מרשימת ההשמעה או מהתור כשמסך הסיום או קטע הסיום מתחילים"
     Lights Off: כיבוי אורות
     Mirror Video: "היפוך הסרטון"
     Swipe Gestures:

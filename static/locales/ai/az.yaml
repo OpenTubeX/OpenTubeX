@@ -1003,6 +1003,8 @@ Settings:
       Tooltip: "Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
     Enable DLNA Casting: "DLNA yayımını aktivləşdir"
     Skip Unavailable Playlist Videos: "Pleylistdə əlçatan olmayan videoları keç"
+    Show Up Next Prompt: "Videolar bitmədən növbətini göstər"
+    Show Up Next Prompt Description: "Son ekran və ya final başlayanda pleylistin və ya növbənin növbəti videosunu təklif edir"
     Lights Off: İşıqları söndür
     Mirror Video: "Videonu güzgülə"
     Swipe Gestures:

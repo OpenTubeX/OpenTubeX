@@ -1258,6 +1258,8 @@ Settings:
     Proxy Videos Through Invidious: Videos durch Invidious leiten
     Autoplay Playlists: Videos in Playlist automatisch abspielen
     Skip Unavailable Playlist Videos: Nicht verfügbare Playlist-Videos überspringen
+    Show Up Next Prompt: Nächsten Titel vor dem Videoende anzeigen
+    Show Up Next Prompt Description: Bietet das nächste Video der Playlist oder Warteschlange an, sobald Abspann oder Outro beginnen
     Caption Appearance:
       Caption Appearance: Untertiteldarstellung
       Captions: Untertitel
