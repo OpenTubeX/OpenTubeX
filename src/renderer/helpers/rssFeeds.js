@@ -332,6 +332,7 @@ export async function fetchRssFeed(url, signal) {
 
 const NEXT_AUTO_REFRESH_STORAGE_KEY = 'rssFeedsNextAutoRefresh'
 const LAST_REFRESH_STORAGE_KEY = 'rssFeedsLastRefresh'
+const FILTER_STORAGE_KEY = 'rssFeedFilter'
 const MAX_SEEN_HISTORY_PER_FEED = 500
 
 /**
@@ -547,6 +548,19 @@ const otherWindowRefreshes = shallowRef(/** @type {Set<string>} */ (new Set()))
 /** Whether this or another window refreshes the feeds */
 export const rssFeedsRefreshing = computed(() => refreshingHere.value || otherWindowRefreshes.value.size > 0)
 export const rssFeedsNextAutoRefresh = shallowRef(loadRssFeedsNextAutoRefresh())
+/** The URL of the feed whose items the RSS tab shows, or `all` */
+const rssFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+
+/** @param {string} feedUrl */
+export function setRssFeedFilter(feedUrl) {
+  rssFeedFilter.value = feedUrl
+  localStorage.setItem(FILTER_STORAGE_KEY, feedUrl)
+}
+
+/** The filter, or `all` once the user no longer follows its feed */
+export const activeRssFeedFilter = computed(() => {
+  return store.getters.getFollowedRssFeeds.some(feed => feed.url === rssFeedFilter.value) ? rssFeedFilter.value : 'all'
+})
 /** The feeds that the cached items belong to */
 let refreshedFeedUrls = new Set()
 /**

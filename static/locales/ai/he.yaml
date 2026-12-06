@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube לא מספק עדכוני RSS לפוסטים. השביתו את ההגדרה "{rssSetting}" כדי לראות פוסטים, או הפעילו את ההגדרה "{hideSetting}" כדי להסתיר את הכרטיסייה הזאת.'
   RSS Feeds:
+    Feed: פיד
+    All Feeds: כל הפידים
+    Empty Feed Items: אין כרגע פריטים בפיד הזה.
     Load More Items: טעינת פריטים נוספים
     Refreshing: מרענן הזנות RSS
     Tab: RSS

@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube biedt geen RSS-feeds voor berichten. Schakel de instelling "{rssSetting}" uit om berichten te bekijken of schakel de instelling "{hideSetting}" in om dit tabblad te verbergen.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Deze feed bevat momenteel geen items.
     Load More Items: Meer items laden
     Refreshing: RSS-feeds vernieuwen
     Tab: RSS

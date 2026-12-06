@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Nyaste först
   Oldest First: Äldsta först
   RSS Feeds:
+    Feed: Flöde
+    All Feeds: Alla flöden
+    Empty Feed Items: Det här flödet har inga objekt just nu.
     Load More Items: Läs in fler objekt
     Refreshing: Uppdaterar RSS-flöden
     Tab: RSS

@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: لا يوفّر YouTube خلاصات RSS للمنشورات. عطّل إعداد "{rssSetting}" لعرض المنشورات أو فعّل إعداد "{hideSetting}" لإخفاء علامة التبويب هذه.
   RSS Feeds:
+    Feed: الخلاصة
+    All Feeds: كل الخلاصات
+    Empty Feed Items: لا تحتوي هذه الخلاصة حاليًا على أي عناصر.
     Load More Items: تحميل المزيد من العناصر
     Refreshing: جارٍ تحديث موجزات RSS
     Tab: RSS

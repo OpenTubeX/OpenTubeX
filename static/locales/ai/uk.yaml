@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube не надає RSS-каналів для дописів. Вимкніть налаштування "{rssSetting}", щоб переглядати дописи, або ввімкніть "{hideSetting}", щоб приховати цю вкладку.'
   RSS Feeds:
+    Feed: Стрічка
+    All Feeds: Усі стрічки
+    Empty Feed Items: У цій стрічці поки немає елементів.
     Load More Items: Завантажити більше записів
     Refreshing: Оновлення RSS-стрічок
     Tab: RSS

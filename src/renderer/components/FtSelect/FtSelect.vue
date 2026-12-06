@@ -50,8 +50,16 @@
       @click="toggleDropdown"
       @keydown="handleButtonKeydown"
     >
+      <FtRetryImage
+        v-if="selectedOptionImage"
+        :key="selectedOptionImage"
+        :src="selectedOptionImage"
+        :fallback-icon="selectedOptionIcon"
+        class="optionIcon optionImage"
+        alt=""
+      />
       <FtIcon
-        v-if="selectedOptionIcon"
+        v-else-if="selectedOptionIcon"
         :icon="selectedOptionIcon"
         class="optionIcon"
         aria-hidden="true"
@@ -275,8 +283,15 @@
                   :class="{ optionCheckbox: multiple }"
                   aria-hidden="true"
                 />
+                <FtRetryImage
+                  v-if="optionImages[index]"
+                  :src="optionImages[index]"
+                  :fallback-icon="optionIcons[index]"
+                  class="optionIcon optionImage"
+                  alt=""
+                />
                 <FtIcon
-                  v-if="optionIcons[index]"
+                  v-else-if="optionIcons[index]"
                   :icon="optionIcons[index]"
                   class="optionIcon"
                   aria-hidden="true"
@@ -340,6 +355,7 @@ import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
+import FtRetryImage from '../FtRetryImage.vue'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
@@ -413,6 +429,11 @@ const props = defineProps({
     default: () => []
   },
   optionIcons: {
+    type: Array,
+    default: () => []
+  },
+  // Images, such as avatars, that replace the icons of their options once they load
+  optionImages: {
     type: Array,
     default: () => []
   },
@@ -660,6 +681,9 @@ const selectedOptionColor = computed(() => props.optionColors[selectedIndex.valu
 const selectedOptionIcon = computed(() => props.multiple && selectedIndices.value.length !== 1
   ? null
   : props.optionIcons[selectedIndex.value] ?? null)
+const selectedOptionImage = computed(() => props.multiple && selectedIndices.value.length !== 1
+  ? null
+  : props.optionImages[selectedIndex.value] ?? null)
 const selectedLocale = computed(() => {
   if (!props.isLocaleSelector || props.value === 'system' || props.value === '') {
     return null

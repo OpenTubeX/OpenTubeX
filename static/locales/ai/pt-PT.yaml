@@ -201,6 +201,9 @@ Subscriptions:
   Posts:
     RSS Message: O YouTube não fornece feeds RSS para publicações. Desative a definição "{rssSetting}" para ver publicações ou ative a definição "{hideSetting}" para ocultar este separador.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Todos os feeds
+    Empty Feed Items: Este feed não tem itens de momento.
     Load More Items: Carregar mais itens
     Refreshing: A atualizar feeds RSS
     Tab: RSS

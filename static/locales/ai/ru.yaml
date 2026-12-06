@@ -206,6 +206,9 @@ Subscriptions:
   Newest First: Сначала новые
   Oldest First: Сначала старые
   RSS Feeds:
+    Feed: Лента
+    All Feeds: Все ленты
+    Empty Feed Items: В этой ленте пока нет элементов.
     Load More Items: Загрузить больше записей
     Refreshing: Обновление RSS-лент
     Tab: RSS

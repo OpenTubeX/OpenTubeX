@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: 新しい順
   Oldest First: 古い順
   RSS Feeds:
+    Feed: フィード
+    All Feeds: すべてのフィード
+    Empty Feed Items: 現在、このフィードに項目はありません。
     Load More Items: さらに項目を読み込む
     Refreshing: RSS フィードを更新中
     Tab: RSS

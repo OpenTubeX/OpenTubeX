@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Cele mai noi primele
   Oldest First: Cele mai vechi primele
   RSS Feeds:
+    Feed: Flux
+    All Feeds: Toate fluxurile
+    Empty Feed Items: Acest flux nu are momentan niciun element.
     Load More Items: Încarcă mai multe elemente
     Refreshing: Se reîmprospătează fluxurile RSS
     Tab: RSS

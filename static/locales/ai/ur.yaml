@@ -284,6 +284,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube پوسٹس کے لیے RSS فیڈز فراہم نہیں کرتا۔ پوسٹس دیکھنے کے لیے "{rssSetting}" سیٹنگ غیر فعال کریں یا یہ ٹیب چھپانے کے لیے "{hideSetting}" سیٹنگ فعال کریں۔
   RSS Feeds:
+    Feed: فیڈ
+    All Feeds: تمام فیڈز
+    Empty Feed Items: اس فیڈ میں فی الحال کوئی آئٹم نہیں ہے۔
     Load More Items: مزید آئٹمز لوڈ کریں
     Refreshing: RSS فیڈز تازہ ہو رہی ہیں
     Tab: RSS

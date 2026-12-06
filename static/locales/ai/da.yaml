@@ -251,6 +251,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube tilbyder ikke RSS-feeds til opslag. Deaktivér indstillingen "{rssSetting}" for at se opslag, eller aktivér indstillingen "{hideSetting}" for at skjule denne fane.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Dette feed har i øjeblikket ingen elementer.
     Load More Items: Indlæs flere elementer
     Refreshing: Opdaterer RSS-feeds
     Tab: RSS

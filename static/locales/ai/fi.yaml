@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Uusimmat ensin
   Oldest First: Vanhimmat ensin
   RSS Feeds:
+    Feed: Syöte
+    All Feeds: Kaikki syötteet
+    Empty Feed Items: Tässä syötteessä ei ole tällä hetkellä kohteita.
     Load More Items: Lataa lisää kohteita
     Refreshing: Päivitetään RSS-syötteitä
     Tab: RSS

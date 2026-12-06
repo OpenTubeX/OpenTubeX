@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube non fornece fontes RSS para as publicacións. Desactiva a opción "{rssSetting}" para ver as publicacións ou activa "{hideSetting}" para ocultar esta lapela.'
   RSS Feeds:
+    Feed: Fonte
+    All Feeds: Todas as fontes
+    Empty Feed Items: Esta fonte non ten ningún elemento polo momento.
     Load More Items: Cargar máis elementos
     Refreshing: Actualizando as fontes RSS
     Tab: RSS

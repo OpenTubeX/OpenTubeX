@@ -1396,6 +1396,71 @@ test.describe('with new items', () => {
       `${RSS_URL}\nvod-6`
     ])
   })
+
+  test.describe('in several feeds', () => {
+    const ATOM_FEED = { url: ATOM_URL, title: 'PeerTube channel', avatar: PEERTUBE_AVATAR }
+    test.use({
+      seed: {
+        settings: {
+          fetchSubscriptionsAutomatically: false,
+          enableRssFeeds: true,
+          followedRssFeeds: [RSS_FEED, ATOM_FEED],
+          showNewSubscriptionFeedIndicators: true
+        }
+      }
+    })
+
+    test('filters the items by feed and marks only the shown ones as seen', async ({ page }) => {
+      await mockFeeds(page)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-rss-feeds-tab]').click()
+      const panel = page.locator('#subscriptionsPanel')
+      const titles = panel.locator('.ft-list-item .h3Title')
+      await expect(titles).toHaveText(['Newest VOD', 'Atom video', 'Older VOD'])
+
+      await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: updatedRssFeed }))
+      await page.route(ATOM_URL, route => route.fulfill({
+        contentType: 'application/atom+xml',
+        body: atomFeed.replace('<entry>', `<entry>
+    <id>urn:peertube:3</id>
+    <title>New Atom video</title>
+    <link rel="alternate" href="/w/def"/>
+    <published>${new Date(now - 30000).toISOString()}</published>
+  </entry>
+  <entry>`)
+      }))
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+      const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
+      await expect(newItems.locator('.h3Title')).toHaveText(['New Atom video', 'Brand new VOD', 'Second new VOD'])
+
+      const filter = page.getByRole('combobox', { name: 'Feed' })
+      await filter.click()
+      await expect(page.getByRole('option')).toHaveText(['All feeds', 'PeerTube channel', "Streamer's Twitch videos"])
+      await page.getByRole('option', { name: 'PeerTube channel' }).click()
+      await expect(titles).toHaveText(['New Atom video', 'Atom video'])
+      await page.getByRole('button', { name: 'Mark all as seen' }).click()
+      await expect(newItems).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Mark all as seen' })).toHaveCount(0)
+      await expect.poll(() => cachedNewTitles(page)).toEqual(['Brand new VOD', 'Second new VOD'])
+
+      // The filter stays after a restart
+      await page.reload()
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-rss-feeds-tab]').click()
+      await expect(titles).toHaveText(['New Atom video', 'Atom video'])
+      await filter.click()
+      await page.getByRole('option', { name: 'All feeds' }).click()
+      await expect(newItems.locator('.h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
+
+      // Unfollowing the filtered feed shows the items of every feed again
+      await filter.click()
+      await page.getByRole('option', { name: 'PeerTube channel' }).click()
+      await expect(titles).toHaveText(['New Atom video', 'Atom video'])
+      await page.evaluate(feed => window.$store.dispatch('updateFollowedRssFeeds', [feed]), RSS_FEED)
+      await expect(filter).toHaveCount(0)
+      await expect(titles).toHaveText(['Brand new VOD', 'Second new VOD', 'Newest VOD', 'Older VOD'])
+    })
+  })
 })
 
 for (const fetchOnStartup of [false, true]) {
