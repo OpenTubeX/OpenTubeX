@@ -788,4 +788,16 @@ test('settings that name playlists name them the same way on every device', asyn
   await syncSettings(client, first.store, firstSnapshot, firstPlaylists)
   assert.equal(serverValue('quickBookmarkTargetPlaylistId'), 'youtube:account:PL-youtube')
   assert.deepEqual(first.dispatched, [])
+
+  // Older versions synced the local IDs. The device that has the playlists
+  // shares their keys, and the other device then finds them.
+  const legacyPins = { key: 'userPlaylistsPinnedIds', value: ['created', 'youtube-first'], updatedAt: 1 }
+  client.entries = [legacyPins]
+  first.state.syncServerSettingUpdatedAt = { userPlaylistsPinnedIds: 1 }
+  await syncSettings(client, first.store, { userPlaylistsPinnedIds: legacyPins }, firstPlaylists)
+  assert.deepEqual(serverValue('userPlaylistsPinnedIds'), ['server-created', 'youtube:account:PL-youtube'])
+  second.state.userPlaylistsPinnedIds = ['created', 'youtube-first']
+  await syncSettings(client, second.store, { userPlaylistsPinnedIds: legacyPins }, { 'server-created': {} })
+  assert.deepEqual(second.state.userPlaylistsPinnedIds, ['server-created', 'youtube-second'])
+  assert.deepEqual(first.dispatched, [])
 })

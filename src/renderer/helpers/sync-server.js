@@ -1966,9 +1966,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       ]
     : [])
   // Settings that name playlists sync the server's keys for them, see
-  // `createSettingPlaylistIdMapping`. One that still names the playlists of
-  // its baseline keeps the baseline, also when this sync can't translate every
-  // key, such as for a playlist that isn't on the server yet.
+  // `createSettingPlaylistIdMapping`. Older versions synced local IDs, which
+  // the device that has the playlist replaces like an edit of its own.
   const playlistIdKeys = Object.keys(local).filter(isPlaylistIdSetting)
   const playlistIds = playlistIdKeys.length > 0 && playlistIdSnapshot !== null
     ? createSettingPlaylistIdMapping(store.state.playlists.playlists, playlistIdSnapshot)
@@ -1981,10 +1980,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       continue
     }
     localValues[key] = local[key]
-    const old = isListSetting(key) ? previousLists[key] : previous[key]
-    local[key] = old && areSyncSettingValuesEqual(key, playlistIds.toLocal(key, old.value), local[key])
-      ? deepCopy(old.value)
-      : playlistIds.toSync(key, local[key])
+    local[key] = playlistIds.toSync(key, local[key])
   }
   // The value of a setting as this device read it, before translating it for the server
   const localValueOf = key => Object.hasOwn(localValues, key) ? localValues[key] : local[key]
