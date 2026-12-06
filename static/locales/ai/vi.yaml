@@ -3340,6 +3340,7 @@ Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy M
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'
 Download for Arm64: 'Tải xuống cho Arm64'
+Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"

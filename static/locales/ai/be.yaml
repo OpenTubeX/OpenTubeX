@@ -3424,6 +3424,7 @@ Intel Build on Apple Silicon: 'Вы карыстаецеся версіяй дл
 Download for Apple Silicon: 'Спампаваць для Apple silicon'
 x64 Build on Windows on Arm: 'Вы карыстаецеся версіяй x64 на камп’ютары з Windows і працэсарам Arm, таму праграма працуе павольней. Усталюйце замест яе версію Arm64.'
 Download for Arm64: 'Спампаваць для Arm64'
+Outdated WebView: 'Android System WebView {version} занадта стары для OpenTubeX, таму часткі праграмы могуць выглядаць зламанымі або не працаваць. Абнавіце Android System WebView да версіі {minimum} або навейшай ці выберыце навейшую рэалізацыю WebView у параметрах распрацоўшчыка.'
 Digital Wellbeing:
   Watch time limit almost reached: "Да Вашага дзённага ліміту часу прагляду засталося {duration}"
   Shorts limit almost reached: "Да Вашага дзённага ліміту Shorts засталося {duration}"

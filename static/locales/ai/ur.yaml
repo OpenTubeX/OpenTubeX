@@ -83,6 +83,7 @@ Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژ
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
+Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Global:
   Ambient Mode: ایمبیئنٹ موڈ
   Loading More: مزید لوڈ ہو رہا ہے

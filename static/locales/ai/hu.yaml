@@ -3323,6 +3323,7 @@ Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos 
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
 Download for Arm64: 'Letöltés Arm64-re'
+Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"

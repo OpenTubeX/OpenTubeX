@@ -119,6 +119,7 @@ Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.
 Download for Arm64: Download for Arm64
+Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
