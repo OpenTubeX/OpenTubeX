@@ -836,6 +836,10 @@ Settings:
       Enable: Aktiveer kommentaarvertalings
       Enable Description Translations: Aktiveer beskrywingvertalings
       Enable Post Translations: Aktiveer plasingvertalings
+      Translate Automatically: Vertaal outomaties
+      Auto-translate Comments: Vertaal kommentaar outomaties
+      Auto-translate Descriptions: Vertaal beskrywings outomaties
+      Auto-translate Posts: Vertaal plasings outomaties
       Never Translate: Moet nooit teks vertaal in
       Choose Language: Kies ’n taal
       Description: Teks in die toeptaal word reeds uitgesluit. Voeg enige ander tale by wat u kan lees. Onvertaalde videoteks en outomatiese oorklankings gebruik ook hierdie lys.
@@ -3009,6 +3013,7 @@ Tooltips:
     Rate Videos: "Wys knoppies om van video's en plasings te hou of nie te hou nie. Om jou gradering te wys, word elke video wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer watter video's jy oopmaak, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie. Graderings van plasings word nie opgesoek nie, so net dié wat jy hier gee, word gewys."
     Play With Account: "Wanneer YouTube weier om ’n video sonder aanmelding te speel, byvoorbeeld weens ’n IP-versperring, ’n “ek is nie ’n robot nie”-kontrole of ’n ouderdomsbeperking, versoek OpenTubeX dit dadelik weer met jou rekening, in plaas daarvan om aan te bied om dit daarmee weer te probeer. YouTube kom dan te wete watter van hierdie video’s jy speel, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie."
   General Settings:
+    Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
     Invidious Instance Credentials: 'Slegs nodig as die instansie ''n gebruikersnaam en wagwoord vra. Hulle word slegs op hierdie toestel gestoor en slegs na hierdie instansie gestuur.'
     Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."
     Built-in Streams: |

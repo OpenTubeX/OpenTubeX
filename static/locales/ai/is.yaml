@@ -662,6 +662,10 @@ Settings:
       Enable: Virkja þýðingar ummæla
       Enable Description Translations: Virkja þýðingar lýsinga
       Enable Post Translations: Virkja þýðingar færslna
+      Translate Automatically: Þýða sjálfkrafa
+      Auto-translate Comments: Þýða ummæli sjálfkrafa
+      Auto-translate Descriptions: Þýða lýsingar sjálfkrafa
+      Auto-translate Posts: Þýða færslur sjálfkrafa
       Never Translate: Aldrei þýða texta á
       Choose Language: Veldu tungumál
       Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
@@ -2761,6 +2765,7 @@ Tooltips:
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
     Play With Account: "Þegar YouTube neitar að spila myndskeið án innskráningar, til dæmis vegna útilokunar á IP-vistfangi, „ég er ekki vélmenni“-prófunar eða aldurstakmarkana, biður OpenTubeX strax aftur um það með reikningnum þínum í stað þess að bjóða upp á að reyna aftur með honum. YouTube fær þá að vita hvaða myndskeið af þessum þú spilar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn."
   General Settings:
+    Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
     Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
     Built-in Streams: |

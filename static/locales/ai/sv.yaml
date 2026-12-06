@@ -662,6 +662,10 @@ Settings:
       Enable: Aktivera översättning av kommentarer
       Enable Description Translations: Aktivera översättning av beskrivningar
       Enable Post Translations: Aktivera översättning av inlägg
+      Translate Automatically: Översätt automatiskt
+      Auto-translate Comments: Översätt kommentarer automatiskt
+      Auto-translate Descriptions: Översätt beskrivningar automatiskt
+      Auto-translate Posts: Översätt inlägg automatiskt
       Never Translate: Översätt aldrig text på
       Choose Language: Välj ett språk
       Description: Text på appens språk undantas redan. Lägg till andra språk som du kan läsa. Oöversatt videotext och automatisk dubbning använder också den här listan.
@@ -2746,6 +2750,7 @@ Tooltips:
     Rate Videos: "Visar knappar för att gilla och ogilla videor och inlägg. För att visa ditt betyg slås varje video du öppnar upp på YouTube med ditt konto, så YouTube får veta vilka videor du öppnar, även när de inte läggs till i din visningshistorik. Betyg på inlägg slås inte upp, så bara de du ger här visas."
     Play With Account: "När YouTube vägrar spela upp en video utan inloggning, till exempel på grund av en IP-blockering, en ”jag är inte en robot”-kontroll eller en åldersbegränsning, begär OpenTubeX den genast igen med ditt konto i stället för att erbjuda ett nytt försök med det. YouTube får då veta vilka av dessa videor du spelar upp, även när de inte läggs till i din visningshistorik."
   General Settings:
+    Translate Automatically: "Varje översättning är en begäran till YouTube. Automatisk översättning skickar många fler, vilket gör det mer sannolikt att YouTube tillfälligt begränsar begäranden från din anslutning."
     Invidious Instance Credentials: 'Behövs bara om instansen ber om ett användarnamn och lösenord. De sparas bara på den här enheten och skickas bara till den här instansen.'
     Reply Notifications: "OpenTubeX kontrollerar kommentarerna du bevakar efter nya svar. Den meddelar dig också när en kreatör ger en av dina kommentarer ett hjärta. En kommentar förblir bevakad tills 30 dagar har gått utan nya svar, hjärtan eller att du öppnar den. Upp till 50 kommentarer förblir bevakade, så om du bevakar fler slutar de som har varit inaktiva längst att bevakas. Bevaka valfri kommentar med klockknappen bredvid den."
     Built-in Streams: |

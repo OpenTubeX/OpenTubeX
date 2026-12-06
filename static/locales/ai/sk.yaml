@@ -662,6 +662,10 @@ Settings:
       Enable: Zapnúť preklady komentárov
       Enable Description Translations: Zapnúť preklady popisov
       Enable Post Translations: Zapnúť preklady príspevkov
+      Translate Automatically: Prekladať automaticky
+      Auto-translate Comments: Automaticky prekladať komentáre
+      Auto-translate Descriptions: Automaticky prekladať popisy
+      Auto-translate Posts: Automaticky prekladať príspevky
       Never Translate: Nikdy neprekladať text v jazyku
       Choose Language: Vyberte jazyk
       Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
@@ -2745,6 +2749,7 @@ Tooltips:
     Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
     Play With Account: "Keď YouTube odmietne prehrať video bez prihlásenia, napríklad pre blokovanie IP adresy, overenie „nie som robot“ alebo vekové obmedzenie, OpenTubeX si ho hneď vyžiada znova s vaším účtom namiesto toho, aby ponúkol opakovanie pokusu s ním. YouTube sa potom dozvie, ktoré z týchto videí prehrávate, aj keď sa nepridávajú do vašej histórie pozerania."
   General Settings:
+    Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
     Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
     Built-in Streams: |

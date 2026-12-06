@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 
 import FtTranslationButton from '../FtTranslationButton/FtTranslationButton.vue'
 import { shouldOfferCommentTranslation } from '../../helpers/comment-translations'
@@ -40,16 +40,22 @@ const props = defineProps({
   ignoredLanguages: {
     type: Array,
     required: true
+  },
+  automatic: {
+    type: Boolean,
+    default: false
   }
 })
 
 const translationAvailable = ref(false)
 let detectionGeneration = 0
-const emit = defineEmits(['translate-comment', 'translation-unavailable'])
+let unmounted = false
+onBeforeUnmount(() => { unmounted = true })
+const emit = defineEmits(['translate-comment', 'translate-comment-automatically', 'translation-unavailable'])
 
 watch(
-  [() => props.comment.translationText, () => props.targetLanguage, () => props.ignoredLanguages],
-  async ([text, targetLanguage, ignoredLanguages]) => {
+  [() => props.comment.translationText, () => props.targetLanguage, () => props.ignoredLanguages, () => props.automatic],
+  async ([text, targetLanguage, ignoredLanguages, automatic]) => {
     const generation = ++detectionGeneration
     translationAvailable.value = false
 
@@ -59,6 +65,9 @@ watch(
         translationAvailable.value = available
         if (!available && props.comment.showTranslated) {
           emit('translation-unavailable', props.comment)
+        } else if (available && automatic) {
+          // The translation waits its turn, so it checks again that it is still offered then
+          emit('translate-comment-automatically', props.comment, () => !unmounted && generation === detectionGeneration)
         }
       }
     } catch (error) {

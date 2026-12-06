@@ -662,6 +662,10 @@ Settings:
       Enable: Ota kommenttien käännökset käyttöön
       Enable Description Translations: Ota kuvausten käännökset käyttöön
       Enable Post Translations: Ota postausten käännökset käyttöön
+      Translate Automatically: Käännä automaattisesti
+      Auto-translate Comments: Käännä kommentit automaattisesti
+      Auto-translate Descriptions: Käännä kuvaukset automaattisesti
+      Auto-translate Posts: Käännä postaukset automaattisesti
       Never Translate: Älä koskaan käännä näillä kielillä kirjoitettua tekstiä
       Choose Language: Valitse kieli
       Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea. Myös kääntämättömät videotekstit ja automaattiset jälkiäänitykset käyttävät tätä luetteloa.
@@ -2754,6 +2758,7 @@ Tooltips:
     Sync Playlists: "YouTube-soittolistasi, ”Katso myöhemmin” ja ”Tykätyt videot” näkyvät kohdassa ”Omat soittolistat”, ja niihin täällä tekemäsi muutokset tehdään myös YouTubessa. Niitä ei synkronoida muille laitteillesi, eikä niitä sisällytetä, kun viet kaikki soittolistat tai varmuuskopioit tietosi. Kun poistat tämän käytöstä tai kirjaudut ulos, voit säilyttää ne tällä laitteella tavallisina soittolistoina. Ne säilyvät YouTubessa joka tapauksessa."
     Play With Account: "Kun YouTube kieltäytyy toistamasta videota ilman kirjautumista, esimerkiksi IP-eston, ”en ole robotti” -tarkistuksen tai ikärajoituksen vuoksi, OpenTubeX pyytää sen heti uudelleen tililläsi sen sijaan, että tarjoaisi uutta yritystä sillä. YouTube saa silloin tietää, mitä näistä videoista toistat, vaikka niitä ei lisättäisi katseluhistoriaasi."
   General Settings:
+    Translate Automatically: "Jokainen käännös on pyyntö YouTubelle. Automaattinen kääntäminen lähettää niitä paljon enemmän, mikä tekee todennäköisemmäksi, että YouTube rajoittaa yhteytesi pyyntöjä tilapäisesti."
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
     Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
     Built-in Streams: |

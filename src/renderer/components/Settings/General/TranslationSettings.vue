@@ -24,6 +24,27 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.General Settings.Comment Translation.Translate Automatically')"
+        :tooltip="t('Tooltips.General Settings.Translate Automatically')"
+        :icon="['fas', 'language']"
+      >
+        <FtSelect
+          multiple
+          hide-label
+          :placeholder="t('Settings.General Settings.Comment Translation.Translate Automatically')"
+          :empty-label="t('Global.Off')"
+          :value="automaticTranslations"
+          setting-key="autoTranslateComments"
+          :sync-setting-keys="AUTOMATIC_TRANSLATION_SETTING_KEYS"
+          :is-changed="automaticTranslationsChanged"
+          :select-names="offeredTranslations.map(({ label }) => label)"
+          :select-values="offeredTranslations.map(({ automaticKey }) => automaticKey)"
+          :disabled="offeredTranslations.length === 0"
+          @change="updateAutomaticTranslations"
+          @reset="resetAutomaticTranslations"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :description="t('Settings.General Settings.Comment Translation.Description')"
         :title="t('Settings.General Settings.Comment Translation.Never Translate')"
         :icon="['fas', 'ban']"
@@ -90,31 +111,56 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 
 const { locale, t } = useI18n()
-const TRANSLATION_SETTING_KEYS = ['enableCommentTranslations', 'enableDescriptionTranslations', 'enablePostTranslations']
+// Only text that offers translations can be translated automatically
+const TRANSLATED_TEXTS = [
+  { key: 'enableCommentTranslations', automaticKey: 'autoTranslateComments', label: () => t('Comments.Comments') },
+  { key: 'enableDescriptionTranslations', automaticKey: 'autoTranslateDescriptions', label: () => t('Settings.General Settings.Comment Translation.Descriptions') },
+  { key: 'enablePostTranslations', automaticKey: 'autoTranslatePosts', label: () => t('Global.Posts') },
+]
+const TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ key }) => key)
+const AUTOMATIC_TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ automaticKey }) => automaticKey)
 
-const translationLabels = computed(() => [
-  t('Comments.Comments'),
-  t('Settings.General Settings.Comment Translation.Descriptions'),
-  t('Global.Posts'),
-])
+const translationLabels = computed(() => TRANSLATED_TEXTS.map(({ label }) => label()))
 const enabledTranslations = computed(() => TRANSLATION_SETTING_KEYS.filter(key => store.state.settings[key]))
 
-function updateTranslations(values) {
+/**
+ * @param {string[]} keys
+ * @param {string[]} values the keys to turn on
+ */
+function updateToggles(keys, values) {
   const enabled = new Set(values)
-  for (const key of TRANSLATION_SETTING_KEYS) {
+  for (const key of keys) {
     if (store.state.settings[key] !== enabled.has(key)) store.dispatch(defaultUpdaterId(key), enabled.has(key))
   }
 }
+
+/** @param {string[]} keys */
+function resetToggles(keys) {
+  for (const key of keys) {
+    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
+  }
+}
+
+const updateTranslations = values => updateToggles(TRANSLATION_SETTING_KEYS, values)
+
+const offeredTranslations = computed(() => TRANSLATED_TEXTS
+  .filter(({ key }) => store.state.settings[key])
+  .map(({ automaticKey, label }) => ({ automaticKey, label: label() })))
+const automaticTranslations = computed(() => offeredTranslations.value
+  .map(({ automaticKey }) => automaticKey)
+  .filter(key => store.state.settings[key]))
+const automaticTranslationsChanged = computed(() => AUTOMATIC_TRANSLATION_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
+
+// Text that offers no translations keeps its choice for when it offers them again
+const updateAutomaticTranslations = values => updateToggles(
+  offeredTranslations.value.map(({ automaticKey }) => automaticKey), values)
+const resetAutomaticTranslations = () => resetToggles(AUTOMATIC_TRANSLATION_SETTING_KEYS)
 // The list also limits untranslated video text and automatic dubs to other languages
 const readableLanguagesUsed = computed(() => enabledTranslations.value.length > 0 || store.getters.getAutoSelectDubs ||
   (store.getters.getAvoidTranslation !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable'))
 const translationsChanged = computed(() => TRANSLATION_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
 
-function resetTranslations() {
-  for (const key of TRANSLATION_SETTING_KEYS) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
+const resetTranslations = () => resetToggles(TRANSLATION_SETTING_KEYS)
 
 const displayNames = computed(() => new Intl.DisplayNames([locale.value, 'en'], {
   type: 'language',

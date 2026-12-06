@@ -781,6 +781,10 @@ Settings:
       Enable: Įjungti komentarų vertimą
       Enable Description Translations: Įjungti aprašymų vertimą
       Enable Post Translations: Įjungti įrašų vertimą
+      Translate Automatically: Versti automatiškai
+      Auto-translate Comments: Automatiškai versti komentarus
+      Auto-translate Descriptions: Automatiškai versti aprašymus
+      Auto-translate Posts: Automatiškai versti įrašus
       Never Translate: Niekada neversti teksto šiomis kalbomis
       Choose Language: Pasirinkti kalbą
       Description: Tekstas programos kalba jau neverčiamas. Pridėkite kitas kalbas, kurias suprantate. Šį sąrašą taip pat naudoja neverstas vaizdo įrašų tekstas ir automatinis įgarsinimas.
@@ -3167,6 +3171,7 @@ Tooltips:
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
     Play With Account: "Kai YouTube atsisako paleisti vaizdo įrašą neprisijungus, pavyzdžiui, dėl IP blokavimo, patikros „Aš ne robotas“ ar amžiaus apribojimo, OpenTubeX iškart jo užklausia dar kartą su jūsų paskyra, užuot pasiūlęs bandyti dar kartą su ja. Tada YouTube sužino, kuriuos iš šių vaizdo įrašų leidžiate, net jei jie nepridedami prie jūsų žiūrėjimo istorijos."
   General Settings:
+    Translate Automatically: "Kiekvienas vertimas yra užklausa į YouTube. Automatinis vertimas siunčia daug daugiau užklausų, todėl labiau tikėtina, kad YouTube laikinai apribos užklausas iš jūsų ryšio."
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
     Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
     Built-in Streams: |

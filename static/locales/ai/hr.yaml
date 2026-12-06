@@ -665,6 +665,10 @@ Settings:
       Enable: Omogući prijevode komentara
       Enable Description Translations: Omogući prijevode opisa
       Enable Post Translations: Omogući prijevode objava
+      Translate Automatically: Automatski prevodi
+      Auto-translate Comments: Automatski prevodi komentare
+      Auto-translate Descriptions: Automatski prevodi opise
+      Auto-translate Posts: Automatski prevodi objave
       Never Translate: Nikad ne prevodi tekst na jeziku
       Choose Language: Odaberi jezik
       Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete. Neprevedeni tekst videozapisa i automatske sinkronizacije također koriste ovaj popis.
@@ -2783,6 +2787,7 @@ Tooltips:
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
     Play With Account: "Kada YouTube odbije reproducirati videozapis bez prijave, primjerice zbog blokade IP adrese, provjere „nisam robot” ili dobnog ograničenja, OpenTubeX ga odmah ponovno zatraži tvojim računom, umjesto da ponudi ponovni pokušaj s njim. YouTube tada saznaje koje od tih videozapisa reproduciraš, čak i kada se ne dodaju u tvoju povijest gledanja."
   General Settings:
+    Translate Automatically: "Svaki prijevod je zahtjev prema YouTubeu. Automatsko prevođenje šalje mnogo više zahtjeva, zbog čega je vjerojatnije da će YouTube privremeno ograničiti zahtjeve s vaše veze."
     Invidious Instance Credentials: 'Potrebno samo ako instanca traži korisničko ime i lozinku. Spremaju se samo na ovom uređaju i šalju samo ovoj instanci.'
     Reply Notifications: "OpenTubeX provjerava ima li novih odgovora na komentare koje pratite. Također vas obavještava kada autor da srce nekom od vaših komentara. Komentar ostaje praćen dok ne prođe 30 dana bez novih odgovora, srca ili vašeg otvaranja. Istodobno se prati najviše 50 komentara, pa praćenje novih prestaje za one koji su najdulje neaktivni. Pratite bilo koji komentar pomoću gumba sa zvonom pokraj njega."
     Built-in Streams: |

@@ -662,6 +662,10 @@ Settings:
       Enable: 啟用留言翻譯
       Enable Description Translations: 啟用說明翻譯
       Enable Post Translations: 啟用貼文翻譯
+      Translate Automatically: 自動翻譯
+      Auto-translate Comments: 自動翻譯留言
+      Auto-translate Descriptions: 自動翻譯說明
+      Auto-translate Posts: 自動翻譯貼文
       Never Translate: 一律不翻譯以下語言的文字
       Choose Language: 選擇語言
       Description: 系統已排除使用應用程式語言的文字。請加入其他您看得懂的語言。未翻譯的影片文字與自動配音也會使用這份清單。
@@ -2748,6 +2752,7 @@ Tooltips:
     Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
     Play With Account: "當 YouTube 拒絕在未登入的情況下播放影片時（例如因為 IP 封鎖、「我不是機器人」驗證或年齡限制），OpenTubeX 會立即使用你的帳戶重新請求該影片，而不是提供使用該帳戶重試的選項。如此一來，即使這些影片沒有加入你的觀看紀錄，YouTube 仍會得知你播放了其中哪些影片。"
   General Settings:
+    Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"
     Invidious Instance Credentials: '僅在執行個體要求使用者名稱和密碼時需要。它們只會儲存在此裝置上，並且只會傳送到此執行個體。'
     Reply Notifications: "OpenTubeX 會檢查你追蹤的留言是否有新回覆。創作者為你的留言加上愛心時，也會通知你。留言會持續被追蹤，直到 30 天內沒有新回覆、新愛心，你也沒有開啟過它。最多可同時追蹤 50 則留言，追蹤更多時，會取消追蹤最久沒有動靜的留言。使用留言旁的鈴鐺按鈕即可追蹤任何留言。"
     Built-in Streams: |

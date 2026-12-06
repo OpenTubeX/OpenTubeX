@@ -663,6 +663,10 @@ Settings:
       Enable: Galluogi cyfieithiadau sylwadau
       Enable Description Translations: Galluogi cyfieithiadau disgrifiadau
       Enable Post Translations: Galluogi cyfieithiadau postiadau
+      Translate Automatically: Cyfieithu'n awtomatig
+      Auto-translate Comments: Cyfieithu sylwadau'n awtomatig
+      Auto-translate Descriptions: Cyfieithu disgrifiadau'n awtomatig
+      Auto-translate Posts: Cyfieithu postiadau'n awtomatig
       Never Translate: Peidio byth â chyfieithu testun yn
       Choose Language: Dewis iaith
       Description: Mae testun yn iaith yr ap eisoes wedi'i hepgor. Ychwanegwch unrhyw ieithoedd eraill rydych yn gallu eu darllen. Mae testun fideo heb ei gyfieithu a throsleisio awtomatig hefyd yn defnyddio'r rhestr hon.
@@ -2783,6 +2787,7 @@ Tooltips:
     Rate Videos: "Yn dangos botymau hoffi a pheidio â hoffi ar fideos a phostiadau. I ddangos eich sgôr, mae pob fideo rydych chi'n ei agor yn cael ei chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu pa fideos rydych chi'n eu hagor, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio. Nid yw sgoriau postiadau'n cael eu chwilio, felly dim ond y rhai rydych chi'n eu rhoi yma sy'n cael eu dangos."
     Play With Account: "Pan fydd YouTube yn gwrthod chwarae fideo heb fewngofnodi, er enghraifft oherwydd rhwystr IP, gwiriad “nid robot ydw i” neu gyfyngiad oedran, mae OpenTubeX yn gofyn amdano eto ar unwaith gyda'ch cyfrif, yn hytrach na chynnig rhoi cynnig arall arni gydag ef. Yna mae YouTube yn dysgu pa rai o'r fideos hyn rydych chi'n eu chwarae, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio."
   General Settings:
+    Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
     Invidious Instance Credentials: 'Dim ond ei angen os yw''r enghraifft yn gofyn am enw defnyddiwr a chyfrinair. Maen nhw''n cael eu cadw ar y ddyfais hon yn unig a''u hanfon at yr enghraifft hon yn unig.'
     Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
     Built-in Streams: |
