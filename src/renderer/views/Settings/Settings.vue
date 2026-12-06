@@ -2106,8 +2106,9 @@ function handleSettingsAuxClick(event) {
   event.preventDefault()
   event.stopPropagation()
   if (event.button !== 3) return
-  // Popups inside the window close first, as on Escape.
-  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope]')) {
+  // Popups inside the window close first, as on Escape. Expanded disclosures
+  // are not popups, so Back passes them.
+  if (event.target.closest('[aria-expanded="true"][aria-haspopup], [data-settings-escape-scope]')) {
     event.target.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Escape',
       code: 'Escape',
