@@ -170,6 +170,7 @@
       <FtButtonGroup class="editorFooterActions">
         <FtButton
           v-if="group !== null"
+          ref="deleteButton"
           theme="destructive"
           variant="tonal"
           :label="t('Subscription Groups.Delete Group')"
@@ -387,6 +388,7 @@ function setDisplayedItemsSelected(included) {
 }
 
 const nameInput = useTemplateRef('nameInput')
+const deleteButton = useTemplateRef('deleteButton')
 const phoneOptionsRef = useTemplateRef('phoneOptionsRef')
 
 const compactLayoutQuery = window.matchMedia('(max-width: 680px)')
@@ -447,6 +449,9 @@ async function handleDeletePrompt(option) {
     close()
   } else {
     showToast({ message: t('Subscription Groups.Delete Failed'), icon: ['fas', 'circle-exclamation'] })
+    // The busy editor was inert, so the confirmation couldn't return focus to the button.
+    await nextTick()
+    deleteButton.value?.$el.focus()
   }
 }
 

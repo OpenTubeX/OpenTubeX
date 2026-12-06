@@ -225,14 +225,14 @@ async function unlinkLatestYouTubePlaylist(id) {
     if (!playlist) return true
     const previous = deepCopy(toRaw(playlist))
     const kept = unlinkYouTubePlaylist(previous)
+    // Groups name synced playlists by their YouTube playlist, and kept ones by
+    // their ID. Adding the ID first changes nothing while the playlist stays
+    // linked, so a failed write leaves the playlist as it was.
+    if (!await store.dispatch('addPlaylistKeyToGroups', { fromKey: playlistGroupKey(previous), toKey: kept._id })) return false
     const saved = shared
       ? await store.dispatch('updatePlaylistFromSync', { playlist: kept, previous })
       : await withDataScope(null, () => DBPlaylistHandlers.upsertIfUnchanged({ ...kept, lastUpdatedAt: Date.now() }, previous))
-    if (saved) {
-      // Groups name synced playlists by their YouTube playlist, and kept ones by their ID.
-      await store.dispatch('addPlaylistKeyToGroups', { fromKey: playlistGroupKey(previous), toKey: kept._id })
-      return true
-    }
+    if (saved) return true
   }
   return false
 }

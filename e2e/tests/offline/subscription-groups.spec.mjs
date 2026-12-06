@@ -363,6 +363,7 @@ test.describe('editing subscription groups', () => {
 
     await expect(page.getByText('The group could not be deleted.')).toBeVisible()
     await expect(editor).toBeVisible()
+    await expect(editor.getByRole('button', { name: 'Delete Group' })).toBeFocused()
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
   })
 

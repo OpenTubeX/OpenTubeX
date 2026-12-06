@@ -92,13 +92,17 @@ const actions = {
 
   // Adds a playlist's new key to the groups that hold its old key, which stays
   // for the devices that still use it.
-  addPlaylistKeyToGroups({ dispatch, getters }, { fromKey, toKey }) {
-    if (!getters.getPlaylistGroupList.some(group => group.playlistIds.includes(fromKey))) return true
-    return dispatch('updatePlaylistGroups', groups => normalizePlaylistGroups(groups).map(group => {
-      return group.playlistIds.includes(fromKey) && !group.playlistIds.includes(toKey)
-        ? { ...group, playlistIds: [...group.playlistIds, toKey] }
-        : group
-    }))
+  addPlaylistKeyToGroups({ dispatch }, { fromKey, toKey }) {
+    // Checks the saved groups, as another window may have just added the old key.
+    return dispatch('updatePlaylistGroups', value => {
+      const groups = normalizePlaylistGroups(value)
+      if (!groups.some(group => group.playlistIds.includes(fromKey) && !group.playlistIds.includes(toKey))) return value
+      return groups.map(group => {
+        return group.playlistIds.includes(fromKey) && !group.playlistIds.includes(toKey)
+          ? { ...group, playlistIds: [...group.playlistIds, toKey] }
+          : group
+      })
+    })
   },
 
   // Changes only this playlist in the saved groups, so another window's edits stay

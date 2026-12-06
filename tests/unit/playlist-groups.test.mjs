@@ -46,3 +46,31 @@ test('playlists synced from a YouTube account keep their group key on every devi
   assert.equal(playlistGroupKey({ _id: 'local' }), 'local')
   assert.equal(playlistGroupKey({ playlistId: 'PLsaved' }), 'PLsaved')
 })
+
+test('a playlist kept after YouTube sync ends joins the groups of its YouTube key, checked against the saved groups', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const vm = await import('node:vm')
+  const source = await readFile(new URL('../../src/renderer/store/modules/playlist-groups.js', import.meta.url), 'utf8')
+  const start = source.indexOf('const actions = {')
+  const actions = vm.runInNewContext(`${source.slice(start, source.indexOf('\nconst mutations', start))}\nactions`, {
+    normalizePlaylistGroups,
+  })
+  // Another window saved the YouTube key, which this window's store doesn't show yet.
+  let saved = [{ id: 'music', name: 'Music', playlistIds: ['youtube:account:PLa'] }, { id: 'other', name: 'Other', playlistIds: [] }]
+  let writes = 0
+  const store = {
+    getters: { getPlaylistGroupList: [] },
+    dispatch: async (action, update) => {
+      const next = update(saved)
+      if (next !== saved) writes++
+      saved = next
+      return true
+    },
+  }
+
+  await actions.addPlaylistKeyToGroups(store, { fromKey: 'youtube:account:PLa', toKey: 'local' })
+  assert.deepEqual(structuredClone(saved).map(group => group.playlistIds), [['youtube:account:PLa', 'local'], []])
+  // Keeping it again changes nothing.
+  await actions.addPlaylistKeyToGroups(store, { fromKey: 'youtube:account:PLa', toKey: 'local' })
+  assert.equal(writes, 1)
+})
