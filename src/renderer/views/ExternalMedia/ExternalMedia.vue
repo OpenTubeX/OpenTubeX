@@ -670,6 +670,8 @@ let appliedQueryTimestamp = null
 let historyChosenSeconds = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
+// Whether the last save ran during playback, which syncs less often
+let lastSaveWhilePlaying = false
 let lastPlaybackPosition = 0
 let hasBeenPresented = isTabPresented?.value ?? true
 watch(() => isTabPresented?.value, presented => {
@@ -1568,7 +1570,14 @@ function savePosition(whilePlaying = false) {
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
   const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
-  if (seconds === lastSavedPosition) return
+  if (seconds === lastSavedPosition) {
+    // Pausing right after a save during playback still syncs it as soon as other saves.
+    if (!whilePlaying && lastSaveWhilePlaying) {
+      store.dispatch('scheduleSyncServer', 'history')
+      lastSaveWhilePlaying = false
+    }
+    return
+  }
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
@@ -1585,6 +1594,7 @@ function savePosition(whilePlaying = false) {
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
+  lastSaveWhilePlaying = whilePlaying
 }
 
 function savePositionOnExit() {
