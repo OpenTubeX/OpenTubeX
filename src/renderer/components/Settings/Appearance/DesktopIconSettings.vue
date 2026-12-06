@@ -17,7 +17,7 @@
         v-if="kind === 'app'"
         class="desktopIconHint"
       >
-        {{ IS_WINDOWS ? t('App Icon.Windows Hint') : t('App Icon.Running Only Hint') }}
+        {{ hint }}
       </p>
       <fieldset
         class="appIconPresets"
@@ -69,6 +69,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { MONOCHROME_TRAY_ICON_PRESET } from '../../../helpers/desktopIcons'
+import { updatesDesktopEntryIcon } from '../../../helpers/platform'
 
 const props = defineProps({
   /** @type {import('vue').PropType<'tray' | 'app'>} */
@@ -88,6 +89,10 @@ const presets = props.kind === 'tray'
   ? [{ id: 'theme' }, defaultPreset, { id: MONOCHROME_TRAY_ICON_PRESET }, ...themePresets]
   : [{ id: 'theme' }, defaultPreset, ...themePresets]
 const title = computed(() => props.kind === 'tray' ? t('Tray Icon.Title') : t('App Icon.Title'))
+const hint = computed(() => {
+  if (IS_WINDOWS) return t('App Icon.Windows Hint')
+  return updatesDesktopEntryIcon.value ? t('App Icon.App Menu Hint') : t('App Icon.Running Only Hint')
+})
 
 function presetLabel(preset) {
   switch (preset.id) {

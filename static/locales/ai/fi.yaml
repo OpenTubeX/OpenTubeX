@@ -3164,6 +3164,7 @@ App Icon:
   Saved Message: "Kuvake tallennettu. Käynnistyssovelluksen päivittyminen voi kestää hetken."
   Title: "Sovelluskuvake"
   Error: "Sovelluskuvaketta ei voitu ladata tai vaihtaa"
+  App Menu Hint: "Vaihtaa kuvakkeen myös sovellusvalikossa ja tehtäväpalkissa."
   Running Only Hint: "Koskee avoimia ikkunoita. Telakka, paneeli tai käynnistin voi edelleen näyttää alkuperäisen kuvakkeen."
   Windows Hint: "Muuttaa myös OpenTubeX-pikakuvakkeet. Tehtäväpalkkiin kiinnitetyt kuvakkeet päivittyvät, kun kirjaudut ulos tai käynnistät Windowsin uudelleen."
 

@@ -3667,6 +3667,7 @@ App Icon:
   Saved Message: "Piktograma išsaugota. Paleidyklės atnaujinimas gali šiek tiek užtrukti."
   Title: "Programėlės piktograma"
   Error: "Nepavyko įkelti ar pakeisti programėlės piktogramos"
+  App Menu Hint: "Taip pat pakeičia piktogramą programų meniu ir užduočių juostoje."
   Running Only Hint: "Taikoma atidarytiems langams. Dokas, skydelis ar paleidiklis gali ir toliau rodyti pradinę piktogramą."
   Windows Hint: "Taip pat pakeičia OpenTubeX nuorodas. Prie užduočių juostos prisegtos piktogramos atsinaujina atsijungus arba iš naujo paleidus Windows."
 

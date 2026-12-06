@@ -3160,6 +3160,7 @@ App Icon:
   Saved Message: "Ikonoa gorde da. Abiarazleak une bat behar izan dezake eguneratzeko."
   Title: "Aplikazioaren ikonoa"
   Error: "Ezin izan da aplikazioaren ikonoa kargatu edo aldatu"
+  App Menu Hint: "Ikonoa aplikazioen menuan eta ataza-barran ere aldatzen du."
   Running Only Hint: "Leiho irekiei aplikatzen zaie. Zure atrakeak, panelak edo abiarazleak jatorrizko ikonoa erakusten jarrai dezake."
   Windows Hint: "OpenTubeX-en lasterbideak ere aldatzen ditu. Ataza-barran ainguratutako ikonoak saioa amaitu edo Windows berrabiarazi ondoren eguneratzen dira."
 
