@@ -995,6 +995,8 @@ Settings:
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
+    Show Up Next Prompt: "Zobrazit Další před koncem videí"
+    Show Up Next Prompt Description: "Nabídne další video ze seznamu skladeb nebo fronty, když začne závěrečná obrazovka nebo outro"
     Lights Off: Zhasnout
     Mirror Video: "Zrcadlit video"
     Swipe Gestures:

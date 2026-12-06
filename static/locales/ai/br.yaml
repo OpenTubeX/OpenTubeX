@@ -995,6 +995,8 @@ Settings:
       Tooltip: "War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
     Enable DLNA Casting: "Gweredekaat skignañ DLNA"
     Skip Unavailable Playlist Videos: "Tremen ar videoioù dizimplij er rolloù lenn"
+    Show Up Next Prompt: "Diskouez Da-heul a-raok fin ar videoioù"
+    Show Up Next Prompt Description: "Kinnig a ra ar video da-heul eus ur roll-lenn pe eus al lostennad pa grog ar skramm diwezh pe an dibenn"
     Lights Off: Gouloù lazhet
     Mirror Video: "Melezourañ ar video"
     Swipe Gestures:

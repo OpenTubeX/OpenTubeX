@@ -998,6 +998,8 @@ Settings:
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
+    Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"
+    Show Up Next Prompt Description: "Menawarkan video berikutnya dari playlist atau antrean saat layar akhir atau outro dimulai"
     Lights Off: Matikan lampu
     Mirror Video: "Cerminkan video"
     Swipe Gestures:

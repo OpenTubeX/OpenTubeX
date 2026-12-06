@@ -1586,6 +1586,8 @@ Settings:
     Play Next Video: "Autoplay recommended videos"
     Autoplay Playlists: "Autoplay playlist videos"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
+    Show Up Next Prompt: Show Up Next before videos end
+    Show Up Next Prompt Description: Offers the next video of a playlist or the queue when the end screen or outro begins
     Autoplay Videos: "Start videos automatically"
     Automatically Open Chapters: "Automatically open chapters"
     Turn on Subtitles by Default: "Enable subtitles by default"

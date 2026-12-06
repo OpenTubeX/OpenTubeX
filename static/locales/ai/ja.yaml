@@ -995,6 +995,8 @@ Settings:
       Tooltip: "モバイルデータやその他の従量制ネットワークでは、動画はこの画質以下で再生を開始します。プレーヤーでより高い画質を選ぶこともできます。"
     Enable DLNA Casting: "DLNAキャストを有効にする"
     Skip Unavailable Playlist Videos: "再生リスト内の視聴できない動画をスキップ"
+    Show Up Next Prompt: "動画の終了前に次の動画を表示"
+    Show Up Next Prompt Description: "終了画面またはアウトロが始まると、再生リストまたはキューの次の動画を表示します"
     Lights Off: 照明を消す
     Mirror Video: "動画を左右反転"
     Swipe Gestures:

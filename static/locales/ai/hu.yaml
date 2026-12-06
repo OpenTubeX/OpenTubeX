@@ -995,6 +995,8 @@ Settings:
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
+    Show Up Next Prompt: "Következő megjelenítése a videók vége előtt"
+    Show Up Next Prompt Description: "Felajánlja a lejátszási lista vagy a várólista következő videóját, amikor a záróképernyő vagy az outro elkezdődik"
     Lights Off: Fények lekapcsolása
     Mirror Video: "Videó tükrözése"
     Swipe Gestures:

@@ -968,6 +968,8 @@ Settings:
       Tooltip: "Sur les données mobiles et les autres réseaux limités, les vidéos démarrent dans cette qualité ou une qualité inférieure. Vous pouvez toujours choisir une qualité supérieure dans le lecteur."
     Enable DLNA Casting: "Activer la diffusion DLNA"
     Skip Unavailable Playlist Videos: "Ignorer les vidéos indisponibles dans les playlists"
+    Show Up Next Prompt: "Afficher À suivre avant la fin des vidéos"
+    Show Up Next Prompt Description: "Propose la vidéo suivante d'une playlist ou de la file d'attente quand l'écran de fin ou l'outro commence"
     Lights Off: Éteindre les lumières
     Mirror Video: "Effet miroir"
     Swipe Gestures:

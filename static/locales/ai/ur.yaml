@@ -1050,6 +1050,8 @@ Settings:
     yt-dlp Streaming: yt-dlp اسٹریمنگ
     Music Visualizer: میوزک ویژولائزر
     Skip Unavailable Playlist Videos: پلے لسٹ کی غیر دستیاب ویڈیوز چھوڑ دیں
+    Show Up Next Prompt: "ویڈیوز ختم ہونے سے پہلے اگلا دکھائیں"
+    Show Up Next Prompt Description: "اختتامی اسکرین یا آؤٹرو شروع ہونے پر پلے لسٹ یا قطار کی اگلی ویڈیو پیش کرتا ہے"
     Automatically Open Chapters: چیپٹرز خود بخود کھولیں
     Caption Appearance:
       Caption Appearance: کیپشن کی ظاہری شکل

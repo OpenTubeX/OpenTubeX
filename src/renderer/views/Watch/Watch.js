@@ -1475,6 +1475,27 @@ export default defineComponent({
       if (this.watchingPlaylist) return this.playlistSkipAvailability.canPlayNext
       return this.autoplaysRecommendedVideos && !this.hideRecommendedVideos && !!this.nextRecommendedVideo
     },
+    /**
+     * The video the player offers during the end screen or outro: the next queued
+     * video, else the playlist's next one, see `playUpNextVideo`. Recommendations
+     * change too often to announce in advance.
+     */
+    upNextPromptVideo: function () {
+      if (this.isShort) return null
+      if (this.nextQueuedVideo) return this.nextQueuedVideo
+      // Also recomputes once the playlist has mounted and reported its videos
+      if (this.returnsToPlaylist || !this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
+        this.upcomingPlaylistVideos.length === 0) return null
+      // Unlike its upcoming videos, the playlist's next video is null until it can be played,
+      // such as while a sorted playlist loads its other pages.
+      const nextVideo = this.$refs.watchVideoPlaylist?.nextVideo
+      if (!nextVideo) return null
+      // A looping single-video playlist would offer the current entry. Another entry
+      // of the same video has its own playlist item ID.
+      const currentEntry = nextVideo.videoId === this.videoId && (!this.playlistItemId ||
+        !nextVideo.playlistItemId || nextVideo.playlistItemId === this.playlistItemId)
+      return currentEntry ? null : nextVideo
+    },
     canSkipToPreviousVideo: function () {
       // see `handleSkipToPrev`
       if (this.watchingPlaylist) return this.playlistSkipAvailability.canPlayPrevious
@@ -6725,6 +6746,14 @@ export default defineComponent({
         this.queuedPlaybackVideoId = nextVideo.videoId
         this.tabRouter.push(this.watchRouteForVideo(nextVideo))
         showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })
+      }
+    },
+
+    /** Plays the video of the player's Up Next prompt, see `upNextPromptVideo`. */
+    playUpNextVideo: function () {
+      if (this.playNextQueuedVideo()) return
+      if (this.watchingPlaylist) {
+        this.queuedPlaybackVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: true }) ?? null
       }
     },
 

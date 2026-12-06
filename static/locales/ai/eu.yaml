@@ -995,6 +995,8 @@ Settings:
       Tooltip: "Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
     Enable DLNA Casting: "Gaitu DLNA bidezko igorpena"
     Skip Unavailable Playlist Videos: "Saltatu erabilgarri ez dauden bideoak erreprodukzio-zerrendetan"
+    Show Up Next Prompt: "Erakutsi hurrengoa bideoak amaitu aurretik"
+    Show Up Next Prompt Description: "Erreprodukzio-zerrendako edo ilarako hurrengo bideoa eskaintzen du amaierako pantaila edo amaiera hastean"
     Lights Off: Argiak itzali
     Mirror Video: "Bideoa ispilatu"
     Swipe Gestures:

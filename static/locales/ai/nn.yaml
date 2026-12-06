@@ -1078,6 +1078,8 @@ Settings:
       Tooltip: "På mobildata og andre nettverk med datamåling startar videoar i denne kvaliteten eller lågare. Du kan framleis velje høgare kvalitet i avspelaren."
     Enable DLNA Casting: "Aktiver DLNA-kasting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelege videoar i spelelister"
+    Show Up Next Prompt: "Vis Neste før videoar sluttar"
+    Show Up Next Prompt Description: "Tilbyr neste video frå ei speleliste eller køen når sluttskjermen eller outroen byrjar"
     Lights Off: Slå av lyset
     Mirror Video: "Spegelvend video"
     Swipe Gestures:

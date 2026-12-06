@@ -995,6 +995,8 @@ Settings:
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
+    Show Up Next Prompt: "Sýna Næst í spilun áður en myndskeiðum lýkur"
+    Show Up Next Prompt Description: "Býður upp á næsta myndskeið spilunarlista eða biðraðar þegar lokaskjárinn eða lokakaflinn hefst"
     Lights Off: Slökkva ljósin
     Mirror Video: "Spegla myndskeið"
     Swipe Gestures:

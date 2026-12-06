@@ -995,6 +995,8 @@ Settings:
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
+    Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"
+    Show Up Next Prompt Description: "Propune următorul videoclip dintr-un playlist sau din coadă când începe ecranul final sau outro-ul"
     Lights Off: Stinge luminile
     Mirror Video: "Oglindește videoclipul"
     Swipe Gestures:

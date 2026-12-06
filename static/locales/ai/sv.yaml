@@ -995,6 +995,8 @@ Settings:
       Tooltip: "På mobildata och andra begränsade nätverk startar videor i den här kvaliteten eller lägre. Du kan fortfarande välja en högre kvalitet i spelaren."
     Enable DLNA Casting: "Aktivera DLNA-casting"
     Skip Unavailable Playlist Videos: "Hoppa över otillgängliga videor i spellistor"
+    Show Up Next Prompt: "Visa Kommer härnäst innan videor tar slut"
+    Show Up Next Prompt Description: "Erbjuder nästa video i en spellista eller kön när slutskärmen eller outron börjar"
     Lights Off: Släck ljuset
     Mirror Video: "Spegelvänd video"
     Swipe Gestures:

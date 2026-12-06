@@ -653,6 +653,8 @@ Settings:
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
+    Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
+    Show Up Next Prompt Description: "Proponuje następny film z playlisty lub kolejki, gdy zaczyna się ekran końcowy lub zakończenie"
     Lights Off: Zgaś światło
     Mirror Video: "Odbicie lustrzane wideo"
     Swipe Gestures:

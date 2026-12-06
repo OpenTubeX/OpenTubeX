@@ -927,6 +927,8 @@ Settings:
       Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
+    Show Up Next Prompt: "Näita järgmist enne videote lõppu"
+    Show Up Next Prompt Description: "Pakub esitusloendi või järjekorra järgmist videot, kui algab lõpukuva või lõpulõik"
     Lights Off: Tuled välja
     Mirror Video: "Peegelda videot"
     Swipe Gestures:

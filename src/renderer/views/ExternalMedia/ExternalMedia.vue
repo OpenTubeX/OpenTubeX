@@ -143,6 +143,7 @@
                 :start-in-pip="defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay"
                 :can-skip-next="nextQueuedItem !== null"
+                :up-next-video="nextQueuedItem"
                 :queue-available="queueAvailable"
                 playback-engine="yt-dlp"
                 @tv-back="leaveTvPlayback(tabId, router)"
@@ -175,6 +176,7 @@
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
                 @skip-to-next="playNextQueuedItem"
+                @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
               <audio

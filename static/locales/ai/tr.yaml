@@ -995,6 +995,8 @@ Settings:
       Tooltip: "Mobil veride ve diğer sınırlı ağlarda videolar bu kalitede veya daha düşük kalitede başlar. Oynatıcıda yine de daha yüksek bir kalite seçebilirsiniz."
     Enable DLNA Casting: "DLNA yayınını etkinleştir"
     Skip Unavailable Playlist Videos: "Oynatma listelerindeki kullanılamayan videoları atla"
+    Show Up Next Prompt: "Videolar bitmeden Sonrakini göster"
+    Show Up Next Prompt Description: "Bitiş ekranı veya kapanış başladığında oynatma listesinin ya da sıranın sonraki videosunu önerir"
     Lights Off: Işıkları kapat
     Mirror Video: "Videoyu aynala"
     Swipe Gestures:

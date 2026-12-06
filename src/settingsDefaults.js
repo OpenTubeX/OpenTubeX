@@ -42,6 +42,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoOpenChapters: false,
     autoplayPlaylists: true,
     skipUnavailablePlaylistVideos: true,
+    showUpNextPrompt: false,
     autoplayVideos: true,
     // Pause and keep stream-failure recovery errors visible instead of a toast
     pauseOnStreamRecovery: false,

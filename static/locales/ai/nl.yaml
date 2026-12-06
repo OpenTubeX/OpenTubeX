@@ -1002,6 +1002,8 @@ Settings:
       Tooltip: "Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
     Enable DLNA Casting: "DLNA-casting inschakelen"
     Skip Unavailable Playlist Videos: "Niet-beschikbare video's in afspeellijsten overslaan"
+    Show Up Next Prompt: "Volgende tonen voordat video's eindigen"
+    Show Up Next Prompt Description: "Biedt de volgende video van een afspeellijst of de wachtrij aan wanneer het eindscherm of de outro begint"
     Lights Off: Lichten uit
     Mirror Video: "Video spiegelen"
     Swipe Gestures:
