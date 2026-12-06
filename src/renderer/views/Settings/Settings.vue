@@ -2108,7 +2108,7 @@ function handleSettingsAuxClick(event) {
   if (event.button !== 3) return
   // Over its button, a popup closes as a click on it closes it, and inside it,
   // as Escape does. Expanded disclosures are not popups, so Back passes them.
-  const popupButton = event.target.closest('[aria-expanded="true"][aria-haspopup]')
+  const popupButton = event.target.closest('[aria-expanded="true"][aria-haspopup], [data-dropdown-open]')
   if (popupButton) {
     popupButton.click()
     return
