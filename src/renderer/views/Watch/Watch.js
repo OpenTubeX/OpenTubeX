@@ -7178,6 +7178,9 @@ export default defineComponent({
         this.localFilePlayback ||
         this.manifestMimeType === MANIFEST_TYPE_SABR ||
         this.activeFormat === 'legacy' ||
+        // The error belongs to the outgoing player of a reload, and a guard set
+        // now would block recovery of the streams that reload loads.
+        this.preparingVideoLoadGeneration !== null ||
         (error.code !== Code.TIMEOUT && error.code !== Code.HTTP_ERROR && error.code !== Code.BAD_HTTP_STATUS)
       ) {
         return false

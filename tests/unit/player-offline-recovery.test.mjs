@@ -78,6 +78,7 @@ function createUnreachableStreamView() {
     sabrErrorRecoveryAttempts: 0,
     reloads: [],
     videoLoadGeneration: 0,
+    preparingVideoLoadGeneration: null,
     tabRoute: { params: { id: 'video' } },
     isCurrentVideoLoad (loadGeneration, videoId) {
       return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
@@ -302,6 +303,7 @@ function createNonSabrDashView({ visionOs = true } = {}) {
     pageReloads: [],
     legacyFallbacks: 0,
     videoLoadGeneration: 0,
+    preparingVideoLoadGeneration: null,
     tabRoute: { params: { id: 'video' } },
     isCurrentVideoLoad (loadGeneration, videoId) {
       return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
@@ -392,6 +394,15 @@ test('non-visionOS DASH reloads only the player on network errors but falls back
   assert.deepEqual(
     { sourceKey: view.playbackSourceKey, pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat },
     { sourceKey: 1, pageReloads: [], legacyFallbacks: 1, format: 'legacy' }
+  )
+
+  // An error of the outgoing player while a reload prepares must not hold back the reloaded streams
+  const outgoing = createNonSabrDashView({ visionOs: false })
+  outgoing.view.preparingVideoLoadGeneration = 1
+  await outgoing.view.handlePlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
+  assert.deepEqual(
+    { sourceKey: outgoing.view.playbackSourceKey, pending: outgoing.view.streamErrorReloadPending },
+    { sourceKey: 0, pending: false }
   )
 
   const manifestFailure = createNonSabrDashView({ visionOs: false })
