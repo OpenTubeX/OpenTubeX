@@ -130,6 +130,8 @@ function detectInWorker(message) {
 // Automatic translations start with each page of comments or posts, so they
 // take turns instead of sending dozens of requests at once.
 const MAX_AUTOMATIC_TRANSLATIONS = 2
+// A stalled request gives up its turn after this long, so it cannot hold up the queue
+const AUTOMATIC_TRANSLATION_TURN_MS = 30_000
 let runningAutomaticTranslations = 0
 /** @type {(() => void)[]} */
 const queuedAutomaticTranslations = []
@@ -147,9 +149,16 @@ export async function queueAutomaticTranslation(isWanted, translate) {
     runningAutomaticTranslations++
   }
 
+  let timeout
   try {
-    if (isWanted()) await translate()
+    if (isWanted()) {
+      await Promise.race([
+        translate(),
+        new Promise(resolve => { timeout = setTimeout(resolve, AUTOMATIC_TRANSLATION_TURN_MS) })
+      ])
+    }
   } finally {
+    clearTimeout(timeout)
     const next = queuedAutomaticTranslations.shift()
     // The finished translation hands its slot to the next one
     if (next) next()

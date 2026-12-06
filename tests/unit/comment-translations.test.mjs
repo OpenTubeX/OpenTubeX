@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { mock } from 'node:test'
 
 import {
   formatCommentTranslation,
@@ -207,4 +207,23 @@ test('runs automatic translations two at a time and keeps going after failures',
   // The slots are free again
   await queueAutomaticTranslation(() => true, async () => { started.push('e') })
   assert.deepEqual(started, ['a', 'b', 'd', 'e'])
+})
+
+test('frees the turn of a stalled automatic translation', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const started = []
+    const stalled = id => () => { started.push(id); return new Promise(() => {}) }
+    queueAutomaticTranslation(() => true, stalled('a'))
+    queueAutomaticTranslation(() => true, stalled('b'))
+    const next = queueAutomaticTranslation(() => true, async () => { started.push('c') })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(started, ['a', 'b'])
+
+    mock.timers.tick(30_000)
+    await next
+    assert.deepEqual(started, ['a', 'b', 'c'])
+  } finally {
+    mock.timers.reset()
+  }
 })

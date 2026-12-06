@@ -111,13 +111,16 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 
 const { locale, t } = useI18n()
-const TRANSLATION_SETTING_KEYS = ['enableCommentTranslations', 'enableDescriptionTranslations', 'enablePostTranslations']
+// Only text that offers translations can be translated automatically
+const TRANSLATED_TEXTS = [
+  { key: 'enableCommentTranslations', automaticKey: 'autoTranslateComments', label: () => t('Comments.Comments') },
+  { key: 'enableDescriptionTranslations', automaticKey: 'autoTranslateDescriptions', label: () => t('Settings.General Settings.Comment Translation.Descriptions') },
+  { key: 'enablePostTranslations', automaticKey: 'autoTranslatePosts', label: () => t('Global.Posts') },
+]
+const TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ key }) => key)
+const AUTOMATIC_TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ automaticKey }) => automaticKey)
 
-const translationLabels = computed(() => [
-  t('Comments.Comments'),
-  t('Settings.General Settings.Comment Translation.Descriptions'),
-  t('Global.Posts'),
-])
+const translationLabels = computed(() => TRANSLATED_TEXTS.map(({ label }) => label()))
 const enabledTranslations = computed(() => TRANSLATION_SETTING_KEYS.filter(key => store.state.settings[key]))
 
 /**
@@ -140,11 +143,9 @@ function resetToggles(keys) {
 
 const updateTranslations = values => updateToggles(TRANSLATION_SETTING_KEYS, values)
 
-// Only text that offers translations can be translated automatically
-const AUTOMATIC_TRANSLATION_SETTING_KEYS = ['autoTranslateComments', 'autoTranslateDescriptions', 'autoTranslatePosts']
-const offeredTranslations = computed(() => TRANSLATION_SETTING_KEYS.flatMap((key, index) => store.state.settings[key]
-  ? [{ label: translationLabels.value[index], automaticKey: AUTOMATIC_TRANSLATION_SETTING_KEYS[index] }]
-  : []))
+const offeredTranslations = computed(() => TRANSLATED_TEXTS
+  .filter(({ key }) => store.state.settings[key])
+  .map(({ automaticKey, label }) => ({ automaticKey, label: label() })))
 const automaticTranslations = computed(() => offeredTranslations.value
   .map(({ automaticKey }) => automaticKey)
   .filter(key => store.state.settings[key]))
