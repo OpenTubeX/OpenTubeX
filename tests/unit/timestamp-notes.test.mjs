@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   createTimestampNote,
   findNearbyTimestampNote,
+  getObsidianNoteName,
   formatTimestampNoteGroups,
   getTimestampNoteRoute,
   groupTimestampNotes,
@@ -80,4 +81,10 @@ test('links notes to their moment in the app and in Markdown', () => {
     formatTimestampNoteGroups(groupTimestampNotes([crafted]), formatTime),
     '## [end\\\\](https://example.com/a%5Cb%29%0A#%20c)\n\n- [0:01](https://example.com/a%5Cb%29%0A?t=1#%20c)\n'
   )
+})
+
+test('names exported notes even when nothing of the title or video ID remains', () => {
+  assert.equal(getObsidianNoteName('A: b/c', 'id'), 'A b c')
+  assert.equal(getObsidianNoteName('###', 'id'), 'id')
+  assert.equal(getObsidianNoteName('...', ''), 'OpenTubeX notes', 'A name starting with a dot would hide the file')
 })

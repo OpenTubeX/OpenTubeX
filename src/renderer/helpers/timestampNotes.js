@@ -253,7 +253,7 @@ export function formatTimestampNoteGroups(groups, formatTime) {
  * rejects some characters in note names, and names starting with a dot are
  * hidden.
  * @param {string} title
- * @param {string} fallback used when nothing of the title remains
+ * @param {string} fallback used when nothing of the title remains, such as the video ID
  */
 export function getObsidianNoteName(title, fallback) {
   const name = title
@@ -263,5 +263,5 @@ export function getObsidianNoteName(title, fallback) {
     .replace(/^\.+/, '')
     .slice(0, 200)
     .trim()
-  return name === '' ? fallback : name
+  return name !== '' ? name : fallback !== '' ? fallback : 'OpenTubeX notes'
 }
