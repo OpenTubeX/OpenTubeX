@@ -86,7 +86,7 @@ import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { addAppExitTask, createPendingWrites, removeAppExitTask } from '../../helpers/appExit.js'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
 import {
@@ -246,9 +246,6 @@ const DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS = 3000
 // Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
 const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
-
-// History writes of every watch page still running, which quitting the Android app waits for
-const historyWrites = createPendingWrites()
 
 export default defineComponent({
   name: 'Watch',
@@ -5698,7 +5695,7 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = historyWrites.add(this.updateHistory(videoData))
+      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
       return this.latestHistoryWrite
     },
 
@@ -5950,8 +5947,8 @@ export default defineComponent({
     /** Quitting the Android app destroys the page without `beforeunload`. */
     async saveBeforeAppExit() {
       this.handleWatchProgressAutoSave()
-      // Also an earlier write, such as the watched mark, which a later save can follow
-      await Promise.all([historyWrites.settled(), this.flushWatchTime()])
+      // Quitting also waits for the history writes, see trackAppExitWrite.
+      await this.flushWatchTime()
     },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
       if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
@@ -6168,7 +6165,7 @@ export default defineComponent({
         videoId: this.videoId,
         watchProgress: currentTime
       }
-      this.latestHistoryWrite = historyWrites.add(whilePlaying
+      this.latestHistoryWrite = trackAppExitWrite(whilePlaying
         ? this.updatePlaybackWatchProgress(payload)
         : this.updateWatchProgress(payload))
     },

@@ -587,7 +587,7 @@ import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
 import { getTwitchChatTarget } from './twitchChat'
-import { addAppExitTask, createPendingWrites, removeAppExitTask } from '../../helpers/appExit.js'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
@@ -707,8 +707,6 @@ watch(() => isTabPresented?.value, presented => {
     if (phonePanelsEnabled.value) showChapters.value = false
   }
 })
-// History writes still running, which quitting the Android app waits for
-const historyWrites = createPendingWrites()
 // Like on the watch page, media joins the history once the viewer has played
 // it for a few seconds or chosen a position, see engageHistory.
 let historyAdded = false
@@ -1032,6 +1030,8 @@ onMounted(() => {
   document.addEventListener('visibilitychange', savePositionWhenAppHides)
   // Recents keeps the app visible until a swipe there ends it.
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
+  // The native scene event can arrive after WebKit's visibilitychange.
+  if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
   addAppExitTask(savePositionBeforeAppExit)
 })
 function safeWebUrl(value) {
@@ -1303,7 +1303,7 @@ function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
-  return historyWrites.add(store.dispatch('updateHistory', {
+  return trackAppExitWrite(store.dispatch('updateHistory', {
     ...entry,
     videoId: historyId.value,
     title: info.value.title || entry?.title || historyId.value,
@@ -1618,7 +1618,7 @@ function savePosition(whilePlaying = false) {
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
-    historyWrites.add(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
+    trackAppExitWrite(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
       videoId: historyId.value,
       watchProgress: seconds,
     }))
@@ -1632,10 +1632,11 @@ function savePosition(whilePlaying = false) {
   lastSaveWhilePlaying = whilePlaying
 }
 
-/** @returns {Promise<unknown>} the writes, which quitting the Android app waits for */
+/** @returns {Promise<unknown>} the watch time write, which quitting the Android app waits for */
 function savePositionBeforeAppExit() {
   if (store.getters.getWatchedProgressSavingMode === 'auto') savePosition()
-  return Promise.allSettled([watchTimeTracker.flush(), historyWrites.settled()])
+  // Quitting also waits for the history writes, see trackAppExitWrite.
+  return watchTimeTracker.flush()
 }
 
 /** Leaving the page does not wait for the writes. */
@@ -1911,7 +1912,7 @@ watch(creatorAvatarUrl, url => {
   const entry = historyEntry.value
   // Only the avatar, since a whole record from the cache could undo a newer save that hasn't reached it
   if (historyAdded && entry && entry.authorThumbnail !== url) {
-    historyWrites.add(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: entry.videoId, authorThumbnail: url }] }))
+    trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: entry.videoId, authorThumbnail: url }] }))
   }
 })
 useTabLifecycle({
@@ -1931,6 +1932,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', savePositionOnExit)
   document.removeEventListener('visibilitychange', savePositionWhenAppHides)
   window.removeEventListener('opentubex:android-window-blur', savePositionOnExit)
+  window.removeEventListener('opentubex:enter-background', savePositionWhenAppHides)
   removeAppExitTask(savePositionBeforeAppExit)
 })
 </script>

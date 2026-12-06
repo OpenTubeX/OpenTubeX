@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { addToHistory } = runInNewContext(`({
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
-})`, { historyWrites: { add: write => write } })
+})`, { trackAppExitWrite: write => write })
 
 test('offline download playback preserves existing history metadata while updating progress', () => {
   const historyEntry = {
