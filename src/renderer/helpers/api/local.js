@@ -1914,7 +1914,12 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     const visionOsResult = await visionOsStreamsRequest
     const visionOsStreams = visionOsResult && getVisionOsStreamsData(visionOsResult)
     // The direct request already sent the reload context
-    const pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
+    let pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
+    if (pagePlayerResponse && !visionOsStreams && !direct) {
+      await ensurePlayerReady()
+      // Its streams are requested for the script loaded here instead
+      if (!pageStreamsFitPlayer(htmlExtracts.ytConfig, player)) pagePlayerResponse = null
+    }
     // The watch page already tells whether YouTube asks to sign in, and the
     // account's streams need no token
     const pageTriesAccount = !!pagePlayerResponse && !direct && shouldRequestAccountPlayer(pagePlayerResponse, useYouTubeAccount)
@@ -2168,6 +2173,27 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   const webAdEndTimeUnixMs = adEndTimeUnixMs
   /** @type {Promise<import('youtubei.js').Misc.Format[]> | null} */
   let legacyFormatsRequest = null
+  /**
+   * Requests the WEB legacy formats for the player script loaded here.
+   * @param {string | undefined} poToken
+   */
+  const requestWebLegacyFormats = async (poToken) => {
+    const response = await htmlExtracts.session.actions.execute('/player', {
+      videoId: id,
+      racyCheckOk: true,
+      contentCheckOk: true,
+      playbackContext: {
+        contentPlaybackContext: {
+          vis: 0,
+          splay: false,
+          lactMilliseconds: '-1',
+          signatureTimestamp: player.signature_timestamp
+        }
+      },
+      serviceIntegrityDimensions: { poToken }
+    })
+    return new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? []
+  }
   if (usesVisionOsStreams) {
     const visionOsInfo = new YT.VideoInfo([{ data: visionOsStreams }], htmlExtracts.session.actions, cpn)
     info.streaming_data = visionOsInfo.streaming_data
@@ -2277,16 +2303,20 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             const prerollEnd = new Promise(resolve => setTimeout(resolve, webAdEndTimeUnixMs - Date.now()))
             const poToken = contentPoToken ?? await requestWebStreamsToken?.()
             await ensurePlayerReady()
-            await decipherFormats(webLegacyFormats, player)
+            // The page's own formats need its variant of the player script
+            const formats = playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player)
+              ? webLegacyFormats
+              : await requestWebLegacyFormats(poToken)
+            await decipherFormats(formats, player)
             await prerollEnd
             if (poToken) {
-              for (const format of webLegacyFormats) {
+              for (const format of formats) {
                 const url = new URL(format.freeTubeUrl)
                 url.searchParams.set('pot', poToken)
                 format.freeTubeUrl = url.toString()
               }
             }
-            return webLegacyFormats
+            return formats
           })()
           // A failed token or decipher can be retried
           legacyFormatsRequest.catch(() => { legacyFormatsRequest = null })
@@ -2629,6 +2659,19 @@ async function decipherFormats(formats, player) {
     // it breaks because the n param would get deciphered twice and then be incorrect
     format.freeTubeUrl = await format.decipher(player)
   }
+}
+
+/**
+ * Whether a watch page's stream URLs fit the player script loaded for it. Some
+ * sessions get a variant of the script, such as `player_es6_tcl`, with its own
+ * signature timestamp and URL transforms. youtubei.js only reads the default
+ * script, and googlevideo refuses the page's streams deciphered with that one.
+ * @param {object | undefined} ytConfig the page's config, which has its script's timestamp
+ * @param {import('youtubei.js').Player} player
+ */
+function pageStreamsFitPlayer(ytConfig, player) {
+  const pageTimestamp = Number(ytConfig?.STS)
+  return !(pageTimestamp > 0) || pageTimestamp === player.signature_timestamp
 }
 
 /**
