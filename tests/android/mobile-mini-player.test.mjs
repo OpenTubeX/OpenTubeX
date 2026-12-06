@@ -649,7 +649,34 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
             store.commit('setCompactMobileMiniPlayer', mode !== 'standard')
           }, { scale, mode })
           if (mode === 'expanded') await player.locator('.mobileMiniBarExpand').click()
-          await checkMiniPlayerSeeking(page, player, touch, async state => {
+          // A touch that never holds the track shows whether it missed the
+          // input, found it disabled, or lost its pointer at once.
+          const touches = []
+          const tracedTouch = (type, point) => {
+            touches.push({ type, point, at: Date.now() })
+            return touch(type, point)
+          }
+          await page.evaluate(() => {
+            const trace = window.__miniPlayerSeekTrace = []
+            const describe = element => element && `${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`
+            window.__miniPlayerSeekTraceListener = event => {
+              const seek = document.querySelector('.mobileMiniBarSeek')
+              trace.push({
+                type: event.type,
+                at: Math.round(performance.now()),
+                pointerId: event.pointerId,
+                x: Math.round(event.clientX),
+                y: Math.round(event.clientY),
+                target: describe(event.target),
+                seekDisabled: seek?.disabled ?? null,
+                seeking: seek?.classList.contains('mobileMiniBarSeeking') ?? null,
+              })
+            }
+            for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+              document.addEventListener(type, window.__miniPlayerSeekTraceListener, true)
+            }
+          })
+          await checkMiniPlayerSeeking(page, player, tracedTouch, async state => {
             if (process.env.ANDROID_ARTIFACT_DIR) {
               const bounds = await player.boundingBox()
               await page.screenshot({
@@ -657,7 +684,30 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
                 clip: { x: bounds.x, y: bounds.y - 12, width: bounds.width, height: bounds.height + 12 }
               })
             }
-          }, { keyboard: false, expect })
+          }, { keyboard: false, expect }).catch(error => rethrowWithAndroidState(error, page, `mobile-mini-player-seek-${mode}-${scale}`, touches => {
+            const seek = document.querySelector('.mobileMiniBarSeek')
+            const video = document.querySelector('.ftVideoPlayer video')
+            const rect = element => element && (({ x, y, width, height }) => ({ x, y, width, height }))(element.getBoundingClientRect())
+            const describe = element => element && `${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`
+            const start = touches.findLast(touch => touch.type === 'touchStart')?.point
+            return {
+              now: Math.round(performance.now()),
+              hash: location.hash,
+              seek: seek && { rect: rect(seek), disabled: seek.disabled, className: seek.className, value: seek.value },
+              progress: rect(document.querySelector('.mobileMiniBarProgress')),
+              player: describe(document.querySelector('.ftVideoPlayer')),
+              video: video && { currentTime: video.currentTime, duration: video.duration, paused: video.paused, seeking: video.seeking, readyState: video.readyState },
+              atLastTouchStart: start && describe(document.elementFromPoint(start.x, start.y)),
+              touches,
+              pointerTrace: window.__miniPlayerSeekTrace?.slice(-30),
+            }
+          }, touches)).finally(() => page.evaluate(() => {
+            for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+              document.removeEventListener(type, window.__miniPlayerSeekTraceListener, true)
+            }
+            delete window.__miniPlayerSeekTrace
+            delete window.__miniPlayerSeekTraceListener
+          }).catch(() => {}))
         }
       }
       await originalVideo.dispose()
