@@ -72,6 +72,7 @@ for (const pauseDuringLoad of [false, true]) {
       formatSwitchGeneration: 0,
       pendingFormatSwitchState: null,
       restartedSourceKey: null,
+      recoverySourceSwitch: false,
       undecodablePacketRestart: null,
       undecodablePacketSkip: null,
       foregroundLoadAbortController: null,
