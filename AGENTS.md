@@ -20,6 +20,10 @@ Requests such as "implement issue #X" authorize local changes, not a PR. Open a 
 - Never end a turn waiting for something that only you or the user can cause. Before you go quiet, name the event that will wake you (a check, a bot reply, a review you requested); if there is none, act or ask the user.
 - End the PR description with a blurb about the model and harness that made the changes. Use the public model name the harness reports for the model that made the changes. If the harness does not expose a model name, use the harness name. Do not guess.
 
+## Issues
+
+- When you ask an issue's reporter for information, add the `U: Waiting for Response from Author` label when you post the question (`gh issue edit <number> --add-label "U: Waiting for Response from Author"`). The No Response workflow removes it once the reporter comments and closes the issue if they do not answer within 7 days, so use it only for questions to the reporter. Adding labels needs triage access; without it, skip the label.
+
 ## User examples
 
 Screenshots, recordings, logs, URLs, and data the user shares show their own content: video titles, channel names, thumbnails, video and playlist IDs, comments, and account details. Use that content only to understand the task and in replies to the user. Never put it anywhere public or persistent: committed files (code, tests, fixtures, comments), commit messages, PR and issue text, review replies, release notes, or uploaded screenshots and recordings. Replace it with neutral, made-up placeholders that reproduce the property that matters (length, script, special characters, aspect ratio) instead of the original text, and check captures for leftovers before uploading them.
