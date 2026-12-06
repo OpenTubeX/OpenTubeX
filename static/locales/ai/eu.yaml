@@ -3525,11 +3525,21 @@ Twitch Account:
   Redeem Failed: "Ezin izan da saria trukatu: {error}"
   Reward Redeemed: "Trukatuta: {reward}"
   Emote Unlocked: "{emote} emotea desblokeatuta"
+Twitch Chat:
+  Reply To: 'Erantzun {name}(r)i'
+  Replying To: '{name}(r)i erantzuten'
+  Cancel Reply: 'Utzi erantzuna'
+  Show Thread: 'Erakutsi haria'
+  Thread: 'Haria'
+  Close Thread: 'Itxi haria'
+  Thread Start Missing: 'Hari hau txata ireki aurretik hasi zen.'
+  Mention Suggestions: 'Aipamen-iradokizunak'
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak
   No Emotes Found: Ez da emoterik aurkitu
   Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
   Follower Emote: "{name}, jarraitzaileentzat"
+  Search Results: 'Bilaketaren emaitzak'
 Hashtag:
   Load Error: Ezin izan dira traola honetako bideoak kargatu.

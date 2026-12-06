@@ -3556,11 +3556,21 @@ Twitch Account:
   Redeem Failed: "Nije moguće iskoristiti nagradu: {error}"
   Reward Redeemed: "Iskorišteno: {reward}"
   Emote Unlocked: "Otključan emote {emote}"
+Twitch Chat:
+  Reply To: 'Odgovori korisniku {name}'
+  Replying To: 'Odgovor korisniku {name}'
+  Cancel Reply: 'Odustani od odgovora'
+  Show Thread: 'Prikaži nit'
+  Thread: 'Nit'
+  Close Thread: 'Zatvori nit'
+  Thread Start Missing: 'Ova je nit započela prije nego što ste otvorili chat.'
+  Mention Suggestions: 'Prijedlozi spominjanja'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Pretraži emotikone
   No Emotes Found: Nema pronađenih emotikona
   Subscriber Emote: "{name}, za pretplatnike razine {tier}"
   Follower Emote: "{name}, za pratitelje"
+  Search Results: 'Rezultati pretraživanja'
 Hashtag:
   Load Error: Videozapisi s ovim hashtagom nisu se mogli učitati.

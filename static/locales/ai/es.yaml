@@ -3484,11 +3484,21 @@ Twitch Account:
   Redeem Failed: "No se ha podido canjear la recompensa: {error}"
   Reward Redeemed: "Has canjeado {reward}"
   Emote Unlocked: "Has desbloqueado el emote {emote}"
+Twitch Chat:
+  Reply To: 'Responder a {name}'
+  Replying To: 'Respondiendo a {name}'
+  Cancel Reply: 'Cancelar respuesta'
+  Show Thread: 'Mostrar hilo'
+  Thread: 'Hilo'
+  Close Thread: 'Cerrar hilo'
+  Thread Start Missing: 'Este hilo empezó antes de que abrieras el chat.'
+  Mention Suggestions: 'Sugerencias de menciones'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes
   No Emotes Found: No se encontraron emotes
   Subscriber Emote: "{name}, para suscriptores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
+  Search Results: 'Resultados de búsqueda'
 Hashtag:
   Load Error: No se han podido cargar los vídeos de este hashtag.

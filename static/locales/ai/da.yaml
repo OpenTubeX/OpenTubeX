@@ -3612,11 +3612,21 @@ Twitch Account:
   Redeem Failed: "Kunne ikke indløse belønningen: {error}"
   Reward Redeemed: "Indløste {reward}"
   Emote Unlocked: "Låste emoten {emote} op"
+Twitch Chat:
+  Reply To: 'Svar {name}'
+  Replying To: 'Svarer {name}'
+  Cancel Reply: 'Annuller svar'
+  Show Thread: 'Vis tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Luk tråd'
+  Thread Start Missing: 'Denne tråd startede, før du åbnede chatten.'
+  Mention Suggestions: 'Forslag til omtaler'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes
   No Emotes Found: Ingen emotes fundet
   Subscriber Emote: "{name}, til abonnenter på niveau {tier}"
   Follower Emote: "{name}, til følgere"
+  Search Results: 'Søgeresultater'
 Hashtag:
   Load Error: Videoerne med dette hashtag kunne ikke indlæses.

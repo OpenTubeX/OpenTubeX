@@ -17,6 +17,7 @@
         :layout="layout"
         :avatar="channel && (!result.item.channelId || result.item.channelId === channel.id) ? channel.avatar ?? null : null"
         :seen-actions="false"
+        :show-category="showCategories"
       />
       <FtListPlatformChannel
         v-else-if="result.kind === 'channel'"
@@ -66,6 +67,11 @@ const props = defineProps({
   channel: {
     type: Object,
     default: null
+  },
+  /** Whether live streams show their category, which a category's own page leaves out */
+  showCategories: {
+    type: Boolean,
+    default: true
   }
 })
 

@@ -3514,11 +3514,21 @@ Twitch Account:
   Redeem Failed: "Ne eblis elaĉeti la premion: {error}"
   Reward Redeemed: "Elaĉetis {reward}"
   Emote Unlocked: "Malŝlosis la emoĝion {emote}"
+Twitch Chat:
+  Reply To: 'Respondi al {name}'
+  Replying To: 'Respondo al {name}'
+  Cancel Reply: 'Nuligi respondon'
+  Show Thread: 'Montri fadenon'
+  Thread: 'Fadeno'
+  Close Thread: 'Fermi fadenon'
+  Thread Start Missing: 'Ĉi tiu fadeno komenciĝis antaŭ ol vi malfermis la babilejon.'
+  Mention Suggestions: 'Proponoj de mencioj'
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn
   No Emotes Found: Neniuj emociaĵoj trovitaj
   Subscriber Emote: "{name}, por abonantoj de nivelo {tier}"
   Follower Emote: "{name}, por sekvantoj"
+  Search Results: 'Serĉrezultoj'
 Hashtag:
   Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.

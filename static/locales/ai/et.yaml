@@ -3439,11 +3439,21 @@ Twitch Account:
   Redeem Failed: "Preemiat ei õnnestunud lunastada: {error}"
   Reward Redeemed: "Lunastatud: {reward}"
   Emote Unlocked: "Emote {emote} avatud"
+Twitch Chat:
+  Reply To: 'Vasta kasutajale {name}'
+  Replying To: 'Vastus kasutajale {name}'
+  Cancel Reply: 'Tühista vastus'
+  Show Thread: 'Näita lõime'
+  Thread: 'Lõim'
+  Close Thread: 'Sulge lõim'
+  Thread Start Missing: 'See lõim algas enne, kui vestluse avasid.'
+  Mention Suggestions: 'Mainimisettepanekud'
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone
   No Emotes Found: Emotikone ei leitud
   Subscriber Emote: "{name}, {tier}. taseme tellijatele"
   Follower Emote: "{name}, jälgijatele"
+  Search Results: 'Otsingutulemused'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.

@@ -4018,9 +4018,19 @@ Twitch Account:
   Redeem Failed: "Nepavyko iškeisti apdovanojimo: {error}"
   Reward Redeemed: "Iškeista: {reward}"
   Emote Unlocked: "Atrakintas jaustukas {emote}"
+Twitch Chat:
+  Reply To: 'Atsakyti {name}'
+  Replying To: 'Atsakymas {name}'
+  Cancel Reply: 'Atšaukti atsakymą'
+  Show Thread: 'Rodyti giją'
+  Thread: 'Gija'
+  Close Thread: 'Uždaryti giją'
+  Thread Start Missing: 'Ši gija prasidėjo prieš jums atidarant pokalbį.'
+  Mention Suggestions: 'Paminėjimų pasiūlymai'
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų
   No Emotes Found: Jaustukų nerasta
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
+  Search Results: 'Paieškos rezultatai'

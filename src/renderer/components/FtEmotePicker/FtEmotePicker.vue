@@ -34,6 +34,7 @@
           class="emotePickerSection"
         >
           <h4
+            v-if="section.title"
             :id="`${idPrefix}-${section.id}`"
             class="emotePickerSectionTitle"
           >
@@ -42,7 +43,8 @@
           <div
             class="emotePickerGrid"
             role="group"
-            :aria-labelledby="`${idPrefix}-${section.id}`"
+            :aria-labelledby="section.title ? `${idPrefix}-${section.id}` : null"
+            :aria-label="section.title ? null : t('Emote Picker.Search Results')"
           >
             <button
               v-for="item in section.emotes"
@@ -56,7 +58,7 @@
               :aria-label="item.emote.label || item.emote.name"
               :aria-disabled="item.emote.locked && !selectLocked ? 'true' : undefined"
               @focus="focusKey = item.key"
-              @click="choose(item.emote, section.source)"
+              @click="choose(item.emote, item.source)"
             >
               <img
                 class="emotePickerImage"
@@ -130,12 +132,21 @@ const content = useTemplateRef('content')
 
 const visibleSections = computed(() => {
   const query = search.value.trim().toLowerCase()
-  return props.sections.flatMap(section => {
-    const emotes = section.emotes
-      .filter(emote => query === '' || emote.name.toLowerCase().includes(query))
-      .map(emote => ({ emote, key: `${section.id}:${emote.id}` }))
-    return emotes.length === 0 ? [] : [{ id: section.id, title: section.title, source: section, emotes }]
-  })
+  if (query === '') {
+    return props.sections.flatMap(section => section.emotes.length === 0
+      ? []
+      : [{ id: section.id, title: section.title, emotes: section.emotes.map(emote => ({ emote, key: `${section.id}:${emote.id}`, source: section })) }])
+  }
+  // Like on Twitch, the matches of every section show together, without
+  // headings: exact names first, then names that start with the search.
+  const matches = props.sections.flatMap(section => section.emotes.flatMap(emote => {
+    const name = emote.name.toLowerCase()
+    const rank = name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2 : -1
+    return rank === -1 ? [] : [{ emote, key: `${section.id}:${emote.id}`, source: section, rank }]
+  }))
+  if (matches.length === 0) return []
+  // Sorting keeps the order of equal ranks.
+  return [{ id: 'results', title: '', emotes: matches.sort((a, b) => a.rank - b.rank) }]
 })
 
 // One emote is in the tab order, the first until another gets focus.
@@ -249,7 +260,7 @@ function handleSearchKeydown(event) {
       const item = section.emotes.find(({ emote }) => !emote.locked || props.selectLocked)
       if (item) {
         event.preventDefault()
-        choose(item.emote, section.source)
+        choose(item.emote, item.source)
         return
       }
     }

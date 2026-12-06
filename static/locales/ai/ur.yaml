@@ -3586,11 +3586,21 @@ Twitch Account:
   Redeem Failed: "انعام حاصل نہیں ہو سکا: {error}"
   Reward Redeemed: "{reward} حاصل کیا"
   Emote Unlocked: "ایموٹ {emote} کھل گیا"
+Twitch Chat:
+  Reply To: '{name} کو جواب دیں'
+  Replying To: '{name} کو جواب'
+  Cancel Reply: 'جواب منسوخ کریں'
+  Show Thread: 'تھریڈ دکھائیں'
+  Thread: 'تھریڈ'
+  Close Thread: 'تھریڈ بند کریں'
+  Thread Start Missing: 'یہ تھریڈ آپ کے چیٹ کھولنے سے پہلے شروع ہوا تھا۔'
+  Mention Suggestions: 'ذکر کی تجاویز'
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں
   No Emotes Found: کوئی ایموٹ نہیں ملا
   Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
   Follower Emote: "{name}، فالوورز کے لیے"
+  Search Results: 'تلاش کے نتائج'
 Hashtag:
   Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, getTwitchLiveNotificationTarget, parseTwitchChannelLogin } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchChannelLogin } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -43,7 +43,7 @@ test('lists live streams, videos and clips without the archive of the running st
               createdAt: '2026-01-02T10:00:00Z',
               viewersCount: 50,
               previewImageURL: 'https://cdn.example.test/live.jpg',
-              game: { displayName: 'Chess' },
+              game: { displayName: 'Chess', slug: 'chess' },
               archiveVideo: { id: '30' }
             },
             videos: {
@@ -114,6 +114,7 @@ test('lists live streams, videos and clips without the archive of the running st
   ])
   assert.ok(feed.live.every(item => item.isLive === true))
   assert.equal(feed.live[1].category, 'Chess')
+  assert.equal(feed.live[1].categoryId, 'chess')
   assert.equal(feed.live[1].published, Date.parse('2026-01-02T10:00:00Z'))
   // Newest first, without the running archive
   assert.deepEqual(feed.videos.map(item => [item.url, item.author]), [
@@ -236,4 +237,24 @@ test('loads channels with all-digit logins by their login, not as user IDs', asy
   assert.equal((await twitch.getChannel(fetcher, '@123456'))?.id, '987')
   await twitch.getChannel(fetcher, '987')
   assert.deepEqual(requests, [{ login: '123456' }, { id: '987' }])
+})
+
+test('loads the viewers and category of a live stream, nothing while it is offline', async () => {
+  const requests = []
+  const respond = data => async (_url, options) => {
+    requests.push(JSON.parse(options.body))
+    return new Response(JSON.stringify({ data }))
+  }
+  assert.deepEqual(
+    await fetchTwitchStreamInfo(respond({ user: { stream: { viewersCount: 1234, game: { displayName: 'Just Chatting', slug: 'just-chatting' } } } }), 'streamer'),
+    { viewerCount: 1234, category: 'Just Chatting', categoryId: 'just-chatting' }
+  )
+  assert.deepEqual(requests[0].variables, { login: 'streamer' })
+  // A slug that is not a category address only names the category.
+  assert.deepEqual(
+    await fetchTwitchStreamInfo(respond({ user: { stream: { viewersCount: null, game: { displayName: 'Chess', slug: '../chess' } } } }), 'streamer'),
+    { category: 'Chess' }
+  )
+  assert.equal(await fetchTwitchStreamInfo(respond({ user: { stream: null } }), 'streamer'), null)
+  assert.equal(await fetchTwitchStreamInfo(respond({ user: null }), 'streamer'), null)
 })

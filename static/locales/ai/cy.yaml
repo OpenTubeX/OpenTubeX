@@ -3554,11 +3554,21 @@ Twitch Account:
   Redeem Failed: "Methu cyfnewid y wobr: {error}"
   Reward Redeemed: "Wedi cyfnewid {reward}"
   Emote Unlocked: "Wedi datgloi’r emote {emote}"
+Twitch Chat:
+  Reply To: 'Ateb {name}'
+  Replying To: 'Yn ateb {name}'
+  Cancel Reply: 'Canslo''r ateb'
+  Show Thread: 'Dangos yr edefyn'
+  Thread: 'Edefyn'
+  Close Thread: 'Cau''r edefyn'
+  Thread Start Missing: 'Dechreuodd yr edefyn hwn cyn i chi agor y sgwrs.'
+  Mention Suggestions: 'Awgrymiadau crybwyll'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes
   No Emotes Found: Heb ddod o hyd i emotes
   Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
   Follower Emote: "{name}, ar gyfer dilynwyr"
+  Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.

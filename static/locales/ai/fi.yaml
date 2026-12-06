@@ -3524,11 +3524,21 @@ Twitch Account:
   Redeem Failed: "Palkintoa ei voitu lunastaa: {error}"
   Reward Redeemed: "Lunastettu: {reward}"
   Emote Unlocked: "Hymiö {emote} avattu"
+Twitch Chat:
+  Reply To: 'Vastaa käyttäjälle {name}'
+  Replying To: 'Vastaus käyttäjälle {name}'
+  Cancel Reply: 'Peruuta vastaus'
+  Show Thread: 'Näytä ketju'
+  Thread: 'Ketju'
+  Close Thread: 'Sulje ketju'
+  Thread Start Missing: 'Tämä ketju alkoi ennen kuin avasit chatin.'
+  Mention Suggestions: 'Mainintaehdotukset'
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä
   No Emotes Found: Hymiöitä ei löytynyt
   Subscriber Emote: "{name}, tason {tier} tilaajille"
   Follower Emote: "{name}, seuraajille"
+  Search Results: 'Hakutulokset'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.

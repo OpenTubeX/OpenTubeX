@@ -3617,11 +3617,21 @@ Twitch Account:
   Redeem Failed: "Не ўдалося атрымаць узнагароду: {error}"
   Reward Redeemed: "Атрымана: {reward}"
   Emote Unlocked: "Смайлік {emote} адкрыты"
+Twitch Chat:
+  Reply To: 'Адказаць {name}'
+  Replying To: 'Адказ {name}'
+  Cancel Reply: 'Скасаваць адказ'
+  Show Thread: 'Паказаць гутарку'
+  Thread: 'Гутарка'
+  Close Thread: 'Закрыць гутарку'
+  Thread Start Missing: 'Гэтая гутарка пачалася да таго, як вы адкрылі чат.'
+  Mention Suggestions: 'Прапановы згадак'
 Emote Picker:
   Emotes: Эмоўты
   Search Emotes: Пошук эмоўтаў
   No Emotes Found: Эмоўтаў не знойдзена
   Subscriber Emote: "{name}, для падпісчыкаў узроўню {tier}"
   Follower Emote: "{name}, для падпісчыкаў канала"
+  Search Results: 'Вынікі пошуку'
 Hashtag:
   Load Error: Не ўдалося загрузіць відэа з гэтым хэштэгам.

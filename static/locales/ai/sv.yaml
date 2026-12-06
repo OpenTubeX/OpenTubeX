@@ -3515,11 +3515,21 @@ Twitch Account:
   Redeem Failed: "Det gick inte att lösa in belöningen: {error}"
   Reward Redeemed: "Löste in {reward}"
   Emote Unlocked: "Låste upp emoten {emote}"
+Twitch Chat:
+  Reply To: 'Svara {name}'
+  Replying To: 'Svarar {name}'
+  Cancel Reply: 'Avbryt svar'
+  Show Thread: 'Visa tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Stäng tråd'
+  Thread Start Missing: 'Den här tråden började innan du öppnade chatten.'
+  Mention Suggestions: 'Förslag på omnämnanden'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes
   No Emotes Found: Inga emotes hittades
   Subscriber Emote: "{name}, för prenumeranter på nivå {tier}"
   Follower Emote: "{name}, för följare"
+  Search Results: 'Sökresultat'
 Hashtag:
   Load Error: Videorna med den här hashtaggen kunde inte läsas in.

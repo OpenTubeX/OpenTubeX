@@ -4162,9 +4162,19 @@ Twitch Account:
   Redeem Failed: "No s’ha pogut bescanviar la recompensa: {error}"
   Reward Redeemed: "Has bescanviat {reward}"
   Emote Unlocked: "S’ha desbloquejat l’emoticona {emote}"
+Twitch Chat:
+  Reply To: 'Respon a {name}'
+  Replying To: 'En resposta a {name}'
+  Cancel Reply: 'Cancel·la la resposta'
+  Show Thread: 'Mostra el fil'
+  Thread: 'Fil'
+  Close Thread: 'Tanca el fil'
+  Thread Start Missing: 'Aquest fil va començar abans que obrissis el xat.'
+  Mention Suggestions: 'Suggeriments de mencions'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes
   No Emotes Found: No s'han trobat emotes
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
+  Search Results: 'Resultats de la cerca'

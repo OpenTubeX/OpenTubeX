@@ -157,3 +157,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.streamCategory {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.streamCategoryLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.streamCategoryLink:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}

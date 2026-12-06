@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getTwitchChatTarget, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -15,9 +15,30 @@ test('detects only Twitch live channels and VODs', () => {
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
   const message = parseTwitchIrcMessage('@badge-info=subscriber/14;badges=moderator/1,subscriber/12,final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1;display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
-  assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [], badges: ['moderator/1', 'subscriber/12', 'final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1'] })
+  assert.deepEqual(message, { id: 'abc', login: 'viewer', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [], badges: ['moderator/1', 'subscriber/12', 'final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1'] })
   assert.deepEqual(parseTwitchIrcMessage('@badges=;id=abc :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hello').badges, [])
   assert.equal(parseTwitchIrcMessage('PING :tmi.twitch.tv'), null)
+})
+
+test('parses replies with their escaped parent message and thread', () => {
+  const message = parseTwitchIrcMessage('@display-name=Replier;id=r2;reply-parent-display-name=Parent;reply-parent-msg-body=a\\sb\\:c\\\\d=e;reply-parent-msg-id=p1;reply-parent-user-login=Parent;reply-thread-parent-msg-id=t1;reply-thread-parent-user-login=starter;tmi-sent-ts=5 :replier!replier@replier.tmi.twitch.tv PRIVMSG #example :@Parent hi')
+  assert.deepEqual(message.reply, { id: 'p1', login: 'parent', name: 'Parent', text: 'a b;c\\d=e', threadId: 't1' })
+  assert.equal(message.login, 'replier')
+  // Replies to the start of a thread name no other thread start.
+  assert.equal(parseTwitchIrcMessage('@id=r1;reply-parent-msg-id=p1;reply-parent-user-login=parent :replier!replier@replier.tmi.twitch.tv PRIVMSG #example :hi').reply.threadId, 'p1')
+  assert.equal('reply' in parseTwitchIrcMessage('@id=m1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi'), false)
+  assert.equal(getReplyMentionLength(message.text, message.reply), '@Parent '.length)
+  assert.equal(getReplyMentionLength('@Someone hi', message.reply), 0)
+})
+
+test('finds the messages meant for the account', () => {
+  const reply = { id: 'p1', login: 'me_1', name: 'Me', text: '', threadId: 'p1' }
+  assert.equal(mentionsTwitchAccount({ login: 'other', text: 'hi @Me_1!' }, 'me_1'), true)
+  assert.equal(mentionsTwitchAccount({ login: 'other', text: 'me_1 is here' }, 'me_1'), true)
+  assert.equal(mentionsTwitchAccount({ login: 'other', text: 'thanks', reply }, 'me_1'), true)
+  assert.equal(mentionsTwitchAccount({ login: 'other', text: 'me_12 and xme_1' }, 'me_1'), false)
+  assert.equal(mentionsTwitchAccount({ login: 'me_1', text: '@me_1', own: true }, 'me_1'), false)
+  assert.equal(mentionsTwitchAccount({ login: 'other', text: '@me_1' }, ''), false)
 })
 
 test('parses the confirmations and refusals of messages the account sends', () => {
@@ -53,7 +74,7 @@ test('parses VOD comments and continuation cursor', () => {
     }
   })
   assert.deepEqual(page, {
-    messages: [{ id: 'm1', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5, emotes: [], badges: ['vip/1'] }],
+    messages: [{ id: 'm1', login: '', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5, emotes: [], badges: ['vip/1'] }],
     channelId: null,
     cursor: 'next'
   })

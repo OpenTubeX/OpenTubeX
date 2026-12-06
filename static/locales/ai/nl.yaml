@@ -3588,11 +3588,21 @@ Twitch Account:
   Redeem Failed: "Kan de beloning niet inwisselen: {error}"
   Reward Redeemed: "{reward} ingewisseld"
   Emote Unlocked: "Emote {emote} vrijgespeeld"
+Twitch Chat:
+  Reply To: 'Beantwoorden: {name}'
+  Replying To: 'Antwoord aan {name}'
+  Cancel Reply: 'Antwoord annuleren'
+  Show Thread: 'Thread weergeven'
+  Thread: 'Thread'
+  Close Thread: 'Thread sluiten'
+  Thread Start Missing: 'Deze thread begon voordat je de chat opende.'
+  Mention Suggestions: 'Vermeldingssuggesties'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken
   No Emotes Found: Geen emotes gevonden
   Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
   Follower Emote: "{name}, voor volgers"
+  Search Results: 'Zoekresultaten'
 Hashtag:
   Load Error: De video’s van deze hashtag kunnen niet worden geladen.

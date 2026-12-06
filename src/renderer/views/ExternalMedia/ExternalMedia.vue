@@ -264,11 +264,26 @@
                     class="statIcon"
                     aria-hidden="true"
                   />{{ formattedViewCount }}</span>
-                  <span v-if="metadata.concurrentViewCount !== null"><FtIcon
+                  <span v-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
                     aria-hidden="true"
-                  />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, metadata.concurrentViewCount) }}</span>
+                  />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
+                  <span
+                    v-if="liveCategory"
+                    class="liveCategory"
+                    :title="`${t('Description.Video Category')} ${liveCategory.name}`"
+                  ><FtIcon
+                    :icon="['fas', 'icons']"
+                    class="statIcon"
+                    role="img"
+                    :aria-label="t('Description.Video Category')"
+                  /><RouterLink
+                    v-if="liveCategory.route"
+                    class="liveCategoryLink"
+                    :to="liveCategory.route"
+                    :data-tab-title="liveCategory.name"
+                  ><bdi>{{ liveCategory.name }}</bdi></RouterLink><bdi v-else>{{ liveCategory.name }}</bdi></span>
                   <bdi
                     v-if="metadata.categories.length"
                     :title="`${t('Description.Video Category')} ${metadata.categories.join(', ')}`"
@@ -590,7 +605,8 @@ import { getTwitchChatTarget } from './twitchChat'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
-import { parseTwitchChannelLogin } from '../../../twitchFollows'
+import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
+import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
@@ -623,7 +639,7 @@ import {
   hasReachedWatchedThreshold,
   isHistoryEntryWatched,
 } from '../../helpers/history'
-import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformChannel, getPlatformCategoryRoute, getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
@@ -1094,10 +1110,52 @@ const creatorLinkAttributes = computed(() => {
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
 const formattedViewCount = computed(() => {
   const count = info.value?.viewCount
-  if (store.getters.getHideVideoViews || count == null) return ''
+  // yt-dlp counts the viewers of a Twitch stream as its views.
+  if (store.getters.getHideVideoViews || count == null || twitchLiveLogin.value !== null) return ''
   return t('Global.Counts.View Count', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
 })
-const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(metadata.value.concurrentViewCount ?? 0))
+
+/** The Twitch channel that streams the live media */
+const twitchLiveLogin = computed(() => source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null)
+/** @type {import('vue').ShallowRef<{ login: string, viewerCount?: number, category?: string, categoryId?: string } | null>} */
+const twitchStreamInfo = shallowRef(null)
+const TWITCH_STREAM_INFO_REFRESH_MS = 60_000
+// The viewers and category of a Twitch stream change while it runs, and
+// yt-dlp knows only the viewers when it loaded. Background tabs keep the last.
+watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented], _previous, onCleanup) => {
+  if (login === null) {
+    twitchStreamInfo.value = null
+    return
+  }
+  if (!presented) return
+  const controller = new AbortController()
+  let timer = null
+  const load = async () => {
+    try {
+      const streamInfo = await fetchTwitchStreamInfo(appFetch, login, controller.signal)
+      if (!controller.signal.aborted && streamInfo) twitchStreamInfo.value = { login, ...streamInfo }
+    } catch (error) {
+      if (!controller.signal.aborted) console.warn('Could not load the viewers and category of the Twitch stream', error)
+    }
+    if (!controller.signal.aborted) timer = setTimeout(load, TWITCH_STREAM_INFO_REFRESH_MS)
+  }
+  load()
+  onCleanup(() => {
+    controller.abort()
+    clearTimeout(timer)
+  })
+}, { immediate: true })
+const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
+const concurrentViewCount = computed(() => metadata.value.concurrentViewCount ??
+  liveStreamInfo.value?.viewerCount ??
+  (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null))
+const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
+const liveCategory = computed(() => {
+  const name = liveStreamInfo.value?.category
+  if (!name) return null
+  const id = liveStreamInfo.value.categoryId
+  return { name, route: id && isPlatformEnabled('twitch') ? getPlatformCategoryRoute('twitch', id) : null }
+})
 function parseYtDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
   const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)

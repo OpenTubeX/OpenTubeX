@@ -4095,9 +4095,19 @@ Twitch Account:
   Redeem Failed: "Nagrade ni bilo mogoče unovčiti: {error}"
   Reward Redeemed: "Unovčeno: {reward}"
   Emote Unlocked: "Emote {emote} je odklenjen"
+Twitch Chat:
+  Reply To: 'Odgovori uporabniku {name}'
+  Replying To: 'Odgovor uporabniku {name}'
+  Cancel Reply: 'Prekliči odgovor'
+  Show Thread: 'Pokaži nit'
+  Thread: 'Nit'
+  Close Thread: 'Zapri nit'
+  Thread Start Missing: 'Ta nit se je začela, preden ste odprli klepet.'
+  Mention Suggestions: 'Predlogi omemb'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov
   No Emotes Found: Ni najdenih emotikonov
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
+  Search Results: 'Rezultati iskanja'

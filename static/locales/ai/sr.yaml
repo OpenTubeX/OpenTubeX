@@ -3604,11 +3604,21 @@ Twitch Account:
   Redeem Failed: "Није могуће искористити награду: {error}"
   Reward Redeemed: "Искоришћено: {reward}"
   Emote Unlocked: "Откључан емоте {emote}"
+Twitch Chat:
+  Reply To: 'Одговори кориснику {name}'
+  Replying To: 'Одговор кориснику {name}'
+  Cancel Reply: 'Откажи одговор'
+  Show Thread: 'Прикажи нит'
+  Thread: 'Нит'
+  Close Thread: 'Затвори нит'
+  Thread Start Missing: 'Ова нит је почела пре него што сте отворили ћаскање.'
+  Mention Suggestions: 'Предлози помињања'
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе
   No Emotes Found: Нема пронађених емотикона
   Subscriber Emote: "{name}, за претплатнике нивоа {tier}"
   Follower Emote: "{name}, за пратиоце"
+  Search Results: 'Резултати претраге'
 Hashtag:
   Load Error: Видео-снимци са овим хештегом нису могли да се учитају.

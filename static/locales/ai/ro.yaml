@@ -3573,11 +3573,21 @@ Twitch Account:
   Redeem Failed: "Recompensa nu a putut fi revendicată: {error}"
   Reward Redeemed: "Ai revendicat {reward}"
   Emote Unlocked: "Ai deblocat emote-ul {emote}"
+Twitch Chat:
+  Reply To: 'Răspunde lui {name}'
+  Replying To: 'Răspuns pentru {name}'
+  Cancel Reply: 'Anulează răspunsul'
+  Show Thread: 'Afișează firul'
+  Thread: 'Fir'
+  Close Thread: 'Închide firul'
+  Thread Start Missing: 'Acest fir a început înainte să deschizi chatul.'
+  Mention Suggestions: 'Sugestii de mențiuni'
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane
   No Emotes Found: Nu s-au găsit emoticoane
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
+  Search Results: 'Rezultatele căutării'
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.

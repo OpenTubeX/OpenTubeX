@@ -3533,11 +3533,21 @@ Twitch Account:
   Redeem Failed: "Không thể đổi phần thưởng: {error}"
   Reward Redeemed: "Đã đổi {reward}"
   Emote Unlocked: "Đã mở khóa biểu tượng cảm xúc {emote}"
+Twitch Chat:
+  Reply To: 'Trả lời {name}'
+  Replying To: 'Đang trả lời {name}'
+  Cancel Reply: 'Hủy trả lời'
+  Show Thread: 'Hiện chuỗi trả lời'
+  Thread: 'Chuỗi trả lời'
+  Close Thread: 'Đóng chuỗi trả lời'
+  Thread Start Missing: 'Chuỗi trả lời này bắt đầu trước khi bạn mở trò chuyện.'
+  Mention Suggestions: 'Gợi ý nhắc đến'
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc
   No Emotes Found: Không tìm thấy biểu tượng cảm xúc
   Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
   Follower Emote: "{name}, dành cho người theo dõi"
+  Search Results: 'Kết quả tìm kiếm'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.

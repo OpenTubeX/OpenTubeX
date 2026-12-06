@@ -3613,11 +3613,21 @@ Twitch Account:
   Redeem Failed: "دریافت جایزه ممکن نبود: {error}"
   Reward Redeemed: "{reward} دریافت شد"
   Emote Unlocked: "شکلک {emote} باز شد"
+Twitch Chat:
+  Reply To: 'پاسخ به {name}'
+  Replying To: 'در پاسخ به {name}'
+  Cancel Reply: 'لغو پاسخ'
+  Show Thread: 'نمایش رشته'
+  Thread: 'رشته'
+  Close Thread: 'بستن رشته'
+  Thread Start Missing: 'این رشته پیش از باز کردن گفتگو توسط شما شروع شده است.'
+  Mention Suggestions: 'پیشنهادهای اشاره'
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها
   No Emotes Found: شکلکی پیدا نشد
   Subscriber Emote: "{name}، برای مشترکان سطح {tier}"
   Follower Emote: "{name}، برای دنبال‌کنندگان"
+  Search Results: 'نتایج جستجو'
 Hashtag:
   Load Error: ویدیوهای این هشتگ بارگیری نشدند.

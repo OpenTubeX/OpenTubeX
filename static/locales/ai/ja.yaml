@@ -3515,11 +3515,21 @@ Twitch Account:
   Redeem Failed: "特典を引き換えられませんでした: {error}"
   Reward Redeemed: "{reward} を引き換えました"
   Emote Unlocked: "エモート {emote} をアンロックしました"
+Twitch Chat:
+  Reply To: '{name} に返信'
+  Replying To: '{name} への返信'
+  Cancel Reply: '返信をキャンセル'
+  Show Thread: 'スレッドを表示'
+  Thread: 'スレッド'
+  Close Thread: 'スレッドを閉じる'
+  Thread Start Missing: 'このスレッドはチャットを開く前に始まりました。'
+  Mention Suggestions: 'メンションの候補'
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索
   No Emotes Found: エモートが見つかりません
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
+  Search Results: '検索結果'
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
