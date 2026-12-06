@@ -9,6 +9,7 @@ import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNextSubscriptionSettingsTimestamp, isValidSubscriptionSettingsTimestamp } from '../../src/renderer/helpers/subscription-channels.js'
 import * as subscriptionSync from '../../src/renderer/helpers/subscription-settings-sync.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
+import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
 import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import * as profileSettings from '../../src/profileSettings.js'
 
@@ -32,6 +33,7 @@ const context = vm.createContext({
   mergeSettingEntry,
   mergeSettingItemsEntry,
   isListSetting,
+  ...settingPlaylistIds,
   mergeSettingListEntry,
   mergeProfileSettingsEntry,
   profileSettingTimesOf,
