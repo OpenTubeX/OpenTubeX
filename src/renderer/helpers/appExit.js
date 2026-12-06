@@ -39,8 +39,9 @@ export async function runAppExitTasks() {
   await Promise.race([
     (async () => {
       await Promise.allSettled([...exitTasks].map(async task => task()))
-      // Including the writes that the tasks started
-      await Promise.allSettled(runningWrites)
+      // Including the writes that the tasks started, and ones that playback,
+      // which goes on meanwhile, starts during this wait
+      while (runningWrites.size > 0) await Promise.allSettled(runningWrites)
     })(),
     new Promise(resolve => { timeout = setTimeout(resolve, EXIT_TASKS_TIMEOUT_MS) }),
   ])

@@ -296,7 +296,7 @@ test('a flush also waits for the writes of an earlier flush, which quitting the 
   assert.equal(flushed, true)
 })
 
-test('quitting waits for every running history write, also of a page that closed and earlier than the latest', async () => {
+test('quitting waits for every running history write, also of a page that closed, earlier than the latest, or started meanwhile', async () => {
   const pending = () => {
     let finish
     trackAppExitWrite(new Promise(resolve => { finish = resolve }))
@@ -313,12 +313,14 @@ test('quitting waits for every running history write, also of a page that closed
   let quit = false
   const quitting = runAppExitTasks().then(() => { quit = true })
   await new Promise(resolve => setImmediate(resolve))
-  for (const finish of [() => finishLatestSave(), () => finishWatchedMark()]) {
+  // Playback goes on while quitting waits, and can save again.
+  const finishPlaybackSave = pending()
+  for (const finish of [() => finishLatestSave(), () => finishWatchedMark(), finishClosedPageWrite]) {
     finish()
     await new Promise(resolve => setImmediate(resolve))
     assert.equal(quit, false)
   }
-  finishClosedPageWrite()
+  finishPlaybackSave()
   await quitting
   assert.equal(quit, true)
   removeAppExitTask(task)
