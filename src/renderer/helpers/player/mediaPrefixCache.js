@@ -1011,8 +1011,14 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   const { video, audio } = selectPrefetchFormatsSync(formats, options) ?? await selectPrefetchFormats(formats, options)
   if (generation !== prefetchGenerations[kind]) return
   const indexOnly = Boolean(options.indexOnly) || startTime > 0
-  /** @type {AbortController[]} */
-  const controllers = []
+  // The group owns every request of this video, including the resumed
+  // segment requested later, so opening another video can abort them all
+  const activeGroup = kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch
+  const group = activeGroup?.videoId === videoId ? activeGroup : { videoId, startTime, controllers: [] }
+  if (startTime > 0) group.startTime = startTime
+  if (kind === 'intent') activeIntentPrefetch = group
+  else activeUpcomingPrefetch = group
+  const { controllers } = group
 
   /** @type {Array<{ format: any, isAudio: boolean }>} */
   const targets = []
@@ -1059,12 +1065,6 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   // pre-warm MediaCapabilities for the remaining formats in parallel so Shaka's
   // manifest variant filtering hits the cache in 0ms.
   prewarmDecodingInfo(getAdaptiveFormatsDecodingConfigs(formats))
-
-  if (controllers.length > 0) {
-    const group = { videoId, startTime, controllers }
-    if (kind === 'intent') activeIntentPrefetch = group
-    else activeUpcomingPrefetch = group
-  }
 }
 
 /**

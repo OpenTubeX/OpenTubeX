@@ -78,6 +78,8 @@ public class AndroidHttpPluginTest {
                         accepted.add(socket);
                         java.io.BufferedReader reader = new java.io.BufferedReader(
                             new java.io.InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
+                        // A connection opened for a request that is never sent ends here
+                        if (reader.readLine() == null) continue;
                         int contentLength = 0;
                         for (String line = reader.readLine(); line != null && !line.isEmpty(); line = reader.readLine()) {
                             if (line.toLowerCase(java.util.Locale.ROOT).startsWith("content-length:")) {
@@ -112,6 +114,72 @@ public class AndroidHttpPluginTest {
         } finally {
             for (Socket socket : accepted) socket.close();
         }
+    }
+
+    @Test
+    public void aDroppedPooledConnectionReportsItsErrorInsteadOfSendingThePostAgain() throws Exception {
+        List<Socket> accepted = new CopyOnWriteArrayList<>();
+        java.util.concurrent.atomic.AtomicInteger posts = new java.util.concurrent.atomic.AtomicInteger();
+        try (ServerSocket server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))) {
+            Thread acceptor = new Thread(() -> {
+                try {
+                    while (true) {
+                        Socket socket = server.accept();
+                        accepted.add(socket);
+                        java.io.InputStream input = socket.getInputStream();
+                        // Answer the first request and keep the connection, then drop it after the second
+                        for (int request = 0; request < 2; request++) {
+                            // A connection opened for a request that is never sent ends here
+                            if (readLine(input) == null) break;
+                            int contentLength = 0;
+                            for (String line = readLine(input); line != null && !line.isEmpty(); line = readLine(input)) {
+                                if (line.toLowerCase(java.util.Locale.ROOT).startsWith("content-length:")) {
+                                    contentLength = Integer.parseInt(line.substring(15).trim());
+                                }
+                            }
+                            for (int i = 0; i < contentLength; i++) input.read();
+                            posts.incrementAndGet();
+                            if (request == 1) break;
+                            OutputStream output = socket.getOutputStream();
+                            output.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok".getBytes(StandardCharsets.US_ASCII));
+                            output.flush();
+                        }
+                        socket.close();
+                    }
+                } catch (IOException closed) {
+                    // The test finished
+                }
+            });
+            acceptor.start();
+
+            JSObject data = new JSObject();
+            data.put("url", "http://127.0.0.1:" + server.getLocalPort() + "/youtubei/v1/browse");
+            data.put("method", "POST");
+            data.put("headers", new JSObject().put("User-Agent", "test").put("Content-Type", "application/json"));
+            data.put("data", "{}");
+            data.put("disableRedirects", true);
+            assertEquals(200, AndroidHttpPlugin.executeRequest(new AndroidHttpPlugin.RequestOptions(data)).getInt("status"));
+
+            try {
+                AndroidHttpPlugin.executeRequest(new AndroidHttpPlugin.RequestOptions(data));
+                fail("The dropped request completed");
+            } catch (IOException expected) {
+                // The renderer retries read-only requests that fail like this
+                assertTrue(expected.getMessage(), expected.getMessage().toLowerCase(java.util.Locale.ROOT).contains("unexpected end of stream"));
+            }
+            assertEquals("The POST reached the server more than once", 2, posts.get());
+        } finally {
+            for (Socket socket : accepted) socket.close();
+        }
+    }
+
+    private static String readLine(java.io.InputStream input) throws IOException {
+        StringBuilder line = new StringBuilder();
+        for (int c = input.read(); c != -1; c = input.read()) {
+            if (c == '\n') return line.toString().replaceAll("\r$", "");
+            line.append((char) c);
+        }
+        return line.length() == 0 ? null : line.toString();
     }
 
     @Test

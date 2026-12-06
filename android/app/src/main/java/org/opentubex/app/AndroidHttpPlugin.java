@@ -60,6 +60,7 @@ public class AndroidHttpPlugin extends Plugin {
     private static final class SendState {
         boolean sent;
         int lastStatus;
+        IOException failure;
     }
 
     /**
@@ -72,12 +73,22 @@ public class AndroidHttpPlugin extends Plugin {
         SendState state = chain.request().tag(SendState.class);
         if (state != null) {
             if (state.sent && state.lastStatus != 407) {
+                // Report how the first attempt failed, such as a dropped pooled
+                // connection, so the renderer can retry the requests that are safe to
+                if (state.failure != null) throw state.failure;
                 throw new IOException("Not sending a request again that may have reached the server");
             }
             state.sent = true;
             state.lastStatus = 0;
+            state.failure = null;
         }
-        Response response = chain.proceed(chain.request());
+        Response response;
+        try {
+            response = chain.proceed(chain.request());
+        } catch (IOException error) {
+            if (state != null) state.failure = error;
+            throw error;
+        }
         if (state != null) state.lastStatus = response.code();
         return response;
     }
