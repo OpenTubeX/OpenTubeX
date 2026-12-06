@@ -49,6 +49,8 @@ async function routeLocalChannel(page, override) {
     const overridden = override?.(key, JSON.parse(request.postData() ?? '{}'))
     if (overridden === null) return route.fulfill({ status: 500, json: {} })
     if (overridden) return route.fulfill({ json: overridden })
+    // The visitor ID that a successful request warms up for the next video has no recording
+    if (key.startsWith('visitor_id-')) return route.fulfill({ status: 404, json: {} })
     await route.fulfill({ json: JSON.parse(gunzipSync(await readFile(new URL(`${key}.0.json.gz`, fixtures)))) })
   })
 }
