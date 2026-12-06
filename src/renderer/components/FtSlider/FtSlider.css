@@ -32,6 +32,11 @@
   min-inline-size: 0;
 }
 
+/* Settings rows move the icons before the track. */
+.sliderIndicators {
+  display: contents;
+}
+
 /* Equal-width digits keep the value stable as the slider moves. */
 .label {
   min-inline-size: 0;

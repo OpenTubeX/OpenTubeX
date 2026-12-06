@@ -69,16 +69,18 @@
             </span>
           </span>
         </span>
-        <FtTooltip
-          v-if="tooltip !== ''"
-          class="selectTooltip"
-          :tooltip="tooltip"
-        />
-        <FtSyncedSettingIndicator
-          :setting-key="settingKey"
-          :is-changed="isChanged"
-          @reset="emit('reset')"
-        />
+        <span class="sliderIndicators">
+          <FtTooltip
+            v-if="tooltip !== ''"
+            class="selectTooltip"
+            :tooltip="tooltip"
+          />
+          <FtSyncedSettingIndicator
+            :setting-key="settingKey"
+            :is-changed="isChanged"
+            @reset="emit('reset')"
+          />
+        </span>
       </span>
       <!-- Beside a visible title, the title shows the badge instead. -->
       <FtPerformanceImpact
