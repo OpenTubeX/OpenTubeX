@@ -361,3 +361,50 @@ test('createCachedMediaTransport falls back when the server ignored the requeste
     clearMediaPrefixCache()
   }
 })
+
+test('createCachedMediaTransport falls back when a small response ignored the requested range', async () => {
+  clearMediaPrefixCache()
+  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=small001&itag=248&lmt=100&clen=2000'
+  const origWindow = globalThis.window
+  globalThis.window = /** @type {any} */ ({
+    // The whole 2,000-byte file instead of the requested 875-byte index prefix
+    fetch: async () => new Response(new Uint8Array(2000).fill(9), { status: 200, headers: { 'content-length': '2000' } })
+  })
+
+  try {
+    await prefetchVisionOsMedia('vid00000005', {
+      streamingData: {
+        adaptiveFormats: [{
+          itag: 248,
+          url: baseUrl,
+          mimeType: 'video/webm; codecs="vp9"',
+          bitrate: 500_000,
+          width: 1280,
+          height: 720,
+          fps: 30,
+          initRange: { start: '0', end: '219' },
+          indexRange: { start: '220', end: '874' },
+          contentLength: '2000',
+        }]
+      }
+    }, {
+      indexOnly: true,
+      defaultQuality: '720',
+      defaultVideoFormat: 'dash',
+      preferredVideoCodec: 'auto',
+      meteredNetworkQualityLimit: 'unlimited',
+    })
+
+    let baseCalls = 0
+    const transport = createCachedMediaTransport(fakeShaka, () => {
+      baseCalls++
+      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(220), fromCache: false }))
+    })
+    const response = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
+    assert.equal(baseCalls, 1)
+    assert.equal(response.fromCache, false)
+  } finally {
+    globalThis.window = origWindow
+    clearMediaPrefixCache()
+  }
+})

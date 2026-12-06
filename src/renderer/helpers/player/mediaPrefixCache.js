@@ -637,8 +637,11 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
             alrResolved = true
             if (startsWithHttp(firstFive)) {
               isRedirectBody = true
+              if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
               continue
             }
+            // Not a redirect, so a body larger than the range ignored it
+            if (contentLength > wantedBytes) throw new Error('Range ignored')
             let complete = false
             for (const c of alrProbeChunks) complete = append(c)
             alrProbeChunks = []
@@ -680,6 +683,7 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
         const buf = new Uint8Array(await response.arrayBuffer())
         if (range.failed) throw new Error('Cache evicted')
         if (!process.env.IS_CAPACITOR && startsWithHttp(buf)) {
+          if (buf.byteLength > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
           const redirectText = new TextDecoder().decode(buf)
           const normalized = normalizeRedirectBaseUrl(redirectText)
           if (!normalized) throw new Error('Invalid ALR redirect')
@@ -687,6 +691,7 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
           targetBase = normalized
           continue
         }
+        if (buf.byteLength > wantedBytes) throw new Error('Range ignored')
         append(buf)
       }
 
