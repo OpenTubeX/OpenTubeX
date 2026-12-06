@@ -1121,22 +1121,6 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Concurrent fixture'}})",
             arguments: ["url": url]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int)
-        // Cancelling and clearing removes the download only once it has stopped,
-        // so it no longer holds the only download slot when later tests start
-        // theirs, also when this test fails first.
-        func stopDownload() async throws -> Bool {
-            _ = try await webView.callPageScript(
-                "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
-                arguments: ["id": id])
-            for _ in 0..<120 {
-                let removed = try await webView.callPageScript(
-                    "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
-                    arguments: ["id": id]) as? Bool == true
-                if removed { return true }
-                try await Task.sleep(nanoseconds: 250_000_000)
-            }
-            return false
-        }
         do {
             try await wait("!!document.querySelector('#app')")
             let mediaURL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
@@ -1152,11 +1136,28 @@ extension AppTests {
             XCTAssertEqual(record?["status"] as? String, "downloading", String(describing: record))
             XCTAssertGreaterThan(record?["percent"] as? Double ?? 0, 0)
         } catch {
-            _ = try? await stopDownload()
+            _ = try? await stopYtDlpDownload(id)
             throw error
         }
-        let removed = try await stopDownload()
+        let removed = try await stopYtDlpDownload(id)
         XCTAssertTrue(removed, "The cancelled download must stop")
+    }
+
+    /// Cancels a download and clears it, which removes it only once it has
+    /// stopped, so it no longer holds the only download slot when later tests
+    /// start theirs. Returns whether it stopped.
+    func stopYtDlpDownload(_ id: Int) async throws -> Bool {
+        _ = try await webView.callPageScript(
+            "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
+            arguments: ["id": id])
+        for _ in 0..<120 {
+            let removed = try await webView.callPageScript(
+                "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
+                arguments: ["id": id]) as? Bool == true
+            if removed { return true }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        return false
     }
 
     func testYtDlpLiveYouTubeDownload() async throws {
@@ -1200,6 +1201,10 @@ extension AppTests {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
+        if !["completed", "failed", "cancelled"].contains(record["status"] as? String ?? "") {
+            // A download still running would hold the only download slot for later tests.
+            _ = try? await stopYtDlpDownload(id)
+        }
         let processing = try await webView.callPageScript(
             "return iosProcessingEvents.find(record => record.id === id)",
             arguments: ["id": id]) as? [String: Any]
@@ -1233,6 +1238,9 @@ extension AppTests {
             try await Task.sleep(nanoseconds: 250_000_000)
         }
         XCTAssertEqual(audioRecord["status"] as? String, "completed", String(describing: audioRecord))
+        if !["completed", "failed"].contains(audioRecord["status"] as? String ?? "") {
+            _ = try? await stopYtDlpDownload(audioId)
+        }
         let audioPath = try XCTUnwrap(audioRecord["destination"] as? String)
         XCTAssertEqual(URL(fileURLWithPath: audioPath).pathExtension, "m4a")
         let audioAsset = AVURLAsset(url: URL(fileURLWithPath: audioPath))
