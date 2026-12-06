@@ -94,10 +94,11 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     queueAutomaticTranslation(
       () => !disposed && automatic.value && available.value && translatedText.value === null &&
         !handledKeys.has(key) && getKey() === key,
-      async () => {
-        handledKeys.add(key)
+      () => {
         // Another text is still loading, after which this one is tried again
-        if (await loadTranslation(true) === false) handledKeys.delete(key)
+        if (loading.value) return
+        handledKeys.add(key)
+        return loadTranslation(true)
       }
     )
   }
@@ -114,16 +115,15 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
 
   /**
    * @param {boolean} automatically failed automatic translations leave the Translate button without a toast
-   * @returns {Promise<boolean>} false when another translation is still loading
    */
   async function loadTranslation(automatically) {
     const source = getText()
     const language = targetLanguage.value
     if (translation.value?.source === source && translation.value.language === language) {
       showTranslation.value = true
-      return true
+      return
     }
-    if (loading.value) return false
+    if (loading.value) return
 
     loading.value = true
     try {
@@ -143,7 +143,6 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
         translateAutomatically(getText(), targetLanguage.value)
       }
     }
-    return true
   }
 
   return { available, loading, translatedText, targetLanguageName, toggleTranslation }
