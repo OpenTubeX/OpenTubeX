@@ -156,17 +156,17 @@
 /* stylelint-enable length-zero-no-unit */
 
 /* Beside the text, every control ends the row and its icons come before it,
-   with the changed-setting marker before them, as on a switch. The selects of
-   a list keep the same width, so the icons sit outside the box, in room the
-   text leaves them. Icons shown only for some values are furthest out, so no
-   icon moves when they appear. */
+   with the changed-setting marker before them, as on a switch. The selects
+   and sliders of a list keep the same width, so the icons sit outside the
+   control, in room the text leaves them. Icons shown only for some values are
+   furthest out, so no icon moves when they appear. */
 @container settings-content (inline-size > 560px) {
   /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
   .settingsRow {
-    --settings-row-select-tooltip: 0px;
-    --settings-row-select-sync: 0px;
-    --settings-row-select-profile: 0px;
-    --settings-row-select-reset: 0px;
+    --settings-row-icons-tooltip: 0px;
+    --settings-row-icons-sync: 0px;
+    --settings-row-icons-profile: 0px;
+    --settings-row-icons-reset: 0px;
   }
 
   .settingsRow .settingsRowControl > :deep(.select) {
@@ -178,24 +178,34 @@
   }
   /* stylelint-enable length-zero-no-unit */
 
-  .settingsRow:has(.settingsRowControl .selectIndicators .selectTooltip) {
-    --settings-row-select-tooltip: 32px;
+  /* The marker moves to the icons, so a slider keeps only its padding, which
+     still lies outside the column. */
+  .settingsRow .settingsRowControl > :deep(.pure-material-slider) {
+    --settings-row-slider-offset: 5px;
+
+    border-inline-start: 0;
+    padding-inline-start: 5px;
+    position: relative;
   }
 
-  .settingsRow:has(.settingsRowControl .selectIndicators .syncedSettingIndicator) {
-    --settings-row-select-sync: 22px;
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .selectTooltip) {
+    --settings-row-icons-tooltip: 32px;
   }
 
-  .settingsRow:has(.settingsRowControl .selectIndicators .profileSettingIndicator) {
-    --settings-row-select-profile: 22px;
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .syncedSettingIndicator) {
+    --settings-row-icons-sync: 22px;
   }
 
-  .settingsRow:has(.settingsRowControl .selectIndicators .changedSettingIndicator:not(.profileSettingIndicator)) {
-    --settings-row-select-reset: 22px;
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .profileSettingIndicator) {
+    --settings-row-icons-profile: 22px;
+  }
+
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .changedSettingIndicator:not(.profileSettingIndicator)) {
+    --settings-row-icons-reset: 22px;
   }
 
   .settingsRowText {
-    padding-inline-end: calc(var(--settings-row-select-tooltip) + var(--settings-row-select-sync) + var(--settings-row-select-profile) + var(--settings-row-select-reset));
+    padding-inline-end: calc(var(--settings-row-icons-tooltip) + var(--settings-row-icons-sync) + var(--settings-row-icons-profile) + var(--settings-row-icons-reset));
   }
 
   .settingsRowControl > :deep(.select .selectIndicators) {
@@ -205,7 +215,25 @@
     transform: none;
   }
 
-  .settingsRowControl > :deep(.select:has(.changedSettingIndicator) .selectIndicators) {
+  /* A slider's icons end 8px before its track, as a select's do before its box. */
+  .settingsRowControl > :deep(.pure-material-slider .sliderIndicators) {
+    align-items: center;
+    color: var(--secondary-text-color);
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: auto calc(100% + 3px);
+  }
+
+  .settingsRowControl :deep(.sliderIndicators > *) {
+    line-height: 1;
+    margin-inline-start: 0;
+  }
+
+  .settingsRowControl > :deep(.select:has(.changedSettingIndicator) .selectIndicators),
+  .settingsRowControl > :deep(.pure-material-slider .sliderIndicators:has(.changedSettingIndicator)) {
     border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));
     padding-inline-start: 9px;
   }
