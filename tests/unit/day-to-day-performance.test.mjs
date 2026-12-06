@@ -8,6 +8,7 @@ import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.j
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
+import { useSortMenu } from '../../src/renderer/composables/useSortMenu.js'
 
 function source(path) {
   return readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
@@ -64,6 +65,7 @@ function overview(store) {
     useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
     useFeedRefreshShortcut() {},
     usePhoneLayout: () => ref(false),
+    useSortMenu,
     useTabLifecycle() {},
     playlistBookmarkRefreshState: { running: false },
     playlistKey,
