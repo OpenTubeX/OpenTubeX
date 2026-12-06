@@ -95,8 +95,13 @@ async function resolveProgram(program, environment) {
 function containsWord(line, word) {
   for (let index = line.indexOf(word); index !== -1; index = line.indexOf(word, index + 1)) {
     const before = line[index - 1]
-    const after = line[index + word.length]
-    if ((before === undefined || /[\s"'=]/.test(before)) && (after === undefined || /[\s"';]/.test(after))) return true
+    const quote = before === '"' || before === "'" ? before : ''
+    if (before !== undefined && !quote && !/[\s=]/.test(before)) continue
+    // A quoted word ends with its closing quote; anything after it would extend the word.
+    const end = index + word.length
+    if (line.slice(end, end + quote.length) !== quote) continue
+    const after = line[end + quote.length]
+    if (after === undefined || /[\s;]/.test(after)) return true
   }
   return false
 }

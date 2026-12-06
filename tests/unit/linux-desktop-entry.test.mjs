@@ -107,6 +107,8 @@ test('a launcher script that starts the app with a shared Electron gets the app 
   assert.equal(await desktopEntry.isAvailable(), false)
   await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\necho ${appPath}\nexec electron ${appPath}.old "$@"\n`)
   assert.equal(await desktopEntry.isAvailable(), false)
+  await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron "${appPath}".old "$@"\n`)
+  assert.equal(await desktopEntry.isAvailable(), false)
   await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron ${appPath} "$@"\n`)
   assert.equal(await desktopEntry.isAvailable(), true)
   await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nELECTRON_IS_DEV=0 /usr/bin/electron45 '${appPath}' "$@"\n`)
