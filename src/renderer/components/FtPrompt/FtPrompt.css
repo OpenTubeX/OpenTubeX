@@ -255,6 +255,19 @@
   }
 }
 
+/* Short landscape windows, such as phones turned sideways, leave the content
+   little height between the fixed heading and footer, so shrink both. */
+@media (orientation: landscape) and (height <= 600px) {
+  .promptCard.fixedLayout > :deep(h2) {
+    margin-block: 0 8px;
+    font-size: 1.25rem;
+  }
+
+  .promptFixedFooter {
+    padding-block-start: 8px;
+  }
+}
+
 .promptManagedContent,
 .promptManagedContent > .promptContent {
   display: flex;

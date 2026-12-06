@@ -359,6 +359,7 @@ import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useSortMenu } from '../../composables/useSortMenu'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
@@ -428,20 +429,7 @@ const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
 // Matches the phone breakpoint of _ft-list-item.scss and UserPlaylists.css.
 const phoneControls = usePhoneLayout('(max-width: 680px)')
 
-const sortByOptions = computed(() => SORT_BY_VALUES.map((value, index) => ({
-  label: sortByNames.value[index],
-  value,
-  active: value === sortBy.value
-})))
-
-const sortByMobileActions = computed(() => sortByOptions.value.map(({ label, value, active }) => ({
-  label,
-  icon: active ? ['fas', 'check'] : undefined,
-  type: 'radio',
-  checked: active,
-  enabled: true,
-  run: () => updateUserPlaylistsSortBy(value)
-})))
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateUserPlaylistsSortBy)
 
 const cachedCollator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 

@@ -99,6 +99,23 @@ test.describe('creating subscription groups', () => {
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
     await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
   })
+
+  test('leaves the channels most of the height on a phone turned sideways', async ({ app, page }) => {
+    await goTo(page, 'subscribedchannels')
+    await setWindowSize(app, page, { width: 915, height: 412 })
+    await page.getByRole('button', { name: 'New Group' }).click()
+    const editor = page.getByRole('dialog', { name: 'New Group' })
+    const scroller = editor.locator('.promptContentScroller')
+    const firstChannel = editor.getByRole('checkbox', { name: 'Alpha Channel' })
+
+    // The fields share a row, so the first channel shows without scrolling
+    await expect.poll(async () => {
+      const [scrollerBox, channelBox] = await Promise.all([scroller.boundingBox(), firstChannel.boundingBox()])
+      return channelBox.y + channelBox.height <= scrollerBox.y + scrollerBox.height
+    }).toBe(true)
+    expect(await scroller.evaluate(element => element.clientHeight >= Math.min(element.scrollHeight, innerHeight * 0.4))).toBe(true)
+  })
+
   test('creates the first group with a channel from its subscription settings', async ({ page }) => {
     await goTo(page, 'subscribedchannels')
     const toggle = page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle')

@@ -152,7 +152,8 @@
   }
 }
 
-@media (width <= 680px) {
+/* Phones, also when turned sideways */
+@media (width <= 680px), (orientation: landscape) and (height <= 600px) {
   .editorHeading {
     margin-block: 0 8px;
     font-size: 1.25rem;
@@ -200,5 +201,31 @@
 
   .customEmojiLabel {
     padding-block-end: 8px;
+  }
+}
+
+/* Short landscape windows, such as phones turned sideways, put the fields and
+   the selection actions in one row, which leaves the list most of the height. */
+@media (orientation: landscape) and (height <= 600px) {
+  .editorControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-block-end: 8px;
+  }
+
+  .groupNameInput,
+  .itemSearchInput {
+    --input-bottom-spacing: 0;
+
+    flex: 1 1 160px;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  .selectionRow {
+    flex: 0 1 auto;
+    margin-block-end: 0;
   }
 }

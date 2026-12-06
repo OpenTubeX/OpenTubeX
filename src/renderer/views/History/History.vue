@@ -120,18 +120,34 @@
           {{ historyRepairState.error }}
         </p>
       </section>
-      <FtInput
+      <div
         v-show="historyCacheSorted.length > 1"
-        ref="searchBar"
-        class="historySearch"
-        input-type="search"
-        :label="t('History.Search bar placeholder')"
-        :icon="['fas', 'magnifying-glass']"
-        :placeholder="t('Form Inputs.Search Text Hint')"
-        :show-action-button="false"
-        :value="query"
-        @input="handleQueryChange"
-      />
+        class="historySearchRow"
+      >
+        <FtInput
+          ref="searchBar"
+          class="historySearch"
+          input-type="search"
+          :variant="phoneControls ? 'rounded' : 'outlined'"
+          :label="t('History.Search bar placeholder')"
+          :icon="['fas', 'magnifying-glass']"
+          :placeholder="phoneControls ? t('History.Search bar placeholder') : t('Form Inputs.Search Text Hint')"
+          :show-action-button="false"
+          :value="query"
+          @input="handleQueryChange"
+        />
+        <!-- On phones, sorting is a menu beside the search, so the videos start sooner -->
+        <FtIconButton
+          v-if="phoneControls && historyCacheSorted.length > 1"
+          class="sortButton"
+          :title="t('Global.Sort By')"
+          :icon="sortByIcon"
+          theme="secondary"
+          :dropdown-options="sortByOptions"
+          :mobile-actions="sortByMobileActions"
+          @click="updateUserHistorySortBy"
+        />
+      </div>
       <div
         v-if="historyCacheSorted.length > 0"
         class="historyFilterToggleRow optionsRow"
@@ -166,7 +182,7 @@
           </div>
         </div>
         <FtSelect
-          v-if="historyCacheSorted.length > 1"
+          v-if="!phoneControls && historyCacheSorted.length > 1"
           size-to-content
           class="sortSelect"
           :placeholder="t('Global.Sort By')"
@@ -434,6 +450,7 @@ import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
@@ -444,6 +461,8 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import store from '../../store'
 
 import { needsHistoryRepair } from '../../../historyRepair'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { filterVideosWithQueryAsync } from '../../helpers/historySearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
@@ -602,6 +621,10 @@ const sortByNames = computed(() => [
 const sortBy = computed(() => store.getters.getUserHistorySortBy)
 
 const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
+
+const phoneControls = usePhoneLayout('(max-width: 680px)')
+
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateUserHistorySortBy)
 
 /**
  * @param {'latest_played_first' | 'earliest_played_first'} value
