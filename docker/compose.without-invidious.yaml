@@ -17,7 +17,8 @@
 #
 # Browsers only store app data on secure origins. To use OpenTubeX from other
 # devices, serve it over HTTPS, for example with Tailscale Serve, Cloudflare
-# Tunnel, or your own reverse proxy.
+# Tunnel, or your own reverse proxy. Or publish the HTTPS port below, which uses
+# a self-signed certificate: browsers warn about it once.
 
 services:
   opentubex:
@@ -27,3 +28,10 @@ services:
       OPENTUBEX_INVIDIOUS: "false"
     ports:
       - "127.0.0.1:${OPENTUBEX_PORT:-8080}:80"
+      # - "${OPENTUBEX_HTTPS_PORT:-8443}:443"
+    volumes:
+      # Keeps the HTTPS port's certificate across updates
+      - opentubex-data:/data
+
+volumes:
+  opentubex-data: {}
