@@ -925,6 +925,7 @@ test.describe('local player request concurrency', () => {
           await expect(infoCard.locator('.profileRowSkeleton')).toHaveCount(0)
           if (hasCollaborators) {
             await expect(infoCard.locator('.collaboratorSummaryName')).toHaveText('Channel Alpha Engineering Workshop HQ and Channel Beta Experiments Studio TV')
+            await expect(infoCard.locator('.collaboratorSummary')).toBeVisible()
             await expect(infoCard.locator('.publishedDate')).toBeVisible()
             await expect(infoCard.locator('.publishedTimeAgo')).toBeVisible()
             await expect(infoCard.locator('.videoViews')).toBeVisible()
