@@ -19,7 +19,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 
 import store from '../../store/index'
 import { setTabPreviewFilter } from '../../tabs/tabPreviewFilter'
-import { showToast } from '../../helpers/utils'
+import { formatDurationAsTimestamp, showToast } from '../../helpers/utils'
 import { formatTime } from '../../helpers/dateFormat'
 import { limitWatchSecondsByDate } from '../../helpers/sync-watch-stats'
 import {
@@ -70,6 +70,22 @@ const watchStatus = computed(() => dailyLimitStatus(watchSeconds.value, store.ge
 const shortsStatus = computed(() => dailyLimitStatus(shortsSeconds.value, store.getters.getDailyShortsLimit,
   wellbeing.value.day.extraSeconds.shorts, wellbeing.value.day.ignored.shorts))
 
+/** @param {'watch' | 'shorts'} kind */
+function limitSeconds(kind) {
+  return (kind === 'watch' ? store.getters.getDailyWatchTimeLimit : store.getters.getDailyShortsLimit) * 60
+}
+/** @param {'watch' | 'shorts'} kind */
+function usedSeconds(kind) {
+  return kind === 'watch' ? watchSeconds.value : shortsSeconds.value
+}
+/**
+ * @param {'watch' | 'shorts'} kind
+ * @param {'off' | 'ok' | 'warning' | 'reached'} status
+ */
+function remainingSeconds(kind, status) {
+  return status === 'off' ? null : limitSeconds(kind) + wellbeing.value.day.extraSeconds[kind] - usedSeconds(kind)
+}
+
 const bedtimeStart = computed(() => parseTimeOfDay(store.getters.getBedtimeStart))
 const bedtimeEnd = computed(() => parseTimeOfDay(store.getters.getBedtimeEnd))
 // Bedtime grayscale and notifications follow the window; the reminder toggle only controls the prompt.
@@ -86,6 +102,10 @@ watchEffect(() => {
   store.commit('updateWellbeingStatus', {
     watch: watchStatus.value,
     shorts: shortsStatus.value,
+    remaining: {
+      watch: remainingSeconds('watch', watchStatus.value),
+      shorts: remainingSeconds('shorts', shortsStatus.value),
+    },
     bedtime: bedtime.value && !bedtimeSkipped.value,
     bedtimeWaiting: bedtimeWaiting.value,
   })
@@ -132,6 +152,9 @@ function handleLimitStatus(kind, status, previous) {
     // Starting the app over a limit only blocks the next playback.
     if (store.getters.getDailyLimitAction === 'remind') {
       showToast({ message: limitTitle(kind), icon: ['fas', 'clock'], important: true })
+    } else if (store.getters.getDailyLimitAction === 'fit') {
+      // The playing video finishes and then shows the prompt; playback without an end pauses now.
+      if (isPlaying.value) store.commit('requestWellbeingPause', { shortsOnly: kind === 'shorts', untilEnd: kind })
     } else if (isPlaying.value) {
       store.commit('requestWellbeingPause', { shortsOnly: kind === 'shorts' })
       store.commit('showWellbeingPrompt', kind)
@@ -184,21 +207,36 @@ const promptContent = computed(() => {
   const ok = { label: t('Ok'), value: 'ok', icon: ['fas', 'check'] }
   switch (prompt.value) {
     case 'watch':
-    case 'shorts':
+    case 'shorts': {
+      const kind = prompt.value
+      const neededSeconds = wellbeing.value.promptSeconds
+      const ignore = { label: t('Digital Wellbeing.Ignore for Today'), value: 'ignore', icon: ['fas', 'eye-slash'] }
+      // A video that would run past the limit, which is not reached yet
+      if (neededSeconds !== null) {
+        return {
+          title: kind === 'watch'
+            ? t('Digital Wellbeing.Not enough watch time left')
+            : t('Digital Wellbeing.Not enough Shorts time left'),
+          message: t('Digital Wellbeing.Video needs more time', {
+            needed: formatDurationAsTimestamp(Math.ceil(neededSeconds)),
+            left: formatDurationAsTimestamp(Math.max(0, remainingSeconds(kind, 'ok'))),
+          }),
+          options: store.getters.getSettingsPassword
+            ? [ok]
+            : [ok, { label: t('Digital Wellbeing.Allow This Video'), value: 'allow', icon: ['fas', 'circle-play'] }, ignore],
+        }
+      }
       return {
-        title: limitTitle(prompt.value),
-        message: prompt.value === 'watch'
+        title: limitTitle(kind),
+        message: kind === 'watch'
           ? t('Digital Wellbeing.Watched today', { duration: formatSeconds(watchSeconds.value) })
           : t('Digital Wellbeing.Shorts watched today', { duration: formatSeconds(shortsSeconds.value) }),
         // With a settings password, only the password-protected settings can raise a limit.
         options: store.getters.getSettingsPassword
           ? [ok]
-          : [
-              ok,
-              { label: t('Digital Wellbeing.15 More Minutes'), value: 'extend', icon: ['fas', 'plus'] },
-              { label: t('Digital Wellbeing.Ignore for Today'), value: 'ignore', icon: ['fas', 'eye-slash'] },
-            ],
+          : [ok, { label: t('Digital Wellbeing.15 More Minutes'), value: 'extend', icon: ['fas', 'plus'] }, ignore],
       }
+    }
     case 'break':
       return {
         title: t('Digital Wellbeing.Time to take a break'),
@@ -225,13 +263,16 @@ const promptContent = computed(() => {
 /** @param {string | null} value */
 function handlePromptAnswer(value) {
   const kind = prompt.value
+  const neededSeconds = wellbeing.value.promptSeconds
   store.commit('showWellbeingPrompt', null)
 
   if (kind === 'watch' || kind === 'shorts') {
     if (value === 'extend') {
-      const used = kind === 'watch' ? watchSeconds.value : shortsSeconds.value
-      const limit = (kind === 'watch' ? store.getters.getDailyWatchTimeLimit : store.getters.getDailyShortsLimit) * 60
-      store.dispatch('extendWellbeingLimit', { kind, extraSeconds: Math.max(0, used - limit) + LIMIT_EXTENSION_SECONDS })
+      store.dispatch('extendWellbeingLimit', { kind, extraSeconds: Math.max(0, usedSeconds(kind) - limitSeconds(kind)) + LIMIT_EXTENSION_SECONDS })
+    } else if (value === 'allow' && neededSeconds !== null) {
+      // Leaves exactly the time the video needs
+      const extraSeconds = Math.ceil(usedSeconds(kind) + neededSeconds - limitSeconds(kind))
+      store.dispatch('extendWellbeingLimit', { kind, extraSeconds: Math.max(wellbeing.value.day.extraSeconds[kind], extraSeconds) })
     } else if (value === 'ignore') {
       store.dispatch('extendWellbeingLimit', { kind, ignore: true })
     }

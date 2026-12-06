@@ -801,9 +801,35 @@ const twitchWatchTime = createTwitchWatchTimeReporter(() => {
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
+// The media that a reached daily limit lets finish, which can resume after a pause
+let wellbeingFinishingUrl = null
 watch(() => store.getters.getWellbeingPauseRequest, request => {
-  if (request && !request.shortsOnly && player.value?.isPaused() === false) player.value.pause()
+  if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
+  // Media that ends on its own finishes first, then shows the prompt.
+  if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
+    wellbeingFinishingUrl = mediaUrl.value
+    return
+  }
+  player.value.pause()
+  if (request.untilEnd) store.commit('showWellbeingPrompt', request.untilEnd)
 })
+
+/**
+ * The time this playback still needs to reach its end, which the daily limit
+ * counts in played time, so faster playback needs less.
+ * @returns {number | null} null for live streams, which have no end
+ */
+function getWellbeingPlaybackSeconds() {
+  const media = getPositionMedia()
+  const duration = getMediaDuration()
+  if (source.value?.isLive || !media || !(duration > 0)) return null
+  return Math.max(0, duration - (getPlaybackPosition() ?? 0)) / Math.max(media.playbackRate || 1, 0.01)
+}
+
+function playbackRepeats() {
+  // A video looping over a longer soundtrack ends with the soundtrack.
+  return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
+}
 
 const hostname = computed(() => {
   try {
@@ -1480,8 +1506,8 @@ function markLiveNotificationsRead() {
 watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
 
 function handlePlay() {
-  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
-  if (wellbeingBlock) {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, getWellbeingPlaybackSeconds())
+  if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && wellbeingFinishingUrl === mediaUrl.value)) {
     player.value?.pause()
     store.commit('showWellbeingPrompt', wellbeingBlock)
     return
@@ -1664,7 +1690,14 @@ function continueWithQueue() {
   // Like on the watch page, only media the user can see or hear moves on,
   // and a digital wellbeing limit that blocks playback keeps the queue for later.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
-  return !store.getters.getWellbeingPlaybackBlock(false) && playNextQueuedItem()
+  // A reached limit that let this media finish shows its prompt now instead of playing more.
+  wellbeingFinishingUrl = null
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+  if (wellbeingBlock) {
+    store.commit('showWellbeingPrompt', wellbeingBlock)
+    return false
+  }
+  return playNextQueuedItem()
 }
 
 /**

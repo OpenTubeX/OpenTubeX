@@ -1791,6 +1791,7 @@ Settings:
       When a Limit Is Reached: "Bei erreichtem Limit"
       Remind Me: "Erinnern"
       Pause Playback: "Wiedergabe pausieren"
+      Only Play Videos That Fit: "Nur passende Videos abspielen"
       Take a Break Reminder: "Pausenerinnerung"
       Every: "Alle {duration}"
       Bedtime Reminder: "Schlafenszeit-Erinnerung"
@@ -3667,7 +3668,7 @@ Tooltips:
     Disable Hardware Acceleration: Deaktiviert die GPU-Hardwarebeschleunigung. Dies kann Grafikprobleme beheben, führt jedoch wahrscheinlich zu einer geringeren Leistung.
   Distraction Free Settings:
     Count Watch Time From: "„Alle Geräte“ zählt jedes Gerät, das Wiedergabestatistiken synchronisiert. „Dieses Gerät“ zählt nur, was du hier ansiehst."
-    When a Limit Is Reached: "„Wiedergabe pausieren“ bietet 15 Minuten mehr oder das Ignorieren des Limits für heute an. Mit einem Einstellungspasswort lässt sich ein Limit nur in den Einstellungen erhöhen."
+    When a Limit Is Reached: "„Wiedergabe pausieren“ bietet 15 Minuten mehr oder das Ignorieren des Limits für heute an. „Nur passende Videos abspielen“ startet keine Videos, die über das Limit hinauslaufen würden, und lässt ein laufendes Video zu Ende spielen; Livestreams und Videos in Schleife werden weiterhin pausiert. Mit einem Einstellungspasswort lässt sich ein Limit nur in den Einstellungen erhöhen."
     Grayscale: "Zeigt die App in Graustufen an, damit sie weniger Aufmerksamkeit auf sich zieht. „Zur Schlafenszeit“ folgt dem Zeitplan der Schlafenszeit-Erinnerung."
     Apply Grayscale To: "„Videos und Bilder“ lässt die Oberfläche farbig und zeigt Inhalte wie Videos, Vorschaubilder und Avatare in Graustufen an. „Nicht heruntergeladene Videos und Bilder“ lässt zusätzlich heruntergeladene Videos farbig."
     Daily Watch Time Limit: "Zählt, was du heute auf allen Geräten angesehen hast, die Wiedergabestatistiken synchronisieren, einschließlich Shorts."
@@ -4601,6 +4602,10 @@ Digital Wellbeing:
   Shorts watched today: "Du hast heute {duration} Shorts angesehen."
   15 More Minutes: "15 Minuten mehr"
   Ignore for Today: "Für heute ignorieren"
+  Not enough watch time left: "Nicht mehr genug Wiedergabezeit für heute"
+  Not enough Shorts time left: "Nicht mehr genug Shorts-Zeit für heute"
+  Video needs more time: "Dieses Video braucht {needed}, vom heutigen Limit ist aber nur noch {left} übrig."
+  Allow This Video: "Dieses Video erlauben"
   Time to take a break: "Zeit für eine Pause"
   Watching for: "Du schaust seit {duration}."
   Time for bed: "Zeit fürs Bett"

@@ -14852,6 +14852,11 @@ function hasEnded() {
   return playbackEnded.value
 }
 
+/** Whether playback starts over instead of ending, by looping or A-B repeat. */
+function isRepeating() {
+  return Boolean(video.value?.loop || abRepeatEnabled.value)
+}
+
 /**
  * @param {number} time
  * @param {boolean} [recordSeekHistory] Whether this is the viewer's own seek, so leaving the current position adds to the seek history
@@ -15082,6 +15087,7 @@ defineExpose({
   getCurrentTime,
   getLoadStartTime,
   hasEnded,
+  isRepeating,
   getCurrentPlaybackRate,
   setCurrentTime,
   getSabrReloadState,

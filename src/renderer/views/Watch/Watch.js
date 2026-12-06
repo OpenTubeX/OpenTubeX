@@ -1904,9 +1904,14 @@ export default defineComponent({
       this.watchTimeTracker.clear()
     },
     wellbeingPauseRequest(request) {
-      if (request && (!request.shortsOnly || this.isShort) && !this.isPlaybackPaused()) {
-        this.$refs.player?.pause()
+      if (!request || (request.shortsOnly && !this.isShort) || this.isPlaybackPaused()) return
+      // A video that ends on its own finishes first, then shows the prompt.
+      if (request.untilEnd && this.getWellbeingPlaybackSeconds() !== null && !this.$refs.player?.isRepeating()) {
+        this.wellbeingFinishingVideoId = this.videoId
+        return
       }
+      this.$refs.player?.pause()
+      if (request.untilEnd) this.$store.commit('showWellbeingPrompt', request.untilEnd)
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1934,6 +1939,9 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
+    // The video that a reached daily limit lets finish, which can resume after a pause
+    /** @type {string | null} */
+    this.wellbeingFinishingVideoId = null
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -6046,6 +6054,16 @@ export default defineComponent({
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
       })
     },
+    /**
+     * The time this playback still needs to reach its end, which the daily
+     * limit counts in played time, so faster playback needs less.
+     * @returns {number | null} null for live streams, which have no end
+     */
+    getWellbeingPlaybackSeconds() {
+      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(this.videoLengthSeconds > 0)) return null
+      const position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0
+      return Math.max(0, this.videoLengthSeconds - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
+    },
     handleVideoPlaying() {
       // First decoded playback frame is now active: release held late metadata
       // immediately instead of waiting for the next timeupdate tick (~250ms).
@@ -6059,8 +6077,8 @@ export default defineComponent({
         this.$refs.player?.pause()
         return
       }
-      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
-      if (wellbeingBlock) {
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort, this.getWellbeingPlaybackSeconds())
+      if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && this.wellbeingFinishingVideoId === this.videoId)) {
         this.$refs.player?.pause()
         this.$store.commit('showWellbeingPrompt', wellbeingBlock)
         return
@@ -6707,6 +6725,13 @@ export default defineComponent({
       // playback keeps the queue for later.
       if (!youTubeStyleStandaloneShort && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
         return true
+      }
+      // A reached limit that let this video finish shows its prompt now instead of playing more.
+      this.wellbeingFinishingVideoId = null
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
+      if (wellbeingBlock) {
+        this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+        return false
       }
       // A bedtime reminder that waited for this video replaces whatever plays next.
       if (this.$store.getters.getWellbeingBedtimeWaiting) {
