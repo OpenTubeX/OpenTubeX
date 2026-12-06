@@ -7,7 +7,7 @@
     :bottom="!docked"
     :open="sheetOpen"
     :title="t('User Playlists.Save to')"
-    @close="sheetOpen = false"
+    @close="handleSheetClose"
     @closed="closeDropdown"
   >
     <div
@@ -123,6 +123,14 @@ function closeDropdown() {
   emit('closed')
 }
 const sheetOpen = ref(true)
+// Outside phones the sheet only wraps the dropdown, but it still takes Escape.
+function handleSheetClose() {
+  if (phoneLayout.value) {
+    sheetOpen.value = false
+  } else {
+    closeDropdown()
+  }
+}
 // On the watch page the sheet docks below the player like its other panels;
 // elsewhere it is a bottom sheet that grows with the playlists
 const docked = props.belowPlayer && inject('phonePanelPlayer', null) !== null
