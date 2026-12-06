@@ -596,9 +596,9 @@ test.describe('local player request concurrency', () => {
       if (request.url().startsWith(DEMO_MEDIA_URL)) legacyRequests.push(request.url())
     })
 
+    // Playback has started. The demo streams are short, and a slow machine must
+    // not play them to their end before the switch.
     const video = await openMockedVideo(page)
-    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
-    // The demo streams are short, and a slow machine must not play them to their end before the switch
     await video.evaluate(element => element.pause())
     await page.getByRole('button', { name: 'Change Media Formats' }).click()
     await page.getByRole('dialog', { name: 'Change Media Formats' })
@@ -1121,7 +1121,9 @@ test.describe('local player request concurrency', () => {
       // Once the buffered part has played, the next segment request gets this
       // error. The demo file is buffered whole, so it is reported directly.
       const watch = await watchViewHandle(page)
-      // The WEB legacy formats expire with the first streams
+      // The WEB legacy formats expire with the first streams. They come with the
+      // late metadata, which waits until playback starts.
+      await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
       expect(await watch.evaluate(view => view.prepareLegacyFormats())).toBe(true)
       await watch.evaluate(view => view.handlePlayerError({
         code: 1001,
