@@ -64,6 +64,40 @@ test('search results of several tabs have one order, whatever order they come in
   }
 })
 
+test('a tab\'s items have one order, including those that popularity-sorted lists leave unplaced', () => {
+  const undated = { tab: 'videos', rank: 2, published: null, itemId: 'undated' }
+  const ranked = { tab: 'videos', rank: 1, published: 30, itemId: 'ranked' }
+  const unplaced = { tab: 'videos', rank: null, published: 20, itemId: 'unplaced' }
+  for (const input of [[undated, ranked, unplaced], [unplaced, undated, ranked], [ranked, unplaced, undated]]) {
+    assert.deepEqual(input.toSorted(channelIndex.compareChannelIndexItems).map(doc => doc.itemId), ['undated', 'ranked', 'unplaced'])
+  }
+})
+
+test('open channel lists hear of a changed last upload even when a later part of its save fails', async () => {
+  const helperSource = (await readFile(new URL('../../src/renderer/helpers/channelIndex.js', import.meta.url), 'utf8'))
+    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
+    .replaceAll('export function', 'function')
+    .replaceAll('export async function', 'async function')
+  const announced = []
+  const { saveIndexedTab } = vm.runInNewContext(`${helperSource}\n({ saveIndexedTab })`, {
+    ...channelIndex,
+    console: { error() {} },
+    DBChannelIndexHandlers: {
+      async saveTab({ part }) {
+        if (part > 0) throw new Error('Disk full')
+        return true
+      },
+    },
+    BroadcastChannel: class {
+      postMessage(message) { announced.push(message) }
+      close() {}
+    },
+  })
+  const ids = Array.from({ length: 20_001 }, (_, index) => `v${index}`)
+  assert.equal(await saveIndexedTab('UCchannel', 'videos', ids.map(id => video(id)), { order: 'newest', complete: true }), false)
+  assert.deepEqual(announced, ['UCchannel'])
+})
+
 test('searches need every word and quoted phrase', () => {
   const normalize = text => text.toLowerCase()
   const terms = channelIndexSearchTerms('Film "director\'s cut"', normalize)

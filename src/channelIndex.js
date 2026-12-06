@@ -265,12 +265,15 @@ export function latestChannelIndexUpload(docs, now) {
 }
 
 /**
- * Orders the items of one tab newest first, by rank.
+ * Orders the items of one tab newest first, by rank, then those without a
+ * place in it, such as from lists sorted by popularity, by date.
  * @param {{ rank: number | null, published: number | null }} first
  * @param {{ rank: number | null, published: number | null }} second
  */
 export function compareChannelIndexItems(first, second) {
   if (first.rank !== null && second.rank !== null) return second.rank - first.rank
+  if (first.rank !== null) return -1
+  if (second.rank !== null) return 1
   return compareChannelIndexSearchResults(first, second)
 }
 

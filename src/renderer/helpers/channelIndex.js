@@ -52,16 +52,18 @@ export async function saveIndexedTab(channelId, tab, items, { order, complete, f
   if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || (items.length === 0 && !complete)) return true
   const newestFirst = order === 'oldest' ? items.toReversed() : items
   const anchor = order === 'newest' ? 'top' : order === 'oldest' && fromStart ? 'bottom' : null
+  let latestUploadChanged = false
   try {
-    let latestUploadChanged = false
     for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, `${Date.now()}-${Math.random().toString(36).slice(2)}`)) {
       if (await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write }) === true) latestUploadChanged = true
     }
-    if (latestUploadChanged) announceLastUploadChange(channelId)
     return true
   } catch (error) {
     logFailure(error)
     return false
+  } finally {
+    // Including what parts saved before one failed
+    if (latestUploadChanged) announceLastUploadChange(channelId)
   }
 }
 
