@@ -86,7 +86,7 @@ final class PlaybackModel: ObservableObject {
 
     func stop() {
         stopped = true
-        save(finished: false)
+        save(finished: false, periodic: false)
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         timeObserver = nil
@@ -96,25 +96,27 @@ final class PlaybackModel: ObservableObject {
 
     private func observe(_ player: AVPlayer) {
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 10, preferredTimescale: 1), queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.save(finished: false) }
+            MainActor.assumeIsolated { self?.save(finished: false, periodic: true) }
         }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
                                                              object: player.currentItem, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.save(finished: true)
+                self.save(finished: true, periodic: false)
                 if let playback = self.playback { self.onEnded?(playback) }
             }
         }
     }
 
-    private func save(finished: Bool) {
+    /// `periodic` saves happen while the video plays, which sync less often.
+    /// Stopping saves even an unchanged position, so the last save syncs on the usual schedule.
+    private func save(finished: Bool, periodic: Bool) {
         guard let player, !video.isLive else { return }
         let position = finished ? (video.lengthSeconds ?? player.currentTime().seconds) : player.currentTime().seconds
-        guard position.isFinite, position > 0, finished || abs(position - lastSaved) >= 1 else { return }
+        guard position.isFinite, position > 0, !periodic || abs(position - lastSaved) >= 1 else { return }
         lastSaved = position
-        struct Input: Encodable { let video: Video; let seconds: Double; let watched: Bool }
-        let input = Input(video: video, seconds: position, watched: finished)
+        struct Input: Encodable { let video: Video; let seconds: Double; let watched: Bool; let periodic: Bool }
+        let input = Input(video: video, seconds: position, watched: finished, periodic: periodic)
         Task { _ = try? await CoreRuntime.shared.invoke("saveProgress", input) }
     }
 
