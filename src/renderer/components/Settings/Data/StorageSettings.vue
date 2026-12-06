@@ -870,7 +870,7 @@ function updateEnableVideoMetadataCache(value) {
 }
 
 function openDownloads() {
-  store.dispatch('showDownloadsFromSettings')
+  store.dispatch('showSettingsViewFromSettings', 'downloads')
 }
 
 function openProfileDirectory() {
