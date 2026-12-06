@@ -437,7 +437,7 @@
           <FtTimestampCatcher
             v-else
             class="commentText"
-            :input-html="comment.showTranslated && comment.translatedLanguage === translationLanguage
+            :input-html="translationEnabled && comment.showTranslated && comment.translatedLanguage === translationLanguage
               ? comment.translatedText
               : comment.text"
             :highlight="normalizedCommentSearchQuery"
@@ -1982,10 +1982,12 @@ async function toggleCommentTranslation(comment, automatically = false) {
   loadingTranslationIds.value = new Set(loadingTranslationIds.value).add(comment.id)
 
   const source = comment.translationText
+  const request = Symbol('translation request')
+  comment.translationRequest = request
   try {
     const translatedText = await translateCommentText(source, targetLanguage)
-    // An edit saved meanwhile replaced the text this translates.
-    if (comment.translationText !== source) return
+    // An edit saved meanwhile replaced the text this translates, or its translation is no longer offered.
+    if (comment.translationText !== source || comment.translationRequest !== request) return
     comment.translatedText = translatedText
     comment.translatedLanguage = targetLanguage
     comment.showTranslated = true
@@ -2011,6 +2013,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
  */
 function restoreCommentTranslation(comment) {
   comment.showTranslated = false
+  comment.translationRequest = undefined
   // Translate it automatically again once it is offered again
   comment.automaticTranslationKey = undefined
 }
