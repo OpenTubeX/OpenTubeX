@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: Dostupné bez připojení
   Remove File: Odebrat soubor
   Remove File Confirmation: Odebrat stažený soubor?
-  Remove File Warning: Soubor „{title}“ se přesune do koše v zařízení.
+  Remove File Choice: Přesuňte „{title}“ do koše v zařízení, odkud jej můžete obnovit, nebo jej trvale smažte.
+  Move to Trash: Přesunout do koše
+  Delete Permanently: Trvale smazat
   File Not Found: Stažený soubor se nepodařilo najít.
   Files Missing: Stažený soubor již není v systému souborů dostupný. | Stažené soubory již nejsou v systému souborů dostupné. | Stažené soubory již nejsou v systému souborů dostupné.
   Files Available: 'Je dostupných {available} z {total} stažených souborů.'

@@ -3136,7 +3136,9 @@ Downloads:
   Available Offline: Tilgængelig offline
   Remove File: Fjern fil
   Remove File Confirmation: Fjern den downloadede fil?
-  Remove File Warning: Dette flytter "{title}" til enhedens papirkurv.
+  Remove File Choice: Flyt "{title}" til enhedens papirkurv, hvor du kan gendanne den, eller slet den permanent.
+  Move to Trash: Flyt til papirkurv
+  Delete Permanently: Slet permanent
   File Not Found: Den downloadede fil blev ikke fundet.
   Files Missing: Den downloadede fil er ikke længere tilgængelig i filsystemet. | De downloadede filer er ikke længere tilgængelige i filsystemet.
   Files Available: '{available} af {total} downloadede filer er tilgængelige.'

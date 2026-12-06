@@ -3551,7 +3551,9 @@ Downloads:
   Available Offline: Pasiekiama neprisijungus
   Remove File: Pašalinti failą
   Remove File Confirmation: Pašalinti atsisiųstą failą?
-  Remove File Warning: Šis veiksmas perkels "{title}" į įrenginio šiukšlinę.
+  Remove File Choice: Perkelkite "{title}" į įrenginio šiukšlinę, iš kurios galėsite atkurti, arba ištrinkite visam laikui.
+  Move to Trash: Perkelti į šiukšlinę
+  Delete Permanently: Ištrinti visam laikui
   File Not Found: Atsisiųsto failo rasti nepavyko.
   Files Missing: Failų sistemoje atsisiųsto failo nebėra. | Failų sistemoje atsisiųstų failų nebėra. | Failų sistemoje atsisiųstų failų nebėra.
   Files Available: 'Pasiekiama {available} iš {total} atsisiųstų failų.'

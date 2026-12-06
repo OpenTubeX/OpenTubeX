@@ -3321,7 +3321,9 @@ Downloads:
   Available Offline: Vanlyn beskikbaar
   Remove File: Verwyder lêer
   Remove File Confirmation: Verwyder afgelaaide lêer?
-  Remove File Warning: Dit sal "{title}" na u toestel se asblik skuif.
+  Remove File Choice: Skuif "{title}" na u toestel se asblik, waar u dit kan herstel, of skrap dit permanent.
+  Move to Trash: Skuif na asblik
+  Delete Permanently: Skrap permanent
   File Not Found: Die afgelaaide lêer kon nie gevind word nie.
   Files Missing: Die afgelaaide lêer is nie meer op die lêerstelsel beskikbaar nie. | Die afgelaaide lêers is nie meer op die lêerstelsel beskikbaar nie.
   Files Available: '{available} van {total} afgelaaide lêers is beskikbaar.'

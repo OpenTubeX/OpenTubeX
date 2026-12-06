@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: 可离线使用
   Remove File: 删除文件
   Remove File Confirmation: 是否删除已下载的文件？
-  Remove File Warning: 这会将“{title}”移至设备的回收站。
+  Remove File Choice: 将“{title}”移至设备的回收站（可从中恢复），或将其永久删除。
+  Move to Trash: 移至回收站
+  Delete Permanently: 永久删除
   File Not Found: 找不到已下载的文件。
   Files Missing: 文件系统中已不存在这些下载文件。
   Files Available: '{available} 个已下载文件可用，共 {total} 个。'

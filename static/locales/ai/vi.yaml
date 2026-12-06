@@ -3059,7 +3059,9 @@ Downloads:
   Available Offline: Dùng được khi ngoại tuyến
   Remove File: Xóa tệp
   Remove File Confirmation: Xóa tệp đã tải?
-  Remove File Warning: Thao tác này sẽ chuyển "{title}" vào thùng rác của thiết bị.
+  Remove File Choice: Chuyển "{title}" vào thùng rác của thiết bị để có thể khôi phục, hoặc xóa vĩnh viễn.
+  Move to Trash: Chuyển vào thùng rác
+  Delete Permanently: Xóa vĩnh viễn
   File Not Found: Không tìm thấy tệp đã tải.
   Files Missing: Các tệp đã tải không còn tồn tại trên hệ thống tệp.
   Files Available: 'Có {available} trong số {total} tệp đã tải.'

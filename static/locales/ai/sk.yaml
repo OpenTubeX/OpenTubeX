@@ -3040,7 +3040,9 @@ Downloads:
   Available Offline: Dostupné offline
   Remove File: Odstrániť súbor
   Remove File Confirmation: Odstrániť stiahnutý súbor?
-  Remove File Warning: Súbor „{title}“ sa presunie do koša zariadenia.
+  Remove File Choice: Presuňte „{title}“ do koša zariadenia, odkiaľ ho môžete obnoviť, alebo ho natrvalo odstráňte.
+  Move to Trash: Presunúť do koša
+  Delete Permanently: Natrvalo odstrániť
   File Not Found: Stiahnutý súbor sa nepodarilo nájsť.
   Files Missing: Stiahnutý súbor už nie je dostupný v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme.
   Files Available: 'Dostupných stiahnutých súborov: {available} z {total}.'

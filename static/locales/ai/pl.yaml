@@ -2208,7 +2208,9 @@ Downloads:
   Available Offline: Dostępne offline
   Remove File: Usuń plik
   Remove File Confirmation: Usunąć pobrany plik?
-  Remove File Warning: Plik „{title}” zostanie przeniesiony do kosza na tym urządzeniu.
+  Remove File Choice: Przenieś „{title}” do kosza na urządzeniu, skąd możesz go przywrócić, albo usuń go trwale.
+  Move to Trash: Przenieś do kosza
+  Delete Permanently: Usuń trwale
   File Not Found: Nie znaleziono pobranego pliku.
   Files Missing: Pobrany plik nie jest już dostępny w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików.
   Files Available: 'Dostępnych pobranych plików: {available} z {total}.'

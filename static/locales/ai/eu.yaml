@@ -3050,7 +3050,9 @@ Downloads:
   Available Offline: Lineaz kanpo erabilgarri
   Remove File: Kendu fitxategia
   Remove File Confirmation: Deskargatutako fitxategia kendu?
-  Remove File Warning: Ekintza honek "{title}" gailuko zakarrontzira eramango du.
+  Remove File Choice: Eraman "{title}" gailuko zakarrontzira, han leheneratu ahal izateko, edo ezabatu betiko.
+  Move to Trash: Eraman zakarrontzira
+  Delete Permanently: Ezabatu betiko
   File Not Found: Ezin izan da deskargatutako fitxategia aurkitu.
   Files Missing: Deskargatutako fitxategia ez dago fitxategi-sisteman erabilgarri. | Deskargatutako fitxategiak ez daude fitxategi-sisteman erabilgarri.
   Files Available: 'Deskargatutako {total} fitxategietatik {available} daude erabilgarri.'

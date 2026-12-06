@@ -13,8 +13,12 @@ test.after(() => rm(userData, { recursive: true, force: true }))
 
 const lockedFile = join(userData, 'locked.mp4')
 const trashableFile = join(userData, 'trashable.mp4')
+const permanentFile = join(userData, 'permanent.mp4')
+const permanentSubtitles = join(userData, 'permanent.en.vtt')
 await writeFile(lockedFile, '')
 await writeFile(trashableFile, '')
+await writeFile(permanentFile, '')
+await writeFile(permanentSubtitles, '')
 
 const oldCompletedRecords = Array.from({ length: 200 }, (_, index) => ({
   id: index + 1, title: `Completed ${index + 1}`, status: 'completed', destination: join(userData, `${index + 1}.mp4`),
@@ -25,9 +29,13 @@ const failedRecords = Array.from({ length: 202 }, (_, index) => ({
 const multiFileRecord = {
   id: 403, title: 'Two files', status: 'completed', destinations: [trashableFile, lockedFile],
 }
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord]))
+const permanentRecord = {
+  id: 404, title: 'Delete permanently', status: 'completed', destinations: [permanentFile, permanentSubtitles],
+}
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord]))
 
 const broadcasts = []
+const trashedPaths = []
 /** Holds the list's file checks while set, and reports when the first one starts */
 let statGate = null
 // Each test checks only the broadcasts its own changes send.
@@ -38,6 +46,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     powerMonitor: {},
     shell: {
       trashItem: async (path) => {
+        trashedPaths.push(path)
         if (path === lockedFile) throw new Error('EBUSY: resource busy or locked')
         await unlink(path)
       },
@@ -79,6 +88,16 @@ test('keeps a download whose files could not all be moved to the trash', async (
   const record = (await downloads.handleYtDlpListDownloads(event)).find(record => record.id === 403)
   assert.equal(record?.availability, 'partial')
   assert.deepEqual(broadcasts, [])
+})
+
+test('deletes a download permanently without moving it to the trash', async () => {
+  trashedPaths.length = 0
+  assert.equal(await downloads.handleYtDlpRemoveDownload(event, 404, true), true)
+
+  assert.deepEqual(trashedPaths, [])
+  assert.equal(existsSync(permanentFile), false)
+  assert.equal(existsSync(permanentSubtitles), false)
+  assert.deepEqual(broadcasts.map(([, ids]) => ids), [[404]])
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {

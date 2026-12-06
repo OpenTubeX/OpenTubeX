@@ -570,16 +570,10 @@
       :option-icons="[['fas', 'xmark']]"
       @click="sponsorBlockPromptOpen = false"
     />
-    <FtPrompt
+    <DownloadRemovePrompt
       v-if="pendingSwipeRemoval"
-      autosize
-      is-first-option-destructive
-      :label="t('Downloads.Remove File Confirmation')"
-      :extra-labels="[IS_CAPACITOR ? t('Downloads.Remove File Permanently Warning', { title: pendingSwipeRemoval.title }) : t('Downloads.Remove File Warning', { title: pendingSwipeRemoval.title })]"
-      :option-names="[t('Downloads.Remove File'), t('Cancel')]"
-      :option-values="['remove', 'cancel']"
-      :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
-      @click="removeSwipeDownload"
+      :download="pendingSwipeRemoval"
+      @close="pendingSwipeRemoval = null"
     />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && showDownloadPrompt"
@@ -613,6 +607,7 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import DownloadRemovePrompt from '../DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
@@ -867,7 +862,6 @@ const canShowAiSummary = computed(() => process.env.SUPPORTS_LOCAL_API &&
   backendPreference.value === 'local' &&
   !isUpcoming.value && !isLive.value && !isStation.value)
 const pendingSwipeRemoval = ref(null)
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
 const localDownloadId = computed(() => supportsYtDlp && enableDownloads.value
@@ -1797,19 +1791,6 @@ const sheetVideoContextMenuItems = computed(() => {
 })
 
 const { startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick } = useContextMenuHold(openVideoContextMenu)
-
-async function removeSwipeDownload(option) {
-  const download = pendingSwipeRemoval.value
-  pendingSwipeRemoval.value = null
-  if (option !== 'remove' || !download) return
-  if (await ytDlp.ytDlpRemoveDownload(download.id)) {
-    store.commit('removeYtDlpDownload', download.id)
-  } else {
-    const refreshed = (await refreshDownloadRecords(ytDlp, store)).find(record => record.id === download.id)
-    const filesRemain = ['available', 'partial'].includes(refreshed?.availability)
-    showToast({ message: filesRemain ? t('Downloads.Remove File Failed') : t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
-  }
-}
 
 function getThumbnailSwipeAction(direction) {
   let actionId = direction === 'left'

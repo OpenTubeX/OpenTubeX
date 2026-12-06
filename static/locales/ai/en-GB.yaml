@@ -2919,7 +2919,9 @@ Downloads:
   Available Offline: Available offline
   Remove File: Remove File
   Remove File Confirmation: Remove downloaded file?
-  Remove File Warning: This will move "{title}" to your device's bin.
+  Remove File Choice: Move "{title}" to your device's bin, where you can restore it, or delete it permanently.
+  Move to Trash: Move to Bin
+  Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
   Files Available: "{available} of {total} downloaded files are available."

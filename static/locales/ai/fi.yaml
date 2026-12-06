@@ -3049,7 +3049,9 @@ Downloads:
   Available Offline: Käytettävissä ilman verkkoyhteyttä
   Remove File: Poista tiedosto
   Remove File Confirmation: Poistetaanko ladattu tiedosto?
-  Remove File Warning: Tämä siirtää tiedoston "{title}" laitteen roskakoriin.
+  Remove File Choice: Siirrä "{title}" laitteen roskakoriin, josta voit palauttaa sen, tai poista se pysyvästi.
+  Move to Trash: Siirrä roskakoriin
+  Delete Permanently: Poista pysyvästi
   File Not Found: Ladattua tiedostoa ei löytynyt.
   Files Missing: Ladattu tiedosto ei ole enää käytettävissä tiedostojärjestelmässä. | Ladatut tiedostot eivät ole enää käytettävissä tiedostojärjestelmässä.
   Files Available: '{available}/{total} ladatusta tiedostosta on käytettävissä.'

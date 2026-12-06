@@ -3045,7 +3045,9 @@ Downloads:
   Available Offline: Tilgjengelig uten nett
   Remove File: Fjern fil
   Remove File Confirmation: Vil du fjerne den nedlastede filen?
-  Remove File Warning: Dette flytter "{title}" til enhetens papirkurv.
+  Remove File Choice: Flytt "{title}" til enhetens papirkurv, der du kan gjenopprette den, eller slett den permanent.
+  Move to Trash: Flytt til papirkurven
+  Delete Permanently: Slett permanent
   File Not Found: Fant ikke den nedlastede filen.
   Files Missing: Den nedlastede filen er ikke lenger tilgjengelig i filsystemet. | De nedlastede filene er ikke lenger tilgjengelige i filsystemet.
   Files Available: '{available} av {total} nedlastede filer er tilgjengelige.'

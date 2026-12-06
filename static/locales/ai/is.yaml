@@ -3056,7 +3056,9 @@ Downloads:
   Available Offline: Tiltækt án nettengingar
   Remove File: Fjarlægja skrá
   Remove File Confirmation: Fjarlægja sótta skrá?
-  Remove File Warning: Þetta færir "{title}" í ruslakörfu tækisins.
+  Remove File Choice: Færðu "{title}" í ruslakörfu tækisins, þaðan sem þú getur endurheimt það, eða eyddu því varanlega.
+  Move to Trash: Færa í ruslakörfu
+  Delete Permanently: Eyða varanlega
   File Not Found: Sótta skráin fannst ekki.
   Files Missing: Sótta skráin er ekki lengur tiltæk í skráakerfinu. | Sóttu skrárnar eru ekki lengur tiltækar í skráakerfinu.
   Files Available: 'Tiltækar skrár: {available} af {total} sóttum skrám.'

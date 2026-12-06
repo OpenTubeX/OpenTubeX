@@ -3707,7 +3707,9 @@ Downloads:
   Available Offline: Disponible sense connexió
   Remove File: Suprimeix el fitxer
   Remove File Confirmation: Voleu suprimir el fitxer baixat?
-  Remove File Warning: Es mourà "{title}" a la paperera del dispositiu.
+  Remove File Choice: Mou "{title}" a la paperera del dispositiu, on el pots restaurar, o suprimeix-lo permanentment.
+  Move to Trash: Mou a la paperera
+  Delete Permanently: Suprimeix permanentment
   File Not Found: No s'ha pogut trobar el fitxer baixat.
   Files Missing: El fitxer baixat ja no està disponible al sistema de fitxers. | Els fitxers baixats ja no estan disponibles al sistema de fitxers. | Els fitxers baixats ja no estan disponibles al sistema de fitxers.
   Files Available: 'Hi ha disponibles {available} de {total} fitxers baixats.'

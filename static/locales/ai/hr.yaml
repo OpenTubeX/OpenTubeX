@@ -3080,7 +3080,9 @@ Downloads:
   Available Offline: Dostupno izvan mreže
   Remove File: Ukloni datoteku
   Remove File Confirmation: Ukloniti preuzetu datoteku?
-  Remove File Warning: Time ćete premjestiti "{title}" u smeće uređaja.
+  Remove File Choice: Premjestite "{title}" u smeće uređaja, odakle ga možete vratiti, ili ga trajno izbrišite.
+  Move to Trash: Premjesti u smeće
+  Delete Permanently: Trajno izbriši
   File Not Found: Preuzeta datoteka nije pronađena.
   Files Missing: Preuzeta datoteka više nije dostupna u datotečnom sustavu. | Preuzete datoteke više nisu dostupne u datotečnom sustavu. | Preuzete datoteke više nisu dostupne u datotečnom sustavu.
   Files Available: 'Dostupno je {available} od {total} preuzetih datoteka.'

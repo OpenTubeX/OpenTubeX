@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { existsSync } from 'node:fs'
 import { copyFile, mkdir, unlink } from 'node:fs/promises'
 import { test, expect, goTo, goToSettingsSection, repoRoot } from '../../helpers/app.mjs'
 import { SWIPE_VIDEO, verifyThumbnailSwipes, verifyPlaylistSwipeRemoval, verifyCopySwipe, verifySwipeDownloadAvailability, verifyReverseSwipes, swipeAction } from '../../helpers/thumbnail-swipe.mjs'
@@ -124,7 +125,7 @@ for (const surface of ['history', 'downloads']) {
   })
 }
 
-test.describe('stale swipe download removal', () => {
+test.describe('swipe download removal', () => {
   test.use({
     // eslint-disable-next-line no-empty-pattern -- Playwright fixture signature
     seed: async ({}, use, testInfo) => {
@@ -158,10 +159,25 @@ test.describe('stale swipe download removal', () => {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
       const target = page.locator('.ft-list-video .title').first()
       await swipeAction(page, session, target, 'Remove File')
-      await page.getByRole('button', { name: 'Remove File', exact: true }).click()
+      await page.getByRole('button', { name: 'Move to Trash', exact: true }).click()
       await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[2242]?.availability)).toBe('missing')
       await swipeAction(page, session, target, 'Download Video')
       await expect(page.getByRole('dialog', { name: SWIPE_VIDEO.title, exact: true })).toBeVisible()
+    } finally { await session.detach() }
+  })
+
+  test('deletes a download permanently without the trash', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 480, height: 900 })
+    await goTo(page, 'history')
+    await page.evaluate(() => window.$store.commit('setThumbnailLeftSwipeAction', 'download'))
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[2242]?.availability)).toBe('available')
+    const session = await page.context().newCDPSession(page)
+    try {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      await swipeAction(page, session, page.locator('.ft-list-video .title').first(), 'Remove File')
+      await page.getByRole('button', { name: 'Delete Permanently', exact: true }).click()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[2242])).toBeUndefined()
+      expect(existsSync(testInfo.outputPath('download.webm'))).toBe(false)
     } finally { await session.detach() }
   })
 })

@@ -3109,7 +3109,9 @@ Downloads:
   Available Offline: Disponebla senkonekte
   Remove File: Forigi dosieron
   Remove File Confirmation: Ĉu forigi la elŝutitan dosieron?
-  Remove File Warning: Tio ĉi movos "{title}" al la rubujo de via aparato.
+  Remove File Choice: Movu "{title}" al la rubujo de via aparato, el kie vi povas restarigi ĝin, aŭ forigu ĝin definitive.
+  Move to Trash: Movi al rubujo
+  Delete Permanently: Forigi definitive
   File Not Found: La elŝutita dosiero ne troviĝis.
   Files Missing: La elŝutita dosiero ne plu disponeblas en la dosiersistemo. | La elŝutitaj dosieroj ne plu disponeblas en la dosiersistemo.
   Files Available: '{available} el {total} elŝutitaj dosieroj disponeblas.'

@@ -3041,7 +3041,9 @@ Downloads:
   Available Offline: Offline is elérhető
   Remove File: Fájl eltávolítása
   Remove File Confirmation: Eltávolítja a letöltött fájlt?
-  Remove File Warning: Ezzel a(z) „{title}” az eszköz kukájába kerül.
+  Remove File Choice: Helyezze át a(z) „{title}” fájlt az eszköz kukájába, ahonnan visszaállíthatja, vagy törölje véglegesen.
+  Move to Trash: Áthelyezés a kukába
+  Delete Permanently: Végleges törlés
   File Not Found: A letöltött fájl nem található.
   Files Missing: A letöltött fájl már nem érhető el a fájlrendszeren. | A letöltött fájlok már nem érhetők el a fájlrendszeren.
   Files Available: '{total} letöltött fájlból {available} érhető el.'

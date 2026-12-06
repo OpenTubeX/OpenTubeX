@@ -3505,7 +3505,9 @@ Downloads:
   Available Offline: 오프라인에서 사용 가능
   Remove File: 파일 제거
   Remove File Confirmation: 다운로드한 파일을 제거하시겠습니까?
-  Remove File Warning: '"{title}"을(를) 기기의 휴지통으로 이동합니다.'
+  Remove File Choice: '"{title}"을(를) 복원할 수 있는 기기의 휴지통으로 이동하거나 영구적으로 삭제합니다.'
+  Move to Trash: 휴지통으로 이동
+  Delete Permanently: 영구 삭제
   File Not Found: 다운로드한 파일을 찾을 수 없습니다.
   Files Missing: 다운로드한 파일을 파일 시스템에서 더 이상 사용할 수 없습니다.
   Files Available: '다운로드한 파일 {total}개 중 {available}개를 사용할 수 있습니다.'

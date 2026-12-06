@@ -3103,7 +3103,9 @@ Downloads:
   Available Offline: זמין במצב לא מקוון
   Remove File: הסרת קובץ
   Remove File Confirmation: להסיר את הקובץ שהורד?
-  Remove File Warning: פעולה זו תעביר את "{title}" לאשפה במכשיר.
+  Remove File Choice: העבירו את "{title}" לאשפה במכשיר, שממנה אפשר לשחזר אותו, או מחקו אותו לצמיתות.
+  Move to Trash: העברה לאשפה
+  Delete Permanently: מחיקה לצמיתות
   File Not Found: הקובץ שהורד לא נמצא.
   Files Missing: הקובץ שהורד אינו זמין עוד במערכת הקבצים. | הקבצים שהורדו אינם זמינים עוד במערכת הקבצים. | הקבצים שהורדו אינם זמינים עוד במערכת הקבצים.
   Files Available: '{available} מתוך {total} קבצים שהורדו זמינים.'
