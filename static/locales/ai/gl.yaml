@@ -302,6 +302,8 @@ Subscriptions:
       No Results: Non se atopou ningún podcast.
       Results: Podcasts atopados
       Follow Podcast: Seguir {podcast}
+    Latest Item: Último elemento {time}
+    Inactive Notification: 1 fonte seguida non ten elementos novos dende hai {period} | {count} fontes seguidas non teñen elementos novos dende hai {period}
   Platforms:
     Tab: Plataformas
     Platform: Plataforma
@@ -1455,6 +1457,11 @@ Settings:
     Settings And Sessions Description: Garda as preferencias da aplicación, as lapelas que se poden restaurar e os recordatorios de emisións en directo. Abre o cartafol do perfil para examinar ou facer unha copia de seguranza destes ficheiros; esta páxina non os elimina.
     Cleanup Complete: Rematou a limpeza do almacenamento
     Cleanup Failed: Produciuse un erro ao limpar o almacenamento
+    Channel Index: Canles gardadas
+    Channel Index Description: Detalles, vídeos, listaxes de reprodución e publicacións de {channels}, gardados desde páxinas de canles, listaxes de reprodución e actualizacións das subscricións para usalos sen conexión e nas buscas.
+    Clear Channel Index: Borrar as canles gardadas
+    Clear Channel Index Confirmation: Queres borrar as canles gardadas?
+    Channel Index Effect: As páxinas das canles xa non se poderán abrir sen conexión e a paleta de ordes non atopará os vídeos das túas subscricións ata que se volvan gardar. As túas subscricións non cambiarán.
   Subscription Settings:
     Open Profile Manager: Abrir o xestor de perfís
     Refresh These Feeds Together: "Actualizar estas fontes xuntas"
@@ -1486,6 +1493,8 @@ Settings:
     Keep Removed Videos For: Conservar vídeos retirados durante
     Show Removed Videos: Mostrar vídeos retirados
     Check Older Videos: Comprobar vídeos anteriores
+    Index Subscribed Channels: Gardar as canles subscritas en segundo plano
+    Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
     Hide Full Screen Video Title: Agochar o título do vídeo en xanela completa ou pantalla completa
@@ -2141,12 +2150,18 @@ Channel:
     Correct: "Correcto"
     Incorrect: "Incorrecto"
     Post Load Error: Non se puido cargar a publicación.
+    Search Posts: Buscar publicacións
   Shows:
     Shows: Programas
     This channel does not currently have any shows: Esta canle non ten programas actualmente
   Show refresh errors: "Mostrar os erros de actualización"
   Track removed videos: Rexistrar vídeos retirados
   Tab Load Error: Non se puido cargar esta lapela.
+  Saved Copy: Non se puido cargar esta canle. Móstrase a copia gardada o {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Máis vídeos
+      Fewest Videos: Menos vídeos
 Video:
   RegionRestricted: 'Este vídeo non está dispoñible no teu país.'
   RegionRestrictedAvailableIn: 'Este vídeo non está dispoñible no teu país. Só está dispoñible en: {countries}.'
@@ -2949,6 +2964,8 @@ Tooltips:
     Twitch Notify When Live: Avísate cando unha das canles de Twitch que segues comeza a emitir. OpenTubeX compróbao cada poucos minutos mentres está aberto, e tamén mentres está pechado se entón actualiza as subscricións.
     Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
     Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
+    Index Subscribed Channels: Garda os vídeos, Shorts, emisións en directo, listaxes de reprodución e publicacións de cada canle subscrita, para que as súas páxinas se abran sen conexión e a paleta de ordes poida buscar nos seus vídeos. OpenTubeX percorre as canles dunha en unha con pausas entre as solicitudes e despois comproba unha vez ao día se cada canle ten elementos novos. As páxinas das canles e as actualizacións das subscricións gardan o que cargan en calquera caso.
+    Notify About Inactive Channels: Avísate cando as canles subscritas e as fontes seguidas non publican nada durante este tempo. Para ver cando publicou cada unha por última vez, ordena a páxina Canles pola última subida ou fíltraa por actividade, ou abre o xestor de fontes RSS. OpenTubeX só coñece as subidas das fontes que actualizou e das páxinas de canles que abriches ou que se gardaron en segundo plano.
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorres co mando a distancia, abre páxinas dende unha barra lateral e reproduce os vídeos en toda a pantalla. Android TV e Google TV comezan con esta opción activada.
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
@@ -3186,6 +3203,16 @@ Downloads:
   Remove File Failed: Non se puido eliminar o ficheiro descargado.
 Channels:
   Load More Channels: "Cargar máis canles"
+  Activity: Actividade
+  Any Activity: Calquera actividade
+  Inactive For: Sen subidas dende hai {period}
+  No Inactive Channels: Ningunha canle sen subidas dende hai {period}
+  Last Upload: Última subida {time}
+  Inactive Channels: Canles inactivas
+  Inactive Notification: 1 canle subscrita non subiu nada dende hai {period} | {count} canles subscritas non subiron nada dende hai {period}
+  Sort By:
+    Last Upload Newest: Última subida (máis recente)
+    Last Upload Oldest: Última subida (máis antiga)
 Search Bar:
   Use Suggestion: Usar a suxestión
   Open Search Container: Abrir o campo de busca

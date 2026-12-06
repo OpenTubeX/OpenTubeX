@@ -49,9 +49,12 @@
           <ft-input
             ref="searchBarChannels"
             input-type="search"
+            :variant="phoneControls ? 'rounded' : 'outlined'"
             :label="$t('Channels.Search bar placeholder')"
             :icon="['fas', 'magnifying-glass']"
-            :placeholder="canFollowByAddress ? $t('Subscriptions.Platforms.Search Or Paste Channel') : $t('Form Inputs.Search Text Hint')"
+            :placeholder="canFollowByAddress
+              ? $t('Subscriptions.Platforms.Search Or Paste Channel')
+              : phoneControls ? $t('Channels.Search bar placeholder') : $t('Form Inputs.Search Text Hint')"
             :value="query"
             :show-action-button="canFollowByAddress && queryIsAddress"
             :action-button-label="$t('Subscriptions.Platforms.Add Channel')"
@@ -69,19 +72,29 @@
             :aria-label="$t('Subscriptions.Platforms.Add Channel')"
           />
         </div>
-        <!-- On phones, sorting is a menu beside the search, so the channels start sooner -->
-        <FtIconButton
-          v-if="showSearchAndSort && phoneControls"
-          class="sortButton"
-          :title="$t('Global.Sort By')"
-          :icon="sortByIcon"
-          theme="secondary"
-          :dropdown-options="sortByOptions"
-          :mobile-actions="sortByMobileActions"
-          @click="updateSortBy"
-        />
+        <!-- On phones, sorting and the activity filter are menus beside the search, so the channels start right below it -->
+        <template v-if="showSearchAndSort && phoneControls">
+          <FtIconButton
+            class="controlButton"
+            :title="$t('Global.Sort By')"
+            :icon="sortByIcon"
+            theme="secondary"
+            :dropdown-options="sortByOptions"
+            :mobile-actions="sortByMobileActions"
+            @click="updateSortBy"
+          />
+          <FtIconButton
+            class="controlButton"
+            :title="inactiveFor > 0 ? activityNames[activityValues.indexOf(String(inactiveFor))] : $t('Channels.Activity')"
+            :icon="['fas', 'clock']"
+            :theme="inactiveFor > 0 ? 'primary' : 'secondary'"
+            :dropdown-options="activityOptions"
+            :mobile-actions="activityMobileActions"
+            @click="changeInactiveFor"
+          />
+        </template>
         <FtSelect
-          v-else-if="showSearchAndSort"
+          v-if="showSearchAndSort && !phoneControls"
           class="controlSelect"
           :value="sortBy"
           :select-names="sortByNames"
@@ -89,6 +102,16 @@
           :placeholder="$t('Global.Sort By')"
           :icon="sortByIcon"
           @change="updateSortBy"
+        />
+        <FtSelect
+          v-if="showSearchAndSort && !phoneControls"
+          class="controlSelect"
+          :value="String(inactiveFor)"
+          :select-names="activityNames"
+          :select-values="activityValues"
+          :placeholder="$t('Channels.Activity')"
+          :icon="['fas', 'clock']"
+          @change="changeInactiveFor"
         />
       </div>
       <FtSubscriptionGroupBar
@@ -109,6 +132,13 @@
         :icon="['fas', 'users']"
         :message="emptyMessage"
         :description="selectedPlatform !== 'youtube' ? emptyDescription : ''"
+      />
+      <FtStatusMessage
+        v-else-if="inactiveFor > 0 && activityFilteredChannels.length === 0"
+        class="emptyState"
+        tone="neutral"
+        :icon="['fas', 'clock']"
+        :message="$t('Channels.No Inactive Channels', { period: formatInactivityPeriod(inactiveFor, locale) })"
       />
       <template v-else>
         <!-- Moves only animate while reordering, as the transition measures every card -->
@@ -192,6 +222,12 @@
                 {{ entry.handle }}
               </span>
               <span
+                v-if="showLastUploads && lastUploads.has(entry.key)"
+                class="channelLastUpload"
+              >
+                {{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}
+              </span>
+              <span
                 v-if="selectedPlatform === 'all'"
                 class="channelPlatform"
               >
@@ -245,16 +281,16 @@
 <script setup>
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch, useTemplateRef, TransitionGroup } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch, useTemplateRef, TransitionGroup } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
-import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
 import FtSubscriptionGroupEditor from '../../components/FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
@@ -266,11 +302,14 @@ import { useListPagination } from '../../composables/useListPagination'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
-import { ctrlFHandler, getIconForSortPreference, showToast, throttle } from '../../helpers/utils'
+import { ctrlFHandler, getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
+import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
+import { onLastUploadChange } from '../../helpers/channelIndex'
 import {
   followChannelByUrl,
   getFollowedChannels,
-  PlatformChannelInputError
+  PlatformChannelInputError,
+  platformFeed
 } from '../../helpers/platformFeed'
 import { enabledPlatforms } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
@@ -420,11 +459,16 @@ const sortByValues = computed(() => selectedPlatform.value === 'youtube'
   ? SORT_BY_VALUES
   : SORT_BY_VALUES.filter(value => value !== SORT_BY_OPTIONS.Custom))
 
-const sortByNames = computed(() => [
-  t('User Playlists.Sort By.NameAscending'),
-  t('User Playlists.Sort By.NameDescending'),
-  t('Playlist.Sort By.Custom')
-].slice(0, sortByValues.value.length))
+const sortByNames = computed(() => {
+  const names = {
+    [SORT_BY_OPTIONS.NameAscending]: t('User Playlists.Sort By.NameAscending'),
+    [SORT_BY_OPTIONS.NameDescending]: t('User Playlists.Sort By.NameDescending'),
+    [SORT_BY_OPTIONS.Custom]: t('Playlist.Sort By.Custom'),
+    [SORT_BY_OPTIONS.LastUploadNewest]: t('Channels.Sort By.Last Upload Newest'),
+    [SORT_BY_OPTIONS.LastUploadOldest]: t('Channels.Sort By.Last Upload Oldest'),
+  }
+  return sortByValues.value.map(value => names[value])
+})
 
 /** @type {import('vue').ComputedRef<'name_ascending' | 'name_descending' | 'custom'>} */
 const sortBy = computed(() => {
@@ -438,8 +482,69 @@ function updateSortBy(value) {
   store.dispatch('updateSubscribedChannelsSortBy', value)
 }
 
+/**
+ * When each channel last uploaded, by entry key, see helpers/lastUploads.js
+ * @type {import('vue').ShallowRef<Map<string, number>>}
+ */
+const lastUploads = shallowRef(new Map())
+
+/** Shows channels without uploads for this many days, or every channel with 0 */
+const inactiveFor = computed(() => {
+  const days = Number(route.query.inactiveFor)
+  return INACTIVITY_PERIODS.includes(days) ? days : 0
+})
+const activityValues = ['0', ...INACTIVITY_PERIODS.map(String)]
+const activityNames = computed(() => [
+  t('Channels.Any Activity'),
+  ...INACTIVITY_PERIODS.map(days => t('Channels.Inactive For', { period: formatInactivityPeriod(days, locale.value) })),
+])
+
+// Matches the phone breakpoint of SubscribedChannels.css
 const phoneControls = usePhoneLayout('(max-width: 680px)')
+
 const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
+const { options: activityOptions, mobileActions: activityMobileActions } = useSortMenu(activityValues, activityNames, () => String(inactiveFor.value), changeInactiveFor)
+
+/** @param {string} value */
+function changeInactiveFor(value) {
+  const { inactiveFor: _, ...otherQuery } = route.query
+  router.replace({
+    name: 'subscribedChannels',
+    query: { ...otherQuery, ...(value === '0' ? {} : { inactiveFor: value }) },
+    state: { preserveScroll: true }
+  })
+}
+
+const showLastUploads = computed(() => inactiveFor.value > 0 ||
+  sortBy.value === SORT_BY_OPTIONS.LastUploadNewest || sortBy.value === SORT_BY_OPTIONS.LastUploadOldest)
+
+const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
+
+// Counts the channel index saves, in any window, that changed a listed channel's last upload
+const savedLastUploadChanges = ref(0)
+const stopLastUploadChanges = onLastUploadChange((channelId) => {
+  if (lastUploadChannelIds.value.includes(channelId)) savedLastUploadChanges.value++
+})
+onBeforeUnmount(stopLastUploadChanges)
+
+/** Changes when the loaded feeds, a refresh of them, or the channel index may change a last upload */
+function lastUploadSources() {
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  return [
+    store.getters.getSubscriptionCacheReady,
+    platformFeed.value,
+    savedLastUploadChanges.value,
+    ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
+  ]
+}
+
+let lastUploadsRequest = 0
+watch(() => showLastUploads.value && lastUploadSources(), async (needed) => {
+  if (!needed) return
+  const request = ++lastUploadsRequest
+  const youtube = await loadYouTubeLastUploads(lastUploadChannelIds.value)
+  if (request === lastUploadsRequest) lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
+}, { immediate: true })
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
 
@@ -522,7 +627,8 @@ const activeChannelEntries = computed(() => {
       activeSubscriptionList.value,
       sortBy.value,
       tempCustomOrder.value ?? store.getters.getSubscribedChannelsCustomOrderList,
-      collator.value
+      collator.value,
+      channel => lastUploads.value.get(channel.id) ?? null
     ).map(youtubeEntry)
   }
 
@@ -532,10 +638,11 @@ const activeChannelEntries = computed(() => {
   const entries = selectedPlatform.value === 'all'
     ? [...activeProfileSubscriptions.value.map(youtubeEntry), ...followed]
     : followed
-  return sortSubscribedChannels(entries, sortBy.value, [], collator.value)
+  return sortSubscribedChannels(entries, sortBy.value, [], collator.value, entry => lastUploads.value.get(entry.key) ?? null)
 })
 
-const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 || query.value !== '')
+// An activity filter, such as from a notification, stays removable however few channels it leaves
+const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 || query.value !== '' || inactiveFor.value > 0)
 
 // Channels on other platforms are followed by the address of their page
 const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')
@@ -543,14 +650,23 @@ const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')
 const queryIsAddress = computed(() => /^https?:\/\//i.test(query.value.trim()))
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
+const activityFilteredChannels = computed(() => {
+  const now = Date.now()
+  return inactiveFor.value > 0
+    ? activeChannelEntries.value.filter(entry => isInactive(lastUploads.value.get(entry.key), inactiveFor.value, now))
+    : activeChannelEntries.value
+})
+
+/** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const channelList = computed(() => {
+  const entries = activityFilteredChannels.value
   if (query.value === '' || (canFollowByAddress.value && queryIsAddress.value)) {
-    return activeChannelEntries.value
+    return entries
   }
 
   const escapedQuery = query.value.replaceAll(/[$()*+.?[\\\]^{|}]/g, '\\$&')
   const re = new RegExp(escapedQuery, 'i')
-  return activeChannelEntries.value.filter(entry => {
+  return entries.filter(entry => {
     return re.test(entry.name) || (entry.handle !== null && re.test(entry.handle))
   })
 })
@@ -594,7 +710,7 @@ const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreCh
   focusItem: index => channelsContainer.value?.querySelectorAll('.channel')[index]?.querySelector('.channelName')?.focus()
 })
 
-const canReorder = computed(() => selectedPlatform.value === 'youtube' && sortBy.value === SORT_BY_OPTIONS.Custom && query.value === '')
+const canReorder = computed(() => selectedPlatform.value === 'youtube' && sortBy.value === SORT_BY_OPTIONS.Custom && query.value === '' && inactiveFor.value === 0)
 
 /** @type {import('vue').Ref<import('../../helpers/dragAndDrop').VideoData | null>} */
 const draggedChannel = ref(null)

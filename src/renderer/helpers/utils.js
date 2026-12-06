@@ -37,6 +37,7 @@ export function getIconForSortPreference(sortPreference) {
       // text ascending
       return ['fas', 'arrow-down-a-z']
     case 'latest_updated_first':
+    case 'last_upload_descending':
     case 'latest_created_first':
     case 'latest_played_first':
     case 'date_added_descending':
@@ -45,7 +46,9 @@ export function getIconForSortPreference(sortPreference) {
     case 'last':
     case 'newest':
     case 'popular':
+    case 'relevance':
     case 'custom':
+    case 'most_videos':
       // quantity descending
       return ['fas', 'arrow-down-wide-short']
     case 'earliest_updated_first':
@@ -55,6 +58,8 @@ export function getIconForSortPreference(sortPreference) {
     case 'published_ascending':
     case 'video_duration_ascending':
     case 'oldest':
+    case 'last_upload_ascending':
+    case 'fewest_videos':
     default:
       // quantity ascending
       return ['fas', 'arrow-down-short-wide']

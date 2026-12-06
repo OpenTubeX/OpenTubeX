@@ -59,6 +59,35 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
+        :description="$t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
+        :title="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
+        :icon="['fas', 'clock']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
+          :value="String(inactiveChannelNotificationDays)"
+          setting-key="inactiveChannelNotificationDays"
+          :select-names="inactiveChannelNotificationNames"
+          :select-values="INACTIVE_CHANNEL_NOTIFICATION_VALUES"
+          @change="updateInactiveChannelNotificationDays"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :description="$t('Tooltips.Subscription Settings.Index Subscribed Channels')"
+        :title="$t('Settings.Subscription Settings.Index Subscribed Channels')"
+        :icon="['fas', 'database']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Subscription Settings.Index Subscribed Channels')"
+          hide-label
+          :default-value="indexSubscribedChannels"
+          setting-key="indexSubscribedChannels"
+          @change="updateIndexSubscribedChannels"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="((IS_CAPACITOR && !IS_IOS) || IS_ELECTRON) && store.getters.getNotificationMode !== 'off'"
         :tooltip="$t('Tooltips.Subscription Settings.Notify About New Uploads')"
         :title="$t('Settings.Subscription Settings.Notify About New Uploads')"
@@ -353,6 +382,7 @@ import {
 } from '../../../helpers/newSubscriptionFeed'
 import { getFollowedChannels } from '../../../helpers/platformFeed'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
+import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
 
 const { locale, t } = useI18n()
 const IS_IOS = !!process.env.IS_IOS
@@ -511,6 +541,31 @@ const fastSubscriptionRefresh = computed(() => store.getters.getFastSubscription
  */
 function updateFastSubscriptionRefresh(value) {
   store.dispatch('updateFastSubscriptionRefresh', value)
+}
+
+const INACTIVE_CHANNEL_NOTIFICATION_VALUES = ['0', ...INACTIVITY_PERIODS.map(String)]
+const inactiveChannelNotificationNames = computed(() => [
+  t('Global.Off'),
+  ...INACTIVITY_PERIODS.map(days => t('Channels.Inactive For', { period: formatInactivityPeriod(days, locale.value) })),
+])
+/** @type {import('vue').ComputedRef<number>} */
+const inactiveChannelNotificationDays = computed(() => store.getters.getInactiveChannelNotificationDays)
+
+/**
+ * @param {string} value
+ */
+function updateInactiveChannelNotificationDays(value) {
+  store.dispatch('updateInactiveChannelNotificationDays', Number(value))
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const indexSubscribedChannels = computed(() => store.getters.getIndexSubscribedChannels)
+
+/**
+ * @param {boolean} value
+ */
+function updateIndexSubscribedChannels(value) {
+  store.dispatch('updateIndexSubscribedChannels', value)
 }
 
 /** @type {import('vue').ComputedRef<string>} */

@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Podkast ebet kavet.
       Results: Podkastoù kavet
       Follow Podcast: Heuliañ {podcast}
+    Latest Item: Elfenn nevesañ {time}
+    Inactive Notification: N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} wazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period}
   Platforms:
     Tab: Savennoù
     Platform: Savenn
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: "Kadaviñ a ra gwellvezioù an arload, an ivinelloù adlakaadus ha kounadurioù ar skignadoù war-eeun. Digerit teuliad ar profil evit ensellet pe warediñ ar restroù-mañ; ne vezont ket dilamet gant ar bajenn-mañ."
     Cleanup Complete: "Echu eo naetaat ar c'hadaviñ"
     Cleanup Failed: "C'hwitet eo naetaat ar c'hadaviñ"
+    Channel Index: Chadennoù enrollet
+    Channel Index Description: Munudoù, videoioù, rolloù-videoioù ha pennadoù {channels}, enrollet diwar pajennoù ar chadennoù, ar rolloù-videoioù hag adkargadurioù ar c'houmanantoù evit o implijout ezlinenn hag evit klask.
+    Clear Channel Index: Skarzhañ ar chadennoù enrollet
+    Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
+    Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
   Subscription Settings:
     Open Profile Manager: Digeriñ merañ ar profiloù
     Refresh These Feeds Together: "Freskaat ar gwazhioù-mañ asambles"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: Mirout ar videoioù dilamet e-pad
     Show Removed Videos: Diskouez ar videoioù dilamet
     Check Older Videos: Gwiriañ ar videoioù koshoc'h
+    Index Subscribed Channels: Enrollañ ar chadennoù koumanantet en drekleur
+    Notify About Inactive Channels: Rebuadiñ diwar-benn ar chadennoù hep embannadur
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
@@ -2105,9 +2114,15 @@ Channel:
     Correct: "Reizh"
     Incorrect: "Direizh"
     Post Load Error: N’eus ket bet gallet kargañ an embann.
+    Search Posts: Klask er pennadoù
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
   Tab Load Error: N’eus ket bet gallet kargañ an ivinell-mañ.
+  Saved Copy: N'eus ket bet gallet kargañ ar chadenn-mañ. Diskouezet eo an eilskrid enrollet d'an {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Ar muiañ a videoioù
+      Fewest Videos: Ar nebeutañ a videoioù
 Video:
   RegionRestricted: 'N''eo ket hegerz ar video-mañ en ho pro.'
   RegionRestrictedAvailableIn: 'N''eo ket hegerz ar video-mañ en ho pro. Hegerz eo hepken e: {countries}.'
@@ -2898,6 +2913,8 @@ Tooltips:
     Twitch Notify When Live: Ho kemenn a ra pa grog unan eus ar chadennoù Twitch a heuliit da skignañ. Gwiriañ a ra OpenTubeX bep un nebeud munutennoù keit ha ma vez digor, hag ivez keit ha ma vez serret ma nevesa ar c'houmanantoù neuze.
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
+    Index Subscribed Channels: Enrollañ a ra videoioù, videoioù berr (Shorts), skignadoù war-eeun, rolloù-videoioù ha pennadoù pep chadenn koumanantet, evit ma vefe digoret o fajennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask en o videoioù. OpenTubeX a dremen ur chadenn war-lerc'h eben gant ehanoù etre ar goulennoù, ha goude e wiri pep chadenn ur wech an deiz evit kavout elfennoù nevez. Pajennoù ar chadennoù hag adkargadurioù ar c'houmanantoù a enroll ar pezh a gargont e pep doare.
+    Notify About Inactive Channels: Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù heuliet e-pad ken pell all. Evit gwelet peur o deus embannet pep hini evit ar wech diwezhañ, urzhit pajenn ar chadennoù dre an embannadur diwezhañ pe silit anezhi dre oberiantiz, pe digorit ardoer ar gwazhioù RSS. N'anavez OpenTubeX nemet an embannadurioù er gwazhioù en deus adkarget hag war pajennoù ar chadennoù ho peus digoret pe a zo bet enrollet en drekleur.
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
@@ -3133,6 +3150,16 @@ Downloads:
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
 Channels:
   Load More Channels: "Kargañ muioc'h a chadennoù"
+  Activity: Oberiantiz
+  Any Activity: Forzh peseurt oberiantiz
+  Inactive For: Netra embannet abaoe {period}
+  No Inactive Channels: Chadenn ebet hep embann netra abaoe {period}
+  Last Upload: Embannadur diwezhañ {time}
+  Inactive Channels: Chadennoù dioberiant
+  Inactive Notification: N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period}
+  Sort By:
+    Last Upload Newest: Embannadur diwezhañ (Nevesañ)
+    Last Upload Oldest: Embannadur diwezhañ (Koshañ)
 Theme Discovery:
   Discover Themes: "Dizoleiñ neuzioù"
   Refresh: "Freskaat"

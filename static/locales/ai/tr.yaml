@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Podcast bulunamadı.
       Results: Bulunan podcast'ler
       Follow Podcast: "{podcast} takip et"
+    Latest Item: En son öğe {time}
+    Inactive Notification: Takip edilen 1 akışta {period} boyunca yeni öğe yok | Takip edilen {count} akışta {period} boyunca yeni öğe yok
   Platforms:
     Tab: Platformlar
     Platform: Platform
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: Uygulama tercihlerini, geri yüklenebilir sekmeleri ve canlı yayın anımsatıcılarını saklar. Bu dosyaları incelemek veya yedeklemek için profil dizinini açın. Bu sayfa bunları silmez.
     Cleanup Complete: Depolama temizliği tamamlandı
     Cleanup Failed: Depolama temizliği başarısız oldu
+    Channel Index: Kaydedilen kanallar
+    Channel Index Description: '{channels} için ayrıntılar, videolar, oynatma listeleri ve gönderiler; çevrim dışı kullanım ve aramalar için kanal sayfalarından, oynatma listelerinden ve abonelik yenilemelerinden kaydedildi.'
+    Clear Channel Index: Kaydedilen kanalları temizle
+    Clear Channel Index Confirmation: Kaydedilen kanallar temizlensin mi?
+    Channel Index Effect: Kanal sayfaları artık çevrim dışı açılamayacak ve komut paleti, aboneliklerinizin videoları yeniden kaydedilene kadar onları bulamayacak. Abonelikleriniz değiştirilmeyecek.
   Subscription Settings:
     Open Profile Manager: Profil Yöneticisini Aç
     Refresh These Feeds Together: "Bu akışları birlikte yenile"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: Kaldırılan Videoları Saklama Süresi
     Show Removed Videos: Kaldırılan Videoları Göster
     Check Older Videos: Eski Videoları Denetle
+    Index Subscribed Channels: Abone olunan kanalları arka planda kaydet
+    Notify About Inactive Channels: Yükleme yapmayan kanallar hakkında bildir
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Aramada ve önerilerde izlenmiş videoları gizle"
     Hide Full Screen Video Title: Tam Pencere / Tam Ekranda Video Başlığını Gizle
@@ -2103,9 +2112,15 @@ Channel:
     Correct: "Doğru"
     Incorrect: "Yanlış"
     Post Load Error: Gönderi yüklenemedi.
+    Search Posts: Gönderilerde Ara
   Show refresh errors: "Yenileme hatalarını göster"
   Track removed videos: Kaldırılan videoları izle
   Tab Load Error: Bu sekme yüklenemedi.
+  Saved Copy: Bu kanal yüklenemedi. {date} tarihinde kaydedilen kopya gösteriliyor.
+  Playlists:
+    Sort Types:
+      Most Videos: En Çok Video
+      Fewest Videos: En Az Video
 Video:
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
@@ -2887,6 +2902,8 @@ Tooltips:
     Twitch Notify When Live: Takip ettiğiniz Twitch kanallarından biri yayına başladığında size bildirir. OpenTubeX açıkken birkaç dakikada bir kontrol eder; kapalıyken de o sırada abonelikleri yeniliyorsa kontrol eder.
     Track Removed Videos: Abone olunan bir kanalın son yüklemelerinden bir video kaybolduğunda OpenTubeX onu iki kez denetler ve silinmiş, özel yapılmış, listelenmemiş yapılmış ya da artık kullanılamıyorsa Kaldırılan Videolar altında listeler. Yalnızca akışların daha önce listelediği videoları fark edebilir ve eski olanları zaman zaman denetler. Bir kanal için bunu kanalın abonelik ayarlarından kapatabilirsiniz. Bununla birlikte açılan meta veri geçmişini gerektirir. Meta veri geçmişi videoların başlıklarını ve küçük resimlerini saklar; temizlenmesi kaldırılan videoları da temizler.
     Check Older Videos: OpenTubeX'in izlenen kanalların son yüklemeleri arasında artık bulunmayan videoların bir kısmını ve bazı kanalların toplam görüntülenme sayısını ne sıklıkla denetleyeceği. Bir kanalın görüntülenme sayısı düştüğünde videoları daha erken denetlenir, ancak bir videonun kaldırılıp kaldırılmadığına yalnızca o videonun denetimi karar verir.
+    Index Subscribed Channels: Abone olunan her kanalın videolarını, Kısa Videolarını, canlı yayınlarını, oynatma listelerini ve gönderilerini kaydeder; böylece sayfaları çevrim dışı açılabilir ve komut paleti videolarında arama yapabilir. OpenTubeX istekler arasında duraklayarak kanalları tek tek dolaşır, ardından her kanalı günde bir kez yeni öğeler için denetler. Kanal sayfaları ve abonelik yenilemeleri her durumda yükledikleri şeyleri kaydeder.
+    Notify About Inactive Channels: Abone olunan kanallar ve takip edilen akışlar bu kadar süre hiçbir şey yayımlamadığında sizi bilgilendirir. Her birinin en son ne zaman yayım yaptığını görmek için Kanallar sayfasını son yüklemeye göre sıralayın veya etkinliğe göre filtreleyin ya da RSS akışı yöneticisini açın. OpenTubeX yalnızca yenilediği akışlardaki ve açtığınız ya da arka planda kaydedilen kanal sayfalarındaki yüklemeleri bilir.
   Theme Settings:
     TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
@@ -3122,6 +3139,16 @@ Downloads:
   Remove File Failed: İndirilen dosya kaldırılamadı.
 Channels:
   Load More Channels: "Daha fazla kanal yükle"
+  Activity: Etkinlik
+  Any Activity: Herhangi bir etkinlik
+  Inactive For: '{period} boyunca yükleme yok'
+  No Inactive Channels: '{period} boyunca yükleme yapmayan kanal yok'
+  Last Upload: Son yükleme {time}
+  Inactive Channels: Etkin olmayan kanallar
+  Inactive Notification: Abone olunan 1 kanal {period} boyunca hiçbir şey yüklemedi | Abone olunan {count} kanal {period} boyunca hiçbir şey yüklemedi
+  Sort By:
+    Last Upload Newest: Son Yükleme (En Yeni)
+    Last Upload Oldest: Son Yükleme (En Eski)
 Theme Discovery:
   Discover Themes: "Temaları keşfet"
   Refresh: "Yenile"

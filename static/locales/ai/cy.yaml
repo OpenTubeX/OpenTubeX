@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Heb ganfod podlediadau.
       Results: Podlediadau a ganfuwyd
       Follow Podcast: Dilyn {podcast}
+    Latest Item: Eitem ddiweddaraf {time}
+    Inactive Notification: Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw 1 ffrwd rydych chi'n ei dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period}
   Platforms:
     Tab: Llwyfannau
     Platform: Llwyfan
@@ -1447,6 +1449,11 @@ Settings:
     Settings And Sessions Description: Mae'n storio dewisiadau'r ap, tabiau y gellir eu hadfer ac atgoffwyr ffrydiau byw. Agorwch gyfeiriadur y proffil i archwilio'r ffeiliau hyn neu wneud copi wrth gefn ohonynt; nid yw'r dudalen hon yn eu dileu.
     Cleanup Complete: Wedi gorffen glanhau'r storfa
     Cleanup Failed: Methodd glanhau'r storfa
+    Channel Index: Sianeli wedi'u cadw
+    Channel Index Description: Manylion, fideos, rhestrau chwarae a phostiadau {channels}, wedi'u cadw o dudalennau sianeli, rhestrau chwarae ac adnewyddiadau tanysgrifiadau i'w defnyddio all-lein ac ar gyfer chwilio.
+    Clear Channel Index: Clirio'r sianeli wedi'u cadw
+    Clear Channel Index Confirmation: Clirio'r sianeli wedi'u cadw?
+    Channel Index Effect: Ni fydd tudalennau sianeli'n agor all-lein mwyach, ac ni fydd y palet gorchmynion yn dod o hyd i fideos eich tanysgrifiadau nes iddynt gael eu cadw eto. Ni fydd eich tanysgrifiadau'n newid.
   Subscription Settings:
     Open Profile Manager: Agor Rheoli Proffiliau
     Refresh These Feeds Together: "Adnewyddu'r ffrydiau hyn gyda'i gilydd"
@@ -1478,6 +1485,8 @@ Settings:
     Keep Removed Videos For: Cadw fideos wedi'u tynnu am
     Show Removed Videos: Dangos fideos wedi'u tynnu
     Check Older Videos: Gwirio fideos hŷn
+    Index Subscribed Channels: Cadw sianeli tanysgrifiedig yn y cefndir
+    Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
@@ -2118,12 +2127,18 @@ Channel:
     Correct: "Cywir"
     Incorrect: "Anghywir"
     Post Load Error: Nid oedd modd llwytho’r postiad.
+    Search Posts: Chwilio Postiadau
   Shows:
     Shows: Sioeau
     This channel does not currently have any shows: Nid oes gan y sianel hon unrhyw sioeau ar hyn o bryd
   Show refresh errors: "Dangos gwallau adnewyddu"
   Track removed videos: Tracio fideos wedi'u tynnu
   Tab Load Error: Nid oedd modd llwytho’r tab hwn.
+  Saved Copy: Nid oedd modd llwytho'r sianel hon. Yn dangos y copi a gadwyd ar {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Y Nifer Mwyaf o Fideos
+      Fewest Videos: Y Nifer Lleiaf o Fideos
 Video:
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
@@ -2925,6 +2940,8 @@ Tooltips:
     Twitch Notify When Live: Yn eich hysbysu pan fydd un o'r sianeli Twitch rydych yn eu dilyn yn dechrau ffrydio. Mae OpenTubeX yn gwirio bob ychydig funudau tra bo ar agor, a hefyd tra bo ar gau os yw'n adnewyddu tanysgrifiadau bryd hynny.
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.
+    Index Subscribed Channels: Mae'n cadw fideos, Byrion, ffrydiau byw, rhestrau chwarae a phostiadau pob sianel rydych wedi tanysgrifio iddi, fel y bydd eu tudalennau'n agor all-lein ac y gall y palet gorchmynion chwilio eu fideos. Mae OpenTubeX yn mynd drwy un sianel ar y tro gyda seibiannau rhwng ceisiadau, yna'n gwirio pob sianel am eitemau newydd unwaith y dydd. Mae tudalennau sianeli ac adnewyddiadau tanysgrifiadau'n cadw'r hyn maen nhw'n ei lwytho beth bynnag.
+    Notify About Inactive Channels: Mae'n eich hysbysu pan nad yw sianeli tanysgrifiedig a ffrydiau rydych chi'n eu dilyn yn cyhoeddi dim am gyhyd â hyn. I weld pryd cyhoeddodd pob un ddiwethaf, trefnwch y dudalen Sianeli yn ôl yr uwchlwythiad diwethaf neu hidlwch hi yn ôl gweithgarwch, neu agorwch y rheolwr ffrydiau RSS. Dim ond am uwchlwythiadau mewn ffrydiau y mae wedi'u hadnewyddu ac ar dudalennau sianeli rydych chi wedi'u hagor neu a gafodd eu cadw yn y cefndir y mae OpenTubeX yn gwybod.
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
@@ -3162,6 +3179,16 @@ Downloads:
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
+  Activity: Gweithgarwch
+  Any Activity: Unrhyw weithgarwch
+  Inactive For: Dim uwchlwythiadau ers {period}
+  No Inactive Channels: Dim sianeli heb uwchlwythiadau ers {period}
+  Last Upload: Uwchlwythiad diwethaf {time}
+  Inactive Channels: Sianeli anweithredol
+  Inactive Notification: Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw 1 sianel rydych wedi tanysgrifio iddi wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period}
+  Sort By:
+    Last Upload Newest: Uwchlwythiad Diwethaf (Mwyaf Newydd)
+    Last Upload Oldest: Uwchlwythiad Diwethaf (Hynaf)
 Search Bar:
   Use Suggestion: Defnyddio’r awgrym
   Video Link: "Fideo: {title}"

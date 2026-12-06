@@ -24,7 +24,9 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'twitch-signed-out',
   'twitch-follows',
   'tool-update-failed',
-  'tool-outdated'
+  'tool-outdated',
+  'channels-inactive',
+  'feeds-inactive'
 ])
 
 /**
@@ -41,7 +43,9 @@ export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'twitch-signed-out',
   'twitch-follows',
   'tool-update-failed',
-  'tool-outdated'
+  'tool-outdated',
+  'channels-inactive',
+  'feeds-inactive'
 ])
 
 /** News about this device alone, which other devices cannot dismiss. */

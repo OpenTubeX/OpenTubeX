@@ -9,15 +9,15 @@ import { isExternalMediaHistoryId } from './externalMediaHistory.js'
  * Yields actions one at a time so searching never builds the full registry.
  */
 export function * iterateLocalVideoCommands(context) {
-  const { history, playlists, downloads, queue, group, sources, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
+  const { history, playlists, downloads, queue, subscriptionVideos = [], group, subscriptionGroup, sources, playLibraryVideo, playDownloadedVideo, playQueuedVideo, removeQueuedVideo } = context
   let index = 0
-  function entry(video, source, icon, run, identifier = video?.videoId) {
+  function entry(video, source, icon, run, identifier = video?.videoId, entryGroup = group) {
     if (!identifier) return null
     const author = video.author || video.channelName || ''
     return {
       id: `videos.local.${index++}`,
       label: video.title || identifier,
-      group,
+      group: entryGroup,
       detail: [source, author].filter(Boolean).join(' · '),
       aliases: [source, author, identifier],
       icon,
@@ -64,6 +64,12 @@ export function * iterateLocalVideoCommands(context) {
       removeQueuedVideo(video.queueItemId)
       return playQueuedVideo(video.route ?? videoRoute(video))
     })
+    if (command) yield command
+  }
+  // The saved videos of the subscribed channels, see src/channelIndex.js
+  for (const video of subscriptionVideos) {
+    const command = entry(video, video.unlisted ? sources.unlisted : '', ['fas', 'subscriptions'],
+      () => playLibraryVideo(video, videoRoute(video)), video.videoId, subscriptionGroup)
     if (command) yield command
   }
 }

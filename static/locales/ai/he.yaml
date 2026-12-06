@@ -302,6 +302,8 @@ Subscriptions:
       No Results: לא נמצאו פודקאסטים.
       Results: פודקאסטים שנמצאו
       Follow Podcast: מעקב אחר {podcast}
+    Latest Item: הפריט האחרון {time}
+    Inactive Notification: בפיד אחד שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period}
   Platforms:
     Tab: פלטפורמות
     Platform: פלטפורמה
@@ -1459,6 +1461,11 @@ Settings:
     Settings And Sessions Description: שומר העדפות יישום, כרטיסיות שניתנות לשחזור ותזכורות לשידורים חיים. פתחו את תיקיית הפרופיל כדי לבדוק או לגבות קבצים אלה. דף זה אינו מוחק אותם.
     Cleanup Complete: ניקוי האחסון הושלם
     Cleanup Failed: ניקוי האחסון נכשל
+    Channel Index: ערוצים שמורים
+    Channel Index Description: פרטים, סרטונים, רשימות נגינה ורשומות של {channels}, שנשמרו מדפי ערוצים, מרשימות נגינה ומרענוני מינויים לשימוש במצב לא מקוון ולחיפושים.
+    Clear Channel Index: ניקוי הערוצים השמורים
+    Clear Channel Index Confirmation: לנקות את הערוצים השמורים?
+    Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
   Subscription Settings:
     Open Profile Manager: פתיחת מנהל הפרופילים
     Refresh These Feeds Together: "רענון הפידים האלה יחד"
@@ -1490,6 +1497,8 @@ Settings:
     Keep Removed Videos For: משך שמירת סרטונים שהוסרו
     Show Removed Videos: הצגת סרטונים שהוסרו
     Check Older Videos: בדיקת סרטונים ישנים יותר
+    Index Subscribed Channels: שמירת ערוצים שנרשמת אליהם ברקע
+    Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
@@ -2145,12 +2154,18 @@ Channel:
     Correct: "נכון"
     Incorrect: "לא נכון"
     Post Load Error: לא ניתן היה לטעון את הפוסט.
+    Search Posts: חיפוש ברשומות
   Shows:
     Shows: תוכניות
     This channel does not currently have any shows: ערוץ זה אינו כולל כרגע תוכניות
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
   Tab Load Error: לא ניתן היה לטעון את הכרטיסייה הזו.
+  Saved Copy: לא ניתן לטעון את הערוץ הזה. מוצג העותק שנשמר ב־{date}.
+  Playlists:
+    Sort Types:
+      Most Videos: הכי הרבה סרטונים
+      Fewest Videos: הכי מעט סרטונים
 Video:
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
@@ -2946,6 +2961,8 @@ Tooltips:
     Twitch Notify When Live: מודיע כשאחד מערוצי ה־Twitch שבמעקב מתחיל לשדר. OpenTubeX בודק כל כמה דקות כל עוד הוא פתוח, וגם כשהוא סגור אם הוא מרענן אז את המינויים.
     Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, ובודק את הישנים יותר מדי פעם. אפשר לכבות זאת לערוץ בהגדרות המינוי שלו. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
     Check Older Videos: באיזו תדירות OpenTubeX בודק חלק מהסרטונים שכבר אינם נמנים עם ההעלאות האחרונות של ערוצים במעקב, ואת סך הצפיות של חלק מהערוצים. כשמספר הצפיות של ערוץ יורד, הסרטונים שלו נבדקים מוקדם יותר, אבל רק הבדיקה של כל סרטון קובעת אם הוא הוסר.
+    Index Subscribed Channels: שומר את הסרטונים, הסרטונים הקצרים (Shorts), השידורים החיים, רשימות הנגינה והרשומות של כל ערוץ שנרשמת אליו, כדי שהדפים שלהם ייפתחו במצב לא מקוון ולוח הפקודות יוכל לחפש בסרטונים שלהם. OpenTubeX עובר על ערוץ אחד בכל פעם עם הפסקות בין הבקשות, ולאחר מכן בודק פעם ביום אם יש בכל ערוץ פריטים חדשים. דפי ערוצים ורענוני מינויים שומרים בכל מקרה את מה שהם טוענים.
+    Notify About Inactive Channels: שולח התראה כאשר ערוצים שנרשמת אליהם ופידים שבמעקב לא מפרסמים דבר במשך זמן כזה. כדי לראות מתי כל אחד מהם פרסם לאחרונה, מיין את דף הערוצים לפי העלאה אחרונה או סנן אותו לפי פעילות, או פתח את מנהל פידי ה־RSS. OpenTubeX יודע רק על העלאות בפידים שהוא רענן ובדפי ערוצים שפתחת או שנשמרו ברקע.
   Theme Settings:
     TV Layout: מציגה שורות גדולות של סרטונים שבהן נעים עם השלט, פותחת עמודים מסרגל בצד ומפעילה סרטונים על כל המסך. ב־Android TV וב־Google TV האפשרות פעילה מההתחלה.
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
@@ -3185,6 +3202,16 @@ Downloads:
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
 Channels:
   Load More Channels: "טעינת ערוצים נוספים"
+  Activity: פעילות
+  Any Activity: כל פעילות
+  Inactive For: ללא העלאות במשך {period}
+  No Inactive Channels: אין ערוצים ללא העלאות במשך {period}
+  Last Upload: העלאה אחרונה {time}
+  Inactive Channels: ערוצים לא פעילים
+  Inactive Notification: ערוץ אחד שנרשמת אליו לא העלה דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period}
+  Sort By:
+    Last Upload Newest: העלאה אחרונה (החדשה ביותר)
+    Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
 Search Bar:
   Use Suggestion: שימוש בהצעה
   Open Search Container: פתיחת שדה החיפוש

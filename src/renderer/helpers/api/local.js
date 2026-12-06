@@ -288,6 +288,18 @@ export function parseLocalPlaylistPage(items, offset) {
   })
 }
 
+// Keeps members-only videos, which the channel index counts, see src/channelIndex.js
+const { parseLocalPlaylistVideo: parseIndexedPlaylistVideo, parseLocalChannelVideos: parseIndexedChannelVideos } = createLocalFeedParsers(() => false, preferOriginalChannelNames)
+export { parseIndexedChannelVideos }
+
+/**
+ * A playlist page's videos for the channel index, including members-only ones.
+ * @param {import('youtubei.js').YT.Playlist['items']} items
+ */
+export function parseIndexedPlaylistPage(items) {
+  return items.flatMap(item => parseIndexedPlaylistVideo(item) ?? [])
+}
+
 /**
  * Playlists without an author link name their channel in the subtitle.
  * @param {import('youtubei.js').YT.Playlist['info']} info

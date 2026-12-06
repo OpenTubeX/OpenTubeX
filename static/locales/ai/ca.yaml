@@ -348,6 +348,8 @@ Subscriptions:
       No Results: No s'ha trobat cap pòdcast.
       Results: Pòdcasts trobats
       Follow Podcast: Segueix {podcast}
+    Latest Item: Últim element {time}
+    Inactive Notification: 1 canal seguit no té elements nous des de fa {period} | {count} de canals seguits no tenen elements nous des de fa {period} | {count} canals seguits no tenen elements nous des de fa {period}
   Platforms:
     Tab: Plataformes
     Platform: Plataforma
@@ -376,6 +378,16 @@ Channels:
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.
   Empty: La llista de canals està buida.
   Unsubscribe Prompt: Segur que us voleu donar de baixa de "{channelName}"?
+  Activity: Activitat
+  Any Activity: Qualsevol activitat
+  Inactive For: Sense pujades des de fa {period}
+  No Inactive Channels: Cap canal sense pujades des de fa {period}
+  Last Upload: Última pujada {time}
+  Inactive Channels: Canals inactius
+  Inactive Notification: 1 canal subscrit no ha pujat res des de fa {period} | {count} de canals subscrits no han pujat res des de fa {period} | {count} canals subscrits no han pujat res des de fa {period}
+  Sort By:
+    Last Upload Newest: Última pujada (més recent)
+    Last Upload Oldest: Última pujada (més antiga)
 Trending:
   Music: Música
   Sports: Esports
@@ -1711,6 +1723,11 @@ Settings:
     Settings And Sessions Description: Desa les preferències de l'aplicació, les pestanyes restaurables i els recordatoris d'emissions en directe. Obriu el directori del perfil per inspeccionar aquests fitxers o fer-ne una còpia de seguretat; aquesta pàgina no els suprimeix.
     Cleanup Complete: Ha acabat la neteja de l'emmagatzematge
     Cleanup Failed: Ha fallat la neteja de l'emmagatzematge
+    Channel Index: Canals desats
+    Channel Index Description: Detalls, vídeos, llistes de reproducció i publicacions de {channels}, desats des de les pàgines dels canals, les llistes de reproducció i les actualitzacions de subscripcions per a l'ús sense connexió i les cerques.
+    Clear Channel Index: Esborra els canals desats
+    Clear Channel Index Confirmation: Voleu esborrar els canals desats?
+    Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
   Subscription Settings:
     Open Profile Manager: Obre el gestor de perfils
     Refresh These Feeds Together: "Actualitza aquests canals alhora"
@@ -1745,6 +1762,8 @@ Settings:
     Keep Removed Videos For: Conserva els vídeos retirats durant
     Show Removed Videos: Mostra els vídeos retirats
     Check Older Videos: Comprova els vídeos més antics
+    Index Subscribed Channels: Desa els canals subscrits en segon pla
+    Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
@@ -2514,6 +2533,7 @@ Channel:
     Correct: "Correcte"
     Incorrect: "Incorrecte"
     Post Load Error: No s’ha pogut carregar la publicació.
+    Search Posts: Cerca publicacions
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Aquest canal té vídeos, però no se n'ha pogut mostrar cap. Prova de carregar-ne més"
   Shows:
@@ -2522,6 +2542,11 @@ Channel:
   Show refresh errors: "Mostra els errors d'actualització"
   Track removed videos: Segueix els vídeos retirats
   Tab Load Error: No s’ha pogut carregar aquesta pestanya.
+  Saved Copy: No s'ha pogut carregar aquest canal. Es mostra la còpia desada el {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Més vídeos
+      Fewest Videos: Menys vídeos
 Video:
   RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
   RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'
@@ -3452,6 +3477,8 @@ Tooltips:
     Twitch Notify When Live: Et notifica quan un dels canals de Twitch que segueixes comença a emetre. OpenTubeX ho comprova cada pocs minuts mentre és obert, i també mentre és tancat si llavors actualitza les subscripcions.
     Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
     Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.
+    Index Subscribed Channels: Desa els vídeos, els vídeos curts, les emissions en directe, les llistes de reproducció i les publicacions de tots els canals subscrits, perquè les seves pàgines s'obrin sense connexió i la paleta d'ordres pugui cercar-ne els vídeos. L'OpenTubeX recorre els canals d'un en un amb pauses entre les sol·licituds i després comprova cada canal un cop al dia per si hi ha elements nous. Les pàgines dels canals i les actualitzacions de subscripcions desen igualment el que carreguen.
+    Notify About Inactive Channels: T'avisa quan els canals subscrits i els canals RSS seguits no publiquen res durant tant de temps. Per veure quan va publicar cadascun per última vegada, ordena la pàgina Canals per última pujada o filtra-la per activitat, o obre el gestor de canals RSS. L'OpenTubeX només coneix les pujades dels canals RSS que ha actualitzat i de les pàgines de canals que heu obert o que s'han desat en segon pla.
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.

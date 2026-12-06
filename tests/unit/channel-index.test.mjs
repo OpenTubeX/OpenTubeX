@@ -1,0 +1,241 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import vm from 'node:vm'
+import * as channelIndex from '../../src/channelIndex.js'
+import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
+import { SqliteDatastore } from '../../src/datastores/sqlite.js'
+import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+
+const { assignChannelIndexRanks, channelIndexSearchTerms, matchesChannelIndexSearch } = channelIndex
+
+// The handlers module imports the platform datastore through a bundler alias.
+// Run the actual class on an in-memory SQLite datastore.
+const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
+const start = source.indexOf('class ChannelIndex {')
+const classSource = source.slice(start, source.indexOf('\nclass ', start + 1))
+
+function createIndex(t) {
+  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS['channel-index'] })
+  t.after(() => store.driver.close())
+  return vm.runInNewContext(`${classSource}\nChannelIndex`, { db: { channelIndex: store }, Promise, ...channelIndex })
+}
+
+const video = (videoId, published = null, extra = {}) => ({ type: 'video', videoId, title: `Title ${videoId}`, authorId: 'UCchannel', ...(published === null ? {} : { published }), ...extra })
+
+async function tabOrder(Index, tab = 'videos') {
+  const { items } = await Index.getChannel('UCchannel')
+  return items.filter(doc => doc.tab === tab).sort(channelIndex.compareChannelIndexItems).map(doc => doc.itemId)
+}
+
+test('ranks keep a tab in order across feed refreshes, later pages and lists from the oldest end', () => {
+  const top = assignChannelIndexRanks(['c', 'b', 'a'], new Map(), 'top')
+  assert.deepEqual(top, [3, 2, 1])
+  const stored = new Map([['c', 3], ['b', 2], ['a', 1]])
+  // A refresh with new uploads above the known ones
+  assert.deepEqual(assignChannelIndexRanks(['e', 'd', 'c', 'b'], stored, 'top').slice(0, 2), [5, 4])
+  // A later page continues below the last saved item, before older stored ones
+  const page = assignChannelIndexRanks(['b', 'x', 'y'], new Map([['b', 2], ['a', 1]]), 'top')
+  assert.ok(page[1] < 2 && page[1] > 1 && page[2] < page[1] && page[2] > 1)
+  // A list from the oldest end goes below everything stored
+  assert.deepEqual(assignChannelIndexRanks(['n', 'o'], stored, 'bottom'), [0, -1])
+  // A list in another order, such as by popularity, ranks nothing new
+  assert.deepEqual(assignChannelIndexRanks(['p', 'c'], stored, null), [null, 3])
+})
+
+test('pages placed again and again above the same saved item keep their order', async t => {
+  const Index = createIndex(t)
+  const ids = Array.from({ length: 31 * 30 }, (_, index) => `v${String(1000 - index).padStart(4, '0')}`)
+  // The oldest page, then the newest pages one after another down to it
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('oldest')], anchor: 'bottom', complete: false })
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: ids.slice(0, 30).map(id => video(id)), anchor: 'top', complete: false })
+  for (let end = 60; end <= ids.length; end += 30) {
+    await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: ids.slice(end - 31, end).map(id => video(id)), anchor: 'top', complete: false })
+  }
+  assert.deepEqual(await tabOrder(Index), [...ids, 'oldest'])
+})
+
+test('search results of several tabs have one order, whatever order they come in', () => {
+  const undated = { tab: 'videos', rank: 2, published: null, itemId: 'undated' }
+  const ranked = { tab: 'videos', rank: 1, published: 30, itemId: 'ranked' }
+  const live = { tab: 'live', rank: 5, published: 20, itemId: 'live' }
+  for (const input of [[undated, ranked, live], [live, undated, ranked], [ranked, live, undated]]) {
+    assert.deepEqual(input.toSorted(channelIndex.compareChannelIndexSearchResults).map(doc => doc.itemId), ['ranked', 'live', 'undated'])
+  }
+})
+
+test('a tab\'s items have one order, including those that popularity-sorted lists leave unplaced', () => {
+  const undated = { tab: 'videos', rank: 2, published: null, itemId: 'undated' }
+  const ranked = { tab: 'videos', rank: 1, published: 30, itemId: 'ranked' }
+  const unplaced = { tab: 'videos', rank: null, published: 20, itemId: 'unplaced' }
+  for (const input of [[undated, ranked, unplaced], [unplaced, undated, ranked], [ranked, unplaced, undated]]) {
+    assert.deepEqual(input.toSorted(channelIndex.compareChannelIndexItems).map(doc => doc.itemId), ['undated', 'ranked', 'unplaced'])
+  }
+})
+
+test('open channel lists hear of a changed last upload even when a later part of its save fails', async () => {
+  const helperSource = (await readFile(new URL('../../src/renderer/helpers/channelIndex.js', import.meta.url), 'utf8'))
+    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
+    .replaceAll('export function', 'function')
+    .replaceAll('export async function', 'async function')
+  const announced = []
+  const { saveIndexedTab } = vm.runInNewContext(`${helperSource}\n({ saveIndexedTab })`, {
+    ...channelIndex,
+    console: { error() {} },
+    DBChannelIndexHandlers: {
+      async saveTab({ part }) {
+        if (part > 0) throw new Error('Disk full')
+        return true
+      },
+    },
+    BroadcastChannel: class {
+      postMessage(message) { announced.push(message) }
+      close() {}
+    },
+  })
+  const ids = Array.from({ length: 20_001 }, (_, index) => `v${index}`)
+  assert.equal(await saveIndexedTab('UCchannel', 'videos', ids.map(id => video(id)), { order: 'newest', complete: true }), false)
+  assert.deepEqual(announced, ['UCchannel'])
+})
+
+test('searches need every word and quoted phrase', () => {
+  const normalize = text => text.toLowerCase()
+  const terms = channelIndexSearchTerms('Film "director\'s cut"', normalize)
+  assert.deepEqual(terms, ['film', 'director\'s cut'])
+  assert.equal(matchesChannelIndexSearch(terms, normalize('The Film: Director\'s Cut review')), true)
+  assert.equal(matchesChannelIndexSearch(terms, normalize('Film cut by the director')), false)
+})
+
+test('saved tabs merge refreshes and pages, and a complete list removes deleted items but not hidden members-only ones', async t => {
+  const Index = createIndex(t)
+  const now = Date.now()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v3', now - 3000), video('v2', now - 2000)], anchor: 'top', complete: false })
+  // A channel page's later page, saved after the last item it saved before
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v2'), video('v1'), video('members', null, { isMembersOnly: true })], anchor: 'top', complete: false })
+  // A refresh with a new upload
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v4', now - 1000), video('v3')], anchor: 'top', complete: false })
+  assert.deepEqual(await tabOrder(Index), ['v4', 'v3', 'v2', 'v1', 'members'])
+
+  // The whole tab, without a deleted video and the members-only one the page hides
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v4'), video('v3'), video('v1')], anchor: 'top', complete: true })
+  assert.deepEqual(await tabOrder(Index), ['v4', 'v3', 'v1', 'members'])
+  const { channel } = await Index.getChannel('UCchannel')
+  assert.equal(typeof channel.complete.videos, 'number')
+  assert.equal(channel.latestUploads.videos, now - 1000)
+
+  // A refresh that shares no item with the saved ones leaves a gap, so the tab is no longer complete
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v9', now)], anchor: 'top', complete: false })
+  assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos, null)
+})
+
+test('a tab too large for one write is saved in parts, in order, and removes only what no part saved again', async t => {
+  const Index = createIndex(t)
+  const ids = Array.from({ length: 20_005 }, (_, index) => `v${String(20_005 - index).padStart(5, '0')}`)
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
+
+  for (const [tab, anchor] of [['videos', 'top'], ['shorts', 'bottom']]) {
+    const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `first-${tab}`)
+    // The later save also has a newer item
+    const overlapping = channelIndex.splitChannelIndexTabWrite(['newest', ...ids].map(id => video(id)), anchor, true, `second-${tab}`)
+    assert.equal(parts.length, 2)
+    // Two saves of the tab whose parts interleave keep each other's items,
+    // whichever finishes first
+    for (const part of [parts[0], overlapping[0], parts[1], overlapping[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
+    assert.deepEqual(await tabOrder(Index, tab), ['newest', ...ids])
+    assert.deepEqual(parts.map(part => part.complete), [false, true])
+    assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
+    const again = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `third-${tab}`)
+    const newer = channelIndex.splitChannelIndexTabWrite(['newer', 'newest', ...ids].map(id => video(id)), anchor, true, `fourth-${tab}`)
+    for (const part of [again[0], newer[0], newer[1], again[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
+    assert.deepEqual(await tabOrder(Index, tab), ['newer', 'newest', ...ids])
+
+    // Parts after ones that expired, as after sleep, can't tell what those saved and remove nothing
+    const late = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), anchor, true, `late-${tab}`)
+    await Index.saveTab({ channelId: 'UCchannel', tab, ...late[0] })
+    Index.batches.clear()
+    await Index.saveTab({ channelId: 'UCchannel', tab, ...late[1] })
+    assert.equal((await tabOrder(Index, tab)).length, ids.length + 2)
+  }
+})
+
+test('a save in three parts whose first part expired removes nothing', async t => {
+  const Index = createIndex(t)
+  const ids = Array.from({ length: 40_000 }, (_, index) => `v${String(40_000 - index).padStart(5, '0')}`)
+  const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), 'top', true, 'batch')
+  assert.equal(parts.length, 3)
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...parts[0] })
+  Index.batches.clear()
+  for (const part of parts.slice(1)) await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...part })
+  assert.deepEqual(await tabOrder(Index), ids)
+
+  // Clearing the storage during a save leaves the rest of it incomplete
+  const cleared = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), 'top', true, 'cleared')
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[0] })
+  await Index.deleteAll()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...cleared[1] })
+  assert.equal((await Index.getChannel('UCchannel')).channel?.complete?.videos ?? null, null)
+})
+
+test('the videos of a channel include those only its playlists list, and partial playlists keep complete ones', async t => {
+  const Index = createIndex(t)
+  await Index.saveChannel({ channelId: 'UCchannel', name: 'Channel', tabs: ['videos', 'playlists'] })
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: false })
+  const playlistVideos = [video('listed'), video('unlisted', null, { liveNow: true }), { ...video('other'), authorId: 'UCother' }]
+  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: playlistVideos, complete: true, listedCount: 3 })
+  // Until the videos tab is complete, a video only the playlist lists may just not be saved yet
+  assert.deepEqual(Array.from(await Index.findVideos(['UCchannel']), found => found.videoId), ['listed'])
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: true })
+  // The first page of a later visit updates its videos and keeps the rest
+  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [{ ...playlistVideos[0], title: 'Renamed' }], complete: false })
+
+  const [counts] = await Index.getPlaylistCounts(['PLplaylist'])
+  assert.deepEqual({ ...counts, savedAt: 0 }, { playlistId: 'PLplaylist', complete: true, savedAt: 0, listedCount: 3, total: 3, membersOnly: 0 })
+  const videos = await Index.findVideos(['UCchannel'])
+  assert.deepEqual(Array.from(videos, found => `${found.videoId}:${found.unlisted === true}`), ['listed:false', 'unlisted:true'])
+  // Opened externally, a live video must not be marked watched
+  assert.equal(videos[1].isLive, true)
+  assert.equal((await Index.getChannel('UCchannel')).playlists[0].videos[0].title, 'Renamed')
+
+  // Videos the playlist lists more than once stay
+  await Index.savePlaylist({ playlistId: 'PLrepeats', channelId: 'UCchannel', videos: ['a', 'b', 'a', 'c'].map(id => video(id)), complete: true })
+  await Index.savePlaylist({ playlistId: 'PLrepeats', channelId: 'UCchannel', videos: [video('a')], complete: false })
+  const [repeats] = await Index.getPlaylistCounts(['PLrepeats'])
+  assert.equal(repeats.total, 4)
+  assert.equal(repeats.complete, true)
+
+  // A first page with new videos keeps them and the saved rest, until the whole playlist loads again
+  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [video('added'), video('new'), video('listed')], complete: false })
+  const { playlists } = await Index.getChannel('UCchannel')
+  assert.deepEqual(Array.from(playlists.find(playlist => playlist.playlistId === 'PLplaylist').videos, saved => saved.videoId), ['added', 'new', 'listed', 'unlisted', 'other'])
+  assert.equal(playlists.find(playlist => playlist.playlistId === 'PLplaylist').complete, false)
+})
+
+test('a premiere or stream takes its release date once it is out', async t => {
+  const Index = createIndex(t)
+  const now = Date.now()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('old', now - 5000), video('premiere', now + 60_000, { isUpcoming: true })], anchor: 'top', complete: false })
+  const released = { channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false }
+  // Saves report a changed last upload, which lists of channels show
+  assert.equal(await Index.saveTab(released), true)
+  assert.equal(await Index.saveTab(released), false)
+  const { channel, items } = await Index.getChannel('UCchannel')
+  assert.equal(items.find(doc => doc.itemId === 'premiere').published, now - 1000)
+  // Other dates stay as first saved, since relative ones move with each save
+  assert.equal(items.find(doc => doc.itemId === 'old').published, now - 5000)
+  assert.equal(channel.latestUploads.videos, now - 1000)
+})
+
+test('a playlist shows its real video count and hides when all its videos are hidden members-only ones', () => {
+  const counts = { complete: true, total: 4, membersOnly: 1 }
+  assert.deepEqual(channelIndex.channelIndexPlaylistSummary(counts, true), { videoCount: 3, onlyMembersOnly: false })
+  assert.deepEqual(channelIndex.channelIndexPlaylistSummary({ complete: true, total: 2, membersOnly: 2 }, true), { videoCount: 0, onlyMembersOnly: true })
+  assert.equal(channelIndex.channelIndexPlaylistSummary({ ...counts, complete: false }, true), null)
+})
+
+test('writes from windows are checked before the main process stores them', () => {
+  assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [{}], anchor: 'top', complete: false }), true)
+  assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: '../x', tab: 'videos', items: [], anchor: 'top', complete: false }), false)
+  assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'home', items: [], anchor: 'top', complete: false }), false)
+  assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [], anchor: 'top', complete: true, batch: '../x' }), false)
+  assert.equal(channelIndex.isChannelIndexPlaylistWrite({ playlistId: 'PL1', channelId: null, videos: [null], complete: true }), false)
+})

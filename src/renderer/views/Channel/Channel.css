@@ -86,11 +86,26 @@
   white-space: normal;
 }
 
-.channelSearchFilters {
+.channelSearchControls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 12px 16px;
   margin-block-end: 16px;
+}
+
+.channelSearchFilters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Only the half-height of the floating label rises above the chips' row */
+.channelSearchControls > .channelSearchSort {
+  flex: 0 1 200px;
+  min-inline-size: 0;
+  margin-block: 0;
 }
 
 /* Material 3 filter chips */
@@ -176,4 +191,25 @@
   .elementList :deep(.autoGrid.grid) {
     justify-content: center;
   }
+}
+
+/* Takes the free space before the sort, which moves below before it gets too
+   narrow. Without its bottom spacing and with the select's label space, its
+   field lines up with the select's. */
+.select-container > .channelListSearch {
+  --input-bottom-spacing: 0;
+
+  flex: 1000 1 280px;
+  min-inline-size: 0;
+  margin-block-start: var(--channel-sort-label-space);
+}
+
+/* Padding instead of a margin, which the card's own zero padding would let
+   escape on narrow screens */
+.channelContent:has(> .savedChannelNotice) {
+  padding-block-start: calc(16px * var(--ui-density));
+}
+
+.savedChannelNotice {
+  margin-block-end: 16px;
 }

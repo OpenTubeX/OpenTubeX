@@ -22,6 +22,8 @@ export const DEVICE_LOCAL_SETTING_KEYS = new Set([
   'hiddenPlayerMenuControls',
   'hideToTrayOnClose',
   'hideToTrayOnMinimize',
+  'inactiveChannelNotificationDays',
+  'indexSubscribedChannels',
   'keepStatusBarHiddenInFullscreen',
   'useTrayIcon',
   // TVs start without it, since it slows down their graphics.

@@ -90,6 +90,8 @@ export const liveReminders = createDatastore('live-reminders')
 export const videoMetadataCache = createDatastore('video-metadata-cache')
 // The items of followed RSS feeds and channels on other platforms
 export const feedCache = createDatastore('feed-cache')
+// Channel details and items saved from channel pages, see src/channelIndex.js
+export const channelIndex = createNewDatastore('channel-index', 'channel-index')
 
 const profileStores = new Map()
 

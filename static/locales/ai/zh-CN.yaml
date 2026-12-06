@@ -300,6 +300,8 @@ Subscriptions:
       No Results: 未找到播客。
       Results: 找到的播客
       Follow Podcast: 关注 {podcast}
+    Latest Item: 最新内容 {time}
+    Inactive Notification: '{count} 个已关注的订阅源已有 {period}没有新内容'
   Platforms:
     Tab: 平台
     Platform: 平台
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: 存储应用偏好设置、可恢复的标签页和直播提醒。打开配置文件文件夹可检查或备份这些文件，此页面不会删除它们。
     Cleanup Complete: 存储空间清理完成
     Cleanup Failed: 存储空间清理失败
+    Channel Index: 已保存的频道
+    Channel Index Description: '{channels}的详细信息、视频、播放列表和帖子，从频道页面、播放列表和订阅刷新中保存，用于离线使用和搜索。'
+    Clear Channel Index: 清除已保存的频道
+    Clear Channel Index Confirmation: 要清除已保存的频道吗？
+    Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
   Subscription Settings:
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: 已移除视频保留时长
     Show Removed Videos: 显示已移除的视频
     Check Older Videos: 检查较早的视频
+    Index Subscribed Channels: 在后台保存已订阅的频道
+    Notify About Inactive Channels: 通知无上传的频道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
     Hide Full Screen Video Title: 在全窗口或全屏时隐藏视频标题
@@ -2103,9 +2112,15 @@ Channel:
     Correct: "正确"
     Incorrect: "错误"
     Post Load Error: 无法加载该帖子。
+    Search Posts: 搜索帖子
   Show refresh errors: "显示刷新错误"
   Track removed videos: 跟踪已移除的视频
   Tab Load Error: 无法加载此标签页。
+  Saved Copy: 无法加载此频道。正在显示 {date} 保存的副本。
+  Playlists:
+    Sort Types:
+      Most Videos: 视频最多
+      Fewest Videos: 视频最少
 Video:
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'
@@ -2887,6 +2902,8 @@ Tooltips:
     Twitch Notify When Live: 你关注的某个 Twitch 频道开播时通知你。OpenTubeX 打开时每隔几分钟检查一次；关闭时如果仍会刷新订阅，也会检查。
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
+    Index Subscribed Channels: 保存每个已订阅频道的视频、Shorts、直播、播放列表和帖子，以便可以离线打开它们的页面，并且命令面板可以搜索它们的视频。OpenTubeX 每次处理一个频道，请求之间会暂停，之后每天检查一次每个频道是否有新内容。无论如何，频道页面和订阅刷新都会保存它们加载的内容。
+    Notify About Inactive Channels: 当已订阅的频道和已关注的订阅源这么长时间没有发布任何内容时发出通知。要查看每个频道或订阅源最后一次发布的时间，请将频道页面按最近上传排序，或按活动筛选，也可以打开 RSS 订阅源管理器。OpenTubeX 只知道它刷新过的订阅源中的上传，以及你打开过或在后台保存的频道页面上的上传。
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
@@ -3122,6 +3139,16 @@ Downloads:
   Remove File Failed: 无法删除已下载的文件。
 Channels:
   Load More Channels: "加载更多频道"
+  Activity: 活动
+  Any Activity: 任何活动
+  Inactive For: '{period}内无上传'
+  No Inactive Channels: 没有 {period}内无上传的频道
+  Last Upload: 最近上传 {time}
+  Inactive Channels: 不活跃的频道
+  Inactive Notification: '{count} 个已订阅的频道已有 {period}没有上传任何内容'
+  Sort By:
+    Last Upload Newest: 最近上传（最新）
+    Last Upload Oldest: 最近上传（最早）
 Theme Discovery:
   Discover Themes: "发现主题"
   Refresh: "刷新"

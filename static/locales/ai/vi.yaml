@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Không tìm thấy podcast nào.
       Results: Podcast đã tìm thấy
       Follow Podcast: Theo dõi {podcast}
+    Latest Item: Mục mới nhất {time}
+    Inactive Notification: '{count} nguồn cấp đang theo dõi không có mục mới trong {period}'
   Platforms:
     Tab: Nền tảng
     Platform: Nền tảng
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: Lưu tùy chọn ứng dụng, các thẻ có thể khôi phục và lời nhắc luồng trực tiếp. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu các tệp này; trang này không xóa chúng.
     Cleanup Complete: Đã dọn dẹp bộ nhớ
     Cleanup Failed: Không thể dọn dẹp bộ nhớ
+    Channel Index: Kênh đã lưu
+    Channel Index Description: Thông tin, video, danh sách phát và bài đăng của {channels}, được lưu từ trang kênh, danh sách phát và các lần làm mới kênh đăng ký để dùng ngoại tuyến và tìm kiếm.
+    Clear Channel Index: Xóa kênh đã lưu
+    Clear Channel Index Confirmation: Xóa các kênh đã lưu?
+    Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
   Subscription Settings:
     Open Profile Manager: Mở trình quản lý hồ sơ
     Refresh These Feeds Together: "Làm mới các bảng tin này cùng lúc"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: Giữ video đã bị gỡ trong
     Show Removed Videos: Hiện video đã bị gỡ
     Check Older Videos: Kiểm tra video cũ hơn
+    Index Subscribed Channels: Lưu kênh đã đăng ký trong nền
+    Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
@@ -2109,12 +2118,18 @@ Channel:
     Correct: "Đúng"
     Incorrect: "Sai"
     Post Load Error: Không thể tải bài đăng.
+    Search Posts: Tìm bài đăng
   Shows:
     Shows: Chương trình
     This channel does not currently have any shows: Kênh này hiện không có chương trình nào
   Show refresh errors: "Hiển thị lỗi làm mới"
   Track removed videos: Theo dõi video đã bị gỡ
   Tab Load Error: Không thể tải thẻ này.
+  Saved Copy: Không thể tải kênh này. Đang hiển thị bản sao đã lưu vào {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Nhiều video nhất
+      Fewest Videos: Ít video nhất
 Video:
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
@@ -2904,6 +2919,8 @@ Tooltips:
     Twitch Notify When Live: Thông báo cho bạn khi một trong các kênh Twitch bạn theo dõi bắt đầu phát. OpenTubeX kiểm tra vài phút một lần khi đang mở, và cả khi đã đóng nếu lúc đó ứng dụng làm mới mục đăng ký.
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
+    Index Subscribed Channels: Lưu video, video ngắn, luồng trực tiếp, danh sách phát và bài đăng của mọi kênh đã đăng ký để trang của chúng mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của chúng. OpenTubeX xử lý lần lượt từng kênh với các khoảng nghỉ giữa các yêu cầu, sau đó kiểm tra mục mới của mỗi kênh mỗi ngày một lần. Trang kênh và các lần làm mới kênh đăng ký vẫn luôn lưu những gì chúng tải.
+    Notify About Inactive Channels: Gửi thông báo khi các kênh đã đăng ký và nguồn cấp đang theo dõi không đăng gì trong khoảng thời gian này. Để xem lần đăng gần nhất của từng mục, hãy sắp xếp trang Kênh theo lần tải lên gần nhất hoặc lọc theo hoạt động, hoặc mở trình quản lý nguồn cấp RSS. OpenTubeX chỉ biết về nội dung tải lên trong các nguồn cấp mà nó đã làm mới và trên các trang kênh mà bạn đã mở hoặc đã được lưu trong nền.
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
@@ -3141,6 +3158,16 @@ Downloads:
   Remove File Failed: Không thể xóa tệp đã tải xuống.
 Channels:
   Load More Channels: "Tải thêm kênh"
+  Activity: Hoạt động
+  Any Activity: Mọi hoạt động
+  Inactive For: Không có video tải lên trong {period}
+  No Inactive Channels: Không có kênh nào không tải lên trong {period}
+  Last Upload: Lần tải lên gần nhất {time}
+  Inactive Channels: Kênh không hoạt động
+  Inactive Notification: '{count} kênh đã đăng ký không tải lên gì trong {period}'
+  Sort By:
+    Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
+    Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
 Search Bar:
   Use Suggestion: Dùng gợi ý
   Video Link: "Video: {title}"

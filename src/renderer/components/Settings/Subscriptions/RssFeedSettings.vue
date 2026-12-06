@@ -157,6 +157,12 @@
               <div class="feedText">
                 <bdi class="feedTitle">{{ feed.title || feed.url }}</bdi>
                 <span class="feedUrl">{{ feed.url }}</span>
+                <span
+                  v-if="lastItems.has(feed.url)"
+                  class="feedLastItem"
+                >
+                  {{ t('Subscriptions.RSS Feeds.Latest Item', { time: getRelativeTimeFromDate(lastItems.get(feed.url), true) }) }}
+                </span>
               </div>
               <FtIconButton
                 v-if="errorFeedUrls.has(feed.url)"
@@ -228,7 +234,8 @@ import {
   rssFeedErrors,
   updateMissingRssFeedAvatars
 } from '../../../helpers/rssFeeds'
-import { getTodayDateStrLocalTimezone, readFileWithPicker, showToast, writeFileWithPicker } from '../../../helpers/utils'
+import { getRelativeTimeFromDate, getTodayDateStrLocalTimezone, readFileWithPicker, showToast, writeFileWithPicker } from '../../../helpers/utils'
+import { getRssFeedLastItems } from '../../../helpers/lastUploads'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
 import { holdAndroidBackgroundWork } from '../../../helpers/androidBackgroundSync.js'
 
@@ -247,6 +254,8 @@ const autoRefreshInterval = computed(() => store.getters.getRssFeedsAutoRefreshI
 /** @type {import('vue').ComputedRef<import('../../../helpers/rssFeeds').RssFeed[]>} */
 const feeds = computed(() => store.getters.getFollowedRssFeeds)
 const errorFeedUrls = computed(() => new Set(rssFeedErrors.value))
+/** When each feed last published an item, to find the ones that stopped */
+const lastItems = computed(() => getRssFeedLastItems())
 
 const showManager = ref(false)
 const showRssHubPrompt = ref(false)

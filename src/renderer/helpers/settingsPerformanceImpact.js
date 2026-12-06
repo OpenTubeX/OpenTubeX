@@ -39,6 +39,8 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['enableVideoMetadataCache', { level: 'moderate', resources: ['Disk', 'Network'] }],
   // checks each video that disappears from a subscription feed, twice before it is reported
   ['trackRemovedVideos', { level: 'moderate', resources: ['Network'] }],
+  // walks every page of each subscribed channel once, then checks them for new items every day
+  ['indexSubscribedChannels', { level: 'moderate', resources: ['Network', 'Disk'] }],
   // keeps a process running after the last window closes, or schedules background work on mobile, to fetch the feeds
   ['enableClosedAppSubscriptionRefresh', { level: 'moderate', resources: ['Network', 'Memory'] }],
   // syncs on a timer and keeps a long-polling request open for changes from other devices

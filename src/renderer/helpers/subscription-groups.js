@@ -4,6 +4,9 @@ export const SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS = {
   NameAscending: 'name_ascending',
   NameDescending: 'name_descending',
   Custom: 'custom',
+  // By the last upload that OpenTubeX knows of, channels without one last
+  LastUploadNewest: 'last_upload_descending',
+  LastUploadOldest: 'last_upload_ascending',
 }
 
 /**
@@ -76,10 +79,21 @@ export function filterSubscriptionsForFeed(subscriptions, group, groups = []) {
  * @param {string} sortBy a SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS value
  * @param {string[]} customOrder channel IDs in the custom order
  * @param {Intl.Collator} collator
+ * @param {(channel: T) => number | null} [lastUpload] when each channel last uploaded, for those sorts
  * @returns {T[]}
  */
-export function sortSubscribedChannels(channels, sortBy, customOrder, collator) {
+export function sortSubscribedChannels(channels, sortBy, customOrder, collator, lastUpload = () => null) {
   const compareNames = (a, b) => collator.compare(a.name ?? '', b.name ?? '')
+
+  if (sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.LastUploadNewest || sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.LastUploadOldest) {
+    const direction = sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.LastUploadNewest ? -1 : 1
+    return channels.toSorted((a, b) => {
+      const first = lastUpload(a)
+      const second = lastUpload(b)
+      if (first === null || second === null) return (first === null) - (second === null) || compareNames(a, b)
+      return direction * (first - second) || compareNames(a, b)
+    })
+  }
 
   if (sortBy === SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.Custom) {
     const positions = new Map(customOrder.map((id, index) => [id, index]))

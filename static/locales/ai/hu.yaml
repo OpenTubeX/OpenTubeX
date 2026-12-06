@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Nem található podcast.
       Results: Talált podcastok
       Follow Podcast: "{podcast} követése"
+    Latest Item: Legújabb elem {time}
+    Inactive Notification: 1 követett hírcsatornában {period} óta nincs új elem | {count} követett hírcsatornában {period} óta nincs új elem
   Platforms:
     Tab: Platformok
     Platform: Platform
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: Az alkalmazás beállításait, a visszaállítható lapokat és az élő közvetítések emlékeztetőit tárolja. A fájlok ellenőrzéséhez vagy biztonsági mentéséhez nyissa meg a profilmappát; ez az oldal nem törli őket.
     Cleanup Complete: Tárhelytisztítás befejezve
     Cleanup Failed: A tárhelytisztítás sikertelen
+    Channel Index: Mentett csatornák
+    Channel Index Description: '{channels} adatai, videói, lejátszási listái és bejegyzései, amelyek a csatornaoldalakról, lejátszási listákból és a feliratkozások frissítéseiből lettek mentve offline használatra és keresésekhez.'
+    Clear Channel Index: Mentett csatornák törlése
+    Clear Channel Index Confirmation: Törli a mentett csatornákat?
+    Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
   Subscription Settings:
     Open Profile Manager: Profilkezelő megnyitása
     Refresh These Feeds Together: "Ezek a hírfolyamok együtt frissüljenek"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: Eltávolított videók megőrzési ideje
     Show Removed Videos: Eltávolított videók megjelenítése
     Check Older Videos: Régebbi videók ellenőrzése
+    Index Subscribed Channels: Feliratkozott csatornák mentése a háttérben
+    Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
     Hide Full Screen Video Title: Videó címének elrejtése teljes ablakos vagy teljes képernyős módban
@@ -2103,9 +2112,15 @@ Channel:
     Correct: "Helyes"
     Incorrect: "Helytelen"
     Post Load Error: A bejegyzést nem sikerült betölteni.
+    Search Posts: Keresés a bejegyzésekben
   Show refresh errors: "Frissítési hibák megjelenítése"
   Track removed videos: Eltávolított videók követése
   Tab Load Error: Ezt a lapot nem sikerült betölteni.
+  Saved Copy: Ezt a csatornát nem sikerült betölteni. A(z) {date} időpontban mentett másolat látható.
+  Playlists:
+    Sort Types:
+      Most Videos: Legtöbb videó
+      Fewest Videos: Legkevesebb videó
 Video:
   RegionRestricted: 'Ez a videó nem érhető el az országodban.'
   RegionRestrictedAvailableIn: 'Ez a videó nem érhető el az országodban. Csak a következő országokban érhető el: {countries}.'
@@ -2888,6 +2903,8 @@ Tooltips:
     Twitch Notify When Live: Értesít, amikor valamelyik követett Twitch-csatornád adást indít. Az OpenTubeX néhány percenként ellenőriz, amíg nyitva van, és akkor is, amikor be van zárva, ha ilyenkor frissíti a feliratkozásokat.
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
+    Index Subscribed Channels: Menti minden feliratkozott csatorna videóit, Shorts-videóit, élő közvetítéseit, lejátszási listáit és bejegyzéseit, hogy az oldalaik offline is megnyíljanak, és a parancspaletta kereshessen a videóikban. Az OpenTubeX egyszerre egy csatornát dolgoz fel, a kérések között szünetet tartva, majd naponta egyszer minden csatornát ellenőriz új elemekért. A csatornaoldalak és a feliratkozások frissítései mindenképp mentik, amit betöltenek.
+    Notify About Inactive Channels: Értesítést küld, ha a feliratkozott csatornák és a követett hírcsatornák ennyi ideig nem tesznek közzé semmit. Hogy lásd, mikor tett közzé utoljára valamit mindegyik, rendezd a Csatornák oldalt az utolsó feltöltés szerint, vagy szűrd aktivitás szerint, esetleg nyisd meg az RSS-hírcsatorna-kezelőt. Az OpenTubeX csak az általa frissített hírcsatornákban lévő feltöltésekről tud, valamint azokról a csatornaoldalakon, amelyeket megnyitottál, vagy amelyek a háttérben lettek mentve.
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
@@ -3123,6 +3140,16 @@ Downloads:
   Remove File Failed: A letöltött fájl nem távolítható el.
 Channels:
   Load More Channels: "További csatornák betöltése"
+  Activity: Aktivitás
+  Any Activity: Bármilyen aktivitás
+  Inactive For: '{period} feltöltés nélkül'
+  No Inactive Channels: Nincs olyan csatorna, amely {period} óta nem töltött fel semmit
+  Last Upload: Utolsó feltöltés {time}
+  Inactive Channels: Inaktív csatornák
+  Inactive Notification: 1 feliratkozott csatorna {period} óta nem töltött fel semmit | {count} feliratkozott csatorna {period} óta nem töltött fel semmit
+  Sort By:
+    Last Upload Newest: Utolsó feltöltés (legújabb)
+    Last Upload Oldest: Utolsó feltöltés (legrégebbi)
 Theme Discovery:
   Discover Themes: "Témák felfedezése"
   Refresh: "Frissítés"

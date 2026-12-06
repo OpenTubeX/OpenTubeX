@@ -232,6 +232,8 @@ Subscriptions:
       No Results: Taskuhäälingusaateid ei leitud.
       Results: Leitud taskuhäälingusaated
       Follow Podcast: Jälgi saadet {podcast}
+    Latest Item: Uusim kirje {time}
+    Inactive Notification: 1 jälgitavas voos pole {period} uusi kirjeid olnud | {count} jälgitavas voos pole {period} uusi kirjeid olnud
   Platforms:
     Tab: Platvormid
     Platform: Platvorm
@@ -1375,6 +1377,11 @@ Settings:
     Settings And Sessions Description: Salvestab rakenduse eelistused, taastatavad vahekaardid ja otseülekannete meeldetuletused. Nende failide vaatamiseks või varundamiseks avage profiilikaust. Sellel lehel neid ei kustutata.
     Cleanup Complete: Salvestusruumi puhastamine on lõpetatud
     Cleanup Failed: Salvestusruumi puhastamine nurjus
+    Channel Index: Salvestatud kanalid
+    Channel Index Description: Kanalite ({channels}) üksikasjad, videod, esitusloendid ja postitused, mis on salvestatud kanalilehtedelt, esitusloenditest ja tellimuste värskendustest võrguühenduseta kasutamiseks ja otsinguteks.
+    Clear Channel Index: Tühjenda salvestatud kanalid
+    Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
+    Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
   Subscription Settings:
     Open Profile Manager: Ava profiilihaldur
     Refresh These Feeds Together: "Värskenda neid vooge koos"
@@ -1406,6 +1413,8 @@ Settings:
     Keep Removed Videos For: Säilita eemaldatud videoid
     Show Removed Videos: Näita eemaldatud videoid
     Check Older Videos: Kontrolli vanemaid videoid
+    Index Subscribed Channels: Salvesta tellitud kanalid taustal
+    Notify About Inactive Channels: Teavita kanalitest, millel pole üleslaadimisi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -2034,9 +2043,15 @@ Channel:
     Correct: "Õige"
     Incorrect: "Vale"
     Post Load Error: Postitust ei õnnestunud laadida.
+    Search Posts: Otsi postitusi
   Show refresh errors: "Kuva värskendamise vead"
   Track removed videos: Jälgi eemaldatud videoid
   Tab Load Error: Seda vahekaarti ei õnnestunud laadida.
+  Saved Copy: Seda kanalit ei õnnestunud laadida. Kuvatakse koopiat, mis salvestati {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Kõige rohkem videoid
+      Fewest Videos: Kõige vähem videoid
 Video:
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'
@@ -2821,6 +2836,8 @@ Tooltips:
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
+    Index Subscribed Channels: Salvestab iga tellitud kanali videod, lühivideod, otseülekanded, esitusloendid ja postitused, et nende lehed avaneksid võrguühenduseta ja käsupalett saaks nende videotest otsida. OpenTubeX käib kanalid läbi ükshaaval, tehes päringute vahel pause, ja kontrollib seejärel kord päevas iga kanali uusi kirjeid. Kanalilehed ja tellimuste värskendused salvestavad laaditu igal juhul.
+    Notify About Inactive Channels: Teavitab sind, kui tellitud kanalid ja jälgitavad vood pole nii kaua midagi avaldanud. Et näha, millal igaüks neist viimati midagi avaldas, sorteeri Kanalite leht viimase üleslaadimise järgi või filtreeri seda tegevuse järgi või ava RSS-voogude haldur. OpenTubeX teab ainult üleslaadimistest voogudes, mida ta on värskendanud, ja kanalilehtedel, mille oled avanud või mis on taustal salvestatud.
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
@@ -3056,6 +3073,16 @@ Downloads:
   Remove File Failed: Allalaaditud faili eemaldamine nurjus.
 Channels:
   Load More Channels: "Laadi rohkem kanaleid"
+  Activity: Tegevus
+  Any Activity: Mis tahes tegevus
+  Inactive For: '{period} ilma üleslaadimisteta'
+  No Inactive Channels: Pole kanaleid, mis oleks {period} ilma üleslaadimisteta
+  Last Upload: Viimane üleslaadimine {time}
+  Inactive Channels: Mitteaktiivsed kanalid
+  Inactive Notification: 1 tellitud kanal pole {period} midagi üles laadinud | {count} tellitud kanalit pole {period} midagi üles laadinud
+  Sort By:
+    Last Upload Newest: Viimane üleslaadimine (uusimad)
+    Last Upload Oldest: Viimane üleslaadimine (vanimad)
 Theme Discovery:
   Discover Themes: "Avasta teemasid"
   Refresh: "Värskenda"

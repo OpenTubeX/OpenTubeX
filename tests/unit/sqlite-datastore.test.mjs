@@ -755,12 +755,13 @@ test('replaceManyAsync writes every document in one transaction', async (t) => {
     }
   }
   await store.insertAsync({ _id: 'kept', videos: ['old'], shorts: ['short'] })
+  await store.insertAsync({ _id: 'removed', videos: ['gone'] })
   transactions.length = 0
   await store.replaceManyAsync([
     { _id: 'kept', videos: ['new'], shorts: ['short'] },
     { _id: 'added', videos: ['first'] },
-  ])
-  assert.deepEqual(transactions, [2])
+  ], ['removed'])
+  assert.equal(transactions.length, 1)
   assert.deepEqual(await store.findAsync({}).sort({ _id: 1 }), [
     { _id: 'added', videos: ['first'] },
     { _id: 'kept', videos: ['new'], shorts: ['short'] },

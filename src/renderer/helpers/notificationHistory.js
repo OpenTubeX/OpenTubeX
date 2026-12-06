@@ -34,7 +34,9 @@ export const NOTIFICATION_KIND_ICONS = {
   'twitch-signed-out': ['fab', 'twitch'],
   'twitch-follows': ['fab', 'twitch'],
   'tool-update-failed': ['fas', 'circle-exclamation'],
-  'tool-outdated': ['fas', 'triangle-exclamation']
+  'tool-outdated': ['fas', 'triangle-exclamation'],
+  'channels-inactive': ['fas', 'clock'],
+  'feeds-inactive': ['fas', 'rss']
 }
 
 /**
@@ -198,7 +200,8 @@ export function openNotificationEntry(entry) {
   if (entry.path === '/downloads') {
     store.dispatch('showSettingsWindow', 'downloads')
   } else if (entry.path === '/settings') {
-    store.commit('setSettingsWindowSection', entry.query?.section ?? null)
+    const section = entry.query?.section ?? null
+    store.commit('setSettingsWindowSection', section && entry.query?.subpage ? { section, subpage: entry.query.subpage } : section)
     store.dispatch('showSettingsWindow')
   } else if (entry.path === '/update') {
     showUpdate?.(entry.query?.version)

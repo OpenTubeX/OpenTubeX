@@ -302,6 +302,8 @@ Subscriptions:
       No Results: Nije pronađen nijedan podcast.
       Results: Pronađeni podcasti
       Follow Podcast: Prati {podcast}
+    Latest Item: Najnovija stavka {time}
+    Inactive Notification: '{period} bez novih stavki: {count} praćeni izvor | {period} bez novih stavki: {count} praćena izvora | {period} bez novih stavki: {count} praćenih izvora'
   Platforms:
     Tab: Platforme
     Platform: Platforma
@@ -1449,6 +1451,11 @@ Settings:
     Settings And Sessions Description: Pohranjuje postavke aplikacije, kartice koje se mogu obnoviti i podsjetnike na prijenose uživo. Otvorite mapu profila da biste pregledali te datoteke ili izradili njihovu sigurnosnu kopiju. Ova ih stranica ne briše.
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
+    Channel Index: Spremljeni kanali
+    Channel Index Description: Pojedinosti, videozapisi, zbirke i objave kanala ({channels}), spremljeni sa stranica kanala, iz zbirki i osvježavanja pretplata za korištenje izvan mreže i pretraživanje.
+    Clear Channel Index: Očisti spremljene kanale
+    Clear Channel Index Confirmation: Očistiti spremljene kanale?
+    Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
   Subscription Settings:
     Open Profile Manager: Otvori upravljač profila
     Refresh These Feeds Together: "Osvježi ove sažetke zajedno"
@@ -1480,6 +1487,8 @@ Settings:
     Keep Removed Videos For: Čuvaj uklonjena videa
     Show Removed Videos: Prikaži uklonjena videa
     Check Older Videos: Provjeravaj starija videa
+    Index Subscribed Channels: Spremaj pretplaćene kanale u pozadini
+    Notify About Inactive Channels: Obavijesti o kanalima bez objava
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
@@ -2123,12 +2132,18 @@ Channel:
     Correct: "Točno"
     Incorrect: "Netočno"
     Post Load Error: Objava se nije mogla učitati.
+    Search Posts: Pretraži objave
   Shows:
     Shows: Emisije
     This channel does not currently have any shows: Ovaj kanal trenutno nema emisije
   Show refresh errors: "Prikaži pogreške osvježavanja"
   Track removed videos: Prati uklonjena videa
   Tab Load Error: Ova kartica se nije mogla učitati.
+  Saved Copy: Ovaj kanal nije moguće učitati. Prikazuje se kopija spremljena {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Najviše videozapisa
+      Fewest Videos: Najmanje videozapisa
 Video:
   RegionRestricted: 'Ovaj videozapis nije dostupan u vašoj zemlji.'
   RegionRestrictedAvailableIn: 'Ovaj videozapis nije dostupan u vašoj zemlji. Dostupan je samo u sljedećim zemljama: {countries}.'
@@ -2925,6 +2940,8 @@ Tooltips:
     Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
     Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
     Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
+    Index Subscribed Channels: Sprema videozapise, Shorts videozapise, prijenose uživo, zbirke i objave svakog pretplaćenog kanala kako bi se njihove stranice otvarale izvan mreže, a paleta naredbi mogla pretraživati njihove videozapise. OpenTubeX prolazi kroz jedan po jedan kanal sa stankama između zahtjeva, a zatim jednom dnevno provjerava ima li svaki kanal novih stavki. Stranice kanala i osvježavanja pretplata u svakom slučaju spremaju ono što učitaju.
+    Notify About Inactive Channels: Obavještava vas kada pretplaćeni kanali i praćeni izvori toliko dugo ništa ne objave. Da biste vidjeli kada je svaki od njih zadnji put nešto objavio, poredajte stranicu Kanali po zadnjoj objavi ili je filtrirajte prema aktivnosti, ili otvorite upravitelj RSS izvora. OpenTubeX zna samo za objave u izvorima koje je osvježio i na stranicama kanala koje si otvorio ili koje su spremljene u pozadini.
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
@@ -3162,6 +3179,16 @@ Downloads:
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
 Channels:
   Load More Channels: "Učitaj više kanala"
+  Activity: Aktivnost
+  Any Activity: Bilo kakva aktivnost
+  Inactive For: '{period} bez objava'
+  No Inactive Channels: Nijedan kanal ne odgovara filtru „{period} bez objava”
+  Last Upload: Zadnja objava {time}
+  Inactive Channels: Neaktivni kanali
+  Inactive Notification: '{period} bez objava: {count} pretplaćeni kanal | {period} bez objava: {count} pretplaćena kanala | {period} bez objava: {count} pretplaćenih kanala'
+  Sort By:
+    Last Upload Newest: Zadnja objava (najnovija)
+    Last Upload Oldest: Zadnja objava (najstarija)
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
   Open Search Container: Otvori polje za pretraživanje

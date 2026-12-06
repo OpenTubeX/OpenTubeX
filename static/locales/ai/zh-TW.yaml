@@ -300,6 +300,8 @@ Subscriptions:
       No Results: 找不到 Podcast。
       Results: 找到的 Podcast
       Follow Podcast: 追蹤 {podcast}
+    Latest Item: 最新項目 {time}
+    Inactive Notification: '{count} 個已追蹤的摘要已有 {period}沒有新項目'
   Platforms:
     Tab: 平台
     Platform: 平台
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: 儲存應用程式偏好設定、可還原的分頁和直播提醒。請開啟設定檔資料夾以檢查或備份這些檔案；此頁面不會刪除它們。
     Cleanup Complete: 儲存空間清理完成
     Cleanup Failed: 儲存空間清理失敗
+    Channel Index: 已儲存的頻道
+    Channel Index Description: '{channels}的詳細資料、影片、播放清單和貼文，從頻道頁面、播放清單和訂閱重新整理中儲存，供離線使用和搜尋。'
+    Clear Channel Index: 清除已儲存的頻道
+    Clear Channel Index Confirmation: 要清除已儲存的頻道嗎？
+    Channel Index Effect: 頻道頁面將無法再離線開啟，命令選擇區在這些影片重新儲存之前也找不到你訂閱的影片。你的訂閱不會變更。
   Subscription Settings:
     Open Profile Manager: 開啟設定檔管理器
     Refresh These Feeds Together: "同時重新整理這些動態消息"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: 已移除影片保留時間
     Show Removed Videos: 顯示已移除的影片
     Check Older Videos: 檢查較舊的影片
+    Index Subscribed Channels: 在背景儲存已訂閱的頻道
+    Notify About Inactive Channels: 通知無上傳的頻道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"
     Hide Full Screen Video Title: 在全視窗／全螢幕模式隱藏影片標題
@@ -2103,9 +2112,15 @@ Channel:
     Correct: "正確"
     Incorrect: "錯誤"
     Post Load Error: 無法載入這則貼文。
+    Search Posts: 搜尋貼文
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
   Tab Load Error: 無法載入此分頁。
+  Saved Copy: 無法載入此頻道。正在顯示於 {date} 儲存的副本。
+  Playlists:
+    Sort Types:
+      Most Videos: 影片最多
+      Fewest Videos: 影片最少
 Video:
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
@@ -2890,6 +2905,8 @@ Tooltips:
     Twitch Notify When Live: 你追隨的某個 Twitch 頻道開始直播時通知你。OpenTubeX 開啟時每隔幾分鐘檢查一次；關閉時若仍會重新整理訂閱內容，也會檢查。
     Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
     Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
+    Index Subscribed Channels: 儲存每個已訂閱頻道的影片、Shorts、直播、播放清單和貼文，讓其頁面可以離線開啟，且命令選擇區可以搜尋其影片。OpenTubeX 一次處理一個頻道，請求之間會暫停，之後每天檢查一次每個頻道是否有新項目。無論如何，頻道頁面和訂閱重新整理都會儲存它們載入的內容。
+    Notify About Inactive Channels: 當已訂閱的頻道和已追蹤的摘要這麼長時間沒有發布任何內容時發出通知。要查看每個頻道或摘要最後一次發布的時間，請將頻道頁面依最後上傳排序，或依活動篩選，也可以開啟 RSS 摘要管理員。OpenTubeX 只知道它重新整理過的摘要中的上傳，以及你開啟過或在背景儲存的頻道頁面上的上傳。
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
@@ -3125,6 +3142,16 @@ Downloads:
   Remove File Failed: 無法移除已下載的檔案。
 Channels:
   Load More Channels: "載入更多頻道"
+  Activity: 活動
+  Any Activity: 任何活動
+  Inactive For: '{period}內無上傳'
+  No Inactive Channels: 沒有 {period}內無上傳的頻道
+  Last Upload: 最後上傳 {time}
+  Inactive Channels: 不活躍的頻道
+  Inactive Notification: '{count} 個已訂閱的頻道已有 {period}未上傳任何內容'
+  Sort By:
+    Last Upload Newest: 最後上傳（最新）
+    Last Upload Oldest: 最後上傳（最舊）
 Theme Discovery:
   Discover Themes: "探索佈景主題"
   Refresh: "重新整理"

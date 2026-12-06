@@ -87,7 +87,8 @@
   white-space: nowrap;
 }
 
-.feedUrl {
+.feedUrl,
+.feedLastItem {
   color: var(--tertiary-text-color);
   font-size: 0.85em;
 }

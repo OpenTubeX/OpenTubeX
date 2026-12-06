@@ -302,6 +302,8 @@ Subscriptions:
       No Results: Geen podcasts gevonden.
       Results: Gevonden podcasts
       Follow Podcast: "{podcast} volgen"
+    Latest Item: Nieuwste item {time}
+    Inactive Notification: 1 gevolgde feed heeft al {period} geen nieuwe items | {count} gevolgde feeds hebben al {period} geen nieuwe items
   Platforms:
     Tab: Platforms
     Platform: Platform
@@ -1459,6 +1461,11 @@ Settings:
     Settings And Sessions Description: Bewaart appvoorkeuren, herstelbare tabbladen en herinneringen voor livestreams. Open de profielmap om deze bestanden te bekijken of er een back-up van te maken. Deze pagina verwijdert ze niet.
     Cleanup Complete: Opslag opgeschoond
     Cleanup Failed: Opschonen van opslag mislukt
+    Channel Index: Opgeslagen kanalen
+    Channel Index Description: Details, video's, afspeellijsten en posts van {channels}, opgeslagen vanuit kanaalpagina's, afspeellijsten en abonnementsvernieuwingen voor offline gebruik en zoekopdrachten.
+    Clear Channel Index: Opgeslagen kanalen wissen
+    Clear Channel Index Confirmation: Opgeslagen kanalen wissen?
+    Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
   Subscription Settings:
     Open Profile Manager: Profielbeheer openen
     Refresh These Feeds Together: "Deze feeds samen vernieuwen"
@@ -1490,6 +1497,8 @@ Settings:
     Keep Removed Videos For: Verwijderde video's bewaren gedurende
     Show Removed Videos: Verwijderde video's tonen
     Check Older Videos: Oudere video's controleren
+    Index Subscribed Channels: Geabonneerde kanalen op de achtergrond opslaan
+    Notify About Inactive Channels: Melden bij kanalen zonder uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
@@ -2148,12 +2157,18 @@ Channel:
     Correct: "Goed"
     Incorrect: "Fout"
     Post Load Error: Het bericht kan niet worden geladen.
+    Search Posts: Posts doorzoeken
   Shows:
     Shows: Programma's
     This channel does not currently have any shows: Dit kanaal heeft momenteel geen programma's
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
   Tab Load Error: Dit tabblad kan niet worden geladen.
+  Saved Copy: Dit kanaal kon niet worden geladen. De kopie die op {date} is opgeslagen wordt weergegeven.
+  Playlists:
+    Sort Types:
+      Most Videos: Meeste video's
+      Fewest Videos: Minste video's
 Video:
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
@@ -2955,6 +2970,8 @@ Tooltips:
     Twitch Notify When Live: Geeft een melding wanneer een van je gevolgde Twitch-kanalen begint met streamen. OpenTubeX controleert om de paar minuten zolang het geopend is, en ook wanneer het gesloten is als het dan abonnementen vernieuwt.
     Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
     Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.
+    Index Subscribed Channels: Slaat de video's, Shorts, livestreams, afspeellijsten en posts van elk geabonneerd kanaal op, zodat hun pagina's offline openen en het opdrachtpalet in hun video's kan zoeken. OpenTubeX gaat één kanaal tegelijk af met pauzes tussen verzoeken en controleert daarna elk kanaal eenmaal per dag op nieuwe items. Kanaalpagina's en abonnementsvernieuwingen slaan hoe dan ook op wat ze laden.
+    Notify About Inactive Channels: Geeft een melding wanneer geabonneerde kanalen en gevolgde feeds zo lang niets publiceren. Sorteer de pagina Kanalen op laatste upload of filter op activiteit om te zien wanneer elk ervan voor het laatst iets publiceerde, of open het beheer van RSS-feeds. OpenTubeX weet alleen van uploads in feeds die het heeft vernieuwd en op kanaalpagina's die je hebt geopend of die op de achtergrond zijn opgeslagen.
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
@@ -3194,6 +3211,16 @@ Downloads:
   Remove File Failed: Kan het gedownloade bestand niet verwijderen.
 Channels:
   Load More Channels: "Meer kanalen laden"
+  Activity: Activiteit
+  Any Activity: Alle activiteit
+  Inactive For: Al {period} geen uploads
+  No Inactive Channels: Geen kanalen die al {period} niets hebben geüpload
+  Last Upload: Laatste upload {time}
+  Inactive Channels: Inactieve kanalen
+  Inactive Notification: 1 geabonneerd kanaal heeft al {period} niets geüpload | {count} geabonneerde kanalen hebben al {period} niets geüpload
+  Sort By:
+    Last Upload Newest: Laatste upload (nieuwste)
+    Last Upload Oldest: Laatste upload (oudste)
 Search Bar:
   Use Suggestion: Suggestie gebruiken
   Open Search Container: Zoekveld openen

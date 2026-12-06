@@ -167,6 +167,7 @@ const IpcChannels = {
   DB_SEARCH_HISTORY: 'db-search-history',
   DB_SUBSCRIPTION_CACHE: 'db-subscription-cache',
   DB_FEED_CACHE: 'db-feed-cache',
+  DB_CHANNEL_INDEX: 'db-channel-index',
 
   SYNC_SETTINGS: 'sync-settings',
   SET_TRAY_ICON: 'set-tray-icon',
@@ -372,6 +373,18 @@ const DBActions = {
 
   FEED_CACHE: {
     WRITE: 20,
+  },
+
+  CHANNEL_INDEX: {
+    SAVE_CHANNEL: 20,
+    SAVE_TAB: 21,
+    SAVE_PLAYLIST: 22,
+    SET_CRAWLED: 23,
+    GET_CHANNEL: 24,
+    GET_CHANNELS: 25,
+    GET_PLAYLIST_COUNTS: 26,
+    FIND_VIDEOS: 27,
+    GET_STATS: 28,
   },
 }
 

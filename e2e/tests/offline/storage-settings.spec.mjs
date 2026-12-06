@@ -105,6 +105,7 @@ test('moves storage controls into one searchable category', async ({ app, attach
       downloadRecords: mebibyte,
       videoMetadata: 8 * mebibyte,
       subscriptionCache: 4 * mebibyte,
+      channelIndex: 0,
       searchHistory: mebibyte,
       history: 6 * mebibyte,
       watchStats: 2 * mebibyte,
@@ -299,6 +300,7 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
         downloadRecords: 0,
         videoMetadata: 0,
         subscriptionCache: 0,
+        channelIndex: 0,
         searchHistory: 0,
         history: 0,
         watchStats: 0,
@@ -328,6 +330,7 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
   await expect(breakdown.locator('.storageBarSegment')).toHaveCount(0)
   for (const buttonName of [
     'Clear subscription and feed cache',
+    'Clear saved channels',
     'Clear session search cache',
     'Clear network cache',
     'Clear tab image cache',

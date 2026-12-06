@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Engin hlaðvörp fundust.
       Results: Hlaðvörp sem fundust
       Follow Podcast: Fylgja {podcast}
+    Latest Item: Nýjasta atriði {time}
+    Inactive Notification: '{period} án nýrra atriða: {count} straumur sem þú fylgist með | {period} án nýrra atriða: {count} straumar sem þú fylgist með'
   Platforms:
     Tab: Vettvangar
     Platform: Vettvangur
@@ -1446,6 +1448,11 @@ Settings:
     Settings And Sessions Description: Geymir kjörstillingar forritsins, flipa sem hægt er að endurheimta og áminningar um beinar útsendingar. Opnaðu möppu notandasniðsins til að skoða þessar skrár eða taka öryggisafrit af þeim. Ekki er hægt að eyða þeim á þessari síðu.
     Cleanup Complete: Hreinsun geymslu lokið
     Cleanup Failed: Hreinsun geymslu mistókst
+    Channel Index: Vistaðar rásir
+    Channel Index Description: Upplýsingar, myndskeið, spilunarlistar og færslur rása ({channels}), vistað af rásasíðum, spilunarlistum og uppfærslum áskrifta til notkunar án nettengingar og fyrir leit.
+    Clear Channel Index: Hreinsa vistaðar rásir
+    Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
+    Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
   Subscription Settings:
     Open Profile Manager: Opna umsýslu notkunarsniða
     Refresh These Feeds Together: "Uppfæra þessar veitur saman"
@@ -1477,6 +1484,8 @@ Settings:
     Keep Removed Videos For: Geyma fjarlægð myndskeið í
     Show Removed Videos: Sýna fjarlægð myndskeið
     Check Older Videos: Athuga eldri myndskeið
+    Index Subscribed Channels: Vista rásir í áskrift í bakgrunni
+    Notify About Inactive Channels: Tilkynna um rásir án upphleðslu
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Fela áhorfð myndskeið í leit og meðmælum"
     Hide Full Screen Video Title: Fela heiti myndbands í heilum glugga eða á öllum skjánum
@@ -2109,9 +2118,15 @@ Channel:
     Correct: "Rétt"
     Incorrect: "Rangt"
     Post Load Error: Ekki tókst að hlaða inn færslunni.
+    Search Posts: Leita í færslum
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
   Tab Load Error: Ekki tókst að hlaða inn þessum flipa.
+  Saved Copy: Ekki tókst að hlaða þessari rás. Sýnir afritið sem var vistað {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Flest myndskeið
+      Fewest Videos: Fæst myndskeið
 Video:
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
@@ -2903,6 +2918,8 @@ Tooltips:
     Twitch Notify When Live: Lætur þig vita þegar ein af Twitch-rásunum sem þú fylgir hefur útsendingu. OpenTubeX athugar á nokkurra mínútna fresti á meðan það er opið, og líka á meðan það er lokað ef það uppfærir áskriftir þá.
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.
+    Index Subscribed Channels: Vistar myndskeið, Shorts, beinar útsendingar, spilunarlista og færslur allra rása í áskrift, svo síður þeirra opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum þeirra. OpenTubeX fer í gegnum eina rás í einu með hléum á milli beiðna og athugar síðan hverja rás einu sinni á dag eftir nýjum atriðum. Rásasíður og uppfærslur áskrifta vista hvort sem er það sem þær hlaða.
+    Notify About Inactive Channels: Lætur þig vita þegar rásir í áskrift og straumar sem þú fylgist með birta ekkert í svona langan tíma. Til að sjá hvenær hver þeirra birti síðast skaltu raða Rásasíðunni eftir síðustu upphleðslu eða sía hana eftir virkni, eða opna RSS-straumastjórann. OpenTubeX veit aðeins um upphleðslur í straumum sem það hefur uppfært og á rásasíðum sem þú opnaðir eða sem voru vistaðar í bakgrunni.
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
@@ -3138,6 +3155,16 @@ Downloads:
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
 Channels:
   Load More Channels: "Hlaða fleiri rásum"
+  Activity: Virkni
+  Any Activity: Öll virkni
+  Inactive For: '{period} án upphleðslu'
+  No Inactive Channels: Engin rás passar við síuna „{period} án upphleðslu“
+  Last Upload: Síðasta upphleðsla {time}
+  Inactive Channels: Óvirkar rásir
+  Inactive Notification: '{period} án upphleðslu: {count} rás í áskrift | {period} án upphleðslu: {count} rásir í áskrift'
+  Sort By:
+    Last Upload Newest: Síðasta upphleðsla (nýjast)
+    Last Upload Oldest: Síðasta upphleðsla (elst)
 Theme Discovery:
   Discover Themes: "Finna þemu"
   Refresh: "Endurhlaða"

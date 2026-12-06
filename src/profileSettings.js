@@ -61,12 +61,15 @@ export const SHARED_ONLY_SETTINGS = new Set([
   // Notifications, background refreshes and downloads run for every profile.
   'notificationMode',
   'enableUploadNotifications',
+  'inactiveChannelNotificationDays',
   'commentReplyNotifications',
   'twitchLiveNotifications',
   // Hides the followed channels of other platforms from the refreshes and
   // notifications above, so it's shared like the channels themselves.
   'disabledPlatforms',
   'enableClosedAppSubscriptionRefresh',
+  // The index is one for all profiles
+  'indexSubscribedChannels',
   'ytDlpMaxConcurrentDownloads',
   'ytDlpDownloadBandwidthLimit',
   'ytDlpAutomaticDownloadRules',

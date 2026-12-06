@@ -407,6 +407,8 @@ Subscriptions:
     Refreshing: Refreshing RSS feeds
     Tab: RSS
     Followed Feeds: Followed RSS feeds
+    Latest Item: Latest item {time}
+    Inactive Notification: '1 followed feed has had no new items for {period} | {count} followed feeds have had no new items for {period}'
     Add Feed: Add Feed
     Feed URL: RSS or Atom feed URL
     Remove Feed: Remove {feed}
@@ -489,6 +491,16 @@ Channels:
   Count: '1 channel found. | {number} channels found.'
   Empty: Your channel list is currently empty.
   Unsubscribe Prompt: Are you sure you want to unsubscribe from "{channelName}"?
+  Activity: Activity
+  Any Activity: Any activity
+  Inactive For: No uploads for {period}
+  No Inactive Channels: No channels without uploads for {period}
+  Last Upload: Last upload {time}
+  Inactive Channels: Inactive channels
+  Inactive Notification: '1 subscribed channel has not uploaded anything for {period} | {count} subscribed channels have not uploaded anything for {period}'
+  Sort By:
+    Last Upload Newest: Last Upload (Newest)
+    Last Upload Oldest: Last Upload (Oldest)
 Subscription Groups:
   Groups: Groups
   All: All
@@ -2102,6 +2114,11 @@ Settings:
     Clear Subscription Feed Cache: Clear subscription and feed cache
     Clear Subscription Feed Cache Confirmation: Clear the subscription and feed cache?
     Subscription Feed Cache Effect: Subscription feeds may appear empty until they refresh. Your subscriptions and profiles will not be changed.
+    Channel Index: Saved channels
+    Channel Index Description: Details, videos, playlists, and posts of {channels}, saved from channel pages, playlists, and subscription refreshes for offline use and searches.
+    Clear Channel Index: Clear saved channels
+    Clear Channel Index Confirmation: Clear the saved channels?
+    Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
     Session Search Cache: "Recent search results"
     In Memory: In memory
     Session Search Cache Description: '{count} search is cached in memory for faster back navigation. This cache is discarded when OpenTubeX closes. | {count} searches are cached in memory for faster back navigation. This cache is discarded when OpenTubeX closes.'
@@ -2186,6 +2203,8 @@ Settings:
     Refresh These Feeds Together: "Refresh these feeds together"
     Show in New Content Feed: "Show in new content feed"
     Faster Subscription Refresh: "Faster subscription refresh"
+    Index Subscribed Channels: "Save subscribed channels in the background"
+    Notify About Inactive Channels: "Notify about channels without uploads"
     Show Collaborations From Other Channels: "Show collaborations from other channels"
     'Limit the number of videos displayed for each channel': 'Limit the number of videos displayed for each channel'
     To: To
@@ -2962,6 +2981,7 @@ Channel:
   Added channel to your subscriptions: Added channel to your subscriptions
   Search Channel: Search Channel
   Search Result Types: Search result types
+  Saved Copy: This channel could not be loaded. Showing the copy saved on {date}.
   All Results: All
   Your search results have returned 0 results: Your search results have returned 0
     results
@@ -2994,6 +3014,8 @@ Channel:
       have any playlists
     Sort Types:
       Last Video Added: Last Video Added
+      Most Videos: Most Videos
+      Fewest Videos: Fewest Videos
       Newest: Newest
       Oldest: Oldest
   Home:
@@ -3026,6 +3048,7 @@ Channel:
     This channel currently does not have any posts: This channel currently does not have any posts
     votes: '1 vote | {votes} votes'
     View Full Post: View Full Post
+    Search Posts: Search Posts
     Reveal Answers: Reveal Answers
     Hide Answers: Hide Answers
     Members-only video hidden by OpenTubeX: Members-only video hidden by OpenTubeX
@@ -4097,6 +4120,8 @@ Tooltips:
     Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
     Show in New Content Feed: The New tab and the New since last visit section on Home only show the checked types of content.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
+    Index Subscribed Channels: Saves the videos, Shorts, live streams, playlists, and posts of every subscribed channel, so their pages open offline and the command palette can search their videos. OpenTubeX goes through one channel at a time with pauses between requests, then checks each channel for new items once a day. Channel pages and subscription refreshes save what they load either way.
+    Notify About Inactive Channels: Notifies you when subscribed channels and followed feeds publish nothing for this long. To see when each one last published, sort the Channels page by last upload or filter it by activity, or open the RSS feed manager. OpenTubeX only knows about uploads in feeds it refreshed and on channel pages that you opened or that were saved in the background.
     Show Collaborations From Other Channels: Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API.
   Theme Settings:
     Thumbnail Size: "Scales video thumbnails in grids and lists. Grids with a fixed column count or the Full width layout fill each row instead, so there it only changes list thumbnails and Shorts. Phone-sized windows limit grid thumbnails to 100%."
