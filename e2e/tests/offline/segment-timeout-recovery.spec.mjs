@@ -81,7 +81,8 @@ test('keeps streaming after a segment request times out', async ({ app, page }) 
 
 // A stream that fails before it loads any media has no media position yet,
 // so the legacy fallback started the video over, and played a paused one,
-// instead of resuming the state the failed stream was loading.
+// instead of resuming the state the failed stream was loading. The player
+// reload before that fallback must keep the state too, without reloading the page.
 test('the legacy fallback keeps the position of a stream that failed before playing', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
@@ -93,7 +94,11 @@ test('the legacy fallback keeps the position of a stream that failed before play
 
   // Like a connection that drops while the DASH stream reloads
   await page.route(SEGMENT_URL, route => route.abort('internetdisconnected'))
-  await page.route(MANIFEST_URL, route => route.fulfill({ contentType: 'application/dash+xml', body: MANIFEST }))
+  let manifestRequests = 0
+  await page.route(MANIFEST_URL, route => {
+    manifestRequests++
+    return route.fulfill({ contentType: 'application/dash+xml', body: MANIFEST })
+  })
   await page.locator(`${activeTab} .ftVideoPlayer`).evaluate(element => {
     element.ui.getControls().getPlayer().configure('streaming.retryParameters', {
       maxAttempts: 1,
@@ -106,14 +111,20 @@ test('the legacy fallback keeps the position of a stream that failed before play
     })
   })
 
-  // Switch the format of the current player, like the fallback after a failed stream
+  // Switch the format of the current player, like the fallback after a failed stream.
+  // The stream keeps failing, so the player reloads it once before the legacy fallback.
   const watch = await page.evaluateHandle(findWatchComponent)
   await watch.evaluate((component, url) => {
+    // Like a video the queue started, which keeps that request until it loads
+    component.proxy.queuedPlaybackVideoId = component.proxy.videoId
+    component.proxy.refreshVisionOsStreams = null
     component.proxy.manifestMimeType = 'application/dash+xml'
     component.proxy.manifestSrc = url
     component.proxy.activeFormat = 'dash'
   }, MANIFEST_URL)
   await expect.poll(() => watch.evaluate(component => component.proxy.activeFormat)).toBe('legacy')
+  expect(manifestRequests).toBe(2)
+  expect(await watch.evaluate(component => component.proxy.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
   await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element =>
     element.readyState > 0 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
   )).toEqual({ paused: true, currentTime: 4 })

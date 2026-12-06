@@ -1418,7 +1418,11 @@ export async function prepareLocalPlayerScript() {
  */
 async function refreshVisionOsVideoInfo(id, cpn) {
   const streams = isVisionOsStreamsEnabled() ? await requestVisionOsStreams(id) : null
-  if (!streams) return null
+  if (!streams) {
+    // The page reload that follows must not start again with the failed streams
+    visionOsStreamsCache.delete(id)
+    return null
+  }
   rememberVisionOsStreams(id, Promise.resolve(streams))
   const refreshed = new YT.VideoInfo([{ data: streams.data }], streams.session.actions, cpn)
   prepareCaptionUrls(refreshed.captions, undefined, 'VISIONOS')
