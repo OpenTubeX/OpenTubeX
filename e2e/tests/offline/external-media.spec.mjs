@@ -4239,6 +4239,30 @@ test.describe('with a Twitch account', () => {
         }
       })
     })
+    // Signed in, the chat starts with what was said before it opened.
+    const recentQueries = []
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { query, variables } = route.request().postDataJSON()
+      if (!query.includes('recentChatMessages')) return route.fallback()
+      recentQueries.push({ variables, authorization: route.request().headers().authorization })
+      return route.fulfill({
+        json: {
+          data: {
+            channel: {
+              recentChatMessages: [{
+                id: '11111111-0000-4000-8000-000000000000',
+                sentAt: '2023-11-14T22:12:00Z',
+                deletedAt: null,
+                sender: { login: 'earlybird', displayName: 'Earlybird', chatColor: null, displayBadges: [] },
+                content: { text: 'Good morning chat', fragments: [{ text: 'Good morning chat', content: null }] },
+                parentMessage: null,
+                threadParentMessage: null
+              }]
+            }
+          }
+        }
+      })
+    })
     const mediaUrl = 'https://www.twitch.tv/example'
     await prepareTwitchYtDlp(app, page, mediaUrl, true)
     await openLiveStream(page, mediaUrl)
@@ -4254,12 +4278,12 @@ test.describe('with a Twitch account', () => {
       '@display-name=Lurker;id=11111111-0000-4000-8000-000000000003;tmi-sent-ts=1700000002000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :hello'
     ].join('\r\n') + '\r\n')
     const messages = chat.locator('.liveChatBody .comment')
-    await expect(messages).toHaveCount(3)
+    await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello'])
+    expect(recentQueries).toEqual([{ variables: { login: 'example' }, authorization: `OAuth ${ACCESS_TOKEN}` }])
     // The account's mention stands out, and the reply leaves out the mention of whom it answers.
     await expect(messages.and(page.locator('.mention'))).toHaveText(/chess, right @exampleviewer\?/)
-    await expect(messages.nth(1).locator('.chatMessage')).toHaveText('chess, right @exampleviewer?')
 
-    const start = messages.first()
+    const start = messages.nth(1)
     await start.hover()
     await start.getByRole('button', { name: 'Reply to Starter' }).click()
     await expect(composer).toBeFocused()
@@ -4310,7 +4334,7 @@ test.describe('with a Twitch account', () => {
     await composer.press('Escape')
     await expect(thread).toHaveCount(0)
     await expect(replyBar).toHaveCount(0)
-    await expect(messages).toHaveCount(26)
+    await expect(messages).toHaveCount(27)
   })
 
   test.describe('and chat emotes', () => {

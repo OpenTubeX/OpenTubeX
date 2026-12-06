@@ -1,5 +1,6 @@
 import { getTwitchReplayEmotes, parseTwitchEmotesTag } from './twitchEmotes.js'
 import { getTwitchReplayBadges, parseTwitchBadgesTag } from './twitchBadges.js'
+import { postGql } from '../../../twitchAccount.js'
 
 export function getTwitchChatTarget(value, isLive) {
   try {
@@ -163,4 +164,62 @@ export function parseTwitchReplayPage(payload) {
     channelId: typeof channelId === 'string' && /^\d{1,20}$/.test(channelId) ? channelId : null,
     cursor: comments.pageInfo?.hasNextPage ? comments.edges.at(-1)?.cursor ?? null : null
   }
+}
+
+const RECENT_MESSAGES_QUERY = 'query($login: String!) { channel(name: $login) { recentChatMessages { ' +
+  'id sentAt deletedAt sender { login displayName chatColor displayBadges { setID version } } ' +
+  'content { text fragments { text content { __typename ... on Emote { id } } } } ' +
+  'parentMessage { id sender { login displayName } content { text } } threadParentMessage { id } } } }'
+
+/**
+ * What was said in a channel's chat before it opened, oldest first, as
+ * Twitch shows it to signed-in viewers.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} accessToken
+ * @param {string} login the channel's
+ * @param {AbortSignal} [signal]
+ */
+export async function fetchTwitchRecentMessages(fetcher, accessToken, login, signal) {
+  return parseTwitchRecentMessages(await postGql(fetcher, accessToken, RECENT_MESSAGES_QUERY, { login }, signal))
+}
+
+/**
+ * @param {any} body Twitch's answer to the recent messages query
+ */
+export function parseTwitchRecentMessages(body) {
+  const nodes = body?.data?.channel?.recentChatMessages
+  if (!Array.isArray(nodes)) throw new Error('Twitch returned no recent chat messages')
+  return nodes.flatMap(node => {
+    const login = node?.sender?.login
+    const timestamp = Date.parse(node?.sentAt)
+    // Moderators removed the deleted ones.
+    if (typeof node?.id !== 'string' || !node.id || typeof login !== 'string' || !login || !Number.isFinite(timestamp) || node.deletedAt) return []
+    const fragments = Array.isArray(node.content?.fragments) ? node.content.fragments : []
+    const text = typeof node.content?.text === 'string' ? node.content.text : fragments.map(fragment => fragment?.text ?? '').join('')
+    const parent = node.parentMessage
+    const parentLogin = parent?.sender?.login
+    const reply = typeof parent?.id === 'string' && parent.id && typeof parentLogin === 'string' && parentLogin
+      ? {
+          id: parent.id,
+          login: parentLogin.toLowerCase(),
+          name: parent.sender.displayName || parentLogin,
+          text: typeof parent.content?.text === 'string' ? parent.content.text : '',
+          threadId: typeof node.threadParentMessage?.id === 'string' && node.threadParentMessage.id ? node.threadParentMessage.id : parent.id
+        }
+      : null
+    return [{
+      id: node.id,
+      login: login.toLowerCase(),
+      name: node.sender.displayName || login,
+      text,
+      ...(reply ? { reply } : {}),
+      color: /^#[\da-f]{6}$/i.test(node.sender.chatColor ?? '') ? node.sender.chatColor : '',
+      timestamp,
+      emotes: getTwitchReplayEmotes(fragments.map(fragment => ({
+        text: fragment?.text,
+        emote: fragment?.content?.__typename === 'Emote' ? { emoteID: fragment.content.id } : null
+      }))),
+      badges: getTwitchReplayBadges(node.sender.displayBadges)
+    }]
+  }).sort((a, b) => a.timestamp - b.timestamp)
 }

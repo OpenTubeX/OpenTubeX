@@ -425,7 +425,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -1262,6 +1262,27 @@ function queueLiveMessage(message) {
   scheduleLiveMessageFlush(Boolean(message.own))
 }
 
+let recentMessagesGeneration = 0
+
+/** Like on Twitch, signed-in viewers see what was said before the chat opened. */
+async function loadRecentMessages() {
+  const generation = ++recentMessagesGeneration
+  const signedIn = account.value
+  if (!signedIn) return
+  try {
+    const recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
+    if (generation !== recentMessagesGeneration || stopped) return
+    // The chat may have received some of them already.
+    const known = new Set([...messages.value, ...pendingLiveMessages].map(message => message.id))
+    const earlier = recent.filter(message => !known.has(message.id))
+    if (earlier.length === 0) return
+    messages.value = [...earlier, ...messages.value].slice(-(stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES))
+    for (const message of earlier) trackThread(message)
+  } catch (error) {
+    if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
+  }
+}
+
 function trimLiveMessagesToLiveEdge() {
   if (props.target.type === 'live' && messages.value.length > MAX_LIVE_MESSAGES) {
     messages.value = messages.value.slice(-MAX_LIVE_MESSAGES)
@@ -1622,11 +1643,13 @@ watch(() => account.value?.accessToken ?? null, () => {
   chatNotice.value = ''
   reconnect()
   loadRewards()
+  loadRecentMessages()
 })
 document.addEventListener('visibilitychange', handleVisibilityChange)
 if (props.target.type === 'live') {
   connect()
   loadRewards()
+  loadRecentMessages()
 } else {
   fetchReplay()
 }

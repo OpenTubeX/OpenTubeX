@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchRecentMessages, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -29,6 +29,44 @@ test('parses replies with their escaped parent message and thread', () => {
   assert.equal('reply' in parseTwitchIrcMessage('@id=m1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi'), false)
   assert.equal(getReplyMentionLength(message.text, message.reply), '@Parent '.length)
   assert.equal(getReplyMentionLength('@Someone hi', message.reply), 0)
+})
+
+test('reads the recent messages of a chat, oldest first, without the deleted ones', () => {
+  const sender = (login, displayName) => ({ login, displayName, chatColor: '#00FF7F', displayBadges: [{ setID: 'subscriber', version: '12' }, { setID: 'bad id', version: '1' }] })
+  const messages = parseTwitchRecentMessages({
+    data: {
+      channel: {
+        recentChatMessages: [
+          {
+            id: 'm2',
+            sentAt: '2026-12-06T12:00:02Z',
+            sender: sender('Replier', 'Replier'),
+            content: { text: '@Starter hi Kappa', fragments: [{ text: '@Starter hi ', content: { __typename: 'Mention' } }, { text: 'Kappa', content: { __typename: 'Emote', id: '25' } }] },
+            parentMessage: { id: 'm1', sender: { login: 'starter', displayName: 'Starter' }, content: { text: 'hello' } },
+            threadParentMessage: { id: 'm1' }
+          },
+          { id: 'm1', sentAt: '2026-12-06T12:00:01Z', sender: sender('starter', ''), content: { text: 'hello', fragments: [{ text: 'hello', content: null }] }, parentMessage: null, threadParentMessage: null },
+          { id: 'm3', sentAt: '2026-12-06T12:00:03Z', deletedAt: '2026-12-06T12:00:04Z', sender: sender('spammer', 'Spammer'), content: { text: 'spam', fragments: [] } },
+          { id: 'm4', sentAt: 'never', sender: sender('other', 'Other'), content: { text: 'x', fragments: [] } }
+        ]
+      }
+    }
+  })
+  assert.deepEqual(messages, [
+    { id: 'm1', login: 'starter', name: 'starter', text: 'hello', color: '#00FF7F', timestamp: Date.parse('2026-12-06T12:00:01Z'), emotes: [], badges: ['subscriber/12'] },
+    {
+      id: 'm2',
+      login: 'replier',
+      name: 'Replier',
+      text: '@Starter hi Kappa',
+      reply: { id: 'm1', login: 'starter', name: 'Starter', text: 'hello', threadId: 'm1' },
+      color: '#00FF7F',
+      timestamp: Date.parse('2026-12-06T12:00:02Z'),
+      emotes: [{ id: '25', start: 12, end: 16 }],
+      badges: ['subscriber/12']
+    }
+  ])
+  assert.throws(() => parseTwitchRecentMessages({ errors: [{ message: 'unauthenticated' }], data: { channel: null } }))
 })
 
 test('finds the messages meant for the account', () => {
