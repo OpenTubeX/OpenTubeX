@@ -91,9 +91,11 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
 
   for (const [tab, anchor] of [['videos', 'top'], ['shorts', 'bottom']]) {
-    const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `batch-${tab}`)
+    const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `first-${tab}`)
+    const overlapping = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `second-${tab}`)
     assert.equal(parts.length, 2)
-    for (const part of parts) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
+    // Two saves of the tab whose parts interleave keep each other's items
+    for (const part of [parts[0], overlapping[0], parts[1], overlapping[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
     assert.deepEqual(await tabOrder(Index, tab), ids)
     assert.deepEqual(parts.map(part => part.complete), [false, true])
     assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
@@ -109,12 +111,14 @@ test('the videos of a channel include those only its playlists list, and partial
   // Until the videos tab is complete, a video only the playlist lists may just not be saved yet
   assert.deepEqual(Array.from(await Index.findVideos(['UCchannel']), found => found.videoId), ['listed'])
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: true })
-  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: playlistVideos.slice(0, 1), complete: false })
+  // The first page of a later visit updates its videos and keeps the rest
+  await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [{ ...playlistVideos[0], title: 'Renamed' }], complete: false })
 
   const [counts] = await Index.getPlaylistCounts(['PLplaylist'])
   assert.deepEqual({ ...counts, savedAt: 0 }, { playlistId: 'PLplaylist', complete: true, savedAt: 0, listedCount: 3, total: 3, membersOnly: 0 })
   const videos = await Index.findVideos(['UCchannel'])
   assert.deepEqual(Array.from(videos, found => `${found.videoId}:${found.unlisted === true}`), ['listed:false', 'unlisted:true'])
+  assert.equal((await Index.getChannel('UCchannel')).playlists[0].videos[0].title, 'Renamed')
 
   // A first page with a new video keeps it and the saved rest, until the whole playlist loads again
   await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [video('added'), video('listed')], complete: false })

@@ -88,6 +88,7 @@ function channelView({ routeTab, tabs = ['videos', 'shorts', 'live', 'playlists'
     latestVideos: ref([{ videoId: 'video' }]),
     latestLive: ref([]),
     latestCommunityPosts: ref([{ postId: 'post' }]),
+    isIncognitoTab: ref(false),
     failedTabs: new Set(),
     route: { params: { currentTab: routeTab } },
     SUPPORTED_CHANNEL_TABS,

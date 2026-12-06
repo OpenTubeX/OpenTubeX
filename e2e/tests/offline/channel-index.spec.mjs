@@ -31,7 +31,9 @@ test.use({
     settings: {
       backendPreference: 'invidious',
       backendFallback: false,
-      defaultInvidiousInstance: 'https://invidious.test'
+      defaultInvidiousInstance: 'https://invidious.test',
+      // Feed refreshes save subscribed channels on their own
+      fetchSubscriptionsAutomatically: false
     },
     profiles: [{
       _id: 'allChannels',
@@ -118,10 +120,22 @@ test('a channel that cannot load shows its saved copy, and the command palette f
   await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
 })
 
+test('a channel search that its route keeps shows saved results offline', async ({ page }) => {
+  const state = { offline: false }
+  await mockChannel(page, state)
+  await expect((await openChannel(page)).locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+
+  state.offline = true
+  await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}/search?searchQueryText=garden`, makeActive: true }), CHANNEL_ID)
+  const content = page.locator('.channelContent:visible')
+  await expect(content.locator('.savedChannelNotice')).toBeVisible()
+  await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
+})
+
 test('a channel opened in an incognito tab is not saved', async ({ page }) => {
   await mockChannel(page, { offline: false })
-  // Neither is subscribed, which would save their feeds
-  const incognitoId = 'UCcccccccccccccccccccccc'
+  // A subscribed channel, whose page also updates the subscription feeds
+  const incognitoId = CHANNEL_ID
   const otherId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
   const incognito = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}`,

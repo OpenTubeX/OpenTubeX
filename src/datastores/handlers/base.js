@@ -1871,6 +1871,12 @@ class FeedCache {
  */
 class ChannelIndex {
   static writes = Promise.resolve()
+  /**
+   * The items each unfinished split save wrote, by batch ID, so that saves of
+   * the same tab that overlap remove only what none of their own parts saved
+   * @type {Map<string, { ids: Set<string>, startedAt: number }>}
+   */
+  static batches = new Map()
 
   /**
    * @template T
@@ -1907,10 +1913,14 @@ class ChannelIndex {
    * Saves a newest-first list of a channel tab's items.
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
-   *   with `batch` too, it ends a list saved in parts, and only stored items no part of the batch saved are
+   *   with `batch`, the list is a part of one saved in parts, and the complete last part removes only stored items no part saved
    */
   static saveTab({ channelId, tab, items, anchor, complete, batch }) {
     return this.queue(async () => {
+      // Parts of a save that never finished, such as from a closed window
+      for (const [id, { startedAt }] of this.batches) {
+        if (Date.now() - startedAt > 60 * 60 * 1000) this.batches.delete(id)
+      }
       const stored = await db.channelIndex.findAsync({ channelId, kind: 'item', tab })
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
       const entries = new Map()
@@ -1919,6 +1929,13 @@ class ChannelIndex {
         if (itemId !== null && !entries.has(itemId)) entries.set(itemId, item)
       }
       const ids = [...entries.keys()]
+      const batchKey = batch === undefined ? null : `${channelId}:${tab}:${batch}`
+      const batchIds = batchKey === null ? null : (this.batches.get(batchKey)?.ids ?? new Set())
+      if (batchKey !== null) {
+        for (const itemId of ids) batchIds.add(itemId)
+        this.batches.set(batchKey, { ids: batchIds, startedAt: this.batches.get(batchKey)?.startedAt ?? Date.now() })
+        if (complete) this.batches.delete(batchKey)
+      }
       let storedRanks = new Map(stored.map(doc => [doc.itemId, doc.rank]))
       let ranks = assignChannelIndexRanks(ids, storedRanks, anchor)
       if (ranks === null) {
@@ -1943,14 +1960,13 @@ class ChannelIndex {
           published: (previous?.item?.isUpcoming === true ? null : previous?.published) ?? channelIndexItemPublished(item),
           rank: ranks[index],
           savedAt,
-          ...(batch !== undefined ? { batch } : {}),
           item,
         }
       })
 
       const removed = complete
         // The channel page leaves out members-only videos the user can't watch
-        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !(batch !== undefined && doc.batch === batch)).map(doc => doc._id)
+        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !batchIds?.has(doc.itemId)).map(doc => doc._id)
         : []
       const removedIds = new Set(removed)
       const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
@@ -1990,10 +2006,13 @@ class ChannelIndex {
       const _id = playlistDocumentId(playlistId)
       const stored = await db.channelIndex.findOneAsync({ _id })
       let parsed = channelIndexPlaylistVideos(videos)
+      let keepsComplete = false
       // The first pages of a later visit keep the saved videos after them
       if (!complete && stored && stored.videos.length > parsed.length) {
-        if (stored.complete && parsed.every((video, index) => stored.videos[index].videoId === video.videoId)) return
-        // Until the rest loads again, which may have changed too
+        // Videos in the same places only update their details, and the playlist
+        // stays complete, with the time it was last loaded in full
+        keepsComplete = stored.complete && parsed.every((video, index) => stored.videos[index].videoId === video.videoId)
+        // Otherwise the rest stays until it loads again, as it may have changed too
         const seen = new Set(parsed.map(video => video.videoId))
         parsed = [...parsed, ...stored.videos.filter(video => !seen.has(video.videoId))]
       }
@@ -2002,9 +2021,9 @@ class ChannelIndex {
         kind: 'playlist',
         playlistId,
         channelId: channelId ?? stored?.channelId ?? null,
-        complete,
+        complete: complete || keepsComplete,
         listedCount: listedCount ?? stored?.listedCount ?? null,
-        savedAt: Date.now(),
+        savedAt: keepsComplete ? stored.savedAt : Date.now(),
         videos: parsed,
       }])
     })

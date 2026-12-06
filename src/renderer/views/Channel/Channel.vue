@@ -1022,8 +1022,9 @@ onMounted(async () => {
     })
   }
 
+  // Unless the saved copy restored it already
   const oldQuery = route.query.searchQueryText ?? ''
-  if (oldQuery !== '') {
+  if (oldQuery !== '' && !(showsSavedChannel.value && lastSearchQuery.value === oldQuery)) {
     newSearch(oldQuery)
   }
 })
@@ -1662,6 +1663,7 @@ async function getChannelVideosLocal() {
     if (isSubscribedInAnyProfile.value && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         videos: latestVideos.value
       })
     }
@@ -1753,6 +1755,7 @@ async function channelInvidiousVideos(sortByChanged = false) {
     if (isSubscribedInAnyProfile.value && !more && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         videos: latestVideos.value
       })
     }
@@ -2000,6 +2003,7 @@ async function getChannelLiveLocal() {
     if (isSubscribedInAnyProfile.value && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionLiveCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         videos: latestLive.value
       })
     }
@@ -2069,6 +2073,7 @@ async function channelInvidiousLive(sortByChanged) {
     if (isSubscribedInAnyProfile.value && !more && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionLiveCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         videos: latestLive.value
       })
     }
@@ -2704,6 +2709,7 @@ async function getCommunityPostsLocal() {
     if (isSubscribedInAnyProfile.value && latestCommunityPosts.value.length > 0) {
       store.dispatch('updateSubscriptionPostsCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         posts: latestCommunityPosts.value
       })
     }
@@ -2775,6 +2781,7 @@ async function getCommunityPostsInvidious() {
     if (isSubscribedInAnyProfile.value && !more && latestCommunityPosts.value.length > 0) {
       store.dispatch('updateSubscriptionPostsCacheByChannel', {
         channelId: id.value,
+        indexed: !isIncognitoTab.value,
         posts: latestCommunityPosts.value
       })
     }
@@ -3471,6 +3478,9 @@ async function showSavedChannel(message) {
   channelLoaded = true
   fetchTab(currentTab.value)
   isLoading.value = false
+  // The search the route keeps, which would otherwise wait for the live request
+  const query = route.query.searchQueryText ?? ''
+  if (query !== '' && lastSearchQuery.value !== query) newSearch(query)
 }
 
 /**
@@ -3494,7 +3504,8 @@ function leaveSavedChannel(api) {
 /** The origin the channel loads from, whose requests wait while it is unreachable */
 function channelRequestOrigin() {
   try {
-    return apiUsed === 'invidious' ? new URL(store.getters.getCurrentInvidiousInstanceUrl).origin : 'https://www.youtube.com'
+    // Yattee servers answer Invidious requests too
+    return apiUsed === 'invidious' ? new URL(store.getters.getApiServerUrl).origin : 'https://www.youtube.com'
   } catch {
     return null
   }
@@ -3569,7 +3580,10 @@ const combinedSearchResults = computed(() => {
   const savedByKey = new Map(savedSearchMatches.value.map(doc => [searchResultKey(doc.item), doc]))
   const sorted = [
     // The saved copy only places YouTube's result, which can be newer
-    ...online.map(item => ({ tab: null, rank: null, published: channelIndexItemPublished(item), ...savedByKey.get(searchResultKey(item)), item })),
+    ...online.map((item) => {
+      const saved = savedByKey.get(searchResultKey(item))
+      return { tab: null, rank: null, ...saved, published: channelIndexItemPublished(item) ?? saved?.published ?? null, item }
+    }),
     ...saved,
   ].sort(compareChannelIndexItems).map(doc => doc.item)
   return searchSortBy.value === 'oldest' ? sorted.reverse() : sorted
@@ -3615,7 +3629,7 @@ function withSavedItems(loaded, tab, idKey) {
   const saved = indexedChannel.value?.tabs[tab]
   if (!saved?.length) return loaded
   const ids = new Set(loaded.map(item => item[idKey]))
-  return loaded.concat(saved.map(doc => doc.item).filter(item => !ids.has(item[idKey])))
+  return loaded.concat(saved.map(doc => doc.item).filter(item => !ids.has(item[idKey]) && !(hideMembersOnly.value && item.isMembersOnly)))
 }
 
 const displayedPlaylists = computed(() => {
@@ -3751,6 +3765,7 @@ function handleSubscription() {
   if (videoSortBy.value === 'newest' && hasFetchedTab('videos') && latestVideos.value.length > 0) {
     store.dispatch('updateSubscriptionVideosCacheByChannel', {
       channelId: id.value,
+      indexed: !isIncognitoTab.value,
       videos: latestVideos.value
     })
   }
@@ -3758,6 +3773,7 @@ function handleSubscription() {
   if (liveSortBy.value === 'newest' && hasFetchedTab('live') && latestLive.value.length > 0) {
     store.dispatch('updateSubscriptionLiveCacheByChannel', {
       channelId: id.value,
+      indexed: !isIncognitoTab.value,
       videos: latestLive.value
     })
   }
@@ -3765,6 +3781,7 @@ function handleSubscription() {
   if (hasFetchedTab('community') && latestCommunityPosts.value.length > 0) {
     store.dispatch('updateSubscriptionPostsCacheByChannel', {
       channelId: id.value,
+      indexed: !isIncognitoTab.value,
       posts: latestCommunityPosts.value
     })
   }

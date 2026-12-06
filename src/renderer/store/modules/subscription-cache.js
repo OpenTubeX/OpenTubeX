@@ -178,7 +178,7 @@ function toCachedFeedEntries(entries) {
   return cached.every((entry, index) => entry === entries[index]) ? entries : cached
 }
 
-async function writeVideoCache({ commit, state, rootGetters }, { channelId, videos, collaborationsFetched = false, collaborationsCheckedAt, timestamp = new Date() }) {
+async function writeVideoCache({ commit, state, rootGetters }, { channelId, videos, collaborationsFetched = false, collaborationsCheckedAt, timestamp = new Date(), indexed = true }) {
   const previousCache = state.videoCache[channelId]
   const include = rootGetters.getIncludeSubscriptionCollaborations === true
   videos = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
@@ -195,7 +195,7 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
 
   try {
     if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
-    saveIndexedFeedEntries(channelId, 'videos', videos)
+    if (indexed) saveIndexedFeedEntries(channelId, 'videos', videos)
     // Including those another window stored meanwhile, as the datastore did
     if (collaborationsCheckedAt === undefined) videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
     commit('updateVideoCacheByChannel', { channelId, entries: videos, timestamp, collaborationsCheckedAt })
@@ -330,7 +330,7 @@ const actions = {
     }
   },
 
-  async updateSubscriptionLiveCacheByChannel({ commit, state, rootGetters }, { channelId, videos, timestamp = new Date() }) {
+  async updateSubscriptionLiveCacheByChannel({ commit, state, rootGetters }, { channelId, videos, timestamp = new Date(), indexed = true }) {
     const previousCache = state.liveCache[channelId]
     videos = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
       videos,
@@ -342,14 +342,14 @@ const actions = {
 
     try {
       if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
-      saveIndexedFeedEntries(channelId, 'live', videos)
+      if (indexed) saveIndexedFeedEntries(channelId, 'live', videos)
       commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async updateSubscriptionPostsCacheByChannel({ commit, state, rootGetters }, { channelId, posts, timestamp = new Date() }) {
+  async updateSubscriptionPostsCacheByChannel({ commit, state, rootGetters }, { channelId, posts, timestamp = new Date(), indexed = true }) {
     const previousCache = state.postsCache[channelId]
     posts = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
       posts,
@@ -360,7 +360,7 @@ const actions = {
 
     try {
       if (await DBSubscriptionCacheHandlers.updateCommunityPostsByChannelId(channelId, posts, timestamp) === false) return false
-      saveIndexedFeedEntries(channelId, 'community', posts)
+      if (indexed) saveIndexedFeedEntries(channelId, 'community', posts)
       commit('updatePostsCacheByChannel', { channelId, entries: posts, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
