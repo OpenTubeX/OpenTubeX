@@ -88,6 +88,20 @@ async function resolveProgram(program, environment) {
 }
 
 /**
+ * @param {string} line
+ * @param {string} word
+ * @returns {boolean} whether the line has the word as a whole shell word, such as an argument
+ */
+function containsWord(line, word) {
+  for (let index = line.indexOf(word); index !== -1; index = line.indexOf(word, index + 1)) {
+    const before = line[index - 1]
+    const after = line[index + word.length]
+    if ((before === undefined || /[\s"'=]/.test(before)) && (after === undefined || /[\s"';]/.test(after))) return true
+  }
+  return false
+}
+
+/**
  * Distribution packages that use a shared Electron start the app with a
  * script, such as `exec electron45 /usr/lib/app/app.asar "$@"`.
  * @param {string} file
@@ -103,7 +117,7 @@ async function isLauncherScript(file, appPath) {
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0)
     const content = buffer.subarray(0, bytesRead)
     if (bytesRead > limit || content.subarray(0, 2).toString() !== '#!') return false
-    return content.toString('utf8').includes(appPath)
+    return content.toString('utf8').split('\n').some(line => !line.trim().startsWith('#') && containsWord(line, appPath))
   } catch {
     return false
   } finally {
