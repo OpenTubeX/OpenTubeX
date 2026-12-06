@@ -5973,7 +5973,11 @@ function configureUI(firstTime = false) {
 
 /** @param {() => void} configure */
 function configurePlayerControls(configure) {
-  if (!ui || !player) return
+  // DASH and audio start loading before this player registers its controls.
+  // A rebuild in that gap would use another player's factories, whose
+  // controls need context this player has not set yet. The first
+  // configureUI(true) applies the current configuration once they exist.
+  if (!ui || !player || !registeredCustomControls) return
   // Custom controls call Vue render(), which can flush another player's
   // watchers during Shaka's rebuild. Keep registry restoration and the
   // entire rebuild together so every control belongs to the right player.
