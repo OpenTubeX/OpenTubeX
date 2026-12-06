@@ -117,7 +117,8 @@ async function isLauncherScript(file, appPath) {
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0)
     const content = buffer.subarray(0, bytesRead)
     if (bytesRead > limit || content.subarray(0, 2).toString() !== '#!') return false
-    return content.toString('utf8').split('\n').some(line => !line.trim().startsWith('#') && containsWord(line, appPath))
+    // A # that starts a word starts a comment, which starts nothing.
+    return content.toString('utf8').split('\n').some(line => containsWord(line.replace(/(^|\s)#.*$/, ''), appPath))
   } catch {
     return false
   } finally {

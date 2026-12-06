@@ -103,6 +103,8 @@ test('a launcher script that starts the app with a shared Electron gets the app 
   // A launcher that only mentions the app, or starts a copy next to it, starts another installation.
   await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\n# Moved from ${appPath}\nexec electron ${appPath}.old "$@"\n`)
   assert.equal(await desktopEntry.isAvailable(), false)
+  await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron ${appPath}.old "$@" # ${appPath}\n`)
+  assert.equal(await desktopEntry.isAvailable(), false)
   await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron ${appPath} "$@"\n`)
   assert.equal(await desktopEntry.isAvailable(), true)
   await desktopEntry.apply('/data/app-icon-1.png')
