@@ -106,13 +106,24 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
     for (const part of [again[0], newer[0], newer[1], again[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
     assert.deepEqual(await tabOrder(Index, tab), ['newer', 'newest', ...ids])
 
-    // A last part whose earlier ones expired, as after sleep, can't tell what they saved and removes nothing
+    // Parts after ones that expired, as after sleep, can't tell what those saved and remove nothing
     const late = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), anchor, true, `late-${tab}`)
     await Index.saveTab({ channelId: 'UCchannel', tab, ...late[0] })
     Index.batches.clear()
     await Index.saveTab({ channelId: 'UCchannel', tab, ...late[1] })
     assert.equal((await tabOrder(Index, tab)).length, ids.length + 2)
   }
+})
+
+test('a save in three parts whose first part expired removes nothing', async t => {
+  const Index = createIndex(t)
+  const ids = Array.from({ length: 40_000 }, (_, index) => `v${String(40_000 - index).padStart(5, '0')}`)
+  const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), 'top', true, 'batch')
+  assert.equal(parts.length, 3)
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...parts[0] })
+  Index.batches.clear()
+  for (const part of parts.slice(1)) await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', ...part })
+  assert.deepEqual(await tabOrder(Index), ids)
 })
 
 test('the videos of a channel include those only its playlists list, and partial playlists keep complete ones', async t => {

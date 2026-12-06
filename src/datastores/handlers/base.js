@@ -1874,7 +1874,7 @@ class ChannelIndex {
   /**
    * The items each unfinished split save wrote, by batch ID, so that saves of
    * the same tab that overlap remove only what none of their own parts saved
-   * @type {Map<string, { ids: Set<string>, startedAt: number }>}
+   * @type {Map<string, { ids: Set<string>, startedAt: number, nextPart: number, expired: boolean }>}
    */
   static batches = new Map()
 
@@ -1931,13 +1931,16 @@ class ChannelIndex {
       const ids = [...entries.keys()]
       const batchKey = batch === undefined ? null : `${channelId}:${tab}:${batch}`
       const batchIds = batchKey === null ? null : (this.batches.get(batchKey)?.ids ?? new Set())
-      // A later part whose earlier ones expired, such as after the computer slept,
-      // can't tell what they saved, so it removes nothing and leaves the tab incomplete
-      if (batchKey !== null && part > 0 && !this.batches.has(batchKey)) complete = false
-      const batchStartedAt = batchKey === null ? null : (this.batches.get(batchKey)?.startedAt ?? Date.now())
+      const record = batchKey === null ? undefined : this.batches.get(batchKey)
+      // Parts after ones that expired, such as after the computer slept, can't
+      // tell what those saved, so they remove nothing and leave the tab incomplete
+      const expired = batchKey !== null && part > 0 && (record === undefined || record.expired || record.nextPart !== part)
+      if (expired) complete = false
+      const batchStartedAt = batchKey === null ? null : (record?.startedAt ?? Date.now())
       if (batchKey !== null) {
         for (const itemId of ids) batchIds.add(itemId)
-        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt })
+        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt, nextPart: part + 1, expired })
+        // An expired one stays marked until its record expires too
         if (complete) this.batches.delete(batchKey)
       }
       let storedRanks = new Map(stored.map(doc => [doc.itemId, doc.rank]))
