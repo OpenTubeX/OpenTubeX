@@ -518,8 +518,8 @@ test('edit times stay with their values when windows edit settings at once or a 
 })
 
 /**
- * Loads `syncSettings` for one synced setting.
- * @param {string} key
+ * Loads `syncSettings` for the given synced settings.
+ * @param {string | string[]} key
  * @param {Record<string, unknown>} [defaults]
  * @param {ReturnType<typeof createSettingWriteTracker>} [settingWrites]
  */
@@ -542,7 +542,7 @@ async function loadSyncSettings(key, defaults = {}, settingWrites = createSettin
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
     PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly'],
     normalizeCustomThemes: value => value,
-    getSyncableSettingKeys: () => [key],
+    getSyncableSettingKeys: () => [key].flat(),
     isSettingSyncEnabled: () => false,
     settingWritesSettled: () => settingWrites.settled(),
     deepCopy: structuredClone,
@@ -634,6 +634,43 @@ test('an untouched default stays off the server, so another device\'s edit befor
   await syncSettings(client, laterEdit.store, untouchedSnapshot)
   assert.deepEqual(laterEdit.dispatched, [])
   assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, later)
+})
+
+test('an untouched default that older versions derive from a shared setting is shared with it', async () => {
+  // Older versions only have Auto Load Next Page, which controlled comments too.
+  const syncSettings = await loadSyncSettings(
+    ['generalAutoLoadMorePaginatedItemsEnabled', 'autoLoadComments'],
+    { generalAutoLoadMorePaginatedItemsEnabled: true, autoLoadComments: true }
+  )
+  const uploads = []
+  const client = {
+    entries: [],
+    async getSettings() { return structuredClone(this.entries) },
+    async putSettings(value) {
+      if (JSON.stringify(value) !== JSON.stringify(this.entries)) uploads.push(structuredClone(value))
+      this.entries = value
+    },
+  }
+  const dispatched = []
+  const settings = {
+    generalAutoLoadMorePaginatedItemsEnabled: false,
+    autoLoadComments: true,
+    syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: Date.now() - 1000 },
+    syncServerSettingsExcluded: [],
+    ...SYNC_OPTIONS,
+  }
+  const store = {
+    state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
+    dispatch: async (action, update) => { dispatched.push([action, update]) },
+  }
+
+  let snapshot = await syncSettings(client, store, {})
+  // Without its own entry, devices would read the comments setting from Auto Load Next Page.
+  assert.deepEqual(client.entries.find(entry => entry.key === 'autoLoadComments')?.value, true)
+  snapshot = await syncSettings(client, store, snapshot)
+  await syncSettings(client, store, snapshot)
+  assert.deepEqual(dispatched, [])
+  assert.equal(uploads.length, 1)
 })
 
 test('the sync server snapshot loads on first use, and a value committed meanwhile wins', async () => {

@@ -2146,6 +2146,13 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   } finally {
     await store.persistSettingsSyncBaseline?.(applied)
   }
+  // Devices read a setting that replaced an older one, such as Auto Load
+  // Comments, from the older setting's entry until a device shares it. Share
+  // the untouched default with that entry, so they keep the default instead.
+  const derived = migrateLegacySyncedSettings(merged)
+  for (const key of Object.keys(untouchedDefaults)) {
+    if (Object.hasOwn(derived, key) && !Object.hasOwn(merged, key)) merged[key] = untouchedDefaults[key]
+  }
 
   onRetryBaseline?.(() => Object.fromEntries(Object.keys(local).filter(mergesAgainstLists).flatMap(key => {
     const entry = skippedSettings.has(key) ? previousLists[key] : remote[key]
