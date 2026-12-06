@@ -801,13 +801,13 @@ const twitchWatchTime = createTwitchWatchTimeReporter(() => {
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
-// The media that a reached daily limit lets finish, which can resume after a pause
-let wellbeingFinishingUrl = null
+// Whether a reached daily limit lets the current media finish, so it can resume after a pause
+let wellbeingFinishing = false
 watch(() => store.getters.getWellbeingPauseRequest, request => {
   if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
   // Media that ends on its own finishes first, then shows the prompt.
   if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
-    wellbeingFinishingUrl = mediaUrl.value
+    wellbeingFinishing = true
     return
   }
   player.value.pause()
@@ -1507,7 +1507,7 @@ watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRe
 
 function handlePlay() {
   const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, getWellbeingPlaybackSeconds())
-  if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && wellbeingFinishingUrl === mediaUrl.value)) {
+  if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && wellbeingFinishing)) {
     player.value?.pause()
     store.commit('showWellbeingPrompt', wellbeingBlock)
     return
@@ -1603,6 +1603,15 @@ function getCurrentTime() {
   return currentTime.value
 }
 function updateCurrentTime(seconds) {
+  // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
+  if (wellbeingFinishing && playbackRepeats()) {
+    wellbeingFinishing = false
+    const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+    if (wellbeingBlock) {
+      player.value?.pause()
+      store.commit('showWellbeingPrompt', wellbeingBlock)
+    }
+  }
   currentTime.value = seconds
   syncCompanionAudio(seconds)
   watchTimeTracker.track()
@@ -1691,7 +1700,7 @@ function continueWithQueue() {
   // and a digital wellbeing limit that blocks playback keeps the queue for later.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
   // A reached limit that let this media finish shows its prompt now instead of playing more.
-  wellbeingFinishingUrl = null
+  wellbeingFinishing = false
   const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
   if (wellbeingBlock) {
     store.commit('showWellbeingPrompt', wellbeingBlock)
@@ -1835,6 +1844,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
     channelPreferencesApplied = false
+    // Letting media finish covers only the playback the limit interrupted, not a retry of it
+    wellbeingFinishing = false
   }
   currentSubtitlesState.value = null
   currentVolume.value = null

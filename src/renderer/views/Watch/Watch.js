@@ -1744,6 +1744,8 @@ export default defineComponent({
       if (!available) this.showDownloadPrompt = false
     },
     videoId() {
+      // Letting a video finish covers only the playback the limit interrupted
+      this.wellbeingFinishing = false
       this.showDownloadPrompt = false
       this.onlinePlaybackChosen = false
       this.shortsNavigation.resetSwipe()
@@ -1907,7 +1909,7 @@ export default defineComponent({
       if (!request || (request.shortsOnly && !this.isShort) || this.isPlaybackPaused()) return
       // A video that ends on its own finishes first, then shows the prompt.
       if (request.untilEnd && this.getWellbeingPlaybackSeconds() !== null && !this.$refs.player?.isRepeating()) {
-        this.wellbeingFinishingVideoId = this.videoId
+        this.wellbeingFinishing = true
         return
       }
       this.$refs.player?.pause()
@@ -1939,9 +1941,8 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
-    // The video that a reached daily limit lets finish, which can resume after a pause
-    /** @type {string | null} */
-    this.wellbeingFinishingVideoId = null
+    // Whether a reached daily limit lets the current video finish, so it can resume after a pause
+    this.wellbeingFinishing = false
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -5602,6 +5603,16 @@ export default defineComponent({
         }
       }
 
+      // Looping or A-B repeat turned on while a reached limit lets the video finish would never end
+      if (this.wellbeingFinishing && this.$refs.player?.isRepeating()) {
+        this.wellbeingFinishing = false
+        const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
+        if (wellbeingBlock) {
+          this.$refs.player.pause()
+          this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+        }
+      }
+
       const elapsedSeconds = currentSeconds - this.currentTime
       const shortsCompletion = getShortsCompletionState({
         blockedBySeek: this.shortsCompletionBlockedBySeek,
@@ -6078,7 +6089,7 @@ export default defineComponent({
         return
       }
       const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort, this.getWellbeingPlaybackSeconds())
-      if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && this.wellbeingFinishingVideoId === this.videoId)) {
+      if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && this.wellbeingFinishing)) {
         this.$refs.player?.pause()
         this.$store.commit('showWellbeingPrompt', wellbeingBlock)
         return
@@ -6727,7 +6738,7 @@ export default defineComponent({
         return true
       }
       // A reached limit that let this video finish shows its prompt now instead of playing more.
-      this.wellbeingFinishingVideoId = null
+      this.wellbeingFinishing = false
       const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
       if (wellbeingBlock) {
         this.$store.commit('showWellbeingPrompt', wellbeingBlock)
