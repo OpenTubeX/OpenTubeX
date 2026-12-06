@@ -59,7 +59,9 @@ jobs:
           | jq --exit-status '[.manifests[].platform | "\(.os)/\(.architecture)"] | contains(["linux/amd64", "linux/arm64"])' >/dev/null
 
         upstream="$(gh api repos/IceWhaleTech/CasaOS-AppStore --jq .default_branch)"
-        current="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/contents/${COMPOSE_PATH}?ref=${upstream}" --jq .content 2>/dev/null | base64 --decode)" || {
+        # Read the file at the commit the update builds on, so it can't undo newer upstream edits.
+        upstream_sha="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/git/ref/heads/${upstream}" --jq .object.sha)"
+        current="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/contents/${COMPOSE_PATH}?ref=${upstream_sha}" --jq .content 2>/dev/null | base64 --decode)" || {
           echo '::warning::The store has no OpenTubeX app yet. Submit the first version by hand.'
           echo 'needed=false' >> "$GITHUB_OUTPUT"
           exit 0
@@ -80,6 +82,7 @@ jobs:
           echo 'needed=true'
           echo "version=$version"
           echo "upstream=$upstream"
+          echo "upstream_sha=$upstream_sha"
         } >> "$GITHUB_OUTPUT"
 
     - name: Update the app
@@ -123,13 +126,15 @@ jobs:
       env:
         BRANCH: opentubex-${{ steps.release.outputs.version }}
         UPSTREAM: ${{ steps.release.outputs.upstream }}
+        UPSTREAM_SHA: ${{ steps.release.outputs.upstream_sha }}
         VERSION: ${{ steps.release.outputs.version }}
       shell: bash
       run: |
         set -euo pipefail
 
+        # Brings the commit into the fork, so the branch can point at it.
         gh api --method POST repos/OpenTubeX/CasaOS-AppStore/merge-upstream -f "branch=${UPSTREAM}" >/dev/null
-        upstream_sha="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/git/ref/heads/${UPSTREAM}" --jq .object.sha)"
+        upstream_sha="$UPSTREAM_SHA"
 
         if gh api "repos/OpenTubeX/CasaOS-AppStore/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
           gh api --method PATCH "repos/OpenTubeX/CasaOS-AppStore/git/refs/heads/${BRANCH}" -f "sha=${upstream_sha}" -F force=true >/dev/null
