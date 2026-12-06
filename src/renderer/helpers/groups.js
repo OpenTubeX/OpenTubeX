@@ -47,6 +47,20 @@ export function normalizeIds(value) {
 }
 
 /**
+ * Applies an editor's membership changes to the saved members, so members
+ * another window or device changed meanwhile stay as they are.
+ * @param {string[]} savedIds
+ * @param {string[]} addedIds
+ * @param {string[]} removedIds
+ * @returns {string[]}
+ */
+export function applyMemberChanges(savedIds, addedIds, removedIds) {
+  const removed = new Set(removedIds)
+  const kept = savedIds.filter(id => !removed.has(id))
+  return [...kept, ...addedIds.filter(id => !kept.includes(id))]
+}
+
+/**
  * Groups arrive from sync and settings imports, so only well-formed ones are used.
  * @template {object} T
  * @param {unknown} value

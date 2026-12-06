@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   filterPlaylistsByGroup,
   normalizePlaylistGroups,
+  playlistGroupKey,
   UNGROUPED_PLAYLIST_GROUP_ID
 } from '../../src/renderer/helpers/playlist-groups.js'
 
@@ -36,4 +37,12 @@ test('playlist groups filter by group, and Ungrouped shows the playlists of no g
   assert.deepEqual(filterPlaylistsByGroup(playlists, key, UNGROUPED_PLAYLIST_GROUP_ID, groups), [{ _id: 'a' }, { _id: 'c' }])
   // Every playlist is ungrouped again once its groups are deleted.
   assert.deepEqual(filterPlaylistsByGroup(playlists, key, UNGROUPED_PLAYLIST_GROUP_ID, []), playlists)
+})
+
+test('playlists synced from a YouTube account keep their group key on every device', () => {
+  const youTube = { accountKey: 'account', playlistId: 'PLa' }
+  // Each device saves the synced playlist under its own ID.
+  assert.equal(playlistGroupKey({ _id: 'device-1', youTube }), playlistGroupKey({ _id: 'device-2', youTube }))
+  assert.equal(playlistGroupKey({ _id: 'local' }), 'local')
+  assert.equal(playlistGroupKey({ playlistId: 'PLsaved' }), 'PLsaved')
 })

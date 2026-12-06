@@ -175,6 +175,7 @@ import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownload
 import { copyToClipboard, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
+import { playlistGroupKey } from '../../helpers/playlist-groups'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -211,7 +212,7 @@ function togglePinnedToTop() {
 // The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
 const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
 function playlistGroupMenuItem() {
-  const id = playlistMetadata.value.playlistId
+  const id = playlistGroupKey(props.data)
   /** @type {import('../../helpers/playlist-groups').PlaylistGroup[]} */
   const groups = store.getters.getPlaylistGroupList
   return {

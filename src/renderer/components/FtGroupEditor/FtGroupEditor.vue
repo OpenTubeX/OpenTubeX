@@ -269,8 +269,9 @@ const props = defineProps({
     default: ''
   },
   /**
-   * Saves the group, and resolves to whether that worked
-   * @type {import('vue').PropType<(fields: { name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[] }) => Promise<boolean>>}
+   * Saves the group, and resolves to whether that worked. `addedIds` and
+   * `removedIds` are the membership changes made in the editor.
+   * @type {import('vue').PropType<(fields: { name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[], addedIds: string[], removedIds: string[] }) => Promise<boolean>>}
    */
   saveGroup: {
     type: Function,
@@ -414,6 +415,8 @@ async function save() {
       name: trimmedName,
       ...(icon.value === null ? {} : { icon: icon.value }),
       itemIds: [...selected],
+      addedIds: [...selected].filter(id => !initialMembers.has(id)),
+      removedIds: [...initialMembers].filter(id => !selected.has(id)),
     })
   } finally {
     saving.value = false

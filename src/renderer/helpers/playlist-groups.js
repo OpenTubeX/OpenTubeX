@@ -1,4 +1,5 @@
 import { normalizeGroups, normalizeIds } from './groups.js'
+import { playlistKey } from './playlists.js'
 
 /** Selects the playlists that are in no group */
 export const UNGROUPED_PLAYLIST_GROUP_ID = 'ungrouped'
@@ -7,7 +8,7 @@ export const UNGROUPED_PLAYLIST_GROUP_ID = 'ungrouped'
  * @typedef {object} PlaylistGroup
  * @property {string} id
  * @property {string} name
- * @property {string[]} playlistIds playlist keys, see `playlistKey`. Removed
+ * @property {string[]} playlistIds playlist keys, see `playlistGroupKey`. Removed
  *   playlists stay, as other devices may still have them, and saving a
  *   playlist again brings back its groups.
  * @property {import('./groups.js').GroupIcon} [icon]
@@ -24,6 +25,19 @@ export function normalizePlaylistGroups(value) {
     group => ({ playlistIds: normalizeIds(group.playlistIds) }),
     id => id === UNGROUPED_PLAYLIST_GROUP_ID
   )
+}
+
+/**
+ * The key that names a playlist in groups. Playlists synced from a YouTube
+ * account get another ID on each device, so their account and YouTube
+ * playlist name them instead.
+ * @param {{ _id?: string, playlistId?: string, youTube?: { accountKey: string, playlistId: string } }} playlist
+ * @returns {string}
+ */
+export function playlistGroupKey(playlist) {
+  return playlist.youTube
+    ? `youtube:${playlist.youTube.accountKey}:${playlist.youTube.playlistId}`
+    : playlistKey(playlist)
 }
 
 /**

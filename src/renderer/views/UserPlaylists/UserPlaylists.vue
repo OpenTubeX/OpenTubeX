@@ -323,7 +323,7 @@ import { getConfiguredKeyboardShortcuts } from '../../../constants'
 import { addKeyboardShortcutToActionTitle, ctrlFHandler, debounce, getIconForSortPreference, showToast } from '../../helpers/utils'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
-import { filterPlaylistsByGroup, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
+import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -439,7 +439,7 @@ const groupTabs = computed(() => [
 
 /** The playlists of the selected group */
 const groupPlaylists = computed(() => {
-  return filterPlaylistsByGroup(allPlaylists.value, playlistKey, activeGroupId.value, playlistGroups.value)
+  return filterPlaylistsByGroup(allPlaylists.value, playlistGroupKey, activeGroupId.value, playlistGroups.value)
 })
 
 /** @param {string | null} groupId */

@@ -206,6 +206,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     createSyncServerRequestHeaders,
     CUSTOM_THEMES_SYNC_KEY,
     normalizeCustomThemes,
+    DEFAULT_SETTINGS: {},
     areSyncSettingValuesEqual,
     mergeSettingEntry,
     mergeSettingItemsEntry,

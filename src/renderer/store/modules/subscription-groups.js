@@ -1,5 +1,5 @@
 import i18n from '../../i18n/index'
-import { normalizeIds, sortGroupsByName } from '../../helpers/groups'
+import { applyMemberChanges, normalizeIds, sortGroupsByName } from '../../helpers/groups'
 import {
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
@@ -80,15 +80,17 @@ const actions = {
     return saved ? id : null
   },
 
-  /** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-  saveSubscriptionGroup({ dispatch }, group) {
+  // Applies only the editor's membership changes (`addedIds`, `removedIds`), so
+  // channels another window or device added or removed meanwhile stay.
+  saveSubscriptionGroup({ dispatch }, { group, addedIds, removedIds }) {
     // Another device can delete the group while it is being edited. Saving then
     // restores it with the edits.
     return dispatch('updateSubscriptionGroups', value => {
       const groups = normalizeSubscriptionGroups(value)
-      return groups.some(existing => existing.id === group.id)
-        ? groups.map(existing => existing.id === group.id ? group : existing)
-        : [...groups, group]
+      const saved = groups.find(existing => existing.id === group.id)
+      if (saved === undefined) return [...groups, group]
+      const edited = { ...group, channelIds: applyMemberChanges(saved.channelIds, addedIds, removedIds) }
+      return groups.map(existing => existing.id === group.id ? edited : existing)
     })
   },
 

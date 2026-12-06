@@ -6,7 +6,7 @@ import { computed, effectScope, isProxy, nextTick, ref, shallowRef, toRaw, watch
 import { createStore } from 'vuex'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
-import { filterPlaylistsByGroup, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
+import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 
 function source(path) {
@@ -68,6 +68,7 @@ function overview(store) {
     playlistKey,
     sortUserPlaylists,
     filterPlaylistsByGroup,
+    playlistGroupKey,
     moveItemByVisibleOffset,
     UNGROUPED_PLAYLIST_GROUP_ID,
     SORT_BY_OPTIONS: USER_PLAYLISTS_SORT_BY_OPTIONS,

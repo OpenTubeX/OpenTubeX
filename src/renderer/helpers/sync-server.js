@@ -37,7 +37,7 @@ import {
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
-import { getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
+import { DEFAULT_SETTINGS, getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
 import { canHaveOwnSettings, isPlainObject, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween } from '../../profileSettings.js'
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
@@ -2026,6 +2026,11 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
         else delete merged[key]
         continue
       }
+      // A setting this device never edited, which no device shared yet, holds
+      // only its default. Sharing it would replace what another device edits
+      // before it first syncs this setting, such as a setting new in this version.
+      if (!old && !remoteEntry && localUpdatedAt[key] === undefined && Object.hasOwn(DEFAULT_SETTINGS, key) &&
+          areSyncSettingValuesEqual(key, value, DEFAULT_SETTINGS[key])) continue
       const profileSettingsKey = profileSettingsProfiles.has(key)
       const mergeEntry = itemKeys.has(key)
         ? mergeSettingItemsEntry

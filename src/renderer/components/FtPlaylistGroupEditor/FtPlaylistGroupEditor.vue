@@ -35,7 +35,7 @@ import FtGroupEditor from '../FtGroupEditor/FtGroupEditor.vue'
 import store from '../../store/index'
 
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
-import { playlistKey } from '../../helpers/playlists'
+import { playlistGroupKey } from '../../helpers/playlist-groups'
 
 const props = defineProps({
   /** The group to edit, or `null` to create one */
@@ -63,7 +63,7 @@ const playlists = computed(() => {
   ]
     .filter(playlist => typeof playlist.playlistName === 'string')
     .map(playlist => ({
-      id: playlistKey(playlist),
+      id: playlistGroupKey(playlist),
       name: playlist.playlistName,
       searchText: playlist.author ? `${playlist.playlistName}\n${playlist.author}` : playlist.playlistName,
     }))
@@ -83,11 +83,11 @@ function updateSelection(items, checkedIds, isSelected, toggle) {
   }
 }
 
-/** @param {{ name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[] }} fields */
-async function save({ itemIds, ...fields }) {
+/** @param {{ name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[], addedIds: string[], removedIds: string[] }} fields */
+async function save({ itemIds, addedIds, removedIds, ...fields }) {
   const group = { ...fields, playlistIds: itemIds }
   if (props.group !== null) {
-    return store.dispatch('savePlaylistGroup', { id: props.group.id, ...group })
+    return store.dispatch('savePlaylistGroup', { group: { id: props.group.id, ...group }, addedIds, removedIds })
   }
   const id = await store.dispatch('createPlaylistGroup', group)
   if (id === null) return false

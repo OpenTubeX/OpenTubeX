@@ -1,5 +1,5 @@
 import i18n from '../../i18n/index'
-import { sortGroupsByName } from '../../helpers/groups'
+import { applyMemberChanges, sortGroupsByName } from '../../helpers/groups'
 import { normalizePlaylistGroups, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
 
 // The selected group is a view preference of this device, so it is not synced.
@@ -67,15 +67,17 @@ const actions = {
     return saved ? id : null
   },
 
-  /** @param {import('../../helpers/playlist-groups').PlaylistGroup} group */
-  savePlaylistGroup({ dispatch }, group) {
+  // Applies only the editor's membership changes (`addedIds`, `removedIds`), so
+  // playlists another window or device added or removed meanwhile stay.
+  savePlaylistGroup({ dispatch }, { group, addedIds, removedIds }) {
     // Another device can delete the group while it is being edited. Saving then
     // restores it with the edits.
     return dispatch('updatePlaylistGroups', value => {
       const groups = normalizePlaylistGroups(value)
-      return groups.some(existing => existing.id === group.id)
-        ? groups.map(existing => existing.id === group.id ? group : existing)
-        : [...groups, group]
+      const saved = groups.find(existing => existing.id === group.id)
+      if (saved === undefined) return [...groups, group]
+      const edited = { ...group, playlistIds: applyMemberChanges(saved.playlistIds, addedIds, removedIds) }
+      return groups.map(existing => existing.id === group.id ? edited : existing)
     })
   },
 

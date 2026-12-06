@@ -91,15 +91,15 @@ const channels = computed(() => {
     .sort((a, b) => collator.compare(a.name, b.name))
 })
 
-/** @param {{ name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[] }} fields */
-async function save({ itemIds, ...fields }) {
+/** @param {{ name: string, icon?: import('../../helpers/groups').GroupIcon, itemIds: string[], addedIds: string[], removedIds: string[] }} fields */
+async function save({ itemIds, addedIds, removedIds, ...fields }) {
   const group = {
     ...fields,
     channelIds: itemIds,
     ...(showInAll.value ? {} : { showInAll: false })
   }
   if (props.group !== null) {
-    return store.dispatch('saveSubscriptionGroup', { id: props.group.id, ...group })
+    return store.dispatch('saveSubscriptionGroup', { group: { id: props.group.id, ...group }, addedIds, removedIds })
   }
   const id = await store.dispatch('createSubscriptionGroup', group)
   if (id === null) return false
