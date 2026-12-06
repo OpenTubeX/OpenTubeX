@@ -583,6 +583,7 @@ import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
 import { getTwitchChatTarget } from './twitchChat'
+import { addAppExitTask, removeAppExitTask } from '../../helpers/appExit.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
@@ -999,6 +1000,7 @@ function handleSeeked(time) {
 onMounted(() => {
   window.addEventListener('resize', updateTheatreLayoutAvailability)
   window.addEventListener('beforeunload', savePositionOnExit)
+  addAppExitTask(savePositionBeforeAppExit)
 })
 function safeWebUrl(value) {
   try {
@@ -1563,22 +1565,32 @@ function savePosition() {
   if (seconds === lastSavedPosition) return
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
+  let write
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
-    store.dispatch('updateWatchProgress', { videoId: historyId.value, watchProgress: seconds })
+    write = store.dispatch('updateWatchProgress', { videoId: historyId.value, watchProgress: seconds })
   } else if (watchedMarkPending) {
     // The pending watched mark saves the length and position. A full record
     // from the cache would still say unwatched and replace it.
     return
   } else {
-    addToHistory(seconds)
+    write = addToHistory(seconds)
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
+  return write
 }
 
+/** @returns {Promise<unknown>} the writes, which quitting the Android app waits for */
+function savePositionBeforeAppExit() {
+  return Promise.allSettled([
+    watchTimeTracker.flush(),
+    store.getters.getWatchedProgressSavingMode === 'auto' ? savePosition() : undefined,
+  ])
+}
+
+/** Leaving the page does not wait for the writes. */
 function savePositionOnExit() {
-  watchTimeTracker.flush()
-  if (store.getters.getWatchedProgressSavingMode === 'auto') savePosition()
+  savePositionBeforeAppExit()
 }
 
 /** @param {boolean} [sleepTimerEnded] */
@@ -1858,6 +1870,7 @@ onBeforeUnmount(() => {
   if (seekTimer !== null) clearTimeout(seekTimer)
   window.removeEventListener('resize', updateTheatreLayoutAvailability)
   window.removeEventListener('beforeunload', savePositionOnExit)
+  removeAppExitTask(savePositionBeforeAppExit)
 })
 </script>
 

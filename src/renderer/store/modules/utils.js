@@ -119,7 +119,7 @@ const EMPTY_TRENDING_CACHE = Object.freeze({ gaming: null, music: null, sports: 
 const state = {
   isSideNavOpen: false,
   outlinesHidden: true,
-  // Android TV and Google TV, whose remotes move focus with the arrow keys.
+  // TVs and TV boxes, whose remotes move focus with the arrow keys.
   television: startsOnTelevision,
   sessionSearchHistory: [],
   popularCache: null,

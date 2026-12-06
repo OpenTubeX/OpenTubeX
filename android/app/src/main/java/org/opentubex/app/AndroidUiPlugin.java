@@ -64,7 +64,7 @@ public class AndroidUiPlugin extends Plugin {
         // Settings start with lighter defaults on TVs, which the page needs to
         // know before its scripts run. Plugins load before the bridge loads the
         // page, and the bridge adds the script to its own, which every WebView runs first.
-        if (isTelevision()) getBridge().injectScriptBeforeLoad("android-television.js");
+        if (Television.isTelevision(getContext())) getBridge().injectScriptBeforeLoad("android-television.js");
 
         // Capability updates repeat for signal changes, so only report metered changes.
         networkMeteredCallback = new ConnectivityManager.NetworkCallback() {
@@ -109,6 +109,12 @@ public class AndroidUiPlugin extends Plugin {
         notifyListeners("gamepadChange", new JSObject().put("connected", connected));
     }
 
+    /** Also covers a remote first used after the page loaded, but before it listened. */
+    @PluginMethod
+    public void getTelevision(PluginCall call) {
+        call.resolve(new JSObject().put("television", Television.isTelevision(getContext())));
+    }
+
     @PluginMethod
     public void getGamepadConnected(PluginCall call) {
         // Answer with the reported state, so every later change arrives as an
@@ -132,12 +138,6 @@ public class AndroidUiPlugin extends Plugin {
         // Some fingerprint sensors claim to be joysticks.
         return !"uinput-fpc".equals(name)
             && (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
-    }
-
-    /** Android TV and Google TV, which are controlled with a remote's D-pad. */
-    private boolean isTelevision() {
-        int type = getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK;
-        return type == Configuration.UI_MODE_TYPE_TELEVISION;
     }
 
     @PluginMethod

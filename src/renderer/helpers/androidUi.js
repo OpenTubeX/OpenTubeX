@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin, SystemBarType, SystemBars } from '@capacitor/core'
 import { ScreenOrientation } from '@capawesome/capacitor-screen-orientation'
+import { runAppExitTasks } from './appExit.js'
 
 const AndroidUi = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidUi') : null
 const IOSUi = process.env.IS_CAPACITOR && process.env.IS_IOS ? registerPlugin('IOSUi') : null
@@ -292,12 +293,21 @@ export function setAndroidNavigationBarVisible(visible) {
   return setAndroidSystemBarVisible(SystemBarType.NavigationBar, visible)
 }
 
-export function exitAndroidApp() {
-  return AndroidUi?.exitApp() ?? Promise.resolve()
+export async function exitAndroidApp() {
+  await runAppExitTasks()
+  await AndroidUi?.exitApp()
 }
 
 export function restartAndroidApp() {
   return AndroidUi?.restartApp() ?? Promise.resolve()
+}
+
+/**
+ * Whether Android runs on a TV or a TV box whose remote has been used, see Television.java.
+ * @returns {Promise<boolean>}
+ */
+export async function getAndroidTelevision() {
+  return (await AndroidUi?.getTelevision())?.television === true
 }
 
 export async function getAndroidHardwareKeyboardState() {
