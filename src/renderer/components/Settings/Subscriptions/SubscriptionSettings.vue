@@ -59,6 +59,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
         :description="$t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
         :title="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
         :icon="['fas', 'clock']"

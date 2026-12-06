@@ -25,7 +25,7 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
-import { assignChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
+import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
 
@@ -1905,11 +1905,11 @@ class ChannelIndex {
 
   /**
    * Saves a newest-first list of a channel tab's items.
-   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, since?: number }} write
+   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
-   *   with `since` too, it ends a list saved in parts, and only stored items no part saved since then are
+   *   with `batch` too, it ends a list saved in parts, and only stored items no part of the batch saved are
    */
-  static saveTab({ channelId, tab, items, anchor, complete, since }) {
+  static saveTab({ channelId, tab, items, anchor, complete, batch }) {
     return this.queue(async () => {
       const stored = await db.channelIndex.findAsync({ channelId, kind: 'item', tab })
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
@@ -1919,7 +1919,12 @@ class ChannelIndex {
         if (itemId !== null && !entries.has(itemId)) entries.set(itemId, item)
       }
       const ids = [...entries.keys()]
-      const ranks = assignChannelIndexRanks(ids, new Map(stored.map(doc => [doc.itemId, doc.rank])), anchor)
+      let storedRanks = new Map(stored.map(doc => [doc.itemId, doc.rank]))
+      let ranks = assignChannelIndexRanks(ids, storedRanks, anchor)
+      if (ranks === null) {
+        storedRanks = renumberChannelIndexRanks(storedRanks)
+        ranks = assignChannelIndexRanks(ids, storedRanks, anchor) ?? ids.map(id => storedRanks.get(id) ?? null)
+      }
       const savedAt = Date.now()
       const docs = ids.map((itemId, index) => {
         const item = entries.get(itemId)
@@ -1933,39 +1938,46 @@ class ChannelIndex {
           title: channelIndexItemTitle(item),
           author: typeof item.author === 'string' ? item.author : (previous?.author ?? null),
           isShort: item.isShort === true || tab === 'shorts',
-          // Dates from relative text like "3 years ago" move with each save
-          published: previous?.published ?? channelIndexItemPublished(item),
+          // Dates from relative text like "3 years ago" move with each save,
+          // but a released stream or premiere no longer has its scheduled date
+          published: (previous?.item?.isUpcoming === true ? null : previous?.published) ?? channelIndexItemPublished(item),
           rank: ranks[index],
           savedAt,
+          ...(batch !== undefined ? { batch } : {}),
           item,
         }
       })
-      await this._replace(docs)
 
       const removed = complete
         // The channel page leaves out members-only videos the user can't watch
-        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !(since !== undefined && doc.savedAt >= since)).map(doc => doc._id)
+        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !(batch !== undefined && doc.batch === batch)).map(doc => doc._id)
         : []
-      if (removed.length > 0) await db.channelIndex.removeAsync({ _id: { $in: removed } }, { multi: true })
+      const removedIds = new Set(removed)
+      const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
+      // Renumbered ranks of the items the list leaves as they are
+      const renumbered = kept.flatMap(doc => storedRanks.get(doc.itemId) === doc.rank ? [] : [{ ...doc, rank: storedRanks.get(doc.itemId) }])
 
       // A list from the top that shares no item with the stored ones leaves a gap below it
       const leavesGap = anchor === 'top' && stored.length > 0 && !ids.some(itemId => storedById.has(itemId))
       const latestUpload = CHANNEL_INDEX_VIDEO_TABS.includes(tab)
-        ? latestChannelIndexUpload([...docs, ...stored.filter(doc => !entries.has(doc.itemId) && !removed.includes(doc._id))], savedAt)
+        ? latestChannelIndexUpload([...docs, ...kept], savedAt)
         : undefined
       const _id = channelDocumentId(channelId)
       const channel = complete || leavesGap || latestUpload !== undefined ? await db.channelIndex.findOneAsync({ _id }) : null
-      if (complete || leavesGap || (latestUpload !== undefined && channel?.latestUploads?.[tab] !== latestUpload)) {
-        await this._replace([{
-          savedAt,
-          ...channel,
-          _id,
-          kind: 'channel',
-          channelId,
-          complete: complete || leavesGap ? { ...channel?.complete, [tab]: complete ? savedAt : null } : { ...channel?.complete },
-          ...(latestUpload !== undefined ? { latestUploads: { ...channel?.latestUploads, [tab]: latestUpload } } : {}),
-        }])
-      }
+      const channelDocs = complete || leavesGap || (latestUpload !== undefined && channel?.latestUploads?.[tab] !== latestUpload)
+        ? [{
+            savedAt,
+            ...channel,
+            _id,
+            kind: 'channel',
+            channelId,
+            complete: complete || leavesGap ? { ...channel?.complete, [tab]: complete ? savedAt : null } : { ...channel?.complete },
+            ...(latestUpload !== undefined ? { latestUploads: { ...channel?.latestUploads, [tab]: latestUpload } } : {}),
+          }]
+        : []
+      // One transaction, so the tab is never marked complete without its items, or the other way around
+      await this._replace([...docs, ...renumbered, ...channelDocs])
+      if (removed.length > 0) await db.channelIndex.removeAsync({ _id: { $in: removed } }, { multi: true })
     })
   }
 
@@ -1977,9 +1989,14 @@ class ChannelIndex {
     return this.queue(async () => {
       const _id = playlistDocumentId(playlistId)
       const stored = await db.channelIndex.findOneAsync({ _id })
-      const parsed = channelIndexPlaylistVideos(videos)
-      // Keep all videos over the first pages of a later visit
-      if (!complete && stored?.complete && stored.videos.length > parsed.length) return
+      let parsed = channelIndexPlaylistVideos(videos)
+      // The first pages of a later visit keep the saved videos after them
+      if (!complete && stored && stored.videos.length > parsed.length) {
+        if (stored.complete && parsed.every((video, index) => stored.videos[index].videoId === video.videoId)) return
+        // Until the rest loads again, which may have changed too
+        const seen = new Set(parsed.map(video => video.videoId))
+        parsed = [...parsed, ...stored.videos.filter(video => !seen.has(video.videoId))]
+      }
       await this._replace([{
         _id,
         kind: 'playlist',
@@ -2051,7 +2068,9 @@ class ChannelIndex {
       if (!ids) listed.set(doc.channelId, ids = new Set())
       if (ids.has(doc.itemId)) continue
       ids.add(doc.itemId)
-      videos.push({ channelId: doc.channelId, videoId: doc.itemId, title: doc.title, author: doc.author, isShort: doc.isShort, published: doc.published })
+      // Live and upcoming videos must not be marked watched when opened externally
+      const { isLive, isUpcoming, premiereTimestamp } = doc.item ?? {}
+      videos.push({ channelId: doc.channelId, videoId: doc.itemId, title: doc.title, author: doc.author, isShort: doc.isShort, published: doc.published, isLive, isUpcoming, premiereTimestamp })
     }
     // Only channels whose video tabs hold every video have unlisted ones
     const complete = new Set(docs.filter(doc => doc.kind === 'channel' && hasCompleteChannelIndexVideos(doc)).map(doc => doc.channelId))
@@ -2070,11 +2089,12 @@ class ChannelIndex {
   }
 
   static async getStats() {
-    const [channels, items] = await Promise.all([
+    const [channels, items, documents] = await Promise.all([
       db.channelIndex.countAsync({ kind: 'channel' }),
       db.channelIndex.countAsync({ kind: 'item' }),
+      db.channelIndex.countAsync({}),
     ])
-    return { channels, items }
+    return { channels, items, documents }
   }
 
   static deleteAll() {

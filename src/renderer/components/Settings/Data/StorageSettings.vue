@@ -144,7 +144,7 @@
           theme="destructive"
           variant="outlined"
           :icon="['fas', 'trash']"
-          :disabled="channelIndexChannels === 0"
+          :disabled="channelIndexEmpty"
           @click="requestCleanup('channel-index')"
         />
       </StorageItem>
@@ -705,12 +705,17 @@ const cleanupPrompt = computed(() => {
 
 /** The number of channels the channel index holds, see src/channelIndex.js */
 const channelIndexChannels = ref(0)
+// Playlists can be saved without their channel, and unknown stats keep clearing available
+const channelIndexEmpty = ref(false)
 
 async function refreshUsage() {
   if (isRefreshing.value) return
   isRefreshing.value = true
   getChannelIndexStats()
-    .then(stats => { channelIndexChannels.value = stats.channels })
+    .then((stats) => {
+      channelIndexChannels.value = stats.channels
+      channelIndexEmpty.value = stats.documents === 0
+    })
     .catch(error => console.error(error))
   try {
     if (USING_ELECTRON) {

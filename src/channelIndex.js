@@ -116,6 +116,9 @@ export function channelIndexItemPublished(item) {
   return typeof time === 'number' && Number.isFinite(time) && time > 0 ? time : null
 }
 
+// The smallest gap between ranks that new items get, far above what doubles resolve
+const MIN_RANK_GAP = 2 ** -20
+
 /**
  * The ranks of a newest-first list of items. Items already in the tab keep
  * their rank, and new ones get ranks between their neighbors, so that the
@@ -123,7 +126,8 @@ export function channelIndexItemPublished(item) {
  * @param {string[]} ids the list's item IDs, newest first
  * @param {Map<string, number | null>} stored the ranks of the tab's stored items
  * @param {RankAnchor} anchor
- * @returns {(number | null)[]}
+ * @returns {(number | null)[] | null} null when the stored ranks leave too
+ *   little room between them, see `renumberChannelIndexRanks`
  */
 export function assignChannelIndexRanks(ids, stored, anchor) {
   /** @type {(number | null)[]} */
@@ -131,6 +135,12 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
   if (anchor === null) return ranks
 
   const storedRanks = [...stored.values()].filter(rank => typeof rank === 'number')
+  let highest = -Infinity
+  let lowest = Infinity
+  for (const rank of storedRanks) {
+    if (rank > highest) highest = rank
+    if (rank < lowest) lowest = rank
+  }
   const known = ranks.flatMap((rank, index) => rank === null ? [] : [index])
   // The next stored rank above or below one, to fit items between them
   const above = rank => storedRanks.reduce((next, other) => other > rank && (next === null || other < next) ? other : next, /** @type {number | null} */ (null))
@@ -138,20 +148,22 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
 
   if (known.length === 0) {
     if (anchor === 'top') {
-      const top = storedRanks.length > 0 ? Math.max(...storedRanks) : 0
+      const top = storedRanks.length > 0 ? highest : 0
       return ids.map((_, index) => top + ids.length - index)
     }
-    const bottom = storedRanks.length > 0 ? Math.min(...storedRanks) : 0
+    const bottom = storedRanks.length > 0 ? lowest : 0
     return ids.map((_, index) => bottom - 1 - index)
   }
 
+  let smallestGap = Infinity
   const first = known[0]
   const firstRank = /** @type {number} */ (ranks[first])
   if (first > 0) {
     const ceiling = anchor === 'top' ? null : above(firstRank)
+    if (ceiling !== null) smallestGap = Math.min(smallestGap, (ceiling - firstRank) / (first + 1))
     for (let index = 0; index < first; index++) {
       ranks[index] = ceiling === null
-        ? Math.max(firstRank, ...storedRanks) + first - index
+        ? Math.max(firstRank, highest) + first - index
         : firstRank + (ceiling - firstRank) * (first - index) / (first + 1)
     }
   }
@@ -162,6 +174,7 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
     const high = /** @type {number} */ (ranks[start])
     // Items that YouTube moved keep their ranks; the ones between follow the first
     const low = /** @type {number} */ (ranks[end]) < high ? /** @type {number} */ (ranks[end]) : high - 1
+    if (end - start > 1) smallestGap = Math.min(smallestGap, (high - low) / (end - start))
     for (let index = start + 1; index < end; index++) {
       ranks[index] = high - (high - low) * (index - start) / (end - start)
     }
@@ -172,27 +185,42 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
   const count = ids.length - 1 - last
   if (count > 0) {
     const floor = anchor === 'bottom' ? null : below(lastRank)
+    if (floor !== null) smallestGap = Math.min(smallestGap, (lastRank - floor) / (count + 1))
     for (let index = last + 1; index < ids.length; index++) {
       ranks[index] = floor === null
-        ? Math.min(lastRank, ...storedRanks) - (index - last)
+        ? Math.min(lastRank, lowest) - (index - last)
         : lastRank - (lastRank - floor) * (index - last) / (count + 1)
     }
   }
-  return ranks
+  return smallestGap < MIN_RANK_GAP ? null : ranks
+}
+
+/**
+ * Spreads the stored ranks of a tab one apart again, in the same order, for
+ * when pages placed between the same two items used up the room between them.
+ * @param {Map<string, number | null>} stored
+ * @returns {Map<string, number | null>}
+ */
+export function renumberChannelIndexRanks(stored) {
+  const ranked = [...stored].filter(([, rank]) => typeof rank === 'number')
+    .sort(([, first], [, second]) => /** @type {number} */ (first) - /** @type {number} */ (second))
+  const renumbered = new Map(stored)
+  ranked.forEach(([id], index) => renumbered.set(id, index))
+  return renumbered
 }
 
 /**
  * Splits the write of a tab's newest-first list into ones the main process
  * accepts. Each later part starts with the last item of the part before it,
- * which places the part's other items, and only the last part of a complete
- * list removes stored items: those that no part saved again since `now`.
+ * which places the part's other items. The parts share a batch ID, and only
+ * the last part of a complete list removes stored items: those no part saved.
  * @param {Record<string, any>[]} items newest first
  * @param {RankAnchor} anchor
  * @param {boolean} complete
- * @param {number} now
- * @returns {{ items: Record<string, any>[], anchor: RankAnchor, complete: boolean, since?: number }[]}
+ * @param {string} batch a new ID, see `isChannelIndexId`
+ * @returns {{ items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string }[]}
  */
-export function splitChannelIndexTabWrite(items, anchor, complete, now) {
+export function splitChannelIndexTabWrite(items, anchor, complete, batch) {
   if (items.length <= MAX_ITEMS_PER_WRITE) return [{ items, anchor, complete }]
   // A list placed below the stored items is saved from its oldest end
   const fromOldest = anchor === 'bottom'
@@ -200,9 +228,9 @@ export function splitChannelIndexTabWrite(items, anchor, complete, now) {
   const parts = []
   for (let start = 0; start === 0 || start + 1 < ordered.length; start += MAX_ITEMS_PER_WRITE - 1) {
     const part = ordered.slice(start, start + MAX_ITEMS_PER_WRITE)
-    parts.push({ items: fromOldest ? part.toReversed() : part, anchor, complete: false })
+    parts.push({ items: fromOldest ? part.toReversed() : part, anchor, complete: false, batch })
   }
-  if (complete) Object.assign(parts[parts.length - 1], { complete: true, since: now })
+  parts[parts.length - 1].complete = complete
   return parts
 }
 
@@ -313,12 +341,13 @@ export function channelIndexPlaylistVideos(videos) {
 /**
  * How many videos of a playlist the index holds, and how many are members-only.
  * @param {ChannelIndexPlaylist} playlist
- * @returns {{ playlistId: string, complete: boolean, listedCount: number | null, total: number, membersOnly: number }}
+ * @returns {{ playlistId: string, complete: boolean, savedAt: number, listedCount: number | null, total: number, membersOnly: number }}
  */
 export function countChannelIndexPlaylist(playlist) {
   return {
     playlistId: playlist.playlistId,
     complete: playlist.complete,
+    savedAt: playlist.savedAt,
     listedCount: playlist.listedCount ?? null,
     total: playlist.videos.length,
     membersOnly: playlist.videos.filter(video => video.isMembersOnly).length,
@@ -350,7 +379,7 @@ function isPlainObject(value) {
 /**
  * Checks a write that a window sends to the main process.
  * @param {unknown} data
- * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, since?: number }}
+ * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string }}
  */
 export function isChannelIndexTabWrite(data) {
   return isPlainObject(data) &&
@@ -359,7 +388,7 @@ export function isChannelIndexTabWrite(data) {
     Array.isArray(data.items) && data.items.length <= MAX_ITEMS_PER_WRITE && data.items.every(isPlainObject) &&
     (data.anchor === 'top' || data.anchor === 'bottom' || data.anchor === null) &&
     typeof data.complete === 'boolean' &&
-    (data.since === undefined || (typeof data.since === 'number' && Number.isFinite(data.since)))
+    (data.batch === undefined || isChannelIndexId(data.batch))
 }
 
 /**

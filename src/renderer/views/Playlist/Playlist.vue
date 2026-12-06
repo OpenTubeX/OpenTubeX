@@ -988,12 +988,13 @@ let indexedPlaylistVideos = []
 
 /**
  * Saves the videos loaded so far to the channel index, see src/channelIndex.js.
- * Uploads lists and mixes are not playlists of the channel's Playlists tab.
+ * Uploads lists and mixes are not playlists of the channel's Playlists tab,
+ * and incognito tabs leave no trace.
  * @param {object[]} videos
  * @param {boolean} complete
  */
 function savePlaylistToChannelIndex(videos, complete) {
-  if (/^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
+  if (isIncognitoTab.value || /^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
   saveIndexedPlaylist(playlistId.value, channelId.value || null, videos, complete, videoCount.value)
 }
 

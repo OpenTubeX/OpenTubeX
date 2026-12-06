@@ -3,6 +3,7 @@ import {
   CHANNEL_INDEX_TABS,
   CHANNEL_INDEX_VIDEO_TABS,
   UNLISTED_VIDEOS,
+  channelIndexItemPublished,
   channelIndexItemTitle,
   channelIndexPlaylistSummary,
   channelIndexSearchTerms,
@@ -42,19 +43,22 @@ export function saveIndexedChannel(details) {
  * @param {'newest' | 'oldest' | 'other'} options.order how the list is sorted
  * @param {boolean} options.complete whether the list holds every item of the tab
  * @param {boolean} [options.fromStart] false when the list continues the one saved before
+ * @returns {Promise<boolean>} false when a write failed
  */
 export async function saveIndexedTab(channelId, tab, items, { order, complete, fromStart = true }) {
   complete &&= order !== 'other'
   // An empty list only matters when it empties the tab
-  if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || (items.length === 0 && !complete)) return
+  if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || (items.length === 0 && !complete)) return true
   const newestFirst = order === 'oldest' ? items.toReversed() : items
   const anchor = order === 'newest' ? 'top' : order === 'oldest' && fromStart ? 'bottom' : null
   try {
-    for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, Date.now())) {
+    for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, `${Date.now()}-${Math.random().toString(36).slice(2)}`)) {
       await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write })
     }
+    return true
   } catch (error) {
     logFailure(error)
+    return false
   }
 }
 
@@ -86,16 +90,20 @@ export function saveIndexedFeedEntries(channelId, tab, entries) {
  * @param {Record<string, any>[]} videos every video from the first one
  * @param {boolean} complete
  * @param {number | null} [listedCount] the number of videos the playlist reports
+ * @returns {Promise<boolean>} false when the write failed
  */
 export function saveIndexedPlaylist(playlistId, channelId, videos, complete, listedCount = null) {
-  if (!isChannelIndexId(playlistId)) return Promise.resolve()
+  if (!isChannelIndexId(playlistId)) return Promise.resolve(true)
   return DBChannelIndexHandlers.savePlaylist({
     playlistId,
     channelId: isChannelIndexId(channelId) ? channelId : null,
     videos,
     complete,
     listedCount: Number.isFinite(listedCount) ? listedCount : null,
-  }).catch(logFailure)
+  }).then(() => true, (error) => {
+    logFailure(error)
+    return false
+  })
 }
 
 /**
@@ -116,9 +124,11 @@ export async function loadIndexedChannel(channelId) {
   try {
     const { channel, items, playlists } = await DBChannelIndexHandlers.getChannel(channelId)
     const tabs = {}
-    for (const doc of items.toSorted(compareChannelIndexItems)) {
+    for (const doc of items) {
       (tabs[doc.tab] ??= []).push(doc)
     }
+    // By rank within each tab, which dates of other tabs would interleave
+    for (const docs of Object.values(tabs)) docs.sort(compareChannelIndexItems)
     const listed = new Set(CHANNEL_INDEX_VIDEO_TABS.flatMap(tab => tabs[tab]?.map(doc => doc.itemId) ?? []))
     return {
       channel,
@@ -189,7 +199,7 @@ export function searchIndexedChannel(indexed, query, locale, tabs) {
   for (const video of indexed.unlisted) {
     if (seen.has(video.videoId) || !matches(video.title ?? '')) continue
     seen.add(video.videoId)
-    results.push({ tab: UNLISTED_VIDEOS, itemId: video.videoId, title: video.title ?? '', published: null, rank: null, item: video })
+    results.push({ tab: UNLISTED_VIDEOS, itemId: video.videoId, title: video.title ?? '', published: channelIndexItemPublished(video), rank: null, item: video })
   }
   return results.toSorted(compareChannelIndexItems)
 }
@@ -212,7 +222,7 @@ export function filterByIndexSearch(items, query, locale) {
 /**
  * The saved videos of channels, for searching across subscriptions
  * @param {string[]} channelIds
- * @returns {Promise<{ channelId: string, videoId: string, title: string, author: string | null, isShort: boolean, published: number | null, unlisted?: boolean }[]>}
+ * @returns {Promise<{ channelId: string, videoId: string, title: string, author: string | null, isShort: boolean, published: number | null, isLive?: boolean, isUpcoming?: boolean, premiereTimestamp?: number, unlisted?: boolean }[]>}
  */
 export async function findIndexedVideos(channelIds) {
   const ids = channelIds.filter(isChannelIndexId)
@@ -239,4 +249,29 @@ export function getChannelIndexStats() {
 
 export function clearChannelIndex() {
   return DBChannelIndexHandlers.deleteAll()
+}
+
+const INDEXED_CHANNELS = 'opentubex-channel-index'
+
+/**
+ * Tells the windows that the background indexer saved a channel.
+ * @param {string} channelId
+ */
+export function announceIndexedChannel(channelId) {
+  if (typeof BroadcastChannel === 'undefined') return
+  const channel = new BroadcastChannel(INDEXED_CHANNELS)
+  channel.postMessage(channelId)
+  channel.close()
+}
+
+/**
+ * Calls `handler` with each channel the background indexer saves, in any window.
+ * @param {(channelId: string) => void} handler
+ * @returns {() => void} stops it
+ */
+export function onIndexedChannel(handler) {
+  if (typeof BroadcastChannel === 'undefined') return () => {}
+  const channel = new BroadcastChannel(INDEXED_CHANNELS)
+  channel.onmessage = event => handler(event.data)
+  return () => channel.close()
 }

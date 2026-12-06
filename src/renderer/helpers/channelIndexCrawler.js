@@ -3,6 +3,7 @@ import { watch } from 'vue'
 import { usesInvidiousApi } from '../../apiBackends'
 import { channelIndexItemId } from '../../channelIndex'
 import {
+  announceIndexedChannel,
   getIndexedChannels,
   loadIndexedChannel,
   saveIndexedChannel,
@@ -19,6 +20,7 @@ import {
   invidiousGetCommunityPosts,
   invidiousGetPlaylistInfo,
 } from './api/invidious'
+import { hasMoreInvidiousPlaylistPages } from './api/invidious-playlists'
 import {
   getLocalChannel,
   getLocalPlaylist,
@@ -50,6 +52,7 @@ const START_DELAY_MS = 60_000
 const RECRAWL_INTERVAL_MS = 24 * 60 * 60 * 1000
 const FAILED_RETRY_MS = 6 * 60 * 60 * 1000
 const MAX_IDLE_MS = 60 * 60 * 1000
+const PLAYLIST_REFRESH_MS = 30 * 24 * 60 * 60 * 1000
 const CHANNEL_ID = /^UC[\w-]{22}$/
 const TABS = ['videos', 'shorts', 'live', 'playlists', 'community']
 
@@ -245,9 +248,9 @@ function invidiousApi() {
       for (let pageNumber = 1; ; pageNumber++) {
         if (pageNumber > 1) await wait()
         const result = await invidiousGetPlaylistInfo(playlistId, pageNumber)
-        const before = videos.size
         for (const video of result.videos) videos.set(video.videoId, video)
-        if (videos.size === before || videos.size >= result.videoCount) break
+        // Pages without available videos still lead to later ones
+        if (!hasMoreInvidiousPlaylistPages(result.videoCount, pageNumber, videos.size, result.pageVideoCount)) break
       }
       return [...videos.values()]
     },
@@ -277,18 +280,21 @@ async function indexChannel(channelId, api, wait) {
       wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
       wait,
     })
-    await saveIndexedTab(channelId, tab, items, { order: 'newest', complete })
+    // A failed write retries the channel sooner, see `nextChannelToIndex`
+    if (!await saveIndexedTab(channelId, tab, items, { order: 'newest', complete })) throw new Error(`Unable to save the ${tab} tab`)
     if (tab === 'playlists') playlists = items
   }
 
-  // Playlists whose number of videos changed since their videos were saved
+  // Playlists whose number of videos changed since their videos were saved,
+  // and now and then the others, whose videos may have been replaced
   for (const playlist of playlists) {
     const counts = indexed?.playlistCounts.get(playlist.playlistId)
     const listedCount = Number.isFinite(playlist.videoCount) ? playlist.videoCount : null
-    if (counts?.complete && (listedCount === null || counts.listedCount === listedCount)) continue
+    const current = counts?.complete && Date.now() - counts.savedAt < PLAYLIST_REFRESH_MS
+    if (current && (listedCount === null || counts.listedCount === listedCount)) continue
     await wait()
     const videos = await api.playlist(playlist.playlistId, wait)
-    await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)
+    if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
   }
 }
 
@@ -325,6 +331,7 @@ export function startChannelIndexCrawler(store) {
           failed = true
         }
         await setIndexedChannelCrawled(channelId, failed)
+        announceIndexedChannel(channelId)
         await pause(CHANNEL_PAUSE_MS, signal)
       }
     })

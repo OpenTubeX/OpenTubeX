@@ -1,4 +1,4 @@
-import { test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -330,6 +330,16 @@ test.describe('subscribed channels', () => {
     await expect(page.getByText('1 channel(s) found.')).toBeVisible()
     await expect(page.locator('.channel', { hasText: 'Beta Channel' })).toBeVisible()
     await expect(page.locator('.channel', { hasText: 'Alpha Channel' })).toHaveCount(0)
+  })
+
+  test('an activity filter stays removable when it leaves no channel of a single subscription', async ({ page }) => {
+    await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'profile-0'))
+    // As an inactivity notification opens it; nothing is known about the channel's uploads
+    await page.evaluate(() => window.ftElectron.tabs.create({ route: '/subscribedchannels?inactiveFor=30', makeActive: true }))
+    await expect(page.getByText('No channels without uploads for 1 month')).toBeVisible()
+
+    await chooseSelectOption(page.locator('.controlSelect:visible select').nth(1), '0')
+    await expect(page.locator('.channel:visible', { hasText: 'Alpha Channel' })).toBeVisible()
   })
 })
 

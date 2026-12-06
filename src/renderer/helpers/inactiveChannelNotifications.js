@@ -5,7 +5,7 @@ import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, is
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
 import { getFollowedChannels } from './platformFeed'
 import { rssFeedCacheLoaded } from './rssFeeds'
-import { showToast } from './utils'
+import { openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
 import store from '../store/index'
 
@@ -49,16 +49,29 @@ export function findNewlyInactive(lastUploads, days, notified, now) {
 }
 
 /**
+ * Shows a toast like other news of the app, which the bell keeps when it shows.
  * @param {import('../../notificationHistory').NotificationHistoryInput} notification
  */
 function notify(notification) {
-  if (supportsNotificationHistory) recordNotification(notification)
-  else showToast({ message: notification.body, icon: ['fas', 'clock'] })
+  showToast({
+    message: notification.body,
+    icon: ['fas', 'clock'],
+    action: () => openInternalPath({ path: notification.path, query: notification.query }),
+  })
+  recordNotification(notification)
 }
 
-async function check() {
+/** Whether notifications are on; the desktop and mobile apps can turn them off */
+function notificationsOn() {
+  return !supportsNotificationHistory || store.getters.getNotificationMode !== 'off'
+}
+
+/**
+ * @param {() => boolean} isCurrent false once the setting changed or the checks stopped
+ */
+async function check(isCurrent) {
   const days = store.getters.getInactiveChannelNotificationDays
-  if (!(days > 0) || !store.getters.getSubscriptionCacheReady) return
+  if (!(days > 0) || !store.getters.getSubscriptionCacheReady || !notificationsOn()) return
   await rssFeedCacheLoaded
   const now = Date.now()
   const t = i18n.global.t
@@ -75,6 +88,8 @@ async function check() {
   const feedItems = getRssFeedLastItems(now)
   const feeds = new Map(store.getters.getFollowedRssFeeds.flatMap(feed => feedItems.has(feed.url) ? [[`rss:${feed.url}`, feedItems.get(feed.url)]] : []))
 
+  // Notifications or the setting may have been turned off meanwhile
+  if (!isCurrent() || !notificationsOn()) return
   const notified = loadNotified()
   const channelResult = findNewlyInactive(channels, days, notified, now)
   const feedResult = findNewlyInactive(feeds, days, notified, now)
@@ -109,15 +124,18 @@ async function check() {
  */
 export function startInactiveChannelNotifications() {
   let timer = null
+  let generation = 0
   const run = () => {
     clearTimeout(timer)
-    check().catch(error => console.error('Failed to check for inactive channels', error))
+    const current = generation
+    check(() => current === generation).catch(error => console.error('Failed to check for inactive channels', error))
     timer = setTimeout(run, CHECK_INTERVAL_MS)
   }
   const stopWatching = watch(
-    () => store.getters.getInactiveChannelNotificationDays > 0 && store.getters.getSubscriptionCacheReady && store.getters.getInactiveChannelNotificationDays,
+    () => notificationsOn() && store.getters.getInactiveChannelNotificationDays > 0 && store.getters.getSubscriptionCacheReady && store.getters.getInactiveChannelNotificationDays,
     (days) => {
       clearTimeout(timer)
+      generation++
       if (days) run()
     },
     { immediate: true }
@@ -125,5 +143,6 @@ export function startInactiveChannelNotifications() {
   return () => {
     stopWatching()
     clearTimeout(timer)
+    generation++
   }
 }

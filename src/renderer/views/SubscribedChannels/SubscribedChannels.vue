@@ -301,6 +301,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { ctrlFHandler, getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
+import { onIndexedChannel } from '../../helpers/channelIndex'
 import {
   followChannelByUrl,
   getFollowedChannels,
@@ -525,12 +526,20 @@ const showLastUploads = computed(() => inactiveFor.value > 0 ||
 
 const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
 
-/** Changes when the loaded feeds, or a refresh of them, may change a last upload */
+// Counts the channels the background indexer saved while the page is open
+const indexedChannelCount = ref(0)
+const stopIndexedChannels = onIndexedChannel((channelId) => {
+  if (lastUploadChannelIds.value.includes(channelId)) indexedChannelCount.value++
+})
+onBeforeUnmount(stopIndexedChannels)
+
+/** Changes when the loaded feeds, a refresh of them, or the indexer may change a last upload */
 function lastUploadSources() {
   const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
   return [
     store.getters.getSubscriptionCacheReady,
     platformFeed.value,
+    indexedChannelCount.value,
     ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
   ]
 }
@@ -638,7 +647,8 @@ const activeChannelEntries = computed(() => {
   return sortSubscribedChannels(entries, sortBy.value, [], collator.value, entry => lastUploads.value.get(entry.key) ?? null)
 })
 
-const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 || query.value !== '')
+// An activity filter, such as from a notification, stays removable however few channels it leaves
+const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 || query.value !== '' || inactiveFor.value > 0)
 
 // Channels on other platforms are followed by the address of their page
 const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')

@@ -489,7 +489,7 @@ import {
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
-import { useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
+import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { setChannelShortsNavigationContext } from '../../helpers/player/shorts'
 import { rememberChannelInfo } from '../../helpers/channel-preferences'
@@ -521,6 +521,7 @@ const router = useRouter()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
 const { isTabPresented } = useTabContext()
+const isIncognitoTab = useIncognitoTab()
 
 // Full paths of routes this view is replacing itself, so the route watcher doesn't reload the channel for them.
 // A single flag cleared after `router.replace` settles breaks when replacements overlap, e.g. clearing a search right after submitting it.
@@ -3023,6 +3024,7 @@ function clearSearch() {
   isSearchTabLoading.value = false
   searchResults.value = []
   savedSearchMatches.value = []
+  savedSearchRequest++
   startElementListRequest('search')
   channelSearchFilter.value = CHANNEL_SEARCH_FILTERS.ALL
   changeTab(currentOrFirstTab(undefined))
@@ -3340,9 +3342,10 @@ function listOrder(sortBy) {
   return () => sortBy.value === 'newest' || sortBy.value === 'oldest' ? sortBy.value : 'other'
 }
 
+// Incognito tabs leave no trace in the index
 useChannelTabIndexing({
   channelId: () => id.value,
-  enabled: () => apiUsed !== 'saved',
+  enabled: () => apiUsed !== 'saved' && !isIncognitoTab.value,
   tabs: [
     { tab: 'videos', list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
     { tab: 'shorts', list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
@@ -3358,7 +3361,7 @@ useChannelTabIndexing({
 
 // Saves the details once the channel loaded, and its About tab once that did
 watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels], () => {
-  if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value) return
+  if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value || isIncognitoTab.value) return
   const aboutLoaded = apiUsed === 'invidious' || (loadedTabs.has('about') && !elementListLoadingTabs.value.about && !failedTabs.has('about'))
   saveIndexedChannel({
     channelId: id.value,
@@ -3529,10 +3532,15 @@ const savedSearchMatches = shallowRef([])
 
 const SEARCH_RESULT_TYPES = { videos: 'videos', shorts: 'shorts', live: 'live', [UNLISTED_VIDEOS]: 'unlisted' }
 
+let savedSearchRequest = 0
+
 async function searchSavedItems() {
+  const request = ++savedSearchRequest
   const query = lastSearchQuery.value
+  const channelId = id.value
   const indexed = await refreshIndexedChannel()
-  if (query !== lastSearchQuery.value) return
+  // Another search, or another channel's, may have started meanwhile
+  if (request !== savedSearchRequest || channelId !== id.value || query !== lastSearchQuery.value) return
   const tabs = ['videos', 'shorts', 'live', ...(hideChannelPlaylists.value ? [] : ['playlists', 'releases', 'podcasts', 'courses', 'shows'])]
   savedSearchMatches.value = indexed === null
     ? []
@@ -3560,7 +3568,8 @@ const combinedSearchResults = computed(() => {
   }
   const savedByKey = new Map(savedSearchMatches.value.map(doc => [searchResultKey(doc.item), doc]))
   const sorted = [
-    ...online.map(item => savedByKey.get(searchResultKey(item)) ?? { tab: null, rank: null, published: channelIndexItemPublished(item), item }),
+    // The saved copy only places YouTube's result, which can be newer
+    ...online.map(item => ({ tab: null, rank: null, published: channelIndexItemPublished(item), ...savedByKey.get(searchResultKey(item)), item })),
     ...saved,
   ].sort(compareChannelIndexItems).map(doc => doc.item)
   return searchSortBy.value === 'oldest' ? sorted.reverse() : sorted
@@ -3650,6 +3659,7 @@ function resetChannelIndexState() {
   indexedChannel.value = null
   showsSavedChannel.value = false
   savedSearchMatches.value = []
+  savedSearchRequest++
   searchSortBy.value = 'relevance'
   playlistLocalSort.value = null
   playlistQuery.value = ''

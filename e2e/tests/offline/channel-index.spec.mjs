@@ -60,7 +60,7 @@ async function mockChannel(page, state) {
         ? { videos: VIDEOS, playlists: [], comments: [], continuation: null }
         : {
             author: 'Garden Channel',
-            authorId: CHANNEL_ID,
+            authorId: url.pathname.split('/')[4],
             authorThumbnails: [],
             authorBanners: [],
             description: 'Videos about gardening and baking',
@@ -116,4 +116,32 @@ test('a channel that cannot load shows its saved copy, and the command palette f
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
   await page.locator('.channelDetails:visible #videosTab').click()
   await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+})
+
+test('a channel opened in an incognito tab is not saved', async ({ page }) => {
+  await mockChannel(page, { offline: false })
+  // Neither is subscribed, which would save their feeds
+  const incognitoId = 'UCcccccccccccccccccccccc'
+  const otherId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+  const incognito = await page.evaluate(id => window.ftElectron.tabs.create({
+    route: `/channel/${id}`,
+    makeActive: true,
+    isIncognito: true
+  }), incognitoId)
+  await expect(page.locator(`.tab[data-tab-id="${incognito.id}"] .incognitoIcon`)).toBeVisible()
+  await expect(page.locator('.channelContent:visible #videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+
+  // Another channel, opened after it in a regular tab, is saved after any write of the incognito tab
+  await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), otherId)
+  // The channel index's GET_CHANNELS and GET_CHANNEL actions, see DBActions in src/constants.js
+  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, otherId])
+  await expect.poll(async () => (await savedChannels()).map(doc => doc.channelId)).toContain(otherId)
+  await expect.poll(async () => {
+    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), otherId)
+    return items.length
+  }).toBe(VIDEOS.length)
+
+  expect((await savedChannels()).map(doc => doc.channelId)).toEqual([otherId])
+  const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), incognitoId)
+  expect(items).toEqual([])
 })

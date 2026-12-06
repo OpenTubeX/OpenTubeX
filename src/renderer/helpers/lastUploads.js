@@ -63,8 +63,9 @@ export async function loadYouTubeLastUploads(channelIds, now = Date.now()) {
  */
 export function getPlatformLastUploads(now = Date.now()) {
   const latest = new Map()
-  const { videos, clips } = platformFeed.value
-  for (const item of [...videos, ...clips]) {
+  // A running stream counts, since its recording is not among the videos yet
+  const { live, videos, clips } = platformFeed.value
+  for (const item of [...live, ...videos, ...clips]) {
     record(latest, getPlatformChannelKey({ platform: item.platform, id: item.channelId }), item.published, now)
   }
   return latest
