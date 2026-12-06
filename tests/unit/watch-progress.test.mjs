@@ -266,3 +266,20 @@ test('late /next metadata replaces the /player metadata once the pending history
   assert.equal(history.get(view.videoId).title, '/next title')
   assert.equal(history.get(view.videoId).watchProgress, 50)
 })
+
+test('a flush also waits for the writes of an earlier flush, which quitting the app would cut off', async () => {
+  let now = Date.now()
+  let finishWrite
+  const tracker = createWatchTimeTracker(() => true, () => new Promise(resolve => { finishWrite = resolve }), { now: () => now })
+  tracker.track()
+  now += 1000
+  tracker.track()
+  tracker.flush()
+  let flushed = false
+  const exitFlush = tracker.flush().then(() => { flushed = true })
+  await Promise.resolve()
+  assert.equal(flushed, false)
+  finishWrite()
+  await exitFlush
+  assert.equal(flushed, true)
+})

@@ -1555,6 +1555,10 @@ function updateCurrentTime(seconds) {
   if (store.getters.getWatchedProgressSavingMode === 'auto' && Date.now() - lastPositionSave >= 2000) savePosition()
 }
 
+// The last history write, which quitting the Android app also waits for
+// when there is nothing new to save.
+let positionWrite
+
 function savePosition() {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
@@ -1577,15 +1581,13 @@ function savePosition() {
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
-  return write
+  positionWrite = write
 }
 
 /** @returns {Promise<unknown>} the writes, which quitting the Android app waits for */
 function savePositionBeforeAppExit() {
-  return Promise.allSettled([
-    watchTimeTracker.flush(),
-    store.getters.getWatchedProgressSavingMode === 'auto' ? savePosition() : undefined,
-  ])
+  if (store.getters.getWatchedProgressSavingMode === 'auto') savePosition()
+  return Promise.allSettled([watchTimeTracker.flush(), positionWrite])
 }
 
 /** Leaving the page does not wait for the writes. */
