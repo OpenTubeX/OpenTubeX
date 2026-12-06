@@ -97,6 +97,8 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     pendingUiReconfigure: false,
     appliedUiConfigKey: '',
     configuringCustomPlayerControls: false,
+    // The player has registered its controls, as it has before its first configureUI(true)
+    registeredCustomControls: true,
     ui: {
       configure(config) { configureCalls.push(config) },
       getControls: () => ({ dispatchEvent() {} }),
