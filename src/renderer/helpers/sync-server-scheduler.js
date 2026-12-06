@@ -12,6 +12,8 @@ const EVENT_SYNC_DELAYS = {
   // whole collection. Sync soon after playback stops, but only every few
   // minutes while it continues.
   watchStats: { delay: 30000, maxWait: 10 * 60 * 1000 },
+  // Progress saved every few seconds during playback, likewise
+  playbackHistory: { delay: 30000, maxWait: 10 * 60 * 1000 },
 }
 
 /**

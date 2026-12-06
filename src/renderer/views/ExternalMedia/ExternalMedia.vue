@@ -615,7 +615,12 @@ import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
-import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../helpers/history'
+import {
+  HISTORY_MIN_PLAYBACK_SECONDS,
+  WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+} from '../../helpers/history'
 import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
@@ -684,6 +689,8 @@ let appliedQueryTimestamp = null
 let historyChosenSeconds = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
+// Whether the last save ran during playback, which syncs less often
+let lastSaveWhilePlaying = false
 let lastPlaybackPosition = 0
 let hasBeenPresented = isTabPresented?.value ?? true
 watch(() => isTabPresented?.value, presented => {
@@ -1579,21 +1586,34 @@ function updateCurrentTime(seconds) {
   }
   lastPlaybackPosition = position
   markAsWatchedIfFinished(looped ? duration : position, looped)
-  if (store.getters.getWatchedProgressSavingMode === 'auto' && Date.now() - lastPositionSave >= 2000) savePosition()
+  // Pausing, seeking and ending save their position themselves.
+  if (store.getters.getWatchedProgressSavingMode === 'auto' && !seeking.value && media && !media.paused &&
+    Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
 }
 
-function savePosition() {
+/** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
+function savePosition(whilePlaying = false) {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
     loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
   const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
-  if (seconds === lastSavedPosition) return
+  if (seconds === lastSavedPosition) {
+    // Pausing right after a save during playback still syncs it as soon as other saves.
+    if (!whilePlaying && lastSaveWhilePlaying) {
+      store.dispatch('scheduleSyncServer', 'history')
+      lastSaveWhilePlaying = false
+    }
+    return
+  }
   const duration = getMediaDuration()
   // Choosing another format can change which track sets the length.
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
-    store.dispatch('updateWatchProgress', { videoId: historyId.value, watchProgress: seconds })
+    store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
+      videoId: historyId.value,
+      watchProgress: seconds,
+    })
   } else if (watchedMarkPending) {
     // The pending watched mark saves the length and position. A full record
     // from the cache would still say unwatched and replace it.
@@ -1603,6 +1623,7 @@ function savePosition() {
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
+  lastSaveWhilePlaying = whilePlaying
 }
 
 function savePositionOnExit() {
