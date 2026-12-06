@@ -148,6 +148,26 @@
   min-inline-size: 0;
 }
 
+/* Value sizers reserve the widest option visual and its gap (icons and images
+   18px, color dots 10px, plus 8px), minus the one the field shows. A value
+   without a visual, such as none or several checked options, then keeps the
+   width of one with it. */
+.select-text.withOptionVisuals {
+  --option-visual-space: 18px;
+}
+
+.select-text.withOptionIcons {
+  --option-visual-space: 26px;
+}
+
+.select-text:has(> .optionColorDot) {
+  --selected-visual-space: 18px;
+}
+
+.select-text:has(> .optionIcon) {
+  --selected-visual-space: 26px;
+}
+
 .select-text:not(:disabled):hover {
   border-block-end-color: var(--primary-text-color);
 }
@@ -197,6 +217,11 @@
   align-items: center;
   display: flex;
   gap: 8px;
+}
+
+/* See --option-visual-space above. */
+.select-text.withOptionVisuals .selectValueSizer {
+  padding-inline-start: calc(var(--option-visual-space) - var(--selected-visual-space, 0px));
 }
 
 /* Fill the field like the block layout does, so values longer than the sized-by name still fit. */
