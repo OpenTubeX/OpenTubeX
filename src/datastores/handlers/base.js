@@ -25,7 +25,7 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
-import { assignChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
+import { assignChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
 
@@ -1905,10 +1905,11 @@ class ChannelIndex {
 
   /**
    * Saves a newest-first list of a channel tab's items.
-   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean }} write
-   *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed
+   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, since?: number }} write
+   *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
+   *   with `since` too, it ends a list saved in parts, and only stored items no part saved since then are
    */
-  static saveTab({ channelId, tab, items, anchor, complete }) {
+  static saveTab({ channelId, tab, items, anchor, complete, since }) {
     return this.queue(async () => {
       const stored = await db.channelIndex.findAsync({ channelId, kind: 'item', tab })
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
@@ -1943,7 +1944,7 @@ class ChannelIndex {
 
       const removed = complete
         // The channel page leaves out members-only videos the user can't watch
-        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true).map(doc => doc._id)
+        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !(since !== undefined && doc.savedAt >= since)).map(doc => doc._id)
         : []
       if (removed.length > 0) await db.channelIndex.removeAsync({ _id: { $in: removed } }, { multi: true })
 
@@ -2052,9 +2053,11 @@ class ChannelIndex {
       ids.add(doc.itemId)
       videos.push({ channelId: doc.channelId, videoId: doc.itemId, title: doc.title, author: doc.author, isShort: doc.isShort, published: doc.published })
     }
+    // Only channels whose video tabs hold every video have unlisted ones
+    const complete = new Set(docs.filter(doc => doc.kind === 'channel' && hasCompleteChannelIndexVideos(doc)).map(doc => doc.channelId))
     const playlistsByChannel = new Map()
     for (const doc of docs) {
-      if (doc.kind !== 'playlist') continue
+      if (doc.kind !== 'playlist' || !complete.has(doc.channelId)) continue
       if (!playlistsByChannel.has(doc.channelId)) playlistsByChannel.set(doc.channelId, [])
       playlistsByChannel.get(doc.channelId).push(doc)
     }

@@ -304,7 +304,8 @@ import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isI
 import {
   followChannelByUrl,
   getFollowedChannels,
-  PlatformChannelInputError
+  PlatformChannelInputError,
+  platformFeed
 } from '../../helpers/platformFeed'
 import { enabledPlatforms } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
@@ -522,12 +523,23 @@ function changeInactiveFor(value) {
 const showLastUploads = computed(() => inactiveFor.value > 0 ||
   sortBy.value === SORT_BY_OPTIONS.LastUploadNewest || sortBy.value === SORT_BY_OPTIONS.LastUploadOldest)
 
+const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
+
+/** Changes when the loaded feeds, or a refresh of them, may change a last upload */
+function lastUploadSources() {
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  return [
+    store.getters.getSubscriptionCacheReady,
+    platformFeed.value,
+    ...lastUploadChannelIds.value.flatMap(id => [videoCache[id]?.timestamp, shortsCache[id]?.timestamp, liveCache[id]?.timestamp]),
+  ]
+}
+
 let lastUploadsRequest = 0
-watch(() => showLastUploads.value && [activeProfileSubscriptions.value, store.getters.getSubscriptionRootProfile.subscriptions], async (needed) => {
+watch(() => showLastUploads.value && lastUploadSources(), async (needed) => {
   if (!needed) return
   const request = ++lastUploadsRequest
-  const ids = [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))]
-  const youtube = await loadYouTubeLastUploads(ids)
+  const youtube = await loadYouTubeLastUploads(lastUploadChannelIds.value)
   if (request === lastUploadsRequest) lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
 }, { immediate: true })
 

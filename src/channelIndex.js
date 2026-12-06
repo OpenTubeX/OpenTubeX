@@ -85,10 +85,15 @@ export function channelIndexItemId(item) {
   return isChannelIndexId(id) ? id : null
 }
 
-/** @param {string} html */
+const HTML_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }
+
+/**
+ * One pass, so an escaped entity such as `&amp;lt;` stays `&lt;`
+ * @param {string} html
+ */
 function textOf(html) {
-  return html.replaceAll(/<[^>]*>/g, ' ').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll(/\s+/g, ' ').trim()
+  return html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/&(?:amp|lt|gt|quot|#39);/g, entity => HTML_ENTITIES[entity])
+    .replaceAll(/\s+/g, ' ').trim()
 }
 
 /**
@@ -137,7 +142,7 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
       return ids.map((_, index) => top + ids.length - index)
     }
     const bottom = storedRanks.length > 0 ? Math.min(...storedRanks) : 0
-    return ids.map((_, index) => bottom - ids.length + index)
+    return ids.map((_, index) => bottom - 1 - index)
   }
 
   const first = known[0]
@@ -174,6 +179,31 @@ export function assignChannelIndexRanks(ids, stored, anchor) {
     }
   }
   return ranks
+}
+
+/**
+ * Splits the write of a tab's newest-first list into ones the main process
+ * accepts. Each later part starts with the last item of the part before it,
+ * which places the part's other items, and only the last part of a complete
+ * list removes stored items: those that no part saved again since `now`.
+ * @param {Record<string, any>[]} items newest first
+ * @param {RankAnchor} anchor
+ * @param {boolean} complete
+ * @param {number} now
+ * @returns {{ items: Record<string, any>[], anchor: RankAnchor, complete: boolean, since?: number }[]}
+ */
+export function splitChannelIndexTabWrite(items, anchor, complete, now) {
+  if (items.length <= MAX_ITEMS_PER_WRITE) return [{ items, anchor, complete }]
+  // A list placed below the stored items is saved from its oldest end
+  const fromOldest = anchor === 'bottom'
+  const ordered = fromOldest ? items.toReversed() : items
+  const parts = []
+  for (let start = 0; start === 0 || start + 1 < ordered.length; start += MAX_ITEMS_PER_WRITE - 1) {
+    const part = ordered.slice(start, start + MAX_ITEMS_PER_WRITE)
+    parts.push({ items: fromOldest ? part.toReversed() : part, anchor, complete: false })
+  }
+  if (complete) Object.assign(parts[parts.length - 1], { complete: true, since: now })
+  return parts
 }
 
 /**
@@ -230,6 +260,16 @@ export function channelIndexSearchTerms(query, normalize) {
  */
 export function matchesChannelIndexSearch(terms, text) {
   return terms.length > 0 && terms.every(term => text.includes(term))
+}
+
+/**
+ * Whether a channel's saved video tabs hold every video, so that videos only
+ * its playlists list are unlisted
+ * @param {Record<string, any> | null | undefined} channel its saved details
+ */
+export function hasCompleteChannelIndexVideos(channel) {
+  return Array.isArray(channel?.tabs) &&
+    CHANNEL_INDEX_VIDEO_TABS.every(tab => !channel.tabs.includes(tab) || !!channel.complete?.[tab])
 }
 
 /**
@@ -310,7 +350,7 @@ function isPlainObject(value) {
 /**
  * Checks a write that a window sends to the main process.
  * @param {unknown} data
- * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean }}
+ * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, since?: number }}
  */
 export function isChannelIndexTabWrite(data) {
   return isPlainObject(data) &&
@@ -318,7 +358,8 @@ export function isChannelIndexTabWrite(data) {
     CHANNEL_INDEX_TABS.includes(data.tab) &&
     Array.isArray(data.items) && data.items.length <= MAX_ITEMS_PER_WRITE && data.items.every(isPlainObject) &&
     (data.anchor === 'top' || data.anchor === 'bottom' || data.anchor === null) &&
-    typeof data.complete === 'boolean'
+    typeof data.complete === 'boolean' &&
+    (data.since === undefined || (typeof data.since === 'number' && Number.isFinite(data.since)))
 }
 
 /**

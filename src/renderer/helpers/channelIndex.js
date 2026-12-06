@@ -9,8 +9,10 @@ import {
   compareChannelIndexItems,
   countChannelIndexPlaylist,
   findUnlistedVideos,
+  hasCompleteChannelIndexVideos,
   isChannelIndexId,
   matchesChannelIndexSearch,
+  splitChannelIndexTabWrite,
 } from '../../channelIndex'
 import { normalizeSearchText } from './textSearch'
 
@@ -41,12 +43,19 @@ export function saveIndexedChannel(details) {
  * @param {boolean} options.complete whether the list holds every item of the tab
  * @param {boolean} [options.fromStart] false when the list continues the one saved before
  */
-export function saveIndexedTab(channelId, tab, items, { order, complete, fromStart = true }) {
-  if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || items.length === 0) return Promise.resolve()
+export async function saveIndexedTab(channelId, tab, items, { order, complete, fromStart = true }) {
+  complete &&= order !== 'other'
+  // An empty list only matters when it empties the tab
+  if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || (items.length === 0 && !complete)) return
   const newestFirst = order === 'oldest' ? items.toReversed() : items
   const anchor = order === 'newest' ? 'top' : order === 'oldest' && fromStart ? 'bottom' : null
-  return DBChannelIndexHandlers.saveTab({ channelId, tab, items: newestFirst, anchor, complete: complete && order !== 'other' })
-    .catch(logFailure)
+  try {
+    for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, Date.now())) {
+      await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write })
+    }
+  } catch (error) {
+    logFailure(error)
+  }
 }
 
 // Feed entries keep whether each profile saw them, which lists elsewhere don't show
@@ -111,13 +120,10 @@ export async function loadIndexedChannel(channelId) {
       (tabs[doc.tab] ??= []).push(doc)
     }
     const listed = new Set(CHANNEL_INDEX_VIDEO_TABS.flatMap(tab => tabs[tab]?.map(doc => doc.itemId) ?? []))
-    // Only when the video tabs hold every video are the others unlisted
-    const videosComplete = Array.isArray(channel?.tabs) &&
-      CHANNEL_INDEX_VIDEO_TABS.every(tab => !channel.tabs.includes(tab) || channel.complete?.[tab])
     return {
       channel,
       tabs,
-      unlisted: videosComplete ? findUnlistedVideos(channelId, playlists, listed) : [],
+      unlisted: hasCompleteChannelIndexVideos(channel) ? findUnlistedVideos(channelId, playlists, listed) : [],
       playlistCounts: new Map(playlists.map(playlist => [playlist.playlistId, countChannelIndexPlaylist(playlist)])),
     }
   } catch (error) {

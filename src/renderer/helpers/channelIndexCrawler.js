@@ -36,8 +36,9 @@ import { parseInRequestLanguage } from './youtube-text'
 /**
  * Indexes the subscribed channels in the background when the user turns it
  * on, see src/channelIndex.js: every page of each channel's tabs and the
- * videos of its playlists once, then the new items about once a day. Requests
- * go out one at a time with pauses, and only from one window.
+ * videos of its playlists once, then the new items and changed playlists about
+ * once a day. Requests go out one at a time with pauses, and only from one
+ * window.
  */
 
 const LOCK_NAME = 'opentubex-channel-index-crawler'
@@ -272,7 +273,8 @@ async function indexChannel(channelId, api, wait) {
     const { items, complete } = await walkChannelIndexTab({
       first: channel.tabs[tab],
       known,
-      wasComplete: !!indexed?.channel?.complete?.[tab],
+      // Every playlist, since adding videos to one doesn't move it up the tab
+      wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
       wait,
     })
     await saveIndexedTab(channelId, tab, items, { order: 'newest', complete })

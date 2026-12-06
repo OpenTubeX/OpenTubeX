@@ -38,7 +38,7 @@ test('ranks keep a tab in order across feed refreshes, later pages and lists fro
   const page = assignChannelIndexRanks(['b', 'x', 'y'], new Map([['b', 2], ['a', 1]]), 'top')
   assert.ok(page[1] < 2 && page[1] > 1 && page[2] < page[1] && page[2] > 1)
   // A list from the oldest end goes below everything stored
-  assert.deepEqual(assignChannelIndexRanks(['n', 'o'], stored, 'bottom'), [-1, 0])
+  assert.deepEqual(assignChannelIndexRanks(['n', 'o'], stored, 'bottom'), [0, -1])
   // A list in another order, such as by popularity, ranks nothing new
   assert.deepEqual(assignChannelIndexRanks(['p', 'c'], stored, null), [null, 3])
 })
@@ -73,12 +73,31 @@ test('saved tabs merge refreshes and pages, and a complete list removes deleted 
   assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos, null)
 })
 
+test('a tab too large for one write is saved in parts, in order, and removes only what no part saved again', async t => {
+  const Index = createIndex(t)
+  const ids = Array.from({ length: 20_005 }, (_, index) => `v${String(20_005 - index).padStart(5, '0')}`)
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
+  const saved = Date.now()
+  while (Date.now() === saved) await new Promise(resolve => setImmediate(resolve))
+
+  for (const [tab, anchor] of [['videos', 'top'], ['shorts', 'bottom']]) {
+    const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, Date.now())
+    assert.equal(parts.length, 2)
+    for (const part of parts) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
+    assert.deepEqual(await tabOrder(Index, tab), ids)
+    assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
+  }
+})
+
 test('the videos of a channel include those only its playlists list, and partial playlists keep complete ones', async t => {
   const Index = createIndex(t)
   await Index.saveChannel({ channelId: 'UCchannel', name: 'Channel', tabs: ['videos', 'playlists'] })
-  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: true })
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: false })
   const playlistVideos = [video('listed'), video('unlisted'), { ...video('other'), authorId: 'UCother' }]
   await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: playlistVideos, complete: true, listedCount: 3 })
+  // Until the videos tab is complete, a video only the playlist lists may just not be saved yet
+  assert.deepEqual(Array.from(await Index.findVideos(['UCchannel']), found => found.videoId), ['listed'])
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('listed')], anchor: 'top', complete: true })
   await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: playlistVideos.slice(0, 1), complete: false })
 
   const [counts] = await Index.getPlaylistCounts(['PLplaylist'])
@@ -98,5 +117,6 @@ test('writes from windows are checked before the main process stores them', () =
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [{}], anchor: 'top', complete: false }), true)
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: '../x', tab: 'videos', items: [], anchor: 'top', complete: false }), false)
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'home', items: [], anchor: 'top', complete: false }), false)
+  assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [], anchor: 'top', complete: true, since: '0' }), false)
   assert.equal(channelIndex.isChannelIndexPlaylistWrite({ playlistId: 'PL1', channelId: null, videos: [null], complete: true }), false)
 })
