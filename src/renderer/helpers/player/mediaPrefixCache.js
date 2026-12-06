@@ -511,6 +511,8 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
   entry.ranges.push(range)
 
   const wantedBytes = end - start + 1
+  // The length the current response declares, NaN without one
+  let declaredLength = NaN
   /**
    * Keeps at most the requested bytes, as a server that ignored the range
    * would send the whole file.
@@ -518,6 +520,12 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
    * @returns {boolean} whether the range is complete
    */
   const append = chunk => {
+    // A server that ignored the range sends more than asked for. That only
+    // misplaces bytes for a range that doesn't start the file, which
+    // therefore needs a length that proves it before any byte is kept.
+    if (range.receivedBytes === 0 && (declaredLength > wantedBytes || (start > 0 && !(declaredLength > 0)))) {
+      throw new Error('Range ignored')
+    }
     // A copy, as a view would keep the rest of an oversized chunk in memory
     const kept = chunk.byteLength > wantedBytes - range.receivedBytes
       ? chunk.slice(0, wantedBytes - range.receivedBytes)
@@ -594,7 +602,8 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
       // A server that ignored the range sends more than asked for, starting
       // elsewhere. A redirect body can be larger than a small range, so on the
       // redirecting POST path only bodies too large for one count.
-      const contentLength = Number(response.headers.get('content-length'))
+      const contentLength = Number(response.headers.get('content-length') ?? NaN)
+      declaredLength = contentLength
       if (contentLength > wantedBytes && (process.env.IS_CAPACITOR || contentLength > MAX_REDIRECT_BODY_BYTES)) {
         throw new Error('Range ignored')
       }
@@ -640,8 +649,6 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
               if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
               continue
             }
-            // Not a redirect, so a body larger than the range ignored it
-            if (contentLength > wantedBytes) throw new Error('Range ignored')
             let complete = false
             for (const c of alrProbeChunks) complete = append(c)
             alrProbeChunks = []

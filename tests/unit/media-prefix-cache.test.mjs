@@ -408,3 +408,77 @@ test('createCachedMediaTransport falls back when a small response ignored the re
     clearMediaPrefixCache()
   }
 })
+
+test('createCachedMediaTransport falls back when a resumed segment arrives without a declared length', async () => {
+  clearMediaPrefixCache()
+  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=resume01&itag=136&lmt=100&clen=60000'
+  // A 3-segment sidx box at offset 700: [0s, 5s) 10,000 bytes, [5s, 10s) 20,000 bytes, [10s, 15s) 15,000 bytes
+  const sidxOffset = 700
+  const boxSize = 32 + 3 * 12
+  const prefix = new Uint8Array(sidxOffset + boxSize)
+  const view = new DataView(prefix.buffer, sidxOffset)
+  view.setUint32(0, boxSize)
+  view.setUint32(4, 0x73696478) // 'sidx'
+  view.setUint32(12, 1) // reference_ID
+  view.setUint32(16, 1000) // timescale
+  view.setUint16(30, 3) // 3 segments
+  for (const [i, size] of [10000, 20000, 15000].entries()) {
+    view.setUint32(32 + i * 12, size)
+    view.setUint32(36 + i * 12, 5000)
+  }
+  const segmentStart = sidxOffset + boxSize + 10000
+  const segmentEnd = segmentStart + 20000 - 1
+
+  let segmentRequested
+  const segmentFetched = new Promise(resolve => { segmentRequested = resolve })
+  const origWindow = globalThis.window
+  globalThis.window = /** @type {any} */ ({
+    fetch: async (url) => {
+      if (new URL(url).searchParams.get('range') === `0-${prefix.byteLength - 1}`) {
+        return new Response(prefix, { status: 200, headers: { 'content-length': String(prefix.byteLength) } })
+      }
+      segmentRequested()
+      // The file from its start, without a length that would show it ignored the range
+      return new Response(new Uint8Array(20000).fill(7), { status: 200 })
+    }
+  })
+
+  try {
+    await prefetchVisionOsMedia('vid00000006', {
+      streamingData: {
+        adaptiveFormats: [{
+          itag: 136,
+          url: baseUrl,
+          mimeType: 'video/mp4; codecs="avc1.64001f"',
+          bitrate: 500_000,
+          width: 1280,
+          height: 720,
+          fps: 30,
+          initRange: { start: '0', end: '699' },
+          indexRange: { start: String(sidxOffset), end: String(sidxOffset + boxSize - 1) },
+          contentLength: '60000',
+        }]
+      }
+    }, {
+      startTime: 7.2,
+      defaultQuality: '720',
+      defaultVideoFormat: 'dash',
+      preferredVideoCodec: 'auto',
+      meteredNetworkQualityLimit: 'unlimited',
+    })
+    await segmentFetched
+    await new Promise(resolve => setTimeout(resolve, 10))
+
+    let baseCalls = 0
+    const transport = createCachedMediaTransport(fakeShaka, () => {
+      baseCalls++
+      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(20000), fromCache: false }))
+    })
+    const response = await transport(`${baseUrl}&range=${segmentStart}-${segmentEnd}`, { headers: {} }).promise
+    assert.equal(baseCalls, 1)
+    assert.equal(response.fromCache, false)
+  } finally {
+    globalThis.window = origWindow
+    clearMediaPrefixCache()
+  }
+})
