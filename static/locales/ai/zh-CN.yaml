@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: 存储空间清理完成
     Cleanup Failed: 存储空间清理失败
   Subscription Settings:
+    Pin Header While Scrolling: "滚动时固定页面标题栏"
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
     Show in New Content Feed: "在新内容订阅源中显示"
@@ -2873,6 +2874,7 @@ Tooltips:
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: 从搜索结果中隐藏观看次数较少的视频，并加载更多结果予以补充。观看次数未知的视频、直播、即将首播的视频、频道和播放列表仍会显示。
   Subscription Settings:
+    Pin Header While Scrolling: "滚动时将订阅页面的标题栏（包括其标签页和订阅分组）保持在屏幕顶部。在手机上，向下滚动时会隐藏，向上滚动时会重新显示。禁用后，它会留在页面顶部，并随动态一起滚动消失。"
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
     Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。

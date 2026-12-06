@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: Limpeza do armazenamento concluída
     Cleanup Failed: Falha na limpeza do armazenamento
   Subscription Settings:
+    Pin Header While Scrolling: "Fixar o cabeçalho da página ao rolar"
     Open Profile Manager: Abrir gerenciador de perfis
     Refresh These Feeds Together: "Atualizar estes feeds em conjunto"
     Show in New Content Feed: "Mostrar no feed de conteúdo novo"
@@ -2874,6 +2875,7 @@ Tooltips:
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: Oculta dos resultados de pesquisa os vídeos com menos visualizações e carrega mais resultados para compensar. Os vídeos sem contagem de visualizações, as transmissões em direto, as estreias futuras, os canais e as listas de reprodução continuam visíveis.
   Subscription Settings:
+    Pin Header While Scrolling: "Mantém o cabeçalho da página Inscrições, com suas abas e grupos de inscrições, no topo da tela enquanto você rola. Em celulares, ele se oculta quando você rola para baixo e reaparece quando você rola para cima. Quando desativado, ele fica no topo da página e rola junto com o feed."
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
     Show in New Content Feed: "O separador Novo e a secção Novo desde a última visita no Início mostram apenas os tipos de conteúdo assinalados."
     Fetch Feed on Startup: Quando esta opção está ativada, o OpenTubeX obtém automaticamente o feed de subscrições ao iniciar e ao abrir uma nova janela.

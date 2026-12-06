@@ -1447,6 +1447,7 @@ Settings:
     Cleanup Complete: Curățarea spațiului de stocare s-a încheiat
     Cleanup Failed: Curățarea spațiului de stocare a eșuat
   Subscription Settings:
+    Pin Header While Scrolling: "Fixează antetul paginii la derulare"
     Open Profile Manager: Deschide managerul de profiluri
     Refresh These Feeds Together: "Reîmprospătează aceste fluxuri împreună"
     Show in New Content Feed: "Afișează în fluxul de conținut nou"
@@ -2928,6 +2929,7 @@ Tooltips:
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări și încarcă mai multe rezultate pentru a compensa. Videoclipurile fără număr de vizionări, transmisiunile live, premierele viitoare, canalele și playlisturile rămân vizibile.
   Subscription Settings:
+    Pin Header While Scrolling: "Păstrează antetul paginii Abonamente, cu filele și grupurile de abonamente, în partea de sus a ecranului în timp ce derulezi. Pe telefoane, se ascunde când derulezi în jos și reapare când derulezi în sus. Când este dezactivat, rămâne în partea de sus a paginii și se derulează împreună cu fluxul."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.

@@ -169,6 +169,19 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :description="$t('Tooltips.Subscription Settings.Pin Header While Scrolling')"
+        :title="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
+        :icon="['fas', 'thumbtack']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
+          hide-label
+          :default-value="pinSubscriptionsHeader"
+          setting-key="pinSubscriptionsHeader"
+          @change="updatePinSubscriptionsHeader"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :tooltip="$t('Tooltips.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
         :title="$t('Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
         :icon="['fas', 'calendar-day']"
@@ -605,6 +618,16 @@ function updateShowScheduledLiveStreamsFirst(value) {
  */
 function updateShowNewSubscriptionFeedIndicators(value) {
   store.dispatch('updateShowNewSubscriptionFeedIndicators', value)
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const pinSubscriptionsHeader = computed(() => store.getters.getPinSubscriptionsHeader)
+
+/**
+ * @param {boolean} value
+ */
+function updatePinSubscriptionsHeader(value) {
+  store.dispatch('updatePinSubscriptionsHeader', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

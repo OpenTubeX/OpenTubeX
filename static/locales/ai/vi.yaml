@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: Đã dọn dẹp bộ nhớ
     Cleanup Failed: Không thể dọn dẹp bộ nhớ
   Subscription Settings:
+    Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"
     Open Profile Manager: Mở trình quản lý hồ sơ
     Refresh These Feeds Together: "Làm mới các bảng tin này cùng lúc"
     Show in New Content Feed: "Hiển thị trong nguồn cấp nội dung mới"
@@ -2890,6 +2891,7 @@ Tooltips:
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm và tải thêm kết quả để bù lại. Video không rõ số lượt xem, sự kiện phát trực tiếp, buổi công chiếu sắp tới, kênh và danh sách phát vẫn hiển thị.
   Subscription Settings:
+    Pin Header While Scrolling: "Giữ phần đầu của trang Đăng ký, cùng các thẻ và nhóm kênh đăng ký, ở đầu màn hình khi bạn cuộn. Trên điện thoại, phần này ẩn đi khi bạn cuộn xuống và hiện lại khi bạn cuộn lên. Khi tắt, phần này ở yên đầu trang và cuộn đi cùng nguồn cấp dữ liệu."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
     Show in New Content Feed: "Thẻ Mới và mục Mới kể từ lần truy cập trước trên Trang chủ chỉ hiển thị các loại nội dung đã chọn."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.

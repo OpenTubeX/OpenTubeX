@@ -1558,6 +1558,7 @@ Settings:
     Cleanup Complete: Lagringsoppryddinga er fullført
     Cleanup Failed: Lagringsoppryddinga mislykkast
   Subscription Settings:
+    Pin Header While Scrolling: "Fest sidetoppen ved rulling"
     Open Profile Manager: Opne profilbehandlar
     Refresh These Feeds Together: "Oppdater desse straumane saman"
     Show in New Content Feed: "Vis i straumen med nytt innhald"
@@ -3189,6 +3190,7 @@ Tooltips:
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
     Minimum Views in Search Results: Gøymer videoar med færre visingar frå søkjeresultata og lastar inn fleire resultat for å erstatte dei. Videoar utan visingstal, direktesendingar, komande premierar, kanalar og spelelister er framleis synlege.
   Subscription Settings:
+    Pin Header While Scrolling: "Held toppen av Abonnement-sida, med fanene og abonnementsgruppene, øvst på skjermen medan du rullar. På telefonar blir han skjult når du rullar ned, og kjem tilbake når du rullar opp. Når dette er slått av, blir han verande øvst på sida og rullar bort med straumen."
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
     Show in New Content Feed: "Fana Nytt og delen Nytt sidan førre besøk på startsida viser berre dei avkryssa innhaldstypane."
     Fetch Feed on Startup: Når dette er slått på, hentar OpenTubeX automatisk abonnementsstraumen ved oppstart og når eit nytt vindauge vert opna.

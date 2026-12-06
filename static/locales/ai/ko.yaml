@@ -1639,6 +1639,7 @@ Settings:
     Cleanup Complete: 저장 공간 정리를 마쳤습니다
     Cleanup Failed: 저장 공간 정리에 실패했습니다
   Subscription Settings:
+    Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"
     Open Profile Manager: 프로필 관리자 열기
     Refresh These Feeds Together: "이 피드를 함께 새로고침"
     Show in New Content Feed: "새 콘텐츠 피드에 표시"
@@ -3265,6 +3266,7 @@ Tooltips:
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: 조회수가 이보다 적은 동영상을 검색 결과에서 숨기고 그만큼 결과를 더 불러옵니다. 조회수를 알 수 없는 동영상, 실시간 스트림, 예정된 최초 공개, 채널 및 재생목록은 계속 표시됩니다.
   Subscription Settings:
+    Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 헤더를 탭 및 구독 그룹과 함께 화면 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨지고 위로 스크롤하면 다시 나타납니다. 비활성화하면 페이지 상단에 머물며 피드와 함께 스크롤되어 사라집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
     Show in New Content Feed: "새 항목 탭과 홈의 지난 방문 이후 새 항목 섹션에는 선택한 콘텐츠 유형만 표시됩니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.

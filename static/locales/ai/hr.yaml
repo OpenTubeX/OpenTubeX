@@ -1450,6 +1450,7 @@ Settings:
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
   Subscription Settings:
+    Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"
     Open Profile Manager: Otvori upravljač profila
     Refresh These Feeds Together: "Osvježi ove sažetke zajedno"
     Show in New Content Feed: "Prikaži u feedu novog sadržaja"
@@ -2911,6 +2912,7 @@ Tooltips:
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: Skriva iz rezultata pretrage videozapise s manje pregleda i učitava više rezultata kao zamjenu. Videozapisi bez broja pregleda, prijenosi uživo, nadolazeće premijere, kanali i popisi za reprodukciju ostaju vidljivi.
   Subscription Settings:
+    Pin Header While Scrolling: "Drži zaglavlje stranice Pretplate, s njezinim karticama i grupama pretplata, na vrhu zaslona dok se pomičete. Na telefonima se skriva kada se pomičete prema dolje i ponovno se pojavljuje kada se pomičete prema gore. Kada je isključeno, ostaje na vrhu stranice i pomiče se zajedno s feedom."
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.

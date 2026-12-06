@@ -573,6 +573,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableTwitchPage: true,
     rssHubInstance: '',
     showNewSubscriptionFeedIndicators: false,
+    pinSubscriptionsHeader: true,
     newSubscriptionFeedView: 'tabbed',
     newSubscriptionFeedSortBy: 'newest',
     // Excluded rather than included types, so the New feed shows new types by default

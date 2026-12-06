@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: ストレージのクリーンアップが完了しました
     Cleanup Failed: ストレージのクリーンアップに失敗しました
   Subscription Settings:
+    Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
     Open Profile Manager: プロファイル管理を開く
     Refresh These Feeds Together: "これらのフィードをまとめて更新"
     Show in New Content Feed: "新着コンテンツのフィードに表示"
@@ -2873,6 +2874,7 @@ Tooltips:
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: 視聴回数がこれより少ない動画を検索結果から非表示にし、その分の結果を追加で読み込みます。視聴回数が不明な動画、ライブ配信、今後のプレミア公開、チャンネル、再生リストは表示されたままです。
   Subscription Settings:
+    Pin Header While Scrolling: "スクロール中も、登録チャンネルページのヘッダー（タブと登録チャンネルのグループを含む）を画面上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れ、上にスクロールすると再び表示されます。無効にすると、ページの上部にとどまり、フィードと一緒にスクロールして見えなくなります。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
     Show in New Content Feed: "新着タブとホームの「前回の訪問以降の新着」セクションには、チェックした種類のコンテンツだけが表示されます。"
     Fetch Feed on Startup: 有効にすると、OpenTubeXの起動時と新しいウィンドウを開いたときに登録チャンネルのフィードを自動取得します。

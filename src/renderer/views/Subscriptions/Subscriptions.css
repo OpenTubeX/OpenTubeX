@@ -38,6 +38,12 @@
   box-shadow: none;
 }
 
+/* Scrolls away with the feed when the header is not pinned */
+.subscriptionsHeader.unpinned {
+  position: relative;
+  inset-block-start: auto;
+}
+
 /* Without the header's border, the space above an error banner starts at the sub-tabs, so it repeats below the banner.
    Not `+ *`, see FtInlineMetadata.css. */
 .subscriptionsHeader.tabbedNewFeed + [role='tabpanel'] {

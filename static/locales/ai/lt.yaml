@@ -1659,6 +1659,7 @@ Settings:
     Cleanup Complete: Saugyklos valymas baigtas
     Cleanup Failed: Saugyklos išvalyti nepavyko
   Subscription Settings:
+    Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
     Open Profile Manager: Atidaryti profilių valdymą
     Refresh These Feeds Together: "Atnaujinti šiuos kanalus kartu"
     Show in New Content Feed: "Rodyti naujo turinio sraute"
@@ -3303,6 +3304,7 @@ Tooltips:
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų, ir įkelia daugiau rezultatų jiems pakeisti. Vaizdo įrašai be peržiūrų skaičiaus, tiesioginės transliacijos, būsimos premjeros, kanalai ir grojaraščiai lieka matomi.
   Subscription Settings:
+    Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio antraštę su jos skirtukais ir prenumeratų grupėmis ekrano viršuje. Telefonuose ji pasislepia slenkant žemyn ir vėl atsiranda slenkant aukštyn. Išjungus ji lieka puslapio viršuje ir nuslenka kartu su sklaidos kanalu."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
     Show in New Content Feed: "Skirtukas „Nauja“ ir pradžios puslapio skiltis „Nauja nuo paskutinio apsilankymo“ rodo tik pažymėtus turinio tipus."
     Fetch Feed on Startup: Įjungus OpenTubeX automatiškai gaus prenumeratų sklaidos kanalą paleidžiant programą ir atvėrus naują langą.

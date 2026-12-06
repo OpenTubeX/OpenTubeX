@@ -1712,6 +1712,7 @@ Settings:
     Cleanup Complete: Ha acabat la neteja de l'emmagatzematge
     Cleanup Failed: Ha fallat la neteja de l'emmagatzematge
   Subscription Settings:
+    Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"
     Open Profile Manager: Obre el gestor de perfils
     Refresh These Feeds Together: "Actualitza aquests canals alhora"
     Show in New Content Feed: "Mostra al canal de contingut nou"
@@ -3437,6 +3438,7 @@ Tooltips:
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: Amaga dels resultats de cerca els vídeos amb menys visualitzacions i carrega més resultats per compensar-ho. Els vídeos sense recompte de visualitzacions, les emissions en directe, les estrenes properes, els canals i les llistes de reproducció continuen visibles.
   Subscription Settings:
+    Pin Header While Scrolling: "Manté la capçalera de la pàgina de Subscripcions, amb les seves pestanyes i grups de subscripcions, a la part superior de la pantalla mentre et desplaces. Als telèfons, s'amaga quan et desplaces cap avall i torna a aparèixer quan et desplaces cap amunt. Quan està desactivat, es queda a la part superior de la pàgina i es desplaça amb el feed."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
     Show in New Content Feed: "La pestanya Nou i la secció Nou des de l'última visita de l'inici només mostren els tipus de contingut marcats."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions

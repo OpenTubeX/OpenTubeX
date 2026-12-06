@@ -1448,6 +1448,7 @@ Settings:
     Cleanup Complete: Wedi gorffen glanhau'r storfa
     Cleanup Failed: Methodd glanhau'r storfa
   Subscription Settings:
+    Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"
     Open Profile Manager: Agor Rheoli Proffiliau
     Refresh These Feeds Together: "Adnewyddu'r ffrydiau hyn gyda'i gilydd"
     Show in New Content Feed: "Dangos yn y ffrwd cynnwys newydd"
@@ -2911,6 +2912,7 @@ Tooltips:
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: Yn cuddio fideos â llai o olygon o ganlyniadau chwilio ac yn llwytho rhagor o ganlyniadau i wneud iawn amdanynt. Mae fideos heb gyfrif golygon, ffrydiau byw, premières i ddod, sianeli a rhestrau chwarae yn aros yn weladwy.
   Subscription Settings:
+    Pin Header While Scrolling: "Yn cadw pennyn y dudalen Tanysgrifiadau, gyda'i thabiau a'i grwpiau tanysgrifio, ar frig y sgrin wrth i chi sgrolio. Ar ffonau, mae'n cuddio pan fyddwch yn sgrolio i lawr ac yn dod yn ôl pan fyddwch yn sgrolio i fyny. Pan fydd wedi'i analluogi, mae'n aros ar frig y dudalen ac yn sgrolio i ffwrdd gyda'r ffrwd."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
     Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.

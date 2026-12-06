@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: 儲存空間清理完成
     Cleanup Failed: 儲存空間清理失敗
   Subscription Settings:
+    Pin Header While Scrolling: "捲動時固定頁面標題列"
     Open Profile Manager: 開啟設定檔管理器
     Refresh These Feeds Together: "同時重新整理這些動態消息"
     Show in New Content Feed: "在新內容動態中顯示"
@@ -2876,6 +2877,7 @@ Tooltips:
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
     Minimum Views in Search Results: 從搜尋結果中隱藏觀看次數較少的影片，並載入更多結果補足。觀看次數未知的影片、直播、即將首播的影片、頻道和播放清單仍會顯示。
   Subscription Settings:
+    Pin Header While Scrolling: "捲動時將訂閱頁面的標題列（包括其分頁和訂閱群組）保持在畫面頂端。在手機上，向下捲動時會隱藏，向上捲動時會重新顯示。停用後，它會留在頁面頂端，並隨動態一起捲動消失。"
     Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Show in New Content Feed: "「新內容」分頁和首頁的「自上次造訪以來的新內容」區段只會顯示勾選的內容類型。"
     Fetch Feed on Startup: 啟用後，OpenTubeX 會在啟動及開啟新視窗時自動擷取您的訂閱動態消息。

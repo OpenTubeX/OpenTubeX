@@ -18,6 +18,7 @@
           refreshBesideTitle,
           actionsBesideTitle,
           scrollHidden: headerScrollHidden,
+          unpinned: !pinHeader,
           tabbedNewFeed: (currentTab === 'new' && newFeedView === 'tabbed') || (currentTab === 'platforms' && platformFeedView === 'tabbed'),
           groupsBesideNewFeedTabs
         }"
@@ -584,6 +585,8 @@ function handleFeedContextMenu(event) {
 const { tabId, isTabPresented } = useTabContext()
 
 const headerRef = useTemplateRef('headerRef')
+/** Whether the header stays at the top of the screen while the feed scrolls */
+const pinHeader = computed(() => store.getters.getPinSubscriptionsHeader)
 const headerScrollHidden = ref(false)
 const headerScroll = createMobileNavigationScroll({ revealThreshold: 64 })
 const mobileHeaderLayout = window.matchMedia('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
@@ -599,7 +602,7 @@ function resetHeaderScrollVisibility() {
 }
 
 function updateHeaderScrollVisibility() {
-  if (!mobileHeaderLayout.matches || (isTabPresented && !isTabPresented.value)) return
+  if (!pinHeader.value || !mobileHeaderLayout.matches || (isTabPresented && !isTabPresented.value)) return
   const header = headerRef.value
   const content = header?.nextElementSibling
   // The translated sticky header keeps its space in the document. Wait until
@@ -614,7 +617,7 @@ function updateHeaderScrollVisibility() {
   headerScrollHidden.value = headerScroll.update(position, page.scrollHeight - page.clientHeight)
 }
 
-watch(() => isTabPresented?.value, resetHeaderScrollVisibility)
+watch([() => isTabPresented?.value, pinHeader], resetHeaderScrollVisibility)
 useSubscriptionPremiereUpdates()
 const { locale, t } = useI18n()
 const route = useRoute()

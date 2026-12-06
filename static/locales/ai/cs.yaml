@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: Čištění úložiště bylo dokončeno
     Cleanup Failed: Čištění úložiště se nezdařilo
   Subscription Settings:
+    Pin Header While Scrolling: "Připnout záhlaví stránky při posouvání"
     Open Profile Manager: Otevřít správce profilů
     Refresh These Feeds Together: "Obnovovat tyto kanály společně"
     Show in New Content Feed: "Zobrazit v kanálu nového obsahu"
@@ -2873,6 +2874,7 @@ Tooltips:
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
     Minimum Views in Search Results: Skryje z výsledků hledání videa s menším počtem zhlédnutí a načte další výsledky, aby je nahradila. Videa bez počtu zhlédnutí, živé přenosy, nadcházející premiéry, kanály a playlisty zůstanou viditelné.
   Subscription Settings:
+    Pin Header While Scrolling: "Při posouvání drží záhlaví stránky Odběry s jejími kartami a skupinami odběrů v horní části obrazovky. Na telefonech se při posouvání dolů skryje a při posouvání nahoru se znovu objeví. Když je vypnuto, zůstane v horní části stránky a odroluje spolu se zdrojem."
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
     Show in New Content Feed: "Karta Nové a sekce Nové od poslední návštěvy na domovské stránce zobrazují jen zaškrtnuté typy obsahu."
     Fetch Feed on Startup: Pokud je funkce zapnutá, OpenTubeX automaticky načte kanál odběrů při spuštění a při otevření nového okna.

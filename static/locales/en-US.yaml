@@ -2124,6 +2124,7 @@ Settings:
       Notify When Live: "Notify when followed Twitch channels go live"
       Auto Refresh Interval: "Other platforms auto refresh interval"
     Show New Content Indicators: "Show new content indicators"
+    Pin Header While Scrolling: "Pin page header while scrolling"
     Show Scheduled Live Streams / Premieres First: "Show scheduled live streams / premieres first"
     Auto Refresh Interval: "Auto refresh interval"
     Videos Auto Refresh Interval: "Videos auto refresh interval"
@@ -4043,6 +4044,7 @@ Tooltips:
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
     Enable RSS Feeds: Shows an RSS tab on the Subscriptions page with the items of RSS or Atom feeds, so you can follow creators on other platforms. Its items open with yt-dlp.
     Show New Content Indicators: Shows a small dot beside subscription feed items that were not present during the previous fetch.
+    Pin Header While Scrolling: Keeps the header of the Subscriptions page, with its tabs and subscription groups, at the top of the screen while you scroll. On phones, it hides when you scroll down and comes back when you scroll up. When disabled, it stays at the top of the page and scrolls away with the feed.
     Show Scheduled Live Streams / Premieres First: Keeps upcoming live streams and premieres at the top of the subscription feed. When disabled, they remain at their announcement position until they start. Refresh the subscription feed once after disabling to retrieve announcement dates for existing scheduled entries.
     Auto Refresh Interval: "How often OpenTubeX automatically refreshes your subscription feed while the app is open. On Android, a nonzero interval also refreshes it while the app is closed."
     RSS Feeds Auto Refresh Interval: How often OpenTubeX automatically refreshes your RSS feeds while the app is open.

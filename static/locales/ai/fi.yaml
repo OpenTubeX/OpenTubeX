@@ -1445,6 +1445,7 @@ Settings:
     Cleanup Complete: Tallennustilan siivous valmistui
     Cleanup Failed: Tallennustilan siivous epäonnistui
   Subscription Settings:
+    Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
     Open Profile Manager: Avaa profiilin hallinta
     Refresh These Feeds Together: "Päivitä nämä syötteet yhdessä"
     Show in New Content Feed: "Näytä uuden sisällön syötteessä"
@@ -2882,6 +2883,7 @@ Tooltips:
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot, joiden katselukertoja ei tiedetä, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
   Subscription Settings:
+    Pin Header While Scrolling: "Pitää Tilaukset-sivun otsikkoalueen välilehtineen ja tilausryhmineen näytön yläreunassa vierittäessäsi. Puhelimissa se piiloutuu, kun vierität alas, ja palaa, kun vierität ylös. Kun asetus on pois päältä, se pysyy sivun yläreunassa ja vierii pois syötteen mukana."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Show in New Content Feed: "Uudet-välilehti ja aloitussivun Uutta edellisen käynnin jälkeen -osio näyttävät vain valitut sisältötyypit."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.
