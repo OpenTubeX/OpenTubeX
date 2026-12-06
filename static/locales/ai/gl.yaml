@@ -3518,7 +3518,7 @@ Timestamp Notes:
   Marker: 'Marcador'
   Marker at {time}: 'Marcador en {time}'
   Marker Added: 'Marcador engadido en {time}'
-  Marker Exists: 'Xa hai un marcador en {time}'
+  Marker Exists: 'Xa está marcado en {time}'
   Type: 'Mostrar'
   All Types: 'Notas e marcadores'
   Only Notes: 'Notas'
@@ -3541,7 +3541,7 @@ Timestamp Notes:
   Add to Obsidian: 'Engadir a Obsidian'
   Obsidian Description: 'As notas de cada vídeo engádense a unha nota co nome do vídeo, no cartafol da caixa forte para notas novas.'
   Obsidian Vault: 'Caixa forte de Obsidian'
-  Added to Obsidian: 'Notas engadidas a Obsidian'
+  Added to Obsidian: 'Notas enviadas a Obsidian'
   Obsidian Failed: 'Non se puido abrir Obsidian'
 Removed Videos:
   Removed Videos: Vídeos retirados

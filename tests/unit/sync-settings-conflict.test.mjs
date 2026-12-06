@@ -511,13 +511,18 @@ test('hidden channels added and removed on two devices before they sync are all 
 
 test('timestamp notes taken, edited and deleted on two devices before they synced are all kept', () => {
   const note = (id, text, updatedAt = 1) => ({ id, videoId: 'v', text, seconds: 1, createdAt: 1, updatedAt })
-  const old = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'b'), note('c', 'c')], updatedAt: 10 }
-  // The other device added d, edited b and deleted c
-  const remoteEntry = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'remote b', 20), note('d', 'd')], updatedAt: 20 }
-  // This device added e, edited a and deleted b
-  const value = [note('a', 'local a', 30), note('c', 'c'), note('e', 'e')]
+  const old = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'b'), note('c', 'c'), note('f', 'f'), note('g', 'g')], updatedAt: 10 }
+  // The other device added d, edited b, f and g and deleted c
+  const remoteEntry = {
+    key: 'timestampNotes',
+    value: [note('a', 'a'), note('b', 'remote b', 20), note('f', 'remote f', 25), note('g', 'remote g', 21), note('d', 'd')],
+    updatedAt: 25,
+  }
+  // This device added e, edited a, f and g and deleted b
+  const value = [note('a', 'local a', 30), note('c', 'c'), note('f', 'local f', 22), note('g', 'local g', 23), note('e', 'e')]
   const entry = mergeSettingListEntry({ key: 'timestampNotes', value, old, remoteEntry, localUpdatedAt: 30, now: 40 })
-  assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'd:d', 'e:e'])
+  // Of a note edited on both devices, the later edit stays
+  assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'f:remote f', 'g:local g', 'd:d', 'e:e'])
 
   // A first sync uploads the notes of this device
   const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })

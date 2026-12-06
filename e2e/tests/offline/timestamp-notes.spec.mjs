@@ -76,33 +76,47 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes).toEqual([])
 })
 
-test('opens the video at the moment of a note', async ({ app, page }) => {
-  test.setTimeout(120_000)
-  await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    return store.dispatch('updateTimestampNotes', [{
-      id: 'note',
-      videoId: 'jNQXAC9IVRw',
-      externalUrl: '',
-      title: 'Placeholder video',
-      channelName: 'Placeholder channel',
-      thumbnail: '',
-      seconds: 12,
-      text: 'A moment',
-      createdAt: 1,
-      updatedAt: 1,
-    }])
+test.describe('without autoplay', () => {
+  test.use({
+    seed: {
+      settings: {
+        videoPlaybackEngine: 'built-in',
+        ytDlpPlaybackEngineDefaultMigration: true,
+        enableTimestampNotes: true,
+        autoplayVideos: false,
+      }
+    }
   })
-  await goTo(page, 'notes')
-  const group = page.locator('.noteGroup')
-  await expect(group.locator('.noteGroupTitle')).toHaveText('Placeholder video')
-  await group.getByRole('button', { name: '1 note' }).click()
-  await group.getByRole('link', { name: '0:12' }).click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  const video = page.locator('.tabContent[aria-hidden="false"] video')
-  await expect.poll(() => video.evaluate(element => element.currentTime).catch(() => 0), { timeout: 60_000 })
-    .toBeGreaterThanOrEqual(12)
+
+  test('opens the video at the moment of a note', async ({ app, page }) => {
+    test.setTimeout(120_000)
+    await mockPlayableWatchPage(app, page)
+    await page.evaluate(() => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      return store.dispatch('updateTimestampNotes', [{
+        id: 'note',
+        videoId: 'jNQXAC9IVRw',
+        externalUrl: '',
+        title: 'Placeholder video',
+        channelName: 'Placeholder channel',
+        thumbnail: '',
+        seconds: 12,
+        text: 'A moment',
+        createdAt: 1,
+        updatedAt: 1,
+      }])
+    })
+    await goTo(page, 'notes')
+    const group = page.locator('.noteGroup')
+    await expect(group.locator('.noteGroupTitle')).toHaveText('Placeholder video')
+    await group.getByRole('button', { name: '1 note' }).click()
+    await group.getByRole('link', { name: '0:12' }).click()
+    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+    // Without autoplay, only the note's moment can put the video there
+    const video = page.locator('.tabContent[aria-hidden="false"] video')
+    await expect.poll(() => video.evaluate(element => element.readyState > 0 && Math.round(element.currentTime)).catch(() => false), { timeout: 60_000 })
+      .toBe(12)
+  })
 })
 
 test('adds markers without pausing and shows them on the seek bar and the Notes page', async ({ app, page }) => {

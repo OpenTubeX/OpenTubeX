@@ -3476,7 +3476,7 @@ Timestamp Notes:
   Marker: "Маркер"
   Marker at {time}: 'Маркер при {time}'
   Marker Added: 'Маркерът е добавен при {time}'
-  Marker Exists: 'Вече има маркер при {time}'
+  Marker Exists: 'Вече е маркирано при {time}'
   Type: "Показване"
   All Types: "Бележки и маркери"
   Only Notes: "Бележки"
@@ -3499,7 +3499,7 @@ Timestamp Notes:
   Add to Obsidian: "Добавяне в Obsidian"
   Obsidian Description: "Бележките на всяко видео се добавят към бележка с името на видеото, в папката за нови бележки на хранилището."
   Obsidian Vault: "Хранилище на Obsidian"
-  Added to Obsidian: "Бележките са добавени в Obsidian"
+  Added to Obsidian: 'Бележките са изпратени до Obsidian'
   Obsidian Failed: "Obsidian не можа да бъде отворен"
 Removed Videos:
   Removed Videos: Премахнати видеоклипове

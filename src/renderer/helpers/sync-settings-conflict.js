@@ -143,12 +143,14 @@ export function mergeSettingEntry({ key, value, old, remoteEntry, localUpdatedAt
 }
 
 // Lists whose items devices add and remove one at a time, by how they store an
-// item's identity
+// item's identity. When both devices edited an item, this device's edit wins,
+// unless `keepsRemote` prefers the server's.
 const LIST_SETTINGS = {
   channelsHidden: { json: true, id: item => typeof item === 'string' ? item : item?.name },
   forbiddenTitles: { json: true, id: item => item },
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
-  timestampNotes: { json: false, id: item => item?.id },
+  // The later edit of a note wins
+  timestampNotes: { json: false, id: item => item?.id, keepsRemote: (local, remote) => remote?.updatedAt > local?.updatedAt },
 }
 
 export function isListSetting(key) {
@@ -177,7 +179,7 @@ export function mergeSettingListEntry(options) {
   const base = old ? parseListSetting(key, old.value) : []
   if (!local || !remote || !base) return mergeSettingEntry(options)
 
-  const { id, json } = LIST_SETTINGS[key]
+  const { id, json, keepsRemote = () => false } = LIST_SETTINGS[key]
   const baseItems = new Map(base.map(item => [id(item), item]))
   const localItems = new Map(local.map(item => [id(item), item]))
   const merged = new Map(remote.map(item => [id(item), item]))
@@ -187,7 +189,7 @@ export function mergeSettingListEntry(options) {
   for (const [itemId, item] of localItems) {
     // Added here, or edited here (such as a fetched channel name) and still on the server
     if (!baseItems.has(itemId) ||
-        (merged.has(itemId) && !areJsonValuesEqual(item, baseItems.get(itemId)))) {
+        (merged.has(itemId) && !areJsonValuesEqual(item, baseItems.get(itemId)) && !keepsRemote(item, merged.get(itemId)))) {
       merged.set(itemId, item)
     }
   }

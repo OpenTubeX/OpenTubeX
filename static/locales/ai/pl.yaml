@@ -2722,7 +2722,7 @@ Timestamp Notes:
   Marker: 'Zakładka'
   Marker at {time}: 'Zakładka przy {time}'
   Marker Added: 'Dodano zakładkę przy {time}'
-  Marker Exists: 'Zakładka już istnieje przy {time}'
+  Marker Exists: 'Już zaznaczono przy {time}'
   Type: 'Pokaż'
   All Types: 'Notatki i zakładki'
   Only Notes: 'Notatki'
@@ -2745,7 +2745,7 @@ Timestamp Notes:
   Add to Obsidian: 'Dodaj do Obsidiana'
   Obsidian Description: 'Notatki z każdego filmu są dodawane do notatki nazwanej tak jak film, w folderze sejfu na nowe notatki.'
   Obsidian Vault: 'Sejf Obsidiana'
-  Added to Obsidian: 'Dodano notatki do Obsidiana'
+  Added to Obsidian: 'Wysłano notatki do Obsidiana'
   Obsidian Failed: 'Nie udało się otworzyć Obsidiana'
 Removed Videos:
   Removed Videos: Usunięte filmy

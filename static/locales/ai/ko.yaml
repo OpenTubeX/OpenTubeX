@@ -3910,7 +3910,7 @@ Timestamp Notes:
   Marker: '마커'
   Marker at {time}: '마커 {time}'
   Marker Added: '{time}에 마커를 추가했습니다'
-  Marker Exists: '이미 {time}에 마커가 있습니다'
+  Marker Exists: '{time}은(는) 이미 표시되어 있습니다'
   Type: '표시'
   All Types: '메모 및 마커'
   Only Notes: '메모'
@@ -3933,7 +3933,7 @@ Timestamp Notes:
   Add to Obsidian: 'Obsidian에 추가'
   Obsidian Description: '각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 추가됩니다.'
   Obsidian Vault: 'Obsidian 보관함'
-  Added to Obsidian: '메모를 Obsidian에 추가했습니다'
+  Added to Obsidian: '메모를 Obsidian으로 보냈습니다'
   Obsidian Failed: 'Obsidian을 열 수 없습니다'
 Removed Videos:
   Removed Videos: 사라진 동영상

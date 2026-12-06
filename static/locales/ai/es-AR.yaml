@@ -3280,7 +3280,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Girá físicamente el dispositivo para entrar y salir de pantalla completa aunque la rotación automática de Android esté desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostrá la barra de estado solo cuando deslizás desde el borde de la pantalla, y ocultala de nuevo después de un momento. Tocar el reproductor ya no la muestra."
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos los videos de una lista de reproducción con más de {count} videos."
-    Enable Timestamp Notes: "Agrega un botón al reproductor y el atajo N, que pausan el video y abren una nota que enlaza al momento actual, y un botón Agregar marcador y el atajo Shift+M, que guardan el momento sin pausar, para que puedas agregir una nota más tarde. La página Notas reúne tus notas por video, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en la computadora, agregarlas a Obsidian."
+    Enable Timestamp Notes: "Agrega un botón al reproductor y el atajo N, que pausan el video y abren una nota que enlaza al momento actual, y un botón Agregar marcador y el atajo Shift+M, que guardan el momento sin pausar, para que puedas agregar una nota más tarde. La página Notas reúne tus notas por video, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en la computadora, agregarlas a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tocá dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repetís vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un video está en un idioma que no leés, se reproduce su doblaje en uno que sí leés, si lo tiene. Leés el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Podés seguir eligiendo otra pista de audio en el reproductor.
   External Player Settings:
@@ -4003,10 +4003,10 @@ Invidious:
 Timestamp Notes:
   Notes: "Notas"
   Timestamp Notes: "Notas con marca de tiempo"
-  Description: "Notas y marcadores que agreges mientras ves videos, agrupados por video. Haz clic en un tiempo para seguir viendo desde ese momento."
+  Description: "Notas y marcadores que agregues mientras ves videos, agrupados por video. Haz clic en un tiempo para seguir viendo desde ese momento."
   Turned Off: "Las notas con marca de tiempo están desactivadas, así que el reproductor no puede tomar notas nuevas."
   Open Settings: "Abrir configuraciones"
-  Empty: "Aún no hay notas. Mientras ves un video, usa el botón de nota o de marcador del reproductor para agregir una."
+  Empty: "Aún no hay notas. Mientras ves un video, usa el botón de nota o de marcador del reproductor para agregar una."
   Empty Search: "Ninguna nota coincide con tu búsqueda."
   Search: "Buscar notas"
   Selected Count: "{count} seleccionada | {count} de seleccionadas | {count} seleccionadas"
@@ -4018,7 +4018,7 @@ Timestamp Notes:
   Add Note: "Agregar nota"
   Marker: "Marcador"
   Marker at {time}: 'Marcador en {time}'
-  Marker Added: 'Marcador agregido en {time}'
+  Marker Added: 'Marcador agregado en {time}'
   Marker Exists: 'Ya marcado en {time}'
   Type: "Mostrar"
   All Types: "Notas y marcadores"
@@ -4042,7 +4042,7 @@ Timestamp Notes:
   Add to Obsidian: "Agregar a Obsidian"
   Obsidian Description: "Las notas de cada video se agregan a una nota con el nombre del video, en la carpeta de la bóveda para notas nuevas."
   Obsidian Vault: "Bóveda de Obsidian"
-  Added to Obsidian: "Notas agregadas a Obsidian"
+  Added to Obsidian: 'Notas enviadas a Obsidian'
   Obsidian Failed: "No se pudo abrir Obsidian"
 Removed Videos:
   Removed Videos: Videos retirados

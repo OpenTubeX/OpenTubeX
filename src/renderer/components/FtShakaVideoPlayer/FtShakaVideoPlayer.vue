@@ -9576,8 +9576,9 @@ function takeTimestampNote() {
 
 /** @param {string} text */
 async function saveTimestampNote(text) {
-  if (timestampNote.value === null || savingTimestampNote.value) return
-  const note = createTimestampNote(timestampNote.value.video, timestampNote.value.seconds, text)
+  const pending = timestampNote.value
+  if (pending === null || savingTimestampNote.value) return
+  const note = createTimestampNote(pending.video, pending.seconds, text)
   savingTimestampNote.value = true
   const saved = await store.dispatch('updateTimestampNotes', notes => [...normalizeTimestampNotes(notes), note])
   savingTimestampNote.value = false
@@ -9595,7 +9596,8 @@ async function saveTimestampNote(text) {
       action: () => openInternalPath({ path: '/notes', doCreateNewTab: true }),
     }],
   })
-  closeTimestampNote()
+  // Cancel stays available while saving, so a newer note may be open by now
+  if (timestampNote.value === pending) closeTimestampNote()
 }
 
 /** The video of this player, as its notes and markers name it */
@@ -9638,7 +9640,11 @@ async function addTimestampMarker() {
       label: t('Undo'),
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
-      action: () => store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes).filter(note => note.id !== marker.id)),
+      action: async () => {
+        if (!await store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes).filter(note => note.id !== marker.id))) {
+          showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+        }
+      },
     }],
   })
 }
@@ -12360,9 +12366,10 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  // Notice buttons, such as Retry now, activate like other buttons
+  // Notice buttons, such as Retry now, and the note markers on the seek bar
+  // activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
-    event.target.closest('.streamRecoveryNotice button')) {
+    event.target.closest('.streamRecoveryNotice button, .timestampNoteMarker')) {
     return
   }
 

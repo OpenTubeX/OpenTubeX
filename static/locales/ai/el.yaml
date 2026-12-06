@@ -3468,7 +3468,7 @@ Timestamp Notes:
   Marker: "Δείκτης"
   Marker at {time}: 'Δείκτης στο {time}'
   Marker Added: 'Προστέθηκε δείκτης στο {time}'
-  Marker Exists: 'Υπάρχει ήδη δείκτης στο {time}'
+  Marker Exists: 'Ήδη σημειωμένο στο {time}'
   Type: "Εμφάνιση"
   All Types: "Σημειώσεις και δείκτες"
   Only Notes: "Σημειώσεις"
@@ -3491,7 +3491,7 @@ Timestamp Notes:
   Add to Obsidian: "Προσθήκη στο Obsidian"
   Obsidian Description: "Οι σημειώσεις κάθε βίντεο προστίθενται σε μια σημείωση με το όνομα του βίντεο, στον φάκελο του θησαυροφυλακίου για νέες σημειώσεις."
   Obsidian Vault: "Θησαυροφυλάκιο Obsidian"
-  Added to Obsidian: "Οι σημειώσεις προστέθηκαν στο Obsidian"
+  Added to Obsidian: 'Οι σημειώσεις στάλθηκαν στο Obsidian'
   Obsidian Failed: "Δεν ήταν δυνατό το άνοιγμα του Obsidian"
 Removed Videos:
   Removed Videos: Αφαιρεμένα βίντεο

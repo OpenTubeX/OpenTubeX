@@ -3453,7 +3453,7 @@ Timestamp Notes:
   Marker: '标记'
   Marker at {time}: '{time} 处的标记'
   Marker Added: '已在 {time} 添加标记'
-  Marker Exists: '{time} 处已有标记'
+  Marker Exists: '{time} 处已标记过'
   Type: '显示'
   All Types: '笔记和标记'
   Only Notes: '笔记'
@@ -3476,7 +3476,7 @@ Timestamp Notes:
   Add to Obsidian: '添加到 Obsidian'
   Obsidian Description: '每个视频的笔记会添加到一篇以该视频命名的笔记中，位于仓库的新笔记文件夹内。'
   Obsidian Vault: 'Obsidian 仓库'
-  Added to Obsidian: '笔记已添加到 Obsidian'
+  Added to Obsidian: '笔记已发送到 Obsidian'
   Obsidian Failed: '无法打开 Obsidian'
 Removed Videos:
   Removed Videos: 已移除的视频

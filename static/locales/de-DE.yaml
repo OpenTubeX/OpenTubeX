@@ -462,7 +462,7 @@ Timestamp Notes:
   Marker: Markierung
   Marker at {time}: 'Markierung bei {time}'
   Marker Added: 'Markierung bei {time} hinzugefügt'
-  Marker Exists: 'Bei {time} gibt es schon eine Markierung'
+  Marker Exists: 'Bei {time} ist schon etwas markiert'
   Type: Anzeigen
   All Types: Notizen und Markierungen
   Only Notes: Notizen
@@ -485,7 +485,7 @@ Timestamp Notes:
   Add to Obsidian: Zu Obsidian hinzufügen
   Obsidian Description: Die Notizen jedes Videos werden einer nach dem Video benannten Notiz im Ordner für neue Notizen des Vaults hinzugefügt.
   Obsidian Vault: Obsidian-Vault
-  Added to Obsidian: Notizen zu Obsidian hinzugefügt
+  Added to Obsidian: Notizen an Obsidian gesendet
   Obsidian Failed: Obsidian konnte nicht geöffnet werden
 Removed Videos:
   Removed Videos: Entfernte Videos

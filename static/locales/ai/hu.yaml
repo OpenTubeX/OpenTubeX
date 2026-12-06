@@ -3454,7 +3454,7 @@ Timestamp Notes:
   Marker: 'Jelölő'
   Marker at {time}: 'Jelölő itt: {time}'
   Marker Added: 'Jelölő hozzáadva: {time}'
-  Marker Exists: 'Már van jelölő itt: {time}'
+  Marker Exists: 'Már meg van jelölve: {time}'
   Type: 'Megjelenítés'
   All Types: 'Jegyzetek és jelölők'
   Only Notes: 'Jegyzetek'
@@ -3477,7 +3477,7 @@ Timestamp Notes:
   Add to Obsidian: 'Hozzáadás az Obsidianhoz'
   Obsidian Description: 'Az egyes videók jegyzetei egy, a videóról elnevezett jegyzethez kerülnek, a széf új jegyzeteknek szánt mappájában.'
   Obsidian Vault: 'Obsidian-széf'
-  Added to Obsidian: 'A jegyzetek hozzáadva az Obsidianhoz'
+  Added to Obsidian: 'A jegyzetek elküldve az Obsidiannak'
   Obsidian Failed: 'Nem sikerült megnyitni az Obsidiant'
 Removed Videos:
   Removed Videos: Eltávolított videók

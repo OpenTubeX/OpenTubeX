@@ -3517,7 +3517,7 @@ Timestamp Notes:
   Marker: 'סימון'
   Marker at {time}: 'סימון ב־{time}'
   Marker Added: 'נוסף סימון ב־{time}'
-  Marker Exists: 'כבר יש סימון ב־{time}'
+  Marker Exists: 'כבר מסומן ב־{time}'
   Type: 'הצגה'
   All Types: 'הערות וסימונים'
   Only Notes: 'הערות'
@@ -3540,7 +3540,7 @@ Timestamp Notes:
   Add to Obsidian: 'הוספה ל־Obsidian'
   Obsidian Description: 'ההערות של כל סרטון נוספות להערה הנקראת על שם הסרטון, בתיקיית ההערות החדשות של הכספת.'
   Obsidian Vault: 'כספת Obsidian'
-  Added to Obsidian: 'ההערות נוספו ל־Obsidian'
+  Added to Obsidian: 'ההערות נשלחו ל־Obsidian'
   Obsidian Failed: 'לא ניתן לפתוח את Obsidian'
 Removed Videos:
   Removed Videos: סרטונים שהוסרו

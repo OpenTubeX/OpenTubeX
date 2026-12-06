@@ -164,13 +164,14 @@ export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'n
       }
       groups.set(key, group)
     }
-    // The latest note has the video's current title
-    if (note.updatedAt >= group.updatedAt) {
-      group.updatedAt = note.updatedAt
+    // The note taken last has the video's current title. Editing a note
+    // keeps the title it was taken with.
+    if (note.createdAt >= group.lastCreatedAt) {
       group.title = note.title || group.title
       group.channelName = note.channelName || group.channelName
       group.thumbnail = note.thumbnail || group.thumbnail
     }
+    group.updatedAt = Math.max(group.updatedAt, note.updatedAt)
     group.firstCreatedAt = Math.min(group.firstCreatedAt, note.createdAt)
     group.lastCreatedAt = Math.max(group.lastCreatedAt, note.createdAt)
     group.notes.push(note)

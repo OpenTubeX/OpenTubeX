@@ -511,10 +511,17 @@ function handleDeletePrompt(option) {
 /** @param {import('../../helpers/timestampNotes').TimestampNote[]} deleted */
 async function deleteNotes(deleted) {
   const ids = new Set(deleted.map(note => note.id))
-  if (!await updateNotes(saved => saved.filter(note => !ids.has(note.id)))) return
+  // Undo restores the notes as they were saved, also with edits another window made meanwhile
+  /** @type {import('../../helpers/timestampNotes').TimestampNote[]} */
+  let removed = []
+  const saved = await updateNotes((saved) => {
+    removed = saved.filter(note => ids.has(note.id))
+    return saved.filter(note => !ids.has(note.id))
+  })
+  if (!saved || removed.length === 0) return
 
   showToast({
-    message: t('Timestamp Notes.Deleted', { count: deleted.length }, deleted.length),
+    message: t('Timestamp Notes.Deleted', { count: removed.length }, removed.length),
     icon: ['fas', 'trash'],
     buttons: [{
       label: t('Undo'),
@@ -523,7 +530,7 @@ async function deleteNotes(deleted) {
       // Notes restored meanwhile, such as by sync, stay as they are
       action: () => updateNotes(saved => {
         const savedIds = new Set(saved.map(note => note.id))
-        return [...saved, ...deleted.filter(note => !savedIds.has(note.id))]
+        return [...saved, ...removed.filter(note => !savedIds.has(note.id))]
       }),
     }],
   })
@@ -574,19 +581,28 @@ function openObsidianPrompt() {
 async function addToObsidian() {
   const vaultName = vault.value.trim()
   if (busy.value || vaultName === '') return
+  // Notes another window deleted meanwhile leave the selection
+  const exported = selectedGroups()
+  if (exported.length === 0) {
+    obsidianPromptOpen.value = false
+    return
+  }
   busy.value = true
   let opened = true
+  /** @type {import('../../helpers/timestampNotes').TimestampNote[]} */
+  const sent = []
   try {
     if (vaultName !== store.getters.getObsidianVault) await store.dispatch('updateObsidianVault', vaultName)
     // Each video's notes go to its own Obsidian note, one after another so
     // Obsidian receives every link
-    for (const group of selectedGroups()) {
+    for (const group of exported) {
       opened = await window.ftElectron.openObsidianNote({
         vault: vaultName,
         name: getObsidianNoteName(group.title, group.videoId),
         content: formatTimestampNoteList(group.notes, formatDurationAsTimestamp),
       })
       if (!opened) break
+      sent.push(...group.notes)
     }
   } catch (error) {
     console.error(error)
@@ -599,6 +615,8 @@ async function addToObsidian() {
     obsidianPromptOpen.value = false
     showToast({ message: t('Timestamp Notes.Added to Obsidian'), icon: ['fas', 'check'] })
   } else {
+    // Obsidian appends to its notes, so trying again leaves out the videos it already received
+    setSelected(sent, false)
     showToast({ message: t('Timestamp Notes.Obsidian Failed'), icon: ['fas', 'circle-exclamation'] })
   }
 }

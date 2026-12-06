@@ -3453,7 +3453,7 @@ Timestamp Notes:
   Marker: "Záložka"
   Marker at {time}: 'Záložka v čase {time}'
   Marker Added: 'Záložka přidána v čase {time}'
-  Marker Exists: 'V čase {time} už záložka je'
+  Marker Exists: 'V čase {time} už je něco označeno'
   Type: "Zobrazit"
   All Types: "Poznámky a záložky"
   Only Notes: "Poznámky"
@@ -3476,7 +3476,7 @@ Timestamp Notes:
   Add to Obsidian: "Přidat do Obsidianu"
   Obsidian Description: "Poznámky každého videa se přidají do poznámky pojmenované podle videa ve složce trezoru pro nové poznámky."
   Obsidian Vault: "Trezor Obsidianu"
-  Added to Obsidian: "Poznámky přidány do Obsidianu"
+  Added to Obsidian: 'Poznámky odeslány do Obsidianu'
   Obsidian Failed: "Obsidian se nepodařilo otevřít"
 Removed Videos:
   Removed Videos: Odstraněná videa

@@ -3456,7 +3456,7 @@ Timestamp Notes:
   Marker: '標記'
   Marker at {time}: '{time} 的標記'
   Marker Added: '已在 {time} 新增標記'
-  Marker Exists: '{time} 已有標記'
+  Marker Exists: '{time} 已標記過'
   Type: '顯示'
   All Types: '筆記與標記'
   Only Notes: '筆記'
@@ -3479,7 +3479,7 @@ Timestamp Notes:
   Add to Obsidian: '新增至 Obsidian'
   Obsidian Description: '每部影片的筆記會新增至以該影片命名的筆記中，位於儲存庫的新筆記資料夾內。'
   Obsidian Vault: 'Obsidian 儲存庫'
-  Added to Obsidian: '筆記已新增至 Obsidian'
+  Added to Obsidian: '筆記已傳送至 Obsidian'
   Obsidian Failed: '無法開啟 Obsidian'
 Removed Videos:
   Removed Videos: 已移除的影片
