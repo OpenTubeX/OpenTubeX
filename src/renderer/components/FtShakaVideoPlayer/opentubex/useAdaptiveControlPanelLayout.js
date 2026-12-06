@@ -47,7 +47,8 @@ export function useAdaptiveControlPanelLayout({
     'ft-controls-compact-chapters',
     'ft-controls-stack-times',
     'ft-controls-overflow-pip',
-    'ft-controls-overflow-captions'
+    'ft-controls-overflow-captions',
+    'ft-controls-overflow-marker'
   ]
 
   /**

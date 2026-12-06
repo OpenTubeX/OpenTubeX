@@ -558,6 +558,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     screenshotFolderPath: '',
     screenshotFilenamePattern: '%Y%M%D-%H%N%S',
     enableTimestampNotes: false,
+    // { id, videoId, externalUrl, title, channelName, thumbnail, seconds, text, createdAt, updatedAt }
+    timestampNotes: [],
     obsidianVault: '',
     highlightChangedSettings: true,
     showPerformanceImpactIndicators: false,

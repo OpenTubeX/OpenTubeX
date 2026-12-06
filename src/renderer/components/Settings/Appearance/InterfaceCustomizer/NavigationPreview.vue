@@ -164,6 +164,7 @@ const items = computed(() => filterAvailableNavigationItems(store.getters.getNav
   showWatchStats: store.getters.getRememberHistory && store.getters.getEnableWatchStats,
   supportsYtDlp,
   enableTwitchPage: store.getters.getEnableTwitchPage,
+  enableTimestampNotes: store.getters.getEnableTimestampNotes,
 })
   .map(id => definitions.get(id))
   .filter(item => item != null)

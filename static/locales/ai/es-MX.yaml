@@ -1270,7 +1270,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Preguntar antes de precargar listas de reproducción grandes"
     Timestamp Notes:
       Enable: "Activar notas con marca de tiempo"
-      Obsidian Vault: Bóveda de Obsidian
+      Show Notes: "Mostrar notas"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar dos veces con dos dedos para saltar capítulos"
     Player Controls:
       Audio: Audio
@@ -2766,12 +2766,9 @@ Video:
       Error: "No se pudo cargar el archivo de subtítulos. Elige un archivo SRT o WebVTT."
     Timestamp Notes:
       Take Note: Tomar nota con marca de tiempo
+      Add Marker: Agregar marcador
       Note at {time}: Nota en {time}
       Note: Nota
-      Add to Obsidian: Agregar a Obsidian
-      Copy as Markdown: Copiar como Markdown
-      Copied: Nota copiada como Markdown
-      Obsidian Failed: No se pudo abrir Obsidian
     Hide Video: Ocultar video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Tiempo restante previo al anuncio: {remindingTimeSeconds} s'
@@ -3196,8 +3193,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gira físicamente el dispositivo para entrar y salir de pantalla completa aunque la rotación automática de Android esté desactivada.
     Keep Status Bar Hidden in Fullscreen: "Muestra la barra de estado solo cuando deslizas desde el borde de la pantalla y vuelve a ocultarla después de un momento. Tocar el reproductor ya no la muestra."
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos los videos de una lista de reproducción con más de {count} videos."
-    Enable Timestamp Notes: "Agrega un botón al reproductor y el atajo N, que pausan el video y abren una nota que enlaza al momento actual. Las notas se pueden copiar como Markdown o, en la computadora, agregar a Obsidian."
-    Obsidian Vault: Nombre de la bóveda de Obsidian para las notas con marca de tiempo. Si se establece, las notas se pueden agregar a Obsidian. Las notas de cada video se reúnen en una nota con el nombre del video, en la carpeta de la bóveda para notas nuevas.
+    Enable Timestamp Notes: "Agrega un botón al reproductor y el atajo N, que pausan el video y abren una nota que enlaza al momento actual, y un botón Agregar marcador y el atajo Shift+M, que guardan el momento sin pausar, para que puedas agregar una nota más tarde. La página Notas reúne tus notas por video, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en la computadora, agregarlas a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repites vas retrocediendo por los capítulos."
     Auto Select Dubs: Cuando el audio original de un video está en un idioma que no lees, se reproduce su doblaje en uno que sí lees, si lo tiene. Lees el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Puedes seguir eligiendo otra pista de audio en el reproductor.
   External Player Settings:
@@ -3708,6 +3704,7 @@ Mobile Navigation:
   stats: "Estadíst."
   more: "Más"
   twitch: "Twitch"
+  notes: "Notas"
 
 Installer:
   Create Desktop Shortcut: Crear un acceso directo en el escritorio
@@ -3897,6 +3894,51 @@ Invidious:
     Unreachable Web: No se pudo conectar con la instancia de Invidious ({instance}). Puede estar caída, bloqueando tu conexión (como una VPN) o no tener encabezados CORS. Prueba otra instancia en Configuración → Avanzado.
     Server error: La instancia de Invidious ({instance}) devolvió un error (HTTP {status}).
     Invalid response: La instancia de Invidious ({instance}) envió una página web u otra respuesta ilegible en lugar de los datos solicitados. Puede estar limitando las solicitudes o verificando que no seas un bot. Vuelve a intentarlo más tarde o selecciona otra instancia en Ajustes → Avanzado.
+Timestamp Notes:
+  Notes: "Notas"
+  Timestamp Notes: "Notas con marca de tiempo"
+  Description: "Notas y marcadores que agregues mientras ves videos, agrupados por video. Haz clic en un tiempo para seguir viendo desde ese momento."
+  Turned Off: "Las notas con marca de tiempo están desactivadas, así que el reproductor no puede tomar notas nuevas."
+  Open Settings: "Abrir ajustes"
+  Empty: "Aún no hay notas. Mientras ves un video, usa el botón de nota o de marcador del reproductor para agregar una."
+  Empty Search: "Ninguna nota coincide con tu búsqueda."
+  Search: "Buscar notas"
+  Selected Count: "{count} seleccionada | {count} de seleccionadas | {count} seleccionadas"
+  Select Video Notes: "Seleccionar las notas de {title}"
+  Select Note: "Seleccionar la nota de {time}"
+  Note Count: "{count} nota | {count} de notas | {count} notas"
+  Play From: "Reproducir desde {time}"
+  Edit Note: "Editar nota"
+  Add Note: "Agregar nota"
+  Marker: "Marcador"
+  Marker at {time}: 'Marcador en {time}'
+  Marker Added: 'Marcador agregado en {time}'
+  Marker Exists: 'Ya marcado en {time}'
+  Type: "Mostrar"
+  All Types: "Notas y marcadores"
+  Only Notes: "Notas"
+  Only Markers: "Marcadores"
+  Newest First: "Más recientes primero"
+  Oldest First: "Más antiguos primero"
+  Title Order: "Título (A–Z)"
+  Save Note: "Guardar"
+  Note Saved: "Nota guardada"
+  Show Notes: "Mostrar notas"
+  Save Failed: "No se pudieron guardar las notas"
+  Note Deleted Elsewhere: 'No se pudo guardar la nota porque se eliminó en otro lugar'
+  Deleted: "{count} nota eliminada | {count} de notas eliminadas | {count} notas eliminadas"
+  Delete Confirmation: "¿Eliminar {count} nota? | ¿Eliminar {count} de notas? | ¿Eliminar {count} notas?"
+  Copy as Markdown: "Copiar como Markdown"
+  Copied: "Notas copiadas como Markdown"
+  Save as Markdown: "Guardar como Markdown"
+  Markdown File: "Archivo Markdown"
+  Saved: "Notas guardadas"
+  Export Failed: "No se pudo guardar el archivo"
+  Add to Obsidian: "Agregar a Obsidian"
+  Obsidian Description: "Las notas de cada video se agregan a una nota con el nombre del video, en la carpeta de la bóveda para notas nuevas."
+  Obsidian Vault: "Bóveda de Obsidian"
+  Added to Obsidian: 'Notas enviadas a Obsidian'
+  Obsidian Failed: "No se pudo abrir Obsidian"
 Removed Videos:
   Removed Videos: Videos retirados
   Description: Videos que desaparecieron de las últimas subidas de tus suscripciones, con lo que OpenTubeX encontró al comprobarlos. Los videos que conserves se mantienen tras el periodo de retención.

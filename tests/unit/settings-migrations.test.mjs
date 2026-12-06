@@ -296,6 +296,7 @@ test('migrates navigation visibility switches to an ordered list', () => {
       'trending',
       'stats',
       'twitch',
+      'notes',
     ],
   })
 })
@@ -707,31 +708,44 @@ test('a failed control bar migration retries on the next launch', async () => {
 })
 
 const migrateNavigation = startupMigration(
-  '// Navigation lists saved before the Twitch page joined',
+  '// Navigation lists saved before a page joined',
   '// Playlists inherited the global size',
   'navigationItems',
-  { NAVIGATION_TWITCH_MIGRATION_SETTING: 'navigationTwitchMigration' }
+  {
+    NAVIGATION_TWITCH_MIGRATION_SETTING: 'navigationTwitchMigration',
+    NAVIGATION_NOTES_MIGRATION_SETTING: 'navigationNotesMigration',
+  }
 )
 
-test('saved navigation lists gain the Twitch page once', async () => {
+test('saved navigation lists gain the Twitch and Notes pages once', async () => {
   const stored = { navigationItems: ['subscriptions', 'home', 'history'] }
-  assert.deepEqual(await migrateNavigation(stored), [['updateNavigationItems', ['subscriptions', 'home', 'history', 'twitch']]])
+  assert.deepEqual(await migrateNavigation(stored), [
+    ['updateNavigationItems', ['subscriptions', 'home', 'history', 'twitch']],
+    ['updateNavigationItems', ['subscriptions', 'home', 'history', 'twitch', 'notes']],
+  ])
   assert.equal(stored.navigationTwitchMigration, true)
-  // Later launches leave a list without it alone.
+  assert.equal(stored.navigationNotesMigration, true)
+  // Later launches leave a list without them alone.
   stored.navigationItems = ['home']
   assert.deepEqual(await migrateNavigation(stored), [])
 
-  // Without a saved list, the defaults already have it.
+  // Lists that already gained the Twitch page gain only the Notes page.
+  const twitchMigrated = { navigationItems: ['home'], navigationTwitchMigration: true }
+  assert.deepEqual(await migrateNavigation(twitchMigrated), [['updateNavigationItems', ['home', 'notes']]])
+
+  // Without a saved list, the defaults already have them.
   const fresh = {}
   assert.deepEqual(await migrateNavigation(fresh), [])
   assert.equal(fresh.navigationTwitchMigration, true)
+  assert.equal(fresh.navigationNotesMigration, true)
 
   // A failed save leaves the marker unset, so the next launch retries.
   const failing = { navigationItems: ['home'] }
   await migrateNavigation(failing, false)
   assert.equal(failing.navigationTwitchMigration, undefined)
+  assert.equal(failing.navigationNotesMigration, undefined)
   await migrateNavigation(failing)
-  assert.deepEqual([...failing.navigationItems], ['home', 'twitch'])
+  assert.deepEqual([...failing.navigationItems], ['home', 'twitch', 'notes'])
 })
 
 const autoLoadCommentsMigrationStart = settingsSource.indexOf('      // Auto Load Next Page used to control comments too')

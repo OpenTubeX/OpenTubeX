@@ -94,6 +94,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'followedRssFeeds',
   'followedChannels',
   'subscriptionGroups',
+  'timestampNotes',
   'subscribedChannelsCustomOrder',
   'pinnedChannels',
   'pinnedChannelMetadata',

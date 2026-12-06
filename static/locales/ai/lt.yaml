@@ -1349,7 +1349,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
-      Obsidian Vault: Obsidian saugykla
+      Show Notes: 'Rodyti pastabas'
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais, kad praleistumėte skyrius"
     Player Controls:
       Audio: Garsas
@@ -2835,12 +2835,9 @@ Video:
       Error: "Nepavyko įkelti subtitrų failo. Pasirinkite SRT arba WebVTT failą."
     Timestamp Notes:
       Take Note: Užrašyti pastabą su laiko žyma
+      Add Marker: 'Pridėti žymę'
       Note at {time}: Pastaba ties {time}
       Note: Pastaba
-      Add to Obsidian: Pridėti į Obsidian
-      Copy as Markdown: Kopijuoti kaip Markdown
-      Copied: Pastaba nukopijuota kaip Markdown
-      Obsidian Failed: Nepavyko atidaryti Obsidian
     Hide Video: Slėpti vaizdo įrašą
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
@@ -3260,8 +3257,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
-    Enable Timestamp Notes: "Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką. Pastabas galima nukopijuoti kaip Markdown arba kompiuteryje pridėti prie Obsidian."
-    Obsidian Vault: Obsidian saugyklos, skirtos laiko žymų pastaboms, pavadinimas. Jį nustačius, pastabas galima pridėti į Obsidian. Kiekvieno vaizdo įrašo pastabos renkamos pagal vaizdo įrašą pavadintoje pastaboje, saugyklos naujų pastabų aplanke.
+    Enable Timestamp Notes: 'Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę ir spartųjį klavišą Shift+M, kurie įrašo akimirką nepristabdydami, kad pastabą galėtumėte pridėti vėliau. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
   External Player Settings:
@@ -3766,6 +3762,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Daugiau"
   twitch: "Twitch"
+  notes: 'Pastabos'
 
 Installer:
   Create Desktop Shortcut: Sukurti darbalaukio nuorodą
@@ -3959,6 +3956,51 @@ Thumbnail Saved: Miniatiūra išsaugota
 Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
 Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.
 Automatic Thumbnail Save Failed: Nepavyko išsaugoti „{title}“ miniatiūros
+Timestamp Notes:
+  Notes: 'Pastabos'
+  Timestamp Notes: 'Laiko žymų pastabos'
+  Description: 'Pastabos ir žymės, kurias pridedate žiūrėdami, sugrupuotos pagal vaizdo įrašą. Spustelėkite laiką, kad tęstumėte žiūrėjimą nuo tos akimirkos.'
+  Turned Off: 'Laiko žymų pastabos išjungtos, todėl grotuvas negali kurti naujų pastabų.'
+  Open Settings: 'Atidaryti nustatymus'
+  Empty: 'Pastabų dar nėra. Žiūrėdami naudokite grotuvo pastabos arba žymės mygtuką, kad ją pridėtumėte.'
+  Empty Search: 'Nėra pastabų, atitinkančių paiešką.'
+  Search: 'Ieškoti pastabų'
+  Selected Count: 'Pasirinkta: {count} | Pasirinkta: {count} | Pasirinkta: {count}'
+  Select Video Notes: 'Pasirinkti vaizdo įrašo „{title}“ pastabas'
+  Select Note: 'Pasirinkti pastabą ties {time}'
+  Note Count: '{count} pastaba | {count} pastabos | {count} pastabų'
+  Play From: 'Leisti nuo {time}'
+  Edit Note: 'Redaguoti pastabą'
+  Add Note: 'Pridėti pastabą'
+  Marker: 'Žymė'
+  Marker at {time}: 'Žymė ties {time}'
+  Marker Added: 'Žymė pridėta ties {time}'
+  Marker Exists: 'Jau pažymėta ties {time}'
+  Type: 'Rodyti'
+  All Types: 'Pastabos ir žymės'
+  Only Notes: 'Pastabos'
+  Only Markers: 'Žymės'
+  Newest First: 'Naujausios pirmiau'
+  Oldest First: 'Seniausios pirmiau'
+  Title Order: 'Pavadinimas (A–Z)'
+  Save Note: 'Įrašyti'
+  Note Saved: 'Pastaba įrašyta'
+  Show Notes: 'Rodyti pastabas'
+  Save Failed: 'Nepavyko įrašyti pastabų'
+  Note Deleted Elsewhere: 'Nepavyko išsaugoti pastabos, nes ji ištrinta kitur'
+  Deleted: 'Ištrinta {count} pastaba | Ištrintos {count} pastabos | Ištrinta {count} pastabų'
+  Delete Confirmation: 'Ištrinti {count} pastabą? | Ištrinti {count} pastabas? | Ištrinti {count} pastabų?'
+  Copy as Markdown: 'Kopijuoti kaip Markdown'
+  Copied: 'Pastabos nukopijuotos kaip Markdown'
+  Save as Markdown: 'Įrašyti kaip Markdown'
+  Markdown File: 'Markdown failas'
+  Saved: 'Pastabos įrašytos'
+  Export Failed: 'Nepavyko įrašyti failo'
+  Add to Obsidian: 'Pridėti prie Obsidian'
+  Obsidian Description: 'Kiekvieno vaizdo įrašo pastabos pridedamos prie pastabos, pavadintos vaizdo įrašo pavadinimu, saugyklos naujų pastabų aplanke.'
+  Obsidian Vault: 'Obsidian saugykla'
+  Added to Obsidian: 'Pastabos išsiųstos į Obsidian'
+  Obsidian Failed: 'Nepavyko atidaryti Obsidian'
 Removed Videos:
   Removed Videos: Pašalinti vaizdo įrašai
   Description: Vaizdo įrašai, dingę iš naujausių jūsų prenumeratų įkėlimų, ir ką OpenTubeX nustatė juos patikrinusi. Pasilikti vaizdo įrašai išlieka ir pasibaigus saugojimo laikotarpiui.

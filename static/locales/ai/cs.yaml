@@ -1150,7 +1150,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Ptát se před přednačtením velkých playlistů"
     Timestamp Notes:
       Enable: "Povolit poznámky s časovými značkami"
-      Obsidian Vault: Trezor Obsidian
+      Show Notes: "Zobrazit poznámky"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty přeskakovat kapitoly"
     Player Controls:
       Audio: Zvuk
@@ -2445,12 +2445,9 @@ Video:
       Error: "Soubor s titulky se nepodařilo načíst. Vyberte soubor SRT nebo WebVTT."
     Timestamp Notes:
       Take Note: Vytvořit poznámku s časovou značkou
+      Add Marker: "Přidat záložku"
       Note at {time}: Poznámka v čase {time}
       Note: Poznámka
-      Add to Obsidian: Přidat do Obsidianu
-      Copy as Markdown: Kopírovat jako Markdown
-      Copied: Poznámka zkopírována jako Markdown
-      Obsidian Failed: Obsidian se nepodařilo otevřít
     Hide Video: Skrýt video
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
@@ -2836,8 +2833,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zařízení zapnete a vypnete celou obrazovku, i když je automatické otáčení v Androidu vypnuté.
     Keep Status Bar Hidden in Fullscreen: "Zobrazit stavový řádek jen při přejetí od okraje obrazovky a po chvíli jej znovu skrýt. Klepnutí na přehrávač jej už nezobrazí."
     Ask Before Preloading Large Playlists: "Před přednačtením všech videí playlistu s více než {count} videi požádá o potvrzení."
-    Enable Timestamp Notes: "Přidá do přehrávače tlačítko a zkratku N, které pozastaví video a otevřou poznámku s odkazem na aktuální okamžik. Poznámky lze zkopírovat jako Markdown nebo je na počítači přidat do Obsidianu."
-    Obsidian Vault: Název trezoru Obsidian pro poznámky s časovými značkami. Pokud je nastaven, lze poznámky přidávat do Obsidianu. Poznámky ke každému videu se shromažďují v poznámce pojmenované podle videa, ve složce trezoru pro nové poznámky.
+    Enable Timestamp Notes: "Přidá do přehrávače tlačítko a zkratku N, které pozastaví video a otevře poznámku s odkazem na aktuální okamžik, a tlačítko Přidat záložku se zkratkou Shift+M, které okamžik uloží bez pozastavení, takže poznámku můžete přidat později. Stránka Poznámky shromažďuje vaše poznámky podle videa; můžete je upravovat, kopírovat jako Markdown, ukládat do souboru nebo je na počítači přidat do Obsidianu."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
     Auto Select Dubs: Když je původní zvuk videa v jazyce, který nečtete, přehraje se jeho dabing v jazyce, který čtete, pokud ho video má. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. V přehrávači můžete stále vybrat jinou zvukovou stopu.
   Download Settings:
@@ -3263,6 +3259,7 @@ Mobile Navigation:
   stats: "Statistiky"
   more: "Více"
   twitch: "Twitch"
+  notes: "Poznámky"
 
 Installer:
   Create Desktop Shortcut: Vytvořit zástupce na ploše
@@ -3456,6 +3453,51 @@ Thumbnail Saved: Miniatura uložena
 Thumbnail Save Failed: Miniaturu se nepodařilo uložit. {error}
 Thumbnail File Not Found: Uloženou miniaturu se nepodařilo najít.
 Automatic Thumbnail Save Failed: Miniaturu videa „{title}“ se nepodařilo uložit
+Timestamp Notes:
+  Notes: "Poznámky"
+  Timestamp Notes: "Poznámky s časovými značkami"
+  Description: "Poznámky a záložky, které přidáváte při sledování, seskupené podle videa. Kliknutím na čas budete pokračovat ve sledování od tohoto okamžiku."
+  Turned Off: "Poznámky s časovými značkami jsou vypnuté, takže přehrávač nemůže vytvářet nové poznámky."
+  Open Settings: "Otevřít nastavení"
+  Empty: "Zatím žádné poznámky. Při sledování přidáte poznámku nebo záložku tlačítkem v přehrávači."
+  Empty Search: "Hledání neodpovídají žádné poznámky."
+  Search: "Hledat v poznámkách"
+  Selected Count: "Vybráno: {count} | Vybráno: {count} | Vybráno: {count}"
+  Select Video Notes: "Vybrat poznámky videa {title}"
+  Select Note: "Vybrat poznámku v čase {time}"
+  Note Count: "{count} poznámka | {count} poznámky | {count} poznámek"
+  Play From: "Přehrát od {time}"
+  Edit Note: "Upravit poznámku"
+  Add Note: "Přidat poznámku"
+  Marker: "Záložka"
+  Marker at {time}: 'Záložka v čase {time}'
+  Marker Added: 'Záložka přidána v čase {time}'
+  Marker Exists: 'V čase {time} už je něco označeno'
+  Type: "Zobrazit"
+  All Types: "Poznámky a záložky"
+  Only Notes: "Poznámky"
+  Only Markers: "Záložky"
+  Newest First: "Nejnovější první"
+  Oldest First: "Nejstarší první"
+  Title Order: "Název (A–Z)"
+  Save Note: "Uložit"
+  Note Saved: "Poznámka uložena"
+  Show Notes: "Zobrazit poznámky"
+  Save Failed: "Poznámky se nepodařilo uložit"
+  Note Deleted Elsewhere: 'Poznámku nelze uložit, protože byla smazána jinde'
+  Deleted: "{count} poznámka smazána | {count} poznámky smazány | {count} poznámek smazáno"
+  Delete Confirmation: "Smazat {count} poznámku? | Smazat {count} poznámky? | Smazat {count} poznámek?"
+  Copy as Markdown: "Kopírovat jako Markdown"
+  Copied: "Poznámky zkopírovány jako Markdown"
+  Save as Markdown: "Uložit jako Markdown"
+  Markdown File: "Soubor Markdown"
+  Saved: "Poznámky uloženy"
+  Export Failed: "Soubor se nepodařilo uložit"
+  Add to Obsidian: "Přidat do Obsidianu"
+  Obsidian Description: "Poznámky každého videa se přidají do poznámky pojmenované podle videa ve složce trezoru pro nové poznámky."
+  Obsidian Vault: "Trezor Obsidianu"
+  Added to Obsidian: 'Poznámky odeslány do Obsidianu'
+  Obsidian Failed: "Obsidian se nepodařilo otevřít"
 Removed Videos:
   Removed Videos: Odstraněná videa
   Description: Videa, která zmizela z nejnovějších nahrávek vašich odběrů, spolu s tím, co OpenTubeX zjistil při jejich kontrole. Videa, která si ponecháte, zůstanou i po uplynutí doby uchovávání.

@@ -64,6 +64,7 @@ function absoluteSeekFixture(props) {
     ui: { getControls: () => ({ isSeeking: () => false }) },
     player: { seekRange: () => ({ start: 0, end: 30 }) },
     seekingIsPossible: { value: seekingAllowed },
+    enableTimestampNotes: { value: false },
     hasPlaybackPosition: { value: false },
     hasLoaded: { value: true },
     loadGeneration: 0,

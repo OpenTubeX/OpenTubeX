@@ -1081,7 +1081,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Küsi enne suurte esitusloendite eellaadimist"
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
-      Obsidian Vault: Obsidiani hoidla
+      Show Notes: "Näita märkmeid"
     Double-Tap With Two Fingers to Skip Chapters: "Peatükkide vahetamiseks topeltpuuduta kahe sõrmega"
     Player Controls:
       Audio: Heli
@@ -2378,12 +2378,9 @@ Video:
       Error: "Subtiitrifaili ei õnnestunud laadida. Vali SRT- või WebVTT-fail."
     Timestamp Notes:
       Take Note: Tee ajatempliga märge
+      Add Marker: Lisa järjehoidja
       Note at {time}: Märge ajal {time}
       Note: Märge
-      Add to Obsidian: Lisa Obsidiani
-      Copy as Markdown: Kopeeri Markdownina
-      Copied: Märge kopeeriti Markdownina
-      Obsidian Failed: Obsidiani avamine ebaõnnestus
     Hide Video: Peida video
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
@@ -2770,8 +2767,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
-    Enable Timestamp Notes: "Lisab mängijasse nupu ja otsetee N, mis peatavad video ja avavad märkme, mis viitab praegusele hetkele. Märkmeid saab kopeerida Markdownina või arvutis lisada Obsidiani."
-    Obsidian Vault: Ajatempliga märkmete jaoks kasutatava Obsidiani hoidla nimi. Kui see on määratud, saab märkmeid Obsidiani lisada. Iga video märkmed kogutakse video järgi nimetatud märkmesse hoidla uute märkmete kaustas.
+    Enable Timestamp Notes: "Lisab mängijasse nupu ja otsetee N, mis peatavad video ja avavad märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja ja otsetee Shift+M, mis salvestavad hetke peatamata, et saaksid märkme hiljem lisada. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
   Download Settings:
@@ -3192,6 +3188,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Veel"
   twitch: "Twitch"
+  notes: "Märkmed"
 
 Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
@@ -3380,6 +3377,51 @@ Thumbnail Saved: Pisipilt on salvestatud
 Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
 Thumbnail File Not Found: Salvestatud pisipilti ei leitud.
 Automatic Thumbnail Save Failed: Video „{title}“ pisipilti ei õnnestunud salvestada
+Timestamp Notes:
+  Notes: "Märkmed"
+  Timestamp Notes: "Ajatempliga märkmed"
+  Description: "Märkmed ja järjehoidjad, mida vaatamise ajal lisad, videote kaupa rühmitatud. Klõpsa kellaajal, et jätkata vaatamist sellest hetkest."
+  Turned Off: "Ajatempliga märkmed on välja lülitatud, seega ei saa mängija uusi märkmeid teha."
+  Open Settings: "Ava seadistused"
+  Empty: "Märkmeid pole veel. Vaatamise ajal kasuta mängija märkme- või järjehoidjanuppu, et lisada üks."
+  Empty Search: "Ükski märge ei vasta otsingule."
+  Search: "Otsi märkmeid"
+  Selected Count: "{count} valitud | {count} valitud"
+  Select Video Notes: "Vali video {title} märkmed"
+  Select Note: "Vali märge ajahetkel {time}"
+  Note Count: "{count} märge | {count} märget"
+  Play From: "Esita alates {time}"
+  Edit Note: "Muuda märget"
+  Add Note: "Lisa märge"
+  Marker: "Järjehoidja"
+  Marker at {time}: 'Järjehoidja ajahetkel {time}'
+  Marker Added: 'Järjehoidja lisatud ajahetkel {time}'
+  Marker Exists: 'Juba märgitud ajahetkel {time}'
+  Type: "Näita"
+  All Types: "Märkmed ja järjehoidjad"
+  Only Notes: "Märkmed"
+  Only Markers: "Järjehoidjad"
+  Newest First: "Uuemad enne"
+  Oldest First: "Vanemad enne"
+  Title Order: "Pealkiri (A–Z)"
+  Save Note: "Salvesta"
+  Note Saved: "Märge salvestatud"
+  Show Notes: "Näita märkmeid"
+  Save Failed: "Märkmeid ei saanud salvestada"
+  Note Deleted Elsewhere: 'Märget ei saanud salvestada, sest see kustutati mujal'
+  Deleted: "{count} märge kustutatud | {count} märget kustutatud"
+  Delete Confirmation: "Kas kustutada {count} märge? | Kas kustutada {count} märget?"
+  Copy as Markdown: "Kopeeri Markdownina"
+  Copied: "Märkmed kopeeritud Markdownina"
+  Save as Markdown: "Salvesta Markdownina"
+  Markdown File: "Markdown-fail"
+  Saved: "Märkmed salvestatud"
+  Export Failed: "Faili ei saanud salvestada"
+  Add to Obsidian: "Lisa Obsidiani"
+  Obsidian Description: "Iga video märkmed lisatakse video järgi nimetatud märkmesse hoidla uute märkmete kaustas."
+  Obsidian Vault: "Obsidiani hoidla"
+  Added to Obsidian: 'Märkmed saadeti Obsidiani'
+  Obsidian Failed: "Obsidiani ei saanud avada"
 Removed Videos:
   Removed Videos: Eemaldatud videod
   Description: Videod, mis kadusid sinu tellimuste viimaste üleslaadimiste hulgast, koos sellega, mida OpenTubeX nende kontrollimisel leidis. Säilitatud videod jäävad alles ka pärast säilitusaja lõppu.

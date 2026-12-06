@@ -745,7 +745,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Pytaj przed wstępnym wczytaniem dużych playlist"
     Timestamp Notes:
       Enable: "Włącz notatki ze znacznikami czasu"
-      Obsidian Vault: Sejf Obsidiana
+      Show Notes: 'Pokaż notatki'
     Double-Tap With Two Fingers to Skip Chapters: "Dwukrotne stuknięcie dwoma palcami przełącza rozdziały"
     Player Controls:
       Audio: Dźwięk
@@ -1763,12 +1763,9 @@ Video:
       Error: "Nie udało się wczytać pliku napisów. Wybierz plik SRT lub WebVTT."
     Timestamp Notes:
       Take Note: Zrób notatkę ze znacznikiem czasu
+      Add Marker: 'Dodaj zakładkę'
       Note at {time}: Notatka przy {time}
       Note: Notatka
-      Add to Obsidian: Dodaj do Obsidiana
-      Copy as Markdown: Kopiuj jako Markdown
-      Copied: Skopiowano notatkę jako Markdown
-      Obsidian Failed: Nie można otworzyć Obsidiana
     Hide Video: Ukryj wideo
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
@@ -2046,8 +2043,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Obróć fizycznie urządzenie, aby włączyć lub wyłączyć pełny ekran, nawet gdy automatyczne obracanie w Androidzie jest wyłączone.
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
-    Enable Timestamp Notes: "Dodaje do odtwarzacza przycisk i skrót N, które wstrzymują film i otwierają notatkę z linkiem do bieżącego momentu. Notatki można skopiować jako Markdown lub na komputerze dodać do Obsidiana."
-    Obsidian Vault: Nazwa sejfu Obsidiana dla notatek ze znacznikami czasu. Po jej ustawieniu notatki można dodawać do Obsidiana. Notatki z każdego filmu są zbierane w notatce nazwanej tak jak film, w folderze sejfu na nowe notatki.
+    Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk i skrót N, które wstrzymują film i otwierają notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę i skrót Shift+M, które zapisują moment bez wstrzymywania, aby można było dodać notatkę później. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:
@@ -2510,6 +2506,7 @@ Mobile Navigation:
   stats: "Statystyki"
   more: "Więcej"
   twitch: "Twitch"
+  notes: 'Notatki'
 
 Installer:
   Create Desktop Shortcut: Utwórz skrót na pulpicie
@@ -2725,6 +2722,51 @@ Thumbnail Saved: Zapisano miniaturę
 Thumbnail Save Failed: Nie udało się zapisać miniatury. {error}
 Thumbnail File Not Found: Nie można znaleźć zapisanej miniatury.
 Automatic Thumbnail Save Failed: Nie udało się zapisać miniatury „{title}”
+Timestamp Notes:
+  Notes: 'Notatki'
+  Timestamp Notes: 'Notatki ze znacznikami czasu'
+  Description: 'Notatki i zakładki dodawane podczas oglądania, pogrupowane według filmów. Kliknij czas, aby wznowić oglądanie od tego momentu.'
+  Turned Off: 'Notatki ze znacznikami czasu są wyłączone, więc odtwarzacz nie może tworzyć nowych notatek.'
+  Open Settings: 'Otwórz ustawienia'
+  Empty: 'Brak notatek. Podczas oglądania użyj przycisku notatki lub zakładki w odtwarzaczu, aby ją dodać.'
+  Empty Search: 'Żadne notatki nie pasują do wyszukiwania.'
+  Search: 'Szukaj notatek'
+  Selected Count: 'Zaznaczono {count} | Zaznaczono {count} | Zaznaczono {count}'
+  Select Video Notes: 'Zaznacz notatki filmu {title}'
+  Select Note: 'Zaznacz notatkę przy {time}'
+  Note Count: '{count} notatka | {count} notatki | {count} notatek'
+  Play From: 'Odtwarzaj od {time}'
+  Edit Note: 'Edytuj notatkę'
+  Add Note: 'Dodaj notatkę'
+  Marker: 'Zakładka'
+  Marker at {time}: 'Zakładka przy {time}'
+  Marker Added: 'Dodano zakładkę przy {time}'
+  Marker Exists: 'Już zaznaczono przy {time}'
+  Type: 'Pokaż'
+  All Types: 'Notatki i zakładki'
+  Only Notes: 'Notatki'
+  Only Markers: 'Zakładki'
+  Newest First: 'Najnowsze najpierw'
+  Oldest First: 'Najstarsze najpierw'
+  Title Order: 'Tytuł (A–Z)'
+  Save Note: 'Zapisz'
+  Note Saved: 'Zapisano notatkę'
+  Show Notes: 'Pokaż notatki'
+  Save Failed: 'Nie udało się zapisać notatek'
+  Note Deleted Elsewhere: 'Nie można zapisać notatki, ponieważ została usunięta w innym miejscu'
+  Deleted: 'Usunięto {count} notatkę | Usunięto {count} notatki | Usunięto {count} notatek'
+  Delete Confirmation: 'Usunąć {count} notatkę? | Usunąć {count} notatki? | Usunąć {count} notatek?'
+  Copy as Markdown: 'Kopiuj jako Markdown'
+  Copied: 'Skopiowano notatki jako Markdown'
+  Save as Markdown: 'Zapisz jako Markdown'
+  Markdown File: 'Plik Markdown'
+  Saved: 'Zapisano notatki'
+  Export Failed: 'Nie udało się zapisać pliku'
+  Add to Obsidian: 'Dodaj do Obsidiana'
+  Obsidian Description: 'Notatki z każdego filmu są dodawane do notatki nazwanej tak jak film, w folderze sejfu na nowe notatki.'
+  Obsidian Vault: 'Sejf Obsidiana'
+  Added to Obsidian: 'Wysłano notatki do Obsidiana'
+  Obsidian Failed: 'Nie udało się otworzyć Obsidiana'
 Removed Videos:
   Removed Videos: Usunięte filmy
   Description: Filmy, które zniknęły z najnowszych przesłanych filmów Twoich subskrypcji, wraz z wynikiem sprawdzenia przez OpenTubeX. Zachowane filmy pozostają po upływie okresu przechowywania.

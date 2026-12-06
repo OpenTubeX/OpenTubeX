@@ -75,6 +75,7 @@ export { NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
 const CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING = 'channelSettingsSyncMigration'
 const CONTROL_BAR_BUTTONS_MIGRATION_SETTING = 'controlBarButtonsMigration'
 const NAVIGATION_TWITCH_MIGRATION_SETTING = 'navigationTwitchMigration'
+const NAVIGATION_NOTES_MIGRATION_SETTING = 'navigationNotesMigration'
 const TUTORIAL_STATE_SETTING_IDS = new Set([
   LAST_USED_VERSION_SETTING_ID,
   TUTORIAL_AUDIENCE_SETTING_ID,
@@ -1019,6 +1020,7 @@ const customGetters = {
       showWatchStats: state.rememberHistory && state.enableWatchStats,
       supportsYtDlp,
       enableTwitchPage: getters.getEnableTwitchPage,
+      enableTimestampNotes: state.enableTimestampNotes,
     })
   ),
 
@@ -1458,6 +1460,8 @@ const customActions = {
     await saveSettingEdit(commit, 'subscriptionGroups', () => DBSettingHandlers.upsert('subscriptionGroups', groups))
     commit('setSubscriptionGroups', groups)
   })),
+  // Takes the new notes or a function that derives them from the saved ones
+  updateTimestampNotes: ({ commit, state }, update) => updateSharedSetting(commit, state, 'timestampNotes', update),
   updateSubscribedChannelsCustomOrder: ({ commit, state }, value) => updateOrderedSetting(
     commit, state, 'subscribedChannelsCustomOrder', value
   ),
@@ -1897,22 +1901,27 @@ const customActions = {
         ))
       }
 
-      // Navigation lists saved before the Twitch page joined the default items
-      // lack it, as do the default lists earlier versions saved for everyone,
-      // so they gain it once.
-      if (!userSettings.some(entry => entry._id === NAVIGATION_TWITCH_MIGRATION_SETTING)) {
+      // Navigation lists saved before a page joined the default items lack
+      // it, as do the default lists earlier versions saved for everyone, so
+      // they gain it once.
+      let savedNavigationItems = userSettings.find(entry => entry._id === 'navigationItems')?.value
+      for (const [migrationSetting, pageId] of [
+        [NAVIGATION_TWITCH_MIGRATION_SETTING, 'twitch'],
+        [NAVIGATION_NOTES_MIGRATION_SETTING, 'notes'],
+      ]) {
+        if (userSettings.some(entry => entry._id === migrationSetting)) continue
         try {
-          const savedItems = userSettings.find(entry => entry._id === 'navigationItems')?.value
           // A failed save leaves the marker unset, so the next launch retries.
-          if (
-            Array.isArray(savedItems) && !savedItems.includes('twitch') &&
-            !await dispatch('updateNavigationItems', [...savedItems, 'twitch'])
-          ) {
-            throw new Error('The navigation items were not saved')
+          if (Array.isArray(savedNavigationItems) && !savedNavigationItems.includes(pageId)) {
+            const items = [...savedNavigationItems, pageId]
+            if (!await dispatch('updateNavigationItems', items)) {
+              throw new Error('The navigation items were not saved')
+            }
+            savedNavigationItems = items
           }
-          await DBSettingHandlers.upsert(NAVIGATION_TWITCH_MIGRATION_SETTING, true)
+          await DBSettingHandlers.upsert(migrationSetting, true)
         } catch (error) {
-          console.error('Failed to add the Twitch page to the saved navigation items', error)
+          console.error(`Failed to add the ${pageId} page to the saved navigation items`, error)
         }
       }
 

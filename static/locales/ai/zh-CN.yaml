@@ -1150,7 +1150,7 @@ Settings:
     Ask Before Preloading Large Playlists: "预加载大型播放列表前询问"
     Timestamp Notes:
       Enable: "启用时间戳笔记"
-      Obsidian Vault: Obsidian 仓库
+      Show Notes: '显示笔记'
     Double-Tap With Two Fingers to Skip Chapters: "双指双击以跳转章节"
     Player Controls:
       Audio: 音频
@@ -2445,12 +2445,9 @@ Video:
       Error: "无法加载字幕文件。请选择 SRT 或 WebVTT 文件。"
     Timestamp Notes:
       Take Note: 记录时间戳笔记
+      Add Marker: '添加标记'
       Note at {time}: '{time} 的笔记'
       Note: 笔记
-      Add to Obsidian: 添加到 Obsidian
-      Copy as Markdown: 复制为 Markdown
-      Copied: 已将笔记复制为 Markdown
-      Obsidian Failed: 无法打开 Obsidian
     Hide Video: 隐藏视频
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
@@ -2836,8 +2833,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: 通过转动设备进入和退出全屏，即使 Android 的自动旋转已关闭。
     Keep Status Bar Hidden in Fullscreen: "仅在从屏幕边缘滑动时显示状态栏，并在片刻后再次隐藏。点按播放器不再显示状态栏。"
     Ask Before Preloading Large Playlists: "预加载超过 {count} 个视频的播放列表中的所有视频前请求确认。"
-    Enable Timestamp Notes: "添加一个播放器按钮和 N 快捷键，用于暂停视频并打开一条链接到当前时刻的笔记。笔记可以复制为 Markdown，或在桌面版中添加到 Obsidian。"
-    Obsidian Vault: 用于时间戳笔记的 Obsidian 仓库名称。设置后，可将笔记添加到 Obsidian。每个视频的笔记会汇总到一篇以该视频命名的笔记中，位于仓库的新笔记文件夹内。
+    Enable Timestamp Notes: '添加一个播放器按钮和 N 快捷键，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮和 Shift+M 快捷键，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
   Download Settings:
@@ -3263,6 +3259,7 @@ Mobile Navigation:
   stats: "统计"
   more: "更多"
   twitch: "Twitch"
+  notes: '笔记'
 
 Installer:
   Create Desktop Shortcut: 创建桌面快捷方式
@@ -3456,6 +3453,51 @@ Thumbnail Saved: 已保存缩略图
 Thumbnail Save Failed: 无法保存缩略图。{error}
 Thumbnail File Not Found: 找不到已保存的缩略图。
 Automatic Thumbnail Save Failed: 无法保存“{title}”的缩略图
+Timestamp Notes:
+  Notes: '笔记'
+  Timestamp Notes: '时间戳笔记'
+  Description: '观看时添加的笔记和标记，按视频分组。点击时间即可从该时刻继续观看。'
+  Turned Off: '时间戳笔记已关闭，播放器无法记录新笔记。'
+  Open Settings: '打开设置'
+  Empty: '还没有笔记。观看时使用播放器的笔记或标记按钮即可添加。'
+  Empty Search: '没有与搜索匹配的笔记。'
+  Search: '搜索笔记'
+  Selected Count: '已选择 {count} 条'
+  Select Video Notes: '选择 {title} 的笔记'
+  Select Note: '选择 {time} 处的笔记'
+  Note Count: '{count} 条笔记'
+  Play From: '从 {time} 开始播放'
+  Edit Note: '编辑笔记'
+  Add Note: '添加笔记'
+  Marker: '标记'
+  Marker at {time}: '{time} 处的标记'
+  Marker Added: '已在 {time} 添加标记'
+  Marker Exists: '{time} 处已标记过'
+  Type: '显示'
+  All Types: '笔记和标记'
+  Only Notes: '笔记'
+  Only Markers: '标记'
+  Newest First: '最新优先'
+  Oldest First: '最早优先'
+  Title Order: '标题（A–Z）'
+  Save Note: '保存'
+  Note Saved: '笔记已保存'
+  Show Notes: '显示笔记'
+  Save Failed: '无法保存笔记'
+  Note Deleted Elsewhere: '无法保存笔记，因为它已在别处被删除'
+  Deleted: '已删除 {count} 条笔记'
+  Delete Confirmation: '删除 {count} 条笔记？'
+  Copy as Markdown: '复制为 Markdown'
+  Copied: '笔记已复制为 Markdown'
+  Save as Markdown: '另存为 Markdown'
+  Markdown File: 'Markdown 文件'
+  Saved: '笔记已保存到文件'
+  Export Failed: '无法保存文件'
+  Add to Obsidian: '添加到 Obsidian'
+  Obsidian Description: '每个视频的笔记会添加到一篇以该视频命名的笔记中，位于仓库的新笔记文件夹内。'
+  Obsidian Vault: 'Obsidian 仓库'
+  Added to Obsidian: '笔记已发送到 Obsidian'
+  Obsidian Failed: '无法打开 Obsidian'
 Removed Videos:
   Removed Videos: 已移除的视频
   Description: 从你订阅频道的最新上传中消失的视频，以及 OpenTubeX 检查它们时的结果。你保留的视频在保留期过后仍会保留。

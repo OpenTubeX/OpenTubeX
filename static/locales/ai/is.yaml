@@ -1152,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Spyrja áður en stórir spilunarlistar eru forhlaðnir"
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
-      Obsidian Vault: Obsidian-hvelfing
+      Show Notes: 'Sýna glósur'
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmella með tveimur fingrum til að hoppa á milli kafla"
     Player Controls:
       Audio: Hljóð
@@ -2461,12 +2461,9 @@ Video:
       Error: "Ekki tókst að hlaða inn skjátextaskránni. Veldu SRT- eða WebVTT-skrá."
     Timestamp Notes:
       Take Note: Skrifa tímamerkta glósu
+      Add Marker: Bæta við merki
       Note at {time}: Glósa við {time}
       Note: Glósa
-      Add to Obsidian: Bæta við Obsidian
-      Copy as Markdown: Afrita sem Markdown
-      Copied: Glósa afrituð sem Markdown
-      Obsidian Failed: Ekki tókst að opna Obsidian
     Hide Video: Fela myndskeið
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
@@ -2852,8 +2849,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Snúðu tækinu til að opna og loka öllum skjánum, jafnvel þótt slökkt sé á sjálfvirkum snúningi í Android.
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
-    Enable Timestamp Notes: "Bætir við hnappi í spilarann og flýtilyklinum N sem gera hlé á myndskeiðinu og opna glósu sem tengir á núverandi augnablik. Hægt er að afrita glósur sem Markdown eða, á tölvu, bæta þeim við Obsidian."
-    Obsidian Vault: Heiti Obsidian-hvelfingarinnar fyrir tímamerktar glósur. Þegar það er stillt er hægt að bæta glósum við Obsidian. Glósur hvers myndskeiðs eru teknar saman í glósu sem nefnd er eftir myndskeiðinu, í möppu hvelfingarinnar fyrir nýjar glósur.
+    Enable Timestamp Notes: "Bætir við hnappi í spilarann og flýtilyklinum N sem gera hlé á myndskeiðinu og opna glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki og flýtilykilsins Shift+M sem vista augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
   Download Settings:
@@ -3279,6 +3275,7 @@ Mobile Navigation:
   stats: "Tölfræði"
   more: "Meira"
   twitch: "Twitch"
+  notes: "Glósur"
 
 Installer:
   Create Desktop Shortcut: Búa til flýtileið á skjáborði
@@ -3472,6 +3469,51 @@ Thumbnail Saved: Smámynd vistuð
 Thumbnail Save Failed: Ekki tókst að vista smámyndina. {error}
 Thumbnail File Not Found: Vistaða smámyndin fannst ekki.
 Automatic Thumbnail Save Failed: Ekki tókst að vista smámynd „{title}“
+Timestamp Notes:
+  Notes: 'Glósur'
+  Timestamp Notes: 'Tímamerktar glósur'
+  Description: 'Glósur og merki sem þú bætir við á meðan þú horfir, flokkuð eftir myndskeiðum. Smelltu á tíma til að halda áfram að horfa frá þeim tímapunkti.'
+  Turned Off: 'Slökkt er á tímamerktum glósum, svo spilarinn getur ekki skrifað nýjar glósur.'
+  Open Settings: 'Opna stillingar'
+  Empty: 'Engar glósur ennþá. Á meðan þú horfir skaltu nota glósu- eða merkjahnapp spilarans til að bæta einni við.'
+  Empty Search: 'Engar glósur passa við leitina.'
+  Search: 'Leita í glósum'
+  Selected Count: '{count} valin | {count} valdar'
+  Select Video Notes: 'Velja glósur myndskeiðsins {title}'
+  Select Note: 'Velja glósuna við {time}'
+  Note Count: '{count} glósa | {count} glósur'
+  Play From: 'Spila frá {time}'
+  Edit Note: 'Breyta glósu'
+  Add Note: 'Bæta við glósu'
+  Marker: 'Merki'
+  Marker at {time}: 'Merki við {time}'
+  Marker Added: 'Merki bætt við á {time}'
+  Marker Exists: 'Þegar merkt við {time}'
+  Type: 'Sýna'
+  All Types: 'Glósur og merki'
+  Only Notes: 'Glósur'
+  Only Markers: 'Merki'
+  Newest First: 'Nýjast fyrst'
+  Oldest First: 'Elst fyrst'
+  Title Order: 'Titill (A–Ö)'
+  Save Note: 'Vista'
+  Note Saved: 'Glósa vistuð'
+  Show Notes: 'Sýna glósur'
+  Save Failed: 'Ekki tókst að vista glósurnar'
+  Note Deleted Elsewhere: 'Ekki tókst að vista glósuna því henni var eytt annars staðar'
+  Deleted: '{count} glósu eytt | {count} glósum eytt'
+  Delete Confirmation: 'Eyða {count} glósu? | Eyða {count} glósum?'
+  Copy as Markdown: 'Afrita sem Markdown'
+  Copied: 'Glósur afritaðar sem Markdown'
+  Save as Markdown: 'Vista sem Markdown'
+  Markdown File: 'Markdown-skrá'
+  Saved: 'Glósur vistaðar'
+  Export Failed: 'Ekki tókst að vista skrána'
+  Add to Obsidian: 'Bæta við Obsidian'
+  Obsidian Description: 'Glósum hvers myndskeiðs er bætt við glósu sem nefnd er eftir myndskeiðinu, í möppu hvelfingarinnar fyrir nýjar glósur.'
+  Obsidian Vault: 'Obsidian-hvelfing'
+  Added to Obsidian: 'Glósur sendar í Obsidian'
+  Obsidian Failed: 'Ekki tókst að opna Obsidian'
 Removed Videos:
   Removed Videos: Fjarlægð myndskeið
   Description: Myndskeið sem hurfu úr nýjustu upphleðslum áskrifta þinna, ásamt því sem OpenTubeX fann þegar það kannaði þau. Myndskeið sem þú geymir haldast eftir að varðveislutímanum lýkur.

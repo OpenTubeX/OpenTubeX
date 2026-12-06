@@ -1150,7 +1150,7 @@ Settings:
     Ask Before Preloading Large Playlists: "預先載入大型播放清單前詢問"
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
-      Obsidian Vault: Obsidian 儲存庫
+      Show Notes: '顯示筆記'
     Double-Tap With Two Fingers to Skip Chapters: "雙指輕觸兩下以跳轉章節"
     Player Controls:
       Audio: 音訊
@@ -2448,12 +2448,9 @@ Video:
       Error: "無法載入字幕檔案。請選擇 SRT 或 WebVTT 檔案。"
     Timestamp Notes:
       Take Note: 記錄時間戳記筆記
+      Add Marker: '新增標記'
       Note at {time}: '{time} 的筆記'
       Note: 筆記
-      Add to Obsidian: 新增至 Obsidian
-      Copy as Markdown: 複製為 Markdown
-      Copied: 已將筆記複製為 Markdown
-      Obsidian Failed: 無法開啟 Obsidian
     Hide Video: 隱藏影片
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
@@ -2839,8 +2836,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: 透過轉動裝置進入和退出全螢幕，即使 Android 的自動旋轉已關閉。
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
-    Enable Timestamp Notes: "新增播放器按鈕與 N 快速鍵，可暫停影片並開啟一則連結至目前時間點的筆記。筆記可複製為 Markdown，或在桌面版中新增至 Obsidian。"
-    Obsidian Vault: 用於時間戳記筆記的 Obsidian 儲存庫名稱。設定後即可將筆記新增至 Obsidian。每部影片的筆記會彙整在以該影片命名的筆記中，位於儲存庫的新筆記資料夾內。
+    Enable Timestamp Notes: '新增播放器按鈕與 N 快速鍵，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕與 Shift+M 快速鍵，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
   Download Settings:
@@ -3266,6 +3262,7 @@ Mobile Navigation:
   stats: "統計"
   more: "更多"
   twitch: "Twitch"
+  notes: '筆記'
 
 Installer:
   Create Desktop Shortcut: 建立桌面捷徑
@@ -3459,6 +3456,51 @@ Thumbnail Saved: 已儲存縮圖
 Thumbnail Save Failed: 無法儲存縮圖。{error}
 Thumbnail File Not Found: 找不到已儲存的縮圖。
 Automatic Thumbnail Save Failed: 無法儲存「{title}」的縮圖
+Timestamp Notes:
+  Notes: '筆記'
+  Timestamp Notes: '時間戳記筆記'
+  Description: '觀看時新增的筆記與標記，依影片分組。點選時間即可從該時間點繼續觀看。'
+  Turned Off: '時間戳記筆記已關閉，播放器無法記錄新筆記。'
+  Open Settings: '開啟設定'
+  Empty: '尚無筆記。觀看時使用播放器的筆記或標記按鈕即可新增。'
+  Empty Search: '沒有符合搜尋的筆記。'
+  Search: '搜尋筆記'
+  Selected Count: '已選取 {count} 則'
+  Select Video Notes: '選取 {title} 的筆記'
+  Select Note: '選取 {time} 的筆記'
+  Note Count: '{count} 則筆記'
+  Play From: '從 {time} 開始播放'
+  Edit Note: '編輯筆記'
+  Add Note: '新增筆記'
+  Marker: '標記'
+  Marker at {time}: '{time} 的標記'
+  Marker Added: '已在 {time} 新增標記'
+  Marker Exists: '{time} 已標記過'
+  Type: '顯示'
+  All Types: '筆記與標記'
+  Only Notes: '筆記'
+  Only Markers: '標記'
+  Newest First: '最新優先'
+  Oldest First: '最舊優先'
+  Title Order: '標題（A–Z）'
+  Save Note: '儲存'
+  Note Saved: '筆記已儲存'
+  Show Notes: '顯示筆記'
+  Save Failed: '無法儲存筆記'
+  Note Deleted Elsewhere: '無法儲存筆記，因為它已在其他地方被刪除'
+  Deleted: '已刪除 {count} 則筆記'
+  Delete Confirmation: '要刪除 {count} 則筆記嗎？'
+  Copy as Markdown: '複製為 Markdown'
+  Copied: '筆記已複製為 Markdown'
+  Save as Markdown: '另存為 Markdown'
+  Markdown File: 'Markdown 檔案'
+  Saved: '筆記已儲存至檔案'
+  Export Failed: '無法儲存檔案'
+  Add to Obsidian: '新增至 Obsidian'
+  Obsidian Description: '每部影片的筆記會新增至以該影片命名的筆記中，位於儲存庫的新筆記資料夾內。'
+  Obsidian Vault: 'Obsidian 儲存庫'
+  Added to Obsidian: '筆記已傳送至 Obsidian'
+  Obsidian Failed: '無法開啟 Obsidian'
 Removed Videos:
   Removed Videos: 已移除的影片
   Description: 從你訂閱頻道的最新上傳中消失的影片，以及 OpenTubeX 檢查它們時的結果。你保留的影片在保留期過後仍會保留。

@@ -23,6 +23,7 @@ export function useLandingPageOptions() {
       showWatchStats: store.getters.getRememberHistory && store.getters.getEnableWatchStats,
       supportsYtDlp,
       enableTwitchPage: store.getters.getEnableTwitchPage,
+      enableTimestampNotes: store.getters.getEnableTimestampNotes,
     })
       .map(id => routeByPath.get(id))
       .filter(route => route != null)

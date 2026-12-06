@@ -1150,7 +1150,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Hỏi trước khi tải trước danh sách phát lớn"
     Timestamp Notes:
       Enable: "Bật ghi chú theo mốc thời gian"
-      Obsidian Vault: Kho Obsidian
+      Show Notes: 'Hiện ghi chú'
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay để chuyển chương"
     Player Controls:
       Audio: Âm thanh
@@ -2457,12 +2457,9 @@ Video:
       Error: "Không thể tải tệp phụ đề. Vui lòng chọn tệp SRT hoặc WebVTT."
     Timestamp Notes:
       Take Note: Tạo ghi chú theo mốc thời gian
+      Add Marker: 'Thêm điểm đánh dấu'
       Note at {time}: Ghi chú tại {time}
       Note: Ghi chú
-      Add to Obsidian: Thêm vào Obsidian
-      Copy as Markdown: Sao chép dạng Markdown
-      Copied: Đã sao chép ghi chú dạng Markdown
-      Obsidian Failed: Không thể mở Obsidian
     Hide Video: Ẩn video
   Playlist:
     Unavailable videos are hidden: '{count} video không có sẵn đã bị ẩn'
@@ -2853,8 +2850,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Xoay thiết bị để vào và thoát toàn màn hình ngay cả khi tính năng tự động xoay của Android đang tắt.
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
-    Enable Timestamp Notes: "Thêm một nút trình phát và phím tắt N để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại. Có thể sao chép ghi chú dưới dạng Markdown hoặc, trên máy tính, thêm vào Obsidian."
-    Obsidian Vault: Tên kho Obsidian dùng cho ghi chú theo mốc thời gian. Khi được đặt, ghi chú có thể được thêm vào Obsidian. Ghi chú của mỗi video được gom vào một ghi chú mang tên video, trong thư mục ghi chú mới của kho.
+    Enable Timestamp Notes: 'Thêm một nút trình phát và phím tắt N để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu và phím tắt Shift+M để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
   Download Settings:
@@ -3281,6 +3277,7 @@ Mobile Navigation:
   stats: "Thống kê"
   more: "Thêm"
   twitch: "Twitch"
+  notes: 'Ghi chú'
 
 Installer:
   Create Desktop Shortcut: Tạo lối tắt trên màn hình nền
@@ -3474,6 +3471,51 @@ Thumbnail Saved: Đã lưu hình thu nhỏ
 Thumbnail Save Failed: Không thể lưu hình thu nhỏ. {error}
 Thumbnail File Not Found: Không thể tìm thấy hình thu nhỏ đã lưu.
 Automatic Thumbnail Save Failed: Không thể lưu hình thu nhỏ của "{title}"
+Timestamp Notes:
+  Notes: 'Ghi chú'
+  Timestamp Notes: 'Ghi chú theo mốc thời gian'
+  Description: 'Các ghi chú và điểm đánh dấu bạn thêm khi xem, nhóm theo video. Nhấp vào một mốc thời gian để tiếp tục xem từ thời điểm đó.'
+  Turned Off: 'Ghi chú theo mốc thời gian đang tắt nên trình phát không thể tạo ghi chú mới.'
+  Open Settings: 'Mở cài đặt'
+  Empty: 'Chưa có ghi chú. Khi xem, hãy dùng nút ghi chú hoặc nút đánh dấu của trình phát.'
+  Empty Search: 'Không có ghi chú nào khớp với tìm kiếm.'
+  Search: 'Tìm ghi chú'
+  Selected Count: 'Đã chọn {count}'
+  Select Video Notes: 'Chọn các ghi chú của {title}'
+  Select Note: 'Chọn ghi chú tại {time}'
+  Note Count: '{count} ghi chú'
+  Play From: 'Phát từ {time}'
+  Edit Note: 'Sửa ghi chú'
+  Add Note: 'Thêm ghi chú'
+  Marker: 'Điểm đánh dấu'
+  Marker at {time}: 'Điểm đánh dấu tại {time}'
+  Marker Added: 'Đã thêm điểm đánh dấu tại {time}'
+  Marker Exists: 'Đã đánh dấu tại {time}'
+  Type: 'Hiển thị'
+  All Types: 'Ghi chú và điểm đánh dấu'
+  Only Notes: 'Ghi chú'
+  Only Markers: 'Điểm đánh dấu'
+  Newest First: 'Mới nhất trước'
+  Oldest First: 'Cũ nhất trước'
+  Title Order: 'Tiêu đề (A–Z)'
+  Save Note: 'Lưu'
+  Note Saved: 'Đã lưu ghi chú'
+  Show Notes: 'Hiện ghi chú'
+  Save Failed: 'Không thể lưu ghi chú'
+  Note Deleted Elsewhere: 'Không thể lưu ghi chú vì ghi chú đã bị xóa ở nơi khác'
+  Deleted: 'Đã xóa {count} ghi chú'
+  Delete Confirmation: 'Xóa {count} ghi chú?'
+  Copy as Markdown: 'Sao chép dạng Markdown'
+  Copied: 'Đã sao chép ghi chú dạng Markdown'
+  Save as Markdown: 'Lưu dạng Markdown'
+  Markdown File: 'Tệp Markdown'
+  Saved: 'Đã lưu ghi chú vào tệp'
+  Export Failed: 'Không thể lưu tệp'
+  Add to Obsidian: 'Thêm vào Obsidian'
+  Obsidian Description: 'Ghi chú của mỗi video được thêm vào một ghi chú mang tên video, trong thư mục ghi chú mới của kho.'
+  Obsidian Vault: 'Kho Obsidian'
+  Added to Obsidian: 'Đã gửi ghi chú đến Obsidian'
+  Obsidian Failed: 'Không thể mở Obsidian'
 Removed Videos:
   Removed Videos: Video đã bị gỡ
   Description: Các video đã biến mất khỏi nội dung tải lên mới nhất của các kênh bạn đăng ký, kèm theo kết quả OpenTubeX tìm thấy khi kiểm tra. Các video bạn giữ lại sẽ vẫn còn sau thời gian lưu giữ.

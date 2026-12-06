@@ -685,6 +685,51 @@ User Playlists:
   Playlist Thumbnail: "Playlist thumbnail"
   YouTube Invalid Characters: "YouTube does not allow {characters} in playlist names and descriptions."
   Restore Default Thumbnail: "Restore default thumbnail"
+Timestamp Notes:
+  Notes: Notes
+  Timestamp Notes: Timestamp notes
+  Description: Notes and markers you add while watching, grouped by video. Click a time to continue watching from that moment.
+  Turned Off: Timestamp notes are turned off, so the player can't take new notes.
+  Open Settings: Open Settings
+  Empty: No notes yet. While watching, use the player's note or marker button to add one.
+  Empty Search: No notes match your search.
+  Search: Search notes
+  Selected Count: '{count} selected | {count} selected'
+  Select Video Notes: 'Select the notes of {title}'
+  Select Note: 'Select the note at {time}'
+  Note Count: '{count} note | {count} notes'
+  Play From: 'Play from {time}'
+  Edit Note: Edit note
+  Add Note: Add note
+  Marker: Marker
+  Marker at {time}: 'Marker at {time}'
+  Marker Added: 'Marker added at {time}'
+  Marker Exists: 'Already marked at {time}'
+  Type: Show
+  All Types: Notes and markers
+  Only Notes: Notes
+  Only Markers: Markers
+  Newest First: Newest first
+  Oldest First: Oldest first
+  Title Order: Title (A–Z)
+  Save Note: Save
+  Note Saved: Note saved
+  Show Notes: Show notes
+  Save Failed: Could not save the notes
+  Note Deleted Elsewhere: Could not save the note because it was deleted elsewhere
+  Deleted: '{count} note deleted | {count} notes deleted'
+  Delete Confirmation: 'Delete {count} note? | Delete {count} notes?'
+  Copy as Markdown: Copy as Markdown
+  Copied: Notes copied as Markdown
+  Save as Markdown: Save as Markdown
+  Markdown File: Markdown file
+  Saved: Notes saved
+  Export Failed: Could not save the file
+  Add to Obsidian: Add to Obsidian
+  Obsidian Description: The notes of each video are added to a note named after the video, in the vault's folder for new notes.
+  Obsidian Vault: Obsidian vault
+  Added to Obsidian: Notes sent to Obsidian
+  Obsidian Failed: Could not open Obsidian
 Removed Videos:
   Removed Videos: Removed Videos
   Description: Videos that disappeared from the latest uploads of your subscriptions, with what OpenTubeX found when it checked them. Videos you keep stay after the retention period.
@@ -1785,7 +1830,7 @@ Settings:
       Buffer Before Playing Tooltip: 'How much video has to load before playback starts, or resumes after stalling. Default: {value}'
     Timestamp Notes:
       Enable: "Enable timestamp notes"
-      Obsidian Vault: "Obsidian vault"
+      Show Notes: Show notes
     Screenshot:
       Enable: "Enable screenshot"
       Mode: "Screenshot mode"
@@ -3349,12 +3394,9 @@ Video:
     Take Screenshot: Take Screenshot
     Timestamp Notes:
       Take Note: Take Timestamp Note
+      Add Marker: Add Marker
       Note at {time}: Note at {time}
       Note: Note
-      Add to Obsidian: Add to Obsidian
-      Copy as Markdown: Copy as Markdown
-      Copied: Note copied as Markdown
-      Obsidian Failed: Could not open Obsidian
     Show Stats: Show Stats
     Hide Stats: Hide Stats
     Hide Annotations: Hide annotations
@@ -3934,8 +3976,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
-    Enable Timestamp Notes: Adds a player button and the N shortcut that pause the video and open a note linking to the current moment. Notes can be copied as Markdown or, on desktop, added to Obsidian.
-    Obsidian Vault: Name of the Obsidian vault for timestamp notes. When set, notes can be added to Obsidian. The notes of each video are collected in a note named after the video, in the vault's folder for new notes.
+    Enable Timestamp Notes: Adds a player button and the N shortcut that pause the video and open a note linking to the current moment, and an Add Marker button and Shift+M shortcut that save the moment without pausing, so you can add a note later. The Notes page collects your notes by video, where you can edit them, copy them as Markdown, save them to a file or, on desktop, add them to Obsidian.
     Auto-select Translated Captions: When enabled, the captions button and C shortcut prefer an automatically translated track in the preferred caption language when the video does not provide a matching original track. Translated tracks stay available in the captions menu either way.
     Proxy Videos Through Invidious: Will connect to Invidious to serve videos instead
       of making a direct connection to YouTube.
@@ -4582,6 +4623,7 @@ Mobile Navigation:
   popular: "Popular"
   stats: "Stats"
   twitch: "Twitch"
+  notes: "Notes"
   more: "More"
 
 Installer:

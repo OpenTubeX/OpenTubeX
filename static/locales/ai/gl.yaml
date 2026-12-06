@@ -1161,7 +1161,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Preguntar antes de precargar listas de reprodución grandes"
     Timestamp Notes:
       Enable: "Activar as notas con marca de tempo"
-      Obsidian Vault: Caixa forte de Obsidian
+      Show Notes: 'Mostrar notas'
     Double-Tap With Two Fingers to Skip Chapters: "Tocar dúas veces con dous dedos para saltar capítulos"
     Player Controls:
       Audio: Son
@@ -2501,12 +2501,9 @@ Video:
       Error: "Non se puido cargar o ficheiro de subtítulos. Escolle un ficheiro SRT ou WebVTT."
     Timestamp Notes:
       Take Note: Tomar nota con marca de tempo
+      Add Marker: Engadir marcador
       Note at {time}: Nota en {time}
       Note: Nota
-      Add to Obsidian: Engadir a Obsidian
-      Copy as Markdown: Copiar como Markdown
-      Copied: Nota copiada como Markdown
-      Obsidian Failed: Non se puido abrir Obsidian
     Hide Video: Ocultar o vídeo
   Station: Estación
   Playlist:
@@ -2898,8 +2895,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Xira fisicamente o dispositivo para entrar e saír de pantalla completa aínda que a rotación automática de Android estea desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de estado só cando esvaras desde o bordo da pantalla e ocúltaa de novo despois dun momento. Tocar o reprodutor xa non a mostra."
     Ask Before Preloading Large Playlists: "Pide confirmación antes de precargar todos os vídeos dunha lista de reprodución con máis de {count} vídeos."
-    Enable Timestamp Notes: "Engade un botón ao reprodutor e o atallo N, que pausan o vídeo e abren unha nota que ligue co momento actual. As notas pódense copiar como Markdown ou, no escritorio, engadir a Obsidian."
-    Obsidian Vault: Nome da caixa forte de Obsidian para as notas con marca de tempo. Se se define, as notas pódense engadir a Obsidian. As notas de cada vídeo recóllense nunha nota co nome do vídeo, no cartafol da caixa forte para notas novas.
+    Enable Timestamp Notes: "Engade un botón ao reprodutor e o atallo N, que pausan o vídeo e abren unha nota que ligue co momento actual, e un botón Engadir marcador e o atallo Shift+M, que gardan o momento sen pausar, para que poidas engadir unha nota máis tarde. A páxina Notas reúne as túas notas por vídeo; podes editalas, copialas como Markdown, gardalas nun ficheiro ou, no escritorio, engadilas a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dúas veces con dous dedos o lado dereito do vídeo para saltar ao seguinte capítulo, ou o lado esquerdo para volver ao inicio do capítulo actual. Nos primeiros 3 segundos dun capítulo, o lado esquerdo leva en cambio ao capítulo anterior, así que se o repites vas retrocedendo polos capítulos."
     Auto Select Dubs: Cando o audio orixinal dun vídeo está nun idioma que non sabes ler, reproduce a súa dobraxe nun idioma que si sabes ler, se a ten. Sabes ler o idioma da aplicación, o idioma do contido e os idiomas engadidos en «Tradución». Podes seguir escollendo outra pista de son no reprodutor.
   Download Settings:
@@ -3328,6 +3324,7 @@ Mobile Navigation:
   stats: "Estatíst."
   more: "Máis"
   twitch: "Twitch"
+  notes: "Notas"
 
 Installer:
   Create Desktop Shortcut: Crear un atallo no escritorio
@@ -3521,6 +3518,51 @@ Thumbnail Saved: Miniatura gardada
 Thumbnail Save Failed: Non se puido gardar a miniatura. {error}
 Thumbnail File Not Found: Non se puido atopar a miniatura gardada.
 Automatic Thumbnail Save Failed: Non se puido gardar a miniatura de «{title}»
+Timestamp Notes:
+  Notes: 'Notas'
+  Timestamp Notes: 'Notas con marca de tempo'
+  Description: 'Notas e marcadores que engades mentres miras, agrupados por vídeo. Fai clic nun tempo para seguir vendo desde ese momento.'
+  Turned Off: 'As notas con marca de tempo están desactivadas, así que o reprodutor non pode tomar notas novas.'
+  Open Settings: 'Abrir a configuración'
+  Empty: 'Aínda non hai notas. Mentres miras, usa o botón de nota ou de marcador do reprodutor para engadir unha.'
+  Empty Search: 'Ningunha nota coincide coa túa busca.'
+  Search: 'Buscar notas'
+  Selected Count: '{count} seleccionada | {count} seleccionadas'
+  Select Video Notes: 'Seleccionar as notas de {title}'
+  Select Note: 'Seleccionar a nota de {time}'
+  Note Count: '{count} nota | {count} notas'
+  Play From: 'Reproducir desde {time}'
+  Edit Note: 'Editar nota'
+  Add Note: 'Engadir nota'
+  Marker: 'Marcador'
+  Marker at {time}: 'Marcador en {time}'
+  Marker Added: 'Marcador engadido en {time}'
+  Marker Exists: 'Xa está marcado en {time}'
+  Type: 'Mostrar'
+  All Types: 'Notas e marcadores'
+  Only Notes: 'Notas'
+  Only Markers: 'Marcadores'
+  Newest First: 'Primeiro as máis recentes'
+  Oldest First: 'Primeiro as máis antigas'
+  Title Order: 'Título (A–Z)'
+  Save Note: 'Gardar'
+  Note Saved: 'Nota gardada'
+  Show Notes: 'Mostrar notas'
+  Save Failed: 'Non se puideron gardar as notas'
+  Note Deleted Elsewhere: 'Non se puido gardar a nota porque se eliminou noutro lugar'
+  Deleted: '{count} nota eliminada | {count} notas eliminadas'
+  Delete Confirmation: 'Eliminar {count} nota? | Eliminar {count} notas?'
+  Copy as Markdown: 'Copiar como Markdown'
+  Copied: 'Notas copiadas como Markdown'
+  Save as Markdown: 'Gardar como Markdown'
+  Markdown File: 'Ficheiro Markdown'
+  Saved: 'Notas gardadas'
+  Export Failed: 'Non se puido gardar o ficheiro'
+  Add to Obsidian: 'Engadir a Obsidian'
+  Obsidian Description: 'As notas de cada vídeo engádense a unha nota co nome do vídeo, no cartafol da caixa forte para notas novas.'
+  Obsidian Vault: 'Caixa forte de Obsidian'
+  Added to Obsidian: 'Notas enviadas a Obsidian'
+  Obsidian Failed: 'Non se puido abrir Obsidian'
 Removed Videos:
   Removed Videos: Vídeos retirados
   Description: Vídeos que desapareceron das últimas subidas das túas subscricións, co que OpenTubeX atopou ao comprobalos. Os vídeos que conserves mantéñense despois do período de retención.

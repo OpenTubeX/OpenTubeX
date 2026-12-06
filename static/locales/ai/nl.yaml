@@ -1165,7 +1165,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Vragen voordat grote afspeellijsten vooraf worden geladen"
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
-      Obsidian Vault: Obsidian-kluis
+      Show Notes: 'Notities tonen'
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofdstukken over te slaan"
     Player Controls:
       Audio: Audio
@@ -2504,12 +2504,9 @@ Video:
       Error: "Het ondertitelbestand kan niet worden geladen. Kies een SRT- of WebVTT-bestand."
     Timestamp Notes:
       Take Note: Notitie met tijdstempel maken
+      Add Marker: 'Markering toevoegen'
       Note at {time}: Notitie bij {time}
       Note: Notitie
-      Add to Obsidian: Toevoegen aan Obsidian
-      Copy as Markdown: Kopiëren als Markdown
-      Copied: Notitie gekopieerd als Markdown
-      Obsidian Failed: Kan Obsidian niet openen
     Hide Video: Video verbergen
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
@@ -2904,8 +2901,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
-    Enable Timestamp Notes: "Voegt een spelerknop en de sneltoets N toe die de video pauzeren en een notitie openen die naar het huidige moment linkt. Notities kunnen als Markdown worden gekopieerd of op de computer aan Obsidian worden toegevoegd."
-    Obsidian Vault: Naam van de Obsidian-kluis voor notities met tijdstempel. Als deze is ingesteld, kunnen notities aan Obsidian worden toegevoegd. De notities van elke video worden verzameld in een notitie met de naam van de video, in de map van de kluis voor nieuwe notities.
+    Enable Timestamp Notes: 'Voegt een spelerknop en de sneltoets N toe die de video pauzeren en een notitie openen die naar het huidige moment linkt, en een knop Markering toevoegen en de sneltoets Shift+M die het moment opslaan zonder te pauzeren, zodat je later een notitie kunt toevoegen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
     Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
   Download Settings:
@@ -3336,6 +3332,7 @@ Mobile Navigation:
   stats: "Statistiek"
   more: "Meer"
   twitch: "Twitch"
+  notes: 'Notities'
 
 Installer:
   Create Desktop Shortcut: Een snelkoppeling op het bureaublad maken
@@ -3529,6 +3526,51 @@ Thumbnail Saved: Miniatuur opgeslagen
 Thumbnail Save Failed: Kan de miniatuur niet opslaan. {error}
 Thumbnail File Not Found: Kan de opgeslagen miniatuur niet vinden.
 Automatic Thumbnail Save Failed: Kan de miniatuur van ‘{title}’ niet opslaan
+Timestamp Notes:
+  Notes: 'Notities'
+  Timestamp Notes: 'Notities met tijdstempel'
+  Description: 'Notities en markeringen die je toevoegt tijdens het kijken, gegroepeerd per video. Klik op een tijdstip om vanaf dat moment verder te kijken.'
+  Turned Off: 'Notities met tijdstempel zijn uitgeschakeld, dus de speler kan geen nieuwe notities maken.'
+  Open Settings: 'Instellingen openen'
+  Empty: 'Nog geen notities. Gebruik tijdens het kijken de notitie- of markeringsknop van de speler om er een toe te voegen.'
+  Empty Search: 'Geen notities komen overeen met je zoekopdracht.'
+  Search: 'Notities zoeken'
+  Selected Count: '{count} geselecteerd | {count} geselecteerd'
+  Select Video Notes: 'De notities van {title} selecteren'
+  Select Note: 'De notitie bij {time} selecteren'
+  Note Count: '{count} notitie | {count} notities'
+  Play From: 'Afspelen vanaf {time}'
+  Edit Note: 'Notitie bewerken'
+  Add Note: 'Notitie toevoegen'
+  Marker: 'Markering'
+  Marker at {time}: 'Markering bij {time}'
+  Marker Added: 'Markering toegevoegd bij {time}'
+  Marker Exists: 'Al gemarkeerd bij {time}'
+  Type: 'Tonen'
+  All Types: 'Notities en markeringen'
+  Only Notes: 'Notities'
+  Only Markers: 'Markeringen'
+  Newest First: 'Nieuwste eerst'
+  Oldest First: 'Oudste eerst'
+  Title Order: 'Titel (A–Z)'
+  Save Note: 'Opslaan'
+  Note Saved: 'Notitie opgeslagen'
+  Show Notes: 'Notities tonen'
+  Save Failed: 'Kan de notities niet opslaan'
+  Note Deleted Elsewhere: 'Kan de notitie niet opslaan, omdat deze elders is verwijderd'
+  Deleted: '{count} notitie verwijderd | {count} notities verwijderd'
+  Delete Confirmation: '{count} notitie verwijderen? | {count} notities verwijderen?'
+  Copy as Markdown: 'Kopiëren als Markdown'
+  Copied: 'Notities gekopieerd als Markdown'
+  Save as Markdown: 'Opslaan als Markdown'
+  Markdown File: 'Markdown-bestand'
+  Saved: 'Notities opgeslagen'
+  Export Failed: 'Kan het bestand niet opslaan'
+  Add to Obsidian: 'Toevoegen aan Obsidian'
+  Obsidian Description: 'De notities van elke video worden toegevoegd aan een notitie met de naam van de video, in de map van de kluis voor nieuwe notities.'
+  Obsidian Vault: 'Obsidian-kluis'
+  Added to Obsidian: 'Notities naar Obsidian verzonden'
+  Obsidian Failed: 'Kan Obsidian niet openen'
 Removed Videos:
   Removed Videos: Verwijderde video's
   Description: Video's die uit de nieuwste uploads van je abonnementen zijn verdwenen, met wat OpenTubeX bij de controle heeft gevonden. Video's die je bewaart, blijven ook na de bewaartermijn staan.

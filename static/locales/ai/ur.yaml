@@ -1217,7 +1217,7 @@ Settings:
     Ask Before Preloading Large Playlists: "بڑی پلے لسٹس پہلے سے لوڈ کرنے سے پہلے پوچھیں"
     Timestamp Notes:
       Enable: "ٹائم اسٹیمپ نوٹس فعال کریں"
-      Obsidian Vault: Obsidian والٹ
+      Show Notes: 'نوٹس دکھائیں'
     Double-Tap With Two Fingers to Skip Chapters: "ابواب چھوڑنے کے لیے دو انگلیوں سے دو بار تھپتھپائیں"
     Player Controls:
       Audio: آڈیو
@@ -2592,12 +2592,9 @@ Video:
       No Source: FCast کے لیے کوئی مطابقت رکھنے والی اسٹریم نہیں
     Timestamp Notes:
       Take Note: ٹائم اسٹیمپ نوٹ لیں
+      Add Marker: 'مارکر شامل کریں'
       Note at {time}: '{time} پر نوٹ'
       Note: نوٹ
-      Add to Obsidian: Obsidian میں شامل کریں
-      Copy as Markdown: Markdown کے طور پر کاپی کریں
-      Copied: نوٹ Markdown کے طور پر کاپی ہو گیا
-      Obsidian Failed: Obsidian نہیں کھل سکا
     Hide Video: ویڈیو چھپائیں
   Playlist:
     Unavailable videos are hidden: 1 غیر دستیاب ویڈیو پوشیدہ ہے | {count} غیر دستیاب ویڈیوز پوشیدہ ہیں
@@ -2961,8 +2958,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android کی خودکار گردش بند ہونے پر بھی فل اسکرین میں جانے اور نکلنے کے لیے ڈیوائس کی جسمانی گردش استعمال کریں۔
     Keep Status Bar Hidden in Fullscreen: "اسٹیٹس بار صرف اس وقت دکھائیں جب آپ اسکرین کے کنارے سے سوائپ کریں، اور کچھ دیر بعد اسے دوبارہ چھپا دیں۔ پلیئر کو تھپتھپانے سے اب یہ ظاہر نہیں ہوتا۔"
     Ask Before Preloading Large Playlists: "{count} سے زیادہ ویڈیوز والی پلے لسٹ کی تمام ویڈیوز پہلے سے لوڈ کرنے سے پہلے تصدیق مانگتا ہے۔"
-    Enable Timestamp Notes: "پلیئر میں ایک بٹن اور N شارٹ کٹ شامل کرتا ہے جو ویڈیو روک کر موجودہ لمحے کے لنک والا نوٹ کھولتے ہیں۔ نوٹس کو Markdown کے طور پر کاپی کیا جا سکتا ہے یا ڈیسک ٹاپ پر Obsidian میں شامل کیا جا سکتا ہے۔"
-    Obsidian Vault: ٹائم اسٹیمپ نوٹس کے لیے Obsidian والٹ کا نام۔ سیٹ ہونے پر نوٹس Obsidian میں شامل کیے جا سکتے ہیں۔ ہر ویڈیو کے نوٹس والٹ میں نئے نوٹس کے فولڈر کے اندر ویڈیو کے نام والے ایک نوٹ میں جمع کیے جاتے ہیں۔
+    Enable Timestamp Notes: 'پلیئر میں ایک بٹن اور N شارٹ کٹ شامل کرتا ہے جو ویڈیو روک کر موجودہ لمحے کے لنک والا نوٹ کھولتے ہیں، اور مارکر شامل کریں بٹن اور Shift+M شارٹ کٹ بھی، جو ویڈیو روکے بغیر لمحہ محفوظ کرتے ہیں تاکہ آپ بعد میں نوٹ شامل کر سکیں۔ نوٹس صفحہ آپ کے نوٹس ویڈیو کے مطابق جمع کرتا ہے، جہاں آپ انہیں ترمیم کر سکتے ہیں، Markdown کے طور پر کاپی کر سکتے ہیں، فائل میں محفوظ کر سکتے ہیں یا ڈیسک ٹاپ پر Obsidian میں شامل کر سکتے ہیں۔'
     Double-Tap With Two Fingers to Skip Chapters: "اگلے باب پر جانے کے لیے ویڈیو کی دائیں جانب دو انگلیوں سے دو بار تھپتھپائیں، یا موجودہ باب کے آغاز پر واپس جانے کے لیے بائیں جانب۔ کسی باب کے پہلے 3 سیکنڈ میں بائیں جانب اس کے بجائے پچھلے باب پر لے جاتی ہے، اس لیے دہرانے سے آپ ابواب میں ایک ایک کر کے پیچھے جاتے ہیں۔"
     Auto Select Dubs: جب کسی ویڈیو کی اصل آڈیو ایسی زبان میں ہو جو آپ نہیں پڑھتے، تو اگر اس کا ڈب کسی ایسی زبان میں موجود ہو جو آپ پڑھتے ہیں تو وہ چلایا جاتا ہے۔ آپ ایپ کی زبان، مواد کی زبان اور "ترجمہ" کے تحت شامل کی گئی زبانیں پڑھتے ہیں۔ آپ پلیئر میں اب بھی کوئی دوسرا آڈیو ٹریک منتخب کر سکتے ہیں۔
   Download Settings:
@@ -3402,6 +3398,7 @@ Mobile Navigation:
   stats: شماریات
   more: مزید
   twitch: "Twitch"
+  notes: 'نوٹس'
 Installer:
   Create Desktop Shortcut: ڈیسک ٹاپ شارٹ کٹ بنائیں
 Invidious Fallback Warning: یہ درخواست آپ کے ترتیب دیے گئے Invidious انسٹنس کو بائی پاس کر کے براہ راست YouTube سے منسلک ہوتی ہے، جس سے آپ کا IP ایڈریس ظاہر ہو جاتا ہے۔
@@ -3527,6 +3524,51 @@ Thumbnail Saved: تھمب نیل محفوظ ہو گیا
 Thumbnail Save Failed: تھمب نیل محفوظ نہیں ہو سکا۔ {error}
 Thumbnail File Not Found: محفوظ کیا گیا تھمب نیل نہیں مل سکا۔
 Automatic Thumbnail Save Failed: ”{title}“ کا تھمب نیل محفوظ نہیں ہو سکا
+Timestamp Notes:
+  Notes: 'نوٹس'
+  Timestamp Notes: 'ٹائم اسٹیمپ نوٹس'
+  Description: 'دیکھتے ہوئے آپ کے شامل کیے گئے نوٹس اور مارکرز، ویڈیو کے مطابق گروپ کیے گئے۔ اس لمحے سے دیکھنا جاری رکھنے کے لیے کسی وقت پر کلک کریں۔'
+  Turned Off: 'ٹائم اسٹیمپ نوٹس بند ہیں، اس لیے پلیئر نئے نوٹس نہیں لے سکتا۔'
+  Open Settings: 'ترتیبات کھولیں'
+  Empty: 'ابھی کوئی نوٹ نہیں۔ دیکھتے ہوئے پلیئر کا نوٹ یا مارکر بٹن استعمال کریں۔'
+  Empty Search: 'کوئی نوٹ آپ کی تلاش سے مطابقت نہیں رکھتا۔'
+  Search: 'نوٹس تلاش کریں'
+  Selected Count: '{count} منتخب | {count} منتخب'
+  Select Video Notes: '{title} کے نوٹس منتخب کریں'
+  Select Note: '{time} پر موجود نوٹ منتخب کریں'
+  Note Count: '{count} نوٹ | {count} نوٹس'
+  Play From: '{time} سے چلائیں'
+  Edit Note: 'نوٹ میں ترمیم کریں'
+  Add Note: 'نوٹ شامل کریں'
+  Marker: 'مارکر'
+  Marker at {time}: '{time} پر مارکر'
+  Marker Added: '{time} پر مارکر شامل کیا گیا'
+  Marker Exists: '{time} پر پہلے سے نشان زد ہے'
+  Type: 'دکھائیں'
+  All Types: 'نوٹس اور مارکرز'
+  Only Notes: 'نوٹس'
+  Only Markers: 'مارکرز'
+  Newest First: 'نئے پہلے'
+  Oldest First: 'پرانے پہلے'
+  Title Order: 'عنوان (A–Z)'
+  Save Note: 'محفوظ کریں'
+  Note Saved: 'نوٹ محفوظ ہو گیا'
+  Show Notes: 'نوٹس دکھائیں'
+  Save Failed: 'نوٹس محفوظ نہیں ہو سکے'
+  Note Deleted Elsewhere: 'نوٹ محفوظ نہیں ہو سکا کیونکہ اسے کہیں اور حذف کر دیا گیا'
+  Deleted: '{count} نوٹ حذف ہو گیا | {count} نوٹس حذف ہو گئے'
+  Delete Confirmation: '{count} نوٹ حذف کریں؟ | {count} نوٹس حذف کریں؟'
+  Copy as Markdown: 'Markdown کے طور پر کاپی کریں'
+  Copied: 'نوٹس Markdown کے طور پر کاپی ہو گئے'
+  Save as Markdown: 'Markdown کے طور پر محفوظ کریں'
+  Markdown File: 'Markdown فائل'
+  Saved: 'نوٹس محفوظ ہو گئے'
+  Export Failed: 'فائل محفوظ نہیں ہو سکی'
+  Add to Obsidian: 'Obsidian میں شامل کریں'
+  Obsidian Description: 'ہر ویڈیو کے نوٹس والٹ میں نئے نوٹس کے فولڈر کے اندر ویڈیو کے نام والے ایک نوٹ میں شامل کیے جاتے ہیں۔'
+  Obsidian Vault: 'Obsidian والٹ'
+  Added to Obsidian: 'نوٹس Obsidian کو بھیج دیے گئے'
+  Obsidian Failed: 'Obsidian نہیں کھل سکا'
 Removed Videos:
   Removed Videos: ہٹائی گئی ویڈیوز
   Description: وہ ویڈیوز جو آپ کی سبسکرپشنز کی تازہ ترین اپ لوڈز سے غائب ہو گئیں، اور انہیں چیک کرنے پر OpenTubeX کو جو ملا۔ جو ویڈیوز آپ رکھتے ہیں وہ برقرار رکھنے کی مدت کے بعد بھی موجود رہتی ہیں۔

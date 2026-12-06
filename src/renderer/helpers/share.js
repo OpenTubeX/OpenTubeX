@@ -197,6 +197,8 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
 }
 
 /**
+ * Links to a moment of the video, replacing a time the URL already has, such
+ * as the one of an external URL, so the link names only one.
  * @param {string} url
  * @param {number} timestamp
  * @returns {string}
@@ -205,6 +207,8 @@ export function appendTimestamp(url, timestamp) {
   const fragmentStart = url.indexOf('#')
   const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)
   const fragment = fragmentStart === -1 ? '' : url.slice(fragmentStart)
-  const separator = baseUrl.includes('?') ? '&' : '?'
-  return `${baseUrl}${separator}t=${timestamp}${fragment}`
+  const queryStart = baseUrl.indexOf('?')
+  const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
+  const parameters = queryStart === -1 ? [] : baseUrl.slice(queryStart + 1).split('&').filter(part => part !== '' && !/^t(=|$)/.test(part))
+  return `${path}?${[...parameters, `t=${timestamp}`].join('&')}${fragment}`
 }

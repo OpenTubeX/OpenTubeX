@@ -1184,7 +1184,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Пытацца перад папярэдняй загрузкай вялікіх плэйлістоў"
     Timestamp Notes:
       Enable: "Уключыць нататкі з адзнакамі часу"
-      Obsidian Vault: Сховішча Obsidian
+      Show Notes: "Паказаць нататкі"
     Double-Tap With Two Fingers to Skip Chapters: "Двайны дотык двума пальцамі для пропуску раздзелаў"
     Player Controls:
       Audio: Аўдыя
@@ -2535,12 +2535,9 @@ Video:
       Error: "Не ўдалося загрузіць файл субтытраў. Выберыце файл SRT або WebVTT."
     Timestamp Notes:
       Take Note: Зрабіць нататку з адзнакай часу
+      Add Marker: "Дадаць маркер"
       Note at {time}: Нататка на {time}
       Note: Нататка
-      Add to Obsidian: Дадаць у Obsidian
-      Copy as Markdown: Скапіяваць як Markdown
-      Copied: Нататка скапіявана як Markdown
-      Obsidian Failed: Не ўдалося адкрыць Obsidian
     Hide Video: Схаваць відэа
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Да канца рэкламы перад відэа: {remindingTimeSeconds} с'
@@ -2939,8 +2936,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Паварочвайце прыладу, каб уваходзіць у поўнаэкранны рэжым і выходзіць з яго, нават калі аўтапаварот у Android выключаны.
     Keep Status Bar Hidden in Fullscreen: "Паказваць радок стану толькі пры правядзенні ад краю экрана і зноў хаваць яго праз імгненне. Націсканне на прайгравальнік больш не паказвае яго."
     Ask Before Preloading Large Playlists: "Запытвае пацвярджэнне перад папярэдняй загрузкай усіх відэа плэйліста, у якім больш за {count} відэа."
-    Enable Timestamp Notes: "Дадае ў прайгравальнік кнопку і спалучэнне N, якія ставяць відэа на паўзу і адкрываюць нататку са спасылкай на бягучы момант. Нататкі можна скапіраваць як Markdown або на камп’ютары дадаць у Obsidian."
-    Obsidian Vault: Назва сховішча Obsidian для нататак з адзнакамі часу. Калі яна зададзена, нататкі можна дадаваць у Obsidian. Нататкі кожнага відэа збіраюцца ў нататцы з назвай відэа ў папцы сховішча для новых нататак.
+    Enable Timestamp Notes: "Дадае ў прайгравальнік кнопку і спалучэнне N, якія ставяць відэа на паўзу і адкрываюць нататку са спасылкай на бягучы момант, а таксама кнопку «Дадаць маркер» і спалучэнне Shift+M, якія захоўваюць момант без паўзы, каб вы маглі дадаць нататку пазней. Старонка «Нататкі» збірае вашы нататкі па відэа: іх можна рэдагаваць, капіраваць як Markdown, захоўваць у файл або на камп’ютары дадаваць у Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Двойчы дакраніцеся двума пальцамі да правага боку відэа, каб перайсці да наступнага раздзела, або да левага боку, каб вярнуцца да пачатку бягучага раздзела. У першыя 3 секунды раздзела левы бок замест гэтага пераходзіць да папярэдняга раздзела, таму пры паўторы вы крок за крокам вяртаецеся па раздзелах назад."
     Auto Select Dubs: Калі арыгінальны гук відэа на мове, якой вы не чытаеце, уключаецца яго дубляж на мове, якую вы чытаеце, калі ён ёсць. Мовамі, якія вы чытаеце, лічацца мова праграмы, мова змесціва і мовы, дададзеныя ў раздзеле «Пераклад». Іншую гукавую дарожку можна па-ранейшаму выбраць у прайгравальніку.
   Download Settings:
@@ -3365,6 +3361,7 @@ Mobile Navigation:
   stats: "Статыстыка"
   more: "Больш"
   twitch: "Twitch"
+  notes: "Нататкі"
 
 Installer:
   Create Desktop Shortcut: Стварыць ярлык на працоўным стале
@@ -3558,6 +3555,51 @@ Thumbnail Saved: Мініяцюра захавана
 Thumbnail Save Failed: Не ўдалося захаваць мініяцюру. {error}
 Thumbnail File Not Found: Не ўдалося знайсці захаваную мініяцюру.
 Automatic Thumbnail Save Failed: Не ўдалося захаваць мініяцюру «{title}»
+Timestamp Notes:
+  Notes: "Нататкі"
+  Timestamp Notes: "Нататкі з адзнакамі часу"
+  Description: "Нататкі і маркеры, якія вы дадаяце падчас прагляду, згрупаваныя па відэа. Націсніце на час, каб працягнуць прагляд з гэтага моманту."
+  Turned Off: "Нататкі з адзнакамі часу адключаны, таму прайгравальнік не можа рабіць новыя нататкі."
+  Open Settings: "Адкрыць налады"
+  Empty: "Нататак пакуль няма. Падчас прагляду дадайце нататку або маркер кнопкай у прайгравальніку."
+  Empty Search: "Няма нататак, якія адпавядаюць пошуку."
+  Search: "Пошук нататак"
+  Selected Count: "Выбрана: {count} | Выбрана: {count} | Выбрана: {count}"
+  Select Video Notes: "Выбраць нататкі відэа {title}"
+  Select Note: "Выбраць нататку на {time}"
+  Note Count: "{count} нататка | {count} нататкі | {count} нататак"
+  Play From: "Прайграць з {time}"
+  Edit Note: "Рэдагаваць нататку"
+  Add Note: "Дадаць нататку"
+  Marker: "Маркер"
+  Marker at {time}: 'Маркер на {time}'
+  Marker Added: 'Маркер дададзены на {time}'
+  Marker Exists: 'Ужо адзначана на {time}'
+  Type: "Паказваць"
+  All Types: "Нататкі і маркеры"
+  Only Notes: "Нататкі"
+  Only Markers: "Маркеры"
+  Newest First: "Спачатку новыя"
+  Oldest First: "Спачатку старыя"
+  Title Order: "Назва (А–Я)"
+  Save Note: "Захаваць"
+  Note Saved: "Нататку захавана"
+  Show Notes: "Паказаць нататкі"
+  Save Failed: "Не ўдалося захаваць нататкі"
+  Note Deleted Elsewhere: 'Не ўдалося захаваць нататку, бо яе выдалілі ў іншым месцы'
+  Deleted: "Выдалена {count} нататка | Выдалена {count} нататкі | Выдалена {count} нататак"
+  Delete Confirmation: "Выдаліць {count} нататку? | Выдаліць {count} нататкі? | Выдаліць {count} нататак?"
+  Copy as Markdown: "Скапіраваць як Markdown"
+  Copied: "Нататкі скапіраваны як Markdown"
+  Save as Markdown: "Захаваць як Markdown"
+  Markdown File: "Файл Markdown"
+  Saved: "Нататкі захаваны"
+  Export Failed: "Не ўдалося захаваць файл"
+  Add to Obsidian: "Дадаць у Obsidian"
+  Obsidian Description: "Нататкі кожнага відэа дадаюцца ў нататку з назвай відэа ў папцы сховішча для новых нататак."
+  Obsidian Vault: "Сховішча Obsidian"
+  Added to Obsidian: 'Нататкі адпраўлены ў Obsidian'
+  Obsidian Failed: "Не ўдалося адкрыць Obsidian"
 Removed Videos:
   Removed Videos: Выдаленыя відэа
   Description: Відэа, якія зніклі з апошніх загрузак вашых падпісак, і тое, што OpenTubeX выявіў падчас іх праверкі. Відэа, якія вы захоўваеце, застаюцца і пасля тэрміну захоўвання.

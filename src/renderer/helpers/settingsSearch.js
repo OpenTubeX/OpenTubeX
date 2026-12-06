@@ -320,10 +320,10 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       (group !== 'Manage RSS Feeds' || store.getters.getEnableRssFeeds === true)
   }
 
-  // Obsidian opens through the desktop main process
+  // The link to the Notes page shows while notes are on
   if (sectionType === 'player' && group === 'Timestamp Notes') {
     if (item === 'Enable') return true
-    return usingElectron && store.getters.getEnableTimestampNotes === true
+    return store.getters.getEnableTimestampNotes === true
   }
 
   if (sectionType === 'thumbnail-saving') {

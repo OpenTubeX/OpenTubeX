@@ -1328,7 +1328,7 @@ Settings:
     Ask Before Preloading Large Playlists: "큰 재생목록을 미리 불러오기 전에 묻기"
     Timestamp Notes:
       Enable: "타임스탬프 메모 사용"
-      Obsidian Vault: Obsidian 보관함
+      Show Notes: '메모 표시'
     Double-Tap With Two Fingers to Skip Chapters: "두 손가락으로 두 번 탭하여 챕터 건너뛰기"
     Player Controls:
       Audio: 오디오
@@ -2801,12 +2801,9 @@ Video:
       Error: "자막 파일을 불러올 수 없습니다. SRT 또는 WebVTT 파일을 선택하세요."
     Timestamp Notes:
       Take Note: 타임스탬프 메모 작성
+      Add Marker: 마커 추가
       Note at {time}: '{time} 메모'
       Note: 메모
-      Add to Obsidian: Obsidian에 추가
-      Copy as Markdown: Markdown으로 복사
-      Copied: 메모를 Markdown으로 복사했습니다
-      Obsidian Failed: Obsidian을 열 수 없습니다
     Hide Video: 동영상 숨기기
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
@@ -3223,8 +3220,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android 자동 회전이 꺼져 있어도 기기를 직접 회전하여 전체 화면으로 전환하거나 종료합니다.
     Keep Status Bar Hidden in Fullscreen: "화면 가장자리에서 스와이프할 때만 상태 표시줄을 표시하고 잠시 후 다시 숨깁니다. 플레이어를 탭해도 더 이상 표시되지 않습니다."
     Ask Before Preloading Large Playlists: "동영상이 {count}개를 넘는 재생목록의 모든 동영상을 미리 불러오기 전에 확인을 요청합니다."
-    Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과 N 단축키를 추가합니다. 메모는 Markdown으로 복사하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
-    Obsidian Vault: 타임스탬프 메모에 사용할 Obsidian 보관함 이름입니다. 설정하면 메모를 Obsidian에 추가할 수 있습니다. 각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 모입니다.
+    Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과 N 단축키, 그리고 일시 정지 없이 현재 시점을 저장해 나중에 메모를 추가할 수 있는 마커 추가 버튼과 Shift+M 단축키를 추가합니다. 메모 페이지에서는 동영상별로 메모를 모아 볼 수 있으며, 메모를 편집하거나 Markdown으로 복사하거나 파일로 저장하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
     Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
   External Player Settings:
@@ -3720,6 +3716,7 @@ Mobile Navigation:
   stats: "통계"
   more: "더 보기"
   twitch: "Twitch"
+  notes: "메모"
 
 Installer:
   Create Desktop Shortcut: 바탕 화면 바로 가기 만들기
@@ -3913,6 +3910,51 @@ Thumbnail Saved: 썸네일을 저장했습니다
 Thumbnail Save Failed: 썸네일을 저장할 수 없습니다. {error}
 Thumbnail File Not Found: 저장된 썸네일을 찾을 수 없습니다.
 Automatic Thumbnail Save Failed: '"{title}"의 썸네일을 저장할 수 없습니다'
+Timestamp Notes:
+  Notes: '메모'
+  Timestamp Notes: '타임스탬프 메모'
+  Description: '시청 중에 추가한 메모와 마커를 동영상별로 모아 보여 줍니다. 시간을 클릭하면 그 시점부터 계속 시청합니다.'
+  Turned Off: '타임스탬프 메모가 꺼져 있어 플레이어에서 새 메모를 작성할 수 없습니다.'
+  Open Settings: '설정 열기'
+  Empty: '아직 메모가 없습니다. 시청 중에 플레이어의 메모 또는 마커 버튼을 사용해 추가하세요.'
+  Empty Search: '검색과 일치하는 메모가 없습니다.'
+  Search: '메모 검색'
+  Selected Count: '{count}개 선택됨'
+  Select Video Notes: '{title}의 메모 선택'
+  Select Note: '{time}의 메모 선택'
+  Note Count: '메모 {count}개'
+  Play From: '{time}부터 재생'
+  Edit Note: '메모 편집'
+  Add Note: '메모 추가'
+  Marker: '마커'
+  Marker at {time}: '마커 {time}'
+  Marker Added: '{time}에 마커를 추가했습니다'
+  Marker Exists: '{time}은(는) 이미 표시되어 있습니다'
+  Type: '표시'
+  All Types: '메모 및 마커'
+  Only Notes: '메모'
+  Only Markers: '마커'
+  Newest First: '최신순'
+  Oldest First: '오래된 순'
+  Title Order: '제목 (가나다순)'
+  Save Note: '저장'
+  Note Saved: '메모를 저장했습니다'
+  Show Notes: '메모 표시'
+  Save Failed: '메모를 저장할 수 없습니다'
+  Note Deleted Elsewhere: '다른 곳에서 삭제되어 메모를 저장할 수 없습니다'
+  Deleted: '메모 {count}개를 삭제했습니다'
+  Delete Confirmation: '메모 {count}개를 삭제할까요?'
+  Copy as Markdown: 'Markdown으로 복사'
+  Copied: '메모를 Markdown으로 복사했습니다'
+  Save as Markdown: 'Markdown으로 저장'
+  Markdown File: 'Markdown 파일'
+  Saved: '메모를 저장했습니다'
+  Export Failed: '파일을 저장할 수 없습니다'
+  Add to Obsidian: 'Obsidian에 추가'
+  Obsidian Description: '각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 추가됩니다.'
+  Obsidian Vault: 'Obsidian 보관함'
+  Added to Obsidian: '메모를 Obsidian으로 보냈습니다'
+  Obsidian Failed: 'Obsidian을 열 수 없습니다'
 Removed Videos:
   Removed Videos: 사라진 동영상
   Description: 구독 채널의 최신 업로드에서 사라진 동영상과 OpenTubeX가 확인한 결과입니다. 보관한 동영상은 보관 기간이 지나도 남아 있습니다.

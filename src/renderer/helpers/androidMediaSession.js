@@ -9,6 +9,8 @@ export const ANDROID_MEDIA_SESSION_ACTIONS = [
   'seekto',
   'previoustrack',
   'nexttrack',
+  // Saves a timestamp marker, offered by the notification and the system media controls
+  'mark',
 ]
 
 const SUPPORTED_ACTIONS = new Set(ANDROID_MEDIA_SESSION_ACTIONS)

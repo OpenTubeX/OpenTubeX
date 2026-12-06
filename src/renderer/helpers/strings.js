@@ -10,6 +10,7 @@ const WINDOW_TITLE_TRANSLATION_KEYS = {
   History: 'History.History',
   Stats: 'Stats.Stats',
   'Removed Videos': 'Removed Videos.Removed Videos',
+  Notes: 'Timestamp Notes.Notes',
   Twitch: 'Twitch Page.Twitch'
 }
 
