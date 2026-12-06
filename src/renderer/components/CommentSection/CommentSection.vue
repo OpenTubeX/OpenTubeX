@@ -1926,7 +1926,7 @@ const {
 const autoTranslateComments = computed(() => store.getters.getAutoTranslateComments)
 /**
  * Automatic translations that waited for another request for the same comment.
- * @type {Map<string, () => boolean>}
+ * @type {Map<string, { comment: Comment, isOffered: () => boolean }>}
  */
 const waitingAutomaticTranslations = new Map()
 
@@ -1948,7 +1948,7 @@ function translateCommentAutomatically(comment, isOffered) {
   queueAutomaticTranslation(isWanted, async () => {
     // Tried again once the comment's other request finishes
     if (loadingTranslationIds.value.has(comment.id)) {
-      waitingAutomaticTranslations.set(comment.id, isOffered)
+      waitingAutomaticTranslations.set(comment.id, { comment, isOffered })
       return
     }
     comment.automaticTranslationKey = key
@@ -1997,10 +1997,11 @@ async function toggleCommentTranslation(comment, automatically = false) {
     nextLoadingTranslationIds.delete(comment.id)
     loadingTranslationIds.value = nextLoadingTranslationIds
 
-    const waitingIsOffered = waitingAutomaticTranslations.get(comment.id)
-    if (waitingIsOffered) {
+    // The comment may have been replaced meanwhile, so this retries the one that waited
+    const waiting = waitingAutomaticTranslations.get(comment.id)
+    if (waiting) {
       waitingAutomaticTranslations.delete(comment.id)
-      translateCommentAutomatically(comment, waitingIsOffered)
+      translateCommentAutomatically(waiting.comment, waiting.isOffered)
     }
   }
 }

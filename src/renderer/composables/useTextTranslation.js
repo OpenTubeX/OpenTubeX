@@ -56,12 +56,15 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
   /** @type {Set<string>} */
   const handledKeys = new Set()
   const getKey = () => `${targetLanguage.value}\n${getText()}`
+  // The text and language that detection last offered a translation for
+  let offeredKey = ''
   let disposed = false
   onScopeDispose(() => { disposed = true })
 
   watch([getText, targetLanguage, ignoredLanguages, enabled, automatic], async ([text, language, ignored, isEnabled, isAutomatic], previous) => {
     const generation = ++detectionGeneration
     available.value = false
+    offeredKey = ''
     if (previous && previous[0] !== text) showTranslation.value = false
     if (!isEnabled || !language || text.trim() === '') return
 
@@ -69,6 +72,7 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
       const offer = await shouldOfferCommentTranslation(text, language, ignored)
       if (generation !== detectionGeneration) return
       available.value = offer
+      if (offer) offeredKey = `${language}\n${text}`
       if (offer && isAutomatic) translateAutomatically(text, language)
     } catch (error) {
       console.error('Text language detection failed', error)
@@ -92,8 +96,8 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     if (handledKeys.has(key)) return
 
     queueAutomaticTranslation(
-      () => !disposed && automatic.value && available.value && translatedText.value === null &&
-        !handledKeys.has(key) && getKey() === key,
+      () => !disposed && automatic.value && translatedText.value === null &&
+        !handledKeys.has(key) && offeredKey === key && getKey() === key,
       () => {
         // Another text is still loading, after which this one is tried again
         if (loading.value) return
@@ -139,7 +143,7 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
     } finally {
       loading.value = false
       // The text or language may have changed while this one was loading
-      if (!disposed && automatic.value && available.value && translatedText.value === null) {
+      if (!disposed && automatic.value && offeredKey === getKey() && translatedText.value === null) {
         translateAutomatically(getText(), targetLanguage.value)
       }
     }
