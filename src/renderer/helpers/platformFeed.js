@@ -13,7 +13,7 @@ import {
 import { isAppHidden } from './appVisibility'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
-import { notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
+import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -410,10 +410,12 @@ export function markPlatformItemsAsUnseen(items) {
 function setPlatformItemsSeen(items, seen) {
   const keys = new Set(items.map(getPlatformItemKey))
   const { live, videos } = platformFeed.value
-  const changedKeys = [...live, ...videos]
-    .filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
-    .map(getPlatformItemKey)
-  if (changedKeys.length === 0) return
+  const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
+  if (changed.length === 0) return
+  const changedKeys = changed.map(getPlatformItemKey)
+  if (seen) {
+    markFeedNotificationsRead({ twitchStreamIds: changed.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
+  }
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })

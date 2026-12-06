@@ -54,6 +54,7 @@ for (const [tab, field, cacheKey, update, mark] of [
         { [idKey]: 'arrived-during-mark', isNewInSubscriptionFeed: true },
       ]
       await Cache[update]('channel', [old], new Date(1000))
+      const readNotifications = []
       const context = vm.createContext({
         console,
         toRaw,
@@ -62,6 +63,7 @@ for (const [tab, field, cacheKey, update, mark] of [
         applySubscriptionSeenVideosToCache,
         applySubscriptionSeenPostsToCache,
         withDataScope: (_scope, operation) => operation(),
+        markFeedNotificationsRead: seen => { readNotifications.push(seen) },
         DBSubscriptionCacheHandlers: Cache,
       })
       vm.runInContext(moduleSource, context)
@@ -89,6 +91,8 @@ for (const [tab, field, cacheKey, update, mark] of [
         ? actions.markSubscriptionEntriesAsSeen(actionContext, { tab, channelIds: ['channel'] })
         : actions[mark](actionContext, 'displayed'))
       assert.equal(old.isNewInSubscriptionFeed, false, 'feed cards retaining the original object must update too')
+      // Its notification is news the user has seen now.
+      assert.deepEqual(readNotifications.map(seen => [...seen.videoIds ?? [], ...seen.postIds ?? []]), [['displayed']])
       // A delayed refresh reply must not restore the dismissed card.
       const mutation = {
         videos: 'updateVideoCacheByChannel',
