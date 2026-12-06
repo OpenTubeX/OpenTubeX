@@ -22,8 +22,9 @@ on:
 cache-mode: none
 permissions: {}
 
+# One submission at a time, since each one checks and replaces the others' pull requests
 concurrency:
-  group: casaos-${{ inputs.tag }}
+  group: casaos
   cancel-in-progress: false
 
 jobs:
@@ -46,6 +47,19 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
+
+        # Whether version $1 is newer than $2. A release ranks above its own beta.
+        newer() {
+          python3 - "$1" "$2" <<'PY'
+        import sys
+
+        def key(version):
+            numbers, _, suffix = version.partition('-')
+            return tuple(int(n) for n in numbers.split('.')), suffix == ''
+
+        sys.exit(0 if key(sys.argv[1]) > key(sys.argv[2]) else 1)
+        PY
+        }
 
         if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-beta)?)$ ]]; then
           echo "Ignoring a tag that isn't a stable release: $TAG"
@@ -78,16 +92,27 @@ jobs:
           exit 1
         fi
         # Skips the release the store has, and older ones run late or by hand.
-        if [[ "$(printf '%s\n' "$current_version" "$version" | sort --version-sort | tail -n 1)" == "$current_version" ]]; then
+        if ! newer "$version" "$current_version"; then
           echo "The store has OpenTubeX ${current_version}, which isn't older than ${version}."
           echo 'needed=false' >> "$GITHUB_OUTPUT"
           exit 0
         fi
-        if gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "OpenTubeX ${version} in:title" --json url --jq '.[].url' | grep .; then
-          echo "An open pull request already updates OpenTubeX to ${version}."
-          echo 'needed=false' >> "$GITHUB_OUTPUT"
-          exit 0
-        fi
+
+        # Earlier runs' pull requests: skip when one is at least this version, and
+        # replace older ones, so an older update can't be merged after a newer one.
+        pending_prs="$(gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
+          --json number,title \
+          --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | "\(.number) \(.title | ltrimstr("chore(opentubex): update OpenTubeX to "))"')"
+        superseded=()
+        while read -r number pending; do
+          [[ -n "$number" ]] || continue
+          if ! newer "$version" "$pending"; then
+            echo "Pull request #${number} already updates OpenTubeX to ${pending}."
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          superseded+=("$number")
+        done <<< "$pending_prs"
 
         printf '%s\n' "$current" > "${RUNNER_TEMP}/docker-compose.yml"
         {
@@ -95,6 +120,7 @@ jobs:
           echo "version=$version"
           echo "upstream=$upstream"
           echo "upstream_sha=$upstream_sha"
+          echo "superseded=${superseded[*]}"
         } >> "$GITHUB_OUTPUT"
 
     - name: Update the app
@@ -193,25 +219,23 @@ jobs:
       if: steps.release.outputs.needed == 'true'
       env:
         BRANCH: opentubex-${{ steps.release.outputs.version }}
+        SUPERSEDED: ${{ steps.release.outputs.superseded }}
         UPSTREAM: ${{ steps.release.outputs.upstream }}
         VERSION: ${{ steps.release.outputs.version }}
       shell: bash
       run: |
         set -euo pipefail
 
-        # A newer release replaces earlier update pull requests, so an older one can't be merged after it.
-        gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
-          --json number,title --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | .number' \
-          | while read -r number; do
-            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
-              --comment "Replaced by the update to OpenTubeX ${VERSION}."
-          done
-
-        gh pr create \
+        url="$(gh pr create \
           --repo IceWhaleTech/CasaOS-AppStore \
           --base "$UPSTREAM" \
           --head "OpenTubeX:${BRANCH}" \
           --title "chore(opentubex): update OpenTubeX to ${VERSION}" \
           --body "Updates OpenTubeX to [${VERSION}](https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}). The image \`ghcr.io/opentubex/opentubex-web:${VERSION}\` is published for linux/amd64 and linux/arm64.
 
-        This pull request was opened by OpenTubeX's release workflow."
+        This pull request was opened by OpenTubeX's release workflow.")"
+
+        # Close older updates only once their replacement exists
+        for number in $SUPERSEDED; do
+          gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch --comment "Replaced by ${url}."
+        done

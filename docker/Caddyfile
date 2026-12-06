@@ -52,9 +52,11 @@
 
 # Browsers only store app data on secure origins, so NAS app stores, which open
 # apps at http://<server address>:<port>, use this port instead. Caddy's own CA
-# signs a certificate for whatever name or address the browser asks for, so
-# users accept a warning once, or trust the CA's root certificate
-# (/data/caddy/pki/authorities/local/root.crt) and get none. The certificates
+# signs a certificate for whatever name the browser asks for, so users accept a
+# warning once, or trust the CA's root certificate
+# (/data/caddy/pki/authorities/local/root.crt) and get none when they open the
+# server by name. Browsers don't send IP addresses, so those get a certificate
+# for the container's own address, which still warns with the root trusted. The certificates
 # last a year, signed straight by the root, so browsers that remember the
 # accepted certificate don't warn again after hours; keep /data on a volume so
 # they survive updates. On-demand issuing is unlimited, but anyone who can
