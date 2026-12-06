@@ -800,4 +800,11 @@ test('settings that name playlists name them the same way on every device', asyn
   await syncSettings(client, second.store, { userPlaylistsPinnedIds: legacyPins }, { 'server-created': {} })
   assert.deepEqual(second.state.userPlaylistsPinnedIds, ['server-created', 'youtube-second'])
   assert.deepEqual(first.dispatched, [])
+
+  // A legacy pin that an older version removed stays removed.
+  client.entries = [{ ...legacyPins, value: ['youtube-first'], updatedAt: 2 }]
+  await syncSettings(client, first.store, { userPlaylistsPinnedIds: legacyPins }, firstPlaylists)
+  assert.deepEqual(serverValue('userPlaylistsPinnedIds'), ['youtube:account:PL-youtube'])
+  assert.deepEqual(first.dispatched, ['userPlaylistsPinnedIds'])
+  assert.deepEqual(first.state.userPlaylistsPinnedIds, ['youtube-first'])
 })

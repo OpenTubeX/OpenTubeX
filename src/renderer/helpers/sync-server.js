@@ -1967,7 +1967,7 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     : [])
   // Settings that name playlists sync the server's keys for them, see
   // `createSettingPlaylistIdMapping`. Older versions synced local IDs, which
-  // the device that has the playlist replaces like an edit of its own.
+  // the device that has the playlist replaces with those keys.
   const playlistIdKeys = Object.keys(local).filter(isPlaylistIdSetting)
   const playlistIds = playlistIdKeys.length > 0 && playlistIdSnapshot !== null
     ? createSettingPlaylistIdMapping(store.state.playlists.playlists, playlistIdSnapshot)
@@ -1984,6 +1984,12 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   }
   // The value of a setting as this device read it, before translating it for the server
   const localValueOf = key => Object.hasOwn(localValues, key) ? localValues[key] : local[key]
+  // The server entry or baseline of a setting that names playlists, with the
+  // keys this device shares for them. A local ID that older versions synced
+  // then stays the same playlist as the key this device shares now.
+  const withSharedPlaylistIds = (key, entry) => entry && Object.hasOwn(localValues, key)
+    ? { ...entry, value: playlistIds.toSync(key, playlistIds.toLocal(key, entry.value)) }
+    : entry
 
   // The own settings of each profile, by their settings key. Those of a
   // profile this device lacks wait on the server until it syncs the profile.
@@ -2074,8 +2080,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       let entry = mergeEntry({
         key,
         value,
-        old: profileSettingsKey ? syncedEntry(old) : old,
-        remoteEntry: profileSettingsKey ? syncedEntry(remoteEntry) : remoteEntry,
+        old: profileSettingsKey ? syncedEntry(old) : withSharedPlaylistIds(key, old),
+        remoteEntry: profileSettingsKey ? syncedEntry(remoteEntry) : withSharedPlaylistIds(key, remoteEntry),
         localUpdatedAt: localUpdatedAt[key],
         localSettingUpdatedAt: settingId => localUpdatedAt[profileSettingEditTimeId(key, settingId)],
         localSettingIds: profileSettingsKey

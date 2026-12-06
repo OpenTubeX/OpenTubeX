@@ -176,10 +176,18 @@ function parseListSetting(key, value) {
   }
 }
 
+// Whether the items that both lists hold are in the same order
+function haveSameOrder(first, second) {
+  const firstIds = new Set(first)
+  const secondIds = new Set(second)
+  return areJsonValuesEqual(first.filter(itemId => secondIds.has(itemId)), second.filter(itemId => firstIds.has(itemId)))
+}
+
 /**
  * Merges a list setting, such as Hide Channels, by item against the last
  * synced list, so items added or removed on two devices before they synced are
- * all kept. Without a synced list, both devices' items are kept.
+ * all kept. Without a synced list, both devices' items are kept. A device's
+ * reorder, such as of pins, is kept when the other device kept the order.
  */
 export function mergeSettingListEntry(options) {
   const { key, value, old, remoteEntry, localUpdatedAt, now } = options
@@ -204,7 +212,13 @@ export function mergeSettingListEntry(options) {
     }
   }
 
-  const list = [...merged.values()]
+  // A reorder here wins when the other device kept the synced order.
+  const remoteIds = remote.map(id)
+  let ids = [...merged.keys()]
+  if (!haveSameOrder([...localItems.keys()], [...baseItems.keys()]) && haveSameOrder(remoteIds, [...baseItems.keys()])) {
+    ids = [...[...localItems.keys()].filter(itemId => merged.has(itemId)), ...ids.filter(itemId => !localItems.has(itemId))]
+  }
+  const list = ids.map(itemId => merged.get(itemId))
   if (areJsonValuesEqual(list, remote)) return remoteEntry
   return {
     key,

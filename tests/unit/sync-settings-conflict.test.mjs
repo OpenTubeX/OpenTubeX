@@ -551,3 +551,12 @@ test('groups and members edited on two devices before they sync are all kept', (
 
   assert.equal(mergeSettingListEntry({ key, value: old.value, old, remoteEntry, now: 40 }), remoteEntry, 'Unedited groups must take the server ones')
 })
+
+test('a reorder of pins on one device survives the other device\'s pin', () => {
+  const key = 'pinnedPlaylistIds'
+  const old = { key, value: ['a', 'b', 'c'], updatedAt: 10 }
+  // The other device pinned D; this device moved C to the top.
+  const remoteEntry = { key, value: ['a', 'b', 'c', 'd'], updatedAt: 30 }
+  const entry = mergeSettingListEntry({ key, value: ['c', 'a', 'b'], old, remoteEntry, localUpdatedAt: 20, now: 40 })
+  assert.deepEqual(entry.value, ['c', 'a', 'b', 'd'])
+})
