@@ -204,8 +204,119 @@ final class AppTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        XCTFail("Timed out: \(script)\nPage: \(String(describing: text))\nConsole: \(String(describing: messages))\nMedia: \(String(describing: media))")
+        // Set up by tracePlayback(). The message gets the latest entries, the
+        // attachment all of them.
+        var playback = ""
+        if let report = try? await target.evaluatePageScript("window.iosPlaybackReport?.(Infinity) ?? null", timeout: 10) as? String {
+            let attachment = XCTAttachment(string: report)
+            attachment.name = "Playback trace"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let latest = try? await target.evaluatePageScript("window.iosPlaybackReport(40)", timeout: 10) as? String
+            playback = "\nPlayback: \(latest ?? report)"
+        }
+        XCTFail("Timed out: \(script)\nPage: \(String(describing: text))\nConsole: \(String(describing: messages))\nMedia: \(String(describing: media))\(playback)")
         throw URLError(.timedOut)
+    }
+
+    /// Records the page's media element events, SABR responses, and HTTP and
+    /// PO token native calls, so a playback wait that times out
+    /// reports where playback stopped (see `wait`). It only observes them, so
+    /// playback runs as without it. Starts a new trace on each call.
+    func tracePlayback() async throws {
+        _ = try await evaluate("""
+            window.iosPlaybackTrace = { start: Date.now(), events: [], requests: [] };
+            if (!window.iosPlaybackTraceInstalled) {
+                window.iosPlaybackTraceInstalled = true;
+                const ids = new WeakMap();
+                let nextId = 0;
+                const since = time => Math.round(time - iosPlaybackTrace.start);
+                const record = (list, entry) => {
+                    const entries = iosPlaybackTrace[list];
+                    entries.push(entry);
+                    if (entries.length > 500) entries.splice(0, entries.length - 500);
+                };
+                const bufferedEnd = video => {
+                    const ranges = Array.from({ length: video.buffered.length }, (_, i) => [video.buffered.start(i), video.buffered.end(i)]);
+                    const current = ranges.find(([start, end]) => start <= video.currentTime && video.currentTime <= end);
+                    return current ? +current[1].toFixed(2) : ranges.map(([start, end]) => `${start.toFixed(1)}-${end.toFixed(1)}`).join(' ') || null;
+                };
+                // Media events don't bubble, but the document sees them while capturing.
+                for (const type of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing', 'waiting', 'stalled', 'seeking', 'seeked', 'pause', 'ratechange', 'emptied', 'abort', 'error', 'ended']) {
+                    document.addEventListener(type, event => {
+                        const video = event.target;
+                        if (!(video instanceof HTMLMediaElement)) return;
+                        if (!ids.has(video)) ids.set(video, ++nextId);
+                        record('events', { t: since(Date.now()), video: ids.get(video), type, time: +video.currentTime.toFixed(2), ready: video.readyState, bufferedTo: bufferedEnd(video), rate: video.playbackRate, connected: video.isConnected, error: video.error?.message });
+                    }, true);
+                }
+                // HTTP and PO token native calls and SABR responses, with host and
+                // path only, as googlevideo queries carry the requesting IP
+                // address. Pending ones show where loading stopped. Shaka's own
+                // media requests keep the original fetch, so the proxy's tunnel
+                // report in CI covers them.
+                const pending = new Map();
+                let nextCall = 0;
+                const track = (call, promise) => {
+                    const id = ++nextCall;
+                    const start = Date.now();
+                    pending.set(id, { ...call, start });
+                    const settle = error => {
+                        pending.delete(id);
+                        record('requests', { t: since(start), ...call, ms: Date.now() - start, error });
+                    };
+                    promise.then(() => settle(), error => settle(String(error?.message ?? error)));
+                };
+                const nativePromise = Capacitor.nativePromise;
+                Capacitor.nativePromise = function (plugin, method, options) {
+                    const promise = nativePromise.apply(this, arguments);
+                    if (plugin === 'CapacitorHttp' || plugin === 'PoToken') {
+                        let url;
+                        try { const parsed = new URL(options?.url); url = parsed.host + parsed.pathname.slice(0, 48); } catch {}
+                        track({ call: `${plugin}.${method}`, url }, promise);
+                    }
+                    return promise;
+                };
+                const fetch = window.fetch;
+                window.fetch = function (input) {
+                    const promise = fetch.apply(this, arguments);
+                    const url = typeof input === 'string' ? input : input?.url ?? '';
+                    const scheme = url.match(/\\/_opentubex_(sabr|media)\\//)?.[0];
+                    if (scheme) {
+                        track({ call: 'fetch', url: scheme }, promise.then(response => {
+                            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        }));
+                    }
+                    return promise;
+                };
+                window.iosPlaybackReport = limit => {
+                    const watches = [];
+                    const find = vnode => {
+                        if (!vnode) return;
+                        const component = vnode.component;
+                        if (component?.type?.name === 'Watch') {
+                            const watch = component.proxy;
+                            watches.push({ videoId: watch.videoId, shown: (watch.$el?.getBoundingClientRect?.().width ?? 0) > 0, isLoading: watch.isLoading, errorMessage: watch.errorMessage, activeFormat: watch.activeFormat, videoLoadGeneration: watch.videoLoadGeneration, sabrReloads: watch.sabrErrorRecoveryAttempts, sabrReloadsForVideo: watch.sabrErrorRecoveriesForCurrentVideo, fallbackTarget: watch.playbackEngineFallbackTarget, ytDlpStreamsPending: watch.ytDlpStreamsPending, legacyFormats: watch.legacyFormats?.length });
+                        }
+                        if (component?.subTree) find(component.subTree);
+                        if (Array.isArray(vnode.children)) vnode.children.forEach(find);
+                    };
+                    try { find(document.querySelector('#app').__vue_app__._container._vnode); } catch (error) { watches.push({ error: String(error) }); }
+                    return JSON.stringify({
+                        started: new Date(iosPlaybackTrace.start).toISOString(),
+                        now: since(Date.now()),
+                        // Set when YouTube reported a session pending attestation, among other reasons
+                        directPlayerFallback: sessionStorage.getItem('directPlayerFallback'),
+                        online: navigator.onLine,
+                        watches,
+                        events: iosPlaybackTrace.events.slice(-limit),
+                        requests: iosPlaybackTrace.requests.slice(-limit),
+                        pending: Array.from(pending.values(), ({ start, ...call }) => ({ ...call, t: since(start), ageMs: Date.now() - start }))
+                    });
+                };
+            }
+            true
+            """)
     }
 
     @nonobjc func waitForNative(timeout: TimeInterval = 60, state: (() async -> String)? = nil,
@@ -781,6 +892,7 @@ final class AppTests: XCTestCase {
 
     func testPlaybackTabTeardown() async throws {
         try await openApplication()
+        try await tracePlayback()
         _ = try await evaluate("window.iosLifecycleTabs = []; window.iosVisiblePlayer = () => document.querySelector('.tabContent[aria-hidden=false] video'); true")
         try await withLowPlaybackQuality {
             do {
@@ -816,6 +928,7 @@ final class AppTests: XCTestCase {
 
     func testSustainedPlayback() async throws {
         try await openApplication()
+        try await tracePlayback()
         try await withLowPlaybackQuality {
             try await closeEarlierPlayers()
             _ = try await webView.callPageScript("await testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0')")

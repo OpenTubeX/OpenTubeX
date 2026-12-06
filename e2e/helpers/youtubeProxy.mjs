@@ -48,9 +48,11 @@ function splitHostPort(value) {
  * @param {string} host
  * @param {number} port
  * @param {Buffer} head
+ * @param {() => void} [onEstablished]
  */
-function connectDirectly(socket, host, port, head) {
+function connectDirectly(socket, host, port, head, onEstablished) {
   const direct = connect(port, host, () => {
+    onEstablished?.()
     socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
     direct.write(head)
     pipeBothWays(socket, direct)
@@ -59,11 +61,25 @@ function connectDirectly(socket, host, port, head) {
 }
 
 /**
+ * How one tunnel went, for diagnosing slow or stalled playback through the proxy.
+ * @typedef {object} TunnelReport
+ * @property {string} at when the app asked for the tunnel, as an ISO timestamp
+ * @property {string} target host:port the app connected to
+ * @property {'direct' | 'proxy' | 'fallback'} route `fallback` when the proxy failed and the tunnel went directly
+ * @property {string} [reason] why the proxy was not used, or the proxy's answer when it was
+ * @property {number | null} connectMs until the tunnel was established, `null` when it never was
+ * @property {number} durationMs until the app's connection closed
+ * @property {number} sent bytes from the app
+ * @property {number} received bytes to the app
+ */
+
+/**
  * Starts the router on a free loopback port.
  * @param {string} upstream host:port
+ * @param {(report: TunnelReport) => void} [onTunnelClosed] gets each CONNECT tunnel once it closes
  * @returns {Promise<import('node:http').Server>}
  */
-export function startYoutubeProxyRouter(upstream) {
+export function startYoutubeProxyRouter(upstream, onTunnelClosed) {
   const upstreamProxy = splitHostPort(upstream)
 
   // Plain HTTP requests carry the absolute URL. YouTube serves none of its
@@ -83,9 +99,24 @@ export function startYoutubeProxyRouter(upstream) {
     socket.on('error', () => socket.destroy())
     const target = request.url ?? ''
     const { host, port } = splitHostPort(target)
+    const startedAt = Date.now()
+    /** @type {number | null} */
+    let establishedAt = null
+    const established = () => { establishedAt = Date.now() }
+    /** @type {Pick<TunnelReport, 'route' | 'reason'>} */
+    const route = { route: 'direct' }
+    socket.once('close', () => onTunnelClosed?.({
+      at: new Date(startedAt).toISOString(),
+      target,
+      ...route,
+      connectMs: establishedAt === null ? null : establishedAt - startedAt,
+      durationMs: Date.now() - startedAt,
+      sent: socket.bytesRead,
+      received: socket.bytesWritten
+    }))
 
     if (!isProxiedHost(host)) {
-      connectDirectly(socket, host, port, head)
+      connectDirectly(socket, host, port, head, established)
       return
     }
 
@@ -93,24 +124,28 @@ export function startYoutubeProxyRouter(upstream) {
     // When the proxy stops answering during a run, connect directly instead,
     // as long as nothing has been relayed yet.
     let settled = false
-    const fallBack = () => {
+    /** @param {string} reason */
+    const fallBack = (reason) => {
       if (settled) return
       settled = true
+      Object.assign(route, { route: 'fallback', reason })
       clearTimeout(deadline)
       tunnel.destroy()
-      connectDirectly(socket, host, port, head)
+      connectDirectly(socket, host, port, head, established)
     }
     const tunnel = connect(upstreamProxy.port, upstreamProxy.host, () => {
       tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
     })
-    const deadline = setTimeout(fallBack, 10_000)
-    tunnel.on('error', fallBack)
-    tunnel.on('close', fallBack)
+    const deadline = setTimeout(() => fallBack('the proxy did not answer within 10 s'), 10_000)
+    tunnel.on('error', error => fallBack(`the proxy connection failed: ${error.code ?? error.name}`))
+    tunnel.on('close', () => fallBack('the proxy closed the connection'))
     let response = Buffer.alloc(0)
     tunnel.on('data', function relayResponse(chunk) {
       response = Buffer.concat([response, chunk])
       if (!response.includes('\r\n\r\n')) return
       settled = true
+      established()
+      Object.assign(route, { route: 'proxy', reason: response.subarray(0, response.indexOf('\r\n')).toString('latin1') })
       tunnel.off('data', relayResponse)
       clearTimeout(deadline)
       socket.write(response)
