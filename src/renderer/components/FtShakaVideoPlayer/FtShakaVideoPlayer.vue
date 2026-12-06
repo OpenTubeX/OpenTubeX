@@ -9749,9 +9749,11 @@ const videoTimestampNotes = computed(() => {
 })
 
 function refreshTimestampNoteMarkers() {
-  // A marker with the keyboard focus gets it back once the markers are rebuilt
-  const focused = document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('timestampNoteMarker')
-    ? document.activeElement.dataset.noteId
+  // A marker of this player with the keyboard focus gets it back once the
+  // markers are rebuilt. Another player, such as the mini player, keeps its own.
+  const active = document.activeElement
+  const focused = active instanceof HTMLElement && active.classList.contains('timestampNoteMarker') && container.value?.contains(active)
+    ? active.dataset.noteId
     : null
   container.value?.querySelectorAll('.timestampNoteMarker').forEach(marker => marker.remove())
   addTimestampNoteMarkers()
