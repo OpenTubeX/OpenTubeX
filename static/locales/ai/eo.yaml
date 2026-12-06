@@ -3476,6 +3476,7 @@ Timestamp Notes:
   Note Saved: "Noto konservita"
   Show Notes: "Montri notojn"
   Save Failed: "Ne eblis konservi la notojn"
+  Note Deleted Elsewhere: 'Ne eblis konservi la noton, ĉar ĝi estis forigita aliloke'
   Deleted: "{count} noto forigita | {count} notoj forigitaj"
   Delete Confirmation: "Ĉu forigi {count} noton? | Ĉu forigi {count} notojn?"
   Copy as Markdown: "Kopii kiel Markdown"

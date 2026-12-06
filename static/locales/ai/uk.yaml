@@ -3533,6 +3533,7 @@ Timestamp Notes:
   Note Saved: 'Нотатку збережено'
   Show Notes: 'Показати нотатки'
   Save Failed: 'Не вдалося зберегти нотатки'
+  Note Deleted Elsewhere: 'Не вдалося зберегти нотатку, бо її видалено в іншому місці'
   Deleted: 'Видалено {count} нотатку | Видалено {count} нотатки | Видалено {count} нотаток'
   Delete Confirmation: 'Видалити {count} нотатку? | Видалити {count} нотатки? | Видалити {count} нотаток?'
   Copy as Markdown: 'Копіювати як Markdown'

@@ -3495,6 +3495,7 @@ Timestamp Notes:
   Note Saved: 'Đã lưu ghi chú'
   Show Notes: 'Hiện ghi chú'
   Save Failed: 'Không thể lưu ghi chú'
+  Note Deleted Elsewhere: 'Không thể lưu ghi chú vì ghi chú đã bị xóa ở nơi khác'
   Deleted: 'Đã xóa {count} ghi chú'
   Delete Confirmation: 'Xóa {count} ghi chú?'
   Copy as Markdown: 'Sao chép dạng Markdown'

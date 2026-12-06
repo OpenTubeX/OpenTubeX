@@ -3504,6 +3504,7 @@ Timestamp Notes:
   Note Saved: 'Catatan disimpan'
   Show Notes: 'Tampilkan catatan'
   Save Failed: 'Tidak dapat menyimpan catatan'
+  Note Deleted Elsewhere: 'Tidak dapat menyimpan catatan karena sudah dihapus di tempat lain'
   Deleted: '{count} catatan dihapus'
   Delete Confirmation: 'Hapus {count} catatan?'
   Copy as Markdown: 'Salin sebagai Markdown'

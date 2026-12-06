@@ -3540,6 +3540,7 @@ Timestamp Notes:
   Note Saved: "تم حفظ الملاحظة"
   Show Notes: "عرض الملاحظات"
   Save Failed: "تعذّر حفظ الملاحظات"
+  Note Deleted Elsewhere: 'تعذّر حفظ الملاحظة لأنها حُذفت في مكان آخر'
   Deleted: "تم حذف {count} ملاحظة | تم حذف {count} ملاحظة | تم حذف {count} ملاحظتين | تم حذف {count} ملاحظات | تم حذف {count} ملاحظة | تم حذف {count} ملاحظة"
   Delete Confirmation: "حذف {count} ملاحظة؟ | حذف {count} ملاحظة؟ | حذف {count} ملاحظتين؟ | حذف {count} ملاحظات؟ | حذف {count} ملاحظة؟ | حذف {count} ملاحظة؟"
   Copy as Markdown: "نسخ بتنسيق Markdown"

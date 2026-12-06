@@ -3575,6 +3575,7 @@ Timestamp Notes:
   Note Saved: "یادداشت ذخیره شد"
   Show Notes: "نمایش یادداشت‌ها"
   Save Failed: "ذخیرهٔ یادداشت‌ها ممکن نبود"
+  Note Deleted Elsewhere: 'یادداشت ذخیره نشد، چون در جای دیگری حذف شده است'
   Deleted: "{count} یادداشت حذف شد | {count} یادداشت حذف شد"
   Delete Confirmation: "{count} یادداشت حذف شود؟ | {count} یادداشت حذف شوند؟"
   Copy as Markdown: "کپی به‌صورت Markdown"

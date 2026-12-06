@@ -3516,6 +3516,7 @@ Timestamp Notes:
   Note Saved: "Cadwyd y nodyn"
   Show Notes: "Dangos nodiadau"
   Save Failed: "Methu cadw'r nodiadau"
+  Note Deleted Elsewhere: 'Methu cadw’r nodyn oherwydd iddo gael ei ddileu yn rhywle arall'
   Deleted: "Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn"
   Delete Confirmation: "Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn?"
   Copy as Markdown: "Copïo fel Markdown"

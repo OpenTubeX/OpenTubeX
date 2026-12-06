@@ -3934,6 +3934,7 @@ Timestamp Notes:
   Note Saved: '메모를 저장했습니다'
   Show Notes: '메모 표시'
   Save Failed: '메모를 저장할 수 없습니다'
+  Note Deleted Elsewhere: '다른 곳에서 삭제되어 메모를 저장할 수 없습니다'
   Deleted: '메모 {count}개를 삭제했습니다'
   Delete Confirmation: '메모 {count}개를 삭제할까요?'
   Copy as Markdown: 'Markdown으로 복사'

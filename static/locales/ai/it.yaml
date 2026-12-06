@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: 'Nota salvata'
   Show Notes: 'Mostra note'
   Save Failed: 'Impossibile salvare le note'
+  Note Deleted Elsewhere: 'Impossibile salvare la nota perché è stata eliminata altrove'
   Deleted: '{count} nota eliminata | {count} note eliminate | {count} note eliminate'
   Delete Confirmation: 'Eliminare {count} nota? | Eliminare {count} note? | Eliminare {count} note?'
   Copy as Markdown: 'Copia come Markdown'

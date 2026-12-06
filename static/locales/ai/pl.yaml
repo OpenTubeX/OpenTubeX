@@ -2746,6 +2746,7 @@ Timestamp Notes:
   Note Saved: 'Zapisano notatkę'
   Show Notes: 'Pokaż notatki'
   Save Failed: 'Nie udało się zapisać notatek'
+  Note Deleted Elsewhere: 'Nie można zapisać notatki, ponieważ została usunięta w innym miejscu'
   Deleted: 'Usunięto {count} notatkę | Usunięto {count} notatki | Usunięto {count} notatek'
   Delete Confirmation: 'Usunąć {count} notatkę? | Usunąć {count} notatki? | Usunąć {count} notatek?'
   Copy as Markdown: 'Kopiuj jako Markdown'

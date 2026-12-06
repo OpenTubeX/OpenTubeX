@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: '笔记已保存'
   Show Notes: '显示笔记'
   Save Failed: '无法保存笔记'
+  Note Deleted Elsewhere: '无法保存笔记，因为它已在别处被删除'
   Deleted: '已删除 {count} 条笔记'
   Delete Confirmation: '删除 {count} 条笔记？'
   Copy as Markdown: '复制为 Markdown'

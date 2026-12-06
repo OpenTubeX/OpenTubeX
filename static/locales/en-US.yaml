@@ -712,6 +712,7 @@ Timestamp Notes:
   Note Saved: Note saved
   Show Notes: Show notes
   Save Failed: Could not save the notes
+  Note Deleted Elsewhere: Could not save the note because it was deleted elsewhere
   Deleted: '{count} note deleted | {count} notes deleted'
   Delete Confirmation: 'Delete {count} note? | Delete {count} notes?'
   Copy as Markdown: Copy as Markdown

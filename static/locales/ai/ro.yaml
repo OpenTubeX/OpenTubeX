@@ -3535,6 +3535,7 @@ Timestamp Notes:
   Note Saved: 'Notă salvată'
   Show Notes: 'Afișează notele'
   Save Failed: 'Notele nu au putut fi salvate'
+  Note Deleted Elsewhere: 'Nota nu a putut fi salvată, deoarece a fost ștearsă în altă parte'
   Deleted: '{count} notă ștearsă | {count} note șterse | {count} de note șterse'
   Delete Confirmation: 'Ștergi {count} notă? | Ștergi {count} note? | Ștergi {count} de note?'
   Copy as Markdown: 'Copiază ca Markdown'

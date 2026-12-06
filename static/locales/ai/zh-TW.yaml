@@ -3480,6 +3480,7 @@ Timestamp Notes:
   Note Saved: '筆記已儲存'
   Show Notes: '顯示筆記'
   Save Failed: '無法儲存筆記'
+  Note Deleted Elsewhere: '無法儲存筆記，因為它已在其他地方被刪除'
   Deleted: '已刪除 {count} 則筆記'
   Delete Confirmation: '要刪除 {count} 則筆記嗎？'
   Copy as Markdown: '複製為 Markdown'

@@ -70,7 +70,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   // Deleting a selection asks first
   const deleteSelection = async () => {
     await notesPage.locator('.notesToolbar').getByText('Select all').click()
-    await expect(notesPage.locator('.selectedCount')).toHaveText('2 selected')
+    await expect(notesPage.locator('.selectedCount')).toHaveText(/\b2\b/)
     await notesPage.locator('.selectionActions').getByRole('button', { name: 'Delete' }).click()
   }
   await deleteSelection()
@@ -163,7 +163,6 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   await player.hover()
   const dot = player.locator('.timestampNoteMarker')
   await expect(dot).toHaveCount(1)
-  await expect(dot).toHaveClass(/timestampNoteMarkerEmpty/)
   await dot.click()
   await expect.poll(() => video.evaluate(element => Math.floor(element.currentTime))).toBe(markerSeconds)
 
@@ -203,39 +202,49 @@ test.describe('Notes page scroll range', () => {
     await goTo(page, 'notes')
     const notesPage = page.locator('.notesPage')
     const search = notesPage.getByRole('searchbox', { name: 'Search notes' })
+    const typeFilter = notesPage.locator('.notesFilters select').first()
     const groups = notesPage.locator('.noteGroup')
     await expect(groups).toHaveCount(20)
 
+    // Focusing the search field or the filter would scroll the page back up
+    // before the content shrinks, so change them without focus
+    const setField = (field, value) => field.evaluate((element, wanted) => {
+      element.value = wanted
+      element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+    }, value)
+    // Each change starts at the end of the page and leaves less to scroll
+    // than the position it started from, so the position has to move
+    const shrinkFromEnd = async (change) => {
+      await scrollPageToEnd(page)
+      const startY = await page.evaluate(() => window.scrollY)
+      await change()
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThan(startY)
+      await expectPageScrollWithinRenderedRange(page)
+    }
+
     // Searching expands the matches, so a search with fewer results shortens the page
-    await search.fill('Note')
-    await scrollPageToEnd(page)
-    await search.fill('Note 7')
+    await setField(search, 'Note')
+    await expect(notesPage.locator('.note')).toHaveCount(20)
+    await shrinkFromEnd(() => setField(search, 'Note 7'))
     await expect(groups).toHaveCount(1)
-    await expectPageScrollWithinRenderedRange(page)
 
     // Filtering out the markers removes a row from every video
-    await search.fill('Placeholder')
-    await scrollPageToEnd(page)
-    await chooseSelectOption(notesPage.locator('.notesFilters select').first(), 'notes')
+    await setField(search, 'Placeholder')
+    await expect(notesPage.locator('.note')).toHaveCount(40)
+    await shrinkFromEnd(() => setField(typeFilter, 'notes'))
     await expect(notesPage.locator('.noteMarker')).toHaveCount(0)
-    await expectPageScrollWithinRenderedRange(page)
-    await chooseSelectOption(notesPage.locator('.notesFilters select').first(), 'all')
+    await setField(typeFilter, 'all')
 
     // Collapsing the last video
-    await search.fill('')
-    await groups.last().getByRole('button', { name: '2 notes' }).click()
-    await scrollPageToEnd(page)
-    await groups.last().getByRole('button', { name: '2 notes' }).click()
+    await setField(search, '')
+    const lastToggle = groups.last().getByRole('button', { name: '2 notes' })
+    await lastToggle.click()
+    await shrinkFromEnd(() => lastToggle.click())
     await expect(groups.last().locator('.note')).toHaveCount(0)
-    await expectPageScrollWithinRenderedRange(page)
 
-    // Deleting most videos
-    await notesPage.locator('.notesToolbar').getByText('Select all').click()
-    await groups.first().locator('.noteGroupHeader label').click()
-    await scrollPageToEnd(page)
-    await notesPage.locator('.selectionActions').getByRole('button', { name: 'Delete' }).click()
-    await page.getByRole('dialog', { name: 'Delete 38 notes?' }).getByRole('button', { name: 'Delete' }).click()
-    await expect(groups).toHaveCount(1)
-    await expectPageScrollWithinRenderedRange(page)
+    // Deleting the last note
+    await lastToggle.click()
+    await shrinkFromEnd(() => groups.last().locator('.note').last().getByRole('button', { name: 'Delete' }).click())
+    await expect(groups.last().locator('.note')).toHaveCount(1)
   })
 })

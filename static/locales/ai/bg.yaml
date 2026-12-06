@@ -3500,6 +3500,7 @@ Timestamp Notes:
   Note Saved: "Бележката е запазена"
   Show Notes: "Показване на бележките"
   Save Failed: "Бележките не можаха да бъдат запазени"
+  Note Deleted Elsewhere: 'Бележката не може да бъде запазена, защото е изтрита другаде'
   Deleted: "{count} бележка е изтрита | {count} бележки са изтрити"
   Delete Confirmation: "Изтриване на {count} бележка? | Изтриване на {count} бележки?"
   Copy as Markdown: "Копиране като Markdown"

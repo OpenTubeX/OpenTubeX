@@ -4124,6 +4124,7 @@ Timestamp Notes:
   Note Saved: "Nota desada"
   Show Notes: "Mostra les notes"
   Save Failed: "No s'han pogut desar les notes"
+  Note Deleted Elsewhere: 'No s’ha pogut desar la nota perquè s’ha suprimit en un altre lloc'
   Deleted: "{count} nota suprimida | {count} notes suprimides | {count} notes suprimides"
   Delete Confirmation: "Voleu suprimir {count} nota? | Voleu suprimir {count} notes? | Voleu suprimir {count} notes?"
   Copy as Markdown: "Copia com a Markdown"

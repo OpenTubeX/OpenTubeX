@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: "Poznámka uložena"
   Show Notes: "Zobrazit poznámky"
   Save Failed: "Poznámky se nepodařilo uložit"
+  Note Deleted Elsewhere: 'Poznámku nelze uložit, protože byla smazána jinde'
   Deleted: "{count} poznámka smazána | {count} poznámky smazány | {count} poznámek smazáno"
   Delete Confirmation: "Smazat {count} poznámku? | Smazat {count} poznámky? | Smazat {count} poznámek?"
   Copy as Markdown: "Kopírovat jako Markdown"

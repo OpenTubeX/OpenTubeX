@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: 'Anteckningen sparades'
   Show Notes: 'Visa anteckningar'
   Save Failed: 'Det gick inte att spara anteckningarna'
+  Note Deleted Elsewhere: 'Det gick inte att spara anteckningen eftersom den har tagits bort någon annanstans'
   Deleted: '{count} anteckning borttagen | {count} anteckningar borttagna'
   Delete Confirmation: 'Ta bort {count} anteckning? | Ta bort {count} anteckningar?'
   Copy as Markdown: 'Kopiera som Markdown'

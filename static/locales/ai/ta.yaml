@@ -3542,6 +3542,7 @@ Timestamp Notes:
   Note Saved: 'குறிப்பு சேமிக்கப்பட்டது'
   Show Notes: 'குறிப்புகளைக் காட்டு'
   Save Failed: 'குறிப்புகளைச் சேமிக்க முடியவில்லை'
+  Note Deleted Elsewhere: 'குறிப்பு வேறொரு இடத்தில் நீக்கப்பட்டதால் அதைச் சேமிக்க முடியவில்லை'
   Deleted: '{count} குறிப்பு நீக்கப்பட்டது | {count} குறிப்புகள் நீக்கப்பட்டன'
   Delete Confirmation: '{count} குறிப்பை நீக்கவா? | {count} குறிப்புகளை நீக்கவா?'
   Copy as Markdown: 'Markdown ஆக நகலெடு'

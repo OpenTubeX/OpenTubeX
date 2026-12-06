@@ -3574,6 +3574,7 @@ Timestamp Notes:
   Note Saved: "Noten er gemt"
   Show Notes: "Vis noter"
   Save Failed: "Noterne kunne ikke gemmes"
+  Note Deleted Elsewhere: 'Noten kunne ikke gemmes, fordi den er slettet et andet sted'
   Deleted: "{count} note slettet | {count} noter slettet"
   Delete Confirmation: "Slet {count} note? | Slet {count} noter?"
   Copy as Markdown: "Kopiér som Markdown"

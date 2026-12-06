@@ -9641,7 +9641,7 @@ function takeTimestampNote() {
   // Until a source has loaded, such as during a format switch, the time is not the viewer's position
   if (!video_ || !hasLoaded.value || pendingFormatSwitchState !== null || timestampNote.value !== null || isLive.value) return
 
-  const seconds = Number.isFinite(video_.currentTime) ? Math.max(0, Math.floor(video_.currentTime)) : 0
+  const seconds = timestampNoteSeconds()
   resumeAfterTimestampNote = !video_.paused
   if (resumeAfterTimestampNote) {
     actionPausePending = true
@@ -9676,6 +9676,12 @@ async function saveTimestampNote(text) {
   if (timestampNote.value === pending) closeTimestampNote()
 }
 
+/** The viewer's position, also while recovering media holds the element at 0 */
+function timestampNoteSeconds() {
+  const position = getCurrentTime()
+  return Number.isFinite(position) ? Math.max(0, Math.floor(position)) : 0
+}
+
 /** The video of this player, as its notes and markers name it */
 function timestampNoteVideo() {
   return {
@@ -9692,7 +9698,7 @@ async function addTimestampMarker() {
   const video_ = video.value
   if (!video_ || !hasLoaded.value || pendingFormatSwitchState !== null || isLive.value) return
 
-  const seconds = Number.isFinite(video_.currentTime) ? Math.max(0, Math.floor(video_.currentTime)) : 0
+  const seconds = timestampNoteSeconds()
   const marker = createTimestampNote(timestampNoteVideo(), seconds, '')
   /** @type {import('../../helpers/timestampNotes').TimestampNote | null} */
   let nearby = null
@@ -9716,8 +9722,10 @@ async function addTimestampMarker() {
       label: t('Undo'),
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
+      // A note added to the marker meanwhile, such as in another window, stays
       action: async () => {
-        if (!await store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes).filter(note => note.id !== marker.id))) {
+        if (!await store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes)
+          .filter(note => note.id !== marker.id || note.updatedAt !== marker.updatedAt))) {
           showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
         }
       },
@@ -9757,12 +9765,28 @@ function refreshTimestampNoteMarkers() {
     marker.ariaLabel = t('Timestamp Notes.Play From', { time })
     // The seek bar below would otherwise start a seek to where the pointer is
     marker.addEventListener('pointerdown', event => event.stopPropagation())
+    marker.dataset.seconds = String(note.seconds)
     marker.addEventListener('click', (event) => {
       event.stopPropagation()
-      setCurrentTime(note.seconds, true)
+      setCurrentTime(event.detail === 0 ? note.seconds : nearestTimestampNoteSeconds(event.clientX), true)
     })
     return marker
   }))
+}
+
+/**
+ * Close markers overlap, and the one on top would take clicks meant for the
+ * others, so a click goes to the marker whose center is nearest.
+ * @param {number} clientX
+ */
+function nearestTimestampNoteSeconds(clientX) {
+  let nearest = null
+  for (const marker of container.value.querySelectorAll('.timestampNoteMarker')) {
+    const box = marker.getBoundingClientRect()
+    const distance = Math.abs(box.left + box.width / 2 - clientX)
+    if (nearest === null || distance < nearest.distance) nearest = { distance, seconds: Number(marker.dataset.seconds) }
+  }
+  return nearest.seconds
 }
 
 watch(videoTimestampNotes, refreshTimestampNoteMarkers)

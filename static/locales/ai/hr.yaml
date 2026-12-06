@@ -3518,6 +3518,7 @@ Timestamp Notes:
   Note Saved: 'Bilješka je spremljena'
   Show Notes: 'Prikaži bilješke'
   Save Failed: 'Bilješke nije moguće spremiti'
+  Note Deleted Elsewhere: 'Bilješka nije spremljena jer je izbrisana negdje drugdje'
   Deleted: 'Izbrisana je {count} bilješka | Izbrisane su {count} bilješke | Izbrisano je {count} bilješki'
   Delete Confirmation: 'Izbrisati {count} bilješku? | Izbrisati {count} bilješke? | Izbrisati {count} bilješki?'
   Copy as Markdown: 'Kopiraj kao Markdown'

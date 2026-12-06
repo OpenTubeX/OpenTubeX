@@ -3486,6 +3486,7 @@ Timestamp Notes:
   Note Saved: "Qeyd saxlanıldı"
   Show Notes: "Qeydləri göstər"
   Save Failed: "Qeydlər saxlanıla bilmədi"
+  Note Deleted Elsewhere: 'Qeyd başqa yerdə silindiyi üçün saxlanıla bilmədi'
   Deleted: "{count} qeyd silindi | {count} qeyd silindi"
   Delete Confirmation: "{count} qeyd silinsin? | {count} qeyd silinsin?"
   Copy as Markdown: "Markdown kimi kopyala"

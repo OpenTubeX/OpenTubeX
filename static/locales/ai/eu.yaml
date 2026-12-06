@@ -3487,6 +3487,7 @@ Timestamp Notes:
   Note Saved: "Oharra gorde da"
   Show Notes: "Erakutsi oharrak"
   Save Failed: "Ezin izan dira oharrak gorde"
+  Note Deleted Elsewhere: 'Ezin izan da oharra gorde, beste nonbait ezabatu delako'
   Deleted: "{count} ohar ezabatu da | {count} ohar ezabatu dira"
   Delete Confirmation: "{count} ohar ezabatu? | {count} ohar ezabatu?"
   Copy as Markdown: "Kopiatu Markdown gisa"

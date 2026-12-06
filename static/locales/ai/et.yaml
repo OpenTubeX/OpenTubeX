@@ -3401,6 +3401,7 @@ Timestamp Notes:
   Note Saved: "Märge salvestatud"
   Show Notes: "Näita märkmeid"
   Save Failed: "Märkmeid ei saanud salvestada"
+  Note Deleted Elsewhere: 'Märget ei saanud salvestada, sest see kustutati mujal'
   Deleted: "{count} märge kustutatud | {count} märget kustutatud"
   Delete Confirmation: "Kas kustutada {count} märge? | Kas kustutada {count} märget?"
   Copy as Markdown: "Kopeeri Markdownina"

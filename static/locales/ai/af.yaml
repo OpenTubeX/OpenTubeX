@@ -3688,6 +3688,7 @@ Timestamp Notes:
   Note Saved: "Nota gestoor"
   Show Notes: "Wys notas"
   Save Failed: "Kon nie die notas stoor nie"
+  Note Deleted Elsewhere: 'Kon nie die nota stoor nie, want dit is elders uitgevee'
   Deleted: "{count} nota uitgevee | {count} notas uitgevee"
   Delete Confirmation: "Vee {count} nota uit? | Vee {count} notas uit?"
   Copy as Markdown: "Kopieer as Markdown"

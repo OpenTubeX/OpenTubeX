@@ -489,8 +489,21 @@ async function updateNotes(update) {
 async function saveEditedNote(text) {
   const { id } = editedNote.value
   const updatedAt = Date.now()
-  const saved = await updateNotes(saved => saved.map(note => note.id === id ? { ...note, text, updatedAt } : note))
-  if (saved) editedNote.value = null
+  let found = false
+  const saved = await updateNotes(saved => saved.map((note) => {
+    if (note.id !== id) return note
+    found = true
+    return { ...note, text, updatedAt }
+  }))
+  if (!saved) return
+  // Another window or device deleted it meanwhile. The editor keeps the text,
+  // which can still be copied.
+  if (!found) {
+    showToast({ message: t('Timestamp Notes.Note Deleted Elsewhere'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  // Cancel stays available while saving, so another note may be open by now
+  if (editedNote.value?.id === id) editedNote.value = null
 }
 
 /** @param {import('../../helpers/timestampNotes').TimestampNote[]} deleted */
@@ -543,13 +556,14 @@ async function deleteNotes(deleted) {
 async function copySelected() {
   await copyToClipboard(formatTimestampNoteGroups(selectedGroups(), formatDurationAsTimestamp), {
     messageOnSuccess: t('Timestamp Notes.Copied'),
+    sensitive: true,
   })
 }
 
 async function saveSelected() {
   const exported = selectedGroups()
   const fileName = exported.length === 1
-    ? `${getObsidianNoteName(exported[0].title, exported[0].videoId)}.md`
+    ? `${getObsidianNoteName(exported[0])}.md`
     : `opentubex-notes-${new Date().toISOString().slice(0, 10)}.md`
   try {
     const saved = await writeFileWithPicker(
@@ -598,7 +612,7 @@ async function addToObsidian() {
     for (const group of exported) {
       opened = await window.ftElectron.openObsidianNote({
         vault: vaultName,
-        name: getObsidianNoteName(group.title, group.videoId),
+        name: getObsidianNoteName(group),
         content: formatTimestampNoteList(group.notes, formatDurationAsTimestamp),
       })
       if (!opened) break

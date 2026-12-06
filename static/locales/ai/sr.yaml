@@ -3566,6 +3566,7 @@ Timestamp Notes:
   Note Saved: 'Белешка је сачувана'
   Show Notes: 'Прикажи белешке'
   Save Failed: 'Није могуће сачувати белешке'
+  Note Deleted Elsewhere: 'Белешка није сачувана јер је обрисана на другом месту'
   Deleted: 'Обрисана је {count} белешка | Обрисане су {count} белешке | Обрисано је {count} белешки'
   Delete Confirmation: 'Обрисати {count} белешку? | Обрисати {count} белешке? | Обрисати {count} белешки?'
   Copy as Markdown: 'Копирај као Markdown'

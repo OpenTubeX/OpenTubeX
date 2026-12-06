@@ -479,6 +479,7 @@ Timestamp Notes:
   Note Saved: Notiz gespeichert
   Show Notes: Notizen anzeigen
   Save Failed: Die Notizen konnten nicht gespeichert werden
+  Note Deleted Elsewhere: Die Notiz konnte nicht gespeichert werden, weil sie anderswo gelöscht wurde
   Deleted: '{count} Notiz gelöscht | {count} Notizen gelöscht'
   Delete Confirmation: '{count} Notiz löschen? | {count} Notizen löschen?'
   Copy as Markdown: Als Markdown kopieren

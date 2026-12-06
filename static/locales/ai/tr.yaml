@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: 'Not kaydedildi'
   Show Notes: 'Notları göster'
   Save Failed: 'Notlar kaydedilemedi'
+  Note Deleted Elsewhere: 'Not başka bir yerde silindiği için kaydedilemedi'
   Deleted: '{count} not silindi | {count} not silindi'
   Delete Confirmation: '{count} not silinsin mi? | {count} not silinsin mi?'
   Copy as Markdown: 'Markdown olarak kopyala'

@@ -3873,6 +3873,7 @@ Timestamp Notes:
   Note Saved: 'Notatet er lagra'
   Show Notes: 'Vis notat'
   Save Failed: 'Klarte ikkje å lagre notata'
+  Note Deleted Elsewhere: 'Kunne ikkje lagre notatet fordi det er sletta ein annan stad'
   Deleted: '{count} notat sletta | {count} notat sletta'
   Delete Confirmation: 'Slette {count} notat? | Slette {count} notat?'
   Copy as Markdown: 'Kopier som Markdown'

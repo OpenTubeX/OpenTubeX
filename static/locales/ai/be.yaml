@@ -3579,6 +3579,7 @@ Timestamp Notes:
   Note Saved: "Нататку захавана"
   Show Notes: "Паказаць нататкі"
   Save Failed: "Не ўдалося захаваць нататкі"
+  Note Deleted Elsewhere: 'Не ўдалося захаваць нататку, бо яе выдалілі ў іншым месцы'
   Deleted: "Выдалена {count} нататка | Выдалена {count} нататкі | Выдалена {count} нататак"
   Delete Confirmation: "Выдаліць {count} нататку? | Выдаліць {count} нататкі? | Выдаліць {count} нататак?"
   Copy as Markdown: "Скапіраваць як Markdown"

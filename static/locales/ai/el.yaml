@@ -3492,6 +3492,7 @@ Timestamp Notes:
   Note Saved: "Η σημείωση αποθηκεύτηκε"
   Show Notes: "Εμφάνιση σημειώσεων"
   Save Failed: "Δεν ήταν δυνατή η αποθήκευση των σημειώσεων"
+  Note Deleted Elsewhere: 'Δεν ήταν δυνατή η αποθήκευση της σημείωσης, επειδή διαγράφηκε αλλού'
   Deleted: "{count} σημείωση διαγράφηκε | {count} σημειώσεις διαγράφηκαν"
   Delete Confirmation: "Διαγραφή {count} σημείωσης; | Διαγραφή {count} σημειώσεων;"
   Copy as Markdown: "Αντιγραφή ως Markdown"

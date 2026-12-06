@@ -3486,6 +3486,7 @@ Timestamp Notes:
   Note Saved: "Muistiinpano tallennettu"
   Show Notes: "Näytä muistiinpanot"
   Save Failed: "Muistiinpanoja ei voitu tallentaa"
+  Note Deleted Elsewhere: 'Muistiinpanoa ei voitu tallentaa, koska se poistettiin muualla'
   Deleted: "{count} muistiinpano poistettu | {count} muistiinpanoa poistettu"
   Delete Confirmation: "Poistetaanko {count} muistiinpano? | Poistetaanko {count} muistiinpanoa?"
   Copy as Markdown: "Kopioi Markdownina"

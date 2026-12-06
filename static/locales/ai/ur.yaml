@@ -3548,6 +3548,7 @@ Timestamp Notes:
   Note Saved: 'نوٹ محفوظ ہو گیا'
   Show Notes: 'نوٹس دکھائیں'
   Save Failed: 'نوٹس محفوظ نہیں ہو سکے'
+  Note Deleted Elsewhere: 'نوٹ محفوظ نہیں ہو سکا کیونکہ اسے کہیں اور حذف کر دیا گیا'
   Deleted: '{count} نوٹ حذف ہو گیا | {count} نوٹس حذف ہو گئے'
   Delete Confirmation: '{count} نوٹ حذف کریں؟ | {count} نوٹس حذف کریں؟'
   Copy as Markdown: 'Markdown کے طور پر کاپی کریں'

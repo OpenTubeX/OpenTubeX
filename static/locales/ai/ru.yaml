@@ -3461,6 +3461,7 @@ Timestamp Notes:
   Note Saved: 'Заметка сохранена'
   Show Notes: 'Показать заметки'
   Save Failed: 'Не удалось сохранить заметки'
+  Note Deleted Elsewhere: 'Не удалось сохранить заметку, так как она удалена в другом месте'
   Deleted: 'Удалена {count} заметка | Удалены {count} заметки | Удалено {count} заметок'
   Delete Confirmation: 'Удалить {count} заметку? | Удалить {count} заметки? | Удалить {count} заметок?'
   Copy as Markdown: 'Копировать как Markdown'

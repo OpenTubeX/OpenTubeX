@@ -4057,6 +4057,7 @@ Timestamp Notes:
   Note Saved: 'Opomba shranjena'
   Show Notes: 'Pokaži opombe'
   Save Failed: 'Opomb ni bilo mogoče shraniti'
+  Note Deleted Elsewhere: 'Opombe ni bilo mogoče shraniti, ker je bila izbrisana drugje'
   Deleted: 'Izbrisana {count} opomba | Izbrisani {count} opombi | Izbrisane {count} opombe | Izbrisanih {count} opomb'
   Delete Confirmation: 'Izbrišem {count} opombo? | Izbrišem {count} opombi? | Izbrišem {count} opombe? | Izbrišem {count} opomb?'
   Copy as Markdown: 'Kopiraj kot Markdown'

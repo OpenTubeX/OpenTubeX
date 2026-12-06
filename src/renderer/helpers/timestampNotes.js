@@ -145,6 +145,8 @@ export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'n
   const needle = query.trim().toLocaleLowerCase()
   /** @type {Map<string, TimestampNoteGroup>} */
   const groups = new Map()
+  /** When the notes that gave a group its title, channel and thumbnail were taken */
+  const metadataTakenAt = new Map()
   for (const note of notes) {
     if ((type === 'notes' && note.text === '') || (type === 'markers' && note.text !== '')) continue
     const key = getTimestampNoteGroupKey(note)
@@ -164,12 +166,18 @@ export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'n
       }
       groups.set(key, group)
     }
-    // The note taken last has the video's current title. Editing a note
-    // keeps the title it was taken with.
-    if (note.createdAt >= group.lastCreatedAt) {
-      group.title = note.title || group.title
-      group.channelName = note.channelName || group.channelName
-      group.thumbnail = note.thumbnail || group.thumbnail
+    // The note taken last with a title has the video's current one, also when
+    // a newer marker lacks it. Editing a note keeps the title it was taken with.
+    let takenAt = metadataTakenAt.get(key)
+    if (!takenAt) {
+      takenAt = { title: -1, channelName: -1, thumbnail: -1 }
+      metadataTakenAt.set(key, takenAt)
+    }
+    for (const field of /** @type {const} */ (['title', 'channelName', 'thumbnail'])) {
+      if (note[field] !== '' && note.createdAt >= takenAt[field]) {
+        group[field] = note[field]
+        takenAt[field] = note.createdAt
+      }
     }
     group.updatedAt = Math.max(group.updatedAt, note.updatedAt)
     group.firstCreatedAt = Math.min(group.firstCreatedAt, note.createdAt)
@@ -250,13 +258,13 @@ export function formatTimestampNoteGroups(groups, formatTime) {
 }
 
 /**
- * The name of the Obsidian note collecting the notes of a video. Obsidian
- * rejects some characters in note names, and names starting with a dot are
- * hidden.
- * @param {string} title
- * @param {string} fallback used when nothing of the title remains, such as the video ID
+ * The name of the Obsidian note collecting the notes of a video, which the
+ * video's ID keeps apart from videos with the same title. Obsidian rejects
+ * some characters in note names, and names starting with a dot are hidden.
+ * @param {Pick<TimestampNoteGroup, 'title' | 'videoId' | 'externalUrl'>} video
  */
-export function getObsidianNoteName(title, fallback) {
+export function getObsidianNoteName({ title, videoId, externalUrl }) {
+  const id = externalUrl === '' ? videoId : hashText(externalUrl)
   const name = title
     .replaceAll(/[\\/:*?"<>|#^[\]]/g, ' ')
     .replaceAll(/\s+/g, ' ')
@@ -264,5 +272,18 @@ export function getObsidianNoteName(title, fallback) {
     .replace(/^\.+/, '')
     .slice(0, 200)
     .trim()
-  return name !== '' ? name : fallback !== '' ? fallback : 'OpenTubeX notes'
+  return name === '' ? id : `${name} (${id})`
+}
+
+/**
+ * A short stable ID for a text, such as a URL that is too long for a name
+ * (32-bit FNV-1a).
+ * @param {string} text
+ */
+function hashText(text) {
+  let hash = 0x811C9DC5
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0')
 }

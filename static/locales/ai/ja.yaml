@@ -3477,6 +3477,7 @@ Timestamp Notes:
   Note Saved: 'メモを保存しました'
   Show Notes: 'メモを表示'
   Save Failed: 'メモを保存できませんでした'
+  Note Deleted Elsewhere: 'このメモは別の場所で削除されたため、保存できませんでした'
   Deleted: '{count} 件のメモを削除しました'
   Delete Confirmation: '{count} 件のメモを削除しますか？'
   Copy as Markdown: 'Markdown としてコピー'

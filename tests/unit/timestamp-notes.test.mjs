@@ -48,6 +48,13 @@ test('groups notes by video, ordered by time, and searches titles, channels and 
   assert.deepEqual(groupTimestampNotes(notes, { sort: 'newest' }).map(group => group.title), ['Cooking', 'Hiking'])
   assert.deepEqual(groupTimestampNotes([notes[0], notes[1]], { sort: 'newest' }).map(group => group.title), ['Hiking', 'Cooking'])
   assert.deepEqual(groupTimestampNotes(notes, { sort: 'title', locale: 'en' }).map(group => group.title), ['Cooking', 'Hiking'])
+
+  // The newest note with a title names the video, whatever the order
+  const renamed = createTimestampNote({ ...youtube, title: 'Baking' }, 20, '', 4)
+  const untitled = createTimestampNote({ videoId: 'abc' }, 30, '', 5)
+  for (const order of [[notes[0], renamed, untitled], [untitled, renamed, notes[0]]]) {
+    assert.deepEqual(groupTimestampNotes(order).map(group => [group.title, group.channelName]), [['Baking', 'Chef']])
+  }
 })
 
 test('tells markers apart from notes and keeps repeated markers out', () => {
@@ -74,6 +81,9 @@ test('links notes to their moment in the app and in Markdown', () => {
     '## [A \\[b\\] (c)](https://youtu.be/abc)\n\n- [1:15](https://youtu.be/abc?t=75) first\n  second\n\n' +
     '## [x](https://example.com/v?id=1)\n\n- [0:03](https://example.com/v?id=1&t=3)\n'
   )
+  // The link names only the note's moment
+  const timed = createTimestampNote({ videoId: 'z', externalUrl: 'https://example.com/v?t=15&id=2#x' }, 42, '', 1)
+  assert.match(formatTimestampNoteGroups(groupTimestampNotes([timed]), formatTime), /\(https:\/\/example\.com\/v\?id=2&t=42#x\)/)
 
   // Nothing in a title or URL can end its link early
   const crafted = createTimestampNote({ videoId: 'y', externalUrl: 'https://example.com/a\\b)\n# c', title: 'end\\' }, 1, '', 1)
@@ -83,8 +93,10 @@ test('links notes to their moment in the app and in Markdown', () => {
   )
 })
 
-test('names exported notes even when nothing of the title or video ID remains', () => {
-  assert.equal(getObsidianNoteName('A: b/c', 'id'), 'A b c')
-  assert.equal(getObsidianNoteName('###', 'id'), 'id')
-  assert.equal(getObsidianNoteName('...', ''), 'OpenTubeX notes', 'A name starting with a dot would hide the file')
+test('names exported notes after the video, apart from other videos with the same title', () => {
+  assert.equal(getObsidianNoteName({ title: 'A: b/c', videoId: 'abc', externalUrl: '' }), 'A b c (abc)')
+  assert.equal(getObsidianNoteName({ title: '...', videoId: 'abc', externalUrl: '' }), 'abc', 'A name starting with a dot would hide the file')
+  const external = { title: 'A', videoId: 'https://example.com/1', externalUrl: 'https://example.com/1' }
+  assert.match(getObsidianNoteName(external), /^A \([0-9a-f]{8}\)$/)
+  assert.notEqual(getObsidianNoteName(external), getObsidianNoteName({ ...external, externalUrl: 'https://example.com/2' }))
 })

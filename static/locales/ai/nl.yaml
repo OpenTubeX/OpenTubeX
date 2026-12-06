@@ -3550,6 +3550,7 @@ Timestamp Notes:
   Note Saved: 'Notitie opgeslagen'
   Show Notes: 'Notities tonen'
   Save Failed: 'Kan de notities niet opslaan'
+  Note Deleted Elsewhere: 'Kan de notitie niet opslaan, omdat deze elders is verwijderd'
   Deleted: '{count} notitie verwijderd | {count} notities verwijderd'
   Delete Confirmation: '{count} notitie verwijderen? | {count} notities verwijderen?'
   Copy as Markdown: 'Kopiëren als Markdown'

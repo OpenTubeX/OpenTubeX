@@ -3980,6 +3980,7 @@ Timestamp Notes:
   Note Saved: 'Pastaba įrašyta'
   Show Notes: 'Rodyti pastabas'
   Save Failed: 'Nepavyko įrašyti pastabų'
+  Note Deleted Elsewhere: 'Nepavyko išsaugoti pastabos, nes ji ištrinta kitur'
   Deleted: 'Ištrinta {count} pastaba | Ištrintos {count} pastabos | Ištrinta {count} pastabų'
   Delete Confirmation: 'Ištrinti {count} pastabą? | Ištrinti {count} pastabas? | Ištrinti {count} pastabų?'
   Copy as Markdown: 'Kopijuoti kaip Markdown'

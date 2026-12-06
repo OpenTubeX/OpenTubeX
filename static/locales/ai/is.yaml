@@ -3493,6 +3493,7 @@ Timestamp Notes:
   Note Saved: 'Glósa vistuð'
   Show Notes: 'Sýna glósur'
   Save Failed: 'Ekki tókst að vista glósurnar'
+  Note Deleted Elsewhere: 'Ekki tókst að vista glósuna því henni var eytt annars staðar'
   Deleted: '{count} glósu eytt | {count} glósum eytt'
   Delete Confirmation: 'Eyða {count} glósu? | Eyða {count} glósum?'
   Copy as Markdown: 'Afrita sem Markdown'

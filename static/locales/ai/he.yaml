@@ -3541,6 +3541,7 @@ Timestamp Notes:
   Note Saved: 'ההערה נשמרה'
   Show Notes: 'הצגת הערות'
   Save Failed: 'לא ניתן לשמור את ההערות'
+  Note Deleted Elsewhere: 'לא ניתן לשמור את ההערה כי היא נמחקה במקום אחר'
   Deleted: '{count} הערה נמחקה | {count} הערות נמחקו | {count} הערות נמחקו'
   Delete Confirmation: 'למחוק {count} הערה? | למחוק {count} הערות? | למחוק {count} הערות?'
   Copy as Markdown: 'העתקה כ־Markdown'

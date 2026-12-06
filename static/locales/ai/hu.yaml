@@ -3478,6 +3478,7 @@ Timestamp Notes:
   Note Saved: 'Jegyzet mentve'
   Show Notes: 'Jegyzetek megjelenítése'
   Save Failed: 'Nem sikerült menteni a jegyzeteket'
+  Note Deleted Elsewhere: 'A jegyzet nem menthető, mert máshol törölték'
   Deleted: '{count} jegyzet törölve | {count} jegyzet törölve'
   Delete Confirmation: '{count} jegyzet törlése? | {count} jegyzet törlése?'
   Copy as Markdown: 'Másolás Markdownként'
