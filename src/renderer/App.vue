@@ -5025,6 +5025,10 @@ const MOUSE_NAVIGATION_LAYER_SELECTOR = [
   '.tabOrganizerBackdrop',
   '.tutorialOverlay',
   '.mobileLinkActionsBackdrop',
+  // Popups that open outside the window they belong to, such as Settings
+  '.selectDropdownPanel',
+  '.colorPickerPopover',
+  '.contextMenu',
 ].join(',')
 
 /**
@@ -5056,8 +5060,8 @@ function handleAuxClick(event) {
   if (process.env.IS_ELECTRON && (event.button === 3 || event.button === 4)) {
     event.preventDefault()
 
-    // Modal layers cover the page, so moving its tab would go unseen. Back
-    // closes the layer under the pointer as Escape does instead.
+    // Modal layers and popups cover the page, so moving its tab would go
+    // unseen. Back closes the layer under the pointer as Escape does instead.
     if (event.target instanceof Element && event.target.closest(MOUSE_NAVIGATION_LAYER_SELECTOR)) {
       if (event.button === 3) {
         event.target.dispatchEvent(new KeyboardEvent('keydown', {

@@ -908,8 +908,18 @@ test.describe('settings', () => {
     await pressMouseSideButton(page, commandPalette, 'back')
     await expect(commandPalette).toBeHidden()
 
-    await goTo(page, 'settings')
+    await goToSettingsSection(page, 'theme')
     const settingsWindow = page.locator('.settingsWindow')
+    // Dropdowns open outside the window, above it.
+    const appFont = page.getByRole('combobox', { name: 'App font' })
+    await appFont.click()
+    const fontOption = page.locator(`#${await appFont.getAttribute('aria-controls')}`).getByRole('option').first()
+    await expect(fontOption).toBeVisible()
+    await pressMouseSideButton(page, fontOption, 'forward')
+    await pressMouseSideButton(page, fontOption, 'back')
+    await expect(appFont).toHaveAttribute('aria-expanded', 'false')
+    await expect(settingsWindow).toBeVisible()
+
     const shortcutsButton = page.getByRole('button', { name: 'Show Keyboard Shortcuts' })
     await shortcutsButton.click()
     await expect(page.locator('.shortcutColumns')).toBeVisible()
