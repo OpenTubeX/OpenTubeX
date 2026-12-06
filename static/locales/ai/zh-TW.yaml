@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: 取消重新整理
   Next Auto Refresh: '下次自動重新整理：{date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "未分組"
+    Empty Group: "此群組中沒有播放清單。"
+    No Ungrouped Playlists: "所有播放清單都已加入群組。"
+    Delete Prompt: "要刪除群組「{groupName}」嗎？其中的播放清單不會被刪除。"
   Refresh Saved Playlists: '重新整理已儲存的播放清單'
   Saved Playlists Refresh Failed: '部分已儲存的播放清單無法重新整理。'
   Save: "儲存"

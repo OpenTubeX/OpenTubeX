@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: 更新をキャンセル
   Next Auto Refresh: '次回の自動更新: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "グループなし"
+    Empty Group: "このグループには再生リストがありません。"
+    No Ungrouped Playlists: "すべての再生リストがグループに入っています。"
+    Delete Prompt: "グループ「{groupName}」を削除しますか？グループ内の再生リストは削除されません。"
   Refresh Saved Playlists: '保存した再生リストを更新'
   Saved Playlists Refresh Failed: '一部の保存した再生リストを更新できませんでした。'
   Save: "保存"

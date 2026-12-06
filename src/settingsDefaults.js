@@ -631,6 +631,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     userPlaylistsCustomOrder: [],
     // Playlist keys shown first on the Playlists page
     userPlaylistsPinnedIds: [],
+    // Groups on the Playlists page: { id, name, playlistIds, icon? }, with playlist keys
+    playlistGroups: [],
     userHistorySortBy: 'latest_played_first',
   }
 }

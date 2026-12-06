@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Скасувати оновлення
   Next Auto Refresh: 'Наступне автоматичне оновлення: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Без групи"
+    Empty Group: "У цій групі немає добірок."
+    No Ungrouped Playlists: "Кожна добірка належить до групи."
+    Delete Prompt: "Видалити групу «{groupName}»? Її добірки не буде видалено."
   Refresh Saved Playlists: 'Оновити збережені списки відтворення'
   Saved Playlists Refresh Failed: 'Не вдалося оновити деякі збережені списки відтворення.'
   Save: "Зберегти"

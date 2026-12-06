@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Vernieuwen annuleren
   Next Auto Refresh: 'Volgende automatische vernieuwing: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Zonder groep"
+    Empty Group: "Deze groep bevat geen afspeellijsten."
+    No Ungrouped Playlists: "Elke afspeellijst zit in een groep."
+    Delete Prompt: "Groep ‘{groupName}’ verwijderen? De afspeellijsten in deze groep worden niet verwijderd."
   Refresh Saved Playlists: 'Opgeslagen afspeellijsten vernieuwen'
   Saved Playlists Refresh Failed: 'Sommige opgeslagen afspeellijsten konden niet worden vernieuwd.'
   Save: "Opslaan"

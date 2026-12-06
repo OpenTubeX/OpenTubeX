@@ -75,8 +75,9 @@ test.describe('creating subscription groups', () => {
     await create.click()
     await expect(editor).toBeHidden()
 
-    // The new group is selected right away
+    // The new group is selected right away, and its tab takes the focus from the removed heading button
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toBeFocused()
     await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Gamma Channel'])
     expect(await storedGroups(page)).toEqual([
       { id: expect.any(String), name: 'Music', channelIds: [ALPHA, GAMMA] }
@@ -649,7 +650,7 @@ test.describe('subscription group bar layout', () => {
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'Science' }).click()
 
-    const barLocator = page.locator('.subscriptionGroupBar')
+    const barLocator = page.locator('.ftGroupBar')
     const actionsLocator = barLocator.locator('.groupActions')
     await expect(barLocator).toBeVisible()
     await expect(actionsLocator).toBeVisible()

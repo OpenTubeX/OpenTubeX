@@ -1,5 +1,5 @@
 /* The groups and actions wrap as one row of chips. */
-.subscriptionGroupBar {
+.ftGroupBar {
   --material-tab-min-height: 36px;
   --material-tab-padding-inline: 14px;
   --material-tab-highlight-transition: opacity var(--motion-default-effects);
@@ -55,10 +55,6 @@
   gap: 2px;
 }
 
-.newGroupButton {
-  margin: 0;
-}
-
 /* Sized like the group chips, with a dashed outline to set it apart from them */
 .newGroupChip {
   display: inline-flex;
@@ -101,7 +97,7 @@
 }
 
 @media (any-pointer: coarse) {
-  .subscriptionGroupBar {
+  .ftGroupBar {
     --material-tab-min-height: var(--phone-touch-target, 48px);
   }
 

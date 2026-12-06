@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Canslo'r adnewyddiad
   Next Auto Refresh: 'Adnewyddiad awtomatig nesaf: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Heb grŵp"
+    Empty Group: "Nid oes gan y grŵp hwn restrau."
+    No Ungrouped Playlists: "Mae pob rhestr mewn grŵp."
+    Delete Prompt: "Dileu'r grŵp \"{groupName}\"? Ni fydd ei restrau'n cael eu dileu."
   Refresh Saved Playlists: 'Adnewyddu rhestrau chwarae wedi’u cadw'
   Saved Playlists Refresh Failed: 'Doedd dim modd adnewyddu rhai rhestrau chwarae wedi’u cadw.'
   Save: "Cadw"

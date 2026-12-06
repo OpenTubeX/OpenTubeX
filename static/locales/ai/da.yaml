@@ -332,6 +332,11 @@ Feed:
   Cancel Refresh: Annuller opdatering
   Next Auto Refresh: 'Næste automatiske opdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Uden gruppe"
+    Empty Group: "Denne gruppe har ingen playlister."
+    No Ungrouped Playlists: "Alle playlister er i en gruppe."
+    Delete Prompt: "Slet gruppen \"{groupName}\"? Dens playlister bliver ikke slettet."
   Refresh Saved Playlists: 'Opdater gemte playlister'
   Saved Playlists Refresh Failed: 'Nogle gemte playlister kunne ikke opdateres.'
   Save: "Gem"

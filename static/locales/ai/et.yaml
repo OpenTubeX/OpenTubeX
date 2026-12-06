@@ -260,6 +260,11 @@ Feed:
   Cancel Refresh: Tühista värskendamine
   Next Auto Refresh: 'Järgmine automaatne värskendamine: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Rühmata"
+    Empty Group: "Selles rühmas pole esitusloendeid."
+    No Ungrouped Playlists: "Iga esitusloend on mõnes rühmas."
+    Delete Prompt: "Kas kustutada rühm „{groupName}“? Selle esitusloendeid ei kustutata."
   Refresh Saved Playlists: 'Värskenda salvestatud esitusloendeid'
   Saved Playlists Refresh Failed: 'Mõnda salvestatud esitusloendit ei õnnestunud värskendada.'
   Save: "Salvesta"

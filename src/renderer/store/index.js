@@ -12,6 +12,7 @@ import settings, { isSettingSyncEnabled, isSettingSyncable, profileSettingsPlugi
 import searchHistory from './modules/search-history'
 import subscriptionCache from './modules/subscription-cache'
 import subscriptionGroups from './modules/subscription-groups'
+import playlistGroups from './modules/playlist-groups'
 import utils from './modules/utils'
 import player from './modules/player'
 import tabs from './modules/tabs'
@@ -137,6 +138,7 @@ export default createStore({
     searchHistory: withScopedActions(searchHistory),
     subscriptionCache,
     subscriptionGroups,
+    playlistGroups,
     utils,
     player,
     tabs,

@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Zrušit obnovení
   Next Auto Refresh: 'Další automatické obnovení: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez skupiny"
+    Empty Group: "Tato skupina nemá žádné playlisty."
+    No Ungrouped Playlists: "Každý playlist je ve skupině."
+    Delete Prompt: "Odstranit skupinu „{groupName}“? Její playlisty se neodstraní."
   Refresh Saved Playlists: 'Obnovit uložené playlisty'
   Saved Playlists Refresh Failed: 'Některé uložené playlisty se nepodařilo obnovit.'
   Save: "Uložit"

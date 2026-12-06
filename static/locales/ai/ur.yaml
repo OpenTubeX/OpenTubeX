@@ -385,6 +385,11 @@ Feed:
   Cancel Refresh: ریفریش منسوخ کریں
   Next Auto Refresh: 'اگلی خودکار ریفریش: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "بغیر گروپ"
+    Empty Group: "اس گروپ میں کوئی پلے لسٹ نہیں ہے۔"
+    No Ungrouped Playlists: "ہر پلے لسٹ کسی گروپ میں ہے۔"
+    Delete Prompt: "گروپ \"{groupName}\" حذف کریں؟ اس کی پلے لسٹس حذف نہیں ہوں گی۔"
   Refresh Saved Playlists: 'محفوظ شدہ پلے لسٹس ریفریش کریں'
   Saved Playlists Refresh Failed: 'کچھ محفوظ شدہ پلے لسٹس ریفریش نہیں ہو سکیں۔'
   Add new videos to the top (custom order): نئی ویڈیوز سب سے اوپر شامل کریں (حسب ضرورت ترتیب)

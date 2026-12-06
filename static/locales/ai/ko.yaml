@@ -344,6 +344,11 @@ Feed:
   Cancel Refresh: 새로 고침 취소
   Next Auto Refresh: '다음 자동 새로 고침: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "그룹 없음"
+    Empty Group: "이 그룹에 재생 목록이 없습니다."
+    No Ungrouped Playlists: "모든 재생 목록이 그룹에 속해 있습니다."
+    Delete Prompt: "\"{groupName}\" 그룹을 삭제하시겠습니까? 그룹에 속한 재생 목록은 삭제되지 않습니다."
   Refresh Saved Playlists: '저장한 재생목록 새로 고침'
   Saved Playlists Refresh Failed: '일부 저장한 재생목록을 새로 고치지 못했습니다.'
   Save: "저장"

@@ -592,6 +592,11 @@ User Playlists:
   Unpin from Top: "Unpin from Top"
   Pinned to Top: "Pinned to Top"
   Synced with YouTube: "Synced with YouTube"
+  Playlist Groups:
+    Ungrouped: Ungrouped
+    Empty Group: This group has no playlists.
+    No Ungrouped Playlists: Every playlist is in a group.
+    Delete Prompt: Delete the group "{groupName}"? Its playlists are not deleted.
   Export Playlist: Export This Playlist
   Export list of URLs: Export list of URLs
   The playlist has been successfully exported: The playlist has been successfully exported

@@ -159,7 +159,7 @@ import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
 import { findFollowedChannel } from '../../helpers/platformFeed'
-import { getSubscriptionGroupIconProp } from '../../helpers/subscription-groups'
+import { getGroupIconProp } from '../../helpers/groups'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
 
 const props = defineProps({
@@ -260,7 +260,7 @@ function channelRow(summary) {
 }
 
 const rows = computed(() => {
-  const groupIcons = new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, getSubscriptionGroupIconProp(group.icon) ?? ['fas', 'layer-group']]))
+  const groupIcons = new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, getGroupIconProp(group.icon) ?? ['fas', 'layer-group']]))
   const summaries = shownView.value === 'groups' ? groupSummaries.value : channelSummaries.value
   const maximum = Math.max(...summaries.map(summary => summary.seconds), 1)
   const compare = {

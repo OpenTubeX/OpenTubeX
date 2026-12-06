@@ -174,6 +174,7 @@ import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
 import { copyToClipboard, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { getGroupIconProp } from '../../helpers/groups'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -206,6 +207,37 @@ function togglePinnedToTop() {
   const id = playlistMetadata.value.playlistId
   const pin = !isPinnedToTop.value
   store.dispatch('updateUserPlaylistsPinnedIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
+}
+// The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
+const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
+function playlistGroupMenuItem() {
+  const id = playlistMetadata.value.playlistId
+  /** @type {import('../../helpers/playlist-groups').PlaylistGroup[]} */
+  const groups = store.getters.getPlaylistGroupList
+  return {
+    label: t('Subscription Groups.Groups'),
+    icon: ['fas', 'folder-open'],
+    submenu: [
+      ...groups.map(group => {
+        const included = group.playlistIds.includes(id)
+        return {
+          type: 'checkbox',
+          label: group.name,
+          icon: getGroupIconProp(group.icon) ?? ['fas', 'folder-open'],
+          checked: included,
+          enabled: true,
+          run: () => setPlaylistInGroup(group.id, id, !included),
+        }
+      }),
+      ...groups.length > 0 ? [{ type: 'separator' }] : [],
+      { label: t('Subscription Groups.New Group'), icon: ['fas', 'plus'], enabled: true, run: () => openPlaylistGroupEditor([id]) },
+    ],
+  }
+}
+async function setPlaylistInGroup(groupId, playlistId, included) {
+  if (!await store.dispatch('setPlaylistInPlaylistGroup', { groupId, playlistId, included })) {
+    showToast({ message: t('Subscription Groups.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+  }
 }
 const playlistMenuItems = computed(() => {
   const items = store.getters.getTabsEnabled
@@ -265,6 +297,7 @@ const playlistMenuItems = computed(() => {
       run: togglePinnedToTop,
     })
   }
+  if (openPlaylistGroupEditor !== null) items.push(playlistGroupMenuItem())
   if (isUserPlaylist.value) {
     items.push({
       label: markedAsQuickBookmarkTarget.value ? t('User Playlists.Quick Bookmark Enabled') : t('User Playlists.Enable Quick Bookmark With This Playlist'),

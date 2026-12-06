@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Peruuta päivitys
   Next Auto Refresh: 'Seuraava automaattinen päivitys: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Ryhmättömät"
+    Empty Group: "Tässä ryhmässä ei ole soittolistoja."
+    No Ungrouped Playlists: "Jokainen soittolista kuuluu johonkin ryhmään."
+    Delete Prompt: "Poistetaanko ryhmä ”{groupName}”? Sen soittolistoja ei poisteta."
   Refresh Saved Playlists: 'Päivitä tallennetut soittolistat'
   Saved Playlists Refresh Failed: 'Joitakin tallennettuja soittolistoja ei voitu päivittää.'
   Save: "Tallenna"

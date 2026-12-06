@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: ביטול הרענון
   Next Auto Refresh: 'הרענון האוטומטי הבא: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "ללא קבוצה"
+    Empty Group: "אין רשימות נגינה בקבוצה הזו."
+    No Ungrouped Playlists: "כל רשימות הנגינה נמצאות בקבוצות."
+    Delete Prompt: "למחוק את הקבוצה „{groupName}”? רשימות הנגינה שבה לא יימחקו."
   Refresh Saved Playlists: 'רענון רשימות ההשמעה השמורות'
   Saved Playlists Refresh Failed: 'לא ניתן היה לרענן חלק מרשימות ההשמעה השמורות.'
   Save: "שמירה"

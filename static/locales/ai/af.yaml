@@ -407,6 +407,11 @@ Feed:
   Refresh Feed: Verfris {subscriptionName}
 Playlists: Afspeellyste
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sonder groep"
+    Empty Group: "Hierdie groep het geen snitlyste nie."
+    No Ungrouped Playlists: "Elke snitlys is in 'n groep."
+    Delete Prompt: "Skrap die groep \"{groupName}\"? Die snitlyste daarin word nie geskrap nie."
   Refresh Saved Playlists: 'Verfris gestoorde afspeellyste'
   Saved Playlists Refresh Failed: 'Sommige gestoorde afspeellyste kon nie verfris word nie.'
   Add new videos to the top (custom order): Voeg nuwe video’s bo-aan by (pasgemaakte volgorde)

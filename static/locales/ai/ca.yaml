@@ -384,6 +384,11 @@ Feed:
   Next Auto Refresh: 'Propera actualització automàtica: {date}'
   Refresh Feed: Actualitza {subscriptionName}
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sense grup"
+    Empty Group: "Aquest grup no té llistes de reproducció."
+    No Ungrouped Playlists: "Totes les llistes de reproducció són en un grup."
+    Delete Prompt: "Voleu suprimir el grup \"{groupName}\"? Les seves llistes de reproducció no se suprimiran."
   Refresh Saved Playlists: 'Actualitza les llistes de reproducció desades'
   Saved Playlists Refresh Failed: 'No s''han pogut actualitzar algunes llistes de reproducció desades.'
   Save: "Desa"

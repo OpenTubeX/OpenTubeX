@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Batalkan pembaruan
   Next Auto Refresh: 'Pembaruan otomatis berikutnya: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Tanpa grup"
+    Empty Group: "Grup ini tidak memiliki daftar putar."
+    No Ungrouped Playlists: "Setiap daftar putar ada di dalam grup."
+    Delete Prompt: "Hapus grup \"{groupName}\"? Daftar putar di dalamnya tidak dihapus."
   Refresh Saved Playlists: 'Perbarui playlist tersimpan'
   Saved Playlists Refresh Failed: 'Beberapa playlist tersimpan tidak dapat diperbarui.'
   Save: "Simpan"

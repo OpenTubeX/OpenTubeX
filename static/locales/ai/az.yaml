@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Yeniləməni ləğv et
   Next Auto Refresh: 'Növbəti avtomatik yeniləmə: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Qrupsuz"
+    Empty Group: "Bu qrupda pleylist yoxdur."
+    No Ungrouped Playlists: "Bütün pleylistlər qruplardadır."
+    Delete Prompt: "\"{groupName}\" qrupu silinsin? Onun pleylistləri silinməyəcək."
   Refresh Saved Playlists: 'Saxlanılmış pleylistləri yenilə'
   Saved Playlists Refresh Failed: 'Bəzi saxlanılmış pleylistləri yeniləmək mümkün olmadı.'
   Save: "Saxla"

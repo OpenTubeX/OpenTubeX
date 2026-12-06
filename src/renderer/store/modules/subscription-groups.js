@@ -1,10 +1,9 @@
 import i18n from '../../i18n/index'
+import { normalizeIds, sortGroupsByName } from '../../helpers/groups'
 import {
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
-  normalizeChannelIds,
-  normalizeSubscriptionGroups,
-  sortSubscriptionGroups
+  normalizeSubscriptionGroups
 } from '../../helpers/subscription-groups'
 
 // The selected group is a view preference of this device, so it is not synced.
@@ -40,7 +39,7 @@ const getters = {
   /** @returns {import('../../helpers/subscription-groups').SubscriptionGroup[]} */
   getSubscriptionGroupList: (_state, _getters, rootState) => {
     const collator = new Intl.Collator([i18n.global.locale.value, 'en'], { sensitivity: 'base', numeric: true })
-    return sortSubscriptionGroups(normalizeSubscriptionGroups(rootState.settings.subscriptionGroups), collator)
+    return sortGroupsByName(normalizeSubscriptionGroups(rootState.settings.subscriptionGroups), collator)
   },
 
   getActiveSubscriptionGroup: (state, getters) => {
@@ -62,7 +61,7 @@ const getters = {
   },
 
   getSubscribedChannelsCustomOrderList: (_state, _getters, rootState) => {
-    return normalizeChannelIds(rootState.settings.subscribedChannelsCustomOrder)
+    return normalizeIds(rootState.settings.subscribedChannelsCustomOrder)
   },
 }
 

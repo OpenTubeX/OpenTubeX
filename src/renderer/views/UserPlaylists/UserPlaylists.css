@@ -41,8 +41,17 @@
   overflow-wrap: anywhere;
 }
 
-.heading:not(:has(.controlsRow)) + .playlistList {
+.heading:not(:has(.controlsRow, .playlistGroupBar)) + .playlistList {
   margin-block-start: var(--playlist-control-gap);
+}
+
+.playlistGroupBar {
+  margin-block-end: var(--playlist-control-gap);
+}
+
+/* Without the search and sort, the groups are as far below the heading as they would be */
+.heading:not(:has(.controlsRow)) > .playlistGroupBar {
+  margin-block-start: var(--playlist-heading-gap);
 }
 
 /* Playlist tiles need no reserved space for video metadata. getPlaylistGridRows

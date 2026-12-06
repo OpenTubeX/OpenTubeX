@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Hủy làm mới
   Next Auto Refresh: 'Lần tự động làm mới tiếp theo: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Chưa phân nhóm"
+    Empty Group: "Nhóm này không có danh sách phát nào."
+    No Ungrouped Playlists: "Mọi danh sách phát đều nằm trong một nhóm."
+    Delete Prompt: "Xóa nhóm \"{groupName}\"? Các danh sách phát trong nhóm sẽ không bị xóa."
   Refresh Saved Playlists: 'Làm mới danh sách phát đã lưu'
   Saved Playlists Refresh Failed: 'Không thể làm mới một số danh sách phát đã lưu.'
   Save: "Lưu"

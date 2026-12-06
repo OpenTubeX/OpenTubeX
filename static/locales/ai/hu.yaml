@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Frissítés megszakítása
   Next Auto Refresh: 'Következő automatikus frissítés: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Csoport nélkül"
+    Empty Group: "Ebben a csoportban nincsenek lejátszási listák."
+    No Ungrouped Playlists: "Minden lejátszási lista csoportban van."
+    Delete Prompt: "Törli a(z) „{groupName}” csoportot? A lejátszási listái nem törlődnek."
   Refresh Saved Playlists: 'Mentett lejátszási listák frissítése'
   Saved Playlists Refresh Failed: 'Néhány mentett lejátszási listát nem sikerült frissíteni.'
   Save: "Mentés"

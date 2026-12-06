@@ -332,6 +332,11 @@ Feed:
   Cancel Refresh: Откажи освежавање
   Next Auto Refresh: 'Следеће аутоматско освежавање: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Без групе"
+    Empty Group: "Ова група нема плејлисте."
+    No Ungrouped Playlists: "Свака плејлиста је у некој групи."
+    Delete Prompt: "Избрисати групу „{groupName}“? Њене плејлисте неће бити избрисане."
   Refresh Saved Playlists: 'Освежи сачуване плејлисте'
   Saved Playlists Refresh Failed: 'Неке сачуване плејлисте није било могуће освежити.'
   Save: "Сачувај"

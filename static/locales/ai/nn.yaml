@@ -328,6 +328,11 @@ Feed:
   Cancel Refresh: Avbryt oppdateringa
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Utan gruppe"
+    Empty Group: "Denne gruppa har ingen spelelistar."
+    No Ungrouped Playlists: "Alle spelelistane er i ei gruppe."
+    Delete Prompt: "Fjerne gruppa \"{groupName}\"? Spelelistane i gruppa blir ikkje sletta."
   Refresh Saved Playlists: 'Oppdater lagra spelelister'
   Saved Playlists Refresh Failed: 'Nokre lagra spelelister kunne ikkje oppdaterast.'
   Save: "Lagre"

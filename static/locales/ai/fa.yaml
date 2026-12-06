@@ -347,6 +347,11 @@ Feed:
   Cancel Refresh: لغو تازه‌سازی
   Next Auto Refresh: 'تازه‌سازی خودکار بعدی: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "بدون گروه"
+    Empty Group: "این گروه هیچ لیست پخشی ندارد."
+    No Ungrouped Playlists: "همه لیست‌های پخش در یک گروه هستند."
+    Delete Prompt: "گروه «{groupName}» حذف شود؟ لیست‌های پخش آن حذف نمی‌شوند."
   Refresh Saved Playlists: 'تازه‌سازی فهرست‌های پخش ذخیره‌شده'
   Saved Playlists Refresh Failed: 'برخی از فهرست‌های پخش ذخیره‌شده تازه‌سازی نشدند.'
   Save: "ذخیره"
