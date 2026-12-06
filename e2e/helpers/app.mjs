@@ -833,6 +833,88 @@ async function isRendererResponsive(page) {
 }
 
 /**
+ * Attaches what a renderer that stopped answering is doing. A busy JavaScript
+ * loop, a native wait (GPU, media, IPC), a paused debugger and a crash each
+ * leave different traces here, which a timed-out action alone does not show.
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {{ electronApp: import('@playwright/test').ElectronApplication, page: import('@playwright/test').Page }} appHandle
+ */
+async function attachUnresponsiveRendererReport(testInfo, { electronApp, page }) {
+  const sections = []
+  const settle = async (title, promise, timeout = 3000) => {
+    try {
+      sections.push(`${title}:\n${JSON.stringify(await withTimeout(promise, timeout), null, 2)}`)
+    } catch (error) {
+      sections.push(`${title}: ${error.message}`)
+    }
+  }
+  const main = await withTimeout(electronApp.evaluate(({ app, webContents }) => ({
+    // Their first CPU sample is always 0, so the threads below show CPU time instead.
+    metrics: app.getAppMetrics().map(({ pid, type }) => ({ pid, type })),
+    webContents: webContents.getAllWebContents().map(contents => ({
+      id: contents.id,
+      type: contents.getType(),
+      url: contents.getURL().slice(0, 200),
+      pid: contents.getOSProcessId(),
+      crashed: contents.isCrashed(),
+      loading: contents.isLoading(),
+      waitingForResponse: contents.isWaitingForResponse(),
+      devToolsOpened: contents.isDevToolsOpened(),
+    })),
+  })), 3000).catch(error => ({ error: `The main process did not answer: ${error.message}` }))
+  sections.push(`Main process view:\n${JSON.stringify(main, null, 2)}`)
+
+  // Per-thread state and CPU time tell a busy main thread from one waiting in
+  // the kernel, and which other thread (compositor, media, IO) it waits for.
+  const tick = 100
+  for (const { pid, type } of main.metrics ?? []) {
+    if (type !== 'Tab' || process.platform !== 'linux') continue
+    const read = file => {
+      try {
+        return readFileSync(file, 'utf8').trim()
+      } catch {
+        return '?'
+      }
+    }
+    let threads
+    try {
+      threads = await readdir(`/proc/${pid}/task`)
+    } catch (error) {
+      sections.push(`Renderer ${pid} threads: ${error.message}`)
+      continue
+    }
+    const lines = threads.map(tid => {
+      // Fields after the parenthesized name: state is the first, utime and stime the 12th and 13th.
+      const stat = read(`/proc/${pid}/task/${tid}/stat`).replace(/^.*\) /, '').split(' ')
+      return `${tid.padStart(7)} ${read(`/proc/${pid}/task/${tid}/comm`).padEnd(16)} ${stat[0]} cpu ${((Number(stat[11]) + Number(stat[12])) / tick).toFixed(2)}s wchan ${read(`/proc/${pid}/task/${tid}/wchan`)}`
+    })
+    sections.push(`Renderer ${pid} threads (state, CPU time, kernel wait):\n${lines.join('\n')}`)
+  }
+
+  // A renderer paused in the debugger or by a JavaScript dialog reports that to a new session.
+  let session
+  try {
+    session = await withTimeout(page.context().newCDPSession(page), 3000)
+    const events = []
+    session.on('Debugger.paused', ({ reason, callFrames }) => events.push({
+      event: 'Debugger.paused',
+      reason,
+      stack: callFrames.slice(0, 20).map(frame => `${frame.functionName || '(anonymous)'} ${frame.url}:${frame.location.lineNumber + 1}:${frame.location.columnNumber + 1}`),
+    }))
+    session.on('Page.javascriptDialogOpening', ({ type, message }) => events.push({ event: 'Page.javascriptDialogOpening', type, message }))
+    await settle('Page.enable', session.send('Page.enable').then(() => 'answered'))
+    await settle('Debugger.enable', session.send('Debugger.enable').then(() => 'answered'))
+    sections.push(`Renderer events after enabling:\n${JSON.stringify(events, null, 2)}`)
+  } catch (error) {
+    sections.push(`CDP session: ${error.message}`)
+  } finally {
+    session?.detach().catch(() => {})
+  }
+
+  await testInfo.attach('unresponsive renderer', { body: sections.join('\n\n'), contentType: 'text/plain' })
+}
+
+/**
  * Base test with an `app` fixture that provides a freshly launched,
  * isolated app instance per test.
  *
@@ -1214,6 +1296,7 @@ export const test = base.extend({
         await attachRecordedEvents(testInfo, appHandle.page)
       } else if (appHandle && failed) {
         testInfo.annotations.push({ type: 'warning', description: 'The renderer stopped responding or crashed, so no failure screenshot was taken' })
+        await attachUnresponsiveRendererReport(testInfo, appHandle).catch(() => {})
       }
       await diagnostics.finish(failed)
       if (appHandle) {
