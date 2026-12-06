@@ -3326,6 +3326,7 @@ Intel Build on Apple Silicon: 'Está a usar a versão para Intel num Mac com App
 Download for Apple Silicon: 'Transferir para Apple silicon'
 x64 Build on Windows on Arm: 'Está a usar a versão x64 num PC com Windows e processador Arm, por isso a aplicação é mais lenta. Instale antes a versão Arm64.'
 Download for Arm64: 'Transferir para Arm64'
+Outdated WebView: 'O Android System WebView {version} é demasiado antigo para o OpenTubeX, pelo que partes da aplicação podem parecer danificadas ou não funcionar. Atualize o Android System WebView para a versão {minimum} ou mais recente, ou escolha uma implementação de WebView mais recente nas Opções de programador.'
 Digital Wellbeing:
   Watch time limit almost reached: "Restam {duration} para o seu limite diário de tempo de visualização"
   Shorts limit almost reached: "Restam {duration} para o seu limite diário de Shorts"

@@ -2579,6 +2579,7 @@ Intel Build on Apple Silicon: 'Używasz wersji dla procesorów Intel na Macu z A
 Download for Apple Silicon: 'Pobierz dla Apple silicon'
 x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windows i procesorem Arm, więc aplikacja działa wolniej. Zainstaluj zamiast niej wersję Arm64.'
 Download for Arm64: 'Pobierz dla Arm64'
+Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'

@@ -3405,6 +3405,7 @@ Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple 
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'
 Download for Arm64: 'Downloaden voor Arm64'
+Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Digital Wellbeing:
   Watch time limit almost reached: "Nog {duration} tot je daglimiet voor kijktijd"
   Shorts limit almost reached: "Nog {duration} tot je daglimiet voor Shorts"

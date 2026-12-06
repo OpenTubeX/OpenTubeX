@@ -2403,6 +2403,7 @@ onMounted(async () => {
       })
     }
     if (runningUnderArm64Translation) showArm64TranslationNotice()
+    if (outdatedWebViewVersion !== null) showOutdatedWebViewNotice()
     scheduleIdleStartupWork()
     if (isCapacitor) {
       initializeHapticFeedback(store)
@@ -3203,6 +3204,36 @@ function showArm64TranslationNotice() {
           // Show it again next time if the link was blocked or still needs confirmation
           if (resolveExternalLinkAction(externalLinkHandling.value) === 'open') dismiss()
           else release()
+        },
+      }],
+    })
+  })
+}
+
+// Custom ROMs often ship a WebView that the Play Store does not update. Older
+// than the build targets (_scripts/minimizers.js), its layout and colors break.
+const outdatedWebViewVersion = (() => {
+  if (!isAndroid) return null
+  const version = Number(/\bChrome\/(\d+)\./.exec(navigator.userAgent)?.[1])
+  return version > 0 && version < process.env.MIN_CHROME_VERSION ? version : null
+})()
+
+function showOutdatedWebViewNotice() {
+  // Told again after an update that is still too old
+  const storageKey = `opentubex.outdated-webview-notice.${outdatedWebViewVersion}`
+  showNoticeOnce(storageKey, release => {
+    showToast({
+      message: t('Outdated WebView', { version: outdatedWebViewVersion, minimum: process.env.MIN_CHROME_VERSION }),
+      time: Infinity,
+      dismissible: false,
+      icon: ['fas', 'triangle-exclamation'],
+      buttons: [{
+        label: t('Dismiss'),
+        icon: ['fas', 'xmark'],
+        primary: true,
+        action: () => {
+          dismissNotice(storageKey)
+          release()
         },
       }],
     })

@@ -198,6 +198,7 @@ module.exports = function createRendererConfig({
         ...define,
         'process.env.IS_ELECTRON_MAIN': false,
         'process.env.BUILD_COMMIT': JSON.stringify(getBuildCommit()),
+        'process.env.MIN_CHROME_VERSION': getMinimizers.MIN_CHROME_VERSION,
         __VUE_OPTIONS_API__: 'true',
         __VUE_PROD_DEVTOOLS__: 'false',
         __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',

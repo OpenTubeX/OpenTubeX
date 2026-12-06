@@ -3789,6 +3789,7 @@ Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'
 Download for Arm64: 'Arm64용 다운로드'
+Outdated WebView: 'Android System WebView {version}은(는) OpenTubeX에 비해 너무 오래되어 앱 일부가 깨져 보이거나 작동하지 않을 수 있습니다. Android System WebView를 {minimum} 이상 버전으로 업데이트하거나 개발자 옵션에서 더 최신 WebView 구현을 선택하세요.'
 Digital Wellbeing:
   Watch time limit almost reached: "일일 시청 시간 한도까지 {duration} 남음"
   Shorts limit almost reached: "일일 Shorts 한도까지 {duration} 남음"

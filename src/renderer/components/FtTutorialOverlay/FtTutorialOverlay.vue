@@ -700,6 +700,10 @@ function handleDocumentKeydown(event) {
 
     event.preventDefault()
     event.stopPropagation()
+  } else if (event.key === 'Tab' && (event.target === document.body || event.target.closest?.('.toast-holder'))) {
+    // Toasts show above the tutorial, so Tab cycles from their buttons back into the
+    // card, also once a dismissed toast took the focus with it
+    moveTabFocus(event)
   }
 }
 
@@ -716,12 +720,24 @@ function handleKeydown(event) {
   // Select pickers open inside the card and handle their own Tab
   if (event.key !== 'Tab' || event.target.closest?.('.mobileSheet, .selectDropdown')) return
 
+  moveTabFocus(event)
+}
+
+/**
+ * Keeps Tab within the card and the toasts shown above the tutorial, such as
+ * startup notices that need a button press to go away.
+ * @param {KeyboardEvent} event
+ */
+function moveTabFocus(event) {
   // A radio group is one stop at its checked radio, and a tab list one at its
   // selected tab; arrow keys move within them. Hidden views keep their controls.
-  const buttons = Array.from(cardRef.value?.$el.querySelectorAll(
-    'button:not(:disabled, [tabindex="-1"]), a[href], input[type="radio"]:checked, ' +
-    'input:not([type="radio"], [type="hidden"]):not(:disabled), textarea:not(:disabled)'
-  ) ?? []).filter(element => element.checkVisibility({ visibilityProperty: true }))
+  const buttons = [
+    ...(cardRef.value?.$el.querySelectorAll(
+      'button:not(:disabled, [tabindex="-1"]), a[href], input[type="radio"]:checked, ' +
+      'input:not([type="radio"], [type="hidden"]):not(:disabled), textarea:not(:disabled)'
+    ) ?? []),
+    ...document.querySelectorAll('.toast-holder :is(button:not(:disabled), .toast[tabindex="0"])')
+  ].filter(element => element.checkVisibility({ visibilityProperty: true }))
   if (buttons.length === 0) return
 
   const currentIndex = buttons.indexOf(document.activeElement)

@@ -3397,6 +3397,7 @@ Intel Build on Apple Silicon: 'Apple silicon உள்ள Mac-இல் Intel �
 Download for Apple Silicon: 'Apple silicon-க்குப் பதிவிறக்கு'
 x64 Build on Windows on Arm: 'Arm செயலி உள்ள Windows கணினியில் x64 பதிப்பைப் பயன்படுத்துகிறீர்கள், அதனால் செயலி மெதுவாக இயங்குகிறது. அதற்குப் பதிலாக Arm64 பதிப்பை நிறுவவும்.'
 Download for Arm64: 'Arm64-க்குப் பதிவிறக்கு'
+Outdated WebView: 'Android System WebView {version} OpenTubeX-க்கு மிகவும் பழையது, எனவே ஆப்ஸின் சில பகுதிகள் உடைந்ததுபோல் தோன்றலாம் அல்லது வேலை செய்யாமல் போகலாம். Android System WebView-ஐப் பதிப்பு {minimum} அல்லது அதற்குப் புதியதாகப் புதுப்பிக்கவும், அல்லது டெவெலப்பர் விருப்பங்களில் புதிய WebView செயலாக்கத்தைத் தேர்ந்தெடுக்கவும்.'
 Digital Wellbeing:
   Watch time limit almost reached: "உங்கள் தினசரிப் பார்க்கும் நேர வரம்பில் {duration} மீதமுள்ளது"
   Shorts limit almost reached: "உங்கள் தினசரி Shorts வரம்பில் {duration} மீதமுள்ளது"
