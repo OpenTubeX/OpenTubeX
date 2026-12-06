@@ -53,7 +53,8 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
   let detectionGeneration = 0
   // Each text is translated automatically only once, and not after the user
   // translated it by hand, so Show original sticks
-  let automaticTranslationKey = ''
+  /** @type {Set<string>} */
+  const handledKeys = new Set()
   const getKey = () => `${targetLanguage.value}\n${getText()}`
   let disposed = false
   onScopeDispose(() => { disposed = true })
@@ -88,20 +89,21 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
    */
   function translateAutomatically(source, language) {
     const key = `${language}\n${source}`
-    if (automaticTranslationKey === key) return
+    if (handledKeys.has(key)) return
 
     queueAutomaticTranslation(
       () => !disposed && automatic.value && available.value && translatedText.value === null &&
-        automaticTranslationKey !== key && getKey() === key,
-      () => {
-        automaticTranslationKey = key
-        return loadTranslation(true)
+        !handledKeys.has(key) && getKey() === key,
+      async () => {
+        handledKeys.add(key)
+        // Another text is still loading, after which this one is tried again
+        if (await loadTranslation(true) === false) handledKeys.delete(key)
       }
     )
   }
 
   async function toggleTranslation() {
-    automaticTranslationKey = getKey()
+    handledKeys.add(getKey())
     if (translatedText.value !== null) {
       showTranslation.value = false
       return
@@ -112,15 +114,16 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
 
   /**
    * @param {boolean} automatically failed automatic translations leave the Translate button without a toast
+   * @returns {Promise<boolean>} false when another translation is still loading
    */
   async function loadTranslation(automatically) {
     const source = getText()
     const language = targetLanguage.value
     if (translation.value?.source === source && translation.value.language === language) {
       showTranslation.value = true
-      return
+      return true
     }
-    if (loading.value) return
+    if (loading.value) return false
 
     loading.value = true
     try {
@@ -135,7 +138,12 @@ export function useTextTranslation(getText, enabledGetter, automaticGetter) {
       if (!automatically) showApiErrorToast(t('Text Translation.Translation failed'), error)
     } finally {
       loading.value = false
+      // The text or language may have changed while this one was loading
+      if (!disposed && automatic.value && available.value && translatedText.value === null) {
+        translateAutomatically(getText(), targetLanguage.value)
+      }
     }
+    return true
   }
 
   return { available, loading, translatedText, targetLanguageName, toggleTranslation }

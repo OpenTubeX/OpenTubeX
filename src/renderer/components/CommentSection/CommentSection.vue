@@ -1924,6 +1924,11 @@ const {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoTranslateComments = computed(() => store.getters.getAutoTranslateComments)
+/**
+ * Automatic translations that waited for another request for the same comment.
+ * @type {Map<string, () => boolean>}
+ */
+const waitingAutomaticTranslations = new Map()
 
 /**
  * Translates a comment once its translation is offered, unless the user has
@@ -1941,6 +1946,11 @@ function translateCommentAutomatically(comment, isOffered) {
   if (!isWanted()) return
 
   queueAutomaticTranslation(isWanted, async () => {
+    // Tried again once the comment's other request finishes
+    if (loadingTranslationIds.value.has(comment.id)) {
+      waitingAutomaticTranslations.set(comment.id, isOffered)
+      return
+    }
     comment.automaticTranslationKey = key
     if (comment.showTranslated && comment.translatedLanguage === targetLanguage) return
     await toggleCommentTranslation(comment, true)
@@ -1986,6 +1996,12 @@ async function toggleCommentTranslation(comment, automatically = false) {
     const nextLoadingTranslationIds = new Set(loadingTranslationIds.value)
     nextLoadingTranslationIds.delete(comment.id)
     loadingTranslationIds.value = nextLoadingTranslationIds
+
+    const waitingIsOffered = waitingAutomaticTranslations.get(comment.id)
+    if (waitingIsOffered) {
+      waitingAutomaticTranslations.delete(comment.id)
+      translateCommentAutomatically(comment, waitingIsOffered)
+    }
   }
 }
 
