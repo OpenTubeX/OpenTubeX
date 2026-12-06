@@ -11072,7 +11072,13 @@ function registerLegacyQualitySelection() {
 
     mediaElement.autoplay = autoplay
   }
+}
 
+/**
+ * Registers the legacy quality controls, which the player removes from the
+ * global factories again once its custom controls are cleaned up.
+ */
+function registerLegacyQualityControls() {
   /**
    * @implements {shaka.extern.IUIElement.Factory}
    */
@@ -13736,6 +13742,7 @@ onMounted(async () => {
     emit('chapters-overlay-change', true)
   }
 
+  registerLegacyQualityControls()
   registerContextMenuButtons()
   registerStatsButton()
   registerSponsorBlockSubmissionButtons()

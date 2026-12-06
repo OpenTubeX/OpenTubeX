@@ -82,6 +82,18 @@ export function setMediaIntentVideo(videoId) {
   abortPrefetchGroup(activeIntentPrefetch)
   activeIntentPrefetch = null
   prefetchGenerations.intent++
+  adoptUpcomingPrefetch(videoId)
+}
+
+/**
+ * Makes the prefetch of the upcoming video the one of the opened video when
+ * they match, so opening another one later aborts its requests too.
+ * @param {string} videoId
+ */
+function adoptUpcomingPrefetch(videoId) {
+  if (activeUpcomingPrefetch?.videoId !== videoId) return
+  activeIntentPrefetch = activeUpcomingPrefetch
+  activeUpcomingPrefetch = null
 }
 
 /** @type {any} */
@@ -505,8 +517,9 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
    * @returns {boolean} whether the range is complete
    */
   const append = chunk => {
+    // A copy, as a view would keep the rest of an oversized chunk in memory
     const kept = chunk.byteLength > wantedBytes - range.receivedBytes
-      ? chunk.subarray(0, wantedBytes - range.receivedBytes)
+      ? chunk.slice(0, wantedBytes - range.receivedBytes)
       : chunk
     if (kept.byteLength > 0) {
       range.chunks.push(kept)
@@ -1037,6 +1050,7 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   // segment requested later, so opening another video can abort them all.
   // It is registered before the formats are picked, so a later call for the
   // same video sees the resume position of one still picking them.
+  if (kind === 'intent') adoptUpcomingPrefetch(videoId)
   const activeGroup = kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch
   const group = activeGroup?.videoId === videoId ? activeGroup : { videoId, startTime, controllers: [] }
   if (startTime > 0) group.startTime = startTime

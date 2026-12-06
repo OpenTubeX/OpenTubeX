@@ -13,7 +13,8 @@ if (typeof document !== 'undefined') {
  * one that the server or the Android proxy relay already closed. TLS sockets
  * report it too, so it must not count as a TLS failure.
  */
-export const BROKEN_CONNECTION_ERROR = /unexpected end of stream|connection reset|broken pipe|connection abort/i
+// Includes an HTTP/2 stream the server refused, which it never processed
+export const BROKEN_CONNECTION_ERROR = /unexpected end of stream|connection reset|broken pipe|connection abort|refused_stream/i
 
 function errorText(error) {
   if (typeof error === 'string') return error

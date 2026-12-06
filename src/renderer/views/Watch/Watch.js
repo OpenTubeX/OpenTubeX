@@ -6974,7 +6974,11 @@ export default defineComponent({
       this.abortAutoplayCountdown(true)
       this.handleWatchProgressAutoSave()
       if (!waitForFlush) {
-        this.backgroundWatchTimeFlush = this.flushWatchTime().catch(() => {})
+        // Keeps every flush still pending, also those of earlier switches
+        this.backgroundWatchTimeFlush = Promise.all([
+          this.backgroundWatchTimeFlush,
+          this.flushWatchTime().catch(() => {}),
+        ]).then(() => {})
         return
       }
       // Time a video switch failed to save without waiting is retried with this flush

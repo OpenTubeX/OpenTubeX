@@ -1210,9 +1210,10 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
  *   right away, so the connection to the streams' server should be opened too
  */
 export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
+  // Also when another backend loads the video, so the prefetch of the one left stops
+  if (warmConnection) setMediaIntent(videoId)
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
-  if (warmConnection) setMediaIntent(videoId)
   const request = getVisionOsStreams(videoId)
   request.then(streams => {
     if (!streams) return
