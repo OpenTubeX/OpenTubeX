@@ -102,6 +102,17 @@ function containsWord(line, word) {
 }
 
 /**
+ * @param {string} line
+ * @returns {boolean} whether the shell line runs Electron, such as `exec electron45 …`
+ */
+function launchesElectron(line) {
+  const words = line.trim().split(/\s+/)
+  let index = words[0] === 'exec' ? 1 : 0
+  while (/^\w+=/.test(words[index] ?? '')) index++
+  return /^electron\d*$/.test(path.basename(words[index] ?? ''))
+}
+
+/**
  * Distribution packages that use a shared Electron start the app with a
  * script, such as `exec electron45 /usr/lib/app/app.asar "$@"`.
  * @param {string} file
@@ -117,8 +128,8 @@ async function isLauncherScript(file, appPath) {
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0)
     const content = buffer.subarray(0, bytesRead)
     if (bytesRead > limit || content.subarray(0, 2).toString() !== '#!') return false
-    // A # that starts a word starts a comment, which starts nothing.
-    return content.toString('utf8').split('\n').some(line => containsWord(line.replace(/(^|\s)#.*$/, ''), appPath))
+    // Strip comments, which start at a # that starts a word.
+    return content.toString('utf8').split('\n').some(line => launchesElectron(line) && containsWord(line.replace(/(^|\s)#.*$/, ''), appPath))
   } catch {
     return false
   } finally {
