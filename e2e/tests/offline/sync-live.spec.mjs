@@ -137,10 +137,10 @@ test.describe('automatic sync efficiency', () => {
       // A peer edits the server after our upload committed but before its
       // response arrives. Coalescing must still compare the newest revisions.
       const saved = collections.get('settings')
-      const remote = await decryptSyncDocument(saved.payload, key, syncCollectionContext('settings'))
-      const autoplay = remote.find(entry => entry.key === 'autoplayVideos')
-      autoplay.value = false
-      autoplay.updatedAt = Date.now() + 10000
+      // Devices share only settings they changed, so the peer may add the entry.
+      const autoplay = { key: 'autoplayVideos', value: false, updatedAt: Date.now() + 10000 }
+      const remote = (await decryptSyncDocument(saved.payload, key, syncCollectionContext('settings')))
+        .filter(entry => entry.key !== autoplay.key).concat(autoplay)
       collections.set('settings', { revision: saved.revision + 1, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext('settings')) })
       wake()
       releaseUpload()
@@ -335,10 +335,10 @@ test.describe('live sync', () => {
     await expect(auto).toBeChecked()
     await expect.poll(() => waiting.size).toBeGreaterThan(0)
     const baselineDownloads = downloads.length
-    const remote = await decryptSyncDocument(collections.get('settings').payload, key, syncCollectionContext('settings'))
-    const theme = remote.find(entry => entry.key === 'baseTheme')
-    theme.value = 'openTubeXLight'
-    theme.updatedAt = Date.now() + 10000
+    // Devices share only settings they changed, so the peer may add the entry.
+    const theme = { key: 'baseTheme', value: 'openTubeXLight', updatedAt: Date.now() + 10000 }
+    const remote = (await decryptSyncDocument(collections.get('settings').payload, key, syncCollectionContext('settings')))
+      .filter(entry => entry.key !== theme.key).concat(theme)
     collections.set('settings', { revision: collections.get('settings').revision + 1, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext('settings')) })
     events.push({
       id: 'remote-activity',
