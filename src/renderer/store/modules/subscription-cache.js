@@ -12,6 +12,7 @@ import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { updateVideoListAfterProcessing } from '../../helpers/subscriptionFilters'
 import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/androidSubscriptionRefresh'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
+import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
 
 /**
  * Electron datastore payloads are converted to plain JSON before crossing IPC,
@@ -194,6 +195,7 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
 
   try {
     if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
+    saveIndexedFeedEntries(channelId, 'videos', videos)
     // Including those another window stored meanwhile, as the datastore did
     if (collaborationsCheckedAt === undefined) videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
     commit('updateVideoCacheByChannel', { channelId, entries: videos, timestamp, collaborationsCheckedAt })
@@ -312,6 +314,7 @@ const actions = {
     videos = toCachedFeedEntries(videos)
     try {
       if (await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp) === false) return false
+      saveIndexedFeedEntries(channelId, 'shorts', videos)
       commit('updateShortsCacheByChannel', { channelId, entries: videos, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
@@ -339,6 +342,7 @@ const actions = {
 
     try {
       if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
+      saveIndexedFeedEntries(channelId, 'live', videos)
       commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
@@ -356,6 +360,7 @@ const actions = {
 
     try {
       if (await DBSubscriptionCacheHandlers.updateCommunityPostsByChannelId(channelId, posts, timestamp) === false) return false
+      saveIndexedFeedEntries(channelId, 'community', posts)
       commit('updatePostsCacheByChannel', { channelId, entries: posts, timestamp })
     } catch (errMessage) {
       console.error(errMessage)

@@ -423,6 +423,21 @@ const feedCache = {
   onChange: listener => window.ftElectron.handleSyncFeedCache(listener),
 }
 
+const dbChannelIndex = (action, data) => window.ftElectron.dbChannelIndex(action, toPlain(data))
+
+const channelIndex = {
+  saveChannel: details => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_CHANNEL, details),
+  saveTab: write => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_TAB, write),
+  savePlaylist: write => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_PLAYLIST, write),
+  setCrawled: (channelId, failed) => dbChannelIndex(DBActions.CHANNEL_INDEX.SET_CRAWLED, { channelId, failed }),
+  getChannel: channelId => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_CHANNEL, channelId),
+  getChannels: channelIds => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_CHANNELS, channelIds),
+  getPlaylistCounts: playlistIds => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_PLAYLIST_COUNTS, playlistIds),
+  findVideos: channelIds => dbChannelIndex(DBActions.CHANNEL_INDEX.FIND_VIDEOS, channelIds),
+  getStats: () => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_STATS),
+  deleteAll: () => dbChannelIndex(DBActions.GENERAL.DELETE_ALL),
+}
+
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
 let subscriptionCacheRequests = Promise.resolve()
@@ -538,5 +553,6 @@ export {
   SearchHistory as searchHistory,
   SubscriptionCache as subscriptionCache,
   feedCache,
+  channelIndex,
   compactAllDatastores,
 }

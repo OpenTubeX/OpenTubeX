@@ -250,6 +250,8 @@ Subscriptions:
       No Results: Nenhum podcast encontrado.
       Results: Podcasts encontrados
       Follow Podcast: Seguir {podcast}
+    Latest Item: Último item {time}
+    Inactive Notification: '{count} feed seguido está sem itens novos há {period} | {count} de feeds seguidos estão sem itens novos há {period} | {count} feeds seguidos estão sem itens novos há {period}'
   Platforms:
     Tab: Plataformas
     Platform: Plataforma
@@ -1394,6 +1396,11 @@ Settings:
     Settings And Sessions Description: Guarda as preferências do aplicativo, as guias restauráveis e os lembretes de transmissões ao vivo. Abra a pasta do perfil para inspecionar ou criar backups destes arquivos; esta página não os exclui.
     Cleanup Complete: Limpeza do armazenamento concluída
     Cleanup Failed: Falha na limpeza do armazenamento
+    Channel Index: Canais salvos
+    Channel Index Description: Detalhes, vídeos, playlists e publicações de {channels}, salvos a partir das páginas dos canais, das playlists e das atualizações das inscrições para uso offline e pesquisas.
+    Clear Channel Index: Limpar canais salvos
+    Clear Channel Index Confirmation: Limpar os canais salvos?
+    Channel Index Effect: As páginas dos canais não poderão mais ser abertas offline, e a paleta de comandos não encontrará os vídeos das suas inscrições até que sejam salvos novamente. Suas inscrições não serão alteradas.
   Subscription Settings:
     Open Profile Manager: Abrir gerenciador de perfis
     Refresh These Feeds Together: "Atualizar estes feeds juntos"
@@ -1425,6 +1432,8 @@ Settings:
     Keep Removed Videos For: Manter vídeos removidos por
     Show Removed Videos: Mostrar vídeos removidos
     Check Older Videos: Verificar vídeos mais antigos
+    Index Subscribed Channels: Salvar canais inscritos em segundo plano
+    Notify About Inactive Channels: Notificar sobre canais sem envios
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos assistidos na pesquisa e nas recomendações"
     Hide Full Screen Video Title: Ocultar título do vídeo em janela inteira ou tela cheia
@@ -2053,9 +2062,15 @@ Channel:
     Correct: "Correto"
     Incorrect: "Incorreto"
     Post Load Error: Não foi possível carregar a postagem.
+    Search Posts: Pesquisar publicações
   Show refresh errors: "Mostrar erros de atualização"
   Track removed videos: Rastrear vídeos removidos
   Tab Load Error: Não foi possível carregar esta aba.
+  Saved Copy: Não foi possível carregar este canal. Mostrando a cópia salva em {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Mais vídeos
+      Fewest Videos: Menos vídeos
 Video:
   RegionRestricted: 'Este vídeo não está disponível no seu país.'
   RegionRestrictedAvailableIn: 'Este vídeo não está disponível no seu país. Ele só está disponível em: {countries}.'
@@ -2842,6 +2857,8 @@ Tooltips:
     Twitch Notify When Live: Avisa quando um dos canais da Twitch que você segue começa a transmitir. O OpenTubeX verifica a cada poucos minutos enquanto está aberto, e também enquanto está fechado se nesse momento atualizar as inscrições.
     Track Removed Videos: Quando um vídeo desaparece dos envios mais recentes de um canal inscrito, o OpenTubeX o verifica duas vezes e o lista em Vídeos removidos se ele foi excluído, tornado privado ou não listado, ou não está mais disponível. Só é possível detectar vídeos que os feeds listaram antes, e os mais antigos são verificados de tempos em tempos. Você pode desativar isso para um canal nas configurações de inscrição dele. Requer o histórico de metadados, que é ativado junto. Ele guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
     Check Older Videos: Com que frequência o OpenTubeX verifica alguns dos vídeos que não estão mais entre os envios mais recentes dos canais rastreados, e o total de visualizações de alguns canais. Quando as visualizações de um canal caem, os vídeos dele são verificados mais cedo, mas só a verificação de cada vídeo decide se ele foi removido.
+    Index Subscribed Channels: Salva os vídeos, Shorts, transmissões ao vivo, playlists e publicações de cada canal inscrito, para que a paleta de comandos possa pesquisar em todos eles e as páginas deles abram offline. O OpenTubeX percorre um canal por vez com pausas entre as solicitações e depois verifica uma vez por dia se cada canal tem itens novos. As páginas dos canais e as atualizações das inscrições salvam o que carregam de qualquer forma.
+    Notify About Inactive Channels: Adiciona uma notificação quando canais inscritos e feeds seguidos não publicam nada por esse tempo. A página Canais e o gerenciador de feeds RSS mostram quando cada um publicou pela última vez. O OpenTubeX só sabe dos envios nos feeds que atualizou e nas páginas de canais que você abriu ou que foram salvas em segundo plano.
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
@@ -3075,6 +3092,16 @@ Downloads:
   Remove File Failed: Não foi possível remover o arquivo baixado.
 Channels:
   Load More Channels: "Carregar mais canais"
+  Activity: Atividade
+  Any Activity: Qualquer atividade
+  Inactive For: Sem envios há {period}
+  No Inactive Channels: Nenhum canal sem envios há {period}
+  Last Upload: Último envio {time}
+  Inactive Channels: Canais inativos
+  Inactive Notification: '{count} canal inscrito não envia nada há {period} | {count} de canais inscritos não enviam nada há {period} | {count} canais inscritos não enviam nada há {period}'
+  Sort By:
+    Last Upload Newest: Último envio (mais recente)
+    Last Upload Oldest: Último envio (mais antigo)
 Theme Discovery:
   Discover Themes: "Descobrir temas"
   Refresh: "Recarregar"

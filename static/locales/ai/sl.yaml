@@ -327,6 +327,8 @@ Subscriptions:
       No Results: Ni najdenih podkastov.
       Results: Najdeni podkasti
       Follow Podcast: Spremljaj {podcast}
+    Latest Item: Najnovejši element {time}
+    Inactive Notification: '{count} spremljani vir že {period} nima novih elementov | {count} spremljana vira že {period} nimata novih elementov | {count} spremljani viri že {period} nimajo novih elementov | {count} spremljanih virov že {period} nima novih elementov'
   Platforms:
     Tab: Platforme
     Platform: Platforma
@@ -1659,6 +1661,11 @@ Settings:
     Settings And Sessions Description: Hrani nastavitve aplikacije, obnovljive zavihke in opomnike za prenose v živo. Če želite pregledati ali varnostno kopirati te datoteke, odprite mapo profila. Na tej strani jih ne morete izbrisati.
     Cleanup Complete: Čiščenje shrambe je končano
     Cleanup Failed: Čiščenje shrambe ni uspelo
+    Channel Index: Shranjeni kanali
+    Channel Index Description: Podrobnosti, videoposnetki, seznami predvajanja in objave kanalov ({channels}), shranjeni s strani kanalov, seznamov predvajanja in osvežitev naročnin za uporabo brez povezave in iskanje.
+    Clear Channel Index: Počisti shranjene kanale
+    Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
+    Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
   Subscription Settings:
     Open Profile Manager: Odpri upravitelja profilov
     Refresh These Feeds Together: "Osveži te vire skupaj"
@@ -1693,6 +1700,8 @@ Settings:
     Keep Removed Videos For: Hrani odstranjene videoposnetke
     Show Removed Videos: Prikaži odstranjene videoposnetke
     Check Older Videos: Preverjaj starejše videoposnetke
+    Index Subscribed Channels: Shranjuj naročene kanale v ozadju
+    Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -2463,6 +2472,7 @@ Channel:
     Correct: "Pravilno"
     Incorrect: "Napačno"
     Post Load Error: Objave ni bilo mogoče naložiti.
+    Search Posts: Išči po objavah
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Ta kanal ima videoposnetke, vendar nobenega ni bilo mogoče prikazati. Poskusite naložiti več"
   Shows:
@@ -2471,6 +2481,11 @@ Channel:
   Show refresh errors: "Prikaži napake osveževanja"
   Track removed videos: Sledi odstranjenim videoposnetkom
   Tab Load Error: Tega zavihka ni bilo mogoče naložiti.
+  Saved Copy: Tega kanala ni bilo mogoče naložiti. Prikazana je kopija, shranjena {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Največ videoposnetkov
+      Fewest Videos: Najmanj videoposnetkov
 Video:
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
@@ -3397,6 +3412,8 @@ Tooltips:
     Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
     Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
     Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
+    Index Subscribed Channels: Shrani videoposnetke, videoposnetke Shorts, prenose v živo, sezname predvajanja in objave vseh naročenih kanalov, da lahko paleta ukazov išče po vseh in se njihove strani odprejo brez povezave. OpenTubeX obdela en kanal naenkrat s premori med zahtevami, nato pa enkrat na dan preveri, ali ima posamezen kanal nove elemente. Strani kanalov in osvežitve naročnin v vsakem primeru shranijo, kar naložijo.
+    Notify About Inactive Channels: Doda obvestilo, ko naročeni kanali in spremljani viri tako dolgo ne objavijo ničesar. Stran Kanali in upravitelj virov RSS prikazujeta, kdaj je posamezen kanal ali vir nazadnje kaj objavil. OpenTubeX ve le za nalaganja v virih, ki jih je osvežil, in na straneh kanalov, ki ste jih odprli ali so bile shranjene v ozadju.
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
@@ -3721,6 +3738,16 @@ Downloads:
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
 Channels:
   Load More Channels: "Naloži več kanalov"
+  Activity: Dejavnost
+  Any Activity: Katera koli dejavnost
+  Inactive For: Brez nalaganj že {period}
+  No Inactive Channels: Ni kanalov brez nalaganj že {period}
+  Last Upload: Zadnje nalaganje {time}
+  Inactive Channels: Nedejavni kanali
+  Inactive Notification: '{count} naročeni kanal že {period} ni naložil ničesar | {count} naročena kanala že {period} nista naložila ničesar | {count} naročeni kanali že {period} niso naložili ničesar | {count} naročenih kanalov že {period} ni naložilo ničesar'
+  Sort By:
+    Last Upload Newest: Zadnje nalaganje (najnovejše)
+    Last Upload Oldest: Zadnje nalaganje (najstarejše)
 Theme Discovery:
   Discover Themes: "Odkrij teme"
   Refresh: "Osveži"

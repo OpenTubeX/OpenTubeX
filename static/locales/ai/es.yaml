@@ -240,6 +240,8 @@ Subscriptions:
       No Results: No se encontraron pódcasts.
       Results: Pódcasts encontrados
       Follow Podcast: Seguir {podcast}
+    Latest Item: Último elemento {time}
+    Inactive Notification: 1 fuente seguida no tiene elementos nuevos desde hace {period} | {count} de fuentes seguidas no tienen elementos nuevos desde hace {period} | {count} fuentes seguidas no tienen elementos nuevos desde hace {period}
   Platforms:
     Tab: Plataformas
     Platform: Plataforma
@@ -1387,6 +1389,11 @@ Settings:
     Settings And Sessions Description: Guarda las preferencias de la aplicación, las pestañas restaurables y los recordatorios de emisiones en directo. Abre el directorio del perfil para inspeccionar estos archivos o hacer una copia de seguridad; esta página no los elimina.
     Cleanup Complete: Limpieza del almacenamiento finalizada
     Cleanup Failed: No se pudo limpiar el almacenamiento
+    Channel Index: Canales guardados
+    Channel Index Description: Detalles, vídeos, listas de reproducción y publicaciones de {channels}, guardados desde páginas de canales, listas de reproducción y actualizaciones de suscripciones para usarlos sin conexión y en búsquedas.
+    Clear Channel Index: Borrar canales guardados
+    Clear Channel Index Confirmation: ¿Borrar los canales guardados?
+    Channel Index Effect: Las páginas de los canales ya no se podrán abrir sin conexión y la paleta de comandos no encontrará los vídeos de tus suscripciones hasta que se vuelvan a guardar. Tus suscripciones no cambiarán.
   Subscription Settings:
     Open Profile Manager: Abrir administrador de perfiles
     Refresh These Feeds Together: "Actualizar estas fuentes juntas"
@@ -1418,6 +1425,8 @@ Settings:
     Keep Removed Videos For: Conservar videos retirados durante
     Show Removed Videos: Mostrar videos retirados
     Check Older Videos: Comprobar videos anteriores
+    Index Subscribed Channels: Guardar canales suscritos en segundo plano
+    Notify About Inactive Channels: Notificar canales sin subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos vistos en la búsqueda y las recomendaciones"
     Hide Full Screen Video Title: Ocultar el título del vídeo en ventana completa o pantalla completa
@@ -2055,12 +2064,18 @@ Channel:
     Correct: "Correcto"
     Incorrect: "Incorrecto"
     Post Load Error: No se ha podido cargar la publicación.
+    Search Posts: Buscar publicaciones
   Shows:
     Shows: Programas
     This channel does not currently have any shows: Este canal no tiene actualmente ningún programa
   Show refresh errors: "Mostrar errores de actualización"
   Track removed videos: Registrar videos retirados
   Tab Load Error: No se ha podido cargar esta pestaña.
+  Saved Copy: No se pudo cargar este canal. Se muestra la copia guardada el {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Más vídeos
+      Fewest Videos: Menos vídeos
 Video:
   RegionRestricted: 'Este vídeo no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este vídeo no está disponible en tu país. Solo está disponible en: {countries}.'
@@ -2849,6 +2864,8 @@ Tooltips:
     Twitch Notify When Live: Te avisa cuando uno de los canales de Twitch que sigues empieza a emitir. OpenTubeX lo comprueba cada pocos minutos mientras está abierto, y también mientras está cerrado si entonces actualiza las suscripciones.
     Track Removed Videos: Cuando un video desaparece de las últimas subidas de un canal suscrito, OpenTubeX lo comprueba dos veces y lo muestra en Videos retirados si se eliminó, se hizo privado, se dejó como no listado o ya no está disponible. Solo puede detectar videos que los feeds mostraron antes, y comprueba los más antiguos de vez en cuando. Se puede desactivar para un canal en su configuración de suscripción. Requiere el historial de metadatos, que se activa junto con esta opción. Este guarda sus títulos y miniaturas, y borrarlo también borra los videos retirados.
     Check Older Videos: Con qué frecuencia OpenTubeX comprueba algunos de los videos que ya no están entre las últimas subidas de los canales registrados, y el total de vistas de algunos canales. Cuando las vistas de un canal bajan, sus videos se comprueban antes, pero solo la comprobación de cada video decide si se retiró.
+    Index Subscribed Channels: Guarda los vídeos, Shorts, emisiones en directo, listas de reproducción y publicaciones de cada canal suscrito, para que la paleta de comandos pueda buscar en todos ellos y sus páginas se abran sin conexión. OpenTubeX recorre los canales de uno en uno con pausas entre solicitudes y después comprueba una vez al día si cada canal tiene elementos nuevos. Las páginas de los canales y las actualizaciones de suscripciones guardan lo que cargan en cualquier caso.
+    Notify About Inactive Channels: Añade una notificación cuando los canales suscritos y las fuentes seguidas no publican nada durante este tiempo. La página Canales y el gestor de fuentes RSS muestran cuándo publicó cada uno por última vez. OpenTubeX solo conoce las subidas de las fuentes que ha actualizado y de las páginas de canales que has abierto o que se guardaron en segundo plano.
   Theme Settings:
     TV Layout: Muestra filas grandes de vídeos que recorres con el mando a distancia, abre páginas desde una barra lateral y reproduce los vídeos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
     Toggle Playback With Tab Icon: Al hacer clic en el icono de una pestaña con un vídeo en reproducción o en pausa, se pausa o se reanuda sin cambiar a esa pestaña.
@@ -3082,6 +3099,16 @@ Downloads:
   Remove File Failed: No se pudo eliminar el archivo descargado.
 Channels:
   Load More Channels: "Cargar más canales"
+  Activity: Actividad
+  Any Activity: Cualquier actividad
+  Inactive For: Sin subidas desde hace {period}
+  No Inactive Channels: Ningún canal sin subidas desde hace {period}
+  Last Upload: Última subida {time}
+  Inactive Channels: Canales inactivos
+  Inactive Notification: 1 canal suscrito no ha subido nada desde hace {period} | {count} de canales suscritos no han subido nada desde hace {period} | {count} canales suscritos no han subido nada desde hace {period}
+  Sort By:
+    Last Upload Newest: Última subida (más reciente)
+    Last Upload Oldest: Última subida (más antigua)
 Theme Discovery:
   Discover Themes: "Descubrir temas"
   Refresh: "Actualizar"

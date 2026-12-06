@@ -34,6 +34,21 @@
       :style="loadingTabMinHeight === null ? null : { minBlockSize: `${loadingTabMinHeight}px` }"
     >
       <FtStatusMessage
+        v-if="showsSavedChannel"
+        class="savedChannelNotice"
+        compact
+        tone="neutral"
+        role="status"
+        :icon="['fas', 'clock-rotate-left']"
+        :message="$t('Channel.Saved Copy', { date: savedChannelDate })"
+      >
+        <FtButton
+          :label="$t('User Playlists.SinglePlaylistView.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          @click="retryChannel"
+        />
+      </FtStatusMessage>
+      <FtStatusMessage
         v-if="currentTabFailed && !isCurrentTabLoading"
         :message="$t('Channel.Tab Load Error')"
       >
@@ -104,33 +119,72 @@
           :icon="getIconForSortPreference(liveSortBy)"
           @change="liveSortBy = $event"
         />
+        <FtInput
+          v-if="!hideChannelPlaylists && currentTab === 'playlists' && (latestPlaylists.length > 1 || playlistQuery !== '')"
+          class="channelListSearch"
+          input-type="search"
+          :label="$t('User Playlists.Search bar placeholder')"
+          :icon="['fas', 'magnifying-glass']"
+          :placeholder="$t('Form Inputs.Search Text Hint')"
+          :value="playlistQuery"
+          :show-action-button="false"
+          :maxlength="255"
+          @input="playlistQuery = $event"
+        />
         <FtSelect
-          v-if="!hideChannelPlaylists && showPlaylistSortBy && currentTab === 'playlists' && latestPlaylists.length > 0"
-          :value="playlistSortBy"
-          :select-names="playlistSelectNames"
-          :select-values="PLAYLIST_SELECT_VALUES"
+          v-if="!hideChannelPlaylists && currentTab === 'playlists' && latestPlaylists.length > 1"
+          :value="playlistLocalSort ?? playlistSortBy"
+          :select-names="playlistSortNames"
+          :select-values="playlistSortValues"
           :placeholder="$t('Global.Sort By')"
-          :icon="getIconForSortPreference(playlistSortBy)"
-          @change="playlistSortBy = $event"
+          :icon="getIconForSortPreference(playlistLocalSort ?? playlistSortBy)"
+          @change="changePlaylistSort"
+        />
+        <FtInput
+          v-if="!hideChannelCommunity && currentTab === 'community' && (latestCommunityPosts.length > 1 || communityQuery !== '')"
+          class="channelListSearch"
+          input-type="search"
+          :label="$t('Channel.Posts.Search Posts')"
+          :icon="['fas', 'magnifying-glass']"
+          :placeholder="$t('Form Inputs.Search Text Hint')"
+          :value="communityQuery"
+          :show-action-button="false"
+          :maxlength="255"
+          @input="communityQuery = $event"
         />
       </div>
+      <!-- The sort sits beside the result types, which keeps the results in view -->
       <div
         v-if="currentTab === 'search'"
-        class="channelSearchFilters"
-        role="group"
-        :aria-label="$t('Channel.Search Result Types')"
+        class="channelSearchControls"
       >
-        <button
-          v-for="filter in availableChannelSearchFilters"
-          :key="filter.value"
-          type="button"
-          class="channelSearchFilter"
-          :class="{ selected: channelSearchFilter === filter.value }"
-          :aria-pressed="channelSearchFilter === filter.value"
-          @click="channelSearchFilter = filter.value"
+        <div
+          class="channelSearchFilters"
+          role="group"
+          :aria-label="$t('Channel.Search Result Types')"
         >
-          {{ filter.label }}
-        </button>
+          <button
+            v-for="filter in availableChannelSearchFilters"
+            :key="filter.value"
+            type="button"
+            class="channelSearchFilter"
+            :class="{ selected: channelSearchFilter === filter.value }"
+            :aria-pressed="channelSearchFilter === filter.value"
+            @click="channelSearchFilter = filter.value"
+          >
+            {{ filter.label }}
+          </button>
+        </div>
+        <FtSelect
+          v-if="showFetchMoreButton || combinedSearchResults.length > 1"
+          class="channelSearchSort"
+          :value="searchSortBy"
+          :select-names="searchSortNames"
+          :select-values="SEARCH_SORT_VALUES"
+          :placeholder="$t('Global.Sort By')"
+          :icon="getIconForSortPreference(searchSortBy)"
+          @change="searchSortBy = $event"
+        />
       </div>
       <FtLoader
         v-if="isCurrentTabLoading"
@@ -265,10 +319,16 @@
           v-if="!hideChannelPlaylists && currentTab === 'playlists'"
           id="playlistPanel"
           appear
-          :data="latestPlaylists"
+          :data="displayedPlaylists"
           :use-channels-hidden-preference="false"
           role="tabpanel"
           aria-labelledby="playlistsTab"
+        />
+        <FtStatusMessage
+          v-if="!hideChannelPlaylists && currentTab === 'playlists' && latestPlaylists.length > 0 && displayedPlaylists.length === 0"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="$t('Channel.Your search results have returned 0 results')"
         />
         <FtStatusMessage
           v-if="!hideChannelPlaylists && currentTab === 'playlists' && latestPlaylists.length === 0 && !currentTabFailed"
@@ -281,11 +341,17 @@
           id="communityPanel"
           appear
           class="communityPanel"
-          :data="latestCommunityPosts"
+          :data="displayedCommunityPosts"
           :use-channels-hidden-preference="false"
           role="tabpanel"
           aria-labelledby="communityTab"
           display="list"
+        />
+        <FtStatusMessage
+          v-if="!hideChannelCommunity && currentTab === 'community' && latestCommunityPosts.length > 0 && displayedCommunityPosts.length === 0"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="$t('Channel.Your search results have returned 0 results')"
         />
         <FtStatusMessage
           v-if="!hideChannelCommunity && currentTab === 'community' && latestCommunityPosts.length === 0 && !currentTabFailed"
@@ -372,6 +438,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtInput from '../../components/FtInput/FtInput.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -435,6 +502,18 @@ import {
 import { getChannelAboutLinks } from './channel-about-links'
 import { getOriginalChannelProfile } from '../../helpers/api/original-channel-name'
 import { showsOriginalText } from '../../helpers/original-text'
+import { shouldHideMembersOnlyContent } from '../../helpers/restricted-playback'
+import {
+  applyIndexedPlaylistCounts,
+  filterByIndexSearch,
+  loadIndexedChannel,
+  loadIndexedPlaylistCounts,
+  saveIndexedChannel,
+  searchIndexedChannel,
+} from '../../helpers/channelIndex'
+import { channelIndexItemPublished, compareChannelIndexItems, UNLISTED_VIDEOS } from '../../../channelIndex'
+import { useChannelTabIndexing } from './useChannelTabIndexing'
+import { connectionEvents, getConnectionState, getWaitingOrigins } from '../../helpers/networkRecovery'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -460,7 +539,7 @@ function abortChannelRequests() {
   channelAbortController?.abort()
   channelAbortController = null
 }
-/** @type {'local' | 'invidious' | ''} */
+/** @type {'local' | 'invidious' | 'saved' | ''} */
 let apiUsed = ''
 /**
  * The backend that returned each tab's continuation. A tab that falls back to
@@ -866,6 +945,7 @@ function loadChannelRoute() {
   latestShows.value = []
   latestCommunityPosts.value = []
   searchResults.value = []
+  resetChannelIndexState()
   apiUsed = ''
   abortChannelRequests()
   channelInstance = null
@@ -912,6 +992,8 @@ function loadChannelRoute() {
 
 onMounted(async () => {
   document.addEventListener('keydown', handlePanelTabNavigation)
+  connectionEvents.addEventListener('change', showSavedChannelWhileWaiting)
+  connectionEvents.addEventListener('waiting', showSavedChannelWhileWaiting)
 
   if (route.query.url) {
     await resolveChannelUrl(route.query.url, route.params.currentTab)
@@ -947,6 +1029,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', handlePanelTabNavigation)
+  connectionEvents.removeEventListener('change', showSavedChannelWhileWaiting)
+  connectionEvents.removeEventListener('waiting', showSavedChannelWhileWaiting)
   // Leaving for another view stops the route watcher, so invalidate pending
   // loads here as well; a late URL resolution must not navigate back.
   channelRouteGeneration += 1
@@ -1052,6 +1136,8 @@ async function getChannelLocal() {
   isLoading.value = true
   const expectedId = id.value
   const expectedRouteGeneration = channelRouteGeneration
+  // Requests to an origin that is already unreachable wait without a new event
+  setTimeout(showSavedChannelWhileWaiting)
 
   try {
     await ensureChannelInstance()
@@ -1202,6 +1288,7 @@ async function getChannelLocal() {
       return tabs.includes(tab)
     })
 
+    leaveSavedChannel('local')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     showSearchBar.value = channelInstance.has_search
 
@@ -1223,7 +1310,7 @@ async function getChannelLocal() {
       // Callers that restore a search wait for the channel that replaces this one
       return getChannelInfoInvidious()
     } else {
-      setErrorMessage(t('Subscriptions.Platforms.Channel Could Not Be Loaded'), false, true)
+      return showSavedChannel(t('Subscriptions.Platforms.Channel Could Not Be Loaded'))
     }
   }
 }
@@ -1394,6 +1481,8 @@ async function getChannelInfoInvidious() {
   const expectedId = id.value
   const expectedRouteGeneration = channelRouteGeneration
   const isCurrentLoad = () => expectedId === id.value && expectedRouteGeneration === channelRouteGeneration
+  // Requests to an origin that is already unreachable wait without a new event
+  setTimeout(showSavedChannelWhileWaiting)
   try {
     const response = await invidiousGetChannelInfo(id.value)
 
@@ -1446,6 +1535,7 @@ async function getChannelInfoInvidious() {
       return tabs.includes(tab) && tab !== 'home'
     })
 
+    leaveSavedChannel('invidious')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     channelLoaded = true
     fetchTab(currentTab.value)
@@ -1465,7 +1555,7 @@ async function getChannelInfoInvidious() {
       // settles, which callers wait for before restoring the search
       return getChannelLocal()
     } else {
-      setErrorMessage(err instanceof Error ? err.message : String(err), false, true)
+      return showSavedChannel(err instanceof Error ? err.message : String(err))
     }
   }
 }
@@ -2716,7 +2806,7 @@ const searchContinuationData = shallowRef(null)
 const channelSearchFilter = ref(CHANNEL_SEARCH_FILTERS.ALL)
 
 const filteredSearchResults = computed(() => {
-  return filterChannelSearchResults(searchResults.value, channelSearchFilter.value)
+  return filterChannelSearchResults(combinedSearchResults.value, channelSearchFilter.value)
 })
 
 const availableChannelSearchFilters = computed(() => {
@@ -2750,6 +2840,13 @@ const availableChannelSearchFilters = computed(() => {
     filters.push({
       value: CHANNEL_SEARCH_FILTERS.PLAYLISTS,
       label: t('Channel.Playlists.Playlists'),
+    })
+  }
+
+  if (combinedSearchResults.value.some(result => result.channelSearchResultType === CHANNEL_SEARCH_FILTERS.UNLISTED)) {
+    filters.push({
+      value: CHANNEL_SEARCH_FILTERS.UNLISTED,
+      label: t('Video.Unlisted'),
     })
   }
 
@@ -2896,9 +2993,15 @@ function newSearch(query) {
   // Supersede any search still in flight so its results cannot land in this one.
   startElementListRequest('search')
   channelSearchFilter.value = CHANNEL_SEARCH_FILTERS.ALL
+  savedSearchMatches.value = []
   changeTab('search')
 
-  if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
+  const savedSearch = searchSavedItems()
+  if (apiUsed === 'saved') {
+    savedSearch.finally(() => {
+      if (lastSearchQuery.value === query) isSearchTabLoading.value = false
+    })
+  } else if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
     searchChannelLocal()
   } else {
     searchChannelInvidious()
@@ -2919,6 +3022,7 @@ function clearSearch() {
   searchContinuationData.value = null
   isSearchTabLoading.value = false
   searchResults.value = []
+  savedSearchMatches.value = []
   startElementListRequest('search')
   channelSearchFilter.value = CHANNEL_SEARCH_FILTERS.ALL
   changeTab(currentOrFirstTab(undefined))
@@ -3214,6 +3318,345 @@ function handlePanelTabNavigation(event) {
   handleTabChange(visibleTabs[nextIndex], false)
 }
 
+// Channel index, see src/channelIndex.js
+
+const hideMembersOnly = computed(() => shouldHideMembersOnlyContent(true, store.getters))
+
+/** The lists of the tabs the channel index keeps */
+const tabLists = {
+  videos: latestVideos,
+  shorts: latestShorts,
+  live: latestLive,
+  releases: latestReleases,
+  podcasts: latestPodcasts,
+  courses: latestCourses,
+  shows: latestShows,
+  playlists: latestPlaylists,
+  community: latestCommunityPosts,
+}
+
+/** @param {import('vue').Ref<string>} sortBy */
+function listOrder(sortBy) {
+  return () => sortBy.value === 'newest' || sortBy.value === 'oldest' ? sortBy.value : 'other'
+}
+
+useChannelTabIndexing({
+  channelId: () => id.value,
+  enabled: () => apiUsed !== 'saved',
+  tabs: [
+    { tab: 'videos', list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
+    { tab: 'shorts', list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
+    { tab: 'live', list: latestLive, continuation: liveContinuationData, order: listOrder(liveSortBy) },
+    { tab: 'releases', list: latestReleases, continuation: releaseContinuationData },
+    { tab: 'podcasts', list: latestPodcasts, continuation: podcastContinuationData },
+    { tab: 'courses', list: latestCourses, continuation: coursesContinuationData },
+    { tab: 'shows', list: latestShows, continuation: showsContinuationData },
+    { tab: 'playlists', list: latestPlaylists, continuation: playlistContinuationData, order: listOrder(playlistSortBy) },
+    { tab: 'community', list: latestCommunityPosts, continuation: communityContinuationData },
+  ],
+})
+
+// Saves the details once the channel loaded, and its About tab once that did
+watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels], () => {
+  if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value) return
+  const aboutLoaded = apiUsed === 'invidious' || (loadedTabs.has('about') && !elementListLoadingTabs.value.about && !failedTabs.has('about'))
+  saveIndexedChannel({
+    channelId: id.value,
+    name: channelName.value,
+    thumbnailUrl: thumbnailUrl.value,
+    bannerUrl: bannerUrl.value,
+    handle: channelHandle.value,
+    subCount: subCount.value,
+    verified: channelVerified.value,
+    verifiedArtist: channelVerifiedArtist.value,
+    isFamilyFriendly: isFamilyFriendly.value,
+    isArtistTopicChannel: isArtistTopicChannel.value,
+    tabs: channelTabs.value,
+    ...(aboutLoaded
+      ? {
+          about: {
+            description: description.value,
+            joined: joined.value,
+            viewCount: viewCount.value,
+            videoCount: videoCount.value,
+            location: location.value,
+            links: toRaw(links.value),
+            tags: toRaw(tags.value),
+            relatedChannels: toRaw(relatedChannels.value),
+          },
+        }
+      : {}),
+  })
+}, { flush: 'post' })
+
+/**
+ * What the index holds about the shown channel, read for searches and the
+ * filters, or when the page shows the saved copy.
+ * @type {import('vue').ShallowRef<import('../../helpers/channelIndex').IndexedChannel | null>}
+ */
+const indexedChannel = shallowRef(null)
+/** Whether the page shows the saved copy because the channel could not be loaded */
+const showsSavedChannel = ref(false)
+
+async function refreshIndexedChannel() {
+  const channelId = id.value
+  const indexed = await loadIndexedChannel(channelId)
+  if (channelId === id.value) indexedChannel.value = indexed
+  return indexed
+}
+
+const savedChannelDate = computed(() => {
+  const savedAt = indexedChannel.value?.channel?.savedAt
+  return showsSavedChannel.value && savedAt
+    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(savedAt)
+    : ''
+})
+
+/**
+ * Shows the saved copy of a channel that could not be loaded, or the error
+ * when there is none.
+ * @param {string | null} message null while the load waits for the connection,
+ *   which keeps loading without a saved copy
+ */
+async function showSavedChannel(message) {
+  const channelId = id.value
+  const routeGeneration = channelRouteGeneration
+  const indexed = await loadIndexedChannel(channelId)
+  if (channelId !== id.value || routeGeneration !== channelRouteGeneration) return
+  // The load finished meanwhile
+  if (message === null && !isLoading.value) return
+  const channel = indexed?.channel
+  if (!channel?.name) {
+    if (message !== null) setErrorMessage(message, false, true)
+    return
+  }
+
+  apiUsed = 'saved'
+  indexedChannel.value = indexed
+  showsSavedChannel.value = true
+  errorMessage.value = ''
+  channelName.value = channel.name
+  thumbnailUrl.value = channel.thumbnailUrl ?? subscriptionInfo.value?.thumbnail ?? ''
+  bannerUrl.value = channel.bannerUrl ?? null
+  channelHandle.value = channel.handle ?? savedHandle.value
+  subCount.value = channel.subCount ?? null
+  channelVerified.value = channel.verified === true
+  channelVerifiedArtist.value = channel.verifiedArtist === true
+  isFamilyFriendly.value = channel.isFamilyFriendly !== false
+  isArtistTopicChannel.value = channel.isArtistTopicChannel === true
+  const about = channel.about ?? {}
+  description.value = about.description ?? ''
+  joined.value = about.joined ?? 0
+  viewCount.value = about.viewCount ?? null
+  videoCount.value = about.videoCount ?? null
+  location.value = about.location ?? null
+  links.value = about.links ?? []
+  tags.value = about.tags ?? []
+  relatedChannels.value = about.relatedChannels ?? []
+
+  const savedTabs = Array.isArray(channel.tabs) ? channel.tabs : []
+  channelTabs.value = SUPPORTED_CHANNEL_TABS.filter(tab => (
+    savedTabs.includes(tab) && (tab === 'about' ? channel.about !== undefined : indexed.tabs[tab]?.length > 0)
+  ))
+  // Sorting would need YouTube
+  showVideoSortBy.value = false
+  showShortSortBy.value = false
+  showLiveSortBy.value = false
+  showPlaylistSortBy.value = false
+  showSearchBar.value = true
+  currentTab.value = currentOrFirstTab(route.params.currentTab)
+  channelLoaded = true
+  fetchTab(currentTab.value)
+  isLoading.value = false
+}
+
+/**
+ * Shows the channel as it loaded after the saved copy, whose tabs load again.
+ * @param {'local' | 'invidious'} api
+ */
+function leaveSavedChannel(api) {
+  if (!showsSavedChannel.value) return
+  showsSavedChannel.value = false
+  apiUsed = api
+  loadedTabs.clear()
+  failedTabs.clear()
+  resetTabContinuations()
+  const sortable = backendPreference.value !== 'yattee'
+  showVideoSortBy.value = sortable
+  showShortSortBy.value = sortable
+  showLiveSortBy.value = sortable
+  showPlaylistSortBy.value = sortable
+}
+
+/** The origin the channel loads from, whose requests wait while it is unreachable */
+function channelRequestOrigin() {
+  try {
+    return apiUsed === 'invidious' ? new URL(store.getters.getCurrentInvidiousInstanceUrl).origin : 'https://www.youtube.com'
+  } catch {
+    return null
+  }
+}
+
+/** Shows the saved copy while the channel's requests wait for the connection to return */
+function showSavedChannelWhileWaiting() {
+  if (isLoading.value && !showsSavedChannel.value && !errorMessage.value && id.value &&
+    (getConnectionState() === 'offline' || getWaitingOrigins().includes(channelRequestOrigin()))) {
+    showSavedChannel(null)
+  }
+}
+
+/** Shows a tab's saved items, see `showSavedChannel` */
+function loadSavedTab(tab) {
+  if (tab === 'about') return
+  const items = (indexedChannel.value?.tabs[tab] ?? [])
+    .map(doc => doc.item)
+    .filter(item => !(hideMembersOnly.value && item.isMembersOnly))
+  tabLists[tab].value = tab === 'shorts' ? withChannelShortsContext(items.map(item => ({ ...item }))) : items
+}
+
+// Search
+
+const SEARCH_SORT_VALUES = ['relevance', 'newest', 'oldest']
+const searchSortNames = computed(() => [
+  t('Search Filters.Prioritize.Most Relevant'),
+  t('Channel.Videos.Sort Types.Newest'),
+  t('Channel.Videos.Sort Types.Oldest'),
+])
+const searchSortBy = ref('relevance')
+
+/** The saved items that match the search, newest first */
+const savedSearchMatches = shallowRef([])
+
+const SEARCH_RESULT_TYPES = { videos: 'videos', shorts: 'shorts', live: 'live', [UNLISTED_VIDEOS]: 'unlisted' }
+
+async function searchSavedItems() {
+  const query = lastSearchQuery.value
+  const indexed = await refreshIndexedChannel()
+  if (query !== lastSearchQuery.value) return
+  const tabs = ['videos', 'shorts', 'live', ...(hideChannelPlaylists.value ? [] : ['playlists', 'releases', 'podcasts', 'courses', 'shows'])]
+  savedSearchMatches.value = indexed === null
+    ? []
+    : searchIndexedChannel(indexed, query, locale.value, tabs)
+        .filter(doc => !(hideMembersOnly.value && doc.item.isMembersOnly))
+        .map(doc => ({
+          ...doc,
+          item: { ...doc.item, channelSearchResultType: SEARCH_RESULT_TYPES[doc.tab] ?? CHANNEL_SEARCH_FILTERS.PLAYLISTS },
+        }))
+}
+
+/** @param {Record<string, any>} item */
+function searchResultKey(item) {
+  return item.videoId ?? item.playlistId
+}
+
+/** YouTube's results with the saved matches it did not return */
+const combinedSearchResults = computed(() => {
+  const online = searchResults.value
+  const onlineKeys = new Set(online.map(searchResultKey))
+  const saved = savedSearchMatches.value.filter(doc => !onlineKeys.has(searchResultKey(doc.item)))
+  if (searchSortBy.value === 'relevance') {
+    // After YouTube's results, which can still have more pages
+    return searchContinuationData.value || isSearchTabLoading.value ? online : online.concat(saved.map(doc => doc.item))
+  }
+  const savedByKey = new Map(savedSearchMatches.value.map(doc => [searchResultKey(doc.item), doc]))
+  const sorted = [
+    ...online.map(item => savedByKey.get(searchResultKey(item)) ?? { tab: null, rank: null, published: channelIndexItemPublished(item), item }),
+    ...saved,
+  ].sort(compareChannelIndexItems).map(doc => doc.item)
+  return searchSortBy.value === 'oldest' ? sorted.reverse() : sorted
+})
+
+// Playlists
+
+const PLAYLIST_LOCAL_SORT_VALUES = ['name_ascending', 'name_descending', 'most_videos', 'fewest_videos']
+// Without YouTube's sorting, such as on the saved copy, its order stays selectable
+const playlistSortValues = computed(() => [
+  ...(showPlaylistSortBy.value ? PLAYLIST_SELECT_VALUES : PLAYLIST_SELECT_VALUES.slice(0, 1)),
+  ...PLAYLIST_LOCAL_SORT_VALUES,
+])
+const playlistSortNames = computed(() => [
+  ...(showPlaylistSortBy.value ? playlistSelectNames.value : playlistSelectNames.value.slice(0, 1)),
+  t('User Playlists.Sort By.NameAscending'),
+  t('User Playlists.Sort By.NameDescending'),
+  t('Channel.Playlists.Sort Types.Most Videos'),
+  t('Channel.Playlists.Sort Types.Fewest Videos'),
+])
+/** A sort of the loaded and saved playlists, or null for YouTube's order */
+const playlistLocalSort = ref(null)
+const playlistQuery = ref('')
+const playlistCounts = shallowRef(new Map())
+
+/** @param {string} value */
+function changePlaylistSort(value) {
+  if (PLAYLIST_LOCAL_SORT_VALUES.includes(value)) {
+    playlistLocalSort.value = value
+  } else {
+    playlistLocalSort.value = null
+    playlistSortBy.value = value
+  }
+}
+
+/**
+ * The items of `loaded` followed by the saved ones it lacks
+ * @param {Record<string, any>[]} loaded
+ * @param {string} tab
+ * @param {string} idKey
+ */
+function withSavedItems(loaded, tab, idKey) {
+  const saved = indexedChannel.value?.tabs[tab]
+  if (!saved?.length) return loaded
+  const ids = new Set(loaded.map(item => item[idKey]))
+  return loaded.concat(saved.map(doc => doc.item).filter(item => !ids.has(item[idKey])))
+}
+
+const displayedPlaylists = computed(() => {
+  const local = playlistLocalSort.value !== null || playlistQuery.value.trim() !== ''
+  let playlists = local ? withSavedItems(latestPlaylists.value, 'playlists', 'playlistId') : latestPlaylists.value
+  playlists = applyIndexedPlaylistCounts(filterByIndexSearch(playlists, playlistQuery.value, locale.value), playlistCounts.value, hideMembersOnly.value)
+  const compareNames = (first, second) => first.title.localeCompare(second.title, locale.value, { sensitivity: 'base', numeric: true })
+  const videoCount = playlist => Number.isFinite(playlist.videoCount) ? playlist.videoCount : -1
+  switch (playlistLocalSort.value) {
+    case 'name_ascending': return playlists.toSorted(compareNames)
+    case 'name_descending': return playlists.toSorted((first, second) => compareNames(second, first))
+    case 'most_videos': return playlists.toSorted((first, second) => videoCount(second) - videoCount(first))
+    case 'fewest_videos': return playlists.toSorted((first, second) => videoCount(first) - videoCount(second))
+    default: return playlists
+  }
+})
+
+watch([latestPlaylists, indexedChannel], async ([loaded, indexed]) => {
+  const ids = [...loaded, ...(indexed?.tabs.playlists ?? []).map(doc => doc.item)].map(playlist => playlist.playlistId)
+  const channelId = id.value
+  const counts = await loadIndexedPlaylistCounts([...new Set(ids)])
+  if (channelId === id.value) playlistCounts.value = counts
+})
+
+// Posts
+
+const communityQuery = ref('')
+
+const displayedCommunityPosts = computed(() => (
+  communityQuery.value.trim() === ''
+    ? latestCommunityPosts.value
+    : filterByIndexSearch(withSavedItems(latestCommunityPosts.value, 'community', 'postId'), communityQuery.value, locale.value)
+))
+
+// The filters look through the saved items as well
+watch(() => playlistLocalSort.value !== null || playlistQuery.value !== '' || communityQuery.value !== '', (filtering) => {
+  if (filtering && !showsSavedChannel.value) refreshIndexedChannel()
+})
+
+function resetChannelIndexState() {
+  indexedChannel.value = null
+  showsSavedChannel.value = false
+  savedSearchMatches.value = []
+  searchSortBy.value = 'relevance'
+  playlistLocalSort.value = null
+  playlistQuery.value = ''
+  communityQuery.value = ''
+  playlistCounts.value = new Map()
+}
+
 const localTabLoaders = {
   about: getChannelAboutLocal,
   videos: getChannelVideosLocal,
@@ -3246,6 +3689,13 @@ const invidiousTabLoaders = {
  */
 function fetchTab(tab) {
   if (!channelLoaded || loadedTabs.has(tab)) return
+
+  if (apiUsed === 'saved') {
+    if (tab !== 'about' && !Object.hasOwn(tabLists, tab)) return
+    loadedTabs.add(tab)
+    loadSavedTab(tab)
+    return
+  }
 
   const loaders = process.env.SUPPORTS_LOCAL_API && apiUsed === 'local' ? localTabLoaders : invidiousTabLoaders
   if (!Object.hasOwn(loaders, tab)) return

@@ -296,6 +296,8 @@ Subscriptions:
       No Results: No podcasts found.
       Results: Podcasts found
       Follow Podcast: Follow {podcast}
+    Latest Item: Latest item {time}
+    Inactive Notification: 1 followed feed has had no new items for {period} | {count} followed feeds have had no new items for {period}
   Platforms:
     Tab: Platforms
     Platform: Platform
@@ -1392,6 +1394,11 @@ Settings:
     Settings And Sessions Description: Stores app preferences, restorable tabs, and live-stream reminders. Open the profile directory to inspect or back up these files; this page does not delete them.
     Cleanup Complete: Storage cleanup finished
     Cleanup Failed: Storage cleanup failed
+    Channel Index: Saved channels
+    Channel Index Description: Details, videos, playlists, and posts of {channels}, saved from channel pages, playlists, and subscription refreshes for offline use and searches.
+    Clear Channel Index: Clear saved channels
+    Clear Channel Index Confirmation: Clear the saved channels?
+    Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
   Subscription Settings:
     Open Profile Manager: "Open profile manager"
     Refresh These Feeds Together: "Refresh these feeds together"
@@ -1421,6 +1428,8 @@ Settings:
     Keep Removed Videos For: "Keep removed videos for"
     Show Removed Videos: "Show removed videos"
     Check Older Videos: "Check older videos"
+    Index Subscribed Channels: Save subscribed channels in the background
+    Notify About Inactive Channels: Notify about channels without uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
     Hide Full Screen Video Title: "Hide video title in full window / full screen"
@@ -1980,12 +1989,18 @@ Channel:
     Correct: "Correct"
     Incorrect: "Incorrect"
     Post Load Error: The post could not be loaded.
+    Search Posts: Search Posts
   Shows:
     Shows: Shows
     This channel does not currently have any shows: This channel does not currently have any shows
   Show refresh errors: "Show refresh errors"
   Track removed videos: Track removed videos
   Tab Load Error: This tab could not be loaded.
+  Saved Copy: This channel could not be loaded. Showing the copy saved on {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Most Videos
+      Fewest Videos: Fewest Videos
 Video:
   RegionRestricted: 'This video is not available in your country.'
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'
@@ -2767,6 +2782,8 @@ Tooltips:
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
+    Index Subscribed Channels: Saves the videos, Shorts, live streams, playlists, and posts of every subscribed channel, so the command palette can search all of them and their pages open offline. OpenTubeX goes through one channel at a time with pauses between requests, then checks each channel for new items once a day. Channel pages and subscription refreshes save what they load either way.
+    Notify About Inactive Channels: Adds a notification when subscribed channels and followed feeds publish nothing for this long. The Channels page and the RSS feed manager show when each one last published. OpenTubeX only knows about uploads in feeds it refreshed and on channel pages that you opened or that were saved in the background.
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
@@ -3393,3 +3410,14 @@ Emote Picker:
   Follower Emote: "{name}, for followers"
 Hashtag:
   Load Error: The videos of this hashtag could not be loaded.
+Channels:
+  Activity: Activity
+  Any Activity: Any activity
+  Inactive For: No uploads for {period}
+  No Inactive Channels: No channels without uploads for {period}
+  Last Upload: Last upload {time}
+  Inactive Channels: Inactive channels
+  Inactive Notification: 1 subscribed channel has not uploaded anything for {period} | {count} subscribed channels have not uploaded anything for {period}
+  Sort By:
+    Last Upload Newest: Last Upload (Newest)
+    Last Upload Oldest: Last Upload (Oldest)

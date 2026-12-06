@@ -297,6 +297,8 @@ Subscriptions:
       No Results: ポッドキャストが見つかりません。
       Results: 見つかったポッドキャスト
       Follow Podcast: "{podcast} をフォロー"
+    Latest Item: '最新の項目: {time}'
+    Inactive Notification: フォロー中の {count} 件のフィードに {period}間新しい項目がありません
   Platforms:
     Tab: プラットフォーム
     Platform: プラットフォーム
@@ -1441,6 +1443,11 @@ Settings:
     Settings And Sessions Description: アプリの設定、復元可能なタブ、ライブ配信のリマインダーを保存します。内容の確認やバックアップはプロフィールディレクトリを開いて行ってください。このページからは削除できません。
     Cleanup Complete: ストレージのクリーンアップが完了しました
     Cleanup Failed: ストレージのクリーンアップに失敗しました
+    Channel Index: 保存済みチャンネル
+    Channel Index Description: '{channels}の詳細、動画、再生リスト、投稿です。オフラインでの利用と検索のために、チャンネルページ、再生リスト、登録チャンネルの更新から保存されています。'
+    Clear Channel Index: 保存済みチャンネルを消去
+    Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
+    Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
   Subscription Settings:
     Open Profile Manager: プロファイル管理を開く
     Refresh These Feeds Together: "これらのフィードをまとめて更新"
@@ -1472,6 +1479,8 @@ Settings:
     Keep Removed Videos For: 消えた動画の保持期間
     Show Removed Videos: 消えた動画を表示
     Check Older Videos: 古い動画を確認
+    Index Subscribed Channels: 登録チャンネルをバックグラウンドで保存
+    Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
@@ -2100,9 +2109,15 @@ Channel:
     Correct: "正解"
     Incorrect: "不正解"
     Post Load Error: 投稿を読み込めませんでした。
+    Search Posts: 投稿を検索
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
   Tab Load Error: このタブを読み込めませんでした。
+  Saved Copy: このチャンネルを読み込めませんでした。{date} に保存されたコピーを表示しています。
+  Playlists:
+    Sort Types:
+      Most Videos: 動画が多い順
+      Fewest Videos: 動画が少ない順
 Video:
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
@@ -2888,6 +2903,8 @@ Tooltips:
     Twitch Notify When Live: フォロー中の Twitch チャンネルが配信を開始すると通知します。OpenTubeX は開いている間は数分ごとに確認し、閉じている間も登録チャンネルを更新する設定であれば確認します。
     Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
     Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
+    Index Subscribed Channels: すべての登録チャンネルの動画、ショート動画、ライブ配信、再生リスト、投稿を保存し、コマンドパレットですべてを検索でき、チャンネルページをオフラインで開けるようにします。OpenTubeX はリクエストの間に休止を挟みながら 1 チャンネルずつ処理し、その後は 1 日に 1 回各チャンネルの新しい項目を確認します。チャンネルページと登録チャンネルの更新は、この設定に関係なく読み込んだ内容を保存します。
+    Notify About Inactive Channels: 登録チャンネルやフォロー中のフィードがこの期間何も公開していない場合に通知を追加します。チャンネルページと RSS フィードの管理画面には、それぞれが最後に公開した日時が表示されます。OpenTubeX が把握しているのは、更新したフィード内のアップロードと、開いたチャンネルページまたはバックグラウンドで保存されたチャンネルページのアップロードのみです。
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
@@ -3121,6 +3138,16 @@ Downloads:
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
 Channels:
   Load More Channels: "チャンネルをさらに読み込む"
+  Activity: アクティビティ
+  Any Activity: すべてのアクティビティ
+  Inactive For: '{period}間アップロードなし'
+  No Inactive Channels: '{period}間アップロードのないチャンネルはありません'
+  Last Upload: '最終アップロード: {time}'
+  Inactive Channels: 非アクティブなチャンネル
+  Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Sort By:
+    Last Upload Newest: 最終アップロード (新しい順)
+    Last Upload Oldest: 最終アップロード (古い順)
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"

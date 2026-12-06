@@ -19,6 +19,7 @@ function setup(searchVideos = palette.filterCommandPaletteCommandsAsync) {
     ...palette,
     ...videos,
     filterCommandPaletteCommandsAsync: searchVideos,
+    findIndexedVideos: async () => [],
     FtRetryImage: {},
     FtIcon: {},
     FtProfileIcon: {},
@@ -32,7 +33,7 @@ function setup(searchVideos = palette.filterCommandPaletteCommandsAsync) {
     watch: (sources, callback, options) => {
       if (options?.immediate) searchWatcher = callback
     },
-    store: { subscribe: () => () => {} },
+    store: { subscribe: () => () => {}, getters: { getActiveProfile: { subscriptions: [] } } },
     document: {},
     clampOverlayScrollTop() {},
     restoreOverlayScrollTop() {},

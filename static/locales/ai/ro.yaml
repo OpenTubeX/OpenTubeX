@@ -297,6 +297,8 @@ Subscriptions:
       No Results: Nu s-au găsit podcasturi.
       Results: Podcasturi găsite
       Follow Podcast: Urmărește {podcast}
+    Latest Item: Cel mai nou element {time}
+    Inactive Notification: 1 flux urmărit nu a mai avut elemente noi de {period} | {count} fluxuri urmărite nu au mai avut elemente noi de {period} | {count} de fluxuri urmărite nu au mai avut elemente noi de {period}
   Platforms:
     Tab: Platforme
     Platform: Platformă
@@ -1443,6 +1445,11 @@ Settings:
     Settings And Sessions Description: Stochează preferințele aplicației, filele care pot fi restaurate și mementourile pentru transmisiuni în direct. Deschideți directorul profilului pentru a inspecta sau copia de rezervă aceste fișiere; această pagină nu le șterge.
     Cleanup Complete: Curățarea spațiului de stocare s-a încheiat
     Cleanup Failed: Curățarea spațiului de stocare a eșuat
+    Channel Index: Canale salvate
+    Channel Index Description: Detalii, videoclipuri, liste de redare și postări ale canalelor ({channels}), salvate din paginile canalelor, din listele de redare și din reîmprospătările abonamentelor, pentru utilizare offline și căutări.
+    Clear Channel Index: Ștergeți canalele salvate
+    Clear Channel Index Confirmation: Ștergeți canalele salvate?
+    Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
   Subscription Settings:
     Open Profile Manager: Deschide managerul de profiluri
     Refresh These Feeds Together: "Reîmprospătează aceste fluxuri împreună"
@@ -1474,6 +1481,8 @@ Settings:
     Keep Removed Videos For: Păstrează videoclipurile eliminate timp de
     Show Removed Videos: Afișează videoclipurile eliminate
     Check Older Videos: Verifică videoclipurile mai vechi
+    Index Subscribed Channels: Salvează canalele abonate în fundal
+    Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
@@ -2132,12 +2141,18 @@ Channel:
     Correct: "Corect"
     Incorrect: "Greșit"
     Post Load Error: Postarea nu a putut fi încărcată.
+    Search Posts: Căutați în postări
   Shows:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
   Tab Load Error: Această filă nu a putut fi încărcată.
+  Saved Copy: Acest canal nu a putut fi încărcat. Se afișează copia salvată pe {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Cele mai multe videoclipuri
+      Fewest Videos: Cele mai puține videoclipuri
 Video:
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
@@ -2943,6 +2958,8 @@ Tooltips:
     Twitch Notify When Live: Te anunță când unul dintre canalele Twitch pe care le urmărești începe o transmisiune. OpenTubeX verifică la fiecare câteva minute cât timp este deschis, și de asemenea cât timp este închis, dacă atunci actualizează abonamentele.
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
+    Index Subscribed Channels: Salvează videoclipurile, videoclipurile Shorts, transmisiunile în direct, listele de redare și postările fiecărui canal la care sunteți abonat, astfel încât paleta de comenzi să poată căuta în toate, iar paginile lor să se deschidă offline. OpenTubeX parcurge câte un canal pe rând, cu pauze între solicitări, apoi verifică o dată pe zi dacă fiecare canal are elemente noi. Paginile canalelor și reîmprospătările abonamentelor salvează oricum ceea ce încarcă.
+    Notify About Inactive Channels: Adaugă o notificare atunci când canalele la care sunteți abonat și fluxurile urmărite nu publică nimic atât de mult timp. Pagina Canale și managerul de fluxuri RSS arată când a publicat fiecare ultima dată. OpenTubeX știe doar de încărcările din fluxurile pe care le-a reîmprospătat și din paginile canalelor pe care le-ați deschis sau care au fost salvate în fundal.
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
@@ -3180,6 +3197,16 @@ Downloads:
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
 Channels:
   Load More Channels: "Încarcă mai multe canale"
+  Activity: Activitate
+  Any Activity: Orice activitate
+  Inactive For: Fără încărcări de {period}
+  No Inactive Channels: Niciun canal fără încărcări de {period}
+  Last Upload: Ultima încărcare {time}
+  Inactive Channels: Canale inactive
+  Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Sort By:
+    Last Upload Newest: Ultima încărcare (cea mai nouă)
+    Last Upload Oldest: Ultima încărcare (cea mai veche)
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"

@@ -140,6 +140,8 @@ Subscriptions:
       No Results: Nie znaleziono podcastów.
       Results: Znalezione podcasty
       Follow Podcast: Obserwuj {podcast}
+    Latest Item: Najnowszy element {time}
+    Inactive Notification: 1 obserwowany kanał RSS nie ma nowych elementów przez {period} | {count} obserwowane kanały RSS nie mają nowych elementów przez {period} | {count} obserwowanych kanałów RSS nie ma nowych elementów przez {period}
   Platforms:
     Tab: Platformy
     Platform: Platforma
@@ -951,6 +953,11 @@ Settings:
     Settings And Sessions Description: Przechowuje ustawienia aplikacji, karty możliwe do przywrócenia i przypomnienia o transmisjach na żywo. Otwórz katalog profilu, aby przejrzeć te pliki lub utworzyć ich kopię zapasową. Ta strona ich nie usuwa.
     Cleanup Complete: Czyszczenie pamięci zakończone
     Cleanup Failed: Czyszczenie pamięci nie powiodło się
+    Channel Index: Zapisane kanały
+    Channel Index Description: Szczegóły, filmy, playlisty i wpisy kanałów ({channels}), zapisane ze stron kanałów, playlist i odświeżeń subskrypcji do użytku offline i wyszukiwania.
+    Clear Channel Index: Wyczyść zapisane kanały
+    Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
+    Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
   Subscription Settings:
     Open Profile Manager: Otwórz menadżer profili
     Refresh These Feeds Together: "Odświeżaj te kanały razem"
@@ -974,6 +981,8 @@ Settings:
     Keep Removed Videos For: Przechowuj usunięte filmy przez
     Show Removed Videos: Pokazuj usunięte filmy
     Check Older Videos: Sprawdzaj starsze filmy
+    Index Subscribed Channels: Zapisuj subskrybowane kanały w tle
+    Notify About Inactive Channels: Powiadamiaj o kanałach bez nowych filmów
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"
     Hide Full Screen Video Title: Ukryj tytuł filmu w trybie pełnego okna lub pełnego ekranu
@@ -1539,9 +1548,15 @@ Channel:
     Correct: "Poprawnie"
     Incorrect: "Niepoprawnie"
     Post Load Error: Nie udało się wczytać posta.
+    Search Posts: Szukaj we wpisach
   Show refresh errors: "Pokazuj błędy odświeżania"
   Track removed videos: Śledź usunięte filmy
   Tab Load Error: Nie udało się wczytać tej karty.
+  Saved Copy: Nie udało się wczytać tego kanału. Wyświetlana jest kopia zapisana {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Najwięcej filmów
+      Fewest Videos: Najmniej filmów
 Video:
   RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
   RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'
@@ -2088,6 +2103,8 @@ Tooltips:
     Twitch Notify When Live: Powiadamia, gdy któryś z obserwowanych kanałów Twitch rozpocznie transmisję. OpenTubeX sprawdza co kilka minut, gdy jest otwarty, a także gdy jest zamknięty, jeśli wtedy odświeża subskrypcje.
     Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
     Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.
+    Index Subscribed Channels: Zapisuje filmy, Shorts, transmisje na żywo, playlisty i wpisy każdego subskrybowanego kanału, aby paleta poleceń mogła przeszukiwać je wszystkie, a ich strony otwierały się offline. OpenTubeX przechodzi przez kanały po kolei, robiąc przerwy między żądaniami, a następnie raz dziennie sprawdza, czy każdy kanał ma nowe elementy. Strony kanałów i odświeżenia subskrypcji i tak zapisują to, co wczytają.
+    Notify About Inactive Channels: Dodaje powiadomienie, gdy subskrybowane kanały i obserwowane kanały RSS nie publikują niczego przez tak długi czas. Strona Kanały i menedżer kanałów RSS pokazują, kiedy każdy z nich ostatnio coś opublikował. OpenTubeX wie tylko o filmach w kanałach RSS, które odświeżył, oraz na stronach kanałów, które zostały przez Ciebie otwarte lub zapisane w tle.
   Theme Settings:
     TV Layout: Pokazuje duże rzędy filmów, po których poruszasz się pilotem, otwiera strony z bocznego paska i odtwarza filmy na całym ekranie. Android TV i Google TV zaczynają z tą opcją włączoną.
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
@@ -2285,6 +2302,16 @@ Playlist:
   Playlist Title Unavailable: Tytuł playlisty jest niedostępny
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
+  Activity: Aktywność
+  Any Activity: Dowolna aktywność
+  Inactive For: Bez nowych filmów przez {period}
+  No Inactive Channels: Brak kanałów bez nowych filmów przez {period}
+  Last Upload: Ostatnio przesłany film {time}
+  Inactive Channels: Nieaktywne kanały
+  Inactive Notification: 1 subskrybowany kanał nie przesłał niczego przez {period} | {count} subskrybowane kanały nie przesłały niczego przez {period} | {count} subskrybowanych kanałów nie przesłało niczego przez {period}
+  Sort By:
+    Last Upload Newest: Ostatnio przesłany film (najnowsze)
+    Last Upload Oldest: Ostatnio przesłany film (najstarsze)
 
 Share:
   Shared YouTube Link: "Udostępniony link YouTube"

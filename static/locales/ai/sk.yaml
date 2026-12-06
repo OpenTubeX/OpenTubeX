@@ -297,6 +297,8 @@ Subscriptions:
       No Results: Nenašli sa žiadne podcasty.
       Results: Nájdené podcasty
       Follow Podcast: Sledovať {podcast}
+    Latest Item: Najnovšia položka {time}
+    Inactive Notification: 1 sledovaný kanál RSS nemá už {period} žiadne nové položky | {count} sledované kanály RSS nemajú už {period} žiadne nové položky | {count} sledovaných kanálov RSS nemá už {period} žiadne nové položky
   Platforms:
     Tab: Platformy
     Platform: Platforma
@@ -1441,6 +1443,11 @@ Settings:
     Settings And Sessions Description: Uchováva nastavenia aplikácie, obnoviteľné karty a pripomienky živých prenosov. Ak chcete tieto súbory skontrolovať alebo zálohovať, otvorte priečinok profilu. Táto stránka ich neodstraňuje.
     Cleanup Complete: Čistenie úložiska bolo dokončené
     Cleanup Failed: Čistenie úložiska zlyhalo
+    Channel Index: Uložené kanály
+    Channel Index Description: Podrobnosti, videá, playlisty a príspevky kanálov ({channels}) uložené zo stránok kanálov, playlistov a obnovení odberov na použitie offline a vyhľadávanie.
+    Clear Channel Index: Vymazať uložené kanály
+    Clear Channel Index Confirmation: Vymazať uložené kanály?
+    Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
   Subscription Settings:
     Open Profile Manager: Otvoriť správcu profilov
     Refresh These Feeds Together: "Obnovovať tieto kanály spoločne"
@@ -1472,6 +1479,8 @@ Settings:
     Keep Removed Videos For: Uchovávať odstránené videá
     Show Removed Videos: Zobraziť odstránené videá
     Check Older Videos: Kontrolovať staršie videá
+    Index Subscribed Channels: Ukladať odoberané kanály na pozadí
+    Notify About Inactive Channels: Upozorňovať na kanály bez nahrávania
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryť pozreté videá vo vyhľadávaní a odporúčaniach"
     Hide Full Screen Video Title: Skryť názov videa v režime celého okna alebo celej obrazovky
@@ -2100,9 +2109,15 @@ Channel:
     Correct: "Správne"
     Incorrect: "Nesprávne"
     Post Load Error: Príspevok sa nepodarilo načítať.
+    Search Posts: Hľadať v príspevkoch
   Show refresh errors: "Zobrazovať chyby obnovenia"
   Track removed videos: Sledovať odstránené videá
   Tab Load Error: Túto kartu sa nepodarilo načítať.
+  Saved Copy: Tento kanál sa nepodarilo načítať. Zobrazuje sa kópia uložená {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Najviac videí
+      Fewest Videos: Najmenej videí
 Video:
   RegionRestricted: 'Toto video nie je vo vašej krajine dostupné.'
   RegionRestrictedAvailableIn: 'Toto video nie je vo vašej krajine dostupné. Je dostupné iba v týchto krajinách: {countries}.'
@@ -2888,6 +2903,8 @@ Tooltips:
     Twitch Notify When Live: Upozorní vás, keď niektorý z vašich sledovaných kanálov na Twitchi začne vysielať. OpenTubeX kontroluje každých pár minút, keď je otvorený, a tiež keď je zatvorený, ak vtedy aktualizuje odbery.
     Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
     Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.
+    Index Subscribed Channels: Ukladá videá, krátke videá, živé prenosy, playlisty a príspevky každého odoberaného kanála, aby v nich paleta príkazov mohla vyhľadávať a ich stránky sa otvárali offline. OpenTubeX prechádza kanály jeden po druhom s prestávkami medzi požiadavkami a potom raz denne skontroluje každý kanál, či nemá nové položky. Stránky kanálov a obnovenia odberov ukladajú to, čo načítajú, v každom prípade.
+    Notify About Inactive Channels: Pridá upozornenie, keď odoberané kanály a sledované kanály RSS tak dlho nič nezverejnia. Stránka Kanály a správca kanálov RSS ukazujú, kedy každý z nich naposledy niečo zverejnil. OpenTubeX vie len o nahraných videách v kanáloch RSS, ktoré obnovil, a na stránkach kanálov, ktoré ste otvorili alebo ktoré boli uložené na pozadí.
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
@@ -3121,6 +3138,16 @@ Downloads:
   Remove File Failed: Stiahnutý súbor sa nepodarilo odstrániť.
 Channels:
   Load More Channels: "Načítať ďalšie kanály"
+  Activity: Aktivita
+  Any Activity: Akákoľvek aktivita
+  Inactive For: Bez nahrávania {period}
+  No Inactive Channels: Žiadne kanály bez nahrávania {period}
+  Last Upload: Naposledy nahrané {time}
+  Inactive Channels: Neaktívne kanály
+  Inactive Notification: 1 odoberaný kanál už {period} nič nenahral | {count} odoberané kanály už {period} nič nenahrali | {count} odoberaných kanálov už {period} nič nenahralo
+  Sort By:
+    Last Upload Newest: Posledné nahranie (najnovšie)
+    Last Upload Oldest: Posledné nahranie (najstaršie)
 Theme Discovery:
   Discover Themes: "Objavovať motívy"
   Refresh: "Obnoviť"

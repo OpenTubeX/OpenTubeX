@@ -84,5 +84,6 @@ export const searchHistory = scoped('searchHistory')
 // These classes don't require any changes from the base classes, so can be exported as-is.
 export {
   profiles,
+  channelIndex,
   compactAllDatastores,
 } from './base'

@@ -1184,6 +1184,14 @@ export default {
   },
 
   /**
+   * @param {number} action
+   * @param {any} [data]
+   */
+  dbChannelIndex: (action, data) => (
+    ipcRenderer.invoke(IpcChannels.DB_CHANNEL_INDEX, data === undefined ? { action } : { action, data })
+  ),
+
+  /**
    * @param {(route: string, tabId?: string) => void} handler
    * @returns {() => void}
    */

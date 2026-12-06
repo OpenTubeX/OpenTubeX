@@ -270,6 +270,8 @@ Subscriptions:
       No Results: Aucun podcast trouvé.
       Results: Podcasts trouvés
       Follow Podcast: Suivre {podcast}
+    Latest Item: Dernier élément {time}
+    Inactive Notification: '{count} flux suivi n’a publié aucun nouvel élément depuis {period} | {count} de flux suivis n’ont publié aucun nouvel élément depuis {period} | {count} flux suivis n’ont publié aucun nouvel élément depuis {period}'
   Platforms:
     Tab: Plateformes
     Platform: Plateforme
@@ -1414,6 +1416,11 @@ Settings:
     Settings And Sessions Description: Stocke les préférences de l’application, les onglets restaurables et les rappels de diffusions en direct. Ouvrez le dossier du profil pour examiner ou sauvegarder ces fichiers ; cette page ne les supprime pas.
     Cleanup Complete: Nettoyage du stockage terminé
     Cleanup Failed: Échec du nettoyage du stockage
+    Channel Index: Chaînes enregistrées
+    Channel Index Description: Détails, vidéos, playlists et posts de {channels}, enregistrés depuis les pages des chaînes, les playlists et les actualisations des abonnements pour une utilisation hors ligne et les recherches.
+    Clear Channel Index: Effacer les chaînes enregistrées
+    Clear Channel Index Confirmation: Effacer les chaînes enregistrées ?
+    Channel Index Effect: Les pages des chaînes ne pourront plus s’ouvrir hors ligne, et la palette de commandes ne trouvera plus les vidéos de vos abonnements tant qu’elles n’auront pas été enregistrées à nouveau. Vos abonnements ne seront pas modifiés.
   Subscription Settings:
     Open Profile Manager: Ouvrir le gestionnaire de profils
     Refresh These Feeds Together: "Actualiser ces flux ensemble"
@@ -1445,6 +1452,8 @@ Settings:
     Keep Removed Videos For: Conserver les vidéos retirées pendant
     Show Removed Videos: Afficher les vidéos retirées
     Check Older Videos: Vérifier les vidéos plus anciennes
+    Index Subscribed Channels: Enregistrer les chaînes abonnées en arrière-plan
+    Notify About Inactive Channels: Notifier les chaînes sans mise en ligne
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"
     Hide Full Screen Video Title: Masquer le titre de la vidéo en mode pleine fenêtre ou plein écran
@@ -2072,9 +2081,15 @@ Channel:
     Correct: Correct
     Incorrect: Incorrect
     Post Load Error: La publication n’a pas pu être chargée.
+    Search Posts: Rechercher dans les posts
   Show refresh errors: "Afficher les erreurs d’actualisation"
   Track removed videos: Suivre les vidéos retirées
   Tab Load Error: Cet onglet n’a pas pu être chargé.
+  Saved Copy: Impossible de charger cette chaîne. Affichage de la copie enregistrée le {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Le plus de vidéos
+      Fewest Videos: Le moins de vidéos
 Video:
   RegionRestricted: 'Cette vidéo n''est pas disponible dans votre pays.'
   RegionRestrictedAvailableIn: 'Cette vidéo n''est pas disponible dans votre pays. Elle est uniquement disponible dans les pays suivants : {countries}.'
@@ -2859,6 +2874,8 @@ Tooltips:
     Twitch Notify When Live: Vous avertit lorsqu’une de vos chaînes Twitch suivies commence un stream. OpenTubeX vérifie toutes les quelques minutes tant qu’il est ouvert, et aussi lorsqu’il est fermé s’il actualise alors les abonnements.
     Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, et vérifie les plus anciennes de temps en temps. Vous pouvez le désactiver pour une chaîne dans ses paramètres d'abonnement. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
     Check Older Videos: Fréquence à laquelle OpenTubeX vérifie une partie des vidéos qui ne figurent plus parmi les dernières mises en ligne des chaînes suivies, ainsi que le nombre total de vues de certaines chaînes. Lorsque le nombre de vues d'une chaîne baisse, ses vidéos sont vérifiées plus tôt, mais seule la vérification de chaque vidéo détermine si elle a été retirée.
+    Index Subscribed Channels: Enregistre les vidéos, Shorts, diffusions en direct, playlists et posts de chaque chaîne abonnée, afin que la palette de commandes puisse effectuer des recherches dans tous ces contenus et que leurs pages s’ouvrent hors ligne. OpenTubeX parcourt une chaîne à la fois en faisant des pauses entre les requêtes, puis vérifie une fois par jour si chaque chaîne a de nouveaux éléments. Les pages des chaînes et les actualisations des abonnements enregistrent de toute façon ce qu’elles chargent.
+    Notify About Inactive Channels: Ajoute une notification lorsque des chaînes abonnées et des flux suivis ne publient rien pendant cette durée. La page Chaînes et le gestionnaire de flux RSS indiquent quand chacun a publié pour la dernière fois. OpenTubeX ne connaît que les mises en ligne des flux qu’il a actualisés et des pages de chaînes que vous avez ouvertes ou qui ont été enregistrées en arrière-plan.
   Theme Settings:
     TV Layout: Affiche de grandes rangées de vidéos que vous parcourez avec une télécommande, ouvre les pages depuis une barre latérale et lit les vidéos en plein écran. Android TV et Google TV démarrent avec cette option activée.
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
@@ -3092,6 +3109,16 @@ Downloads:
   Remove File Failed: Impossible de supprimer le fichier téléchargé.
 Channels:
   Load More Channels: "Charger plus de chaînes"
+  Activity: Activité
+  Any Activity: Toute activité
+  Inactive For: Aucune mise en ligne depuis {period}
+  No Inactive Channels: Aucune chaîne sans mise en ligne depuis {period}
+  Last Upload: Dernière mise en ligne {time}
+  Inactive Channels: Chaînes inactives
+  Inactive Notification: '{count} chaîne abonnée n’a rien mis en ligne depuis {period} | {count} de chaînes abonnées n’ont rien mis en ligne depuis {period} | {count} chaînes abonnées n’ont rien mis en ligne depuis {period}'
+  Sort By:
+    Last Upload Newest: Dernière mise en ligne (la plus récente)
+    Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
 Theme Discovery:
   Discover Themes: "Découvrir des thèmes"
   Refresh: "Actualiser"

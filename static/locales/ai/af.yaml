@@ -345,6 +345,8 @@ Subscriptions:
       No Results: Geen podsendings gevind nie.
       Results: Podsendings gevind
       Follow Podcast: Volg {podcast}
+    Latest Item: Nuutste item {time}
+    Inactive Notification: 1 gevolgde voer het al {period} lank geen nuwe items nie | {count} gevolgde voere het al {period} lank geen nuwe items nie
   Platforms:
     Tab: Platforms
     Platform: Platform
@@ -376,6 +378,16 @@ Channels:
   Count: 1 kanaal gevind. | {number} kanale gevind.
   Empty: U kanaallys is tans leeg.
   Unsubscribe Prompt: Is u seker u wil van "{channelName}" uitteken?
+  Activity: Aktiwiteit
+  Any Activity: Enige aktiwiteit
+  Inactive For: '{period} sonder oplaaie'
+  No Inactive Channels: Geen kanale wat {period} lank niks opgelaai het nie
+  Last Upload: Laaste oplaai {time}
+  Inactive Channels: Onaktiewe kanale
+  Inactive Notification: 1 ingetekende kanaal het al {period} lank niks opgelaai nie | {count} ingetekende kanale het al {period} lank niks opgelaai nie
+  Sort By:
+    Last Upload Newest: Laaste oplaai (nuutste)
+    Last Upload Oldest: Laaste oplaai (oudste)
 Subscription Groups:
   Groups: Groepe
   All: Alles
@@ -1629,6 +1641,11 @@ Settings:
     Settings And Sessions Description: Stoor toepvoorkeure, herstelbare oortjies en herinneringe vir regstreekse uitsendings. Maak die profielgids oop om hierdie lêers te ondersoek of te rugsteun; hierdie blad skrap hulle nie.
     Cleanup Complete: Bergingsopruiming voltooi
     Cleanup Failed: Bergingsopruiming het misluk
+    Channel Index: Gestoorde kanale
+    Channel Index Description: Besonderhede, video’s, afspeellyste en plasings van {channels}, gestoor vanaf kanaalblaaie, afspeellyste en intekeningverfrissings vir vanlyn gebruik en soektogte.
+    Clear Channel Index: Wis gestoorde kanale
+    Clear Channel Index Confirmation: Wis die gestoorde kanale?
+    Channel Index Effect: Kanaalblaaie kan nie meer vanlyn oopgemaak word nie, en die opdragpalet sal die video’s van u intekeninge nie vind voordat hulle weer gestoor is nie. U intekeninge sal nie verander word nie.
   Subscription Settings:
     Open Profile Manager: Maak profielbestuurder oop
     Refresh These Feeds Together: "Verfris hierdie voere saam"
@@ -1660,6 +1677,8 @@ Settings:
     Keep Removed Videos For: Hou verwyderde video’s vir
     Show Removed Videos: Wys verwyderde video’s
     Check Older Videos: Gaan ouer video’s na
+    Index Subscribed Channels: Stoor ingetekende kanale in die agtergrond
+    Notify About Inactive Channels: Stel in kennis oor kanale sonder oplaaie
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"
     Hide Full Screen Video Title: Versteek videotitel in volle venster / volskerm
@@ -2336,12 +2355,18 @@ Channel:
     Correct: "Korrek"
     Incorrect: "Verkeerd"
     Post Load Error: Die plasing kon nie gelaai word nie.
+    Search Posts: Soek plasings
   Shows:
     Shows: Programme
     This channel does not currently have any shows: Hierdie kanaal het tans geen programme nie
   Show refresh errors: "Wys herlaaifoute"
   Track removed videos: Spoor verwyderde video’s na
   Tab Load Error: Hierdie oortjie kon nie gelaai word nie.
+  Saved Copy: Hierdie kanaal kon nie gelaai word nie. Die kopie wat op {date} gestoor is, word gewys.
+  Playlists:
+    Sort Types:
+      Most Videos: Meeste video’s
+      Fewest Videos: Minste video’s
 Video:
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
@@ -3152,6 +3177,8 @@ Tooltips:
     Twitch Notify When Live: Stel jou in kennis wanneer een van jou gevolgde Twitch-kanale begin uitsaai. OpenTubeX kyk elke paar minute terwyl dit oop is, en ook terwyl dit toe is as dit dan intekeninge verfris.
     Track Removed Videos: Wanneer ’n video uit die nuutste oplaaie van ’n kanaal waarop u ingeteken is verdwyn, gaan OpenTubeX dit twee keer na en lys dit onder Verwyderde video’s as dit geskrap, privaat gemaak of ongelys gemaak is, of nie meer beskikbaar is nie. Dit kan net video’s opmerk wat voorheen in die voere verskyn het, en gaan die ouer video’s van tyd tot tyd na. U kan dit vir ’n kanaal in sy intekeninstellings afskakel. Vereis die metadatageskiedenis, wat saam daarmee aangeskakel word. Dit hou hul titels en duimnaels, en as u dit uitvee, word die verwyderde video’s ook uitgevee.
     Check Older Videos: Hoe gereeld OpenTubeX sommige van die video’s nagaan wat nie meer onder die nuutste oplaaie van nagespoorde kanale is nie, en die totale kyktellings van sommige kanale. Wanneer ’n kanaal se kyktelling daal, word sy video’s gouer nagegaan, maar slegs die nagaan van elke video besluit of dit verwyder is.
+    Index Subscribed Channels: Stoor die video’s, kortvideo’s, regstreekse uitsendings, afspeellyste en plasings van elke ingetekende kanaal, sodat die opdragpalet hulle almal kan deursoek en hulle blaaie vanlyn oopmaak. OpenTubeX gaan een kanaal op ’n slag deur met pouses tussen versoeke, en kyk dan een keer per dag by elke kanaal na nuwe items. Kanaalblaaie en intekeningverfrissings stoor in elk geval wat hulle laai.
+    Notify About Inactive Channels: Voeg ’n kennisgewing by wanneer ingetekende kanale en gevolgde voere so lank niks publiseer nie. Die Kanale-blad en die RSS-voerbestuurder wys wanneer elkeen laas gepubliseer het. OpenTubeX weet net van oplaaie in voere wat dit verfris het en op kanaalblaaie wat u oopgemaak het of wat in die agtergrond gestoor is.
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.

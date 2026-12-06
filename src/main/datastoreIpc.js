@@ -3,6 +3,7 @@ import { BrowserWindow } from 'electron'
 import { DBActions, IpcChannels, PlaylistVideoAddResult, SyncEvents } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { isFeedCacheChange } from '../feedCache'
+import { isChannelIndexChannelWrite, isChannelIndexId, isChannelIndexIdList, isChannelIndexPlaylistWrite, isChannelIndexTabWrite } from '../channelIndex'
 import { handleTrusted, sendToOtherAppWindows } from './ipc'
 import { numberSyncMessage, readSynced, settingSyncMessage, writeSynced } from './datastoreSync'
 import { canRendererWriteSetting } from './settingWriteGuard'
@@ -782,6 +783,59 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
         default:
           // eslint-disable-next-line no-throw-literal
           throw 'invalid feed cache db action'
+      }
+    } catch (err) {
+      if (typeof err === 'string') throw err
+      else throw err.toString()
+    }
+  })
+
+  // Channel pages saved for offline use and searches, see src/channelIndex.js.
+  // Windows read it for each page, so it needs no syncing between them.
+  handleDatastoreRequests(IpcChannels.DB_CHANNEL_INDEX, async (_event, { action, data }) => {
+    try {
+      switch (action) {
+        case DBActions.CHANNEL_INDEX.SAVE_CHANNEL:
+          if (!isChannelIndexChannelWrite(data)) throw new TypeError('invalid channel index channel')
+          return await baseHandlers.channelIndex.saveChannel(data)
+
+        case DBActions.CHANNEL_INDEX.SAVE_TAB:
+          if (!isChannelIndexTabWrite(data)) throw new TypeError('invalid channel index tab')
+          return await baseHandlers.channelIndex.saveTab(data)
+
+        case DBActions.CHANNEL_INDEX.SAVE_PLAYLIST:
+          if (!isChannelIndexPlaylistWrite(data)) throw new TypeError('invalid channel index playlist')
+          return await baseHandlers.channelIndex.savePlaylist(data)
+
+        case DBActions.CHANNEL_INDEX.SET_CRAWLED:
+          if (!isChannelIndexId(data?.channelId) || typeof data.failed !== 'boolean') throw new TypeError('invalid channel index channel')
+          return await baseHandlers.channelIndex.setCrawled(data.channelId, data.failed)
+
+        case DBActions.CHANNEL_INDEX.GET_CHANNEL:
+          if (!isChannelIndexId(data)) throw new TypeError('invalid channel ID')
+          return await baseHandlers.channelIndex.getChannel(data)
+
+        case DBActions.CHANNEL_INDEX.GET_CHANNELS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid channel IDs')
+          return await baseHandlers.channelIndex.getChannels(data)
+
+        case DBActions.CHANNEL_INDEX.GET_PLAYLIST_COUNTS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid playlist IDs')
+          return await baseHandlers.channelIndex.getPlaylistCounts(data)
+
+        case DBActions.CHANNEL_INDEX.FIND_VIDEOS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid channel IDs')
+          return await baseHandlers.channelIndex.findVideos(data)
+
+        case DBActions.CHANNEL_INDEX.GET_STATS:
+          return await baseHandlers.channelIndex.getStats()
+
+        case DBActions.GENERAL.DELETE_ALL:
+          return await baseHandlers.channelIndex.deleteAll()
+
+        default:
+          // eslint-disable-next-line no-throw-literal
+          throw 'invalid channel index db action'
       }
     } catch (err) {
       if (typeof err === 'string') throw err

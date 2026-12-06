@@ -55,6 +55,7 @@ for (const [tab, field, cacheKey, update, mark] of [
       ]
       await Cache[update]('channel', [old], new Date(1000))
       const context = vm.createContext({
+        saveIndexedFeedEntries() {},
         console,
         toRaw,
         ...seenData,
@@ -193,6 +194,7 @@ for (const delayDatabaseReply of [false, true]) {
     const waiting = new Promise(resolve => { signalWaiting = resolve })
     const resume = new Promise(resolve => { releasePremiere = resolve })
     const context = vm.createContext({
+      saveIndexedFeedEntries() {},
       console,
       ...feedState,
       ensureSubscriptionFeedEntryState,
@@ -258,6 +260,7 @@ test('a collaboration check is stored with its time, survives uploads writes fro
   let checkWriting
   const checkWaiting = new Promise(resolve => { checkWriting = resolve })
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console,
     toRaw,
     ...feedState,
@@ -346,6 +349,7 @@ test('loading persisted video caches supplies feed markers without changing know
   ]
   const embedded = { videoId: 'embedded' }
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console,
     DBSubscriptionCacheHandlers: {
       find: async () => [{
@@ -375,6 +379,7 @@ test('loading persisted video caches supplies feed markers without changing know
 test('clearing cached channels lets closed-app refreshes queue their unchanged feeds again', async () => {
   const forgotten = []
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console,
     toRaw,
     ...seenData,
@@ -395,6 +400,7 @@ test('a failed closed-app fingerprint reset keeps the cache so clearing it can b
   const deleted = []
   const commits = []
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console: { ...console, error() {} },
     toRaw,
     ...seenData,
@@ -447,6 +453,7 @@ test('feed writes queued while one crosses IPC go together in the next request',
   const requests = []
   let release
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     DBActions,
     dbSubscriptionCache: (action, data) => new Promise(resolve => {
       requests.push({ action, data })
@@ -480,6 +487,7 @@ test('cache requests keep their order around batched feed writes', async () => {
   const requests = []
   const pending = []
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     DBActions,
     dbSubscriptionCache: (action, data) => new Promise(resolve => {
       requests.push(action === DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS ? data.map(({ channelId }) => channelId) : action)
@@ -586,6 +594,7 @@ for (const [description, profilesLoaded, storedSubscriptions, removed] of [
   test(`loading the cache ${description}`, async () => {
     const entry = { _id: 'channel', videos: [{ videoId: 'video' }], videosTimestamp: new Date(1000) }
     const context = vm.createContext({
+      saveIndexedFeedEntries() {},
       console: { error() {} },
       toRaw,
       ...seenData,
@@ -617,6 +626,7 @@ for (const [description, profilesLoaded, storedSubscriptions, removed] of [
 test('a failed startup cache load can be retried, and a failed reload keeps the loaded cache', async () => {
   let failure = new Error('Database unavailable')
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console: { error() {} },
     DBSubscriptionCacheHandlers: {
       find: async () => {
@@ -657,6 +667,7 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
 test('a channel page write in a separate profile keeps the shared feed state of a video only that profile watched', async () => {
   const written = []
   const context = vm.createContext({
+    saveIndexedFeedEntries() {},
     console,
     toRaw,
     ...feedState,

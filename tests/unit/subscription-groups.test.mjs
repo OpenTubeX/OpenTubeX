@@ -98,6 +98,13 @@ test('subscribed channels sort by name or the saved custom order', () => {
   // Channels missing from the saved order, such as new subscriptions, come last by name
   assert.deepEqual(ids(SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.Custom), ['UCb', 'UCc', 'UCa', 'UCm', 'UCn'])
   assert.deepEqual(ids('unknown'), ['UCa', 'UCb', 'UCc', 'UCm', 'UCn'])
+
+  // Channels without a known upload come last, by name
+  const uploads = new Map([['UCc', 3000], ['UCa', 1000], ['UCn', 2000]])
+  const byUpload = sortBy => sortSubscribedChannels(channels, sortBy, [], collator, channel => uploads.get(channel.id) ?? null)
+    .map(channel => channel.id)
+  assert.deepEqual(byUpload(SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.LastUploadNewest), ['UCc', 'UCn', 'UCa', 'UCb', 'UCm'])
+  assert.deepEqual(byUpload(SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS.LastUploadOldest), ['UCa', 'UCn', 'UCc', 'UCb', 'UCm'])
 })
 
 test('moving a channel within a group keeps hidden channels in place', () => {

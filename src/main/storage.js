@@ -28,6 +28,7 @@ const USER_DATA_FILES = {
   videoMetadata: sqliteFiles('video-metadata-cache'),
   // With the items of RSS feeds and channels on other platforms
   subscriptionCache: [...sqliteFiles('subscription-cache'), ...sqliteFiles('feed-cache')],
+  channelIndex: sqliteFiles('channel-index'),
   searchHistory: sqliteFiles('search-history'),
   history: sqliteFiles('history'),
   watchStats: sqliteFiles('watch-stats'),

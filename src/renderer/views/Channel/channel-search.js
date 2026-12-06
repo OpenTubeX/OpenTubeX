@@ -4,6 +4,8 @@ export const CHANNEL_SEARCH_FILTERS = {
   SHORTS: 'shorts',
   LIVE: 'live',
   PLAYLISTS: 'playlists',
+  // Saved videos found only in the channel's playlists
+  UNLISTED: 'unlisted',
 }
 
 const YOUTUBE_SHORT_MAX_DURATION_SECONDS = 180

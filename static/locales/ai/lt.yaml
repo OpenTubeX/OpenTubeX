@@ -331,6 +331,8 @@ Subscriptions:
       No Results: Tinklalaidžių nerasta.
       Results: Rastos tinklalaidės
       Follow Podcast: Sekti {podcast}
+    Latest Item: Naujausias elementas {time}
+    Inactive Notification: '{period} be naujų elementų: {count} stebimas sklaidos kanalas | {period} be naujų elementų: {count} stebimi sklaidos kanalai | {period} be naujų elementų: {count} stebimų sklaidos kanalų'
   Platforms:
     Tab: Platformos
     Platform: Platforma
@@ -1655,6 +1657,11 @@ Settings:
     Settings And Sessions Description: Čia saugomi programos nustatymai, atkuriami skirtukai ir tiesioginių transliacijų priminimai. Atverkite profilio aplanką, kad galėtumėte patikrinti šiuos failus arba sukurti atsarginę jų kopiją. Šiame puslapyje jie nešalinami.
     Cleanup Complete: Saugyklos valymas baigtas
     Cleanup Failed: Saugyklos išvalyti nepavyko
+    Channel Index: Išsaugoti kanalai
+    Channel Index Description: Kanalų ({channels}) informacija, vaizdo įrašai, grojaraščiai ir įrašai, išsaugoti iš kanalų puslapių, grojaraščių ir prenumeratų atnaujinimų, kad būtų galima naudoti neprisijungus ir ieškoti.
+    Clear Channel Index: Išvalyti išsaugotus kanalus
+    Clear Channel Index Confirmation: Išvalyti išsaugotus kanalus?
+    Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
   Subscription Settings:
     Open Profile Manager: Atidaryti profilių valdymą
     Refresh These Feeds Together: "Atnaujinti šiuos kanalus kartu"
@@ -1689,6 +1696,8 @@ Settings:
     Keep Removed Videos For: Pašalintus vaizdo įrašus saugoti
     Show Removed Videos: Rodyti pašalintus vaizdo įrašus
     Check Older Videos: Tikrinti senesnius vaizdo įrašus
+    Index Subscribed Channels: Išsaugoti prenumeruojamus kanalus fone
+    Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
@@ -2424,6 +2433,7 @@ Channel:
     Correct: "Teisingai"
     Incorrect: "Neteisingai"
     Post Load Error: Nepavyko įkelti įrašo.
+    Search Posts: Ieškoti įrašuose
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Šiame kanale yra vaizdo įrašų, bet nė vieno nepavyko parodyti. Pabandykite įkelti daugiau"
   Shows:
@@ -2432,6 +2442,11 @@ Channel:
   Show refresh errors: "Rodyti atnaujinimo klaidas"
   Track removed videos: Stebėti pašalintus vaizdo įrašus
   Tab Load Error: Nepavyko įkelti šio skirtuko.
+  Saved Copy: Nepavyko įkelti šio kanalo. Rodoma kopija, išsaugota {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Daugiausia vaizdo įrašų
+      Fewest Videos: Mažiausiai vaizdo įrašų
 Video:
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
@@ -3318,6 +3333,8 @@ Tooltips:
     Twitch Notify When Live: Praneša, kai vienas iš jūsų sekamų Twitch kanalų pradeda transliaciją. OpenTubeX tikrina kas kelias minutes, kol yra atidaryta, ir taip pat, kai yra uždaryta, jei tuo metu atnaujina prenumeratas.
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
+    Index Subscribed Channels: Išsaugo kiekvieno prenumeruojamo kanalo vaizdo įrašus, „Shorts“, tiesiogines transliacijas, grojaraščius ir įrašus, kad komandų paletė galėtų ieškoti visuose juose, o jų puslapiai atsidarytų neprisijungus. OpenTubeX apdoroja po vieną kanalą, darydama pertraukas tarp užklausų, o paskui kartą per dieną patikrina, ar kiekviename kanale yra naujų elementų. Kanalų puslapiai ir prenumeratų atnaujinimai bet kuriuo atveju išsaugo tai, ką įkelia.
+    Notify About Inactive Channels: Prideda pranešimą, kai prenumeruojami kanalai ir stebimi sklaidos kanalai tiek laiko nieko neskelbia. Kanalų puslapyje ir RSS sklaidos kanalų tvarkytuvėje rodoma, kada kiekvienas iš jų paskutinį kartą ką nors paskelbė. OpenTubeX žino tik apie įkėlimus sklaidos kanaluose, kuriuos atnaujino, ir kanalų puslapiuose, kuriuos atidarėte arba kurie buvo išsaugoti fone.
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
@@ -3632,6 +3649,16 @@ Downloads:
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
+  Activity: Aktyvumas
+  Any Activity: Bet koks aktyvumas
+  Inactive For: '{period} be įkėlimų'
+  No Inactive Channels: Nėra kanalų, atitinkančių filtrą „{period} be įkėlimų“
+  Last Upload: Paskutinis įkėlimas {time}
+  Inactive Channels: Neaktyvūs kanalai
+  Inactive Notification: '{period} be įkėlimų: {count} prenumeruojamas kanalas | {period} be įkėlimų: {count} prenumeruojami kanalai | {period} be įkėlimų: {count} prenumeruojamų kanalų'
+  Sort By:
+    Last Upload Newest: Paskutinis įkėlimas (naujausi)
+    Last Upload Oldest: Paskutinis įkėlimas (seniausi)
 Search Bar:
   Use Suggestion: Naudoti pasiūlymą
   Open Search Container: Atverti paieškos lauką

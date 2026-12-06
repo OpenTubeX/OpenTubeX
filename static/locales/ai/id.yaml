@@ -297,6 +297,8 @@ Subscriptions:
       No Results: Tidak ada podcast yang ditemukan.
       Results: Podcast yang ditemukan
       Follow Podcast: Ikuti {podcast}
+    Latest Item: Item terbaru {time}
+    Inactive Notification: '{count} umpan yang diikuti tidak memiliki item baru selama {period}'
   Platforms:
     Tab: Platform
     Platform: Platform
@@ -1444,6 +1446,11 @@ Settings:
     Settings And Sessions Description: Menyimpan preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkan berkas ini. Halaman ini tidak menghapusnya.
     Cleanup Complete: Pembersihan penyimpanan selesai
     Cleanup Failed: Pembersihan penyimpanan gagal
+    Channel Index: Kanal tersimpan
+    Channel Index Description: Detail, video, daftar putar, dan pos dari {channels}, disimpan dari halaman kanal, daftar putar, dan penyegaran langganan untuk penggunaan luring dan pencarian.
+    Clear Channel Index: Hapus kanal tersimpan
+    Clear Channel Index Confirmation: Hapus kanal tersimpan?
+    Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
   Subscription Settings:
     Open Profile Manager: Buka Pengelola Profil
     Refresh These Feeds Together: "Segarkan umpan ini bersamaan"
@@ -1475,6 +1482,8 @@ Settings:
     Keep Removed Videos For: Simpan Video yang Hilang Selama
     Show Removed Videos: Tampilkan Video yang Hilang
     Check Older Videos: Periksa Video Lama
+    Index Subscribed Channels: Simpan kanal langganan di latar belakang
+    Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
@@ -2113,12 +2122,18 @@ Channel:
     Correct: "Benar"
     Incorrect: "Salah"
     Post Load Error: Postingan tidak dapat dimuat.
+    Search Posts: Cari Pos
   Shows:
     Shows: Acara
     This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
   Tab Load Error: Tab ini tidak dapat dimuat.
+  Saved Copy: Kanal ini tidak dapat dimuat. Menampilkan salinan yang disimpan pada {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Video Terbanyak
+      Fewest Videos: Video Tersedikit
 Video:
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
@@ -2915,6 +2930,8 @@ Tooltips:
     Twitch Notify When Live: Memberi tahu Anda saat salah satu kanal Twitch yang Anda ikuti mulai bersiaran. OpenTubeX memeriksa setiap beberapa menit saat terbuka, dan juga saat ditutup jika saat itu memperbarui langganan.
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
+    Index Subscribed Channels: Menyimpan video, Shorts, siaran langsung, daftar putar, dan pos dari setiap kanal langganan, sehingga palet perintah dapat mencari di semuanya dan halamannya dapat dibuka secara luring. OpenTubeX memproses satu kanal dalam satu waktu dengan jeda di antara permintaan, lalu memeriksa item baru di setiap kanal sekali sehari. Halaman kanal dan penyegaran langganan tetap menyimpan apa yang dimuatnya.
+    Notify About Inactive Channels: Menambahkan notifikasi saat kanal langganan dan umpan yang diikuti tidak menerbitkan apa pun selama itu. Halaman Kanal dan pengelola umpan RSS menampilkan kapan masing-masing terakhir menerbitkan. OpenTubeX hanya mengetahui unggahan di umpan yang disegarkannya dan di halaman kanal yang Anda buka atau yang disimpan di latar belakang.
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
@@ -3148,6 +3165,16 @@ Downloads:
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
 Channels:
   Load More Channels: "Muat lebih banyak channel"
+  Activity: Aktivitas
+  Any Activity: Aktivitas apa pun
+  Inactive For: Tidak ada unggahan selama {period}
+  No Inactive Channels: Tidak ada kanal tanpa unggahan selama {period}
+  Last Upload: Unggahan terakhir {time}
+  Inactive Channels: Kanal tidak aktif
+  Inactive Notification: '{count} kanal langganan tidak mengunggah apa pun selama {period}'
+  Sort By:
+    Last Upload Newest: Unggahan Terakhir (Terbaru)
+    Last Upload Oldest: Unggahan Terakhir (Terlama)
 Theme Discovery:
   Discover Themes: "Jelajahi tema"
   Refresh: "Muat ulang"

@@ -43,10 +43,11 @@
   min-inline-size: 0;
 }
 
-/* Selects fill the width below 800px elsewhere, but fit beside the fields here */
+/* Selects fill the width below 800px elsewhere, but fit beside the fields
+   here, wide enough for the last upload sorts and inactivity periods */
 .controlSelect {
   flex: none;
-  inline-size: 200px;
+  inline-size: 250px;
   margin-block: 0;
 }
 
@@ -263,6 +264,17 @@
   font-size: 0.8125rem;
 }
 
+.channelLastUpload {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline: 4px;
+  overflow: hidden;
+  color: var(--tertiary-text-color);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .channelHandle {
   max-inline-size: 100%;
   box-sizing: border-box;
@@ -299,15 +311,25 @@
     inline-size: 100%;
   }
 
+  /* The sort and activity menus sit beside the search */
   .controls {
-    row-gap: calc(20px + var(--channels-field-label-outset));
+    flex-wrap: nowrap;
+    gap: calc(20px + var(--channels-field-label-outset)) 8px;
   }
 
   .channelSearch {
-    flex-basis: 100%;
+    flex: 1 1 0;
   }
 
-  .controlSelect,
+  .controlButton {
+    flex: none;
+  }
+
+  .controlButton :deep(.iconButton) {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+
   .platformSelect {
     flex: 1 1 100%;
     min-inline-size: 0;

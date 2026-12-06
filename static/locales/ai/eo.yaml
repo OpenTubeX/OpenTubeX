@@ -323,6 +323,8 @@ Subscriptions:
       No Results: Neniu podkasto trovita.
       Results: Trovitaj podkastoj
       Follow Podcast: Sekvi {podcast}
+    Latest Item: Plej nova ero {time}
+    Inactive Notification: 1 sekvata fluo ne havis novajn erojn dum {period} | {count} sekvataj fluoj ne havis novajn erojn dum {period}
   Platforms:
     Tab: Platformoj
     Platform: Platformo
@@ -348,6 +350,16 @@ Subscriptions:
     Invalid Channel On Platforms: Enigu la adreson de kanalpaĝo ĉe {platforms}.
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
+  Activity: Aktiveco
+  Any Activity: Ajna aktiveco
+  Inactive For: Neniuj alŝutoj dum {period}
+  No Inactive Channels: Neniuj kanaloj sen alŝutoj dum {period}
+  Last Upload: Lasta alŝuto {time}
+  Inactive Channels: Neaktivaj kanaloj
+  Inactive Notification: 1 abonata kanalo alŝutis nenion dum {period} | {count} abonataj kanaloj alŝutis nenion dum {period}
+  Sort By:
+    Last Upload Newest: Lasta alŝuto (plej nova)
+    Last Upload Oldest: Lasta alŝuto (plej malnova)
 Subscription Groups:
   Groups: Grupoj
   All: Ĉiuj
@@ -1483,6 +1495,11 @@ Settings:
     Settings And Sessions Description: Konservas preferojn de la aplikaĵo, restarigeblajn langetojn kaj memorigojn pri tujelsendoj. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ĉi tiujn dosierojn; ĉi tiu paĝo ne forigas ilin.
     Cleanup Complete: Purigado de konservejo finiĝis
     Cleanup Failed: Purigado de konservejo malsukcesis
+    Channel Index: Konservitaj kanaloj
+    Channel Index Description: Detaloj, videaĵoj, ludlistoj kaj afiŝoj de {channels}, konservitaj el kanalpaĝoj, ludlistoj kaj aktualigoj de abonoj por senkonekta uzo kaj serĉoj.
+    Clear Channel Index: Viŝi konservitajn kanalojn
+    Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
+    Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
   Subscription Settings:
     Open Profile Manager: Malfermi profiloadministrilon
     Refresh These Feeds Together: "Refreŝigi ĉi tiujn fluojn kune"
@@ -1514,6 +1531,8 @@ Settings:
     Keep Removed Videos For: Konservi forigitajn videaĵojn dum
     Show Removed Videos: Montri forigitajn videaĵojn
     Check Older Videos: Kontroli pli malnovajn videaĵojn
+    Index Subscribed Channels: Konservi abonatajn kanalojn fone
+    Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
@@ -2146,9 +2165,15 @@ Channel:
     Correct: "Ĝuste"
     Incorrect: "Malĝuste"
     Post Load Error: La afiŝo ne povis esti ŝargita.
+    Search Posts: Serĉi afiŝojn
   Show refresh errors: "Montri erarojn de aktualigo"
   Track removed videos: Spuri forigitajn videaĵojn
   Tab Load Error: Ĉi tiu langeto ne povis esti ŝargita.
+  Saved Copy: Ne eblis ŝargi ĉi tiun kanalon. Montriĝas la kopio konservita je {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Plej multaj videaĵoj
+      Fewest Videos: Plej malmultaj videaĵoj
 Video:
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
@@ -2944,6 +2969,8 @@ Tooltips:
     Twitch Notify When Live: Sciigas vin kiam unu el viaj sekvataj Twitch-kanaloj komencas elsendi. OpenTubeX kontrolas ĉiujn kelkajn minutojn dum ĝi estas malfermita, kaj ankaŭ dum ĝi estas fermita, se ĝi tiam aktualigas abonojn.
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
+    Index Subscribed Channels: Konservas la videaĵojn, videaĵetojn, tujelsendojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, por ke la komanda paletro povu serĉi en ĉiuj kaj iliaj paĝoj malfermiĝu senkonekte. OpenTubeX trairas po unu kanalo kun paŭzoj inter petoj, poste kontrolas ĉiun kanalon pri novaj eroj unufoje tage. Kanalpaĝoj kaj aktualigoj de abonoj ĉiuokaze konservas tion, kion ili ŝargas.
+    Notify About Inactive Channels: Aldonas sciigon kiam abonataj kanaloj kaj sekvataj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj kaj la administrilo de RSS-fluoj montras kiam ĉiu laste publikigis. OpenTubeX scias nur pri alŝutoj en fluoj, kiujn ĝi aktualigis, kaj en kanalpaĝoj, kiujn vi malfermis aŭ kiuj estis konservitaj fone.
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.

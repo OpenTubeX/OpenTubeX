@@ -269,6 +269,7 @@ import {
   getOriginalChannelName,
   isLocalPlaylistAlertError,
   parseLocalPlaylistPage,
+  parseIndexedPlaylistPage,
 } from '../../helpers/api/local'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
@@ -280,6 +281,7 @@ import {
   showInvidiousFallbackToast,
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { saveIndexedPlaylist } from '../../helpers/channelIndex'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { runRetryablePlaylistRequest } from '../../helpers/playlist-pagination'
 import { formatDate } from '../../helpers/dateFormat'
@@ -971,9 +973,28 @@ function resetState() {
   playlistError.value = ''
   playlistErrorRetryable.value = false
   fetchedLocalPlaylistItemCount = 0
+  indexedPlaylistVideos = []
   downloadVideoSelectionOpen.value = false
   remoteSortOrder.value = SORT_BY_VALUES.Custom
   alreadyShownNotice = false
+}
+
+/**
+ * The videos of the shown playlist from its first one, for the channel
+ * index, which keeps the members-only videos the page leaves out.
+ * @type {object[]}
+ */
+let indexedPlaylistVideos = []
+
+/**
+ * Saves the videos loaded so far to the channel index, see src/channelIndex.js.
+ * Uploads lists and mixes are not playlists of the channel's Playlists tab.
+ * @param {object[]} videos
+ * @param {boolean} complete
+ */
+function savePlaylistToChannelIndex(videos, complete) {
+  if (/^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
+  saveIndexedPlaylist(playlistId.value, channelId.value || null, videos, complete, videoCount.value)
 }
 
 async function getPlaylistLocal() {
@@ -1026,6 +1047,8 @@ async function getPlaylistLocal() {
     }
 
     playlistItems.value = playlistItems_
+    indexedPlaylistVideos = parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items))
+    savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
 
     await refreshPlaylistBookmarkMetadata()
     if (!requestIsCurrent()) return
@@ -1110,6 +1133,7 @@ async function getPlaylistInvidious() {
       result.videos.length,
       result.pageVideoCount
     )
+    savePlaylistToChannelIndex(result.videos, !hasMorePages)
     nextInvidiousPlaylistPage.value = hasMorePages
       ? 2
       : null
@@ -1281,6 +1305,8 @@ async function getNextPageLocal() {
           const parsedVideos = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, fetchedLocalPlaylistItemCount))
           fetchedLocalPlaylistItemCount += result.items.length
           playlistItems.value = playlistItems.value.concat(parsedVideos)
+          indexedPlaylistVideos = indexedPlaylistVideos.concat(parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
+          savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
 
           if (result.has_continuation) {
             continuationData.value = result
@@ -1339,6 +1365,7 @@ async function getNextPageInvidious() {
       nextInvidiousPlaylistPage.value = hasMorePages
         ? requestedPage + 1
         : null
+      savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
     },
     setLoading: (loading) => {
       if (requestIsCurrent()) {

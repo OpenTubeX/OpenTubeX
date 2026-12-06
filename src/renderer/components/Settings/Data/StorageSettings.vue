@@ -131,6 +131,24 @@
         />
       </StorageItem>
       <StorageItem
+        :icon="['fas', 'database']"
+        :title="t('Settings.Storage Settings.Channel Index')"
+        :size="storedDataSizeText('channelIndex')"
+        :description="t('Settings.Storage Settings.Channel Index Description', {
+          channels: t('Global.Counts.Channel Count', { count: channelIndexChannels }, channelIndexChannels)
+        })"
+        :location="storedDataLocation('channel-index.sqlite')"
+      >
+        <FtButton
+          :label="t('Settings.Storage Settings.Clear Channel Index')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'trash']"
+          :disabled="channelIndexChannels === 0"
+          @click="requestCleanup('channel-index')"
+        />
+      </StorageItem>
+      <StorageItem
         :icon="['fas', 'memory']"
         :title="t('Settings.Storage Settings.Session Search Cache')"
         :size="t('Settings.Storage Settings.In Memory')"
@@ -391,6 +409,7 @@ import {
 } from '../../../../ytDlpPlaybackCacheSettings'
 import { clearAndroidCache, getAndroidStorageUsage } from '../../../helpers/androidStorage'
 import { clearFeedCache } from '../../../helpers/feedCacheStore'
+import { clearChannelIndex, getChannelIndexStats } from '../../../helpers/channelIndex'
 import { clearCapacitorTabImages } from '../../../tabs/capacitorTabPreviews'
 import { getStoredTabImagesSize } from '../../../tabs/capacitorTabImageStorage'
 import { formatBytes } from '../../../helpers/fileSize'
@@ -500,7 +519,7 @@ const chartCategories = computed(() => IS_CAPACITOR
       {
         key: 'app-caches',
         label: t('Settings.Storage Settings.Application Caches'),
-        ...chartUsage(['subscriptionCache', 'tabPreviews', 'ytDlpPlayback', 'playerCache']),
+        ...chartUsage(['subscriptionCache', 'channelIndex', 'tabPreviews', 'ytDlpPlayback', 'playerCache']),
         color: 'var(--storage-chart-app-caches)'
       },
       {
@@ -616,6 +635,11 @@ const cleanupPrompt = computed(() => {
       extraLabels: [t('Settings.Storage Settings.Subscription Feed Cache Effect')],
       confirm: t('Settings.Storage Settings.Clear Cache')
     },
+    'channel-index': {
+      label: t('Settings.Storage Settings.Clear Channel Index Confirmation'),
+      extraLabels: [t('Settings.Storage Settings.Channel Index Effect')],
+      confirm: t('Settings.Storage Settings.Clear Cache')
+    },
     'session-search': {
       label: t('Settings.Storage Settings.Clear Session Search Cache Confirmation'),
       extraLabels: [t('Settings.Storage Settings.Session Search Cache Effect')],
@@ -679,9 +703,15 @@ const cleanupPrompt = computed(() => {
   return prompts[pendingAction.value] ?? { label: '', extraLabels: [], confirm: t('Yes, Delete') }
 })
 
+/** The number of channels the channel index holds, see src/channelIndex.js */
+const channelIndexChannels = ref(0)
+
 async function refreshUsage() {
   if (isRefreshing.value) return
   isRefreshing.value = true
+  getChannelIndexStats()
+    .then(stats => { channelIndexChannels.value = stats.channels })
+    .catch(error => console.error(error))
   try {
     if (USING_ELECTRON) {
       const [nextUsage, nextDownloads] = await Promise.all([
@@ -744,6 +774,9 @@ async function performCleanup(action) {
         requireCleanupSuccess(store.dispatch('clearSubscriptionsCache')),
         clearFeedCache()
       ])
+      break
+    case 'channel-index':
+      await clearChannelIndex()
       break
     case 'session-search':
       await store.dispatch('clearSessionSearchHistory')

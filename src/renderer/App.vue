@@ -2476,6 +2476,8 @@ onBeforeUnmount(() => {
   platformFeedAutoRefresh.stop()
   stopTwitchLiveNotifications?.()
   stopRemovedVideoChecks?.()
+  stopChannelIndexCrawler?.()
+  stopInactiveChannelNotifications?.()
   stopCommentReplyNotifications?.()
   stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
@@ -2652,8 +2654,28 @@ let stopCommentReplyNotifications = null
 let commentReplyNotificationsLoading = false
 let stopAndroidNotificationSuppressions = null
 let stopRemovedVideoChecks = null
+let stopChannelIndexCrawler = null
+let stopInactiveChannelNotifications = null
 watch(dataReady, (ready) => {
+  if (ready && stopInactiveChannelNotifications === null) {
+    // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
+    stopInactiveChannelNotifications = () => {}
+    import('./helpers/inactiveChannelNotifications')
+      .then(({ startInactiveChannelNotifications }) => {
+        if (!appUnmounted) stopInactiveChannelNotifications = startInactiveChannelNotifications()
+      })
+      .catch(error => console.error('Failed to start inactive channel notifications', error))
+  }
   if (ready && stopTwitchLiveNotifications === null) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+  if (ready && stopChannelIndexCrawler === null) {
+    // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
+    stopChannelIndexCrawler = () => {}
+    import('./helpers/channelIndexCrawler')
+      .then(({ startChannelIndexCrawler }) => {
+        if (!appUnmounted) stopChannelIndexCrawler = startChannelIndexCrawler(store)
+      })
+      .catch(error => console.error('Failed to start the channel indexer', error))
+  }
   if (ready && process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
     // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
     stopRemovedVideoChecks = () => {}
@@ -3271,11 +3293,13 @@ const commandPaletteVideoSources = computed(() => ({
   downloads: store.getters.getYtDlpDownloads,
   queue: store.getters.getWatchQueue,
   group: t('CommandPalette.Groups.Local Videos'),
+  subscriptionGroup: t('Subscriptions.Subscriptions'),
   sources: {
     history: t('History.History'),
     playlists: t('Playlists'),
     downloads: t('Settings.Download Settings.Download Settings'),
     queue: t('Video.Queue'),
+    unlisted: t('Video.Unlisted'),
   },
   playLibraryVideo: playLibraryVideoFromCommandPalette,
   playDownloadedVideo: playDownloadedVideoFromCommandPalette,

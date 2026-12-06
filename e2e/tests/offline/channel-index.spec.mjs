@@ -1,0 +1,119 @@
+import { test, expect } from '../../helpers/app.mjs'
+
+const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
+const DAY = 24 * 60 * 60
+
+const video = (videoId, title, daysAgo) => ({
+  type: 'video',
+  title,
+  videoId,
+  author: 'Garden Channel',
+  authorId: CHANNEL_ID,
+  videoThumbnails: [],
+  description: '',
+  viewCount: 1234,
+  published: Math.floor(Date.now() / 1000) - daysAgo * DAY,
+  publishedText: `${daysAgo} days ago`,
+  lengthSeconds: 600,
+  liveNow: false,
+  isUpcoming: false
+})
+
+// Newest first, like the Videos tab
+const VIDEOS = [
+  video('video000003', 'Winter garden tour', 3),
+  video('video000002', 'Sourdough bread basics', 20),
+  video('video000001', 'Planting tomato seedlings', 40),
+]
+
+test.use({
+  seed: {
+    settings: {
+      backendPreference: 'invidious',
+      backendFallback: false,
+      defaultInvidiousInstance: 'https://invidious.test'
+    },
+    profiles: [{
+      _id: 'allChannels',
+      name: 'All Channels',
+      bgColor: '#000000',
+      textColor: '#FFFFFF',
+      subscriptions: [{ id: CHANNEL_ID, name: 'Garden Channel', thumbnail: '' }]
+    }]
+  }
+})
+
+/** Serves the channel until `state.offline` is set, then fails like a lost connection */
+async function mockChannel(page, state) {
+  await page.route('https://invidious.test/api/v1/channels/**', route => {
+    if (state.offline) return route.abort('internetdisconnected')
+    const url = new URL(route.request().url())
+    const tab = url.pathname.split('/')[5]
+    if (tab === 'search') {
+      // Invidious ends its pages with an empty one
+      return route.fulfill({
+        json: url.searchParams.get('page') === '1' ? VIDEOS.filter(item => item.title.toLowerCase().includes(url.searchParams.get('q'))) : []
+      })
+    }
+    return route.fulfill({
+      json: tab
+        ? { videos: VIDEOS, playlists: [], comments: [], continuation: null }
+        : {
+            author: 'Garden Channel',
+            authorId: CHANNEL_ID,
+            authorThumbnails: [],
+            authorBanners: [],
+            description: 'Videos about gardening and baking',
+            subCount: 1000,
+            totalViews: 0,
+            joined: 0,
+            tabs: ['videos'],
+            relatedChannels: []
+          }
+    })
+  })
+}
+
+async function openChannel(page) {
+  const tab = await page.evaluate(id => window.ftElectron.tabs.create({
+    route: `/channel/${id}`,
+    makeActive: true
+  }), CHANNEL_ID)
+  await expect(page.locator(`.tab[data-tab-id="${tab.id}"]`)).toHaveClass(/\bactive\b/)
+  return page.locator('.channelContent:visible')
+}
+
+test('a channel that cannot load shows its saved copy, and the command palette finds its videos', async ({ page }) => {
+  const state = { offline: false }
+  await mockChannel(page, state)
+  let content = await openChannel(page)
+  const titles = content.locator('#videoPanel').getByRole('heading', { level: 3 })
+  await expect(titles).toHaveText(VIDEOS.map(item => item.title))
+
+  state.offline = true
+  content = await openChannel(page)
+  await expect(content.locator('.savedChannelNotice')).toContainText('could not be loaded')
+  await expect(page.locator('.channelDetails:visible')).toContainText('Garden Channel')
+  await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+
+  // The saved copy can be searched
+  const search = page.locator('.channelDetails:visible .channelSearch input')
+  await search.fill('garden')
+  await search.press('Enter')
+  await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
+
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'Search commands, settings, and local videos' }).fill('sourdough')
+  const option = page.getByRole('option', { name: /Sourdough bread basics/ })
+  await expect(option).toBeVisible()
+  await expect(page.locator('.commandPaletteGroup', { has: option })).toHaveAttribute('aria-label', 'Subscriptions')
+  await page.keyboard.press('Escape')
+
+  // Back online, the channel loads again with the search
+  state.offline = false
+  await content.locator('.savedChannelNotice').getByRole('button', { name: 'Retry' }).click()
+  await expect(content.locator('.savedChannelNotice')).toBeHidden()
+  await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
+  await page.locator('.channelDetails:visible #videosTab').click()
+  await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+})

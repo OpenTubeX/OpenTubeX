@@ -297,6 +297,8 @@ Subscriptions:
       No Results: Fant ingen podkaster.
       Results: Podkaster funnet
       Follow Podcast: Følg {podcast}
+    Latest Item: Nyeste element {time}
+    Inactive Notification: 1 fulgt strøm har ikke hatt nye elementer på {period} | {count} fulgte strømmer har ikke hatt nye elementer på {period}
   Platforms:
     Tab: Plattformer
     Platform: Plattform
@@ -1441,6 +1443,11 @@ Settings:
     Settings And Sessions Description: Lagrer programinnstillinger, faner som kan gjenopprettes, og påminnelser om direktesendinger. Åpne profilmappen for å kontrollere eller sikkerhetskopiere disse filene. Denne siden sletter dem ikke.
     Cleanup Complete: Lagringsoppryddingen er fullført
     Cleanup Failed: Lagringsoppryddingen mislyktes
+    Channel Index: Lagrede kanaler
+    Channel Index Description: Detaljer, videoer, spillelister og oppføringer fra {channels}, lagret fra kanalsider, spillelister og oppdateringer av abonnementer for bruk uten nett og søk.
+    Clear Channel Index: Tøm lagrede kanaler
+    Clear Channel Index Confirmation: Vil du tømme de lagrede kanalene?
+    Channel Index Effect: Kanalsider kan ikke lenger åpnes uten nett, og kommandopaletten finner ikke videoene fra abonnementene dine før de er lagret på nytt. Abonnementene dine endres ikke.
   Subscription Settings:
     Open Profile Manager: Åpne profilbehandler
     Refresh These Feeds Together: "Oppdater disse innholdsstrømmene samtidig"
@@ -1472,6 +1479,8 @@ Settings:
     Keep Removed Videos For: Behold fjernede videoer i
     Show Removed Videos: Vis fjernede videoer
     Check Older Videos: Sjekk eldre videoer
+    Index Subscribed Channels: Lagre abonnerte kanaler i bakgrunnen
+    Notify About Inactive Channels: Varsle om kanaler uten opplastinger
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindu / fullskjerm
@@ -2100,9 +2109,15 @@ Channel:
     Correct: "Riktig"
     Incorrect: "Feil"
     Post Load Error: Innlegget kunne ikke lastes inn.
+    Search Posts: Søk i oppføringer
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
   Tab Load Error: Denne fanen kunne ikke lastes inn.
+  Saved Copy: Denne kanalen kunne ikke lastes inn. Viser kopien som ble lagret {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Flest videoer
+      Fewest Videos: Færrest videoer
 Video:
   RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
@@ -2893,6 +2908,8 @@ Tooltips:
     Twitch Notify When Live: Varsler deg når en av Twitch-kanalene du følger, begynner å strømme. OpenTubeX sjekker med noen minutters mellomrom mens det er åpent, og også mens det er lukket hvis det da oppdaterer abonnementer.
     Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, og sjekker de eldre fra tid til annen. Du kan slå det av for en kanal i abonnementsinnstillingene dens. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
     Check Older Videos: Hvor ofte OpenTubeX sjekker noen av videoene som ikke lenger er blant de nyeste opplastingene til sporede kanaler, og det totale antallet visninger for noen kanaler. Når antallet visninger for en kanal synker, sjekkes videoene dens tidligere, men bare sjekken av hver video avgjør om den ble fjernet.
+    Index Subscribed Channels: Lagrer videoer, Shorts, direktesendinger, spillelister og oppføringer fra alle abonnerte kanaler, slik at kommandopaletten kan søke i alle sammen og sidene deres kan åpnes uten nett. OpenTubeX går gjennom én kanal om gangen med pauser mellom forespørslene, og sjekker deretter hver kanal for nye elementer én gang om dagen. Kanalsider og oppdateringer av abonnementer lagrer det de laster inn uansett.
+    Notify About Inactive Channels: Legger til et varsel når abonnerte kanaler og fulgte strømmer ikke publiserer noe på så lang tid. Kanaler-siden og RSS-strømbehandleren viser når hver av dem sist publiserte noe. OpenTubeX vet bare om opplastinger i strømmer det har oppdatert, og på kanalsider du har åpnet eller som er lagret i bakgrunnen.
   Theme Settings:
     TV Layout: Viser store rader med videoer som du beveger deg gjennom med en fjernkontroll, åpner sider fra en stolpe på siden og spiller av videoer på hele skjermen. Android TV og Google TV starter med dette slått på.
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
@@ -3126,6 +3143,16 @@ Downloads:
   Remove File Failed: Kunne ikke fjerne den nedlastede filen.
 Channels:
   Load More Channels: "Last inn flere kanaler"
+  Activity: Aktivitet
+  Any Activity: All aktivitet
+  Inactive For: Ingen opplastinger på {period}
+  No Inactive Channels: Ingen kanaler uten opplastinger på {period}
+  Last Upload: Siste opplasting {time}
+  Inactive Channels: Inaktive kanaler
+  Inactive Notification: 1 abonnert kanal har ikke lastet opp noe på {period} | {count} abonnerte kanaler har ikke lastet opp noe på {period}
+  Sort By:
+    Last Upload Newest: Siste opplasting (nyeste)
+    Last Upload Oldest: Siste opplasting (eldste)
 Search Bar:
   Use Suggestion: Bruk forslag
   Video Link: "Video: {title}"

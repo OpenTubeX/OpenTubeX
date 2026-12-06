@@ -297,6 +297,8 @@ Subscriptions:
       No Results: Ez da podcastik aurkitu.
       Results: Aurkitutako podcastak
       Follow Podcast: Jarraitu {podcast}
+    Latest Item: Elementu berriena {time}
+    Inactive Notification: '{period} elementu berririk gabe: jarraitutako jario 1 | {period} elementu berririk gabe: jarraitutako {count} jario'
   Platforms:
     Tab: Plataformak
     Platform: Plataforma
@@ -1441,6 +1443,11 @@ Settings:
     Settings And Sessions Description: Aplikazioaren hobespenak, leheneratu daitezkeen fitxak eta zuzeneko emankizunen gogorarazleak gordetzen ditu. Ireki profilaren direktorioa fitxategiak aztertzeko edo babeskopia egiteko; orri honek ez ditu ezabatzen.
     Cleanup Complete: Biltegiratzea garbitu da
     Cleanup Failed: Ezin izan da biltegiratzea garbitu
+    Channel Index: Gordetako kanalak
+    Channel Index Description: Kanalen ({channels}) xehetasunak, bideoak, erreprodukzio-zerrendak eta argitalpenak, kanal-orrietatik, erreprodukzio-zerrendetatik eta harpidetzen freskatzeetatik gordeak, lineaz kanpo erabiltzeko eta bilaketetarako.
+    Clear Channel Index: Garbitu gordetako kanalak
+    Clear Channel Index Confirmation: Gordetako kanalak garbitu?
+    Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
   Subscription Settings:
     Open Profile Manager: Ireki profil-kudeatzailea
     Refresh These Feeds Together: "Freskatu jario hauek batera"
@@ -1472,6 +1479,8 @@ Settings:
     Keep Removed Videos For: Kendutako bideoak gordetzeko epea
     Show Removed Videos: Erakutsi kendutako bideoak
     Check Older Videos: Egiaztatu bideo zaharragoak
+    Index Subscribed Channels: Gorde harpidetutako kanalak atzeko planoan
+    Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
@@ -2100,9 +2109,15 @@ Channel:
     Correct: "Zuzena"
     Incorrect: "Okerra"
     Post Load Error: Ezin izan da argitalpena kargatu.
+    Search Posts: Bilatu argitalpenak
   Show refresh errors: "Erakutsi freskatze-erroreak"
   Track removed videos: Kendutako bideoen jarraipena
   Tab Load Error: Ezin izan da fitxa hau kargatu.
+  Saved Copy: Ezin izan da kanal hau kargatu. {date} datan gordetako kopia erakusten da.
+  Playlists:
+    Sort Types:
+      Most Videos: Bideo gehien
+      Fewest Videos: Bideo gutxien
 Video:
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
@@ -2898,6 +2913,8 @@ Tooltips:
     Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
+    Index Subscribed Channels: Harpidetutako kanal bakoitzaren bideoak, Shorts bideoak, zuzeneko emankizunak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, komando-paletak denetan bilatu ahal izateko eta haien orriak lineaz kanpo irekitzeko. OpenTubeX kanalez kanal doa, eskaeren artean etenaldiak eginez, eta gero kanal bakoitzean elementu berririk dagoen egiaztatzen du egunean behin. Kanal-orriek eta harpidetzen freskatzeek kargatzen dutena gordetzen dute edonola ere.
+    Notify About Inactive Channels: Jakinarazpen bat gehitzen du harpidetutako kanalek eta jarraitutako jarioek denbora horretan ezer argitaratzen ez dutenean. Kanalak orriak eta RSS jarioen kudeatzaileak bakoitzak azken aldiz noiz argitaratu zuen erakusten dute. OpenTubeX-ek freskatu dituen jarioetako igoerak eta ireki dituzun edo atzeko planoan gorde diren kanal-orrietakoak baino ez ditu ezagutzen.
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
@@ -3131,6 +3148,16 @@ Downloads:
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
 Channels:
   Load More Channels: "Kargatu kanal gehiago"
+  Activity: Jarduera
+  Any Activity: Edozein jarduera
+  Inactive For: '{period} igoerarik gabe'
+  No Inactive Channels: Ez dago {period} igoerarik gabe dagoen kanalik
+  Last Upload: Azken igoera {time}
+  Inactive Channels: Kanal inaktiboak
+  Inactive Notification: '{period} igoerarik gabe: harpidetutako kanal 1 | {period} igoerarik gabe: harpidetutako {count} kanal'
+  Sort By:
+    Last Upload Newest: Azken igoera (berriena)
+    Last Upload Oldest: Azken igoera (zaharrena)
 Theme Discovery:
   Discover Themes: "Aurkitu gaiak"
   Refresh: "Freskatu"

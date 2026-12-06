@@ -22,4 +22,6 @@ export const DATASTORE_OPTIONS = {
   'watch-stats': { indexes: ['date'] },
   // `type` finds the removed videos of the subscriptions among the revisions
   'video-metadata-cache': { indexes: ['videoId', 'type'] },
+  // Channel pages read a channel's documents; counts and the palette read by kind
+  'channel-index': { indexes: ['channelId', 'kind'] },
 }
