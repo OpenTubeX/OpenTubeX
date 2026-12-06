@@ -93,6 +93,24 @@ jobs:
           echo '::error::Could not find the version of the store'"'"'s OpenTubeX app.'
           exit 1
         fi
+        # Earlier runs' update pull requests
+        pending_prs="$(gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
+          --json number,title \
+          --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | "\(.number) \(.title | ltrimstr("chore(opentubex): update OpenTubeX to "))"')"
+
+        # Ones the store has caught up with could only roll it back, for example
+        # when a newer one merged before this run could close them
+        open_prs=''
+        while read -r number pending; do
+          [[ -n "$number" ]] || continue
+          if newer "$pending" "$current_version"; then
+            open_prs+="${number} ${pending}"$'\n'
+          else
+            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
+              --comment "The store already has OpenTubeX ${current_version}."
+          fi
+        done <<< "$pending_prs"
+
         # Skips the release the store has, and older ones run late or by hand.
         if ! newer "$version" "$current_version"; then
           echo "The store has OpenTubeX ${current_version}, which isn't older than ${version}."
@@ -100,11 +118,8 @@ jobs:
           exit 0
         fi
 
-        # Earlier runs' pull requests: skip when one is at least this version, and
-        # replace older ones, so an older update can't be merged after a newer one.
-        pending_prs="$(gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
-          --json number,title \
-          --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | "\(.number) \(.title | ltrimstr("chore(opentubex): update OpenTubeX to "))"')"
+        # Skip when a pull request already updates to this version or a newer one,
+        # and replace older ones, so an older update can't be merged after a newer one.
         superseded=()
         existing=''
         while read -r number pending; do
@@ -118,7 +133,7 @@ jobs:
           else
             superseded+=("$number")
           fi
-        done <<< "$pending_prs"
+        done <<< "$open_prs"
 
         # A retry after the pull request was created finishes closing the older ones
         if [[ -n "$existing" ]]; then
