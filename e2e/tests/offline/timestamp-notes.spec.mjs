@@ -54,6 +54,30 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await editor.getByRole('button', { name: 'Save' }).click()
   await expect(notes.nth(1).locator('.noteText')).toHaveText('Edited thought')
 
+  // A note deleted elsewhere keeps the editor and its draft, also when this
+  // window still shows the note
+  await notes.nth(1).getByRole('button', { name: 'Edit note' }).click()
+  await editor.getByRole('textbox', { name: 'Note' }).fill('Draft to keep')
+  const savedBefore = await page.evaluate(async () => {
+    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const before = JSON.parse(JSON.stringify(store.getters.getTimestampNotes))
+    await store.dispatch('updateTimestampNotes', notes => notes.filter(note => note.text !== 'Edited thought'))
+    store.commit('setTimestampNotes', before)
+    return before
+  })
+  await editor.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.toast-holder').getByText('Could not save the note because it was deleted elsewhere')).toBeVisible()
+  await expect(editor.getByRole('textbox', { name: 'Note' })).toHaveValue('Draft to keep')
+  await editor.getByRole('button', { name: 'Cancel' }).click()
+  await expect(editor).toBeHidden()
+  // Restore the note for the steps below
+  await page.evaluate((notes) => {
+    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    return store.dispatch('updateTimestampNotes', notes)
+  }, savedBefore)
+  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text))
+    .toEqual(['First idea\nwith a second line', 'Edited thought'])
+
   // Searching note text shows only the matching notes
   await notesPage.getByRole('searchbox', { name: 'Search notes' }).fill('edited')
   await expect(notes).toHaveCount(1)

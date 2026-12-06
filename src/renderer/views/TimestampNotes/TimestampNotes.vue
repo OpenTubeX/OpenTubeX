@@ -490,11 +490,16 @@ async function saveEditedNote(text) {
   const { id } = editedNote.value
   const updatedAt = Date.now()
   let found = false
-  const saved = await updateNotes(saved => saved.map((note) => {
-    if (note.id !== id) return note
-    found = true
-    return { ...note, text, updatedAt }
-  }))
+  // The edit applies to this window's notes first and then to the saved ones,
+  // which decide whether the note still exists
+  const saved = await updateNotes((saved) => {
+    found = false
+    return saved.map((note) => {
+      if (note.id !== id) return note
+      found = true
+      return { ...note, text, updatedAt }
+    })
+  })
   if (!saved) return
   // Another window or device deleted it meanwhile. The editor keeps the text,
   // which can still be copied.
