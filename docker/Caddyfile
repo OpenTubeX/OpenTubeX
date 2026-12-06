@@ -56,10 +56,10 @@
 # warning once, or trust the CA's root certificate
 # (/data/caddy/pki/authorities/local/root.crt) and get none when they open the
 # server by name. Browsers don't send IP addresses, so those get a certificate
-# for the container's own address, which still warns with the root trusted. The certificates
-# last a year, signed straight by the root, so browsers that remember the
-# accepted certificate don't warn again after hours; keep /data on a volume so
-# they survive updates. On-demand issuing is unlimited, but anyone who can
+# for the container's own address, which still warns with the root trusted.
+# The certificates last a year, signed straight by the root, so browsers that
+# remember the accepted certificate don't warn again after hours; keep /data on
+# a volume so they survive updates. On-demand issuing is unlimited, but anyone who can
 # reach this port can use the whole server anyway.
 :443 {
 	tls {

@@ -26,6 +26,8 @@ permissions: {}
 concurrency:
   group: casaos
   cancel-in-progress: false
+  # Keeps every waiting submission instead of only the latest
+  queue: max
 
 jobs:
   submit:
@@ -104,15 +106,30 @@ jobs:
           --json number,title \
           --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | "\(.number) \(.title | ltrimstr("chore(opentubex): update OpenTubeX to "))"')"
         superseded=()
+        existing=''
         while read -r number pending; do
           [[ -n "$number" ]] || continue
-          if ! newer "$version" "$pending"; then
+          if [[ "$pending" == "$version" ]]; then
+            existing="$number"
+          elif newer "$pending" "$version"; then
             echo "Pull request #${number} already updates OpenTubeX to ${pending}."
             echo 'needed=false' >> "$GITHUB_OUTPUT"
             exit 0
+          else
+            superseded+=("$number")
           fi
-          superseded+=("$number")
         done <<< "$pending_prs"
+
+        # A retry after the pull request was created finishes closing the older ones
+        if [[ -n "$existing" ]]; then
+          echo "Pull request #${existing} already updates OpenTubeX to ${version}."
+          for number in "${superseded[@]}"; do
+            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
+              --comment "Replaced by https://github.com/IceWhaleTech/CasaOS-AppStore/pull/${existing}."
+          done
+          echo 'needed=false' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
 
         printf '%s\n' "$current" > "${RUNNER_TEMP}/docker-compose.yml"
         {
