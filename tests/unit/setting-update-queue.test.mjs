@@ -629,7 +629,8 @@ test('an untouched default stays off the server, so another device\'s edit befor
   await syncSettings(client, untouched.store, untouchedSnapshot)
   assert.deepEqual(untouched.dispatched.map(([, value]) => value), [groups])
   const later = [{ id: 'courses', name: 'Courses', playlistIds: ['b'] }]
-  const laterEdit = device(later, now)
+  // An edit after the other device's upload, which carries the time it synced
+  const laterEdit = device(later, client.entries.find(entry => entry.key === key).updatedAt + 1)
   await syncSettings(client, laterEdit.store, untouchedSnapshot)
   assert.deepEqual(laterEdit.dispatched, [])
   assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, later)
