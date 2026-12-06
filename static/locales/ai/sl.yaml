@@ -363,6 +363,11 @@ Feed:
   Next Auto Refresh: 'Naslednja samodejna osvežitev: {date}'
   Refresh Feed: Osveži {subscriptionName}
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Brez skupine"
+    Empty Group: "Ta skupina nima seznamov predvajanja."
+    No Ungrouped Playlists: "Vsak seznam predvajanja je v skupini."
+    Delete Prompt: "Ali želite izbrisati skupino \"{groupName}\"? Njeni seznami predvajanja ne bodo izbrisani."
   Refresh Saved Playlists: 'Osveži shranjene sezname predvajanja'
   Saved Playlists Refresh Failed: 'Nekaterih shranjenih seznamov predvajanja ni bilo mogoče osvežiti.'
   Save: "Shrani"
@@ -778,6 +783,10 @@ Settings:
       Enable: Omogoči prevajanje komentarjev
       Enable Description Translations: Omogoči prevajanje opisov
       Enable Post Translations: Omogoči prevajanje objav
+      Translate Automatically: Samodejno prevajaj
+      Auto-translate Comments: Samodejno prevajaj komentarje
+      Auto-translate Descriptions: Samodejno prevajaj opise
+      Auto-translate Posts: Samodejno prevajaj objave
       Never Translate: Ne prevajaj besedila v jeziku
       Choose Language: Izberite jezik
       Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
@@ -1179,6 +1188,8 @@ Settings:
       Tooltip: "Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti. V predvajalniku lahko še vedno izberete višjo kvaliteto."
     Enable DLNA Casting: "Omogoči predvajanje prek DLNA"
     Skip Unavailable Playlist Videos: "Preskoči nedostopne videoposnetke na seznamih predvajanja"
+    Show Up Next Prompt: "Pokaži naslednje pred koncem videoposnetkov"
+    Show Up Next Prompt Description: "Ponudi naslednji videoposnetek s seznama predvajanja ali iz čakalne vrste, ko se začne končni zaslon ali zaključek"
     Lights Off: Ugasni luči
     Mirror Video: "Zrcali videoposnetek"
     Swipe Gestures:
@@ -3229,6 +3240,7 @@ Tooltips:
     Rate Videos: "Prikaže gumba Všeč mi je in Ni mi všeč na videoposnetkih in objavah. Za prikaz vaše ocene se vsak odprt videoposnetek z vašim računom poišče v YouTubu, zato YouTube izve, katere videoposnetke odpirate, tudi ko niso dodani v zgodovino ogledov. Ocene objav se ne iščejo, zato se prikažejo le tiste, ki jih podate tukaj."
     Play With Account: "Ko YouTube brez prijave noče predvajati videoposnetka, na primer zaradi blokade naslova IP, preverjanja »nisem robot« ali starostne omejitve, ga OpenTubeX takoj znova zahteva z vašim računom, namesto da bi ponudil vnovičen poskus z njim. YouTube tako izve, katere od teh videoposnetkov predvajate, tudi če niso dodani v vašo zgodovino ogledov."
   General Settings:
+    Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
     Invidious Instance Credentials: 'Potrebno le, če primerek zahteva uporabniško ime in geslo. Shranjena sta samo v tej napravi in poslana samo temu primerku.'
     Reply Notifications: "OpenTubeX preverja, ali so na komentarje, ki jih spremljate, prispeli novi odgovori. Obvesti vas tudi, ko ustvarjalec da srček kateremu od vaših komentarjev. Komentar ostane spremljan, dokler ne mine 30 dni brez novih odgovorov, srčkov ali vašega odpiranja. Hkrati lahko spremljate do 50 komentarjev, zato se ob spremljanju novih preneha spremljanje tistih, ki so najdlje neaktivni. Kateri koli komentar spremljajte z gumbom z zvoncem poleg njega."
     Built-in Streams: |

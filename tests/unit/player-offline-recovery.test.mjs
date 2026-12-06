@@ -78,6 +78,7 @@ function createUnreachableStreamView() {
     sabrErrorRecoveryAttempts: 0,
     reloads: [],
     videoLoadGeneration: 0,
+    preparingVideoLoadGeneration: null,
     tabRoute: { params: { id: 'video' } },
     isCurrentVideoLoad (loadGeneration, videoId) {
       return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
@@ -245,3 +246,215 @@ for (const requestedVideoId of ['current-video', 'next-video']) {
     assert.deepEqual(reloads, [sameVideo ? 'at playback position' : {}])
   })
 }
+
+function createNonSabrDashView({ visionOs = true } = {}) {
+  const methodsStart = watchSource.indexOf('    async retryStreamWhenReachable(error, onlyIfUnreachable = false) {')
+  const methodsEnd = watchSource.indexOf('\n    isAndroidTransientHttpRecoveryEnabled', methodsStart)
+  const recoverStart = watchSource.indexOf('    recoverBuiltInStreamAfterNetworkError: async function')
+  const recoverEnd = watchSource.indexOf('\n    /**', recoverStart)
+  const waits = []
+  const methods = vm.runInNewContext(
+    `({${watchSource.slice(start, end)}${watchSource.slice(methodsStart, methodsEnd)}${watchSource.slice(recoverStart, recoverEnd)}})`,
+    {
+      navigator: { onLine: true },
+      shaka: { util: { Error: { Code: { HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001, VIDEO_ERROR: 3016, TIMEOUT: 1003, DASH_INVALID_XML: 4007 } } } },
+      MANIFEST_TYPE_DASH: 'application/dash+xml',
+      MANIFEST_TYPE_SABR: 'application/x-sabr',
+      MAX_SABR_ERROR_RECOVERIES_PER_VIDEO: 8,
+      isRecoverableNetworkError,
+      getGoogleVideoProbeUrl,
+      AbortController,
+      URL,
+      console: { warn () {}, error () {} },
+      waitUntilReachable: (url, signal) => new Promise((resolve, reject) => {
+        waits.push({ url, resolve, reject })
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+      })
+    }
+  )
+  const player = {
+    retries: 0,
+    retryStreaming () { this.retries++; return true },
+    prepareRecoverySourceSwitch () {},
+    getSabrReloadState: () => ({})
+  }
+  const view = {
+    ...methods,
+    isLoading: false,
+    isLive: false,
+    isPostLiveDvr: false,
+    localFilePlayback: false,
+    videoId: 'video',
+    activePlaybackEngine: 'built-in',
+    activeFormat: 'dash',
+    manifestMimeType: 'application/dash+xml',
+    playbackSourceKey: 0,
+    formatSelectionGeneration: 0,
+    legacyFormats: [{ itag: 18 }],
+    $refs: { player },
+    playbackNetworkRetryPending: false,
+    visionOsStreamsRefreshPending: false,
+    streamErrorReloadPending: false,
+    streamErrorReloadPlayedSeconds: 0,
+    streamErrorReloadsForCurrentVideo: 0,
+    refreshVisionOsStreams: visionOs ? async () => ({}) : null,
+    streamErrorReloadAttemptedForCurrentVideo: false,
+    visionOsRefreshes: [],
+    pageReloads: [],
+    legacyFallbacks: 0,
+    videoLoadGeneration: 0,
+    preparingVideoLoadGeneration: null,
+    tabRoute: { params: { id: 'video' } },
+    isCurrentVideoLoad (loadGeneration, videoId) {
+      return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
+    },
+    isSabrVideoStream: () => false,
+    isAndroidTransientHttpRecoveryEnabled: () => false,
+    reloadSabrStream: async () => false,
+    droppedShortsCacheKeys: [],
+    shortsPlaybackCache: { delete (key) { view.droppedShortsCacheKeys.push(key) } },
+    getShortsExtractionKey: (videoId, backend) => `${backend}:${videoId}`,
+    refreshVisionOsPlaybackStreams: async function (label, reason) {
+      this.visionOsRefreshes.push({ label, reason })
+      return true
+    },
+    reloadAfterStreamErrorOnce: async function (label) {
+      if (this.streamErrorReloadAttemptedForCurrentVideo) return false
+      this.streamErrorReloadAttemptedForCurrentVideo = true
+      this.pageReloads.push(label)
+      return true
+    },
+    prepareLegacyFormats: async () => true,
+    enableLegacyFormat () { this.legacyFallbacks++; this.activeFormat = 'legacy' },
+    showStreamRecoveryNotice () {},
+    t: key => key
+  }
+  return { view, player, waits }
+}
+
+test('a reachable timeout on visionOS DASH refreshes streams in place before falling back to legacy', async () => {
+  const { view, waits } = createNonSabrDashView({ visionOs: true })
+  const timeoutError = { code: 1003, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback?c=VISIONOS', 1] }
+
+  const first = view.handlePlayerError(timeoutError)
+  await Promise.resolve()
+  assert.equal(waits.length, 1)
+  waits[0].resolve(false)
+  await first
+  assert.deepEqual(
+    { refreshes: view.visionOsRefreshes, pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat },
+    { refreshes: [{ label: '[PLAYER_ERROR: 1003]', reason: 'a stream error' }], pageReloads: [], legacyFallbacks: 0, format: 'dash' }
+  )
+
+  // A second immediate timeout before playback settles falls back cleanly to legacy without looping
+  const second = view.handlePlayerError(timeoutError)
+  await Promise.resolve()
+  waits[1].resolve(false)
+  await second
+  assert.deepEqual(
+    { refreshes: view.visionOsRefreshes.length, pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat },
+    { refreshes: 1, pageReloads: [], legacyFallbacks: 1, format: 'legacy' }
+  )
+})
+
+test('a failed visionOS stream refresh falls back to the one-shot reload before legacy', async () => {
+  const { view, waits } = createNonSabrDashView({ visionOs: true })
+  let refreshes = 0
+  view.refreshVisionOsPlaybackStreams = async () => { refreshes++; return false }
+  const timeoutError = { code: 1003, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback?c=VISIONOS', 1] }
+
+  const handled = view.handlePlayerError(timeoutError)
+  await Promise.resolve()
+  waits[0].resolve(false)
+  await handled
+  assert.deepEqual(
+    { pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, droppedShortsCacheKeys: view.droppedShortsCacheKeys },
+    { pageReloads: ['[PLAYER_ERROR: 1003]'], legacyFallbacks: 0, droppedShortsCacheKeys: ['local:video'] }
+  )
+
+  // The reloaded streams fail before they settle, so they fall back to legacy without another refresh
+  const again = view.handlePlayerError(timeoutError)
+  await Promise.resolve()
+  waits[1].resolve(false)
+  await again
+  assert.deepEqual({ refreshes, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat }, { refreshes: 1, legacyFallbacks: 1, format: 'legacy' })
+})
+
+test('non-visionOS DASH reloads only the player on network errors but falls back directly on manifest errors', async () => {
+  const { view } = createNonSabrDashView({ visionOs: false })
+  view.playbackNetworkRetryPending = true
+  await view.handlePlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
+  assert.deepEqual(
+    { sourceKey: view.playbackSourceKey, pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat, retryPending: view.playbackNetworkRetryPending },
+    { sourceKey: 1, pageReloads: [], legacyFallbacks: 0, format: 'dash', retryPending: false }
+  )
+
+  // The reloaded player fails again before it settles, so it falls back to legacy instead of reloading forever
+  await view.handlePlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
+  assert.deepEqual(
+    { sourceKey: view.playbackSourceKey, pageReloads: view.pageReloads, legacyFallbacks: view.legacyFallbacks, format: view.activeFormat },
+    { sourceKey: 1, pageReloads: [], legacyFallbacks: 1, format: 'legacy' }
+  )
+
+  // An error of the outgoing player while a reload prepares must not hold back the reloaded streams
+  const outgoing = createNonSabrDashView({ visionOs: false })
+  outgoing.view.preparingVideoLoadGeneration = 1
+  await outgoing.view.handlePlayerError({ code: 1001, data: ['https://rr1---sn-abc.googlevideo.com/videoplayback', 503] })
+  assert.deepEqual(
+    { sourceKey: outgoing.view.playbackSourceKey, pending: outgoing.view.streamErrorReloadPending },
+    { sourceKey: 0, pending: false }
+  )
+
+  const manifestFailure = createNonSabrDashView({ visionOs: false })
+  await manifestFailure.view.handlePlayerError({ code: 4007, data: [] })
+  assert.deepEqual(
+    { sourceKey: manifestFailure.view.playbackSourceKey, pageReloads: manifestFailure.view.pageReloads, legacyFallbacks: manifestFailure.view.legacyFallbacks },
+    { sourceKey: 0, pageReloads: [], legacyFallbacks: 1 }
+  )
+})
+
+test('resuming a stream via retryStreaming resets the segment timeout recovery window', () => {
+  const handleStart = playerSource.indexOf('let ignoreErrors = false')
+  const handleSource = playerSource.slice(handleStart, playerSource.indexOf('// #region seek bar markers', handleStart))
+  const retryStart = playerSource.indexOf('function retryStreaming() {')
+  const retrySource = playerSource.slice(retryStart, playerSource.indexOf('\n\nlet playerDestruction', retryStart))
+  let now = 1_000
+  let retries = 0
+  const emitted = []
+  const Code = { TIMEOUT: 1003, HTTP_ERROR: 1002, BAD_HTTP_STATUS: 1001 }
+  const Category = { NETWORK: 1, TEXT: 2 }
+  const context = {
+    Date: { now: () => now },
+    navigator: { onLine: true },
+    shortsNavigationSuspended: { value: false },
+    isSabrPlayback: { value: false },
+    RequestType: { SEGMENT: 1 },
+    ErrorCode: Code,
+    ErrorCategory: Category,
+    ErrorSeverity: { RECOVERABLE: 1 },
+    player: { retryStreaming () { retries++; return true } },
+    logShakaError () {},
+    console: { warn () {} },
+    props: { videoId: 'test' },
+    emit: (...args) => emitted.push(args),
+    tabMediaCoordinator: { setPlaybackState () {} },
+    mediaTabId: 'test',
+    process: { env: {} }
+  }
+  const { handleError, retryStreaming } = vm.runInNewContext(`${handleSource}\n${retrySource}\n({ handleError, retryStreaming })`, context)
+  const timeout = { code: 1003, severity: 2, category: 1, data: ['https://example.invalid/segment', 1] }
+
+  handleError(timeout, 'shaka error handler')
+  assert.equal(retries, 1)
+  now += 70_000
+  handleError(timeout, 'shaka error handler')
+  assert.equal(emitted.length, 1, 'an expired timeout window escalates to Watch')
+
+  // Watch waits for the server and resumes streaming; the next single timeout must get a fresh window
+  assert.equal(retryStreaming(), true)
+  assert.equal(retries, 2)
+  now += 5_000
+  handleError(timeout, 'shaka error handler')
+  assert.equal(retries, 3)
+  assert.equal(emitted.length, 1)
+})

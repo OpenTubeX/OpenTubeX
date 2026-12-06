@@ -390,6 +390,19 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          :title="t('Settings.Player Settings.Show Up Next Prompt')"
+          :description="t('Settings.Player Settings.Show Up Next Prompt Description')"
+          :icon="['fas', 'forward-step']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Show Up Next Prompt')"
+            hide-label
+            :default-value="showUpNextPrompt"
+            setting-key="showUpNextPrompt"
+            @change="updateShowUpNextPrompt"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :title="t('Settings.Player Settings.Next Video Interval')"
           :icon="['fas', 'clock']"
         >
@@ -1590,6 +1603,12 @@ function updateAutoplayPlaylists(value) {
 
 function updateSkipUnavailablePlaylistVideos(value) {
   store.dispatch('updateSkipUnavailablePlaylistVideos', value)
+}
+
+const showUpNextPrompt = computed(() => store.getters.getShowUpNextPrompt)
+
+function updateShowUpNextPrompt(value) {
+  store.dispatch('updateShowUpNextPrompt', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

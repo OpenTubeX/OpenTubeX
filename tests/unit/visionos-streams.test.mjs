@@ -38,9 +38,9 @@ test('recognizes visionOS stream URLs', () => {
 })
 
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const refreshStart = watchSource.indexOf('    refreshRefusedVisionOsStreams: async function (errorLabel) {')
-const refreshRefusedVisionOsStreams = vm.runInNewContext(
-  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshRefusedVisionOsStreams`,
+const refreshStart = watchSource.indexOf('    refreshVisionOsPlaybackStreams: async function')
+const refreshVisionOsPlaybackStreams = vm.runInNewContext(
+  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshVisionOsPlaybackStreams`,
   { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, console: { warn () {} } }
 )
 
@@ -76,7 +76,7 @@ function createRefreshView(refreshedCaptionTracks) {
 
 test('a refresh that finishes after another source was picked keeps that source', async () => {
   const { view, finish } = createRefreshView([{ vss_id: '.en', base_url: 'https://www.youtube.com/api/timedtext?lang=en&expire=2' }])
-  const refresh = refreshRefusedVisionOsStreams.call(view, 'expired')
+  const refresh = refreshVisionOsPlaybackStreams.call(view, 'expired')
   // Picking a downloaded file while the request runs
   view.manifestSrc = 'file:///downloads/video.webm'
   view.playbackSourceKey++
@@ -87,7 +87,7 @@ test('a refresh that finishes after another source was picked keeps that source'
 
 test('a refresh that finishes while a picked format loads leaves the source to that format', async () => {
   const { view, finish } = createRefreshView([{ vss_id: '.en', base_url: 'https://www.youtube.com/api/timedtext?lang=en&expire=2' }])
-  const refresh = refreshRefusedVisionOsStreams.call(view, 'refused')
+  const refresh = refreshVisionOsPlaybackStreams.call(view, 'refused')
   // Legacy keeps the current source until its formats load
   view.formatSelectionGeneration++
   finish()
@@ -97,7 +97,7 @@ test('a refresh that finishes while a picked format loads leaves the source to t
 
 test('a refresh without fresh URLs for every caption falls back to the page reload', async () => {
   const { view, finish } = createRefreshView(undefined)
-  const refresh = refreshRefusedVisionOsStreams.call(view, 'expired')
+  const refresh = refreshVisionOsPlaybackStreams.call(view, 'expired')
   finish()
   assert.equal(await refresh, false)
   assert.deepEqual({ manifestSrc: view.manifestSrc, captionUrl: view.captions[0].url }, { manifestSrc: 'expired-manifest', captionUrl: 'https://www.youtube.com/api/timedtext?lang=en&expire=1' })

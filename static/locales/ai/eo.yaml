@@ -376,6 +376,11 @@ Feed:
   Cancel Refresh: Nuligi aktualigon
   Next Auto Refresh: 'Sekva aŭtomata aktualigo: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sen grupo"
+    Empty Group: "Ĉi tiu grupo ne havas ludlistojn."
+    No Ungrouped Playlists: "Ĉiu ludlisto estas en grupo."
+    Delete Prompt: "Ĉu forigi la grupon \"{groupName}\"? Ĝiaj ludlistoj ne estos forigitaj."
   Refresh Saved Playlists: 'Aktualigi konservitajn ludlistojn'
   Saved Playlists Refresh Failed: 'Kelkaj konservitaj ludlistoj ne povis esti aktualigitaj.'
   Add new videos to the top (custom order): Aldoni novajn videaĵojn al la supro (laŭmenda ordo)
@@ -709,6 +714,10 @@ Settings:
       Enable: Ŝalti tradukojn de komentoj
       Enable Description Translations: Ŝalti tradukojn de priskriboj
       Enable Post Translations: Ŝalti tradukojn de afiŝoj
+      Translate Automatically: Aŭtomate traduki
+      Auto-translate Comments: Aŭtomate traduki komentojn
+      Auto-translate Descriptions: Aŭtomate traduki priskribojn
+      Auto-translate Posts: Aŭtomate traduki afiŝojn
       Never Translate: Neniam traduki tekston en
       Choose Language: Elektu lingvon
       Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
@@ -1038,6 +1047,8 @@ Settings:
     yt-dlp Streaming: Fluigado per yt-dlp
     Music Visualizer: Muzika vidigilo
     Skip Unavailable Playlist Videos: Salti nedisponeblajn videaĵojn de ludlistoj
+    Show Up Next Prompt: "Montri Sekve antaŭ ol videoj finiĝas"
+    Show Up Next Prompt Description: "Proponas la sekvan videon de ludlisto aŭ de la vico kiam la fina ekrano aŭ la finaĵo komenciĝas"
     Automatically Open Chapters: Aŭtomate malfermi ĉapitrojn
     Caption Appearance:
       Caption Appearance: Aspekto de apudskribo
@@ -2798,6 +2809,7 @@ Tooltips:
     Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
     Play With Account: "Kiam YouTube rifuzas ludi videaĵon sen ensaluto, ekzemple pro IP-blokado, kontrolo “mi ne estas roboto” aŭ aĝolimigo, OpenTubeX tuj petas ĝin denove per via konto, anstataŭ proponi reprovi per ĝi. Tiam YouTube ekscias, kiujn el tiuj videaĵoj vi ludas, eĉ kiam ili ne estas aldonataj al via spekta historio."
   General Settings:
+    Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
     Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
     Built-in Streams: |

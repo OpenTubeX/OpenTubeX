@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: 更新をキャンセル
   Next Auto Refresh: '次回の自動更新: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "グループなし"
+    Empty Group: "このグループには再生リストがありません。"
+    No Ungrouped Playlists: "すべての再生リストがグループに入っています。"
+    Delete Prompt: "グループ「{groupName}」を削除しますか？グループ内の再生リストは削除されません。"
   Refresh Saved Playlists: '保存した再生リストを更新'
   Saved Playlists Refresh Failed: '一部の保存した再生リストを更新できませんでした。'
   Save: "保存"
@@ -662,6 +667,10 @@ Settings:
       Enable: コメントの翻訳を有効化
       Enable Description Translations: 説明の翻訳を有効化
       Enable Post Translations: 投稿の翻訳を有効化
+      Translate Automatically: 自動で翻訳
+      Auto-translate Comments: コメントを自動で翻訳
+      Auto-translate Descriptions: 説明を自動で翻訳
+      Auto-translate Posts: 投稿を自動で翻訳
       Never Translate: 次の言語のテキストは翻訳しない
       Choose Language: 言語を選択
       Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "モバイルデータやその他の従量制ネットワークでは、動画はこの画質以下で再生を開始します。プレーヤーでより高い画質を選ぶこともできます。"
     Enable DLNA Casting: "DLNAキャストを有効にする"
     Skip Unavailable Playlist Videos: "再生リスト内の視聴できない動画をスキップ"
+    Show Up Next Prompt: "動画の終了前に次の動画を表示"
+    Show Up Next Prompt Description: "終了画面またはアウトロが始まると、再生リストまたはキューの次の動画を表示します"
     Lights Off: 照明を消す
     Mirror Video: "動画を左右反転"
     Swipe Gestures:
@@ -2742,6 +2753,7 @@ Tooltips:
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
     Play With Account: "IP ブロック、「ロボットではありません」の確認、年齢制限などの理由で YouTube がログインなしでの動画の再生を拒否した場合、OpenTubeX はアカウントでの再試行を提案する代わりに、すぐにお使いのアカウントで再度リクエストします。その際、再生履歴に追加されない場合でも、これらの動画のうちどれを再生したかが YouTube に伝わります。"
   General Settings:
+    Translate Automatically: "翻訳のたびに YouTube へリクエストが送信されます。自動で翻訳するとリクエストが大幅に増えるため、YouTube がお使いの接続からのリクエストを一時的に制限する可能性が高くなります。"
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
     Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
     Built-in Streams: |

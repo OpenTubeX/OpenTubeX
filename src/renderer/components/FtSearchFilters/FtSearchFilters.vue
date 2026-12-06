@@ -3,6 +3,7 @@
     theme="slim"
     fixed-layout
     card-class="searchFiltersCard"
+    initial-focus=".filterChipInput:checked"
     @click="hideSearchFilters"
   >
     <template #label="{ labelId }">

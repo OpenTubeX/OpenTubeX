@@ -386,6 +386,11 @@ Feed:
   Next Auto Refresh: 'Propera actualització automàtica: {date}'
   Refresh Feed: Actualitza {subscriptionName}
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sense grup"
+    Empty Group: "Aquest grup no té llistes de reproducció."
+    No Ungrouped Playlists: "Totes les llistes de reproducció són en un grup."
+    Delete Prompt: "Voleu suprimir el grup \"{groupName}\"? Les seves llistes de reproducció no se suprimiran."
   Refresh Saved Playlists: 'Actualitza les llistes de reproducció desades'
   Saved Playlists Refresh Failed: 'No s''han pogut actualitzar algunes llistes de reproducció desades.'
   Save: "Desa"
@@ -801,6 +806,10 @@ Settings:
       Enable: Activa la traducció dels comentaris
       Enable Description Translations: Activa la traducció de les descripcions
       Enable Post Translations: Activa la traducció de les publicacions
+      Translate Automatically: Tradueix automàticament
+      Auto-translate Comments: Tradueix els comentaris automàticament
+      Auto-translate Descriptions: Tradueix les descripcions automàticament
+      Auto-translate Posts: Tradueix les publicacions automàticament
       Never Translate: No tradueixis mai el text en
       Choose Language: Trieu una llengua
       Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
@@ -1218,6 +1227,8 @@ Settings:
       Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
+    Show Up Next Prompt: "Mostra A continuació abans que acabin els vídeos"
+    Show Up Next Prompt Description: "Ofereix el següent vídeo d'una llista de reproducció o de la cua quan comença la pantalla final o el tancament"
     Lights Off: Llums apagats
     Mirror Video: "Emmiralla el vídeo"
     Swipe Gestures:
@@ -3282,6 +3293,7 @@ Tooltips:
     Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
     Play With Account: "Quan YouTube es nega a reproduir un vídeo sense iniciar la sessió, per exemple a causa d'un bloqueig d'IP, una comprovació de «no soc un robot» o una restricció d'edat, OpenTubeX el torna a sol·licitar immediatament amb el teu compte, en lloc d'oferir-te tornar-ho a provar amb el compte. Aleshores YouTube sap quins d'aquests vídeos reprodueixes, encara que no s'afegeixin a l'historial de visualitzacions."
   General Settings:
+    Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
     Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
     Built-in Streams: |

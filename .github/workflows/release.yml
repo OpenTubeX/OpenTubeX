@@ -605,6 +605,39 @@ jobs:
       tag: ${{ needs.publish-release.outputs.tag }}
       sha: ${{ needs.resolve-target.outputs.sha }}
 
+  # The umbrelOS app store package uses the web image, not the release assets.
+  notify-umbrel-app-store:
+    name: Notify umbrel-app-store of release
+    needs: [publish-release, publish-docker-image]
+    if: inputs.publishRelease
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    steps:
+    - name: Notify package repository
+      env:
+        GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+        TAG: ${{ needs.publish-release.outputs.tag }}
+      shell: bash
+      run: |
+        gh api repos/OpenTubeX/umbrel-app-store/dispatches \
+          --method POST \
+          -f event_type=opentubex-release \
+          -f "client_payload[tag]=$TAG"
+
+  submit-casaos-update:
+    name: Submit CasaOS update
+    needs: [publish-release, publish-docker-image]
+    if: inputs.publishRelease
+    permissions:
+      contents: read
+    uses: ./.github/workflows/casaos.yml
+    with:
+      tag: ${{ needs.publish-release.outputs.tag }}
+    secrets:
+      PACKAGE_SUBMISSION_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
+
   notify-package-repositories:
     name: Notify ${{ matrix.repository }} of release
     needs: publish-release

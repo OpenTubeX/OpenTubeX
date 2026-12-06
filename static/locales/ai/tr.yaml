@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Yenilemeyi iptal et
   Next Auto Refresh: 'Sonraki otomatik yenileme: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Grupsuz"
+    Empty Group: "Bu grupta oynatma listesi yok."
+    No Ungrouped Playlists: "Her oynatma listesi bir grupta."
+    Delete Prompt: "\"{groupName}\" grubu silinsin mi? Gruptaki oynatma listeleri silinmez."
   Refresh Saved Playlists: 'Kaydedilen oynatma listelerini yenile'
   Saved Playlists Refresh Failed: 'Kaydedilen bazı oynatma listeleri yenilenemedi.'
   Save: "Kaydet"
@@ -662,6 +667,10 @@ Settings:
       Enable: Yorum çevirilerini etkinleştir
       Enable Description Translations: Açıklama çevirilerini etkinleştir
       Enable Post Translations: Gönderi çevirilerini etkinleştir
+      Translate Automatically: Otomatik çevir
+      Auto-translate Comments: Yorumları otomatik çevir
+      Auto-translate Descriptions: Açıklamaları otomatik çevir
+      Auto-translate Posts: Gönderileri otomatik çevir
       Never Translate: Şu dildeki metinleri asla çevirme
       Choose Language: Bir dil seçin
       Description: Uygulama dilindeki metinler zaten çevrilmez. Okuyabildiğiniz diğer dilleri ekleyin. Çevrilmemiş video metni ve otomatik dublajlar da bu listeyi kullanır.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Mobil veride ve diğer sınırlı ağlarda videolar bu kalitede veya daha düşük kalitede başlar. Oynatıcıda yine de daha yüksek bir kalite seçebilirsiniz."
     Enable DLNA Casting: "DLNA yayınını etkinleştir"
     Skip Unavailable Playlist Videos: "Oynatma listelerindeki kullanılamayan videoları atla"
+    Show Up Next Prompt: "Videolar bitmeden Sonrakini göster"
+    Show Up Next Prompt Description: "Bitiş ekranı veya kapanış başladığında oynatma listesinin ya da sıranın sonraki videosunu önerir"
     Lights Off: Işıkları kapat
     Mirror Video: "Videoyu aynala"
     Swipe Gestures:
@@ -2742,6 +2753,7 @@ Tooltips:
     Rate Videos: "Videolarda ve gönderilerde beğen ve beğenme düğmelerini gösterir. Puanınızı göstermek için açtığınız her video hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmeseler bile hangi videoları açtığınızı öğrenir. Gönderi puanları sorgulanmaz, bu yüzden yalnızca burada verdikleriniz gösterilir."
     Play With Account: "YouTube bir videoyu oturum açmadan oynatmayı reddettiğinde, örneğin bir IP engeli, “ben robot değilim” doğrulaması veya yaş kısıtlaması nedeniyle, OpenTubeX hesapla yeniden denemeyi önermek yerine videoyu hemen hesabınızla yeniden ister. YouTube bu durumda, izleme geçmişinize eklenmeseler bile bu videolardan hangilerini oynattığınızı öğrenir."
   General Settings:
+    Translate Automatically: "Her çeviri YouTube'a gönderilen bir istektir. Otomatik çeviri çok daha fazla istek gönderir ve bu da YouTube'un bağlantınızdan gelen istekleri geçici olarak sınırlama olasılığını artırır."
     Invidious Instance Credentials: 'Yalnızca örnek bir kullanıcı adı ve parola isterse gerekir. Yalnızca bu cihazda saklanır ve yalnızca bu örneğe gönderilir.'
     Reply Notifications: "OpenTubeX, izlediğiniz yorumlara gelen yeni yanıtları denetler. Bir içerik üreticisi yorumlarınızdan birine kalp bıraktığında da sizi bilgilendirir. Bir yorum, yeni yanıt, kalp veya sizin açmanız olmadan 30 gün geçene kadar izlenmeye devam eder. En fazla 50 yorum izlenmeye devam eder; bu nedenle daha fazlasını izlerseniz en uzun süredir etkin olmayan yorumların izlenmesi durdurulur. Herhangi bir yorumu yanındaki zil düğmesiyle izleyin."
     Built-in Streams: |

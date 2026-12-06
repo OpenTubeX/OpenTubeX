@@ -1,4 +1,6 @@
 /* stylelint-disable no-descending-specificity */
+@use 'compact-list-row';
+
 $thumbnail-overlay-opacity: 0.85;
 $grid-mode-grab-bar-padding: 1em;
 
@@ -612,6 +614,22 @@ $grid-mode-grab-bar-padding: 1em;
       margin-left: 10px;
     }
     /* stylelint-enable liberty/use-logical-spec */
+  }
+
+  // Phones show video and playlist rows like the Playlist page's videos, with
+  // the thumbnail centered beside the text, so every list looks the same.
+  @media only screen and (width <= 680px) {
+    &.ft-list-video.list.result {
+      align-items: center;
+
+      .videoThumbnail {
+        margin-inline-end: 12px;
+      }
+
+      .info {
+        @include compact-list-row.info;
+      }
+    }
   }
 
   &.grid {

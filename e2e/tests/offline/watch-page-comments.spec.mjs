@@ -1,6 +1,7 @@
 import { readDatastore, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { emptyCommentsResponse, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { commentTranslationResponse } from '../../helpers/innertube.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -454,6 +455,57 @@ test.describe('manual comment loading', () => {
 
     await expect(commentText).toHaveText(originalText)
     await expect(translate).toHaveCount(0)
+  })
+
+  test('translates offered comments automatically and keeps the original once shown', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+
+    await page.evaluate(async () => {
+      const store = window.$store
+      await store.dispatch('updateCurrentLocale', 'de-DE')
+      await store.dispatch('updateAutoTranslateComments', true)
+    })
+
+    let translationRequestCount = 0
+    await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, route => {
+      translationRequestCount++
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: commentTranslationResponse('Translated comment text')
+      })
+    })
+
+    await openMockedVideo(page)
+
+    const loadComments = page.locator('.getCommentsTitle')
+    await loadComments.scrollIntoViewIfNeeded()
+    await loadComments.click()
+    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+
+    const translations = page.locator('.commentThread > .commentTranslation .commentTranslationButton')
+    const translatedTexts = page.locator('.commentThread > .commentText').filter({ hasText: /^Translated comment text$/ })
+    // The first page has 16 comments whose language is detected as English
+    const offeredCount = 16
+    await expect(translations).toHaveCount(offeredCount)
+    await expect(translatedTexts).toHaveCount(offeredCount)
+    expect(translationRequestCount).toBe(offeredCount)
+
+    const comment = page.locator(`#${await page.locator('.commentThread').filter({
+      has: page.locator(':scope > .commentTranslation .commentTranslationButton')
+    }).first().getAttribute('id')}`)
+    const commentText = comment.locator(':scope > .commentText')
+    await comment.locator(':scope > .commentTranslation .commentTranslationButton').click()
+    await expect(commentText).not.toHaveText('Translated comment text')
+
+    // Detecting the language again offers the translation again, which must not undo Show original
+    await page.evaluate(async () => {
+      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['fr'])
+    })
+    await expect(translatedTexts).toHaveCount(offeredCount - 1)
+    await expect(comment.locator(':scope > .commentTranslation .commentTranslationButton')).toBeVisible()
+    await expect(commentText).not.toHaveText('Translated comment text')
+    expect(translationRequestCount).toBe(offeredCount)
   })
 
   test('loads collapsed replies from the video uploader while filtering', async ({ app, page, attachScreenshot }) => {

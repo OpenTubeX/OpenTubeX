@@ -89,6 +89,7 @@ const context = vm.createContext({
   ...subscriptionSync,
   ...playlistPreferencesSync,
   ...profileSettings,
+  DEFAULT_SETTINGS: {},
   areSyncSettingValuesEqual,
   mergeSettingEntry,
   mergeSettingItemsEntry,

@@ -366,7 +366,7 @@ const {
   translatedText,
   targetLanguageName: translationLanguageName,
   toggleTranslation
-} = useTextTranslation(() => originalDescriptionContent.value.text, 'getEnableDescriptionTranslations')
+} = useTextTranslation(() => originalDescriptionContent.value.text, 'getEnableDescriptionTranslations', 'getAutoTranslateDescriptions')
 const translationButtonTitle = computed(() => {
   if (translationLoading.value) return t('Text Translation.Translating, please wait')
   if (translatedText.value !== null) return t('Comments.Show original')

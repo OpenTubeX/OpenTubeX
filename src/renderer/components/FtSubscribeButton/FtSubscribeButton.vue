@@ -196,7 +196,7 @@
                     >
                       <FtIcon
                         v-if="isInGroup(group) || group.icon"
-                        :icon="isInGroup(group) ? ['fas', 'check'] : getSubscriptionGroupIconProp(group.icon)"
+                        :icon="isInGroup(group) ? ['fas', 'check'] : getGroupIconProp(group.icon)"
                         aria-hidden="true"
                       />
                       <bdi>{{ group.name }}</bdi>
@@ -264,7 +264,7 @@ import {
   parseSubscriptionDailyVideoLimit
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
-import { getSubscriptionGroupIconProp } from '../../helpers/subscription-groups'
+import { getGroupIconProp } from '../../helpers/groups'
 
 const { locale, t } = useI18n()
 

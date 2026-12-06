@@ -7,6 +7,8 @@
     :class="{
       grid: layout === 'grid',
       list: layout === 'list',
+      thumbnailRow: finalDataType === 'video' || finalDataType === 'shortVideo' || finalDataType === 'playlist',
+      channelRow: finalDataType === 'channel',
       draggable: isDraggable,
     }"
     :data-playlist-drag-item="isDraggable ? '' : null"

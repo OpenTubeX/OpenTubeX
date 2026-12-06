@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Avbryt oppdatering
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Uten gruppe"
+    Empty Group: "Denne gruppen har ingen spillelister."
+    No Ungrouped Playlists: "Alle spillelister er i en gruppe."
+    Delete Prompt: "Slette gruppen «{groupName}»? Spillelistene i den blir ikke slettet."
   Refresh Saved Playlists: 'Oppdater lagrede spillelister'
   Saved Playlists Refresh Failed: 'Noen lagrede spillelister kunne ikke oppdateres.'
   Save: "Lagre"
@@ -662,6 +667,10 @@ Settings:
       Enable: Slå på kommentaroversettelser
       Enable Description Translations: Slå på beskrivelsesoversettelser
       Enable Post Translations: Slå på innleggsoversettelser
+      Translate Automatically: Oversett automatisk
+      Auto-translate Comments: Oversett kommentarer automatisk
+      Auto-translate Descriptions: Oversett beskrivelser automatisk
+      Auto-translate Posts: Oversett innlegg automatisk
       Never Translate: Oversett aldri tekst på
       Choose Language: Velg et språk
       Description: Tekst på appens språk blir ikke oversatt. Legg til eventuelle andre språk du kan lese. Uoversatt videotekst og automatisk dubbing bruker også denne listen.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "På mobildata og andre nettverk med datamåling starter videoer i denne kvaliteten eller lavere. Du kan fortsatt velge høyere kvalitet i avspilleren."
     Enable DLNA Casting: "Aktiver DLNA-casting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelige videoer i spillelister"
+    Show Up Next Prompt: "Vis Neste før videoer slutter"
+    Show Up Next Prompt Description: "Tilbyr neste video fra en spilleliste eller køen når sluttskjermen eller outroen begynner"
     Lights Off: Slå av lyset
     Mirror Video: "Speilvend video"
     Swipe Gestures:
@@ -2747,6 +2758,7 @@ Tooltips:
     Sync Playlists: "YouTube-spillelistene dine, «Se senere» og «Likte videoer» vises i «Dine spillelister», og endringer du gjør i dem her, gjøres også på YouTube. De synkroniseres ikke til de andre enhetene dine og tas ikke med når du eksporterer alle spillelister eller sikkerhetskopierer dataene dine. Når du slår av dette eller logger ut, kan du beholde dem på denne enheten som vanlige spillelister. De blir værende på YouTube uansett."
     Play With Account: "Når YouTube nekter å spille av en video uten innlogging, for eksempel på grunn av en IP-blokkering, en «jeg er ikke en robot»-sjekk eller en aldersgrense, ber OpenTubeX straks om den på nytt med kontoen din, i stedet for å tilby å prøve på nytt med den. YouTube får da vite hvilke av disse videoene du spiller av, også når de ikke legges til i seerloggen din."
   General Settings:
+    Translate Automatically: "Hver oversettelse er en forespørsel til YouTube. Automatisk oversettelse sender mange flere av dem, noe som gjør det mer sannsynlig at YouTube midlertidig begrenser forespørsler fra tilkoblingen din."
     Invidious Instance Credentials: 'Bare nødvendig hvis instansen ber om brukernavn og passord. De lagres bare på denne enheten og sendes bare til denne instansen.'
     Reply Notifications: "OpenTubeX sjekker kommentarene du overvåker for nye svar. Den varsler deg også når en skaper gir en av kommentarene dine et hjerte. En kommentar forblir overvåket til det har gått 30 dager uten nye svar, hjerter eller at du åpner den. Opptil 50 kommentarer forblir overvåket, så hvis du overvåker flere, slutter OpenTubeX å overvåke de som har vært inaktive lengst. Overvåk en hvilken som helst kommentar med bjelleknappen ved siden av."
     Built-in Streams: |

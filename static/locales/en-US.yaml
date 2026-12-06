@@ -594,6 +594,11 @@ User Playlists:
   Unpin from Top: "Unpin from Top"
   Pinned to Top: "Pinned to Top"
   Synced with YouTube: "Synced with YouTube"
+  Playlist Groups:
+    Ungrouped: Ungrouped
+    Empty Group: This group has no playlists.
+    No Ungrouped Playlists: Every playlist is in a group.
+    Delete Prompt: Delete the group "{groupName}"? Its playlists are not deleted.
   Export Playlist: Export This Playlist
   Export list of URLs: Export list of URLs
   The playlist has been successfully exported: The playlist has been successfully exported
@@ -1144,6 +1149,10 @@ Settings:
       Enable: Enable comment translations
       Enable Description Translations: Enable description translations
       Enable Post Translations: Enable post translations
+      Translate Automatically: Translate automatically
+      Auto-translate Comments: Translate comments automatically
+      Auto-translate Descriptions: Translate descriptions automatically
+      Auto-translate Posts: Translate posts automatically
       Never Translate: Never translate text in
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
@@ -1632,6 +1641,8 @@ Settings:
     Play Next Video: "Autoplay recommended videos"
     Autoplay Playlists: "Autoplay playlist videos"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
+    Show Up Next Prompt: Show Up Next before videos end
+    Show Up Next Prompt Description: Offers the next video of a playlist or the queue when the end screen or outro begins
     Autoplay Videos: "Start videos automatically"
     Automatically Open Chapters: "Automatically open chapters"
     Turn on Subtitles by Default: "Enable subtitles by default"
@@ -3893,6 +3904,7 @@ Tooltips:
     Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."
     Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
   General Settings:
+    Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.

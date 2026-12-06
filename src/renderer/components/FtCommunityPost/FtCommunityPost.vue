@@ -469,7 +469,7 @@ const {
   translatedText,
   targetLanguageName: translationLanguageName,
   toggleTranslation
-} = useTextTranslation(() => postTextSource, 'getEnablePostTranslations')
+} = useTextTranslation(() => postTextSource, 'getEnablePostTranslations', 'getAutoTranslatePosts')
 const shownPostText = computed(() => translatedText.value === null
   ? postText
   : linkifyDescription(escapeHTML(translatedText.value)))

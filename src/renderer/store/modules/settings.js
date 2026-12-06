@@ -524,8 +524,8 @@ export function getSyncableSettingKeys(settings) {
   return Object.keys(state).filter(settingKey => (
     isSettingSyncEnabled(settings, settingKey) &&
     !(settingKey === 'defaultProfile' && !settings.syncServerSyncProfiles) &&
-    // Pins name playlist IDs that only exist on peers when playlists sync too.
-    !((settingKey === 'pinnedPlaylistIds' || settingKey === 'userPlaylistsPinnedIds') && !settings.syncServerSyncPlaylists)
+    // Pins and groups name playlist IDs that only exist on peers when playlists sync too.
+    !(['pinnedPlaylistIds', 'userPlaylistsPinnedIds', 'playlistGroups'].includes(settingKey) && !settings.syncServerSyncPlaylists)
   ))
 }
 
@@ -1448,6 +1448,8 @@ const customActions = {
 
   updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
   updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
+  // Takes the new groups or a function that derives them from the saved ones
+  updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),
   // Takes the new groups (sync, imports) or a function that derives them from
   // the saved ones. Edits read the saved groups inside a lock all windows
   // share, so an edit in one window cannot undo another's.

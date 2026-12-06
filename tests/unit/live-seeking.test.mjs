@@ -375,6 +375,7 @@ for (const manifestType of [null, 'DASH']) {
         hasPlaybackPosition: { value: userSeek },
         progressivePlayback: { value: false },
         bufferingConfig: { value: {} },
+        loadedPlaybackSource: { value: null },
         props: { videoId: 'video', playbackEngine: 'built-in', format: 'legacy' },
         console: { warn() {} }
       })

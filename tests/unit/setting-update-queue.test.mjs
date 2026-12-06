@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { settingEditedBetween } from '../../src/profileSettings.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../src/renderer/helpers/settingUpdateQueue.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 
@@ -516,12 +517,18 @@ test('edit times stay with their values when windows edit settings at once or a 
   assert.equal(valueSaved, false)
 })
 
-test('settings sync waits for an optimistic edit to save its edit time', async () => {
+/**
+ * Loads `syncSettings` for one synced setting.
+ * @param {string} key
+ * @param {Record<string, unknown>} [defaults]
+ * @param {ReturnType<typeof createSettingWriteTracker>} [settingWrites]
+ */
+async function loadSyncSettings(key, defaults = {}, settingWrites = createSettingWriteTracker(async () => undefined)) {
   const syncSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-  const key = 'pinnedPlaylistIds'
-  const settingWrites = createSettingWriteTracker(async () => undefined)
   const context = vm.createContext({
     ...profileSettingsContext,
+    DEFAULT_SETTINGS: defaults,
+    settingEditedBetween,
     areSyncSettingValuesEqual,
     mergeSettingEntry,
     mergeSettingItemsEntry,
@@ -544,6 +551,13 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
     .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
     .replace(/^export \{[\s\S]*?\}\n/gm, '')
     .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
+  return context.syncSettings
+}
+
+test('settings sync waits for an optimistic edit to save its edit time', async () => {
+  const key = 'pinnedPlaylistIds'
+  const settingWrites = createSettingWriteTracker(async () => undefined)
+  const syncSettings = await loadSyncSettings(key, {}, settingWrites)
 
   const now = Date.now()
   const previous = { [key]: { key, value: ['first'], updatedAt: now - 2000 } }
@@ -570,12 +584,56 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
     },
   }))
 
-  const syncing = context.syncSettings(client, store, previous)
+  const syncing = syncSettings(client, store, previous)
   setImmediate(release.resolve)
   await Promise.all([edit, syncing])
 
   assert.deepEqual(dispatched, [])
   assert.deepEqual(client.entries.find(entry => entry.key === key).value, ['first', 'local'])
+})
+
+test('an untouched default stays off the server, so another device\'s edit before its first sync survives', async () => {
+  const key = 'playlistGroups'
+  const syncSettings = await loadSyncSettings(key, { [key]: [] })
+  const client = {
+    entries: [],
+    async getSettings() { return this.entries },
+    async putSettings(value) { this.entries = value },
+  }
+  const device = (value, editedAt) => {
+    const dispatched = []
+    const settings = { [key]: value, syncServerSettingUpdatedAt: editedAt === undefined ? {} : { [key]: editedAt }, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
+    return {
+      dispatched,
+      store: {
+        state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
+        dispatch: async (action, update) => { dispatched.push([action, update]) },
+      },
+    }
+  }
+
+  // A device that never edited the setting syncs first.
+  const untouched = device([], undefined)
+  const untouchedSnapshot = await syncSettings(client, untouched.store, {})
+  assert.equal(client.entries.some(entry => entry.key === key), false)
+
+  // A device that created a group before it first synced the setting keeps it.
+  const now = Date.now()
+  const groups = [{ id: 'music', name: 'Music', playlistIds: ['a'] }]
+  const edited = device(groups, now - 1000)
+  await syncSettings(client, edited.store, {})
+  assert.deepEqual(edited.dispatched, [])
+  assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, groups)
+
+  // The first device still adopts it while untouched, and its own later edit wins over it.
+  await syncSettings(client, untouched.store, untouchedSnapshot)
+  assert.deepEqual(untouched.dispatched.map(([, value]) => value), [groups])
+  const later = [{ id: 'courses', name: 'Courses', playlistIds: ['b'] }]
+  // An edit after the other device's upload, which carries the time it synced
+  const laterEdit = device(later, client.entries.find(entry => entry.key === key).updatedAt + 1)
+  await syncSettings(client, laterEdit.store, untouchedSnapshot)
+  assert.deepEqual(laterEdit.dispatched, [])
+  assert.deepEqual(client.entries.find(entry => entry.key === key)?.value, later)
 })
 
 test('the sync server snapshot loads on first use, and a value committed meanwhile wins', async () => {

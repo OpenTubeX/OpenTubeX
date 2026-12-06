@@ -20,18 +20,6 @@
   margin: 0;
 }
 
-.channelPicker {
-  align-content: flex-start;
-}
-
-.showInAllToggle {
-  justify-content: center;
-}
-
-.showInAllToggle :deep(.switch-label) {
-  inline-size: auto;
-}
-
 .phoneGroupOptions {
   display: flex;
   justify-content: center;
@@ -174,7 +162,7 @@
     --input-bottom-spacing: 12px;
   }
 
-  .channelSearchInput {
+  .itemSearchInput {
     --input-bottom-spacing: 8px;
   }
 

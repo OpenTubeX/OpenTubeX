@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Anulează reîmprospătarea
   Next Auto Refresh: 'Următoarea reîmprospătare automată: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Fără grup"
+    Empty Group: "Acest grup nu are liste de redare."
+    No Ungrouped Playlists: "Toate listele de redare sunt într-un grup."
+    Delete Prompt: "Ștergeți grupul \"{groupName}\"? Listele sale de redare nu vor fi șterse."
   Refresh Saved Playlists: 'Reîmprospătează listele de redare salvate'
   Saved Playlists Refresh Failed: 'Unele liste de redare salvate nu au putut fi reîmprospătate.'
   Save: "Salvează"
@@ -662,6 +667,10 @@ Settings:
       Enable: Activează traducerea comentariilor
       Enable Description Translations: Activează traducerea descrierilor
       Enable Post Translations: Activează traducerea postărilor
+      Translate Automatically: Tradu automat
+      Auto-translate Comments: Tradu automat comentariile
+      Auto-translate Descriptions: Tradu automat descrierile
+      Auto-translate Posts: Tradu automat postările
       Never Translate: Nu traduce niciodată textul în
       Choose Language: Alegeți o limbă
       Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
+    Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"
+    Show Up Next Prompt Description: "Propune următorul videoclip dintr-un playlist sau din coadă când începe ecranul final sau outro-ul"
     Lights Off: Stinge luminile
     Mirror Video: "Oglindește videoclipul"
     Swipe Gestures:
@@ -2797,6 +2808,7 @@ Tooltips:
     Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
     Play With Account: "Când YouTube refuză să redea un videoclip fără conectare, de exemplu din cauza unei blocări IP, a unei verificări „nu sunt robot” sau a unei restricții de vârstă, OpenTubeX îl solicită imediat din nou folosind contul tău, în loc să ofere o nouă încercare cu acesta. Astfel, YouTube află care dintre aceste videoclipuri le redai, chiar și atunci când nu sunt adăugate în istoricul de vizionare."
   General Settings:
+    Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
     Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
     Built-in Streams: |

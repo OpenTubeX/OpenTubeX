@@ -17,14 +17,27 @@
             {{ $t("User Playlists.Your Playlists") }}
           </h2>
           <div class="headingActions">
-            <FtButton
-              v-if="repairPlaylists.length > 0 || playlistRepairState.running"
-              ref="repairAction"
-              :label="t('User Playlists.Repair Playlists')"
-              :icon="['fas', 'wrench']"
-              :disabled="metadataRepairBusy"
-              @click="showRepairPrompt = true"
-            />
+            <!-- Phones keep every action beside the heading as an icon button -->
+            <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
+              <FtIconButton
+                v-if="phoneControls"
+                ref="repairAction"
+                :title="t('User Playlists.Repair Playlists')"
+                :icon="['fas', 'wrench']"
+                :disabled="metadataRepairBusy"
+                theme="secondary"
+                class="headingIconButton"
+                @click="showRepairPrompt = true"
+              />
+              <FtButton
+                v-else
+                ref="repairAction"
+                :label="t('User Playlists.Repair Playlists')"
+                :icon="['fas', 'wrench']"
+                :disabled="metadataRepairBusy"
+                @click="showRepairPrompt = true"
+              />
+            </template>
             <!-- While a refresh runs, the same button cancels it -->
             <FtIconButton
               v-if="hasPlaylistBookmarks"
@@ -33,6 +46,16 @@
               theme="secondary"
               class="headingIconButton"
               @click="toggleBookmarkRefresh"
+            />
+            <!-- The group bar offers this once a group exists -->
+            <FtIconButton
+              v-if="allPlaylists.length > 0 && playlistGroups.length === 0"
+              ref="newGroupButton"
+              :title="t('Subscription Groups.New Group')"
+              :icon="['fas', 'layer-group']"
+              theme="secondary"
+              class="headingIconButton"
+              @click="openGroupEditor(null)"
             />
             <FtIconButton
               :title="$t('User Playlists.Create New Playlist')"
@@ -44,22 +67,38 @@
           </div>
         </div>
         <div
-          v-if="fullData.length > 1"
+          v-if="allPlaylists.length > 1"
           class="controlsRow"
         >
           <FtInput
             ref="searchBar"
             class="playlistSearch"
             input-type="search"
+            :variant="phoneControls ? 'rounded' : 'outlined'"
             :label="$t('User Playlists.Search bar placeholder')"
             :icon="['fas', 'magnifying-glass']"
-            :placeholder="$t('Form Inputs.Search Text Hint')"
+            :placeholder="phoneControls ? $t('User Playlists.Search bar placeholder') : $t('Form Inputs.Search Text Hint')"
             :value="query"
             :show-action-button="false"
             :maxlength="255"
             @input="handleQueryChange"
           />
-          <div class="optionsRow">
+          <!-- On phones, sorting is a menu beside the search, so the playlists start right below it -->
+          <FtIconButton
+            v-if="phoneControls"
+            class="sortButton"
+            :title="$t('Global.Sort By')"
+            :icon="sortByIcon"
+            theme="secondary"
+            :dropdown-options="sortByOptions"
+            :mobile-actions="sortByMobileActions"
+            @click="updateUserPlaylistsSortBy"
+          />
+          <!-- The switch only changes search results, so phones show it while searching -->
+          <div
+            v-if="!phoneControls || query !== ''"
+            class="optionsRow"
+          >
             <FtToggleSwitch
               class="matchingVideosToggle"
               :label="$t('User Playlists.Playlists with Matching Videos')"
@@ -68,6 +107,7 @@
               @change="doSearchPlaylistsWithMatchingVideos = !doSearchPlaylistsWithMatchingVideos"
             />
             <FtSelect
+              v-if="!phoneControls"
               class="sortSelect"
               :value="sortBy"
               :select-names="sortByNames"
@@ -78,7 +118,25 @@
             />
           </div>
         </div>
+        <FtGroupBar
+          v-if="playlistGroups.length > 0"
+          ref="groupBar"
+          class="playlistGroupBar"
+          :tabs="groupTabs"
+          :active-id="activeGroupId"
+          :editable-group="activeGroup"
+          panel-id="userPlaylistsList"
+          @select="selectGroup"
+          @edit="group => openGroupEditor(group)"
+        />
       </div>
+      <FtPlaylistGroupEditor
+        v-if="groupEditor !== null"
+        :group="groupEditor.group"
+        :initial-playlist-ids="groupEditor.playlistIds"
+        @close="closeGroupEditor"
+        @created="selectCreatedGroup"
+      />
       <section
         v-if="playlistRepairState.started"
         class="repairStatus"
@@ -133,19 +191,28 @@
         </p>
       </section>
       <FtStatusMessage
-        v-if="fullData.length === 0"
+        v-if="allPlaylists.length === 0"
         tone="neutral"
         :icon="['fas', 'list']"
         :message="$t(&quot;User Playlists['You have no playlists. Click on the create new playlist button to create a new one.']&quot;)"
       />
       <FtStatusMessage
-        v-else-if="activeData.length === 0 && fullData.length > 0"
+        v-else-if="groupPlaylists.length === 0"
+        id="userPlaylistsList"
+        tone="neutral"
+        :icon="['fas', 'folder-open']"
+        :message="activeGroupId === UNGROUPED_PLAYLIST_GROUP_ID ? t('User Playlists.Playlist Groups.No Ungrouped Playlists') : t('User Playlists.Playlist Groups.Empty Group')"
+      />
+      <FtStatusMessage
+        v-else-if="activeData.length === 0"
+        id="userPlaylistsList"
         tone="neutral"
         :icon="['fas', 'magnifying-glass']"
         :message="$t(&quot;User Playlists['Empty Search Message']&quot;)"
       />
       <FtElementList
-        v-else-if="activeData.length > 0"
+        v-else
+        id="userPlaylistsList"
         class="playlistList"
         :data="activeData"
         data-type="playlist"
@@ -160,7 +227,6 @@
         :is-video-dragging="draggedPlaylistId != null"
         :disable-move-transition="draggedPlaylistId != null"
         :thumbnail-rows="getPlaylistGridRows"
-        :list-row-height="getPlaylistListRowHeight"
         @pointerdown.capture="startPlaylistDrag"
         @move-video-up="id => movePlaylist(id, index => index - 1)"
         @move-video-down="id => movePlaylist(id, index => index + 1)"
@@ -258,7 +324,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, nextTick, provide, ref, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, nextTick, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 
@@ -268,6 +334,8 @@ import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
+import FtGroupBar from '../../components/FtGroupBar/FtGroupBar.vue'
+import FtPlaylistGroupEditor from '../../components/FtPlaylistGroupEditor/FtPlaylistGroupEditor.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
@@ -285,10 +353,12 @@ import { getConfiguredKeyboardShortcuts } from '../../../constants'
 import { addKeyboardShortcutToActionTitle, ctrlFHandler, debounce, getIconForSortPreference, showToast } from '../../helpers/utils'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
+import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
+import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
-import { getThumbnailListWidth } from '../../constants/thumbnailSize'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
@@ -318,15 +388,6 @@ function getPlaylistGridRows({ contentWidth, viewportWidth, densityScale }) {
     thumbnailInset: 2 * 6 * densityScale,
     textHeight: 6 + 12 * densityScale + 18 * store.getters.getFontSize / 100
   }
-}
-
-/**
- * Playlist rows have no row shell minimum either, only their thumbnail's height
- * and _ft-list-item.scss's block padding (UserPlaylists.css).
- * @param {{ viewportWidth: number, densityScale: number, thumbnailSize: number }} layout
- */
-function getPlaylistListRowHeight({ viewportWidth, densityScale, thumbnailSize }) {
-  return getThumbnailListWidth(thumbnailSize, viewportWidth) * 9 / 16 + 2 * 6 * densityScale
 }
 
 const SORT_BY_VALUES = Object.values(SORT_BY_OPTIONS)
@@ -364,6 +425,24 @@ const sortBy = computed(() => store.getters.getUserPlaylistsSortBy)
 
 const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
 
+// Matches the phone breakpoint of _ft-list-item.scss and UserPlaylists.css.
+const phoneControls = usePhoneLayout('(max-width: 680px)')
+
+const sortByOptions = computed(() => SORT_BY_VALUES.map((value, index) => ({
+  label: sortByNames.value[index],
+  value,
+  active: value === sortBy.value
+})))
+
+const sortByMobileActions = computed(() => sortByOptions.value.map(({ label, value, active }) => ({
+  label,
+  icon: active ? ['fas', 'check'] : undefined,
+  type: 'radio',
+  checked: active,
+  enabled: true,
+  run: () => updateUserPlaylistsSortBy(value)
+})))
+
 const cachedCollator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
 /** @type {import('vue').ComputedRef<any[]>} */
@@ -384,6 +463,75 @@ const allPlaylists = computed(() => {
     store.getters.getUserPlaylistsPinnedIds
   )
 })
+
+/** @type {import('vue').ComputedRef<import('../../helpers/playlist-groups').PlaylistGroup[]>} */
+const playlistGroups = computed(() => store.getters.getPlaylistGroupList)
+/** @type {import('vue').ComputedRef<string | null>} */
+const activeGroupId = computed(() => store.getters.getActivePlaylistGroupId)
+const activeGroup = computed(() => playlistGroups.value.find(group => group.id === activeGroupId.value) ?? null)
+
+const groupTabs = computed(() => [
+  { id: null, name: t('Subscription Groups.All') },
+  ...playlistGroups.value,
+  { id: UNGROUPED_PLAYLIST_GROUP_ID, name: t('User Playlists.Playlist Groups.Ungrouped') },
+])
+
+/** The playlists of the selected group */
+const groupPlaylists = computed(() => {
+  return filterPlaylistsByGroup(allPlaylists.value, playlistGroupKey, activeGroupId.value, playlistGroups.value)
+})
+
+/** @param {string | null} groupId */
+function selectGroup(groupId) {
+  store.dispatch('selectPlaylistGroup', groupId)
+}
+
+/** @type {import('vue').ShallowRef<{ group: import('../../helpers/playlist-groups').PlaylistGroup | null, playlistIds: string[] } | null>} */
+const groupEditor = shallowRef(null)
+
+/**
+ * @param {import('../../helpers/playlist-groups').PlaylistGroup | null} group the group to edit, or `null` to create one
+ * @param {string[]} [playlistIds] the playlists a new group starts with
+ */
+function openGroupEditor(group, playlistIds = []) {
+  groupEditor.value = { group, playlistIds }
+}
+
+const groupBar = useTemplateRef('groupBar')
+
+let createdGroupId = null
+
+/** @param {string} groupId */
+function selectCreatedGroup(groupId) {
+  selectGroup(groupId)
+  createdGroupId = groupId
+}
+
+const newGroupButton = useTemplateRef('newGroupButton')
+
+/**
+ * The button that opened the editor can be gone: the heading button once the
+ * first group exists, and the edit button once its group is deleted. Focus
+ * then moves to the new group's tab, or to All or the heading button. The page
+ * is inert until the editor closes.
+ */
+async function closeGroupEditor() {
+  const editedId = groupEditor.value?.group?.id ?? null
+  groupEditor.value = null
+  const groupId = createdGroupId
+  createdGroupId = null
+  const deleted = editedId !== null && !playlistGroups.value.some(group => group.id === editedId)
+  if (groupId === null && !deleted) return
+  await nextTick()
+  if (groupBar.value) {
+    groupBar.value.focusTab(groupId)
+  } else {
+    newGroupButton.value?.$el.querySelector('button')?.focus()
+  }
+}
+
+// Lets the playlist cards add their playlist to a new group.
+provide('openPlaylistGroupEditor', playlistIds => openGroupEditor(null, playlistIds))
 
 const hasPlaylistBookmarks = computed(() => store.getters.getPlaylistBookmarks.some(isValidPlaylistBookmark))
 
@@ -434,18 +582,18 @@ const canReorder = computed(() => sortBy.value === SORT_BY_OPTIONS.Custom && que
  * @param {(index: number, lastIndex: number) => number} getTargetIndex
  */
 async function movePlaylist(id, getTargetIndex) {
-  const ids = allPlaylists.value.map(playlistKey)
-  const index = ids.indexOf(id)
+  const shownIds = groupPlaylists.value.map(playlistKey)
+  const index = shownIds.indexOf(id)
   if (index === -1) return
-  // Pinned playlists stay above the others, so moves stay within their group.
+  // Pinned playlists stay above the others, so moves stay within them.
   const pinnedIds = new Set(store.getters.getUserPlaylistsPinnedIds)
-  const pinnedCount = ids.filter(key => pinnedIds.has(key)).length
-  const [first, last] = pinnedIds.has(id) ? [0, pinnedCount - 1] : [pinnedCount, ids.length - 1]
-  const targetIndex = Math.min(Math.max(getTargetIndex(index, ids.length - 1), first), last)
+  const pinnedCount = shownIds.filter(key => pinnedIds.has(key)).length
+  const [first, last] = pinnedIds.has(id) ? [0, pinnedCount - 1] : [pinnedCount, shownIds.length - 1]
+  const targetIndex = Math.min(Math.max(getTargetIndex(index, shownIds.length - 1), first), last)
   if (targetIndex === index) return
 
-  ids.splice(index, 1)
-  ids.splice(targetIndex, 0, id)
+  // The playlists of other groups keep their order
+  const ids = moveItemByVisibleOffset(allPlaylists.value.map(playlistKey), shownIds, id, targetIndex - index)
   // Show the move before the setting is saved, so repeated keys build on it.
   tempCustomOrder.value = ids
   await store.dispatch('updateUserPlaylistsCustomOrder', ids)
@@ -457,7 +605,11 @@ const { draggedId: draggedPlaylistId, onPointerDown: startPlaylistDrag } = useGr
   itemSelector: '[data-playlist-drag-item]',
   handleSelector: '.grabBar',
   getId: item => item.dataset.videoId,
-  commit: (id, order) => movePlaylist(id, () => droppedIndex(allPlaylists.value.map(playlistKey), id, order))
+  commit: (id, order) => {
+    const index = droppedIndex(groupPlaylists.value.map(playlistKey), id, order)
+    // Another window can take the playlists beside the drop out of the group.
+    if (index !== -1) return movePlaylist(id, () => index)
+  }
 })
 
 const showRepairPrompt = ref(false)
@@ -507,7 +659,12 @@ function beginPlaylistRepair() {
 function closePlaylistRepairStatus() {
   if (playlistRepairState.running) return
   playlistRepairState.started = false
-  nextTick(() => (repairAction.value?.$el ?? playlistHeading.value)?.focus({ preventScroll: true }))
+  nextTick(() => {
+    // The icon button on phones wraps its button element.
+    const action = repairAction.value?.$el
+    const target = (action?.matches('button') ? action : action?.querySelector('button')) ?? playlistHeading.value
+    target?.focus({ preventScroll: true })
+  })
 }
 
 watch(() => playlistRepairState.running, running => {
@@ -517,9 +674,9 @@ watch(() => playlistRepairState.running, running => {
 })
 
 const fullData = computed(() => {
-  return allPlaylists.value.length < dataLimit.value
-    ? allPlaylists.value
-    : allPlaylists.value.slice(0, dataLimit.value)
+  return groupPlaylists.value.length < dataLimit.value
+    ? groupPlaylists.value
+    : groupPlaylists.value.slice(0, dataLimit.value)
 })
 
 const lowerCaseQuery = computed(() => query.value.toLowerCase())
@@ -529,9 +686,9 @@ const appliedQuery = ref('')
 // deep-watch thousands of saved videos, including in background tabs.
 const filteredPlaylists = computed(() => {
   const needle = appliedQuery.value
-  if (needle === '') return allPlaylists.value
+  if (needle === '') return groupPlaylists.value
   const findMatchingVideos = doSearchPlaylistsWithMatchingVideos.value
-  return allPlaylists.value.filter(playlist => {
+  return groupPlaylists.value.filter(playlist => {
     if (typeof playlist.playlistName !== 'string') return false
     return playlist.playlistName.toLowerCase().includes(needle) ||
       (findMatchingVideos && playlist.videos.some(video => (
@@ -614,7 +771,7 @@ function filterPlaylist() {
 function updatePlaylistResults() {
   if (appliedQuery.value === '') {
     activeData.value = fullData.value
-    showLoadMoreButton.value = allPlaylists.value.length > activeData.value.length
+    showLoadMoreButton.value = groupPlaylists.value.length > activeData.value.length
   } else {
     const matches = filteredPlaylists.value
     const searchDataLimit_ = searchDataLimit.value

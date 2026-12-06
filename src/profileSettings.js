@@ -105,6 +105,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'sharePlaylistId',
   'userPlaylistsCustomOrder',
   'userPlaylistsPinnedIds',
+  'playlistGroups',
   'channelPlaybackSpeeds',
   'channelVideoQualities',
   'channelSubtitlesStates',

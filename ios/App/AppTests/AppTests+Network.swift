@@ -186,6 +186,70 @@ extension AppTests {
         }
     }
 
+    /// A player can keep a source open past the two-hour expiry of its native registrations, such as a
+    /// paused video, and its next range request must still load. Covers the legacy format the player
+    /// registers itself, and the manifest streams and captions of yt-dlp's sources.
+    func testOpenSourcesKeepNativeMediaRegistrationsPastExpiry() async throws {
+        try await openApplication()
+        try await closeEarlierPlayers()
+        // A non-routable address keeps the loads pending instead of failing them
+        let request = URLRequest(url: try XCTUnwrap(URL(string: "http://10.255.255.1/media.mp4")))
+        let ids = (0..<3).map { _ in IOSNetwork.shared.prepareExternal(request) }
+        let urls = try ids.map { try XCTUnwrap(URL(string: "capacitor://localhost/_opentubex_media/\($0)")) }
+        let (legacyUrl, streamUrl, captionUrl) = (urls[0].absoluteString, urls[1].absoluteString, urls[2].absoluteString)
+        let restore = {
+            _ = try? await self.webView.callPageScript("if (window.retentionOriginalNativePromise) window.Capacitor.nativePromise = retentionOriginalNativePromise; await testRouter.push('/subscriptions')")
+        }
+        do {
+            _ = try await webView.callPageScript("""
+            window.retentionWatch = (vnode = document.querySelector('#app').__vue_app__._container._vnode) => {
+                if (vnode?.component?.type?.name === 'Watch' && vnode.component.proxy.videoId === 'RetainTest1') return vnode.component.proxy;
+                const inner = vnode?.component?.subTree && retentionWatch(vnode.component.subTree);
+                if (inner) return inner;
+                for (const child of Array.isArray(vnode?.children) ? vnode.children : []) { const found = retentionWatch(child); if (found) return found; }
+            };
+            window.retentionOriginalNativePromise = window.Capacitor.nativePromise;
+            window.retainedMediaUrls = [];
+            window.Capacitor.nativePromise = function(plugin, method, options) {
+                if (plugin === 'YtDlp' && method === 'extract' && options.args?.some(arg => arg.includes('RetainTest1'))) {
+                    return Promise.resolve({stdout: JSON.stringify({id:'RetainTest1', formats:[], is_live:false})});
+                }
+                // The player registers googlevideo's progressive stream itself
+                if (plugin === 'YtDlp' && method === 'registerMedia' && options.formats?.[0]?.url?.includes('sn-retain')) {
+                    return Promise.resolve({ urls: [legacyUrl] });
+                }
+                if (plugin === 'Dlna' && method === 'retainMediaRequests') {
+                    return retentionOriginalNativePromise.call(this, plugin, method, options).then(result => { retainedMediaUrls.push(...options.urls); return result; });
+                }
+                return retentionOriginalNativePromise.call(this, plugin, method, options);
+            };
+            await testRouter.push('/watch/RetainTest1');
+            """, arguments: ["legacyUrl": legacyUrl])
+            try await wait("(() => { const watch = retentionWatch(); return watch && watch.preparingVideoLoadGeneration === null && !watch.playerTeardownInProgress && !watch.isLoading; })()", timeout: 120)
+            let manifest = "<MPD><Period><AdaptationSet><Representation><BaseURL>\(streamUrl)</BaseURL></Representation></AdaptationSet></Period></MPD>"
+            _ = try await webView.callPageScript("""
+            const watch = retentionWatch();
+            await watch.$nextTick();
+            watch.videoLoadGeneration++;
+            Object.assign(watch, { isLoading: false, ytDlpStreamsPending: false, errorMessage: null, isUpcoming: false, videoTitle: 'Retention', videoLengthSeconds: 20,
+                activeFormat: 'legacy', manifestSrc: 'data:application/dash+xml;charset=UTF-8,' + encodeURIComponent(manifest),
+                legacyFormats: [{ itag: 18, url: 'https://rr1---sn-retain.googlevideo.com/videoplayback?expire=9999999999&itag=18', mimeType: 'video/mp4', width: 640, height: 360, qualityLabel: '360p' }],
+                captions: [{ url: captionUrl, language: 'en', label: 'English', mimeType: 'text/vtt' }], captionTranslations: [] });
+            """, arguments: ["manifest": manifest, "captionUrl": captionUrl])
+            try await wait("[...document.querySelectorAll('video')].some(video => video.currentSrc === '\(legacyUrl)')")
+            try await wait("['\(legacyUrl)', '\(streamUrl)', '\(captionUrl)'].every(url => retainedMediaUrls.includes(url))", timeout: 15)
+            // Execute the same expiry callback as the two-hour timer
+            for id in ids { IOSNetwork.shared.expireExternal(id) }
+            XCTAssertNotNil(IOSNetwork.shared.registeredMediaRequest(urls[0]), "The legacy format the player registered must survive expiry")
+            XCTAssertNotNil(IOSNetwork.shared.registeredMediaRequest(urls[1]), "The streams of the open manifest must survive expiry")
+            XCTAssertNotNil(IOSNetwork.shared.registeredMediaRequest(urls[2]), "Captions the viewer can select must survive expiry")
+        } catch {
+            await restore()
+            throw error
+        }
+        await restore()
+    }
+
     func testMediaRequestOrigins() throws {
         for address in ["https://rr1.googlevideo.com/videoplayback", "https://euc1.playlist.ttvnw.net/v1/playlist/session.m3u8",
                         "https://d1example.cloudfront.net/key_channel_1/chunked/index-dvr.m3u8", "https://d1example.cloudfront.net/channel/123/key_channel_1/720p60/12-muted.ts"] {

@@ -42,6 +42,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoOpenChapters: false,
     autoplayPlaylists: true,
     skipUnavailablePlaylistVideos: true,
+    showUpNextPrompt: false,
     autoplayVideos: true,
     // Pause and keep stream-failure recovery errors visible instead of a toast
     pauseOnStreamRecovery: false,
@@ -100,6 +101,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableCommentTranslations: true,
     enableDescriptionTranslations: true,
     enablePostTranslations: true,
+    autoTranslateComments: false,
+    autoTranslateDescriptions: false,
+    autoTranslatePosts: false,
     enableCaptionTranslations: false,
     preferredCaptionLocale: '',
     autoTranslatedCaptionLocale: '',
@@ -634,6 +638,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     userPlaylistsCustomOrder: [],
     // Playlist keys shown first on the Playlists page
     userPlaylistsPinnedIds: [],
+    // Groups on the Playlists page: { id, name, playlistIds, icon? }, with playlist keys
+    playlistGroups: [],
     userHistorySortBy: 'latest_played_first',
   }
 }

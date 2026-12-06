@@ -346,6 +346,11 @@ Feed:
   Cancel Refresh: 새로 고침 취소
   Next Auto Refresh: '다음 자동 새로 고침: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "그룹 없음"
+    Empty Group: "이 그룹에 재생 목록이 없습니다."
+    No Ungrouped Playlists: "모든 재생 목록이 그룹에 속해 있습니다."
+    Delete Prompt: "\"{groupName}\" 그룹을 삭제하시겠습니까? 그룹에 속한 재생 목록은 삭제되지 않습니다."
   Refresh Saved Playlists: '저장한 재생목록 새로 고침'
   Saved Playlists Refresh Failed: '일부 저장한 재생목록을 새로 고치지 못했습니다.'
   Save: "저장"
@@ -760,6 +765,10 @@ Settings:
       Enable: 댓글 번역 활성화
       Enable Description Translations: 설명 번역 활성화
       Enable Post Translations: 게시물 번역 활성화
+      Translate Automatically: 자동 번역
+      Auto-translate Comments: 댓글 자동 번역
+      Auto-translate Descriptions: 설명 자동 번역
+      Auto-translate Posts: 게시물 자동 번역
       Never Translate: 다음 언어의 텍스트는 번역하지 않기
       Choose Language: 언어 선택
       Description: 앱 언어로 작성된 텍스트는 이미 제외됩니다. 읽을 수 있는 다른 언어를 추가하세요. 번역되지 않은 동영상 텍스트와 자동 더빙에도 이 목록이 사용됩니다.
@@ -1161,6 +1170,8 @@ Settings:
       Tooltip: "모바일 데이터 및 기타 종량제 네트워크에서는 동영상이 이 화질 이하로 시작됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
     Enable DLNA Casting: "DLNA 전송 활성화"
     Skip Unavailable Playlist Videos: "재생목록에서 볼 수 없는 동영상 건너뛰기"
+    Show Up Next Prompt: "동영상이 끝나기 전에 다음 동영상 표시"
+    Show Up Next Prompt Description: "최종 화면이나 아웃트로가 시작되면 재생목록 또는 대기열의 다음 동영상을 제안합니다"
     Lights Off: 조명 끄기
     Mirror Video: "동영상 좌우 반전"
     Swipe Gestures:
@@ -3128,6 +3139,7 @@ Tooltips:
     Sync Playlists: "YouTube 재생 목록, “나중에 볼 동영상”, “좋아요 표시한 동영상”이 “나의 재생 목록”에 표시되며, 여기서 변경한 내용은 YouTube에도 반영됩니다. 다른 기기와 동기화되지 않으며 모든 재생 목록을 내보내거나 데이터를 백업할 때도 포함되지 않습니다. 이 옵션을 끄거나 로그아웃할 때 이 기기에 일반 재생 목록으로 유지할 수 있습니다. 어느 경우든 YouTube에는 그대로 남아 있습니다."
     Play With Account: "IP 차단, “로봇이 아닙니다” 확인, 연령 제한 등의 이유로 YouTube가 로그인하지 않은 상태에서 동영상 재생을 거부하면 OpenTubeX가 계정으로 다시 시도하도록 제안하는 대신 바로 내 계정으로 다시 요청합니다. 그러면 시청 기록에 추가되지 않더라도 이러한 동영상 중 어떤 동영상을 재생하는지 YouTube가 알게 됩니다."
   General Settings:
+    Translate Automatically: "번역할 때마다 YouTube에 요청을 보냅니다. 자동으로 번역하면 요청이 훨씬 많아져 YouTube가 사용자의 연결에서 오는 요청을 일시적으로 제한할 가능성이 커집니다."
     Invidious Instance Credentials: '인스턴스에서 사용자 이름과 비밀번호를 요구하는 경우에만 필요합니다. 이 기기에만 저장되며 이 인스턴스로만 전송됩니다.'
     Reply Notifications: "OpenTubeX는 확인 중인 댓글에 새 답글이 있는지 확인합니다. 크리에이터가 회원님의 댓글에 하트를 누르면 알려 드립니다. 새 답글이나 하트가 없고 회원님이 열어 보지도 않은 채 30일이 지나기 전까지는 댓글이 계속 확인 목록에 남아 있습니다. 댓글은 최대 50개까지 계속 확인 목록에 남으며, 더 많은 댓글을 추가하면 활동이 없었던 기간이 가장 긴 댓글부터 확인 목록에서 빠집니다. 댓글 옆의 종 버튼을 눌러 원하는 댓글을 확인 목록에 추가하세요."
     Built-in Streams: |

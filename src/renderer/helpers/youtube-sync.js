@@ -11,6 +11,7 @@ import { setYouTubePlaylistChangeListener } from './youtube-playlist-changes'
 import { DBPlaylistHandlers, getDataScope, withDataScope } from '../../datastores/handlers/index'
 import { startProgressBarOperation } from './progressBar'
 import { dataScopeLoading } from './sync-data-scope.js'
+import { playlistGroupKey } from './playlist-groups'
 import {
   completeYouTubePlaylistVideos,
   diffAccountChannels,
@@ -224,10 +225,20 @@ async function unlinkLatestYouTubePlaylist(id) {
     if (!playlist) return true
     const previous = deepCopy(toRaw(playlist))
     const kept = unlinkYouTubePlaylist(previous)
+    // Groups name synced playlists by their YouTube playlist, and kept ones by
+    // their ID. The ID joins the groups before the unlink, which it doesn't
+    // change while the playlist stays linked, and again after it, for groups
+    // another window assigned meanwhile. Keeping the playlist matters more
+    // than its groups, so neither write stops the unlink.
+    const groupKeys = { fromKey: playlistGroupKey(previous), toKey: kept._id }
+    await store.dispatch('addPlaylistKeyToGroups', groupKeys)
     const saved = shared
       ? await store.dispatch('updatePlaylistFromSync', { playlist: kept, previous })
       : await withDataScope(null, () => DBPlaylistHandlers.upsertIfUnchanged({ ...kept, lastUpdatedAt: Date.now() }, previous))
-    if (saved) return true
+    if (saved) {
+      await store.dispatch('addPlaylistKeyToGroups', groupKeys)
+      return true
+    }
   }
   return false
 }

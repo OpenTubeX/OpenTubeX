@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Zrušit obnovení
   Next Auto Refresh: 'Další automatické obnovení: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez skupiny"
+    Empty Group: "Tato skupina nemá žádné playlisty."
+    No Ungrouped Playlists: "Každý playlist je ve skupině."
+    Delete Prompt: "Odstranit skupinu „{groupName}“? Její playlisty se neodstraní."
   Refresh Saved Playlists: 'Obnovit uložené playlisty'
   Saved Playlists Refresh Failed: 'Některé uložené playlisty se nepodařilo obnovit.'
   Save: "Uložit"
@@ -662,6 +667,10 @@ Settings:
       Enable: Povolit překlad komentářů
       Enable Description Translations: Povolit překlad popisů
       Enable Post Translations: Povolit překlad příspěvků
+      Translate Automatically: Překládat automaticky
+      Auto-translate Comments: Automaticky překládat komentáře
+      Auto-translate Descriptions: Automaticky překládat popisy
+      Auto-translate Posts: Automaticky překládat příspěvky
       Never Translate: Nepřekládat text v jazyce
       Choose Language: Vyberte jazyk
       Description: Text v jazyce aplikace je již vyloučen. Přidejte další jazyky, kterým rozumíte. Tento seznam používá také nepřeložený text videí a automatický dabing.
@@ -997,6 +1006,8 @@ Settings:
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
+    Show Up Next Prompt: "Zobrazit Další před koncem videí"
+    Show Up Next Prompt Description: "Nabídne další video ze seznamu skladeb nebo fronty, když začne závěrečná obrazovka nebo outro"
     Lights Off: Zhasnout
     Mirror Video: "Zrcadlit video"
     Swipe Gestures:
@@ -2742,6 +2753,7 @@ Tooltips:
     Rate Videos: "Zobrazuje u videí a příspěvků tlačítka Líbí se a Nelíbí se. Aby se zobrazilo vaše hodnocení, každé otevřené video se vyhledá na YouTube s vaším účtem, takže YouTube zjistí, která videa otevíráte, i když se nepřidají do historie sledování. Hodnocení příspěvků se nevyhledává, takže se zobrazí jen to, které zadáte zde."
     Play With Account: "Když YouTube odmítne přehrát video bez přihlášení, například kvůli blokaci IP adresy, ověření „nejsem robot“ nebo věkovému omezení, OpenTubeX si ho hned vyžádá znovu s vaším účtem, místo aby nabídl opakování pokusu s ním. YouTube se pak dozví, která z těchto videí přehráváte, i když se nepřidávají do vaší historie sledování."
   General Settings:
+    Translate Automatically: "Každý překlad je požadavek na YouTube. Automatické překládání jich odesílá mnohem víc, takže je pravděpodobnější, že YouTube dočasně omezí požadavky z vašeho připojení."
     Invidious Instance Credentials: 'Potřeba jen tehdy, když instance vyžaduje uživatelské jméno a heslo. Ukládají se jen v tomto zařízení a posílají se jen této instanci.'
     Reply Notifications: "OpenTubeX kontroluje, zda na komentáře, které sledujete, přibyly nové odpovědi. Také vás upozorní, když autor dá srdíčko některému z vašich komentářů. Komentář zůstává sledovaný, dokud neuplyne 30 dní bez nových odpovědí, srdíček nebo jeho otevření. Sledovat lze najednou nejvýše 50 komentářů, takže když začnete sledovat další, přestanou se sledovat ty, které byly nejdéle neaktivní. Libovolný komentář můžete sledovat pomocí tlačítka se zvonečkem vedle něj."
     Built-in Streams: |

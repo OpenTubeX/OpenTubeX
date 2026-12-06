@@ -1,0 +1,273 @@
+name: Submit CasaOS update
+
+# Opens a pull request that moves the OpenTubeX app in the CasaOS/ZimaOS app
+# store to a release's web image. The release workflow calls this after it
+# publishes the image.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      PACKAGE_SUBMISSION_TOKEN:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        required: true
+        description: Published release tag to submit, for example v1.2.3-beta
+
+cache-mode: none
+permissions: {}
+
+# One submission at a time, since each one checks and replaces the others' pull requests
+concurrency:
+  group: casaos
+  cancel-in-progress: false
+  # Keeps every waiting submission instead of only the latest
+  queue: max
+
+jobs:
+  submit:
+    if: github.repository == 'OpenTubeX/OpenTubeX'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    env:
+      COMPOSE_PATH: Apps/OpenTubeX/docker-compose.yml
+      GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
+      TAG: ${{ inputs.tag }}
+
+    steps:
+    - name: Resolve release
+      id: release
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        # Whether version $1 is newer than $2. A release ranks above its own beta.
+        newer() {
+          python3 - "$1" "$2" <<'PY'
+        import sys
+
+        def key(version):
+            numbers, _, suffix = version.partition('-')
+            return tuple(int(n) for n in numbers.split('.')), suffix == ''
+
+        sys.exit(0 if key(sys.argv[1]) > key(sys.argv[2]) else 1)
+        PY
+        }
+
+        if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-beta)?)$ ]]; then
+          echo "Ignoring a tag that isn't a stable release: $TAG"
+          echo 'needed=false' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        version="${BASH_REMATCH[1]}"
+
+        # The store keeps the version tag, and its build pins the digest itself.
+        docker buildx imagetools inspect "ghcr.io/opentubex/opentubex-web:${version}" --format '{{json .Manifest}}' \
+          | jq --exit-status '[.manifests[].platform | "\(.os)/\(.architecture)"] | contains(["linux/amd64", "linux/arm64"])' >/dev/null
+
+        upstream="$(gh api repos/IceWhaleTech/CasaOS-AppStore --jq .default_branch)"
+        # Read the file at the commit the update builds on, so it can't undo newer upstream edits.
+        upstream_sha="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/git/ref/heads/${upstream}" --jq .object.sha)"
+        if ! content="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/contents/${COMPOSE_PATH}?ref=${upstream_sha}" --jq .content 2>"${RUNNER_TEMP}/contents-error")"; then
+          if grep --quiet 'HTTP 404' "${RUNNER_TEMP}/contents-error"; then
+            echo '::warning::The store has no OpenTubeX app yet. Submit the first version by hand.'
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cat "${RUNNER_TEMP}/contents-error" >&2
+          exit 1
+        fi
+        current="$(base64 --decode <<< "$content")"
+
+        current_version="$(sed -n 's/^  version: "\(.*\)"$/\1/p' <<< "$current")"
+        if [[ -z "$current_version" ]]; then
+          echo '::error::Could not find the version of the store'"'"'s OpenTubeX app.'
+          exit 1
+        fi
+        # Earlier runs' update pull requests
+        pending_prs="$(gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
+          --json number,title \
+          --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | "\(.number) \(.title | ltrimstr("chore(opentubex): update OpenTubeX to "))"')"
+
+        # Ones the store has caught up with could only roll it back, for example
+        # when a newer one merged before this run could close them
+        open_prs=''
+        while read -r number pending; do
+          [[ -n "$number" ]] || continue
+          if newer "$pending" "$current_version"; then
+            open_prs+="${number} ${pending}"$'\n'
+          else
+            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
+              --comment "The store already has OpenTubeX ${current_version}."
+          fi
+        done <<< "$pending_prs"
+
+        # Skips the release the store has, and older ones run late or by hand.
+        if ! newer "$version" "$current_version"; then
+          echo "The store has OpenTubeX ${current_version}, which isn't older than ${version}."
+          echo 'needed=false' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # Skip when a pull request already updates to this version or a newer one,
+        # and replace older ones, so an older update can't be merged after a newer one.
+        superseded=()
+        existing=''
+        while read -r number pending; do
+          [[ -n "$number" ]] || continue
+          if [[ "$pending" == "$version" ]]; then
+            existing="$number"
+          elif newer "$pending" "$version"; then
+            echo "Pull request #${number} already updates OpenTubeX to ${pending}."
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            superseded+=("$number")
+          fi
+        done <<< "$open_prs"
+
+        # A retry after the pull request was created finishes closing the older ones
+        if [[ -n "$existing" ]]; then
+          echo "Pull request #${existing} already updates OpenTubeX to ${version}."
+          for number in "${superseded[@]}"; do
+            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
+              --comment "Replaced by https://github.com/IceWhaleTech/CasaOS-AppStore/pull/${existing}."
+          done
+          echo 'needed=false' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        printf '%s\n' "$current" > "${RUNNER_TEMP}/docker-compose.yml"
+        {
+          echo 'needed=true'
+          echo "version=$version"
+          echo "upstream=$upstream"
+          echo "upstream_sha=$upstream_sha"
+          echo "superseded=${superseded[*]}"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Update the app
+      if: steps.release.outputs.needed == 'true'
+      env:
+        VERSION: ${{ steps.release.outputs.version }}
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        python3 - "${RUNNER_TEMP}/docker-compose.yml" <<'PY'
+        import os
+        import re
+        import sys
+        from datetime import datetime, timezone
+
+        path = sys.argv[1]
+        version = os.environ['VERSION']
+        url = f"https://github.com/OpenTubeX/OpenTubeX/releases/tag/v{version}"
+        source = open(path, encoding='utf-8').read()
+
+        replacements = [
+            (r'(?m)^(    image: ghcr\.io/opentubex/opentubex-web:).+$', rf'\g<1>{version}'),
+            (r'(?m)^(  version: ).+$', f'\\g<1>"{version}"'),
+            (r'(?m)^(  update_at: ).+$', f'\\g<1>"{datetime.now(timezone.utc):%Y-%m-%d}"'),
+            (r'(?m)^(  release_notes:\n)(?:    .+\n)+',
+             f'\\g<1>    en_US: "OpenTubeX {version}. What changed: {url}"\n'
+             f'    de_DE: "OpenTubeX {version}. Neuerungen: {url}"\n'),
+        ]
+        for pattern, replacement in replacements:
+            source, count = re.subn(pattern, replacement, source)
+            if count != 1:
+                sys.exit(f'Expected one match for {pattern!r}, found {count}.')
+        open(path, 'w', encoding='utf-8').write(source)
+        PY
+
+        docker compose -f "${RUNNER_TEMP}/docker-compose.yml" config --quiet
+
+    - name: Create the signed update commit
+      if: steps.release.outputs.needed == 'true'
+      env:
+        BRANCH: opentubex-${{ steps.release.outputs.version }}
+        UPSTREAM: ${{ steps.release.outputs.upstream }}
+        UPSTREAM_SHA: ${{ steps.release.outputs.upstream_sha }}
+        VERSION: ${{ steps.release.outputs.version }}
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        # Brings the commit into the fork, so the branch can point at it.
+        gh api --method POST repos/OpenTubeX/CasaOS-AppStore/merge-upstream -f "branch=${UPSTREAM}" >/dev/null
+        upstream_sha="$UPSTREAM_SHA"
+
+        if gh api "repos/OpenTubeX/CasaOS-AppStore/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
+          gh api --method PATCH "repos/OpenTubeX/CasaOS-AppStore/git/refs/heads/${BRANCH}" -f "sha=${upstream_sha}" -F force=true >/dev/null
+        else
+          gh api --method POST repos/OpenTubeX/CasaOS-AppStore/git/refs -f "ref=refs/heads/${BRANCH}" -f "sha=${upstream_sha}" >/dev/null
+        fi
+
+        mutation="${RUNNER_TEMP}/casaos-commit.json"
+        response="${RUNNER_TEMP}/casaos-commit-response.json"
+        jq --null-input \
+          --arg query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }' \
+          --arg branch "$BRANCH" \
+          --arg expected_head_oid "$upstream_sha" \
+          --arg headline "chore(opentubex): update to ${VERSION}" \
+          --arg path "$COMPOSE_PATH" \
+          --arg contents "$(base64 --wrap=0 "${RUNNER_TEMP}/docker-compose.yml")" \
+          '{
+            query: $query,
+            variables: {
+              input: {
+                branch: { repositoryNameWithOwner: "OpenTubeX/CasaOS-AppStore", branchName: $branch },
+                expectedHeadOid: $expected_head_oid,
+                fileChanges: { additions: [{ path: $path, contents: $contents }] },
+                message: { headline: $headline }
+              }
+            }
+          }' > "$mutation"
+
+        gh api graphql --input "$mutation" > "$response"
+        commit_sha="$(jq --raw-output '.data.createCommitOnBranch.commit.oid // empty' "$response")"
+        if [[ -z "$commit_sha" ]]; then
+          jq .errors "$response" >&2
+          echo '::error::GitHub did not create the CasaOS update commit.'
+          exit 1
+        fi
+
+        # createCommitOnBranch signs with GitHub's key; don't submit unsigned commits.
+        if [[ "$(gh api "repos/OpenTubeX/CasaOS-AppStore/commits/${commit_sha}" --jq .commit.verification.verified)" != true ]]; then
+          echo '::error::GitHub did not report the CasaOS update commit as signed.'
+          exit 1
+        fi
+
+    - name: Open the pull request
+      if: steps.release.outputs.needed == 'true'
+      env:
+        BRANCH: opentubex-${{ steps.release.outputs.version }}
+        SUPERSEDED: ${{ steps.release.outputs.superseded }}
+        UPSTREAM: ${{ steps.release.outputs.upstream }}
+        VERSION: ${{ steps.release.outputs.version }}
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        url="$(gh pr create \
+          --repo IceWhaleTech/CasaOS-AppStore \
+          --base "$UPSTREAM" \
+          --head "OpenTubeX:${BRANCH}" \
+          --title "chore(opentubex): update OpenTubeX to ${VERSION}" \
+          --body "Updates OpenTubeX to [${VERSION}](https://github.com/OpenTubeX/OpenTubeX/releases/tag/v${VERSION}). The image \`ghcr.io/opentubex/opentubex-web:${VERSION}\` is published for linux/amd64 and linux/arm64.
+
+        This pull request was opened by OpenTubeX's release workflow.")"
+
+        # Close older updates only once their replacement exists
+        for number in $SUPERSEDED; do
+          gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch --comment "Replaced by ${url}."
+        done

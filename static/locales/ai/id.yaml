@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Batalkan pembaruan
   Next Auto Refresh: 'Pembaruan otomatis berikutnya: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Tanpa grup"
+    Empty Group: "Grup ini tidak memiliki daftar putar."
+    No Ungrouped Playlists: "Setiap daftar putar ada di dalam grup."
+    Delete Prompt: "Hapus grup \"{groupName}\"? Daftar putar di dalamnya tidak dihapus."
   Refresh Saved Playlists: 'Perbarui playlist tersimpan'
   Saved Playlists Refresh Failed: 'Beberapa playlist tersimpan tidak dapat diperbarui.'
   Save: "Simpan"
@@ -663,6 +668,10 @@ Settings:
       Enable: Aktifkan terjemahan komentar
       Enable Description Translations: Aktifkan terjemahan deskripsi
       Enable Post Translations: Aktifkan terjemahan postingan
+      Translate Automatically: Terjemahkan otomatis
+      Auto-translate Comments: Terjemahkan komentar secara otomatis
+      Auto-translate Descriptions: Terjemahkan deskripsi secara otomatis
+      Auto-translate Posts: Terjemahkan postingan secara otomatis
       Never Translate: Jangan terjemahkan teks berbahasa
       Choose Language: Pilih bahasa
       Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
@@ -1000,6 +1009,8 @@ Settings:
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
+    Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"
+    Show Up Next Prompt Description: "Menawarkan video berikutnya dari playlist atau antrean saat layar akhir atau outro dimulai"
     Lights Off: Matikan lampu
     Mirror Video: "Cerminkan video"
     Swipe Gestures:
@@ -2769,6 +2780,7 @@ Tooltips:
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
     Play With Account: "Saat YouTube menolak memutar video tanpa masuk, misalnya karena blokir IP, pemeriksaan “bukan robot”, atau batasan usia, OpenTubeX langsung memintanya lagi dengan akun Anda, alih-alih menawarkan untuk mencoba lagi dengan akun tersebut. YouTube kemudian mengetahui video mana saja yang Anda putar, bahkan saat video tersebut tidak ditambahkan ke riwayat tontonan Anda."
   General Settings:
+    Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
     Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
     Built-in Streams: |
