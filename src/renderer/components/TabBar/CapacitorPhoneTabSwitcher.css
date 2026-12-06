@@ -797,3 +797,8 @@
 .capacitorPhoneTabOverlay.organizerGesture {
   pointer-events: none;
 }
+
+/* Closing to a page measures the active card once, so panning must not move it. */
+.capacitorPhoneTabDialog[data-closing-to-page] .capacitorPhoneTabList {
+  touch-action: none;
+}

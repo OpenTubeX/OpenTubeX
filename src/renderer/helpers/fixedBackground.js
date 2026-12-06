@@ -29,8 +29,23 @@ export function getFixedBackgroundInset(element) {
  * @returns {{ element: HTMLElement, name: string, value: string }[]}
  */
 export function getFixedBackgroundContainment(element) {
+  if (getComputedStyle(element).getPropertyValue('--fixed-background-display').trim() !== 'block') return []
   const layers = [...element.querySelectorAll('.fixedBackgroundLayer')]
-  if (layers.length === 0 || getComputedStyle(element).getPropertyValue('--fixed-background-display').trim() !== 'block') return []
+  if (layers.length === 0) return []
+  const viewportHeight = document.documentElement.clientHeight
+  // Background tabs, settled swipe neighbors and off-screen cards paint no
+  // pixels during a gesture or morph, and mutating their inline styles would
+  // restyle and lay out hidden or clipped content.
+  const visibleLayers = layers.filter(layer => {
+    if (layer.closest('.backgroundTab, .pageSwipePrewarm, .retainedPage:not(.retainedPagePreview), .watchHidden, .tabContent:not(.hasWatchPreview) > .browsingBehindWatch')) {
+      return false
+    }
+    const host = layer.parentElement
+    if (typeof host?.getBoundingClientRect !== 'function') return true
+    const rect = host.getBoundingClientRect()
+    return rect.height > 0 && rect.bottom > 0 && rect.top < viewportHeight
+  })
+  if (visibleLayers.length === 0) return []
   const inset = getFixedBackgroundInset(element)
   // Without border-area the parent paints the field with a fixed attachment,
   // which a transform hint also makes scroll with it. Show the layer instead,
@@ -38,7 +53,7 @@ export function getFixedBackgroundContainment(element) {
   // own background and below its content. Pages render dropdowns outside, so
   // that traps none.
   const borderArea = CSS.supports('background-clip', 'border-area')
-  return layers.flatMap(layer => [
+  return visibleLayers.flatMap(layer => [
     { element: layer, name: '--fixed-background-inset', value: inset },
     ...borderArea || !(layer.parentElement instanceof HTMLElement)
       ? []
