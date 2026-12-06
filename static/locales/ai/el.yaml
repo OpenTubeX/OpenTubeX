@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Ακύρωση ανανέωσης
   Next Auto Refresh: 'Επόμενη αυτόματη ανανέωση: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Χωρίς ομάδα"
+    Empty Group: "Αυτή η ομάδα δεν έχει λίστες αναπαραγωγής."
+    No Ungrouped Playlists: "Κάθε λίστα αναπαραγωγής ανήκει σε μια ομάδα."
+    Delete Prompt: "Διαγραφή της ομάδας \"{groupName}\"; Οι λίστες αναπαραγωγής της δεν θα διαγραφούν."
   Refresh Saved Playlists: 'Ανανέωση αποθηκευμένων λιστών αναπαραγωγής'
   Saved Playlists Refresh Failed: 'Δεν ήταν δυνατή η ανανέωση ορισμένων αποθηκευμένων λιστών αναπαραγωγής.'
   Save: "Αποθήκευση"

@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Utzi freskatzeari
   Next Auto Refresh: 'Hurrengo freskatze automatikoa: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Talderik gabe"
+    Empty Group: "Talde honek ez du erreprodukzio-zerrendarik."
+    No Ungrouped Playlists: "Erreprodukzio-zerrenda guztiak talde batean daude."
+    Delete Prompt: "\"{groupName}\" taldea ezabatu nahi duzu? Bere erreprodukzio-zerrendak ez dira ezabatuko."
   Refresh Saved Playlists: 'Freskatu gordetako erreprodukzio-zerrendak'
   Saved Playlists Refresh Failed: 'Gordetako erreprodukzio-zerrenda batzuk ezin izan dira freskatu.'
   Save: "Gorde"

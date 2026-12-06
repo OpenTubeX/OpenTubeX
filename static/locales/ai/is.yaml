@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Hætta við endurnýjun
   Next Auto Refresh: 'Næsta sjálfvirka endurnýjun: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Án hóps"
+    Empty Group: "Þessi hópur hefur enga spilunarlista."
+    No Ungrouped Playlists: "Allir spilunarlistar eru í hópi."
+    Delete Prompt: "Eyða hópnum \"{groupName}\"? Spilunarlistunum í honum verður ekki eytt."
   Refresh Saved Playlists: 'Endurnýja vistaða spilunarlista'
   Saved Playlists Refresh Failed: 'Ekki tókst að endurnýja suma vistaða spilunarlista.'
   Save: "Vista"

@@ -254,6 +254,10 @@ export const SYNC_SETTING_LABELS = {
   ],
   playNextVideo: 'Settings.Player Settings.Play Next Video',
   playingInterfaceHideDelay: 'Settings.Distraction Free Settings.Playing Interface Hide Delay',
+  playlistGroups: [
+    'Playlists',
+    'Subscription Groups.Groups'
+  ],
   playlistReverseStates: [
     'Playlists',
     'Global.Sort By'

@@ -332,6 +332,11 @@ Feed:
   Cancel Refresh: Otkaži osvježavanje
   Next Auto Refresh: 'Sljedeće automatsko osvježavanje: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez grupe"
+    Empty Group: "Ova grupa nema zbirki."
+    No Ungrouped Playlists: "Svaka zbirka nalazi se u grupi."
+    Delete Prompt: "Izbrisati grupu „{groupName}”? Njezine zbirke neće se izbrisati."
   Refresh Saved Playlists: 'Osvježi spremljene popise za reprodukciju'
   Saved Playlists Refresh Failed: 'Neke spremljene popise za reprodukciju nije bilo moguće osvježiti.'
   Save: "Spremi"

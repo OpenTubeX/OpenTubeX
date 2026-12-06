@@ -332,6 +332,11 @@ Feed:
   Cancel Refresh: إلغاء التحديث
   Next Auto Refresh: 'التحديث التلقائي التالي: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "بلا مجموعة"
+    Empty Group: "لا تحتوي هذه المجموعة على قوائم تشغيل."
+    No Ungrouped Playlists: "كل قوائم التشغيل موجودة في مجموعات."
+    Delete Prompt: "هل تريد حذف المجموعة \"{groupName}\"؟ لن تُحذف قوائم التشغيل الموجودة فيها."
   Refresh Saved Playlists: 'تحديث قوائم التشغيل المحفوظة'
   Saved Playlists Refresh Failed: 'تعذّر تحديث بعض قوائم التشغيل المحفوظة.'
   Save: "حفظ"

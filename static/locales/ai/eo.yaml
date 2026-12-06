@@ -376,6 +376,11 @@ Feed:
   Cancel Refresh: Nuligi aktualigon
   Next Auto Refresh: 'Sekva aŭtomata aktualigo: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sen grupo"
+    Empty Group: "Ĉi tiu grupo ne havas ludlistojn."
+    No Ungrouped Playlists: "Ĉiu ludlisto estas en grupo."
+    Delete Prompt: "Ĉu forigi la grupon \"{groupName}\"? Ĝiaj ludlistoj ne estos forigitaj."
   Refresh Saved Playlists: 'Aktualigi konservitajn ludlistojn'
   Saved Playlists Refresh Failed: 'Kelkaj konservitaj ludlistoj ne povis esti aktualigitaj.'
   Add new videos to the top (custom order): Aldoni novajn videaĵojn al la supro (laŭmenda ordo)

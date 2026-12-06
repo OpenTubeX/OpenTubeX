@@ -329,6 +329,11 @@ Feed:
   Cancel Refresh: Cancel refresh
   Next Auto Refresh: 'Next auto refresh: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Ungrouped"
+    Empty Group: "This group has no playlists."
+    No Ungrouped Playlists: "Every playlist is in a group."
+    Delete Prompt: "Delete the group ‘{groupName}’? Its playlists are not deleted."
   Refresh Saved Playlists: 'Refresh saved playlists'
   Saved Playlists Refresh Failed: 'Some saved playlists could not be refreshed.'
   Save: "Save"

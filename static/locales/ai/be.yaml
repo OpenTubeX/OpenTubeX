@@ -345,6 +345,11 @@ Feed:
   Cancel Refresh: Скасаваць абнаўленне
   Next Auto Refresh: 'Наступнае аўтаабнаўленне: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Без групы"
+    Empty Group: "У гэтай групе няма плэй-лістоў."
+    No Ungrouped Playlists: "Усе плэй-лісты знаходзяцца ў групах."
+    Delete Prompt: "Выдаліць групу «{groupName}»? Яе плэй-лісты не будуць выдалены."
   Refresh Saved Playlists: 'Абнавіць захаваныя плэйлісты'
   Saved Playlists Refresh Failed: 'Не ўдалося абнавіць некаторыя захаваныя плэйлісты.'
   Save: "Захаваць"

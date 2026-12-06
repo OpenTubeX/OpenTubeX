@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Avbryt uppdatering
   Next Auto Refresh: 'Nästa automatiska uppdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Utan grupp"
+    Empty Group: "Den här gruppen har inga spellistor."
+    No Ungrouped Playlists: "Alla spellistor finns i en grupp."
+    Delete Prompt: "Vill du ta bort gruppen ”{groupName}”? Dess spellistor tas inte bort."
   Refresh Saved Playlists: 'Uppdatera sparade spellistor'
   Saved Playlists Refresh Failed: 'Vissa sparade spellistor kunde inte uppdateras.'
   Save: "Spara"

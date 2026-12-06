@@ -342,6 +342,11 @@ Feed:
   Cancel Refresh: புதுப்பிப்பை ரத்துசெய்
   Next Auto Refresh: 'அடுத்த தானியக்கப் புதுப்பிப்பு: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "குழு இல்லாதவை"
+    Empty Group: "இந்தக் குழுவில் பிளேலிஸ்ட்கள் இல்லை."
+    No Ungrouped Playlists: "ஒவ்வொரு பிளேலிஸ்ட்டும் ஒரு குழுவில் உள்ளது."
+    Delete Prompt: "\"{groupName}\" குழுவை நீக்கவா? அதிலுள்ள பிளேலிஸ்ட்கள் நீக்கப்படாது."
   Refresh Saved Playlists: 'சேமித்த பிளேலிஸ்ட்களைப் புதுப்பி'
   Saved Playlists Refresh Failed: 'சில சேமித்த பிளேலிஸ்ட்களைப் புதுப்பிக்க முடியவில்லை.'
   Save: "சேமி"

@@ -320,6 +320,11 @@ Feed:
   Cancel Refresh: Отмени обновяването
   Next Auto Refresh: 'Следващо автоматично обновяване: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Без група"
+    Empty Group: "Тази група няма плейлисти."
+    No Ungrouped Playlists: "Всички плейлисти са в групи."
+    Delete Prompt: "Да се изтрие ли групата \"{groupName}\"? Плейлистите в нея няма да бъдат изтрити."
   Refresh Saved Playlists: 'Обнови запазените плейлисти'
   Saved Playlists Refresh Failed: 'Някои запазени плейлисти не можаха да бъдат обновени.'
   Save: "Запази"

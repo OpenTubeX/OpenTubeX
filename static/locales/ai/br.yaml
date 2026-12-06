@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: "Nullañ an adkargañ"
   Next Auto Refresh: "Adkargañ emgefreek da-heul: {date}"
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Hep strollad"
+    Empty Group: "N'eus roll videoioù ebet er strollad-mañ."
+    No Ungrouped Playlists: "Emañ an holl rolloù videoioù en ur strollad."
+    Delete Prompt: "Dilemel ar strollad \"{groupName}\" ? Ne vo ket dilamet ar rolloù videoioù ennañ."
   Refresh Saved Playlists: 'Adkargañ ar rolloù-lenn enrollet'
   Saved Playlists Refresh Failed: 'N''eus ket bet gallet adkargañ rolloù-lenn enrollet zo.'
   Save: "Enrollañ"

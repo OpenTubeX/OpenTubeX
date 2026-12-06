@@ -151,8 +151,8 @@
                           class="menuItem"
                           :class="{ disabled: !child.enabled }"
                           type="button"
-                          :role="child.type === 'radio' ? 'menuitemradio' : 'menuitem'"
-                          :aria-checked="child.type === 'radio' ? child.checked : undefined"
+                          :role="menuItemRole(child)"
+                          :aria-checked="isCheckable(child) ? child.checked : undefined"
                           :disabled="!child.enabled"
                           :data-near-anchor="child.nearAnchor ? '' : undefined"
                           @pointerdown.prevent
@@ -175,8 +175,8 @@
                 class="menuItem"
                 :class="{ disabled: !item.enabled }"
                 type="button"
-                :role="item.type === 'radio' ? 'menuitemradio' : 'menuitem'"
-                :aria-checked="item.type === 'radio' ? item.checked : undefined"
+                :role="menuItemRole(item)"
+                :aria-checked="isCheckable(item) ? item.checked : undefined"
                 :disabled="!item.enabled"
                 :data-near-anchor="item.nearAnchor ? '' : undefined"
                 @pointerdown.prevent
@@ -384,6 +384,17 @@ const itemIcons = {
 }
 
 const colorLabels = new Set(['Default', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink'])
+
+/** @param {{ type?: string }} item */
+function isCheckable(item) {
+  return item.type === 'radio' || item.type === 'checkbox'
+}
+
+/** @param {{ type?: string }} item */
+function menuItemRole(item) {
+  if (item.type === 'radio') return 'menuitemradio'
+  return item.type === 'checkbox' ? 'menuitemcheckbox' : 'menuitem'
+}
 
 function getItemIcon(item, parentLabel = '') {
   // Arrays are registry icons; other objects are custom icons such as quick bookmark emoji.

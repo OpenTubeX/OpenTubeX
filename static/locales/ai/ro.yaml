@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Anulează reîmprospătarea
   Next Auto Refresh: 'Următoarea reîmprospătare automată: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Fără grup"
+    Empty Group: "Acest grup nu are liste de redare."
+    No Ungrouped Playlists: "Toate listele de redare sunt într-un grup."
+    Delete Prompt: "Ștergeți grupul \"{groupName}\"? Listele sale de redare nu vor fi șterse."
   Refresh Saved Playlists: 'Reîmprospătează listele de redare salvate'
   Saved Playlists Refresh Failed: 'Unele liste de redare salvate nu au putut fi reîmprospătate.'
   Save: "Salvează"

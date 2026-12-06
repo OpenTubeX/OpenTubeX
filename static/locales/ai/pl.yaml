@@ -170,6 +170,11 @@ Trending:
 Most Popular Feed Empty: Kanał „Najpopularniejsze” tej instancji Invidious jest pusty.
 Most Popular Load Error: "Nie udało się wczytać kanału „Najpopularniejsze”."
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez grupy"
+    Empty Group: "Ta grupa nie zawiera playlist."
+    No Ungrouped Playlists: "Każda playlista należy do grupy."
+    Delete Prompt: "Usunąć grupę „{groupName}”? Jej playlisty nie zostaną usunięte."
   Refresh Saved Playlists: 'Odśwież zapisane playlisty'
   Saved Playlists Refresh Failed: 'Nie udało się odświeżyć niektórych zapisanych playlist.'
   Save: "Zapisz"

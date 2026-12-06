@@ -1,10 +1,9 @@
 import i18n from '../../i18n/index'
+import { applyMemberChanges, normalizeIds, sortGroupsByName } from '../../helpers/groups'
 import {
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
-  normalizeChannelIds,
-  normalizeSubscriptionGroups,
-  sortSubscriptionGroups
+  normalizeSubscriptionGroups
 } from '../../helpers/subscription-groups'
 
 // The selected group is a view preference of this device, so it is not synced.
@@ -40,7 +39,7 @@ const getters = {
   /** @returns {import('../../helpers/subscription-groups').SubscriptionGroup[]} */
   getSubscriptionGroupList: (_state, _getters, rootState) => {
     const collator = new Intl.Collator([i18n.global.locale.value, 'en'], { sensitivity: 'base', numeric: true })
-    return sortSubscriptionGroups(normalizeSubscriptionGroups(rootState.settings.subscriptionGroups), collator)
+    return sortGroupsByName(normalizeSubscriptionGroups(rootState.settings.subscriptionGroups), collator)
   },
 
   getActiveSubscriptionGroup: (state, getters) => {
@@ -62,7 +61,7 @@ const getters = {
   },
 
   getSubscribedChannelsCustomOrderList: (_state, _getters, rootState) => {
-    return normalizeChannelIds(rootState.settings.subscribedChannelsCustomOrder)
+    return normalizeIds(rootState.settings.subscribedChannelsCustomOrder)
   },
 }
 
@@ -81,15 +80,17 @@ const actions = {
     return saved ? id : null
   },
 
-  /** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-  saveSubscriptionGroup({ dispatch }, group) {
+  // Applies only the editor's membership changes (`addedIds`, `removedIds`), so
+  // channels another window or device added or removed meanwhile stay.
+  saveSubscriptionGroup({ dispatch }, { group, addedIds, removedIds }) {
     // Another device can delete the group while it is being edited. Saving then
     // restores it with the edits.
     return dispatch('updateSubscriptionGroups', value => {
       const groups = normalizeSubscriptionGroups(value)
-      return groups.some(existing => existing.id === group.id)
-        ? groups.map(existing => existing.id === group.id ? group : existing)
-        : [...groups, group]
+      const saved = groups.find(existing => existing.id === group.id)
+      if (saved === undefined) return [...groups, group]
+      const edited = { ...group, channelIds: applyMemberChanges(saved.channelIds, addedIds, removedIds) }
+      return groups.map(existing => existing.id === group.id ? edited : existing)
     })
   },
 

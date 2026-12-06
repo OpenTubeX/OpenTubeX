@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Avbryt oppdatering
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Uten gruppe"
+    Empty Group: "Denne gruppen har ingen spillelister."
+    No Ungrouped Playlists: "Alle spillelister er i en gruppe."
+    Delete Prompt: "Slette gruppen «{groupName}»? Spillelistene i den blir ikke slettet."
   Refresh Saved Playlists: 'Oppdater lagrede spillelister'
   Saved Playlists Refresh Failed: 'Noen lagrede spillelister kunne ikke oppdateres.'
   Save: "Lagre"

@@ -347,6 +347,11 @@ Feed:
   Cancel Refresh: Cancelar actualización
   Next Auto Refresh: 'Próxima actualización automática: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sin grupo"
+    Empty Group: "Este grupo no tiene listas de reproducción."
+    No Ungrouped Playlists: "Todas las listas de reproducción están en un grupo."
+    Delete Prompt: "¿Eliminar el grupo \"{groupName}\"? Sus listas de reproducción no se eliminan."
   Refresh Saved Playlists: 'Actualizar listas de reproducción guardadas'
   Saved Playlists Refresh Failed: 'No se pudieron actualizar algunas listas de reproducción guardadas.'
   Save: "Guardar"

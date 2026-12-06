@@ -330,6 +330,11 @@ Feed:
   Cancel Refresh: Yenilemeyi iptal et
   Next Auto Refresh: 'Sonraki otomatik yenileme: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Grupsuz"
+    Empty Group: "Bu grupta oynatma listesi yok."
+    No Ungrouped Playlists: "Her oynatma listesi bir grupta."
+    Delete Prompt: "\"{groupName}\" grubu silinsin mi? Gruptaki oynatma listeleri silinmez."
   Refresh Saved Playlists: 'Kaydedilen oynatma listelerini yenile'
   Saved Playlists Refresh Failed: 'Kaydedilen bazı oynatma listeleri yenilenemedi.'
   Save: "Kaydet"
