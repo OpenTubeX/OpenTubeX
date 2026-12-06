@@ -518,4 +518,8 @@ test('timestamp notes taken, edited and deleted on two devices before they synce
   const value = [note('a', 'local a', 30), note('c', 'c'), note('e', 'e')]
   const entry = mergeSettingListEntry({ key: 'timestampNotes', value, old, remoteEntry, localUpdatedAt: 30, now: 40 })
   assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'd:d', 'e:e'])
+
+  // A first sync uploads the notes of this device
+  const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(firstSync, { key: 'timestampNotes', value, updatedAt: 40 })
 })

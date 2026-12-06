@@ -211,9 +211,14 @@ export function formatTimestampNote({ url, timestamp, note }) {
   return `- [${timestamp}](${target})${text === '' ? '' : ` ${text}`}`
 }
 
-/** @param {string} url */
+/**
+ * Percent-encodes what would end a Markdown link target or escape its end,
+ * such as parentheses, backslashes and line breaks.
+ * @param {string} url
+ */
 function escapeLinkTarget(url) {
-  return url.replaceAll('(', '%28').replaceAll(')', '%29').replaceAll(' ', '%20')
+  // encodeURIComponent keeps parentheses
+  return url.replaceAll(/[\s()<>\\]/g, character => ({ '(': '%28', ')': '%29' })[character] ?? encodeURIComponent(character))
 }
 
 /**
@@ -237,8 +242,8 @@ export function formatTimestampNoteList(notes, formatTime) {
 export function formatTimestampNoteGroups(groups, formatTime) {
   return groups.map(group => {
     const url = group.externalUrl === '' ? getYoutubeVideoShareUrl(group.videoId) : group.externalUrl
-    // Brackets would end the link text
-    const title = (group.title || group.videoId).replaceAll(/[[\]]/g, '\\$&').replaceAll(/\s+/g, ' ')
+    // Brackets would end the link text, and a backslash would escape the last one
+    const title = (group.title || group.videoId).replaceAll(/[[\]\\]/g, '\\$&').replaceAll(/\s+/g, ' ')
     return `## [${title}](${escapeLinkTarget(url)})\n\n${formatTimestampNoteList(group.notes, formatTime)}\n`
   }).join('\n')
 }

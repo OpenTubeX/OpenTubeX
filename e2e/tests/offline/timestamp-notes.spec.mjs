@@ -1,4 +1,4 @@
-import { test, expect, chooseSelectOption, goTo, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, latestSettings, readDatastore, scrollPageToEnd } from '../../helpers/app.mjs'
 import { openMockedVideo, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -158,4 +158,53 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   await editor.getByRole('button', { name: 'Save' }).click()
   await expect(note.locator('.noteText')).toHaveText('Worth rewatching')
   await expect.poll(() => savedNotes().map(entry => [entry.seconds, entry.text])).toEqual([[markerSeconds, 'Worth rewatching']])
+})
+
+test.describe('Notes page scroll range', () => {
+  // Twenty videos with a note and a marker each overflow the page
+  const seededNotes = Array.from({ length: 20 }, (_, index) => [
+    { id: `n${index}`, videoId: `video${String(index).padStart(6, '0')}`, externalUrl: '', title: `Placeholder video ${index}`, channelName: 'Placeholder channel', thumbnail: '', seconds: 10, text: `Note ${index}`, createdAt: index, updatedAt: index },
+    { id: `m${index}`, videoId: `video${String(index).padStart(6, '0')}`, externalUrl: '', title: `Placeholder video ${index}`, channelName: 'Placeholder channel', thumbnail: '', seconds: 20, text: '', createdAt: index, updatedAt: index },
+  ]).flat()
+  test.use({ seed: { settings: { enableTimestampNotes: true, timestampNotes: seededNotes, thumbnailPreference: 'hidden' } } })
+
+  test('keeps the scroll position in range when searching, filtering, collapsing and deleting', { tag: '@scale' }, async ({ page }) => {
+    await goTo(page, 'notes')
+    const notesPage = page.locator('.notesPage')
+    const search = notesPage.getByRole('searchbox', { name: 'Search notes' })
+    const groups = notesPage.locator('.noteGroup')
+    await expect(groups).toHaveCount(20)
+
+    // Searching expands the matches, so a search with fewer results shortens the page
+    await search.fill('Note')
+    await scrollPageToEnd(page)
+    await search.fill('Note 7')
+    await expect(groups).toHaveCount(1)
+    await expectPageScrollWithinRenderedRange(page)
+
+    // Filtering out the markers removes a row from every video
+    await search.fill('Placeholder')
+    await scrollPageToEnd(page)
+    await chooseSelectOption(notesPage.locator('.notesFilters select').first(), 'notes')
+    await expect(notesPage.locator('.noteMarker')).toHaveCount(0)
+    await expectPageScrollWithinRenderedRange(page)
+    await chooseSelectOption(notesPage.locator('.notesFilters select').first(), 'all')
+
+    // Collapsing the last video
+    await search.fill('')
+    await groups.last().getByRole('button', { name: '2 notes' }).click()
+    await scrollPageToEnd(page)
+    await groups.last().getByRole('button', { name: '2 notes' }).click()
+    await expect(groups.last().locator('.note')).toHaveCount(0)
+    await expectPageScrollWithinRenderedRange(page)
+
+    // Deleting most videos
+    await notesPage.locator('.notesToolbar').getByText('Select all').click()
+    await groups.first().locator('.noteGroupHeader label').click()
+    await scrollPageToEnd(page)
+    await notesPage.locator('.selectionActions').getByRole('button', { name: 'Delete' }).click()
+    await page.getByRole('dialog', { name: 'Delete 38 notes?' }).getByRole('button', { name: 'Delete' }).click()
+    await expect(groups).toHaveCount(1)
+    await expectPageScrollWithinRenderedRange(page)
+  })
 })

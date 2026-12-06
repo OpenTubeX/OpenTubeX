@@ -9555,8 +9555,8 @@ async function takeScreenshot() {
 
 // #region timestamp notes
 
-/** The time of the note being written */
-const timestampNote = ref(/** @type {{ seconds: number } | null} */ (null))
+/** The time and video of the note being written, kept in case the player moves on to another video */
+const timestampNote = ref(/** @type {{ seconds: number, video: ReturnType<typeof timestampNoteVideo> } | null} */ (null))
 const savingTimestampNote = ref(false)
 let resumeAfterTimestampNote = false
 
@@ -9571,13 +9571,13 @@ function takeTimestampNote() {
     actionPausePending = true
     video_.pause()
   }
-  timestampNote.value = { seconds }
+  timestampNote.value = { seconds, video: timestampNoteVideo() }
 }
 
 /** @param {string} text */
 async function saveTimestampNote(text) {
   if (timestampNote.value === null || savingTimestampNote.value) return
-  const note = createTimestampNote(timestampNoteVideo(), timestampNote.value.seconds, text)
+  const note = createTimestampNote(timestampNote.value.video, timestampNote.value.seconds, text)
   savingTimestampNote.value = true
   const saved = await store.dispatch('updateTimestampNotes', notes => [...normalizeTimestampNotes(notes), note])
   savingTimestampNote.value = false

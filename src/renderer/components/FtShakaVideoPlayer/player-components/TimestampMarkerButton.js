@@ -41,14 +41,14 @@ export class TimestampMarkerButton extends shaka.ui.Element {
     })
 
     this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings_()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings_()
   }
 
   /** @private */
-  updateLocalisedStrings_() {
+  updateLocalizedStrings_() {
     const label = addKeyboardShortcutToActionTitle(
       i18n.global.t('Video.Player.Timestamp Notes.Add Marker'),
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER

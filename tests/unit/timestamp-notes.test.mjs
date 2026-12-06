@@ -73,4 +73,11 @@ test('links notes to their moment in the app and in Markdown', () => {
     '## [A \\[b\\] (c)](https://youtu.be/abc)\n\n- [1:15](https://youtu.be/abc?t=75) first\n  second\n\n' +
     '## [x](https://example.com/v?id=1)\n\n- [0:03](https://example.com/v?id=1&t=3)\n'
   )
+
+  // Nothing in a title or URL can end its link early
+  const crafted = createTimestampNote({ videoId: 'y', externalUrl: 'https://example.com/a\\b)\n# c', title: 'end\\' }, 1, '', 1)
+  assert.equal(
+    formatTimestampNoteGroups(groupTimestampNotes([crafted]), formatTime),
+    '## [end\\\\](https://example.com/a%5Cb%29%0A#%20c)\n\n- [0:01](https://example.com/a%5Cb%29%0A?t=1#%20c)\n'
+  )
 })
