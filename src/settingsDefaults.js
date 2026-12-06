@@ -316,6 +316,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableHomeRecommendations: false,
     recommendationExploration: 0.2,
     hideSavedRecommendations: 'off',
+    hideMusicInYouTubeRecommendations: false,
     showDistractionFreeTitles: false,
     showPlayerControlsWhenPaused: true,
     showVideoTitleWhenPaused: true,

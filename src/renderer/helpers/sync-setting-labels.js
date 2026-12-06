@@ -268,6 +268,7 @@ export const SYNC_SETTING_LABELS = {
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',
+  hideMusicInYouTubeRecommendations: 'Home Page.Hide music',
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',

@@ -349,20 +349,25 @@ export function parseTile(tile) {
 
   const metadata = tile.metadata?.tileMetadataRenderer
   const lines = (metadata?.lines ?? []).map(line => (line?.lineRenderer?.items ?? []).map(item => item?.lineItemRenderer))
-  const lineTexts = lines.map(items => items.map(item => readText(item?.text)).filter(text => text !== '' && text !== '•'))
+  // Lines with only a badge, and the spaces between items, have no text.
+  const lineTexts = lines.map(items => items.map(item => readText(item?.text).trim()).filter(text => text !== '' && text !== '•'))
+    .filter(texts => texts.length > 0)
   const badges = lines.flat().map(item => item?.badge?.metadataBadgeRenderer).filter(Boolean)
 
-  // The first line names the channel, unless it is the views and date line.
+  // The channel comes first, on a line of its own or before the views and date on theirs.
   // Other languages translate "views" and "ago", so their counts and relative times are recognized instead
   const isPublished = text => /\bago\b/i.test(text) || isLocalizedRelativeTime(text)
   const isViews = text => /\b(?:views?|watching)\b/i.test(text) || (!isPublished(text) && isLocalizedCountText(text))
-  // Channel names such as "71K" look like abbreviated counts, so those only count when no later line has the views
-  const laterLineHasViews = lineTexts.slice(1).flat().some(isViews)
+  const [authorTexts, laterTexts] = lineTexts.length > 1
+    ? [lineTexts[0], lineTexts.slice(1).flat()]
+    : [lineTexts[0]?.slice(0, 1) ?? [], lineTexts[0]?.slice(1) ?? []]
+  // Channel names such as "71K" look like abbreviated counts, so those only count when no later text has the views
+  const laterTextHasViews = laterTexts.some(isViews)
   const isDetail = text => /\b(?:views?|watching|ago)\b/i.test(text) || isPublished(text) ||
-    (!laterLineHasViews && parseCompactNumber(text) !== null && isLocalizedCountText(text))
-  const hasAuthorLine = lineTexts.length > 1 && !lineTexts[0].some(isDetail)
-  const author = hasAuthorLine ? (lineTexts[0][0] ?? '') : ''
-  const details = (hasAuthorLine ? lineTexts.slice(1) : lineTexts).flat()
+    (!laterTextHasViews && parseCompactNumber(text) !== null && isLocalizedCountText(text))
+  const hasAuthor = authorTexts.length > 0 && laterTexts.length > 0 && !authorTexts.some(isDetail)
+  const author = hasAuthor ? authorTexts[0] : ''
+  const details = hasAuthor ? laterTexts : lineTexts.flat()
   const viewsText = details.find(isViews)
   const publishedText = details.find(isPublished) ??
     details.find(text => !isViews(text) && isLocalizedRelativeTime(text, true))
@@ -372,6 +377,11 @@ export function parseTile(tile) {
     .find(Boolean)
   const liveNow = timeStatus?.style === 'LIVE'
   const isUpcoming = timeStatus?.style === 'UPCOMING'
+  // YouTube marks music, also songs from YouTube Music listening, with an audio
+  // icon on the duration and plays it with a radio mix of the video.
+  const watchEndpoint = command?.watchEndpoint ??
+    command?.commandExecutorCommand?.commands?.map(entry => entry?.watchEndpoint).find(Boolean)
+  const isMusic = timeStatus?.icon?.iconType === 'AUDIO' || watchEndpoint?.playlistId === `RD${videoId}`
 
   let viewCount = null
   if (viewsText) {
@@ -393,7 +403,8 @@ export function parseTile(tile) {
     isShort,
     is4k: badges.some(badge => badge.label === '4K'),
     hasCaptions: badges.some(badge => badge.label === 'CC'),
-    isMembersOnly: badges.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY')
+    isMembersOnly: badges.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY'),
+    isMusic
   }
 }
 

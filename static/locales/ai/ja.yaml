@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: お気に入りと後で見る
   Hide saved all playlists: すべての再生リスト
   Hide saved videos description: 保存済みの動画は引き続きおすすめに反映されます。
+  Hide music: "音楽を非表示"
+  Hide music description: "YouTube Music での再生履歴をもとに YouTube が提案するものも含め、曲やミュージック ビデオを非表示にします。"
   Related to: "{title} に関連"
   More from: "{channel} の他の動画"
   Matches interest: "{topic} への興味に一致"

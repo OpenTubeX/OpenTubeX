@@ -100,6 +100,7 @@ function isBlurred(video) {
 
 // Shorts have their own feeds; this grid keeps to regular videos.
 const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
+  !(video.isMusic && store.getters.getHideMusicInYouTubeRecommendations) &&
   (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
   !isVideoHiddenByPreferences(video, {
     hideLiveStreams: store.getters.getHideLiveStreams,
