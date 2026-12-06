@@ -13,65 +13,68 @@
       >
         {{ title }}
       </h2>
-      <ul class="videoSummary">
-        <li
-          v-for="(video, index) in previewVideos"
-          :key="index"
-          class="videoSummaryItem"
-        >
-          <img
-            v-if="video.thumbnail"
-            :src="video.thumbnail"
-            class="videoSummaryThumbnail"
-            alt=""
+      <!-- Short landscape windows put these in one row to leave the playlists most of the height -->
+      <div class="headerControls">
+        <ul class="videoSummary">
+          <li
+            v-for="(video, index) in previewVideos"
+            :key="index"
+            class="videoSummaryItem"
           >
-          <div class="videoSummaryText">
-            <span class="videoSummaryTitle">{{ video.title }}</span>
-            <span
-              v-if="video.author"
-              class="videoSummaryAuthor"
-            >{{ video.author }}</span>
-          </div>
-        </li>
-        <li
-          v-if="hiddenVideoCount > 0"
-          class="videoSummaryMore"
-        >
-          {{ t('User Playlists.AddVideoPrompt.And N more videos', { count: hiddenVideoCount }, hiddenVideoCount) }}
-        </li>
-      </ul>
-      <p class="selected-count">
-        {{ t('User Playlists.AddVideoPrompt.N playlists selected', {
-          playlistCount: selectedPlaylistCount,
-        }, selectedPlaylistCount) }}
-      </p>
-      <div
-        v-if="allPlaylists.length > 1"
-        class="controlsRow"
-      >
-        <FtInput
-          ref="searchBar"
-          class="searchInput"
-          input-type="search"
-          :label="t('User Playlists.AddVideoPrompt.Search in Playlists')"
-          :icon="['fas', 'magnifying-glass']"
-          :placeholder="t('Form Inputs.Search Text Hint')"
-          :show-action-button="false"
-          :maxlength="255"
-          @input="updateQueryDebounce"
-        />
-        <FtIconButton
-          v-if="phoneLayout"
-          :title="t('Search Filters.Search Filters')"
-          :icon="['fas', 'filter']"
-          :aria-expanded="showFilters"
-          theme="secondary"
-          @click="showFilters = !showFilters"
-        />
+            <img
+              v-if="video.thumbnail"
+              :src="video.thumbnail"
+              class="videoSummaryThumbnail"
+              alt=""
+            >
+            <div class="videoSummaryText">
+              <span class="videoSummaryTitle">{{ video.title }}</span>
+              <span
+                v-if="video.author"
+                class="videoSummaryAuthor"
+              >{{ video.author }}</span>
+            </div>
+          </li>
+          <li
+            v-if="hiddenVideoCount > 0"
+            class="videoSummaryMore"
+          >
+            {{ t('User Playlists.AddVideoPrompt.And N more videos', { count: hiddenVideoCount }, hiddenVideoCount) }}
+          </li>
+        </ul>
+        <p class="selected-count">
+          {{ t('User Playlists.AddVideoPrompt.N playlists selected', {
+            playlistCount: selectedPlaylistCount,
+          }, selectedPlaylistCount) }}
+        </p>
         <div
-          :id="optionsTargetId"
-          class="optionsTarget"
-        />
+          v-if="allPlaylists.length > 1"
+          class="controlsRow"
+        >
+          <FtInput
+            ref="searchBar"
+            class="searchInput"
+            input-type="search"
+            :label="t('User Playlists.AddVideoPrompt.Search in Playlists')"
+            :icon="['fas', 'magnifying-glass']"
+            :placeholder="t('Form Inputs.Search Text Hint')"
+            :show-action-button="false"
+            :maxlength="255"
+            @input="updateQueryDebounce"
+          />
+          <FtIconButton
+            v-if="phoneLayout"
+            :title="t('Search Filters.Search Filters')"
+            :icon="['fas', 'filter']"
+            :aria-expanded="showFilters"
+            theme="secondary"
+            @click="showFilters = !showFilters"
+          />
+          <div
+            :id="optionsTargetId"
+            class="optionsTarget"
+          />
+        </div>
       </div>
     </template>
     <Teleport

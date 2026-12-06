@@ -134,6 +134,13 @@ test.describe('with several playlists', () => {
     await prompt.getByRole('button', { name: 'Search filters', exact: true }).click()
     await expect(prompt.locator('.promptContent .matchingVideoToggle')).toBeVisible()
     await expect(toggle).toBeChecked()
+
+    // On a phone turned sideways, the video, the count, and the search share a
+    // row, so the playlists keep most of the height
+    await setWindowSize(app, page, { width: 915, height: 412 })
+    await prompt.getByRole('button', { name: 'Search filters', exact: true }).click()
+    await expect.poll(() => prompt.locator('.promptContentScroller').evaluate(scroller =>
+      scroller.clientHeight >= Math.min(scroller.scrollHeight, innerHeight * 0.4))).toBe(true)
   })
 })
 
