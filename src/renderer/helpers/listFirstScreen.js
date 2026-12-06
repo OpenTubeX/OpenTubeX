@@ -1,8 +1,10 @@
-import { getNarrowestGridCardWidth, getThumbnailGridColumnCount, getThumbnailListWidth } from '../constants/thumbnailSize'
+import { getNarrowestGridCardWidth, getThumbnailGridColumnCount, getThumbnailListWidth, PHONE_THUMBNAIL_VIEWPORT_WIDTH } from '../constants/thumbnailSize'
 import { getViewportHeight, getViewportWidth } from './viewport'
 
-// The minimum block size of the grid shells in FtListLazyWrapper.css.
+// The minimum block sizes of the row shells in FtListLazyWrapper.css.
 const GRID_ITEM_MIN_HEIGHT = 264
+const LIST_ITEM_MIN_HEIGHT = 131
+const LIST_CHANNEL_IMAGE_SIZE = 130
 // The block padding of list items in _ft-list-item.scss at the Default UI Density.
 const LIST_ITEM_PADDING = 2 * 6
 // The row gaps of FtAutoGrid.css at the Default UI Density.
@@ -47,12 +49,28 @@ function getContentWidth() {
  */
 
 /**
+ * The shortest shell of the video, playlist, channel and other rows a list can
+ * mix, as FtListLazyWrapper.css sizes them.
+ * @param {number} thumbnailSize
+ * @param {number} viewportWidth
+ * @param {number} densityScale
+ */
+function getListRowMinHeight(thumbnailSize, viewportWidth, densityScale) {
+  const padding = LIST_ITEM_PADDING * densityScale
+  const channelImageSize = Math.min(LIST_CHANNEL_IMAGE_SIZE, viewportWidth * (viewportWidth <= PHONE_THUMBNAIL_VIEWPORT_WIDTH ? 0.3 : 0.25))
+  return Math.min(
+    LIST_ITEM_MIN_HEIGHT,
+    getThumbnailListWidth(thumbnailSize, viewportWidth) * 9 / 16 + padding,
+    channelImageSize + padding
+  )
+}
+
+/**
  * The most rows a list starting inside the viewport can show in it. Rows are
  * never shorter than their shells, which FtListLazyWrapper.css sizes by the list
- * thumbnails, or the cards that `thumbnailRows` describes at their narrowest,
- * and the list is at most as wide as the pages' container,
- * so mounting this many from the start of the list leaves no visible
- * placeholders.
+ * thumbnails and channel images, or the cards that `thumbnailRows` describes at
+ * their narrowest, and the list is at most as wide as the pages' container, so
+ * mounting this many from the start of the list leaves no visible placeholders.
  * @param {object} layout
  * @param {boolean} layout.grid
  * @param {boolean} layout.youtubeStyleShorts
@@ -67,10 +85,10 @@ export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSiz
   const height = getViewportHeight()
   if (!(width > 0 && height > 0)) return FALLBACK_ITEM_COUNT
   const contentWidth = getContentWidth()
-  // For list rows, a pixel less absorbs rounding at fractional UI Scales.
   let rowHeight = grid
     ? GRID_ITEM_MIN_HEIGHT + GRID_ROW_GAP * densityScale
-    : getThumbnailListWidth(thumbnailSize, width) * 9 / 16 + (LIST_ITEM_PADDING + LIST_ROW_GAP) * densityScale - 1
+    // A pixel less absorbs rounding at fractional UI Scales.
+    : getListRowMinHeight(thumbnailSize, width, densityScale) + LIST_ROW_GAP * densityScale - 1
   // Without the container's width, the grid's narrowest width is unknown.
   if (grid && thumbnailRows !== null && contentWidth !== null) {
     const { minGridWidth, thumbnailInset, textHeight } = thumbnailRows({ contentWidth, viewportWidth: width, densityScale })
