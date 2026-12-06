@@ -75,4 +75,28 @@ final class NativeHostTests: XCTestCase {
             XCTAssertEqual(try Zlib.decompress(compressed, format: format), text, format)
         }
     }
+
+    func testStoresCoreAndLibraryDataInCachesDirectory() throws {
+        // Physical Apple TVs reject writes to Application Support, while the simulator allows them.
+        let caches = try FileManager.default
+            .url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .resolvingSymlinksInPath()
+            .path
+
+        let files = try CoreFiles()
+        XCTAssertTrue(files.directory.resolvingSymlinksInPath().path.hasPrefix(caches + "/"))
+        let fileName = "test-\(UUID().uuidString).txt"
+        defer { try? files.remove(fileName) }
+        try files.write(fileName, "hello")
+        try files.append(fileName, " world")
+        XCTAssertEqual(try files.read(fileName), "hello world")
+
+        let libraryDirectory = try LibraryDatabase.directory()
+        XCTAssertTrue(libraryDirectory.resolvingSymlinksInPath().path.hasPrefix(caches + "/"))
+        let database = try LibraryDatabase(directory: libraryDirectory, name: "test-\(UUID().uuidString.lowercased())")
+        defer { try? database.drop() }
+        _ = try database.execute([["CREATE TABLE items (value TEXT)"], ["INSERT INTO items (value) VALUES (?)", ["ok"]]], transaction: true)
+        let rows = try database.execute([["SELECT value FROM items"]], transaction: false)
+        XCTAssertEqual((rows.first as? [[Any]])?.first?.first as? String, "ok")
+    }
 }

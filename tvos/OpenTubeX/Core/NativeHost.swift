@@ -421,13 +421,14 @@ func isConnectionFailure(_ error: Error) -> Bool {
     return (error as? URLError).map { codes.contains($0.code) } ?? false
 }
 
-/// The core's own files, such as its localStorage, in Application Support.
+/// The core's own files, such as its localStorage, in Caches.
+/// tvOS denies writes to Application Support on physical Apple TVs.
 final class CoreFiles {
-    private let directory: URL
+    let directory: URL
 
     init() throws {
         directory = try FileManager.default
-            .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
             .appendingPathComponent("Core", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }

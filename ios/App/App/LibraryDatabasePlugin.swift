@@ -25,8 +25,14 @@ final class LibraryDatabase {
     }
 
     static func directory() throws -> URL {
+        #if os(tvOS)
+        // tvOS denies writes to Application Support on physical Apple TVs; Caches is the writable data directory.
+        let root: FileManager.SearchPathDirectory = .cachesDirectory
+        #else
+        let root: FileManager.SearchPathDirectory = .applicationSupportDirectory
+        #endif
         let directory = try FileManager.default
-            .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .url(for: root, in: .userDomainMask, appropriateFor: nil, create: true)
             .appendingPathComponent("Library", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
