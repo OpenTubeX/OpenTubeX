@@ -130,6 +130,11 @@ test('a channel search that its route keeps shows saved results offline', async 
   const content = page.locator('.channelContent:visible')
   await expect(content.locator('.savedChannelNotice')).toBeVisible()
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
+
+  // Retrying while still offline shows them again
+  await content.locator('.savedChannelNotice').getByRole('button', { name: 'Retry' }).click()
+  await expect(content.locator('.savedChannelNotice')).toBeVisible()
+  await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
 })
 
 test('a channel opened in an incognito tab is not saved', async ({ page }) => {

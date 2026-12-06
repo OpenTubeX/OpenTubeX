@@ -92,11 +92,12 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
 
   for (const [tab, anchor] of [['videos', 'top'], ['shorts', 'bottom']]) {
     const parts = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `first-${tab}`)
-    const overlapping = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `second-${tab}`)
+    // The later save also has a newer item
+    const overlapping = channelIndex.splitChannelIndexTabWrite(['newest', ...ids].map(id => video(id)), anchor, true, `second-${tab}`)
     assert.equal(parts.length, 2)
     // Two saves of the tab whose parts interleave keep each other's items
     for (const part of [parts[0], overlapping[0], parts[1], overlapping[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
-    assert.deepEqual(await tabOrder(Index, tab), ids)
+    assert.deepEqual(await tabOrder(Index, tab), ['newest', ...ids])
     assert.deepEqual(parts.map(part => part.complete), [false, true])
     assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
   }

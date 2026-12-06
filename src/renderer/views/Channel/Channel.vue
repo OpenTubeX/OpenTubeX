@@ -3478,9 +3478,9 @@ async function showSavedChannel(message) {
   channelLoaded = true
   fetchTab(currentTab.value)
   isLoading.value = false
-  // The search the route keeps, which would otherwise wait for the live request
+  // The search the route keeps, also on a retry, which would otherwise wait for the live request
   const query = route.query.searchQueryText ?? ''
-  if (query !== '' && lastSearchQuery.value !== query) newSearch(query)
+  if (query !== '') newSearch(query)
 }
 
 /**

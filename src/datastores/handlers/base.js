@@ -1964,9 +1964,16 @@ class ChannelIndex {
         }
       })
 
+      // Items that other unfinished saves of the tab wrote are theirs to keep or remove
+      const otherBatchIds = new Set()
+      if (complete) {
+        for (const [key, { ids: saved }] of this.batches) {
+          if (key.startsWith(`${channelId}:${tab}:`)) for (const itemId of saved) otherBatchIds.add(itemId)
+        }
+      }
       const removed = complete
         // The channel page leaves out members-only videos the user can't watch
-        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !batchIds?.has(doc.itemId)).map(doc => doc._id)
+        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !batchIds?.has(doc.itemId) && !otherBatchIds.has(doc.itemId)).map(doc => doc._id)
         : []
       const removedIds = new Set(removed)
       const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
