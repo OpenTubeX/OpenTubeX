@@ -259,13 +259,21 @@ export function formatTimestampNoteGroups(groups, formatTime) {
 
 /**
  * The name of the Obsidian note collecting the notes of a video, which the
- * video's ID keeps apart from videos with the same title. Obsidian rejects
- * some characters in note names, and names starting with a dot are hidden.
- * @param {Pick<TimestampNoteGroup, 'title' | 'videoId' | 'externalUrl'>} video
+ * video's ID keeps apart from videos with the same title. It takes the title
+ * of the video's first note, so later exports append to the same note after
+ * the video is renamed. Obsidian rejects some characters in note names, and
+ * names starting with a dot are hidden.
+ * @param {Pick<TimestampNote, 'videoId' | 'externalUrl'>} video
+ * @param {TimestampNote[]} notes all saved notes
  */
-export function getObsidianNoteName({ title, videoId, externalUrl }) {
-  const id = externalUrl === '' ? videoId : hashText(externalUrl)
-  const name = title
+export function getObsidianNoteName(video, notes) {
+  const key = getTimestampNoteGroupKey(video)
+  let first = null
+  for (const note of notes) {
+    if (note.title !== '' && getTimestampNoteGroupKey(note) === key && (first === null || note.createdAt < first.createdAt)) first = note
+  }
+  const id = video.externalUrl === '' ? video.videoId : hashText(video.externalUrl)
+  const name = (first?.title ?? '')
     .replaceAll(/[\\/:*?"<>|#^[\]]/g, ' ')
     .replaceAll(/\s+/g, ' ')
     .trim()

@@ -563,7 +563,7 @@ async function copySelected() {
 async function saveSelected() {
   const exported = selectedGroups()
   const fileName = exported.length === 1
-    ? `${getObsidianNoteName(exported[0])}.md`
+    ? `${getObsidianNoteName(exported[0], notes.value)}.md`
     : `opentubex-notes-${new Date().toISOString().slice(0, 10)}.md`
   try {
     const saved = await writeFileWithPicker(
@@ -612,7 +612,7 @@ async function addToObsidian() {
     for (const group of exported) {
       opened = await window.ftElectron.openObsidianNote({
         vault: vaultName,
-        name: getObsidianNoteName(group),
+        name: getObsidianNoteName(group, notes.value),
         content: formatTimestampNoteList(group.notes, formatDurationAsTimestamp),
       })
       if (!opened) break

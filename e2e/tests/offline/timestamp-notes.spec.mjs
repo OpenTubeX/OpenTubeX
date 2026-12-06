@@ -150,6 +150,18 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   expect(await video.evaluate(element => element.paused)).toBe(false)
   await expect.poll(() => savedNotes().map(note => note.text)).toEqual([''])
 
+  // Undo keeps a marker that another window added a note to meanwhile
+  const setMarkerText = text => page.evaluate((text) => {
+    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    return store.dispatch('updateTimestampNotes', notes => notes.map(note => ({ ...note, text, updatedAt: note.updatedAt + 1 })))
+  }, text)
+  await setMarkerText('Added elsewhere')
+  await page.locator('.toast-holder').getByRole('button', { name: 'Undo' }).click()
+  await expect(page.locator('.toast-holder').getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  await expect.poll(() => savedNotes().map(note => note.text)).toEqual(['Added elsewhere'])
+  await setMarkerText('')
+  await expect.poll(() => savedNotes().map(note => note.text)).toEqual([''])
+
   // Pressing again at the same moment keeps a single marker
   await video.evaluate(element => element.pause())
   const markerSeconds = savedNotes()[0].seconds

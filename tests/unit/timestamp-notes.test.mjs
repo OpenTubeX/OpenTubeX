@@ -94,9 +94,14 @@ test('links notes to their moment in the app and in Markdown', () => {
 })
 
 test('names exported notes after the video, apart from other videos with the same title', () => {
-  assert.equal(getObsidianNoteName({ title: 'A: b/c', videoId: 'abc', externalUrl: '' }), 'A b c (abc)')
-  assert.equal(getObsidianNoteName({ title: '...', videoId: 'abc', externalUrl: '' }), 'abc', 'A name starting with a dot would hide the file')
-  const external = { title: 'A', videoId: 'https://example.com/1', externalUrl: 'https://example.com/1' }
-  assert.match(getObsidianNoteName(external), /^A \([0-9a-f]{8}\)$/)
-  assert.notEqual(getObsidianNoteName(external), getObsidianNoteName({ ...external, externalUrl: 'https://example.com/2' }))
+  const first = createTimestampNote({ videoId: 'abc', title: 'A: b/c' }, 1, '', 1)
+  const renamed = createTimestampNote({ videoId: 'abc', title: 'New title' }, 2, '', 2)
+  const other = createTimestampNote({ videoId: 'def', title: 'Older' }, 1, '', 0)
+  assert.equal(getObsidianNoteName(renamed, [renamed, other, first]), 'A b c (abc)', 'Renaming the video keeps the note it exports to')
+  assert.equal(getObsidianNoteName(first, [createTimestampNote({ videoId: 'abc', title: '...' }, 1, '', 1)]), 'abc',
+    'A name starting with a dot would hide the file')
+  const external = createTimestampNote({ videoId: 'https://example.com/1', externalUrl: 'https://example.com/1', title: 'A' }, 1, '', 1)
+  const sameTitle = { ...external, externalUrl: 'https://example.com/2' }
+  assert.match(getObsidianNoteName(external, [external, sameTitle]), /^A \([0-9a-f]{8}\)$/)
+  assert.notEqual(getObsidianNoteName(external, [external, sameTitle]), getObsidianNoteName(sameTitle, [external, sameTitle]))
 })
