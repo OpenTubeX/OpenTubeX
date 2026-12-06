@@ -55,7 +55,7 @@
     >
       <AppIconSettings v-if="IS_CAPACITOR && !IS_IOS" />
       <DesktopIconSettings
-        v-if="usingElectron && !isLinuxWayland"
+        v-if="usingElectron && (!isLinuxWayland || updatesDesktopEntryIcon)"
         kind="app"
       />
       <DesktopIconSettings
@@ -83,7 +83,7 @@ import store from '../../../store/index'
 
 import { showToast } from '../../../helpers/utils'
 import { DEFAULT_APP_FONT, getAppFontFamily, normalizeAppFont, SYSTEM_APP_FONT } from '../../../helpers/appFont'
-import { isLinuxWayland } from '../../../helpers/platform'
+import { isLinuxWayland, updatesDesktopEntryIcon } from '../../../helpers/platform'
 
 const { locale, t } = useI18n()
 const IS_IOS = !!process.env.IS_IOS

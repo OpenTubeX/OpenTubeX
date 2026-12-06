@@ -15,6 +15,7 @@ const IpcChannels = {
   OPEN_OBSIDIAN_NOTE: 'open-obsidian-note',
   READ_CLIPBOARD: 'read-clipboard',
   IS_WAYLAND_PLATFORM: 'is-wayland-platform',
+  UPDATES_DESKTOP_ENTRY_ICON: 'updates-desktop-entry-icon',
   STOP_POWER_SAVE_BLOCKER: 'stop-power-save-blocker',
   START_POWER_SAVE_BLOCKER: 'start-power-save-blocker',
   CREATE_NEW_WINDOW: 'create-new-window',

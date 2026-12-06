@@ -85,3 +85,26 @@ test('another build leaves the installed app\'s desktop entry copy alone', { ski
   await other.apply('/data/app-icon-2.png')
   assert.equal(await readFile(target, 'utf8'), override)
 })
+
+test('a launcher script that starts the app with a shared Electron gets the app icon', { skip: process.platform === 'win32' }, async t => {
+  const { root, executable, installed, target } = await setup(t)
+  const appPath = join(root, 'lib', 'app', 'app.asar')
+  await mkdir(join(root, 'lib', 'app'), { recursive: true })
+  await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron ${appPath} "$@"\n`)
+  await writeFile(installed, '[Desktop Entry]\nExec=launcher %U\nIcon=app\n')
+  const environment = { XDG_DATA_HOME: join(root, 'home'), XDG_DATA_DIRS: join(root, 'system'), PATH: join(root, 'bin') }
+
+  const otherApp = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, appPath: join(root, 'lib', 'other.asar'), environment })
+  assert.equal(await otherApp.isAvailable(), false)
+  await otherApp.apply('/data/app-icon-1.png')
+  await assert.rejects(readFile(target), { code: 'ENOENT' })
+
+  const desktopEntry = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, appPath, environment })
+  assert.equal(await desktopEntry.isAvailable(), true)
+  await desktopEntry.apply('/data/app-icon-1.png')
+  const override = await readFile(target, 'utf8')
+  assert.match(override, /^Icon=\/data\/app-icon-1\.png$/m)
+  assert.match(override, /^TryExec=launcher$/m)
+  await desktopEntry.apply(null)
+  await assert.rejects(readFile(target), { code: 'ENOENT' })
+})

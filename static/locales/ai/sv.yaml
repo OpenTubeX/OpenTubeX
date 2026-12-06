@@ -3155,6 +3155,7 @@ App Icon:
   Saved Message: "Ikonen har sparats. Det kan ta en stund innan startskärmen uppdateras."
   Title: "Appikon"
   Error: "Kunde inte läsa in eller ändra appikonen"
+  App Menu Hint: "Ändrar även ikonen i programmenyn och aktivitetsfältet."
   Running Only Hint: "Gäller öppna fönster. Dockan, panelen eller startprogrammet kan fortsätta visa den ursprungliga ikonen."
   Windows Hint: "Ändrar även genvägar till OpenTubeX. Fästa ikoner i aktivitetsfältet uppdateras när du loggar ut eller startar om Windows."
 

@@ -487,6 +487,13 @@ export default {
   },
 
   /**
+   * @returns {Promise<boolean>} whether the app icon also changes in app menus and taskbars on Linux
+   */
+  updatesDesktopEntryIcon: () => {
+    return ipcRenderer.invoke(IpcChannels.UPDATES_DESKTOP_ENTRY_ICON)
+  },
+
+  /**
    * @returns {Promise<boolean>}
    */
   supportsAutoPictureInPictureMinimize: () => {
