@@ -9662,11 +9662,23 @@ async function saveTimestampNote(text) {
   if (pending === null || savingTimestampNote.value) return
   const note = createTimestampNote(pending.video, pending.seconds, text)
   savingTimestampNote.value = true
-  const saved = await store.dispatch('updateTimestampNotes', notes => [...normalizeTimestampNotes(notes), note])
+  /** @type {import('../../helpers/timestampNotes').TimestampNote | null} */
+  let nearby = null
+  const saved = await store.dispatch('updateTimestampNotes', (notes) => {
+    const current = normalizeTimestampNotes(notes)
+    // An empty note is a marker, which a moment that is already marked doesn't need
+    nearby = note.text === '' ? findNearbyTimestampNote(current, note) : null
+    return nearby ? current : [...current, note]
+  })
   savingTimestampNote.value = false
   // Keep the note open to try again
   if (!saved) {
     showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (nearby) {
+    showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
+    if (timestampNote.value === pending) closeTimestampNote()
     return
   }
   showToast({

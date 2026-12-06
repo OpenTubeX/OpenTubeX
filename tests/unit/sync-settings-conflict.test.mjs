@@ -531,6 +531,14 @@ test('timestamp notes taken, edited and deleted on two devices before they synce
   // A first sync uploads the notes of this device
   const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })
   assert.deepEqual(firstSync, { key: 'timestampNotes', value, updatedAt: 40 })
+
+  // A sync that overlapped this device's last one uploaded an older copy of a
+  // note this device synced since, which must not take back its edit
+  const synced = { key: 'timestampNotes', value: [note('a', 'new a', 30)], updatedAt: 30 }
+  const stale = { key: 'timestampNotes', value: [note('a', 'old a', 20), note('d', 'd')], updatedAt: 31 }
+  const afterOverlap = mergeSettingListEntry({ key: 'timestampNotes', value: synced.value, old: synced, remoteEntry: stale, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(afterOverlap.value.map(({ id, text }) => `${id}:${text}`), ['a:new a', 'd:d'])
+  assert.ok(afterOverlap.updatedAt >= stale.updatedAt, 'The kept edit must replace the older copy on the server')
 })
 
 test('groups and members edited on two devices before they sync are all kept', () => {

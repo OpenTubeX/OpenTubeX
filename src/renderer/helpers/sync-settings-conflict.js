@@ -143,14 +143,15 @@ export function mergeSettingEntry({ key, value, old, remoteEntry, localUpdatedAt
 }
 
 // Lists whose items devices add and remove one at a time, by how they store an
-// item's identity. When both devices edited an item, this device's edit wins,
-// unless `keepsRemote` prefers the server's.
+// item's identity. When both devices edited an item, this device's edit wins.
+// Items with an `editedAt` time keep their later edit instead, also against a
+// server list older than the synced one, which an overlapping sync can upload.
 const LIST_SETTINGS = {
   channelsHidden: { json: true, id: item => typeof item === 'string' ? item : item?.name },
   forbiddenTitles: { json: true, id: item => item },
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
   // The later edit of a note wins
-  timestampNotes: { json: false, id: item => item?.id, keepsRemote: (local, remote) => remote?.updatedAt > local?.updatedAt },
+  timestampNotes: { json: false, id: item => item?.id, editedAt: item => item?.updatedAt ?? 0 },
   pinnedChannels: { json: false, id: item => item?.id },
   pinnedPlaylistIds: { json: false, id: item => item },
   userPlaylistsPinnedIds: { json: false, id: item => item },
@@ -200,7 +201,7 @@ export function mergeSettingListEntry(options) {
   const base = old ? parseListSetting(key, old.value) : []
   if (!local || !remote || !base) return mergeSettingEntry(options)
 
-  const { id, json, keepsRemote = () => false } = LIST_SETTINGS[key]
+  const { id, json, editedAt } = LIST_SETTINGS[key]
   const baseItems = new Map(base.map(item => [id(item), item]))
   const localItems = new Map(local.map(item => [id(item), item]))
   const merged = new Map(remote.map(item => [id(item), item]))
@@ -212,7 +213,9 @@ export function mergeSettingListEntry(options) {
     // Added here, or edited here (such as a fetched channel name) and still on
     // the server, also when both devices have it without a synced copy
     if (merged.has(itemId)
-      ? (added || !areJsonValuesEqual(item, baseItems.get(itemId))) && !keepsRemote(item, merged.get(itemId))
+      ? editedAt
+        ? editedAt(item) > editedAt(merged.get(itemId))
+        : added || !areJsonValuesEqual(item, baseItems.get(itemId))
       : added) {
       merged.set(itemId, item)
     }
