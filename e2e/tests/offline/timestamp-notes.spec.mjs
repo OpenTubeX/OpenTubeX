@@ -68,9 +68,26 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   await expect(notes).toHaveCount(2)
 
   // Deleting a selection asks first
-  await notesPage.locator('.notesToolbar').getByText('Select all').click()
-  await expect(notesPage.locator('.selectedCount')).toHaveText('2 selected')
-  await notesPage.locator('.selectionActions').getByRole('button', { name: 'Delete' }).click()
+  const deleteSelection = async () => {
+    await notesPage.locator('.notesToolbar').getByText('Select all').click()
+    await expect(notesPage.locator('.selectedCount')).toHaveText('2 selected')
+    await notesPage.locator('.selectionActions').getByRole('button', { name: 'Delete' }).click()
+  }
+  await deleteSelection()
+  // Undo restores a note as it was deleted, with an edit another window saved
+  // while the confirmation was open
+  await page.evaluate(() => {
+    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    return store.dispatch('updateTimestampNotes', notes => notes.map(note =>
+      note.text === 'Edited thought' ? { ...note, text: 'Edited elsewhere', updatedAt: Date.now() } : note))
+  })
+  await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => (latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes ?? []).map(note => note.text).sort())
+    .toEqual(['Edited elsewhere', 'First idea\nwith a second line'])
+
+  await deleteSelection()
   await page.getByRole('dialog', { name: 'Delete 2 notes?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(notesPage.getByText(/^No notes yet/)).toBeVisible()
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).timestampNotes).toEqual([])

@@ -524,6 +524,10 @@ test('timestamp notes taken, edited and deleted on two devices before they synce
   // Of a note edited on both devices, the later edit stays
   assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'f:remote f', 'g:local g', 'd:d', 'e:e'])
 
+  // Without a synced copy of a note both devices have, its later edit stays too
+  const unsynced = mergeSettingListEntry({ key: 'timestampNotes', value, old: { ...old, value: [] }, remoteEntry, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(unsynced.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'b:remote b', 'f:remote f', 'g:local g', 'd:d', 'c:c', 'e:e'])
+
   // A first sync uploads the notes of this device
   const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })
   assert.deepEqual(firstSync, { key: 'timestampNotes', value, updatedAt: 40 })

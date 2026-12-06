@@ -187,9 +187,12 @@ export function mergeSettingListEntry(options) {
     if (!localItems.has(itemId)) merged.delete(itemId)
   }
   for (const [itemId, item] of localItems) {
-    // Added here, or edited here (such as a fetched channel name) and still on the server
-    if (!baseItems.has(itemId) ||
-        (merged.has(itemId) && !areJsonValuesEqual(item, baseItems.get(itemId)) && !keepsRemote(item, merged.get(itemId)))) {
+    const added = !baseItems.has(itemId)
+    // Added here, or edited here (such as a fetched channel name) and still on
+    // the server, also when both devices have it without a synced copy
+    if (merged.has(itemId)
+      ? (added || !areJsonValuesEqual(item, baseItems.get(itemId))) && !keepsRemote(item, merged.get(itemId))
+      : added) {
       merged.set(itemId, item)
     }
   }
