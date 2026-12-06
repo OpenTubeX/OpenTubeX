@@ -5569,7 +5569,8 @@ export default defineComponent({
             this.playbackNetworkRetryPending = false
           }
         }
-        if (this.streamErrorReloadPending && !this.visionOsStreamsRefreshPending) {
+        // The outgoing player of a reload can still play, which says nothing about the new streams
+        if (this.streamErrorReloadPending && !this.visionOsStreamsRefreshPending && this.preparingVideoLoadGeneration === null) {
           this.streamErrorReloadPlayedSeconds += elapsedSeconds
           if (this.streamErrorReloadPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
             this.streamErrorReloadPending = false
