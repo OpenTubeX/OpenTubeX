@@ -14177,6 +14177,8 @@ let formatSwitchGeneration = 0
 let pendingFormatSwitchState = null
 /** @type {number|null} */
 let restartedSourceKey = null
+/** Whether the next source switch replaces a broken stream, which keeps the queued start */
+let recoverySourceSwitch = false
 
 /**
  * The last restart past packets that the decoder rejected, for further
@@ -14237,7 +14239,9 @@ watch(
     // A queued copy of the same video replaced this player's source, so it
     // starts over, also after format fallbacks. Fallbacks of other queued
     // loads, such as playlist advances, keep their requested start.
-    if (props.autoplayRequested && newSourceKey !== oldSourceKey) restartedSourceKey = newSourceKey
+    const recovery = recoverySourceSwitch
+    recoverySourceSwitch = false
+    if (props.autoplayRequested && newSourceKey !== oldSourceKey && !recovery) restartedSourceKey = newSourceKey
     const queuedSourceSwitch = packetRestart === null && props.autoplayRequested && newSourceKey === restartedSourceKey
     foregroundLoadAbortController?.abort()
     const isCurrentFormatSwitch = () => generation === formatSwitchGeneration
@@ -14900,9 +14904,15 @@ function getSabrReloadState() {
   }
 }
 
+/** Marks the next source switch as stream recovery, not as a queued copy of the video starting over */
+function prepareRecoverySourceSwitch() {
+  recoverySourceSwitch = true
+}
+
 function retryStreaming() {
   if (!player) return false
   ignoreErrors = false
+  segmentTimeoutsStartedAt = null
   return player.retryStreaming()
 }
 
@@ -15049,6 +15059,7 @@ defineExpose({
   deferErrorUntilActivated,
   getActiveCaption,
   retryStreaming,
+  prepareRecoverySourceSwitch,
   setFullscreenMetadata,
   closeFullscreenMetadata,
   reopenClosingDockPanel,
