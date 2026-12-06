@@ -47,7 +47,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+-beta)$ ]]; then
+        if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-beta)?)$ ]]; then
           echo "Ignoring a tag that isn't a stable release: $TAG"
           echo 'needed=false' >> "$GITHUB_OUTPUT"
           exit 0
@@ -61,13 +61,25 @@ jobs:
         upstream="$(gh api repos/IceWhaleTech/CasaOS-AppStore --jq .default_branch)"
         # Read the file at the commit the update builds on, so it can't undo newer upstream edits.
         upstream_sha="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/git/ref/heads/${upstream}" --jq .object.sha)"
-        current="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/contents/${COMPOSE_PATH}?ref=${upstream_sha}" --jq .content 2>/dev/null | base64 --decode)" || {
-          echo '::warning::The store has no OpenTubeX app yet. Submit the first version by hand.'
-          echo 'needed=false' >> "$GITHUB_OUTPUT"
-          exit 0
-        }
-        if grep --quiet --fixed-strings "image: ghcr.io/opentubex/opentubex-web:${version}" <<< "$current"; then
-          echo "The store already has OpenTubeX ${version}."
+        if ! content="$(gh api "repos/IceWhaleTech/CasaOS-AppStore/contents/${COMPOSE_PATH}?ref=${upstream_sha}" --jq .content 2>"${RUNNER_TEMP}/contents-error")"; then
+          if grep --quiet 'HTTP 404' "${RUNNER_TEMP}/contents-error"; then
+            echo '::warning::The store has no OpenTubeX app yet. Submit the first version by hand.'
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cat "${RUNNER_TEMP}/contents-error" >&2
+          exit 1
+        fi
+        current="$(base64 --decode <<< "$content")"
+
+        current_version="$(sed -n 's/^  version: "\(.*\)"$/\1/p' <<< "$current")"
+        if [[ -z "$current_version" ]]; then
+          echo '::error::Could not find the version of the store'"'"'s OpenTubeX app.'
+          exit 1
+        fi
+        # Skips the release the store has, and older ones run late or by hand.
+        if [[ "$(printf '%s\n' "$current_version" "$version" | sort --version-sort | tail -n 1)" == "$current_version" ]]; then
+          echo "The store has OpenTubeX ${current_version}, which isn't older than ${version}."
           echo 'needed=false' >> "$GITHUB_OUTPUT"
           exit 0
         fi
@@ -186,6 +198,14 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
+
+        # A newer release replaces earlier update pull requests, so an older one can't be merged after it.
+        gh pr list --repo IceWhaleTech/CasaOS-AppStore --state open --author "@me" --search "update OpenTubeX to in:title" \
+          --json number,title --jq '.[] | select(.title | startswith("chore(opentubex): update OpenTubeX to ")) | .number' \
+          | while read -r number; do
+            gh pr close "$number" --repo IceWhaleTech/CasaOS-AppStore --delete-branch \
+              --comment "Replaced by the update to OpenTubeX ${VERSION}."
+          done
 
         gh pr create \
           --repo IceWhaleTech/CasaOS-AppStore \
