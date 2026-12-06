@@ -6495,13 +6495,14 @@ function handlePlayerTouchEnd(event) {
   handleMobilePlayerTouchEnd(event)
 
   // Center buttons stay tappable while they start fading out (see
-  // FtShakaVideoPlayer.css). Shaka treats a touch that ends while its controls
-  // are hidden as a tap that only reveals them and cancels the button's click.
+  // FtShakaVideoPlayer.css), and Shorts keep the seek bar with its note
+  // markers visible. Shaka treats a touch that ends while its controls are
+  // hidden as a tap that only reveals them and cancels the button's click.
   if (
     !event.defaultPrevented &&
     isCapacitorMobilePlayer() &&
     event.target instanceof Element &&
-    event.target.closest('.shaka-big-buttons-container > button') &&
+    event.target.closest('.shaka-big-buttons-container > button, .timestampNoteMarker') &&
     !ui?.getControls()?.isOpaque()
   ) {
     event.stopPropagation()
@@ -9748,7 +9749,20 @@ const videoTimestampNotes = computed(() => {
 })
 
 function refreshTimestampNoteMarkers() {
+  // A marker with the keyboard focus gets it back once the markers are rebuilt
+  const focused = document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('timestampNoteMarker')
+    ? document.activeElement.dataset.noteId
+    : null
   container.value?.querySelectorAll('.timestampNoteMarker').forEach(marker => marker.remove())
+  addTimestampNoteMarkers()
+  if (focused === null) return
+  // The seek bar takes it when the note is gone
+  const target = container.value?.querySelector(`.timestampNoteMarker[data-note-id="${CSS.escape(focused)}"]`) ??
+    container.value?.querySelector('.shaka-seek-bar')
+  target?.focus({ preventScroll: true })
+}
+
+function addTimestampNoteMarkers() {
   if (!player || !container.value?.querySelector('.shaka-seek-bar-container') || videoTimestampNotes.value.length === 0) return
 
   const { start, end } = player.seekRange()
@@ -9766,6 +9780,7 @@ function refreshTimestampNoteMarkers() {
     marker.ariaLabel = t('Timestamp Notes.Play From', { time })
     // The seek bar below would otherwise start a seek to where the pointer is
     marker.addEventListener('pointerdown', event => event.stopPropagation())
+    marker.dataset.noteId = note.id
     marker.dataset.seconds = String(note.seconds)
     marker.addEventListener('click', (event) => {
       event.stopPropagation()

@@ -202,6 +202,14 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   await dot.click()
   await expect.poll(() => video.evaluate(element => Math.floor(element.currentTime))).toBe(markerSeconds)
 
+  // A marker keeps the keyboard focus when another window changes the notes,
+  // which rebuilds the markers
+  await dot.focus()
+  await dot.evaluate((element) => { element.dataset.replaced = 'no' })
+  await setMarkerText('')
+  await expect(dot).not.toHaveAttribute('data-replaced')
+  await expect(dot).toBeFocused()
+
   // The Notes page lists it as a marker, which a note can be added to. The
   // watch page hides the side navigation.
   await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
