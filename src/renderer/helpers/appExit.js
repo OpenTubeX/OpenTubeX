@@ -50,5 +50,9 @@ export function createPendingWrites() {
     settled() {
       return Promise.allSettled(writes)
     },
+    /** @returns {Promise<void>} once no write runs, including ones started meanwhile */
+    async idle() {
+      while (writes.size > 0) await Promise.allSettled(writes)
+    },
   }
 }

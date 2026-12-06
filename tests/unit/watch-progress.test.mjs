@@ -309,3 +309,19 @@ test('quitting waits for every running history write, such as a watched mark tha
   await quit
   assert.equal(settled, true)
 })
+
+test('waiting until no history write runs also waits for writes that start meanwhile', async () => {
+  const writes = createPendingWrites()
+  let finishFirst
+  let finishSecond
+  writes.add(new Promise(resolve => { finishFirst = resolve }))
+  let idle = false
+  const waiting = writes.idle().then(() => { idle = true })
+  writes.add(new Promise(resolve => { finishSecond = resolve }))
+  finishFirst()
+  await new Promise(resolve => setTimeout(resolve))
+  assert.equal(idle, false)
+  finishSecond()
+  await waiting
+  assert.equal(idle, true)
+})
