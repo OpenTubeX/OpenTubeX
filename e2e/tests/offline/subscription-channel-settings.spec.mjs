@@ -686,6 +686,23 @@ test('clamps the channel list after searching', async ({ app, page }) => {
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
 })
 
+test('returns to Subscriptions at its scroll position from the profile manager', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 1500, height: 700 })
+  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const content = page.locator('.settingsContent')
+  const openProfileManager = subscriptionSettings.getByRole('button', { name: 'Open profile manager', exact: true })
+  await openProfileManager.scrollIntoViewIfNeeded()
+  const scrollTop = await content.evaluate(element => element.scrollTop)
+  expect(scrollTop).toBeGreaterThan(0)
+
+  await openProfileManager.click()
+  await expect(page.locator('.settingsBreadcrumb')).toContainText('Profile Manager')
+  await page.locator('.settingsBackButton').click()
+
+  await expect(subscriptionSettings).toBeVisible()
+  await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
+})
+
 test('records edit times per channel and does not retimestamp received settings', async ({ page }) => {
   const result = await page.evaluate(async (channelId) => {
     const store = window.$store

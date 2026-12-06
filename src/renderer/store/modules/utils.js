@@ -485,10 +485,11 @@ const actions = {
     commit('setSettingsWindowOpen', true)
   },
 
-  showDownloadsFromSettings ({ commit }) {
+  // Back returns to the settings section that opened the view
+  showSettingsViewFromSettings ({ commit }, view) {
     commit('setIsKeyboardShortcutPromptShown', false)
     commit('setSettingsWindowReturnView', 'settings')
-    commit('setSettingsWindowView', 'downloads')
+    commit('setSettingsWindowView', view)
     commit('setSettingsWindowMinimized', false)
     commit('setSettingsWindowOpen', true)
   },

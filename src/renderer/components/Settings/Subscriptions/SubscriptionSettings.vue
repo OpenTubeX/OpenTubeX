@@ -638,7 +638,7 @@ function updateOnlyShowLatestFromChannelNumber(value) {
 }
 
 function openProfileManager() {
-  store.dispatch('showSettingsWindow', 'profile')
+  store.dispatch('showSettingsViewFromSettings', 'profile')
 }
 </script>
 

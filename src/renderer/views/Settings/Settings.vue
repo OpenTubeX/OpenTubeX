@@ -684,7 +684,8 @@ let boundsAnimation = null
 let searchHighlightTimer = null
 let standaloneClampFrame = null
 let pendingContentScrollTop = null
-let downloadsReturnScrollTop = 0
+/** Scroll offset of the settings section that opened a view Back returns from */
+let settingsReturnScrollTop = 0
 let draggingPointerId = null
 let resizeSession = null
 let dragOffsetX = 0
@@ -727,8 +728,9 @@ const showPerformanceImpactIndicators = computed(() => store.getters.getShowPerf
 const isProfileManagerOpen = computed(() => store.getters.getSettingsWindowView === 'profile')
 const isAboutOpen = computed(() => store.getters.getSettingsWindowView === 'about')
 const isDownloadsOpen = computed(() => store.getters.getSettingsWindowView === 'downloads')
+const returnsToSettingsSection = computed(() => store.getters.getSettingsWindowReturnView === 'settings')
 const canReturnFromDownloads = computed(() => (
-  isDownloadsOpen.value && store.getters.getSettingsWindowReturnView === 'settings'
+  isDownloadsOpen.value && returnsToSettingsSection.value
 ))
 const isStandaloneViewOpen = computed(() => isAboutOpen.value || isDownloadsOpen.value)
 const showMinimizeButton = computed(() => {
@@ -1103,8 +1105,12 @@ const renderedKeyboardShortcutPromptOpen = ref(isKeyboardShortcutPromptOpen.valu
 watch([unlocked, isStandaloneViewOpen, isProfileManagerOpen, isKeyboardShortcutPromptOpen], ([isUnlocked, standalone, profile, shortcuts]) => {
   if (!isUnlocked || standalone) return
   hasUnlockedSettings.value = true
+  const remountsSection = (renderedProfileManagerOpen.value || renderedKeyboardShortcutPromptOpen.value) &&
+    !profile && !shortcuts
   renderedProfileManagerOpen.value = profile
   renderedKeyboardShortcutPromptOpen.value = shortcuts
+  // The section elements were replaced, so observe the new ones
+  if (remountsSection) nextTick(observeActiveSettingsSection)
 })
 
 const SettingsView = defineComponent({
@@ -1213,8 +1219,8 @@ watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
     preserveScrollPositions(false)
   }
   stopObservingStandaloneContent()
-  if (view === 'downloads' && canReturnFromDownloads.value) {
-    downloadsReturnScrollTop = settingsContentRef.value?.scrollTop ?? 0
+  if (['downloads', 'profile'].includes(view) && returnsToSettingsSection.value) {
+    settingsReturnScrollTop = settingsContentRef.value?.scrollTop ?? 0
   }
   await nextTick()
   if (view !== store.getters.getSettingsWindowView) return
@@ -1459,6 +1465,29 @@ function cancelStandaloneScrollClamp() {
 }
 
 let pendingScrollCancelCleanup = null
+
+/**
+ * Sections that expand over the opening frames (for example as labels wrap at
+ * a new width or scale) clamp the initial restore early; keep following their
+ * growth until the offset is reached or the user interacts with the pane.
+ * @param {HTMLElement} content
+ * @param {number} scrollTop
+ */
+function followContentScrollTop(content, scrollTop) {
+  clearPendingContentScrollTop()
+  restoreOverlayScrollTop(content, scrollTop)
+  if (content.scrollTop >= scrollTop - 1) return
+  pendingContentScrollTop = scrollTop
+  const cancel = () => clearPendingContentScrollTop()
+  for (const event of ['wheel', 'pointerdown', 'keydown']) {
+    content.addEventListener(event, cancel, { once: true, passive: true })
+  }
+  pendingScrollCancelCleanup = () => {
+    for (const event of ['wheel', 'pointerdown', 'keydown']) {
+      content.removeEventListener(event, cancel)
+    }
+  }
+}
 
 function clearPendingContentScrollTop() {
   pendingContentScrollTop = null
@@ -1768,7 +1797,7 @@ function goBack() {
     nextTick(() => {
       const content = settingsContentRef.value
       if (!content) return
-      restoreOverlayScrollTop(content, downloadsReturnScrollTop)
+      restoreOverlayScrollTop(content, settingsReturnScrollTop)
       content.focus()
     })
   } else if (isKeyboardShortcutPromptOpen.value) {
@@ -1791,8 +1820,19 @@ function returnToSettingsMenu() {
     return
   }
   if (isProfileManagerOpen.value) {
+    const returnToSection = returnsToSettingsSection.value
     store.dispatch('showSettingsWindowRoot')
-    activeSection.value = isInDesktopView.value ? 'data' : null
+    if (returnToSection) {
+      // The section remounts, so follow its growth back to the offset it had
+      nextTick(() => {
+        const content = settingsContentRef.value
+        if (!content) return
+        followContentScrollTop(content, settingsReturnScrollTop)
+        content.focus()
+      })
+    } else if (!isInDesktopView.value) {
+      activeSection.value = null
+    }
     return
   }
   closeAllSubpages()
@@ -1963,22 +2003,10 @@ function restorePreservedScrollPositions() {
     if (!element.isConnected) continue
     if (element === settingsContentRef.value && props.searchTarget) continue
     if (viewports.has(element)) {
-      restoreOverlayScrollTop(element, scrollTop)
-      // Sections that expand over the opening frames (for example as labels
-      // wrap at a new width or scale) clamp the initial restore early; keep
-      // following their growth until the saved offset is reached or the user
-      // interacts with the pane.
-      if (element === settingsContentRef.value && element.scrollTop < scrollTop - 1) {
-        pendingContentScrollTop = scrollTop
-        const cancel = () => clearPendingContentScrollTop()
-        for (const event of ['wheel', 'pointerdown', 'keydown']) {
-          element.addEventListener(event, cancel, { once: true, passive: true })
-        }
-        pendingScrollCancelCleanup = () => {
-          for (const event of ['wheel', 'pointerdown', 'keydown']) {
-            element.removeEventListener(event, cancel)
-          }
-        }
+      if (element === settingsContentRef.value) {
+        followContentScrollTop(element, scrollTop)
+      } else {
+        restoreOverlayScrollTop(element, scrollTop)
       }
     } else {
       pending.push({ element, scrollTop })
