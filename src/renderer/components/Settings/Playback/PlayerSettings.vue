@@ -1326,22 +1326,20 @@
             setting-key="enableTimestampNotes"
             @change="store.dispatch('updateEnableTimestampNotes', $event)"
           />
+          <template
+            v-if="enableTimestampNotes"
+            #details
+          >
+            <FtButton
+              class="showTimestampNotes"
+              :label="t('Settings.Player Settings.Timestamp Notes.Show Notes')"
+              :icon="['fas', 'note-sticky']"
+              to="/notes"
+              @click="store.dispatch('hideSettingsWindow')"
+            />
+          </template>
         </FtSettingsRow>
       </div>
-      <FtFlexBox v-if="USING_ELECTRON && enableTimestampNotes">
-        <FtInput
-          class="obsidianVaultInput"
-          :label="t('Settings.Player Settings.Timestamp Notes.Obsidian Vault')"
-          :placeholder="t('Form Inputs.Vault Name Hint')"
-          :tooltip="t('Tooltips.Player Settings.Obsidian Vault')"
-          setting-key="obsidianVault"
-          :icon="['fas', 'file-export']"
-          :value="obsidianVault"
-          :maxlength="255"
-          :show-action-button="false"
-          @change="store.dispatch('updateObsidianVault', $event.trim())"
-        />
-      </FtFlexBox>
     </FtSettingsSection>
   </template>
 </template>
@@ -2643,7 +2641,6 @@ async function chooseScreenshotFolder() {
 /** @type {import('vue').ComputedRef<string>} */
 const screenshotFilenamePattern = computed(() => store.getters.getScreenshotFilenamePattern)
 const enableTimestampNotes = computed(() => store.getters.getEnableTimestampNotes)
-const obsidianVault = computed(() => store.getters.getObsidianVault)
 
 const SCREENSHOT_DEFAULT_PATTERN = '%Y%M%D-%H%N%S'
 

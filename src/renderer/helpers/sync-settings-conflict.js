@@ -148,6 +148,7 @@ const LIST_SETTINGS = {
   channelsHidden: { json: true, id: item => typeof item === 'string' ? item : item?.name },
   forbiddenTitles: { json: true, id: item => item },
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
+  timestampNotes: { json: false, id: item => item?.id },
 }
 
 export function isListSetting(key) {

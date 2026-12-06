@@ -8,6 +8,7 @@ const PAGE_ICONS = [
   [/^\/history(?:\/|$)/, ['fas', 'clock-rotate-left']],
   [/^\/stats(?:\/|$)/, ['fas', 'chart-line']],
   [/^\/removed-videos(?:\/|$)/, ['fas', 'link-slash']],
+  [/^\/notes(?:\/|$)/, ['fas', 'note-sticky']],
   [/^\/search(?:\/|$)/, ['fas', 'magnifying-glass']],
   [/^\/(?:external-)?channel(?:\/|$)/, ['fas', 'circle-user']],
   [/^\/external-playlist(?:\/|$)/, ['far', 'bookmark']],

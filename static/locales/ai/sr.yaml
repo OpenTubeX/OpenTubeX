@@ -1159,7 +1159,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Питај пре учитавања великих плејлиста унапред"
     Timestamp Notes:
       Enable: "Омогући белешке са временским ознакама"
-      Obsidian Vault: Obsidian трезор
+      Show Notes: 'Прикажи белешке'
     Double-Tap With Two Fingers to Skip Chapters: "Двоструки додир са два прста за прескакање поглавља"
     Player Controls:
       Audio: Звук
@@ -2502,12 +2502,9 @@ Video:
       Error: "Није могуће учитати датотеку титлова. Изаберите SRT или WebVTT датотеку."
     Timestamp Notes:
       Take Note: Направи белешку са временском ознаком
+      Add Marker: 'Додај маркер'
       Note at {time}: Белешка у {time}
       Note: Белешка
-      Add to Obsidian: Додај у Obsidian
-      Copy as Markdown: Копирај као Markdown
-      Copied: Белешка је копирана као Markdown
-      Obsidian Failed: Није могуће отворити Obsidian
     Hide Video: Сакриј видео
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Преостало време уводног огласа: {remindingTimeSeconds}s'
@@ -2905,8 +2902,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Физички окрените уређај за улазак и излазак из целог екрана, чак и када је аутоматска ротација у Андроиду искључена.
     Keep Status Bar Hidden in Fullscreen: "Прикажи траку статуса само када превучеш од ивице екрана и поново је сакриј након тренутка. Додир плејера је више не приказује."
     Ask Before Preloading Large Playlists: "Тражи потврду пре учитавања унапред свих снимака са плејлисте која има више од {count} снимака."
-    Enable Timestamp Notes: "Додаје дугме у плејер и пречицу N, који паузирају видео и отварају белешку са везом ка тренутном тренутку. Белешке се могу копирати као Markdown или, на рачунару, додати у Obsidian."
-    Obsidian Vault: Назив Obsidian трезора за белешке са временским ознакама. Када је подешен, белешке се могу додати у Obsidian. Белешке сваког видео снимка прикупљају се у белешци названој по видео снимку, у фасцикли трезора за нове белешке.
+    Enable Timestamp Notes: 'Додаје дугме у плејер и пречицу N, који паузирају видео и отварају белешку са везом ка тренутном тренутку, као и дугме Додај маркер и пречицу Shift+M, који чувају тренутак без паузирања, па белешку можете додати касније. Страница Белешке прикупља ваше белешке по видео снимку, где их можете уређивати, копирати као Markdown, сачувати у датотеку или, на рачунару, додати у Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Двапут додирните са два прста десну страну видео снимка да бисте прешли на следеће поглавље или леву страну да бисте се вратили на почетак тренутног поглавља. Током прве 3 секунде поглавља лева страна уместо тога прелази на претходно поглавље, па понављањем идете уназад кроз поглавља."
     Auto Select Dubs: Када је оригинални звук видео-снимка на језику који не разумете, пушта се његова синхронизација на језику који разумете, ако постоји. Разумете језик апликације, језик садржаја и језике додате у одељку „Превод”. У плејеру и даље можете изабрати другу аудио нумеру.
   Download Settings:
@@ -3334,6 +3330,7 @@ Mobile Navigation:
   stats: "Статистика"
   more: "Више"
   twitch: "Twitch"
+  notes: 'Белешке'
 
 Installer:
   Create Desktop Shortcut: Направи пречицу на радној површини
@@ -3526,6 +3523,50 @@ Thumbnail Saved: Сличица је сачувана
 Thumbnail Save Failed: Није могуће сачувати сличицу. {error}
 Thumbnail File Not Found: Сачувана сличица није пронађена.
 Automatic Thumbnail Save Failed: Није могуће сачувати сличицу за „{title}“
+Timestamp Notes:
+  Notes: 'Белешке'
+  Timestamp Notes: 'Белешке са временским ознакама'
+  Description: 'Белешке и маркери које додате током гледања, груписани по видео снимцима. Кликните на време да наставите гледање од тог тренутка.'
+  Turned Off: 'Белешке са временским ознакама су искључене, па плејер не може да прави нове белешке.'
+  Open Settings: 'Отвори подешавања'
+  Empty: 'Још нема белешки. Током гледања користите дугме за белешке или маркере у плејеру.'
+  Empty Search: 'Ниједна белешка не одговара претрази.'
+  Search: 'Претражи белешке'
+  Selected Count: 'Изабрано: {count} | Изабрано: {count} | Изабрано: {count}'
+  Select Video Notes: 'Изабери белешке видео снимка {title}'
+  Select Note: 'Изабери белешку у {time}'
+  Note Count: '{count} белешка | {count} белешке | {count} белешки'
+  Play From: 'Пусти од {time}'
+  Edit Note: 'Уреди белешку'
+  Add Note: 'Додај белешку'
+  Marker: 'Маркер'
+  Marker at {time}: 'Маркер у {time}'
+  Marker Added: 'Маркер додат у {time}'
+  Marker Exists: 'Већ означено у {time}'
+  Type: 'Прикажи'
+  All Types: 'Белешке и маркери'
+  Only Notes: 'Белешке'
+  Only Markers: 'Маркери'
+  Newest First: 'Прво најновије'
+  Oldest First: 'Прво најстарије'
+  Title Order: 'Наслов (А–Ш)'
+  Save Note: 'Сачувај'
+  Note Saved: 'Белешка је сачувана'
+  Show Notes: 'Прикажи белешке'
+  Save Failed: 'Није могуће сачувати белешке'
+  Deleted: 'Обрисана је {count} белешка | Обрисане су {count} белешке | Обрисано је {count} белешки'
+  Delete Confirmation: 'Обрисати {count} белешку? | Обрисати {count} белешке? | Обрисати {count} белешки?'
+  Copy as Markdown: 'Копирај као Markdown'
+  Copied: 'Белешке су копиране као Markdown'
+  Save as Markdown: 'Сачувај као Markdown'
+  Markdown File: 'Markdown датотека'
+  Saved: 'Белешке су сачуване'
+  Export Failed: 'Није могуће сачувати датотеку'
+  Add to Obsidian: 'Додај у Obsidian'
+  Obsidian Description: 'Белешке сваког видео снимка додају се у белешку названу по видео снимку, у фасцикли трезора за нове белешке.'
+  Obsidian Vault: 'Obsidian трезор'
+  Added to Obsidian: 'Белешке су додате у Obsidian'
+  Obsidian Failed: 'Није могуће отворити Obsidian'
 Removed Videos:
   Removed Videos: Уклоњени видео-снимци
   Description: Видео-снимци који су нестали из најновијих отпремања ваших праћења, уз оно што је OpenTubeX утврдио приликом провере. Видео-снимци које задржите остају и после истека периода чувања.

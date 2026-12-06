@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Büyük oynatma listelerini önceden yüklemeden önce sor"
     Timestamp Notes:
       Enable: "Zaman Damgalı Notları Etkinleştir"
-      Obsidian Vault: Obsidian Kasası
+      Show Notes: 'Notları göster'
     Double-Tap With Two Fingers to Skip Chapters: "Bölümleri atlamak için iki parmakla çift dokunun"
     Player Controls:
       Audio: Ses
@@ -2431,12 +2431,9 @@ Video:
       Error: "Altyazı dosyası yüklenemedi. Bir SRT veya WebVTT dosyası seçin."
     Timestamp Notes:
       Take Note: Zaman Damgalı Not Al
+      Add Marker: 'İşaret Ekle'
       Note at {time}: '{time} anındaki not'
       Note: Not
-      Add to Obsidian: Obsidian'a Ekle
-      Copy as Markdown: Markdown Olarak Kopyala
-      Copied: Not Markdown olarak kopyalandı
-      Obsidian Failed: Obsidian açılamadı
     Hide Video: Videoyu gizle
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
@@ -2821,8 +2818,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
-    Enable Timestamp Notes: "Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ve N kısayolu ekler. Notlar Markdown olarak kopyalanabilir veya masaüstünde Obsidian'a eklenebilir."
-    Obsidian Vault: Zaman damgalı notlar için Obsidian kasasının adı. Ayarlandığında notlar Obsidian'a eklenebilir. Her videonun notları, kasanın yeni notlar klasöründe videonun adını taşıyan bir notta toplanır.
+    Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ve N kısayolu ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ve Shift+M kısayolu ekler; böylece notu sonra ekleyebilirsiniz. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
     Auto Select Dubs: Bir videonun orijinal sesi okuyamadığınız bir dildeyse, varsa okuyabildiğiniz bir dildeki dublajını oynatır. Uygulama dilini, içerik dilini ve "Çeviri" altında eklenen dilleri okuyabildiğiniz kabul edilir. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz.
   Download Settings:
@@ -3245,6 +3241,7 @@ Mobile Navigation:
   stats: "İstatistik"
   more: "Daha"
   twitch: "Twitch"
+  notes: 'Notlar'
 
 Installer:
   Create Desktop Shortcut: Masaüstü kısayolu oluştur
@@ -3437,6 +3434,50 @@ Thumbnail Saved: Küçük resim kaydedildi
 Thumbnail Save Failed: Küçük resim kaydedilemedi. {error}
 Thumbnail File Not Found: Kaydedilen küçük resim bulunamadı.
 Automatic Thumbnail Save Failed: “{title}” videosunun küçük resmi kaydedilemedi
+Timestamp Notes:
+  Notes: 'Notlar'
+  Timestamp Notes: 'Zaman Damgalı Notlar'
+  Description: 'İzlerken eklediğiniz notlar ve işaretler, videoya göre gruplandırılmıştır. O andan izlemeye devam etmek için bir zamana tıklayın.'
+  Turned Off: 'Zaman damgalı notlar kapalı olduğundan oynatıcı yeni not alamaz.'
+  Open Settings: 'Ayarları aç'
+  Empty: 'Henüz not yok. İzlerken oynatıcının not veya işaret düğmesini kullanın.'
+  Empty Search: 'Aramanızla eşleşen not yok.'
+  Search: 'Notlarda ara'
+  Selected Count: '{count} seçili | {count} seçili'
+  Select Video Notes: '{title} videosunun notlarını seç'
+  Select Note: '{time} anındaki notu seç'
+  Note Count: '{count} not | {count} not'
+  Play From: '{time} anından oynat'
+  Edit Note: 'Notu düzenle'
+  Add Note: 'Not ekle'
+  Marker: 'İşaret'
+  Marker at {time}: 'İşaret: {time}'
+  Marker Added: 'İşaret eklendi: {time}'
+  Marker Exists: 'Zaten işaretli: {time}'
+  Type: 'Göster'
+  All Types: 'Notlar ve işaretler'
+  Only Notes: 'Notlar'
+  Only Markers: 'İşaretler'
+  Newest First: 'Önce en yeni'
+  Oldest First: 'Önce en eski'
+  Title Order: 'Başlık (A–Z)'
+  Save Note: 'Kaydet'
+  Note Saved: 'Not kaydedildi'
+  Show Notes: 'Notları göster'
+  Save Failed: 'Notlar kaydedilemedi'
+  Deleted: '{count} not silindi | {count} not silindi'
+  Delete Confirmation: '{count} not silinsin mi? | {count} not silinsin mi?'
+  Copy as Markdown: 'Markdown olarak kopyala'
+  Copied: 'Notlar Markdown olarak kopyalandı'
+  Save as Markdown: 'Markdown olarak kaydet'
+  Markdown File: 'Markdown dosyası'
+  Saved: 'Notlar kaydedildi'
+  Export Failed: 'Dosya kaydedilemedi'
+  Add to Obsidian: 'Obsidian''a ekle'
+  Obsidian Description: 'Her videonun notları, kasanın yeni notlar klasöründe videonun adını taşıyan bir nota eklenir.'
+  Obsidian Vault: 'Obsidian kasası'
+  Added to Obsidian: 'Notlar Obsidian''a eklendi'
+  Obsidian Failed: 'Obsidian açılamadı'
 Removed Videos:
   Removed Videos: Kaldırılan Videolar
   Description: Aboneliklerinizin son yüklemelerinden kaybolan videolar ve OpenTubeX'in bunları denetlediğinde bulduğu sonuçlar. Sakladığınız videolar saklama süresi dolduktan sonra da kalır.

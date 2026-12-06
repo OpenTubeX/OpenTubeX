@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Galdetu erreprodukzio-zerrenda handiak aurrekargatu aurretik"
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
-      Obsidian Vault: Obsidian biltegia
+      Show Notes: "Erakutsi oharrak"
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin kapituluak saltatzeko"
     Player Controls:
       Audio: Audioa
@@ -2441,12 +2441,9 @@ Video:
       Error: "Ezin izan da azpititulu-fitxategia kargatu. Aukeratu SRT edo WebVTT fitxategi bat."
     Timestamp Notes:
       Take Note: Hartu denbora-zigiludun oharra
+      Add Marker: Gehitu marka
       Note at {time}: Oharra {time} unean
       Note: Oharra
-      Add to Obsidian: Gehitu Obsidian-era
-      Copy as Markdown: Kopiatu Markdown gisa
-      Copied: Oharra Markdown gisa kopiatu da
-      Obsidian Failed: Ezin izan da Obsidian ireki
     Hide Video: Ezkutatu bideoa
   External Media:
     Open Local Network Link: "{url} ireki? Esteka honek ordenagailu honetara edo zure sare lokalera darama."
@@ -2831,8 +2828,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
-    Enable Timestamp Notes: "Erreproduzigailuari botoi bat eta N lasterbidea gehitzen dizkio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen dutenak. Oharrak Markdown gisa kopia daitezke edo, mahaigainean, Obsidian-era gehitu."
-    Obsidian Vault: Denbora-zigiludun oharretarako Obsidian biltegiaren izena. Ezartzen bada, oharrak Obsidian-era gehi daitezke. Bideo bakoitzaren oharrak bideoaren izena duen ohar batean biltzen dira, biltegiaren ohar berrien karpetan.
+    Enable Timestamp Notes: "Erreproduzigailuari botoi bat eta N lasterbidea gehitzen dizkio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen dutenak, eta Gehitu marka botoi bat eta Shift+M lasterbidea, unea pausatu gabe gordetzen dutenak, geroago ohar bat gehitu ahal izateko. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:
@@ -3255,6 +3251,7 @@ Mobile Navigation:
   stats: "Estatist."
   more: "Gehiago"
   twitch: "Twitch"
+  notes: "Oharrak"
 
 Installer:
   Create Desktop Shortcut: Sortu lasterbide bat mahaigainean
@@ -3447,6 +3444,50 @@ Thumbnail Saved: Miniatura gorde da
 Thumbnail Save Failed: Ezin izan da miniatura gorde. {error}
 Thumbnail File Not Found: Ezin izan da gordetako miniatura aurkitu.
 Automatic Thumbnail Save Failed: Ezin izan da "{title}" bideoaren miniatura gorde
+Timestamp Notes:
+  Notes: "Oharrak"
+  Timestamp Notes: "Denbora-zigiludun oharrak"
+  Description: "Bideoak ikusten dituzun bitartean gehitzen dituzun oharrak eta markak, bideoka multzokatuta. Egin klik denbora batean une horretatik ikusten jarraitzeko."
+  Turned Off: "Denbora-zigiludun oharrak desgaituta daude, beraz erreproduzigailuak ezin du ohar berririk hartu."
+  Open Settings: "Ireki ezarpenak"
+  Empty: "Oraindik ez dago oharrik. Ikusten ari zarela, erabili erreproduzigailuaren ohar- edo marka-botoia bat gehitzeko."
+  Empty Search: "Ez dago zure bilaketarekin bat datorren oharrik."
+  Search: "Bilatu oharrak"
+  Selected Count: "{count} hautatuta | {count} hautatuta"
+  Select Video Notes: "Hautatu {title} bideoaren oharrak"
+  Select Note: "Hautatu {time} uneko oharra"
+  Note Count: "{count} ohar | {count} ohar"
+  Play From: "Erreproduzitu {time} unetik"
+  Edit Note: "Editatu oharra"
+  Add Note: "Gehitu oharra"
+  Marker: "Marka"
+  Marker at {time}: 'Marka {time} unean'
+  Marker Added: 'Marka gehitu da {time} unean'
+  Marker Exists: 'Dagoeneko markatuta {time} unean'
+  Type: "Erakutsi"
+  All Types: "Oharrak eta markak"
+  Only Notes: "Oharrak"
+  Only Markers: "Markak"
+  Newest First: "Berrienak lehenengo"
+  Oldest First: "Zaharrenak lehenengo"
+  Title Order: "Izenburua (A–Z)"
+  Save Note: "Gorde"
+  Note Saved: "Oharra gorde da"
+  Show Notes: "Erakutsi oharrak"
+  Save Failed: "Ezin izan dira oharrak gorde"
+  Deleted: "{count} ohar ezabatu da | {count} ohar ezabatu dira"
+  Delete Confirmation: "{count} ohar ezabatu? | {count} ohar ezabatu?"
+  Copy as Markdown: "Kopiatu Markdown gisa"
+  Copied: "Oharrak Markdown gisa kopiatu dira"
+  Save as Markdown: "Gorde Markdown gisa"
+  Markdown File: "Markdown fitxategia"
+  Saved: "Oharrak gorde dira"
+  Export Failed: "Ezin izan da fitxategia gorde"
+  Add to Obsidian: "Gehitu Obsidian-era"
+  Obsidian Description: "Bideo bakoitzaren oharrak bideoaren izena duen ohar batean gehitzen dira, biltegiaren ohar berrien karpetan."
+  Obsidian Vault: "Obsidian biltegia"
+  Added to Obsidian: "Oharrak Obsidian-era gehitu dira"
+  Obsidian Failed: "Ezin izan da Obsidian ireki"
 Removed Videos:
   Removed Videos: Kendutako bideoak
   Description: Zure harpidetzen azken igoeretatik desagertu diren bideoak, OpenTubeX-ek egiaztatzean aurkitutakoarekin. Gordetzen dituzun bideoak atxikipen-aldiaren ondoren ere geratzen dira.

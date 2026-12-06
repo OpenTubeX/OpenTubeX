@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Fråga innan stora spellistor förinläses"
     Timestamp Notes:
       Enable: "Aktivera tidsstämpelanteckningar"
-      Obsidian Vault: Obsidian-valv
+      Show Notes: 'Visa anteckningar'
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar för att hoppa mellan kapitel"
     Player Controls:
       Audio: Ljud
@@ -2432,12 +2432,9 @@ Video:
       Error: "Det gick inte att läsa in undertextfilen. Välj en SRT- eller WebVTT-fil."
     Timestamp Notes:
       Take Note: Gör en tidsstämpelanteckning
+      Add Marker: 'Lägg till markör'
       Note at {time}: Anteckning vid {time}
       Note: Anteckning
-      Add to Obsidian: Lägg till i Obsidian
-      Copy as Markdown: Kopiera som Markdown
-      Copied: Anteckningen kopierades som Markdown
-      Obsidian Failed: Det gick inte att öppna Obsidian
     Hide Video: Dölj video
   External Media:
     Open Local Network Link: "Öppna {url}? Länken pekar på den här datorn eller ditt lokala nätverk."
@@ -2822,8 +2819,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Rotera enheten fysiskt för att öppna och avsluta helskärm, även när automatisk rotation är avstängd i Android.
     Keep Status Bar Hidden in Fullscreen: "Visa statusfältet bara när du sveper från skärmkanten och dölj det igen efter en stund. Att trycka på spelaren visar det inte längre."
     Ask Before Preloading Large Playlists: "Ber om bekräftelse innan alla videor i en spellista med fler än {count} videor förinläses."
-    Enable Timestamp Notes: "Lägger till en spelarknapp och kortkommandot N som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket. Anteckningar kan kopieras som Markdown eller, på datorn, läggas till i Obsidian."
-    Obsidian Vault: Namnet på Obsidian-valvet för tidsstämpelanteckningar. När det är angivet kan anteckningar läggas till i Obsidian. Anteckningarna för varje video samlas i en anteckning med videons namn, i valvets mapp för nya anteckningar.
+    Enable Timestamp Notes: 'Lägger till en spelarknapp och kortkommandot N som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket, samt en knapp Lägg till markör och kortkommandot Shift+M som sparar ögonblicket utan att pausa, så att du kan lägga till en anteckning senare. Sidan Anteckningar samlar dina anteckningar per video, där du kan redigera dem, kopiera dem som Markdown, spara dem i en fil eller, på datorn, lägga till dem i Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
     Auto Select Dubs: När en videos originalljud är på ett språk du inte kan läsa spelas dess dubbning upp på ett språk du kan läsa, om det finns någon. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. Du kan fortfarande välja ett annat ljudspår i spelaren.
   Download Settings:
@@ -3245,6 +3241,7 @@ Mobile Navigation:
   stats: "Statistik"
   more: "Mer"
   twitch: "Twitch"
+  notes: 'Anteckningar'
 
 Installer:
   Create Desktop Shortcut: Skapa en genväg på skrivbordet
@@ -3437,6 +3434,50 @@ Thumbnail Saved: Miniatyrbilden har sparats
 Thumbnail Save Failed: Det gick inte att spara miniatyrbilden. {error}
 Thumbnail File Not Found: Den sparade miniatyrbilden hittades inte.
 Automatic Thumbnail Save Failed: Det gick inte att spara miniatyrbilden för ”{title}”
+Timestamp Notes:
+  Notes: 'Anteckningar'
+  Timestamp Notes: 'Tidsstämpelanteckningar'
+  Description: 'Anteckningar och markörer du lägger till medan du tittar, grupperade efter video. Klicka på en tid för att fortsätta titta från det ögonblicket.'
+  Turned Off: 'Tidsstämpelanteckningar är avstängda, så spelaren kan inte skapa nya anteckningar.'
+  Open Settings: 'Öppna inställningar'
+  Empty: 'Inga anteckningar än. Använd spelarens antecknings- eller markörknapp medan du tittar.'
+  Empty Search: 'Inga anteckningar matchar din sökning.'
+  Search: 'Sök anteckningar'
+  Selected Count: '{count} markerad | {count} markerade'
+  Select Video Notes: 'Markera anteckningarna för {title}'
+  Select Note: 'Markera anteckningen vid {time}'
+  Note Count: '{count} anteckning | {count} anteckningar'
+  Play From: 'Spela från {time}'
+  Edit Note: 'Redigera anteckning'
+  Add Note: 'Lägg till anteckning'
+  Marker: 'Markör'
+  Marker at {time}: 'Markör vid {time}'
+  Marker Added: 'Markör tillagd vid {time}'
+  Marker Exists: 'Redan markerat vid {time}'
+  Type: 'Visa'
+  All Types: 'Anteckningar och markörer'
+  Only Notes: 'Anteckningar'
+  Only Markers: 'Markörer'
+  Newest First: 'Nyast först'
+  Oldest First: 'Äldst först'
+  Title Order: 'Titel (A–Ö)'
+  Save Note: 'Spara'
+  Note Saved: 'Anteckningen sparades'
+  Show Notes: 'Visa anteckningar'
+  Save Failed: 'Det gick inte att spara anteckningarna'
+  Deleted: '{count} anteckning borttagen | {count} anteckningar borttagna'
+  Delete Confirmation: 'Ta bort {count} anteckning? | Ta bort {count} anteckningar?'
+  Copy as Markdown: 'Kopiera som Markdown'
+  Copied: 'Anteckningarna kopierades som Markdown'
+  Save as Markdown: 'Spara som Markdown'
+  Markdown File: 'Markdown-fil'
+  Saved: 'Anteckningarna sparades'
+  Export Failed: 'Det gick inte att spara filen'
+  Add to Obsidian: 'Lägg till i Obsidian'
+  Obsidian Description: 'Anteckningarna för varje video läggs till i en anteckning med videons namn, i valvets mapp för nya anteckningar.'
+  Obsidian Vault: 'Obsidian-valv'
+  Added to Obsidian: 'Anteckningarna lades till i Obsidian'
+  Obsidian Failed: 'Det gick inte att öppna Obsidian'
 Removed Videos:
   Removed Videos: Borttagna videor
   Description: Videor som har försvunnit från de senaste uppladdningarna i dina prenumerationer, tillsammans med vad OpenTubeX hittade när de kontrollerades. Videor som du behåller finns kvar efter lagringsperioden.

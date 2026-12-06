@@ -85,27 +85,32 @@ test('encrypted subscription retries retain concurrent remote edits', async ({ p
   })).toEqual(['added-locally', 'added-remotely', 'base'])
 })
 
-for (const [setting, tab, attribute] of [
-  ['quickSettings', 'quick settings', 'data-setting-id'],
-  ['navigationItems', 'navigation', 'data-navigation-item-id'],
-]) {
-  test(`${setting} retains consecutive removals before persistence finishes`, async ({ app, page }) => {
-    await openInterfaceCustomizer(page, tab)
-    const rows = page.locator(`.customizerEditor [${attribute}]`)
-    const initial = await rows.evaluateAll((elements, attribute) => elements.map(element => element.getAttribute(attribute)), attribute)
-    expect(initial.length).toBeGreaterThan(2)
-    // One renderer task guarantees that both real click handlers run before
-    // either asynchronous datastore write can update the store.
-    await rows.evaluateAll(elements => {
-      elements[0].querySelector('button[aria-label^="Remove "]').click()
-      elements[1].querySelector('button[aria-label^="Remove "]').click()
+test.describe('customizer removals', () => {
+  // Pages the navigation hides, like Notes while timestamp notes are off, stay saved
+  test.use({ seed: { settings: { enableTimestampNotes: true } } })
+
+  for (const [setting, tab, attribute] of [
+    ['quickSettings', 'quick settings', 'data-setting-id'],
+    ['navigationItems', 'navigation', 'data-navigation-item-id'],
+  ]) {
+    test(`${setting} retains consecutive removals before persistence finishes`, async ({ app, page }) => {
+      await openInterfaceCustomizer(page, tab)
+      const rows = page.locator(`.customizerEditor [${attribute}]`)
+      const initial = await rows.evaluateAll((elements, attribute) => elements.map(element => element.getAttribute(attribute)), attribute)
+      expect(initial.length).toBeGreaterThan(2)
+      // One renderer task guarantees that both real click handlers run before
+      // either asynchronous datastore write can update the store.
+      await rows.evaluateAll(elements => {
+        elements[0].querySelector('button[aria-label^="Remove "]').click()
+        elements[1].querySelector('button[aria-label^="Remove "]').click()
+      })
+      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
+      await expect(rows).toHaveCount(initial.length - 2)
+      await app.relaunch()
+      expect(latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
     })
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
-    await expect(rows).toHaveCount(initial.length - 2)
-    await app.relaunch()
-    expect(latestSettings(readDatastore(app.userDataDir, 'settings'))[setting]).toEqual(initial.slice(2))
-  })
-}
+  }
+})
 
 for (const [feed, action, cache, entriesKey, storedKey, idKey] of [
   ['videos', 'updateSubscriptionVideosCacheByChannel', 'videoCache', 'videos', 'videos', 'videoId'],

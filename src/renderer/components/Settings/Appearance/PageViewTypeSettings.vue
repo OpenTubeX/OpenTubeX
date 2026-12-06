@@ -75,6 +75,7 @@ const pages = computed(() => {
     showWatchStats: false,
     supportsYtDlp,
     enableTwitchPage: store.getters.getEnableTwitchPage,
+    enableTimestampNotes: store.getters.getEnableTimestampNotes,
   }))
   return LIST_TYPE_PAGES.filter(page => available.has(page.id))
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.

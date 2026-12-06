@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "大きな再生リストを先読みする前に確認"
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
-      Obsidian Vault: Obsidian の保管庫
+      Show Notes: 'メモを表示'
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:
       Audio: 音声
@@ -2431,12 +2431,9 @@ Video:
       Error: "字幕ファイルを読み込めませんでした。SRT または WebVTT ファイルを選択してください。"
     Timestamp Notes:
       Take Note: タイムスタンプメモを取る
+      Add Marker: マーカーを追加
       Note at {time}: '{time} のメモ'
       Note: メモ
-      Add to Obsidian: Obsidian に追加
-      Copy as Markdown: Markdown としてコピー
-      Copied: メモを Markdown としてコピーしました
-      Obsidian Failed: Obsidian を開けませんでした
     Hide Video: 動画を非表示
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
@@ -2821,8 +2818,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
-    Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカットを追加します。メモは Markdown としてコピーするか、デスクトップでは Obsidian に追加できます。"
-    Obsidian Vault: タイムスタンプメモに使用する Obsidian の保管庫の名前。設定すると、メモを Obsidian に追加できます。各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートにまとめられます。
+    Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカット、および一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンと Shift+M ショートカットを追加します。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:
@@ -3245,6 +3241,7 @@ Mobile Navigation:
   stats: "統計"
   more: "その他"
   twitch: "Twitch"
+  notes: "メモ"
 
 Installer:
   Create Desktop Shortcut: デスクトップにショートカットを作成
@@ -3437,6 +3434,50 @@ Thumbnail Saved: サムネイルを保存しました
 Thumbnail Save Failed: サムネイルを保存できませんでした。{error}
 Thumbnail File Not Found: 保存したサムネイルが見つかりませんでした。
 Automatic Thumbnail Save Failed: 「{title}」のサムネイルを保存できませんでした
+Timestamp Notes:
+  Notes: 'メモ'
+  Timestamp Notes: 'タイムスタンプメモ'
+  Description: '視聴中に追加したメモとマーカーを動画ごとにまとめて表示します。時間をクリックすると、その位置から再生を続けられます。'
+  Turned Off: 'タイムスタンプメモがオフのため、プレーヤーで新しいメモを取れません。'
+  Open Settings: '設定を開く'
+  Empty: 'メモはまだありません。視聴中にプレーヤーのメモボタンまたはマーカーボタンを使って追加できます。'
+  Empty Search: '検索に一致するメモはありません。'
+  Search: 'メモを検索'
+  Selected Count: '{count} 件を選択'
+  Select Video Notes: '{title} のメモを選択'
+  Select Note: '{time} のメモを選択'
+  Note Count: '{count} 件のメモ'
+  Play From: '{time} から再生'
+  Edit Note: 'メモを編集'
+  Add Note: 'メモを追加'
+  Marker: 'マーカー'
+  Marker at {time}: '{time} のマーカー'
+  Marker Added: '{time} にマーカーを追加しました'
+  Marker Exists: '{time} は既にマーク済みです'
+  Type: '表示'
+  All Types: 'メモとマーカー'
+  Only Notes: 'メモ'
+  Only Markers: 'マーカー'
+  Newest First: '新しい順'
+  Oldest First: '古い順'
+  Title Order: 'タイトル (A–Z)'
+  Save Note: '保存'
+  Note Saved: 'メモを保存しました'
+  Show Notes: 'メモを表示'
+  Save Failed: 'メモを保存できませんでした'
+  Deleted: '{count} 件のメモを削除しました'
+  Delete Confirmation: '{count} 件のメモを削除しますか？'
+  Copy as Markdown: 'Markdown としてコピー'
+  Copied: 'メモを Markdown としてコピーしました'
+  Save as Markdown: 'Markdown として保存'
+  Markdown File: 'Markdown ファイル'
+  Saved: 'メモを保存しました'
+  Export Failed: 'ファイルを保存できませんでした'
+  Add to Obsidian: 'Obsidian に追加'
+  Obsidian Description: '各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートに追加されます。'
+  Obsidian Vault: 'Obsidian の保管庫'
+  Added to Obsidian: 'メモを Obsidian に追加しました'
+  Obsidian Failed: 'Obsidian を開けませんでした'
 Removed Videos:
   Removed Videos: 消えた動画
   Description: 登録チャンネルの最新アップロードから消えた動画と、OpenTubeXが確認した結果です。保持した動画は保存期間が過ぎても残ります。

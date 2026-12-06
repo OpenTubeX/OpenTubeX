@@ -1138,7 +1138,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Böyük pleylistləri əvvəlcədən yükləməzdən əvvəl soruş"
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
-      Obsidian Vault: Obsidian anbarı
+      Show Notes: "Qeydləri göstər"
     Double-Tap With Two Fingers to Skip Chapters: "Fəsilləri keçmək üçün iki barmaqla iki dəfə toxunun"
     Player Controls:
       Audio: Səs
@@ -2442,12 +2442,9 @@ Video:
       Error: "Altyazı faylı yüklənmədi. SRT və ya WebVTT faylı seçin."
     Timestamp Notes:
       Take Note: Zaman nişanlı qeyd yaz
+      Add Marker: "Nişan əlavə et"
       Note at {time}: '{time} anında qeyd'
       Note: Qeyd
-      Add to Obsidian: Obsidian-a əlavə et
-      Copy as Markdown: Markdown kimi kopyala
-      Copied: Qeyd Markdown kimi kopyalandı
-      Obsidian Failed: Obsidian açıla bilmədi
     Hide Video: Videonu gizlət
   External Media:
     Open Local Network Link: "{url} açılsın? Bu keçid bu kompüterə və ya yerli şəbəkənizə yönəlir."
@@ -2833,8 +2830,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
-    Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi və N qısayolu əlavə edir. Qeydləri Markdown kimi kopyalamaq və ya masaüstündə Obsidian-a əlavə etmək olar."
-    Obsidian Vault: Zaman nişanlı qeydlər üçün Obsidian anbarının adı. Təyin edildikdə qeydləri Obsidian-a əlavə etmək olar. Hər videonun qeydləri anbarın yeni qeydlər qovluğunda videonun adını daşıyan bir qeyddə toplanır.
+    Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi və N qısayolu, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi və Shift+M qısayolu əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
     Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
   Download Settings:
@@ -3254,6 +3250,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Daha çox"
   twitch: "Twitch"
+  notes: "Qeydlər"
 
 Installer:
   Create Desktop Shortcut: İş masasında qısayol yarat
@@ -3446,6 +3443,50 @@ Thumbnail Saved: Miniatür saxlanıldı
 Thumbnail Save Failed: Miniatür saxlanıla bilmədi. {error}
 Thumbnail File Not Found: Saxlanılmış miniatür tapılmadı.
 Automatic Thumbnail Save Failed: '"{title}" videosunun miniatürü saxlanıla bilmədi'
+Timestamp Notes:
+  Notes: "Qeydlər"
+  Timestamp Notes: "Zaman nişanlı qeydlər"
+  Description: "İzləyərkən əlavə etdiyiniz qeydlər və nişanlar videolara görə qruplaşdırılır. Həmin andan izləməyə davam etmək üçün vaxta klikləyin."
+  Turned Off: "Zaman nişanlı qeydlər söndürülüb, ona görə pleyer yeni qeyd yaza bilmir."
+  Open Settings: "Parametrləri aç"
+  Empty: "Hələ qeyd yoxdur. İzləyərkən əlavə etmək üçün pleyerin qeyd və ya nişan düyməsindən istifadə edin."
+  Empty Search: "Axtarışa uyğun qeyd yoxdur."
+  Search: "Qeydlərdə axtar"
+  Selected Count: "{count} seçildi | {count} seçildi"
+  Select Video Notes: "{title} videosunun qeydlərini seç"
+  Select Note: "{time} anındakı qeydi seç"
+  Note Count: "{count} qeyd | {count} qeyd"
+  Play From: "{time} anından oxut"
+  Edit Note: "Qeydi redaktə et"
+  Add Note: "Qeyd əlavə et"
+  Marker: "Nişan"
+  Marker at {time}: '{time} anında nişan'
+  Marker Added: '{time} anında nişan əlavə edildi'
+  Marker Exists: '{time} anı artıq nişanlanıb'
+  Type: "Göstər"
+  All Types: "Qeydlər və nişanlar"
+  Only Notes: "Qeydlər"
+  Only Markers: "Nişanlar"
+  Newest First: "Əvvəlcə yenilər"
+  Oldest First: "Əvvəlcə köhnələr"
+  Title Order: "Başlıq (A–Z)"
+  Save Note: "Saxla"
+  Note Saved: "Qeyd saxlanıldı"
+  Show Notes: "Qeydləri göstər"
+  Save Failed: "Qeydlər saxlanıla bilmədi"
+  Deleted: "{count} qeyd silindi | {count} qeyd silindi"
+  Delete Confirmation: "{count} qeyd silinsin? | {count} qeyd silinsin?"
+  Copy as Markdown: "Markdown kimi kopyala"
+  Copied: "Qeydlər Markdown kimi kopyalandı"
+  Save as Markdown: "Markdown kimi saxla"
+  Markdown File: "Markdown faylı"
+  Saved: "Qeydlər saxlanıldı"
+  Export Failed: "Fayl saxlanıla bilmədi"
+  Add to Obsidian: "Obsidian-a əlavə et"
+  Obsidian Description: "Hər videonun qeydləri videonun adını daşıyan qeydə, anbarın yeni qeydlər üçün qovluğunda əlavə olunur."
+  Obsidian Vault: "Obsidian anbarı"
+  Added to Obsidian: "Qeydlər Obsidian-a əlavə edildi"
+  Obsidian Failed: "Obsidian açıla bilmədi"
 Removed Videos:
   Removed Videos: Silinmiş videolar
   Description: Abunəliklərinizin son yükləmələrindən yox olan videolar və onları yoxlayarkən OpenTubeX tərəfindən tapılan nəticələr. Saxladığınız videolar saxlama müddəti bitdikdən sonra da qalır.

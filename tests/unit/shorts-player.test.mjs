@@ -627,6 +627,7 @@ for (const autoplay of [false, true]) {
       syncShortsCaptionsEnabled() {},
       refreshChapterMarkers() {},
       refreshAbRepeatMarkers() {},
+      refreshTimestampNoteMarkers() {},
       applyPendingPresentationModes() {},
     })
 

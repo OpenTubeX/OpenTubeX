@@ -1173,7 +1173,7 @@ Settings:
     Ask Before Preloading Large Playlists: "پرسیدن پیش از پیش‌بارگیری فهرست‌های پخش بزرگ"
     Timestamp Notes:
       Enable: "فعال‌سازی یادداشت‌های مهر زمانی"
-      Obsidian Vault: گاوصندوق Obsidian
+      Show Notes: "نمایش یادداشت‌ها"
     Double-Tap With Two Fingers to Skip Chapters: "دو ضربه با دو انگشت برای رد شدن از فصل‌ها"
     Player Controls:
       Audio: صدا
@@ -2520,12 +2520,9 @@ Video:
       Error: "بارگذاری فایل زیرنویس ممکن نشد. یک فایل SRT یا WebVTT انتخاب کنید."
     Timestamp Notes:
       Take Note: ثبت یادداشت با مهر زمانی
+      Add Marker: افزودن نشانه
       Note at {time}: یادداشت در {time}
       Note: یادداشت
-      Add to Obsidian: افزودن به Obsidian
-      Copy as Markdown: کپی به‌صورت Markdown
-      Copied: یادداشت به‌صورت Markdown کپی شد
-      Obsidian Failed: باز کردن Obsidian ممکن نشد
     Hide Video: پنهان کردن ویدیو
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ تبلیغ پیش از پخش: {remindingTimeSeconds}s'
@@ -2923,8 +2920,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: با چرخاندن فیزیکی دستگاه وارد حالت تمام‌صفحه شوید یا از آن خارج شوید، حتی وقتی چرخش خودکار اندروید خاموش است.
     Keep Status Bar Hidden in Fullscreen: "نوار وضعیت فقط هنگام کشیدن انگشت از لبهٔ صفحه نمایش داده شود و پس از لحظه‌ای دوباره پنهان شود. ضربه زدن روی پخش‌کننده دیگر آن را نشان نمی‌دهد."
     Ask Before Preloading Large Playlists: "پیش از پیش‌بارگیری همهٔ ویدیوهای فهرست پخشی با بیش از {count} ویدیو، تأیید می‌خواهد."
-    Enable Timestamp Notes: "یک دکمه در پخش‌کننده و میان‌بر N اضافه می‌کند که ویدیو را متوقف کرده و یادداشتی با پیوند به لحظهٔ کنونی باز می‌کنند. یادداشت‌ها را می‌توان به‌صورت Markdown کپی کرد یا در دسکتاپ به Obsidian افزود."
-    Obsidian Vault: نام گاوصندوق Obsidian برای یادداشت‌های مهر زمانی. در صورت تنظیم، می‌توان یادداشت‌ها را به Obsidian افزود. یادداشت‌های هر ویدیو در یادداشتی به نام همان ویدیو، در پوشهٔ یادداشت‌های جدید گاوصندوق جمع‌آوری می‌شوند.
+    Enable Timestamp Notes: "یک دکمه در پخش‌کننده و میان‌بر N اضافه می‌کند که ویدیو را متوقف کرده و یادداشتی با پیوند به لحظهٔ کنونی باز می‌کنند، و یک دکمهٔ افزودن نشانه و میان‌بر Shift+M که لحظه را بدون توقف ذخیره می‌کنند تا بعداً یادداشت اضافه کنید. صفحهٔ یادداشت‌ها یادداشت‌های شما را بر اساس ویدیو گرد می‌آورد و می‌توانید آن‌ها را ویرایش کنید، به‌صورت Markdown کپی کنید، در یک پرونده ذخیره کنید یا در دسکتاپ به Obsidian بیفزایید."
     Double-Tap With Two Fingers to Skip Chapters: "با دو انگشت روی سمت راست ویدیو دو ضربه بزنید تا به فصل بعدی بروید، یا روی سمت چپ تا به ابتدای فصل فعلی برگردید. در 3 ثانیه‌ی اول هر فصل، سمت چپ به‌جای آن به فصل قبلی می‌رود، بنابراین با تکرار آن فصل‌به‌فصل به عقب برمی‌گردید."
     Auto Select Dubs: اگر صدای اصلی ویدیو به زبانی باشد که نمی‌خوانید، دوبلهٔ آن را به زبانی که می‌خوانید پخش می‌کند، در صورتی که چنین دوبله‌ای وجود داشته باشد. زبان برنامه، زبان محتوا و زبان‌هایی که در بخش «ترجمه» افزوده‌اید، زبان‌هایی هستند که می‌خوانید. همچنان می‌توانید در پخش‌کننده تراک صوتی دیگری انتخاب کنید.
   Download Settings:
@@ -3343,6 +3339,7 @@ Mobile Navigation:
   stats: "آمار"
   more: "بیشتر"
   twitch: "Twitch"
+  notes: "یادداشت‌ها"
 
 Installer:
   Create Desktop Shortcut: ایجاد میان‌بر روی دسکتاپ
@@ -3535,6 +3532,50 @@ Thumbnail Saved: تصویر بندانگشتی ذخیره شد
 Thumbnail Save Failed: ذخیره تصویر بندانگشتی ممکن نشد. {error}
 Thumbnail File Not Found: تصویر بندانگشتی ذخیره‌شده پیدا نشد.
 Automatic Thumbnail Save Failed: ذخیره تصویر بندانگشتی «{title}» ممکن نشد
+Timestamp Notes:
+  Notes: "یادداشت‌ها"
+  Timestamp Notes: "یادداشت‌های مهر زمانی"
+  Description: "یادداشت‌ها و نشانه‌هایی که هنگام تماشا اضافه می‌کنید، بر اساس ویدیو دسته‌بندی شده‌اند. روی یک زمان کلیک کنید تا تماشا از همان لحظه ادامه یابد."
+  Turned Off: "یادداشت‌های مهر زمانی خاموش هستند، بنابراین پخش‌کننده نمی‌تواند یادداشت جدیدی بردارد."
+  Open Settings: "باز کردن تنظیمات"
+  Empty: "هنوز یادداشتی وجود ندارد. هنگام تماشا از دکمهٔ یادداشت یا نشانهٔ پخش‌کننده برای افزودن یکی استفاده کنید."
+  Empty Search: "هیچ یادداشتی با جستجوی شما مطابقت ندارد."
+  Search: "جستجوی یادداشت‌ها"
+  Selected Count: "{count} انتخاب‌شده | {count} انتخاب‌شده"
+  Select Video Notes: "انتخاب یادداشت‌های {title}"
+  Select Note: "انتخاب یادداشت در {time}"
+  Note Count: "{count} یادداشت | {count} یادداشت"
+  Play From: "پخش از {time}"
+  Edit Note: "ویرایش یادداشت"
+  Add Note: "افزودن یادداشت"
+  Marker: "نشانه"
+  Marker at {time}: 'نشانه در {time}'
+  Marker Added: 'نشانه در {time} افزوده شد'
+  Marker Exists: 'در {time} از قبل نشانه‌گذاری شده است'
+  Type: "نمایش"
+  All Types: "یادداشت‌ها و نشانه‌ها"
+  Only Notes: "یادداشت‌ها"
+  Only Markers: "نشانه‌ها"
+  Newest First: "جدیدترین ابتدا"
+  Oldest First: "قدیمی‌ترین ابتدا"
+  Title Order: "عنوان (الف–ی)"
+  Save Note: "ذخیره"
+  Note Saved: "یادداشت ذخیره شد"
+  Show Notes: "نمایش یادداشت‌ها"
+  Save Failed: "ذخیرهٔ یادداشت‌ها ممکن نبود"
+  Deleted: "{count} یادداشت حذف شد | {count} یادداشت حذف شد"
+  Delete Confirmation: "{count} یادداشت حذف شود؟ | {count} یادداشت حذف شوند؟"
+  Copy as Markdown: "کپی به‌صورت Markdown"
+  Copied: "یادداشت‌ها به‌صورت Markdown کپی شدند"
+  Save as Markdown: "ذخیره به‌صورت Markdown"
+  Markdown File: "پروندهٔ Markdown"
+  Saved: "یادداشت‌ها ذخیره شدند"
+  Export Failed: "ذخیرهٔ پرونده ممکن نبود"
+  Add to Obsidian: "افزودن به Obsidian"
+  Obsidian Description: "یادداشت‌های هر ویدیو در یادداشتی به نام همان ویدیو، در پوشهٔ یادداشت‌های جدید گاوصندوق افزوده می‌شوند."
+  Obsidian Vault: "گاوصندوق Obsidian"
+  Added to Obsidian: "یادداشت‌ها به Obsidian افزوده شدند"
+  Obsidian Failed: "باز کردن Obsidian ممکن نبود"
 Removed Videos:
   Removed Videos: ویدیوهای برداشته‌شده
   Description: ویدیوهایی که از آخرین بارگذاری‌های کانال‌های دنبال‌شدهٔ شما ناپدید شده‌اند، همراه با آنچه OpenTubeX هنگام بررسی آن‌ها یافت. ویدیوهایی که نگه می‌دارید پس از پایان دورهٔ نگهداری باقی می‌مانند.

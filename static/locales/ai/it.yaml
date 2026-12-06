@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Chiedi prima di precaricare playlist grandi"
     Timestamp Notes:
       Enable: "Attiva le note con indicazione temporale"
-      Obsidian Vault: Vault di Obsidian
+      Show Notes: 'Mostra note'
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita per saltare i capitoli"
     Player Controls:
       Audio: Audio
@@ -2431,12 +2431,9 @@ Video:
       Error: "Impossibile caricare il file di sottotitoli. Scegli un file SRT o WebVTT."
     Timestamp Notes:
       Take Note: Aggiungi nota con indicazione temporale
+      Add Marker: Aggiungi indicatore
       Note at {time}: Nota a {time}
       Note: Nota
-      Add to Obsidian: Aggiungi a Obsidian
-      Copy as Markdown: Copia come Markdown
-      Copied: Nota copiata come Markdown
-      Obsidian Failed: Impossibile aprire Obsidian
     Hide Video: Nascondi video
   External Media:
     Open Local Network Link: "Aprire {url}? Questo link punta a questo computer o alla tua rete locale."
@@ -2821,8 +2818,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Ruota fisicamente il dispositivo per entrare e uscire dallo schermo intero anche quando la rotazione automatica di Android è disattivata.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra di stato solo quando scorri dal bordo dello schermo e nascondila di nuovo dopo un istante. Toccare il lettore non la mostra più."
     Ask Before Preloading Large Playlists: "Chiede una conferma prima di precaricare tutti i video di una playlist con più di {count} video."
-    Enable Timestamp Notes: "Aggiunge un pulsante al lettore e la scorciatoia N, che mettono in pausa il video e aprono una nota con un collegamento al momento attuale. Le note si possono copiare come Markdown o, su desktop, aggiungere a Obsidian."
-    Obsidian Vault: Nome del vault di Obsidian per le note con indicazione temporale. Se impostato, le note possono essere aggiunte a Obsidian. Le note di ogni video vengono raccolte in una nota con il nome del video, nella cartella del vault per le nuove note.
+    Enable Timestamp Notes: "Aggiunge un pulsante al lettore e la scorciatoia N, che mettono in pausa il video e aprono una nota con un collegamento al momento attuale, oltre a un pulsante Aggiungi indicatore e alla scorciatoia Shift+M, che salvano il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
     Auto Select Dubs: Quando l'audio originale di un video è in una lingua che non sai leggere, riproduce il suo doppiaggio in una lingua che sai leggere, se disponibile. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in "Traduzione". Puoi comunque scegliere un'altra traccia audio nel lettore.
   Download Settings:
@@ -3245,6 +3241,7 @@ Mobile Navigation:
   stats: "Statistiche"
   more: "Altro"
   twitch: "Twitch"
+  notes: "Note"
 
 Installer:
   Create Desktop Shortcut: Crea un collegamento sul desktop
@@ -3437,6 +3434,50 @@ Thumbnail Saved: Miniatura salvata
 Thumbnail Save Failed: Impossibile salvare la miniatura. {error}
 Thumbnail File Not Found: Impossibile trovare la miniatura salvata.
 Automatic Thumbnail Save Failed: Impossibile salvare la miniatura di "{title}"
+Timestamp Notes:
+  Notes: 'Note'
+  Timestamp Notes: 'Note con indicazione temporale'
+  Description: 'Le note e gli indicatori che aggiungi mentre guardi, raggruppati per video. Fai clic su un''ora per continuare a guardare da quel momento.'
+  Turned Off: 'Le note con indicazione temporale sono disattivate, quindi il lettore non può prendere nuove note.'
+  Open Settings: 'Apri impostazioni'
+  Empty: 'Ancora nessuna nota. Mentre guardi, usa il pulsante di nota o di indicatore del lettore per aggiungerne una.'
+  Empty Search: 'Nessuna nota corrisponde alla ricerca.'
+  Search: 'Cerca note'
+  Selected Count: '{count} selezionata | {count} selezionate | {count} selezionate'
+  Select Video Notes: 'Seleziona le note di {title}'
+  Select Note: 'Seleziona la nota a {time}'
+  Note Count: '{count} nota | {count} note | {count} note'
+  Play From: 'Riproduci da {time}'
+  Edit Note: 'Modifica nota'
+  Add Note: 'Aggiungi nota'
+  Marker: 'Indicatore'
+  Marker at {time}: 'Indicatore a {time}'
+  Marker Added: 'Indicatore aggiunto a {time}'
+  Marker Exists: 'Già contrassegnato a {time}'
+  Type: 'Mostra'
+  All Types: 'Note e indicatori'
+  Only Notes: 'Note'
+  Only Markers: 'Indicatori'
+  Newest First: 'Più recenti prima'
+  Oldest First: 'Meno recenti prima'
+  Title Order: 'Titolo (A–Z)'
+  Save Note: 'Salva'
+  Note Saved: 'Nota salvata'
+  Show Notes: 'Mostra note'
+  Save Failed: 'Impossibile salvare le note'
+  Deleted: '{count} nota eliminata | {count} note eliminate | {count} note eliminate'
+  Delete Confirmation: 'Eliminare {count} nota? | Eliminare {count} note? | Eliminare {count} note?'
+  Copy as Markdown: 'Copia come Markdown'
+  Copied: 'Note copiate come Markdown'
+  Save as Markdown: 'Salva come Markdown'
+  Markdown File: 'File Markdown'
+  Saved: 'Note salvate'
+  Export Failed: 'Impossibile salvare il file'
+  Add to Obsidian: 'Aggiungi a Obsidian'
+  Obsidian Description: 'Le note di ogni video vengono aggiunte a una nota con il nome del video, nella cartella del vault per le nuove note.'
+  Obsidian Vault: 'Vault di Obsidian'
+  Added to Obsidian: 'Note aggiunte a Obsidian'
+  Obsidian Failed: 'Impossibile aprire Obsidian'
 Removed Videos:
   Removed Videos: Video rimossi
   Description: Video scomparsi dagli ultimi caricamenti delle tue iscrizioni, con l'esito del controllo di OpenTubeX. I video che conservi restano anche dopo il periodo di conservazione.

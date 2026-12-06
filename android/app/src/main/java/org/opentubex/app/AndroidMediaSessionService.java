@@ -12,6 +12,7 @@ import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Handler;
 import android.os.Looper;
@@ -126,6 +127,15 @@ public class AndroidMediaSessionService extends Service {
             }
 
             @Override
+            public void onCustomAction(String action, Bundle extras) {
+                // Android 13+ shows custom actions in the system media controls,
+                // including on the lock screen.
+                if (AndroidMediaActions.MARK.equals(action)) {
+                    AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.MARK);
+                }
+            }
+
+            @Override
             public void onFastForward() {
                 AndroidMediaSessionPlugin.emitAction(
                     AndroidMediaActions.SEEK_FORWARD,
@@ -222,10 +232,17 @@ public class AndroidMediaSessionService extends Service {
             mainHandler.removeCallbacks(releasePlaybackWakeLock);
             mainHandler.postDelayed(releasePlaybackWakeLock, PAUSED_WAKE_LOCK_GRACE_MS);
         }
-        mediaSession.setPlaybackState(new PlaybackState.Builder()
+        PlaybackState.Builder playback = new PlaybackState.Builder()
             .setActions(toPlaybackActions(actions))
-            .setState(nativeState, positionMs, playbackRate)
-            .build());
+            .setState(nativeState, positionMs, playbackRate);
+        if (actions.contains(AndroidMediaActions.MARK)) {
+            playback.addCustomAction(new PlaybackState.CustomAction.Builder(
+                AndroidMediaActions.MARK,
+                getString(R.string.media_mark),
+                R.drawable.ic_media_mark
+            ).build());
+        }
+        mediaSession.setPlaybackState(playback.build());
         updatePictureInPictureActions(transportActions(actions, playbackState));
 
         String nextNotificationSignature = AndroidMediaNotificationState.notificationSignature(
@@ -322,6 +339,10 @@ public class AndroidMediaSessionService extends Service {
             case AndroidMediaActions.STOP:
                 icon = android.R.drawable.ic_menu_close_clear_cancel;
                 label = R.string.media_stop;
+                break;
+            case AndroidMediaActions.MARK:
+                icon = R.drawable.ic_media_mark;
+                label = R.string.media_mark;
                 break;
             default:
                 icon = android.R.drawable.ic_media_play;
@@ -433,6 +454,8 @@ public class AndroidMediaSessionService extends Service {
 
     private List<String> notificationActions(Set<String> actions, String playbackState) {
         List<String> result = transportActions(actions, playbackState);
+        // Before Android 13, the expanded notification offers the custom action.
+        if (actions.contains(AndroidMediaActions.MARK)) result.add(AndroidMediaActions.MARK);
         if (actions.contains(AndroidMediaActions.STOP)) result.add(AndroidMediaActions.STOP);
         return result;
     }

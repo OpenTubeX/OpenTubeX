@@ -10,6 +10,7 @@ const FIXED_INTERNAL_ROUTE_TITLES = Object.freeze({
   '/history': 'History',
   '/stats': 'Stats',
   '/removed-videos': 'Removed Videos',
+  '/notes': 'Notes',
   '/twitch': 'Twitch'
 })
 

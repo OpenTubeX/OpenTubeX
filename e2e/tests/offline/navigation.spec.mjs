@@ -337,91 +337,96 @@ test.describe('side nav navigation', () => {
     }
   })
 
-  test('customizes navigation order on the side bar and mobile bar', async ({ page }) => {
-    await openInterfaceCustomizer(page, 'navigation')
+  test.describe('with every page available', () => {
+    // The Notes page joins the navigation while timestamp notes are on
+    test.use({ seed: { settings: { enableTimestampNotes: true } } })
 
-    const selectedItems = page.locator('.selectedItems')
-    const selectedIds = () => selectedItems.locator('.selectedItem').evaluateAll(rows => (
-      rows.map(row => row.dataset.navigationItemId)
-    ))
-    await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
-    await expect(selectedItems.locator('.selectedItem').first()).toHaveCSS('user-select', 'none')
-    const iconOffsets = await selectedItems.locator('.selectedItem').evaluateAll(rows => rows.map(row => {
-      const icon = row.querySelector('.selectedItemIcon > svg')
-      const rowBounds = row.getBoundingClientRect()
-      const iconBounds = icon.getBoundingClientRect()
-      return Math.abs(
-        iconBounds.y + iconBounds.height / 2 -
-        (rowBounds.y + rowBounds.height / 2)
-      )
-    }))
-    expect(Math.max(...iconOffsets)).toBeLessThanOrEqual(0.5)
+    test('customizes navigation order on the side bar and mobile bar', async ({ page }) => {
+      await openInterfaceCustomizer(page, 'navigation')
 
-    await page.getByRole('button', { name: 'Remove Most Popular' }).click()
-    await page.getByRole('button', { name: 'Add item' }).click()
-    const itemPicker = page.getByRole('menu', { name: 'Add item' })
-    const popularOption = itemPicker.getByRole('menuitem', { name: 'Most Popular' })
-    await expect(itemPicker.getByRole('searchbox')).toHaveCount(0)
-    await expect(popularOption).toHaveCSS('cursor', 'pointer')
-    await expect(popularOption).toHaveCSS('user-select', 'none')
-    await popularOption.click()
-    await expect.poll(selectedIds).toEqual([
-      ...DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'popular'),
-      'popular',
-    ])
-    await page.getByRole('button', { name: 'Reset to defaults' }).click()
-    await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
+      const selectedItems = page.locator('.selectedItems')
+      const selectedIds = () => selectedItems.locator('.selectedItem').evaluateAll(rows => (
+        rows.map(row => row.dataset.navigationItemId)
+      ))
+      await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
+      await expect(selectedItems.locator('.selectedItem').first()).toHaveCSS('user-select', 'none')
+      const iconOffsets = await selectedItems.locator('.selectedItem').evaluateAll(rows => rows.map(row => {
+        const icon = row.querySelector('.selectedItemIcon > svg')
+        const rowBounds = row.getBoundingClientRect()
+        const iconBounds = icon.getBoundingClientRect()
+        return Math.abs(
+          iconBounds.y + iconBounds.height / 2 -
+          (rowBounds.y + rowBounds.height / 2)
+        )
+      }))
+      expect(Math.max(...iconOffsets)).toBeLessThanOrEqual(0.5)
 
-    await page.getByRole('button', { name: 'Move History up' }).click()
-    const reordered = [...DEFAULT_NAVIGATION_ITEMS]
-    reordered.splice(reordered.indexOf('history'), 1)
-    reordered.splice(2, 0, 'history')
-    await expect.poll(selectedIds).toEqual(reordered)
+      await page.getByRole('button', { name: 'Remove Most Popular' }).click()
+      await page.getByRole('button', { name: 'Add item' }).click()
+      const itemPicker = page.getByRole('menu', { name: 'Add item' })
+      const popularOption = itemPicker.getByRole('menuitem', { name: 'Most Popular' })
+      await expect(itemPicker.getByRole('searchbox')).toHaveCount(0)
+      await expect(popularOption).toHaveCSS('cursor', 'pointer')
+      await expect(popularOption).toHaveCSS('user-select', 'none')
+      await popularOption.click()
+      await expect.poll(selectedIds).toEqual([
+        ...DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'popular'),
+        'popular',
+      ])
+      await page.getByRole('button', { name: 'Reset to defaults' }).click()
+      await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
 
-    await page.locator('.settingsCloseButton').click()
-    await page.setViewportSize({ width: 375, height: 700 })
-    await expect.poll(() => page.locator('.sideNav .inner > .navOption:visible').evaluateAll(links => (
-      links.map(link => link.getAttribute('href'))
-    ))).toEqual(reordered.slice(0, 4).map(id => `#/${id}`))
+      await page.getByRole('button', { name: 'Move History up' }).click()
+      const reordered = [...DEFAULT_NAVIGATION_ITEMS]
+      reordered.splice(reordered.indexOf('history'), 1)
+      reordered.splice(2, 0, 'history')
+      await expect.poll(selectedIds).toEqual(reordered)
 
-    await page.locator('.sideNav .moreOptionNav').click()
-    await expect.poll(() => page.locator('.moreOptionContainer .navOption').evaluateAll(links => (
-      links.map(link => link.getAttribute('href'))
-    ))).toEqual(reordered.filter(id => id !== 'popular').slice(4).map(id => `#/${id}`))
+      await page.locator('.settingsCloseButton').click()
+      await page.setViewportSize({ width: 375, height: 700 })
+      await expect.poll(() => page.locator('.sideNav .inner > .navOption:visible').evaluateAll(links => (
+        links.map(link => link.getAttribute('href'))
+      ))).toEqual(reordered.slice(0, 4).map(id => `#/${id}`))
 
-    await page.locator('.moreOptionContainer a[href="#/subscribedchannels"]').click()
-    await expect(page).toHaveURL(/#\/subscribedchannels$/)
-    const moreButton = page.locator('.sideNav .moreOptionNav')
-    await expect(moreButton).toHaveClass(/router-link-active/)
-    await expect.poll(() => moreButton.evaluate(element =>
-      getComputedStyle(element, '::before').opacity
-    )).toBe('1')
-  })
+      await page.locator('.sideNav .moreOptionNav').click()
+      await expect.poll(() => page.locator('.moreOptionContainer .navOption').evaluateAll(links => (
+        links.map(link => link.getAttribute('href'))
+      ))).toEqual(reordered.filter(id => id !== 'popular').slice(4).map(id => `#/${id}`))
 
-  test('clamps the add-item picker after its options shrink', async ({ page }) => {
-    await openInterfaceCustomizer(page, 'navigation')
-
-    // Eight options overflow the picker, and seven fit. Electron offers every item.
-    const selectedItems = page.locator('.selectedItems .selectedItem')
-    while (await selectedItems.count() > NAVIGATION_ITEM_DEFINITIONS.length - 8) {
-      await selectedItems.first().getByRole('button', { name: /^Remove / }).click()
-    }
-
-    await page.getByRole('button', { name: 'Add item' }).click()
-    const picker = page.getByRole('menu', { name: 'Add item' })
-    const scroller = picker.locator('.itemPickerList')
-    const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
-    await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
-
-    const initialScrollTop = await scroller.evaluate(element => {
-      element.scrollTop = element.scrollHeight
-      return element.scrollTop
+      await page.locator('.moreOptionContainer a[href="#/subscribedchannels"]').click()
+      await expect(page).toHaveURL(/#\/subscribedchannels$/)
+      const moreButton = page.locator('.sideNav .moreOptionNav')
+      await expect(moreButton).toHaveClass(/router-link-active/)
+      await expect.poll(() => moreButton.evaluate(element =>
+        getComputedStyle(element, '::before').opacity
+      )).toBe('1')
     })
-    expect(initialScrollTop).toBeGreaterThan(0)
 
-    await picker.getByRole('menuitem').last().click()
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-    await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
+    test('clamps the add-item picker after its options shrink', async ({ page }) => {
+      await openInterfaceCustomizer(page, 'navigation')
+
+      // Eight options overflow the picker, and seven fit. Electron offers every item.
+      const selectedItems = page.locator('.selectedItems .selectedItem')
+      while (await selectedItems.count() > NAVIGATION_ITEM_DEFINITIONS.length - 8) {
+        await selectedItems.first().getByRole('button', { name: /^Remove / }).click()
+      }
+
+      await page.getByRole('button', { name: 'Add item' }).click()
+      const picker = page.getByRole('menu', { name: 'Add item' })
+      const scroller = picker.locator('.itemPickerList')
+      const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
+      await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+
+      const initialScrollTop = await scroller.evaluate(element => {
+        element.scrollTop = element.scrollHeight
+        return element.scrollTop
+      })
+      expect(initialScrollTop).toBeGreaterThan(0)
+
+      await picker.getByRole('menuitem').last().click()
+      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+      await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
+    })
   })
 
   test('mobile navigation history opens the context menu sheet', async ({ page }) => {

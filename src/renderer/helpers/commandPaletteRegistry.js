@@ -44,6 +44,7 @@ const PLAYBACK_COMMANDS = [
   ['playback.next', 'PLAYBACK', 'SKIP_TO_NEXT', 'KeyboardShortcutPrompt.Skip to Next Video', ['fas', 'forward-step'], ['next video']],
   ['playback.screenshot', 'GENERAL', 'TAKE_SCREENSHOT', 'KeyboardShortcutPrompt.Take Screenshot', ['fas', 'file-image'], ['capture']],
   ['playback.timestamp-note', 'GENERAL', 'TAKE_TIMESTAMP_NOTE', 'Video.Player.Timestamp Notes.Take Note', ['fas', 'note-sticky'], ['markdown', 'obsidian', 'bookmark']],
+  ['playback.timestamp-marker', 'GENERAL', 'ADD_TIMESTAMP_MARKER', 'Video.Player.Timestamp Notes.Add Marker', ['fas', 'flag'], ['mark', 'moment', 'pin']],
   ['playback.quick-bookmark', 'GENERAL', 'TOGGLE_QUICK_BOOKMARK', 'KeyboardShortcutPrompt.Toggle Quick Bookmark', ['far', 'bookmark'], ['bookmarked', 'favorite']],
   ['playback.add-to-playlist', 'GENERAL', 'OPEN_ADD_TO_PLAYLIST', 'User Playlists.Add to Playlist', ['fac', 'playlist-add'], ['save']],
 ]
@@ -251,6 +252,7 @@ function addNavigationCommands(commands, context) {
     ['stats', '/stats', 'Stats.Stats', ['watch statistics'], ['fas', 'chart-line']],
     ['removedVideos', '/removed-videos', 'Removed Videos.Removed Videos', ['deleted videos', 'private videos', 'unlisted videos'], ['fas', 'link-slash']],
     ['twitch', '/twitch', 'Twitch Page.Twitch', ['live streams', 'categories'], ['fab', 'twitch']],
+    ['notes', '/notes', 'Timestamp Notes.Notes', ['timestamp notes', 'markdown', 'obsidian'], ['fas', 'note-sticky']],
   ]
   const providerOptions = {
     supportsLocalApi,
@@ -264,6 +266,7 @@ function addNavigationCommands(commands, context) {
     ['twitch', Boolean((isElectron || isCapacitor) && !isLiteBuild) && store.getters.getEnableTwitchPage],
     // Only the desktop app tracks them
     ['removedVideos', isElectron],
+    ['notes', store.getters.getEnableTimestampNotes === true],
   ])
 
   for (const [id, path, labelKey, aliases, icon] of navigationCommands) {
@@ -493,7 +496,7 @@ function addPlaybackCommands(commands, context) {
     if (isCapacitor && code === 'FULLWINDOW') continue
     if (onExternalMedia && YOUTUBE_PLAYBACK_COMMANDS.has(code)) continue
     if (!quickBookmarkAvailable && code === 'TOGGLE_QUICK_BOOKMARK') continue
-    if (!timestampNotesEnabled && code === 'TAKE_TIMESTAMP_NOTE') continue
+    if (!timestampNotesEnabled && (code === 'TAKE_TIMESTAMP_NOTE' || code === 'ADD_TIMESTAMP_MARKER')) continue
     const configuredShortcut = videoShortcuts[section][code]
     const executionShortcut = configuredShortcut || DefaultKeyboardShortcuts.VIDEO_PLAYER[section][code]
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys

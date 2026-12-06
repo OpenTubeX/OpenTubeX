@@ -8,6 +8,7 @@ export const NAVIGATION_ITEM_DEFINITIONS = Object.freeze([
   { id: 'popular', labelKey: 'Most Popular', icon: ['fas', 'users'] },
   { id: 'stats', labelKey: 'Stats.Stats', icon: ['fas', 'chart-line'] },
   { id: 'twitch', labelKey: 'Twitch Page.Twitch', icon: ['fab', 'twitch'], requiresYtDlp: true },
+  { id: 'notes', labelKey: 'Timestamp Notes.Notes', icon: ['fas', 'note-sticky'] },
 ].map(Object.freeze))
 
 export const DEFAULT_NAVIGATION_ITEMS = Object.freeze(NAVIGATION_ITEM_DEFINITIONS.map(({ id }) => id))

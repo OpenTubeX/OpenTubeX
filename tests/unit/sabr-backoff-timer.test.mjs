@@ -65,6 +65,7 @@ function fixture() {
     updateAutoPip: noop,
     mediaSessionStopped: false,
     seekingIsPossible: { value: false },
+    enableTimestampNotes: { value: false },
     handlePause: () => playbackStates.push('paused'),
     scrollMiniPlayerActive: { value: false },
     updateScrollMiniPlayer: noop,

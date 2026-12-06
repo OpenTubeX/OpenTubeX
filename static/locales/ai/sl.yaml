@@ -1337,7 +1337,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Vprašaj pred prednalaganjem velikih seznamov predvajanja"
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
-      Obsidian Vault: Trezor Obsidian
+      Show Notes: 'Pokaži opombe'
     Double-Tap With Two Fingers to Skip Chapters: "Dvojni dotik z dvema prstoma za preskakovanje poglavij"
     Player Controls:
       Audio: Zvok
@@ -2889,12 +2889,9 @@ Video:
       Error: "Datoteke s podnapisi ni bilo mogoče naložiti. Izberite datoteko SRT ali WebVTT."
     Timestamp Notes:
       Take Note: Ustvari opombo s časovno oznako
+      Add Marker: 'Dodaj zaznamek'
       Note at {time}: Opomba ob {time}
       Note: Opomba
-      Add to Obsidian: Dodaj v Obsidian
-      Copy as Markdown: Kopiraj kot Markdown
-      Copied: Opomba je kopirana kot Markdown
-      Obsidian Failed: Obsidiana ni bilo mogoče odpreti
     Hide Video: Skrij videoposnetek
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
@@ -3319,8 +3316,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
-    Enable Timestamp Notes: "V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka. Opombe lahko kopirate kot Markdown ali jih na računalniku dodate v Obsidian."
-    Obsidian Vault: Ime trezorja Obsidian za opombe s časovnimi oznakami. Ko je nastavljeno, lahko opombe dodajate v Obsidian. Opombe posameznega videoposnetka se zbirajo v opombi, poimenovani po videoposnetku, v mapi trezorja za nove opombe.
+    Enable Timestamp Notes: 'V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek in bližnjico Shift+M, ki shranita trenutek brez zaustavitve, da lahko opombo dodate pozneje. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
@@ -3831,6 +3827,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Več"
   twitch: "Twitch"
+  notes: 'Opombe'
 
 Installer:
   Create Desktop Shortcut: Ustvari bližnjico na namizju
@@ -4017,6 +4014,50 @@ Invidious:
     Unreachable Web: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje, blokira vašo povezavo (npr. VPN) ali mu manjkajo glave CORS. Poskusite drug primerek v Nastavitve → Napredno.
     Server error: Primerek Invidious ({instance}) je vrnil napako (HTTP {status}).
     Invalid response: Primerek Invidious ({instance}) je namesto zahtevanih podatkov poslal spletno stran ali drug neberljiv odgovor. Morda omejuje zahteve ali preverja, ali gre za robota. Poskusite znova pozneje ali izberite drug primerek v Nastavitve → Napredno.
+Timestamp Notes:
+  Notes: 'Opombe'
+  Timestamp Notes: 'Opombe s časovnimi oznakami'
+  Description: 'Opombe in zaznamki, ki jih dodate med gledanjem, razvrščeni po videoposnetkih. Kliknite čas, da nadaljujete z gledanjem od tistega trenutka.'
+  Turned Off: 'Opombe s časovnimi oznakami so izklopljene, zato predvajalnik ne more ustvarjati novih opomb.'
+  Open Settings: 'Odpri nastavitve'
+  Empty: 'Še ni opomb. Med gledanjem uporabite gumb za opombe ali zaznamke v predvajalniku.'
+  Empty Search: 'Nobena opomba ne ustreza iskanju.'
+  Search: 'Išči opombe'
+  Selected Count: 'Izbrano: {count} | Izbrano: {count} | Izbrano: {count} | Izbrano: {count}'
+  Select Video Notes: 'Izberi opombe videoposnetka {title}'
+  Select Note: 'Izberi opombo ob {time}'
+  Note Count: '{count} opomba | {count} opombi | {count} opombe | {count} opomb'
+  Play From: 'Predvajaj od {time}'
+  Edit Note: 'Uredi opombo'
+  Add Note: 'Dodaj opombo'
+  Marker: 'Zaznamek'
+  Marker at {time}: 'Zaznamek ob {time}'
+  Marker Added: 'Zaznamek dodan ob {time}'
+  Marker Exists: 'Že označeno ob {time}'
+  Type: 'Prikaži'
+  All Types: 'Opombe in zaznamki'
+  Only Notes: 'Opombe'
+  Only Markers: 'Zaznamki'
+  Newest First: 'Najprej najnovejše'
+  Oldest First: 'Najprej najstarejše'
+  Title Order: 'Naslov (A–Z)'
+  Save Note: 'Shrani'
+  Note Saved: 'Opomba shranjena'
+  Show Notes: 'Pokaži opombe'
+  Save Failed: 'Opomb ni bilo mogoče shraniti'
+  Deleted: 'Izbrisana {count} opomba | Izbrisani {count} opombi | Izbrisane {count} opombe | Izbrisanih {count} opomb'
+  Delete Confirmation: 'Izbrišem {count} opombo? | Izbrišem {count} opombi? | Izbrišem {count} opombe? | Izbrišem {count} opomb?'
+  Copy as Markdown: 'Kopiraj kot Markdown'
+  Copied: 'Opombe kopirane kot Markdown'
+  Save as Markdown: 'Shrani kot Markdown'
+  Markdown File: 'Datoteka Markdown'
+  Saved: 'Opombe shranjene'
+  Export Failed: 'Datoteke ni bilo mogoče shraniti'
+  Add to Obsidian: 'Dodaj v Obsidian'
+  Obsidian Description: 'Opombe vsakega videoposnetka se dodajo v opombo, poimenovano po videoposnetku, v mapo trezorja za nove opombe.'
+  Obsidian Vault: 'Trezor Obsidian'
+  Added to Obsidian: 'Opombe dodane v Obsidian'
+  Obsidian Failed: 'Obsidiana ni bilo mogoče odpreti'
 Removed Videos:
   Removed Videos: Odstranjeni videoposnetki
   Description: Videoposnetki, ki so izginili iz najnovejših objav vaših naročnin, skupaj s tem, kar je OpenTubeX ugotovil ob preverjanju. Videoposnetki, ki jih obdržite, ostanejo tudi po izteku obdobja hrambe.

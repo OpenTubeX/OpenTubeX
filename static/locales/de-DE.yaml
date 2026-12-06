@@ -443,6 +443,50 @@ User Playlists:
   YouTube Invalid Characters: "YouTube erlaubt {characters} nicht in Playlist-Namen und -Beschreibungen."
   Restore Default Thumbnail: "Standard-Vorschaubild wiederherstellen"
   This playlist is private or does not exist.: Diese Wiedergabeliste ist privat oder existiert nicht.
+Timestamp Notes:
+  Notes: Notizen
+  Timestamp Notes: Zeitstempel-Notizen
+  Description: Notizen und Markierungen, die du beim Ansehen hinzufügst, nach Video gruppiert. Klicke auf eine Zeit, um ab dieser Stelle weiterzuschauen.
+  Turned Off: Zeitstempel-Notizen sind ausgeschaltet, daher kann der Player keine neuen Notizen erstellen.
+  Open Settings: Einstellungen öffnen
+  Empty: Noch keine Notizen. Nutze beim Ansehen die Notiz- oder Markierungs-Schaltfläche des Players, um eine hinzuzufügen.
+  Empty Search: Keine Notizen passen zu deiner Suche.
+  Search: Notizen durchsuchen
+  Selected Count: '{count} ausgewählt | {count} ausgewählt'
+  Select Video Notes: 'Notizen zu {title} auswählen'
+  Select Note: 'Notiz bei {time} auswählen'
+  Note Count: '{count} Notiz | {count} Notizen'
+  Play From: 'Ab {time} abspielen'
+  Edit Note: Notiz bearbeiten
+  Add Note: Notiz hinzufügen
+  Marker: Markierung
+  Marker at {time}: 'Markierung bei {time}'
+  Marker Added: 'Markierung bei {time} hinzugefügt'
+  Marker Exists: 'Bei {time} gibt es schon eine Markierung'
+  Type: Anzeigen
+  All Types: Notizen und Markierungen
+  Only Notes: Notizen
+  Only Markers: Markierungen
+  Newest First: Neueste zuerst
+  Oldest First: Älteste zuerst
+  Title Order: Titel (A–Z)
+  Save Note: Speichern
+  Note Saved: Notiz gespeichert
+  Show Notes: Notizen anzeigen
+  Save Failed: Die Notizen konnten nicht gespeichert werden
+  Deleted: '{count} Notiz gelöscht | {count} Notizen gelöscht'
+  Delete Confirmation: '{count} Notiz löschen? | {count} Notizen löschen?'
+  Copy as Markdown: Als Markdown kopieren
+  Copied: Notizen als Markdown kopiert
+  Save as Markdown: Als Markdown speichern
+  Markdown File: Markdown-Datei
+  Saved: Notizen gespeichert
+  Export Failed: Die Datei konnte nicht gespeichert werden
+  Add to Obsidian: Zu Obsidian hinzufügen
+  Obsidian Description: Die Notizen jedes Videos werden einer nach dem Video benannten Notiz im Ordner für neue Notizen des Vaults hinzugefügt.
+  Obsidian Vault: Obsidian-Vault
+  Added to Obsidian: Notizen zu Obsidian hinzugefügt
+  Obsidian Failed: Obsidian konnte nicht geöffnet werden
 Removed Videos:
   Removed Videos: Entfernte Videos
   Description: Videos, die aus den neuesten Uploads deiner Abos verschwunden sind, mit dem, was OpenTubeX bei ihrer Prüfung festgestellt hat. Videos, die du behältst, bleiben über die Aufbewahrungsdauer hinaus erhalten.
@@ -1369,7 +1413,7 @@ Settings:
       Off: Aus
     Timestamp Notes:
       Enable: Zeitstempel-Notizen aktivieren
-      Obsidian Vault: Obsidian-Vault
+      Show Notes: Notizen anzeigen
     Screenshot:
       Enable: Screenshots aktivieren
       Format Label: Format von Screenshots
@@ -2892,12 +2936,9 @@ Video:
     Take Screenshot: Screenshot aufnehmen
     Timestamp Notes:
       Take Note: Zeitstempel-Notiz erstellen
+      Add Marker: Markierung hinzufügen
       Note at {time}: Notiz bei {time}
       Note: Notiz
-      Add to Obsidian: Zu Obsidian hinzufügen
-      Copy as Markdown: Als Markdown kopieren
-      Copied: Notiz als Markdown kopiert
-      Obsidian Failed: Obsidian konnte nicht geöffnet werden
     Show Stats: Statistiken anzeigen
     Hide Annotations: Anmerkungen ausblenden
     Show Annotations: Anmerkungen anzeigen
@@ -3563,8 +3604,7 @@ Tooltips:
     Faster Subscription Refresh: Prüft zuerst den RSS-Feed jedes Kanals und lädt Videos, Shorts und Livestreams nur von Kanälen mit neuen Uploads. Automatische Aktualisierungen überspringen außerdem Kanäle, die in den letzten 10 Minuten geladen wurden. Bei Kanälen ohne neue Uploads werden Aufrufzahlen, entfernte Videos und geänderte Titel nur alle paar Stunden aktualisiert, und neue Uploads können später erscheinen, wenn der RSS-Feed hinterherhinkt. Mit der Invidious-API nicht verfügbar.
     Show Collaborations From Other Channels: Zeigt auch Videos, die abonnierte Kanäle zusammen mit einem anderen Kanal gemacht haben, der sie hochgeladen hat. YouTube listet diese nur auf der Startseite eines Kanals, daher prüft eine Video-Aktualisierung höchstens einige Kanäle, und neue Collabs können einen Tag oder länger brauchen, bis sie erscheinen. Nur die neuesten dort gezeigten Collabs werden gefunden, manche Kanäle zeigen keine, und ihre Veröffentlichungsdaten sind ungefähr. Mit der Invidious-API nicht verfügbar.
   Player Settings:
-    Enable Timestamp Notes: Fügt dem Player eine Schaltfläche und das Tastenkürzel N hinzu, die das Video pausieren und eine Notiz öffnen, die auf die aktuelle Stelle verlinkt. Notizen können als Markdown kopiert oder auf dem Desktop zu Obsidian hinzugefügt werden.
-    Obsidian Vault: Name des Obsidian-Vaults für Zeitstempel-Notizen. Ist er gesetzt, können Notizen zu Obsidian hinzugefügt werden. Die Notizen eines Videos werden in einer nach dem Video benannten Notiz im Ordner für neue Notizen des Vaults gesammelt.
+    Enable Timestamp Notes: Fügt dem Player eine Schaltfläche und das Tastenkürzel N hinzu, die das Video pausieren und eine Notiz öffnen, die auf die aktuelle Stelle verlinkt, sowie eine Schaltfläche „Markierung hinzufügen“ und das Tastenkürzel Umschalt+M, die die Stelle ohne Pause speichern, damit du später eine Notiz ergänzen kannst. Die Seite „Notizen“ sammelt deine Notizen nach Video. Dort kannst du sie bearbeiten, als Markdown kopieren, in einer Datei speichern oder auf dem Desktop zu Obsidian hinzufügen.
     Auto-select Translated Captions: Wenn aktiviert, bevorzugen die Untertitel-Schaltfläche und das Tastenkürzel C eine automatisch übersetzte Spur in der bevorzugten Untertitelsprache, wenn das Video keine passende Originalspur bereitstellt. Übersetzte Spuren bleiben in beiden Fällen im Untertitelmenü verfügbar.
     Default Media Format: Lege die Formate fest, die bei der Wiedergabe eines Videos verwendet werden. DASH-Formate können höhere Auflösungen wiedergeben. Altformate sind auf maximal 360p beschränkt, verbrauchen aber weniger Bandbreite. Audioformate sind reine Audiostreams.
     Proxy Videos Through Invidious: Stellt eine Verbindung mit Invidious her, um Videos bereitzustellen, anstatt eine direkte Verbindung mit YouTube herzustellen.
@@ -4567,6 +4607,7 @@ Mobile Navigation:
   popular: "Beliebt"
   stats: "Statistik"
   twitch: "Twitch"
+  notes: "Notizen"
   more: "Mehr"
 
 Installer:

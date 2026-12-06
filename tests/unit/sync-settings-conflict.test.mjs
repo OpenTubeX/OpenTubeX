@@ -508,3 +508,14 @@ test('hidden channels added and removed on two devices before they sync are all 
   })
   assert.deepEqual(JSON.parse(firstSync.value), ['remote', 'local'], 'A first sync must keep both devices\' items')
 })
+
+test('timestamp notes taken, edited and deleted on two devices before they synced are all kept', () => {
+  const note = (id, text, updatedAt = 1) => ({ id, videoId: 'v', text, seconds: 1, createdAt: 1, updatedAt })
+  const old = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'b'), note('c', 'c')], updatedAt: 10 }
+  // The other device added d, edited b and deleted c
+  const remoteEntry = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'remote b', 20), note('d', 'd')], updatedAt: 20 }
+  // This device added e, edited a and deleted b
+  const value = [note('a', 'local a', 30), note('c', 'c'), note('e', 'e')]
+  const entry = mergeSettingListEntry({ key: 'timestampNotes', value, old, remoteEntry, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'd:d', 'e:e'])
+})

@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Kérdezzen nagy lejátszási listák előtöltése előtt"
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
-      Obsidian Vault: Obsidian-széf
+      Show Notes: 'Jegyzetek megjelenítése'
     Double-Tap With Two Fingers to Skip Chapters: "Fejezetek léptetése két ujjal való dupla koppintással"
     Player Controls:
       Audio: Hang
@@ -2431,12 +2431,9 @@ Video:
       Error: "Nem sikerült betölteni a feliratfájlt. Válasszon SRT vagy WebVTT fájlt."
     Timestamp Notes:
       Take Note: Időbélyeges jegyzet készítése
+      Add Marker: Jelölő hozzáadása
       Note at {time}: 'Jegyzet itt: {time}'
       Note: Jegyzet
-      Add to Obsidian: Hozzáadás az Obsidianhoz
-      Copy as Markdown: Másolás Markdownként
-      Copied: Jegyzet Markdownként másolva
-      Obsidian Failed: Nem sikerült megnyitni az Obsidiant
     Hide Video: Videó elrejtése
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
@@ -2822,8 +2819,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
-    Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot és az N billentyűparancsot, amelyek szüneteltetik a videót, és megnyitnak egy jegyzetet, amely az aktuális pillanatra hivatkozik. A jegyzetek Markdownként másolhatók, vagy asztali gépen hozzáadhatók az Obsidianhoz."
-    Obsidian Vault: Az időbélyeges jegyzetekhez használt Obsidian-széf neve. Ha meg van adva, a jegyzetek hozzáadhatók az Obsidianhoz. Az egyes videók jegyzetei egy, a videóról elnevezett jegyzetben gyűlnek össze, a széf új jegyzeteknek szánt mappájában.
+    Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot és az N billentyűparancsot, amelyek szüneteltetik a videót, és megnyitnak egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot és a Shift+M billentyűparancsot, amelyek szüneteltetés nélkül mentik a pillanatot, így később fűzhetsz hozzá jegyzetet. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
     Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
   Download Settings:
@@ -3246,6 +3242,7 @@ Mobile Navigation:
   stats: "Statiszt."
   more: "Több"
   twitch: "Twitch"
+  notes: "Jegyzetek"
 
 Installer:
   Create Desktop Shortcut: Asztali parancsikon létrehozása
@@ -3438,6 +3435,50 @@ Thumbnail Saved: Bélyegkép mentve
 Thumbnail Save Failed: Nem sikerült menteni a bélyegképet. {error}
 Thumbnail File Not Found: A mentett bélyegkép nem található.
 Automatic Thumbnail Save Failed: Nem sikerült menteni a(z) „{title}” bélyegképét
+Timestamp Notes:
+  Notes: 'Jegyzetek'
+  Timestamp Notes: 'Időbélyeges jegyzetek'
+  Description: 'A nézés közben hozzáadott jegyzetek és jelölők videók szerint csoportosítva. Kattints egy időpontra, és onnan folytathatod a nézést.'
+  Turned Off: 'Az időbélyeges jegyzetek ki vannak kapcsolva, ezért a lejátszó nem tud új jegyzetet készíteni.'
+  Open Settings: 'Beállítások megnyitása'
+  Empty: 'Még nincs jegyzet. Nézés közben használd a lejátszó jegyzet- vagy jelölőgombját egy hozzáadásához.'
+  Empty Search: 'Egy jegyzet sem felel meg a keresésnek.'
+  Search: 'Jegyzetek keresése'
+  Selected Count: '{count} kijelölve | {count} kijelölve'
+  Select Video Notes: '{title} jegyzeteinek kijelölése'
+  Select Note: 'A(z) {time} időpontú jegyzet kijelölése'
+  Note Count: '{count} jegyzet | {count} jegyzet'
+  Play From: 'Lejátszás innen: {time}'
+  Edit Note: 'Jegyzet szerkesztése'
+  Add Note: 'Jegyzet hozzáadása'
+  Marker: 'Jelölő'
+  Marker at {time}: 'Jelölő itt: {time}'
+  Marker Added: 'Jelölő hozzáadva: {time}'
+  Marker Exists: 'Már van jelölő itt: {time}'
+  Type: 'Megjelenítés'
+  All Types: 'Jegyzetek és jelölők'
+  Only Notes: 'Jegyzetek'
+  Only Markers: 'Jelölők'
+  Newest First: 'Legújabb elöl'
+  Oldest First: 'Legrégebbi elöl'
+  Title Order: 'Cím (A–Z)'
+  Save Note: 'Mentés'
+  Note Saved: 'Jegyzet mentve'
+  Show Notes: 'Jegyzetek megjelenítése'
+  Save Failed: 'Nem sikerült menteni a jegyzeteket'
+  Deleted: '{count} jegyzet törölve | {count} jegyzet törölve'
+  Delete Confirmation: '{count} jegyzet törlése? | {count} jegyzet törlése?'
+  Copy as Markdown: 'Másolás Markdownként'
+  Copied: 'A jegyzetek Markdownként a vágólapra másolva'
+  Save as Markdown: 'Mentés Markdownként'
+  Markdown File: 'Markdown-fájl'
+  Saved: 'Jegyzetek mentve'
+  Export Failed: 'Nem sikerült menteni a fájlt'
+  Add to Obsidian: 'Hozzáadás az Obsidianhoz'
+  Obsidian Description: 'Az egyes videók jegyzetei egy, a videóról elnevezett jegyzethez kerülnek, a széf új jegyzeteknek szánt mappájában.'
+  Obsidian Vault: 'Obsidian-széf'
+  Added to Obsidian: 'A jegyzetek hozzáadva az Obsidianhoz'
+  Obsidian Failed: 'Nem sikerült megnyitni az Obsidiant'
 Removed Videos:
   Removed Videos: Eltávolított videók
   Description: Videók, amelyek eltűntek a feliratkozásaid legújabb feltöltései közül, azzal együtt, amit az OpenTubeX az ellenőrzésükkor talált. A megtartott videók a megőrzési idő után is megmaradnak.

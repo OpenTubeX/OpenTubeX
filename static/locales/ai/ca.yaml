@@ -1384,7 +1384,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
-      Obsidian Vault: Magatzem d'Obsidian
+      Show Notes: "Mostra les notes"
     Double-Tap With Two Fingers to Skip Chapters: "Toc doble amb dos dits per saltar capítols"
     Player Controls:
       Audio: Àudio
@@ -2926,12 +2926,9 @@ Video:
       Error: "No s'ha pogut carregar el fitxer de subtítols. Trieu un fitxer SRT o WebVTT."
     Timestamp Notes:
       Take Note: Pren una nota amb marca de temps
+      Add Marker: "Afegeix un marcador"
       Note at {time}: Nota a {time}
       Note: Nota
-      Add to Obsidian: Afegeix a Obsidian
-      Copy as Markdown: Copia com a Markdown
-      Copied: S'ha copiat la nota com a Markdown
-      Obsidian Failed: No s'ha pogut obrir Obsidian
     Hide Video: Amaga el vídeo
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
@@ -3374,8 +3371,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
-    Enable Timestamp Notes: "Afegeix un botó al reproductor i la drecera N, que posen en pausa el vídeo i obren una nota que enllaça amb el moment actual. Les notes es poden copiar com a Markdown o, a l'escriptori, afegir a Obsidian."
-    Obsidian Vault: Nom del magatzem d'Obsidian per a les notes amb marca de temps. Si s'estableix, les notes es poden afegir a Obsidian. Les notes de cada vídeo es recullen en una nota amb el nom del vídeo, a la carpeta del magatzem per a notes noves.
+    Enable Timestamp Notes: "Afegeix un botó al reproductor i la drecera N, que posen en pausa el vídeo i obren una nota que enllaça amb el moment actual, i un botó Afegeix un marcador i la drecera Shift+M, que desen el moment sense pausar, per poder afegir-hi una nota més tard. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:
@@ -3896,6 +3892,7 @@ Mobile Navigation:
   stats: "Estadíst."
   more: "Més"
   twitch: "Twitch"
+  notes: "Notes"
 
 Installer:
   Create Desktop Shortcut: Crea una drecera a l’escriptori
@@ -4084,6 +4081,50 @@ Invidious:
     Unreachable Web: No s’ha pogut accedir a la instància d’Invidious ({instance}). Pot estar fora de servei, bloquejar la vostra connexió (com ara una VPN) o no tenir capçaleres CORS. Proveu una altra instància a Configuració → Avançat.
     Server error: La instància d’Invidious ({instance}) ha retornat un error (HTTP {status}).
     Invalid response: La instància d’Invidious ({instance}) ha enviat una pàgina web o una altra resposta il·legible en lloc de les dades sol·licitades. Pot ser que estigui limitant les sol·licituds o comprovant si hi ha bots. Torneu-ho a provar més tard o seleccioneu una altra instància a Configuració → Avançat.
+Timestamp Notes:
+  Notes: "Notes"
+  Timestamp Notes: "Notes amb marca de temps"
+  Description: "Notes i marcadors que afegiu mentre mireu, agrupats per vídeo. Feu clic en un temps per continuar mirant des d'aquell moment."
+  Turned Off: "Les notes amb marca de temps estan desactivades, per això el reproductor no pot prendre notes noves."
+  Open Settings: "Obre la configuració"
+  Empty: "Encara no hi ha cap nota. Mentre mireu, useu el botó de nota o de marcador del reproductor per afegir-ne una."
+  Empty Search: "Cap nota coincideix amb la cerca."
+  Search: "Cerca notes"
+  Selected Count: "{count} seleccionada | {count} seleccionades | {count} seleccionades"
+  Select Video Notes: "Selecciona les notes de {title}"
+  Select Note: "Selecciona la nota a {time}"
+  Note Count: "{count} nota | {count} notes | {count} notes"
+  Play From: "Reprodueix des de {time}"
+  Edit Note: "Edita la nota"
+  Add Note: "Afegeix una nota"
+  Marker: "Marcador"
+  Marker at {time}: 'Marcador a {time}'
+  Marker Added: 'Marcador afegit a {time}'
+  Marker Exists: 'Ja marcat a {time}'
+  Type: "Mostra"
+  All Types: "Notes i marcadors"
+  Only Notes: "Notes"
+  Only Markers: "Marcadors"
+  Newest First: "Primer les més noves"
+  Oldest First: "Primer les més antigues"
+  Title Order: "Títol (A–Z)"
+  Save Note: "Desa"
+  Note Saved: "Nota desada"
+  Show Notes: "Mostra les notes"
+  Save Failed: "No s'han pogut desar les notes"
+  Deleted: "{count} nota suprimida | {count} notes suprimides | {count} notes suprimides"
+  Delete Confirmation: "Voleu suprimir {count} nota? | Voleu suprimir {count} notes? | Voleu suprimir {count} notes?"
+  Copy as Markdown: "Copia com a Markdown"
+  Copied: "Notes copiades com a Markdown"
+  Save as Markdown: "Desa com a Markdown"
+  Markdown File: "Fitxer Markdown"
+  Saved: "Notes desades"
+  Export Failed: "No s'ha pogut desar el fitxer"
+  Add to Obsidian: "Afegeix a Obsidian"
+  Obsidian Description: "Les notes de cada vídeo s'afegeixen a una nota amb el nom del vídeo, a la carpeta de notes noves del dipòsit."
+  Obsidian Vault: "Dipòsit d'Obsidian"
+  Added to Obsidian: "Notes afegides a Obsidian"
+  Obsidian Failed: "No s'ha pogut obrir Obsidian"
 Removed Videos:
   Removed Videos: Vídeos retirats
   Description: Vídeos que han desaparegut de les darreres pujades de les teves subscripcions, amb el que l'OpenTubeX ha trobat en comprovar-los. Els vídeos que conservis es mantenen després del període de conservació.

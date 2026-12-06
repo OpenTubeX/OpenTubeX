@@ -1136,7 +1136,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
-      Obsidian Vault: Obsidian-holvi
+      Show Notes: "Näytä muistiinpanot"
     Double-Tap With Two Fingers to Skip Chapters: "Siirry lukuihin kaksoisnapauttamalla kahdella sormella"
     Player Controls:
       Audio: Ääni
@@ -2439,12 +2439,9 @@ Video:
       Error: "Tekstitystiedostoa ei voitu ladata. Valitse SRT- tai WebVTT-tiedosto."
     Timestamp Notes:
       Take Note: Tee aikaleimamuistiinpano
+      Add Marker: Lisää merkki
       Note at {time}: Muistiinpano kohdassa {time}
       Note: Muistiinpano
-      Add to Obsidian: Lisää Obsidianiin
-      Copy as Markdown: Kopioi Markdownina
-      Copied: Muistiinpano kopioitiin Markdownina
-      Obsidian Failed: Obsidianin avaaminen epäonnistui
     Hide Video: Piilota video
   Station: Asema
   External Media:
@@ -2830,8 +2827,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Käännä laitetta siirtyäksesi koko näyttöön ja poistuaksesi siitä, vaikka Androidin automaattinen kierto olisi pois käytöstä.
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
-    Enable Timestamp Notes: "Lisää soittimeen painikkeen ja pikanäppäimen N, jotka keskeyttävät videon ja avaavat muistiinpanon, joka linkittää nykyiseen kohtaan. Muistiinpanot voi kopioida Markdownina tai työpöydällä lisätä Obsidianiin."
-    Obsidian Vault: Aikaleimamuistiinpanoihin käytettävän Obsidian-holvin nimi. Kun se on asetettu, muistiinpanoja voi lisätä Obsidianiin. Kunkin videon muistiinpanot kootaan videon mukaan nimettyyn muistiinpanoon holvin uusien muistiinpanojen kansiossa.
+    Enable Timestamp Notes: "Lisää soittimeen painikkeen ja pikanäppäimen N, jotka keskeyttävät videon ja avaavat muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen ja pikanäppäimen Shift+M, jotka tallentavat kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
   Download Settings:
@@ -3254,6 +3250,7 @@ Mobile Navigation:
   stats: "Tilastot"
   more: "Lisää"
   twitch: "Twitch"
+  notes: "Muistiot"
 
 Installer:
   Create Desktop Shortcut: Luo työpöydälle pikakuvake
@@ -3446,6 +3443,50 @@ Thumbnail Saved: Pikkukuva tallennettu
 Thumbnail Save Failed: Pikkukuvan tallennus epäonnistui. {error}
 Thumbnail File Not Found: Tallennettua pikkukuvaa ei löytynyt.
 Automatic Thumbnail Save Failed: Videon ”{title}” pikkukuvan tallennus epäonnistui
+Timestamp Notes:
+  Notes: "Muistiinpanot"
+  Timestamp Notes: "Aikaleimamuistiinpanot"
+  Description: "Katsoessasi lisäämäsi muistiinpanot ja merkit videoittain ryhmiteltyinä. Napsauta aikaa jatkaaksesi katselua kyseisestä kohdasta."
+  Turned Off: "Aikaleimamuistiinpanot on poistettu käytöstä, joten soitin ei voi tehdä uusia muistiinpanoja."
+  Open Settings: "Avaa asetukset"
+  Empty: "Ei vielä muistiinpanoja. Katsoessasi lisää sellainen soittimen muistiinpano- tai merkkipainikkeella."
+  Empty Search: "Mikään muistiinpano ei vastaa hakua."
+  Search: "Hae muistiinpanoja"
+  Selected Count: "{count} valittu | {count} valittu"
+  Select Video Notes: "Valitse videon {title} muistiinpanot"
+  Select Note: "Valitse muistiinpano kohdassa {time}"
+  Note Count: "{count} muistiinpano | {count} muistiinpanoa"
+  Play From: "Toista kohdasta {time}"
+  Edit Note: "Muokkaa muistiinpanoa"
+  Add Note: "Lisää muistiinpano"
+  Marker: "Merkki"
+  Marker at {time}: 'Merkki kohdassa {time}'
+  Marker Added: 'Merkki lisätty kohtaan {time}'
+  Marker Exists: 'Jo merkitty kohdassa {time}'
+  Type: "Näytä"
+  All Types: "Muistiinpanot ja merkit"
+  Only Notes: "Muistiinpanot"
+  Only Markers: "Merkit"
+  Newest First: "Uusimmat ensin"
+  Oldest First: "Vanhimmat ensin"
+  Title Order: "Otsikko (A–Ö)"
+  Save Note: "Tallenna"
+  Note Saved: "Muistiinpano tallennettu"
+  Show Notes: "Näytä muistiinpanot"
+  Save Failed: "Muistiinpanoja ei voitu tallentaa"
+  Deleted: "{count} muistiinpano poistettu | {count} muistiinpanoa poistettu"
+  Delete Confirmation: "Poistetaanko {count} muistiinpano? | Poistetaanko {count} muistiinpanoa?"
+  Copy as Markdown: "Kopioi Markdownina"
+  Copied: "Muistiinpanot kopioitu Markdownina"
+  Save as Markdown: "Tallenna Markdownina"
+  Markdown File: "Markdown-tiedosto"
+  Saved: "Muistiinpanot tallennettu"
+  Export Failed: "Tiedostoa ei voitu tallentaa"
+  Add to Obsidian: "Lisää Obsidianiin"
+  Obsidian Description: "Kunkin videon muistiinpanot lisätään videon mukaan nimettyyn muistiinpanoon holvin uusien muistiinpanojen kansiossa."
+  Obsidian Vault: "Obsidian-holvi"
+  Added to Obsidian: "Muistiinpanot lisätty Obsidianiin"
+  Obsidian Failed: "Obsidiania ei voitu avata"
 Removed Videos:
   Removed Videos: Kadonneet videot
   Description: Videot, jotka katosivat tilaustesi uusimmista latauksista, sekä se, mitä OpenTubeX havaitsi tarkistaessaan ne. Säilyttämäsi videot pysyvät säilytysajan jälkeenkin.

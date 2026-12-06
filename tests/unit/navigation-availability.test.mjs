@@ -23,7 +23,7 @@ test('exposes only navigation supported by the selected provider', () => {
 
 test('filters unavailable navigation items without changing their order', () => {
   assert.deepEqual(filterAvailableNavigationItems(
-    ['history', 'stats', 'popular', 'twitch', 'home', 'trending'],
+    ['history', 'stats', 'popular', 'twitch', 'notes', 'home', 'trending'],
     {
       supportsLocalApi: true,
       backendPreference: 'local',
@@ -31,6 +31,7 @@ test('filters unavailable navigation items without changing their order', () => 
       showWatchStats: false,
       supportsYtDlp: false,
       enableTwitchPage: true,
+      enableTimestampNotes: false,
     }
   ), ['history', 'home', 'trending'])
 })

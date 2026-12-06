@@ -1138,7 +1138,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Întreabă înainte de preîncărcarea listelor de redare mari"
     Timestamp Notes:
       Enable: "Activează notele cu marcaj temporal"
-      Obsidian Vault: Seif Obsidian
+      Show Notes: 'Afișează notele'
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete pentru a sări între capitole"
     Player Controls:
       Audio: Audio
@@ -2473,12 +2473,9 @@ Video:
       Error: "Fișierul de subtitrare nu a putut fi încărcat. Alegeți un fișier SRT sau WebVTT."
     Timestamp Notes:
       Take Note: Adaugă o notă cu marcaj temporal
+      Add Marker: 'Adaugă marcaj'
       Note at {time}: Notă la {time}
       Note: Notă
-      Add to Obsidian: Adaugă în Obsidian
-      Copy as Markdown: Copiază ca Markdown
-      Copied: Nota a fost copiată ca Markdown
-      Obsidian Failed: Obsidian nu a putut fi deschis
     Hide Video: Ascunde videoclipul
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Timp rămas din reclama de început: {remindingTimeSeconds}s'
@@ -2876,8 +2873,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
-    Enable Timestamp Notes: "Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent. Notele pot fi copiate ca Markdown sau, pe desktop, adăugate în Obsidian."
-    Obsidian Vault: Numele seifului Obsidian pentru notele cu marcaj temporal. Când este setat, notele pot fi adăugate în Obsidian. Notele fiecărui videoclip sunt adunate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.
+    Enable Timestamp Notes: 'Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent, și un buton Adaugă marcaj și scurtătura Shift+M, care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:
@@ -3303,6 +3299,7 @@ Mobile Navigation:
   stats: "Statistici"
   more: "Mai mult"
   twitch: "Twitch"
+  notes: 'Note'
 
 Installer:
   Create Desktop Shortcut: Creează o scurtătură pe desktop
@@ -3495,6 +3492,50 @@ Thumbnail Saved: Miniatura a fost salvată
 Thumbnail Save Failed: Miniatura nu a putut fi salvată. {error}
 Thumbnail File Not Found: Miniatura salvată nu a putut fi găsită.
 Automatic Thumbnail Save Failed: Miniatura pentru „{title}” nu a putut fi salvată
+Timestamp Notes:
+  Notes: 'Note'
+  Timestamp Notes: 'Note cu marcaj temporal'
+  Description: 'Notele și marcajele pe care le adăugați în timp ce vizionați, grupate pe videoclip. Faceți clic pe un moment pentru a continua vizionarea de acolo.'
+  Turned Off: 'Notele cu marcaj temporal sunt dezactivate, deci playerul nu poate crea note noi.'
+  Open Settings: 'Deschide setările'
+  Empty: 'Nu există încă note. În timpul vizionării, folosiți butonul de notă sau de marcaj din player pentru a adăuga una.'
+  Empty Search: 'Nicio notă nu corespunde căutării.'
+  Search: 'Caută în note'
+  Selected Count: '{count} selectată | {count} selectate | {count} selectate'
+  Select Video Notes: 'Selectează notele pentru {title}'
+  Select Note: 'Selectează nota de la {time}'
+  Note Count: '{count} notă | {count} note | {count} de note'
+  Play From: 'Redă de la {time}'
+  Edit Note: 'Editează nota'
+  Add Note: 'Adaugă o notă'
+  Marker: 'Marcaj'
+  Marker at {time}: 'Marcaj la {time}'
+  Marker Added: 'Marcaj adăugat la {time}'
+  Marker Exists: 'Deja marcat la {time}'
+  Type: 'Afișează'
+  All Types: 'Note și marcaje'
+  Only Notes: 'Note'
+  Only Markers: 'Marcaje'
+  Newest First: 'Cele mai noi primele'
+  Oldest First: 'Cele mai vechi primele'
+  Title Order: 'Titlu (A–Z)'
+  Save Note: 'Salvează'
+  Note Saved: 'Notă salvată'
+  Show Notes: 'Afișează notele'
+  Save Failed: 'Notele nu au putut fi salvate'
+  Deleted: '{count} notă ștearsă | {count} note șterse | {count} de note șterse'
+  Delete Confirmation: 'Ștergi {count} notă? | Ștergi {count} note? | Ștergi {count} de note?'
+  Copy as Markdown: 'Copiază ca Markdown'
+  Copied: 'Notele au fost copiate ca Markdown'
+  Save as Markdown: 'Salvează ca Markdown'
+  Markdown File: 'Fișier Markdown'
+  Saved: 'Notele au fost salvate'
+  Export Failed: 'Fișierul nu a putut fi salvat'
+  Add to Obsidian: 'Adaugă în Obsidian'
+  Obsidian Description: 'Notele fiecărui videoclip sunt adăugate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.'
+  Obsidian Vault: 'Seif Obsidian'
+  Added to Obsidian: 'Notele au fost adăugate în Obsidian'
+  Obsidian Failed: 'Obsidian nu a putut fi deschis'
 Removed Videos:
   Removed Videos: Videoclipuri eliminate
   Description: Videoclipuri care au dispărut din cele mai recente încărcări ale abonamentelor tale, împreună cu ce a găsit OpenTubeX când le-a verificat. Videoclipurile pe care le păstrezi rămân și după perioada de păstrare.

@@ -1141,7 +1141,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Pitaj prije predučitavanja velikih popisa za reprodukciju"
     Timestamp Notes:
       Enable: "Omogući bilješke s vremenskim oznakama"
-      Obsidian Vault: Obsidian trezor
+      Show Notes: 'Prikaži bilješke'
     Double-Tap With Two Fingers to Skip Chapters: "Dvostruki dodir s dva prsta za preskakanje poglavlja"
     Player Controls:
       Audio: Zvuk
@@ -2463,12 +2463,9 @@ Video:
       Error: "Datoteku titlova nije moguće učitati. Odaberite SRT ili WebVTT datoteku."
     Timestamp Notes:
       Take Note: Dodaj bilješku s vremenskom oznakom
+      Add Marker: Dodaj oznaku
       Note at {time}: Bilješka u {time}
       Note: Bilješka
-      Add to Obsidian: Dodaj u Obsidian
-      Copy as Markdown: Kopiraj kao Markdown
-      Copied: Bilješka kopirana kao Markdown
-      Obsidian Failed: Nije moguće otvoriti Obsidian
     Hide Video: Sakrij videozapis
   Station: Postaja
   Playlist:
@@ -2859,8 +2856,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fizički okrenite uređaj za ulazak i izlazak iz cijelog zaslona, čak i kada je automatska rotacija u Androidu isključena.
     Keep Status Bar Hidden in Fullscreen: "Prikaži traku stanja samo kada povučeš od ruba zaslona i ponovno je sakrij nakon trenutka. Dodir playera je više ne prikazuje."
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
-    Enable Timestamp Notes: "Dodaje gumb u player i prečac N koji pauziraju videozapis i otvaraju bilješku s poveznicom na trenutačni trenutak. Bilješke se mogu kopirati kao Markdown ili ih na računalu dodati u Obsidian."
-    Obsidian Vault: Naziv Obsidian trezora za bilješke s vremenskim oznakama. Kada je postavljen, bilješke se mogu dodati u Obsidian. Bilješke svakog videa skupljaju se u bilješci nazvanoj po videu, u mapi trezora za nove bilješke.
+    Enable Timestamp Notes: "Dodaje gumb u player i prečac N koji pauziraju videozapis i otvaraju bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku i prečac Shift+M koji spremaju trenutak bez pauziranja, pa bilješku možete dodati poslije. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
   Download Settings:
@@ -3286,6 +3282,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Još"
   twitch: "Twitch"
+  notes: "Bilješke"
 
 Installer:
   Create Desktop Shortcut: Stvori prečac na radnoj površini
@@ -3478,6 +3475,50 @@ Thumbnail Saved: Minijatura spremljena
 Thumbnail Save Failed: Nije moguće spremiti minijaturu. {error}
 Thumbnail File Not Found: Spremljena minijatura nije pronađena.
 Automatic Thumbnail Save Failed: Nije moguće spremiti minijaturu za „{title}”
+Timestamp Notes:
+  Notes: 'Bilješke'
+  Timestamp Notes: 'Bilješke s vremenskim oznakama'
+  Description: 'Bilješke i oznake koje dodate tijekom gledanja, grupirane po videozapisu. Kliknite vrijeme da nastavite gledati od tog trenutka.'
+  Turned Off: 'Bilješke s vremenskim oznakama isključene su pa player ne može dodavati nove bilješke.'
+  Open Settings: 'Otvori postavke'
+  Empty: 'Još nema bilješki. Tijekom gledanja upotrijebite gumb za bilješke ili oznake u playeru da dodate jednu.'
+  Empty Search: 'Nijedna bilješka ne odgovara pretraživanju.'
+  Search: 'Pretraži bilješke'
+  Selected Count: '{count} odabrana | {count} odabrane | {count} odabranih'
+  Select Video Notes: 'Odaberi bilješke videozapisa {title}'
+  Select Note: 'Odaberi bilješku u {time}'
+  Note Count: '{count} bilješka | {count} bilješke | {count} bilješki'
+  Play From: 'Reproduciraj od {time}'
+  Edit Note: 'Uredi bilješku'
+  Add Note: 'Dodaj bilješku'
+  Marker: 'Oznaka'
+  Marker at {time}: 'Oznaka u {time}'
+  Marker Added: 'Oznaka dodana u {time}'
+  Marker Exists: 'Već označeno u {time}'
+  Type: 'Prikaži'
+  All Types: 'Bilješke i oznake'
+  Only Notes: 'Bilješke'
+  Only Markers: 'Oznake'
+  Newest First: 'Najnovije prvo'
+  Oldest First: 'Najstarije prvo'
+  Title Order: 'Naslov (A–Ž)'
+  Save Note: 'Spremi'
+  Note Saved: 'Bilješka je spremljena'
+  Show Notes: 'Prikaži bilješke'
+  Save Failed: 'Bilješke nije moguće spremiti'
+  Deleted: 'Izbrisana je {count} bilješka | Izbrisane su {count} bilješke | Izbrisano je {count} bilješki'
+  Delete Confirmation: 'Izbrisati {count} bilješku? | Izbrisati {count} bilješke? | Izbrisati {count} bilješki?'
+  Copy as Markdown: 'Kopiraj kao Markdown'
+  Copied: 'Bilješke su kopirane kao Markdown'
+  Save as Markdown: 'Spremi kao Markdown'
+  Markdown File: 'Markdown datoteka'
+  Saved: 'Bilješke su spremljene'
+  Export Failed: 'Datoteku nije moguće spremiti'
+  Add to Obsidian: 'Dodaj u Obsidian'
+  Obsidian Description: 'Bilješke svakog videozapisa dodaju se u bilješku nazvanu po videozapisu, u mapi trezora za nove bilješke.'
+  Obsidian Vault: 'Obsidian trezor'
+  Added to Obsidian: 'Bilješke su dodane u Obsidian'
+  Obsidian Failed: 'Nije moguće otvoriti Obsidian'
 Removed Videos:
   Removed Videos: Uklonjena videa
   Description: Videa koja su nestala iz najnovijih objava tvojih pretplata, uz ono što je OpenTubeX utvrdio kad ih je provjerio. Videa koja zadržiš ostaju i nakon razdoblja čuvanja.

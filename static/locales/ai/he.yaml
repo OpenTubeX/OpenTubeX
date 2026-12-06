@@ -1151,7 +1151,7 @@ Settings:
     Ask Before Preloading Large Playlists: "לשאול לפני טעינה מראש של פלייליסטים גדולים"
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
-      Obsidian Vault: כספת Obsidian
+      Show Notes: 'הצגת הערות'
     Double-Tap With Two Fingers to Skip Chapters: "הקשה כפולה בשתי אצבעות לדילוג בין פרקים"
     Player Controls:
       Audio: שמע
@@ -2484,12 +2484,9 @@ Video:
       Error: "לא ניתן לטעון את קובץ הכתוביות. יש לבחור קובץ SRT או WebVTT."
     Timestamp Notes:
       Take Note: רישום הערה עם חותמת זמן
+      Add Marker: הוספת סימון
       Note at {time}: הערה ב־{time}
       Note: הערה
-      Add to Obsidian: הוספה ל־Obsidian
-      Copy as Markdown: העתקה כ־Markdown
-      Copied: ההערה הועתקה כ־Markdown
-      Obsidian Failed: לא ניתן לפתוח את Obsidian
     Hide Video: הסתרת הסרטון
   Station: תחנה
   Playlist:
@@ -2880,8 +2877,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: סובבו את המכשיר כדי להיכנס למסך מלא ולצאת ממנו, גם כשהסיבוב האוטומטי של Android כבוי.
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
-    Enable Timestamp Notes: "מוסיף לנגן כפתור ואת קיצור הדרך N, שמשהים את הסרטון ופותחים הערה עם קישור לרגע הנוכחי. ניתן להעתיק הערות כ־Markdown או, במחשב, להוסיף אותן ל־Obsidian."
-    Obsidian Vault: שם כספת Obsidian עבור הערות עם חותמת זמן. כשהוא מוגדר, ניתן להוסיף הערות ל־Obsidian. ההערות של כל סרטון נאספות בהערה הנקראת על שם הסרטון, בתיקיית ההערות החדשות של הכספת.
+    Enable Timestamp Notes: "מוסיף לנגן כפתור ואת קיצור הדרך N, שמשהים את הסרטון ופותחים הערה עם קישור לרגע הנוכחי, וכן כפתור הוספת סימון וקיצור הדרך Shift+M ששומרים את הרגע בלי להשהות, כדי שתוכלו להוסיף הערה מאוחר יותר. דף ההערות אוסף את ההערות שלכם לפי סרטון, ושם אפשר לערוך אותן, להעתיק אותן כ־Markdown, לשמור אותן בקובץ או, במחשב, להוסיף אותן ל־Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "הקישו פעמיים בשתי אצבעות על הצד הימני של הסרטון כדי לדלג לפרק הבא, או על הצד השמאלי כדי לחזור לתחילת הפרק הנוכחי. ב-3 השניות הראשונות של פרק, הצד השמאלי מעביר במקום זאת לפרק הקודם, כך שחזרה על הפעולה מחזירה אתכם אחורה פרק אחר פרק."
     Auto Select Dubs: כשהשמע המקורי של סרטון הוא בשפה שאין ביכולתך לקרוא, יושמע הדיבוב שלו בשפה שביכולתך לקרוא, אם יש כזה. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. עדיין אפשר לבחור מסלול שמע אחר בנגן.
   Download Settings:
@@ -3309,6 +3305,7 @@ Mobile Navigation:
   stats: "נתונים"
   more: "עוד"
   twitch: "Twitch"
+  notes: "הערות"
 
 Installer:
   Create Desktop Shortcut: יצירת קיצור דרך בשולחן העבודה
@@ -3501,6 +3498,50 @@ Thumbnail Saved: התמונה הממוזערת נשמרה
 Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
 Thumbnail File Not Found: לא ניתן למצוא את התמונה הממוזערת שנשמרה.
 Automatic Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת של „{title}”
+Timestamp Notes:
+  Notes: 'הערות'
+  Timestamp Notes: 'הערות עם חותמת זמן'
+  Description: 'הערות וסימונים שהוספתם בזמן הצפייה, מקובצים לפי סרטון. לחצו על זמן כדי להמשיך לצפות מאותו רגע.'
+  Turned Off: 'ההערות עם חותמת זמן כבויות, ולכן הנגן לא יכול לרשום הערות חדשות.'
+  Open Settings: 'פתיחת ההגדרות'
+  Empty: 'אין הערות עדיין. בזמן צפייה, השתמשו בכפתור ההערה או הסימון של הנגן כדי להוסיף אחד.'
+  Empty Search: 'אין הערות התואמות את החיפוש.'
+  Search: 'חיפוש הערות'
+  Selected Count: '{count} נבחרה | {count} נבחרו | {count} נבחרו'
+  Select Video Notes: 'בחירת ההערות של {title}'
+  Select Note: 'בחירת ההערה ב־{time}'
+  Note Count: '{count} הערה | {count} הערות | {count} הערות'
+  Play From: 'הפעלה מ־{time}'
+  Edit Note: 'עריכת הערה'
+  Add Note: 'הוספת הערה'
+  Marker: 'סימון'
+  Marker at {time}: 'סימון ב־{time}'
+  Marker Added: 'נוסף סימון ב־{time}'
+  Marker Exists: 'כבר יש סימון ב־{time}'
+  Type: 'הצגה'
+  All Types: 'הערות וסימונים'
+  Only Notes: 'הערות'
+  Only Markers: 'סימונים'
+  Newest First: 'החדשים ראשונים'
+  Oldest First: 'הישנים ראשונים'
+  Title Order: 'כותרת (א–ת)'
+  Save Note: 'שמירה'
+  Note Saved: 'ההערה נשמרה'
+  Show Notes: 'הצגת הערות'
+  Save Failed: 'לא ניתן לשמור את ההערות'
+  Deleted: '{count} הערה נמחקה | {count} הערות נמחקו | {count} הערות נמחקו'
+  Delete Confirmation: 'למחוק {count} הערה? | למחוק {count} הערות? | למחוק {count} הערות?'
+  Copy as Markdown: 'העתקה כ־Markdown'
+  Copied: 'ההערות הועתקו כ־Markdown'
+  Save as Markdown: 'שמירה כ־Markdown'
+  Markdown File: 'קובץ Markdown'
+  Saved: 'ההערות נשמרו'
+  Export Failed: 'לא ניתן לשמור את הקובץ'
+  Add to Obsidian: 'הוספה ל־Obsidian'
+  Obsidian Description: 'ההערות של כל סרטון נוספות להערה הנקראת על שם הסרטון, בתיקיית ההערות החדשות של הכספת.'
+  Obsidian Vault: 'כספת Obsidian'
+  Added to Obsidian: 'ההערות נוספו ל־Obsidian'
+  Obsidian Failed: 'לא ניתן לפתוח את Obsidian'
 Removed Videos:
   Removed Videos: סרטונים שהוסרו
   Description: סרטונים שנעלמו מההעלאות האחרונות של המינויים שלך, יחד עם מה ש-OpenTubeX מצא כשבדק אותם. סרטונים שבחרת לשמור נשארים גם אחרי תקופת השמירה.

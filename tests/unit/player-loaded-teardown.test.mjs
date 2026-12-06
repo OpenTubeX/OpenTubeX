@@ -54,6 +54,7 @@ function createLoad () {
     syncShortsCaptionsEnabled() {},
     refreshChapterMarkers() {},
     refreshAbRepeatMarkers() {},
+    refreshTimestampNoteMarkers() {},
     applyPendingPresentationModes() {},
   })
   const handleLoaded = vm.runInContext(`${handleLoadedSource}\nhandleLoaded`, context)

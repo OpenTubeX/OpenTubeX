@@ -1147,7 +1147,7 @@ Settings:
     Ask Before Preloading Large Playlists: "السؤال قبل التحميل المسبق لقوائم التشغيل الكبيرة"
     Timestamp Notes:
       Enable: "تفعيل ملاحظات الطوابع الزمنية"
-      Obsidian Vault: خزنة Obsidian
+      Show Notes: "عرض الملاحظات"
     Double-Tap With Two Fingers to Skip Chapters: "انقر مرتين بإصبعين لتخطي الفصول"
     Player Controls:
       Audio: الصوت
@@ -2478,12 +2478,9 @@ Video:
       Error: "تعذّر تحميل ملف الترجمة. اختر ملف SRT أو WebVTT."
     Timestamp Notes:
       Take Note: تدوين ملاحظة بالطابع الزمني
+      Add Marker: "إضافة علامة"
       Note at {time}: ملاحظة عند {time}
       Note: ملاحظة
-      Add to Obsidian: إضافة إلى Obsidian
-      Copy as Markdown: نسخ بصيغة Markdown
-      Copied: نُسخت الملاحظة بصيغة Markdown
-      Obsidian Failed: تعذّر فتح Obsidian
     Hide Video: إخفاء الفيديو
   Station: محطة
   Playlist:
@@ -2881,8 +2878,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: استخدم دوران الجهاز الفعلي للدخول إلى ملء الشاشة والخروج منه حتى عند إيقاف التدوير التلقائي في أندرويد.
     Keep Status Bar Hidden in Fullscreen: "إظهار شريط الحالة فقط عند السحب من حافة الشاشة، ثم إخفاؤه مجددًا بعد لحظة. لم يعد النقر على المشغّل يُظهره."
     Ask Before Preloading Large Playlists: "يطلب التأكيد قبل التحميل المسبق لكل فيديوهات قائمة تشغيل تحتوي على أكثر من {count} فيديو."
-    Enable Timestamp Notes: "يضيف زرًا إلى المشغل واختصار N لإيقاف الفيديو مؤقتًا وفتح ملاحظة ترتبط باللحظة الحالية. يمكن نسخ الملاحظات بتنسيق Markdown أو إضافتها إلى Obsidian على سطح المكتب."
-    Obsidian Vault: اسم خزنة Obsidian لملاحظات الطوابع الزمنية. عند تعيينه، يمكن إضافة الملاحظات إلى Obsidian. تُجمع ملاحظات كل فيديو في ملاحظة تحمل اسم الفيديو، داخل مجلد الملاحظات الجديدة في الخزنة.
+    Enable Timestamp Notes: "يضيف زرًا إلى المشغل واختصار N لإيقاف الفيديو مؤقتًا وفتح ملاحظة ترتبط باللحظة الحالية، وزر إضافة علامة واختصار Shift+M لحفظ اللحظة دون إيقاف مؤقت، لتتمكن من إضافة ملاحظة لاحقًا. تجمع صفحة الملاحظات ملاحظاتك حسب الفيديو، ويمكنك تعديلها أو نسخها بتنسيق Markdown أو حفظها في ملف أو إضافتها إلى Obsidian على سطح المكتب."
     Double-Tap With Two Fingers to Skip Chapters: "انقر مرتين بإصبعين على الجانب الأيمن من الفيديو للانتقال إلى الفصل التالي، أو على الجانب الأيسر للعودة إلى بداية الفصل الحالي. خلال أول 3 ثوانٍ من الفصل، ينتقل الجانب الأيسر بدلاً من ذلك إلى الفصل السابق، لذا فإن تكرار ذلك يعيدك عبر الفصول واحدًا تلو الآخر."
     Auto Select Dubs: عندما يكون الصوت الأصلي للفيديو بلغة لا تقرؤها، تُشغَّل دبلجته بلغة تقرؤها إن وُجدت. تُعدّ لغة التطبيق ولغة المحتوى واللغات المضافة ضمن «الترجمة» لغاتٍ تقرؤها. لا يزال بإمكانك اختيار مسار صوتي آخر في المشغّل.
   Download Settings:
@@ -3308,6 +3304,7 @@ Mobile Navigation:
   stats: "إحصاءات"
   more: "المزيد"
   twitch: "Twitch"
+  notes: "ملاحظات"
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب
@@ -3500,6 +3497,50 @@ Thumbnail Saved: تم حفظ الصورة المصغرة
 Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة. {error}
 Thumbnail File Not Found: تعذّر العثور على الصورة المصغرة المحفوظة.
 Automatic Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة لـ«{title}»
+Timestamp Notes:
+  Notes: "الملاحظات"
+  Timestamp Notes: "ملاحظات الطوابع الزمنية"
+  Description: "ملاحظات وعلامات تضيفها أثناء المشاهدة، مجمّعة حسب الفيديو. انقر على وقت لمتابعة المشاهدة من تلك اللحظة."
+  Turned Off: "ملاحظات الطوابع الزمنية متوقفة، لذلك لا يمكن للمشغل تدوين ملاحظات جديدة."
+  Open Settings: "فتح الإعدادات"
+  Empty: "لا توجد ملاحظات بعد. أثناء المشاهدة، استخدم زر الملاحظة أو العلامة في المشغل لإضافة واحدة."
+  Empty Search: "لا توجد ملاحظات تطابق بحثك."
+  Search: "بحث في الملاحظات"
+  Selected Count: "تم تحديد {count} | تم تحديد {count} | تم تحديد {count} | تم تحديد {count} | تم تحديد {count} | تم تحديد {count}"
+  Select Video Notes: "تحديد ملاحظات {title}"
+  Select Note: "تحديد الملاحظة عند {time}"
+  Note Count: "{count} ملاحظة | {count} ملاحظة | {count} ملاحظتان | {count} ملاحظات | {count} ملاحظة | {count} ملاحظة"
+  Play From: "تشغيل من {time}"
+  Edit Note: "تعديل الملاحظة"
+  Add Note: "إضافة ملاحظة"
+  Marker: "علامة"
+  Marker at {time}: 'علامة عند {time}'
+  Marker Added: 'تمت إضافة علامة عند {time}'
+  Marker Exists: 'تمت الإشارة إلى هذه اللحظة مسبقًا عند {time}'
+  Type: "عرض"
+  All Types: "الملاحظات والعلامات"
+  Only Notes: "الملاحظات"
+  Only Markers: "العلامات"
+  Newest First: "الأحدث أولًا"
+  Oldest First: "الأقدم أولًا"
+  Title Order: "العنوان (أ–ي)"
+  Save Note: "حفظ"
+  Note Saved: "تم حفظ الملاحظة"
+  Show Notes: "عرض الملاحظات"
+  Save Failed: "تعذّر حفظ الملاحظات"
+  Deleted: "تم حذف {count} ملاحظة | تم حذف {count} ملاحظة | تم حذف {count} ملاحظتين | تم حذف {count} ملاحظات | تم حذف {count} ملاحظة | تم حذف {count} ملاحظة"
+  Delete Confirmation: "حذف {count} ملاحظة؟ | حذف {count} ملاحظة؟ | حذف {count} ملاحظتين؟ | حذف {count} ملاحظات؟ | حذف {count} ملاحظة؟ | حذف {count} ملاحظة؟"
+  Copy as Markdown: "نسخ بتنسيق Markdown"
+  Copied: "تم نسخ الملاحظات بتنسيق Markdown"
+  Save as Markdown: "حفظ بتنسيق Markdown"
+  Markdown File: "ملف Markdown"
+  Saved: "تم حفظ الملاحظات"
+  Export Failed: "تعذّر حفظ الملف"
+  Add to Obsidian: "إضافة إلى Obsidian"
+  Obsidian Description: "تُضاف ملاحظات كل فيديو إلى ملاحظة تحمل اسم الفيديو، في مجلد الملاحظات الجديدة داخل المستودع."
+  Obsidian Vault: "مستودع Obsidian"
+  Added to Obsidian: "تمت إضافة الملاحظات إلى Obsidian"
+  Obsidian Failed: "تعذّر فتح Obsidian"
 Removed Videos:
   Removed Videos: الفيديوهات المُزالة
   Description: الفيديوهات التي اختفت من أحدث التحميلات في اشتراكاتك، مع ما وجده OpenTubeX عند التحقق منها. تبقى الفيديوهات التي تحتفظ بها بعد انقضاء مدة الاحتفاظ.

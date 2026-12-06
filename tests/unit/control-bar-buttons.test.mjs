@@ -10,19 +10,19 @@ import {
 } from '../../src/renderer/helpers/controlBarButtons.js'
 
 test('mobile only offers the buttons of its compact control bar', () => {
-  assert.deepEqual(getControlBarButtonDefinitions(true).map(({ id }) => id), ['chapters', 'captions', 'menu', 'pictureInPicture', 'fullscreen'])
+  assert.deepEqual(getControlBarButtonDefinitions(true).map(({ id }) => id), ['chapters', 'timestampMarker', 'captions', 'menu', 'pictureInPicture', 'fullscreen'])
   assert.deepEqual(getControlBarButtonDefinitions(false).map(({ id }) => id), CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id))
   assert.deepEqual(normalizeControlBarButtons(['fullscreen', 'theatreMode', 'menu', 'autoplay'], true), ['fullscreen', 'menu'])
 })
 
 test('the player menu offers the buttons that are not on the full control bar', () => {
   const menuControls = ['quality', 'audioTracks', 'playbackRate', 'loop']
-  assert.deepEqual(getRemovedControlBarButtons(getDefaultControlBarButtons(false), false), [...menuControls, 'timestampNote', 'hideVideo'])
-  assert.deepEqual(getRemovedControlBarButtons(['captions', 'menu', 'fullscreen'], false), ['chapters', ...menuControls, 'screenshot', 'timestampNote', 'autoplay', 'hideVideo', 'pictureInPicture', 'theatreMode', 'fullWindow'])
-  assert.deepEqual(getRemovedControlBarButtons(['quality', 'loop', ...getDefaultControlBarButtons(false)], false), ['audioTracks', 'playbackRate', 'timestampNote', 'hideVideo'])
+  assert.deepEqual(getRemovedControlBarButtons(getDefaultControlBarButtons(false), false), [...menuControls, 'timestampNote', 'timestampMarker', 'hideVideo'])
+  assert.deepEqual(getRemovedControlBarButtons(['captions', 'menu', 'fullscreen'], false), ['chapters', ...menuControls, 'screenshot', 'timestampNote', 'timestampMarker', 'autoplay', 'hideVideo', 'pictureInPicture', 'theatreMode', 'fullWindow'])
+  assert.deepEqual(getRemovedControlBarButtons(['quality', 'loop', ...getDefaultControlBarButtons(false)], false), ['audioTracks', 'playbackRate', 'timestampNote', 'timestampMarker', 'hideVideo'])
   // Capacitor tablets and TVs use the full control bar with the compact buttons,
   // and have no full-window mode
-  assert.deepEqual(getRemovedControlBarButtons(getDefaultControlBarButtons(true), true), [...menuControls, 'screenshot', 'timestampNote', 'autoplay', 'hideVideo', 'theatreMode'])
+  assert.deepEqual(getRemovedControlBarButtons(getDefaultControlBarButtons(true), true), [...menuControls, 'screenshot', 'timestampNote', 'timestampMarker', 'autoplay', 'hideVideo', 'theatreMode'])
 })
 
 test('keeps a custom order, discards invalid entries and always keeps the menu', () => {

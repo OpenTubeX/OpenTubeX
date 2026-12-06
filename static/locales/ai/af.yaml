@@ -1318,7 +1318,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Vra voordat groot snitlyste vooraf gelaai word"
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
-      Obsidian Vault: Obsidian-kluis
+      Show Notes: "Wys notas"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofstukke oor te slaan"
     Player Controls:
       Audio: Oudio
@@ -2715,12 +2715,9 @@ Video:
       No Source: Geen versoenbare stroom vir FCast nie
     Timestamp Notes:
       Take Note: Maak tydstempelnota
+      Add Marker: "Voeg merker by"
       Note at {time}: Nota by {time}
       Note: Nota
-      Add to Obsidian: Voeg by Obsidian
-      Copy as Markdown: Kopieer as Markdown
-      Copied: Nota as Markdown gekopieer
-      Obsidian Failed: Kon nie Obsidian oopmaak nie
     Hide Video: Versteek video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
@@ -3085,8 +3082,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
-    Enable Timestamp Notes: "Voeg 'n spelerknoppie en die N-kortpad by wat die video laat wag en 'n notas oopmaak wat na die huidige oomblik skakel. Notas kan as Markdown gekopieer word of, op die rekenaar, by Obsidian gevoeg word."
-    Obsidian Vault: Naam van die Obsidian-kluis vir tydstempelnotas. Wanneer dit gestel is, kan notas by Obsidian gevoeg word. Die notas van elke video word versamel in 'n nota wat na die video vernoem is, in die kluis se vouer vir nuwe notas.
+    Enable Timestamp Notes: "Voeg 'n spelerknoppie en die N-kortpad by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie en Shift+M-kortpad wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
   Download Settings:
@@ -3523,6 +3519,7 @@ Mobile Navigation:
   stats: Statistieke
   more: Meer
   twitch: "Twitch"
+  notes: "Notas"
 Installer:
   Create Desktop Shortcut: Skep ’n kortpad op die lessenaar
 Invidious Fallback Warning: Hierdie versoek omseil u opgestelde Invidious-instansie en koppel direk aan YouTube, wat u IP-adres blootstel.
@@ -3648,6 +3645,50 @@ Thumbnail Saved: Duimnael bewaar
 Thumbnail Save Failed: Kon nie die duimnael bewaar nie. {error}
 Thumbnail File Not Found: Die bewaarde duimnael kon nie gevind word nie.
 Automatic Thumbnail Save Failed: Kon nie die duimnael van ‘{title}’ bewaar nie
+Timestamp Notes:
+  Notes: "Notas"
+  Timestamp Notes: "Tydstempelnotas"
+  Description: "Notas en merkers wat jy byvoeg terwyl jy kyk, gegroepeer volgens video. Klik op 'n tyd om vanaf daardie oomblik verder te kyk."
+  Turned Off: "Tydstempelnotas is afgeskakel, dus kan die speler nie nuwe notas neem nie."
+  Open Settings: "Maak instellings oop"
+  Empty: "Nog geen notas nie. Gebruik terwyl jy kyk die speler se nota- of merkerknoppie om een by te voeg."
+  Empty Search: "Geen notas pas by jou soektog nie."
+  Search: "Soek notas"
+  Selected Count: "{count} gekies | {count} gekies"
+  Select Video Notes: "Kies die notas van {title}"
+  Select Note: "Kies die nota by {time}"
+  Note Count: "{count} nota | {count} notas"
+  Play From: "Speel vanaf {time}"
+  Edit Note: "Wysig nota"
+  Add Note: "Voeg nota by"
+  Marker: "Merker"
+  Marker at {time}: 'Merker by {time}'
+  Marker Added: 'Merker bygevoeg by {time}'
+  Marker Exists: 'Reeds gemerk by {time}'
+  Type: "Wys"
+  All Types: "Notas en merkers"
+  Only Notes: "Notas"
+  Only Markers: "Merkers"
+  Newest First: "Nuutste eerste"
+  Oldest First: "Oudste eerste"
+  Title Order: "Titel (A–Z)"
+  Save Note: "Stoor"
+  Note Saved: "Nota gestoor"
+  Show Notes: "Wys notas"
+  Save Failed: "Kon nie die notas stoor nie"
+  Deleted: "{count} nota uitgevee | {count} notas uitgevee"
+  Delete Confirmation: "Vee {count} nota uit? | Vee {count} notas uit?"
+  Copy as Markdown: "Kopieer as Markdown"
+  Copied: "Notas as Markdown gekopieer"
+  Save as Markdown: "Stoor as Markdown"
+  Markdown File: "Markdown-lêer"
+  Saved: "Notas gestoor"
+  Export Failed: "Kon nie die lêer stoor nie"
+  Add to Obsidian: "Voeg by Obsidian"
+  Obsidian Description: "Die notas van elke video word gevoeg by 'n nota met die video se naam, in die kluis se vouer vir nuwe notas."
+  Obsidian Vault: "Obsidian-kluis"
+  Added to Obsidian: "Notas by Obsidian gevoeg"
+  Obsidian Failed: "Kon nie Obsidian oopmaak nie"
 Removed Videos:
   Removed Videos: Verwyderde video’s
   Description: Video’s wat uit die nuutste oplaaie van u intekeninge verdwyn het, met wat OpenTubeX gevind het toe dit hulle nagegaan het. Video’s wat u hou, bly ná die bewaartydperk.

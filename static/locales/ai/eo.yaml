@@ -1178,7 +1178,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Demandi antaŭ antaŭŝargi grandajn ludlistojn"
     Timestamp Notes:
       Enable: "Ŝalti tempomarkajn notojn"
-      Obsidian Vault: Obsidian-trezorejo
+      Show Notes: "Montri notojn"
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝeti per du fingroj por salti ĉapitrojn"
     Player Controls:
       Audio: Sono
@@ -2514,12 +2514,9 @@ Video:
       No Source: Neniu kongrua fluo por FCast
     Timestamp Notes:
       Take Note: Fari tempomarkan noton
+      Add Marker: Aldoni markon
       Note at {time}: Noto je {time}
       Note: Noto
-      Add to Obsidian: Aldoni al Obsidian
-      Copy as Markdown: Kopii kiel Markdown
-      Copied: Noto kopiita kiel Markdown
-      Obsidian Failed: Ne eblis malfermi Obsidian
     Hide Video: Kaŝi videon
   Info panel source: 'Fonto: {source}'
   External Player:
@@ -2877,8 +2874,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
-    Enable Timestamp Notes: "Aldonas ludilan butonon kaj la klavkombinon N, kiuj paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento. Notojn eblas kopii kiel Markdown aŭ, ĉe labortablo, aldoni al Obsidian."
-    Obsidian Vault: Nomo de la Obsidian-trezorejo por tempomarkaj notoj. Se ĝi estas agordita, notoj aldoneblas al Obsidian. La notoj de ĉiu video estas kolektataj en noto nomita laŭ la video, en la dosierujo de la trezorejo por novaj notoj.
+    Enable Timestamp Notes: "Aldonas ludilan butonon kaj la klavkombinon N, kiuj paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon kaj la klavkombinon Shift+M, kiuj konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:
@@ -3311,6 +3307,7 @@ Mobile Navigation:
   stats: Statistikoj
   more: Pli
   twitch: "Twitch"
+  notes: "Notoj"
 Installer:
   Create Desktop Shortcut: Krei labortablan ligilon
 Invidious Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Invidious-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.
@@ -3436,6 +3433,50 @@ Thumbnail Saved: Bildeto konservita
 Thumbnail Save Failed: Ne eblis konservi la bildeton. {error}
 Thumbnail File Not Found: Ne eblis trovi la konservitan bildeton.
 Automatic Thumbnail Save Failed: Ne eblis konservi la bildeton de "{title}"
+Timestamp Notes:
+  Notes: "Notoj"
+  Timestamp Notes: "Tempomarkaj notoj"
+  Description: "Notoj kaj markoj, kiujn vi aldonas dum spektado, grupigitaj laŭ video. Alklaku tempon por daŭrigi spektadon de tiu momento."
+  Turned Off: "Tempomarkaj notoj estas malŝaltitaj, do la ludilo ne povas fari novajn notojn."
+  Open Settings: "Malfermi agordojn"
+  Empty: "Ankoraŭ neniu noto. Dum spektado uzu la noto- aŭ marko-butonon de la ludilo por aldoni unu."
+  Empty Search: "Neniu noto kongruas kun via serĉo."
+  Search: "Serĉi notojn"
+  Selected Count: "{count} elektita | {count} elektitaj"
+  Select Video Notes: "Elekti la notojn de {title}"
+  Select Note: "Elekti la noton ĉe {time}"
+  Note Count: "{count} noto | {count} notoj"
+  Play From: "Ludi de {time}"
+  Edit Note: "Redakti noton"
+  Add Note: "Aldoni noton"
+  Marker: "Marko"
+  Marker at {time}: 'Marko ĉe {time}'
+  Marker Added: 'Marko aldonita ĉe {time}'
+  Marker Exists: 'Jam markita ĉe {time}'
+  Type: "Montri"
+  All Types: "Notoj kaj markoj"
+  Only Notes: "Notoj"
+  Only Markers: "Markoj"
+  Newest First: "Plej novaj unue"
+  Oldest First: "Plej malnovaj unue"
+  Title Order: "Titolo (A–Z)"
+  Save Note: "Konservi"
+  Note Saved: "Noto konservita"
+  Show Notes: "Montri notojn"
+  Save Failed: "Ne eblis konservi la notojn"
+  Deleted: "{count} noto forigita | {count} notoj forigitaj"
+  Delete Confirmation: "Ĉu forigi {count} noton? | Ĉu forigi {count} notojn?"
+  Copy as Markdown: "Kopii kiel Markdown"
+  Copied: "Notoj kopiitaj kiel Markdown"
+  Save as Markdown: "Konservi kiel Markdown"
+  Markdown File: "Markdown-dosiero"
+  Saved: "Notoj konservitaj"
+  Export Failed: "Ne eblis konservi la dosieron"
+  Add to Obsidian: "Aldoni al Obsidian"
+  Obsidian Description: "La notoj de ĉiu video estas aldonataj al noto nomita laŭ la video, en la dosierujo de la trezorejo por novaj notoj."
+  Obsidian Vault: "Obsidian-trezorejo"
+  Added to Obsidian: "Notoj aldonitaj al Obsidian"
+  Obsidian Failed: "Ne eblis malfermi Obsidian"
 Removed Videos:
   Removed Videos: Forigitaj videaĵoj
   Description: Videaĵoj, kiuj malaperis el la plej novaj alŝutoj de viaj abonoj, kun tio, kion OpenTubeX trovis kiam ĝi kontrolis ilin. Videaĵoj, kiujn vi konservas, restas post la konserva periodo.

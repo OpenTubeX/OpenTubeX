@@ -181,7 +181,7 @@ for (const currentSettings of [false, true]) {
           hideLiveChatReplay: true,
           moveDownloadsToAppHeader: true,
           aiVideoSummaryMode: 'hide',
-          navigationItems: ['subscriptions', 'userplaylists', 'history', 'subscribedchannels', 'stats', 'twitch'],
+          navigationItems: ['subscriptions', 'userplaylists', 'history', 'subscribedchannels', 'stats', 'twitch', 'notes'],
           autoPictureInPictureTriggers: ['tab', 'minimize'],
           keepPlayerVisibleOnScroll: false,
           playlistThumbnailSize: 240,

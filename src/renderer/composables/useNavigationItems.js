@@ -35,6 +35,7 @@ export function useNavigationItems() {
       showWatchStats: store.getters.getRememberHistory && store.getters.getEnableWatchStats,
       supportsYtDlp,
       enableTwitchPage: store.getters.getEnableTwitchPage,
+      enableTimestampNotes: store.getters.getEnableTimestampNotes,
     }
   )
     .map(id => navigationCatalog.value.get(id))

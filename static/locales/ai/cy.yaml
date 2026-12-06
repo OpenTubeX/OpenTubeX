@@ -1139,7 +1139,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Gofyn cyn rhaglwytho rhestrau chwarae mawr"
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
-      Obsidian Vault: Claddgell Obsidian
+      Show Notes: "Dangos nodiadau"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:
       Audio: Sain
@@ -2463,12 +2463,9 @@ Video:
       Error: "Methu llwytho'r ffeil isdeitlau. Dewiswch ffeil SRT neu WebVTT."
     Timestamp Notes:
       Take Note: Cymryd Nodyn Stamp Amser
+      Add Marker: "Ychwanegu Marciwr"
       Note at {time}: Nodyn am {time}
       Note: Nodyn
-      Add to Obsidian: Ychwanegu at Obsidian
-      Copy as Markdown: Copïo fel Markdown
-      Copied: Copïwyd y nodyn fel Markdown
-      Obsidian Failed: Methu agor Obsidian
     Hide Video: Cuddio'r fideo
   Station: Gorsaf
   Playlist:
@@ -2859,8 +2856,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
-    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol. Gellir copïo nodiadau fel Markdown neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
-    Obsidian Vault: Enw'r gladdgell Obsidian ar gyfer nodiadau stamp amser. Pan gaiff ei gosod, gellir ychwanegu nodiadau at Obsidian. Caiff nodiadau pob fideo eu casglu mewn nodyn wedi'i enwi ar ôl y fideo, yn ffolder y gladdgell ar gyfer nodiadau newydd.
+    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr a'r llwybr byr Shift+M sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:
@@ -3284,6 +3280,7 @@ Mobile Navigation:
   stats: "Ystadegau"
   more: "Rhagor"
   twitch: "Twitch"
+  notes: "Nodiadau"
 
 Installer:
   Create Desktop Shortcut: Creu llwybr byr ar y bwrdd gwaith
@@ -3476,6 +3473,50 @@ Thumbnail Saved: Mân-lun wedi'i gadw
 Thumbnail Save Failed: Methu cadw'r mân-lun. {error}
 Thumbnail File Not Found: Methu dod o hyd i'r mân-lun a gadwyd.
 Automatic Thumbnail Save Failed: Methu cadw mân-lun "{title}"
+Timestamp Notes:
+  Notes: "Nodiadau"
+  Timestamp Notes: "Nodiadau Stamp Amser"
+  Description: "Nodiadau a marcwyr a ychwanegwch wrth wylio, wedi'u grwpio yn ôl fideo. Cliciwch ar amser i barhau i wylio o'r eiliad honno."
+  Turned Off: "Mae nodiadau stamp amser wedi'u diffodd, felly ni all y chwaraewr gymryd nodiadau newydd."
+  Open Settings: "Agor Gosodiadau"
+  Empty: "Dim nodiadau eto. Wrth wylio, defnyddiwch fotwm nodyn neu farciwr y chwaraewr i ychwanegu un."
+  Empty Search: "Dim nodiadau'n cyfateb i'ch chwiliad."
+  Search: "Chwilio nodiadau"
+  Selected Count: "Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count}"
+  Select Video Notes: "Dewis nodiadau {title}"
+  Select Note: "Dewis y nodyn am {time}"
+  Note Count: "{count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn"
+  Play From: "Chwarae o {time}"
+  Edit Note: "Golygu nodyn"
+  Add Note: "Ychwanegu nodyn"
+  Marker: "Marciwr"
+  Marker at {time}: 'Marciwr am {time}'
+  Marker Added: 'Ychwanegwyd marciwr am {time}'
+  Marker Exists: 'Wedi marcio eisoes am {time}'
+  Type: "Dangos"
+  All Types: "Nodiadau a marcwyr"
+  Only Notes: "Nodiadau"
+  Only Markers: "Marcwyr"
+  Newest First: "Diweddaraf yn gyntaf"
+  Oldest First: "Hynaf yn gyntaf"
+  Title Order: "Teitl (A–Z)"
+  Save Note: "Cadw"
+  Note Saved: "Cadwyd y nodyn"
+  Show Notes: "Dangos nodiadau"
+  Save Failed: "Methu cadw'r nodiadau"
+  Deleted: "Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn"
+  Delete Confirmation: "Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn?"
+  Copy as Markdown: "Copïo fel Markdown"
+  Copied: "Copïwyd y nodiadau fel Markdown"
+  Save as Markdown: "Cadw fel Markdown"
+  Markdown File: "Ffeil Markdown"
+  Saved: "Cadwyd y nodiadau"
+  Export Failed: "Methu cadw'r ffeil"
+  Add to Obsidian: "Ychwanegu at Obsidian"
+  Obsidian Description: "Ychwanegir nodiadau pob fideo at nodyn sydd wedi'i enwi ar ôl y fideo, ym mhlygell nodiadau newydd y gladdgell."
+  Obsidian Vault: "Cladgell Obsidian"
+  Added to Obsidian: "Ychwanegwyd y nodiadau at Obsidian"
+  Obsidian Failed: "Methu agor Obsidian"
 Removed Videos:
   Removed Videos: Fideos wedi'u tynnu
   Description: Fideos a ddiflannodd o uwchlwythiadau diweddaraf eich tanysgrifiadau, gyda'r hyn a ganfu OpenTubeX wrth eu gwirio. Mae fideos rydych chi'n eu cadw yn aros ar ôl y cyfnod cadw.

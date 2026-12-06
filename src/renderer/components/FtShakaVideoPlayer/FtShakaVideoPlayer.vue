@@ -2204,9 +2204,8 @@
     <FtTimestampNotePrompt
       v-if="timestampNote !== null"
       :seconds="timestampNote.seconds"
-      :url="timestampNote.url"
-      :title="title"
-      :video-id="videoId"
+      :busy="savingTimestampNote"
+      @save="saveTimestampNote"
       @close="closeTimestampNote"
     />
   </div>
@@ -2295,6 +2294,7 @@ import { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } from './player-c
 import './player-components/SeekPreviewBar'
 import { ScreenshotButton } from './player-components/ScreenshotButton'
 import { TimestampNoteButton } from './player-components/TimestampNoteButton'
+import { TimestampMarkerButton } from './player-components/TimestampMarkerButton'
 import { SkipSilenceButton } from './player-components/SkipSilenceButton'
 import { LevelSelection } from './player-components/LevelSelection'
 import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
@@ -2338,7 +2338,9 @@ import {
   throttle,
   removeFromArrayIfExists,
   copyToClipboard,
+  openInternalPath,
 } from '../../helpers/utils'
+import { createTimestampNote, findNearbyTimestampNote, getTimestampNoteGroupKey, normalizeTimestampNotes } from '../../helpers/timestampNotes'
 import { isHexColor } from '../../helpers/colors'
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import {
@@ -4987,8 +4989,9 @@ const seekingIsPossible = computed(() => {
   return props.playbackEngine === 'yt-dlp' && props.manifestSrc.includes('/playlist_type/DVR/')
 })
 
-// Native media controls offer seeking only while the player can seek.
-watch(() => seekingIsPossible.value, () => {
+// Native media controls offer seeking only while the player can seek, and
+// markers only while timestamp notes are on.
+watch(() => [seekingIsPossible.value, enableTimestampNotes.value && !isLive.value], () => {
   if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
 })
 
@@ -5439,6 +5442,7 @@ onBeforeUnmount(() => {
 
 function handleAbRepeatDurationChange() {
   updateAbRepeatDuration()
+  refreshTimestampNoteMarkers()
   updateVideoElementGeometry()
   syncMediaSessionPosition()
 }
@@ -5672,6 +5676,7 @@ const uiConfig = computed(() => {
     loop: 'ft_loop',
     screenshot: 'ft_screenshot',
     timestampNote: 'ft_timestamp_note',
+    timestampMarker: 'ft_timestamp_marker',
     autoplay: 'ft_autoplay_toggle',
     hideVideo: 'ft_hide_video',
     captions: 'ft_caption_toggle',
@@ -5717,11 +5722,11 @@ const uiConfig = computed(() => {
   // control layout.
   if (onlyUseOverFlowMenu.value || props.shortsPlayer) {
     // The overflow menu holds the other buttons.
-    const compactButtons = ['captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
+    const compactButtons = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
     // The compact controls of phones keep the chapters next to the time,
     // so the menu leaves them out. A narrow phone control bar hides its
     // picture in picture and caption buttons (`useAdaptiveControlPanelLayout`),
-    // so the menu keeps those.
+    // so the menu keeps those, as it keeps the marker button.
     const chaptersNextToTime = mobile && !props.shortsPlayer && controlBarButtons.includes('chapters')
     uiConfig.overflowMenuButtons = [
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -5773,8 +5778,10 @@ const uiConfig = computed(() => {
 
   // A live stream has no stable time to link to
   if (!enableTimestampNotes.value || isLive.value) {
-    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_timestamp_note')
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_timestamp_note')
+    for (const element of ['ft_timestamp_note', 'ft_timestamp_marker']) {
+      removeFromArrayIfExists(uiConfig.controlPanelElements, element)
+      removeFromArrayIfExists(uiConfig.overflowMenuButtons, element)
+    }
   }
 
   if (props.externalUrl) {
@@ -6913,6 +6920,7 @@ function addUICustomizations() {
     createChapterMarkers()
   }
   refreshAbRepeatMarkers()
+  refreshTimestampNoteMarkers()
 
   setupChapterPreview()
   setupSeekBarTooltip()
@@ -7587,7 +7595,9 @@ function registerMediaSessionHandlers() {
       if (!audioOnlyMedia.value && ui?.getControls?.().isPiPAllowed()) {
         ui.getControls().togglePiP()
       }
-    }
+    },
+    // The Android notification and lock screen offer it while notes are on
+    mark: enableTimestampNotes.value && !isLive.value ? addTimestampMarker : null,
   })
 }
 
@@ -9545,8 +9555,9 @@ async function takeScreenshot() {
 
 // #region timestamp notes
 
-/** The time and link of the note being written */
-const timestampNote = ref(/** @type {{ seconds: number, url: string } | null} */ (null))
+/** The time of the note being written */
+const timestampNote = ref(/** @type {{ seconds: number } | null} */ (null))
+const savingTimestampNote = ref(false)
 let resumeAfterTimestampNote = false
 
 function takeTimestampNote() {
@@ -9560,10 +9571,76 @@ function takeTimestampNote() {
     actionPausePending = true
     video_.pause()
   }
-  timestampNote.value = {
-    seconds,
-    url: appendTimestamp(props.externalUrl || getYoutubeVideoShareUrl(props.videoId), seconds)
+  timestampNote.value = { seconds }
+}
+
+/** @param {string} text */
+async function saveTimestampNote(text) {
+  if (timestampNote.value === null || savingTimestampNote.value) return
+  const note = createTimestampNote(timestampNoteVideo(), timestampNote.value.seconds, text)
+  savingTimestampNote.value = true
+  const saved = await store.dispatch('updateTimestampNotes', notes => [...normalizeTimestampNotes(notes), note])
+  savingTimestampNote.value = false
+  // Keep the note open to try again
+  if (!saved) {
+    showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+    return
   }
+  showToast({
+    message: t('Timestamp Notes.Note Saved'),
+    icon: ['fas', 'note-sticky'],
+    buttons: [{
+      label: t('Timestamp Notes.Show Notes'),
+      icon: ['fas', 'note-sticky'],
+      action: () => openInternalPath({ path: '/notes', doCreateNewTab: true }),
+    }],
+  })
+  closeTimestampNote()
+}
+
+/** The video of this player, as its notes and markers name it */
+function timestampNoteVideo() {
+  return {
+    videoId: props.videoId,
+    externalUrl: props.externalUrl ?? '',
+    title: props.title,
+    channelName: props.channelName,
+    thumbnail: props.thumbnail,
+  }
+}
+
+/** Saves the current moment without pausing, so a note can follow later. */
+async function addTimestampMarker() {
+  const video_ = video.value
+  if (!video_ || !hasLoaded.value || pendingFormatSwitchState !== null || isLive.value) return
+
+  const seconds = Number.isFinite(video_.currentTime) ? Math.max(0, Math.floor(video_.currentTime)) : 0
+  const marker = createTimestampNote(timestampNoteVideo(), seconds, '')
+  /** @type {import('../../helpers/timestampNotes').TimestampNote | null} */
+  let nearby = null
+  const saved = await store.dispatch('updateTimestampNotes', (notes) => {
+    const current = normalizeTimestampNotes(notes)
+    nearby = findNearbyTimestampNote(current, marker)
+    return nearby ? current : [...current, marker]
+  })
+  if (!saved) {
+    showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (nearby) {
+    showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
+    return
+  }
+  showToast({
+    message: t('Timestamp Notes.Marker Added', { time: formatDurationAsTimestamp(seconds) }),
+    icon: ['fas', 'flag'],
+    buttons: [{
+      label: t('Undo'),
+      icon: ['fas', 'arrow-rotate-left'],
+      primary: true,
+      action: () => store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes).filter(note => note.id !== marker.id)),
+    }],
+  })
 }
 
 function closeTimestampNote() {
@@ -9571,6 +9648,42 @@ function closeTimestampNote() {
   if (resumeAfterTimestampNote) video.value?.play()
   resumeAfterTimestampNote = false
 }
+
+/** The notes and markers of this video, which the seek bar shows */
+const videoTimestampNotes = computed(() => {
+  if (!enableTimestampNotes.value || isLive.value) return []
+  const key = getTimestampNoteGroupKey({ videoId: props.videoId, externalUrl: props.externalUrl ?? '' })
+  return normalizeTimestampNotes(store.getters.getTimestampNotes).filter(note => getTimestampNoteGroupKey(note) === key)
+})
+
+function refreshTimestampNoteMarkers() {
+  container.value?.querySelectorAll('.timestampNoteMarker').forEach(marker => marker.remove())
+  if (!player || !container.value?.querySelector('.shaka-seek-bar-container') || videoTimestampNotes.value.length === 0) return
+
+  const { start, end } = player.seekRange()
+  const duration = end - start
+  if (!Number.isFinite(duration) || duration <= 0) return
+
+  addMarkers(videoTimestampNotes.value.map((note) => {
+    const time = formatDurationAsTimestamp(note.seconds)
+    const marker = document.createElement('button')
+    marker.type = 'button'
+    // Markers without a note are hollow
+    marker.className = `timestampNoteMarker${note.text === '' ? ' timestampNoteMarkerEmpty' : ''}`
+    marker.style.left = `${Math.min(100, Math.max(0, ((note.seconds - start) / duration) * 100))}%`
+    marker.title = note.text === '' ? t('Timestamp Notes.Marker at {time}', { time }) : `${time} · ${note.text}`
+    marker.ariaLabel = t('Timestamp Notes.Play From', { time })
+    // The seek bar below would otherwise start a seek to where the pointer is
+    marker.addEventListener('pointerdown', event => event.stopPropagation())
+    marker.addEventListener('click', (event) => {
+      event.stopPropagation()
+      setCurrentTime(note.seconds, true)
+    })
+    return marker
+  }))
+}
+
+watch(videoTimestampNotes, refreshTimestampNoteMarkers)
 
 // #endregion timestamp notes
 
@@ -11514,6 +11627,24 @@ function registerTimestampNoteButton() {
   registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', new TimestampNoteButtonFactory())
 }
 
+function registerTimestampMarkerButton() {
+  events.addEventListener('addTimestampMarker', () => {
+    addTimestampMarker()
+  })
+
+  /**
+   * @implements {shaka.extern.IUIElement.Factory}
+   */
+  class TimestampMarkerButtonFactory {
+    create(rootElement, controls) {
+      return new TimestampMarkerButton(events, rootElement, controls)
+    }
+  }
+
+  registerOwnElement(shakaControls, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+}
+
 function registerSponsorBlockSubmissionButtons() {
   events.addEventListener('startSponsorBlockSegment', () => {
     startSponsorBlockDraft()
@@ -12009,6 +12140,7 @@ const buttonWithTooltipClasses = [
   'theatre-button',
   'screenshot-button',
   'timestamp-note-button',
+  'timestamp-marker-button',
 ]
 function blurTooltipButtons() {
   const element = document.activeElement
@@ -12646,6 +12778,11 @@ async function keyboardShortcutHandler(event) {
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_TIMESTAMP_NOTE):
       event.preventDefault()
       if (!event.repeat) takeTimestampNote()
+      break
+    case enableTimestampNotes.value && !isLive.value && !store.getters.isAnyPromptOpen &&
+      matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER):
+      event.preventDefault()
+      if (!event.repeat) addTimestampMarker()
       break
     case props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.OPEN_ADD_TO_PLAYLIST):
@@ -13485,6 +13622,7 @@ onMounted(async () => {
 
   registerScreenshotButton()
   registerTimestampNoteButton()
+  registerTimestampMarkerButton()
   registerAudioTrackSelection()
   registerQualitySelection()
   registerCaptionSelection()
@@ -14003,6 +14141,7 @@ async function handleLoaded() {
   // Chapters that arrived while the tracks above loaded already drew markers
   refreshChapterMarkers()
   refreshAbRepeatMarkers()
+  refreshTimestampNoteMarkers()
 
   applyPendingPresentationModes()
 

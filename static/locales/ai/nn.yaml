@@ -1233,7 +1233,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Spør før førehandslasting av store spelelister"
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotat"
-      Obsidian Vault: Obsidian-kvelv
+      Show Notes: 'Vis notat'
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar for å hoppe mellom kapittel"
     Player Controls:
       Audio: Lyd
@@ -2711,12 +2711,9 @@ Video:
       Error: "Klarte ikkje å laste inn undertekstfila. Vel ei SRT- eller WebVTT-fil."
     Timestamp Notes:
       Take Note: Ta tidsstempelnotat
+      Add Marker: 'Legg til markør'
       Note at {time}: Notat ved {time}
       Note: Notat
-      Add to Obsidian: Legg til i Obsidian
-      Copy as Markdown: Kopier som Markdown
-      Copied: Notatet vart kopiert som Markdown
-      Obsidian Failed: Kunne ikkje opne Obsidian
     Hide Video: Skjul video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
@@ -3132,8 +3129,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Roter eininga fysisk for å opne og avslutte fullskjerm, sjølv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinja berre når du sveipar frå skjermkanten, og gøym ho igjen etter ei lita stund. Å trykkja på avspelaren viser ho ikkje lenger."
     Ask Before Preloading Large Playlists: "Ber om stadfesting før alle videoane i ei speleliste med meir enn {count} videoar vert førehandslasta."
-    Enable Timestamp Notes: "Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken. Notat kan kopierast som Markdown eller, på datamaskina, leggjast til i Obsidian."
-    Obsidian Vault: Namnet på Obsidian-kvelven for tidsstempelnotat. Når det er sett, kan notat leggjast til i Obsidian. Notata for kvar video vert samla i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.
+    Enable Timestamp Notes: 'Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken, og ein Legg til markør-knapp og snarvegen Shift+M som lagrar augeblinken utan å setje på pause, slik at du kan leggje til eit notat seinare. Notatsida samlar notata dine per video, og der kan du redigere dei, kopiere dei som Markdown, lagre dei i ei fil eller, på datamaskina, leggje dei til i Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
     Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
   External Player Settings:
@@ -3641,6 +3637,7 @@ Mobile Navigation:
   stats: "Statistikk"
   more: "Meir"
   twitch: "Twitch"
+  notes: 'Notat'
 
 Installer:
   Create Desktop Shortcut: Opprett ein snarveg på skrivebordet
@@ -3833,6 +3830,50 @@ Thumbnail Saved: Miniatyrbiletet er lagra
 Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet. {error}
 Thumbnail File Not Found: Fann ikkje det lagra miniatyrbiletet.
 Automatic Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet for "{title}"
+Timestamp Notes:
+  Notes: 'Notat'
+  Timestamp Notes: 'Tidsstempelnotat'
+  Description: 'Notat og markørar du legg til medan du ser på, gruppert etter video. Klikk på eit tidspunkt for å halde fram å sjå derifrå.'
+  Turned Off: 'Tidsstempelnotat er slått av, så avspelaren kan ikkje ta nye notat.'
+  Open Settings: 'Opne innstillingar'
+  Empty: 'Ingen notat enno. Medan du ser på, bruk notat- eller markørknappen i avspelaren for å leggje til eitt.'
+  Empty Search: 'Ingen notat samsvarer med søket.'
+  Search: 'Søk i notat'
+  Selected Count: '{count} vald | {count} valde'
+  Select Video Notes: 'Vel notata til {title}'
+  Select Note: 'Vel notatet ved {time}'
+  Note Count: '{count} notat | {count} notat'
+  Play From: 'Spel av frå {time}'
+  Edit Note: 'Rediger notat'
+  Add Note: 'Legg til notat'
+  Marker: 'Markør'
+  Marker at {time}: 'Markør ved {time}'
+  Marker Added: 'Markør lagt til ved {time}'
+  Marker Exists: 'Allereie markert ved {time}'
+  Type: 'Vis'
+  All Types: 'Notat og markørar'
+  Only Notes: 'Notat'
+  Only Markers: 'Markørar'
+  Newest First: 'Nyaste først'
+  Oldest First: 'Eldste først'
+  Title Order: 'Tittel (A–Å)'
+  Save Note: 'Lagre'
+  Note Saved: 'Notatet er lagra'
+  Show Notes: 'Vis notat'
+  Save Failed: 'Klarte ikkje å lagre notata'
+  Deleted: '{count} notat sletta | {count} notat sletta'
+  Delete Confirmation: 'Slette {count} notat? | Slette {count} notat?'
+  Copy as Markdown: 'Kopier som Markdown'
+  Copied: 'Notata er kopierte som Markdown'
+  Save as Markdown: 'Lagre som Markdown'
+  Markdown File: 'Markdown-fil'
+  Saved: 'Notata er lagra'
+  Export Failed: 'Klarte ikkje å lagre fila'
+  Add to Obsidian: 'Legg til i Obsidian'
+  Obsidian Description: 'Notata for kvar video vert lagde til i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.'
+  Obsidian Vault: 'Obsidian-kvelv'
+  Added to Obsidian: 'Notata er lagde til i Obsidian'
+  Obsidian Failed: 'Klarte ikkje å opne Obsidian'
 Removed Videos:
   Removed Videos: Fjerna videoar
   Description: Videoar som har forsvunne frå dei nyaste opplastingane til abonnementa dine, med det OpenTubeX fann då det sjekka dei. Videoar du tek vare på, blir verande etter oppbevaringsperioden.

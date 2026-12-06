@@ -1139,7 +1139,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Tanyakan sebelum pramuat daftar putar besar"
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
-      Obsidian Vault: Brankas Obsidian
+      Show Notes: 'Tampilkan catatan'
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari untuk melompati bab"
     Player Controls:
       Audio: Audio
@@ -2454,12 +2454,9 @@ Video:
       Error: "Tidak dapat memuat file subtitel. Pilih file SRT atau WebVTT."
     Timestamp Notes:
       Take Note: Buat Catatan Stempel Waktu
+      Add Marker: Tambah Penanda
       Note at {time}: Catatan pada {time}
       Note: Catatan
-      Add to Obsidian: Tambahkan ke Obsidian
-      Copy as Markdown: Salin sebagai Markdown
-      Copied: Catatan disalin sebagai Markdown
-      Obsidian Failed: Tidak dapat membuka Obsidian
     Hide Video: Sembunyikan Video
   Station: Stasiun
   Playlist:
@@ -2848,8 +2845,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
-    Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini. Catatan dapat disalin sebagai Markdown atau, di desktop, ditambahkan ke Obsidian."
-    Obsidian Vault: Nama brankas Obsidian untuk catatan stempel waktu. Jika diatur, catatan dapat ditambahkan ke Obsidian. Catatan setiap video dikumpulkan dalam catatan yang dinamai sesuai video, di folder brankas untuk catatan baru.
+    Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda dan pintasan Shift+M yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
   Download Settings:
@@ -3272,6 +3268,7 @@ Mobile Navigation:
   stats: "Statistik"
   more: "Lainnya"
   twitch: "Twitch"
+  notes: "Catatan"
 
 Installer:
   Create Desktop Shortcut: Buat pintasan desktop
@@ -3464,6 +3461,50 @@ Thumbnail Saved: Thumbnail disimpan
 Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
 Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.
 Automatic Thumbnail Save Failed: Tidak dapat menyimpan thumbnail "{title}"
+Timestamp Notes:
+  Notes: 'Catatan'
+  Timestamp Notes: 'Catatan Stempel Waktu'
+  Description: 'Catatan dan penanda yang Anda tambahkan saat menonton, dikelompokkan per video. Klik waktu untuk melanjutkan menonton dari momen tersebut.'
+  Turned Off: 'Catatan stempel waktu dinonaktifkan, jadi pemutar tidak dapat membuat catatan baru.'
+  Open Settings: 'Buka Pengaturan'
+  Empty: 'Belum ada catatan. Saat menonton, gunakan tombol catatan atau penanda di pemutar untuk menambahkannya.'
+  Empty Search: 'Tidak ada catatan yang cocok dengan pencarian Anda.'
+  Search: 'Cari catatan'
+  Selected Count: '{count} dipilih'
+  Select Video Notes: 'Pilih catatan {title}'
+  Select Note: 'Pilih catatan pada {time}'
+  Note Count: '{count} catatan'
+  Play From: 'Putar dari {time}'
+  Edit Note: 'Edit catatan'
+  Add Note: 'Tambah catatan'
+  Marker: 'Penanda'
+  Marker at {time}: 'Penanda pada {time}'
+  Marker Added: 'Penanda ditambahkan pada {time}'
+  Marker Exists: 'Sudah ditandai pada {time}'
+  Type: 'Tampilkan'
+  All Types: 'Catatan dan penanda'
+  Only Notes: 'Catatan'
+  Only Markers: 'Penanda'
+  Newest First: 'Terbaru dulu'
+  Oldest First: 'Terlama dulu'
+  Title Order: 'Judul (A–Z)'
+  Save Note: 'Simpan'
+  Note Saved: 'Catatan disimpan'
+  Show Notes: 'Tampilkan catatan'
+  Save Failed: 'Tidak dapat menyimpan catatan'
+  Deleted: '{count} catatan dihapus'
+  Delete Confirmation: 'Hapus {count} catatan?'
+  Copy as Markdown: 'Salin sebagai Markdown'
+  Copied: 'Catatan disalin sebagai Markdown'
+  Save as Markdown: 'Simpan sebagai Markdown'
+  Markdown File: 'File Markdown'
+  Saved: 'Catatan disimpan'
+  Export Failed: 'Tidak dapat menyimpan file'
+  Add to Obsidian: 'Tambahkan ke Obsidian'
+  Obsidian Description: 'Catatan setiap video ditambahkan ke catatan yang dinamai sesuai video, di folder brankas untuk catatan baru.'
+  Obsidian Vault: 'Brankas Obsidian'
+  Added to Obsidian: 'Catatan ditambahkan ke Obsidian'
+  Obsidian Failed: 'Tidak dapat membuka Obsidian'
 Removed Videos:
   Removed Videos: Video yang Hilang
   Description: Video yang hilang dari unggahan terbaru langganan Anda, beserta hasil pemeriksaan OpenTubeX terhadapnya. Video yang Anda simpan tetap ada setelah masa penyimpanan berakhir.

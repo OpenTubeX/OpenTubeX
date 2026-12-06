@@ -242,6 +242,7 @@ const CONTROL_BAR_ICONS = {
   loop: SHAKA_PREVIEW_ICONS.LOOP,
   screenshot: PlayerIcons.PHOTO_CAMERA_FILLED,
   timestampNote: PlayerIcons.EDIT_NOTE_DEFAULT,
+  timestampMarker: PlayerIcons.FLAG_DEFAULT,
   autoplay: PlayerIcons.PAUSE_CIRCLE_FILLED,
   // Like the player's caption toggle while the captions are off.
   captions: CAPTION_TOGGLE_PREVIEW_ICON,
@@ -257,14 +258,14 @@ const CONTROL_BAR_FT_ICONS = {
 }
 
 // The other buttons move into the compact controls' menu.
-const COMPACT_CONTROL_BAR_BUTTONS = ['captions', 'menu', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
+const COMPACT_CONTROL_BAR_BUTTONS = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
 
 const controlBarButtons = computed(() => store.getters.getControlBarButtons
-  // The screenshot, Hide Video and timestamp note buttons only show while their
+  // The screenshot, Hide Video, timestamp note and marker buttons only show while their
   // features are enabled, and the chapters button sits next to the time.
   .filter(id => (id !== 'screenshot' || enableScreenshot.value) &&
     (id !== 'hideVideo' || store.getters.getShowHideVideoToggle) &&
-    (id !== 'timestampNote' || enableTimestampNotes.value) && id !== 'chapters')
+    ((id !== 'timestampNote' && id !== 'timestampMarker') || enableTimestampNotes.value) && id !== 'chapters')
   // Like the player, fullscreen hides the theatre mode and full window buttons.
   .filter(id => compact.value
     ? COMPACT_CONTROL_BAR_BUTTONS.includes(id)
@@ -364,6 +365,7 @@ const overflowItems = computed(() => {
     fullWindow: !IS_CAPACITOR && controlBarMenuItem('fullWindow'),
     screenshot: enableScreenshot.value && { path: PlayerIcons.PHOTO_CAMERA_FILLED, label: t('Video.Player.Take Screenshot'), value: '' },
     timestampNote: enableTimestampNotes.value && { path: PlayerIcons.EDIT_NOTE_DEFAULT, label: t('Video.Player.Timestamp Notes.Take Note'), value: '' },
+    timestampMarker: enableTimestampNotes.value && { path: PlayerIcons.FLAG_DEFAULT, label: t('Video.Player.Timestamp Notes.Add Marker'), value: '' },
   }
   return store.getters.getPlayerMenuControls
     .filter(id => items[id] && !hidden.has(id) &&

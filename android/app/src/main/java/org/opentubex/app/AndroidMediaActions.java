@@ -14,6 +14,8 @@ final class AndroidMediaActions {
     static final String SEEK_TO = "seekto";
     static final String PREVIOUS = "previoustrack";
     static final String NEXT = "nexttrack";
+    // Saves the current moment as a timestamp marker without pausing
+    static final String MARK = "mark";
 
     private static final Set<String> SUPPORTED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
         PLAY,
@@ -23,7 +25,8 @@ final class AndroidMediaActions {
         SEEK_FORWARD,
         SEEK_TO,
         PREVIOUS,
-        NEXT
+        NEXT,
+        MARK
     )));
 
     private AndroidMediaActions() {}

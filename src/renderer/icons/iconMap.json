@@ -311,6 +311,10 @@
     "ri": "clockwise-line",
     "material": "rotate-90-degrees-cw-outline-rounded"
   },
+  "flag": {
+    "ri": "flag-line",
+    "material": "flag-outline-rounded"
+  },
   "flag-checkered": {
     "ri": "flag-2-line",
     "material": "sports-score-rounded"

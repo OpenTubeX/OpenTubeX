@@ -160,6 +160,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
       enableWatchStatsSetting,
       enableTwitchPageSetting,
       disabledPlatformsSetting,
+      enableTimestampNotesSetting,
     ] = await Promise.all([
       findSetting('landingPage'),
       findSetting('navigationItems'),
@@ -170,6 +171,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
       findSetting('enableWatchStats'),
       findSetting('enableTwitchPage'),
       findSetting('disabledPlatforms'),
+      findSetting('enableTimestampNotes'),
     ])
 
     let landingPage = landingPageSetting?.value
@@ -196,6 +198,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
       // Electron always has yt-dlp
       supportsYtDlp: true,
       enableTwitchPage: isTwitchPageEnabled(enableTwitchPageSetting?.value, disabledPlatformsSetting?.value),
+      enableTimestampNotes: enableTimestampNotesSetting?.value === true,
     })
 
     return normalizeRoutePath(resolveLandingPage(landingPage, availablePages))
