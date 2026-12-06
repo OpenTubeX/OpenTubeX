@@ -395,7 +395,7 @@ class History {
             }))
           : metadata.flatMap(patch => {
               const fields = {}
-              for (const key of ['title', 'author', 'authorId', 'description', 'published', 'lengthSeconds', 'isLive', 'liveNow', 'isUpcoming', 'pendingDurationRepair']) {
+              for (const key of ['title', 'author', 'authorId', 'authorThumbnail', 'description', 'published', 'lengthSeconds', 'isLive', 'liveNow', 'isUpcoming', 'pendingDurationRepair']) {
                 if (patch[key] !== undefined) fields[key] = patch[key]
               }
               if (fields.description !== undefined) fields.description = capHistoryDescription(fields.description)

@@ -1905,15 +1905,13 @@ watch(downloadAvailable, available => {
   }
 })
 // The avatar of a channel that yt-dlp didn't name loads after the media
-watch(creatorAvatarUrl, async url => {
+watch(creatorAvatarUrl, url => {
   if (!url || loading.value || !source.value) return
   setTabAvatar(url)
-  const id = historyId.value
-  // The record copied from the cache must not undo a save that hasn't reached it yet.
-  await historyWrites.idle()
   const entry = historyEntry.value
-  if (historyAdded && entry && historyId.value === id && creatorAvatarUrl.value === url && entry.authorThumbnail !== url) {
-    historyWrites.add(store.dispatch('updateHistory', { ...entry, authorThumbnail: url }))
+  // Only the avatar, since a whole record from the cache could undo a newer save that hasn't reached it
+  if (historyAdded && entry && entry.authorThumbnail !== url) {
+    historyWrites.add(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: entry.videoId, authorThumbnail: url }] }))
   }
 })
 useTabLifecycle({
