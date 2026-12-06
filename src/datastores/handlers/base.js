@@ -1931,9 +1931,10 @@ class ChannelIndex {
       const ids = [...entries.keys()]
       const batchKey = batch === undefined ? null : `${channelId}:${tab}:${batch}`
       const batchIds = batchKey === null ? null : (this.batches.get(batchKey)?.ids ?? new Set())
+      const batchStartedAt = batchKey === null ? null : (this.batches.get(batchKey)?.startedAt ?? Date.now())
       if (batchKey !== null) {
         for (const itemId of ids) batchIds.add(itemId)
-        this.batches.set(batchKey, { ids: batchIds, startedAt: this.batches.get(batchKey)?.startedAt ?? Date.now() })
+        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt })
         if (complete) this.batches.delete(batchKey)
       }
       let storedRanks = new Map(stored.map(doc => [doc.itemId, doc.rank]))
@@ -1964,7 +1965,8 @@ class ChannelIndex {
         }
       })
 
-      // Items that other unfinished saves of the tab wrote are theirs to keep or remove
+      // Items that other unfinished saves of the tab wrote are theirs to keep or
+      // remove, and ones saved since this split save began are newer than its list
       const otherBatchIds = new Set()
       if (complete) {
         for (const [key, { ids: saved }] of this.batches) {
@@ -1973,7 +1975,8 @@ class ChannelIndex {
       }
       const removed = complete
         // The channel page leaves out members-only videos the user can't watch
-        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !batchIds?.has(doc.itemId) && !otherBatchIds.has(doc.itemId)).map(doc => doc._id)
+        ? stored.filter(doc => !entries.has(doc.itemId) && doc.item?.isMembersOnly !== true && !batchIds?.has(doc.itemId) && !otherBatchIds.has(doc.itemId) &&
+          !(batchStartedAt !== null && doc.savedAt >= batchStartedAt)).map(doc => doc._id)
         : []
       const removedIds = new Set(removed)
       const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
