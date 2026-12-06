@@ -108,3 +108,24 @@ test('a launcher script that starts the app with a shared Electron gets the app 
   await desktopEntry.apply(null)
   await assert.rejects(readFile(target), { code: 'ENOENT' })
 })
+
+test('apps that share an Electron leave each other\'s desktop entry copies alone', { skip: process.platform === 'win32' }, async t => {
+  const { root, executable, installed, target } = await setup(t)
+  const appPath = join(root, 'lib', 'app', 'app.asar')
+  const otherAppPath = join(root, 'lib', 'other', 'app.asar')
+  await mkdir(join(root, 'lib', 'app'), { recursive: true })
+  await mkdir(join(root, 'lib', 'other'), { recursive: true })
+  await writeFile(appPath, '')
+  await writeFile(otherAppPath, '')
+  await writeFile(join(root, 'bin', 'launcher'), `#!/bin/sh\nexec electron ${appPath} "$@"\n`)
+  await writeFile(installed, '[Desktop Entry]\nExec=launcher %U\nIcon=app\n')
+  const environment = { XDG_DATA_HOME: join(root, 'home'), XDG_DATA_DIRS: join(root, 'system'), PATH: join(root, 'bin') }
+  const desktopEntry = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, appPath, environment })
+  await desktopEntry.apply('/data/app-icon-1.png')
+  const override = await readFile(target, 'utf8')
+
+  const other = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, appPath: otherAppPath, environment })
+  assert.equal(await other.isAvailable(), false)
+  await other.apply(null)
+  assert.equal(await readFile(target, 'utf8'), override)
+})

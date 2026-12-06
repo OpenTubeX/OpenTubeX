@@ -1,18 +1,18 @@
 // @ts-check
-import { access, lstat, readFile, realpath, rm, mkdir } from 'node:fs/promises'
+import { access, lstat, open, readFile, realpath, rm, mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 const MAIN_GROUP = '[Desktop Entry]'
-// Names the executable whose copy it is, since PATH can resolve Exec to
-// another installation's program.
+// Names the app, or for older copies the executable, whose copy it is, since
+// PATH can resolve Exec to another installation's program.
 const MARKER_KEY = 'X-OpenTubeX-Icon-Override'
 
 /**
  * @param {string} entry
- * @returns {string | null} the executable that made the copy, or null for an entry it did not make
+ * @returns {string | null} the app or executable that made the copy, or null for an entry it did not make
  */
 function getOverrideOwner(entry) {
   for (const line of entry.split('\n')) {
@@ -46,7 +46,7 @@ export function getDesktopEntryProgram(entry) {
  * @param {string} entry
  * @param {string} iconPath
  * @param {string} program
- * @param {string} owner the executable making the copy
+ * @param {string} owner the app or executable making the copy
  */
 export function createDesktopEntryOverride(entry, iconPath, program, owner) {
   const lines = []
@@ -94,9 +94,21 @@ async function resolveProgram(program, environment) {
  * @param {string} appPath
  */
 async function isLauncherScript(file, appPath) {
-  const content = await readFile(file).catch(() => null)
-  if (content === null || content.length > 64 * 1024 || content.subarray(0, 2).toString() !== '#!') return false
-  return content.toString('utf8').includes(appPath)
+  const limit = 64 * 1024
+  const handle = await open(file).catch(() => null)
+  if (handle === null) return false
+  try {
+    // Read no more than a script's worth, since the file can be a program.
+    const buffer = Buffer.alloc(limit + 1)
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0)
+    const content = buffer.subarray(0, bytesRead)
+    if (bytesRead > limit || content.subarray(0, 2).toString() !== '#!') return false
+    return content.toString('utf8').includes(appPath)
+  } catch {
+    return false
+  } finally {
+    await handle.close()
+  }
 }
 
 /**
@@ -105,10 +117,10 @@ async function isLauncherScript(file, appPath) {
  * in the user's data directory replaces the installed one with the same name,
  * so this keeps a copy of the installed entry there with the selected icon.
  * Only entries that start this executable, or a launcher script that starts
- * this app with it, are copied, which leaves AppImage,
- * Flatpak and development builds, and other installations, alone, and a copy
- * that starts another existing executable belongs to another installation. A
- * copy without the marker belongs to the user. Neither is ever touched.
+ * this app with it, are copied, which leaves AppImage, Flatpak and development
+ * builds, and other installations, alone, and a copy made by another existing
+ * app belongs to another installation. A copy without the marker belongs to
+ * the user. Neither is ever touched.
  *
  * @param {{ desktopName: string, executablePath: string, appPath?: string, environment?: NodeJS.ProcessEnv }} options
  */
@@ -137,7 +149,7 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, appPath, 
   }
 
   /**
-   * @returns {Promise<{ current: string | null, executable: string } | null>}
+   * @returns {Promise<{ current: string | null, executable: string, identity: string } | null>}
    *   null when the copy belongs to the user or another installation
    */
   async function getOwnState() {
@@ -152,10 +164,13 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, appPath, 
     if (current !== null && owner === null) return null
     const executable = await realpath(executablePath).catch(() => null)
     if (executable === null) return null
+    // Apps that share an Electron, such as packages using the system's, differ in their app path.
+    const identity = appPath ?? executable
     // Leave another installation's copy alone, such as the installed app's
     // while a development build runs. A copy whose executable is gone is stale.
-    if (owner !== null && owner !== executable && await exists(owner)) return null
-    return { current, executable }
+    // Copies made before the app path was recorded name the executable.
+    if (owner !== null && owner !== identity && owner !== executable && await exists(owner)) return null
+    return { current, executable, identity }
   }
 
   /**
@@ -164,13 +179,13 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, appPath, 
   async function apply(iconPath) {
     const state = await getOwnState()
     if (state === null) return
-    const { current, executable } = state
+    const { current, executable, identity } = state
     const installed = iconPath === null ? null : await findInstalledEntry(executable)
     if (iconPath === null || installed === null) {
       if (current !== null) await rm(target, { force: true })
       return
     }
-    const override = createDesktopEntryOverride(installed.entry, iconPath, installed.program, executable)
+    const override = createDesktopEntryOverride(installed.entry, iconPath, installed.program, identity)
     if (override !== current) {
       await mkdir(path.dirname(target), { recursive: true })
       await writeFileAtomic(target, override)
