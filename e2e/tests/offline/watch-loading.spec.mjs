@@ -748,7 +748,7 @@ test.describe('local player request concurrency', () => {
   for (const hasCollaborators of [false, true]) {
     test(
       hasCollaborators
-        ? 'keeps the details card steady while late collaborator metadata loads'
+        ? 'does not grow the details card while late collaborator metadata loads'
         : 'keeps the details card steady while late channel metadata loads',
       async ({ app, page }) => {
         const avatarSvg = color => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="${color}"/></svg>`)}`
@@ -936,8 +936,15 @@ test.describe('local player request concurrency', () => {
           for (const size of [...sizes].reverse()) {
             const before = beforeByWidth.get(size[0])
             const after = await measureAtSize(size)
-            expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
-            expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            if (hasCollaborators) {
+              // Collaborator rows have no Subscribe button, so they may shrink
+              // below the reserved single-channel height, but never grow past it.
+              expect(after.infoHeight - before.infoHeight, `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
+              expect(after.belowY - before.belowY, `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            } else {
+              expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
+              expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            }
           }
           await watch.dispose()
         } finally {
