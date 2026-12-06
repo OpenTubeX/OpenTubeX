@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 
-import { createMobileDlnaCast } from '../../src/renderer/helpers/player/dlnaCast.js'
+import { createMobileDlnaCast, getIosMediaUrls } from '../../src/renderer/helpers/player/dlnaCast.js'
 import { createPlaybackScreenWake } from '../../src/renderer/helpers/playbackScreenWake.js'
 import { formatDlnaTime, parseDlnaPosition, parseSsdpLocation, seekDlnaStart } from '../../src/dlnaProtocol.js'
 
@@ -344,4 +344,22 @@ test('an explicit native stop cannot be recovered as a mux failure', async () =>
   assert.equal(setup.calls.filter(call => call.start).length, 1)
   await setup.cast.stop('cast-1')
   assert.equal(released, 1)
+})
+
+test('iOS media retention finds the native media URLs of streams, captions, and the streams of a data manifest', () => {
+  const local = id => `capacitor://localhost/_opentubex_media/${id}`
+  const manifest = `<MPD><Period><AdaptationSet><Representation><BaseURL>${local('A1B2C3D4-0000-4000-8000-000000000001')}</BaseURL></Representation>` +
+    `<Representation><BaseURL>${local('A1B2C3D4-0000-4000-8000-000000000002')}</BaseURL></Representation></AdaptationSet></Period></MPD>`
+  assert.deepEqual(getIosMediaUrls([
+    `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(manifest)}`,
+    local('A1B2C3D4-0000-4000-8000-000000000002'),
+    local('A1B2C3D4-0000-4000-8000-000000000003'),
+    'https://rr1---sn-example.googlevideo.com/videoplayback?id=1',
+    'data:text/plain,%E0%A4%A',
+    null
+  ]), [
+    local('A1B2C3D4-0000-4000-8000-000000000001'),
+    local('A1B2C3D4-0000-4000-8000-000000000002'),
+    local('A1B2C3D4-0000-4000-8000-000000000003')
+  ])
 })

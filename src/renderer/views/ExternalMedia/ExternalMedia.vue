@@ -586,6 +586,7 @@ import { getTwitchChatTarget } from './twitchChat'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
+import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
@@ -639,6 +640,16 @@ const loading = ref(true)
 const errorMessage = ref('')
 const info = shallowRef(null)
 const source = shallowRef(null)
+// yt-dlp's streams and captions on iOS, including the ones the viewer can switch to later
+retainIosMediaSources(() => source.value
+  ? [
+      source.value.manifestSrc,
+      source.value.separateAudioUrl,
+      ...source.value.legacyFormats.map(format => format.url),
+      ...source.value.captions.map(caption => caption.url),
+      ...source.value.captionTranslations.map(caption => caption.url)
+    ]
+  : [])
 const player = useTemplateRef('player')
 const companionAudio = useTemplateRef('companionAudio')
 const companionAudioNeeded = ref(false)
