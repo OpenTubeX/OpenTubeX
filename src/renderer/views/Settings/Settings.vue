@@ -2097,7 +2097,7 @@ function handleSettingsEscape(event) {
  * The mouse's side buttons act on the window under the pointer, not on the tab
  * behind it: Back steps back like the header's Back button, or closes the
  * window where it has none. Sheets inside it are left to App, which closes
- * them as Escape does.
+ * them as Escape does, and popups inside it close the same way.
  * @param {MouseEvent} event
  */
 function handleSettingsAuxClick(event) {
@@ -2106,6 +2106,16 @@ function handleSettingsAuxClick(event) {
   event.preventDefault()
   event.stopPropagation()
   if (event.button !== 3) return
+  // Popups inside the window close first, as on Escape.
+  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope]')) {
+    event.target.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    }))
+    return
+  }
   if (showBackButton.value) goBack()
   else closeSettings()
 }
