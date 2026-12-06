@@ -20,6 +20,8 @@ export const GAMEPAD_ACTION_EVENT = 'opentubex:gamepad-action'
 const GAMEPAD_BUTTONS = {
   primary: 0,
   back: 1,
+  // Y on Xbox layouts, which opens what a right click or long press opens
+  menu: 3,
   playPause: 9,
   up: 12,
   down: 13,
@@ -28,7 +30,7 @@ const GAMEPAD_BUTTONS = {
 }
 
 const DIRECTION_ACTIONS = new Set(['up', 'down', 'left', 'right'])
-const ACTION_ORDER = ['up', 'down', 'left', 'right', 'primary', 'back', 'playPause']
+const ACTION_ORDER = ['up', 'down', 'left', 'right', 'primary', 'back', 'menu', 'playPause']
 const GAMEPAD_LAYER_SELECTOR = [
   '[role="dialog"]',
   // Sheets open as modal dialogs, which make the page behind them inert.
@@ -38,6 +40,9 @@ const GAMEPAD_LAYER_SELECTOR = [
   '.shaka-settings-menu:not(.shaka-hidden)',
   '.shaka-sub-menu:not(.shaka-hidden)',
   '.shaka-context-menu:not(.shaka-hidden)',
+  // Dropdowns of icon buttons, such as notifications, close once the focus
+  // leaves them. One that is leaving is closed already.
+  '.dropdownLayer:not(.icon-dropdown-leave-active) > .iconDropdown',
   // The TV layout's search, which opens over the page
   '.topNav.tvLayout.phoneSearchOpen',
 ].join(',')
@@ -79,6 +84,7 @@ const LIST_ITEM_SELECTOR = '.ft-list-video.ft-list-item'
 const PAGE_ROOT_SELECTOR = `${PAGE_SELECTOR} > .routerView`
 
 let remoteNavigationActive = false
+let gamepadNavigationActive = false
 /** The last focus of each page, to return to when it shows again. @type {WeakMap<Element, WeakRef<HTMLElement>>} */
 const pageFocus = new WeakMap()
 /** Where the focus left the page for the rail, to return to from there. @type {WeakRef<HTMLElement> | null} */
@@ -109,6 +115,39 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   let stopped = false
   /** @type {{ target: Element | null, focus: Element | null, root: Element | Document, timestamp: number } | null} */
   let stickScroll = null
+  // Chromium shows where scripts move the focus only after keyboard input, so
+  // menus and dialogs that a gamepad opened or closed would hide the focus they
+  // move or return. Until a pointer or key is used again, focusing shows it.
+  let gamepadInputLast = false
+  const nativeFocus = HTMLElement.prototype.focus
+  /** @param {FocusOptions} [options] */
+  HTMLElement.prototype.focus = function (options) {
+    nativeFocus.call(this, gamepadInputLast && options?.focusVisible === undefined ? { ...options, focusVisible: true } : options)
+  }
+  // Until when Back returns the focus to the page, see restorePageFocusAfterBack()
+  let restoreFocusUntil = 0
+  /** @param {Event} event */
+  const handleOtherInput = (event) => {
+    if (!event.isTrusted) return
+    gamepadInputLast = false
+    restoreFocusUntil = 0
+  }
+  // Its own listener, as the remote's stops with the remote.
+  /** @param {FocusEvent} event */
+  const rememberGamepadPageFocus = event => rememberPageFocus(event)
+
+  /**
+   * Closing a layer can leave the focus nowhere, such as settings opened from
+   * a menu that is gone by then, and going back shows another page. Either
+   * returns the focus to where it was in the page, once the layer has left.
+   */
+  function restorePageFocusAfterBack() {
+    restoreFocusUntil = performance.now() + 1000
+    const check = () => {
+      if (!stopped && performance.now() < restoreFocusUntil && !restorePageFocus()) requestAnimationFrame(check)
+    }
+    requestAnimationFrame(check)
+  }
 
   function startPolling() {
     if (animationFrame === null && !stopped) {
@@ -192,6 +231,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
   /** @param {string} action */
   function runAction(action) {
+    gamepadInputLast = true
     if (DIRECTION_ACTIONS.has(action)) {
       onNavigate()
       // A focus that scrolled away, such as an inline video, moves to what shows instead.
@@ -204,8 +244,16 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
         activateGamepadFocus()
       }
     } else if (action === 'back') {
+      onNavigate()
       if (!deactivateActiveRangeInput()) {
         onBack()
+        restorePageFocusAfterBack()
+      }
+    } else if (action === 'menu') {
+      onNavigate()
+      const focused = document.activeElement
+      if (focused instanceof HTMLElement && focused !== document.body && isVisible(focused)) {
+        openContextMenu(focused, 'gamepad')
       }
     } else if (action === 'playPause') {
       onPlayPause()
@@ -214,12 +262,21 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
   window.addEventListener('gamepadconnected', startPolling)
   window.addEventListener('gamepaddisconnected', startPolling)
+  window.addEventListener('pointerdown', handleOtherInput, true)
+  window.addEventListener('keydown', handleOtherInput, true)
+  window.addEventListener('focusin', rememberGamepadPageFocus)
+  gamepadNavigationActive = true
   startPolling()
 
   return () => {
     stopped = true
+    gamepadNavigationActive = false
+    HTMLElement.prototype.focus = nativeFocus
+    window.removeEventListener('focusin', rememberGamepadPageFocus)
     window.removeEventListener('gamepadconnected', startPolling)
     window.removeEventListener('gamepaddisconnected', startPolling)
+    window.removeEventListener('pointerdown', handleOtherInput, true)
+    window.removeEventListener('keydown', handleOtherInput, true)
     if (animationFrame !== null) {
       cancelAnimationFrame(animationFrame)
     }
@@ -298,15 +355,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
   function openHeldMenu() {
     if (press === null || press.held) return
     press.held = true
-    const { left, top, width, height } = press.element.getBoundingClientRect()
-    press.menuOpened = !press.element.dispatchEvent(new PointerEvent('contextmenu', {
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-      pointerType: 'touch',
-      clientX: left + width / 2,
-      clientY: top + height / 2,
-    }))
+    press.menuOpened = openContextMenu(press.element, 'remote')
   }
 
   /**
@@ -406,6 +455,27 @@ export function initializeRemoteNavigation({ onNavigate }) {
   }
 }
 
+/**
+ * Opens the element's menu, which a right click or a long press opens otherwise.
+ * @param {HTMLElement} element
+ * @param {'remote' | 'gamepad'} source A remote's held center is a long press.
+ *   A gamepad's menu button is the Menu key, which reports no button, but the
+ *   mobile apps open their touch menus for it.
+ * @returns {boolean} whether a menu took the event
+ */
+function openContextMenu(element, source) {
+  const { left, top, width, height } = getNavigationElement(element).getBoundingClientRect()
+  return !element.dispatchEvent(new PointerEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    pointerType: source === 'remote' || process.env.IS_CAPACITOR ? 'touch' : '',
+    button: source === 'remote' ? 0 : -1,
+    clientX: left + width / 2,
+    clientY: top + height / 2,
+  }))
+}
+
 /** @param {FocusEvent} event */
 function rememberPageFocus(event) {
   const target = event.target
@@ -417,10 +487,11 @@ function rememberPageFocus(event) {
 /**
  * A remote has no pointer to pick up where it left a page, so a page that
  * shows again, such as after Back from a video, gets its last focus back.
+ * Gamepads get it back after their Back button, see initializeGamepadNavigation().
  * @returns {boolean} whether the focus returned
  */
 export function restorePageFocus() {
-  if (!remoteNavigationActive) return false
+  if (!remoteNavigationActive && !gamepadNavigationActive) return false
   const focused = document.activeElement
   if (focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
     focused.closest('[aria-hidden="true"], [inert]') === null) {
@@ -827,7 +898,8 @@ function getFocusableElements(navigationRootOverride = null) {
     if (element.matches(':disabled, [aria-disabled="true"]')) {
       return false
     }
-    if (element.closest('[inert], [aria-hidden="true"]')) {
+    // Also what a closing dropdown still shows
+    if (element.closest('[inert], [aria-hidden="true"], .icon-dropdown-leave-active')) {
       return false
     }
 
@@ -909,7 +981,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   /** @type {Map<Element, Element | null>} */
   const sections = new Map()
   const section = getNavigationSection(currentElement, sections)
-  const sectionRect = section?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  const sectionRect = getSectionRect(section)
   const inRail = currentElement.closest(NAVIGATION_RAIL_SELECTOR) !== null
   const lineEndDirection = getLineEndDirection(currentElement)
   const lineStartDirection = lineEndDirection === 'right' ? 'left' : 'right'
@@ -947,12 +1019,14 @@ function findSpatialCandidate(currentElement, candidates, direction) {
       enclosingField ??= { element: candidate, rect }
       continue
     }
-    const sameSection = getNavigationSection(candidate, sections) === section
+    const candidateSection = getNavigationSection(candidate, sections)
+    const sameSection = candidateSection === section
     // Left and right stay in the row, instead of jumping to the next setting
     // or the other column further up or down. They can still move on to
     // another section beside this one, such as from the side navigation to
-    // the page, but not to the header above it.
-    if (horizontal && !inBeam(source, rect, direction) && (sameSection || !inBeam(sectionRect, rect, direction))) {
+    // the page, but not to the header above it, from either.
+    if (horizontal && !inBeam(source, rect, direction) && (sameSection || !inBeam(sectionRect, rect, direction) ||
+      !inBeam(getSectionRect(candidateSection), source, direction))) {
       continue
     }
 
@@ -1349,6 +1423,14 @@ function getNavigationSection(element, cache) {
   // Elements below a section share it.
   for (const ancestor of visited) cache.set(ancestor, section)
   return section
+}
+
+/**
+ * @param {Element | null} section See getNavigationSection(), null for the page
+ * @returns {DOMRect}
+ */
+function getSectionRect(section) {
+  return section?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
 }
 
 function isTvLayout() {

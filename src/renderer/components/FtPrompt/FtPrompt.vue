@@ -163,6 +163,15 @@ const props = defineProps({
   fixedLayout: {
     type: Boolean,
     default: false
+  },
+  /**
+   * Selector of the control in the prompt that takes the focus when it opens,
+   * instead of its first button. For prompts whose content is the point, such
+   * as filters, where a gamepad starting on the footer finds little to move to.
+   */
+  initialFocus: {
+    type: String,
+    default: ''
   }
 })
 
@@ -204,7 +213,13 @@ function activatePrompt() {
 
   nextTick(() => {
     if (!settingsOverlayActive.value || !promptCard.value) return
-    focusItem(0)
+    const initialFocus = props.initialFocus ? promptCard.value.$el.querySelector(props.initialFocus) : null
+    if (initialFocus instanceof HTMLElement) {
+      initialFocus.focus()
+      store.dispatch('showOutlines')
+    } else {
+      focusItem(0)
+    }
 
     const scroller = promptContentScroller.value
     const content = scroller?.firstElementChild
