@@ -68,6 +68,20 @@ export async function connectAndroidApp() {
   await forwardAndroidWebView()
   const browser = await chromium.connectOverCDP(process.env.ANDROID_CDP_URL, { noDefaults: true })
   const page = appPage(browser)
+  // A dropped adb connection or a crashed WebView leaves the test with only
+  // "Target page, context or browser has been closed". Log when it happened
+  // and how, which the file's logcat (adbd transport or WebView messages) can
+  // then explain.
+  let closing = false
+  const close = browser.close.bind(browser)
+  browser.close = async (...args) => {
+    closing = true
+    return close(...args)
+  }
+  const lost = what => { if (!closing) console.error(`${new Date().toISOString()} lost the app's WebView: ${what}`) }
+  browser.on('disconnected', () => lost('the DevTools connection closed'))
+  page.on('crash', () => lost('its page crashed'))
+  page.on('close', () => lost('its page closed'))
   // A restarted app lists its page before Vue mounts and restores the tabs,
   // which it does only after loading its data, so wait until the app has
   // rendered. A timer also polls while the app is in the background, where
