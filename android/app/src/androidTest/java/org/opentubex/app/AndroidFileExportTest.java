@@ -7,8 +7,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.util.Base64;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -188,7 +191,8 @@ public class AndroidFileExportTest {
     }
 
     private static void awaitPicker() throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        // A starved emulator can take 10 seconds to show the picker.
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         do {
             android.view.accessibility.AccessibilityNodeInfo root = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
             if (root != null && root.getPackageName() != null && root.getPackageName().toString().contains("documentsui")) return;
@@ -197,26 +201,55 @@ public class AndroidFileExportTest {
         fail("Android's save dialog opens");
     }
 
+    /**
+     * Android sends Back to whichever window has input focus when it dispatches
+     * the key. A Back pressed while the picker is still starting waits until a
+     * window takes focus, so a second one pressed meanwhile reaches the app once
+     * the picker has closed, which sends the app to the background. Press Back
+     * only while the picker has focus, and again only if that window keeps it,
+     * as when Back only leaves a folder.
+     */
     private static void cancelPicker() throws Exception {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
-        String appPackage = instrumentation.getTargetContext().getPackageName();
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        String appWindow = instrumentation.getTargetContext().getPackageName() + "/";
+        // A starved emulator can take 20 seconds to hand the focus back.
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
+        String pressedWindow = null;
+        long pressedAt = 0;
+        String focus;
         do {
-            var root = instrumentation.getUiAutomation().getRootInActiveWindow();
-            if (root != null && appPackage.contentEquals(root.getPackageName())) return;
-            // Only the picker may receive Back: once it has closed, another
-            // Back would send the app to the background.
-            if (root != null && root.getPackageName() != null && root.getPackageName().toString().contains("documentsui")) {
-                try (var output = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                        instrumentation.getUiAutomation().executeShellCommand("input keyevent KEYCODE_BACK"))) {
-                    while (output.read() != -1) { }
+            focus = focusedWindow();
+            if (focus.contains(appWindow)) return;
+            boolean stillFocused = focus.equals(pressedWindow) &&
+                System.nanoTime() - pressedAt < TimeUnit.SECONDS.toNanos(5);
+            if (focus.contains("documentsui") && !stillFocused) {
+                long now = SystemClock.uptimeMillis();
+                for (int action : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                    KeyEvent key = new KeyEvent(now, now, action, KeyEvent.KEYCODE_BACK, 0);
+                    key.setSource(InputDevice.SOURCE_KEYBOARD);
+                    // Returns once the picker has handled the key.
+                    assertTrue("Back reaches " + focus, instrumentation.getUiAutomation().injectInputEvent(key, true));
                 }
-                Thread.sleep(1000);
-            } else {
-                Thread.sleep(100);
+                pressedWindow = focus;
+                pressedAt = System.nanoTime();
             }
+            Thread.sleep(100);
         } while (System.nanoTime() < deadline);
-        fail("Document picker returns to the app");
+        fail("Document picker returns to the app; input focus: " + focus + ", last Back to: " + pressedWindow);
+    }
+
+    /** The window that receives key events, from the input dispatcher. */
+    private static String focusedWindow() throws Exception {
+        boolean focusedWindows = false;
+        for (String line : FailureDiagnostics.shell("dumpsys input").split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.equals("FocusedWindows:")) {
+                focusedWindows = true;
+            } else if (focusedWindows) {
+                return trimmed.startsWith("displayId=0,") ? trimmed : "";
+            }
+        }
+        return "";
     }
 
     private static void grant(Context context, Uri uri) throws Exception {
