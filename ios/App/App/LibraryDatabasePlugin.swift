@@ -26,7 +26,8 @@ final class LibraryDatabase {
 
     static func directory() throws -> URL {
         #if os(tvOS)
-        // tvOS denies writes to Application Support on physical Apple TVs; Caches is the writable data directory.
+        // tvOS denies writes to Application Support on physical Apple TVs. Caches is the only writable local
+        // directory there, and tvOS may purge it under storage pressure, so only sync can restore a purged library.
         let root: FileManager.SearchPathDirectory = .cachesDirectory
         #else
         let root: FileManager.SearchPathDirectory = .applicationSupportDirectory

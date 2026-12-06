@@ -422,7 +422,7 @@ func isConnectionFailure(_ error: Error) -> Bool {
 }
 
 /// The core's own files, such as its localStorage, in Caches.
-/// tvOS denies writes to Application Support on physical Apple TVs.
+/// tvOS denies writes to Application Support on physical Apple TVs, and may purge Caches under storage pressure.
 final class CoreFiles {
     let directory: URL
 
