@@ -166,7 +166,7 @@
       <FtTimestampCatcher
         v-else
         class="commentText"
-        :input-html="reply.showTranslated && reply.translatedLanguage === translationLanguage
+        :input-html="translationEnabled && reply.showTranslated && reply.translatedLanguage === translationLanguage
           ? reply.translatedText
           : reply.text"
         :highlight="highlight"
