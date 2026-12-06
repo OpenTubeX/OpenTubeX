@@ -47,10 +47,10 @@
     </FtStatusMessage>
     <FtSkeletonGrid v-else-if="isLoading && items.length === 0" />
     <FtStatusMessage
-      v-else-if="!isLoading && items.length === 0 && (errorFeedUrls.length < feeds.length || rssFeedErrorsDismissed)"
+      v-else-if="!isLoading && items.length === 0 && (!shownFeedsFailed || rssFeedErrorsDismissed)"
       tone="neutral"
       :icon="['fas', 'rss']"
-      :message="t('Subscriptions.RSS Feeds.Empty Items')"
+      :message="activeRssFeedFilter === 'all' ? t('Subscriptions.RSS Feeds.Empty Items') : t('Subscriptions.RSS Feeds.Empty Feed Items')"
     />
     <FtAutoGrid
       :grid="layout === 'grid'"
@@ -104,6 +104,7 @@ import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectSco
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatShortDateTime } from '../../helpers/dateFormat'
 import {
+  activeRssFeedFilter,
   getRssFeedItemKey,
   getRssFeedsAutoRefreshInterval,
   openRssFeedManager,
@@ -122,7 +123,11 @@ useKeepAliveEffectScope()
 
 const now = useRelativeTimeClock()
 
-const { feeds, feedUrls, feedAvatars, items } = useFollowedRssFeedItems()
+const { feeds, feedUrls, feedAvatars, items: followedItems } = useFollowedRssFeedItems()
+// The items of the feed that the header's filter picks
+const items = computed(() => activeRssFeedFilter.value === 'all'
+  ? followedItems.value
+  : followedItems.value.filter(item => item.feedUrl === activeRssFeedFilter.value))
 
 // Like the other subscription tabs, the items show a page at a time, and
 // each tab keeps how many it shows while it is open
@@ -139,6 +144,10 @@ function loadMore() {
   sessionStorage.setItem(dataLimitStorageKey, String(dataLimit.value))
 }
 const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.value.has(url)))
+// The error banner already explains why failed feeds show no items
+const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
+  ? errorFeedUrls.value.length === feeds.value.length
+  : errorFeedUrls.value.includes(activeRssFeedFilter.value))
 const isLoading = computed(() => rssFeedsRefreshing.value)
 
 const panelRef = useTemplateRef('panelRef')
@@ -179,7 +188,9 @@ const nextAutoRefreshTooltip = computed(() => {
     : getCachedRelativeTimeFormat(locale.value, 'auto').format(Math.round(remainingMinutes / 60), 'hour')
 })
 
-const hasNewContent = computed(() => items.value.some(item => item.isNew === true))
+/** The new items that the panel shows, which Mark all as seen marks */
+const shownNewItems = computed(() => items.value.filter(item => item.isNew === true))
+const hasNewContent = computed(() => shownNewItems.value.length > 0)
 
 function refresh() {
   return refreshRssFeeds(feeds.value)
@@ -194,7 +205,8 @@ defineExpose({
   nextAutoRefreshTimestamp,
   nextAutoRefreshTooltip,
   refreshTitle: computed(() => t('Subscriptions.RSS Feeds.Tab')),
-  hasNewContent
+  hasNewContent,
+  shownNewItems
 })
 </script>
 

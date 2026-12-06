@@ -213,6 +213,12 @@
   text-align: center;
 }
 
+.optionImage {
+  block-size: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .optionColorDot {
   background: var(--option-color);
   block-size: 10px;
@@ -828,6 +834,10 @@
   flex-basis: 20px;
   font-size: 20px;
   inline-size: 20px;
+}
+
+.phonePicker .optionImage {
+  block-size: 20px;
 }
 
 .phonePicker .optionName {

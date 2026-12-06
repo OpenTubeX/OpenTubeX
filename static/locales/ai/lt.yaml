@@ -281,6 +281,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube neteikia įrašų RSS kanalų. Išjunkite nustatymą „{rssSetting}“, kad matytumėte įrašus, arba įjunkite nustatymą „{hideSetting}“, kad paslėptumėte šį skirtuką.
   RSS Feeds:
+    Feed: Sklaidos kanalas
+    All Feeds: Visi sklaidos kanalai
+    Empty Feed Items: Šiame sklaidos kanale šiuo metu nėra jokių elementų.
     Load More Items: Įkelti daugiau įrašų
     Refreshing: Atnaujinami RSS sklaidos kanalai
     Tab: RSS

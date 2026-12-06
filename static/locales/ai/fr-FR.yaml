@@ -220,6 +220,9 @@ Subscriptions:
   Newest First: Plus récents d’abord
   Oldest First: Plus anciens d’abord
   RSS Feeds:
+    Feed: Flux
+    All Feeds: Tous les flux
+    Empty Feed Items: Ce flux ne contient actuellement aucun élément.
     Load More Items: Charger plus d’éléments
     Refreshing: Actualisation des flux RSS
     Tab: RSS

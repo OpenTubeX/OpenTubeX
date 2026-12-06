@@ -416,6 +416,9 @@ Subscriptions:
     Refresh Errors: 1 feed could not be refreshed. | {count} feeds could not be refreshed.
     Description: Add an RSS or Atom feed to follow creators from other platforms. {rssHub} instances provide feeds for many sites, such as Twitch.
     Empty Items: Your feeds currently do not have any items.
+    Empty Feed Items: This feed currently does not have any items.
+    Feed: Feed
+    All Feeds: All feeds
     No Feeds: You don't follow any RSS feeds yet.
     Load More Items: Load more items
     RSSHub:

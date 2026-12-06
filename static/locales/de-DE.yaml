@@ -236,6 +236,9 @@ Subscriptions:
     Refresh Errors: 1 Feed konnte nicht aktualisiert werden. | {count} Feeds konnten nicht aktualisiert werden.
     Description: Füge einen RSS- oder Atom-Feed hinzu, um Kanälen auf anderen Plattformen zu folgen. {rssHub}-Instanzen stellen Feeds für viele Websites bereit, zum Beispiel Twitch.
     Empty Items: Deine Feeds enthalten derzeit keine Einträge.
+    Empty Feed Items: Dieser Feed enthält derzeit keine Einträge.
+    Feed: Feed
+    All Feeds: Alle Feeds
     No Feeds: Du hast noch keine RSS-Feeds abonniert.
     Load More Items: Weitere Einträge laden
     RSSHub:

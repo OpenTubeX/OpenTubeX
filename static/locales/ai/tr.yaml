@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Önce en yeniler
   Oldest First: Önce en eskiler
   RSS Feeds:
+    Feed: Akış
+    All Feeds: Tüm akışlar
+    Empty Feed Items: Bu akışta şu anda hiç öğe yok.
     Load More Items: Daha fazla öğe yükle
     Refreshing: RSS beslemeleri yenileniyor
     Tab: RSS

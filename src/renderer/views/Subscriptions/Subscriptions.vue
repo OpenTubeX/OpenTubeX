@@ -162,6 +162,19 @@
                     :icon="['fas', 'filter']"
                     @change="setPlatformFeedFilter"
                   />
+                  <FtSelect
+                    v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
+                    class="headerSortSelect headerFilterSelect"
+                    searchable
+                    :placeholder="$t('Subscriptions.RSS Feeds.Feed')"
+                    :value="activeRssFeedFilter"
+                    :select-names="rssFeedFilterOptions.map(option => option.label)"
+                    :select-values="rssFeedFilterOptions.map(option => option.url)"
+                    :option-icons="rssFeedFilterOptions.map(() => ['fas', 'rss'])"
+                    :option-images="rssFeedFilterOptions.map(option => option.avatar)"
+                    :icon="['fas', 'filter']"
+                    @change="setRssFeedFilter"
+                  />
                 </div>
                 <Teleport
                   v-if="currentTabHasNewContent"
@@ -175,7 +188,7 @@
                     variant="outlined"
                     size="extra-small"
                     :disabled="markingSeenTab !== null || currentTabRefreshing"
-                    @click="markAllAsSeen(currentTab)"
+                    @click="markAllAsSeen(currentTab, undefined, true)"
                   >
                     <FtIcon
                       :icon="['fas', 'check-double']"
@@ -427,6 +440,7 @@ import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
+  activeRssFeedFilter,
   cancelRssFeedsRefresh,
   getRssFeedsAutoRefreshInterval,
   markRssFeedItemsAsSeen,
@@ -434,7 +448,8 @@ import {
   refreshRssFeeds,
   rssFeedItems,
   rssFeedsNextAutoRefresh,
-  rssFeedsRefreshing
+  rssFeedsRefreshing,
+  setRssFeedFilter
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
@@ -601,7 +616,7 @@ function updateHeaderScrollVisibility() {
 
 watch(() => isTabPresented?.value, resetHeaderScrollVisibility)
 useSubscriptionPremiereUpdates()
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const {
@@ -664,6 +679,14 @@ const currentTabView = computed(() => currentTab.value === 'platforms' ? platfor
 const platformFilterOptions = computed(() => [
   { id: 'all', label: t('Subscriptions.Platforms.All Platforms'), icon: ['fas', 'globe'] },
   ...followedPlatforms.value.map(platform => ({ id: platform.id, label: platform.name, icon: PLATFORM_ICONS[platform.id] }))
+])
+
+// The feeds in alphabetical order, which their search narrows down
+const rssFeedFilterOptions = computed(() => [
+  { url: 'all', label: t('Subscriptions.RSS Feeds.All Feeds'), avatar: undefined },
+  ...followedRssFeeds.value
+    .map(feed => ({ url: feed.url, label: feed.title || feed.url, avatar: feed.avatar }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale.value))
 ])
 
 const PLATFORM_FEED_TAB_STORAGE_KEY = 'subscriptionsPlatformFeedTab'
@@ -1232,8 +1255,10 @@ const markingSeenTab = ref(null)
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
  * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} [newFeedTab=currentNewFeedTab.value]
+ * @param {boolean} [shownOnly=false] Whether to mark only what the RSS or Platforms tab shows with its filters,
+ * like its header's button does, instead of all its new items, like its context menu does
  */
-async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
+async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnly = false) {
   if (markingSeenTab.value !== null) {
     return
   }
@@ -1274,13 +1299,18 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
       })
     ]))
 
-    const rssItems = marksRssFeeds ? rssFeedItems.value.filter(item => item.isNew === true) : []
-    // The Platforms tab marks what it shows, with its filter and tab
+    // The RSS tab's button marks what it shows, with its filter
+    const rssItems = !marksRssFeeds
+      ? []
+      : shownOnly && tab === 'feeds' && currentTab.value === 'feeds' && feedsPanel.value
+        ? feedsPanel.value.shownNewItems
+        : rssFeedItems.value.filter(item => item.isNew === true)
+    // The Platforms tab's button marks what it shows, with its filter and tab
     // The cache keeps the items of platforms the user stopped using, which stay new until they show again
     const followedKeys = new Set(followedChannels.value.map(getPlatformChannelKey))
     const platformItems = !marksPlatforms
       ? []
-      : tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
+      : shownOnly && tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
         ? platformsPanel.value.shownNewItems
         : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => (
             item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))

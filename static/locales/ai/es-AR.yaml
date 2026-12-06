@@ -264,6 +264,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube no proporciona fuentes RSS para las publicaciones. Desactivá el ajuste "{rssSetting}" para ver las publicaciones o activá el ajuste "{hideSetting}" para ocultar esta pestaña.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Todos los feeds
+    Empty Feed Items: Este feed no tiene elementos por ahora.
     Load More Items: Cargar más elementos
     Refreshing: Actualizando los feeds RSS
     Tab: RSS

@@ -262,6 +262,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube не дае RSS-стужак для допісаў. Адключыце наладу "{rssSetting}", каб праглядаць допісы, або ўключыце наладу "{hideSetting}", каб схаваць гэту ўкладку.
   RSS Feeds:
+    Feed: Стужка
+    All Feeds: Усе стужкі
+    Empty Feed Items: У гэтай стужцы пакуль няма элементаў.
     Load More Items: Загрузіць больш запісаў
     Refreshing: Абнаўленне RSS-стужак
     Tab: RSS

@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: 最新优先
   Oldest First: 最早优先
   RSS Feeds:
+    Feed: 订阅源
+    All Feeds: 所有订阅源
+    Empty Feed Items: 此订阅源目前没有任何项目。
     Load More Items: 加载更多条目
     Refreshing: 正在刷新 RSS 订阅源
     Tab: RSS
