@@ -37,7 +37,7 @@
       role="combobox"
       aria-haspopup="listbox"
       class="select-text"
-      :class="{ disabled, withOptionVisuals: hasOptionVisuals }"
+      :class="{ disabled, withOptionVisuals: hasOptionVisuals, withOptionIcons: hasOptionIcons }"
       :aria-labelledby="`${id}-label`"
       :aria-controls="`${id}-listbox`"
       :aria-describedby="[`${id}-value`, describedBy].filter(Boolean).join(' ')"
@@ -672,10 +672,13 @@ const sizerNames = computed(() => {
   return defaultSizerIndex.value === -1 ? allSizerNames.value : props.selectNames[defaultSizerIndex.value]
 })
 const cappedSizerNames = computed(() => defaultSizerIndex.value === -1 ? null : allSizerNames.value)
-const hasOptionVisuals = computed(() =>
-  props.optionColors.some(color => color === null || (typeof color === 'string' && color.length > 0)) ||
+const hasOptionIcons = computed(() =>
   props.optionIcons.some(icon => Array.isArray(icon)) ||
   props.optionImages.some(image => typeof image === 'string' && image.length > 0)
+)
+const hasOptionVisuals = computed(() =>
+  hasOptionIcons.value ||
+  props.optionColors.some(color => color === null || (typeof color === 'string' && color.length > 0))
 )
 const selectedOptionColor = computed(() => props.optionColors[selectedIndex.value])
 // The field lists several chosen options by name, so no single one's icon leads it
