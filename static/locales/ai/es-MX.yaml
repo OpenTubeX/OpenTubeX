@@ -691,6 +691,10 @@ Settings:
       Enable: Activar la traducción de comentarios
       Enable Description Translations: Activar la traducción de descripciones
       Enable Post Translations: Activar la traducción de publicaciones
+      Translate Automatically: Traducir automáticamente
+      Auto-translate Comments: Traducir comentarios automáticamente
+      Auto-translate Descriptions: Traducir descripciones automáticamente
+      Auto-translate Posts: Traducir publicaciones automáticamente
       Never Translate: No traducir nunca texto en
       Choose Language: Elegir un idioma
       Description: El texto en el idioma de la aplicación ya se excluye. Agrega los demás idiomas que puedas leer. El texto sin traducir de los videos y los doblajes automáticos también usan esta lista.
@@ -3101,6 +3105,7 @@ Tooltips:
     Rate Videos: "Muestra los botones de me gusta y no me gusta en los videos y las publicaciones. Para mostrar tu calificación, cada video que abres se consulta en YouTube con tu cuenta, así que YouTube sabe qué videos abres, aunque no se agreguen a tu historial de reproducciones. Las calificaciones de las publicaciones no se consultan, así que solo se muestran las que haces aquí."
     Play With Account: "Cuando YouTube se niega a reproducir un video sin iniciar sesión, por ejemplo por un bloqueo de IP, una verificación de «no soy un robot» o una restricción de edad, OpenTubeX vuelve a solicitarlo con tu cuenta de inmediato, en lugar de ofrecerte reintentar con ella. Así, YouTube sabe cuáles de estos videos reproduces, aunque no se agreguen a tu historial de reproducciones."
   General Settings:
+    Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
     Invidious Instance Credentials: 'Solo es necesario si la instancia pide un nombre de usuario y una contraseña. Solo se guardan en este dispositivo y solo se envían a esta instancia.'
     Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
     Built-in Streams: |

@@ -677,6 +677,10 @@ Settings:
       Enable: Slå på omsetjing av kommentarar
       Enable Description Translations: Slå på omsetjing av skildringar
       Enable Post Translations: Slå på omsetjing av innlegg
+      Translate Automatically: Omset automatisk
+      Auto-translate Comments: Omset kommentarar automatisk
+      Auto-translate Descriptions: Omset skildringar automatisk
+      Auto-translate Posts: Omset innlegg automatisk
       Never Translate: Omset aldri tekst på
       Choose Language: Vel eit språk
       Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
@@ -3053,6 +3057,7 @@ Tooltips:
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
     Play With Account: "Når YouTube nektar å spele av ein video utan innlogging, til dømes på grunn av ei IP-blokkering, ein «eg er ikkje ein robot»-sjekk eller ei aldersgrense, ber OpenTubeX straks om han på nytt med kontoen din, i staden for å tilby eit nytt forsøk med kontoen. YouTube får då vite kva for nokre av desse videoane du spelar av, også når dei ikkje blir lagde til i sjåarloggen din."
   General Settings:
+    Translate Automatically: "Kvar omsetjing er ein førespurnad til YouTube. Automatisk omsetjing sender mange fleire av dei, noko som gjer det meir sannsynleg at YouTube mellombels avgrensar førespurnader frå sambandet ditt."
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
     Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."
     Built-in Streams: |

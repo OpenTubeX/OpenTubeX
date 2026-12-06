@@ -667,6 +667,10 @@ Settings:
       Enable: Şərh tərcümələrini aktivləşdir
       Enable Description Translations: Təsvir tərcümələrini aktivləşdir
       Enable Post Translations: Post tərcümələrini aktivləşdir
+      Translate Automatically: Avtomatik tərcümə et
+      Auto-translate Comments: Şərhləri avtomatik tərcümə et
+      Auto-translate Descriptions: Təsvirləri avtomatik tərcümə et
+      Auto-translate Posts: Postları avtomatik tərcümə et
       Never Translate: Bu dillərdəki mətnləri heç vaxt tərcümə etmə
       Choose Language: Dil seçin
       Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
@@ -2755,6 +2759,7 @@ Tooltips:
     Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
     Play With Account: "YouTube daxil olmadan videonu oynatmaqdan imtina etdikdə, məsələn, IP bloku, «robot deyiləm» yoxlaması və ya yaş məhdudiyyəti səbəbindən, OpenTubeX hesabla yenidən cəhd etməyi təklif etmək əvəzinə onu dərhal hesabınızla yenidən sorğulayır. Bu zaman YouTube bu videolardan hansılarını oynatdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilmədikdə belə."
   General Settings:
+    Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
     Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə də sizə bildirir. Şərh, yeni cavab, ürək olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."
     Built-in Streams: |

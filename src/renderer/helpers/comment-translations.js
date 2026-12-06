@@ -127,6 +127,36 @@ function detectInWorker(message) {
   })
 }
 
+// Automatic translations start with each page of comments or posts, so they
+// take turns instead of sending dozens of requests at once.
+const MAX_AUTOMATIC_TRANSLATIONS = 2
+let runningAutomaticTranslations = 0
+/** @type {(() => void)[]} */
+const queuedAutomaticTranslations = []
+
+/**
+ * Runs an automatic translation once fewer than the maximum are running.
+ * @param {() => boolean} isWanted checked again when its turn comes, as the text may be gone by then
+ * @param {() => Promise<void>} translate
+ * @returns {Promise<void>}
+ */
+export async function queueAutomaticTranslation(isWanted, translate) {
+  if (runningAutomaticTranslations >= MAX_AUTOMATIC_TRANSLATIONS) {
+    await new Promise(resolve => queuedAutomaticTranslations.push(resolve))
+  } else {
+    runningAutomaticTranslations++
+  }
+
+  try {
+    if (isWanted()) await translate()
+  } finally {
+    const next = queuedAutomaticTranslations.shift()
+    // The finished translation hands its slot to the next one
+    if (next) next()
+    else runningAutomaticTranslations--
+  }
+}
+
 /**
  * Keep the text sent for translation separate from the rendered comment HTML.
  * @param {{text?: string}[]} runs

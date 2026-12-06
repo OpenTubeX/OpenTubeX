@@ -670,7 +670,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
-    'Comment Translation': ['Translation', 'Offer Translations For', 'Never Translate'],
+    'Comment Translation': ['Translation', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],
     'Playlist View Type': ['Playlist View Type'],

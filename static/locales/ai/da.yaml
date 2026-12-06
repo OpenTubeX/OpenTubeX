@@ -671,6 +671,10 @@ Settings:
       Enable: Slå oversættelse af kommentarer til
       Enable Description Translations: Slå oversættelse af beskrivelser til
       Enable Post Translations: Slå oversættelse af opslag til
+      Translate Automatically: Oversæt automatisk
+      Auto-translate Comments: Oversæt kommentarer automatisk
+      Auto-translate Descriptions: Oversæt beskrivelser automatisk
+      Auto-translate Posts: Oversæt opslag automatisk
       Never Translate: Oversæt aldrig tekst på
       Choose Language: Vælg et sprog
       Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse. Uoversat videotekst og automatisk eftersynkronisering bruger også denne liste.
@@ -2832,6 +2836,7 @@ Tooltips:
     Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
     Play With Account: "Når YouTube nægter at afspille en video uden login, for eksempel på grund af en IP-blokering, en “jeg er ikke en robot”-kontrol eller en aldersbegrænsning, anmoder OpenTubeX straks om den igen med din konto i stedet for at tilbyde at prøve igen med den. YouTube får så at vide, hvilke af disse videoer du afspiller, også når de ikke føjes til din visningshistorik."
   General Settings:
+    Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."
     Invidious Instance Credentials: 'Kun nødvendigt, hvis instansen beder om et brugernavn og en adgangskode. De gemmes kun på denne enhed og sendes kun til denne instans.'
     Reply Notifications: "OpenTubeX tjekker de kommentarer, du overvåger, for nye svar. Den giver dig også besked, når en skaber giver en af dine kommentarer et hjerte. En kommentar forbliver overvåget, indtil der er gået 30 dage uden nye svar, hjerter eller at du åbner den. Op til 50 kommentarer forbliver overvåget, så hvis du overvåger flere, stopper overvågningen af dem, der har været inaktive længst. Overvåg en kommentar med klokkeknappen ved siden af den."
     Built-in Streams: |

@@ -1,8 +1,8 @@
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
-import { shouldOfferCommentTranslation } from '../helpers/comment-translations'
+import { queueAutomaticTranslation, shouldOfferCommentTranslation } from '../helpers/comment-translations'
 import { normalizeYouTubeCaptionLanguageCode } from '../helpers/player/youtubeCaptionLanguages'
 import { showApiErrorToast } from '../helpers/utils'
 
@@ -34,13 +34,16 @@ export function useTextTranslationSettings(enabledGetter) {
 
 /**
  * Offers a translation of plain text, such as a description or post, when it
- * is in a language other than the app language and the ignored ones.
+ * is in a language other than the app language and the ignored ones, and
+ * shows it right away when the user translates that text automatically.
  * @param {() => string} getText
  * @param {'getEnableDescriptionTranslations' | 'getEnablePostTranslations'} enabledGetter
+ * @param {'getAutoTranslateDescriptions' | 'getAutoTranslatePosts'} automaticGetter
  */
-export function useTextTranslation(getText, enabledGetter) {
+export function useTextTranslation(getText, enabledGetter, automaticGetter) {
   const { t } = useI18n()
   const { enabled, targetLanguage, targetLanguageName, ignoredLanguages } = useTextTranslationSettings(enabledGetter)
+  const automatic = computed(() => !!store.getters[automaticGetter])
 
   const available = ref(false)
   const loading = ref(false)
@@ -48,8 +51,14 @@ export function useTextTranslation(getText, enabledGetter) {
   /** @type {import('vue').ShallowRef<{ source: string, language: string, text: string } | null>} */
   const translation = shallowRef(null)
   let detectionGeneration = 0
+  // Each text is translated automatically only once, and not after the user
+  // translated it by hand, so Show original sticks
+  let automaticTranslationKey = ''
+  const getKey = () => `${targetLanguage.value}\n${getText()}`
+  let disposed = false
+  onScopeDispose(() => { disposed = true })
 
-  watch([getText, targetLanguage, ignoredLanguages, enabled], async ([text, language, ignored, isEnabled], previous) => {
+  watch([getText, targetLanguage, ignoredLanguages, enabled, automatic], async ([text, language, ignored, isEnabled, isAutomatic], previous) => {
     const generation = ++detectionGeneration
     available.value = false
     if (previous && previous[0] !== text) showTranslation.value = false
@@ -57,7 +66,9 @@ export function useTextTranslation(getText, enabledGetter) {
 
     try {
       const offer = await shouldOfferCommentTranslation(text, language, ignored)
-      if (generation === detectionGeneration) available.value = offer
+      if (generation !== detectionGeneration) return
+      available.value = offer
+      if (offer && isAutomatic) translateAutomatically(text, language)
     } catch (error) {
       console.error('Text language detection failed', error)
     }
@@ -71,12 +82,38 @@ export function useTextTranslation(getText, enabledGetter) {
     return current.text
   })
 
+  /**
+   * @param {string} source
+   * @param {string} language
+   */
+  function translateAutomatically(source, language) {
+    const key = `${language}\n${source}`
+    if (automaticTranslationKey === key) return
+
+    queueAutomaticTranslation(
+      () => !disposed && automatic.value && available.value && translatedText.value === null &&
+        automaticTranslationKey !== key && getKey() === key,
+      () => {
+        automaticTranslationKey = key
+        return loadTranslation(true)
+      }
+    )
+  }
+
   async function toggleTranslation() {
+    automaticTranslationKey = getKey()
     if (translatedText.value !== null) {
       showTranslation.value = false
       return
     }
 
+    await loadTranslation(false)
+  }
+
+  /**
+   * @param {boolean} automatically failed automatic translations leave the Translate button without a toast
+   */
+  async function loadTranslation(automatically) {
     const source = getText()
     const language = targetLanguage.value
     if (translation.value?.source === source && translation.value.language === language) {
@@ -95,7 +132,7 @@ export function useTextTranslation(getText, enabledGetter) {
       showTranslation.value = getText() === source
     } catch (error) {
       console.error(error)
-      showApiErrorToast(t('Text Translation.Translation failed'), error)
+      if (!automatically) showApiErrorToast(t('Text Translation.Translation failed'), error)
     } finally {
       loading.value = false
     }

@@ -633,6 +633,10 @@ Settings:
       Enable: Activer la traduction des commentaires
       Enable Description Translations: Activer la traduction des descriptions
       Enable Post Translations: Activer la traduction des posts
+      Translate Automatically: Traduire automatiquement
+      Auto-translate Comments: Traduire automatiquement les commentaires
+      Auto-translate Descriptions: Traduire automatiquement les descriptions
+      Auto-translate Posts: Traduire automatiquement les posts
       Never Translate: Ne jamais traduire le texte en
       Choose Language: Choisir une langue
       Description: Le texte dans la langue de l’application est déjà exclu. Ajoutez les autres langues que vous comprenez. Le texte non traduit des vidéos et les doublages automatiques utilisent aussi cette liste.
@@ -2714,6 +2718,7 @@ Tooltips:
     Sync Playlists: "Vos playlists YouTube, « À regarder plus tard » et « Vidéos J’aime » apparaissent dans « Vos playlists », et les modifications que vous y apportez ici sont aussi effectuées sur YouTube. Elles ne sont pas synchronisées avec vos autres appareils, ni incluses lorsque vous exportez toutes les playlists ou sauvegardez vos données. Lorsque vous désactivez cette option ou vous déconnectez, vous pouvez les conserver sur cet appareil comme playlists ordinaires. Dans tous les cas, elles restent sur YouTube."
     Play With Account: "Lorsque YouTube refuse de lire une vidéo sans connexion, par exemple en raison d’un blocage d’adresse IP, d’une vérification « je ne suis pas un robot » ou d’une limite d’âge, OpenTubeX la redemande immédiatement avec votre compte, au lieu de vous proposer de réessayer avec celui-ci. YouTube apprend alors lesquelles de ces vidéos vous lisez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage."
   General Settings:
+    Translate Automatically: "Chaque traduction est une requête envoyée à YouTube. La traduction automatique en envoie beaucoup plus, ce qui augmente le risque que YouTube limite temporairement les requêtes de votre connexion."
     Invidious Instance Credentials: 'Nécessaire uniquement si l''instance demande un nom d''utilisateur et un mot de passe. Ils sont enregistrés uniquement sur cet appareil et envoyés uniquement à cette instance.'
     Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
     Built-in Streams: |

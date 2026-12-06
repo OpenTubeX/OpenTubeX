@@ -407,6 +407,10 @@ Settings:
       Enable: Włącz tłumaczenie komentarzy
       Enable Description Translations: Włącz tłumaczenie opisów
       Enable Post Translations: Włącz tłumaczenie wpisów
+      Translate Automatically: Tłumacz automatycznie
+      Auto-translate Comments: Automatycznie tłumacz komentarze
+      Auto-translate Descriptions: Automatycznie tłumacz opisy
+      Auto-translate Posts: Automatycznie tłumacz wpisy
       Never Translate: Nigdy nie tłumacz tekstu w języku
       Choose Language: Wybierz język
       Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
@@ -1972,6 +1976,7 @@ Tooltips:
     Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
     Play With Account: "Gdy YouTube odmawia odtworzenia filmu bez zalogowania, na przykład z powodu blokady adresu IP, weryfikacji „nie jestem robotem” lub ograniczenia wiekowego, OpenTubeX od razu ponownie żąda go za pomocą Twojego konta, zamiast proponować ponowną próbę z jego użyciem. YouTube dowiaduje się wtedy, które z tych filmów odtwarzasz, nawet jeśli nie są dodawane do Twojej historii oglądania."
   General Settings:
+    Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
     Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
     Built-in Streams: |

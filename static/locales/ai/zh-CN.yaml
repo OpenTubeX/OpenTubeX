@@ -660,6 +660,10 @@ Settings:
       Enable: 启用评论翻译
       Enable Description Translations: 启用简介翻译
       Enable Post Translations: 启用帖子翻译
+      Translate Automatically: 自动翻译
+      Auto-translate Comments: 自动翻译评论
+      Auto-translate Descriptions: 自动翻译简介
+      Auto-translate Posts: 自动翻译帖子
       Never Translate: 不翻译以下语言的文本
       Choose Language: 选择语言
       Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。未翻译的视频文本和自动配音也会使用此列表。
@@ -2743,6 +2747,7 @@ Tooltips:
     Rate Videos: "在视频和帖子上显示顶和踩按钮。为了显示你的评价，你打开的每个视频都会用你的账号在 YouTube 上查询，因此即使视频没有添加到观看记录中，YouTube 也会知道你打开了哪些视频。帖子的评价不会被查询，因此只显示你在这里做出的评价。"
     Play With Account: "当 YouTube 拒绝在未登录的情况下播放视频时（例如因为 IP 封锁、“我不是机器人”验证或年龄限制），OpenTubeX 会立即使用你的账号重新请求该视频，而不是提供使用该账号重试的选项。这样一来，即使这些视频没有被添加到你的观看记录中，YouTube 也会知道你播放了其中哪些视频。"
   General Settings:
+    Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
     Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
     Built-in Streams: |
