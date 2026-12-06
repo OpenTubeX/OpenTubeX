@@ -1911,11 +1911,11 @@ class ChannelIndex {
 
   /**
    * Saves a newest-first list of a channel tab's items.
-   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string }} write
+   * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
-   *   with `batch`, the list is a part of one saved in parts, and the complete last part removes only stored items no part saved
+   *   with `batch`, the list is part number `part` of one saved in parts, and the complete last part removes only stored items no part saved
    */
-  static saveTab({ channelId, tab, items, anchor, complete, batch }) {
+  static saveTab({ channelId, tab, items, anchor, complete, batch, part = 0 }) {
     return this.queue(async () => {
       // Parts of a save that never finished, such as from a closed window
       for (const [id, { startedAt }] of this.batches) {
@@ -1931,6 +1931,9 @@ class ChannelIndex {
       const ids = [...entries.keys()]
       const batchKey = batch === undefined ? null : `${channelId}:${tab}:${batch}`
       const batchIds = batchKey === null ? null : (this.batches.get(batchKey)?.ids ?? new Set())
+      // A later part whose earlier ones expired, such as after the computer slept,
+      // can't tell what they saved, so it removes nothing and leaves the tab incomplete
+      if (batchKey !== null && part > 0 && !this.batches.has(batchKey)) complete = false
       const batchStartedAt = batchKey === null ? null : (this.batches.get(batchKey)?.startedAt ?? Date.now())
       if (batchKey !== null) {
         for (const itemId of ids) batchIds.add(itemId)
@@ -2024,7 +2027,10 @@ class ChannelIndex {
         keepsComplete = stored.complete && parsed.every((video, index) => stored.videos[index].videoId === video.videoId)
         // Otherwise the rest stays until it loads again, as it may have changed too
         const seen = new Set(parsed.map(video => video.videoId))
-        parsed = [...parsed, ...stored.videos.filter(video => !seen.has(video.videoId))]
+        parsed = keepsComplete
+          // Including videos the playlist lists again later
+          ? [...parsed, ...stored.videos.slice(parsed.length)]
+          : [...parsed, ...stored.videos.filter(video => !seen.has(video.videoId))]
       }
       await this._replace([{
         _id,

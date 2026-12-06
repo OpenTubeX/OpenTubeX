@@ -218,7 +218,7 @@ export function renumberChannelIndexRanks(stored) {
  * @param {RankAnchor} anchor
  * @param {boolean} complete
  * @param {string} batch a new ID, see `isChannelIndexId`
- * @returns {{ items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string }[]}
+ * @returns {{ items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string, part?: number }[]}
  */
 export function splitChannelIndexTabWrite(items, anchor, complete, batch) {
   if (items.length <= MAX_ITEMS_PER_WRITE) return [{ items, anchor, complete }]
@@ -228,7 +228,7 @@ export function splitChannelIndexTabWrite(items, anchor, complete, batch) {
   const parts = []
   for (let start = 0; start === 0 || start + 1 < ordered.length; start += MAX_ITEMS_PER_WRITE - 1) {
     const part = ordered.slice(start, start + MAX_ITEMS_PER_WRITE)
-    parts.push({ items: fromOldest ? part.toReversed() : part, anchor, complete: false, batch })
+    parts.push({ items: fromOldest ? part.toReversed() : part, anchor, complete: false, batch, part: parts.length })
   }
   parts[parts.length - 1].complete = complete
   return parts
@@ -379,7 +379,7 @@ function isPlainObject(value) {
 /**
  * Checks a write that a window sends to the main process.
  * @param {unknown} data
- * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string }}
+ * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string, part?: number }}
  */
 export function isChannelIndexTabWrite(data) {
   return isPlainObject(data) &&
@@ -388,7 +388,8 @@ export function isChannelIndexTabWrite(data) {
     Array.isArray(data.items) && data.items.length <= MAX_ITEMS_PER_WRITE && data.items.every(isPlainObject) &&
     (data.anchor === 'top' || data.anchor === 'bottom' || data.anchor === null) &&
     typeof data.complete === 'boolean' &&
-    (data.batch === undefined || isChannelIndexId(data.batch))
+    (data.batch === undefined || isChannelIndexId(data.batch)) &&
+    (data.part === undefined || (Number.isSafeInteger(data.part) && data.part >= 0))
 }
 
 /**

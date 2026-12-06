@@ -99,12 +99,19 @@ test('a tab too large for one write is saved in parts, in order, and removes onl
     // whichever finishes first
     for (const part of [parts[0], overlapping[0], parts[1], overlapping[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
     assert.deepEqual(await tabOrder(Index, tab), ['newest', ...ids])
+    assert.deepEqual(parts.map(part => part.complete), [false, true])
+    assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
     const again = channelIndex.splitChannelIndexTabWrite(ids.map(id => video(id)), anchor, true, `third-${tab}`)
     const newer = channelIndex.splitChannelIndexTabWrite(['newer', 'newest', ...ids].map(id => video(id)), anchor, true, `fourth-${tab}`)
     for (const part of [again[0], newer[0], newer[1], again[1]]) await Index.saveTab({ channelId: 'UCchannel', tab, ...part })
     assert.deepEqual(await tabOrder(Index, tab), ['newer', 'newest', ...ids])
-    assert.deepEqual(parts.map(part => part.complete), [false, true])
-    assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete[tab], 'number')
+
+    // A last part whose earlier ones expired, as after sleep, can't tell what they saved and removes nothing
+    const late = channelIndex.splitChannelIndexTabWrite(ids.slice(0, 20_001).map(id => video(id)), anchor, true, `late-${tab}`)
+    await Index.saveTab({ channelId: 'UCchannel', tab, ...late[0] })
+    Index.batches.clear()
+    await Index.saveTab({ channelId: 'UCchannel', tab, ...late[1] })
+    assert.equal((await tabOrder(Index, tab)).length, ids.length + 2)
   }
 })
 
@@ -126,11 +133,18 @@ test('the videos of a channel include those only its playlists list, and partial
   assert.deepEqual(Array.from(videos, found => `${found.videoId}:${found.unlisted === true}`), ['listed:false', 'unlisted:true'])
   assert.equal((await Index.getChannel('UCchannel')).playlists[0].videos[0].title, 'Renamed')
 
+  // Videos the playlist lists more than once stay
+  await Index.savePlaylist({ playlistId: 'PLrepeats', channelId: 'UCchannel', videos: ['a', 'b', 'a', 'c'].map(id => video(id)), complete: true })
+  await Index.savePlaylist({ playlistId: 'PLrepeats', channelId: 'UCchannel', videos: [video('a')], complete: false })
+  const [repeats] = await Index.getPlaylistCounts(['PLrepeats'])
+  assert.equal(repeats.total, 4)
+  assert.equal(repeats.complete, true)
+
   // A first page with a new video keeps it and the saved rest, until the whole playlist loads again
   await Index.savePlaylist({ playlistId: 'PLplaylist', channelId: 'UCchannel', videos: [video('added'), video('listed')], complete: false })
   const { playlists } = await Index.getChannel('UCchannel')
-  assert.deepEqual(Array.from(playlists[0].videos, saved => saved.videoId), ['added', 'listed', 'unlisted', 'other'])
-  assert.equal(playlists[0].complete, false)
+  assert.deepEqual(Array.from(playlists.find(playlist => playlist.playlistId === 'PLplaylist').videos, saved => saved.videoId), ['added', 'listed', 'unlisted', 'other'])
+  assert.equal(playlists.find(playlist => playlist.playlistId === 'PLplaylist').complete, false)
 })
 
 test('a premiere or stream takes its release date once it is out', async t => {
