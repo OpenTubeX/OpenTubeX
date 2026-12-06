@@ -262,6 +262,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube не дае RSS-стужак для допісаў. Адключыце наладу "{rssSetting}", каб праглядаць допісы, або ўключыце наладу "{hideSetting}", каб схаваць гэту ўкладку.
   RSS Feeds:
+    Feed: Стужка
+    All Feeds: Усе стужкі
+    Empty Feed Items: У гэтай стужцы пакуль няма элементаў.
     Load More Items: Загрузіць больш запісаў
     Refreshing: Абнаўленне RSS-стужак
     Tab: RSS
@@ -3164,7 +3167,9 @@ Downloads:
   Available Offline: Даступна па-за сеткай
   Remove File: Выдаліць файл
   Remove File Confirmation: Выдаліць спампаваны файл?
-  Remove File Warning: Файл «{title}» будзе перамешчаны ў сметніцу вашай прылады.
+  Remove File Choice: Перамясціце «{title}» у сметніцу прылады, адкуль яго можна аднавіць, або выдаліце назаўсёды.
+  Move to Trash: Перамясціць у сметніцу
+  Delete Permanently: Выдаліць назаўсёды
   File Not Found: Не ўдалося знайсці спампаваны файл.
   Files Missing: Спампаваны файл больш не даступны ў файлавай сістэме. | Спампаваныя файлы больш не даступныя ў файлавай сістэме. | Спампаваныя файлы больш не даступныя ў файлавай сістэме.
   Files Available: 'Даступна {available} з {total} спампаваных файлаў.'
@@ -3458,6 +3463,7 @@ Intel Build on Apple Silicon: 'Вы карыстаецеся версіяй дл
 Download for Apple Silicon: 'Спампаваць для Apple silicon'
 x64 Build on Windows on Arm: 'Вы карыстаецеся версіяй x64 на камп’ютары з Windows і працэсарам Arm, таму праграма працуе павольней. Усталюйце замест яе версію Arm64.'
 Download for Arm64: 'Спампаваць для Arm64'
+Outdated WebView: 'Android System WebView {version} занадта стары для OpenTubeX, таму часткі праграмы могуць выглядаць зламанымі або не працаваць. Абнавіце Android System WebView да версіі {minimum} або навейшай ці выберыце навейшую рэалізацыю WebView у параметрах распрацоўшчыка.'
 Digital Wellbeing:
   Watch time limit almost reached: "Да Вашага дзённага ліміту часу прагляду засталося {duration}"
   Shorts limit almost reached: "Да Вашага дзённага ліміту Shorts засталося {duration}"

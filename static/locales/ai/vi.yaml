@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Mới nhất trước
   Oldest First: Cũ nhất trước
   RSS Feeds:
+    Feed: Nguồn cấp
+    All Feeds: Tất cả nguồn cấp
+    Empty Feed Items: Nguồn cấp này hiện không có mục nào.
     Load More Items: Tải thêm mục
     Refreshing: Đang làm mới nguồn cấp RSS
     Tab: RSS
@@ -3073,7 +3076,9 @@ Downloads:
   Available Offline: Dùng được khi ngoại tuyến
   Remove File: Xóa tệp
   Remove File Confirmation: Xóa tệp đã tải?
-  Remove File Warning: Thao tác này sẽ chuyển "{title}" vào thùng rác của thiết bị.
+  Remove File Choice: Chuyển "{title}" vào thùng rác của thiết bị để có thể khôi phục, hoặc xóa vĩnh viễn.
+  Move to Trash: Chuyển vào thùng rác
+  Delete Permanently: Xóa vĩnh viễn
   File Not Found: Không tìm thấy tệp đã tải.
   Files Missing: Các tệp đã tải không còn tồn tại trên hệ thống tệp.
   Files Available: 'Có {available} trong số {total} tệp đã tải.'
@@ -3374,6 +3379,7 @@ Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy M
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'
 Download for Arm64: 'Tải xuống cho Arm64'
+Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"

@@ -748,6 +748,7 @@ import { SIGNAL_THEME_VALUES } from '../signalTheme.js'
 import { androidDynamicColors, desktopSystemAccentColor, getAndroidDynamicColors, onAndroidDynamicColorsChanged } from './helpers/dynamicColors'
 import {
   exitAndroidApp,
+  getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   isAndroidLauncherReturnInProgress,
   setAndroidIncognitoKeyboard,
@@ -792,6 +793,8 @@ import { startProgressBarOperation } from './helpers/progressBar'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
 import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
+import { applyAnimationSpeed } from './helpers/animationSpeed'
+import { getFixedBackgroundContainment } from './helpers/fixedBackground'
 import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
@@ -861,6 +864,7 @@ import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
 import { tabPreviewFilter } from './tabs/tabPreviewFilter'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
+import { prewarmCommonDecodingInfo } from './helpers/player/decodingInfoCache'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
@@ -934,6 +938,61 @@ watch(() => pageSwipe.value !== null, swiping => {
 let pageSwipePointer = null
 let pageSwipeClickPointerId = null
 let pageSwipeClickTimeout = null
+/**
+ * The two tabs a page swipe moves. They follow the finger with a transform set
+ * here, so a move neither renders them again nor lays them out.
+ * @typedef {{ element: HTMLElement | null, animation: Animation | null, fields: { element: HTMLElement, name: string }[] }} PageSwipePart
+ * @type {{ fromId: string, toId: string, from: PageSwipePart, to: PageSwipePart } | null}
+ */
+let pageSwipeDom = null
+
+/** @param {string} tabId @returns {PageSwipePart} */
+function createPageSwipePart(tabId) {
+  const element = document.querySelector(`.tabContent[data-tab-id="${CSS.escape(tabId)}"]`)
+  return { element: element instanceof HTMLElement ? element : null, animation: null, fields: [] }
+}
+
+/** @param {PageSwipePart} part */
+function resetPageSwipePart(part) {
+  part.animation?.cancel()
+  part.animation = null
+  part.element?.style.removeProperty('transform')
+  for (const { element, name } of part.fields) element.style.removeProperty(name)
+  part.fields = []
+}
+
+function clearPageSwipeDom() {
+  if (!pageSwipeDom) return
+  resetPageSwipePart(pageSwipeDom.from)
+  resetPageSwipePart(pageSwipeDom.to)
+  pageSwipeDom = null
+}
+
+function getPageSwipeTransform(offset) {
+  return `translate3d(${offset}px, 0, 0)`
+}
+
+function applyPageSwipeTransform(fromId, toId, direction, offset, width) {
+  if (!pageSwipeDom || pageSwipeDom.fromId !== fromId || pageSwipeDom.toId !== toId) {
+    clearPageSwipeDom()
+    const dom = { fromId, toId, from: createPageSwipePart(fromId), to: createPageSwipePart(toId) }
+    pageSwipeDom = dom
+    // The transform makes each tab contain the fixed card fields of themes
+    // that paint them, see getFixedBackgroundContainment. Measure them once
+    // the render for this swipe has positioned the incoming tab.
+    nextTick(() => {
+      if (pageSwipeDom !== dom) return
+      for (const part of [dom.from, dom.to]) {
+        if (!part.element) continue
+        part.fields = getFixedBackgroundContainment(part.element)
+        for (const { element, name, value } of part.fields) element.style.setProperty(name, value)
+      }
+    })
+  }
+  pageSwipeDom.from.element?.style.setProperty('transform', getPageSwipeTransform(offset))
+  pageSwipeDom.to.element?.style.setProperty('transform', getPageSwipeTransform(offset + direction * width))
+  return pageSwipeDom
+}
 
 function clearPageSwipeClick() {
   window.clearTimeout(pageSwipeClickTimeout)
@@ -949,16 +1008,20 @@ function startPageSwipe(event) {
       !event.target.closest('.topNavInner') ||
       event.target.closest('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"], .dropdownLayer, .ft-input-component .options')) return
 
-  const width = document.querySelector('.app > .routerView')?.getBoundingClientRect().width
-  if (!width) return
+  const area = document.querySelector('.app > .routerView')?.getBoundingClientRect()
+  if (!area?.width) return
   pageSwipePointer = {
     id: event.pointerId,
     fromId: presentedTabId.value,
     x: event.clientX,
     y: event.clientY,
     time: event.timeStamp,
-    width,
+    width: area.width,
+    scrollTop: window.scrollY,
+    // Where the tabs' container starts in the document, below the header.
+    containerTop: area.top + window.scrollY,
     dragging: false,
+    hadMoveFrame: false,
     canceled: false
   }
 }
@@ -987,6 +1050,7 @@ function movePageSwipe(event) {
   if (isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId) {
     // Keep tracking the release so cancellation cannot turn a drag into a click.
     pointer.canceled = true
+    clearPageSwipeDom()
     pageSwipe.value = null
     if (pointer.organizer) {
       pointer.organizer.cancel()
@@ -1010,17 +1074,30 @@ function movePageSwipe(event) {
 
   const direction = distance < 0 ? 1 : -1
   const target = findSwipeTab(store.getters.getTabs, pointer.fromId, direction)
-  pageSwipe.value = target
-    ? {
-        fromId: pointer.fromId,
-        toId: target.id,
-        direction,
-        offset: Math.max(-pointer.width, Math.min(pointer.width, distance)),
-        width: pointer.width,
-        scrollTop: window.scrollY,
-        settling: false
-      }
-    : null
+  if (!target) {
+    clearPageSwipeDom()
+    if (pageSwipe.value !== null) pageSwipe.value = null
+    return
+  }
+  const offset = Math.max(-pointer.width, Math.min(pointer.width, distance))
+  const current = pageSwipe.value
+  if (current?.fromId === pointer.fromId && current.toId === target.id && current.direction === direction) {
+    // Update the transform imperatively on the DOM so dragging triggers no
+    // Vue re-renders, style recalculations, layouts, or repaints.
+    current.offset = offset
+  } else {
+    pageSwipe.value = {
+      fromId: pointer.fromId,
+      toId: target.id,
+      direction,
+      offset,
+      width: pointer.width,
+      scrollTop: pointer.scrollTop,
+      containerTop: pointer.containerTop
+    }
+  }
+  applyPageSwipeTransform(pointer.fromId, target.id, direction, offset, pointer.width)
+  if (event.type !== 'pointerup') pointer.hadMoveFrame = true
 }
 
 function suppressPageSwipeClick(event) {
@@ -1033,6 +1110,7 @@ function suppressPageSwipeClick(event) {
 async function finishPageSwipe(event, canceled = false) {
   const pointer = pageSwipePointer
   if (!pointer || pointer.id !== event.pointerId) return
+  const hadMoveFrame = pointer.hadMoveFrame
   // A busy page can merge its last moves, even the first one past the drag
   // threshold, into the release, so a drag ends where the finger lifted, not
   // at the last move the page handled.
@@ -1054,47 +1132,52 @@ async function finishPageSwipe(event, canceled = false) {
 
   const commit = !canceled && !isAnyPromptOpen.value && shouldFinishPageSwipe(swipe.offset, swipe.width, event.timeStamp - pointer.time) &&
     findSwipeTab(store.getters.getTabs, swipe.fromId, swipe.direction)?.id === swipe.toId
+  const targetOffset = commit ? -swipe.direction * swipe.width : 0
   const reducedMotion = document.documentElement.dataset.reducedMotion === 'reduce'
-  if (!reducedMotion) {
-    // Let a fast drag paint once before starting the release transition.
+  if (!reducedMotion && !hadMoveFrame) {
+    // All moves merged into the release: let the incoming tab render once first.
     await nextTick()
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    await new Promise(resolve => requestAnimationFrame(resolve))
     if (pageSwipe.value !== swipe) return
   }
-  const settledSwipe = {
-    ...swipe,
-    offset: commit ? Math.sign(swipe.offset) * swipe.width : 0,
-    settling: true
-  }
+  const settledSwipe = { ...swipe, offset: targetOffset }
   pageSwipe.value = settledSwipe
   await nextTick()
-  if (!reducedMotion) {
-    const target = document.querySelector('.pageSwipeTo')
-    if (target) {
-      await new Promise(resolve => {
-        const finish = () => {
-          target.removeEventListener('transitionend', onTransition)
-          target.removeEventListener('transitioncancel', onTransition)
-          window.clearTimeout(timeoutId)
-          resolve()
-        }
-        const onTransition = transition => {
-          if (transition.target === target && transition.propertyName === 'left') finish()
-        }
-        target.addEventListener('transitionend', onTransition)
-        target.addEventListener('transitioncancel', onTransition)
-        // Covers the slowest 25% animation-speed setting if WebView skips the event.
-        const timeoutId = window.setTimeout(finish, 1000)
-      })
-    }
+  if (pageSwipe.value !== settledSwipe) return
+  if (reducedMotion) {
+    applyPageSwipeTransform(swipe.fromId, swipe.toId, swipe.direction, targetOffset, swipe.width)
+  } else {
+    const dom = applyPageSwipeTransform(swipe.fromId, swipe.toId, swipe.direction, swipe.offset, swipe.width)
+    const timing = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }
+    const edge = swipe.direction * swipe.width
+    const finished = [[dom.from, 0], [dom.to, edge]].map(([part, start]) => {
+      if (!part.element) return null
+      part.animation = applyAnimationSpeed(part.element.animate([
+        { transform: getPageSwipeTransform(swipe.offset + start) },
+        { transform: getPageSwipeTransform(targetOffset + start) }
+      ], timing))
+      return part.animation.finished.catch(() => {})
+    })
+    let timeoutId
+    await Promise.race([
+      Promise.all(finished),
+      // Covers the slowest 25% animation-speed setting if the page is hidden.
+      new Promise(resolve => { timeoutId = window.setTimeout(resolve, 1000) })
+    ])
+    window.clearTimeout(timeoutId)
   }
   if (pageSwipe.value !== settledSwipe) return
   try {
     if (commit && !isAnyPromptOpen.value && activeTabId.value === swipe.fromId && presentedTabId.value === swipe.fromId &&
         findSwipeTab(store.getters.getTabs, swipe.fromId, swipe.direction)?.id === swipe.toId) {
+      // The incoming tab ended where it is laid out. Presenting it moves it and
+      // restores its scroll position, which its transform and the card field
+      // insets measured for it would no longer match.
+      if (pageSwipeDom) resetPageSwipePart(pageSwipeDom.to)
       await capacitorTabService.activateTab(swipe.toId)
     }
   } finally {
+    clearPageSwipeDom()
     pageSwipe.value = null
   }
 }
@@ -1118,6 +1201,7 @@ function cancelPageSwipe(event) {
     return
   }
   clearPageSwipeClick()
+  clearPageSwipeDom()
   topNav.value?.organizerSwipe?.cancel()
   organizerSwipeActive.value = false
   pageSwipePointer = null
@@ -1602,6 +1686,12 @@ function scheduleIdleStartupWork() {
   const run = () => {
     idleStartupWorkId = null
     preloadUtilityRoutes()
+    prewarmCommonDecodingInfo()
+    const shakaLocale = new Map(process.env.SHAKA_LOCALE_MAPPINGS).get(locale.value) ?? 'en'
+    if (!process.env.SHAKA_LOCALES_PREBUNDLED?.includes(shakaLocale) &&
+      !Object.hasOwn(store.state.player.cachedPlayerLocales, shakaLocale)) {
+      store.dispatch('cachePlayerLocale', shakaLocale).catch(() => {})
+    }
     if (process.env.SUPPORTS_LOCAL_API) {
       stopPlayerScriptRefresh ??= startPlayerScriptRefresh({
         shouldRefresh: () => store.getters.getBackendPreference === 'local' && getConnectionState() !== 'offline' &&
@@ -2087,7 +2177,14 @@ onMounted(async () => {
   document.addEventListener('auxclick', handleAuxClick)
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
-    preload: path => preloadResolvedRoute(router.resolve(path))
+    preload: path => {
+      preloadResolvedRoute(router.resolve(path))
+      if (process.env.SUPPORTS_LOCAL_API && path.startsWith('/watch/')) {
+        import('./helpers/api/local')
+          .then(({ warmLocalVisitorData }) => warmLocalVisitorData())
+          .catch(() => {})
+      }
+    }
   })
   if (process.env.SUPPORTS_LOCAL_API) {
     removeVideoPrefetchIntent = installVideoPrefetchIntent({
@@ -2387,6 +2484,7 @@ onMounted(async () => {
       })
     }
     if (runningUnderArm64Translation) showArm64TranslationNotice()
+    if (outdatedWebViewVersion !== null) showOutdatedWebViewNotice()
     scheduleIdleStartupWork()
     if (isCapacitor) {
       initializeHapticFeedback(store)
@@ -3215,6 +3313,36 @@ function showArm64TranslationNotice() {
   })
 }
 
+// Custom ROMs often ship a WebView that the Play Store does not update. Older
+// than the build targets (_scripts/minimizers.js), its layout and colors break.
+const outdatedWebViewVersion = (() => {
+  if (!isAndroid) return null
+  const version = Number(/\bChrome\/(\d+)\./.exec(navigator.userAgent)?.[1])
+  return version > 0 && version < process.env.MIN_CHROME_VERSION ? version : null
+})()
+
+function showOutdatedWebViewNotice() {
+  // Told again after an update that is still too old
+  const storageKey = `opentubex.outdated-webview-notice.${outdatedWebViewVersion}`
+  showNoticeOnce(storageKey, release => {
+    showToast({
+      message: t('Outdated WebView', { version: outdatedWebViewVersion, minimum: process.env.MIN_CHROME_VERSION }),
+      time: Infinity,
+      dismissible: false,
+      icon: ['fas', 'triangle-exclamation'],
+      buttons: [{
+        label: t('Dismiss'),
+        icon: ['fas', 'xmark'],
+        primary: true,
+        action: () => {
+          dismissNotice(storageKey)
+          release()
+        },
+      }],
+    })
+  })
+}
+
 function openDownloadsPage() {
   handleExternalLink(runningUnderArm64Translation
     ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
@@ -3236,8 +3364,16 @@ watch(outlinesHidden, hidden => {
   document.documentElement.classList.toggle('hideOutlines', hidden)
 }, { flush: 'sync', immediate: true })
 
-// Android TV and Google TV: the remote's D-pad moves the focus, which therefore always shows.
+// TVs and TV boxes: the remote's D-pad moves the focus, which therefore always shows.
 const television = computed(() => store.getters.getTelevision)
+// TV boxes that run plain Android report neither Android TV nor a missing
+// touchscreen, so MainActivity.java recognizes them by their remote instead.
+const handleRemoteUsed = () => store.commit('setTelevision', true)
+window.addEventListener('opentubex:remote-used', handleRemoteUsed)
+// A remote used during startup, before this listened
+getAndroidTelevision().then(television => { if (television) handleRemoteUsed() })
+  .catch(error => console.error('Failed to read the Android TV state', error))
+onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
 let removeRemoteNavigation = null
 watch(television, enabled => {
@@ -3603,15 +3739,15 @@ function getAndroidBackPreview() {
   const tabOverlay = target.closest?.('.capacitorPhoneTabOverlay')
   if (tabOverlay) {
     const isTarget = () => tabOverlay.isConnected && getAndroidBackTarget().closest?.('.capacitorPhoneTabOverlay') === tabOverlay
-    const tabDialog = tabOverlay.querySelector('.capacitorPhoneTabDialog:not([inert])')
+    const tabDialog = tabOverlay.querySelector('.capacitorPhoneTabDialog:not([inert]):not([data-closing-to-page])')
     // Back returns from tab history to open tabs inside the switcher.
     if (tabDialog?.hasAttribute('data-android-back-nested')) {
       return getAndroidBackView(tabDialog)?.({
         back: handleAndroidBack,
-        isAvailable: () => isTarget() && tabDialog.isConnected && tabDialog.matches('[data-android-back-nested]:not([inert])')
+        isAvailable: () => isTarget() && tabDialog.isConnected && tabDialog.matches('[data-android-back-nested]:not([inert]):not([data-closing-to-page])')
       }) ?? null
     }
-    const isClosing = () => isTarget() && !tabOverlay.querySelector('.capacitorPhoneTabDialog:is([inert], [data-android-back-nested])')
+    const isClosing = () => isTarget() && !tabOverlay.querySelector('.capacitorPhoneTabDialog:is([inert], [data-android-back-nested], [data-closing-to-page])')
     if (!isClosing()) return null
     return createAndroidBackDialogPreview(tabOverlay, handleAndroidBack, isClosing, () => [
       { opacity: 1, transform: 'none' },

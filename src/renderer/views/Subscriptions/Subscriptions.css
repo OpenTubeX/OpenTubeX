@@ -513,8 +513,9 @@
     inline-size: 100%;
   }
 
-  /* The RSS feed manager button shares the refresh status row */
-  .headerActions:has(.headerManageFeeds) .headerRefreshWidget {
+  /* The RSS feed manager button shares the refresh status row, unless the feed
+     filter joins it in a row of their own */
+  .headerActions:has(.headerManageFeeds):not(:has(.headerFilterSelect)) .headerRefreshWidget {
     flex: 1 1 0;
     min-inline-size: 0;
   }
@@ -557,9 +558,15 @@
     max-inline-size: 16px;
   }
 
+  /* The icon and selected value keep the compact control understandable, so
+     only screen readers get its name. */
   .headerSortSelect :deep(.select-label-text) {
-    /* The icon and selected value keep the compact control understandable. */
-    display: none;
+    position: absolute;
+    block-size: 1px;
+    inline-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* Matches the view toggle and sort select, instead of FtButton's 48px phone
@@ -711,4 +718,12 @@
 
 .headerActions .headerFilterSelect :deep(.select-text) {
   padding-inline-start: 12px;
+}
+
+/* Phones give the filter the rest of its row */
+@media only screen and (width <= 680px) {
+  .headerActions .headerFilterSelect {
+    flex: 1 1 0;
+    inline-size: auto;
+  }
 }

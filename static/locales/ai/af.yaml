@@ -85,6 +85,7 @@ Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met App
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'
 Download for Arm64: 'Laai af vir Arm64'
+Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Global:
   Ambient Mode: Omgewingsmodus
   Loading More: Laai meer
@@ -295,6 +296,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube verskaf nie RSS-voere vir plasings nie. Deaktiveer die instelling "{rssSetting}" om plasings te sien, of aktiveer die instelling "{hideSetting}" om hierdie oortjie te versteek.
   RSS Feeds:
+    Feed: Voer
+    All Feeds: Alle voere
+    Empty Feed Items: Hierdie voer het tans geen items nie.
     Load More Items: Laai meer items
     Refreshing: RSS-feeds word herlaai
     Tab: RSS
@@ -3345,7 +3349,9 @@ Downloads:
   Available Offline: Vanlyn beskikbaar
   Remove File: Verwyder lêer
   Remove File Confirmation: Verwyder afgelaaide lêer?
-  Remove File Warning: Dit sal "{title}" na u toestel se asblik skuif.
+  Remove File Choice: Skuif "{title}" na u toestel se asblik, waar u dit kan herstel, of skrap dit permanent.
+  Move to Trash: Skuif na asblik
+  Delete Permanently: Skrap permanent
   File Not Found: Die afgelaaide lêer kon nie gevind word nie.
   Files Missing: Die afgelaaide lêer is nie meer op die lêerstelsel beskikbaar nie. | Die afgelaaide lêers is nie meer op die lêerstelsel beskikbaar nie.
   Files Available: '{available} van {total} afgelaaide lêers is beskikbaar.'

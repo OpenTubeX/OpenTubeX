@@ -207,6 +207,10 @@
     "ri": "database-2-line",
     "material": "database-outline"
   },
+  "delete-forever": {
+    "ri": "delete-bin-2-line",
+    "material": "delete-forever-outline"
+  },
   "density": {
     "ri": "line-height",
     "material": "density-medium-rounded"

@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Mwyaf newydd yn gyntaf
   Oldest First: Hynaf yn gyntaf
   RSS Feeds:
+    Feed: Ffrwd
+    All Feeds: Pob ffrwd
+    Empty Feed Items: Does dim eitemau yn y ffrwd hon ar hyn o bryd.
     Load More Items: Llwytho mwy o eitemau
     Refreshing: Yn adnewyddu ffrydiau RSS
     Tab: RSS
@@ -3094,7 +3097,9 @@ Downloads:
   Available Offline: Ar gael all-lein
   Remove File: Tynnu'r ffeil
   Remove File Confirmation: Tynnu'r ffeil a lawrlwythwyd?
-  Remove File Warning: Bydd hyn yn symud "{title}" i fin sbwriel eich dyfais.
+  Remove File Choice: Symudwch "{title}" i fin sbwriel eich dyfais, lle gallwch ei adfer, neu ei ddileu yn barhaol.
+  Move to Trash: Symud i’r Bin
+  Delete Permanently: Dileu’n Barhaol
   File Not Found: Nid oedd modd canfod y ffeil a lawrlwythwyd.
   Files Missing: Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeil a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach. | Nid yw'r ffeiliau a lawrlwythwyd ar gael ar y system ffeiliau mwyach.
   Files Available: 'Mae {available} o {total} o ffeiliau a lawrlwythwyd ar gael.'
@@ -3395,6 +3400,7 @@ Intel Build on Apple Silicon: 'Rydych chi’n defnyddio’r fersiwn Intel ar Mac
 Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'
 Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
+Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} ar ôl tan eich terfyn amser gwylio dyddiol"
   Shorts limit almost reached: "{duration} ar ôl tan eich terfyn Byrion dyddiol"

@@ -35,8 +35,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLSocketFactory;
 
 import okhttp3.tls.HandshakeCertificates;
 import okhttp3.tls.HeldCertificate;
@@ -77,18 +75,17 @@ public class PairingCameraTest {
         HeldCertificate certificate = new HeldCertificate.Builder()
             .addSubjectAlternativeName("127.0.0.1")
             .build();
-        SSLSocketFactory originalSocketFactory = HttpsURLConnection.getDefaultSSLSocketFactory();
         // MockWebServer cannot serve HTTPS on Android 8, whose TLS sessions
         // report no requested server names, so serve the health check directly.
         try (ServerSocket server = new HandshakeCertificates.Builder().heldCertificate(certificate).build()
                 .sslContext().getServerSocketFactory().createServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))) {
             serveHealthCheck(server);
-            // Native HTTP uses HttpsURLConnection in this process, so trust the
-            // test certificate there instead of in the app's configuration.
-            HttpsURLConnection.setDefaultSSLSocketFactory(new HandshakeCertificates.Builder()
+            // Trust the test certificate in the native API client of this
+            // process instead of in the app's configuration.
+            HandshakeCertificates trusted = new HandshakeCertificates.Builder()
                 .addTrustedCertificate(certificate.certificate())
-                .build()
-                .sslSocketFactory());
+                .build();
+            AndroidHttpPlugin.trustForTests(trusted.sslSocketFactory(), trusted.trustManager());
 
             String origin = "https://127.0.0.1:" + server.getLocalPort();
             String invite = "opentubex-pairing-invite:" + base64Url(("{\"version\":1" +
@@ -150,7 +147,7 @@ public class PairingCameraTest {
                 }
             }
         } finally {
-            HttpsURLConnection.setDefaultSSLSocketFactory(originalSocketFactory);
+            AndroidHttpPlugin.trustForTests(null, null);
         }
     }
 

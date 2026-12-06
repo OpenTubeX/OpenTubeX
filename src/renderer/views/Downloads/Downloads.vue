@@ -237,16 +237,10 @@
       :title="selectedDownloadUrl"
       @close="selectedDownloadUrl = ''"
     />
-    <FtPrompt
+    <DownloadRemovePrompt
       v-if="pendingRemoval !== null"
-      autosize
-      :label="t('Downloads.Remove File Confirmation')"
-      :extra-labels="[IS_CAPACITOR ? t('Downloads.Remove File Permanently Warning', { title: pendingRemoval.title }) : t('Downloads.Remove File Warning', { title: pendingRemoval.title })]"
-      :option-names="[t('Downloads.Remove File'), t('Cancel')]"
-      :option-values="['remove', 'cancel']"
-      :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
-      is-first-option-destructive
-      @click="handleRemovePrompt"
+      :download="pendingRemoval"
+      @close="pendingRemoval = null"
     />
   </div>
 </template>
@@ -257,6 +251,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import DownloadRow from './DownloadRow.vue'
+import DownloadRemovePrompt from '../../components/DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
@@ -276,7 +271,6 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 
 const { t } = useI18n()
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const router = useRouter()
 const pendingRemoval = ref(null)
 const showUrlPrompt = ref(false)
@@ -480,20 +474,6 @@ async function retryDownload(download) {
   }
 
   if (result.id !== download.id) await clearDownload(download.id)
-}
-async function removeDownload(id) {
-  if (await ytDlp.ytDlpRemoveDownload(id)) {
-    store.commit('removeYtDlpDownload', id)
-  } else {
-    const download = (await refreshDownloads()).find(record => record.id === id)
-    const filesRemain = ['available', 'partial'].includes(download?.availability)
-    showToast({ message: filesRemain ? t('Downloads.Remove File Failed') : t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
-  }
-}
-async function handleRemovePrompt(option) {
-  const download = pendingRemoval.value
-  pendingRemoval.value = null
-  if (option === 'remove' && download !== null) await removeDownload(download.id)
 }
 </script>
 

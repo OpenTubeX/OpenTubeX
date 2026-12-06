@@ -246,6 +246,9 @@ Subscriptions:
   Newest First: Newest first
   Oldest First: Oldest first
   RSS Feeds:
+    Feed: Feed
+    All Feeds: All feeds
+    Empty Feed Items: This feed currently does not have any items.
     Load More Items: Load more items
     Refreshing: Refreshing RSS feeds
     Tab: RSS
@@ -2933,7 +2936,9 @@ Downloads:
   Available Offline: Available offline
   Remove File: Remove File
   Remove File Confirmation: Remove downloaded file?
-  Remove File Warning: This will move "{title}" to your device's bin.
+  Remove File Choice: Move "{title}" to your device's bin, where you can restore it, or delete it permanently.
+  Move to Trash: Move to Bin
+  Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
   Files Available: "{available} of {total} downloaded files are available."
@@ -3222,6 +3227,7 @@ Intel Build on Apple Silicon: 'You''re using the Intel version on a Mac with App
 Download for Apple Silicon: 'Download for Apple silicon'
 x64 Build on Windows on Arm: 'You''re using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.'
 Download for Arm64: 'Download for Arm64'
+Outdated WebView: 'Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} left of your daily watch time limit"
   Shorts limit almost reached: "{duration} left of your daily Shorts limit"

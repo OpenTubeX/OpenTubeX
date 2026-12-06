@@ -119,6 +119,7 @@ Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.
 Download for Arm64: Download for Arm64
+Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
@@ -418,6 +419,9 @@ Subscriptions:
     Refresh Errors: 1 feed could not be refreshed. | {count} feeds could not be refreshed.
     Description: Add an RSS or Atom feed to follow creators from other platforms. {rssHub} instances provide feeds for many sites, such as Twitch.
     Empty Items: Your feeds currently do not have any items.
+    Empty Feed Items: This feed currently does not have any items.
+    Feed: Feed
+    All Feeds: All feeds
     No Feeds: You don't follow any RSS feeds yet.
     Load More Items: Load more items
     RSSHub:
@@ -4374,7 +4378,9 @@ Downloads:
   Available Offline: Available offline
   Remove File: Remove File
   Remove File Confirmation: Remove downloaded file?
-  Remove File Warning: 'This will move "{title}" to your device trash.'
+  Remove File Choice: 'Move "{title}" to your device trash, where you can restore it, or delete it permanently.'
+  Move to Trash: Move to Trash
+  Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
   Remove File Failed: Could not remove the downloaded file.
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.

@@ -281,6 +281,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube neteikia įrašų RSS kanalų. Išjunkite nustatymą „{rssSetting}“, kad matytumėte įrašus, arba įjunkite nustatymą „{hideSetting}“, kad paslėptumėte šį skirtuką.
   RSS Feeds:
+    Feed: Sklaidos kanalas
+    All Feeds: Visi sklaidos kanalai
+    Empty Feed Items: Šiame sklaidos kanale šiuo metu nėra jokių elementų.
     Load More Items: Įkelti daugiau įrašų
     Refreshing: Atnaujinami RSS sklaidos kanalai
     Tab: RSS
@@ -3565,7 +3568,9 @@ Downloads:
   Available Offline: Pasiekiama neprisijungus
   Remove File: Pašalinti failą
   Remove File Confirmation: Pašalinti atsisiųstą failą?
-  Remove File Warning: Šis veiksmas perkels "{title}" į įrenginio šiukšlinę.
+  Remove File Choice: Perkelkite "{title}" į įrenginio šiukšlinę, iš kurios galėsite atkurti, arba ištrinkite visam laikui.
+  Move to Trash: Perkelti į šiukšlinę
+  Delete Permanently: Ištrinti visam laikui
   File Not Found: Atsisiųsto failo rasti nepavyko.
   Files Missing: Failų sistemoje atsisiųsto failo nebėra. | Failų sistemoje atsisiųstų failų nebėra. | Failų sistemoje atsisiųstų failų nebėra.
   Files Available: 'Pasiekiama {available} iš {total} atsisiųstų failų.'
@@ -3859,6 +3864,7 @@ Intel Build on Apple Silicon: 'Naudojate „Intel“ versiją „Mac“ kompiute
 Download for Apple Silicon: 'Atsisiųsti „Apple silicon“ versiją'
 x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje su „Arm“ procesoriumi, todėl programa veikia lėčiau. Vietoj jos įdiekite Arm64 versiją.'
 Download for Arm64: 'Atsisiųsti Arm64 versiją'
+Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Digital Wellbeing:
   Watch time limit almost reached: "Iki dienos žiūrėjimo laiko limito liko {duration}"
   Shorts limit almost reached: "Iki dienos „Shorts“ limito liko {duration}"

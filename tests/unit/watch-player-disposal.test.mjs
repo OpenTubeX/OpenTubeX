@@ -12,7 +12,7 @@ test('closing a watch tab releases its player even when saving progress finishes
   let released = false
   let clearedShorts = false
   const player = { async destroyPlayer() { released = true; return {} } }
-  const methods = vm.runInNewContext(`({${cleanup},${destroy}})`, { window: { removeEventListener() {} }, process: { env: { IS_CAPACITOR: true } } })
+  const methods = vm.runInNewContext(`({${cleanup},${destroy}})`, { window: { removeEventListener() {} }, removeAppExitTask() {}, process: { env: { IS_CAPACITOR: true } } })
   const watch = {
     ...methods,
     $store: { commit() {} },

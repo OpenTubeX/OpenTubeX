@@ -310,6 +310,8 @@ export default {
   runningUnderArm64Translation: process.argv.includes('--arm64-translation=true'),
   /** Whether this is the Windows portable build */
   portableBuild: process.argv.includes('--portable=true'),
+  /** Whether the user turned hardware acceleration off, which takes a restart */
+  hardwareAccelerationDisabled: process.argv.includes('--hardware-acceleration-disabled=true'),
   /**
    * Tells the main process which own settings the window's active profile
    * shows, for its new tabs and the native theme.
@@ -825,9 +827,10 @@ export default {
 
   /**
    * @param {number} id
+   * @param {boolean} [permanent] Deletes the files instead of moving them to the trash
    */
-  ytDlpRemoveDownload: (id) => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id)
+  ytDlpRemoveDownload: (id, permanent = false) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id, permanent)
   },
 
   ytDlpListDownloads: () => {

@@ -266,6 +266,9 @@ Subscriptions:
   Posts:
     RSS Message: 'یوتیوب برای پست‌ها خوراک RSS ارائه نمی‌کند. برای دیدن پست‌ها تنظیم "{rssSetting}" را غیرفعال کنید یا برای پنهان‌کردن این زبانه تنظیم "{hideSetting}" را فعال کنید.'
   RSS Feeds:
+    Feed: خوراک
+    All Feeds: همهٔ خوراک‌ها
+    Empty Feed Items: این خوراک در حال حاضر هیچ موردی ندارد.
     Load More Items: بارگیری موارد بیشتر
     Refreshing: در حال تازه‌سازی خوراک‌های RSS
     Tab: RSS
@@ -3160,7 +3163,9 @@ Downloads:
   Available Offline: به‌صورت آفلاین در دسترس است
   Remove File: حذف فایل
   Remove File Confirmation: فایل بارگیری‌شده حذف شود؟
-  Remove File Warning: این کار "{title}" را به زباله‌دان دستگاه منتقل می‌کند.
+  Remove File Choice: '"{title}" را به زباله‌دان دستگاه منتقل کنید تا بتوانید آن را بازیابی کنید، یا آن را برای همیشه حذف کنید.'
+  Move to Trash: انتقال به زباله‌دان
+  Delete Permanently: حذف دائمی
   File Not Found: فایل بارگیری‌شده پیدا نشد.
   Files Missing: فایل بارگیری‌شده دیگر در فایل‌سیستم موجود نیست. | فایل‌های بارگیری‌شده دیگر در فایل‌سیستم موجود نیستند.
   Files Available: '{available} از {total} فایل بارگیری‌شده در دسترس است.'
@@ -3454,6 +3459,7 @@ Intel Build on Apple Silicon: 'شما از نسخهٔ Intel روی مک با App
 Download for Apple Silicon: 'بارگیری برای Apple silicon'
 x64 Build on Windows on Arm: 'شما از نسخهٔ x64 روی رایانهٔ Windows با پردازندهٔ Arm استفاده می‌کنید، بنابراین برنامه کندتر اجرا می‌شود. به‌جای آن نسخهٔ Arm64 را نصب کنید.'
 Download for Arm64: 'بارگیری برای Arm64'
+Outdated WebView: 'Android System WebView نسخهٔ {version} برای OpenTubeX خیلی قدیمی است، بنابراین ممکن است بخش‌هایی از برنامه خراب به نظر برسند یا کار نکنند. Android System WebView را به نسخهٔ {minimum} یا جدیدتر به‌روزرسانی کنید، یا در گزینه‌های برنامه‌نویسان پیاده‌سازی جدیدتری از WebView انتخاب کنید.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} تا محدودیت روزانهٔ زمان تماشای شما باقی مانده است"
   Shorts limit almost reached: "{duration} تا محدودیت روزانهٔ Shorts شما باقی مانده است"

@@ -23,7 +23,7 @@
       :aria-expanded="ariaExpanded ?? dropdownShown"
       :aria-pressed="ariaPressed"
       @pointerdown="handleIconPointerDown"
-      @contextmenu.prevent
+      @contextmenu.prevent="handleIconContextMenu"
       @click="handleIconClick"
     >
       <FtIconLayers
@@ -462,8 +462,15 @@ function handleIconClick(e, isRightOrLongClick = false) {
 }
 
 /**
- * @param {PointerEvent} event
+ * The Menu key and a gamepad's menu button report no pointer button, so they
+ * open what a right click opens, which pointerdown handles otherwise.
+ * @param {MouseEvent} event
  */
+function handleIconContextMenu(event) {
+  if (props.openOnRightOrLongClick && event.button === -1) handleIconClick(null, true)
+}
+
+/** @param {PointerEvent} event */
 function handleIconPointerDown(event) {
   if (!settingsOverlayActive.value || !props.openOnRightOrLongClick) {
     return

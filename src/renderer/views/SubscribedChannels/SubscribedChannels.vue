@@ -80,6 +80,7 @@
             :icon="sortByIcon"
             theme="secondary"
             :dropdown-options="sortByOptions"
+            :mobile-actions="sortByMobileActions"
             @click="updateSortBy"
           />
           <FtIconButton
@@ -88,6 +89,7 @@
             :icon="['fas', 'clock']"
             :theme="inactiveFor > 0 ? 'primary' : 'secondary'"
             :dropdown-options="activityOptions"
+            :mobile-actions="activityMobileActions"
             @click="changeInactiveFor"
           />
         </template>
@@ -299,6 +301,7 @@ import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useListPagination } from '../../composables/useListPagination'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { ctrlFHandler, getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { onIndexedChannel } from '../../helpers/channelIndex'
@@ -499,17 +502,8 @@ const activityNames = computed(() => [
 // Matches the phone breakpoint of SubscribedChannels.css
 const phoneControls = usePhoneLayout('(max-width: 680px)')
 
-const sortByOptions = computed(() => sortByValues.value.map((value, index) => ({
-  label: sortByNames.value[index],
-  value,
-  active: value === sortBy.value
-})))
-
-const activityOptions = computed(() => activityValues.map((value, index) => ({
-  label: activityNames.value[index],
-  value,
-  active: value === String(inactiveFor.value)
-})))
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
+const { options: activityOptions, mobileActions: activityMobileActions } = useSortMenu(activityValues, activityNames, () => String(inactiveFor.value), changeInactiveFor)
 
 /** @param {string} value */
 function changeInactiveFor(value) {

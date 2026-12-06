@@ -11,6 +11,7 @@ import { feedEntryInScope, keepStoredSubscriptionCollaborations, preserveSubscri
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { updateVideoListAfterProcessing } from '../../helpers/subscriptionFilters'
 import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/androidSubscriptionRefresh'
+import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
 
@@ -448,6 +449,7 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    markFeedNotificationsRead({ videoIds: seenVideos.map(video => video.videoId), postIds: seenPosts.map(post => post.postId) })
     if (seenVideos.length > 0) {
       await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
     }
@@ -497,6 +499,7 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    markFeedNotificationsRead({ videoIds: [videoId] })
     await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
   },
 
@@ -532,6 +535,7 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    markFeedNotificationsRead({ postIds: [postId] })
     await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] })).catch(error => console.error(error))
   },
 

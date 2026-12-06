@@ -17,6 +17,8 @@ test('channel playlists retain valid cards beside GridShow and incomplete cards'
   await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
   await page.route('**/youtubei/v1/**', async route => {
     const key = fixtureKey(route.request().url(), route.request().postData())
+    // The visitor ID that a successful request warms up for the next video has no recording
+    if (key.startsWith('visitor_id-')) return route.fulfill({ status: 404, json: {} })
     const response = JSON.parse(gunzipSync(await readFile(new URL(`${key}.0.json.gz`, fixtures))))
     if (key === 'browse-7fa98cd7310f') {
       const tabs = response.contents.twoColumnBrowseResultsRenderer.tabs

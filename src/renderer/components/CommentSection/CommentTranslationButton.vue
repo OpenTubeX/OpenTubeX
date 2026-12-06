@@ -63,7 +63,8 @@ watch(
       const available = await shouldOfferCommentTranslation(text, targetLanguage, ignoredLanguages)
       if (generation === detectionGeneration) {
         translationAvailable.value = available
-        if (!available && props.comment.showTranslated) {
+        // A request still loading is dropped too, so its result doesn't appear without the button
+        if (!available && (props.comment.showTranslated || props.loading)) {
           emit('translation-unavailable', props.comment)
         } else if (available && automatic) {
           // The translation waits its turn, so it checks again that it is still offered then

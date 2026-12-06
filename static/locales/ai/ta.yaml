@@ -259,6 +259,9 @@ Subscriptions:
   Posts:
     RSS Message: 'பதிவுகளுக்கு YouTube RSS ஊட்டங்களை வழங்குவதில்லை. பதிவுகளைக் காண "{rssSetting}" அமைப்பை முடக்கவும் அல்லது இந்தத் தாவலை மறைக்க "{hideSetting}" அமைப்பை இயக்கவும்.'
   RSS Feeds:
+    Feed: ஊட்டம்
+    All Feeds: அனைத்து ஊட்டங்களும்
+    Empty Feed Items: இந்த ஊட்டத்தில் தற்போது உருப்படிகள் எதுவும் இல்லை.
     Load More Items: மேலும் உருப்படிகளை ஏற்று
     Refreshing: RSS ஊட்டங்கள் புதுப்பிக்கப்படுகின்றன
     Tab: RSS
@@ -3127,7 +3130,9 @@ Downloads:
   Available Offline: இணையமின்றிக் கிடைக்கும்
   Remove File: கோப்பை அகற்று
   Remove File Confirmation: பதிவிறக்கிய கோப்பை அகற்றவா?
-  Remove File Warning: இது "{title}" கோப்பை உங்கள் சாதனத்தின் குப்பைக்கு நகர்த்தும்.
+  Remove File Choice: '"{title}" கோப்பை மீட்டெடுக்கக்கூடிய உங்கள் சாதனத்தின் குப்பைக்கு நகர்த்தவும், அல்லது நிரந்தரமாக நீக்கவும்.'
+  Move to Trash: குப்பைக்கு நகர்த்து
+  Delete Permanently: நிரந்தரமாக நீக்கு
   File Not Found: பதிவிறக்கிய கோப்பைக் கண்டுபிடிக்க முடியவில்லை.
   Files Missing: பதிவிறக்கிய கோப்பு இனி கோப்பு முறைமையில் கிடைக்கவில்லை. | பதிவிறக்கிய கோப்புகள் இனி கோப்பு முறைமையில் கிடைக்கவில்லை.
   Files Available: பதிவிறக்கிய {total} கோப்புகளில் {available} கிடைக்கின்றன.
@@ -3421,6 +3426,7 @@ Intel Build on Apple Silicon: 'Apple silicon உள்ள Mac-இல் Intel �
 Download for Apple Silicon: 'Apple silicon-க்குப் பதிவிறக்கு'
 x64 Build on Windows on Arm: 'Arm செயலி உள்ள Windows கணினியில் x64 பதிப்பைப் பயன்படுத்துகிறீர்கள், அதனால் செயலி மெதுவாக இயங்குகிறது. அதற்குப் பதிலாக Arm64 பதிப்பை நிறுவவும்.'
 Download for Arm64: 'Arm64-க்குப் பதிவிறக்கு'
+Outdated WebView: 'Android System WebView {version} OpenTubeX-க்கு மிகவும் பழையது, எனவே ஆப்ஸின் சில பகுதிகள் உடைந்ததுபோல் தோன்றலாம் அல்லது வேலை செய்யாமல் போகலாம். Android System WebView-ஐப் பதிப்பு {minimum} அல்லது அதற்குப் புதியதாகப் புதுப்பிக்கவும், அல்லது டெவெலப்பர் விருப்பங்களில் புதிய WebView செயலாக்கத்தைத் தேர்ந்தெடுக்கவும்.'
 Digital Wellbeing:
   Watch time limit almost reached: "உங்கள் தினசரிப் பார்க்கும் நேர வரம்பில் {duration} மீதமுள்ளது"
   Shorts limit almost reached: "உங்கள் தினசரி Shorts வரம்பில் {duration} மீதமுள்ளது"

@@ -113,6 +113,29 @@
   .headerRefreshWidget {
     inline-size: 100%;
   }
+
+  /* A bare refresh button takes no row of its own in the sticky header, like
+     on the Subscriptions page: it moves beside the title, above the tabs. */
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) > .tabsControlsRow {
+    display: contents;
+  }
+
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) > .pageTitle {
+    flex: 1 1 0;
+    order: -2;
+    min-inline-size: 0;
+  }
+
+  .titleRow > .tabsControlsRow > .headerRefreshWidget:not(:has(.lastRefreshTimestamp)) {
+    flex: none;
+    align-self: center;
+    order: -1;
+    inline-size: auto;
+  }
+
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) .trendingInfoTabs {
+    flex-basis: 100%;
+  }
 }
 
 @media only screen and (width <= 480px) {

@@ -339,6 +339,22 @@ export class TabNavigationService {
       return
     }
 
+    // Start loading the Watch chunk and video streams the instant navigation
+    // begins, overlapping them with beforeNavigate hooks, view transitions,
+    // route projection, and outgoing player teardown.
+    const watchMatch = /^\/watch\/([\w-]{11})$/.exec(route.path)
+    if (watchMatch) {
+      this.preloadRoute(to).catch(() => {})
+      if (process.env.SUPPORTS_LOCAL_API && to.query?.short !== 'true') {
+        const watchVideoId = watchMatch[1]
+        const rawTimestamp = Number(to.query?.timestamp)
+        const startTime = Number.isFinite(rawTimestamp) && rawTimestamp > 2 ? rawTimestamp : undefined
+        import('../helpers/api/local')
+          .then(({ prefetchLocalVideoStreams }) => prefetchLocalVideoStreams(watchVideoId, { startTime }))
+          .catch(() => {})
+      }
+    }
+
     const previousTitle = tab.contentTitle || tab.title || ''
     if (resetsTitle) {
       // Clear the previous page's title as soon as navigation starts. Dynamic

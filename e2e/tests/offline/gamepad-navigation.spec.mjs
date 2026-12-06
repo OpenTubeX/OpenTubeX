@@ -11,6 +11,7 @@ const PLAYER_SEED = {
 const GAMEPAD_BUTTON_INDEX = Object.freeze({
   primary: 0,
   back: 1,
+  menu: 3,
   playPause: 9,
   up: 12,
   down: 13,
@@ -176,6 +177,108 @@ test('navigates and activates the interface with a standard gamepad', async ({ a
   await goTo(page, 'history')
   await pressGamepadButton(page, 'back')
   await expect(page).toHaveURL(pageUrl)
+})
+
+test('starts the search filters on their chips', async ({ page }) => {
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  await page.locator('.navFilterButton').focus({ focusVisible: true })
+  await pressGamepadButton(page, 'primary')
+
+  // The footer's Close button leaves a gamepad nowhere to go but up.
+  const groups = page.locator('.searchFiltersCard .filterChips')
+  await expect(groups.first().locator('.filterChipInput:checked')).toBeFocused()
+  await pressGamepadButton(page, 'down')
+  await expect(groups.nth(1).locator('.filterChipInput').first()).toBeFocused()
+})
+
+test.describe('with a watched video', () => {
+  test.use({
+    seed: {
+      settings: PLAYER_SEED,
+      history: [{
+        _id: 'gamepadvideo',
+        videoId: 'gamepadvideo',
+        title: 'Gamepad video',
+        author: 'Gamepad Channel',
+        authorId: 'UCgamepadgamepadgamepad1',
+        published: Date.now() - 86_400_000,
+        description: '',
+        viewCount: 1,
+        lengthSeconds: 60,
+        watchProgress: 0,
+        isWatched: false,
+        timeWatched: Date.now(),
+        isLive: false,
+        type: 'video'
+      }]
+    }
+  })
+
+  test('opens and leaves a video\'s menu and dropdowns', async ({ page }) => {
+    await goTo(page, 'history')
+    await page.bringToFront()
+    await connectMockGamepad(page)
+    const video = page.locator('.tabContent[aria-hidden="false"] .ft-list-video').first()
+    const title = video.locator('a.title')
+
+    // Y opens the menu that a right click opens, with the focus in it, and
+    // Back returns the focus where it shows.
+    await title.focus({ focusVisible: true })
+    await pressGamepadButton(page, 'menu')
+    const menu = page.getByRole('menu')
+    await expect(menu).toBeVisible()
+    await expect.poll(() => menu.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    await pressGamepadButton(page, 'back')
+    await expect(menu).toBeHidden()
+    await expect(title).toBeFocused()
+    expect(await title.evaluate(element => element.matches(':focus-visible'))).toBe(true)
+
+    // The focus stays in a dropdown until Back closes it, also from its search field.
+    const addToPlaylist = video.locator('.addToPlaylistIcon button')
+    await addToPlaylist.focus({ focusVisible: true })
+    await pressGamepadButton(page, 'primary')
+    const dropdown = page.locator('.iconDropdown')
+    const search = dropdown.getByRole('searchbox')
+    await expect(search).toBeFocused()
+    await pressGamepadButton(page, 'up')
+    await expect(search).toBeFocused()
+    await pressGamepadButton(page, 'back')
+    await expect(dropdown).toBeHidden()
+    await expect(addToPlaylist).toBeFocused()
+    expect(await addToPlaylist.evaluate(element => element.matches(':focus-visible'))).toBe(true)
+
+    await addToPlaylist.click()
+    await search.focus()
+    await page.keyboard.press('Escape')
+    await expect(dropdown).toBeHidden()
+
+    // Back after the mouse shows where the focus returns.
+    await addToPlaylist.click()
+    await expect(page.locator('html')).toHaveClass(/hideOutlines/)
+    await pressGamepadButton(page, 'back')
+    await expect(dropdown).toBeHidden()
+    await expect(page.locator('html')).not.toHaveClass(/hideOutlines/)
+
+    // Y opens what a right click opens, such as the Back button's history.
+    await page.locator('.topNav .navBackButton button').focus({ focusVisible: true })
+    await pressGamepadButton(page, 'menu')
+    await expect(dropdown).toBeVisible()
+    await pressGamepadButton(page, 'back')
+    await expect(dropdown).toBeHidden()
+
+    // Settings opened from the quick settings menu, which is gone once they
+    // close, return the focus to the page.
+    await title.focus({ focusVisible: true })
+    await page.locator('.profileTrigger').focus({ focusVisible: true })
+    await pressGamepadButton(page, 'primary')
+    await page.locator('.allSettingsShortcut').focus({ focusVisible: true })
+    await pressGamepadButton(page, 'primary')
+    await expect(page.locator('.settingsWindow')).toBeVisible()
+    await pressGamepadButton(page, 'back')
+    await expect(page.locator('.settingsWindow')).toBeHidden()
+    await expect(title).toBeFocused()
+  })
 })
 
 test.describe('at 95% UI scale', () => {

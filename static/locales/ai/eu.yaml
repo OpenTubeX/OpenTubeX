@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Berrienak lehenik
   Oldest First: Zaharrenak lehenik
   RSS Feeds:
+    Feed: Jarioa
+    All Feeds: Jario guztiak
+    Empty Feed Items: Jario honek ez du elementurik une honetan.
     Load More Items: Kargatu elementu gehiago
     Refreshing: RSS jarioak freskatzen
     Tab: RSS
@@ -3064,7 +3067,9 @@ Downloads:
   Available Offline: Lineaz kanpo erabilgarri
   Remove File: Kendu fitxategia
   Remove File Confirmation: Deskargatutako fitxategia kendu?
-  Remove File Warning: Ekintza honek "{title}" gailuko zakarrontzira eramango du.
+  Remove File Choice: Eraman "{title}" gailuko zakarrontzira, han leheneratu ahal izateko, edo ezabatu betiko.
+  Move to Trash: Eraman zakarrontzira
+  Delete Permanently: Ezabatu betiko
   File Not Found: Ezin izan da deskargatutako fitxategia aurkitu.
   Files Missing: Deskargatutako fitxategia ez dago fitxategi-sisteman erabilgarri. | Deskargatutako fitxategiak ez daude fitxategi-sisteman erabilgarri.
   Files Available: 'Deskargatutako {total} fitxategietatik {available} daude erabilgarri.'
@@ -3366,6 +3371,7 @@ Intel Build on Apple Silicon: 'Intelen bertsioa erabiltzen ari zara Apple silico
 Download for Apple Silicon: 'Deskargatu Apple siliconentzat'
 x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea duen Windows ordenagailu batean, eta horregatik aplikazioa motelago dabil. Instalatu Arm64 bertsioa.'
 Download for Arm64: 'Deskargatu Arm64rentzat'
+Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} geratzen zaizu eguneko ikusteko denbora-mugara iristeko"
   Shorts limit almost reached: "{duration} geratzen zaizu eguneko Shorts bideoen mugara iristeko"

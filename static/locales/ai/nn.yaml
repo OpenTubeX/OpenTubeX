@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Nyaste først
   Oldest First: Eldste først
   RSS Feeds:
+    Feed: Straum
+    All Feeds: Alle straumar
+    Empty Feed Items: Denne straumen har ingen element no.
     Load More Items: Last inn fleire element
     Refreshing: Oppdaterer RSS-straumar
     Tab: RSS
@@ -3450,7 +3453,9 @@ Downloads:
   Available Offline: Tilgjengeleg utan nettilgang
   Remove File: Fjern fila
   Remove File Confirmation: Vil du fjerne den nedlasta fila?
-  Remove File Warning: Dette flyttar "{title}" til papirkorga på eininga di.
+  Remove File Choice: Flytt "{title}" til papirkorga på eininga di, der du kan gjenopprette ho, eller slett ho for godt.
+  Move to Trash: Flytt til papirkorga
+  Delete Permanently: Slett for godt
   File Not Found: Fann ikkje den nedlasta fila.
   Files Missing: Den nedlasta fila er ikkje lenger tilgjengeleg i filsystemet. | Dei nedlasta filene er ikkje lenger tilgjengelege i filsystemet.
   Files Available: '{available} av {total} nedlasta filer er tilgjengelege.'
@@ -3752,6 +3757,7 @@ Intel Build on Apple Silicon: 'Du brukar Intel-versjonen på ein Mac med Apple s
 Download for Apple Silicon: 'Last ned for Apple silicon'
 x64 Build on Windows on Arm: 'Du brukar x64-versjonen på ein Windows-PC med Arm-prosessor, så appen køyrer saktare. Installer Arm64-versjonen i staden.'
 Download for Arm64: 'Last ned for Arm64'
+Outdated WebView: 'Android System WebView {version} er for gammal for OpenTubeX, så delar av appen kan sjå øydelagde ut eller ikkje fungere. Oppdater Android System WebView til versjon {minimum} eller nyare, eller vel ein nyare WebView-implementering i Utviklaralternativ.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} att av den daglege sjåtidsgrensa di"
   Shorts limit almost reached: "{duration} att av den daglege Shorts-grensa di"

@@ -200,6 +200,9 @@ Subscriptions:
   Newest First: Mais recentes primeiro
   Oldest First: Mais antigos primeiro
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Todos os feeds
+    Empty Feed Items: Este feed não tem nenhum item no momento.
     Load More Items: Carregar mais itens
     Refreshing: Atualizando feeds RSS
     Tab: RSS
@@ -3008,7 +3011,9 @@ Downloads:
   Available Offline: Disponível sem conexão com a Internet
   Remove File: Remover arquivo
   Remove File Confirmation: Remover o arquivo baixado?
-  Remove File Warning: Esta ação move "{title}" para a Lixeira do dispositivo.
+  Remove File Choice: Mova "{title}" para a Lixeira do dispositivo, onde você pode restaurá-lo, ou exclua-o permanentemente.
+  Move to Trash: Mover para a Lixeira
+  Delete Permanently: Excluir permanentemente
   File Not Found: Não foi possível encontrar o arquivo baixado.
   Files Missing: O arquivo baixado já não está disponível no sistema de arquivos. | Os arquivos baixados já não estão disponíveis no sistema de arquivos. | Os arquivos baixados já não estão disponíveis no sistema de arquivos.
   Files Available: Estão disponíveis {available} de {total} arquivos baixados.
@@ -3302,6 +3307,7 @@ Intel Build on Apple Silicon: 'Você está usando a versão para Intel em um Mac
 Download for Apple Silicon: 'Baixar para Apple silicon'
 x64 Build on Windows on Arm: 'Você está usando a versão x64 em um PC com Windows e processador Arm, por isso o app fica mais lento. Instale a versão Arm64.'
 Download for Arm64: 'Baixar para Arm64'
+Outdated WebView: 'O Android System WebView {version} é antigo demais para o OpenTubeX, então partes do app podem parecer quebradas ou não funcionar. Atualize o Android System WebView para a versão {minimum} ou mais recente, ou escolha uma implementação de WebView mais nova nas Opções do desenvolvedor.'
 Digital Wellbeing:
   Watch time limit almost reached: "Restam {duration} para o seu limite diário de tempo de visualização"
   Shorts limit almost reached: "Restam {duration} para o seu limite diário de Shorts"

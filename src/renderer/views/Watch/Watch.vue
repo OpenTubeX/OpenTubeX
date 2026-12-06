@@ -259,6 +259,7 @@
               @loaded="handleVideoLoaded"
               @timeupdate="handleTimeUpdate"
               @play="handleVideoPlay"
+              @playing="handleVideoPlaying"
               @terminal-outro-started="handleTerminalOutroStarted"
               @ended="handlePlayerEnded"
               @pause="handleVideoPause"

@@ -249,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube ne pruža RSS izvore za objave. Isključite postavku "{rssSetting}" za prikaz objava ili uključite postavku "{hideSetting}" kako biste sakrili ovu karticu.'
   RSS Feeds:
+    Feed: Izvor
+    All Feeds: Svi izvori
+    Empty Feed Items: Ovaj izvor trenutačno nema nijednu stavku.
     Load More Items: Učitaj još stavki
     Refreshing: Osvježavanje RSS izvora
     Tab: RSS
@@ -3094,7 +3097,9 @@ Downloads:
   Available Offline: Dostupno izvan mreže
   Remove File: Ukloni datoteku
   Remove File Confirmation: Ukloniti preuzetu datoteku?
-  Remove File Warning: Time ćete premjestiti "{title}" u smeće uređaja.
+  Remove File Choice: Premjestite "{title}" u smeće uređaja, odakle ga možete vratiti, ili ga trajno izbrišite.
+  Move to Trash: Premjesti u smeće
+  Delete Permanently: Trajno izbriši
   File Not Found: Preuzeta datoteka nije pronađena.
   Files Missing: Preuzeta datoteka više nije dostupna u datotečnom sustavu. | Preuzete datoteke više nisu dostupne u datotečnom sustavu. | Preuzete datoteke više nisu dostupne u datotečnom sustavu.
   Files Available: 'Dostupno je {available} od {total} preuzetih datoteka.'
@@ -3397,6 +3402,7 @@ Intel Build on Apple Silicon: 'Koristite verziju za Intel na Macu s Apple silico
 Download for Apple Silicon: 'Preuzmi za Apple silicon'
 x64 Build on Windows on Arm: 'Koristite x64 verziju na Windows računalu s Arm procesorom, pa aplikacija radi sporije. Umjesto nje instalirajte Arm64 verziju.'
 Download for Arm64: 'Preuzmi za Arm64'
+Outdated WebView: 'Android System WebView {version} prestar je za OpenTubeX, pa dijelovi aplikacije mogu izgledati neispravno ili ne raditi. Ažurirajte Android System WebView na verziju {minimum} ili noviju ili odaberite noviju implementaciju WebViewa u Opcijama za razvojne programere.'
 Digital Wellbeing:
   Watch time limit almost reached: "Do dnevnog ograničenja vremena gledanja preostalo je {duration}"
   Shorts limit almost reached: "Do dnevnog ograničenja Shorts videozapisa preostalo je {duration}"

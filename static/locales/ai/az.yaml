@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Əvvəlcə ən yeni
   Oldest First: Əvvəlcə ən köhnə
   RSS Feeds:
+    Feed: Axın
+    All Feeds: Bütün axınlar
+    Empty Feed Items: Bu axında hazırda heç bir element yoxdur.
     Load More Items: Daha çox element yüklə
     Refreshing: RSS lentləri yenilənir
     Tab: RSS
@@ -3076,7 +3079,9 @@ Downloads:
   Available Offline: Oflayn əlçatandır
   Remove File: Faylı sil
   Remove File Confirmation: Endirilmiş fayl silinsin?
-  Remove File Warning: Bu, "{title}" faylını cihazınızın zibil qutusuna köçürəcək.
+  Remove File Choice: '"{title}" faylını bərpa edə biləcəyiniz cihaz zibil qutusuna köçürün və ya həmişəlik silin.'
+  Move to Trash: Zibil qutusuna köçür
+  Delete Permanently: Həmişəlik sil
   File Not Found: Endirilmiş fayl tapılmadı.
   Files Missing: Endirilmiş fayl artıq fayl sistemində mövcud deyil. | Endirilmiş fayllar artıq fayl sistemində mövcud deyil.
   Files Available: '{total} endirilmiş fayldan {available} əlçatandır.'
@@ -3365,6 +3370,7 @@ Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından is
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
 Download for Arm64: 'Arm64 üçün endir'
+Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Digital Wellbeing:
   Watch time limit almost reached: "Gündəlik baxış vaxtı limitinizə {duration} qalıb"
   Shorts limit almost reached: "Gündəlik Shorts limitinizə {duration} qalıb"

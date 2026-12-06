@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Od nejnovějších
   Oldest First: Od nejstarších
   RSS Feeds:
+    Feed: Kanál
+    All Feeds: Všechny kanály
+    Empty Feed Items: Tento kanál zatím neobsahuje žádné položky.
     Load More Items: Načíst další položky
     Refreshing: Obnovování kanálů RSS
     Tab: RSS
@@ -3054,7 +3057,9 @@ Downloads:
   Available Offline: Dostupné bez připojení
   Remove File: Odebrat soubor
   Remove File Confirmation: Odebrat stažený soubor?
-  Remove File Warning: Soubor „{title}“ se přesune do koše v zařízení.
+  Remove File Choice: Přesuňte „{title}“ do koše v zařízení, odkud jej můžete obnovit, nebo jej trvale smažte.
+  Move to Trash: Přesunout do koše
+  Delete Permanently: Trvale smazat
   File Not Found: Stažený soubor se nepodařilo najít.
   Files Missing: Stažený soubor již není v systému souborů dostupný. | Stažené soubory již nejsou v systému souborů dostupné. | Stažené soubory již nejsou v systému souborů dostupné.
   Files Available: 'Je dostupných {available} z {total} stažených souborů.'
@@ -3356,6 +3361,7 @@ Intel Build on Apple Silicon: 'Používáte verzi pro Intel na Macu s Apple sili
 Download for Apple Silicon: 'Stáhnout pro Apple silicon'
 x64 Build on Windows on Arm: 'Používáte verzi x64 na počítači s Windows a procesorem Arm, takže aplikace běží pomaleji. Místo ní nainstalujte verzi Arm64.'
 Download for Arm64: 'Stáhnout pro Arm64'
+Outdated WebView: 'Android System WebView {version} je pro OpenTubeX příliš starý, takže části aplikace mohou vypadat rozbitě nebo nefungovat. Aktualizujte Android System WebView na verzi {minimum} nebo novější, nebo v Možnostech pro vývojáře zvolte novější implementaci WebView.'
 Digital Wellbeing:
   Watch time limit almost reached: "Do denního limitu doby sledování zbývá {duration}"
   Shorts limit almost reached: "Do denního limitu Shorts zbývá {duration}"

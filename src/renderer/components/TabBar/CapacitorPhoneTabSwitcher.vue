@@ -48,6 +48,10 @@
             aria-labelledby="capacitor-phone-tab-dialog-title"
             :data-android-back-nested="activeView === 'history' || activeView === 'closed' || selecting || searchOpen || undefined"
             :inert="organizerGesture || sessionToDelete !== null || sessionToOpen !== null || multipleTabsActionPromptOpen"
+            @pointerdown.capture="blockClosingInteraction"
+            @click.capture="blockClosingInteraction"
+            @contextmenu.capture="blockClosingInteraction"
+            @keydown.capture="blockClosingInteraction"
           >
             <header
               class="capacitorPhoneTabHeader"
@@ -912,6 +916,20 @@ function openSwitcher() {
 // The header owns pointer capture and direction locking. This component owns
 // the destination geometry and only becomes modal after the gesture commits.
 let organizerTransition = null
+// Keeps taps and keys out of dialog controls while closing to a page without
+// toggling `inert`, which restyles the entire organizer right before measuring.
+let closingToPage = false
+function setClosingToPage(closing) {
+  closingToPage = closing
+  if (!dialogRef.value?.dataset) return
+  if (closing) dialogRef.value.dataset.closingToPage = ''
+  else delete dialogRef.value.dataset.closingToPage
+}
+function blockClosingInteraction(event) {
+  if (!closingToPage) return
+  event.preventDefault()
+  event.stopPropagation()
+}
 // Set once the organizer has been modal, after which it needs no prewarm.
 let organizerHasOpened = false
 // How far prewarm() opens the organizer: the organizer shows at 1% opacity and
@@ -1043,6 +1061,7 @@ const organizerSwipe = {
   },
   cancel() {
     window.removeEventListener('resize', organizerSwipe.resize)
+    setClosingToPage(false)
     if (!organizerTransition) return
     organizerTransition.animation?.dispose()
     organizerTransition.restoreScroll?.()
@@ -1062,18 +1081,19 @@ async function closeSwitcherToPage() {
   }
   const state = { animation: null }
   organizerTransition = state
+  setClosingToPage(true)
+  // Only these move cards; measure without waiting for a render otherwise.
+  const needsLayoutFlush = selecting.value || actionTab.value !== null || Object.keys(dragOffsets.value).length > 0
   reopenHold.cancel()
   clearSelection()
   closeTabActions()
   resetTabSwipe()
   resetTabDrag()
-  // The organizer stays modal so taps cannot reach the app behind it, but its
-  // controls ignore taps meant for the growing page. Closing removes the
-  // dialog, so it never stays inert.
-  dialogRef.value.inert = true
   skipDialogTransition.value = true
-  await nextTick()
-  if (organizerTransition !== state) return
+  if (needsLayoutFlush) {
+    await nextTick()
+    if (organizerTransition !== state) return
+  }
   const page = document.querySelector('.app > .routerView')
   const preview = dialogRef.value
     ?.querySelector(`[data-tab-id="${CSS.escape(presentedTabId.value)}"] .capacitorTabPreview`)
@@ -1097,6 +1117,7 @@ async function closeSwitcherToPage() {
   open.value = false
   await nextTick()
   state.animation.dispose()
+  setClosingToPage(false)
   organizerTransition = null
   skipDialogTransition.value = false
 }

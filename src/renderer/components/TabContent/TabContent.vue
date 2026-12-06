@@ -9,7 +9,6 @@
       pageSwipePresented: isPresented && isCapacitor,
       pageSwipePrewarm: isPrewarmed,
       pageSwipeWarm: isPrewarmed && !prewarmSettling,
-      pageSwipeSettling: pageSwipe?.settling,
       hasWatchPreview: watchPreviewing
     }"
     :style="pageSwipeStyle"
@@ -140,16 +139,27 @@ const isSwipeFrom = computed(() => props.pageSwipe?.fromId === props.tab.id)
 const isSwipeTarget = computed(() => props.pageSwipe?.toId === props.tab.id)
 const isPrewarmed = computed(() => props.prewarm && !isPresented.value && !isSwipeFrom.value && !isSwipeTarget.value)
 const isBackground = computed(() => !isPresented.value && !isSwipeFrom.value && !isSwipeTarget.value && !isPrewarmed.value)
+/**
+ * Clips a swiping tab to the part the viewport shows, so its layer does not
+ * raster rows far outside it. The bottom follows the tab's own height, which
+ * changes as the swipe styles it.
+ * @param {number} scrollTop the window scroll position the tab shows
+ */
+function getSwipeViewportClip(scrollTop) {
+  const top = Math.max(0, scrollTop - props.pageSwipe.containerTop)
+  return `inset(${top}px 0px calc(100% - ${top + window.innerHeight}px) 0px)`
+}
+
 const pageSwipeStyle = computed(() => {
-  if (isSwipeFrom.value) return { left: `${props.pageSwipe.offset}px` }
-  if (isSwipeTarget.value) {
-    const startingEdge = props.pageSwipe.direction
-    const left = `${props.pageSwipe.offset + startingEdge * props.pageSwipe.width}px`
+  // App.vue moves the swiping tabs with a transform, which needs no render.
+  if (isSwipeFrom.value) {
+    return { clipPath: getSwipeViewportClip(props.pageSwipe.scrollTop) }
+  }
+  if (isSwipeTarget.value && !isPresented.value) {
     // The document keeps the outgoing tab's scroll position. Offset the
     // incoming tab so it shows its own, which presentation then restores.
-    if (isPresented.value) return { left, right: 'auto' }
     const savedTop = initialized.value ? props.tab.history[props.tab.historyIndex]?.scroll?.top ?? 0 : 0
-    return { left, right: 'auto', top: `${props.pageSwipe.scrollTop - savedTop}px` }
+    return { top: `${props.pageSwipe.scrollTop - savedTop}px`, clipPath: getSwipeViewportClip(savedTop) }
   }
   return undefined
 })
@@ -250,7 +260,7 @@ const watchPreviewing = ref(false)
  * don't report in it. While settling, it renders once more, transparent, until
  * those measurements have run.
  */
-function createHiddenContentSettle() {
+function createHiddenContentSettle(onSettled) {
   const settling = ref(false)
   let generation = 0
   let idleId = null
@@ -274,6 +284,7 @@ function createHiddenContentSettle() {
       const done = () => {
         idleId = null
         settling.value = false
+        onSettled?.()
       }
       idleId = typeof window.requestIdleCallback === 'function'
         ? window.requestIdleCallback(done, { timeout: 1000 })
@@ -285,11 +296,53 @@ function createHiddenContentSettle() {
 
 // A neighbor kept for page swipes and the page behind Watch settle when they
 // hide, and again when their content changes or the window resizes, so a
-// swipe or the dock gesture shows them laid out.
-const { settling: prewarmSettling, settle: settlePrewarm, stop: stopPrewarmSettle } = createHiddenContentSettle()
-watch(isPrewarmed, prewarmed => {
-  if (prewarmed) settlePrewarm()
-  else stopPrewarmSettle()
+// swipe or the dock gesture shows them laid out. Skip settling a tab that was
+// just presented or already settled at the current viewport width, and defer
+// dirty neighbors to idle time so switching tabs only renders the active tab.
+let lastSettledViewportWidth = 0
+let prewarmDirty = true
+let prewarmIdleId = null
+function cancelPrewarmIdle() {
+  if (prewarmIdleId === null) return
+  if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(prewarmIdleId)
+  else window.clearTimeout(prewarmIdleId)
+  prewarmIdleId = null
+}
+const { settling: prewarmSettling, settle: settlePrewarm, stop: stopPrewarmSettle } = createHiddenContentSettle(() => {
+  lastSettledViewportWidth = window.innerWidth
+  prewarmDirty = false
+})
+function schedulePrewarmSettle() {
+  if (!HIDES_WITH_CONTENT_VISIBILITY) return
+  cancelPrewarmIdle()
+  const run = () => {
+    prewarmIdleId = null
+    if (!isPrewarmed.value) return
+    settlePrewarm()
+  }
+  prewarmIdleId = typeof window.requestIdleCallback === 'function'
+    ? window.requestIdleCallback(run, { timeout: 500 })
+    : window.setTimeout(run, 100)
+}
+watch([routeFullPath, () => props.tab.refreshKey], () => {
+  if (!isPresented.value) prewarmDirty = true
+})
+// One watcher, so the presented tab that becomes a neighbor is marked laid out
+// before deciding whether it settles.
+watch([isPresented, isPrewarmed, isBackground], ([presented, prewarmed, background], [wasPresented]) => {
+  if (background) {
+    // Nothing observes a background tab's content, which can change meanwhile.
+    prewarmDirty = true
+  } else if (presented || wasPresented) {
+    lastSettledViewportWidth = window.innerWidth
+    prewarmDirty = false
+  }
+  if (!prewarmed) {
+    cancelPrewarmIdle()
+    stopPrewarmSettle()
+    return
+  }
+  if (prewarmDirty || lastSettledViewportWidth !== window.innerWidth) schedulePrewarmSettle()
 }, { immediate: true })
 
 const isBehindWatch = computed(() => isWatchRoute.value && !watchPreviewing.value)
@@ -321,7 +374,10 @@ function changesPageBehindWatch(record) {
 }
 /** @param {MutationRecord[]} [records] none for a resize */
 function settleChangedHiddenContent(records) {
-  if (isPrewarmed.value) settlePrewarm()
+  if (isPrewarmed.value) {
+    prewarmDirty = true
+    schedulePrewarmSettle()
+  }
   if (isBehindWatch.value && (!records || records.some(changesPageBehindWatch))) settleBehindWatch()
 }
 function settleResizedHiddenContent() {
@@ -595,6 +651,7 @@ onErrorCaptured((error) => {
 
 onBeforeUnmount(() => {
   lifecycleRevision += 1
+  cancelPrewarmIdle()
   stopPrewarmSettle()
   stopBehindWatchSettle()
   stopObservingHiddenContent()
@@ -946,14 +1003,5 @@ function cancelLoaderSettle() {
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 1;
-}
-
-.pageSwipeSettling {
-  /* stylelint-disable-next-line liberty/use-logical-spec, plugin/no-low-performance-animation-properties -- the swipe sets a physical left offset, and a translated page would become the containing block of its fixed-position children */
-  transition: left 200ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-:root[data-reduced-motion='reduce'] .pageSwipeSettling {
-  transition-duration: 0ms;
 }
 </style>

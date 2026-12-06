@@ -20,6 +20,12 @@ export function useContextMenuHold(openMenu) {
   }
 
   function suppressClick(event) {
+    // Only a finger's release follows a hold. Clicks without a pointer, like a
+    // gamepad's A in a menu its Y opened, are a choice in the menu.
+    if (event.detail === 0 && !event.pointerType) {
+      resetMenuHold()
+      return
+    }
     event.preventDefault()
     event.stopImmediatePropagation()
     resetMenuHold()

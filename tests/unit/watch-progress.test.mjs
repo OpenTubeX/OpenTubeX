@@ -3,13 +3,14 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { isHistoryEntryWatched } from '../../src/history.js'
+import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const { _saveWatchProgress, addToHistory } = runInNewContext(`({
-  ${source.slice(source.indexOf('    _saveWatchProgress()'), source.indexOf('    fetchVideoDislikes:'))}
+  ${source.slice(source.indexOf('    _saveWatchProgress('), source.indexOf('    fetchVideoDislikes:'))}
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
-})`, { isHistoryEntryWatched })
+})`, { isHistoryEntryWatched, trackAppExitWrite: write => write })
 
 const timestampMethods = runInNewContext(`({
   ${source.slice(source.indexOf('    getWatchedProgress:'), source.indexOf('    getPlaylistState:'))}
@@ -165,6 +166,7 @@ function fixture(existing = true) {
     $refs: { player },
     isLoading: false,
     videoId: 'D8P-16SMdlg',
+    watchedMarkPendingVideoIds: new Set(),
     historyEntryExists: existing,
     historyEntry: existing ? history : undefined,
     videoTitle: 'Long video',
@@ -231,6 +233,16 @@ test('a seek before the first load creates a complete new history entry', () => 
   assert.ok(f.history.timeWatched > 0)
 })
 
+test('a save before the first history write lands keeps a watched mark that is still saving', () => {
+  const f = fixture(false)
+  f.view.watchedMarkPendingVideoIds.add(f.view.videoId)
+  f.element.currentTime = 50000
+  f.element.dispatchEvent(new Event('seeking'))
+  f.save()
+  assert.equal(f.history.watchProgress, 50000)
+  assert.equal(f.history.isWatched, true)
+})
+
 test('late /next metadata replaces the /player metadata once the pending history write lands', async () => {
   const { refreshHistoryMetadata } = runInNewContext(`({
     ${source.slice(source.indexOf('    refreshHistoryMetadata:'), source.indexOf('    addToHistory:'))}
@@ -265,4 +277,51 @@ test('late /next metadata replaces the /player metadata once the pending history
   await refresh
   assert.equal(history.get(view.videoId).title, '/next title')
   assert.equal(history.get(view.videoId).watchProgress, 50)
+})
+
+test('a flush also waits for the writes of an earlier flush, which quitting the app would cut off', async () => {
+  let now = Date.now()
+  let finishWrite
+  const tracker = createWatchTimeTracker(() => true, () => new Promise(resolve => { finishWrite = resolve }), { now: () => now })
+  tracker.track()
+  now += 1000
+  tracker.track()
+  tracker.flush()
+  let flushed = false
+  const exitFlush = tracker.flush().then(() => { flushed = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(flushed, false)
+  finishWrite()
+  await exitFlush
+  assert.equal(flushed, true)
+})
+
+test('quitting waits for every running history write, also of a page that closed, earlier than the latest, or started meanwhile', async () => {
+  const pending = () => {
+    let finish
+    trackAppExitWrite(new Promise(resolve => { finish = resolve }))
+    return finish
+  }
+  const finishClosedPageWrite = pending()
+  let finishWatchedMark
+  let finishLatestSave
+  const task = () => {
+    finishWatchedMark = pending()
+    finishLatestSave = pending()
+  }
+  addAppExitTask(task)
+  let quit = false
+  const quitting = runAppExitTasks().then(() => { quit = true })
+  await new Promise(resolve => setImmediate(resolve))
+  // Playback goes on while quitting waits, and can save again.
+  const finishPlaybackSave = pending()
+  for (const finish of [() => finishLatestSave(), () => finishWatchedMark(), finishClosedPageWrite]) {
+    finish()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(quit, false)
+  }
+  finishPlaybackSave()
+  await quitting
+  assert.equal(quit, true)
+  removeAppExitTask(task)
 })

@@ -6,6 +6,11 @@
   text-align: center;
 }
 
+/* Lays its children out in the card, except in short landscape windows */
+.headerControls {
+  display: contents;
+}
+
 .videoSummary {
   display: flex;
   flex-wrap: wrap;
@@ -135,6 +140,37 @@
   /* The content's top padding adds to the space above the first switch's tall touch target */
   .optionToggles {
     margin-block-start: -4px;
+  }
+}
+
+/* Short landscape windows, such as phones turned sideways, put the videos, the
+   selection count, and the search in one row, which leaves the playlists most of the height. */
+@media (orientation: landscape) and (height <= 600px) {
+  .headerControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-block-end: 8px;
+  }
+
+  .videoSummary {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .videoSummaryMore {
+    flex: none;
+  }
+
+  .selected-count {
+    margin: 0;
+  }
+
+  .controlsRow {
+    flex: 1 1 280px;
   }
 }
 

@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Önce en yeniler
   Oldest First: Önce en eskiler
   RSS Feeds:
+    Feed: Akış
+    All Feeds: Tüm akışlar
+    Empty Feed Items: Bu akışta şu anda hiç öğe yok.
     Load More Items: Daha fazla öğe yükle
     Refreshing: RSS beslemeleri yenileniyor
     Tab: RSS
@@ -3054,7 +3057,9 @@ Downloads:
   Available Offline: Çevrim dışı kullanılabilir
   Remove File: Dosyayı Kaldır
   Remove File Confirmation: İndirilen dosya kaldırılsın mı?
-  Remove File Warning: Bu işlem "{title}" dosyasını cihazınızın çöp kutusuna taşıyacak.
+  Remove File Choice: '"{title}" dosyasını geri yükleyebileceğiniz cihaz çöp kutusuna taşıyın veya kalıcı olarak silin.'
+  Move to Trash: Çöp Kutusuna Taşı
+  Delete Permanently: Kalıcı Olarak Sil
   File Not Found: İndirilen dosya bulunamadı.
   Files Missing: İndirilen dosya artık dosya sisteminde yok. | İndirilen dosyalar artık dosya sisteminde yok.
   Files Available: 'İndirilen {total} dosyadan {available} tanesi kullanılabilir.'
@@ -3356,6 +3361,7 @@ Intel Build on Apple Silicon: 'Apple silicon''lu bir Mac''te Intel sürümünü 
 Download for Apple Silicon: 'Apple silicon için indir'
 x64 Build on Windows on Arm: 'Arm işlemcili bir Windows bilgisayarda x64 sürümünü kullanıyorsunuz, bu yüzden uygulama daha yavaş çalışıyor. Bunun yerine Arm64 sürümünü yükleyin.'
 Download for Arm64: 'Arm64 için indir'
+Outdated WebView: 'Android System WebView {version}, OpenTubeX için çok eski olduğundan uygulamanın bazı bölümleri bozuk görünebilir veya çalışmayabilir. Android System WebView''u {minimum} veya daha yeni bir sürüme güncelleyin ya da Geliştirici seçeneklerinden daha yeni bir WebView uygulaması seçin.'
 Digital Wellbeing:
   Watch time limit almost reached: "Günlük izleme süresi sınırınıza {duration} kaldı"
   Shorts limit almost reached: "Günlük kısa video sınırınıza {duration} kaldı"

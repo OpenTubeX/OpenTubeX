@@ -63,7 +63,13 @@ import { createShortsFeedNavigation } from './shortsFeedNavigation'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched, withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import {
+  HISTORY_MIN_PLAYBACK_SECONDS,
+  WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+  withoutWatchedDiscoveryVideos,
+} from '../../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-preferences-sync'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail } from '../../helpers/notificationHistory'
@@ -80,6 +86,7 @@ import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
 import {
@@ -112,6 +119,7 @@ import {
   prefetchLocalVideoStreams
 } from '../../helpers/api/local'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
+import { clearMediaPrefixCache } from '../../helpers/player/mediaPrefixCache'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
@@ -641,6 +649,10 @@ export default defineComponent({
       refreshVisionOsStreams: null,
       visionOsStreamsRefreshPending: false,
       visionOsRefusalRefreshAttemptedForCurrentVideo: false,
+      // A player reloaded after a stream error must play for a while before it may reload again
+      streamErrorReloadPending: false,
+      streamErrorReloadPlayedSeconds: 0,
+      streamErrorReloadsForCurrentVideo: 0,
       /** @type {(() => Promise<import('youtubei.js').Misc.Format[]>) | null} */
       loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
@@ -702,6 +714,7 @@ export default defineComponent({
       recommendationWatchSession: null,
       recommendationLoadRetryAt: 0,
       historyLastTouchedAt: 0,
+      watchProgressAutoSavedAt: 0,
       // Natural playback of the loaded video, until it joins the history
       historyPlaybackSeconds: 0,
       // The viewer played the video for a few seconds or chose a position
@@ -1477,12 +1490,13 @@ export default defineComponent({
     },
     /**
      * The video the player offers during the end screen or outro: the next queued
-     * video, else the playlist's next one, see `playUpNextVideo`. Recommendations
-     * change too often to announce in advance.
+     * video, else the playlist's next one, also after the queue interrupted the playlist,
+     * see `playUpNextVideo`. Recommendations change too often to announce in advance.
      */
     upNextPromptVideo: function () {
       if (this.isShort) return null
       if (this.nextQueuedVideo) return this.nextQueuedVideo
+      if (this.returnsToPlaylist) return this.playlistAfterQueue.video ?? null
       // Also recomputes once the playlist has mounted and reported its videos
       if (this.returnsToPlaylist || !this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
         this.upcomingPlaylistVideos.length === 0) return null
@@ -1918,6 +1932,8 @@ export default defineComponent({
   created: function () {
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
+    /** @type {Promise<void> | null} */
+    this.backgroundWatchTimeFlush = null
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -1933,7 +1949,13 @@ export default defineComponent({
         }),
       }
     )
-    retainIosMediaSources(() => this.legacyFormats.map(format => format.url))
+    // yt-dlp's streams and captions on iOS, including the qualities and captions the viewer can switch to later
+    retainIosMediaSources(() => [
+      this.manifestSrc,
+      ...this.legacyFormats.map(format => format.url),
+      ...this.captions.map(caption => caption.url),
+      ...this.captionTranslations.map(caption => caption.url)
+    ])
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
       isActive: () => this.subscriptionShortsFeedActive,
@@ -1982,11 +2004,15 @@ export default defineComponent({
     this.shortsNavigation.addListeners()
     window.addEventListener('resize', this.updateShortsViewportHeight)
     window.addEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.addEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
+    document.addEventListener('visibilitychange', this.handleAppVisibilityChange)
+    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+      // Recents keeps the app visible until a swipe there ends it.
+      window.addEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    }
     if (process.env.IS_IOS) {
       // The native scene events can arrive after WebKit's visibilitychange.
-      window.addEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-      window.addEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+      window.addEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+      window.addEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     }
     this.removeTabLifecycle = this.tabLifecycle?.register(this.tabId, {
       activate: this.activateWatchRuntime,
@@ -2036,9 +2062,10 @@ export default defineComponent({
     this.shortsNavigation.removeListeners()
     window.removeEventListener('resize', this.updateShortsViewportHeight)
     window.removeEventListener('resize', this.updateTheatreLayoutAvailability)
-    document.removeEventListener('visibilitychange', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-background', this.handleBackgroundAudioVisibility)
-    window.removeEventListener('opentubex:enter-foreground', this.handleBackgroundAudioVisibility)
+    document.removeEventListener('visibilitychange', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
+    window.removeEventListener('opentubex:enter-background', this.handleAppVisibilityChange)
+    window.removeEventListener('opentubex:enter-foreground', this.handleAppVisibilityChange)
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
@@ -2875,8 +2902,10 @@ export default defineComponent({
       this.activeFormat = 'audio'
     },
 
-    handleBackgroundAudioVisibility() {
+    handleAppVisibilityChange() {
       if (isAppInBackground()) {
+        // Before switching formats, which tears down the player
+        this.saveBeforeAppHides()
         this.switchToAudioInBackground()
         return
       }
@@ -2942,6 +2971,7 @@ export default defineComponent({
       await this.handleRouteChange()
       window.removeEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.removeEventListener('beforeunload', this.flushWatchTime)
+      removeAppExitTask(this.saveBeforeAppExit)
       this.deactivateWatchRuntime()
 
       if (player) {
@@ -2978,7 +3008,7 @@ export default defineComponent({
 
       try {
         this.saveShortsPlaybackPosition()
-        await this.handleRouteChange()
+        await this.handleRouteChange({ waitForFlush: false })
         if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
 
         if (this.$refs.player) {
@@ -2993,7 +3023,7 @@ export default defineComponent({
             if (waitingError) this.$refs.player.deferErrorUntilActivated(waitingError)
             this.$refs.player.suspendForShortsNavigation()
           } else {
-            await this.destroyPlayer()
+            await this.destroyPlayer(this.$refs.player, { preservePoster: requestedVideoId === this.videoId })
             if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
             if (this.customShortsPlayerActive) {
               this.shortsPlayerReloads[this.videoId] = (this.shortsPlayerReloads[this.videoId] ?? 0) + 1
@@ -3015,6 +3045,9 @@ export default defineComponent({
           this.streamErrorReloadAttemptedForCurrentVideo = false
           this.rateLimitFallbackNoticeShownForCurrentVideo = false
           this.visionOsRefusalRefreshAttemptedForCurrentVideo = false
+          this.streamErrorReloadPending = false
+          this.streamErrorReloadPlayedSeconds = 0
+          this.streamErrorReloadsForCurrentVideo = 0
           this.playbackNetworkRetryPending = false
           this.streamRecoveryNotice = null
           this.playbackProgressedForCurrentVideo = false
@@ -3479,6 +3512,7 @@ export default defineComponent({
 
       window.addEventListener('beforeunload', this.handleWatchProgressAutoSave)
       window.addEventListener('beforeunload', this.flushWatchTime)
+      addAppExitTask(this.saveBeforeAppExit)
       if (!process.env.IS_ELECTRON) {
         this.activateWatchRuntime()
       }
@@ -4935,7 +4969,12 @@ export default defineComponent({
             this.videoDislikeCount = result.dislikeCount
 
             if (this.useReturnYouTubeDislikes) {
-              this.fetchVideoDislikes()
+              this.getAfterPlaybackStarts()().then(() => {
+                if (!backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId) &&
+                  !this.hideVideoLikesAndDislikes && this.useReturnYouTubeDislikes) {
+                  this.fetchVideoDislikes()
+                }
+              })
             }
           }
 
@@ -5039,9 +5078,12 @@ export default defineComponent({
             if (chapters.length > 0) {
               this.finalizeChapters(chapters, result.lengthSeconds)
             } else {
-              this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+              this.getAfterPlaybackStarts()().then(() => {
                 if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
-                this.videoChapters = chapters
+                this.getSponsorBlockCommunityChapters(result.lengthSeconds).then(chapters => {
+                  if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
+                  this.videoChapters = chapters
+                })
               })
             }
           }
@@ -5484,6 +5526,7 @@ export default defineComponent({
       this.watchTimeTracker.track()
       this.markAsWatchedIfFinished(currentSeconds)
       this.keepHistoryEntryAlive(currentSeconds)
+      this.saveWatchProgressWhilePlaying()
       this.syncCurrentChapterIndex(currentSeconds)
     },
 
@@ -5586,6 +5629,13 @@ export default defineComponent({
             this.playbackNetworkRetryPending = false
           }
         }
+        // The outgoing player of a reload can still play, which says nothing about the new streams
+        if (this.streamErrorReloadPending && !this.visionOsStreamsRefreshPending && this.preparingVideoLoadGeneration === null) {
+          this.streamErrorReloadPlayedSeconds += elapsedSeconds
+          if (this.streamErrorReloadPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
+            this.streamErrorReloadPending = false
+          }
+        }
         // The recovered stream has proven itself after a stretch of natural playback.
         if (this.streamRecoveryNotice !== null) {
           this.streamRecoveryPlayedSeconds += elapsedSeconds
@@ -5671,7 +5721,7 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = this.updateHistory(videoData)
+      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
       return this.latestHistoryWrite
     },
 
@@ -5735,6 +5785,25 @@ export default defineComponent({
         : (this.historyEntry?.watchProgress ?? 0)
 
       this.addToHistory(watchProgress)
+    },
+
+    // Auto mode also keeps the position when the app closes without a pause or page exit
+    saveWatchProgressWhilePlaying() {
+      const now = Date.now()
+      if (
+        !this.rememberHistory ||
+        !this.autosaveWatchedProgress ||
+        !this.playbackHistoryStarted ||
+        // Until the first write reaches the cache, a save would write a whole record
+        !this.historyEntryExists ||
+        this.isPlaybackPaused() ||
+        now - this.watchProgressAutoSavedAt < WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS
+      ) {
+        return
+      }
+
+      this.watchProgressAutoSavedAt = now
+      this._saveWatchProgress(true)
     },
 
     markAsWatchedIfFinished(currentSeconds, isFinished = false) {
@@ -5893,6 +5962,20 @@ export default defineComponent({
       if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
+    /**
+     * The system can end a hidden app, or one swiped away in Android's
+     * recents, without notice, which would lose the progress since the last save.
+     */
+    saveBeforeAppHides() {
+      this.handleWatchProgressAutoSave()
+      this.flushWatchTime()
+    },
+    /** Quitting the Android app destroys the page without `beforeunload`. */
+    async saveBeforeAppExit() {
+      this.handleWatchProgressAutoSave()
+      // Quitting also waits for the history writes, see trackAppExitWrite.
+      await this.flushWatchTime()
+    },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
       if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
       this._saveWatchProgress()
@@ -5962,6 +6045,13 @@ export default defineComponent({
         // Playing again retries.
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
       })
+    },
+    handleVideoPlaying() {
+      // First decoded playback frame is now active: release held late metadata
+      // immediately instead of waiting for the next timeupdate tick (~250ms).
+      if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null) {
+        this.playbackStartGate?.open()
+      }
     },
     handleVideoPlay() {
       this.videoPlaying = true
@@ -6081,7 +6171,10 @@ export default defineComponent({
       return this.isCurrentlyPresented() || this.$refs.player?.presentedOutsideTab === true
     },
 
-    _saveWatchProgress() {
+    /**
+     * @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often
+     */
+    _saveWatchProgress(whilePlaying = false) {
       if (!this.canSaveWatchProgress) { return }
       // A background tab force-pauses its brief autoplay attempt, which would
       // otherwise save a spurious ~1 second resume point. Only persist progress
@@ -6097,14 +6190,17 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        this.addToHistory(currentTime)
+        // Like the watched mark still on its way, which this record must not undo
+        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
         return
       }
       const payload = {
         videoId: this.videoId,
         watchProgress: currentTime
       }
-      this.latestHistoryWrite = this.updateWatchProgress(payload)
+      this.latestHistoryWrite = trackAppExitWrite(whilePlaying
+        ? this.updatePlaybackWatchProgress(payload)
+        : this.updateWatchProgress(payload))
     },
 
     fetchVideoDislikes: function () {
@@ -6754,7 +6850,7 @@ export default defineComponent({
 
     /** Plays the video of the player's Up Next prompt, see `upNextPromptVideo`. */
     playUpNextVideo: function () {
-      if (this.playNextQueuedVideo()) return
+      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue()) return
       if (this.watchingPlaylist) {
         this.queuedPlaybackVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: true }) ?? null
       }
@@ -6812,8 +6908,10 @@ export default defineComponent({
         if (this.playlistAfterQueue) {
           this.playlistAfterQueue = { ...this.playlistAfterQueue, queuedPath }
         } else if (this.watchingPlaylist) {
-          const playlistRoute = this.$refs.watchVideoPlaylist?.getNextVideoRoute() ?? null
-          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath }
+          const playlist = this.$refs.watchVideoPlaylist
+          const playlistRoute = playlist?.getNextVideoRoute() ?? null
+          // The video lets the Up Next card offer the playlist's return.
+          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath, video: playlist.nextVideo }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
         // Other media plays on its own page.
@@ -6897,10 +6995,22 @@ export default defineComponent({
       }
     },
 
-    handleRouteChange: async function () {
-      await this.$refs.chromecast?.stopCasting(false)
+    handleRouteChange: async function ({ waitForFlush = true } = {}) {
+      if (this.chromecastActive) {
+        await this.$refs.chromecast?.stopCasting(false)
+      }
       this.abortAutoplayCountdown(true)
       this.handleWatchProgressAutoSave()
+      if (!waitForFlush) {
+        // Keeps every flush still pending, also those of earlier switches
+        this.backgroundWatchTimeFlush = Promise.all([
+          this.backgroundWatchTimeFlush,
+          this.flushWatchTime().catch(() => {}),
+        ]).then(() => {})
+        return
+      }
+      // Time a video switch failed to save without waiting is retried with this flush
+      await this.backgroundWatchTimeFlush
       await this.flushWatchTime()
     },
 
@@ -6959,13 +7069,14 @@ export default defineComponent({
     },
 
     /**
-     * Replaces the visionOS streams of the current player after googlevideo
-     * refused them. Unlike the WEB streams, they need neither a token nor the
-     * watch page, so the page stays.
-     * @param {string} errorLabel why the streams were refused, for the notice
+     * Replaces the visionOS streams of the current player after a stream error.
+     * Unlike the WEB streams, they need neither a token nor the watch page, so
+     * the page stays.
+     * @param {string} errorLabel why the streams are being refreshed, for the notice
+     * @param {string} [reason] short log description of the trigger
      * @returns {Promise<boolean>} whether the error was handled
      */
-    refreshRefusedVisionOsStreams: async function (errorLabel) {
+    refreshVisionOsPlaybackStreams: async function (errorLabel, reason = 'googlevideo refused them') {
       const refresh = this.refreshVisionOsStreams
       if (refresh === null || this.manifestMimeType !== MANIFEST_TYPE_DASH || this.activeFormat === 'legacy') {
         return false
@@ -7022,11 +7133,12 @@ export default defineComponent({
             this.legacyFormats = []
           }
         }
+        this.$refs.player?.prepareRecoverySourceSwitch()
         this.playbackSourceKey++
-        console.warn(`Loaded fresh visionOS streams for ${videoId} after googlevideo refused them: ${errorLabel}`)
+        console.warn(`Loaded fresh visionOS streams for ${videoId} after ${reason}: ${errorLabel}`)
         return true
       } catch (error) {
-        console.warn(`Could not refresh the refused visionOS streams of ${videoId}`, error)
+        console.warn(`Could not refresh the visionOS streams of ${videoId} after ${reason}`, error)
         // An error for a replaced source must not change the current one
         return !isCurrent()
       } finally {
@@ -7180,6 +7292,65 @@ export default defineComponent({
     },
 
     /**
+     * Reloads only the player of a non-SABR built-in stream after a network
+     * error, so a stuck request does not drop DASH playback to the legacy
+     * formats. The watch page stays loaded.
+     * @param {{ code: number }} error
+     * @param {string} errorLabel
+     * @returns {Promise<boolean>} whether recovery handled the error
+     */
+    recoverBuiltInStreamAfterNetworkError: async function (error, errorLabel) {
+      const { Code } = shaka.util.Error
+      if (
+        this.activePlaybackEngine === 'yt-dlp' ||
+        this.localFilePlayback ||
+        this.manifestMimeType === MANIFEST_TYPE_SABR ||
+        this.activeFormat === 'legacy' ||
+        // The error belongs to the outgoing player of a reload, and a guard set
+        // now would block recovery of the streams that reload loads.
+        this.preparingVideoLoadGeneration !== null ||
+        (error.code !== Code.TIMEOUT && error.code !== Code.HTTP_ERROR && error.code !== Code.BAD_HTTP_STATUS)
+      ) {
+        return false
+      }
+
+      const visionOsStreams = this.refreshVisionOsStreams !== null && this.manifestMimeType === MANIFEST_TYPE_DASH
+      // Audio and video segments can both fail before the new streams load
+      if (visionOsStreams && this.visionOsStreamsRefreshPending) return true
+      // A reloaded stream that fails again before it settles would keep failing
+      if (this.streamErrorReloadPending || this.streamErrorReloadsForCurrentVideo >= MAX_SABR_ERROR_RECOVERIES_PER_VIDEO) {
+        return false
+      }
+
+      this.streamErrorReloadPending = true
+      this.streamErrorReloadPlayedSeconds = 0
+      this.streamErrorReloadsForCurrentVideo++
+
+      if (!visionOsStreams) {
+        // Other sources have no way to refresh their streams without the watch
+        // page. A new player reconnects to the same ones, which are still valid.
+        this.resetPlaybackNetworkRecovery()
+        this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`)
+        this.$refs.player?.prepareRecoverySourceSwitch()
+        this.playbackSourceKey++
+        console.warn(`Reloaded the player of ${this.videoId} with its current streams after a stream error: ${errorLabel}`)
+        return true
+      }
+
+      const loadGeneration = this.videoLoadGeneration
+      const videoId = this.videoId
+      if (await this.refreshVisionOsPlaybackStreams(errorLabel, 'a stream error')) {
+        return true
+      }
+      // Without fresh visionOS streams, the page reload loads new streams instead of the legacy formats.
+      // Those must settle too, so a further error falls back to legacy.
+      if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return true
+      // A cached Short would reload with the failed streams, which only the Local API provides
+      this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))
+      return await this.reloadAfterStreamErrorOnce(errorLabel)
+    },
+
+    /**
      * @param {import('shaka-player/dist/shaka-player.ui').default.util.Error} error
      */
     handlePlayerError: async function (error) {
@@ -7284,13 +7455,13 @@ export default defineComponent({
                 if (this.visionOsStreamsRefreshPending) return
                 // The page's expiry can be an older one, which the WEB legacy formats keep
                 const streamsExpired = new Date() > this.extractExpiryDateFromStreamingUrl(error.data[0])
-                if (streamsExpired && await this.refreshRefusedVisionOsStreams('[BAD_HTTP_STATUS: 403] YouTube watch session expired')) return
+                if (streamsExpired && await this.refreshVisionOsPlaybackStreams('[BAD_HTTP_STATUS: 403] YouTube watch session expired')) return
 
                 // googlevideo can refuse a stream once, such as around a network or VPN
                 // change, and still serve fresh visionOS streams, so those get a try first.
                 if (!streamsExpired && !this.visionOsRefusalRefreshAttemptedForCurrentVideo) {
                   this.visionOsRefusalRefreshAttemptedForCurrentVideo = true
-                  if (await this.refreshRefusedVisionOsStreams(specificError)) return
+                  if (await this.refreshVisionOsPlaybackStreams(specificError)) return
                 }
 
                 // YouTube can stop serving these streams without a token, as it did
@@ -7298,6 +7469,7 @@ export default defineComponent({
                 // Expired streams say nothing about that, so they reload from visionOS.
                 if (!streamsExpired) {
                   disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
+                  clearMediaPrefixCache()
                   // Cached Shorts would reload with the same streams
                   this.shortsPlaybackCache.clearEntries()
                 }
@@ -7352,6 +7524,8 @@ export default defineComponent({
           true
         )
       ) { return }
+
+      if (await this.recoverBuiltInStreamAfterNetworkError(error, errorLabel)) { return }
 
       // yt-dlp legacy formats come from the same extraction as its DASH
       // formats. Prefer the independent built-in source after the one-shot
@@ -7867,6 +8041,9 @@ export default defineComponent({
      * @param {boolean} includeThumbnails
      */
     createLocalDashManifest: async function (videoInfo, includeThumbnails = false) {
+      if (!includeThumbnails && typeof videoInfo._cachedDashManifest === 'string') {
+        return videoInfo._cachedDashManifest
+      }
       const formats = new Set(getCompatibleAdaptiveFormats(videoInfo.streaming_data.adaptive_formats))
       const xmlData = await videoInfo.toDash({
         format_filter: format => format.has_video && !format.has_audio && !formats.has(format),
@@ -7875,7 +8052,11 @@ export default defineComponent({
         },
       })
 
-      return `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      const dataUri = `data:application/dash+xml;charset=UTF-8,${encodeURIComponent(xmlData)}`
+      if (!includeThumbnails && videoInfo.streaming_data?.adaptive_formats?.every(f => typeof f.url === 'string' && f.url.length > 0)) {
+        videoInfo._cachedDashManifest = dataUri
+      }
+      return dataUri
     },
 
     /**
@@ -8428,12 +8609,12 @@ export default defineComponent({
       this.currentVideoQuality = limitQualityOnMeteredNetwork(quality, this.$store.getters.getMeteredNetworkQualityLimit)
     },
 
-    destroyPlayer: async function(player = this.$refs.player) {
+    destroyPlayer: async function(player = this.$refs.player, options = undefined) {
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
-        const uiState = await player.destroyPlayer()
+        const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
@@ -8591,6 +8772,7 @@ export default defineComponent({
     ...mapActions([
       'updateHistory',
       'updateWatchProgress',
+      'updatePlaybackWatchProgress',
       'updateLastViewedPlaylist',
       'updatePlaylistLastPlayedAt',
       'updateSubscriptionDetails',

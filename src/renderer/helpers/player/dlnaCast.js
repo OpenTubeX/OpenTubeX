@@ -171,12 +171,34 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
 
 const mobileDlna = process.env.IS_CAPACITOR ? registerPlugin('Dlna') : null
 
-/** Keep iOS's original requests available while their source owner exists. */
-export function retainIosMediaSources(getUrls) {
+/**
+ * The native media URLs that the given sources play from, including the streams of a `data:` manifest.
+ * @param {unknown[]} sources
+ * @returns {string[]}
+ */
+export function getIosMediaUrls(sources) {
+  const urls = new Set()
+  for (const source of sources) {
+    if (typeof source !== 'string') continue
+    let text = source
+    if (source.startsWith('data:')) {
+      try { text = decodeURIComponent(source) } catch { continue }
+    }
+    for (const [url] of text.matchAll(/capacitor:\/\/localhost\/_opentubex_media\/[\w-]+/g)) urls.add(url)
+  }
+  return [...urls]
+}
+
+/**
+ * Keep iOS's original requests available while their source owner exists,
+ * as the native side otherwise drops them two hours after registration.
+ * @param {() => unknown[]} getSources URLs and manifests, of which only native media URLs count
+ */
+export function retainIosMediaSources(getSources) {
   if (!process.env.IS_IOS) return
   const owner = crypto.randomUUID()
   const update = urls => mobileDlna.retainMediaRequests({ owner, urls }).catch(console.error)
-  const stop = watch(() => getUrls().filter(url => /^capacitor:\/\/localhost\/_opentubex_media\//.test(url)), update, { immediate: true })
+  const stop = watch(() => getIosMediaUrls(getSources()), update, { immediate: true })
   onBeforeUnmount(() => {
     stop()
     update([])

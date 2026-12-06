@@ -247,6 +247,9 @@ Subscriptions:
   Newest First: Najnovšie ako prvé
   Oldest First: Najstaršie ako prvé
   RSS Feeds:
+    Feed: Kanál
+    All Feeds: Všetky kanály
+    Empty Feed Items: Tento kanál momentálne neobsahuje žiadne položky.
     Load More Items: Načítať ďalšie položky
     Refreshing: Obnovujú sa kanály RSS
     Tab: RSS
@@ -3054,7 +3057,9 @@ Downloads:
   Available Offline: Dostupné offline
   Remove File: Odstrániť súbor
   Remove File Confirmation: Odstrániť stiahnutý súbor?
-  Remove File Warning: Súbor „{title}“ sa presunie do koša zariadenia.
+  Remove File Choice: Presuňte „{title}“ do koša zariadenia, odkiaľ ho môžete obnoviť, alebo ho natrvalo odstráňte.
+  Move to Trash: Presunúť do koša
+  Delete Permanently: Natrvalo odstrániť
   File Not Found: Stiahnutý súbor sa nepodarilo nájsť.
   Files Missing: Stiahnutý súbor už nie je dostupný v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme.
   Files Available: 'Dostupných stiahnutých súborov: {available} z {total}.'
@@ -3356,6 +3361,7 @@ Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple sili
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'
 Download for Arm64: 'Stiahnuť pre Arm64'
+Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazene alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
 Digital Wellbeing:
   Watch time limit almost reached: "Zostáva {duration} do vášho denného limitu času sledovania"
   Shorts limit almost reached: "Zostáva {duration} do vášho denného limitu krátkych videí"

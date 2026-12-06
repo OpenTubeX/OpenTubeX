@@ -179,6 +179,9 @@ Subscriptions:
   Newest First: Uuemad ees
   Oldest First: Vanemad ees
   RSS Feeds:
+    Feed: Voog
+    All Feeds: Kõik vood
+    Empty Feed Items: Selles voos pole praegu ühtegi üksust.
     Load More Items: Laadi rohkem kirjeid
     Refreshing: RSS-voogude värskendamine
     Tab: RSS
@@ -2988,7 +2991,9 @@ Downloads:
   Available Offline: Võrguühenduseta saadaval
   Remove File: Eemalda fail
   Remove File Confirmation: Kas eemaldada allalaaditud fail?
-  Remove File Warning: See teisaldab faili "{title}" sinu seadme prügikasti.
+  Remove File Choice: Teisalda "{title}" seadme prügikasti, kust saad selle taastada, või kustuta see jäädavalt.
+  Move to Trash: Teisalda prügikasti
+  Delete Permanently: Kustuta jäädavalt
   File Not Found: Allalaaditud faili ei leitud.
   Files Missing: Allalaaditud fail pole enam failisüsteemis saadaval. | Allalaaditud failid pole enam failisüsteemis saadaval.
   Files Available: '{total} allalaaditud failist on saadaval {available}.'
@@ -3282,6 +3287,7 @@ Update Command Copied: 'Uuenduskäsk kopeeriti'
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Download for Arm64: 'Laadi alla Arm64 jaoks'
+Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"

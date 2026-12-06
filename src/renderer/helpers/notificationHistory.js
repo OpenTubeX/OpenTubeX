@@ -142,6 +142,19 @@ export function markTwitchLiveNotificationsRead(login) {
 }
 
 /**
+ * Marking feed entries as seen sees their news.
+ * @param {{ videoIds?: string[], postIds?: string[], twitchStreamIds?: string[] }} seen
+ */
+export function markFeedNotificationsRead({ videoIds = [], postIds = [], twitchStreamIds = [] }) {
+  const paths = new Set([...videoIds.map(id => `/watch/${id}`), ...postIds.map(id => `/post/${id}`)])
+  const streamIds = new Set(twitchStreamIds)
+  if (paths.size === 0 && streamIds.size === 0) return Promise.resolve()
+  return markSeenNotificationsRead(entry => paths.has(entry.path)
+    ? isNotificationAboutRoute(entry, entry.path)
+    : entry.kind === 'live' && entry.path === '/external-media' && streamIds.has(entry.query?.stream ?? ''))
+}
+
+/**
  * Opening a page in a background tab sees its news, though the page waits for
  * the tab to be selected, or loaded in the first place.
  * @param {string} path

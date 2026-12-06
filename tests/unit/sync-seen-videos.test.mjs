@@ -224,6 +224,7 @@ function cacheFixture(applied = true, logger = console) {
     ...seenVideos,
     ...feedState,
     withDataScope: (_scope, operation) => operation(),
+    markFeedNotificationsRead: () => {},
     DBSubscriptionCacheHandlers: {
       markEntriesAsSeenMany: async () => {},
       updateVideosByChannelId: async () => applied,

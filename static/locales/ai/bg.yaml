@@ -237,6 +237,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube не предоставя RSS емисии за публикации. Изключете настройката "{rssSetting}", за да преглеждате публикации, или включете настройката "{hideSetting}", за да скриете този раздел.
   RSS Feeds:
+    Feed: Емисия
+    All Feeds: Всички емисии
+    Empty Feed Items: Тази емисия в момента няма елементи.
     Load More Items: Зареди още елементи
     Refreshing: Опресняване на RSS емисиите
     Tab: RSS
@@ -3078,7 +3081,9 @@ Downloads:
   Available Offline: Достъпно офлайн
   Remove File: Премахване на файла
   Remove File Confirmation: Да се премахне ли изтегленият файл?
-  Remove File Warning: Това ще премести „{title}“ в кошчето на устройството ви.
+  Remove File Choice: Преместете „{title}“ в кошчето на устройството, откъдето можете да го възстановите, или го изтрийте окончателно.
+  Move to Trash: Преместване в кошчето
+  Delete Permanently: Окончателно изтриване
   File Not Found: Изтегленият файл не бе намерен.
   Files Missing: Изтегленият файл вече не е наличен във файловата система. | Изтеглените файлове вече не са налични във файловата система.
   Files Available: 'Налични изтеглени файлове: {available} от общо {total}.'
@@ -3381,6 +3386,7 @@ Intel Build on Apple Silicon: 'Използвате версията за Intel 
 Download for Apple Silicon: 'Изтегляне за Apple silicon'
 x64 Build on Windows on Arm: 'Използвате версията за x64 на компютър с Windows и процесор Arm, затова приложението работи по-бавно. Вместо нея инсталирайте версията за Arm64.'
 Download for Arm64: 'Изтегляне за Arm64'
+Outdated WebView: 'Android System WebView {version} е твърде стар за OpenTubeX, затова части от приложението може да изглеждат повредени или да не работят. Актуализирайте Android System WebView до версия {minimum} или по-нова или изберете по-нова реализация на WebView в опциите за програмисти.'
 Digital Wellbeing:
   Watch time limit almost reached: "Остават {duration} до дневния ви лимит за време на гледане"
   Shorts limit almost reached: "Остават {duration} до дневния ви лимит за Shorts"

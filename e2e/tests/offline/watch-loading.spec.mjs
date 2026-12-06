@@ -572,6 +572,7 @@ test.describe('local player request concurrency', () => {
     })
     await page.route(/^https:\/\/rr1---sn-opentubex-visionos\.googlevideo\.com\//, route => {
       const url = new URL(route.request().url())
+      if (url.pathname === '/generate_204') return route.fulfill({ status: 204 })
       const body = media[url.searchParams.get('kind')]
       const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '') ??
         /^(\d+)-(\d*)$/.exec(url.searchParams.get('range') ?? '')
@@ -623,6 +624,12 @@ test.describe('local player request concurrency', () => {
     const watch = await watchViewHandle(page)
     // The WEB legacy formats come with the late metadata
     await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+    // That metadata waits until playback starts, and the demo streams are short,
+    // so the refusal must not come when they have already played to their end
+    await video.evaluate(element => {
+      element.currentTime = 0
+      return element.play()
+    })
     // A single refusal, such as around a network or VPN change
     await watch.evaluate(view => view.handlePlayerError({
       code: 1001,
@@ -640,6 +647,61 @@ test.describe('local player request concurrency', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('visionOsStreamsFallback'))).toBeNull()
   })
 
+  test('refreshes visionOS DASH streams instead of falling back to legacy after a reachable timeout', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const visionOsRequests = await routePlayableVisionOsStreams(page)
+    const mediaRequests = []
+    page.on('request', request => {
+      const url = new URL(request.url())
+      if (url.hostname === 'rr1---sn-opentubex-visionos.googlevideo.com' && url.pathname === '/videoplayback') {
+        mediaRequests.push(url.searchParams.get('request'))
+      }
+    })
+
+    const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    // The demo streams are short, and the player must not reach their end before the refresh
+    await video.evaluate(element => element.pause())
+    const watch = await watchViewHandle(page)
+    await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+
+    // A stuck segment request times out while /generate_204 answers right away
+    await watch.evaluate(view => view.handlePlayerError({
+      code: 1003,
+      data: [new URL(decodeURIComponent(view.manifestSrc).match(/<BaseURL>([^<]+)</)[1].replaceAll('&amp;', '&')).toString(), 1],
+    }))
+
+    await expect.poll(() => mediaRequests.includes('1')).toBe(true)
+    await expect.poll(() => video.evaluate(element => element.paused && element.readyState >= 2)).toBe(true)
+    expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
+    expect(await watch.evaluate(view => view.activeFormat)).toBe('dash')
+    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+    expect(await watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+    expect(await page.evaluate(() => sessionStorage.getItem('visionOsStreamsFallback'))).toBeNull()
+  })
+
+  test('reloads with the WEB streams when fresh visionOS streams are unavailable after a reachable timeout', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const visionOsRequests = await routePlayableVisionOsStreams(page, (videoId, request) =>
+      request === 0 ? {} : { playabilityStatus: { status: 'UNPLAYABLE', reason: 'Unavailable' } })
+
+    const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    const watch = await watchViewHandle(page)
+
+    await watch.evaluate(view => view.handlePlayerError({
+      code: 1003,
+      data: [new URL(decodeURIComponent(view.manifestSrc).match(/<BaseURL>([^<]+)</)[1].replaceAll('&amp;', '&')).toString(), 1],
+    }))
+
+    // The page reload asks again instead of starting with the cached streams that failed,
+    // and plays the WEB streams, whose mock only has the progressive format
+    await expect.poll(() => visionOsRequests.length).toBe(3)
+    await expect.poll(() => watch.evaluate(view => !view.isLoading && view.refreshVisionOsStreams === null)).toBe(true)
+    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(true)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+  })
+
   test('plays the visionOS streams before the watch page arrives and fills in its metadata afterwards', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routePlayableVisionOsStreams(page)
@@ -653,7 +715,8 @@ test.describe('local player request concurrency', () => {
     })
     try {
       const video = await openMockedVideo(page)
-      expect(watchPagePending).toBe(true)
+      // The watch page waits until playback has started, so it can't slow that down
+      await expect.poll(() => watchPagePending).toBe(true)
       const watch = await watchViewHandle(page)
       expect(await watch.evaluate(vm => [vm.watchNextPending, vm.channelId])).toEqual([true, ''])
       await expect.poll(() => video.evaluate(element => element.currentTime > 0)).toBe(true)
@@ -685,7 +748,7 @@ test.describe('local player request concurrency', () => {
   for (const hasCollaborators of [false, true]) {
     test(
       hasCollaborators
-        ? 'keeps the details card steady while late collaborator metadata loads'
+        ? 'does not grow the details card while late collaborator metadata loads'
         : 'keeps the details card steady while late channel metadata loads',
       async ({ app, page }) => {
         const avatarSvg = color => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="${color}"/></svg>`)}`
@@ -862,6 +925,7 @@ test.describe('local player request concurrency', () => {
           await expect(infoCard.locator('.profileRowSkeleton')).toHaveCount(0)
           if (hasCollaborators) {
             await expect(infoCard.locator('.collaboratorSummaryName')).toHaveText('Channel Alpha Engineering Workshop HQ and Channel Beta Experiments Studio TV')
+            await expect(infoCard.locator('.collaboratorSummary')).toBeVisible()
             await expect(infoCard.locator('.publishedDate')).toBeVisible()
             await expect(infoCard.locator('.publishedTimeAgo')).toBeVisible()
             await expect(infoCard.locator('.videoViews')).toBeVisible()
@@ -873,8 +937,15 @@ test.describe('local player request concurrency', () => {
           for (const size of [...sizes].reverse()) {
             const before = beforeByWidth.get(size[0])
             const after = await measureAtSize(size)
-            expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
-            expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            if (hasCollaborators) {
+              // Collaborator rows have no Subscribe button, so they may shrink
+              // below the reserved single-channel height, but never grow past it.
+              expect(after.infoHeight - before.infoHeight, `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
+              expect(after.belowY - before.belowY, `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            } else {
+              expect(Math.abs(after.infoHeight - before.infoHeight), `info height at ${size[0]}px`).toBeLessThanOrEqual(1)
+              expect(Math.abs(after.belowY - before.belowY), `below card Y at ${size[0]}px`).toBeLessThanOrEqual(1)
+            }
           }
           await watch.dispose()
         } finally {
