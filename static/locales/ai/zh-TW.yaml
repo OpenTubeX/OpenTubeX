@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: 要清除已儲存的頻道嗎？
     Channel Index Effect: 頻道頁面將無法再離線開啟，命令選擇區在這些影片重新儲存之前也找不到你訂閱的影片。你的訂閱不會變更。
   Subscription Settings:
+    Advanced: 進階
     Pin Header While Scrolling: "捲動時固定頁面標題列"
     Open Profile Manager: 開啟設定檔管理器
     Refresh These Feeds Together: "同時重新整理這些動態消息"

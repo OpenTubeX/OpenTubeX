@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Gordetako kanalak garbitu?
     Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
   Subscription Settings:
+    Advanced: Aurreratua
     Pin Header While Scrolling: "Ainguratu orriaren goiburua korritzean"
     Open Profile Manager: Ireki profil-kudeatzailea
     Refresh These Feeds Together: "Freskatu jario hauek batera"

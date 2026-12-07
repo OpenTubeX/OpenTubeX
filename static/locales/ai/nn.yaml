@@ -1565,6 +1565,7 @@ Settings:
     Clear Channel Index Confirmation: Vil du tømme dei lagra kanalane?
     Channel Index Effect: Kanalsider kan ikkje lenger opnast utan nettilgang, og kommandopaletten finn ikkje videoane frå abonnementa dine før dei er lagra på nytt. Abonnementa dine vert ikkje endra.
   Subscription Settings:
+    Advanced: Avansert
     Pin Header While Scrolling: "Fest sidetoppen ved rulling"
     Open Profile Manager: Opne profilbehandlar
     Refresh These Feeds Together: "Oppdater desse straumane saman"

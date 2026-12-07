@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
   Subscription Settings:
+    Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
     Open Profile Manager: Otvoriť správcu profilov
     Refresh These Feeds Together: "Obnovovať tieto kanály spoločne"

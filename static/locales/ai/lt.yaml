@@ -1666,6 +1666,7 @@ Settings:
     Clear Channel Index Confirmation: Išvalyti išsaugotus kanalus?
     Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
   Subscription Settings:
+    Advanced: Išplėstiniai
     Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
     Open Profile Manager: Atidaryti profilių valdymą
     Refresh These Feeds Together: "Atnaujinti šiuos kanalus kartu"

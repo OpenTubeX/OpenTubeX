@@ -1463,6 +1463,7 @@ Settings:
     Clear Channel Index Confirmation: Queres borrar as canles gardadas?
     Channel Index Effect: As páxinas das canles xa non se poderán abrir sen conexión e a paleta de ordes non atopará os vídeos das túas subscricións ata que se volvan gardar. As túas subscricións non cambiarán.
   Subscription Settings:
+    Advanced: Avanzado
     Pin Header While Scrolling: "Fixar a cabeceira da páxina ao desprazarse"
     Open Profile Manager: Abrir o xestor de perfís
     Refresh These Feeds Together: "Actualizar estas fontes xuntas"

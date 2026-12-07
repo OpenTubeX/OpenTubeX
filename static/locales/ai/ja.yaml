@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
     Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
   Subscription Settings:
+    Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
     Open Profile Manager: プロファイル管理を開く
     Refresh These Feeds Together: "これらのフィードをまとめて更新"

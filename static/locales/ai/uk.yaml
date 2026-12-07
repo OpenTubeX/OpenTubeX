@@ -1463,6 +1463,7 @@ Settings:
     Clear Channel Index Confirmation: Очистити збережені канали?
     Channel Index Effect: Сторінки каналів більше не відкриватимуться офлайн, а палітра команд не знаходитиме відео з ваших підписок, доки їх не буде збережено знову. Ваші підписки не зміняться.
   Subscription Settings:
+    Advanced: Додатково
     Pin Header While Scrolling: "Закріплювати заголовок сторінки під час прокручування"
     Open Profile Manager: Відкрити керування профілями
     Refresh These Feeds Together: "Оновлювати ці стрічки разом"

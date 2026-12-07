@@ -2173,6 +2173,7 @@ Settings:
     Cleanup Failed: Storage cleanup failed
   Subscription Settings:
     Subscription Settings: Subscription
+    Advanced: Advanced
     Open Profile Manager: "Open profile manager"
     Fetch Feeds from RSS: "Load YouTube feeds through RSS"
     Fetch Feed on Startup: "Fetch feed on startup"

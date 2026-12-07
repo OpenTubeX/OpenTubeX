@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Xóa các kênh đã lưu?
     Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
   Subscription Settings:
+    Advanced: Nâng cao
     Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"
     Open Profile Manager: Mở trình quản lý hồ sơ
     Refresh These Feeds Together: "Làm mới các bảng tin này cùng lúc"

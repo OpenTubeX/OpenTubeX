@@ -1670,6 +1670,7 @@ Settings:
     Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
     Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
   Subscription Settings:
+    Advanced: Napredno
     Pin Header While Scrolling: "Pripni glavo strani med drsenjem"
     Open Profile Manager: Odpri upravitelja profilov
     Refresh These Feeds Together: "Osveži te vire skupaj"

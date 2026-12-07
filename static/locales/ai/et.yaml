@@ -1383,6 +1383,7 @@ Settings:
     Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
   Subscription Settings:
+    Advanced: Täpsemad seaded
     Pin Header While Scrolling: "Kinnita lehe päis kerimisel"
     Open Profile Manager: Ava profiilihaldur
     Refresh These Feeds Together: "Värskenda neid vooge koos"

@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Εκκαθάριση των αποθηκευμένων καναλιών;
     Channel Index Effect: Οι σελίδες καναλιών δεν θα ανοίγουν πλέον εκτός σύνδεσης και η παλέτα εντολών δεν θα βρίσκει τα βίντεο των συνδρομών σας μέχρι να αποθηκευτούν ξανά. Οι συνδρομές σας δεν θα αλλάξουν.
   Subscription Settings:
+    Advanced: Για προχωρημένους
     Pin Header While Scrolling: "Καρφίτσωμα κεφαλίδας σελίδας κατά την κύλιση"
     Open Profile Manager: Άνοιγμα Διαχειριστή Προφίλ
     Refresh These Feeds Together: "Ανανέωση αυτών των ροών μαζί"

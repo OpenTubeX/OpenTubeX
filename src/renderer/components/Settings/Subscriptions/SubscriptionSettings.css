@@ -1,3 +1,12 @@
+.subscriptionChannelSettingsManager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  /* Leaves room for the sync icon after the Subscription settings button */
+  column-gap: 1.5em;
+}
+
 /* The heading holds the tooltip, so the selects only keep room for their
    sync and reset icons. */
 .autoRefreshIntervalSelects.settingsSelectGrid {
@@ -9,20 +18,4 @@
   .autoRefreshIntervalSelects {
     --settings-select-grid-columns: 4;
   }
-}
-
-.subscriptionChannelSettingsManager {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-
-  /* Leaves room for the sync icon after the Subscription settings button */
-  column-gap: 1.5em;
-}
-
-
-.showRemovedVideos {
-  inline-size: fit-content;
-  margin-block: 8px 0;
-  margin-inline: 0;
 }

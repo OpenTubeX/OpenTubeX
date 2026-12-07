@@ -1729,6 +1729,7 @@ Settings:
     Clear Channel Index Confirmation: Voleu esborrar els canals desats?
     Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
   Subscription Settings:
+    Advanced: Avançat
     Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"
     Open Profile Manager: Obre el gestor de perfils
     Refresh These Feeds Together: "Actualitza aquests canals alhora"
