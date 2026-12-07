@@ -171,9 +171,9 @@ overrides:
 
 patchedDependencies:
   '@capacitor-community/screen-brightness@8.0.0': 92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8
-  '@capacitor/android': 3cfbfb2b116e6e1ce5a9ff59edc2cdc78bdb989ad2b562c3e6274ebc1cef6919
-  '@capacitor/local-notifications@8.3.1': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
-  '@capacitor/share@8.0.3': 61a10a5a91f7c78b0670870fd26034ee015a175f24f79c0f9890ce03050a8adb
+  '@capacitor/android': 9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be
+  '@capacitor/local-notifications@9.0.0': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
+  '@capacitor/share@9.0.2': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
   '@capawesome/capacitor-clipboard@0.1.2': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
@@ -188,55 +188,55 @@ importers:
     dependencies:
       '@capacitor-community/keep-awake':
         specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@9.0.0)
+        version: 8.0.1(@capacitor/core@9.1.0)
       '@capacitor-community/screen-brightness':
         specifier: ^8.0.0
-        version: 8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.0.0)
+        version: 8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.1.0)
       '@capacitor/android':
-        specifier: ^9.0.0
-        version: 9.0.0(patch_hash=3cfbfb2b116e6e1ce5a9ff59edc2cdc78bdb989ad2b562c3e6274ebc1cef6919)(@capacitor/core@9.0.0)
+        specifier: ^9.1.0
+        version: 9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)
       '@capacitor/app':
-        specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@9.0.0)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       '@capacitor/browser':
-        specifier: ^8.0.5
-        version: 8.0.5(@capacitor/core@9.0.0)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       '@capacitor/core':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^9.1.0
+        version: 9.1.0
       '@capacitor/device':
-        specifier: ^8.0.3
-        version: 8.0.3(@capacitor/core@9.0.0)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       '@capacitor/filesystem':
-        specifier: ^8.1.6
-        version: 8.1.6(@capacitor/core@9.0.0)
-      '@capacitor/haptics':
-        specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@9.0.0)
-      '@capacitor/ios':
         specifier: ^9.0.0
-        version: 9.0.0(@capacitor/core@9.0.0)
+        version: 9.0.0(@capacitor/core@9.1.0)
+      '@capacitor/haptics':
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.1.0)
+      '@capacitor/ios':
+        specifier: ^9.1.0
+        version: 9.1.0(@capacitor/core@9.1.0)
       '@capacitor/local-notifications':
-        specifier: ^8.3.1
-        version: 8.3.1(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.0.0)
+        specifier: ^9.0.0
+        version: 9.0.0(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.1.0)
       '@capacitor/share':
-        specifier: ^8.0.3
-        version: 8.0.3(patch_hash=61a10a5a91f7c78b0670870fd26034ee015a175f24f79c0f9890ce03050a8adb)(@capacitor/core@9.0.0)
+        specifier: ^9.0.2
+        version: 9.0.2(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.1.0)
       '@capawesome/capacitor-app-shortcuts':
         specifier: ^8.0.2
-        version: 8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.0.0)
+        version: 8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.1.0)
       '@capawesome/capacitor-clipboard':
         specifier: ^0.1.2
-        version: 0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.0.0)
+        version: 0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.1.0)
       '@capawesome/capacitor-screen-orientation':
         specifier: ^8.0.4
-        version: 8.0.4(@capacitor/core@9.0.0)
+        version: 8.0.4(@capacitor/core@9.1.0)
       '@capawesome/capacitor-settings-launcher':
         specifier: ^0.1.2
-        version: 0.1.2(@capacitor/core@9.0.0)
+        version: 0.1.2(@capacitor/core@9.1.0)
       '@capawesome/capacitor-volume':
         specifier: ^0.1.3
-        version: 0.1.3(@capacitor/core@9.0.0)
+        version: 0.1.3(@capacitor/core@9.1.0)
       '@fontsource-variable/figtree':
         specifier: ^5.3.0
         version: 5.3.0
@@ -371,8 +371,8 @@ importers:
         version: 18.3.0(patch_hash=742e88ece04ad6400b1aea9d6fe132424e55319f627352649379cbd615f7a760)
     devDependencies:
       '@capacitor/cli':
-        specifier: ^9.0.0
-        version: 9.0.0(supports-color@7.2.0)
+        specifier: ^9.1.0
+        version: 9.1.0(supports-color@7.2.0)
       '@double-great/stylelint-a11y':
         specifier: ^3.8.3
         version: 3.8.3(stylelint@18.1.0)
@@ -617,58 +617,58 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/android@9.0.0':
-    resolution: {integrity: sha512-Utw6UPfVUytTRgcaN7ijBci8YJGLqQnzpvfYIvmSwjm/3h4i9AHoUNlae+rlCoDbgXfVTYpoCkH9Z+hthLZDmQ==}
+  '@capacitor/android@9.1.0':
+    resolution: {integrity: sha512-aP5oOStCT8VkeZBvKRnQ9Ovv7hRX/1HhV1Any3B/0msJ2e2IEVP2O60wLy5jExCKKHIrovh3HnNhZpOgKFbNrQ==}
     peerDependencies:
-      '@capacitor/core': ^9.0.0
+      '@capacitor/core': ^9.1.0
 
-  '@capacitor/app@8.1.2':
-    resolution: {integrity: sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA==}
+  '@capacitor/app@9.0.2':
+    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/browser@8.0.5':
-    resolution: {integrity: sha512-qqcEjUqs9kG1naF+tsD8rERuZ3wuIfXzvoIJEERHI4RNWwNSUqAHHduaKhkyb+t01VyVPa0ydx0mZ/eOskk2Ug==}
+  '@capacitor/browser@9.0.2':
+    resolution: {integrity: sha512-de2tcCwO1f9ITlTJ1oK8kO4zdyMHuvR39g4gMXC3jTeuazg4ckUnU3k8CgPnGAUsZSrkIA4LYmdIECQggilDvQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/cli@9.0.0':
-    resolution: {integrity: sha512-TrhLREreSMRntQeQd2vNJRgj8JkI6oELhjvSYQihA9Otjek76gd+gbG248+xKUBXwb0q6YDm+eRceC+KnFDbIg==}
+  '@capacitor/cli@9.1.0':
+    resolution: {integrity: sha512-LDF8k3b3TMteE8NWwZSk+smQhMOf/sVV3AprVMvZoWKyvB4251Ktv1XidkJZkG+WDq2X1QruaxFhOOHZPiHcBQ==}
     engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@capacitor/core@9.0.0':
-    resolution: {integrity: sha512-LbXWyB/KpqpKUxabIkhEK7KRjkNXaX8IBwm5zQyCpDbL2FAS6XNGmfyoSl+X6Mg4+z5XUYJXWYO3GAVx5QZRMQ==}
+  '@capacitor/core@9.1.0':
+    resolution: {integrity: sha512-vX7+XBqmgvg3y2ouMonbKV22lix8+L0kVMKzKL/Hb/UZ+iM9Nsku3UuTc/acin2G2StFMD9Q38qWkFhCfn67cw==}
 
-  '@capacitor/device@8.0.3':
-    resolution: {integrity: sha512-rliPCCZwxtjU6200jJNDAsQhioyozV3fGgiP+NgRqtDOI7i+Jdz+DYNwEup+3MGZZ4NEmkuFaBeWLM3T01vJRg==}
+  '@capacitor/device@9.0.2':
+    resolution: {integrity: sha512-ZU73/pGhbzzxjVs9aR2z0x6tyCfYglV6YDEegvtQLv4s+jruohhOb5Kz2/KfPKoD5MrhRWdID4YFFPNPB9ZbuQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/filesystem@8.1.6':
-    resolution: {integrity: sha512-gDSaxJB85Q4Iy0Ot4Qd/i8bCFK+qkT6RDQdr1Mv51UgWvHJQHXw+kzGP8wniBklakOor4Gh/6r4rEEFd0U+6Ww==}
+  '@capacitor/filesystem@9.0.0':
+    resolution: {integrity: sha512-+vyUuzuWFpBAhzOUF1AbfX4BqnUhRZBRrIDyYsBMjwoW9Y9PgJ/4RXDVQTm8pADasdvpGV6qF9jMJgSV+/GXCg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/haptics@8.0.2':
-    resolution: {integrity: sha512-c2hZzRR5Fk1tbTvhG1jhh2XBAf3EhnIerMIb2sl7Mt41Gxx1fhBJFDa0/BI1IbY4loVepyyuqNC9820/GZuoWQ==}
+  '@capacitor/haptics@9.0.0':
+    resolution: {integrity: sha512-WQCYaUm8Mq84JeB7vhfnChZuNjSZsTMa8hYRNhsEVwPKCuToMx3kKe3E2l6p21PjA1eeaEpbG2WXIf3uXjhIbw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/ios@9.0.0':
-    resolution: {integrity: sha512-7gpian5iCiUzWNDFbPDEr9Du7cyvgwLR1+bG2gbaow0hyscW1Smg0gihtFtyf4L2ojLy69+1wrgIJYa9RPzQ3Q==}
+  '@capacitor/ios@9.1.0':
+    resolution: {integrity: sha512-FQOCG0GtZwruzYdzopJcuR9tGXsTArd9Iv6FT5gjt1HOPYLj1Xj2r9XpfWdmxL1uAefVBzADgx4UdEbqsERAZw==}
     peerDependencies:
-      '@capacitor/core': ^9.0.0
+      '@capacitor/core': ^9.1.0
 
-  '@capacitor/local-notifications@8.3.1':
-    resolution: {integrity: sha512-F7zu/+p/mIR958YP4axOkeI5hBKRaXDyYjbNPrAil2wWfd7OxScPSTvP9t85NpQ0eULVRu0/sntoxOg6ck477A==}
+  '@capacitor/local-notifications@9.0.0':
+    resolution: {integrity: sha512-yWewzHPjC/RK6Uw/plFL94p5mUCS9is3SdEhBXnqBnq7VPyzzTq+IhUR28iFeEWNpQFMuvuN0rQF4WKBuMTeNw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/share@8.0.3':
-    resolution: {integrity: sha512-gnvZBV1NPu2B8vd1UKncR56G15ueHd0aZLqgDov++t3SmTBG9Q0VrAZ1VnHn5stxlmglVaTb4RwopMgbpLzroA==}
+  '@capacitor/share@9.0.2':
+    resolution: {integrity: sha512-xWbMyQNSSXX+FXGjJJoYClf86xFlVDjl40A6ucjJmK8h55eFwYA7DobuENOO2EGPYQwEHmPoMa/GFT1DlutAwg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
@@ -4647,27 +4647,27 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@capacitor-community/keep-awake@8.0.1(@capacitor/core@9.0.0)':
+  '@capacitor-community/keep-awake@8.0.1(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor-community/screen-brightness@8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.0.0)':
+  '@capacitor-community/screen-brightness@8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/android@9.0.0(patch_hash=3cfbfb2b116e6e1ce5a9ff59edc2cdc78bdb989ad2b562c3e6274ebc1cef6919)(@capacitor/core@9.0.0)':
+  '@capacitor/android@9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/app@8.1.2(@capacitor/core@9.0.0)':
+  '@capacitor/app@9.0.2(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/browser@8.0.5(@capacitor/core@9.0.0)':
+  '@capacitor/browser@9.0.2(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/cli@9.0.0(supports-color@7.2.0)':
+  '@capacitor/cli@9.1.0(supports-color@7.2.0)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@7.2.0)
       '@ionic/utils-subprocess': 3.0.1(supports-color@7.2.0)
@@ -4691,56 +4691,56 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@9.0.0':
+  '@capacitor/core@9.1.0':
     dependencies:
       tslib: 2.8.1
 
-  '@capacitor/device@8.0.3(@capacitor/core@9.0.0)':
+  '@capacitor/device@9.0.2(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/filesystem@8.1.6(@capacitor/core@9.0.0)':
+  '@capacitor/filesystem@9.0.0(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/haptics@8.0.2(@capacitor/core@9.0.0)':
+  '@capacitor/haptics@9.0.0(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/ios@9.0.0(@capacitor/core@9.0.0)':
+  '@capacitor/ios@9.1.0(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/local-notifications@8.3.1(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.0.0)':
+  '@capacitor/local-notifications@9.0.0(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capacitor/share@8.0.3(patch_hash=61a10a5a91f7c78b0670870fd26034ee015a175f24f79c0f9890ce03050a8adb)(@capacitor/core@9.0.0)':
+  '@capacitor/share@9.0.2(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
   '@capacitor/synapse@1.0.4': {}
 
-  '@capawesome/capacitor-app-shortcuts@8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.0.0)':
+  '@capawesome/capacitor-app-shortcuts@8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capawesome/capacitor-clipboard@0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.0.0)':
+  '@capawesome/capacitor-clipboard@0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capawesome/capacitor-screen-orientation@8.0.4(@capacitor/core@9.0.0)':
+  '@capawesome/capacitor-screen-orientation@8.0.4(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capawesome/capacitor-settings-launcher@0.1.2(@capacitor/core@9.0.0)':
+  '@capawesome/capacitor-settings-launcher@0.1.2(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
-  '@capawesome/capacitor-volume@0.1.3(@capacitor/core@9.0.0)':
+  '@capawesome/capacitor-volume@0.1.3(@capacitor/core@9.1.0)':
     dependencies:
-      '@capacitor/core': 9.0.0
+      '@capacitor/core': 9.1.0
 
   '@csstools/css-calc@3.4.4(@csstools/css-parser-algorithms@4.0.0)(@csstools/css-tokenizer@4.0.2)':
     dependencies:

@@ -283,12 +283,6 @@ android {
 
 apply from: '../trim-runtime.gradle'
 
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
-    }
-}
-
 dependencies {
     implementation "com.squareup.okhttp3:okhttp:5.5.1"
     implementation "org.brotli:dec:0.1.2"
@@ -319,7 +313,6 @@ dependencies {
         androidTestUtil "androidx.test:orchestrator:1.6.1"
         androidTestUtil "androidx.test.services:test-services:1.6.0"
     }
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

@@ -1,8 +1,8 @@
 diff --git a/capacitor/src/main/java/com/getcapacitor/Bridge.java b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-index 87ebb0edabe57744eef0eae8eb040da4940e6849..b1b0a38816bb0b664b4cda6f763d59c9505a671e 100644
+index d9299d460174ae8051cd52fc31a8801974e6c990..849cb77bd6ef2658069ce32aeb0ef6518fb9bc3c 100644
 --- a/capacitor/src/main/java/com/getcapacitor/Bridge.java
 +++ b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-@@ -897,12 +897,15 @@ public class Bridge {
+@@ -809,12 +809,15 @@ public class Bridge {
          logToJs(message, "log");
      }
  
@@ -20,7 +20,7 @@ index 87ebb0edabe57744eef0eae8eb040da4940e6849..b1b0a38816bb0b664b4cda6f763d59c9
      }
  
      public void triggerWindowJSEvent(final String eventName) {
-@@ -952,7 +955,8 @@ public class Bridge {
+@@ -864,13 +867,15 @@ public class Bridge {
          return this.savedCalls.get(callbackId);
      }
  
@@ -30,11 +30,19 @@ index 87ebb0edabe57744eef0eae8eb040da4940e6849..b1b0a38816bb0b664b4cda6f763d59c9
          PluginCall pluginCallForLastActivity = this.pluginCallForLastActivity;
          this.pluginCallForLastActivity = null;
          return pluginCallForLastActivity;
+     }
+ 
+-    void setPluginCallForLastActivity(PluginCall pluginCallForLastActivity) {
++    /** Record a call that a plugin starts an activity for, so Capacitor restores it after recreation. */
++    public void setPluginCallForLastActivity(PluginCall pluginCallForLastActivity) {
+         this.pluginCallForLastActivity = pluginCallForLastActivity;
+     }
+ 
 diff --git a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
-index 243b57b0309aded918803d78783c40ba9c25f751..d2a3ea81457cbb77802116b6470a3103813237d4 100644
+index c6ae3f1a3fb1a28b810ab3e276623c80e5464cd7..e4025af94eaf4bdb7271d51ca577f2218c60dd5d 100644
 --- a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
 +++ b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
-@@ -213,7 +213,12 @@ public class SystemBars extends Plugin {
+@@ -216,7 +216,12 @@ public class SystemBars extends Plugin {
                              systemBarsInsets.right,
                              getBottomInset(systemBarsInsets, imeInsets, keyboardVisible)
                          )

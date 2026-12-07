@@ -60,7 +60,7 @@ public class ScreenshotPlugin extends Plugin {
 
     @PluginMethod
     public void take(PluginCall call) {
-        if (call.hasOption("width")) {
+        if (call.getData().has("width")) {
             takeThumbnail(call);
             return;
         }
