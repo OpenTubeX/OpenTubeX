@@ -84,7 +84,7 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
   await openMockedVideo(page)
   const watch = await watchViewHandle(page)
   const cachedCount = Math.min(videoCount, cachedPageCount * PLAYLIST_PAGE_SIZE)
-  await watch.evaluate((view, { cachedCount, pageCount, cachedPageCount, playableIndex, startVideoId, videoCount, playlistId, prefix, playable }) => {
+  await watch.evaluate((view, { cachedCount, pageCount, cachedPageCount, playableIndex, startIndex, startVideoId, videoCount, playlistId, prefix, playable }) => {
     view.$store.commit('setCachedPlaylist', {
       tabId: view.tabId,
       value: {
@@ -111,12 +111,15 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
           : null
       }
     })
-    return view.tabRouter.push({ path: `/watch/${startVideoId}`, query: { playlistId } })
+    // Several copies of the video need the position to tell them apart, like playlist rows link to them
+    const query = Array.isArray(playableIndex) ? { playlistId, playlistItemIndex: String(startIndex) } : { playlistId }
+    return view.tabRouter.push({ path: `/watch/${startVideoId}`, query })
   }, {
     cachedCount,
     pageCount,
     cachedPageCount,
     playableIndex,
+    startIndex,
     startVideoId: pagedPlaylistVideoId(startIndex, playableIndex),
     videoCount,
     playlistId: PLAYLIST_ID,

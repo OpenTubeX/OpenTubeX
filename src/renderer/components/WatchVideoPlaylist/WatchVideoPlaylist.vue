@@ -842,10 +842,11 @@ function findIndexOfCurrentVideoInPlaylist(videoList, removedVideoStandIn = prev
   const prevVideoBeforeDeletionPlaylistItemId = removedVideoStandIn?.playlistItemId
   const prevVideoBeforeDeletionPlaylistVideoId = removedVideoStandIn?.videoId
 
-  // The entry at the route's position, unless the playlist changed since and moved it
+  // The entry at the route's position, unless the playlist changed since and moved it.
+  // A later page may hold it, so don't settle for another copy of the video before it loads.
   if (props.playlistItemIndex != null) {
     const index = videoList.findIndex(item => item.videoId === videoId && remotePlaylistItemIndex(item) === props.playlistItemIndex)
-    if (index !== -1) return index
+    if (index !== -1 || canLoadMorePlaylistVideos.value) return index
   }
 
   return videoList.findIndex((item) => {

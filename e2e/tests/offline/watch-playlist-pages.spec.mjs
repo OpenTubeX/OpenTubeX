@@ -238,3 +238,12 @@ test('a video that repeats in the playlist continues to the entry after its repe
   await expect(page).toHaveURL(new RegExp(`#/watch/${pagedPlaylistVideoId(2, 0)}\\?`))
   await expect(position).toHaveText('3 / 3')
 })
+
+test('a later copy of a repeated video loads the pages up to its own position', async ({ app, page }) => {
+  const playableIndex = [0, 150]
+  const { watch, panel, requestedPages } = await openPagedPlaylist({ app, page }, { videoCount: VIDEO_COUNT, playableIndex, startIndex: 150 })
+  await expect(panel.locator('.playlistIndex label')).toHaveText(`151 / ${VIDEO_COUNT}`)
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([2, 3])
+  expect(await watch.evaluate(view => view.$refs.watchVideoPlaylist.nextVideo?.videoId)).toBe(pagedPlaylistVideoId(151, playableIndex))
+})
