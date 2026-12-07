@@ -6689,6 +6689,8 @@ export default defineComponent({
     },
 
     handlePlayerEnded: function (sleepTimerEnded = false) {
+      // A reached limit let this video finish, not a replay or the next video.
+      this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
         this.stopAfterVideoEnded()
         return
@@ -6722,6 +6724,7 @@ export default defineComponent({
 
     /** @returns {boolean} whether another video starts or is still coming */
     continueAfterVideoEnded: function () {
+      this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
         return false
       }
@@ -6738,7 +6741,6 @@ export default defineComponent({
         return true
       }
       // A reached limit that let this video finish shows its prompt now instead of playing more.
-      this.wellbeingFinishing = false
       const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
       if (wellbeingBlock) {
         this.$store.commit('showWellbeingPrompt', wellbeingBlock)
@@ -6933,6 +6935,8 @@ export default defineComponent({
         return false
       }
 
+      // The queued video doesn't inherit the permission to finish the current one.
+      this.wellbeingFinishing = false
       this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
       const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath

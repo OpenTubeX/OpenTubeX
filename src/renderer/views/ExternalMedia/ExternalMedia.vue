@@ -1687,6 +1687,8 @@ function savePositionWhenAppHides() {
 
 /** @param {boolean} [sleepTimerEnded] */
 function handleMediaEnded(sleepTimerEnded = false) {
+  // A reached limit let this media finish, not a replay or the next item.
+  wellbeingFinishing = false
   markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
   handlePlaybackStopped()
   // Android keeps its playback service for the next item until this reports
@@ -1696,11 +1698,11 @@ function handleMediaEnded(sleepTimerEnded = false) {
 
 /** @returns {boolean} whether the next queued item starts */
 function continueWithQueue() {
+  wellbeingFinishing = false
   // Like on the watch page, only media the user can see or hear moves on,
   // and a digital wellbeing limit that blocks playback keeps the queue for later.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
   // A reached limit that let this media finish shows its prompt now instead of playing more.
-  wellbeingFinishing = false
   const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
   if (wellbeingBlock) {
     store.commit('showWellbeingPrompt', wellbeingBlock)
@@ -1716,6 +1718,8 @@ function continueWithQueue() {
 function playNextQueuedItem() {
   const item = nextQueuedItem.value
   if (!item?.videoId) return false
+  // The queued item doesn't inherit the permission to finish the current one.
+  wellbeingFinishing = false
   store.commit('removeVideoFromWatchQueue', item.queueItemId)
   const location = item.route ?? watchRouteForVideo(store.getters, item)
   const fullPath = router.resolve(location).fullPath

@@ -2,7 +2,7 @@
 category: feature
 ---
 
-Daily limits can now only play videos that fit in the time left, so a video that would run past the limit doesn't start and a playing video finishes instead of pausing midway.
+Daily limits have a new option to only play videos that fit in the time left. Videos that would run past the limit don't start, and a playing video finishes instead of pausing midway, unless it's live or looping.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/a46a906f-8dbd-40e9-8bf9-9740653f5a7f">
