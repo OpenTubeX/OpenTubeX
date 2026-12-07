@@ -106,16 +106,35 @@
       <template
         v-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
       >
-        <FtSelect
+        <div
           v-if="isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)"
-          class="sortSelect"
-          :value="sortOrder"
-          :select-names="sortBySelectNames"
-          :select-values="sortBySelectValues"
-          :placeholder="t('Global.Sort By')"
-          :icon="sortOrderIcon"
-          @change="updatePlaylistSortOrder"
-        />
+          class="sortRow"
+        >
+          <FtSelect
+            class="sortSelect"
+            :value="sortOrder"
+            :select-names="sortBySelectNames"
+            :select-values="sortBySelectValues"
+            :placeholder="t('Global.Sort By')"
+            :icon="sortOrderIcon"
+            @change="updatePlaylistSortOrder"
+          />
+          <div
+            v-if="loadingPagesForSort"
+            class="sortLoadingStatus"
+            role="progressbar"
+            :aria-valuenow="sortLoadingProgress.loaded"
+            :aria-valuemax="sortLoadingProgress.total"
+            :aria-valuetext="sortLoadingProgress.text"
+          >
+            <FtLoader
+              inline
+              size="18px"
+              :tab-loading-indicator="false"
+            />
+            <span aria-hidden="true">{{ sortLoadingProgress.text }}</span>
+          </div>
+        </div>
         <template v-if="visiblePlaylistItems.length > 0">
           <FtElementList
             v-if="playlistViewType !== 'list'"
@@ -276,6 +295,7 @@ import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
   debounce,
   extractNumberFromString,
+  formatNumber,
   getIconForSortPreference,
   getVideoThumbnailUrl,
   showToast,
@@ -291,7 +311,7 @@ import {
   parseLocalPlaylistLastUpdated,
   updatePlaylistBookmarkMetadata,
 } from '../../helpers/playlist-bookmarks'
-import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
@@ -497,7 +517,7 @@ const hasPublishedDates = computed(() =>
   shownPlaylistItems.value.some(video => typeof video.published === 'number' && !isNaN(video.published) && video.published !== 0)
 )
 
-const remoteSortOrderValues = computed(() => getRemotePlaylistSortOrderValues(hasPublishedDates.value))
+const remoteSortOrderValues = computed(() => getRemotePlaylistSortOrderValues(hasPublishedDates.value, playlistId.value))
 
 /** @type {import('vue').ComputedRef<string>} */
 const userPlaylistSortOrder = computed(() => store.getters.getUserPlaylistSortOrder)
@@ -782,12 +802,14 @@ const quickBookmarkButtonEnabled = computed(() => {
 })
 
 // User playlists keep their members-only videos, YouTube playlists follow the channel settings
-const availablePlaylistItems = computed(() => {
-  if (isUserPlaylistRequested.value) return sortedPlaylistItems.value
+function filterAvailablePlaylistItems(items) {
+  if (isUserPlaylistRequested.value) return items
 
   const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
-  return sortedPlaylistItems.value.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
-})
+  return items.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
+}
+
+const availablePlaylistItems = computed(() => filterAvailablePlaylistItems(sortedPlaylistItems.value))
 
 const filteredPlaylistItems = computed(() => {
   const processedVideoSearchQuery_ = processedVideoSearchQuery.value
@@ -801,13 +823,24 @@ const filteredPlaylistItems = computed(() => {
 
 const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Custom)
 
+/** The list as last shown, kept while a sort order waits for the remaining pages */
+let lastSortedPlaylistItems = []
+
+// Sorting the loaded pages after each one would reorder the list on every page,
+// so until the last one is in, the list stays as it was and sorts once.
 const sortedPlaylistItems = computed(() => {
-  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) return shownPlaylistItems.value
-  if (isDurationSortOrder(sortOrder.value)) {
-    const playlistItems = getPlaylistItemsWithDuration()
-    return getSortedPlaylistItems(playlistItems, sortOrder.value, locale.value)
+  if (loadingPagesForSort.value) return lastSortedPlaylistItems
+  let items
+  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
+    items = shownPlaylistItems.value
+  } else {
+    const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItems.value
+    items = isUserPlaylistRequested.value
+      ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
+      : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
   }
-  return getSortedPlaylistItems(shownPlaylistItems.value, sortOrder.value, locale.value)
+  lastSortedPlaylistItems = items
+  return items
 })
 
 const visiblePlaylistItems = computed(() => {
@@ -826,6 +859,19 @@ const loadingPagesForSearch = computed(() =>
 const loadingPagesForSort = computed(() =>
   !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
 )
+
+const sortLoadingProgress = computed(() => {
+  const loadedVideos = playlistItems.value.length
+  // Like the playlist's video count, the raw local entry count includes hidden entries.
+  // It changes together with the loaded videos, which makes this update.
+  const loaded = infoSource.value === 'local' ? fetchedLocalPlaylistItemCount : loadedVideos
+  const total = Math.max(loaded, videoCount.value)
+  return {
+    loaded,
+    total,
+    text: t('Playlist.Sort Loading Progress', { loaded: formatNumber(loaded), total: formatNumber(total) }),
+  }
+})
 
 // The download prompt's video selection lists every video, so it loads the remaining pages too
 const downloadVideoSelectionOpen = ref(false)
@@ -1862,7 +1908,9 @@ function cachePlaylistForWatchTransition(to) {
         totalVideoCount: videoCount.value,
         channelName: channelName.value,
         channelId: channelId.value,
-        items: availablePlaylistItems.value,
+        // In load order, as the watch page sorts them itself and an uploads
+        // list sorts oldest first by reversing it
+        items: filterAvailablePlaylistItems(shownPlaylistItems.value),
         sortOrder: isUserPlaylistRequested.value ? undefined : sortOrder.value,
         fetchedLocalPlaylistItemCount,
         continuationData: continuationData.value

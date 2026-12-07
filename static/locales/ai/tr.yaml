@@ -2513,6 +2513,7 @@ Video:
   Muted Duration: 'Sessiz: {duration}'
   Video Title Unavailable: Video başlığı kullanılamıyor
 Playlist:
+  Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
   Close Playlist: Oynatma Listesini Kapat

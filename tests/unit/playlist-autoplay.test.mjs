@@ -8,6 +8,7 @@ import {
   fillMissingPlaylistVideoDurations,
   getSortedPlaylistItems,
   isDurationSortOrder,
+  getSortedRemotePlaylistItems,
   isPlaylistSortOrder,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
@@ -64,6 +65,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     SORT_BY_VALUES,
     isPlaylistSortOrder,
     isDurationSortOrder,
+    getSortedRemotePlaylistItems,
     fillMissingPlaylistVideoDurations,
     getSortedPlaylistItems,
     toRaw,

@@ -2387,6 +2387,7 @@ Video:
   Muted Duration: '{duration} muted'
   Video Title Unavailable: Video title unavailable
 Playlist:
+  Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"
   Close Playlist: Close Playlist

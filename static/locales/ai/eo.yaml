@@ -2580,6 +2580,7 @@ Video:
   Muted Duration: 'Silentigita: {duration}'
   Video Title Unavailable: Videotitolo ne disponeblas
 Playlist:
+  Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
   Playlist Added to Queue: Ludlisto aldonita al la vico

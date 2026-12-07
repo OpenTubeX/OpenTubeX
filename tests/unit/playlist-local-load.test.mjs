@@ -10,6 +10,7 @@ import {
   getSortedPlaylistItems,
   isDurationSortOrder,
   isPlaylistSortOrder,
+  getSortedRemotePlaylistItems,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
@@ -31,7 +32,7 @@ function deferred() {
 
 function harness({ random } = {}) {
   const firstPage = deferred()
-  const continuation = deferred()
+  let continuation = deferred()
   const props = reactive({ playlistId: 'youtube-playlist', videoId: 'second' })
   const playlistItems = shallowRef([])
   const randomizedPlaylistItems = shallowRef([])
@@ -67,6 +68,8 @@ function harness({ random } = {}) {
     SORT_BY_VALUES,
     isPlaylistSortOrder,
     isDurationSortOrder,
+    getSortedRemotePlaylistItems,
+    isUserPlaylist: ref(false),
     fillMissingPlaylistVideoDurations,
     getSortedPlaylistItems,
     toRaw,
@@ -105,7 +108,7 @@ function harness({ random } = {}) {
     console: { error: error => errors.push(error) },
   }
   vm.runInNewContext(extractSourceBetweenMarkers(playlistSource, '// Unmounting stops the playlist watcher', '\nlet previewAnimationFrame'), context)
-  const load = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function appendPlaylistVideos(', '\nfunction parseUserPlaylist(')}\ngetPlaylistInformationLocal`, context)
+  const load = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'let remotePlaylistVideosInLoadOrder', '\nfunction parseUserPlaylist(')}\ngetPlaylistInformationLocal`, context)
   const state = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'const currentVideoIndexZeroBased =', '\nwatch(')}\n;({ nextVideo, isWaitingForNextVideo, upcomingVideos, canLoadMorePlaylistVideos, needsMorePlaylistVideos })`, context)
   Object.assign(context, state)
   const stopLoadingOnDemand = vm.runInNewContext(extractSourceBetweenMarkers(playlistSource, 'watch(needsMorePlaylistVideos,', '\nwatch(storedReversePlaylist'), context)
@@ -134,7 +137,12 @@ function harness({ random } = {}) {
       items,
       has_continuation: true,
     }),
-    finishContinuation: (items, hasMore = false) => continuation.resolve({ items, has_continuation: hasMore }),
+    // Each later page answers the next request
+    finishContinuation: (items, hasMore = false) => {
+      const page = continuation
+      continuation = deferred()
+      page.resolve({ items, has_continuation: hasMore })
+    },
     failContinuation: error => continuation.reject(error),
     title: context.playlistTitle,
   }
@@ -400,6 +408,12 @@ test('a sorted remote playlist waits for remaining pages before choosing the nex
   assert.equal(state.state.isWaitingForNextVideo.value, true)
   assert.equal(state.state.nextVideo.value, null)
 
+  // Later pages wait for the last one instead of reordering the list each time
+  state.finishContinuation([{ videoId: 'shortest', lengthSeconds: 5 }], true)
+  await settle()
+  assert.equal(state.continuationRequests, 2)
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['short', 'long'])
+
   state.finishContinuation([{ videoId: 'medium', lengthSeconds: 20 }])
   await loading
 
@@ -407,8 +421,42 @@ test('a sorted remote playlist waits for remaining pages before choosing the nex
   assert.equal(state.state.nextVideo.value.videoId, 'medium')
   assert.deepEqual(
     state.playlistItems.value.map(video => [video.videoId, video.index]),
-    [['short', 0], ['medium', 2], ['long', 1]]
+    [['shortest', 2], ['short', 0], ['medium', 3], ['long', 1]]
   )
+})
+
+test('a sorted remote playlist shows the pages it loaded when a later page fails', async () => {
+  const state = harness()
+  state.remotePlaylistSortOrder.value = SORT_BY_VALUES.VideoDurationAscending
+  const loading = state.load()
+  state.resolveFirstPage([
+    { videoId: 'short', lengthSeconds: 10 },
+    { videoId: 'long', lengthSeconds: 30 },
+  ])
+  await settle()
+  state.finishContinuation([{ videoId: 'shortest', lengthSeconds: 5 }], true)
+  await settle()
+  state.failContinuation(new Error('Continuation failed'))
+  await loading
+
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['shortest', 'short', 'long'])
+})
+
+test('a channel uploads list sorted oldest first reverses every page it loaded', async () => {
+  const state = harness()
+  state.props.playlistId = `UU${'a'.repeat(22)}`
+  state.remotePlaylistSortOrder.value = SORT_BY_VALUES.PublishedOldest
+  const loading = state.load()
+  state.resolveFirstPage([{ videoId: 'newest' }, { videoId: 'newer' }])
+  await settle()
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['newer', 'newest'])
+
+  state.finishContinuation([{ videoId: 'older' }], true)
+  await settle()
+  state.finishContinuation([{ videoId: 'oldest' }])
+  await loading
+
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['oldest', 'older', 'newer', 'newest'])
 })
 
 test('a failed page stops loading on demand and lets loop wrap around the loaded videos', async () => {

@@ -2610,6 +2610,7 @@ Video:
   Muted Duration: 'Без гуку: {duration}'
   Video Title Unavailable: Назва відэа недаступная
 Playlist:
+  Sort Loading Progress: "Загрузка відэа для сартавання: {loaded} з {total}"
   Playlist Already Preloaded: "Усе відэа плэйліста ўжо папярэдне загружаны"
   Playlist Preload Progress: "Папярэдняя загрузка відэа: {completed} з {requested}"
   Close Playlist: Закрыць спіс прайгравання

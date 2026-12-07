@@ -2580,6 +2580,7 @@ Video:
   Muted Duration: 'ஒலியடக்கம்: {duration}'
   Video Title Unavailable: வீடியோ தலைப்பு கிடைக்கவில்லை
 Playlist:
+  Sort Loading Progress: "வரிசைப்படுத்த வீடியோக்கள் ஏற்றப்படுகின்றன: {total} இல் {loaded}"
   Playlist Already Preloaded: "பிளேலிஸ்ட்டின் அனைத்து காணொளிகளும் ஏற்கனவே முன்பே ஏற்றப்பட்டுள்ளன"
   Playlist Preload Progress: "காணொளிகளை முன்பே ஏற்றுகிறது: {requested} இல் {completed}"
   Close Playlist: பிளேலிஸ்ட்டை மூடு

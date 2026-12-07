@@ -2513,6 +2513,7 @@ Video:
   Muted Duration: 'Silenziato: {duration}'
   Video Title Unavailable: Titolo del video non disponibile
 Playlist:
+  Sort Loading Progress: "Caricamento dei video da ordinare: {loaded} di {total}"
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
   Close Playlist: Chiudi playlist

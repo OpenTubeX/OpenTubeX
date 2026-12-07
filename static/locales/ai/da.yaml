@@ -2596,6 +2596,7 @@ Video:
   Muted Duration: 'Uden lyd: {duration}'
   Video Title Unavailable: Videotitlen er ikke tilgængelig
 Playlist:
+  Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
   Close Playlist: Luk playliste

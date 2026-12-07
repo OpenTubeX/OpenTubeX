@@ -2516,6 +2516,7 @@ Video:
   Muted Duration: 'Без звуку: {duration}'
   Video Title Unavailable: Назва відео недоступна
 Playlist:
+  Sort Loading Progress: "Завантаження відео для сортування: {loaded} з {total}"
   Playlist Already Preloaded: "Усі відео з плейлиста вже попередньо завантажені"
   Playlist Preload Progress: "Попереднє завантаження відео: {completed} з {requested}"
   Close Playlist: Закрити список відтворення

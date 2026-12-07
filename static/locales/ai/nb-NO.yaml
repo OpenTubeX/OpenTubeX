@@ -2518,6 +2518,7 @@ Video:
   Muted Duration: 'Dempet: {duration}'
   Video Title Unavailable: Videotittelen er ikke tilgjengelig
 Playlist:
+  Sort Loading Progress: "Laster inn videoer for sortering: {loaded} av {total}"
   Playlist Already Preloaded: "Alle videoene i spillelisten er allerede forhåndslastet"
   Playlist Preload Progress: "Forhåndslaster videoer: {completed} av {requested}"
   Close Playlist: Lukk spillelisten

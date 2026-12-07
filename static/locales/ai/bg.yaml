@@ -2533,6 +2533,7 @@ Video:
   Muted Duration: 'Без звук: {duration}'
   Video Title Unavailable: Заглавието на видеото не е налично
 Playlist:
+  Sort Loading Progress: "Зареждане на видеоклипове за сортиране: {loaded} от {total}"
   Playlist Already Preloaded: "Всички видеоклипове в плейлиста вече са предварително заредени"
   Playlist Preload Progress: "Предварително зареждане на видеоклипове: {completed} от {requested}"
   Close Playlist: Затваряне на плейлиста

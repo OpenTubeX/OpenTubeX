@@ -2800,6 +2800,7 @@ Video:
   Muted Duration: 'Dempa: {duration}'
   Video Title Unavailable: Videotittelen er ikkje tilgjengeleg
 Playlist:
+  Sort Loading Progress: "Lastar inn videoar for sortering: {loaded} av {total}"
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
   Close Playlist: Lukk spelelista

@@ -371,17 +371,40 @@
   max-block-size: 7vb;
 }
 
-.sortSelect {
-  /* Put it on the right and align with 'More Options' dropdown button */
-  margin-inline: auto 20px;
+.sortRow {
+  // The status sits left of the select, or below it when they do not fit side by side
+  display: flex;
+  flex-flow: row-reverse wrap;
+  gap: 4px 12px;
+
+  /* Align the select with 'More Options' dropdown button */
+  margin-inline-end: 20px;
 
   // With the card gap and item padding, match the space above the floating label
   margin-block-end: 10px;
 }
 
 // The card padding adds to the space above the label
-.routerView.list .sortSelect {
+.routerView.list .sortRow {
   margin-block-end: 17px;
+}
+
+.sortLoadingStatus {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+
+  // Center on the select's field, below its floating label
+  align-self: flex-end;
+  min-block-size: var(--form-control-height);
+  margin-inline-start: 20px;
+  color: var(--tertiary-text-color);
+  font-size: 0.9em;
+}
+
+.sortSelect {
+  flex-shrink: 0;
 }
 
 @media only screen and (width <= 850px) {
@@ -425,14 +448,25 @@
         border-start-end-radius: 0;
 
         // The sort select's own margin provides the top inset
-        &:has(> .sortSelect:first-child) {
+        &:has(> .sortRow:first-child) {
           padding-block-start: 0;
         }
       }
 
-      // Only leave room for the floating label so the gap below the search field matches the one above it.
+      // Leave the same space above the floating label as the search field has
+      // above its label and below its outline in the card above.
+      .sortRow {
+        margin-block: calc(16px + var(--playlist-label-outset)) 0;
+      }
+
       .sortSelect {
-        margin-block: var(--playlist-label-outset) 0;
+        margin-block-start: 0;
+      }
+
+      // The full-width select puts the status on its own line below
+      .sortLoadingStatus {
+        min-block-size: 0;
+        margin-inline-start: 4px;
       }
     }
   }

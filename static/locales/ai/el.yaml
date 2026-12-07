@@ -2529,6 +2529,7 @@ Video:
   Muted Duration: 'Σε σίγαση: {duration}'
   Video Title Unavailable: Ο τίτλος του βίντεο δεν είναι διαθέσιμος
 Playlist:
+  Sort Loading Progress: "Φόρτωση βίντεο για ταξινόμηση: {loaded} από {total}"
   Playlist Already Preloaded: "Όλα τα βίντεο της λίστας αναπαραγωγής έχουν ήδη προφορτωθεί"
   Playlist Preload Progress: "Προφόρτωση βίντεο: {completed} από {requested}"
   Close Playlist: Κλείσιμο λίστας αναπαραγωγής

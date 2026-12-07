@@ -2646,6 +2646,7 @@ Video:
   Muted Duration: 'خاموش: {duration}'
   Video Title Unavailable: ویڈیو کا عنوان دستیاب نہیں
 Playlist:
+  Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
   Playlist Added to Queue: پلے لسٹ قطار میں شامل کر دی گئی

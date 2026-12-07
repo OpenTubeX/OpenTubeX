@@ -34,20 +34,59 @@ export function isDurationSortOrder(sortOrder) {
 
 /**
  * Sort orders available for remote YouTube playlists, which have no date-added
- * metadata and only have publish timestamps on some backends.
+ * metadata and only have publish timestamps on some backends. A channel's
+ * uploads list has a single author, so it leaves out sorting by author, and a
+ * newest-first one is already sorted by date, so it only adds oldest first.
  * @param {boolean} hasPublishedDates
+ * @param {string} [playlistId]
  */
-export function getRemotePlaylistSortOrderValues(hasPublishedDates) {
+export function getRemotePlaylistSortOrderValues(hasPublishedDates, playlistId = '') {
+  let dateSortOrders = hasPublishedDates ? [SORT_BY_VALUES.PublishedNewest, SORT_BY_VALUES.PublishedOldest] : []
+  if (isNewestFirstUploadsPlaylist(playlistId)) dateSortOrders = [SORT_BY_VALUES.PublishedOldest]
   return [
     SORT_BY_VALUES.Custom,
-    ...(hasPublishedDates ? [SORT_BY_VALUES.PublishedNewest, SORT_BY_VALUES.PublishedOldest] : []),
-    SORT_BY_VALUES.AuthorAscending,
-    SORT_BY_VALUES.AuthorDescending,
+    ...dateSortOrders,
+    ...(isChannelUploadsPlaylist(playlistId) ? [] : [SORT_BY_VALUES.AuthorAscending, SORT_BY_VALUES.AuthorDescending]),
     SORT_BY_VALUES.VideoTitleAscending,
     SORT_BY_VALUES.VideoTitleDescending,
     SORT_BY_VALUES.VideoDurationAscending,
     SORT_BY_VALUES.VideoDurationDescending,
   ]
+}
+
+/**
+ * A channel's uploads list (`UU…`) or one of its variants, such as `UULF…` for
+ * its videos or `UUPS…` for its popular Shorts, which hold only its own videos.
+ * @param {string} playlistId
+ */
+export function isChannelUploadsPlaylist(playlistId) {
+  return /^UU(?:[A-Z]{2})?[\w-]{22}$/.test(playlistId)
+}
+
+/**
+ * A channel's uploads list that YouTube sorts newest first: all uploads, or
+ * its videos, live streams or Shorts.
+ * @param {string} playlistId
+ */
+function isNewestFirstUploadsPlaylist(playlistId) {
+  return /^UU(?:LF|LV|SH)?[\w-]{22}$/.test(playlistId)
+}
+
+/**
+ * Sorts the videos of a remote playlist. A newest-first uploads list shows
+ * oldest first as its own order reversed, which keeps the order of videos
+ * whose relative upload dates, such as "1 year ago", are the same.
+ * @param {string} playlistId
+ * @param {object[]} playlistItems
+ * @param {string} sortOrder
+ * @param {string} locale
+ * @param {boolean} [reversed]
+ */
+export function getSortedRemotePlaylistItems(playlistId, playlistItems, sortOrder, locale, reversed = false) {
+  if (sortOrder === SORT_BY_VALUES.PublishedOldest && isNewestFirstUploadsPlaylist(playlistId)) {
+    return reversed ? playlistItems.slice() : playlistItems.toReversed()
+  }
+  return getSortedPlaylistItems(playlistItems, sortOrder, locale, reversed)
 }
 
 /**
@@ -249,7 +288,8 @@ export function videoDurationWithFallback(video) {
 /**
  * Returns the playlist items with missing durations filled from matching
  * history entries. Only the items that need a duration are copied; the rest
- * keep their identity.
+ * keep their identity. Upcoming and live videos have no duration yet, so they
+ * do not count as missing one.
  * @param {object[]} playlistItems
  * @param {Record<string, object>} historyCacheById
  * @returns {{ items: object[], anyVideoMissingDuration: boolean }}
@@ -265,7 +305,7 @@ export function fillMissingPlaylistVideoDurations(playlistItems, historyCacheByI
       ? 0
       : videoDurationWithFallback(videoHistory)
 
-    if (fetchedLengthSeconds === 0) {
+    if (fetchedLengthSeconds === 0 && !video.isUpcoming && !video.liveNow) {
       anyVideoMissingDuration = true
     }
     return { ...video, lengthSeconds: fetchedLengthSeconds }

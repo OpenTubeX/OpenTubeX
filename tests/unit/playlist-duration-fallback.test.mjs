@@ -5,6 +5,7 @@ import {
   fillMissingPlaylistVideoDurations,
   getRemotePlaylistSortOrderValues,
   getSortedPlaylistItems,
+  getSortedRemotePlaylistItems,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 
@@ -65,4 +66,32 @@ test('remote playlist sort options omit date-added and include publish dates onl
   assert.equal(withoutDates.includes(SORT_BY_VALUES.PublishedOldest), false)
   assert.equal(withoutDates.includes(SORT_BY_VALUES.VideoDurationAscending), true)
   assert.equal(withoutDates.includes(SORT_BY_VALUES.VideoDurationDescending), true)
+})
+
+test('newest-first channel uploads lists sort oldest first as their own order reversed', () => {
+  const channelPart = 'abcdefghijklmnopqrstuv'
+  // Relative dates parsed on later pages come out newer than equal ones parsed earlier
+  const uploads = [
+    { videoId: 'newer', published: 1_000 },
+    { videoId: 'older', published: 1_005 },
+    { videoId: 'oldest', published: 500 },
+  ]
+  for (const prefix of ['UU', 'UULF', 'UULV', 'UUSH']) {
+    assert.deepEqual(
+      getSortedRemotePlaylistItems(prefix + channelPart, uploads, SORT_BY_VALUES.PublishedOldest, 'en-US').map(video => video.videoId),
+      ['oldest', 'older', 'newer']
+    )
+    const sortOrders = getRemotePlaylistSortOrderValues(false, prefix + channelPart)
+    assert.equal(sortOrders.includes(SORT_BY_VALUES.PublishedOldest), true)
+    assert.equal(sortOrders.includes(SORT_BY_VALUES.PublishedNewest), false)
+    assert.equal(sortOrders.includes(SORT_BY_VALUES.AuthorAscending), false)
+  }
+  // Popular uploads and other playlists sort by their dates
+  for (const playlistId of [`UULP${channelPart}`, `PL${channelPart}`]) {
+    assert.deepEqual(
+      getSortedRemotePlaylistItems(playlistId, uploads, SORT_BY_VALUES.PublishedOldest, 'en-US').map(video => video.videoId),
+      ['oldest', 'newer', 'older']
+    )
+  }
+  assert.equal(getRemotePlaylistSortOrderValues(true, `PL${channelPart}`).includes(SORT_BY_VALUES.AuthorAscending), true)
 })

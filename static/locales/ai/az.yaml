@@ -2534,6 +2534,7 @@ Video:
   Muted Duration: 'Səssiz: {duration}'
   Video Title Unavailable: Video başlığı mövcud deyil
 Playlist:
+  Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
   Preload Playlist Warning Title: "Bütün videolar öncədən yüklənsin?"

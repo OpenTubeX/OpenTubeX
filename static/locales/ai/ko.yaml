@@ -2876,6 +2876,7 @@ Video:
   Muted Duration: '음소거: {duration}'
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
 Playlist:
+  Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
   Close Playlist: 재생목록 닫기
