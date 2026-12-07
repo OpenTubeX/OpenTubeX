@@ -13,10 +13,10 @@ const CONTINUATION_PREFIX = 'paged-playlist-page-'
 
 /**
  * @param {number} index
- * @param {number} playableIndex position of the mocked playable video
+ * @param {number | number[]} playableIndex positions of the mocked playable video
  */
 export function pagedPlaylistVideoId(index, playableIndex) {
-  return index === playableIndex ? PLAYABLE_VIDEO_ID : `pv${String(index).padStart(9, '0')}`
+  return [playableIndex].flat().includes(index) ? PLAYABLE_VIDEO_ID : `pv${String(index).padStart(9, '0')}`
 }
 
 function videoRenderer(index, playableIndex) {
@@ -53,11 +53,12 @@ function continuationRenderer(pageNumber) {
  * come from mocked continuation requests, which the returned list records.
  *
  * @param {{ app: object, page: import('@playwright/test').Page }} fixtures
- * @param {{ videoCount: number, playableIndex?: number, startIndex?: number, cachedPageCount?: number, beforePage?: (pageNumber: number) => Promise<void> | void }} options
+ * @param {{ videoCount: number, playableIndex?: number | number[], startIndex?: number, cachedPageCount?: number, beforePage?: (pageNumber: number) => Promise<void> | void }} options
+ *   `playableIndex` can list several positions, where the playlist repeats the playable video.
  *   `startIndex` opens the watch view on that position instead of the playable video.
  *   `beforePage` can hold back a page response until the promise it returns settles.
  */
-export async function openPagedPlaylist({ app, page }, { videoCount, playableIndex = 0, startIndex = playableIndex, cachedPageCount = 1, beforePage }) {
+export async function openPagedPlaylist({ app, page }, { videoCount, playableIndex = 0, startIndex = [playableIndex].flat()[0], cachedPageCount = 1, beforePage }) {
   await mockPlayableWatchPage(app, page)
   await page.route('https://i.ytimg.com/**', route => route.fulfill({
     path: fileURLToPath(new URL('../fixtures/media/video-thumbnail.svg', import.meta.url)),
@@ -83,7 +84,7 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
   await openMockedVideo(page)
   const watch = await watchViewHandle(page)
   const cachedCount = Math.min(videoCount, cachedPageCount * PLAYLIST_PAGE_SIZE)
-  await watch.evaluate((view, { cachedCount, pageCount, cachedPageCount, playableIndex, startVideoId, videoCount, playlistId, prefix, playable }) => {
+  await watch.evaluate((view, { cachedCount, pageCount, cachedPageCount, playableIndex, startIndex, startVideoId, videoCount, playlistId, prefix, playable }) => {
     view.$store.commit('setCachedPlaylist', {
       tabId: view.tabId,
       value: {
@@ -94,8 +95,10 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
         channelId: '',
         items: Array.from({ length: cachedCount }, (_, index) => ({
           type: 'video',
-          videoId: index === playableIndex ? playable : `pv${String(index).padStart(9, '0')}`,
+          videoId: [playableIndex].flat().includes(index) ? playable : `pv${String(index).padStart(9, '0')}`,
           title: `Paged video ${index + 1}`,
+          // The playlist page caches each video with its position in the playlist
+          index,
           author: 'Test',
           lengthSeconds: 10
         })),
@@ -108,12 +111,15 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
           : null
       }
     })
-    return view.tabRouter.push({ path: `/watch/${startVideoId}`, query: { playlistId } })
+    // Several copies of the video need the position to tell them apart, like playlist rows link to them
+    const query = Array.isArray(playableIndex) ? { playlistId, playlistItemIndex: String(startIndex) } : { playlistId }
+    return view.tabRouter.push({ path: `/watch/${startVideoId}`, query })
   }, {
     cachedCount,
     pageCount,
     cachedPageCount,
     playableIndex,
+    startIndex,
     startVideoId: pagedPlaylistVideoId(startIndex, playableIndex),
     videoCount,
     playlistId: PLAYLIST_ID,

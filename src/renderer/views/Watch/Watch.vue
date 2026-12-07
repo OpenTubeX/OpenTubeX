@@ -1358,6 +1358,7 @@
             :playlist-sort-order="playlistSortOrder"
             :video-id="videoId"
             :playlist-item-id="playlistItemId"
+            :playlist-item-index="playlistItemIndex"
             :download-id="preferredDownload ? String(preferredDownload.id) : ''"
             :fullscreen-overlay="fullscreenPlaylistOpen"
             :phone-panel="(phonePanelsEnabled && !fullscreenPlaylistOpen) || shortsPhonePanelsEnabled"

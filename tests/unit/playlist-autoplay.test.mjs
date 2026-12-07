@@ -85,6 +85,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     usesInvidiousApi,
     applyReversePlaylistState: videos => videos.slice(),
     findIndexOfCurrentVideoInPlaylist: videos => videos.findIndex(item => item.videoId === props.videoId),
+    remotePlaylistItemIndex: () => null,
     getLocalCachedFeedContinuation: () => continuation,
     parseLocalPlaylistVideos: videos => videos,
     parseVisibleLocalPlaylistVideos: videos => videos,

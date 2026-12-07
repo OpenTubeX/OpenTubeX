@@ -2294,6 +2294,9 @@ const watchPageLinkQuery = computed(() => {
 
   if (playlistItemIdFinal.value) {
     query.playlistItemId = playlistItemIdFinal.value
+  } else if (props.playlistId && playlistTypeFinal.value !== 'user' && Number.isInteger(props.data.index)) {
+    // A YouTube playlist can list a video more than once, so open the entry at this position
+    query.playlistItemIndex = String(props.data.index)
   }
 
   if (props.playlistId && props.playlistSortOrder) {
