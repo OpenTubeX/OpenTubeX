@@ -266,20 +266,24 @@ export function routeIframeApi(page) {
  * either is missing (FreeTubeApp/FreeTube#9607), which leaves the watch page
  * without a player.
  *
- * Only those two are embedded here. The `/player` and `/next` responses may
- * also be inlined in the real page, but leaving them out keeps the demo player
- * response and the recorded fixtures authoritative, at the price of a console
- * warning the app already tolerates.
+ * Only those two are embedded by default. The `/player` and `/next` responses
+ * may also be inlined in the real page, but leaving them out keeps the demo
+ * player response and the recorded fixtures authoritative, at the price of a
+ * console warning the app already tolerates.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {object} [options]
+ * @param {number} [options.signatureTimestamp] the `STS` of the page's player script
+ * @param {object} [options.playerResponse] inlined as the page's `/player` response
  */
-export function routeWatchPageHtml(page) {
+export function routeWatchPageHtml(page, { signatureTimestamp, playerResponse } = {}) {
   const ytConfig = {
     INNERTUBE_API_KEY: 'e2e-innertube-api-key',
     INNERTUBE_API_VERSION: 'v1',
     INNERTUBE_CLIENT_NAME: 'WEB',
     INNERTUBE_CLIENT_VERSION: '2.20260101.00.00',
     PLAYER_JS_URL: '/s/player/test-player/player_ias.vflset/en_US/base.js',
+    ...(signatureTimestamp === undefined ? {} : { STS: signatureTimestamp }),
     INNERTUBE_CONTEXT: {
       client: {
         hl: 'en',
@@ -310,6 +314,7 @@ export function routeWatchPageHtml(page) {
   // Matched with a regex on the other end, so it has to be one statement.
   const body = `<!DOCTYPE html><html><head><script>ytcfg.set(${JSON.stringify(ytConfig)});</script>` +
     `<script>window.ytAtN(${JSON.stringify(attestationData)})</script>` +
+    (playerResponse ? `<script>var ytInitialPlayerResponse = ${JSON.stringify(playerResponse)};</script>` : '') +
     '</head><body></body></html>'
 
   return page.route(/^https:\/\/www\.youtube\.com\/watch\?/, (route) => route.fulfill({
