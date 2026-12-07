@@ -25,17 +25,9 @@ export async function cachedBuild(name, { files, values = [] }, outputs, build, 
   const key = hash.digest('hex').slice(0, 24)
   const parent = path.join(root, '.cache/native', name)
   const target = path.resolve(root, destination)
+  const directory = await prepare(parent, key, outputs, build)
   await mkdir(target, { recursive: true })
-  for (let attempt = 1; ; attempt++) {
-    const directory = await prepare(parent, key, outputs, build)
-    try {
-      for (const file of outputs) await copyFile(path.join(directory, file), path.join(target, file))
-      return
-    } catch (error) {
-      // A parallel build from other inputs pruned this entry, so build it again.
-      if (error.code !== 'ENOENT' || attempt === 2) throw error
-    }
-  }
+  for (const file of outputs) await copyFile(path.join(directory, file), path.join(target, file))
 }
 
 async function prepare(parent, key, outputs, build) {
@@ -57,9 +49,13 @@ async function prepare(parent, key, outputs, build) {
   } finally {
     await rm(temporary, { recursive: true, force: true })
   }
-  // Keep only the newest build, besides other builds that are still running.
-  for (const entry of await readdir(parent)) {
-    if (entry !== key && !entry.includes('.tmp-')) await rm(path.join(parent, entry), { recursive: true, force: true })
+  // CI builds one at a time, so keep only the newest build there to bound the
+  // cache. Elsewhere, another build could still be copying an older entry, so
+  // leave them to `pnpm run clean`.
+  if (process.env.CI) {
+    for (const entry of await readdir(parent)) {
+      if (entry !== key) await rm(path.join(parent, entry), { recursive: true, force: true })
+    }
   }
   return directory
 }
