@@ -683,6 +683,8 @@ let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
+/** @type {Element | null} */
+let searchHighlightTarget = null
 let standaloneClampFrame = null
 let pendingContentScrollTop = null
 /** Scroll offset of the settings section that opened a view Back returns from */
@@ -1697,10 +1699,12 @@ async function openSearchResult(sectionType, match) {
         .at(-1) ?? visibleTextElements
         .filter(element => getSearchTargetText(element).startsWith(`${normalizedLabel}:`))
         .at(-1)
-      const settingsSection = labelElement?.matches('h1, h2, h3, h4')
-        ? labelElement.closest('.settingsSection')
+      // A heading highlights what it titles: its checkbox list or labeled
+      // group, or else its whole section.
+      const headedTarget = labelElement?.matches('h1, h2, h3, h4')
+        ? labelElement.closest('.pure-checkbox, [role="group"], .settingsSection')
         : null
-      const control = settingsSection ?? labelElement?.closest(
+      const control = headedTarget ?? labelElement?.closest(
         '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
         '.pure-checkbox, .themePickerEntry, ' +
         '.settingChip, .settingsRow'
@@ -1755,14 +1759,21 @@ async function openSearchResult(sectionType, match) {
   if (!target) return
 
   target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  // Clear the previous result's highlight, and restart the animation if the
+  // same result is selected repeatedly.
+  if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
+  searchHighlightTarget?.classList.remove('settingsSearchTarget')
   target.classList.remove('settingsSearchTarget')
-  // Restart the animation if the same result is selected repeatedly.
+  searchHighlightTarget = target
   await new Promise(resolve => requestAnimationFrame(resolve))
+  // A newer search took over during the frame.
+  if (searchHighlightTarget !== target) return target
   target.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTimer = setTimeout(() => {
     target.classList.remove('settingsSearchTarget')
     searchHighlightTimer = null
+    searchHighlightTarget = null
   }, 2200)
   return target
 }

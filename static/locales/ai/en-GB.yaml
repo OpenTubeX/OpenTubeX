@@ -1403,6 +1403,7 @@ Settings:
     Clear Channel Index Confirmation: Clear the saved channels?
     Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
   Subscription Settings:
+    Advanced: Advanced
     Pin Header While Scrolling: "Pin page header while scrolling"
     Open Profile Manager: "Open profile manager"
     Refresh These Feeds Together: "Refresh these feeds together"

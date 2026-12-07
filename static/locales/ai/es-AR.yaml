@@ -1538,6 +1538,7 @@ Settings:
     Clear Channel Index Confirmation: ¿Borrar los canales guardados?
     Channel Index Effect: Las páginas de los canales ya no se van a poder abrir sin conexión y la paleta de comandos no va a encontrar los videos de tus suscripciones hasta que se vuelvan a guardar. Tus suscripciones no van a cambiar.
   Subscription Settings:
+    Advanced: Avanzado
     Pin Header While Scrolling: "Fijar el encabezado de la página al desplazarse"
     Open Profile Manager: Abrir administrador de perfiles
     Refresh These Feeds Together: "Actualizar estas fuentes juntas"

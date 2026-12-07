@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
   Subscription Settings:
+    Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
     Open Profile Manager: Profilkezelő megnyitása
     Refresh These Feeds Together: "Ezek a hírfolyamok együtt frissüljenek"

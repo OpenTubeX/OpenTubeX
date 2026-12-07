@@ -34,6 +34,20 @@ export function getEnabledSubscriptionFeedSources(getters) {
   return feeds
 }
 
+/** The YouTube subscription feeds, in the order of their tabs */
+export const SUBSCRIPTION_FEED_CATEGORIES = Object.freeze(['videos', 'shorts', 'live', 'posts'])
+
+/**
+ * Returns the subscription feeds the distraction-free settings hide, which
+ * don't refresh.
+ *
+ * @param {Record<string, unknown>} getters
+ */
+export function getHiddenSubscriptionFeeds(getters) {
+  const shownFeeds = new Set(getEnabledSubscriptionFeedSources(getters).map(feed => feed.category))
+  return SUBSCRIPTION_FEED_CATEGORIES.filter(feed => !shownFeeds.has(feed))
+}
+
 /** The content types the New feed can include, in the order of its tabs */
 export const NEW_SUBSCRIPTION_FEED_CONTENT_TYPES = Object.freeze(['videos', 'shorts', 'live', 'posts', 'platforms', 'feeds'])
 

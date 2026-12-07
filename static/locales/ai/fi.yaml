@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
   Subscription Settings:
+    Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
     Open Profile Manager: Avaa profiilin hallinta
     Refresh These Feeds Together: "Päivitä nämä syötteet yhdessä"

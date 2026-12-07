@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Vill du rensa de sparade kanalerna?
     Channel Index Effect: Kanalsidor kan inte längre öppnas offline, och kommandopaletten hittar inte videorna från dina prenumerationer förrän de har sparats igen. Dina prenumerationer ändras inte.
   Subscription Settings:
+    Advanced: Avancerat
     Pin Header While Scrolling: "Fäst sidhuvudet vid rullning"
     Open Profile Manager: Öppna profilhanteraren
     Refresh These Feeds Together: "Uppdatera dessa flöden samtidigt"

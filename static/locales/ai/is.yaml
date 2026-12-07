@@ -1454,6 +1454,7 @@ Settings:
     Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
   Subscription Settings:
+    Advanced: Ítarlegt
     Pin Header While Scrolling: "Festa síðuhaus við skrun"
     Open Profile Manager: Opna umsýslu notkunarsniða
     Refresh These Feeds Together: "Uppfæra þessar veitur saman"

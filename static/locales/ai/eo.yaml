@@ -1505,6 +1505,7 @@ Settings:
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
   Subscription Settings:
+    Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
     Open Profile Manager: Malfermi profiloadministrilon
     Refresh These Feeds Together: "Refreŝigi ĉi tiujn fluojn kune"

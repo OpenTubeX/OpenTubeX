@@ -962,6 +962,7 @@ Settings:
     Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
   Subscription Settings:
+    Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
     Open Profile Manager: Otwórz menadżer profili
     Refresh These Feeds Together: "Odświeżaj te kanały razem"

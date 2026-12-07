@@ -1476,6 +1476,7 @@ Settings:
     Clear Channel Index Confirmation: Ryd de gemte kanaler?
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
   Subscription Settings:
+    Advanced: Avanceret
     Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
     Open Profile Manager: Åbn profilhåndtering
     Refresh These Feeds Together: "Opdater disse feeds samtidig"

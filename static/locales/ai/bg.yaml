@@ -1445,6 +1445,7 @@ Settings:
     Clear Channel Index Confirmation: Да се изчистят ли запазените канали?
     Channel Index Effect: Страниците на каналите вече няма да се отварят офлайн, а палитрата с команди няма да намира видеоклиповете от абонаментите ви, докато не бъдат запазени отново. Абонаментите ви няма да бъдат променени.
   Subscription Settings:
+    Advanced: Разширени
     Pin Header While Scrolling: "Закачане на заглавната част при превъртане"
     Open Profile Manager: Отваряне на управлението на профили
     Refresh These Feeds Together: "Обновяване на тези емисии заедно"

@@ -18,33 +18,6 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        v-if="SUPPORTS_LOCAL_API"
-        :tooltip="$t('Tooltips.Subscription Settings.Faster Subscription Refresh')"
-        :title="$t('Settings.Subscription Settings.Faster Subscription Refresh')"
-        :icon="['fas', 'gauge-high']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Faster Subscription Refresh')"
-          hide-label
-          :default-value="fastSubscriptionRefresh"
-          setting-key="fastSubscriptionRefresh"
-          @change="updateFastSubscriptionRefresh"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        :description="$t('Tooltips.Subscription Settings.Fetch Feeds from RSS')"
-        :title="$t('Settings.Subscription Settings.Fetch Feeds from RSS')"
-        :icon="['fas', 'rss']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Fetch Feeds from RSS')"
-          hide-label
-          :default-value="useRssFeeds"
-          setting-key="useRssFeeds"
-          @change="updateUseRssFeeds"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
         v-if="(IS_CAPACITOR && !IS_IOS) || IS_ELECTRON"
         :description="$t('Tooltips.Subscription Settings.Refresh Subscriptions While App Is Closed')"
         :title="$t('Settings.Subscription Settings.Refresh Subscriptions While App Is Closed')"
@@ -59,35 +32,6 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
-        :description="$t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
-        :title="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
-        :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
-          :value="String(inactiveChannelNotificationDays)"
-          setting-key="inactiveChannelNotificationDays"
-          :select-names="inactiveChannelNotificationNames"
-          :select-values="INACTIVE_CHANNEL_NOTIFICATION_VALUES"
-          @change="updateInactiveChannelNotificationDays"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        :description="$t('Tooltips.Subscription Settings.Index Subscribed Channels')"
-        :title="$t('Settings.Subscription Settings.Index Subscribed Channels')"
-        :icon="['fas', 'database']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Index Subscribed Channels')"
-          hide-label
-          :default-value="indexSubscribedChannels"
-          setting-key="indexSubscribedChannels"
-          @change="updateIndexSubscribedChannels"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
         v-if="((IS_CAPACITOR && !IS_IOS) || IS_ELECTRON) && store.getters.getNotificationMode !== 'off'"
         :tooltip="$t('Tooltips.Subscription Settings.Notify About New Uploads')"
         :title="$t('Settings.Subscription Settings.Notify About New Uploads')"
@@ -99,76 +43,6 @@
           :default-value="enableUploadNotifications"
           setting-key="enableUploadNotifications"
           @change="updateEnableUploadNotifications"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="IS_ELECTRON"
-        :tooltip="$t('Tooltips.Subscription Settings.Track Removed Videos')"
-        :title="$t('Settings.Subscription Settings.Track Removed Videos')"
-        :icon="['fas', 'link-slash']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Track Removed Videos')"
-          hide-label
-          :default-value="trackRemovedVideos"
-          setting-key="trackRemovedVideos"
-          @change="updateTrackRemovedVideos"
-        />
-        <template
-          v-if="trackRemovedVideos"
-          #details
-        >
-          <FtButton
-            class="showRemovedVideos"
-            :label="$t('Settings.Subscription Settings.Show Removed Videos')"
-            :icon="['fas', 'link-slash']"
-            to="/removed-videos"
-            @click="hideSettingsWindow"
-          />
-        </template>
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="IS_ELECTRON && trackRemovedVideos"
-        :title="$t('Settings.Subscription Settings.Keep Removed Videos For')"
-        :icon="['fas', 'clock-rotate-left']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Keep Removed Videos For')"
-          :value="String(removedVideoRetentionDays)"
-          setting-key="removedVideoRetentionDays"
-          :select-names="removedVideoRetentionNames"
-          :select-values="REMOVED_VIDEO_RETENTION_VALUES"
-          @change="updateRemovedVideoRetentionDays"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="IS_ELECTRON && trackRemovedVideos"
-        :tooltip="$t('Tooltips.Subscription Settings.Check Older Videos')"
-        :title="$t('Settings.Subscription Settings.Check Older Videos')"
-        :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Check Older Videos')"
-          :value="String(removedVideoCheckIntervalHours)"
-          setting-key="removedVideoCheckIntervalHours"
-          :select-names="removedVideoCheckIntervalNames"
-          :select-values="REMOVED_VIDEO_CHECK_INTERVAL_VALUES"
-          @change="updateRemovedVideoCheckIntervalHours"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="IS_ELECTRON && trackRemovedVideos && store.getters.getNotificationMode !== 'off'"
-        :title="$t('Settings.Subscription Settings.Notify About Removed Videos')"
-        :icon="['fas', 'bell']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Notify About Removed Videos')"
-          hide-label
-          :default-value="removedVideoNotifications"
-          setting-key="removedVideoNotifications"
-          @change="updateRemovedVideoNotifications"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -306,40 +180,40 @@
           :placeholder="$t('Global.Videos')"
           :value="subscriptionFeedAutoRefreshInterval"
           setting-key="subscriptionFeedAutoRefreshInterval"
-          :select-names="subscriptionFeedAutoRefreshIntervalNames"
+          :select-names="autoRefreshIntervalNames"
           :select-values="AUTO_REFRESH_INTERVAL_VALUES"
           :icon="['fas', 'video']"
-          @change="updateSubscriptionFeedAutoRefreshInterval"
+          @change="value => store.dispatch('updateSubscriptionFeedAutoRefreshInterval', value)"
         />
         <FtSelect
           size-to-content
           :placeholder="$t('Global.Shorts')"
           :value="subscriptionShortsAutoRefreshInterval"
           setting-key="subscriptionShortsAutoRefreshInterval"
-          :select-names="subscriptionFeedAutoRefreshIntervalNames"
+          :select-names="autoRefreshIntervalNames"
           :select-values="AUTO_REFRESH_INTERVAL_VALUES"
           :icon="['fas', 'clapperboard']"
-          @change="updateSubscriptionShortsAutoRefreshInterval"
+          @change="value => store.dispatch('updateSubscriptionShortsAutoRefreshInterval', value)"
         />
         <FtSelect
           size-to-content
           :placeholder="$t('Global.Live')"
           :value="subscriptionLiveAutoRefreshInterval"
           setting-key="subscriptionLiveAutoRefreshInterval"
-          :select-names="subscriptionFeedAutoRefreshIntervalNames"
+          :select-names="autoRefreshIntervalNames"
           :select-values="AUTO_REFRESH_INTERVAL_VALUES"
           :icon="['fas', 'tower-broadcast']"
-          @change="updateSubscriptionLiveAutoRefreshInterval"
+          @change="value => store.dispatch('updateSubscriptionLiveAutoRefreshInterval', value)"
         />
         <FtSelect
           size-to-content
           :placeholder="$t('Global.Posts')"
           :value="subscriptionPostsAutoRefreshInterval"
           setting-key="subscriptionPostsAutoRefreshInterval"
-          :select-names="subscriptionFeedAutoRefreshIntervalNames"
+          :select-names="autoRefreshIntervalNames"
           :select-values="AUTO_REFRESH_INTERVAL_VALUES"
           :icon="['fas', 'message']"
-          @change="updateSubscriptionPostsAutoRefreshInterval"
+          @change="value => store.dispatch('updateSubscriptionPostsAutoRefreshInterval', value)"
         />
       </div>
     </div>
@@ -354,18 +228,6 @@
         :disabled-values="hiddenFeeds"
         :locked-values="lockedNewFeedTypes"
         setting-key="newSubscriptionFeedExcludedTypes"
-      />
-    </FtFlexBox>
-    <FtFlexBox>
-      <FtCheckboxList
-        v-model="subscriptionFeedsRefreshedTogether"
-        class="checkboxColumns"
-        :title="$t('Settings.Subscription Settings.Refresh These Feeds Together')"
-        :tooltip="$t('Tooltips.Subscription Settings.Refresh These Feeds Together')"
-        :labels="feedNames"
-        :values="FEED_VALUES"
-        :disabled-values="hiddenFeeds"
-        setting-key="subscriptionFeedsRefreshedTogether"
       />
     </FtFlexBox>
     <FtRelatedSettings topic="subscriptionFeed" />
@@ -392,14 +254,14 @@ import store from '../../../store/index'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import {
   NEW_SUBSCRIPTION_FEED_CONTENT_TYPES,
-  getEnabledSubscriptionFeedSources,
+  SUBSCRIPTION_FEED_CATEGORIES,
+  getHiddenSubscriptionFeeds,
   isNewSubscriptionFeedContentType
 } from '../../../helpers/newSubscriptionFeed'
 import { getFollowedChannels } from '../../../helpers/platformFeed'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
-import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_ELECTRON = !!process.env.IS_ELECTRON
@@ -409,8 +271,6 @@ const autoRefreshTitleId = useId()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const fetchSubscriptionsAutomatically = computed(() => store.getters.getFetchSubscriptionsAutomatically)
-
-const subscriptionFeedAutoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 
 /**
  * @param {boolean} value
@@ -439,83 +299,12 @@ function updateEnableUploadNotifications(value) {
   store.dispatch('updateEnableUploadNotifications', value)
 }
 
-/** Removed videos need the metadata history, which keeps what they looked like. */
-const trackRemovedVideos = computed(() => store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache)
-
-/**
- * @param {boolean} value
- */
-function updateTrackRemovedVideos(value) {
-  store.dispatch('updateTrackRemovedVideos', value)
-  if (value && !store.getters.getEnableVideoMetadataCache) store.dispatch('updateEnableVideoMetadataCache', true)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const removedVideoNotifications = computed(() => store.getters.getRemovedVideoNotifications)
-
-/**
- * @param {boolean} value
- */
-function updateRemovedVideoNotifications(value) {
-  store.dispatch('updateRemovedVideoNotifications', value)
-}
-
-const REMOVED_VIDEO_RETENTION_VALUES = ['30', '90', '365', '0']
-const removedVideoRetentionNames = computed(() => {
-  const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
-  return [
-    ...REMOVED_VIDEO_RETENTION_VALUES.slice(0, -1).map(value => days.format(Number(value))),
-    t('Settings.Privacy Settings.Keep Forever Placeholder')
-  ]
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const removedVideoRetentionDays = computed(() => store.getters.getRemovedVideoRetentionDays)
-
-/**
- * @param {string} value
- */
-function updateRemovedVideoRetentionDays(value) {
-  store.dispatch('updateRemovedVideoRetentionDays', Number(value))
-}
-
-const REMOVED_VIDEO_CHECK_INTERVAL_VALUES = ['0', '6', '12', '24', '72', '168']
-const removedVideoCheckIntervalNames = computed(() => {
-  const hours = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', unitDisplay: 'long' })
-  const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
-  return REMOVED_VIDEO_CHECK_INTERVAL_VALUES.map(value => {
-    const count = Number(value)
-    if (count === 0) return t('Settings.General Settings.Avoid translation.Disabled')
-    return count < 24 ? hours.format(count) : days.format(count / 24)
-  })
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const removedVideoCheckIntervalHours = computed(() => store.getters.getRemovedVideoCheckIntervalHours)
-
-/**
- * @param {string} value
- */
-function updateRemovedVideoCheckIntervalHours(value) {
-  store.dispatch('updateRemovedVideoCheckIntervalHours', Number(value))
-}
-
-function hideSettingsWindow() {
-  store.dispatch('hideSettingsWindow')
-}
-
-const FEED_VALUES = ['videos', 'shorts', 'live', 'posts']
-const feedNames = computed(() => [t('Global.Videos'), t('Global.Shorts'), t('Global.Live'), t('Global.Posts')])
-
-/** Hidden feeds don't refresh, so they can't be refreshed together with others */
-const hiddenFeeds = computed(() => {
-  const shownFeeds = new Set(getEnabledSubscriptionFeedSources(store.getters).map(feed => feed.category))
-  return FEED_VALUES.filter(feed => !shownFeeds.has(feed))
-})
+/** Hidden feeds have no content for the New feed */
+const hiddenFeeds = computed(() => getHiddenSubscriptionFeeds(store.getters))
 
 /** The types the New feed can show, with RSS feeds and other platforms once the user follows them */
 const newFeedTypeValues = computed(() => [
-  ...FEED_VALUES,
+  ...SUBSCRIPTION_FEED_CATEGORIES,
   ...(getFollowedChannels().length > 0 ? ['platforms'] : []),
   // Items from other platforms open through yt-dlp
   ...(supportsYtDlp && store.getters.getEnableRssFeeds ? ['feeds'] : [])
@@ -543,99 +332,19 @@ const lockedNewFeedTypes = computed(() => {
   return shownTypes.length === 1 ? shownTypes : []
 })
 
-const subscriptionFeedsRefreshedTogether = computed({
-  get: () => store.getters.getSubscriptionFeedsRefreshedTogether,
-  set: (value) => store.dispatch('updateSubscriptionFeedsRefreshedTogether', value)
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const fastSubscriptionRefresh = computed(() => store.getters.getFastSubscriptionRefresh)
-
-/**
- * @param {boolean} value
- */
-function updateFastSubscriptionRefresh(value) {
-  store.dispatch('updateFastSubscriptionRefresh', value)
-}
-
-const INACTIVE_CHANNEL_NOTIFICATION_VALUES = ['0', ...INACTIVITY_PERIODS.map(String)]
-const inactiveChannelNotificationNames = computed(() => [
-  t('Global.Off'),
-  ...INACTIVITY_PERIODS.map(days => t('Channels.Inactive For', { period: formatInactivityPeriod(days, locale.value) })),
-])
-/** @type {import('vue').ComputedRef<number>} */
-const inactiveChannelNotificationDays = computed(() => store.getters.getInactiveChannelNotificationDays)
-
-/**
- * @param {string} value
- */
-function updateInactiveChannelNotificationDays(value) {
-  store.dispatch('updateInactiveChannelNotificationDays', Number(value))
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const indexSubscribedChannels = computed(() => store.getters.getIndexSubscribedChannels)
-
-/**
- * @param {boolean} value
- */
-function updateIndexSubscribedChannels(value) {
-  store.dispatch('updateIndexSubscribedChannels', value)
-}
+const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 
 /** @type {import('vue').ComputedRef<string>} */
 const subscriptionFeedAutoRefreshInterval = computed(() => store.getters.getSubscriptionFeedAutoRefreshInterval)
-
-/**
- * @param {string} value
- */
-function updateSubscriptionFeedAutoRefreshInterval(value) {
-  store.dispatch('updateSubscriptionFeedAutoRefreshInterval', value)
-}
-
 /** @type {import('vue').ComputedRef<string>} */
 const subscriptionShortsAutoRefreshInterval = computed(() => store.getters.getSubscriptionShortsAutoRefreshInterval)
-
-/**
- * @param {string} value
- */
-function updateSubscriptionShortsAutoRefreshInterval(value) {
-  store.dispatch('updateSubscriptionShortsAutoRefreshInterval', value)
-}
-
 /** @type {import('vue').ComputedRef<string>} */
 const subscriptionLiveAutoRefreshInterval = computed(() => store.getters.getSubscriptionLiveAutoRefreshInterval)
-
-/**
- * @param {string} value
- */
-function updateSubscriptionLiveAutoRefreshInterval(value) {
-  store.dispatch('updateSubscriptionLiveAutoRefreshInterval', value)
-}
-
 /** @type {import('vue').ComputedRef<string>} */
 const subscriptionPostsAutoRefreshInterval = computed(() => store.getters.getSubscriptionPostsAutoRefreshInterval)
 
-/**
- * @param {string} value
- */
-function updateSubscriptionPostsAutoRefreshInterval(value) {
-  store.dispatch('updateSubscriptionPostsAutoRefreshInterval', value)
-}
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const useRssFeeds = computed(() => store.getters.getUseRssFeeds)
-
-/**
- * @param {boolean} value
- */
-function updateUseRssFeeds(value) {
-  store.dispatch('updateUseRssFeeds', value)
-  const max = value ? 15 : 30
-  if (onlyShowLatestFromChannelNumber.value > max) {
-    updateOnlyShowLatestFromChannelNumber(max)
-  }
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const includeSubscriptionCollaborations = computed(() => store.getters.getIncludeSubscriptionCollaborations)

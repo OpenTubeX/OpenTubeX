@@ -1425,6 +1425,7 @@ Settings:
     Clear Channel Index Confirmation: Effacer les chaînes enregistrées ?
     Channel Index Effect: Les pages des chaînes ne pourront plus s’ouvrir hors ligne, et la palette de commandes ne trouvera plus les vidéos de vos abonnements tant qu’elles n’auront pas été enregistrées à nouveau. Vos abonnements ne seront pas modifiés.
   Subscription Settings:
+    Advanced: Avancé
     Pin Header While Scrolling: "Épingler l’en-tête de la page pendant le défilement"
     Open Profile Manager: Ouvrir le gestionnaire de profils
     Refresh These Feeds Together: "Actualiser ces flux ensemble"

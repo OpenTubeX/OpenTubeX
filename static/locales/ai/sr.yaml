@@ -1475,6 +1475,7 @@ Settings:
     Clear Channel Index Confirmation: Обрисати сачуване канале?
     Channel Index Effect: Странице канала више неће моћи да се отворе ван мреже, а палета команди неће проналазити видео-снимке ваших праћења док се поново не сачувају. Ваша праћења неће бити промењена.
   Subscription Settings:
+    Advanced: Напредно
     Pin Header While Scrolling: "Закачи заглавље странице при померању"
     Open Profile Manager: Отвори управљање профилима
     Refresh These Feeds Together: "Освежавај ове изворе заједно"

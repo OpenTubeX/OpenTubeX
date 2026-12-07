@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
   Subscription Settings:
+    Advanced: 高级
     Pin Header While Scrolling: "滚动时固定页面标题栏"
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
