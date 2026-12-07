@@ -2127,6 +2127,7 @@ Channel:
       Most Videos: Nejvíce videí
       Fewest Videos: Nejméně videí
 Video:
+  Stream Uptime: Doba vysílání
   RegionRestricted: 'Toto video není ve vaší zemi dostupné.'
   RegionRestrictedAvailableIn: 'Toto video není ve vaší zemi dostupné. Je dostupné pouze v těchto zemích: {countries}.'
   Live videos cannot be marked as watched: 'Živé přenosy a nadcházející videa lze označit jako zhlédnutá až po jejich skončení'

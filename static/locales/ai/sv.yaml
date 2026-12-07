@@ -2127,6 +2127,7 @@ Channel:
       Most Videos: Flest videor
       Fewest Videos: Minst videor
 Video:
+  Stream Uptime: Sändningstid
   RegionRestricted: 'Den här videon är inte tillgänglig i ditt land.'
   RegionRestrictedAvailableIn: 'Den här videon är inte tillgänglig i ditt land. Den är bara tillgänglig i {countries}.'
   Live videos cannot be marked as watched: 'Livesändningar och kommande videor kan inte markeras som sedda förrän de är slut'

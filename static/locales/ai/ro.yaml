@@ -2162,6 +2162,7 @@ Channel:
       Most Videos: Cele mai multe videoclipuri
       Fewest Videos: Cele mai puține videoclipuri
 Video:
+  Stream Uptime: Durata transmisiunii
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
   Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'

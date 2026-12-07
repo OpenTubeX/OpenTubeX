@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { needsHistoryRepair, historyRepairPatch, parseHistoryRepairPlayer, repairHistory as runRepairHistory } from '../../src/historyRepair.js'
+import { needsHistoryRepair, historyRepairPatch, parseHistoryRepairPlayer, parseHistoryRepairYtDlp, repairHistory as runRepairHistory } from '../../src/historyRepair.js'
 
 const repairHistory = options => runRepairHistory({ wait: async () => {}, ...options })
 
@@ -81,6 +81,11 @@ test('active streams and upcoming videos keep their verified status', () => {
   const upcoming = historyRepairPatch(record, { lengthSeconds: 120, isLive: false, isUpcoming: true })
   assert.equal(upcoming.isUpcoming, true)
   assert.equal(upcoming.lengthSeconds, undefined)
+})
+
+test('yt-dlp metadata of an active stream keeps its title without the extraction time', () => {
+  const info = { id: record.videoId, fulltitle: 'Stream', title: 'Stream 2026-01-02 03:04', live_status: 'is_live' }
+  assert.equal(parseHistoryRepairYtDlp(info, record.videoId).title, 'Stream')
 })
 
 test('missing channel metadata is filled without replacing existing titles or watch context', () => {

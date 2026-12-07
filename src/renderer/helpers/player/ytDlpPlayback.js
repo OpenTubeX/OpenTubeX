@@ -19,6 +19,7 @@ import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
 /** @typedef {import('../../../main/ytDlp').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
+/** @typedef {import('../../../main/ytDlp').YtDlpPlaybackInfo} YtDlpPlaybackInfo */
 
 /**
  * @typedef {object} YtDlpPlaybackSource
@@ -477,6 +478,16 @@ async function getSignedInTwitchVodManifest(videoId) {
   }
 }
 
+/**
+ * yt-dlp titles a Twitch channel's stream after the channel and puts the
+ * title the streamer gave it into the description.
+ * @param {YtDlpPlaybackInfo} info
+ * @returns {YtDlpPlaybackInfo}
+ */
+function withTwitchStreamTitle(info) {
+  return info.description ? { ...info, title: info.description, description: null } : info
+}
+
 export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false) {
   const twitchLogin = parseTwitchChannelLogin(url)
   const twitchVodId = getTwitchVodId(url)
@@ -487,7 +498,8 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
   // iOS drops the HLS playlists of other sites, which it cannot load
   const signedInVodRequest = twitchVodId === null || process.env.IS_IOS ? null : getSignedInTwitchVodManifest(twitchVodId)
   try {
-    const result = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest, signedInVodRequest)
+    const ytDlpResult = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest, signedInVodRequest)
+    const result = twitchLogin === null ? ytDlpResult : { ...ytDlpResult, info: withTwitchStreamTitle(ytDlpResult.info) }
     if (twitchLogin === null || !result.source?.isLive || result.source.manifestMimeType !== MANIFEST_TYPE_HLS) return result
 
     const source = { ...result.source, twitchLiveLogin: twitchLogin }

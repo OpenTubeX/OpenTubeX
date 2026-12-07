@@ -2150,6 +2150,7 @@ Channel:
       Most Videos: Najviše videozapisa
       Fewest Videos: Najmanje videozapisa
 Video:
+  Stream Uptime: Trajanje prijenosa
   RegionRestricted: 'Ovaj videozapis nije dostupan u vašoj zemlji.'
   RegionRestrictedAvailableIn: 'Ovaj videozapis nije dostupan u vašoj zemlji. Dostupan je samo u sljedećim zemljama: {countries}.'
   Live videos cannot be marked as watched: 'Prijenosi uživo i nadolazeći videozapisi mogu se označiti kao pogledani tek kad završe'

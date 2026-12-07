@@ -2178,6 +2178,7 @@ Channel:
       Most Videos: அதிகக் காணொளிகள்
       Fewest Videos: குறைந்த காணொளிகள்
 Video:
+  Stream Uptime: ஒளிபரப்பு நேரம்
   RegionRestricted: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை.'
   RegionRestrictedAvailableIn: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை. இது பின்வரும் நாடுகளில் மட்டுமே கிடைக்கும்: {countries}.'
   Live videos cannot be marked as watched: 'நேரலைகளையும் வரவிருக்கும் காணொளிகளையும் அவை முடிந்த பிறகே பார்த்தவையாகக் குறிக்க முடியும்'

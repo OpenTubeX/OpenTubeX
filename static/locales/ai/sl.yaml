@@ -2495,6 +2495,7 @@ Channel:
       Most Videos: Največ videoposnetkov
       Fewest Videos: Najmanj videoposnetkov
 Video:
+  Stream Uptime: Čas prenosa
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
   Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'

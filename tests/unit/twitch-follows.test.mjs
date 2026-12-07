@@ -239,20 +239,29 @@ test('loads channels with all-digit logins by their login, not as user IDs', asy
   assert.deepEqual(requests, [{ login: '123456' }, { id: '987' }])
 })
 
-test('loads the viewers and category of a live stream, nothing while it is offline', async () => {
+test('loads the title, start, viewers and category of a live stream, nothing while it is offline', async () => {
   const requests = []
   const respond = data => async (_url, options) => {
     requests.push(JSON.parse(options.body))
     return new Response(JSON.stringify({ data }))
   }
   assert.deepEqual(
-    await fetchTwitchStreamInfo(respond({ user: { stream: { viewersCount: 1234, game: { displayName: 'Just Chatting', slug: 'just-chatting' } } } }), 'streamer'),
-    { viewerCount: 1234, category: 'Just Chatting', categoryId: 'just-chatting' }
+    await fetchTwitchStreamInfo(respond({
+      user: {
+        stream: {
+          title: ' Stream title ',
+          createdAt: '2026-01-02T03:04:05Z',
+          viewersCount: 1234,
+          game: { displayName: 'Just Chatting', slug: 'just-chatting' }
+        }
+      }
+    }), 'streamer'),
+    { title: 'Stream title', startedAt: Date.parse('2026-01-02T03:04:05Z'), viewerCount: 1234, category: 'Just Chatting', categoryId: 'just-chatting' }
   )
   assert.deepEqual(requests[0].variables, { login: 'streamer' })
   // A slug that is not a category address only names the category.
   assert.deepEqual(
-    await fetchTwitchStreamInfo(respond({ user: { stream: { viewersCount: null, game: { displayName: 'Chess', slug: '../chess' } } } }), 'streamer'),
+    await fetchTwitchStreamInfo(respond({ user: { stream: { title: ' ', createdAt: 'never', viewersCount: null, game: { displayName: 'Chess', slug: '../chess' } } } }), 'streamer'),
     { category: 'Chess' }
   )
   assert.equal(await fetchTwitchStreamInfo(respond({ user: { stream: null } }), 'streamer'), null)

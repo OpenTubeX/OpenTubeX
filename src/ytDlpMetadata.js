@@ -60,7 +60,8 @@ const EXTERNAL_INFO_FIELDS = [
 
 function playbackInfoOutputTemplate(formatFields, external = false, storyboardFields = 'protocol,width,height,fps,rows,columns,fragments,http_headers') {
   return [
-    '{"title":%(title|null)j',
+    // yt-dlp appends the extraction's date and time to the title of a livestream, unlike to its fulltitle.
+    '{"title":%(fulltitle,title|null)j',
     ',"description":%(description|null)j',
     ',"uploader":%(uploader|null)j',
     ',"uploader_id":%(uploader_id|null)j',

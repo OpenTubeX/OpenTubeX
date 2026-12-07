@@ -2184,6 +2184,7 @@ Channel:
       Most Videos: Plej multaj videaĵoj
       Fewest Videos: Plej malmultaj videaĵoj
 Video:
+  Stream Uptime: Daŭro de elsendo
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'

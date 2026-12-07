@@ -2354,6 +2354,7 @@ Channel:
       Most Videos: Flest videoar
       Fewest Videos: Færrast videoar
 Video:
+  Stream Uptime: Sendetid
   RegionRestricted: 'Denne videoen er ikkje tilgjengeleg i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikkje tilgjengeleg i landet ditt. Videoen er berre tilgjengeleg i {countries}.'
   Live videos cannot be marked as watched: 'Direktesendingar og komande videoar kan ikkje merkjast som sett før dei er ferdige'

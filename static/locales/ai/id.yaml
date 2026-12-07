@@ -2132,6 +2132,7 @@ Channel:
       Most Videos: Video Terbanyak
       Fewest Videos: Video Tersedikit
 Video:
+  Stream Uptime: Durasi siaran
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'

@@ -2381,6 +2381,7 @@ Channel:
   Tab Load Error: No se pudo cargar esta pestaña.
   Saved Copy: No se pudo cargar este canal. Se muestra la copia guardada el {date}.
 Video:
+  Stream Uptime: Tiempo en vivo
   RegionRestricted: 'Este video no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este video no está disponible en tu país. Solo está disponible en: {countries}.'
   Live videos cannot be marked as watched: 'Las transmisiones en vivo y los videos programados no se pueden marcar como vistos hasta que terminen'
