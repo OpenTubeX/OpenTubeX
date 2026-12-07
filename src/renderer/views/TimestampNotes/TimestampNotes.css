@@ -124,6 +124,9 @@
 .noteThumbnail {
   position: relative;
   display: grid;
+
+  /* Fit the 4:3 placeholders of missing thumbnails instead of growing past the box. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   aspect-ratio: 16 / 9;

@@ -35,6 +35,8 @@
           :value="channelFilter"
           :select-names="channelNames"
           :select-values="channelValues"
+          :option-icons="channelIcons"
+          :option-images="channelAvatars"
           :icon="['fas', 'circle-user']"
           @change="channelFilter = $event"
         />
@@ -105,9 +107,12 @@
               v-if="video.channelId"
               class="removedVideoChannel"
               :to="`/channel/${video.channelId}`"
-              dir="auto"
             >
-              {{ video.channelName || video.channelId }}
+              <FtChannelAvatar
+                v-if="showChannelAvatars"
+                :thumbnail="channelAvatar(video.channelId)"
+              />
+              <span dir="auto">{{ video.channelName || video.channelId }}</span>
             </RouterLink>
             <span
               class="removedVideoStatus"
@@ -191,12 +196,14 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'
+import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
 import { formatDate } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
 import { formatDurationAsTimestamp, getVideoThumbnailUrl } from '../../helpers/utils'
@@ -226,6 +233,7 @@ const highlightedVideoId = ref(null)
 
 const trackingEnabled = computed(() => isRemovedVideoTrackingEnabled())
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+const showChannelAvatars = computed(() => !store.getters.getHideChannelAvatars)
 
 function statusName(status) {
   switch (status) {
@@ -254,6 +262,16 @@ const channels = computed(() => {
 })
 const channelNames = computed(() => [t('History.All Channels'), ...channels.value.map(([, name]) => name)])
 const channelValues = computed(() => ['', ...channels.value.map(([id]) => id)])
+const channelIcons = computed(() => [['fas', 'users'], ...channels.value.map(() => ['fas', 'circle-user'])])
+const channelAvatars = computed(() => showChannelAvatars.value ? [null, ...channels.value.map(([id]) => channelAvatar(id))] : [])
+
+/**
+ * The avatar of a subscribed or already loaded channel, at the size the rows show it.
+ * @param {string} channelId
+ */
+function channelAvatar(channelId) {
+  return getKnownResultChannelThumbnail(null, channelId)?.replace(/=s\d+/, '=s48') ?? null
+}
 
 // Videos leave the detected filter as time passes
 const now = ref(Date.now())
