@@ -81,11 +81,13 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast as sonner } from 'vue-sonner'
+// Only the positioning and stacking rules are used, FtToast supplies the design
+import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
-import { showToast, ToastEventBus } from '../../helpers/utils'
+import { markToastListenerReady, resetToastListenerReady, showToast, ToastEventBus } from '../../helpers/utils'
 import store from '../../store'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtToastItem from './FtToastItem.vue'
@@ -641,6 +643,7 @@ onMounted(() => {
   trackFrontToast()
 
   ToastEventBus.addEventListener('toast-open', open)
+  markToastListenerReady()
   removeFullscreenListener = onFullscreenLayerChange(updateFullscreenTarget)
   updateFullscreenTarget()
 
@@ -652,6 +655,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  resetToastListenerReady()
   ToastEventBus.removeEventListener('toast-open', open)
   removeFullscreenListener?.()
   stopProgressToastPointerTracking()

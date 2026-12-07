@@ -193,3 +193,42 @@ test('history sorting puts progress-only records without a watch time last', asy
   store.commit('applyHistorySyncChanges', { insertions: [newer], updates: [], deletions: [] })
   assert.deepEqual(order(), ['newer', 'older', 'progress-only'])
 })
+
+test('writes during the deferred history load keep the stored record and survive the load', async () => {
+  const stored = new Map([['watched', { ...video('watched', 50), isWatched: true, lastViewedPlaylistId: 'playlist' }]])
+  let finishRead
+  const writes = []
+  const store = fixture({
+    findByVideoIds: async ids => ids.filter(id => stored.has(id)).map(id => structuredClone(stored.get(id))),
+    // Reads the records as they were when the read started
+    find: () => {
+      const snapshot = [...stored.values()].map(record => structuredClone(record))
+      return new Promise(resolve => { finishRead = () => resolve(snapshot) })
+    },
+    updateSubscriptionState: async ({ records }) => {
+      writes.push(records)
+      for (const record of records) stored.set(record.videoId, structuredClone(record))
+      return { records, seenVideos: null }
+    },
+  })
+  store.commit('setHistoryDeferred', true)
+  const load = store.dispatch('ensureHistoryLoaded')
+
+  // A page builds its record from the stored one before the full history arrives.
+  await store.dispatch('ensureHistoryEntries', ['watched'])
+  const entry = store.getters.getHistoryCacheById.watched
+  assert.equal(entry.watchProgress, 50)
+  const write = store.dispatch('updateHistory', { ...entry, watchProgress: 70 })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(writes, [], 'writes wait for the load, which would replace their commit')
+
+  finishRead()
+  await Promise.all([load, write])
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0][0].lastViewedPlaylistId, 'playlist')
+  assert.equal(writes[0][0].isWatched, true)
+  const shown = store.getters.getHistoryCacheById.watched
+  assert.equal(shown.watchProgress, 70)
+  assert.deepEqual(toRaw(store.state.history.historyCacheSorted).map(record => record.watchProgress), [70])
+  assert.equal(store.state.history.historyDeferred, false)
+})

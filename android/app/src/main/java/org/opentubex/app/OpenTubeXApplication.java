@@ -1,8 +1,15 @@
 package org.opentubex.app;
 
 import android.app.Application;
+import androidx.annotation.NonNull;
+import androidx.work.Configuration;
 
-public final class OpenTubeXApplication extends Application {
+public final class OpenTubeXApplication extends Application implements Configuration.Provider {
+    @NonNull
+    @Override
+    public Configuration getWorkManagerConfiguration() {
+        return new Configuration.Builder().build();
+    }
     @Override public void onCreate() {
         super.onCreate();
         // The restart process never renders content or makes network requests.

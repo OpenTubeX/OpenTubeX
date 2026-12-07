@@ -1858,6 +1858,8 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<style scoped src="./CapacitorPhoneTabSwitcherButton.css" />
+
 <style scoped src="./CapacitorPhoneTabSwitcher.css" />
 
 <style scoped src="./TabLoadingDot.css" />

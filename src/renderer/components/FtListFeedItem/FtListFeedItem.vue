@@ -616,7 +616,11 @@ watch(canDownload, (enabled) => {
   if (!enabled) showDownloadPrompt.value = false
 })
 
-function setWatched(watched, fully = false) {
+async function setWatched(watched, fully = false) {
+  // Startup may not have read the history yet, and the record keeps its details
+  const id = historyId.value
+  await store.dispatch('ensureHistoryEntries', [id])
+  if (historyId.value !== id) return
   const entry = historyEntry.value
   if (watched) {
     const lengthSeconds = entry?.lengthSeconds > 0 ? entry.lengthSeconds : (props.data.duration ?? 0)

@@ -18,13 +18,13 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtGroupBar from '../FtGroupBar/FtGroupBar.vue'
-import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
-
 import store from '../../store/index'
+
+const FtSubscriptionGroupEditor = defineAsyncComponent(() => import('../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'))
 
 defineProps({
   /** ID of the element whose content the groups filter */

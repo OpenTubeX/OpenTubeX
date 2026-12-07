@@ -1,5 +1,5 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
-import { isYouTubeMediaUrl } from './externalMediaUrl.js'
+import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
 
 const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4a', 'mp3', 'mov', 'aac'])
 

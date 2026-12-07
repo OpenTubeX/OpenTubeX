@@ -1,6 +1,6 @@
 import { watch } from 'vue'
 
-import { getPlatformChannelKey } from '../../platforms/index'
+import { getPlatformChannelKey } from '../../platforms/routes'
 import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, isInactive, loadYouTubeLastUploads } from './lastUploads'
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
 import { getFollowedChannels } from './platformFeed'

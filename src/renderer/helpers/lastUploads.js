@@ -1,6 +1,6 @@
 import { toRaw } from 'vue'
 
-import { getPlatformChannelKey } from '../../platforms/index'
+import { getPlatformChannelKey } from '../../platforms/routes'
 import { getIndexedChannels } from './channelIndex'
 import { platformFeed } from './platformFeed'
 import { rssFeedItems } from './rssFeeds'

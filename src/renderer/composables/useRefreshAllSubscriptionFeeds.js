@@ -2,11 +2,19 @@ import { computed, ref } from 'vue'
 
 import i18n from '../i18n/index'
 import store from '../store/index'
-import { refreshSubscriptionFeeds } from '../helpers/subscriptionFeedRefresh'
 import { getEnabledSubscriptionFeedSources } from '../helpers/newSubscriptionFeed'
 import { refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
 import { getFollowedChannels, platformFeedRefreshing, refreshPlatformFeed } from '../helpers/platformFeed'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
+
+/**
+ * Loads the feed fetchers on first use, keeping them out of the startup bundle.
+ * @param {Parameters<typeof import('../helpers/subscriptionFeedRefresh').refreshSubscriptionFeeds>} args
+ */
+async function refreshSubscriptionFeeds(...args) {
+  const { refreshSubscriptionFeeds } = await import('../helpers/subscriptionFeedRefresh')
+  return refreshSubscriptionFeeds(...args)
+}
 
 const LARGE_SUBSCRIPTION_COUNT = 125
 

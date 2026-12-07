@@ -37,6 +37,22 @@ class Settings {
     return baseHandlers.settings.find()
   }
 
+  static prefetchStartupSettings() {
+    return baseHandlers.settings.prefetchStartupSettings()
+  }
+
+  static findStartupSettings() {
+    return baseHandlers.settings.findStartupSettings()
+  }
+
+  static findSeenMarks() {
+    return baseHandlers.settings.findSeenMarks()
+  }
+
+  static prefetchSeenMarks() {
+    return baseHandlers.settings.prefetchSeenMarks()
+  }
+
   static async findValue(_id) {
     return (await baseHandlers.settings._findOne(_id))?.value
   }

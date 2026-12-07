@@ -143,7 +143,9 @@ async function recomposeLocale(locale) {
  * @param {boolean} enabled
  */
 export async function setAITranslationCompletionsEnabled(enabled) {
-  aiTranslationCompletionsEnabled = enabled === true
+  const next = enabled === true
+  if (next === aiTranslationCompletionsEnabled) return
+  aiTranslationCompletionsEnabled = next
   compositionRevision += 1
   await Promise.all([...requestedLocales].map(recomposeLocale))
 }

@@ -480,7 +480,11 @@ function getThumbnailSwipeAction(direction) {
     icon: ['fas', watched ? 'eye-slash' : fully ? 'flag-checkered' : 'eye'],
     undo: watched,
     run: async () => {
-      for (const video of entries) {
+      // Startup may not have read the history yet, and the records keep their details
+      await store.dispatch('ensureHistoryEntries', entries.map(video => video.videoId))
+      for (const listed of entries) {
+        const history = store.getters.getHistoryCacheById[listed.videoId]
+        const video = { ...listed, ...history, lengthSeconds: listed.lengthSeconds ?? history?.lengthSeconds }
         if (watched && store.getters.getWatchedPercentageThreshold === 0) {
           await store.dispatch('removeFromHistory', video.videoId)
         } else {

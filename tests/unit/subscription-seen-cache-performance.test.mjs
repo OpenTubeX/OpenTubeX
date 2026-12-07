@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { computed, reactive, ref, toRaw } from 'vue'
+import { computed, markRaw, reactive, ref, toRaw } from 'vue'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
 import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
@@ -147,4 +147,35 @@ test('applying a merge to the store marks reads only the changed video and its c
   }
   assert.equal(markReads, 0, 'applying one mark must not read the other saved marks')
   assert.ok(idReads <= 40, `applying one mark read ${idReads} video IDs`)
+})
+
+test('quiet channels skip scanning seen marks when unseenCount is 0 and react when an unseen override arrives', () => {
+  let idReads = 0
+  const cache = reactive({
+    quiet: {
+      videos: markRaw(Array.from({ length: 30 }, (_, index) => ({
+        get videoId() { idReads++; return `q-${index}` },
+        isNewInSubscriptionFeed: false,
+      })))
+    }
+  })
+  const marks = ref(seenMarksState(SEEN_VIDEO_MARKS, JSON.stringify([{ videoId: 'q-0', seenAt: 1000 }])))
+  assert.equal(marks.value.unseenCount, 0)
+  const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks.value))
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, false)
+  assert.equal(idReads, 0, 'quiet channel with no unseen overrides skips reading video IDs')
+
+  marks.value = withSeenMarkChanges(SEEN_VIDEO_MARKS, marks.value, {
+    upserts: [{ videoId: 'q-0', seenAt: 1000, unseenAt: 2000 }],
+    removals: [],
+  })
+  assert.equal(marks.value.unseenCount, 1)
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, true)
+
+  marks.value = withSeenMarkChanges(SEEN_VIDEO_MARKS, marks.value, {
+    upserts: [{ videoId: 'q-0', seenAt: 3000, unseenAt: 2000 }],
+    removals: [],
+  })
+  assert.equal(marks.value.unseenCount, 0)
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, false)
 })

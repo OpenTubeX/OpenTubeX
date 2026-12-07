@@ -1,8 +1,39 @@
 diff --git a/capacitor/src/main/java/com/getcapacitor/Bridge.java b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-index d9299d460174ae8051cd52fc31a8801974e6c990..849cb77bd6ef2658069ce32aeb0ef6518fb9bc3c 100644
+index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd6457b2c352 100644
 --- a/capacitor/src/main/java/com/getcapacitor/Bridge.java
 +++ b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-@@ -809,12 +809,15 @@ public class Bridge {
+@@ -327,7 +327,7 @@ public class Bridge {
+          * Give plugins the chance to handle the url
+          */
+         for (Map.Entry<String, PluginHandle> entry : plugins.entrySet()) {
+-            Plugin plugin = entry.getValue().getInstance();
++            Plugin plugin = entry.getValue().getLoadedInstance();
+             if (plugin != null) {
+                 Boolean shouldOverrideLoad = plugin.shouldOverrideLoad(url);
+                 if (shouldOverrideLoad != null) {
+@@ -526,7 +526,10 @@ public class Bridge {
+     public void reset() {
+         savedCalls = new HashMap<>();
+         for (PluginHandle handle : this.plugins.values()) {
+-            handle.getInstance().removeAllListeners();
++            Plugin instance = handle.getLoadedInstance();
++            if (instance != null) {
++                instance.removeAllListeners();
++            }
+         }
+     }
+ 
+@@ -776,6 +779,9 @@ public class Bridge {
+                     }
+                 } catch (PluginLoadException | InvalidPluginMethodException ex) {
+                     Logger.error("Unable to execute plugin method", ex);
++                    // Lazily loaded plugins fail here instead of at registration;
++                    // settle the call so the JS promise does not hang.
++                    call.unimplemented(ex.getMessage());
+                 } catch (Exception ex) {
+                     Logger.error("Serious error executing plugin", ex);
+                     throw new RuntimeException(ex);
+@@ -809,12 +815,15 @@ public class Bridge {
          logToJs(message, "log");
      }
  
@@ -20,7 +51,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..849cb77bd6ef2658069ce32aeb0ef651
      }
  
      public void triggerWindowJSEvent(final String eventName) {
-@@ -864,13 +867,15 @@ public class Bridge {
+@@ -864,13 +873,15 @@ public class Bridge {
          return this.savedCalls.get(callbackId);
      }
  
@@ -38,6 +69,657 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..849cb77bd6ef2658069ce32aeb0ef651
          this.pluginCallForLastActivity = pluginCallForLastActivity;
      }
  
+@@ -1009,7 +1020,11 @@ public class Bridge {
+             Bundle bundleData = savedInstanceState.getBundle(BUNDLE_PLUGIN_CALL_BUNDLE_KEY);
+             PluginHandle lastPlugin = getPlugin(lastPluginId);
+             if (bundleData != null && lastPlugin != null) {
+-                lastPlugin.getInstance().restoreState(bundleData);
++                try {
++                    lastPlugin.load().restoreState(bundleData);
++                } catch (PluginLoadException ex) {
++                    Logger.error("Unable to load plugin for state restoration", ex);
++                }
+             } else {
+                 Logger.error("Unable to restore last plugin call");
+             }
+@@ -1025,8 +1040,8 @@ public class Bridge {
+             PluginCall call = pluginCallForLastActivity;
+             PluginHandle handle = getPlugin(call.getPluginId());
+ 
+-            if (handle != null) {
+-                Bundle bundle = handle.getInstance().saveInstanceState();
++            if (handle != null && handle.getLoadedInstance() != null) {
++                Bundle bundle = handle.getLoadedInstance().saveInstanceState();
+                 if (bundle != null) {
+                     outState.putString(BUNDLE_LAST_PLUGIN_ID_KEY, call.getPluginId());
+                     outState.putString(BUNDLE_LAST_PLUGIN_CALL_METHOD_NAME_KEY, call.getMethodName());
+@@ -1218,7 +1233,8 @@ public class Bridge {
+      */
+     public void onNewIntent(Intent intent) {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnNewIntent(intent);
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnNewIntent(intent);
+         }
+     }
+ 
+@@ -1228,7 +1244,8 @@ public class Bridge {
+      */
+     public void onConfigurationChanged(Configuration newConfig) {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnConfigurationChanged(newConfig);
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnConfigurationChanged(newConfig);
+         }
+     }
+ 
+@@ -1237,7 +1254,8 @@ public class Bridge {
+      */
+     public void onRestart() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnRestart();
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnRestart();
+         }
+     }
+ 
+@@ -1246,7 +1264,8 @@ public class Bridge {
+      */
+     public void onStart() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnStart();
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnStart();
+         }
+     }
+ 
+@@ -1255,7 +1274,8 @@ public class Bridge {
+      */
+     public void onResume() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnResume();
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnResume();
+         }
+     }
+ 
+@@ -1264,7 +1284,8 @@ public class Bridge {
+      */
+     public void onPause() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnPause();
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnPause();
+         }
+     }
+ 
+@@ -1273,7 +1294,8 @@ public class Bridge {
+      */
+     public void onStop() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnStop();
++            Plugin instance = plugin.getLoadedInstance();
++            if (instance != null) instance.handleOnStop();
+         }
+     }
+ 
+@@ -1282,7 +1304,8 @@ public class Bridge {
+      */
+     public void onDestroy() {
+         for (PluginHandle plugin : plugins.values()) {
+-            plugin.getInstance().handleOnDestroy();
++            Plugin instance = plugin.markDestroyed();
++            if (instance != null) instance.handleOnDestroy();
+         }
+ 
+         handlerThread.quitSafely();
+diff --git a/capacitor/src/main/java/com/getcapacitor/FileUtils.java b/capacitor/src/main/java/com/getcapacitor/FileUtils.java
+index cec171946cb4838948ffd6c51196908b3a06ddd5..615f88496726a450690d1113dd82af1b626052a2 100644
+--- a/capacitor/src/main/java/com/getcapacitor/FileUtils.java
++++ b/capacitor/src/main/java/com/getcapacitor/FileUtils.java
+@@ -35,12 +35,14 @@ import android.provider.DocumentsContract;
+ import android.provider.MediaStore;
+ import android.provider.OpenableColumns;
+ import java.io.BufferedReader;
++import java.io.ByteArrayOutputStream;
+ import java.io.File;
+ import java.io.FileOutputStream;
+ import java.io.FileReader;
+ import java.io.IOException;
+ import java.io.InputStream;
+ import java.io.InputStreamReader;
++import java.nio.charset.StandardCharsets;
+ 
+ /**
+  * Common File utilities, such as resolve content URIs and
+@@ -151,14 +153,14 @@ public class FileUtils {
+      * @throws IOException Thrown if any issues reading the provided file path.
+      */
+     static String readFileFromAssets(AssetManager assetManager, String fileName) throws IOException {
+-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(assetManager.open(fileName)))) {
+-            StringBuilder buffer = new StringBuilder();
+-            String line;
+-            while ((line = reader.readLine()) != null) {
+-                buffer.append(line).append("\n");
++        try (InputStream input = assetManager.open(fileName)) {
++            ByteArrayOutputStream output = new ByteArrayOutputStream(16384);
++            byte[] buffer = new byte[16384];
++            int read;
++            while ((read = input.read(buffer)) != -1) {
++                output.write(buffer, 0, read);
+             }
+-
+-            return buffer.toString();
++            return output.toString(StandardCharsets.UTF_8.name());
+         }
+     }
+ 
+diff --git a/capacitor/src/main/java/com/getcapacitor/JSExport.java b/capacitor/src/main/java/com/getcapacitor/JSExport.java
+index 04f22ebb11c6362422aacaf43660274bfb88a2f4..9ff5b060af2250efc7285f392570db130b5b7409 100644
+--- a/capacitor/src/main/java/com/getcapacitor/JSExport.java
++++ b/capacitor/src/main/java/com/getcapacitor/JSExport.java
+@@ -8,14 +8,16 @@ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.List;
+-import org.json.JSONArray;
+-import org.json.JSONException;
+ import org.json.JSONObject;
+ 
+ public class JSExport {
+ 
+     private static String CATCHALL_OPTIONS_PARAM = "_options";
+     private static String CALLBACK_PARAM = "_callback";
++    private static volatile String cachedBridgeJS;
++    private static volatile String cachedCordovaJS;
++    private static volatile String cachedCordovaPluginJS;
++    private static volatile String cachedCordovaPluginsFileJS;
+ 
+     public static String getGlobalJS(Context context, boolean loggingEnabled, boolean isDebug) {
+         return "window.Capacitor = { DEBUG: " + isDebug + ", isLoggingEnabled: " + loggingEnabled + ", Plugins: {} };";
+@@ -48,62 +50,87 @@ public class JSExport {
+     }
+ 
+     public static String getCordovaJS(Context context) {
++        String cached = cachedCordovaJS;
++        if (cached != null) return cached;
+         String fileContent = "";
+         try {
+             fileContent = readFileFromAssets(context.getAssets(), "public/cordova.js");
+         } catch (IOException ex) {
+-            Logger.error("Unable to read public/cordova.js file, Cordova plugins will not work");
++            Logger.debug("public/cordova.js not found");
+         }
++        cachedCordovaJS = fileContent;
+         return fileContent;
+     }
+ 
+     public static String getCordovaPluginsFileJS(Context context) {
++        String cached = cachedCordovaPluginsFileJS;
++        if (cached != null) return cached;
+         String fileContent = "";
+         try {
+             fileContent = readFileFromAssets(context.getAssets(), "public/cordova_plugins.js");
+         } catch (IOException ex) {
+-            Logger.error("Unable to read public/cordova_plugins.js file, Cordova plugins will not work");
++            Logger.debug("public/cordova_plugins.js not found");
+         }
++        cachedCordovaPluginsFileJS = fileContent;
+         return fileContent;
+     }
+ 
+     public static String getPluginJS(Collection<PluginHandle> plugins) {
+-        List<String> lines = new ArrayList<>();
+-        JSONArray pluginArray = new JSONArray();
+-
+-        lines.add("// Begin: Capacitor Plugin JS");
++        StringBuilder js = new StringBuilder(16384);
++        StringBuilder headers = new StringBuilder(4096);
++        js.append("// Begin: Capacitor Plugin JS\n");
++        headers.append("\nwindow.Capacitor.PluginHeaders = [");
++        boolean firstPlugin = true;
+         for (PluginHandle plugin : plugins) {
+-            lines.add(
+-                "(function(w) {\n" +
+-                    "var a = (w.Capacitor = w.Capacitor || {});\n" +
+-                    "var p = (a.Plugins = a.Plugins || {});\n" +
+-                    "var t = (p['" +
+-                    plugin.getId() +
+-                    "'] = {});\n" +
+-                    "t.addListener = function(eventName, callback) {\n" +
+-                    "  return w.Capacitor.addListener('" +
+-                    plugin.getId() +
+-                    "', eventName, callback);\n" +
+-                    "}"
+-            );
+-            Collection<PluginMethodHandle> methods = plugin.getMethods();
+-            for (PluginMethodHandle method : methods) {
+-                if (method.getName().equals("addListener") || method.getName().equals("removeListener")) {
+-                    // Don't export add/remove listener, we do that automatically above as they are "special snowflakes"
++            String pluginId = plugin.getId();
++            js.append("(function(w) {\n")
++                .append("var a = (w.Capacitor = w.Capacitor || {});\n")
++                .append("var p = (a.Plugins = a.Plugins || {});\n")
++                .append("var t = (p['").append(pluginId).append("'] = {});\n")
++                .append("t.addListener = function(eventName, callback) {\n")
++                .append("  return w.Capacitor.addListener('").append(pluginId).append("', eventName, callback);\n")
++                .append("}\n");
++
++            if (!firstPlugin) headers.append(',');
++            firstPlugin = false;
++            headers.append("{\"name\":").append(JSONObject.quote(pluginId)).append(",\"methods\":[");
++            boolean firstMethod = true;
++            for (PluginMethodHandle method : plugin.getMethods()) {
++                String methodName = method.getName();
++                String returnType = method.getReturnType();
++                if (!firstMethod) headers.append(',');
++                firstMethod = false;
++                headers.append("{\"name\":").append(JSONObject.quote(methodName));
++                if (!returnType.equals(PluginMethod.RETURN_NONE)) {
++                    headers.append(",\"rtype\":").append(JSONObject.quote(returnType));
++                }
++                headers.append('}');
++
++                if (methodName.equals("addListener") || methodName.equals("removeListener")) {
+                     continue;
+                 }
+-                lines.add(generateMethodJS(plugin, method));
++                appendMethodJS(js, pluginId, methodName, returnType);
+             }
+-
+-            lines.add("})(window);\n");
+-            pluginArray.put(createPluginHeader(plugin));
++            headers.append("]}");
++            js.append("})(window);\n\n");
+         }
+-
+-        return TextUtils.join("\n", lines) + "\nwindow.Capacitor.PluginHeaders = " + pluginArray.toString() + ";";
++        headers.append("];");
++        js.append(headers);
++        return js.toString();
+     }
+ 
+     public static String getCordovaPluginJS(Context context) {
+-        return getFilesContent(context, "public/plugins");
++        String cached = cachedCordovaPluginJS;
++        if (cached != null) return cached;
++        String content = "";
++        try {
++            String[] list = context.getAssets().list("public/plugins");
++            if (list != null && list.length > 0) {
++                content = getFilesContent(context, "public/plugins");
++            }
++        } catch (IOException ignored) {}
++        cachedCordovaPluginJS = content;
++        return content;
+     }
+ 
+     public static String getFilesContent(Context context, String path) {
+@@ -125,95 +152,40 @@ public class JSExport {
+         return builder.toString();
+     }
+ 
+-    private static JSONObject createPluginHeader(PluginHandle plugin) {
+-        JSONObject pluginObj = new JSONObject();
+-        Collection<PluginMethodHandle> methods = plugin.getMethods();
+-        try {
+-            String id = plugin.getId();
+-            JSONArray methodArray = new JSONArray();
+-            pluginObj.put("name", id);
+-
+-            for (PluginMethodHandle method : methods) {
+-                methodArray.put(createPluginMethodHeader(method));
+-            }
+-
+-            pluginObj.put("methods", methodArray);
+-        } catch (JSONException e) {
+-            // ignore
+-        }
+-        return pluginObj;
+-    }
+-
+-    private static JSONObject createPluginMethodHeader(PluginMethodHandle method) {
+-        JSONObject methodObj = new JSONObject();
+-
++    public static String getBridgeJS(Context context) throws JSExportException {
++        String cached = cachedBridgeJS;
++        if (cached != null) return cached;
+         try {
+-            methodObj.put("name", method.getName());
+-            if (!method.getReturnType().equals(PluginMethod.RETURN_NONE)) {
+-                methodObj.put("rtype", method.getReturnType());
+-            }
+-        } catch (JSONException e) {
+-            // ignore
++            cached = readFileFromAssets(context.getAssets(), "native-bridge.js");
++            cachedBridgeJS = cached;
++            return cached;
++        } catch (IOException ex) {
++            throw new JSExportException("Unable to read native-bridge.js", ex);
+         }
+-
+-        return methodObj;
+     }
+ 
+-    public static String getBridgeJS(Context context) throws JSExportException {
+-        return getFilesContent(context, "native-bridge.js");
+-    }
+-
+-    private static String generateMethodJS(PluginHandle plugin, PluginMethodHandle method) {
+-        List<String> lines = new ArrayList<>();
+-
+-        List<String> args = new ArrayList<>();
+-        // Add the catch all param that will take a full javascript object to pass to the plugin
+-        args.add(CATCHALL_OPTIONS_PARAM);
+-
+-        String returnType = method.getReturnType();
++    private static void appendMethodJS(StringBuilder js, String pluginId, String methodName, String returnType) {
++        js.append("t['").append(methodName).append("'] = function(").append(CATCHALL_OPTIONS_PARAM);
+         if (returnType.equals(PluginMethod.RETURN_CALLBACK)) {
+-            args.add(CALLBACK_PARAM);
++            js.append(", ").append(CALLBACK_PARAM);
+         }
+-
+-        // Create the method function declaration
+-        lines.add("t['" + method.getName() + "'] = function(" + TextUtils.join(", ", args) + ") {");
+-
++        js.append(") {\n");
+         switch (returnType) {
+             case PluginMethod.RETURN_NONE:
+-                lines.add(
+-                    "return w.Capacitor.nativeCallback('" +
+-                        plugin.getId() +
+-                        "', '" +
+-                        method.getName() +
+-                        "', " +
+-                        CATCHALL_OPTIONS_PARAM +
+-                        ")"
+-                );
++                js.append("return w.Capacitor.nativeCallback('").append(pluginId).append("', '")
++                    .append(methodName).append("', ").append(CATCHALL_OPTIONS_PARAM).append(")\n");
+                 break;
+             case PluginMethod.RETURN_PROMISE:
+-                lines.add(
+-                    "return w.Capacitor.nativePromise('" + plugin.getId() + "', '" + method.getName() + "', " + CATCHALL_OPTIONS_PARAM + ")"
+-                );
++                js.append("return w.Capacitor.nativePromise('").append(pluginId).append("', '")
++                    .append(methodName).append("', ").append(CATCHALL_OPTIONS_PARAM).append(")\n");
+                 break;
+             case PluginMethod.RETURN_CALLBACK:
+-                lines.add(
+-                    "return w.Capacitor.nativeCallback('" +
+-                        plugin.getId() +
+-                        "', '" +
+-                        method.getName() +
+-                        "', " +
+-                        CATCHALL_OPTIONS_PARAM +
+-                        ", " +
+-                        CALLBACK_PARAM +
+-                        ")"
+-                );
++                js.append("return w.Capacitor.nativeCallback('").append(pluginId).append("', '")
++                    .append(methodName).append("', ").append(CATCHALL_OPTIONS_PARAM)
++                    .append(", ").append(CALLBACK_PARAM).append(")\n");
+                 break;
+             default:
+-            // TODO: Do something here?
+         }
+-
+-        lines.add("}");
+-
+-        return TextUtils.join("\n", lines);
++        js.append("}\n");
+     }
+ }
+diff --git a/capacitor/src/main/java/com/getcapacitor/Plugin.java b/capacitor/src/main/java/com/getcapacitor/Plugin.java
+index ede47f582332e28438f08261e472010a68650fdb..1934e6db2bda86cfe5d7bbdfdebd4592b4799e13 100644
+--- a/capacitor/src/main/java/com/getcapacitor/Plugin.java
++++ b/capacitor/src/main/java/com/getcapacitor/Plugin.java
+@@ -47,6 +47,16 @@ public class Plugin {
+     // for a plugin call options.
+     private static final String BUNDLE_PERSISTED_OPTIONS_JSON_KEY = "_json";
+ 
++    private static final Method CHECK_PERMISSIONS_METHOD = findCheckPermissionsMethod();
++
++    private static Method findCheckPermissionsMethod() {
++        try {
++            return Plugin.class.getDeclaredMethod("checkPermissions", PluginCall.class);
++        } catch (NoSuchMethodException ex) {
++            return null;
++        }
++    }
++
+     // Reference to the Bridge
+     protected Bridge bridge;
+ 
+@@ -91,7 +101,7 @@ public class Plugin {
+         List<Method> pluginClassMethods = new ArrayList<>();
+         for (
+             Class<?> pluginCursor = getClass();
+-            !pluginCursor.getName().equals(Object.class.getName());
++            pluginCursor != null && pluginCursor != Plugin.class && pluginCursor != Object.class;
+             pluginCursor = pluginCursor.getSuperclass()
+         ) {
+             pluginClassMethods.addAll(Arrays.asList(pluginCursor.getDeclaredMethods()));
+@@ -116,6 +126,21 @@ public class Plugin {
+                 permissionLaunchers.put(method.getName(), launcher);
+             }
+         }
++
++        // Only register the base checkPermissions launcher for plugins that actually declare permissions.
++        if (
++            CHECK_PERMISSIONS_METHOD != null &&
++            !permissionLaunchers.containsKey("checkPermissions") &&
++            handle != null &&
++            handle.getPluginAnnotation() != null &&
++            handle.getPluginAnnotation().permissions().length > 0
++        ) {
++            ActivityResultLauncher<String[]> launcher = bridge.registerForActivityResult(
++                new ActivityResultContracts.RequestMultiplePermissions(),
++                (permissions) -> triggerPermissionCallback(CHECK_PERMISSIONS_METHOD, permissions)
++            );
++            permissionLaunchers.put("checkPermissions", launcher);
++        }
+     }
+ 
+     private void triggerPermissionCallback(Method method, Map<String, Boolean> permissionResultMap) {
+diff --git a/capacitor/src/main/java/com/getcapacitor/PluginHandle.java b/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
+index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2bf86adee 100644
+--- a/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
++++ b/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
+@@ -1,11 +1,16 @@
+ package com.getcapacitor;
+ 
++import com.getcapacitor.annotation.ActivityCallback;
+ import com.getcapacitor.annotation.CapacitorPlugin;
++import com.getcapacitor.annotation.PermissionCallback;
+ import java.lang.reflect.InvocationTargetException;
+ import java.lang.reflect.Method;
++import java.util.Arrays;
+ import java.util.Collection;
+ import java.util.HashMap;
++import java.util.HashSet;
+ import java.util.Map;
++import java.util.Set;
+ 
+ /**
+  * PluginHandle is an instance of a plugin that has been registered
+@@ -13,6 +18,33 @@ import java.util.Map;
+  */
+ public class PluginHandle {
+ 
++    private static final Map<String, PluginMethodHandle> BASE_PLUGIN_METHODS = indexBasePluginMethods();
++    private static final Set<String> EAGER_LIFECYCLE_METHODS = new HashSet<>(
++        Arrays.asList(
++            "load",
++            "handleOnNewIntent",
++            "handleOnConfigurationChanged",
++            "handleOnRestart",
++            "handleOnStart",
++            "handleOnResume",
++            "handleOnPause",
++            "handleOnStop",
++            "shouldOverrideLoad",
++            "restoreState"
++        )
++    );
++
++    private static Map<String, PluginMethodHandle> indexBasePluginMethods() {
++        Map<String, PluginMethodHandle> methods = new HashMap<>();
++        for (Method methodReflect : Plugin.class.getDeclaredMethods()) {
++            PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
++            if (method != null) {
++                methods.put(methodReflect.getName(), new PluginMethodHandle(methodReflect, method));
++            }
++        }
++        return methods;
++    }
++
+     private final Bridge bridge;
+     private final Class<? extends Plugin> pluginClass;
+ 
+@@ -22,7 +54,17 @@ public class PluginHandle {
+ 
+     private CapacitorPlugin pluginAnnotation;
+ 
+-    private Plugin instance;
++    private volatile Plugin instance;
++
++    // The instance whose load() is running, so a reentrant getInstance() from it
++    // returns that instance instead of constructing another one.
++    private Plugin loading;
++
++    // Set once the bridge is destroyed, so a late call cannot create an instance
++    // that never receives handleOnDestroy.
++    private boolean destroyed;
++
++    private boolean requiresEagerLoad;
+ 
+     private PluginHandle(Class<? extends Plugin> clazz, Bridge bridge) throws InvalidPluginException {
+         this.bridge = bridge;
+@@ -46,7 +88,11 @@ public class PluginHandle {
+ 
+     public PluginHandle(Bridge bridge, Class<? extends Plugin> pluginClass) throws InvalidPluginException, PluginLoadException {
+         this(pluginClass, bridge);
+-        this.load();
++        // Plugins that do not declare permissions, activity/permission callbacks, or
++        // lifecycle hooks can defer instantiation until first use.
++        if (this.requiresEagerLoad) {
++            this.load();
++        }
+     }
+ 
+     public PluginHandle(Bridge bridge, Plugin plugin) throws InvalidPluginException {
+@@ -66,33 +112,64 @@ public class PluginHandle {
+         return this.pluginAnnotation;
+     }
+ 
+-    public Plugin getInstance() {
++    /** Returns the already-instantiated plugin without triggering lazy loading. */
++    Plugin getLoadedInstance() {
+         return this.instance;
+     }
+ 
++    public Plugin getInstance() {
++        Plugin existing = this.instance;
++        if (existing != null) {
++            return existing;
++        }
++        try {
++            return this.load();
++        } catch (PluginLoadException ex) {
++            Logger.error("Unable to load plugin instance " + pluginId, ex);
++            return null;
++        }
++    }
++
+     public Collection<PluginMethodHandle> getMethods() {
+         return this.pluginMethods.values();
+     }
+ 
+-    public Plugin load() throws PluginLoadException {
++    public synchronized Plugin load() throws PluginLoadException {
+         if (this.instance != null) {
+             return this.instance;
+         }
++        if (this.loading != null) {
++            return this.loading;
++        }
++        if (this.destroyed) {
++            throw new PluginLoadException("Plugin " + pluginId + " was destroyed");
++        }
+ 
+         try {
+-            this.instance = this.pluginClass.getDeclaredConstructor().newInstance();
+-            return this.loadInstance(instance);
++            Plugin created = this.pluginClass.getDeclaredConstructor().newInstance();
++            return this.loadInstance(created);
+         } catch (Exception ex) {
+             throw new PluginLoadException("Unable to load plugin instance. Ensure plugin is publicly accessible");
+         }
+     }
+ 
+-    public Plugin loadInstance(Plugin plugin) {
++    public synchronized Plugin loadInstance(Plugin plugin) {
++        plugin.setPluginHandle(this);
++        plugin.setBridge(this.bridge);
++        this.loading = plugin;
++        try {
++            plugin.load();
++            plugin.initializeActivityLaunchers();
++        } finally {
++            this.loading = null;
++        }
+         this.instance = plugin;
+-        this.instance.setPluginHandle(this);
+-        this.instance.setBridge(this.bridge);
+-        this.instance.load();
+-        this.instance.initializeActivityLaunchers();
++        return this.instance;
++    }
++
++    /** Stops lazy loading and returns the instance that needs handleOnDestroy, if any. */
++    synchronized Plugin markDestroyed() {
++        this.destroyed = true;
+         return this.instance;
+     }
+ 
+@@ -123,18 +200,24 @@ public class PluginHandle {
+      * invocation later
+      */
+     private void indexMethods(Class<? extends Plugin> plugin) {
+-        //Method[] methods = pluginClass.getDeclaredMethods();
+-        Method[] methods = pluginClass.getMethods();
+-
+-        for (Method methodReflect : methods) {
+-            PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
+-
+-            if (method == null) {
+-                continue;
++        pluginMethods.putAll(BASE_PLUGIN_METHODS);
++        boolean eager = this.pluginAnnotation.permissions().length > 0;
++        for (Class<?> cursor = plugin; cursor != null && cursor != Plugin.class && cursor != Object.class; cursor = cursor.getSuperclass()) {
++            for (Method methodReflect : cursor.getDeclaredMethods()) {
++                PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
++                if (method != null) {
++                    pluginMethods.putIfAbsent(methodReflect.getName(), new PluginMethodHandle(methodReflect, method));
++                }
++                if (
++                    !eager &&
++                    (EAGER_LIFECYCLE_METHODS.contains(methodReflect.getName()) ||
++                        methodReflect.isAnnotationPresent(ActivityCallback.class) ||
++                        methodReflect.isAnnotationPresent(PermissionCallback.class))
++                ) {
++                    eager = true;
++                }
+             }
+-
+-            PluginMethodHandle methodMeta = new PluginMethodHandle(methodReflect, method);
+-            pluginMethods.put(methodReflect.getName(), methodMeta);
+         }
++        this.requiresEagerLoad = eager;
+     }
+ }
 diff --git a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
 index c6ae3f1a3fb1a28b810ab3e276623c80e5464cd7..e4025af94eaf4bdb7271d51ca577f2218c60dd5d 100644
 --- a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java

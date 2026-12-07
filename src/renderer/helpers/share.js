@@ -1,4 +1,4 @@
-import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 
 /**
  * @param {string} currentInvidiousInstanceUrl

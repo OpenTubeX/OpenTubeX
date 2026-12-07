@@ -79,6 +79,7 @@ import { getSettingsNotificationTarget, notificationHistory, recordNotification,
 import { MAIN_PROFILE_ID } from '../../../constants'
 import { isValidSeparateProfileId } from '../../../datastores/profileDatastoreNames.js'
 import { historyChanges } from '../../helpers/sync-history-changes.js'
+import { whenSyncServerUnheld } from '../../helpers/syncServerStartupHold'
 import {
   SYNC_DELETION_MARKS_COLLECTION,
   addSyncDeletionMarks,
@@ -505,6 +506,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // of the data the store shows: a separate profile's, or else the shared ones.
   // A profile switch first loads the other profile's data.
   for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
+  // Startup reads the history and playlists after the first paint. Merging
+  // them before would delete the unread ones from the server.
+  await Promise.all([
+    dispatch('ensureHistoryLoaded'),
+    dispatch('ensurePlaylistsLoaded'),
+    whenSyncServerUnheld(),
+  ])
   await whenSyncServerSnapshotLoaded()
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
   const settings = rootState.settings

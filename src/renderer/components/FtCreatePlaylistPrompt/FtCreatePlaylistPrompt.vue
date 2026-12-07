@@ -83,6 +83,9 @@ import {
   YOUTUBE_REJECTED_PLAYLIST_CHARACTERS
 } from '../../helpers/youtube-sync'
 
+// Startup reads the playlists after the first paint, so the list may still be empty.
+store.dispatch('ensurePlaylistsLoaded')
+
 const { t } = useI18n()
 
 const title = computed(() => t('User Playlists.CreatePlaylistPrompt.New Playlist Name'))

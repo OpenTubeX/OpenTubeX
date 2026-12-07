@@ -135,9 +135,13 @@ const OLDER_COPY_SECRETS = `json_extract(data, '$._id') IN (SELECT value FROM js
  * the database file and from the copies kept for older versions.
  * @param {import('@seald-io/nedb').default & { vacuumAsync?: () => Promise<void>, removeOlderCopiesAsync?: (condition: string, params?: unknown[]) => Promise<void> }} datastore
  * @param {Promise<SecretCipher | null>} cipherPromise
+ * @param {SettingDocument[] | null} [prefetchedDocs]
+ * @returns {Promise<boolean>} whether any secret document was modified or removed
  */
-export async function migrateSecretSettings(datastore, cipherPromise) {
-  const docs = /** @type {SettingDocument[]} */ (await datastore.findAsync({ _id: { $in: [...SECRET_SETTINGS] } }))
+export async function migrateSecretSettings(datastore, cipherPromise, prefetchedDocs = null) {
+  const docs = /** @type {SettingDocument[]} */ (prefetchedDocs
+    ? prefetchedDocs.filter(doc => SECRET_SETTINGS.has(doc._id))
+    : await datastore.findAsync({ _id: { $in: [...SECRET_SETTINGS] } }))
   /** @type {SecretCipher | null} */
   let cipher = null
   try {
@@ -180,4 +184,5 @@ export async function migrateSecretSettings(datastore, cipherPromise) {
       console.error('Unable to compact the settings database', error)
     }
   }
+  return changed
 }

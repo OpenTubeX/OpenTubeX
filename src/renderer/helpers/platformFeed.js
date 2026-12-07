@@ -17,16 +17,15 @@ import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificat
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { forEachConcurrently } from './forEachConcurrently'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
-  getPlatform,
+  getLoadedPlatform,
   getPlatformChannelKey,
   getPlatformItemKey,
-  PLATFORMS
-} from '../../platforms/index'
+  PLATFORM_METADATA
+} from '../../platforms/routes'
 import {
   fetchTwitchChannels,
   getTwitchLiveNotificationTarget,
@@ -107,7 +106,7 @@ export function setPlatformFeedFilter(platform) {
 /** The platforms of the followed channels, in the usual order */
 export const followedPlatforms = computed(() => {
   const ids = new Set(getFollowedChannels().map(channel => channel.platform))
-  return PLATFORMS.filter(platform => ids.has(platform.id))
+  return PLATFORM_METADATA.filter(platform => ids.has(platform.id))
 })
 
 /** The filter, or `all` once no followed channel is on its platform */
@@ -250,18 +249,28 @@ function toCacheDocuments(feed, historyByChannel) {
 
 /**
  * Resolves once the cached items and history loaded. Before, a refresh would
- * take every channel for new.
+ * take every channel for new. Loaded lazily on first await so importing this
+ * module does not open the feed-cache datastore when no channels are followed.
  */
-export const platformFeedCacheLoaded = feedCache.loaded.then((documents) => {
-  const migrated = documents.size === 0 ? readLocalStorageCache() : null
-  applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (migrated ?? documents))
-  // Kept until the datastore has them, so a failed write loses nothing
-  if (migrated) {
-    savePlatformFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-  } else {
-    removeLocalStorageCache()
+let platformFeedCacheLoadPromise = null
+function loadPlatformFeedCache() {
+  platformFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
+    const migrated = documents.size === 0 ? readLocalStorageCache() : null
+    applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (migrated ?? documents))
+    // Kept until the datastore has them, so a failed write loses nothing
+    if (migrated) {
+      savePlatformFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
+    } else {
+      removeLocalStorageCache()
+    }
+  })
+  return platformFeedCacheLoadPromise
+}
+export const platformFeedCacheLoaded = {
+  then(onFulfilled, onRejected) {
+    return loadPlatformFeedCache().then(onFulfilled, onRejected)
   }
-})
+}
 
 function removeLocalStorageCache() {
   try {
@@ -323,7 +332,7 @@ function itemChannelKey(item) {
  * @returns {FollowedChannel | undefined}
  */
 export function findFollowedChannel(platformId, id) {
-  const platform = getPlatform(platformId)
+  const platform = getLoadedPlatform(platformId)
   return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => channel.platform === platformId &&
     (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
 }
@@ -530,6 +539,7 @@ export function platformFeedNeedsRefresh() {
  * Loads the feed when its cached items don't cover the followed channels.
  */
 export async function refreshPlatformFeedIfNeeded() {
+  if (getFollowedChannels().length === 0) return
   await platformFeedCacheLoaded
   if (!platformFeedRefreshing.value && platformFeedNeedsRefresh()) refreshPlatformFeed()
 }
@@ -604,6 +614,8 @@ export async function refreshPlatformFeed() {
     await syncTwitchFollowsBeforeRefresh()
     if (controller.signal.aborted) return
     const followed = getFollowedChannels()
+    const { getPlatform } = await import('../../platforms/index')
+    if (controller.signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
     for (const channel of followed) {
@@ -694,6 +706,7 @@ export class PlatformChannelInputError extends Error {}
  * unknown channels, `followed` is false when the channel was followed already
  */
 export async function followPlatformChannel(platformId, id) {
+  const { getPlatform } = await import('../../platforms/index')
   const platform = getPlatform(platformId)
   if (!platform) throw new PlatformChannelInputError('Unknown platform')
   // Lets the channel load and save in a hidden Android app
@@ -746,7 +759,8 @@ export async function followPlatformChannel(platformId, id) {
  * Follows a channel by the address of one of its pages.
  * @param {string} input
  */
-export function followChannelByUrl(input) {
+export async function followChannelByUrl(input) {
+  const { findEnabledPlatformChannel } = await import('./enabledPlatforms')
   const found = findEnabledPlatformChannel(input.trim())
   if (!found) throw new PlatformChannelInputError('Not the address of a channel')
   return followPlatformChannel(found.platform, found.id)

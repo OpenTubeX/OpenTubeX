@@ -607,24 +607,19 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
-import DownloadRemovePrompt from '../DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import FtVideoSummaryPopover from '../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'
-import FtVideoSummaryPrompt from '../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
-import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
-import FtCollaboratorsPrompt from '../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
@@ -655,9 +650,8 @@ import {
   debounce
 } from '../../helpers/utils.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
-import { getLocalVideoChannels } from '../../helpers/api/local.js'
-import { invidiousGetVideoInformation } from '../../helpers/api/invidious.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
+import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
@@ -679,6 +673,12 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+
+const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
+const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
+const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
+const FtVideoSummaryPopover = defineAsyncComponent(() => import('../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'))
+const FtVideoSummaryPrompt = defineAsyncComponent(() => import('../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'))
 
 // Sidebar rows have fixed thumbnail widths; lists and grids provide theirs.
 const SIDEBAR_THUMBNAIL_SIZES = { recommendation: '163px', watchPlaylistItem: '134px' }
@@ -2828,11 +2828,15 @@ async function fetchSponsorBlockVideoLabel(videoId) {
   }
 }
 
-function markAsWatched(fullySeen = false) {
+async function markAsWatched(fullySeen = false) {
   if (!canMarkAsWatched.value) {
     return
   }
 
+  // Startup may not have read the history yet, and the record keeps its details
+  const videoId = id.value
+  await store.dispatch('ensureHistoryEntries', [videoId])
+  if (id.value !== videoId) return
   const videoData = {
     ...historyEntry.value,
     videoId: id.value,

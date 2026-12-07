@@ -81,7 +81,7 @@
           <span class="pinnedSearchLabel">{{ pinnedSearchText || t('Search / Go to URL') }}</span>
         </button>
         <div
-          v-if="!hideSearchBar"
+          v-if="!hideSearchBar && (!phoneLayout || showSearchContainer)"
           v-show="showSearchContainer"
           ref="searchContainer"
           class="searchContainer"
@@ -297,15 +297,15 @@
 <script setup>
 import { syncProgressLabel } from '../../helpers/syncProgressLabel'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import FtInput from '../FtInput/FtInput.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.vue'
-import CapacitorPhoneTabSwitcher from '../TabBar/CapacitorPhoneTabSwitcher.vue'
+import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
+import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -320,12 +320,22 @@ import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
-import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
+
+const loadFtInput = () => import('../FtInput/FtInput.vue')
+const FtInput = defineAsyncComponent(loadFtInput)
+if (!process.env.IS_CAPACITOR) {
+  loadFtInput().catch(() => {})
+} else {
+  whenStartupSplashHidden(() => {
+    loadFtInput().catch(() => {})
+  })
+}
 
 const { t } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -908,6 +918,12 @@ watch(searchFilterTabId, (tabId, previousTabId) => {
  * @typedef {{ linkType: 'video', videoId: string } | { linkType: 'channel', channelId: string, url: string }} SearchHistoryLink
  */
 
+/** Loads the platform route matchers only when a search is an external media URL. */
+async function getExternalSearchDestination(queryText) {
+  const { getExternalUrlRoute } = await import('../../helpers/externalMediaUrl')
+  return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+}
+
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
@@ -918,7 +934,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
   if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-    return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+    return getExternalSearchDestination(queryText)
   }
 
   const result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -980,7 +996,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     case 'invalid_url':
     default: {
       if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-        return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+        return getExternalSearchDestination(queryText)
       }
       return getTextSearchDestination(queryText, selectedSearchSettings)
     }
@@ -1092,10 +1108,10 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   if (!isMiddleClick) {
     if (phoneLayout.value) {
-      searchInput.value.blur()
+      searchInput.value?.blur()
       showSearchContainer.value = false
     } else {
-      searchInput.value.blur()
+      searchInput.value?.blur()
     }
   }
 
@@ -1506,13 +1522,33 @@ function removeSearchHistoryEntryInDbAndCache(query, { dataListIndex }) {
   })
 }
 
+/** Set while the lazy search input loads, so it takes focus once it renders. */
+let pendingSearchFocus = null
+
 async function focusSearch(selectText = false) {
   if (hideSearchBar.value) return
   showSearchContainer.value = true
+  pendingSearchFocus = null
+  if (searchInput.value == null) {
+    pendingSearchFocus = { selectText: selectText === true }
+    loadFtInput().catch(() => {
+      pendingSearchFocus = null
+    })
+    return
+  }
   await nextTick()
   searchInput.value?.focus()
   if (selectText === true) searchInput.value?.select()
 }
+
+watch(searchInput, input => {
+  const pending = pendingSearchFocus
+  if (input == null || pending == null) return
+  pendingSearchFocus = null
+  if (!showSearchContainer.value) return
+  input.focus()
+  if (pending.selectText) input.select()
+}, { flush: 'post' })
 
 function closePhoneSearch(event) {
   if (!phoneLayout.value || !showSearchContainer.value) return
@@ -1599,7 +1635,8 @@ function handleKeyboardShortcuts(event) {
 }
 
 onMounted(() => {
-  measureHeader()
+  // The observer's initial report measures the header once layout completes,
+  // avoiding a forced synchronous layout while the app shell is still mounting.
   for (const element of [header.value, navigationActions.value, headerActions.value]) {
     headerResizeObserver.observe(element)
   }

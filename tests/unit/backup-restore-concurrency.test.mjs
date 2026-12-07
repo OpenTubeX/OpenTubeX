@@ -116,7 +116,7 @@ test('restoring several playlists shows each one saved before another window syn
     }
     return read(query, ...args)
   }
-  const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, { DBPlaylistHandlers: Playlists, console, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
+  const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, { DBPlaylistHandlers: Playlists, console, whenPlaylistsWritable: async () => {}, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
 
   assert.equal(await mergePlaylistBackup({ commit }, [playlist('a', 'restored-a'), playlist('b', 'restored-b')]), true)
 

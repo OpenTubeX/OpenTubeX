@@ -8,7 +8,7 @@ import { createLocalPlaylistAvailabilityChecker } from './api/local'
 import { getInvidiousVideoAvailability } from './api/invidious'
 import { findDeadPlaylistItems, isUnavailableInvidiousResponse, isUnavailablePlayerResponse } from './playlist-dead-videos'
 import { startProgressBarOperation } from './progressBar'
-import { isVideoHiddenByPreferences } from './subscriptions'
+import { isVideoHiddenByPreferences } from './subscriptionFilters'
 import { showToast } from './utils'
 
 // Playlist actions that page through YouTube run here instead of in the page

@@ -93,7 +93,7 @@
           :data="newShorts"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="shorts"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0"
           stable-item-keys
           :youtube-style-shorts="useCustomShortsPlayer"
           :use-channels-hidden-preference="false"
@@ -113,7 +113,7 @@
           :data="newLive"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="live"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0"
           stable-item-keys
           :use-channels-hidden-preference="false"
         />
@@ -132,7 +132,7 @@
           :data="newPosts"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="posts"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0 || newLive.length > 0"
           display="list"
           stable-item-keys
           :use-channels-hidden-preference="false"
@@ -226,7 +226,7 @@ import {
   refreshPlatformFeedIfNeeded
 } from '../helpers/platformFeed'
 import { sortNewestFirst } from '../../twitchFollows'
-import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/index'
+import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
 
 defineOptions({ inheritAttrs: false })
 

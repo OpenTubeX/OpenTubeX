@@ -1,7 +1,32 @@
 import { ref } from 'vue'
 import { registerPlugin } from '@capacitor/core'
-import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, materialColorProperty, materialColorScheme, materialSeedPalette, materialStateColor, normalizeSystemAccentColor } from '../../materialTheme.js'
+import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, materialColorProperty, materialStateColor, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
 import { CUSTOM_THEME_COLORS, hexColorToRgbComponents } from '../../customTheme.js'
+
+/** @type {{ materialColorScheme: typeof import('../../materialTheme.js').materialColorScheme, materialSeedPalette: typeof import('../../materialTheme.js').materialSeedPalette } | null} */
+let materialThemeModule = null
+let materialThemeLoadPromise = null
+
+/**
+ * Loads `@material/material-color-utilities` on demand so non-Material themes
+ * do not parse and evaluate it during startup.
+ */
+export function ensureMaterialThemeLoaded() {
+  if (materialThemeModule !== null) return Promise.resolve(materialThemeModule)
+  materialThemeLoadPromise ??= import('../../materialTheme.js').then(mod => {
+    materialThemeModule = mod
+    return mod
+  })
+  return materialThemeLoadPromise
+}
+
+export function registerMaterialTheme(mod) {
+  materialThemeModule = mod
+}
+
+export function isMaterialThemeLoaded() {
+  return materialThemeModule !== null
+}
 
 const AndroidDynamicColors = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidDynamicColors') : null
 
@@ -14,21 +39,26 @@ export function onAndroidDynamicColorsChanged(listener) {
 }
 
 export const androidDynamicColors = ref({ supported: false })
+export let androidDynamicColorsReady = Promise.resolve()
 export const desktopSystemAccentColor = ref(normalizeSystemAccentColor(
   typeof window === 'undefined' ? null : window.ftElectron?.startupAppearance.systemAccentColor
 ))
 
-export async function initializeAndroidDynamicColors(request = getAndroidDynamicColors()) {
+export function initializeAndroidDynamicColors(request = getAndroidDynamicColors()) {
   let timeout
-  try {
-    // Theme availability must not prevent the application from mounting.
-    androidDynamicColors.value = await Promise.race([
-      request,
-      new Promise(resolve => { timeout = setTimeout(() => resolve({ supported: false }), 1500) }),
-    ])
-  } finally {
-    clearTimeout(timeout)
-  }
+  const ready = (async () => {
+    try {
+      // Theme availability must not prevent the application from mounting.
+      androidDynamicColors.value = await Promise.race([
+        request,
+        new Promise(resolve => { timeout = setTimeout(() => resolve({ supported: false }), 1500) }),
+      ])
+    } finally {
+      clearTimeout(timeout)
+    }
+  })()
+  androidDynamicColorsReady = ready.catch(() => {})
+  return ready
 }
 
 /** The wallpaper's primary accent on Android, otherwise the desktop accent color, if any. */
@@ -40,15 +70,18 @@ export function getSystemAccentColor() {
 
 /** Dynamic colors, or a fixed Material variant seeded with the system palette, follows the system. */
 export function getMaterialPalette(seed, theme) {
-  if (theme !== 'dynamic' && seed !== MATERIAL_SYSTEM_SEED) return materialSeedPalette(seed)
+  if (theme !== 'dynamic' && seed !== MATERIAL_SYSTEM_SEED) {
+    return materialThemeModule?.materialSeedPalette(seed) ?? null
+  }
   return androidDynamicColors.value.supported
     ? androidDynamicColors.value.palette
-    : materialSeedPalette(desktopSystemAccentColor.value ?? seed)
+    : materialThemeModule?.materialSeedPalette(desktopSystemAccentColor.value ?? seed) ?? null
 }
 
 /** Map Android's tonal palette to the existing theme roles. */
 export function dynamicThemeColors(palette, dark, black = false) {
-  const roles = materialColorScheme(palette, dark, black)
+  if (!palette || !materialThemeModule) return {}
+  const roles = materialThemeModule.materialColorScheme(palette, dark, black)
   const hover = (base, onColor) => materialStateColor(base, onColor, 0.08)
   const pressed = (base, onColor) => materialStateColor(base, onColor, 0.12)
   // Preserve Android distributions that offer pure-black system surfaces.
@@ -111,8 +144,9 @@ export function dynamicThemeColors(palette, dark, black = false) {
 
 /** Inline custom properties that render a dynamic Material theme. */
 export function dynamicColorStyles(palette, dark, black = false) {
+  if (!palette || !materialThemeModule) return {}
   const colors = dynamicThemeColors(palette, dark, black)
-  const roles = materialColorScheme(palette, dark, black)
+  const roles = materialThemeModule.materialColorScheme(palette, dark, black)
   const style = Object.fromEntries(MATERIAL_COLOR_ROLES.map(role => [materialColorProperty(role), roles[role]]))
   for (const [key, property] of CUSTOM_THEME_COLORS) {
     if (colors[key]) style[property] = colors[key]

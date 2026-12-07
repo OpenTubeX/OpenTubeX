@@ -94,14 +94,19 @@ export function createFeedCacheMirror(prefix, onChange) {
   /** @type {Promise<boolean>} */
   let pendingWrite = Promise.resolve(true)
 
+  /** @type {Promise<Map<string, FeedCacheDocument>> | null} */
+  let loadedPromise = null
   return {
     /** @type {Promise<Map<string, FeedCacheDocument>>} the stored documents, by key */
-    loaded: readStoredDocuments().catch((error) => {
-      console.error('Failed to load the feed cache', error)
-      return /** @type {Map<string, FeedCacheDocument>} */ (new Map())
-    }).then(documents => new Map(
-      [...documents].filter(([id]) => id.startsWith(prefix)).map(([id, doc]) => [id.slice(prefix.length), doc])
-    )),
+    get loaded() {
+      loadedPromise ??= readStoredDocuments().catch((error) => {
+        console.error('Failed to load the feed cache', error)
+        return /** @type {Map<string, FeedCacheDocument>} */ (new Map())
+      }).then(documents => new Map(
+        [...documents].filter(([id]) => id.startsWith(prefix)).map(([id, doc]) => [id.slice(prefix.length), doc])
+      ))
+      return loadedPromise
+    },
 
     /**
      * Saves the documents that `build` returns, by key. Saves that are made

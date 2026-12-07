@@ -93,3 +93,42 @@ test('completed migrations add no legacy lookups to subsequent settings saves', 
   assert.equal(reads, migrationReads)
   assert.equal((await findOne({ _id: 'autoplayVideos' })).value, false)
 })
+
+test('prefetched startup settings and seen marks are reused once and invalidated by writes', async t => {
+  await datastore.insertAsync([
+    { _id: 'autoplayVideos', value: true },
+    { _id: 'subscriptionSeenVideos', value: '[{"videoId":"v1","seenAt":100}]' },
+  ])
+  const find = datastore.findAsync.bind(datastore)
+  let findCalls = 0
+  t.mock.method(datastore, 'findAsync', query => {
+    findCalls++
+    return find(query)
+  })
+
+  settings.prefetchStartupSettings()
+  settings.prefetchSeenMarks()
+  const startup = await settings.findStartupSettings()
+  const marks = await settings.findSeenMarks()
+  assert.equal(startup.find(d => d._id === 'autoplayVideos')?.value, true)
+  assert.equal(startup.find(d => d._id === 'subscriptionSeenVideos'), undefined)
+  assert.equal(marks.find(d => d._id === 'subscriptionSeenVideos')?.value, '[{"videoId":"v1","seenAt":100}]')
+  assert.equal(findCalls, 2, 'startup settings and seen marks reuse their prefetched reads')
+
+  // A write between prefetch and read invalidates the stale prefetch.
+  settings.prefetchSeenMarks()
+  await settings.upsert('subscriptionSeenVideos', '[{"videoId":"v2","seenAt":200}]')
+  const updatedMarks = await settings.findSeenMarks()
+  assert.equal(updatedMarks.find(d => d._id === 'subscriptionSeenVideos')?.value, '[{"videoId":"v2","seenAt":200}]')
+})
+
+test('prefetched startup settings are not used after a write starts the migration meanwhile', async () => {
+  await datastore.insertAsync({ _id: 'defaultTheatreMode', value: true })
+  settings.prefetchStartupSettings()
+  const startup = settings.findStartupSettings()
+  const write = settings.upsert('autoplayVideos', false)
+  const [docs] = await Promise.all([startup, write])
+  assert.equal(docs.find(doc => doc._id === 'defaultTheatreMode'), undefined)
+  assert.equal(docs.find(doc => doc._id === 'defaultViewingMode')?.value, 'theatre')
+  assert.equal(docs.find(doc => doc._id === 'autoplayVideos')?.value, false)
+})

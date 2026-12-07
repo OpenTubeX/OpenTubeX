@@ -408,7 +408,7 @@
 <script setup>
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -424,11 +424,6 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
 import SubscriptionsNew from '../../components/SubscriptionsNew.vue'
 import SubscriptionsVideos from '../../components/SubscriptionsVideos.vue'
-import SubscriptionsLive from '../../components/SubscriptionsLive.vue'
-import SubscriptionsShorts from '../../components/SubscriptionsShorts.vue'
-import SubscriptionsPosts from '../../components/SubscriptionPosts/SubscriptionsPosts.vue'
-import SubscriptionsFeeds from '../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'
-import SubscriptionsPlatforms from '../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue'
 
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
@@ -443,8 +438,6 @@ import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscrip
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
-import { requestSubscriptionRefreshCancellation } from '../../helpers/subscriptions'
-import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
@@ -474,7 +467,13 @@ import {
   refreshPlatformFeed,
   setPlatformFeedFilter
 } from '../../helpers/platformFeed'
-import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
+
+const SubscriptionsLive = defineAsyncComponent(() => import('../../components/SubscriptionsLive.vue'))
+const SubscriptionsShorts = defineAsyncComponent(() => import('../../components/SubscriptionsShorts.vue'))
+const SubscriptionsPosts = defineAsyncComponent(() => import('../../components/SubscriptionPosts/SubscriptionsPosts.vue'))
+const SubscriptionsFeeds = defineAsyncComponent(() => import('../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'))
+const SubscriptionsPlatforms = defineAsyncComponent(() => import('../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue'))
 
 const isElectron = process.env.IS_ELECTRON
 const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
@@ -569,7 +568,9 @@ function handleFeedContextMenu(event) {
       ? () => {
           if (cancelsRss) cancelRssFeedsRefresh()
           if (cancelsPlatforms) cancelPlatformFeedRefresh()
-          if (cancelsSubscriptions) requestSubscriptionRefreshCancellation()
+          if (cancelsSubscriptions) {
+            import('../../helpers/subscriptions').then(({ requestSubscriptionRefreshCancellation }) => requestSubscriptionRefreshCancellation())
+          }
         }
       : () => handleFeedReloadRequest({ tabId, feedTab })
   }]
@@ -1568,7 +1569,7 @@ function cancelRefresh() {
   }
   if (currentTab.value !== 'feeds' && currentTab.value !== 'platforms') {
     // The refresh may be owned by another window, so it is cancelled everywhere
-    requestSubscriptionRefreshCancellation()
+    import('../../helpers/subscriptions').then(({ requestSubscriptionRefreshCancellation }) => requestSubscriptionRefreshCancellation())
   }
 }
 
@@ -1602,6 +1603,7 @@ async function handleFeedReloadRequest(payload) {
     return
   }
 
+  const { refreshSubscriptionFeed } = await import('../../helpers/subscriptionFeedRefresh')
   await refreshSubscriptionFeed(payload.feedTab, { t })
 }
 

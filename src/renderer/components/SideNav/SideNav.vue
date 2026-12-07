@@ -49,7 +49,7 @@
       />
       <hr>
       <div
-        v-if="pinnedPlaylists.length > 0"
+        v-if="!isMobileLayout && pinnedPlaylists.length > 0"
         class="mobileHidden pinnedPlaylists"
         @pointerdown.capture="startPlaylistDrag"
         @touchmove="holdPlaylistDrag"
@@ -96,7 +96,7 @@
         <hr v-if="pinnedChannels.length > 0 || !hideActiveSubscriptions">
       </div>
       <div
-        v-if="pinnedChannels.length > 0"
+        v-if="!isMobileLayout && pinnedChannels.length > 0"
         class="mobileHidden pinnedChannels"
         @pointerdown.capture="startChannelDrag"
         @touchmove="holdChannelDrag"
@@ -146,7 +146,7 @@
         <hr v-if="!hideActiveSubscriptions">
       </div>
       <div
-        v-if="!hideActiveSubscriptions"
+        v-if="!isMobileLayout && !hideActiveSubscriptions"
         class="mobileHidden"
       >
         <!-- The navigation renders again when a watch page collapses it, which
@@ -309,6 +309,7 @@ const activeProfile = computed(() => {
 const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail } = usePinnedNavigation()
 
 const activeSubscriptions = computed(() => {
+  if (isMobileLayout.value) return []
   const instanceUrl = backendPreference.value === 'invidious' ? currentInvidiousInstanceUrl.value : null
 
   // Only copy the displayed fields: a deep copy would track every nested
@@ -554,6 +555,7 @@ let labelObserver
 let observedLabels = []
 let labelFitFrame
 const mobileLayout = window.matchMedia('(max-width: 680px)')
+const isMobileLayout = ref(mobileLayout.matches)
 
 // Crossing the phone breakpoint swaps the full-width bar for the rail. Its
 // width transition would otherwise resize the page over several frames.
@@ -561,6 +563,7 @@ const layoutTransitionsDisabled = ref(false)
 let layoutTransitionFrame
 
 function handleMobileLayoutChange() {
+  isMobileLayout.value = mobileLayout.matches
   layoutTransitionsDisabled.value = true
   cancelAnimationFrame(layoutTransitionFrame)
   layoutTransitionFrame = requestAnimationFrame(() => {
@@ -703,9 +706,9 @@ watch([
 // Reconcile the real content end when rail labels or destinations disappear
 // or a denser UI Density shortens the rows.
 // Hidden subscriptions must not be sorted just to be watched.
-watch([isOpen, () => props.forceExpanded, hideText, () => store.getters.getUiDensity, visibleNavigationItems, pinnedPlaylists, pinnedChannels, hideActiveSubscriptions, () => hideActiveSubscriptions.value ? null : displayedActiveSubscriptions.value], () => {
+watch([isOpen, () => props.forceExpanded, hideText, () => store.getters.getUiDensity, visibleNavigationItems, pinnedPlaylists, pinnedChannels, hideActiveSubscriptions, isMobileLayout, () => (isMobileLayout.value || hideActiveSubscriptions.value) ? null : displayedActiveSubscriptions.value], () => {
   const inner = innerRef.value
-  if (inner == null || window.matchMedia('(max-width: 680px)').matches) return
+  if (inner == null || isMobileLayout.value) return
   const contentEnd = [...inner.querySelectorAll(':scope > div.mobileHidden')].at(-1) ?? inner.querySelector('hr')
   clampOverlayScrollTop(inner, contentEnd)
 }, { flush: 'post' })
@@ -714,7 +717,7 @@ onMounted(() => {
   labelObserver = new ResizeObserver(fitNavigationLabels)
   mobileLayout.addEventListener('change', handleMobileLayoutChange)
   observeNavigationLabels()
-  updateScrollLayout()
+  requestAnimationFrame(updateScrollLayout)
   window.addEventListener('scroll', updateScrollVisibility, { passive: true })
   window.addEventListener('resize', updateScrollLayout)
   window.addEventListener(REFRESH_SUBSCRIPTIONS_EVENT, refreshSubscriptions)

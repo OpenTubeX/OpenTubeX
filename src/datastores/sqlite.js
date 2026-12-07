@@ -23,8 +23,11 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS legacy_base (id PRIMARY KEY NOT NULL, hash TEXT NOT NULL) WITHOUT ROWID',
 ]
 
-// LibraryDatabasePlugin.java prefetches the history with this statement.
+// LibraryDatabasePlugin.java prefetches startup queries with this statement.
 const SELECT_DOCS = 'SELECT id, data, has_children FROM docs'
+const SELECT_DOCS_WITH_DATE = 'SELECT id, data, has_children, instr(data, \'"$$date"\') > 0 FROM docs'
+const SELECT_CHILDREN_OF = 'SELECT parent, data FROM children'
+const SELECT_CHILDREN_OF_WITH_DATE = 'SELECT parent, data, instr(data, \'"$$date"\') > 0 FROM children'
 // Long enough for startup to reach the read, short enough not to keep an
 // unused copy of a large datastore in memory.
 const PREFETCH_LIFETIME_MS = 30_000
@@ -296,13 +299,16 @@ export class SqliteDatastore {
     this.onLegacyImported = onLegacyImported
     this.openPromise = null
     this.pending = Promise.resolve()
+    this.activeReads = new Set()
     // After dropDatabaseAsync, reads find nothing without recreating the database.
     this.dropped = false
-    this.executor = { pushAsync: operation => this._exclusive(operation, 'read') }
+    this.executor = { pushAsync: operation => this._exclusive(operation, 'concurrent-read') }
     // Counts queued writes, so a prefetched read is only used while none came after it.
     this.writes = 0
     /** @type {{ writes: number, started: boolean, rows: Promise<unknown[][]> } | null} */
     this.prefetched = null
+    /** @type {Map<string, unknown> | null} */
+    this._cachedMeta = null
   }
 
   /**
@@ -340,16 +346,27 @@ export class SqliteDatastore {
   }
 
   /**
-   * Runs operations one at a time, so each sees the previous one's result.
-   * Writes open the database first; reads do too unless it was dropped.
+   * Runs writers exclusively and allows concurrent read-only queries between
+   * writes so independent reads (such as startup settings and seen marks)
+   * overlap without violating read-after-write ordering.
    * @param {() => unknown} operation
-   * @param {'write' | 'read' | 'unopened'} [access]
+   * @param {'write' | 'read' | 'concurrent-read' | 'unopened'} [access]
    */
   _exclusive(operation, access = 'write') {
     // Decided when it runs, so an operation queued behind a drop sees it.
-    const open = () => access === 'write' || (access === 'read' && !this.dropped)
+    const open = () => access === 'write' || ((access === 'read' || access === 'concurrent-read') && !this.dropped)
+    if (access === 'concurrent-read') {
+      const result = this.pending.then(() => open() ? this.loadDatabaseAsync() : undefined).then(operation)
+      const settled = result.catch(() => {})
+      this.activeReads.add(settled)
+      settled.finally(() => this.activeReads.delete(settled))
+      return result
+    }
     if (access !== 'read') this.writes++
-    const result = this.pending.then(() => open() ? this.loadDatabaseAsync() : undefined).then(operation)
+    const barrier = this.activeReads.size > 0
+      ? Promise.all([this.pending, ...this.activeReads])
+      : this.pending
+    const result = barrier.then(() => open() ? this.loadDatabaseAsync() : undefined).then(operation)
     this.pending = result.catch(() => {})
     return result
   }
@@ -367,7 +384,20 @@ export class SqliteDatastore {
    *   that parses its rows, see `read` in {@link SqliteDriver}
    */
   async _query(sql, params = [], large = false, documentColumn = undefined, deferParse = false) {
-    if (large && this.driver.read) return this.driver.read(sql, params, documentColumn, deferParse)
+    if (large && this.driver.read) {
+      let querySql = sql
+      let dateColumn
+      if (this.driver.readDateColumn && documentColumn === 1) {
+        if (sql.startsWith(SELECT_DOCS)) {
+          querySql = SELECT_DOCS_WITH_DATE + sql.slice(SELECT_DOCS.length)
+          dateColumn = 3
+        } else if (sql.startsWith(SELECT_CHILDREN_OF)) {
+          querySql = SELECT_CHILDREN_OF_WITH_DATE + sql.slice(SELECT_CHILDREN_OF.length)
+          dateColumn = 2
+        }
+      }
+      return this.driver.read(querySql, params, documentColumn, deferParse, dateColumn)
+    }
     return (await this.driver.execute([[sql, params]]))[0]
   }
 
@@ -377,20 +407,35 @@ export class SqliteDatastore {
 
   async _open() {
     this.dropped = false
-    // Check before any schema statement, so a newer version's database stays untouched.
-    const [[[version]], schemaEntries] = await this.driver.execute([
-      ['PRAGMA user_version'],
-      ["SELECT type, name FROM sqlite_master WHERE (type = 'table' AND name = 'meta') OR (type = 'index' AND name LIKE 'docs_%')"],
-    ])
+    this._cachedMeta = null
+    const inspected = this.driver.inspect ? await this.driver.inspect() : null
+    let version
+    let schemaEntries
+    if (inspected) {
+      version = inspected.userVersion
+      schemaEntries = inspected.schemaEntries
+    } else {
+      // Check before any schema statement, so a newer version's database stays untouched.
+      [[[version]], schemaEntries] = await this.driver.execute([
+        ['PRAGMA user_version'],
+        ["SELECT type, name FROM sqlite_master WHERE (type = 'table' AND name = 'meta') OR (type = 'index' AND name LIKE 'docs_%')"],
+      ])
+    }
     if (version > SCHEMA_VERSION) {
       throw new Error(`This library was created by a newer version of OpenTubeX (schema ${version})`)
     }
     const hasMeta = schemaEntries.some(([type, name]) => type === 'table' && name === 'meta')
-    const meta = new Map(hasMeta
-      ? await this._query(SQL.getMetas, [JSON.stringify(['state', ...this.updates.map(updateKey)])])
-      : [])
+    let metaEntries = []
+    if (hasMeta) {
+      metaEntries = inspected
+        ? inspected.meta
+        : await this._query(SQL.getMetas, [JSON.stringify(['state', 'olderCopiesCleaned', ...this.updates.map(updateKey)])])
+    }
+    const meta = new Map(metaEntries)
+    this._cachedMeta = meta
     // A new database gets its tables and indexes in the import's commit transaction.
     if (meta.get('state') !== 'ready') {
+      this._cachedMeta = null
       await this._import(!hasMeta)
       return
     }
@@ -605,7 +650,7 @@ export class SqliteDatastore {
       if (multiple ? !values.every(usable) : !usable(value)) continue
       const param = multiple ? JSON.stringify(values) : value
       const matching = new Set(multiple ? values : [value])
-      if (field === '_id') return { statement: [multiple ? SQL.byIds : SQL.byId, [param]], mayMatch: doc => matching.has(doc._id) }
+      if (field === '_id') return { statement: [multiple ? SQL.byIds : SQL.byId, [param]], large: multiple, mayMatch: doc => matching.has(doc._id) }
       // The query's other string equalities leave out rows in SQLite, so
       // documents such as a channel's large playlists are not read and parsed.
       const filters = Object.keys(query).filter(other => other !== field && FIELD_NAME.test(other) && typeof query[other] === 'string')
@@ -1001,14 +1046,24 @@ export class SqliteDatastore {
    *   so the legacy datastore and the backups follow the same rule
    * @param {unknown[]} [params] for the placeholders in `condition`
    */
-  removeOlderCopiesAsync(condition, params = []) {
+  async removeOlderCopiesAsync(condition, params = []) {
+    if (this.dropped) return
+    // Check the cached inspection marker before queuing on the exclusive lock so
+    // startup migrations do not wait behind a prefetched read when already clean.
+    const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
+    if (cachedCleaned !== undefined) {
+      const targetCleaned = JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
+      if (cachedCleaned === targetCleaned) return
+    }
     return this._exclusive(async () => {
       if (this.dropped) return
       // Reading the legacy datastore can take seconds, so skip it while
       // neither the rule nor the legacy data changed since the last cleanup.
       // Backups are only made when an older version changed the legacy data.
       const cleaned = async () => JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
-      if (await this._meta('olderCopiesCleaned') === await cleaned()) return
+      const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
+      const targetCleaned = await cleaned()
+      if ((cachedCleaned !== undefined ? cachedCleaned : await this._meta('olderCopiesCleaned')) === targetCleaned) return
       let backupFailure = null
       try {
         await this.driver.cleanBackups?.([
@@ -1021,7 +1076,9 @@ export class SqliteDatastore {
       }
       await this._removeLegacyCopies(condition, params)
       if (backupFailure) throw backupFailure
-      await this._execute([[SQL.setMeta, ['olderCopiesCleaned', await cleaned()]]])
+      const updatedCleaned = await cleaned()
+      await this._execute([[SQL.setMeta, ['olderCopiesCleaned', updatedCleaned]]])
+      ;(this._cachedMeta ??= new Map()).set('olderCopiesCleaned', updatedCleaned)
     }, 'read')
   }
 
@@ -1060,6 +1117,7 @@ export class SqliteDatastore {
       await this.legacy?.remove?.()
       this.dropped = true
       this.openPromise = null
+      this._cachedMeta = null
     }, 'unopened')
   }
 }

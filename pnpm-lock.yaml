@@ -171,7 +171,7 @@ overrides:
 
 patchedDependencies:
   '@capacitor-community/screen-brightness@8.0.0': 92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8
-  '@capacitor/android': 9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be
+  '@capacitor/android': 065fba505e661f0d255f51df01381eb7ea39d72f4c8e01b0824a285bfb4cef71
   '@capacitor/local-notifications@9.0.0': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
   '@capacitor/share@9.0.2': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
@@ -194,7 +194,7 @@ importers:
         version: 8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.1.0)
       '@capacitor/android':
         specifier: ^9.1.0
-        version: 9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)
+        version: 9.1.0(patch_hash=065fba505e661f0d255f51df01381eb7ea39d72f4c8e01b0824a285bfb4cef71)(@capacitor/core@9.1.0)
       '@capacitor/app':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
@@ -4656,7 +4656,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.0
 
-  '@capacitor/android@9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)':
+  '@capacitor/android@9.1.0(patch_hash=065fba505e661f0d255f51df01381eb7ea39d72f4c8e01b0824a285bfb4cef71)(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 

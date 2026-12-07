@@ -30,6 +30,8 @@ let dbPath
 let createDatastore
 /** Creates a datastore that has no legacy NeDB file to import */
 let createNewDatastore
+/** @type {((names: string[]) => void) | undefined} */
+let preinspectDatastores
 
 if (process.env.IS_ELECTRON_MAIN) {
   const { app } = require('electron')
@@ -60,10 +62,11 @@ if (process.env.IS_ELECTRON_MAIN) {
     createDriver,
   })
 } else {
-  const { createBrowserDatastore } = require('./sqliteBrowser.js')
+  const { createBrowserDatastore, preinspectBrowserDatastores } = require('./sqliteBrowser.js')
   dbPath = (dbName) => `${dbName}.db`
   createDatastore = (name) => createBrowserDatastore(name, DATASTORE_OPTIONS[name])
   createNewDatastore = (name, kind) => createBrowserDatastore(name, { ...DATASTORE_OPTIONS[kind], legacy: false })
+  preinspectDatastores = preinspectBrowserDatastores
 }
 
 export const settings = createDatastore('settings')
@@ -123,6 +126,10 @@ export async function dropProfileDatastores(profileId) {
 }
 
 export async function waitForDatastores() {
+  preinspectDatastores?.([
+    'settings', 'profiles', 'playlists', 'history', 'watch-stats',
+    'recommendations', 'search-history', 'tab-session', 'live-reminders', 'video-metadata-cache',
+  ])
   const results = await Promise.allSettled([
     settings, profiles, playlists, history, watchStats, recommendations,
     searchHistory, tabSession, liveReminders, videoMetadataCache,

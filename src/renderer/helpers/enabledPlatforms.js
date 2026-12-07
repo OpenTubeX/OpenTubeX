@@ -2,7 +2,10 @@ import { computed } from 'vue'
 
 import store from '../store/index'
 import { findPlatformChannel, PLATFORMS } from '../../platforms/index'
+import { isPlatformEnabled } from './platformEnabled'
 import { supportsYtDlp } from './ytDlpCapabilities'
+
+export { isPlatformEnabled }
 
 /**
  * The platforms besides YouTube that the user uses, in the usual order. Their
@@ -22,13 +25,6 @@ export const enabledPlatforms = computed(() => {
  */
 export function setEnabledPlatforms(ids) {
   return store.dispatch('updateDisabledPlatforms', PLATFORMS.map(platform => platform.id).filter(id => !ids.includes(id)))
-}
-
-/**
- * @param {unknown} id
- */
-export function isPlatformEnabled(id) {
-  return enabledPlatforms.value.some(platform => platform.id === id)
 }
 
 /**

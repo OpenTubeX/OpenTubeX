@@ -9,7 +9,7 @@ import {
 } from '../../customTheme.js'
 import { PALETTE_BASE_THEMES } from '../../constants.js'
 
-import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorProperty, materialThemeMode } from '../../materialTheme.js'
+import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorProperty, materialThemeMode } from '../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_THEME_VALUES } from '../../signalTheme.js'
 import { getMaterialPalette, dynamicColorStyles, dynamicThemeColors, getSystemAccentColor } from './dynamicColors.js'
 

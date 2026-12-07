@@ -35,7 +35,6 @@ import { afterPageGestures } from '../helpers/pageGestures'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
 import { formatShortDateTime } from '../helpers/dateFormat'
-import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
 import {
   getSubscriptionsForFeed,
   MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES
@@ -369,6 +368,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
+    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
     refreshedVideos = await refreshSubscriptionFeed('videos', {
       t,
       automatic

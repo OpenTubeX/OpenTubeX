@@ -1,6 +1,5 @@
-import { shallowRef } from 'vue'
-
 import store from '../store/index'
+import { videoLinkDownloadPrompt } from './contextMenuPrompts'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { getPlatformChannelRoute } from '../../platforms/index'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
@@ -29,11 +28,7 @@ const CHANNEL_TABS = new Map([
   ['channels', 'about'], ['about', 'about'], ['community', 'community']
 ])
 
-/**
- * The download prompt that App shows for video link menus.
- * @type {import('vue').ShallowRef<{ videoId: string, title: string, thumbnail: string | null } | null>}
- */
-export const videoLinkDownloadPrompt = shallowRef(null)
+export { videoLinkDownloadPrompt }
 
 /**
  * The app's address for a link that the app opens itself when clicked: a
@@ -147,6 +142,8 @@ export function getVideoLinkDetails(link) {
  * @param {boolean} [refreshLive] Whether a history entry saved while the video was live or upcoming loads its current state, keeping its progress
  */
 async function loadVideo(videoId, refreshLive = false) {
+  // Startup may not have read the history yet
+  await store.dispatch('ensureHistoryEntries', [videoId])
   const entry = store.getters.getHistoryCacheById[videoId]
   if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
   // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.

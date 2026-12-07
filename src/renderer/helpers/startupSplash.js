@@ -27,7 +27,27 @@ export function cacheStartupAppearance(appearance) {
  */
 export function whenStartupSplashHidden(callback) {
   if (document.getElementById('startup-splash')) {
-    document.addEventListener('startup-splash-hidden', () => callback(), { once: true })
+    document.addEventListener('startup-splash-hidden', () => {
+      // Yield two frames so the first uncovered paints land before deferred
+      // library hydration and background monitors contend for the main thread.
+      // A hidden page paints no frames, so it runs the callback right away.
+      let started = false
+      const start = () => {
+        if (started) return
+        started = true
+        document.removeEventListener('visibilitychange', startWhenHidden)
+        setTimeout(callback, 0)
+      }
+      const startWhenHidden = () => {
+        if (document.hidden) start()
+      }
+      if (document.hidden) {
+        start()
+        return
+      }
+      document.addEventListener('visibilitychange', startWhenHidden)
+      requestAnimationFrame(() => requestAnimationFrame(start))
+    }, { once: true })
   } else {
     callback()
   }

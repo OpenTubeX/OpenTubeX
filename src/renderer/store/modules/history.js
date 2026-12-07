@@ -19,6 +19,7 @@ const continueWatchingCache = new WeakMap()
 // Progress and last-viewed playlist saves keep every record's identity, channel
 // and watched status. Views derived from those skip the frequent playback saves.
 const PLAYBACK_MUTATIONS = new Set([
+  'setHistoryDeferred',
   'updateRecordWatchProgressInHistoryCache',
   'updateRecordLastViewedPlaylistIdInHistoryCache',
   'unsetRecordsLastViewedPlaylistIdInHistoryCache',
@@ -36,11 +37,24 @@ const CONTINUE_WATCHING_MUTATIONS = new Set([
 const state = {
   historyEntriesRevision: 0,
   continueWatchingRevision: 0,
+  historyDeferred: false,
   historyCacheSorted: [],
 
   // Vuex doesn't support Maps, so we have to use an object here instead
   // TODO: switch to a Map during the Pinia migration
   historyCacheById: {}
+}
+
+let historyLoadPromise = null
+let historyLoadScope
+
+/**
+ * Waits until startup's deferred history load replaced the cache, see
+ * `ensureHistoryLoaded`.
+ * @param {{ dispatch: Function, state: { historyDeferred: boolean } }} context
+ */
+async function whenHistoryWritable({ dispatch, state }) {
+  if (state.historyDeferred) await dispatch('ensureHistoryLoaded')
 }
 
 const getters = {
@@ -76,45 +90,108 @@ const getters = {
 }
 
 const actions = {
-  async grabHistory({ commit, dispatch, rootGetters }) {
+  /**
+   * Loads the full history when startup deferred it. Every write waits for
+   * this, as a write built from a missing record would replace the stored one
+   * and the load would replace the cache with records read before the write.
+   * @returns {Promise<boolean>}
+   */
+  ensureHistoryLoaded({ dispatch, state }) {
+    if (!state.historyDeferred) return Promise.resolve(true)
+    if (historyLoadPromise && historyLoadScope === getDataScope()) return historyLoadPromise
+    return dispatch('grabHistory')
+  },
+
+  /**
+   * Loads the history records of the given videos before the deferred full
+   * history, so a page can read or update their records right away.
+   * @param {any} context
+   * @param {string[]} videoIds
+   * @returns {Promise<boolean>}
+   */
+  async ensureHistoryEntries({ dispatch, state }, videoIds) {
+    if (!state.historyDeferred) return true
+    if (await dispatch('grabHistoryForVideoIds', videoIds)) return true
+    return dispatch('ensureHistoryLoaded')
+  },
+
+  /**
+   * Loads only the history records for the given video IDs through the SQLite
+   * videoId index so startup can render accurate watched badges and filter the
+   * New feed without waiting for tens of thousands of older records.
+   * @returns {Promise<boolean>} false when the records could not be read this way
+   */
+  async grabHistoryForVideoIds({ commit, state }, videoIds) {
+    if (!state.historyDeferred || !Array.isArray(videoIds) || videoIds.length === 0) return true
+    if (typeof DBHistoryHandlers.findByVideoIds !== 'function') return false
+    const scope = getDataScope()
+    const missing = videoIds.filter(id => typeof id === 'string' && !Object.hasOwn(state.historyCacheById, id))
+    if (missing.length === 0) return true
     try {
-      const scope = getDataScope()
-      const cutoff = getRetentionCutoff(rootGetters.getHistoryRetentionDays)
-      let results = await DBHistoryHandlers.find(true)
-      if (cutoff !== null) {
-        if (hasExpiredHistory(results, cutoff)) {
-          await DBHistoryHandlers.deleteOlderThan(cutoff)
-          // Other windows may have changed history during the cleanup, and the
-          // main process keeps expired entries they are playing.
-          results = await DBHistoryHandlers.find(true)
-        }
-      }
-      // A switch to another profile's data started meanwhile.
-      if (scope !== getDataScope()) return false
-
-      const resultsById = {}
-      results.forEach(video => {
-        resultsById[video.videoId] = video
-      })
-
-      commit('setHistoryCacheSorted', results)
-      commit('setHistoryCacheById', resultsById)
-
-      // Older versions kept these positions for the shared history.
-      if (scope !== null) return true
-      // Merging sorts the records by watch time and keeps newer saves of the same media.
-      const legacyPositions = readLegacyExternalMediaPositions(resultsById, cutoff)
-      if (legacyPositions.records.length === 0 || await dispatch('mergeHistoryBackup', legacyPositions.records)) {
-        removeLegacyExternalMediaPositions(legacyPositions.keys)
-      }
+      const records = await DBHistoryHandlers.findByVideoIds(missing)
+      if (scope !== getDataScope() || !state.historyDeferred) return true
+      if (records.length > 0) commit('mergeHistoryEntriesById', records)
       return true
-    } catch (errMessage) {
-      console.error(errMessage)
+    } catch (error) {
+      console.error(error)
       return false
     }
   },
 
-  async updateSubscriptionHistory({ commit, dispatch }, update) {
+  /**
+   * Reads the whole history. A load already running may have read the history
+   * before a write its caller waits for, so this one reads it again after it.
+   */
+  async grabHistory({ commit, dispatch, rootGetters }) {
+    const scope = getDataScope()
+    const previous = historyLoadPromise
+    const load = (async () => {
+      await previous?.catch(() => {})
+      try {
+        const cutoff = getRetentionCutoff(rootGetters.getHistoryRetentionDays)
+        let results = await DBHistoryHandlers.find(true)
+        if (cutoff !== null) {
+          if (hasExpiredHistory(results, cutoff)) {
+            await DBHistoryHandlers.deleteOlderThan(cutoff)
+            // Other windows may have changed history during the cleanup, and the
+            // main process keeps expired entries they are playing.
+            results = await DBHistoryHandlers.find(true)
+          }
+        }
+        // A switch to another profile's data started meanwhile.
+        if (scope !== getDataScope()) return false
+
+        const resultsById = {}
+        results.forEach(video => {
+          resultsById[video.videoId] = video
+        })
+
+        commit('setHistoryCacheSorted', results)
+        commit('setHistoryCacheById', resultsById)
+        commit('setHistoryDeferred', false)
+
+        // Older versions kept these positions for the shared history.
+        if (scope !== null) return true
+        // Merging sorts the records by watch time and keeps newer saves of the same media.
+        const legacyPositions = readLegacyExternalMediaPositions(resultsById, cutoff)
+        if (legacyPositions.records.length === 0 || await dispatch('mergeHistoryBackup', legacyPositions.records)) {
+          removeLegacyExternalMediaPositions(legacyPositions.keys)
+        }
+        return true
+      } catch (errMessage) {
+        console.error(errMessage)
+        return false
+      } finally {
+        if (historyLoadPromise === load) historyLoadPromise = null
+      }
+    })()
+    historyLoadScope = scope
+    historyLoadPromise = load
+    return load
+  },
+
+  async updateSubscriptionHistory({ commit, dispatch, state }, update) {
+    await whenHistoryWritable({ dispatch, state })
     const result = await DBHistoryHandlers.updateSubscriptionState(update)
     if (result.records.length === 1) {
       commit('upsertToHistoryCache', result.records[0])
@@ -139,8 +216,9 @@ const actions = {
    * @param {any} param0
    * @param {Map<string, any>} historyItems
    */
-  async overwriteHistory({ commit }, historyItems) {
+  async overwriteHistory({ commit, dispatch, state }, historyItems) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       const migratedHistoryItems = new Map(
         Array.from(historyItems, ([videoId, record]) => [videoId, migrateLegacyHistoryRecord(record)])
       )
@@ -165,8 +243,9 @@ const actions = {
    * @param {any} param0
    * @param {object[]} records restored from a backup
    */
-  async mergeHistoryBackup({ commit }, records) {
+  async mergeHistoryBackup({ commit, dispatch, state }, records) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       const updates = await DBHistoryHandlers.mergeBackup(records)
       commit('applyHistorySyncChanges', { insertions: [], updates, deletions: [] })
       return true
@@ -181,8 +260,9 @@ const actions = {
    * @param {{ records: object[], rule: 'replace' | 'takeout' | 'undated' }} payload imported records, which
    *   replace the saved ones or, from Takeout, LibreTube, Invidious and YouTube, only fill what they lack
    */
-  async importHistory({ commit }, { records, rule }) {
+  async importHistory({ commit, dispatch, state }, { records, rule }) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       const updates = await DBHistoryHandlers.importRecords(records, rule)
       commit('applyHistorySyncChanges', { insertions: [], updates, deletions: [] })
       return true
@@ -192,7 +272,8 @@ const actions = {
     }
   },
 
-  async applyHistorySyncChanges({ commit, state }, changes) {
+  async applyHistorySyncChanges({ commit, dispatch, state }, changes) {
+    await whenHistoryWritable({ dispatch, state })
     const migratedChanges = {
       insertions: changes.insertions.map(migrateLegacyHistoryRecord),
       updates: changes.updates.map(migrateLegacyHistoryRecord),
@@ -213,6 +294,7 @@ const actions = {
   },
 
   async markAllHistoryAsWatched({ dispatch, state }) {
+    await whenHistoryWritable({ dispatch, state })
     const records = state.historyCacheSorted
       .filter(record => record.isWatched !== true && canMarkHistoryEntryAsWatched(record))
       .map(record => ({ ...record, isWatched: true }))
@@ -225,8 +307,9 @@ const actions = {
     }
   },
 
-  async removeFromHistory({ commit }, videoId) {
+  async removeFromHistory({ commit, dispatch, state }, videoId) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.delete(videoId)
       commit('removeFromHistoryCacheById', videoId)
     } catch (errMessage) {
@@ -234,13 +317,14 @@ const actions = {
     }
   },
 
-  async removeHistoryOlderThan({ commit, state }, days) {
+  async removeHistoryOlderThan({ commit, dispatch, state }, days) {
     const cutoff = getRetentionCutoff(days)
     if (cutoff === null) {
       return 0
     }
 
     try {
+      await whenHistoryWritable({ dispatch, state })
       // The cache mirrors the datastore, so skip its full scan when nothing expired.
       if (!hasExpiredHistory(toRaw(state.historyCacheSorted), cutoff)) return 0
       const videoIds = await DBHistoryHandlers.deleteOlderThan(cutoff)
@@ -253,8 +337,9 @@ const actions = {
     }
   },
 
-  async removeAllHistory({ commit }) {
+  async removeAllHistory({ commit, dispatch, state }) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       const scope = getDataScope()
       await DBHistoryHandlers.deleteAll()
       // Positions a failed migration kept would otherwise return on the next
@@ -269,8 +354,9 @@ const actions = {
     }
   },
 
-  async updateWatchProgress({ commit }, { videoId, watchProgress }) {
+  async updateWatchProgress({ commit, dispatch, state }, { videoId, watchProgress }) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.updateWatchProgress(videoId, watchProgress)
       commit('updateRecordWatchProgressInHistoryCache', { videoId, watchProgress })
     } catch (errMessage) {
@@ -283,8 +369,9 @@ const actions = {
     return actions.updateWatchProgress(context, payload)
   },
 
-  async updateLastViewedPlaylist({ commit }, { videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId }) {
+  async updateLastViewedPlaylist({ commit, dispatch, state }, { videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId }) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.updateLastViewedPlaylist(videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId)
       commit('updateRecordLastViewedPlaylistIdInHistoryCache', { videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId })
     } catch (errMessage) {
@@ -292,8 +379,9 @@ const actions = {
     }
   },
 
-  async unsetLastViewedPlaylistForVideos({ commit }, { videoIds, lastViewedPlaylistId }) {
+  async unsetLastViewedPlaylistForVideos({ commit, dispatch, state }, { videoIds, lastViewedPlaylistId }) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.unsetLastViewedPlaylistForVideos(videoIds, lastViewedPlaylistId)
       commit('unsetRecordsLastViewedPlaylistIdInHistoryCache', { videoIds, lastViewedPlaylistId })
     } catch (errMessage) {
@@ -301,8 +389,9 @@ const actions = {
     }
   },
 
-  async unsetLastViewedPlaylists({ commit }, lastViewedPlaylistIds) {
+  async unsetLastViewedPlaylists({ commit, dispatch, state }, lastViewedPlaylistIds) {
     try {
+      await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.unsetLastViewedPlaylists(lastViewedPlaylistIds)
       commit('unsetRecordsLastViewedPlaylistIdsInHistoryCache', lastViewedPlaylistIds)
     } catch (errMessage) {
@@ -312,6 +401,18 @@ const actions = {
 }
 
 const mutations = {
+  setHistoryDeferred(state, deferred) {
+    state.historyDeferred = deferred
+  },
+
+  mergeHistoryEntriesById(state, records) {
+    for (const record of records) {
+      if (!Object.hasOwn(state.historyCacheById, record.videoId)) {
+        state.historyCacheById[record.videoId] = record
+      }
+    }
+  },
+
   setHistoryCacheSorted(state, historyCacheSorted) {
     state.historyCacheSorted = historyCacheSorted
   },

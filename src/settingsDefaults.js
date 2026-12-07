@@ -1,4 +1,4 @@
-import { DEFAULT_MATERIAL_SEED_COLOR } from './materialTheme.js'
+import { DEFAULT_MATERIAL_SEED_COLOR } from './materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR } from './signalTheme.js'
 import { DEFAULT_LANDING_PAGE, DEFAULT_SYSTEM_THEMES, LEGACY_DEFAULT_LANDING_PAGE, DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS, DEFAULT_WATCHED_PERCENTAGE_THRESHOLD, MAIN_PROFILE_ID } from './constants.js'
 import { DEFAULT_THUMBNAIL_SIZE } from './renderer/constants/thumbnailSize.js'

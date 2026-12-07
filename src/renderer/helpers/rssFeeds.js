@@ -419,18 +419,28 @@ function readLocalStorageCache() {
 
 /**
  * Resolves once the cached items and seen history loaded. Before, a refresh
- * would take every feed for new.
+ * would take every feed for new. Loaded lazily on first await so importing this
+ * module does not open the feed-cache datastore when RSS feeds are disabled.
  */
-export const rssFeedCacheLoaded = feedCache.loaded.then((documents) => {
-  const migrated = documents.size === 0 ? readLocalStorageCache() : null
-  applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (migrated ?? documents))
-  // Kept until the datastore has them, so a failed write loses nothing
-  if (migrated) {
-    saveRssFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-  } else {
-    removeLocalStorageCache()
+let rssFeedCacheLoadPromise = null
+function loadRssFeedCache() {
+  rssFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
+    const migrated = documents.size === 0 ? readLocalStorageCache() : null
+    applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (migrated ?? documents))
+    // Kept until the datastore has them, so a failed write loses nothing
+    if (migrated) {
+      saveRssFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
+    } else {
+      removeLocalStorageCache()
+    }
+  })
+  return rssFeedCacheLoadPromise
+}
+export const rssFeedCacheLoaded = {
+  then(onFulfilled, onRejected) {
+    return loadRssFeedCache().then(onFulfilled, onRejected)
   }
-})
+}
 
 function removeLocalStorageCache() {
   try {

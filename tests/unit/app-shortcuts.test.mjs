@@ -55,6 +55,8 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     window: appWindow,
     document: { getElementById: () => null },
     CustomEvent,
+    startupTabsReady: Promise.resolve(),
+    whenStartupSplashHidden: callback => callback(),
     dataReady: { value: true },
     isAnyPromptOpen: { value: false },
     getHomeWidgetPage,
@@ -148,6 +150,8 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   listeners.get('appUrlOpen')({ url: 'https://youtu.be/123' })
   listeners.get('appUrlOpen')({ url: 'opentubex://https://www.youtube.com/watch?v=jNQXAC9IVRw' })
   listeners.get('appUrlOpen')({ url: 'opentubex://https//www.youtube.com/feed/subscriptions' })
+  // Links wait for the restored tabs
+  await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(youtubeLinks, ['https://www.youtube.com/feed/history', 'https://youtu.be/123', 'https://www.youtube.com/watch?v=jNQXAC9IVRw', 'https://www.youtube.com/feed/subscriptions'])
   for (const page of ['subscriptions', 'watch-later', 'search', 'stats', 'downloads', 'download/7']) {
     settingsOpen = true
@@ -259,7 +263,7 @@ test('copy-current-URL shortcut copies only portable active-route URLs', async (
     matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'copy-url',
     URL,
     // The platform pages that the renderer adds need the store
-    getTabLink: getTabShareLink,
+    loadPlatformPageLinks: async () => ({ getTabLink: getTabShareLink }),
     copyToClipboard: async (url, options) => { copied.push({ url, options }) },
     t: key => key,
   })
@@ -274,15 +278,18 @@ test('copy-current-URL shortcut copies only portable active-route URLs', async (
 
   appWindow.location.href = 'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/history'
   handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
   assert.equal(copied.length, 1)
 
   appWindow.location.href =
     'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/playlist/PL_PRIVATE?playlistType=user'
   handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
   assert.equal(copied.length, 1)
 
   appWindow.location.href =
     `file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/external-media?url=${encodeURIComponent('https://example.com/video/1')}`
   handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(copied[1], { url: 'https://example.com/video/1', options: undefined })
 })

@@ -1,4 +1,4 @@
-import { computed, isReactive, shallowRef, toRaw } from 'vue'
+import { computed, isReactive, markRaw, shallowRef, toRaw } from 'vue'
 import { mergeSubscriptionSeenVideos } from '../../subscriptionSeenVideos.js'
 import { isHistoryEntryWatched } from '../../history.js'
 import { mergeSubscriptionSeenPosts } from '../../subscriptionSeenPosts.js'
@@ -41,11 +41,24 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
     selectors = cacheSelectors.get(cache)
     if (!selectors || selectors.entriesKey !== entriesKey || selectors.scope !== scope) {
       const source = shallowRef(seenEntries)
+      const indexRef = computed(() => index(source.value))
+      const hasUnseen = computed(() => {
+        const current = source.value
+        if (isSeenMarksState(current) && typeof current.unseenCount === 'number') {
+          return current.unseenCount > 0
+        }
+        const map = indexRef.value
+        for (const entry of toRaw(map).values()) {
+          if (entry.unseenAt >= entry.seenAt) return true
+        }
+        return false
+      })
       selectors = {
         source,
         entriesKey,
         scope,
-        index: computed(() => index(source.value)),
+        index: indexRef,
+        hasUnseen,
         channels: new WeakMap()
       }
       cacheSelectors.set(cache, selectors)
@@ -61,8 +74,23 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
       selectors.view = new Proxy(cache, {
         get(target, channelId) {
           const cached = Reflect.get(target, channelId)
-          if (!cached?.[entriesKey]) return cached
+          if (!cached?.[entriesKey]?.length) return cached
           if (!isReactive(cached)) return applySeenEntriesToChannel(cached, selectors.index.value, entriesKey, idKey, undefined, scope)
+          // Without unseen-override marks on the shared scope, a raw channel
+          // array containing no new entries cannot change under any seen mark.
+          if (scope === null && !selectors.hasUnseen.value) {
+            const list = cached[entriesKey]
+            if (!isReactive(list)) {
+              let hasNew = false
+              for (let i = 0; i < list.length; i++) {
+                if (list[i].isNewInSubscriptionFeed === true) {
+                  hasNew = true
+                  break
+                }
+              }
+              if (!hasNew) return cached
+            }
+          }
           let channel = selectors.channels.get(cached)
           if (!channel) {
             // Retain each channel's ID list and effective marks across edits to
@@ -105,20 +133,27 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
   }
 
   return Object.fromEntries(Object.entries(cache).map(([channelId, cached]) => {
-    if (!cached?.[entriesKey]) return [channelId, cached]
+    if (!cached?.[entriesKey]?.length) return [channelId, cached]
     return [channelId, applySeenEntriesToChannel(cached, byId, entriesKey, idKey, undefined, scope)]
   }))
 }
 
 function applySeenEntriesToChannel(cached, byId, entriesKey, idKey, ids, scope = null) {
   if (byId.size === 0 && scope === null) return cached
-  let changed = false
-  const entries = cached[entriesKey].map((cachedVideo, index) => {
-    const video = applySeenMark(feedEntryInScope(cachedVideo, scope), byId.get(ids ? ids[index] : cachedVideo[idKey]))
-    if (video !== cachedVideo) changed = true
-    return video
-  })
-  return changed ? { ...cached, [entriesKey]: entries } : cached
+  const sourceEntries = cached[entriesKey]
+  let entries = null
+  for (let index = 0; index < sourceEntries.length; index++) {
+    const cachedVideo = sourceEntries[index]
+    const scoped = scope === null ? cachedVideo : feedEntryInScope(cachedVideo, scope)
+    const video = applySeenMark(scoped, byId.get(ids ? ids[index] : cachedVideo[idKey]))
+    if (video !== cachedVideo) {
+      if (entries === null) entries = sourceEntries.slice(0, index)
+      entries.push(video)
+    } else if (entries !== null) {
+      entries.push(cachedVideo)
+    }
+  }
+  return entries !== null ? { ...cached, [entriesKey]: isReactive(sourceEntries) ? entries : markRaw(entries) } : cached
 }
 
 function applySeenMark(video, seen) {

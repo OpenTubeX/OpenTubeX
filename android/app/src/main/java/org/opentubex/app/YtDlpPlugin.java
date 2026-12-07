@@ -34,25 +34,49 @@ public final class YtDlpPlugin extends Plugin {
         try { notifyListeners("downloadStatus", JSObject.fromJSONObject(record)); }
         catch (Exception error) { android.util.Log.w("OpenTubeXYtDlp", "Unable to deliver download status", error); }
     };
-    private YtDlpDownloads downloads;
+    private volatile YtDlpDownloads downloads;
+    private volatile boolean destroyed;
     private volatile String version;
     private String ffmpegVersion;
     private String ffprobeVersion;
     static final Object PLAYBACK_CACHE_LOCK = new Object();
 
-    @Override public void load() {
-        try { downloads = YtDlpDownloads.get(getContext()); }
-        catch (RuntimeException error) {
-            // Capacitor's load-failure log is muted by loggingBehavior "none".
-            android.util.Log.e("OpenTubeXYtDlp", "Unable to load yt-dlp", error);
-            throw error;
+    private YtDlpDownloads downloads() {
+        YtDlpDownloads current = downloads;
+        if (current != null) return current;
+        synchronized (this) {
+            current = downloads;
+            if (current == null) {
+                current = YtDlpDownloads.get(getContext());
+                if (!destroyed) current.observe(listener);
+                downloads = current;
+            }
+            return current;
         }
-        downloads.observe(listener);
-        if (downloads.hasQueued()) downloads.wake();
+    }
+
+    @Override public void load() {
+        // Load persisted download state off the UI thread so cold startup does
+        // not block WebView creation on reading yt-dlp-downloads.json.
+        executor.submit(() -> {
+            try {
+                YtDlpDownloads current = downloads();
+                if (!destroyed && current.hasQueued()) current.wake();
+            } catch (RuntimeException error) {
+                android.util.Log.e("OpenTubeXYtDlp", "Unable to load yt-dlp", error);
+            }
+        });
     }
 
     @Override protected void handleOnDestroy() {
-        downloads.unobserve(listener);
+        YtDlpDownloads current;
+        // Pairs with downloads(): either it sees destroyed and never observes, or the
+        // listener is already registered here and gets removed.
+        synchronized (this) {
+            destroyed = true;
+            current = downloads;
+        }
+        if (current != null) current.unobserve(listener);
         executor.shutdownNow();
         rumbleExecutor.shutdownNow();
     }
@@ -76,24 +100,24 @@ public final class YtDlpPlugin extends Plugin {
 
     @PluginMethod public void configure(PluginCall call) {
         run(call, () -> {
-            downloads.configure(call.getObject("configuration"));
+            downloads().configure(call.getObject("configuration"));
             return new JSONObject();
         });
     }
     @PluginMethod public void download(PluginCall call) {
-        run(call, () -> downloads.add(call.getObject("payload"), call.getArray("args"), call.getObject("configuration"), call.getData().optLong("retryDownloadId", -1L),
+        run(call, () -> downloads().add(call.getObject("payload"), call.getArray("args"), call.getObject("configuration"), call.getData().optLong("retryDownloadId", -1L),
             call.getData().optInt("partLimit", 1)));
     }
-    @PluginMethod public void list(PluginCall call) { run(call, () -> new JSONObject().put("downloads", downloads.list())); }
+    @PluginMethod public void list(PluginCall call) { run(call, () -> new JSONObject().put("downloads", downloads().list())); }
     @PluginMethod public void control(PluginCall call) {
-        run(call, () -> new JSONObject().put("ok", downloads.control(call.getData().optLong("id", -1L), call.getString("action", ""), call.getInt("value", 0))));
+        run(call, () -> new JSONObject().put("ok", downloads().control(call.getData().optLong("id", -1L), call.getString("action", ""), call.getInt("value", 0))));
     }
     @PluginMethod public void queue(PluginCall call) {
-        run(call, () -> new JSONObject().put("ok", downloads.queue(call.getString("action", ""), call.getObject("configuration"))));
+        run(call, () -> new JSONObject().put("ok", downloads().queue(call.getString("action", ""), call.getObject("configuration"))));
     }
     @PluginMethod public void clear(PluginCall call) {
         run(call, () -> {
-            JSONArray ids = downloads.clear(call.getArray("ids"));
+            JSONArray ids = downloads().clear(call.getArray("ids"));
             notifyListeners("downloadsRemoved", new JSObject().put("ids", ids));
             return new JSONObject().put("ok", true);
         });
@@ -101,7 +125,7 @@ public final class YtDlpPlugin extends Plugin {
     @PluginMethod public void remove(PluginCall call) {
         run(call, () -> {
             long id = call.getData().optLong("id", -1L);
-            boolean ok = downloads.remove(id);
+            boolean ok = downloads().remove(id);
             if (ok) notifyListeners("downloadsRemoved", new JSObject().put("ids", new JSONArray().put(id)));
             return new JSONObject().put("ok", ok);
         });
@@ -112,7 +136,7 @@ public final class YtDlpPlugin extends Plugin {
 
     void open(Context context, PluginCall call) {
         run(call, () -> {
-            Uri uri = downloads.firstFile(call.getData().optLong("id", -1L));
+            Uri uri = downloads().firstFile(call.getData().optLong("id", -1L));
             if (uri == null) return new JSONObject().put("ok", false);
             Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, context.getContentResolver().getType(uri))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -126,7 +150,7 @@ public final class YtDlpPlugin extends Plugin {
 
     void share(Context context, PluginCall call) {
         run(call, () -> {
-            List<Uri> files = downloads.existingFiles(call.getData().optLong("id", -1L));
+            List<Uri> files = downloads().existingFiles(call.getData().optLong("id", -1L));
             if (files.isEmpty()) return new JSONObject().put("ok", false);
             Intent intent = new Intent(files.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE)
                 .setType(shareType(context, files))

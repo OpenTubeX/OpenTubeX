@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const path = require('path')
 const { readFileSync } = require('fs')
 
@@ -19,9 +20,15 @@ function cookieShape() {
 // index.ejs loads it as boot.js; the page's Content-Security-Policy blocks inline scripts.
 const STARTUP_SCRIPT = path.join(__dirname, '../src/renderer/startup/boot.js')
 
-module.exports = ({ stillSplash = false } = {}) => ({
-  styles: readFileSync(path.join(__dirname, '../src/renderer/startup/splash.css'), 'utf8') + cookieShape() + (stillSplash ? STILL_SPLASH : ''),
-  logo: readFileSync(path.join(__dirname, '../_icons/iconColorSmall.svg'), 'utf8').replaceAll('#212121', 'currentColor')
-})
+module.exports = ({ stillSplash = false } = {}) => {
+  const script = readFileSync(STARTUP_SCRIPT, 'utf8').trim()
+  const scriptHash = crypto.createHash('sha256').update(script, 'utf8').digest('base64')
+  return {
+    styles: readFileSync(path.join(__dirname, '../src/renderer/startup/splash.css'), 'utf8') + cookieShape() + (stillSplash ? STILL_SPLASH : ''),
+    logo: readFileSync(path.join(__dirname, '../_icons/iconColorSmall.svg'), 'utf8').replaceAll('#212121', 'currentColor'),
+    script,
+    scriptHash,
+  }
+}
 
 module.exports.copyPattern = { from: STARTUP_SCRIPT, to: 'boot.js' }

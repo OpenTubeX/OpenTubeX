@@ -16,9 +16,10 @@ export function useFollowedRssFeedItems(enabled = () => true) {
   const feedAvatars = computed(() => new Map(feeds.value.map(feed => [feed.url, feed.avatar ?? null])))
 
   // Removed feeds disappear right away, without waiting for the next refresh
-  const items = computed(() => rssFeedItems.value.filter(item => feedUrls.value.has(item.feedUrl)))
+  const items = computed(() => feedUrls.value.size === 0 ? [] : rssFeedItems.value.filter(item => feedUrls.value.has(item.feedUrl)))
 
   watch(feeds, async (value) => {
+    if (value.length === 0) return
     await rssFeedCacheLoaded
     // The feeds changed meanwhile, and the watcher ran again for them
     if (value !== feeds.value) return

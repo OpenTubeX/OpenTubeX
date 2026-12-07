@@ -347,6 +347,8 @@ export default defineComponent({
       /** @type {import('../../components/FtShakaVideoPlayer/opentubex/dockedPanels').DockedPanel[]} */
       startNextVideoWithDockedPanels: [],
       isLoading: true,
+      // The video whose history record is still being read, see `loadHistoryEntry`
+      historyEntryPendingId: null,
       // Whether the current video started loading while nobody could see it
       loadingInBackground: false,
       waitingForBackgroundPlaybackTurn: false,
@@ -1635,7 +1637,9 @@ export default defineComponent({
      * only be created once the streams it is supposed to play are known.
      */
     playerStreamsPending() {
-      return this.isLoading || this.ytDlpStreamsPending || (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
+      // The history record has the position playback resumes from
+      return this.isLoading || this.historyEntryPendingId !== null || this.ytDlpStreamsPending ||
+        (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
     },
     // A hidden tab waiting for its turn isn't starting playback yet. A reload
     // starts before its loading state, while it replaces the previous player.
@@ -1753,7 +1757,8 @@ export default defineComponent({
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
-    videoId() {
+    videoId(videoId) {
+      this.loadHistoryEntry(videoId)
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
       this.showDownloadPrompt = false
@@ -5741,6 +5746,19 @@ export default defineComponent({
       this.$store.commit('setCurrentWatchTimestamp', {
         tabId: this.tabId,
         value: currentSeconds
+      })
+    },
+
+    /**
+     * Startup reads the history after the first paint. Reads the video's
+     * record before then, as its saved position and details are kept.
+     * @param {string} videoId
+     */
+    loadHistoryEntry(videoId) {
+      if (!this.$store.state.history.historyDeferred || !videoId) return
+      this.historyEntryPendingId = videoId
+      this.$store.dispatch('ensureHistoryEntries', [videoId]).finally(() => {
+        if (this.historyEntryPendingId === videoId) this.historyEntryPendingId = null
       })
     },
 

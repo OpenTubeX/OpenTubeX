@@ -1,7 +1,7 @@
 import { watch } from 'vue'
 import store from '../store/index'
 import { usesInvidiousApi } from '../../apiBackends'
-import { getPlatform } from '../../platforms/index'
+import { getPlatformName } from '../../platforms/routes'
 import { getPostTabTitle } from './tabTitles'
 
 const ROUTE_PATTERN = /^\/(watch|playlist|channel|post)\/([^/]+)/
@@ -83,7 +83,7 @@ export function findSavedTitle(path, query) {
     return URL.parse(String(query.url ?? ''))?.hostname || undefined
   }
   if (/^\/external-(?:channel|playlist|category)$/.test(path)) {
-    return getPlatform(query.platform)?.name
+    return getPlatformName(query.platform)
   }
 
   const [, type, encodedId] = ROUTE_PATTERN.exec(path) ?? []

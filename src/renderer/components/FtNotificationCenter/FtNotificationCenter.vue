@@ -90,13 +90,11 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
-import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
-import FtNotificationList from './FtNotificationList.vue'
-
+import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { isAppHidden } from '../../helpers/appVisibility'
@@ -108,6 +106,15 @@ import {
   showInAppNotification
 } from '../../helpers/notificationHistory'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
+
+const loadMobileSheet = () => import('../FtMobileSheet/FtMobileSheet.vue')
+const loadNotificationList = () => import('./FtNotificationList.vue')
+const FtMobileSheet = defineAsyncComponent(loadMobileSheet)
+const FtNotificationList = defineAsyncComponent(loadNotificationList)
+whenStartupSplashHidden(() => {
+  loadMobileSheet().catch(() => {})
+  loadNotificationList().catch(() => {})
+})
 
 const { t } = useI18n()
 const phoneLayout = usePhoneLayout()

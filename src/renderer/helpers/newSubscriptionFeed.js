@@ -120,18 +120,21 @@ export function buildNewSubscriptionFeed({
     getValidSubscriptionChannels(activeSubscriptions).map(channel => [channel.id, channel])
   )
 
-  feeds.forEach(({ category, cache, entriesKey, includeCollaborations = false }) => {
-    Object.entries(cache).forEach(([channelId, cacheEntry]) => {
+  for (const { category, cache, entriesKey, includeCollaborations = false } of feeds) {
+    for (const channelId in cache) {
       const subscription = subscriptionsById.get(channelId)
       if (subscription == null || !isSubscriptionFeedTypeEnabled(subscription, category)) {
-        return
+        continue
       }
 
-      const source = cacheEntry?.[entriesKey] ?? []
+      const cacheEntry = cache[channelId]
+      const source = cacheEntry?.[entriesKey]
+      if (!source?.length) continue
       const newEntries = getNewSubscriptionEntriesSnapshot(source)
-      newEntries.forEach(entry => {
+      for (let i = 0; i < newEntries.length; i++) {
+        const entry = newEntries[i]
         if (entry.isCollaboration === true && !includeCollaborations) {
-          return
+          continue
         }
 
         if (!isMembersOnlySubscriptionVideoVisible(
@@ -139,7 +142,7 @@ export function buildNewSubscriptionFeed({
           subscription,
           restrictedPlaybackConfigured
         )) {
-          return
+          continue
         }
 
         // Premiere history depends on the clock, so recheck it even when this
@@ -148,19 +151,19 @@ export function buildNewSubscriptionFeed({
         if (historyEntry != null) {
           const premiereStart = getUpcomingHistoryPremiereStart(historyEntry, now)
           if (premiereStart < stableUntil) stableUntil = premiereStart
-          if (isHistoryEntryWatched(historyEntry)) return
+          if (isHistoryEntryWatched(historyEntry)) continue
         }
 
         const id = entry.videoId ?? entry.postId
         if (id == null || seenIds.has(id)) {
-          return
+          continue
         }
 
         seenIds.add(id)
         entries[category].push(entry)
-      })
-    })
-  })
+      }
+    }
+  }
 
   let mediaEntries = ['videos', 'shorts', 'live'].flatMap(category => {
     return entries[category].map(entry => {

@@ -93,8 +93,10 @@ import FtIcon from '../../FtIcon/FtIcon.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS } from '../../../../signalTheme.js'
-import { androidDynamicColors, desktopSystemAccentColor, getMaterialPalette, getSystemAccentColor } from '../../../helpers/dynamicColors.js'
+import { androidDynamicColors, desktopSystemAccentColor, getMaterialPalette, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { calculateColorLuminance } from '../../../helpers/colors.js'
+
+registerMaterialTheme({ materialColorScheme, materialSeedPalette })
 
 const props = defineProps({
   modelValue: { type: String, required: true },

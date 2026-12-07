@@ -4,16 +4,22 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const handler = source.slice(source.indexOf('function markAsWatched('), source.indexOf('\nasync function unmarkAsWatched'))
+const handler = source.slice(source.indexOf('async function markAsWatched('), source.indexOf('\nasync function unmarkAsWatched'))
 const eligibility = source.slice(source.indexOf('const canMarkAsFullySeen ='), source.indexOf('\nconst watchProgress ='))
 
-function mark({ fullySeen = false, entry, allowed = true, length = 120 } = {}) {
+async function mark({ fullySeen = false, entry, allowed = true, length = 120, stored } = {}) {
   const updates = []
   const context = {
     canMarkAsWatched: { value: allowed },
     historyEntry: { value: entry },
     props: { data: { lengthSeconds: '' } },
-    store: { dispatch: (action, data) => updates.push({ action, data }) },
+    store: {
+      dispatch: async (action, data) => {
+        // The record that startup had not read yet
+        if (action === 'ensureHistoryEntries') context.historyEntry.value ??= stored
+        if (action === 'updateHistory') updates.push({ action, data })
+      },
+    },
     showToast() {},
     t: key => key
   }
@@ -29,13 +35,13 @@ function mark({ fullySeen = false, entry, allowed = true, length = 120 } = {}) {
     isMembersOnly: false,
     toastThumbnail: ''
   })) context[key] = { value }
-  vm.runInNewContext(handler + '\nmarkAsWatched(' + fullySeen + ')', context)
+  await vm.runInNewContext(handler + '\nmarkAsWatched(' + fullySeen + ')', context)
   return updates
 }
 
-test('fully seen creates completed history and completes partial or already-watched history', () => {
+test('fully seen creates completed history and completes partial or already-watched history', async () => {
   for (const entry of [undefined, { watchProgress: 30, isWatched: false, timeWatched: 123 }, { watchProgress: 60, isWatched: true, timeWatched: 456 }]) {
-    const [{ action, data }] = mark({ fullySeen: true, entry })
+    const [{ action, data }] = await mark({ fullySeen: true, entry })
     assert.equal(action, 'updateHistory')
     assert.equal(data.watchProgress, 120)
     assert.equal(data.lengthSeconds, 120)
@@ -44,10 +50,12 @@ test('fully seen creates completed history and completes partial or already-watc
   }
 })
 
-test('ordinary watched action preserves playback progress', () => {
-  assert.equal(mark()[0].data.watchProgress, 0)
-  assert.equal(mark({ entry: { watchProgress: 30 } })[0].data.watchProgress, 30)
-  assert.equal(mark({ fullySeen: true, allowed: false }).length, 0)
+test('ordinary watched action preserves playback progress', async () => {
+  assert.equal((await mark())[0].data.watchProgress, 0)
+  assert.equal((await mark({ entry: { watchProgress: 30 } }))[0].data.watchProgress, 30)
+  assert.equal((await mark({ fullySeen: true, allowed: false })).length, 0)
+  const [{ data }] = await mark({ stored: { watchProgress: 30, timeWatched: 123, lastViewedPlaylistId: 'playlist' } })
+  assert.deepEqual([data.watchProgress, data.timeWatched, data.lastViewedPlaylistId], [30, 123, 'playlist'], 'an unread record keeps its details')
 })
 
 test('fully seen requires a watchable video with a finite positive duration', () => {

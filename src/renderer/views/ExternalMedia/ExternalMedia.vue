@@ -2022,7 +2022,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   }
 
   try {
+    // Startup may not have read the history with the saved position yet
+    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value])
     const result = await getExternalYtDlpPlaybackSource(url, useCookies)
+    await historyRead
     if (generation !== loadGeneration) {
       releaseTwitchVodRegistration(result.source)
       return

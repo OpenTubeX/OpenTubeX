@@ -118,8 +118,13 @@ final class AndroidProxy {
         }
         ProxyController.getInstance().setProxyOverride(new ProxyConfig.Builder()
             .addProxyRule(relay.url()).removeImplicitRules().build(), ContextCompat.getMainExecutor(context), () -> {
-                for (WebView view : waitingViews) view.getSettings().setBlockNetworkLoads(false);
-                waitingViews.clear();
+                // Unblock waiting WebViews before completing webViewReady: plugin calls
+                // resolve from its dependents, and the renderer may start loading as soon
+                // as they resolve.
+                synchronized (waitingViews) {
+                    for (WebView view : waitingViews) view.getSettings().setBlockNetworkLoads(false);
+                    waitingViews.clear();
+                }
                 webViewReady.complete(null);
             });
     }
@@ -127,9 +132,11 @@ final class AndroidProxy {
     /** Call on the main thread for every WebView the app creates. */
     static void protectWebView(WebView view) {
         WebViewNetworkState.attach(view);
-        boolean ready = webViewReady.isDone() && !webViewReady.isCompletedExceptionally();
-        view.getSettings().setBlockNetworkLoads(!ready);
-        if (!webViewReady.isDone()) waitingViews.add(view);
+        synchronized (waitingViews) {
+            boolean ready = webViewReady.isDone() && !webViewReady.isCompletedExceptionally();
+            view.getSettings().setBlockNetworkLoads(!ready);
+            if (!webViewReady.isDone()) waitingViews.add(view);
+        }
     }
 
     static CompletableFuture<Void> ready() { return webViewReady; }

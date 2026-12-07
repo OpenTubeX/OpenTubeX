@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dynamicThemeColors, initializeAndroidDynamicColors, androidDynamicColors, desktopSystemAccentColor, getMaterialPalette } from '../../src/renderer/helpers/dynamicColors.js'
+import { dynamicThemeColors, ensureMaterialThemeLoaded, initializeAndroidDynamicColors, androidDynamicColors, desktopSystemAccentColor, getMaterialPalette } from '../../src/renderer/helpers/dynamicColors.js'
 import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SYSTEM_SEED, MATERIAL_SEED_PRESETS, materialColorScheme, materialStateColor, materialSeedPalette, normalizeMaterialSeedColor, normalizeSystemAccentColor } from '../../src/materialTheme.js'
+
+await ensureMaterialThemeLoaded()
 
 function palette() {
   return materialSeedPalette()

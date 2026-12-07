@@ -94,18 +94,46 @@ function workerDrivers(startWorker) {
   })
 }
 
-/** @returns {(name: string) => import('./sqlite.js').SqliteDriver} */
+/** @returns {{ createDriver: (name: string) => import('./sqlite.js').SqliteDriver, preinspectAll?: (names: string[]) => void }} */
 function nativeDrivers() {
   const { Capacitor, registerPlugin } = require('@capacitor/core')
   const plugin = registerPlugin('LibraryDatabase')
+  /** @type {Map<string, Promise<any>>} */
+  const preinspected = new Map()
+  const preinspectAll = process.env.IS_IOS || typeof plugin.inspectAll !== 'function'
+    ? undefined
+    : names => {
+      const missing = names.filter(name => !preinspected.has(name))
+      if (missing.length === 0) return
+      const batch = plugin.inspectAll({ names: missing }).then(response => response?.results ?? {})
+      batch.catch(() => {})
+      for (const name of missing) {
+        preinspected.set(name, batch.then(results => results[name] ?? null))
+      }
+    }
+  const inspect = name => async () => {
+    const pending = preinspected.get(name)
+    if (pending) {
+      preinspected.delete(name)
+      return pending
+    }
+    if (typeof plugin.inspectAll === 'function') {
+      const response = await plugin.inspectAll({ names: [name] })
+      return response?.results?.[name] ?? null
+    }
+    return typeof plugin.inspect === 'function' ? plugin.inspect({ name }) : null
+  }
   // Android returns small reads inline and writes large ones to a file:
   // fetching a multi-megabyte result from the local server is an order of
   // magnitude faster than one huge bridge message.
   // Documents come back parsed: Android writes their stored JSON into the
   // result as it is, so it is neither escaped there nor parsed twice here.
-  const read = name => async (sql, params = [], documentColumn = undefined, deferParse = false) => {
-    const result = await plugin.query({ name, sql, params, documentColumn })
-    if (typeof result.rows === 'string') return deferParse ? () => JSON.parse(result.rows) : JSON.parse(result.rows)
+  const read = name => async (sql, params = [], documentColumn = undefined, deferParse = false, dateColumn = undefined) => {
+    const result = await plugin.query({ name, sql, params, documentColumn, dateColumn })
+    if (typeof result.rows === 'string') {
+      const parse = () => JSON.parse(result.rows)
+      return deferParse ? parse : parse()
+    }
     const { path } = result
     try {
       const response = await fetch(Capacitor.convertFileSrc(path))
@@ -120,19 +148,31 @@ function nativeDrivers() {
       plugin.release({ path }).catch(() => {})
     }
   }
-  return name => ({
-    execute: async (statements, transaction = false) => (await plugin.execute({ name, statements, transaction })).results,
-    ...(process.env.IS_IOS ? {} : { read: read(name) }),
-    drop: () => plugin.drop({ name }),
-  })
+  return {
+    preinspectAll,
+    createDriver: name => ({
+      execute: async (statements, transaction = false) => (await plugin.execute({ name, statements, transaction })).results,
+      ...(process.env.IS_IOS ? {} : { read: read(name), readDateColumn: true, inspect: inspect(name) }),
+      drop: () => plugin.drop({ name }),
+    }),
+  }
 }
 
 // Android and iOS use the system's native SQLite through an app plugin, so
 // the library stays outside WebView storage. Starting the worker only in the
 // other branch keeps SQLite's WebAssembly out of their bundles.
-const createDriver = process.env.IS_CAPACITOR
+const driverFactory = process.env.IS_CAPACITOR
   ? nativeDrivers()
-  : workerDrivers(() => new Worker(new URL('./sqliteWorker.js', import.meta.url), { type: 'module' }))
+  : { createDriver: workerDrivers(() => new Worker(new URL('./sqliteWorker.js', import.meta.url), { type: 'module' })) }
+const createDriver = driverFactory.createDriver
+
+/**
+ * Starts inspecting every listed browser datastore in a single native batch.
+ * @param {string[]} names
+ */
+export function preinspectBrowserDatastores(names) {
+  driverFactory.preinspectAll?.(names)
+}
 
 // The adapter that stored each platform's NeDB files. Capacitor builds
 // replace only NeDB's own relative import of it, so choose it explicitly.

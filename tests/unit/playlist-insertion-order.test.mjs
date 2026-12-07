@@ -16,8 +16,8 @@ const refreshSource = playlistTasksSource.slice(playlistTasksSource.indexOf('exp
   .replace('export ', '')
 const datastoreIpcSource = await readFile(new URL('../../src/main/datastoreIpc.js', import.meta.url), 'utf8')
 const bulkIpcSource = datastoreIpcSource.slice(datastoreIpcSource.indexOf('        case DBActions.PLAYLISTS.UPSERT_VIDEOS:'), datastoreIpcSource.indexOf('        case DBActions.GENERAL.DELETE:', datastoreIpcSource.indexOf('        case DBActions.PLAYLISTS.UPSERT_VIDEOS:')))
-const bulkActionSource = storeSource.slice(storeSource.indexOf('  async addVideos({ commit }'), storeSource.indexOf('  async grabAllPlaylists('))
-const singleActionSource = storeSource.slice(storeSource.indexOf('  addVideo({ commit }'), storeSource.indexOf('  async addVideos({ commit }'))
+const bulkActionSource = storeSource.slice(storeSource.indexOf('  async addVideos({ commit, dispatch, state }'), storeSource.indexOf('  async grabAllPlaylists('))
+const singleActionSource = storeSource.slice(storeSource.indexOf('  addVideo({ commit, dispatch, state }'), storeSource.indexOf('  async addVideos({ commit, dispatch, state }'))
 const promptSource = await readFile(new URL('../../src/renderer/components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue', import.meta.url), 'utf8')
 const promptSaveSource = promptSource.slice(promptSource.search(/(?:async )?function addSelectedToPlaylists\(/), promptSource.indexOf("/** @type {import('vue').ComputedRef<object>} */\nconst newPlaylistDefaultProperties"))
 
@@ -34,6 +34,7 @@ function storeActions(handlers) {
   return vm.runInNewContext(`({ ${singleActionSource} ${bulkActionSource} })`, {
     DBPlaylistHandlers: handlers,
     PlaylistVideoAddResult,
+    whenPlaylistsWritable: async () => {},
     pendingVideoAdds: new Map(),
     generateRandomUniqueId: () => crypto.randomUUID(),
     deepCopy: value => JSON.parse(JSON.stringify(value)),
@@ -250,6 +251,7 @@ test('bulk store action never commits additions rejected by the datastore', asyn
   const action = vm.runInNewContext(`({ ${bulkActionSource} }).addVideos`, {
     DBPlaylistHandlers: Playlists,
     PlaylistVideoAddResult,
+    whenPlaylistsWritable: async () => {},
     generateRandomUniqueId: () => 'new-item',
     removeUndesiredVideoAttributes: () => {},
     console,

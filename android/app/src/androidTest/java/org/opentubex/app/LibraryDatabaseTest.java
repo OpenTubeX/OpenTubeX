@@ -105,6 +105,17 @@ public class LibraryDatabaseTest {
             output.reset();
             database.query("SELECT data FROM docs WHERE id = ?", new JSONArray().put("b"), -1, output);
             assertEquals(dated, new JSONArray(output.toString("UTF-8")).getJSONArray(0).getString(0));
+
+            // SQLite's date check in a helper column replaces the byte scan and is left out of the rows.
+            output.reset();
+            database.query("SELECT id, data, instr(data, '\"$$date\"') > 0 FROM docs WHERE id <> 'c' ORDER BY id",
+                null, 1, 2, output);
+            rows = new JSONArray(output.toString("UTF-8"));
+            assertEquals(2, rows.length());
+            assertEquals(2, rows.getJSONArray(0).length());
+            assertEquals(1, rows.getJSONArray(0).getJSONObject(1).getInt("n"));
+            assertEquals(2, rows.getJSONArray(1).length());
+            assertEquals(dated, rows.getJSONArray(1).getString(1));
             database.drop();
         }
     }
