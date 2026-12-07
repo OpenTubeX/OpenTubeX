@@ -179,7 +179,9 @@ function toCachedFeedEntries(entries) {
   return cached.every((entry, index) => entry === entries[index]) ? entries : cached
 }
 
-async function writeVideoCache({ commit, state, rootGetters }, { channelId, videos, collaborationsFetched = false, collaborationsCheckedAt, timestamp = new Date(), indexed = true }) {
+// `save` tells whether to save the entries to the channel index, decided when
+// the write was requested
+async function writeVideoCache({ commit, state, rootGetters }, { channelId, videos, collaborationsFetched = false, collaborationsCheckedAt, timestamp = new Date(), save }) {
   const previousCache = state.videoCache[channelId]
   const include = rootGetters.getIncludeSubscriptionCollaborations === true
   videos = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
@@ -193,8 +195,6 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   // again checks the channel soon. A write without a check time keeps the
   // stored collaborations instead.
   if (!include) collaborationsCheckedAt = null
-  // As the setting was when the write started
-  const save = indexed && rootGetters.getSaveChannelData
 
   try {
     if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
@@ -287,8 +287,10 @@ const actions = {
     }
   },
 
-  updateSubscriptionVideosCacheByChannel(context, payload) {
-    return queueVideoCacheWrite(payload.channelId, () => writeVideoCache(context, payload))
+  updateSubscriptionVideosCacheByChannel(context, { indexed = true, ...payload }) {
+    // As the setting was when the write was requested, not when its turn comes
+    const save = indexed && context.rootGetters.getSaveChannelData
+    return queueVideoCacheWrite(payload.channelId, () => writeVideoCache(context, { ...payload, save }))
   },
 
   /**
@@ -298,6 +300,7 @@ const actions = {
    * nothing was stored
    */
   updateSubscriptionCollaborationsByChannel(context, { channelId, collaborations }) {
+    const save = context.rootGetters.getSaveChannelData
     return queueVideoCacheWrite(channelId, async () => {
       const cacheEntry = context.state.videoCache[channelId]
       if (!Array.isArray(cacheEntry?.videos) || context.rootGetters.getIncludeSubscriptionCollaborations !== true) return null
@@ -308,7 +311,7 @@ const actions = {
         context.rootGetters.getHistoryCacheById
       )
       // The uploads' timestamp tells when they need their next full fetch
-      await writeVideoCache(context, { channelId, videos, collaborationsFetched: true, collaborationsCheckedAt: checkedAt, timestamp: cacheEntry.timestamp })
+      await writeVideoCache(context, { channelId, videos, collaborationsFetched: true, collaborationsCheckedAt: checkedAt, timestamp: cacheEntry.timestamp, save })
       return context.state.videoCache[channelId]?.collaborationsCheckedAt === checkedAt ? videos : null
     })
   },
