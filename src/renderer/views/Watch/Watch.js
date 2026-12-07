@@ -1444,6 +1444,10 @@ export default defineComponent({
     hideComments: function () {
       return this.$store.getters.getHideComments
     },
+    /** Private videos load no metadata, so their info, description and actions would be empty. */
+    isPrivateVideo: function () {
+      return this.nonRetryablePlaybackError === 'private'
+    },
     commentsAvailable: function () {
       return areCommentsAvailable(this)
     },

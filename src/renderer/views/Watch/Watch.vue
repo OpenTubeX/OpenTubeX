@@ -963,7 +963,7 @@
         :disabled="!fullscreenMetadataOpen"
       >
         <watch-video-info
-          v-if="!isLoading && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenMetadataOpen)"
           :id="videoId"
           :title="videoTitle"
           :channel-id="channelId"
@@ -1065,7 +1065,7 @@
           </template>
         </watch-video-info>
         <WatchVideoInfoPanels
-          v-if="!isLoading && infoPanels && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && infoPanels && (!customShortsPlayerActive || fullscreenMetadataOpen)"
           :panels="infoPanels"
           class="watchVideo"
         />
@@ -1106,7 +1106,7 @@
           @open="openPhonePanel('comments')"
         />
         <PhoneDescriptionButton
-          v-if="phonePanelsEnabled && !isLoading && videoDescriptionMode !== 'hide'"
+          v-if="phonePanelsEnabled && !isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide'"
           :description="videoDescription"
           :description-html="videoDescriptionHtml"
           :tags="videoTags"
@@ -1128,7 +1128,7 @@
           @close="mobilePanel = null"
         >
           <watch-video-description
-            v-if="!isLoading && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+            v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenMetadataOpen)"
             :description="videoDescription"
             :description-html="videoDescriptionHtml"
             :tags="videoTags"
