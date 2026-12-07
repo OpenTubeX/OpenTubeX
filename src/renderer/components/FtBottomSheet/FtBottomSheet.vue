@@ -1,6 +1,7 @@
 <template>
   <Transition
     :css="false"
+    appear
     @enter="enter"
     @leave="leave"
     @after-leave="emit('closed')"

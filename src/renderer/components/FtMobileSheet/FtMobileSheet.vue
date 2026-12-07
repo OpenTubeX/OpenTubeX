@@ -139,7 +139,9 @@ const pictureInPicture = ref(document.body.classList.contains('androidPictureInP
 const docked = computed(() => props.enabled && (props.fullscreen || (props.belowPlayer && getPlayer !== null)))
 const bottomSheet = computed(() => props.enabled && props.bottom && !docked.value)
 // Shows the bottom sheet inside the open dialog, and plays its enter and leave transitions.
-const bottomSheetOpen = ref(false)
+// A sheet that mounts open renders its content right away, so the content's
+// mounted hooks find their elements, as in the other sheets.
+const bottomSheetOpen = ref(bottomSheet.value && props.open)
 const suspended = computed(() => docked.value &&
   ((!props.fullscreen && (!!fullscreenElement.value || playerCoversWindow.value)) ||
     playerDragging.value || appHidden.value || pictureInPicture.value))
