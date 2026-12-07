@@ -203,7 +203,7 @@
         data-settings-escape-scope
         @mouseenter="searchState.isPointerInList = true"
         @mouseleave="searchState.isPointerInList = false"
-        @keydown.esc.stop="searchState.showOptions = false"
+        @keydown.esc.stop="dismissOptions"
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV
@@ -1131,6 +1131,16 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (process.env.IS_IOS) document.removeEventListener('pointerdown', handleOutsideTouch, true)
 })
+
+/** Closes the suggestions without picking one, as Escape or the mouse's Back button do. */
+function dismissOptions() {
+  // Focusing the field opens the suggestions, so it comes first.
+  if (optionsList.value?.contains(document.activeElement)) inputRef.value?.focus()
+  searchState.showOptions = false
+  searchState.isPointerInList = false
+  searchState.keyboardSelectedOptionIndex = -1
+  resetSelectedOption()
+}
 
 function handleFocusOut(event) {
   if (!searchState.isPointerInList && !event.currentTarget.contains(event.relatedTarget)) {

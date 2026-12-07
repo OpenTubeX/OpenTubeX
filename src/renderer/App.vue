@@ -5028,6 +5028,7 @@ const MOUSE_NAVIGATION_LAYER_SELECTOR = [
   // Popups that open outside the window they belong to, such as Settings
   '.selectDropdownPanel',
   '.dropdownLayer',
+  '.ft-input-component .list',
   '.colorPickerPopover',
   '.contextMenu',
 ].join(',')
