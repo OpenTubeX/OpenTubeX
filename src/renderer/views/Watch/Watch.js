@@ -184,7 +184,6 @@ import { SABR_LIVE_CAPTION_ITAG } from '../../helpers/player/SabrLiveCaptionPars
 import { getSabrLiveTargetDuration, isSabrLiveBroadcastUrl } from '../../helpers/player/sabrProtocol'
 import { isAttestedPoToken } from '../../../main/attestedPoToken'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
-import { limitQualityOnMeteredNetwork } from '../../helpers/player/meteredNetworkQuality'
 import { useI18n } from 'vue-i18n'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle, watchNavigationKey } from '../../tabs/TabContext'
 import { SCROLL_MINI_MIN_INLINE_LAYOUT_HEIGHT } from '../../helpers/scrollMiniPlayer'
@@ -8700,7 +8699,8 @@ export default defineComponent({
         }
       }
 
-      this.currentVideoQuality = limitQualityOnMeteredNetwork(quality, this.$store.getters.getMeteredNetworkQualityLimit)
+      // The player lowers it on metered networks, and raises it again when the network changes
+      this.currentVideoQuality = quality
     },
 
     destroyPlayer: async function(player = this.$refs.player, options = undefined) {
@@ -8813,6 +8813,8 @@ export default defineComponent({
         playbackRate: restoredPlaybackRate,
         videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
           this.normalizeVideoQuality(this.currentVideoQuality) || null,
+        meteredQualityLimitOverridden: payload?.meteredQualityLimitOverridden === true,
+        meteredConnection: Number.isInteger(payload?.meteredConnection) ? payload.meteredConnection : null,
         loopEnabled: payload?.loopEnabled === true,
         abRepeat: {
           start: Number.isFinite(payload?.abRepeat?.start) ? payload.abRepeat.start : null,

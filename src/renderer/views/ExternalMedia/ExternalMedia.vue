@@ -623,7 +623,6 @@ import {
   saveChannelPreference,
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
-import { limitQualityOnMeteredNetwork } from '../../helpers/player/meteredNetworkQuality'
 import { formatDate } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -1642,7 +1641,8 @@ function applyChannelPreferences() {
   const speed = Number.parseFloat(String(getSavedChannelPreference('playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
   const quality = getSavedChannelPreference('videoQuality') ?? store.getters.getDefaultQuality
-  currentVideoQuality.value = limitQualityOnMeteredNetwork(String(quality), store.getters.getMeteredNetworkQualityLimit)
+  // The player lowers it on metered networks, and raises it again when the network changes
+  currentVideoQuality.value = String(quality)
 }
 
 /**

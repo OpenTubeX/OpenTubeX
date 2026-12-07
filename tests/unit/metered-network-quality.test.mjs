@@ -3,8 +3,10 @@ import test from 'node:test'
 
 import {
   getMeteredAutoQualityMaxPixels,
+  getMeteredConnection,
   limitQualityOnMeteredNetwork,
-  networkMetered
+  networkMetered,
+  setNetworkMetered
 } from '../../src/renderer/helpers/player/meteredNetworkQuality.js'
 
 test.afterEach(() => {
@@ -51,4 +53,14 @@ test('limits auto quality to the pixels of the limit in any orientation', () => 
   assert.ok(480 * 854 <= maxPixels)
   assert.ok(640 * 480 <= maxPixels)
   assert.ok(1280 * 720 > maxPixels)
+})
+
+test('counts each change to a metered network as a new metered connection', () => {
+  const start = getMeteredConnection()
+  setNetworkMetered(true)
+  setNetworkMetered(true)
+  assert.equal(getMeteredConnection(), start + 1)
+  setNetworkMetered(false)
+  setNetworkMetered(true)
+  assert.equal(getMeteredConnection(), start + 2)
 })

@@ -23,7 +23,7 @@ import { getDownloadTarget } from '../notificationHistory'
 import { initializeAndroidDynamicColors } from './helpers/dynamicColors'
 import { observeAndroidNetworkMetered } from './helpers/androidUi'
 import './helpers/reducedTransparency'
-import { networkMetered } from './helpers/player/meteredNetworkQuality'
+import { setNetworkMetered } from './helpers/player/meteredNetworkQuality'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
@@ -91,7 +91,7 @@ function startApp() {
   // but don't let a missing answer prevent the application from mounting.
   let networkMeteredTimeout
   const networkMeteredReady = Promise.race([
-    observeAndroidNetworkMetered(metered => { networkMetered.value = metered }).catch(error => {
+    observeAndroidNetworkMetered(setNetworkMetered).catch(error => {
       console.error('Failed to observe metered networks:', error)
     }),
     new Promise(resolve => { networkMeteredTimeout = setTimeout(resolve, 1500) }),
