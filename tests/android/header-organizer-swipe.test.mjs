@@ -420,7 +420,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
   }
 })
 
-test('Android header preserves native upward panning alongside organizer gestures', {
+test('Android header keeps native panning only while the phone organizer is unavailable', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {
   const { browser, page } = await connectAndroidApp()
@@ -442,8 +442,10 @@ test('Android header preserves native upward panning alongside organizer gesture
       document.querySelector('.app > .routerView').prepend(fixture)
     })
     for (const [layout, tabs, expected] of [
-      ['phone', true, 'pan-down'], ['phone', false, 'pan-y'],
-      ['phone', true, 'pan-down'], ['tablet', true, 'pan-y'],
+      // The organizer's header owns its touches, so a busy phone cannot cancel
+      // a pull halfway, which it does for touches that may pan the page.
+      ['phone', true, 'none'], ['phone', false, 'pan-y'],
+      ['phone', true, 'none'], ['tablet', true, 'pan-y'],
     ]) {
       await page.evaluate(async ({ layout, tabs }) => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
@@ -463,8 +465,14 @@ test('Android header preserves native upward panning alongside organizer gesture
           await page.waitForTimeout(30)
         }
         await touch('touchEnd')
-        await expect.poll(() => page.evaluate(() => window.scrollY),
-          { message: `an upward header drag must scroll with mobile tabs ${tabs ? 'enabled' : 'disabled'}` }).toBeGreaterThan(initial + 5)
+        if (tabs) {
+          // Let a pan the header had allowed reach the page before measuring.
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+          assert.equal(await page.evaluate(() => window.scrollY), initial, 'an upward drag on the organizer header must not pan the page')
+        } else {
+          await expect.poll(() => page.evaluate(() => window.scrollY),
+            { message: 'an upward header drag must scroll with mobile tabs disabled' }).toBeGreaterThan(initial + 5)
+        }
         await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
       }
     }
