@@ -119,11 +119,18 @@ function unscaledNumbers(text) {
     while (peek()?.type === '*' || peek()?.type === '/') {
       const divide = tokens[position++].type === '/'
       const right = factor()
-      if (left.kind === 'unknown' || right.kind === 'unknown') left = unknown()
-      else if (left.kind === 'number' && right.kind === 'number') left = { kind: 'number', numbers: [...left.numbers, ...right.numbers] }
-      // A lightness times or divided by a number stays a lightness.
-      else if (right.kind === 'number' || (!divide && left.kind === 'number')) left = { kind: 'lightness', numbers: [] }
-      else left = unknown()
+      if (left.kind === 'unknown' || right.kind === 'unknown') {
+        // An unknown group keeps the numbers it compares through a factor, but
+        // a number beside an unknown value may itself be a factor.
+        left = { kind: 'unknown', numbers: [left, right].filter(side => side.kind === 'unknown').flatMap(side => side.numbers) }
+      } else if (left.kind === 'number' && right.kind === 'number') {
+        left = { kind: 'number', numbers: [...left.numbers, ...right.numbers] }
+      } else if (right.kind === 'number' || (!divide && left.kind === 'number')) {
+        // A lightness times or divided by a number stays a lightness.
+        left = { kind: 'lightness', numbers: [] }
+      } else {
+        left = unknown()
+      }
     }
     return left
   }
