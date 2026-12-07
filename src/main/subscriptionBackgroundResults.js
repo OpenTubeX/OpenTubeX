@@ -14,7 +14,7 @@ export function createSubscriptionBackgroundResults(directory) {
   let initialized = false
   const keyFor = result => JSON.stringify([result.profileId, result.feedType, result.channelId ?? null, ...(result.kind === 'channelFailure' ? ['failure'] : [])])
   const filenameFor = key => path.join(directory, createHash('sha256').update(key).digest('hex') + '.json')
-  const remember = result => index.set(keyFor(result), { id: result.id, timestamp: result.timestamp, kind: result.kind })
+  const remember = result => index.set(keyFor(result), { id: result.id, timestamp: result.timestamp, kind: result.kind, feedType: result.feedType })
 
   async function initialize() {
     await mkdir(directory, { recursive: true })
@@ -46,15 +46,23 @@ export function createSubscriptionBackgroundResults(directory) {
         remember(value)
       })
     },
-    next() {
+    /**
+     * @param {string} [feedType] The feed the app imported last. Its results come
+     * first, so the loading indicator moves through the feed tabs once instead of
+     * jumping between them as refreshes of different feeds alternate in the backlog.
+     */
+    next(feedType) {
       return run(async () => {
         // The oldest result, with completions after results of the same time.
         // A scan instead of a sort, as the app imports a backlog one at a time.
+        const preferred = result => feedType !== undefined && result.feedType === feedType
+        const compare = (a, b) => Number(preferred(b)) - Number(preferred(a)) ||
+          a.timestamp - b.timestamp ||
+          Number(a.kind === 'completion') - Number(b.kind === 'completion')
         let firstKey = null
         let first = null
         for (const [key, result] of index) {
-          if (first === null || (result.timestamp - first.timestamp ||
-            Number(result.kind === 'completion') - Number(first.kind === 'completion')) < 0) {
+          if (first === null || compare(result, first) < 0) {
             firstKey = key
             first = result
           }

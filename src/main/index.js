@@ -953,7 +953,7 @@ function runApp() {
         return
       case 'next':
         await backgroundSubscriptions.setBackground(false)
-        return backgroundSubscriptions.next()
+        return backgroundSubscriptions.next(typeof value === 'string' ? value : undefined)
       case 'acknowledge': return backgroundSubscriptions.acknowledge(value)
       case 'completed': return backgroundSubscriptions.completed(value)
       case 'configureUploadNotifications':

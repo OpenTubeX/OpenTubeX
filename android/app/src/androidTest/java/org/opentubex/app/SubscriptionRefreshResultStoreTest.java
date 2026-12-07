@@ -50,6 +50,9 @@ public class SubscriptionRefreshResultStoreTest {
     public void unchangedFeedsAreNotQueuedAgainForImport() throws Exception {
         write(payload("Video", "first"), 1000);
         JSONObject pending = saved();
+        SubscriptionRefreshResultIndex.Header header = SubscriptionRefreshResultStore.readHeader(resultFile);
+        assertEquals(pending.getString("id"), header.id());
+        assertEquals("videos", header.feedType());
 
         write(payload("Video", "second"), 2000);
         assertEquals("an unchanged pending result keeps its place in the import queue",
@@ -99,8 +102,10 @@ public class SubscriptionRefreshResultStoreTest {
     public void resultsWithoutALeadingIdAreStillIndexed() throws Exception {
         assertTrue(directory.isDirectory() || directory.mkdirs());
         String id = "0000000000001-" + UUID.randomUUID();
-        Files.write(resultFile.toPath(), ("{\"kind\":\"completion\",\"id\":\"" + id + "\"}").getBytes(StandardCharsets.UTF_8));
-        assertEquals(id, SubscriptionRefreshResultStore.readId(resultFile));
+        Files.write(resultFile.toPath(), ("{\"kind\":\"completion\",\"id\":\"" + id + "\",\"feedType\":\"shorts\"}").getBytes(StandardCharsets.UTF_8));
+        SubscriptionRefreshResultIndex.Header header = SubscriptionRefreshResultStore.readHeader(resultFile);
+        assertEquals(id, header.id());
+        assertEquals("shorts", header.feedType());
     }
 
     @Test
@@ -113,7 +118,7 @@ public class SubscriptionRefreshResultStoreTest {
         index.setAccessible(true);
         synchronized (SubscriptionRefreshResultStore.class) { index.set(null, null); }
 
-        SubscriptionRefreshResultStore.readNext(context);
+        SubscriptionRefreshResultStore.readNext(context, null);
         assertFalse(interrupted.exists());
     }
 }

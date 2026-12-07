@@ -94,7 +94,7 @@ const methods = {
   configureUploads(value) { uploadChannels = value?.enabled === true ? value.channels : null },
   async background(value) { await scheduler.setBackground(value); tick() },
   completed({ profileId, feedType, timestamp }) { scheduler.completed(profileId, feedType, timestamp) },
-  next: () => results.next(),
+  next: feedType => results.next(feedType),
   acknowledge: id => results.acknowledge(id)
 }
 

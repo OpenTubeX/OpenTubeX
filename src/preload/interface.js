@@ -1470,7 +1470,7 @@ export default {
       return () => ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_BACKGROUND, listener)
     },
     configureBackground: configuration => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'configure', configuration),
-    nextBackgroundResult: () => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'next'),
+    nextBackgroundResult: feedType => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'next', feedType),
     acknowledgeBackgroundResult: id => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'acknowledge', id),
     backgroundCompleted: value => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'completed', value),
     configureUploadNotifications: configuration => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'configureUploadNotifications', configuration),

@@ -413,6 +413,16 @@ test('saved results survive restart and stale acknowledgements cannot remove a n
     await reopened.retain(configuration())
     assert.equal((await readdir(directory)).length, 2)
     assert.equal((await reopened.next()).kind, 'channel')
+
+    // The feed imported last continues before older results of other feeds,
+    // so the app imports one feed after another
+    await reopened.save({ ...first, feedType: 'shorts', timestamp: 100 })
+    await reopened.save({ kind: 'completion', profileId: 'all', feedType: 'videos', timestamp: 400 })
+    assert.equal((await reopened.next()).feedType, 'shorts')
+    const videos = await reopened.next('videos')
+    assert.deepEqual([videos.feedType, videos.kind], ['videos', 'channel'])
+    await reopened.acknowledge(videos.id)
+    assert.equal((await reopened.next('videos')).kind, 'channelFailure')
   } finally { await rm(directory, { recursive: true, force: true }) }
 })
 

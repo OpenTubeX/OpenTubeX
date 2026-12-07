@@ -137,10 +137,15 @@ export function cancelAndroidSubscriptionRefresh() {
   })
 }
 
-export async function getNextAndroidSubscriptionRefreshResult() {
-  if (process.env.IS_ELECTRON) return window.ftElectron.subscriptionAutoRefresh.nextBackgroundResult()
+/**
+ * @param {string} [feedType] The feed imported last. Its pending results come
+ * first, so each feed's tab shows loading once instead of taking turns with the
+ * others when refreshes of different feeds alternate in the backlog.
+ */
+export async function getNextAndroidSubscriptionRefreshResult(feedType) {
+  if (process.env.IS_ELECTRON) return window.ftElectron.subscriptionAutoRefresh.nextBackgroundResult(feedType)
   if (!SubscriptionRefresh) return null
-  const { result } = await SubscriptionRefresh.nextPendingResult()
+  const { result } = await SubscriptionRefresh.nextPendingResult(feedType ? { feedType } : {})
   return result ?? null
 }
 

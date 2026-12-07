@@ -989,9 +989,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
 
   async function importAndroidSubscriptionRefreshResults() {
     const newErrors = []
+    let feedType
     try {
       while (true) {
-        const result = await getNextAndroidSubscriptionRefreshResult()
+        const result = await getNextAndroidSubscriptionRefreshResult(feedType)
         if (result === null) return
 
         if (
@@ -1002,6 +1003,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           await acknowledgeAndroidSubscriptionRefreshResult(result.id)
           continue
         }
+        feedType = result.feedType
 
         if (result.kind === 'channel') {
           // Results can take a while to apply, for example when Shorts need their dates
