@@ -52,6 +52,7 @@ function setup(t, online, checkInternet) {
     getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
     startProgressBarOperation: () => ({ update() {}, finish() {} }),
   })
+  context.loadYtDlp = async () => ({ ytDlp: context.ytDlp })
   vm.runInContext(initializeSource, context)
   return { calls, toasts, recorded, removals, signedIn, offeredUpdates, context, connect(value) { online = value; events.dispatchEvent(new Event(value ? 'online' : 'offline')) } }
 }

@@ -129,6 +129,8 @@ for (const eventFirst of [false, true]) {
     let requestedInitialState = false
     const enable = vm.runInNewContext(`${integration}\nenableCapacitorIntegrations`, {
       window,
+      startupTabsReady: Promise.resolve(),
+      whenStartupSplashHidden: callback => callback(),
       Capacitor: { getPlatform: () => 'android' },
       handleAndroidBack: () => { backPresses++ },
       initializeAndroidBack: async () => () => {},

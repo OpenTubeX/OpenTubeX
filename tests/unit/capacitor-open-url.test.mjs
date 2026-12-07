@@ -19,6 +19,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
   const newTabs = []
   const openUrl = vm.runInNewContext(`${fragment}\nopenUrl`, {
     URL,
+    startupTabsReady: Promise.resolve(),
     isSyncServerOidcCallbackUrl,
     Capacitor: { getPlatform: () => platform },
     Browser: { close: async () => { browserClosed.push(true) } },

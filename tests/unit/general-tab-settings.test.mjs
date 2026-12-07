@@ -63,6 +63,8 @@ test('mobile startup waits for saved settings before restoring tabs', async () =
     isAndroid: true,
     handleRestoredAndroidAppData: async () => {},
     enableCapacitorIntegrations: async () => () => {},
+    DBProfileHandlers: {},
+    DBSettingHandlers: {},
     pageSwipe: { value: null },
     organizerSwipeActive: { value: false },
     computed,

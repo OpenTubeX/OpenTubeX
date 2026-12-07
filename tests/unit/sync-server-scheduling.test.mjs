@@ -83,7 +83,7 @@ async function loadLocalChangePlugin() {
 test('schedules imported playlist changes while skipping failed and remote writes', async () => {
   const scheduled = []
   const store = createStore({
-    state: { settings: settings({ syncServerSyncPlaylists: true }) },
+    state: { settings: settings({ syncServerEnabled: true, syncServerSyncPlaylists: true }) },
     plugins: [await loadLocalChangePlugin()],
     mutations: { upsertPlaylistToList() {} },
     actions: {
@@ -128,7 +128,7 @@ async function profileChangeFixture() {
   const scheduled = []
   const store = createStore({
     modules: { profiles },
-    state: { settings: {} },
+    state: { settings: { syncServerEnabled: true } },
     plugins: [await loadLocalChangePlugin()],
     actions: { scheduleSyncServer: (_, reason) => scheduled.push(reason) },
   })
@@ -184,7 +184,7 @@ test('remote actions do not schedule uploads while concurrent user actions still
   const pendingRemote = new Promise(resolve => { releaseRemote = resolve })
   const scheduled = []
   const store = createStore({
-    state: { settings: { autoplayVideos: true }, progress: 0 },
+    state: { settings: { syncServerEnabled: true, autoplayVideos: true }, progress: 0 },
     plugins: [await loadLocalChangePlugin()],
     mutations: {
       setAutoplayVideos: (state, value) => { state.settings.autoplayVideos = value },
@@ -677,11 +677,12 @@ test('repaired playlist metadata schedules sync after saved updates, excluding e
   const source = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
   const action = source.slice(source.indexOf('  async repairPlaylistMetadata('), source.indexOf('  async importPlaylist('))
   const repairPlaylistMetadata = vm.runInNewContext(`({${action}}).repairPlaylistMetadata`, {
+    whenPlaylistsWritable: async () => {},
     DBPlaylistHandlers: { repairMetadata: async payload => ({ updates: payload.updates, repaired: payload.updates.length, failed: 0 }) }
   })
   const scheduled = []
   const store = createStore({
-    state: { settings: settings({ syncServerSyncPlaylists: true }) },
+    state: { settings: settings({ syncServerEnabled: true, syncServerSyncPlaylists: true }) },
     plugins: [await loadLocalChangePlugin()],
     mutations: { applyPlaylistMetadataRepairs() {} },
     actions: { repairPlaylistMetadata, scheduleSyncServer: (_, reason) => scheduled.push(reason) },

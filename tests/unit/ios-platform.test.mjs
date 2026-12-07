@@ -24,6 +24,7 @@ async function helper(name, exports, ios = true) {
       })
     },
     ref: value => ({ value }),
+    shallowRef: value => ({ value }),
     normalizeSystemAccentColor,
     Capacitor: { getPlatform: () => ios ? 'ios' : 'android', isNativePlatform: () => true, isPluginAvailable: () => false },
     createSubscriptionRefreshStartController: () => ({}),

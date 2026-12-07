@@ -86,6 +86,7 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
     withSyncLock: callback => callback(),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    whenSyncServerUnheld: async () => {},
     trackSyncClient: value => value,
     releaseSyncClient: () => {},
     collectionCache: { put: () => {} },
