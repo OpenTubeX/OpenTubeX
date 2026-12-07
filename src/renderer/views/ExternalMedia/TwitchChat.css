@@ -61,13 +61,17 @@
 
 .twitchChatComposerRow {
   display: flex;
-  align-items: center;
+  align-items: end;
   gap: 4px;
 }
 
-.twitchChatComposerRow :deep(.ft-input-component) {
+.twitchChatComposerRow > .twitchComposer {
   flex: 1 1 auto;
-  min-inline-size: 0;
+}
+
+/* Beside the message box's last line, like its own buttons */
+.twitchChatComposerRow > .liveChatActionButton {
+  margin-block-end: calc((var(--form-control-height) - 1em - 20px) / 2);
 }
 
 .twitchEmotePickerButton {

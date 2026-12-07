@@ -4184,6 +4184,15 @@ ${EPISODES.map((url, index) => `<item><title>Episode ${index + 1}</title><link>$
   })
 })
 
+/**
+ * Twitch chat's message box shows emotes as images, which keep their names as text.
+ * @param {import('@playwright/test').Locator} composer
+ * @param {string} text
+ */
+async function expectComposerText(composer, text) {
+  await expect.poll(() => composer.evaluate(element => element.textContent)).toBe(text)
+}
+
 test.describe('with a Twitch account', () => {
   const ACCESS_TOKEN = 'e2etwitchaccesstoken0000000000'
   test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' } } } })
@@ -4235,7 +4244,19 @@ test.describe('with a Twitch account', () => {
     await composer.fill('Hello chat')
     await composer.press('Enter')
     await expect(chat.locator('.comment').filter({ hasText: 'Hello chat' })).toContainText('ExampleViewer')
-    await expect(composer).toHaveValue('')
+    await expectComposerText(composer, '')
+    // A long message shows in full over several lines, but stays one chat message: pasted lines join, and Enter sends.
+    const oneLineHeight = await composer.evaluate(element => element.getBoundingClientRect().height)
+    const words = 'long message '.repeat(8).trim()
+    await composer.fill(`First line\r\n${words}`)
+    await expectComposerText(composer, `First line ${words}`)
+    await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(oneLineHeight * 1.5)
+    const scroller = composer.locator('xpath=..')
+    expect(await scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0)
+    await composer.press('Enter')
+    await expect(chat.locator('.comment').filter({ hasText: `First line ${words}` })).toContainText('ExampleViewer')
+    expect(ircLines).toContain(`PRIVMSG #example :First line ${words}`)
+    await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBe(oneLineHeight)
     // A refused message shows Twitch's reason instead of the message
     await composer.fill('Too fast')
     await composer.press('Enter')
@@ -4249,14 +4270,14 @@ test.describe('with a Twitch account', () => {
     await expect.poll(() => confirmSlow).not.toBeNull()
     await composer.fill('Queued')
     await composer.press('Enter')
-    await expect(composer).toHaveValue('Queued')
+    await expectComposerText(composer, 'Queued')
     expect(ircLines).not.toContain('PRIVMSG #example :Queued')
     // What the user types meanwhile stays
     await composer.fill('Draft')
     confirmSlow()
     await expect(chat.locator('.comment').filter({ hasText: 'Queued' })).toContainText('ExampleViewer')
     await expect(chat.locator('.comment').filter({ hasText: 'Slow' })).toContainText('ExampleViewer')
-    await expect(composer).toHaveValue('Draft')
+    await expectComposerText(composer, 'Draft')
     await composer.fill('')
 
     // A message Twitch never answers holds back the next one until chat reconnects
@@ -4264,7 +4285,7 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await composer.fill('After reconnecting')
     await composer.press('Enter')
-    await expect(composer).toHaveValue('After reconnecting')
+    await expectComposerText(composer, 'After reconnecting')
     await expect(chat.getByRole('status')).toHaveText('Twitch did not confirm your message, so it may not have been sent.', { timeout: 15_000 })
     await expect.poll(() => ircLines.filter(line => line === 'JOIN #example').length).toBe(2)
     await composer.press('Enter')
@@ -4358,7 +4379,7 @@ test.describe('with a Twitch account', () => {
     const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
     await expect(suggestions.getByRole('option')).toHaveText(['Helper'])
     await composer.press('Enter')
-    await expect(composer).toHaveValue('Sure @Helper ')
+    await expectComposerText(composer, 'Sure @Helper ')
     await expect(suggestions).toHaveCount(0)
     await composer.press('Enter')
     await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter Sure @Helper`)
@@ -4472,7 +4493,7 @@ test.describe('with a Twitch account', () => {
       const locked = picker.getByRole('button', { name: 'chanLocked, for tier 2 subscribers' })
       await expect(locked).toHaveAttribute('aria-disabled', 'true')
       await locked.click({ force: true })
-      await expect(composer).toHaveValue('')
+      await expectComposerText(composer, '')
 
       // Searching shortens the list, which keeps the scroll offset within it.
       const scroller = picker.locator('.emotePickerScroller')
@@ -4495,15 +4516,18 @@ test.describe('with a Twitch account', () => {
       await page.keyboard.press('ArrowRight')
       await expect(picker.getByRole('button', { name: 'chanEmote2', exact: true })).toBeFocused()
       await page.keyboard.press('Enter')
-      await expect(composer).toHaveValue('chanEmote2 ')
+      await expectComposerText(composer, 'chanEmote2 ')
       // An emote that would not fit in Twitch's 500 characters is left out, as sending would cut the message.
       const full = `chanEmote2 ${'x'.repeat(485)}`
       await composer.fill(full)
       await picker.getByRole('button', { name: 'sharedEmote' }).click()
-      await expect(composer).toHaveValue(full)
+      await expectComposerText(composer, full)
       await composer.fill('chanEmote2 ')
       await picker.getByRole('button', { name: 'sharedEmote' }).click()
-      await expect(composer).toHaveValue('chanEmote2 sharedEmote ')
+      await expectComposerText(composer, 'chanEmote2 sharedEmote ')
+      // Like on Twitch, the message box shows the emotes instead of their names.
+      await expect(composer.locator('img')).toHaveCount(2)
+      await expect(composer.locator('img').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\//)
       await page.keyboard.press('Escape')
       await expect(picker).toHaveCount(0)
       await expect(pickerButton).toBeFocused()
