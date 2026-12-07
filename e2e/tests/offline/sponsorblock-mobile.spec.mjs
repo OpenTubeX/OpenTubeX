@@ -85,11 +85,14 @@ test.describe('mobile SponsorBlock', () => {
       else await page.locator('body').press('s')
       await showControls()
       await expect(player).toHaveAttribute('data-action-dock-visible', 'true')
-      await expect.poll(async () => {
-        const noticeBox = await notice.boundingBox()
-        const dockBox = await player.locator('.fullscreenActions').boundingBox()
-        return Math.abs(dockBox.y - noticeBox.y - noticeBox.height - 8)
-      }).toBeLessThan(1)
+      // The notice keeps its default position unless the dock would reach it.
+      await expect.poll(() => player.evaluate(element => {
+        const box = element.getBoundingClientRect()
+        const notice = element.querySelector('.skippedSegmentsWrapper').getBoundingClientRect()
+        const dock = element.querySelector('.fullscreenActions').getBoundingClientRect()
+        const defaultBottom = Math.max(box.height * 0.15, 46 + box.height * 0.055)
+        return Math.abs(box.bottom - notice.bottom - Math.max(defaultBottom, box.bottom - dock.top + 8))
+      })).toBeLessThan(1)
 
       await page.evaluate(() => {
         const store = window.$store

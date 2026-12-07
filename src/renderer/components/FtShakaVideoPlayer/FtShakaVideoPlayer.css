@@ -329,7 +329,8 @@
   position: absolute;
   inset-inline-end: 2%;
 
-  --sponsorblock-notice-bottom: max(15%, calc(46px + 2.5% + 3%)); /* 46px + 2.5% is the height of the controls */
+  --sponsorblock-notice-default-bottom: max(15%, calc(46px + 2.5% + 3%)); /* 46px + 2.5% is the height of the controls */
+  --sponsorblock-notice-bottom: var(--sponsorblock-notice-default-bottom);
 
   bottom: var(--sponsorblock-notice-bottom);
   display: flex;
