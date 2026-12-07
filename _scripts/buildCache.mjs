@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rename, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,15 +22,29 @@ export async function cachedBuild(name, { files, values = [] }, outputs, build) 
     hash.update(`${file}\0`).update(await readFile(path.join(root, file))).update('\0')
   }
   for (const value of values) hash.update(`${value}\0`)
+  const key = hash.digest('hex').slice(0, 24)
   const parent = path.join(root, '.cache/native', name)
-  const directory = path.join(parent, hash.digest('hex').slice(0, 24))
-  if (outputs.every(file => existsSync(path.join(directory, file)))) return directory
+  const directory = path.join(parent, key)
+  const isComplete = () => outputs.every(file => existsSync(path.join(directory, file)))
+  if (isComplete()) return directory
 
-  // Only keep the newest build, and publish it whole so an interrupted build is not reused.
-  await rm(parent, { recursive: true, force: true })
-  const temporary = `${directory}.tmp`
-  await mkdir(temporary, { recursive: true })
-  await build(temporary)
-  await rename(temporary, directory)
+  // Build in a directory of our own and publish it whole, so neither an
+  // interrupted build nor one running in parallel, such as the dev runner
+  // next to an E2E pack, can leave or remove files the other is using.
+  await mkdir(parent, { recursive: true })
+  const temporary = await mkdtemp(path.join(parent, `${key}.tmp-`))
+  try {
+    await build(temporary)
+    await rename(temporary, directory)
+  } catch (error) {
+    // A parallel build published the same inputs first.
+    if (!isComplete()) throw error
+  } finally {
+    await rm(temporary, { recursive: true, force: true })
+  }
+  // Keep only the newest build, besides other builds that are still running.
+  for (const entry of await readdir(parent)) {
+    if (entry !== key && !entry.includes('.tmp-')) await rm(path.join(parent, entry), { recursive: true, force: true })
+  }
   return directory
 }
