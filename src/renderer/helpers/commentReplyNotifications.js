@@ -256,10 +256,10 @@ function getSignedInChannelId() {
 }
 
 /**
- * The thread's reply count and replies, oldest first, and whether the watched
- * comments are hearted. Loads at most MAX_REPLY_PAGES pages, and none when the
- * count did not change. For a linked thread, YouTube lists answers to replies
- * after them instead of nesting them.
+ * The thread's reply count and replies, each followed by those nested under it,
+ * and whether the watched comments are hearted. Loads at most MAX_REPLY_PAGES
+ * pages, and none when the count did not change. YouTube nests answers to
+ * replies under them, or lists them flat after them.
  * @param {import('../../commentReplyTracking.js').TrackedCommentThread} thread
  * @returns {Promise<{
  *   replyCount: number,
@@ -279,10 +279,12 @@ async function fetchThread(thread) {
       if (heart) hearts.set(id, heart)
     }
   })
+  // Sorted by top comments, YouTube leaves out some replies, as a linked reply
+  // with the replies nested under it, so it would never answer them.
   /** @param {string} commentId */
   const getLinkedComments = commentId => thread.postAuthorId
-    ? getLocalCommunityPostComments(thread.videoId, thread.postAuthorId, undefined, commentId, innertube)
-    : innertube.getComments(thread.videoId, undefined, commentId)
+    ? getLocalCommunityPostComments(thread.videoId, thread.postAuthorId, 'NEWEST_FIRST', commentId, innertube)
+    : innertube.getComments(thread.videoId, 'NEWEST_FIRST', commentId)
   // The thread of the linked comment comes first.
   const comments = await getLinkedComments(getWatchedCommentId(thread))
   const commentThread = comments.contents.find(item => item.comment?.comment_id === thread.threadId)
@@ -290,7 +292,7 @@ async function fetchThread(thread) {
   // Counts can be abbreviated, such as "1.2K"
   const replyCountText = String(commentThread.comment.reply_count ?? '0')
   const replyCount = parseInRequestLanguage(innertube, () => parseCompactNumber(replyCountText)) ?? (extractNumberFromString(replyCountText) || 0)
-  const replies = replyCount === thread.replyCount || !commentThread.has_replies ? [] : await fetchReplies(commentThread)
+  const replies = replyCount === thread.replyCount || !commentThread.has_replies ? [] : await fetchReplies(commentThread, thread)
   // Own comments not found so far each need a request that links them.
   for (const { id } of findCommentsToLink(thread, hearts)) {
     await getLinkedComments(id)
@@ -300,37 +302,84 @@ async function fetchThread(thread) {
 }
 
 /**
- * Loads the replies of a thread, oldest first, at most MAX_REPLY_PAGES pages.
+ * Loads the replies of a thread, each followed by those nested under it, at
+ * most MAX_REPLY_PAGES pages. The thread's own pages load first, then nested
+ * pages, level by level. Nested replies that YouTube does not include load
+ * only where they can be announced: under the watched comments, or anywhere
+ * when the whole thread is watched.
  * @param {any} commentThread
+ * @param {TrackedCommentThread} thread
  * @returns {Promise<import('../../commentReplyTracking.js').CommentReply[]>}
  */
-async function fetchReplies(commentThread) {
+async function fetchReplies(commentThread, thread) {
+  /** @type {import('../../commentReplyTracking.js').CommentReply[]} */
   const replies = []
-  /** @param {any[] | undefined} items */
-  const collect = items => {
-    for (const { comment } of items ?? []) {
-      if (!comment?.comment_id) continue
-      replies.push({
-        id: comment.comment_id,
-        authorId: comment.author?.id ?? '',
-        author: comment.author?.name ?? '',
-        text: cleanCommentText(comment.content?.toString() ?? '')
-      })
-    }
-  }
   // When the linked reply is the only one YouTube shows in its thread, it
   // leaves out the button that loads the replies, so there are none to load.
   if (!commentThread.is_prepopulated && !commentThread.comment_replies_data?.sub_threads.some(item => item.type === 'ContinuationItem')) {
     return replies
   }
-  await commentThread.getReplies()
-  collect(commentThread.replies)
-  /** @type {any} */
-  let page = commentThread
-  for (let loaded = 1; page.has_continuation && loaded < MAX_REPLY_PAGES; loaded++) {
-    page = await page.getContinuation()
-    collect(page.replies)
+  const wholeThread = thread.commentId === thread.threadId
+  const watchedIds = new Set(getHeartComments(thread).map(comment => comment.id))
+  let loaded = 0
+  /** @type {Map<any, any[]>} the replies loaded under each thread or reply */
+  const children = new Map()
+  /**
+   * @param {any} parent a thread, or a reply with replies nested under it
+   * @param {boolean} [included] whether to keep only the replies YouTube included
+   */
+  const loadPages = async (parent, included = false) => {
+    const items = []
+    children.set(parent, items)
+    if (included) {
+      items.push(...(parent.replies ?? []).filter(reply => reply.comment?.comment_id))
+      return items
+    }
+    if (!parent.replies) {
+      if (loaded >= MAX_REPLY_PAGES) return items
+      loaded++
+      await parent.getReplies()
+    }
+    /** @type {any} */
+    let page = parent
+    while (true) {
+      items.push(...(page.replies ?? []).filter(reply => reply.comment?.comment_id))
+      if (!page.has_continuation || loaded >= MAX_REPLY_PAGES) return items
+      loaded++
+      page = await page.getContinuation()
+    }
   }
+  /** @type {{ parent: any, included?: boolean }[]} */
+  let level = [{ parent: commentThread }]
+  while (level.length > 0) {
+    const next = []
+    for (const { parent, included } of level) {
+      for (const reply of await loadPages(parent, included)) {
+        if (!reply.has_replies) continue
+        if (wholeThread || watchedIds.has(reply.comment.comment_id)) next.push({ parent: reply })
+        else if (reply.replies) next.push({ parent: reply, included: true })
+      }
+    }
+    level = next
+  }
+  /**
+   * @param {any} parent
+   * @param {string} [parentId] the reply's full ID
+   */
+  const collect = (parent, parentId) => {
+    for (const reply of children.get(parent) ?? []) {
+      const { comment } = reply
+      replies.push({
+        id: comment.comment_id,
+        authorId: comment.author?.id ?? '',
+        author: comment.author?.name ?? '',
+        text: cleanCommentText(comment.content?.toString() ?? ''),
+        ...(parentId ? { parentId } : {})
+      })
+      collect(reply, comment.comment_id)
+    }
+  }
+  collect(commentThread)
   return replies
 }
 

@@ -67,7 +67,8 @@ const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-·`
  */
 
 /**
- * @typedef {{ id: string, authorId: string, author: string, text: string }} CommentReply
+ * @typedef {{ id: string, authorId: string, author: string, text: string, parentId?: string }} CommentReply `parentId`
+ *   is the full ID of the reply that YouTube nests it under, which it answers
  * @typedef {{ hearted: boolean, author: string, text: string }} CommentHeart `author` is the handle of the creator
  *   who hearted it, if known, and `text` the comment's
  */
@@ -259,10 +260,11 @@ export function untrackComment(threads, comment) {
 
 /**
  * Replies to announce, except the account's own: for a top-level comment,
- * every reply in its thread, otherwise those that follow the comment and
- * mention its author's handle, which is how YouTube addresses replies to replies.
+ * every reply in its thread, otherwise those that answer its author's watched
+ * comments. YouTube nests answers under the reply they answer, or serves them
+ * flat after it, where they mention the author's handle instead.
  * @param {TrackedCommentThread} thread
- * @param {CommentReply[]} replies the thread's replies in order, oldest first
+ * @param {CommentReply[]} replies the thread's replies in order, each followed by those nested under it
  * @param {string} [signedInId] the channel signed in now, which may differ from the one it was watched with
  * @returns {{ added: CommentReply[], seen: string[], active: boolean }} the new replies, the replies seen
  *   so far, and whether any new reply counts as activity: one announced, or one of the account's that follows the comment
@@ -284,8 +286,13 @@ export function findNewReplies(thread, replies, signedInId = '') {
   const seen = new Set(thread.seen)
   const isOwn = (/** @type {CommentReply} */ reply) => (accountId !== '' && reply.authorId === accountId) ||
     (signedInId !== '' && reply.authorId === signedInId)
+  // Nested answers carry no mention, and come after the reply they answer
+  // rather than in the order they were posted, so only those under the
+  // author's watched comments are known to answer them.
+  const answered = new Set(getHeartComments(thread).map(comment => comment.id))
   const fresh = replies.filter((reply, index) => index >= start && !seen.has(reply.id))
-  const added = fresh.filter(reply => !isOwn(reply) && (wholeThread || mention?.test(reply.text)))
+  const added = replies.filter((reply, index) => !seen.has(reply.id) && !isOwn(reply) &&
+    (wholeThread || answered.has(reply.parentId ?? '') || (index >= start && mention?.test(reply.text))))
   return {
     added,
     active: added.length > 0 || fresh.some(isOwn),
