@@ -237,7 +237,6 @@ Home Page:
   All sections hidden: Vsi razdelki so skriti
   All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
 Subscriptions:
-  Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
     Toast: "Nekaterih naročenih kanalov ni bilo mogoče osvežiti. Kliknite za ogled."
@@ -2496,7 +2495,6 @@ Channel:
       Most Videos: Največ videoposnetkov
       Fewest Videos: Najmanj videoposnetkov
 Video:
-  History could not be updated: "Zgodovine ni bilo mogoče posodobiti."
   Stream Uptime: Čas prenosa
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'

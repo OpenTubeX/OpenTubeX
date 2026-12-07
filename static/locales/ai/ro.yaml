@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Toate secțiunile sunt ascunse
   All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
 Subscriptions:
-  Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
     Toast: "Unele canale la care v-ați abonat nu au putut fi reîmprospătate. Faceți clic pentru a le vedea."
@@ -2163,7 +2162,6 @@ Channel:
       Most Videos: Cele mai multe videoclipuri
       Fewest Videos: Cele mai puține videoclipuri
 Video:
-  History could not be updated: "Istoricul nu a putut fi actualizat."
   Stream Uptime: Durata transmisiunii
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'

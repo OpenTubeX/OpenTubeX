@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: 所有版块均已隐藏
   All sections hidden description: 自定义首页以重新显示版块。
 Subscriptions:
-  Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
     Toast: "部分已订阅频道无法刷新。点击查看。"
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: 视频最多
       Fewest Videos: 视频最少
 Video:
-  History could not be updated: "无法更新你的历史记录。"
   Stream Uptime: 直播时长
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'

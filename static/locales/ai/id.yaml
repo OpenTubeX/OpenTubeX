@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Semua bagian disembunyikan
   All sections hidden description: Sesuaikan Beranda untuk menampilkan kembali bagian.
 Subscriptions:
-  Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
     Toast: "Beberapa saluran langganan tidak dapat dimuat ulang. Klik untuk melihatnya."
@@ -2133,7 +2132,6 @@ Channel:
       Most Videos: Video Terbanyak
       Fewest Videos: Video Tersedikit
 Video:
-  History could not be updated: "Riwayat Anda tidak dapat diperbarui."
   Stream Uptime: Durasi siaran
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'

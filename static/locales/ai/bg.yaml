@@ -201,7 +201,6 @@ Home Page:
   All sections hidden: Всички раздели са скрити
   All sections hidden description: Персонализирайте началната страница, за да покажете отново раздел.
 Subscriptions:
-  Refresh Cancel Failed: "Опресняването не можа да бъде отменено. Опитайте отново."
   Channel Errors:
     Summary: "1 канал не можа да бъде обновен. | {count} канала не можаха да бъдат обновени."
     Toast: "Някои абонирани канали не можаха да бъдат обновени. Щракнете, за да ги видите."
@@ -2139,7 +2138,6 @@ Channel:
       Most Videos: Най-много видеоклипове
       Fewest Videos: Най-малко видеоклипове
 Video:
-  History could not be updated: "Историята ви не можа да бъде обновена."
   Stream Uptime: Продължителност на излъчването
   RegionRestricted: 'Този видеоклип не е достъпен във вашата държава.'
   RegionRestrictedAvailableIn: 'Този видеоклип не е достъпен във вашата държава. Достъпен е само в следните държави: {countries}.'

@@ -186,7 +186,6 @@ Home Page:
   All sections hidden: Toutes les sections sont masquées
   All sections hidden description: Personnalisez l’accueil pour afficher à nouveau une section.
 Subscriptions:
-  Refresh Cancel Failed: "L’actualisation n’a pas pu être annulée. Réessayez."
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
     Toast: "Certains abonnements n’ont pas pu être actualisés. Cliquez pour les afficher."
@@ -2100,7 +2099,6 @@ Channel:
       Most Videos: Le plus de vidéos
       Fewest Videos: Le moins de vidéos
 Video:
-  History could not be updated: "Votre historique n’a pas pu être mis à jour."
   Stream Uptime: Durée du direct
   RegionRestricted: 'Cette vidéo n''est pas disponible dans votre pays.'
   RegionRestrictedAvailableIn: 'Cette vidéo n''est pas disponible dans votre pays. Elle est uniquement disponible dans les pays suivants : {countries}.'

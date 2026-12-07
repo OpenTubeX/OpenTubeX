@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Svi su odjeljci skriveni
   All sections hidden description: Prilagodite početnu stranicu kako biste ponovno prikazali odjeljak.
 Subscriptions:
-  Refresh Cancel Failed: "Osvježavanje nije bilo moguće otkazati. Pokušajte ponovno."
   Channel Errors:
     Summary: "{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti."
     Toast: "Neke pretplaćene kanale nije moguće osvježiti. Kliknite za prikaz."
@@ -2151,7 +2150,6 @@ Channel:
       Most Videos: Najviše videozapisa
       Fewest Videos: Najmanje videozapisa
 Video:
-  History could not be updated: "Vašu povijest nije bilo moguće ažurirati."
   Stream Uptime: Trajanje prijenosa
   RegionRestricted: 'Ovaj videozapis nije dostupan u vašoj zemlji.'
   RegionRestrictedAvailableIn: 'Ovaj videozapis nije dostupan u vašoj zemlji. Dostupan je samo u sljedećim zemljama: {countries}.'

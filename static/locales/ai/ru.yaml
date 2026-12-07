@@ -172,7 +172,6 @@ Home Page:
   All sections hidden: Все разделы скрыты
   All sections hidden description: Настройте главную, чтобы снова показать раздел.
 Subscriptions:
-  Refresh Cancel Failed: "Не удалось отменить обновление. Повторите попытку."
   Channel Errors:
     Summary: "Не удалось обновить {count} канал. | Не удалось обновить {count} канала. | Не удалось обновить {count} каналов."
     Toast: "Не удалось обновить некоторые каналы из подписок. Нажмите, чтобы их просмотреть."
@@ -2095,7 +2094,6 @@ Channel:
       Most Videos: Больше всего видео
       Fewest Videos: Меньше всего видео
 Video:
-  History could not be updated: "Не удалось обновить историю."
   Stream Uptime: Время трансляции
   RegionRestricted: 'Это видео недоступно в вашей стране.'
   RegionRestrictedAvailableIn: 'Это видео недоступно в вашей стране. Оно доступно только в следующих странах: {countries}.'

@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: כל המקטעים מוסתרים
   All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
 Subscriptions:
-  Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
     Toast: "לא ניתן היה לרענן חלק מהערוצים שנרשמת אליהם. יש ללחוץ כדי להציג אותם."
@@ -2173,7 +2172,6 @@ Channel:
       Most Videos: הכי הרבה סרטונים
       Fewest Videos: הכי מעט סרטונים
 Video:
-  History could not be updated: "לא ניתן היה לעדכן את ההיסטוריה שלך."
   Stream Uptime: זמן שידור
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'

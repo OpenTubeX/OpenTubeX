@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Todas as seccións están ocultas
   All sections hidden description: Personaliza o inicio para volver amosar unha sección.
 Subscriptions:
-  Refresh Cancel Failed: "Non se puido cancelar a actualización. Téntao de novo."
   Channel Errors:
     Summary: "Non se puido actualizar 1 canle. | Non se puideron actualizar {count} canles."
     Toast: "Non se puideron actualizar algunhas canles subscritas. Fai clic para velas."
@@ -2169,7 +2168,6 @@ Channel:
       Most Videos: Máis vídeos
       Fewest Videos: Menos vídeos
 Video:
-  History could not be updated: "Non se puido actualizar o teu historial."
   Stream Uptime: Tempo en directo
   RegionRestricted: 'Este vídeo non está dispoñible no teu país.'
   RegionRestrictedAvailableIn: 'Este vídeo non está dispoñible no teu país. Só está dispoñible en: {countries}.'

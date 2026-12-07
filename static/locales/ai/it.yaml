@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Tutte le sezioni sono nascoste
   All sections hidden description: Personalizza Home per mostrare di nuovo una sezione.
 Subscriptions:
-  Refresh Cancel Failed: "Impossibile annullare l'aggiornamento. Riprova."
   Channel Errors:
     Summary: "Impossibile aggiornare 1 canale. | Impossibile aggiornare {count} canali. | Impossibile aggiornare {count} canali."
     Toast: "Impossibile aggiornare alcuni canali a cui sei iscritto. Fai clic per visualizzarli."
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: Più video
       Fewest Videos: Meno video
 Video:
-  History could not be updated: "Impossibile aggiornare la cronologia."
   Stream Uptime: Durata della diretta
   RegionRestricted: 'Questo video non è disponibile nel tuo paese.'
   RegionRestrictedAvailableIn: 'Questo video non è disponibile nel tuo paese. È disponibile solo nei seguenti paesi: {countries}.'

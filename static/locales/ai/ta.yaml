@@ -223,7 +223,6 @@ Home Page:
   All sections hidden: அனைத்துப் பிரிவுகளும் மறைக்கப்பட்டுள்ளன
   All sections hidden description: ஒரு பிரிவை மீண்டும் காட்ட முகப்பைத் தனிப்பயனாக்கவும்.
 Subscriptions:
-  Refresh Cancel Failed: "புதுப்பித்தலை ரத்துசெய்ய முடியவில்லை. மீண்டும் முயலவும்."
   Channel Errors:
     Summary: "1 அலைவரிசையைப் புதுப்பிக்க முடியவில்லை. | {count} அலைவரிசைகளைப் புதுப்பிக்க முடியவில்லை."
     Toast: "குழுசேர்ந்த சில அலைவரிசைகளைப் புதுப்பிக்க முடியவில்லை. அவற்றைக் காண சொடுக்கவும்."
@@ -2179,7 +2178,6 @@ Channel:
       Most Videos: அதிகக் காணொளிகள்
       Fewest Videos: குறைந்த காணொளிகள்
 Video:
-  History could not be updated: "உங்கள் வரலாற்றைப் புதுப்பிக்க முடியவில்லை."
   Stream Uptime: ஒளிபரப்பு நேரம்
   RegionRestricted: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை.'
   RegionRestrictedAvailableIn: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை. இது பின்வரும் நாடுகளில் மட்டுமே கிடைக்கும்: {countries}.'

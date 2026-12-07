@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: すべてのセクションが非表示です
   All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
 Subscriptions:
-  Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
     Toast: "一部の登録チャンネルを更新できませんでした。クリックして表示します。"
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: 動画が多い順
       Fewest Videos: 動画が少ない順
 Video:
-  History could not be updated: "履歴を更新できませんでした。"
   Stream Uptime: 配信時間
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'

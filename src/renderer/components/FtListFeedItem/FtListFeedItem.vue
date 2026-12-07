@@ -319,8 +319,7 @@ import {
   openInExternalPlayer as openExternalPlayer,
   openInternalPath,
   shareLink,
-  showToast,
-  ERROR_TOAST_ICON
+  showToast
 } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
@@ -622,7 +621,7 @@ async function setWatched(watched, fully = false) {
   // The item shows another video now.
   if (saved === null) return
   if (saved === false) {
-    showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+    console.error('The history could not be updated')
     return
   }
   showToast({

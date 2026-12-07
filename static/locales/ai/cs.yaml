@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Všechny sekce jsou skryté
   All sections hidden description: Přizpůsobte domovskou stránku a některou sekci znovu zobrazte.
 Subscriptions:
-  Refresh Cancel Failed: "Obnovení se nepodařilo zrušit. Zkuste to znovu."
   Channel Errors:
     Summary: "1 kanál se nepodařilo obnovit. | {count} kanály se nepodařilo obnovit. | {count} kanálů se nepodařilo obnovit."
     Toast: "Některé odebírané kanály se nepodařilo obnovit. Kliknutím je zobrazíte."
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: Nejvíce videí
       Fewest Videos: Nejméně videí
 Video:
-  History could not be updated: "Historii se nepodařilo aktualizovat."
   Stream Uptime: Doba vysílání
   RegionRestricted: 'Toto video není ve vaší zemi dostupné.'
   RegionRestrictedAvailableIn: 'Toto video není ve vaší zemi dostupné. Je dostupné pouze v těchto zemích: {countries}.'

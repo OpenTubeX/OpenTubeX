@@ -633,7 +633,6 @@ import { usesInvidiousInstance } from '../../../apiBackends'
 
 import {
   copyToClipboard,
-  ERROR_TOAST_ICON,
   formatDurationAsTimestamp,
   formatViewCount,
   getCachedOembedInfo,
@@ -2845,10 +2844,7 @@ watch(() => lacksOwnDuration() ? historyEntry.value?.lengthSeconds : undefined, 
 })
 
 function showHistoryUpdateFailed() {
-  showToast({
-    message: t('Video.History could not be updated'),
-    icon: ERROR_TOAST_ICON,
-  })
+  console.error('The history could not be updated')
 }
 
 async function markAsWatched(fullySeen = false) {

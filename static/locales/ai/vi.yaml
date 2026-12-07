@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Tất cả các mục đều bị ẩn
   All sections hidden description: Tùy chỉnh Trang chủ để hiển thị lại một mục.
 Subscriptions:
-  Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
     Toast: "Không thể làm mới một số kênh đã đăng ký. Nhấp để xem."
@@ -2137,7 +2136,6 @@ Channel:
       Most Videos: Nhiều video nhất
       Fewest Videos: Ít video nhất
 Video:
-  History could not be updated: "Không thể cập nhật lịch sử của bạn."
   Stream Uptime: Thời gian phát trực tiếp
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'

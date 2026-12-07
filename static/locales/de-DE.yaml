@@ -176,7 +176,6 @@ Home Page:
   All sections hidden description: Passe die Startseite an, um wieder einen Bereich anzuzeigen.
 
 Subscriptions:
-  Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.
   New video from {channel}: Neues Video von {channel}
   New short from {channel}: Neuer Short von {channel}
   '{channel} is live': '{channel} ist live'
@@ -2830,7 +2829,6 @@ Video:
 
 #& Videos
   Video has been removed from your history: Video wurde aus deinem Verlauf entfernt
-  History could not be updated: Dein Verlauf konnte nicht aktualisiert werden.
   Video has been marked as watched: Video wurde als angesehen markiert
   Video has been unmarked as watched: Video wurde als nicht angesehen markiert
   Remove From History: Aus dem Verlauf entfernen

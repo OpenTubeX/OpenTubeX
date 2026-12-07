@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: جميع الأقسام مخفية
   All sections hidden description: خصّص الصفحة الرئيسية لإظهار قسم من جديد.
 Subscriptions:
-  Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
     Toast: "تعذّر تحديث بعض القنوات المشترك فيها. انقر لعرضها."
@@ -2169,7 +2168,6 @@ Channel:
       Most Videos: الأكثر فيديوهات
       Fewest Videos: الأقل فيديوهات
 Video:
-  History could not be updated: "تعذّر تحديث سجلّك."
   Stream Uptime: مدة البث
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'

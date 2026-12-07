@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Tüm bölümler gizli
   All sections hidden description: Bir bölümü yeniden göstermek için Ana Sayfayı özelleştirin.
 Subscriptions:
-  Refresh Cancel Failed: "Yenileme iptal edilemedi. Tekrar deneyin."
   Channel Errors:
     Summary: "1 kanal yenilenemedi. | {count} kanal yenilenemedi."
     Toast: "Abone olunan bazı kanallar yenilenemedi. Görmek için tıklayın."
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: En Çok Video
       Fewest Videos: En Az Video
 Video:
-  History could not be updated: "Geçmişiniz güncellenemedi."
   Stream Uptime: Yayın süresi
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'

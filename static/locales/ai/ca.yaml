@@ -253,7 +253,6 @@ Home Page:
   All sections hidden: Totes les seccions estan ocultes
   All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
 Subscriptions:
-  Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
     Toast: "No s'han pogut actualitzar alguns canals subscrits. Feu clic per veure'ls."
@@ -2554,7 +2553,6 @@ Channel:
       Most Videos: Més vídeos
       Fewest Videos: Menys vídeos
 Video:
-  History could not be updated: "No s'ha pogut actualitzar l'historial."
   Stream Uptime: Temps en directe
   RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
   RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'

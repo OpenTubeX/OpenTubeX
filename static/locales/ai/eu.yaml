@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Atal guztiak ezkutatuta daude
   All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
 Subscriptions:
-  Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
     Toast: "Harpidetutako kanal batzuk ezin izan dira freskatu. Egin klik ikusteko."
@@ -2128,7 +2127,6 @@ Channel:
       Most Videos: Bideo gehien
       Fewest Videos: Bideo gutxien
 Video:
-  History could not be updated: "Ezin izan da zure historia eguneratu."
   Stream Uptime: Zuzeneko denbora
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'

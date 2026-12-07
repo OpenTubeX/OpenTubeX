@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Allir hlutar eru faldir
   All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
 Subscriptions:
-  Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
     Toast: "Ekki tókst að endurnýja sumar áskriftarrásir. Smelltu til að skoða þær."
@@ -2134,7 +2133,6 @@ Channel:
       Most Videos: Flest myndskeið
       Fewest Videos: Fæst myndskeið
 Video:
-  History could not be updated: "Ekki tókst að uppfæra ferilinn þinn."
   Stream Uptime: Útsendingartími
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'

@@ -240,7 +240,6 @@ Home Page:
   All sections hidden: Ĉiuj sekcioj estas kaŝitaj
   All sections hidden description: Personecigu la hejmon por remontri sekcion.
 Subscriptions:
-  Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
     Toast: "Kelkaj abonitaj kanaloj ne povis esti aktualigitaj. Alklaku por vidi ilin."
@@ -2185,7 +2184,6 @@ Channel:
       Most Videos: Plej multaj videaĵoj
       Fewest Videos: Plej malmultaj videaĵoj
 Video:
-  History could not be updated: "Via historio ne povis esti ĝisdatigita."
   Stream Uptime: Daŭro de elsendo
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'

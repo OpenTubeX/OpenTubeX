@@ -251,7 +251,6 @@ Home Page:
   All sections hidden: Alle afdelings is versteek
   All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
 Subscriptions:
-  Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
     Toast: "Sommige ingetekende kanale kon nie herlaai word nie. Klik om hulle te sien."
@@ -2378,7 +2377,6 @@ Channel:
       Most Videos: Meeste video’s
       Fewest Videos: Minste video’s
 Video:
-  History could not be updated: "Jou geskiedenis kon nie bygewerk word nie."
   Stream Uptime: Looptyd
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'

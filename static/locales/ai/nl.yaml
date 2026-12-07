@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Alle secties zijn verborgen
   All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
 Subscriptions:
-  Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
     Toast: "Sommige geabonneerde kanalen konden niet worden vernieuwd. Klik om ze te bekijken."
@@ -2176,7 +2175,6 @@ Channel:
       Most Videos: Meeste video's
       Fewest Videos: Minste video's
 Video:
-  History could not be updated: "Je geschiedenis kon niet worden bijgewerkt."
   Stream Uptime: Uitzendduur
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'

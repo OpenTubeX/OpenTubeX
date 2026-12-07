@@ -69,7 +69,6 @@ Home Page:
   All sections hidden: Wszystkie sekcje są ukryte
   All sections hidden description: Dostosuj stronę główną, aby ponownie wyświetlić sekcję.
 Subscriptions:
-  Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
     Toast: "Nie udało się odświeżyć niektórych subskrybowanych kanałów. Kliknij, aby je zobaczyć."
@@ -1567,7 +1566,6 @@ Channel:
       Most Videos: Najwięcej filmów
       Fewest Videos: Najmniej filmów
 Video:
-  History could not be updated: "Nie udało się zaktualizować historii."
   Stream Uptime: Czas transmisji
   RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
   RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'

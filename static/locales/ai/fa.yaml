@@ -230,7 +230,6 @@ Home Page:
   All sections hidden: همهٔ بخش‌ها پنهان هستند
   All sections hidden description: صفحهٔ اصلی را سفارشی کنید تا بخشی دوباره نمایش داده شود.
 Subscriptions:
-  Refresh Cancel Failed: "لغو بازخوانی ممکن نشد. دوباره تلاش کنید."
   Channel Errors:
     Summary: "{count} کانال تازه‌سازی نشد. | {count} کانال تازه‌سازی نشد."
     Toast: "برخی از کانال‌های مشترک‌شده تازه‌سازی نشدند. برای دیدن آن‌ها کلیک کنید."
@@ -2204,7 +2203,6 @@ Channel:
       Most Videos: بیشترین ویدیو
       Fewest Videos: کمترین ویدیو
 Video:
-  History could not be updated: "سابقهٔ شما به‌روزرسانی نشد."
   Stream Uptime: مدت پخش
   RegionRestricted: 'این ویدیو در کشور شما در دسترس نیست.'
   RegionRestrictedAvailableIn: 'این ویدیو در کشور شما در دسترس نیست. فقط در این کشورها در دسترس است: {countries}.'

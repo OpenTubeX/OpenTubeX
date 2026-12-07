@@ -213,7 +213,6 @@ Home Page:
   All sections hidden: Όλες οι ενότητες είναι κρυφές
   All sections hidden description: Προσαρμόστε την αρχική για να εμφανίσετε ξανά μια ενότητα.
 Subscriptions:
-  Refresh Cancel Failed: "Δεν ήταν δυνατή η ακύρωση της ανανέωσης. Δοκιμάστε ξανά."
   Channel Errors:
     Summary: "Δεν ήταν δυνατή η ανανέωση 1 καναλιού. | Δεν ήταν δυνατή η ανανέωση {count} καναλιών."
     Toast: "Δεν ήταν δυνατή η ανανέωση ορισμένων εγγεγραμμένων καναλιών. Κάντε κλικ για να τα δείτε."
@@ -2141,7 +2140,6 @@ Channel:
       Most Videos: Περισσότερα βίντεο
       Fewest Videos: Λιγότερα βίντεο
 Video:
-  History could not be updated: "Δεν ήταν δυνατή η ενημέρωση του ιστορικού σας."
   Stream Uptime: Χρόνος μετάδοσης
   RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
   RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'

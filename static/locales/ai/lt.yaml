@@ -242,7 +242,6 @@ Home Page:
   All sections hidden: Visi skyriai paslėpti
   All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
 Subscriptions:
-  Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
     Toast: "Nepavyko atnaujinti kai kurių prenumeruojamų kanalų. Spustelėkite, kad juos peržiūrėtumėte."
@@ -2457,7 +2456,6 @@ Channel:
       Most Videos: Daugiausia vaizdo įrašų
       Fewest Videos: Mažiausiai vaizdo įrašų
 Video:
-  History could not be updated: "Nepavyko atnaujinti jūsų istorijos."
   Stream Uptime: Transliacijos trukmė
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
