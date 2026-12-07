@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Saioko bilaketen cachea garbitu?
     Session Search Cache Effect: Cacheko emaitza-orriak baztertuko dira. Gordetako bilaketa-historia ez da aldatuko.
     HTTP Cache: "Sareko cachea"
-    HTTP Cache Description: Electron-ek sareko erantzunak diskoan gordetzen ditu, eskaera errepikatuak datu berak berriro deskargatu gabe kargatzeko. OpenTubeX aplikazioak cache hau behar ahala birsortzen du.
+    HTTP Cache Description: "Diskoan gordetako sareko erantzunak, eskaera errepikatuak azkarrago karga daitezen. OpenTubeX-ek behar ahala birsortzen ditu."
     Managed By Electron: Electron-ek kudeatua
     Clear HTTP Cache: "Garbitu sareko cachea"
     Clear HTTP Cache Confirmation: "Sareko cachea garbitu?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: Erreprodukzio-zerrenden izenak, deskribapenak eta gordetako bideoak gordetzen ditu.
     Playlists Effect: Erreprodukzio-zerrenda guztiak eta haietan gordetako bideo-zerrendak behin betiko ezabatuko dira. Deskargatutako multimedia-fitxategiak mantenduko dira.
     Settings And Sessions: Ezarpenak, fitxen saioak eta gogorarazleak
-    Settings And Sessions Description: Aplikazioaren hobespenak, leheneratu daitezkeen fitxak eta zuzeneko emankizunen gogorarazleak gordetzen ditu. Ireki profilaren direktorioa fitxategiak aztertzeko edo babeskopia egiteko; orri honek ez ditu ezabatzen.
+    Settings And Sessions Description: "Aplikazioaren hobespenak, leheneratu daitezkeen fitxak eta zuzeneko emankizunen gogorarazleak. Ireki profilaren direktorioa haiek aztertzeko edo babeskopia egiteko."
     Cleanup Complete: Biltegiratzea garbitu da
     Cleanup Failed: Ezin izan da biltegiratzea garbitu
     Channel Index: Gordetako kanalak
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Kendutako bideoak gordetzeko epea
     Show Removed Videos: Erakutsi kendutako bideoak
     Check Older Videos: Egiaztatu bideo zaharragoak
+    Save Channel Data: "Gorde kanalen datuak"
     Index Subscribed Channels: Gorde harpidetutako kanalak atzeko planoan
     Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
@@ -2778,12 +2779,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Hemen argitaratzen dituzun iruzkinen erantzunak automatikoki jarraitzen dira, iruzkinen ezarpenetan erantzunen jakinarazpenak aktibatuta dauden bitartean."
-    Add to YouTube Watch History: "Erreproduzitzen dituzun bideoak zure YouTube-ko ikustaldi-historikora gehitzen dira, YouTube-ren gomendioek haietatik ikas dezaten. Historikoa YouTube-n pausatuta dagoen bitartean, ez da ezer gehitzen."
+    Add to YouTube Watch History: "Erreproduzitzen dituzun bideoak zure YouTube-ko ikustaldi-historikora gehitzen ditu, gomendioek haietatik ikas dezaten, historikoa YouTube-n pausatuta ez badago."
     YouTube Watch History: "YouTube-k kanal honekin ikusten dituzun bideoak gordetzen dituen ala ez, gailu guztietan. Hau desaktibatzean, YouTube-ko ikustaldi-historikoa pausatu egiten da."
     Rate Videos: "Bideoetan eta argitalpenetan gustuko dut eta ez dut gustuko botoiak erakusten ditu. Zure balorazioa erakusteko, irekitzen duzun bideo bakoitza zure kontuarekin bilatzen da YouTuben, beraz YouTubek badaki zein bideo irekitzen dituzun, ikusitakoen historian gehitzen ez badira ere. Argitalpenen balorazioak ez dira bilatzen, beraz hemen ematen dituzunak bakarrik erakusten dira."
-    Sync Subscriptions: "YouTube-n harpidetzen zaren kanalak «Kanal guztiak» profilera gehitzen dira, eta han harpidetza kentzen diezun kanalak profil guztietatik kentzen dira. Hemen «Kanal guztiak» profilean harpidetzeak edo harpidetza kentzeak gauza bera egiten du YouTube-n."
+    Sync Subscriptions: "«Kanal guztiak» eta zure YouTube harpidetzak sinkronizatuta mantentzen ditu, bi norabideetan. YouTube-n harpidetza kentzeak kanala profil guztietatik kentzen du."
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
-    Play With Account: "YouTube-k bideo bat saioa hasi gabe erreproduzitzeari uko egiten dionean, adibidez IP blokeo bat, «ez naiz robota» egiaztapen bat edo adin-murrizketa bat dela eta, OpenTubeX-ek berehala berriro eskatzen du zure kontuarekin, harekin berriro saiatzea eskaini beharrean. Orduan, YouTube-k jakingo du bideo horietatik zein erreproduzitzen dituzun, ikusitakoen historian gehitzen ez badira ere."
+    Play With Account: "YouTube-k saioa hasi gabe blokeatzen dituen bideoak, adibidez adin-murrizketa dutenak, berehala kargatzen ditu berriro zure kontuarekin. Orduan, YouTube-k ikusten du erreproduzitzen dituzula."
   General Settings:
     Translate Automatically: "Itzulpen bakoitza YouTuberi egindako eskaera bat da. Itzulpen automatikoak askoz eskaera gehiago bidaltzen ditu, eta horrek handitu egiten du YouTubek zure konexioko eskaerak aldi baterako mugatzeko aukera."
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
@@ -2826,7 +2827,7 @@ Tooltips:
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
-    Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
+    Content Language: "YouTube-k itzulitako izenburu eta deskribapenetarako, datetarako eta zenbaketetarako erabiltzen duen hizkuntza. API lokala soilik."
     Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
     Platforms You Use: OpenTubeX-ek bilaketa, kanal-orriak eta jarraipena markatutako plataformetarako soilik eskaintzen ditu. Besteetan jarraitzen dituzun kanalak gordeta geratzen dira eta itzuli egiten dira haien plataforma berriro markatzen duzunean. YouTube beti aktibatuta geratzen da.
   Proxy Settings:
@@ -2849,7 +2850,7 @@ Tooltips:
     Autoplay Next Short: Gaituta dagoenean, jarioko hurrengo Shorts bideoa erreproduzitzen da bat amaitzean. Azken Shorts bideoak, eta iruzkinak edo beste panel bat irekita dituen Shorts bideoak, Erreproduzitu Shorts bideoak begiztan aukera jarraitzen dute horren ordez.
     Enable Video Zoom: Zoom kontrola erakusten du erreproduzigailuaren ezarpen-menuan eta teklatuko lasterbideak eta desplazamendu-kontrolak gaitzen ditu.
     Enable Seek History: Bideo bakoitzean nondik egin duzun jauzi gogoratzen du aplikazioa itxi arte. Jauzien historiaren zerrenda erakusten du erreproduzigailuaren ezarpenen menuan eta haren laster-teklak gaitzen ditu.
-    Voice-over Translation: Itzulpena eskatzean bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari. Modu lehenetsian desgaituta dago.
+    Voice-over Translation: "Bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari, itzulpena eskatzen duzunean."
     Hold to Speed Up: Eduki sakatuta zuriune-barra edo saguaren ezkerreko botoia erreproduzigailuaren gainean uneko erreprodukzio-abiadura aldi baterako hautatutako balioarekin biderkatzeko.
     Ambient Mode: Bideoaren koloreak erreproduzigailuaren inguruan hedatzen ditu.
     Parallel Segment Loading: |
@@ -2893,12 +2894,12 @@ Tooltips:
     Daily Shorts Limit: "Gaur gailu honetan ikusi dituzun Shorts bideoak zenbatzen ditu."
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
-    Shorten View Counts: YouTube-k dagoeneko biribildu dituen ikustaldi-, iruzkin- eta iruzkinetako atsegite-kopuruak modu laburtuan erakusten ditu; adibidez, 14K, 14.000 ordez. Kopuru zehatzak osorik erakusten dira beti.
+    Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
-    Minimum Views in Search Results: Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik eta emaitza gehiago kargatzen ditu haiek ordezkatzeko. Ikustaldi-kopururik gabeko bideoak, zuzeneko emanaldiak, hurrengo estreinaldiak, kanalak eta erreprodukzio-zerrendak ikusgai geratzen dira.
+    Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
   Subscription Settings:
-    Pin Header While Scrolling: "Harpidetzak orriaren goiburua, bere fitxa eta harpidetza-taldeekin, pantailaren goialdean mantentzen du korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen da eta gora korritzean berriro agertzen da. Desgaituta dagoenean, orriaren goialdean geratzen da eta jarioarekin batera korritzen da."
+    Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Show in New Content Feed: "Berria fitxak eta hasierako Azken bisitatik berria atalak markatutako eduki motak soilik erakusten dituzte."
     Fetch Feed on Startup: Gaituta dagoenean, OpenTubeX aplikazioak harpidetza-jarioa automatikoki eskuratuko du abioan eta leiho berri bat irekitzean.
@@ -2907,18 +2908,19 @@ Tooltips:
     Show New Content Indicators: Puntu txiki bat erakusten du aurreko eskuratzean ez zeuden harpidetza-jarioko elementuen ondoan.
     Show Scheduled Live Streams / Premieres First: Laster hasiko diren zuzeneko emankizunak eta estreinaldiak harpidetza-jarioaren goialdean mantentzen ditu. Desgaituta dagoenean, iragarpenaren kokapenean geratzen dira hasi arte. Desgaitu ondoren, freskatu behin harpidetza-jarioa lehendik programatutako elementuen iragarpen-datak eskuratzeko.
     Auto Refresh Interval: "OpenTubeX aplikazioak harpidetza-jarioa automatikoki freskatuko duen maiztasuna, aplikazioa irekita dagoen bitartean. Androiden, zero ez den tarte batek jarioa freskatzen du aplikazioa itxita dagoenean ere."
-    Refresh Subscriptions While App Is Closed: "Jarioak hautatutako ezarpenekin eguneratzen ditu. Ordenagailuan, OpenTubeX sistemaren erretiluan geratzen da irten arte. Android-ek atzeko planoko eguneratzeen unea kontrolatzen du."
+    Refresh Subscriptions While App Is Closed: "Jarioak atzeko planoan freskatzen ditu. Ordenagailuan, OpenTubeX sistemaren erretiluan geratzen da irten arte; Android-en, sistemak erabakitzen du noiz."
     Notify About New Uploads: Gailu honetan sistemaren jakinarazpenak erakusten ditu harpidetza-ezarpenetan jakinarazpenak aktibatu dituzun kanaletarako. OpenTubeX-ek eduki berria bilatzen du harpidetzak freskatzean; beraz, aukeratu freskatze automatikoaren tarte bat. Aplikazioa itxita dagoenean jakinarazpenak jasotzeko, gaitu ere freskatzea aplikazioa itxita dagoenean.
     RSS Feeds Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek zure RSS jarioak zenbatero freskatzen dituen automatikoki.
     Faster Subscription Refresh: "Lehenik kanal bakoitzaren RSS jarioa egiaztatzen du, eta igoera berriak dituzten kanalen bideoak, Shorts-ak eta zuzeneko emanaldiak soilik kargatzen ditu. Freskatze automatikoek azken 10 minutuetan kargatutako kanalak ere saltatzen dituzte. Igoera berririk ez duten kanaletan, ikustaldi kopuruak, kendutako bideoak eta aldatutako izenburuak ordu batzuetan behin bakarrik eguneratzen dira, eta igoera berriak beranduago ager daitezke RSS jarioa atzeratuta dagoenean. Ez dago erabilgarri Invidious APIarekin."
     Show Collaborations From Other Channels: "Harpidetuta zauden kanalek igo dituen beste kanal batekin batera egindako bideoak ere erakusten ditu. YouTubek kanal baten Hasiera fitxan bakarrik zerrendatzen ditu, beraz, bideoen freskatze batek gehienez kanal gutxi batzuk egiaztatzen ditu, eta berriak agertzeko egun bat edo gehiago behar izan daiteke. Han erakutsitako lankidetza berrienak bakarrik aurkitzen dira, kanal batzuek ez dute bat ere erakusten, eta argitaratze-datak gutxi gorabeherakoak dira. Ez dago erabilgarri Invidious APIarekin."
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
-    Enable Twitch Page: Twitch orria nabigaziotik eta komando-paletatik irekitzeko aukera ematen dizu. Han kategoria ezagunak eta zuzeneko kanalak arakatu eta Twitch-en bilatu ditzakezu.
-    Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
+    Enable Twitch Page: "Twitch orri bat gehitzen die nabigazioari eta komando-paletari, kategoriak eta zuzeneko kanalak arakatzeko eta Twitch-en bilatzeko."
+    Twitch Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
-    Index Subscribed Channels: Harpidetutako kanal bakoitzaren bideoak, Shorts bideoak, zuzeneko emankizunak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, haien orriak lineaz kanpo irekitzeko eta komando-paletak haien bideoetan bilatu ahal izateko. OpenTubeX kanalez kanal doa, eskaeren artean etenaldiak eginez, eta gero kanal bakoitzean elementu berririk dagoen egiaztatzen du egunean behin. Kanal-orriek eta harpidetzen freskatzeek kargatzen dutena gordetzen dute edonola ere.
-    Notify About Inactive Channels: Jakinarazpena bidaltzen dizu harpidetutako kanalek eta jarraitutako jarioek denbora horretan ezer argitaratzen ez dutenean. Bakoitzak azken aldiz noiz argitaratu zuen ikusteko, ordenatu Kanalak orria azken igoeraren arabera edo iragazi jardueraren arabera, edo ireki RSS jarioen kudeatzailea. OpenTubeX-ek freskatu dituen jarioetako igoerak eta ireki dituzun edo atzeko planoan gorde diren kanal-orrietakoak baino ez ditu ezagutzen.
+    Save Channel Data: "OpenTubeX-ek kargatzen dituen YouTube kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, kanal-orriak lineaz kanpo irekitzeko eta komando-paletak zure harpidetzen bideoetan bilatu ahal izateko."
+    Index Subscribed Channels: "Harpidetutako kanal bakoitzaren bideoak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, kanalez kanal, eta gero egunean behin gehienez egiaztatzen du bakoitzak elementu berririk duen."
+    Notify About Inactive Channels: "Jakinarazpena bidaltzen dizu harpidetutako kanalek eta jarioek denbora horretan ezer argitaratzen ez dutenean. Kanalak orriak azken igoeraren arabera ordena ditzake."
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
@@ -2938,8 +2940,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
   Twitch Account Settings:
-    Sync Follows: Twitch-en jarraitzen dituzun kanalei hemen ere jarraitzen zaie, eta han jarraitzeari uzten diezun kanalei hemen ere uzten zaie jarraitzeari. Hemen Twitch kanal bati jarraitzeak edo jarraitzeari uzteak gauza bera egiten du Twitch-en. Lehen sinkronizazioak kanalak gehitu besterik ez du egiten.
-    Earn Channel Points: "Zuzeneko emanaldi bat ikusten duzun bitartean, OpenTubeX-ek minuturo esaten dio Twitch-i ikusten ari zarela, Twitch-en webguneak egiten duen bezala, kanaleko puntuak irabaz ditzazun eta ikusteko boladak mantendu ditzazun. Bonus-puntuak zure ordez eskatzen dira. Fitxa ezkutuek ez dute jakinarazten zer ikusten duzun."
+    Sync Follows: "Hemen eta Twitch-en jarraitzen dituzun kanalak sinkronizatuta mantentzen ditu, bi norabideetan. Lehen sinkronizazioak Twitch-en jarraitzen dituzun kanalak hona gehitu besterik ez du egiten."
+    Earn Channel Points: "Minuturo jakinarazten dio Twitch-i zein zuzeneko emanaldi ikusten duzun, ezkutuko fitxetan izan ezik, kanaleko puntuak irabazteko, boladak mantentzeko eta bonusak eskuratzeko."
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
@@ -3195,7 +3197,7 @@ App Icon:
 App Lock:
   Title: "Aplikazioaren blokeoa"
   Enable: "Eskatu pantaila-blokeoa"
-  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Android 13 eta berriagoetan, azken aplikazioek ere ez dute aplikazioaren aurrebistarik erakusten."
+  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Android 13 eta berriagoetan, aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
   Lock After: "Blokeatu hau igarotakoan"
   Immediately: "Berehala"
   1 Minute: "1 minutu"

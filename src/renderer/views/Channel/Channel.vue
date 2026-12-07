@@ -3363,10 +3363,10 @@ function listOrder(sortBy) {
   return () => sortBy.value === 'newest' || sortBy.value === 'oldest' ? sortBy.value : 'other'
 }
 
-// Incognito tabs leave no trace in the index
+// Incognito tabs, and every tab while saving channel data is off, leave no trace in the index
 useChannelTabIndexing({
   channelId: () => id.value,
-  enabled: () => apiUsed !== 'saved' && !isIncognitoTab.value,
+  enabled: () => apiUsed !== 'saved' && !isIncognitoTab.value && store.getters.getSaveChannelData,
   tabs: [
     { tab: 'videos', list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
     { tab: 'shorts', list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
@@ -3380,9 +3380,10 @@ useChannelTabIndexing({
   ],
 })
 
-// Saves the details once the channel loaded, and its About tab once that did
-watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels], () => {
-  if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value || isIncognitoTab.value) return
+// Saves the details once the channel loaded, and its About tab once that did,
+// or once saving is turned on
+watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels, () => store.getters.getSaveChannelData], () => {
+  if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value || isIncognitoTab.value || !store.getters.getSaveChannelData) return
   const aboutLoaded = apiUsed === 'invidious' || (loadedTabs.has('about') && !elementListLoadingTabs.value.about && !failedTabs.has('about'))
   saveIndexedChannel({
     channelId: id.value,

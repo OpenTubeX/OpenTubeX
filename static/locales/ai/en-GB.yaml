@@ -1354,7 +1354,7 @@ Settings:
     Clear Session Search Cache: Clear session search cache
     Clear Session Search Cache Confirmation: Clear the session search cache?
     Session Search Cache Effect: Cached result pages will be discarded. Saved search history will not be changed.
-    HTTP Cache Description: Electron stores network responses on disk so repeated requests can load without downloading the same data again. OpenTubeX recreates this cache as needed.
+    HTTP Cache Description: "Network responses saved on disk so repeated requests load faster. OpenTubeX recreates them as needed."
     Managed By Electron: Managed by Electron
     HTTP Cache Effect: Images and other network resources may load more slowly once while the cache is rebuilt.
     Tab Image Cache: Tab thumbnails and channel avatars
@@ -1394,7 +1394,7 @@ Settings:
     Playlists Description: Stores playlist names, descriptions, and saved videos.
     Playlists Effect: Every playlist and its saved-video list will be deleted permanently. Downloaded media files will remain.
     Settings And Sessions: Settings, tab sessions, and reminders
-    Settings And Sessions Description: Stores app preferences, restorable tabs, and live-stream reminders. Open the profile directory to inspect or back up these files; this page does not delete them.
+    Settings And Sessions Description: "App preferences, restorable tabs, and live stream reminders. Open the profile folder to inspect or back them up."
     Cleanup Complete: Storage cleanup finished
     Cleanup Failed: Storage cleanup failed
     Channel Index: Saved channels
@@ -1433,6 +1433,7 @@ Settings:
     Keep Removed Videos For: "Keep removed videos for"
     Show Removed Videos: "Show removed videos"
     Check Older Videos: "Check older videos"
+    Save Channel Data: "Save channel data"
     Index Subscribed Channels: Save subscribed channels in the background
     Notify About Inactive Channels: Notify about channels without uploads
   Distraction Free Settings:
@@ -2653,12 +2654,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the comment settings."
-    Sync Subscriptions: "Channels you subscribe to on YouTube are added to All Channels, and channels you unsubscribe from there are removed from every profile. Subscribing or unsubscribing in All Channels here does the same on YouTube."
+    Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
-    Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
+    Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
-    Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a ‘not a bot’ check or an age restriction, OpenTubeX requests it again with your account straight away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
+    Play With Account: "Retries videos that YouTube blocks when signed out, such as age-restricted ones, with your account right away. YouTube then sees that you play them."
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
@@ -2719,7 +2720,7 @@ Tooltips:
     Autoplay Next Short: When enabled, the next Short in the feed plays when one ends. The last Short, and a Short with comments or another panel open, follow Loop Shorts instead.
     Enable Video Zoom: Shows the Zoom control in the player's settings menu and enables its keyboard shortcuts and panning controls.
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
-    Voice-over Translation: Sends the video ID, duration, and selected language to the unofficial Yandex voice-over translation service when you request a translation. Disabled by default.
+    Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Hold the Spacebar or left mouse button over the player to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colours into the area around the player.
     Parallel Segment Loading: |
@@ -2763,12 +2764,12 @@ Tooltips:
     Daily Shorts Limit: "Counts the Shorts you watched on this device today."
     Take a Break Reminder: "Pauses the video after this much watching. A pause of 10 minutes or more starts the count again."
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
-    Shorten View Counts: Shows view, comment and comment like counts that YouTube has already rounded in a shortened form, e.g. 14K instead of 14,000. Exact counts are always shown in full.
+    Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14k instead of 14,000. Exact counts stay in full."
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
-    Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos with an unknown view count, live streams, upcoming premieres, channels and playlists stay visible.
+    Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
   Subscription Settings:
-    Pin Header While Scrolling: "Keeps the header of the Subscriptions page, with its tabs and subscription groups, at the top of the screen while you scroll. On phones, it hides when you scroll down and comes back when you scroll up. When disabled, it stays at the top of the page and scrolls away with the feed."
+    Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
     Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
@@ -2776,18 +2777,19 @@ Tooltips:
     Show New Content Indicators: Shows a small dot beside subscription feed items that were not present during the previous fetch.
     Show Scheduled Live Streams / Premieres First: Keeps upcoming live streams and premieres at the top of the subscription feed. When disabled, they remain at their announcement position until they start. Refresh the subscription feed once after disabling to retrieve announcement dates for existing scheduled entries.
     Auto Refresh Interval: "How often OpenTubeX automatically refreshes your subscription feed while the app is open. On Android, a nonzero interval also refreshes it while the app is closed."
-    Refresh Subscriptions While App Is Closed: "Refreshes feeds using your selected settings. On desktop, OpenTubeX stays in the system tray until you quit. Android controls when background refreshes run."
+    Refresh Subscriptions While App Is Closed: "Refreshes feeds in the background. On desktop, OpenTubeX stays in the system tray until you quit; on Android, the system decides when."
     Notify About New Uploads: Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed.
     RSS Feeds Auto Refresh Interval: How often OpenTubeX automatically refreshes your RSS feeds while the app is open.
     Faster Subscription Refresh: "Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API."
     Show Collaborations From Other Channels: "Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API."
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
-    Enable Twitch Page: Lets you open the Twitch page from the navigation and the command palette. There you can browse popular categories and live channels and search Twitch.
-    Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
+    Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
+    Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
-    Index Subscribed Channels: Saves the videos, Shorts, live streams, playlists, and posts of every subscribed channel, so their pages open offline and the command palette can search their videos. OpenTubeX goes through one channel at a time with pauses between requests, then checks each channel for new items once a day. Channel pages and subscription refreshes save what they load either way.
-    Notify About Inactive Channels: Notifies you when subscribed channels and followed feeds publish nothing for this long. To see when each one last published, sort the Channels page by last upload or filter it by activity, or open the RSS feed manager. OpenTubeX only knows about uploads in feeds it refreshed and on channel pages that you opened or that were saved in the background.
+    Save Channel Data: "Saves the YouTube channels, playlists, and feeds that OpenTubeX loads, so channel pages open offline and the command palette can search your subscriptions' videos."
+    Index Subscribed Channels: "Saves the videos, playlists, and posts of every subscribed channel, one channel at a time, then checks each one for new items at most once a day."
+    Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
@@ -2807,8 +2809,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
   Twitch Account Settings:
-    Sync Follows: Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels.
-    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
+    Sync Follows: "Keeps the channels you follow here and on Twitch in sync, in both directions. The first sync only adds your Twitch follows here."
+    Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy
 KeyboardShortcutPrompt:
@@ -3056,7 +3058,7 @@ App Icon:
 App Lock:
   Title: "App lock"
   Enable: "Require screen lock"
-  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, recent apps also stop showing a preview of the app."
+  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, also hides its preview in recent apps."
   Lock After: "Lock after"
   Immediately: "Immediately"
   1 Minute: "1 minute"

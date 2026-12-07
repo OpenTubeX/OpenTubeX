@@ -5,7 +5,7 @@
   >
     <div class="settingsRows">
       <FtSettingsRow
-        :description="$t('Tooltips.Subscription Settings.Fetch Feeds from RSS')"
+        :tooltip="$t('Tooltips.Subscription Settings.Fetch Feeds from RSS')"
         :title="$t('Settings.Subscription Settings.Fetch Feeds from RSS')"
         :icon="['fas', 'rss']"
       >
@@ -32,6 +32,20 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :description="$t('Tooltips.Subscription Settings.Save Channel Data')"
+        :title="$t('Settings.Subscription Settings.Save Channel Data')"
+        :icon="['fas', 'floppy-disk']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Subscription Settings.Save Channel Data')"
+          hide-label
+          :default-value="saveChannelData"
+          setting-key="saveChannelData"
+          @change="updateSaveChannelData"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="saveChannelData"
         :description="$t('Tooltips.Subscription Settings.Index Subscribed Channels')"
         :title="$t('Settings.Subscription Settings.Index Subscribed Channels')"
         :icon="['fas', 'database']"
@@ -190,6 +204,14 @@ const fastSubscriptionRefresh = computed(() => store.getters.getFastSubscription
  */
 function updateFastSubscriptionRefresh(value) {
   store.dispatch('updateFastSubscriptionRefresh', value)
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const saveChannelData = computed(() => store.getters.getSaveChannelData)
+
+/** @param {boolean} value */
+function updateSaveChannelData(value) {
+  store.dispatch('updateSaveChannelData', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

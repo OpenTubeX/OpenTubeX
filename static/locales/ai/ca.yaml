@@ -1678,7 +1678,7 @@ Settings:
     Clear Session Search Cache Confirmation: Voleu netejar la memòria cau de cerques de la sessió?
     Session Search Cache Effect: Es descartaran les pàgines de resultats desades a la memòria cau. L'historial de cerques desat no canviarà.
     HTTP Cache: "Memòria cau de xarxa"
-    HTTP Cache Description: Electron desa les respostes de xarxa al disc perquè les sol·licituds repetides es puguin carregar sense tornar a baixar les mateixes dades. L'OpenTubeX torna a crear aquesta memòria cau quan cal.
+    HTTP Cache Description: "Respostes de xarxa desades al disc perquè les sol·licituds repetides carreguin més ràpid. L'OpenTubeX les torna a crear quan cal."
     Managed By Electron: Gestionada per Electron
     Clear HTTP Cache: "Neteja la memòria cau de xarxa"
     Clear HTTP Cache Confirmation: "Voleu netejar la memòria cau de xarxa?"
@@ -1720,7 +1720,7 @@ Settings:
     Playlists Description: Desa els noms, les descripcions i els vídeos desats de les llistes de reproducció.
     Playlists Effect: Se suprimiran permanentment totes les llistes de reproducció i les seves llistes de vídeos desats. Els fitxers multimèdia baixats es conservaran.
     Settings And Sessions: Configuració, sessions de pestanyes i recordatoris
-    Settings And Sessions Description: Desa les preferències de l'aplicació, les pestanyes restaurables i els recordatoris d'emissions en directe. Obriu el directori del perfil per inspeccionar aquests fitxers o fer-ne una còpia de seguretat; aquesta pàgina no els suprimeix.
+    Settings And Sessions Description: "Preferències de l'aplicació, pestanyes restaurables i recordatoris d'emissions en directe. Obriu la carpeta del perfil per inspeccionar-los o fer-ne una còpia de seguretat."
     Cleanup Complete: Ha acabat la neteja de l'emmagatzematge
     Cleanup Failed: Ha fallat la neteja de l'emmagatzematge
     Channel Index: Canals desats
@@ -1764,6 +1764,7 @@ Settings:
     Keep Removed Videos For: Conserva els vídeos retirats durant
     Show Removed Videos: Mostra els vídeos retirats
     Check Older Videos: Comprova els vídeos més antics
+    Save Channel Data: "Desa les dades dels canals"
     Index Subscribed Channels: Desa els canals subscrits en segon pla
     Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
@@ -3318,12 +3319,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració dels comentaris."
-    Sync Subscriptions: "Els canals als quals et subscrius a YouTube s'afegeixen a «Tots els canals», i els canals dels quals et dones de baixa allà se suprimeixen de tots els perfils. Subscriure't o donar-te de baixa a «Tots els canals» aquí fa el mateix a YouTube."
+    Sync Subscriptions: "Manté sincronitzats en totes dues direccions «Tots els canals» i les teves subscripcions de YouTube. Donar-se de baixa a YouTube suprimeix el canal de tots els perfils."
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
-    Add to YouTube Watch History: "Els vídeos que reprodueixes s'afegeixen al teu historial de visualitzacions de YouTube, perquè les recomanacions de YouTube n'aprenguin. No s'hi afegeix res mentre l'historial està en pausa a YouTube."
+    Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
     Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
-    Play With Account: "Quan YouTube es nega a reproduir un vídeo sense iniciar la sessió, per exemple a causa d'un bloqueig d'IP, una comprovació de «no soc un robot» o una restricció d'edat, OpenTubeX el torna a sol·licitar immediatament amb el teu compte, en lloc d'oferir-te tornar-ho a provar amb el compte. Aleshores YouTube sap quins d'aquests vídeos reprodueixes, encara que no s'afegeixin a l'historial de visualitzacions."
+    Play With Account: "Torna a provar immediatament amb el teu compte els vídeos que YouTube bloqueja sense iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes."
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
@@ -3375,7 +3376,7 @@ Tooltips:
     Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
     Share Menu Playlist: L’entrada de llista de reproducció del menú de compartir del sistema desa els vídeos en aquesta llista.
-    Content Language: L'idioma al qual YouTube tradueix els títols i les descripcions dels vídeos, si en tenen traducció, i que fa servir per a les dates i els recomptes. Només s'aplica a l'API local.
+    Content Language: "L'idioma que YouTube fa servir per als títols i les descripcions traduïts, les dates i els recomptes. Només l'API local."
     Untranslated Languages: «Llengües que llegiu» manté les traduccions de YouTube dels títols, les descripcions i els capítols dels vídeos, i de les descripcions dels canals, en altres llengües. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». La llengua d'un vídeo s'obté del seu àudio quan YouTube la indica; si no, es detecta a partir del text. Els noms dels canals sempre mantenen el text original.
     Platforms You Use: L'OpenTubeX ofereix cerca, pàgines de canal i seguiment només per a les plataformes marcades. Els canals que seguiu a les altres es conserven i tornen quan torneu a marcar la seva plataforma. YouTube sempre es manté activat.
   Proxy Settings:
@@ -3402,7 +3403,7 @@ Tooltips:
     Autoplay Next Short: Quan està activat, el següent vídeo curt del feed es reprodueix quan n'acaba un. L'últim vídeo curt, i un vídeo curt amb els comentaris o un altre panell obert, segueixen l'opció Reprodueix els vídeos curts en bucle.
     Enable Video Zoom: Mostra el control de zoom al menú de configuració del reproductor i n'activa les dreceres de teclat i els controls de panoràmica.
     Enable Seek History: Recorda des d'on has saltat en cada vídeo fins que es tanca l'aplicació. Mostra la llista de l'historial de salts al menú de configuració del reproductor i activa les seves dreceres de teclat.
-    Voice-over Translation: Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de traducció de veu en off de Yandex quan sol·liciteu una traducció. Està desactivat de manera predeterminada.
+    Voice-over Translation: "Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de veu en off de Yandex quan sol·liciteu una traducció."
     Hold to Speed Up: Manteniu premuda la barra espaiadora o el botó esquerre del ratolí sobre el reproductor per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.
     Ambient Mode: Barreja els colors del vídeo amb l'àrea que envolta el reproductor.
     Parallel Segment Loading: |
@@ -3453,16 +3454,16 @@ Tooltips:
     Daily Shorts Limit: "Compta els vídeos curts que heu mirat avui en aquest dispositiu."
     Take a Break Reminder: "Posa en pausa el vídeo després d'aquest temps de visualització. Una pausa de 10 minuts o més reinicia el recompte."
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
-    Shorten View Counts: Mostra en format abreujat els recomptes de visualitzacions, de comentaris i de m'agrades dels comentaris que YouTube ja ha arrodonit, p. ex. 14K en lloc de 14.000. Els recomptes exactes sempre es mostren sencers.
+    Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."
     Blocked Items: Amaga elimina els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota. Difumina els mostra difuminats fins que els revelis. Mostra ignora les llistes.
     Hide Channels: Introduïu un ID de canal per ocultar tots els seus vídeos i llistes de reproducció, així com el canal mateix, de la cerca, les tendències, els més populars i les recomanacions. L'ID introduït ha de coincidir completament i distingeix entre majúscules i minúscules.
     Hide Subscriptions Live: L'opció general "{appWideSetting}", de la secció "{subsection}" de "{settingsSection}", substitueix aquesta opció
     Hide Videos, Playlists and Channels Containing Text: Introduïu una paraula, un fragment de paraula o una frase, sense distinció entre majúscules i minúscules, per ocultar a tot l'OpenTubeX els vídeos, les llistes de reproducció i els canals que la continguin al títol original. Només s'exclouen Historial, Les vostres llistes de reproducció i els vídeos dins de llistes.
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
-    Minimum Views in Search Results: Amaga dels resultats de cerca els vídeos amb menys visualitzacions i carrega més resultats per compensar-ho. Els vídeos sense recompte de visualitzacions, les emissions en directe, les estrenes properes, els canals i les llistes de reproducció continuen visibles.
+    Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
   Subscription Settings:
-    Pin Header While Scrolling: "Manté la capçalera de la pàgina de Subscripcions, amb les seves pestanyes i grups de subscripcions, a la part superior de la pantalla mentre et desplaces. Als telèfons, s'amaga quan et desplaces cap avall i torna a aparèixer quan et desplaces cap amunt. Quan està desactivat, es queda a la part superior de la pàgina i es desplaça amb el feed."
+    Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
     Show in New Content Feed: "La pestanya Nou i la secció Nou des de l'última visita de l'inici només mostren els tipus de contingut marcats."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions
@@ -3472,18 +3473,19 @@ Tooltips:
     Show New Content Indicators: Mostra un punt petit al costat dels elements del canal de subscripcions que no hi eren en l'obtenció anterior.
     Show Scheduled Live Streams / Premieres First: Manté les properes emissions en directe i estrenes a dalt del canal de subscripcions. Si es desactiva, romanen a la posició de l'anunci fins que comencen. Després de desactivar-ho, actualitzeu el canal una vegada per obtenir les dates d'anunci de les entrades programades existents.
     Auto Refresh Interval: "Freqüència amb què l'OpenTubeX actualitza automàticament el canal de subscripcions mentre l'aplicació està oberta. A Android, un interval diferent de zero també actualitza el canal quan l’aplicació està tancada."
-    Refresh Subscriptions While App Is Closed: "Actualitza els canals amb la configuració seleccionada. A l’escriptori, OpenTubeX es manté a la safata del sistema fins que en sortiu. Android controla quan s’executen les actualitzacions en segon pla."
+    Refresh Subscriptions While App Is Closed: "Actualitza els canals en segon pla. A l’escriptori, OpenTubeX es manté a la safata del sistema fins que en sortiu; a Android, el sistema decideix quan."
     Notify About New Uploads: Mostra notificacions del sistema en aquest dispositiu per als canals dels quals heu activat les notificacions a la seva configuració de subscripció. OpenTubeX cerca contingut nou quan s'actualitzen les subscripcions, així que trieu un interval d'actualització automàtica. Per rebre notificacions amb l'aplicació tancada, activeu també l'actualització amb l'aplicació tancada.
     RSS Feeds Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els vostres canals RSS mentre l'aplicació és oberta.
     Faster Subscription Refresh: "Primer comprova el canal RSS de cada canal i només carrega els vídeos, els Shorts i les emissions en directe dels canals amb pujades noves. Les actualitzacions automàtiques també ometen els canals carregats en els últims 10 minuts. Als canals sense pujades noves, el nombre de visualitzacions, els vídeos eliminats i els títols canviats només s'actualitzen cada poques hores, i les pujades noves poden aparèixer més tard quan el canal RSS va endarrerit. No disponible amb l'API d'Invidious."
     Show Collaborations From Other Channels: "També mostra els vídeos que els canals als quals esteu subscrit han fet juntament amb un altre canal que els ha penjat. YouTube només els mostra a la pestanya Inici d'un canal, de manera que una actualització de vídeos comprova com a màxim uns quants canals, i les noves poden trigar un dia o més a aparèixer. Només es troben les col·laboracions més recents que s'hi mostren, alguns canals no en mostren cap i les dates de publicació són aproximades. No disponible amb l'API d'Invidious."
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
-    Enable Twitch Page: Permet obrir la pàgina de Twitch des de la navegació i la paleta d'ordres. Hi podeu explorar categories populars i canals en directe i cercar a Twitch.
-    Twitch Notify When Live: Et notifica quan un dels canals de Twitch que segueixes comença a emetre. OpenTubeX ho comprova cada pocs minuts mentre és obert, i també mentre és tancat si llavors actualitza les subscripcions.
+    Enable Twitch Page: "Afegeix una pàgina de Twitch a la navegació i a la paleta d'ordres per explorar categories i canals en directe i cercar a Twitch."
+    Twitch Notify When Live: "Et notifica quan un canal de Twitch que segueixes comença a emetre. Ho comprova cada pocs minuts mentre és obert, i mentre és tancat si les actualitzacions en segon pla estan activades."
     Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
     Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.
-    Index Subscribed Channels: Desa els vídeos, els vídeos curts, les emissions en directe, les llistes de reproducció i les publicacions de tots els canals subscrits, perquè les seves pàgines s'obrin sense connexió i la paleta d'ordres pugui cercar-ne els vídeos. L'OpenTubeX recorre els canals d'un en un amb pauses entre les sol·licituds i després comprova cada canal un cop al dia per si hi ha elements nous. Les pàgines dels canals i les actualitzacions de subscripcions desen igualment el que carreguen.
-    Notify About Inactive Channels: T'avisa quan els canals subscrits i els canals RSS seguits no publiquen res durant tant de temps. Per veure quan va publicar cadascun per última vegada, ordena la pàgina Canals per última pujada o filtra-la per activitat, o obre el gestor de canals RSS. L'OpenTubeX només coneix les pujades dels canals RSS que ha actualitzat i de les pàgines de canals que heu obert o que s'han desat en segon pla.
+    Save Channel Data: "Desa els canals de YouTube, les llistes de reproducció i els feeds que carrega l'OpenTubeX, perquè les pàgines dels canals s'obrin sense connexió i la paleta d'ordres pugui cercar els vídeos dels canals subscrits."
+    Index Subscribed Channels: "Desa els vídeos, les llistes de reproducció i les publicacions de tots els canals subscrits, d'un en un, i després comprova si cadascun té elements nous com a màxim un cop al dia."
+    Notify About Inactive Channels: "T'avisa quan els canals subscrits i els canals RSS no publiquen res durant tant de temps. La pàgina Canals els pot ordenar per última pujada."
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
@@ -3508,8 +3510,8 @@ Tooltips:
     UseDeArrowThumbnails: Substitueix les miniatures dels vídeos per miniatures de DeArrow.
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
   Twitch Account Settings:
-    Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
-    Earn Channel Points: "Mentre mires una emissió en directe, l’OpenTubeX indica a Twitch cada minut que l’estàs mirant, com fa el lloc web de Twitch, perquè guanyis punts del canal i mantinguis les ratxes de visualització. Els punts de bonificació es reclamen per tu. Les pestanyes d’incògnit no informen del que mires."
+    Sync Follows: "Manté sincronitzats en totes dues direccions els canals que segueixes aquí i a Twitch. La primera sincronització només hi afegeix els canals que segueixes a Twitch."
+    Earn Channel Points: "Informa Twitch cada minut de l'emissió en directe que mires, excepte a les pestanyes d'incògnit, per guanyar punts del canal, mantenir les ratxes i reclamar bonificacions."
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3850,7 +3852,7 @@ App Icon:
 App Lock:
   Title: "Bloqueig de l'aplicació"
   Enable: "Exigeix el bloqueig de pantalla"
-  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. A Android 13 i posteriors, les aplicacions recents tampoc no mostren una previsualització de l'aplicació."
+  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. A Android 13 i posteriors, també n'amaga la previsualització a les aplicacions recents."
   Lock After: "Bloqueja després de"
   Immediately: "Immediatament"
   1 Minute: "1 minut"

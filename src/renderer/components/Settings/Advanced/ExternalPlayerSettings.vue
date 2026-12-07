@@ -35,7 +35,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         v-if="externalPlayer !== ''"
-        :description="$t('Tooltips.External Player Settings.Ignore Default Arguments')"
+        :tooltip="$t('Tooltips.External Player Settings.Ignore Default Arguments')"
         :title="$t('Settings.External Player Settings.Ignore Default Arguments')"
         :icon="['fas', 'terminal']"
       >

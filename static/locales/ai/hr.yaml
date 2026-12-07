@@ -1406,7 +1406,7 @@ Settings:
     Clear Session Search Cache Confirmation: Očistiti predmemoriju pretraživanja sesije?
     Session Search Cache Effect: Predmemorirane stranice rezultata bit će odbačene. Spremljena povijest pretraživanja neće se promijeniti.
     HTTP Cache: "Mrežna predmemorija"
-    HTTP Cache Description: Electron pohranjuje mrežne odgovore na disk kako bi se ponovljeni zahtjevi učitali bez ponovnog preuzimanja istih podataka. OpenTubeX po potrebi ponovno stvara tu predmemoriju.
+    HTTP Cache Description: "Mrežni odgovori spremljeni na disk kako bi se ponovljeni zahtjevi brže učitavali. OpenTubeX ih po potrebi ponovno stvara."
     Managed By Electron: Upravlja Electron
     Clear HTTP Cache: "Očisti mrežnu predmemoriju"
     Clear HTTP Cache Confirmation: "Očistiti mrežnu predmemoriju?"
@@ -1448,7 +1448,7 @@ Settings:
     Playlists Description: Pohranjuje nazive i opise popisa za reprodukciju te spremljene videozapise.
     Playlists Effect: Svaki popis za reprodukciju i njegov popis spremljenih videozapisa trajno će se izbrisati. Preuzete medijske datoteke ostat će spremljene.
     Settings And Sessions: Postavke, sesije kartica i podsjetnici
-    Settings And Sessions Description: Pohranjuje postavke aplikacije, kartice koje se mogu obnoviti i podsjetnike na prijenose uživo. Otvorite mapu profila da biste pregledali te datoteke ili izradili njihovu sigurnosnu kopiju. Ova ih stranica ne briše.
+    Settings And Sessions Description: "Postavke aplikacije, kartice koje se mogu obnoviti i podsjetnici na prijenose uživo. Otvorite mapu profila da biste ih pregledali ili sigurnosno kopirali."
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
     Channel Index: Spremljeni kanali
@@ -1489,6 +1489,7 @@ Settings:
     Keep Removed Videos For: Čuvaj uklonjena videa
     Show Removed Videos: Prikaži uklonjena videa
     Check Older Videos: Provjeravaj starija videa
+    Save Channel Data: "Spremaj podatke kanala"
     Index Subscribed Channels: Spremaj pretplaćene kanale u pozadini
     Notify About Inactive Channels: Obavijesti o kanalima bez objava
   Distraction Free Settings:
@@ -2806,12 +2807,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama komentara."
-    Add to YouTube Watch History: "Videozapisi koje pokrećeš dodaju se u tvoju povijest gledanja na YouTubeu, tako da YouTubeove preporuke uče iz njih. Ništa se ne dodaje dok je povijest pauzirana na YouTubeu."
+    Add to YouTube Watch History: "Dodaje videozapise koje pokrećeš u tvoju povijest gledanja na YouTubeu kako bi preporuke učile iz njih, osim ako je povijest pauzirana na YouTubeu."
     YouTube Watch History: "Sprema li YouTube videozapise koje gledaš s ovim kanalom, na svim uređajima. Isključivanjem ovoga pauzira se povijest gledanja na YouTubeu."
     Rate Videos: "Prikazuje gumbe Sviđa mi se i Ne sviđa mi se na videozapisima i objavama. Kako bi se prikazala tvoja ocjena, svaki videozapis koji otvoriš provjerava se na YouTubeu s tvojim računom, pa YouTube saznaje koje videozapise otvaraš, čak i kad se ne dodaju u povijest gledanja. Ocjene objava ne provjeravaju se, pa se prikazuju samo one koje daš ovdje."
-    Sync Subscriptions: "Kanali na koje se pretplatiš na YouTubeu dodaju se u „Svi kanali”, a kanali s kojih tamo otkažeš pretplatu uklanjaju se iz svih profila. Pretplata ili otkazivanje pretplate ovdje u „Svi kanali” čini isto na YouTubeu."
+    Sync Subscriptions: "Usklađuje „Svi kanali” i tvoje YouTube pretplate u oba smjera. Otkazivanje pretplate na YouTubeu uklanja kanal iz svih profila."
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
-    Play With Account: "Kada YouTube odbije reproducirati videozapis bez prijave, primjerice zbog blokade IP adrese, provjere „nisam robot” ili dobnog ograničenja, OpenTubeX ga odmah ponovno zatraži tvojim računom, umjesto da ponudi ponovni pokušaj s njim. YouTube tada saznaje koje od tih videozapisa reproduciraš, čak i kada se ne dodaju u tvoju povijest gledanja."
+    Play With Account: "Videozapise koje YouTube blokira bez prijave, poput dobno ograničenih, odmah ponovno učitava tvojim računom. YouTube tada vidi da ih reproduciraš."
   General Settings:
     Translate Automatically: "Svaki prijevod je zahtjev prema YouTubeu. Automatsko prevođenje šalje mnogo više zahtjeva, zbog čega je vjerojatnije da će YouTube privremeno ograničiti zahtjeve s vaše veze."
     Invidious Instance Credentials: 'Potrebno samo ako instanca traži korisničko ime i lozinku. Spremaju se samo na ovom uređaju i šalju samo ovoj instanci.'
@@ -2854,7 +2855,7 @@ Tooltips:
     Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
-    Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
+    Content Language: "Jezik koji YouTube koristi za prevedene naslove i opise, datume i brojeve. Samo lokalni API."
     Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
     Platforms You Use: OpenTubeX nudi pretraživanje, stranice kanala i praćenje samo za označene platforme. Kanali koje pratite na ostalima ostaju spremljeni i vraćaju se čim ponovno označite njihovu platformu. YouTube uvijek ostaje uključen.
   Proxy Settings:
@@ -2877,7 +2878,7 @@ Tooltips:
     Autoplay Next Short: Kad je uključeno, nakon završetka jednog Shorta reproducira se sljedeći Short u feedu. Posljednji Short i Short s otvorenim komentarima ili drugom pločom umjesto toga prate postavku Ponavljaj Shorts.
     Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora te omogućuje njezine tipkovne prečace i kontrole pomicanja.
     Enable Seek History: Pamti odakle ste premotali u svakom videozapisu dok se aplikacija ne zatvori. Prikazuje popis povijesti premotavanja u izborniku postavki reproduktora i omogućuje njegove tipkovničke prečace.
-    Voice-over Translation: Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda. Prema zadanim je postavkama isključena.
+    Voice-over Translation: "Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda."
     Hold to Speed Up: Držite razmaknicu ili lijevu tipku miša iznad reproduktora kako biste privremeno pomnožili trenutačnu brzinu reprodukcije odabranom vrijednošću.
     Ambient Mode: Stapa boje videozapisa s područjem oko reproduktora.
     Parallel Segment Loading: |
@@ -2921,12 +2922,12 @@ Tooltips:
     Daily Shorts Limit: "Broji Shorts videozapise koje ste danas gledali na ovom uređaju."
     Take a Break Reminder: "Pauzira videozapis nakon ovoliko gledanja. Stanka od 10 ili više minuta ponovno pokreće brojanje."
     Bedtime Reminder: "Pauzira videozapis i podsjeća vas da prestanete gledati između vremena početka i završetka."
-    Shorten View Counts: Prikazuje skraćene brojeve pregleda, komentara i oznaka sviđanja komentara koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi uvijek se prikazuju u cijelosti.
+    Shorten View Counts: "Prikazuje skraćeno brojeve koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi prikazuju se u cijelosti."
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
-    Minimum Views in Search Results: Skriva iz rezultata pretrage videozapise s manje pregleda i učitava više rezultata kao zamjenu. Videozapisi bez broja pregleda, prijenosi uživo, nadolazeće premijere, kanali i popisi za reprodukciju ostaju vidljivi.
+    Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
   Subscription Settings:
-    Pin Header While Scrolling: "Drži zaglavlje stranice Pretplate, s njezinim karticama i grupama pretplata, na vrhu zaslona dok se pomičete. Na telefonima se skriva kada se pomičete prema dolje i ponovno se pojavljuje kada se pomičete prema gore. Kada je isključeno, ostaje na vrhu stranice i pomiče se zajedno s feedom."
+    Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.
@@ -2935,18 +2936,19 @@ Tooltips:
     Show New Content Indicators: Prikazuje malu točku uz stavke sažetka pretplata kojih nije bilo pri prethodnom dohvaćanju.
     Show Scheduled Live Streams / Premieres First: Zadržava predstojeće prijenose uživo i premijere na vrhu sažetka pretplata. Kada je isključeno, ostaju na mjestu svoje najave sve do početka. Nakon isključivanja jednom osvježite sažetak pretplata kako biste dohvatili datume najave za postojeće zakazane stavke.
     Auto Refresh Interval: "Učestalost kojom OpenTubeX automatski osvježava sažetak pretplata dok je aplikacija otvorena. Na Androidu interval koji nije nula osvježava sažetak i dok je aplikacija zatvorena."
-    Refresh Subscriptions While App Is Closed: "Osvježava sadržaj prema odabranim postavkama. Na računalu OpenTubeX ostaje u sistemskoj traci do izlaska. Android određuje vrijeme osvježavanja u pozadini."
+    Refresh Subscriptions While App Is Closed: "Osvježava izvore u pozadini. Na računalu OpenTubeX ostaje u sistemskoj traci do izlaska; na Androidu sustav odlučuje kada."
     Notify About New Uploads: Prikazuje obavijesti sustava na ovom uređaju za kanale kojima ste uključili obavijesti u njihovim postavkama pretplate. OpenTubeX provjerava novi sadržaj pri osvježavanju pretplata, stoga odaberite razmak automatskog osvježavanja. Za obavijesti dok je aplikacija zatvorena uključite i osvježavanje dok je aplikacija zatvorena.
     RSS Feeds Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava vaše RSS izvore dok je aplikacija otvorena.
     Faster Subscription Refresh: "Najprije provjerava RSS feed svakog kanala i učitava videozapise, Shorts i prijenose uživo samo s kanala s novim sadržajem. Automatska osvježavanja također preskaču kanale učitane u posljednjih 10 minuta. Za kanale bez novog sadržaja broj pregleda, uklonjeni videozapisi i promijenjeni naslovi ažuriraju se samo svakih nekoliko sati, a novi sadržaj može se pojaviti kasnije kad RSS feed kasni. Nije dostupno s Invidious API-jem."
     Show Collaborations From Other Channels: "Prikazuje i videozapise koje su kanali na koje ste pretplaćeni napravili zajedno s drugim kanalom koji ih je prenio. YouTube ih navodi samo na kartici Početna kanala, pa osvježavanje videozapisa provjerava najviše nekoliko kanala, a novim suradnjama može trebati dan ili više da se pojave. Pronalaze se samo najnovije suradnje prikazane ondje, neki kanali ne prikazuju nijednu, a datumi objave su približni. Nije dostupno s Invidious API-jem."
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
-    Enable Twitch Page: Omogućuje otvaranje stranice Twitch iz navigacije i palete naredbi. Ondje možete pregledavati popularne kategorije i kanale uživo te pretraživati Twitch.
-    Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
+    Enable Twitch Page: "Dodaje stranicu Twitch u navigaciju i paletu naredbi za pregledavanje kategorija i kanala uživo te pretraživanje Twitcha."
+    Twitch Notify When Live: "Obavještava vas kada Twitch kanal koji pratite počne s prijenosom. Provjerava svakih nekoliko minuta dok je aplikacija otvorena, a i dok je zatvorena ako je osvježavanje u pozadini uključeno."
     Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
     Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
-    Index Subscribed Channels: Sprema videozapise, Shorts videozapise, prijenose uživo, zbirke i objave svakog pretplaćenog kanala kako bi se njihove stranice otvarale izvan mreže, a paleta naredbi mogla pretraživati njihove videozapise. OpenTubeX prolazi kroz jedan po jedan kanal sa stankama između zahtjeva, a zatim jednom dnevno provjerava ima li svaki kanal novih stavki. Stranice kanala i osvježavanja pretplata u svakom slučaju spremaju ono što učitaju.
-    Notify About Inactive Channels: Obavještava vas kada pretplaćeni kanali i praćeni izvori toliko dugo ništa ne objave. Da biste vidjeli kada je svaki od njih zadnji put nešto objavio, poredajte stranicu Kanali po zadnjoj objavi ili je filtrirajte prema aktivnosti, ili otvorite upravitelj RSS izvora. OpenTubeX zna samo za objave u izvorima koje je osvježio i na stranicama kanala koje si otvorio ili koje su spremljene u pozadini.
+    Save Channel Data: "Sprema YouTube kanale, zbirke i izvore koje OpenTubeX učita kako bi se stranice kanala otvarale izvan mreže, a paleta naredbi mogla pretraživati videozapise pretplaćenih kanala."
+    Index Subscribed Channels: "Sprema videozapise, zbirke i objave svakog pretplaćenog kanala, jedan po jedan, a zatim najviše jednom dnevno provjerava ima li svaki kanal novih stavki."
+    Notify About Inactive Channels: "Obavještava vas kada pretplaćeni kanali i izvori toliko dugo ništa ne objave. Stranica Kanali može ih poredati po zadnjoj objavi."
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
@@ -2968,8 +2970,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
   Twitch Account Settings:
-    Sync Follows: Kanali koje pratiš na Twitchu prate se i ovdje, a kanali koje tamo prestaneš pratiti prestaju se pratiti i ovdje. Praćenje ili prestanak praćenja Twitch kanala ovdje čini isto i na Twitchu. Prva sinkronizacija samo dodaje kanale.
-    Earn Channel Points: "Dok gledaš prijenos uživo, OpenTubeX svake minute javlja Twitchu da gledaš, kao što to radi Twitchova web-stranica, kako bi skupljao bodove kanala i zadržao nizove gledanja. Bonus bodovi preuzimaju se za tebe. Anonimne kartice ne javljaju što gledaš."
+    Sync Follows: "Usklađuje kanale koje pratiš ovdje i na Twitchu u oba smjera. Prva sinkronizacija samo dodaje ovdje kanale koje pratiš na Twitchu."
+    Earn Channel Points: "Svake minute javlja Twitchu koji prijenos uživo gledaš, osim u anonimnim karticama, kako bi skupljao bodove kanala, zadržao nizove i preuzimao bonuse."
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:
@@ -3231,7 +3233,7 @@ App Icon:
 App Lock:
   Title: "Zaključavanje aplikacije"
   Enable: "Zahtijevaj zaključavanje zaslona"
-  Enable Tooltip: "Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX. Na Androidu 13 i novijima nedavne aplikacije također ne prikazuju pregled aplikacije."
+  Enable Tooltip: "Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX. Na Androidu 13 i novijima također skriva pregled aplikacije u nedavnim aplikacijama."
   Lock After: "Zaključaj nakon"
   Immediately: "Odmah"
   1 Minute: "1 minuta"

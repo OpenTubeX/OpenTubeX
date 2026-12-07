@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Vymazať vyrovnávaciu pamäť hľadania v relácii?
     Session Search Cache Effect: Uložené stránky výsledkov sa zahodia. Uložená história hľadania sa nezmení.
     HTTP Cache: "Sieťová vyrovnávacia pamäť"
-    HTTP Cache Description: Electron ukladá sieťové odpovede na disk, aby sa pri opakovaných požiadavkách nemuseli znova sťahovať rovnaké údaje. OpenTubeX túto vyrovnávaciu pamäť podľa potreby znova vytvorí.
+    HTTP Cache Description: "Sieťové odpovede uložené na disku, aby sa opakované požiadavky načítali rýchlejšie. OpenTubeX ich podľa potreby znova vytvorí."
     Managed By Electron: Spravované aplikáciou Electron
     Clear HTTP Cache: "Vymazať sieťovú vyrovnávaciu pamäť"
     Clear HTTP Cache Confirmation: "Vymazať sieťovú vyrovnávaciu pamäť?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: Uchováva názvy a opisy zoznamov videí a uložené videá.
     Playlists Effect: Každý zoznam videí aj jeho uložené videá sa natrvalo odstránia. Stiahnuté mediálne súbory zostanú zachované.
     Settings And Sessions: Nastavenia, relácie kariet a pripomienky
-    Settings And Sessions Description: Uchováva nastavenia aplikácie, obnoviteľné karty a pripomienky živých prenosov. Ak chcete tieto súbory skontrolovať alebo zálohovať, otvorte priečinok profilu. Táto stránka ich neodstraňuje.
+    Settings And Sessions Description: "Nastavenia aplikácie, obnoviteľné karty a pripomienky živých prenosov. Ak ich chcete skontrolovať alebo zálohovať, otvorte priečinok profilu."
     Cleanup Complete: Čistenie úložiska bolo dokončené
     Cleanup Failed: Čistenie úložiska zlyhalo
     Channel Index: Uložené kanály
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Uchovávať odstránené videá
     Show Removed Videos: Zobraziť odstránené videá
     Check Older Videos: Kontrolovať staršie videá
+    Save Channel Data: "Ukladať údaje kanálov"
     Index Subscribed Channels: Ukladať odoberané kanály na pozadí
     Notify About Inactive Channels: Upozorňovať na kanály bez nahrávania
   Distraction Free Settings:
@@ -2768,12 +2769,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentáre, ktoré tu uverejníte, sa automaticky sledujú kvôli odpovediam, pokiaľ máte v nastaveniach komentárov zapnuté upozornenia na odpovede."
-    Sync Subscriptions: "Kanály, ktoré začnete odoberať na YouTube, sa pridajú do profilu Všetky kanály a kanály, ktorých odber tam zrušíte, sa odstránia zo všetkých profilov. Začatie alebo zrušenie odberu tu v profile Všetky kanály urobí to isté na YouTube."
+    Sync Subscriptions: "Synchronizuje profil Všetky kanály a vaše odbery na YouTube oboma smermi. Zrušenie odberu na YouTube odstráni kanál zo všetkých profilov."
     Sync Playlists: "Vaše playlisty z YouTube, Pozrieť neskôr a Videá, ktoré sa mi páčia, sa zobrazia v sekcii Vaše playlisty a zmeny, ktoré v nich tu urobíte, sa urobia aj na YouTube. Nesynchronizujú sa s vašimi ďalšími zariadeniami a nie sú zahrnuté, keď exportujete všetky playlisty alebo zálohujete svoje údaje. Keď túto možnosť vypnete alebo sa odhlásite, môžete si ich v tomto zariadení ponechať ako bežné playlisty. Na YouTube zostanú v každom prípade."
-    Add to YouTube Watch History: "Prehrávané videá sa pridávajú do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania YouTube. Keď je história na YouTube pozastavená, nič sa nepridáva."
+    Add to YouTube Watch History: "Pridáva prehrávané videá do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania, pokiaľ nie je na YouTube pozastavená."
     YouTube Watch History: "Či YouTube ukladá videá, ktoré pozeráte s týmto kanálom, na všetkých zariadeniach. Vypnutím tejto možnosti sa história pozerania na YouTube pozastaví."
     Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
-    Play With Account: "Keď YouTube odmietne prehrať video bez prihlásenia, napríklad pre blokovanie IP adresy, overenie „nie som robot“ alebo vekové obmedzenie, OpenTubeX si ho hneď vyžiada znova s vaším účtom namiesto toho, aby ponúkol opakovanie pokusu s ním. YouTube sa potom dozvie, ktoré z týchto videí prehrávate, aj keď sa nepridávajú do vašej histórie pozerania."
+    Play With Account: "Videá, ktoré YouTube bez prihlásenia blokuje, napríklad s vekovým obmedzením, hneď skúsi znova s vaším účtom. YouTube potom vidí, že ich prehrávate."
   General Settings:
     Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
@@ -2816,7 +2817,7 @@ Tooltips:
     Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Share Menu Playlist: Položka playlistu v systémovej ponuke zdieľania ukladá videá do tohto playlistu.
-    Content Language: Jazyk, do ktorého YouTube prekladá názvy a popisy videí, ak majú preklad, a ktorý používa pre dátumy a počty. Platí len pre lokálne API.
+    Content Language: "Jazyk, ktorý YouTube používa pre preložené názvy a popisy, dátumy a počty. Len lokálne API."
     Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí a opisy kanálov v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Jazyk videa sa určuje podľa zvuku, ak ho YouTube uvádza, inak sa zisťuje z textu. Názvy kanálov si vždy ponechávajú pôvodný text.
     Platforms You Use: OpenTubeX ponúka vyhľadávanie, stránky kanálov a sledovanie len pre začiarknuté platformy. Kanály, ktoré sledujete na ostatných, zostanú uložené a vrátia sa, keď ich platformu znova začiarknete. YouTube zostáva vždy zapnutý.
   Proxy Settings:
@@ -2839,7 +2840,7 @@ Tooltips:
     Autoplay Next Short: Keď je zapnuté, po skončení krátkeho videa sa prehrá ďalšie krátke video v kanáli. Posledné krátke video a krátke video s otvorenými komentármi alebo iným panelom sa namiesto toho riadia nastavením Opakovať krátke videá.
     Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a zapne jeho klávesové skratky a ovládanie posúvania obrazu.
     Enable Seek History: Pamätá si, odkiaľ ste v každom videu preskočili, kým sa aplikácia nezavrie. Zobrazí zoznam histórie posunov v ponuke nastavení prehrávača a zapne jej klávesové skratky.
-    Voice-over Translation: Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára. Predvolene je táto možnosť vypnutá.
+    Voice-over Translation: "Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára."
     Hold to Speed Up: Podržaním medzerníka alebo ľavého tlačidla myši nad prehrávačom dočasne vynásobíte aktuálnu rýchlosť prehrávania zvolenou hodnotou.
     Ambient Mode: Rozšíri farby videa do oblasti okolo prehrávača.
     Parallel Segment Loading: |
@@ -2883,12 +2884,12 @@ Tooltips:
     Daily Shorts Limit: "Započítava krátke videá, ktoré ste dnes sledovali na tomto zariadení."
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
-    Shorten View Counts: Počty pozretí, komentárov a označení Páči sa mi to pri komentároch zobrazí v skrátenej podobe, ktorú už zaokrúhlila služba YouTube, napríklad 14 tis. namiesto 14 000. Presné počty sa vždy zobrazia celé.
+    Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
-    Minimum Views in Search Results: Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí a načíta ďalšie výsledky, aby ich nahradila. Videá bez počtu zhliadnutí, živé prenosy, nadchádzajúce premiéry, kanály a playlisty zostanú viditeľné.
+    Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
   Subscription Settings:
-    Pin Header While Scrolling: "Pri posúvaní drží hlavičku stránky Odbery s jej kartami a skupinami odberov v hornej časti obrazovky. Na telefónoch sa pri posúvaní nadol skryje a pri posúvaní nahor sa znova zobrazí. Keď je vypnuté, zostane v hornej časti stránky a posunie sa preč spolu s kanálom."
+    Pin Header While Scrolling: "Pri posúvaní drží karty a skupiny stránky Odbery hore. Na telefónoch sa pri posúvaní nadol skryjú."
     Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, ostatné zaškrtnuté kanály sa obnovia hneď po ňom. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
     Show in New Content Feed: "Karta Nové a sekcia Nové od poslednej návštevy na domovskej stránke zobrazujú len začiarknuté typy obsahu."
     Fetch Feed on Startup: Po zapnutí OpenTubeX automaticky načíta kanál odberov pri spustení a otvorení nového okna.
@@ -2897,18 +2898,19 @@ Tooltips:
     Show New Content Indicators: Vedľa položiek kanála odberov, ktoré pri predchádzajúcom načítaní neboli prítomné, zobrazí malú bodku.
     Show Scheduled Live Streams / Premieres First: Ponechá nadchádzajúce živé prenosy a premiéry v hornej časti kanála odberov. Po vypnutí zostanú až do začiatku na pozícii podľa oznámenia. Po vypnutí raz obnovte kanál odberov, aby sa načítali dátumy oznámenia existujúcich naplánovaných položiek.
     Auto Refresh Interval: "Určuje, ako často OpenTubeX automaticky obnoví kanál odberov, kým je aplikácia otvorená. V Androide nenulový interval obnovuje kanál aj vtedy, keď je aplikácia zatvorená."
-    Refresh Subscriptions While App Is Closed: "Obnovuje kanály podľa zvolených nastavení. Na počítači zostáva OpenTubeX v oblasti oznámení až do ukončenia. Android určuje čas obnovovania na pozadí."
+    Refresh Subscriptions While App Is Closed: "Obnovuje kanály na pozadí. Na počítači zostáva OpenTubeX v oblasti oznámení až do ukončenia; v Androide rozhoduje o čase systém."
     Notify About New Uploads: Zobrazuje na tomto zariadení systémové oznámenia pre kanály, pri ktorých ste v nastaveniach odberu zapli oznámenia. OpenTubeX kontroluje nový obsah pri obnovení odberov, preto zvoľte interval automatického obnovenia. Ak chcete dostávať oznámenia aj pri zatvorenej aplikácii, zapnite aj obnovovanie pri zatvorenej aplikácii.
     RSS Feeds Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje vaše RSS kanály, kým je aplikácia otvorená.
     Faster Subscription Refresh: "Najprv skontroluje RSS kanál každého kanála a videá, Shorts a živé prenosy načíta len z kanálov s novými nahratými videami. Automatické obnovenia navyše preskočia kanály načítané za posledných 10 minút. Pri kanáloch bez nových videí sa počty zhliadnutí, odstránené videá a zmenené názvy aktualizujú len raz za niekoľko hodín a nové videá sa môžu zobraziť neskôr, keď RSS kanál zaostáva. Nie je k dispozícii s Invidious API."
     Show Collaborations From Other Channels: "Zobrazuje aj videá, ktoré odoberané kanály natočili spolu s iným kanálom, ktorý ich nahral. YouTube ich uvádza iba na karte Domov kanála, takže aktualizácia videí skontroluje najviac niekoľko kanálov a nové sa môžu objaviť až o deň alebo neskôr. Nájdu sa iba najnovšie spolupráce, ktoré sa tam zobrazujú, niektoré kanály žiadne nezobrazujú a ich dátumy zverejnenia sú približné. Nie je k dispozícii s rozhraním Invidious API."
     Platforms Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje kanály, ktoré sledujete na iných platformách, kým je aplikácia otvorená.
-    Enable Twitch Page: Umožní otvoriť stránku Twitch z navigácie a z palety príkazov. Nájdete na nej obľúbené kategórie a kanály naživo a môžete na Twitchi vyhľadávať.
-    Twitch Notify When Live: Upozorní vás, keď niektorý z vašich sledovaných kanálov na Twitchi začne vysielať. OpenTubeX kontroluje každých pár minút, keď je otvorený, a tiež keď je zatvorený, ak vtedy aktualizuje odbery.
+    Enable Twitch Page: "Pridá stránku Twitch do navigácie a palety príkazov na prehliadanie kategórií a kanálov naživo a vyhľadávanie na Twitchi."
+    Twitch Notify When Live: "Upozorní vás, keď sledovaný kanál na Twitchi začne vysielať. Kontroluje každých pár minút, kým je aplikácia otvorená, a pri zatvorenej aplikácii, ak je zapnuté obnovovanie na pozadí."
     Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
     Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.
-    Index Subscribed Channels: Ukladá videá, krátke videá, živé prenosy, playlisty a príspevky každého odoberaného kanála, aby sa ich stránky otvárali offline a paleta príkazov mohla vyhľadávať v ich videách. OpenTubeX prechádza kanály jeden po druhom s prestávkami medzi požiadavkami a potom raz denne skontroluje každý kanál, či nemá nové položky. Stránky kanálov a obnovenia odberov ukladajú to, čo načítajú, v každom prípade.
-    Notify About Inactive Channels: Upozorní vás, keď odoberané kanály a sledované kanály RSS tak dlho nič nezverejnia. Ak chcete zistiť, kedy každý z nich naposledy niečo zverejnil, zoraďte stránku Kanály podľa posledného nahrania alebo ju filtrujte podľa aktivity, prípadne otvorte správcu kanálov RSS. OpenTubeX vie len o nahraných videách v kanáloch RSS, ktoré obnovil, a na stránkach kanálov, ktoré ste otvorili alebo ktoré boli uložené na pozadí.
+    Save Channel Data: "Ukladá kanály YouTube, playlisty a informačné kanály, ktoré OpenTubeX načíta, aby sa stránky kanálov otvárali offline a paleta príkazov mohla vyhľadávať vo videách odoberaných kanálov."
+    Index Subscribed Channels: "Ukladá videá, playlisty a príspevky každého odoberaného kanála, jeden kanál po druhom, a potom každý najviac raz denne kontroluje, či nemá nové položky."
+    Notify About Inactive Channels: "Upozorní vás, keď odoberané kanály a informačné kanály tak dlho nič nezverejnia. Stránku Kanály môžete zoradiť podľa posledného nahrania."
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
@@ -2928,8 +2930,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou.
   Twitch Account Settings:
-    Sync Follows: Kanály, ktoré sledujete na Twitchi, sa sledujú aj tu, a kanály, ktoré tam prestanete sledovať, sa prestanú sledovať aj tu. Začatie alebo zrušenie sledovania kanála Twitch tu urobí to isté na Twitchi. Prvá synchronizácia kanály iba pridáva.
-    Earn Channel Points: "Keď sledujete živý prenos, OpenTubeX každú minútu oznámi Twitchu, že sledujete, rovnako ako web Twitchu, takže získavate body kanála a udržíte si série sledovania. Bonusové body sa vyzdvihnú za vás. Anonymné karty neoznamujú, čo sledujete."
+    Sync Follows: "Synchronizuje kanály, ktoré sledujete tu a na Twitchi, oboma smermi. Prvá synchronizácia sem iba pridá kanály sledované na Twitchi."
+    Earn Channel Points: "Každú minútu oznamuje Twitchu, ktorý živý prenos sledujete (okrem anonymných kariet), aby ste získavali body kanála, udržali si série a vyzdvihli bonusy."
 The playlist is at the beginning. Enable loop to continue playing: Zoznam videí je na začiatku. Ak chcete pokračovať v prehrávaní, zapnite opakovanie
 External link opening has been disabled in Settings → Privacy: Otváranie externých odkazov bolo vypnuté v časti Nastavenia → Súkromie
 KeyboardShortcutPrompt:
@@ -3185,7 +3187,7 @@ App Icon:
 App Lock:
   Title: "Zámok aplikácie"
   Enable: "Vyžadovať zámku obrazovky"
-  Enable Tooltip: "Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo. V Androide 13 a novšom sa v zozname nedávnych aplikácií tiež nezobrazuje ukážka aplikácie."
+  Enable Tooltip: "Pri návrate do OpenTubeX požiada o odtlačok prsta, tvár, PIN, vzor alebo heslo. V Androide 13 a novšom tiež skryje jeho ukážku v nedávnych aplikáciách."
   Lock After: "Zamknúť po"
   Immediately: "Okamžite"
   1 Minute: "1 minúte"

@@ -1413,7 +1413,7 @@ Settings:
     Clear Session Search Cache Confirmation: Sessiya axtarış keşi təmizlənsin?
     Session Search Cache Effect: Keşlənmiş nəticə səhifələri silinəcək. Saxlanmış axtarış tarixçəsi dəyişməyəcək.
     HTTP Cache: "Şəbəkə keşi"
-    HTTP Cache Description: Electron şəbəkə cavablarını diskdə saxlayır ki, təkrar sorğular eyni məlumatı yenidən endirmədən yüklənə bilsin. OpenTubeX bu keşi lazım olduqda yenidən yaradır.
+    HTTP Cache Description: "Təkrar sorğuların daha tez yüklənməsi üçün diskdə saxlanılan şəbəkə cavabları. OpenTubeX onları lazım olduqda yenidən yaradır."
     Managed By Electron: Electron tərəfindən idarə olunur
     Clear HTTP Cache: "Şəbəkə keşini təmizlə"
     Clear HTTP Cache Confirmation: "Şəbəkə keşi təmizlənsin?"
@@ -1455,7 +1455,7 @@ Settings:
     Playlists Description: Pleylist adlarını, təsvirlərini və saxlanmış videoları saxlayır.
     Playlists Effect: Bütün pleylistlər və onlarda saxlanmış video siyahıları həmişəlik silinəcək. Endirilmiş media faylları qalacaq.
     Settings And Sessions: Tənzimləmələr, vərəq sessiyaları və xatırlatmalar
-    Settings And Sessions Description: Tətbiq seçimlərini, bərpa edilə bilən vərəqləri və canlı yayım xatırlatmalarını saxlayır. Bu faylları yoxlamaq və ya ehtiyat nüsxələrini yaratmaq üçün profil qovluğunu açın; bu səhifə onları silmir.
+    Settings And Sessions Description: "Tətbiq seçimləri, bərpa edilə bilən vərəqlər və canlı yayım xatırlatmaları. Onları yoxlamaq və ya ehtiyat nüsxəsini çıxarmaq üçün profil qovluğunu açın."
     Cleanup Complete: Yaddaşın təmizlənməsi tamamlandı
     Cleanup Failed: Yaddaşın təmizlənməsi alınmadı
     Channel Index: Saxlanılmış kanallar
@@ -1496,6 +1496,7 @@ Settings:
     Keep Removed Videos For: Silinmiş videoları saxlama müddəti
     Show Removed Videos: Silinmiş videoları göstər
     Check Older Videos: Köhnə videoları yoxla
+    Save Channel Data: "Kanal məlumatlarını saxla"
     Index Subscribed Channels: Abunə olunan kanalları arxa planda saxla
     Notify About Inactive Channels: Yükləməsiz kanallar barədə bildiriş göndər
   Distraction Free Settings:
@@ -2790,12 +2791,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Şərh ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
-    Sync Subscriptions: "YouTube-da abunə olduğunuz kanallar “Bütün Kanallar” bölməsinə əlavə olunur, orada abunəlikdən çıxdığınız kanallar isə bütün profillərdən silinir. Burada “Bütün Kanallar” bölməsində abunə olmaq və ya abunəlikdən çıxmaq YouTube-da da eyni şeyi edir."
+    Sync Subscriptions: "“Bütün Kanallar” bölməsini və YouTube abunəliklərinizi hər iki istiqamətdə sinxron saxlayır. YouTube-da abunəlikdən çıxmaq kanalı bütün profillərdən silir."
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
-    Add to YouTube Watch History: "Oxutduğunuz videolar YouTube baxış tarixçənizə əlavə olunur, beləliklə YouTube tövsiyələri onlardan öyrənir. YouTube-da tarixçə dayandırılıbsa, heç nə əlavə olunmur."
+    Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
     Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
-    Play With Account: "YouTube daxil olmadan videonu oynatmaqdan imtina etdikdə, məsələn, IP bloku, «robot deyiləm» yoxlaması və ya yaş məhdudiyyəti səbəbindən, OpenTubeX hesabla yenidən cəhd etməyi təklif etmək əvəzinə onu dərhal hesabınızla yenidən sorğulayır. Bu zaman YouTube bu videolardan hansılarını oynatdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilmədikdə belə."
+    Play With Account: "YouTube-un daxil olmadan blokladığı videoları, məsələn yaş məhdudiyyətli olanları, dərhal hesabınızla yenidən sınayır. Bu zaman YouTube onları oynatdığınızı görür."
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
@@ -2838,7 +2839,7 @@ Tooltips:
     Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
     Ignore System Haptics Setting: Android ayarlarında toxunma rəyi söndürülsə belə, uzun basma və jestlərdə titrə.
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
-    Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
+    Content Language: "YouTube-un tərcümə olunmuş başlıqlar və təsvirlər, tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API."
     Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
     Platforms You Use: OpenTubeX axtarış, kanal səhifələri və izləməni yalnız işarələnmiş platformalar üçün təklif edir. Digərlərində izlədiyiniz kanallar saxlanılır və platformasını yenidən işarələdikdə geri qayıdır. YouTube həmişə aktiv qalır.
   Proxy Settings:
@@ -2861,7 +2862,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
-    Voice-over Translation: Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir. İlkin olaraq bağlıdır.
+    Voice-over Translation: "Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir."
     Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcı üzərində Boşluq düyməsini və ya siçanın sol düyməsini basıb saxlayın.
     Ambient Mode: Videonun rənglərini oynadıcının ətrafındakı sahəyə yayır.
     Parallel Segment Loading: |
@@ -2905,12 +2906,12 @@ Tooltips:
     Daily Shorts Limit: "Bu gün bu cihazda baxdığınız Shorts videolarını sayır."
     Take a Break Reminder: "Bu qədər baxışdan sonra videoya fasilə verir. 10 dəqiqə və ya daha uzun fasilə sayğacı yenidən başladır."
     Bedtime Reminder: "Başlanğıc və bitmə vaxtı arasında videoya fasilə verir və baxmağı dayandırmağı sizə xatırladır."
-    Shorten View Counts: YouTube-un artıq yuvarlaqlaşdırdığı baxış, şərh və şərh bəyənmə saylarını qısaldılmış formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar həmişə tam göstərilir.
+    Shorten View Counts: "YouTube-un artıq yuvarlaqlaşdırdığı sayları qısa formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar tam qalır."
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
-    Minimum Views in Search Results: Daha az baxışı olan videoları axtarış nəticələrindən gizlədir və onların yerini doldurmaq üçün daha çox nəticə yükləyir. Baxış sayı olmayan videolar, canlı yayımlar, gələcək premyeralar, kanallar və pleylistlər görünən qalır.
+    Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
   Subscription Settings:
-    Pin Header While Scrolling: "Abunəliklər səhifəsinin başlığını nişanları və abunəlik qrupları ilə birlikdə sürüşdürərkən ekranın yuxarısında saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənir, yuxarı sürüşdürdükdə yenidən görünür. Deaktiv edildikdə səhifənin yuxarısında qalır və lentlə birlikdə sürüşüb gedir."
+    Pin Header While Scrolling: "Sürüşdürərkən Abunəliklər səhifəsinin nişanlarını və qruplarını yuxarıda saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənirlər."
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
     Show in New Content Feed: "Yeni tabı və Ana səhifədəki Son ziyarətdən bəri yeni bölməsi yalnız işarələnmiş məzmun növlərini göstərir."
     Fetch Feed on Startup: Aktivləşdirildikdə OpenTubeX başlanğıcda və yeni pəncərə açıldıqda abunəlik axınınızı avtomatik alır.
@@ -2919,18 +2920,19 @@ Tooltips:
     Show New Content Indicators: Əvvəlki alınma zamanı olmayan abunəlik axını elementlərinin yanında kiçik nöqtə göstərir.
     Show Scheduled Live Streams / Premieres First: Gələcək canlı yayımları və premyeraları abunəlik axınının yuxarısında saxlayır. Bağlandıqda, onlar başlayana qədər elan edildikləri mövqedə qalırlar. Mövcud planlaşdırılmış elementlərin elan tarixlərini almaq üçün bağladıqdan sonra abunəlik axınını bir dəfə yeniləyin.
     Auto Refresh Interval: Tətbiq açıq olduqda OpenTubeX-in abunəlik axınınızı hansı tezliklə avtomatik yeniləyəcəyi. Android-də sıfırdan fərqli aralıq tətbiq bağlı olduqda da axını yeniləyir.
-    Refresh Subscriptions While App Is Closed: "Lentləri seçdiyiniz parametrlərlə yeniləyir. Masaüstündə OpenTubeX çıxana qədər sistem treyində qalır. Android arxa plan yeniləmələrinin vaxtını müəyyən edir."
+    Refresh Subscriptions While App Is Closed: "Lentləri arxa planda yeniləyir. Masaüstündə OpenTubeX çıxana qədər sistem treyində qalır; Android-də isə vaxtı sistem müəyyən edir."
     Notify About New Uploads: Abunəlik ayarlarında bildirişlərini aktiv etdiyiniz kanallar üçün bu cihazda sistem bildirişləri göstərir. OpenTubeX yeni məzmunu abunəliklər yeniləndikdə yoxlayır, buna görə avtomatik yeniləmə aralığı seçin. Tətbiq bağlı olarkən bildiriş almaq üçün tətbiq bağlı olarkən yeniləməni də aktiv edin.
     RSS Feeds Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in RSS axınlarınızı nə qədər tez-tez avtomatik yenilədiyi.
     Faster Subscription Refresh: "Əvvəlcə hər kanalın RSS lentini yoxlayır və yalnız yeni yükləmələri olan kanalların videolarını, Shorts-larını və canlı yayımlarını yükləyir. Avtomatik yeniləmələr son 10 dəqiqədə yüklənmiş kanalları da ötürür. Yeni yükləməsi olmayan kanallarda baxış sayları, silinmiş videolar və dəyişdirilmiş başlıqlar yalnız bir neçə saatdan bir yenilənir və RSS lenti geri qaldıqda yeni yükləmələr daha gec görünə bilər. Invidious API ilə əlçatan deyil."
     Show Collaborations From Other Channels: "Abunə olduğunuz kanalların onları yükləyən başqa kanalla birlikdə hazırladığı videoları da göstərir. YouTube bunları yalnız kanalın Əsas səhifə tabında göstərir, buna görə video yeniləməsi ən çoxu bir neçə kanalı yoxlayır və yeniləri görünmək üçün bir gün və ya daha çox çəkə bilər. Yalnız orada göstərilən ən son əməkdaşlıqlar tapılır, bəzi kanallar heç birini göstərmir və onların dərc tarixləri təxminidir. Invidious API ilə mövcud deyil."
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
-    Enable Twitch Page: Twitch səhifəsini naviqasiyadan və əmr palitrasından açmağa imkan verir. Orada məşhur kateqoriyalara və canlı kanallara baxa, Twitch-də axtarış edə bilərsiniz.
-    Twitch Notify When Live: İzlədiyiniz Twitch kanallarından biri yayına başlayanda sizə bildiriş göndərir. OpenTubeX açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, bağlı olarkən isə abunəlikləri yeniləyirsə, onda da yoxlayır.
+    Enable Twitch Page: "Kateqoriyalara və canlı kanallara baxmaq və Twitch-də axtarış etmək üçün naviqasiyaya və əmr palitrasına Twitch səhifəsi əlavə edir."
+    Twitch Notify When Live: "İzlədiyiniz Twitch kanalı yayına başlayanda sizə bildiriş göndərir. Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
     Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
     Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.
-    Index Subscribed Channels: Abunə olduğunuz hər kanalın videolarını, Shorts videolarını, canlı yayımlarını, pleylistlərini və paylaşımlarını saxlayır ki, səhifələri oflayn açılsın və əmr palitrası onların videolarında axtarış edə bilsin. OpenTubeX sorğular arasında fasilələrlə kanalları bir-bir keçir, sonra hər kanalı gündə bir dəfə yeni elementlər üçün yoxlayır. Kanal səhifələri və abunəlik yeniləmələri istənilən halda yüklədiklərini saxlayır.
-    Notify About Inactive Channels: Abunə olduğunuz kanallar və izlədiyiniz axınlar bu qədər müddət heç nə dərc etmədikdə sizə bildiriş göndərir. Hər birinin sonuncu dəfə nə vaxt dərc etdiyini görmək üçün Kanallar səhifəsini son yükləməyə görə sıralayın və ya fəallığa görə süzün, yaxud RSS axınları idarəedicisini açın. OpenTubeX yalnız yenilədiyi axınlardakı və açdığınız və ya arxa planda saxlanılmış kanal səhifələrindəki yükləmələrdən xəbərdardır.
+    Save Channel Data: "OpenTubeX-in yüklədiyi YouTube kanallarını, pleylistləri və axınları saxlayır ki, kanal səhifələri oflayn açılsın və əmr palitrası abunəliklərinizin videolarında axtarış edə bilsin."
+    Index Subscribed Channels: "Abunə olduğunuz hər kanalın videolarını, pleylistlərini və paylaşımlarını kanalları bir-bir keçərək saxlayır, sonra hər birini gündə ən çox bir dəfə yeni elementlər üçün yoxlayır."
+    Notify About Inactive Channels: "Abunə olduğunuz kanallar və axınlar bu qədər müddət heç nə dərc etmədikdə sizə bildiriş göndərir. Kanallar səhifəsi onları son yükləməyə görə sıralaya bilər."
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
@@ -2950,8 +2952,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
   Twitch Account Settings:
-    Sync Follows: Twitch-də izlədiyiniz kanallar burada da izlənilir, orada izləməyi dayandırdığınız kanallar isə burada da izlənilmir. Burada Twitch kanalını izləmək və ya izləməyi dayandırmaq Twitch-də də eyni şeyi edir. İlk sinxronlaşdırma yalnız kanal əlavə edir.
-    Earn Channel Points: "Canlı yayımı izləyərkən OpenTubeX, Twitch saytının etdiyi kimi, hər dəqiqə Twitch-ə izlədiyinizi bildirir, beləliklə kanal xalları qazanır və izləmə seriyalarınızı qoruyursunuz. Bonus xallar sizin üçün götürülür. Gizli vərəqlər nə izlədiyinizi bildirmir."
+    Sync Follows: "Burada və Twitch-də izlədiyiniz kanalları hər iki istiqamətdə sinxron saxlayır. İlk sinxronlaşdırma yalnız Twitch-də izlədiyiniz kanalları buraya əlavə edir."
+    Earn Channel Points: "Kanal xalları qazanmaq, seriyaları qorumaq və bonusları götürmək üçün izlədiyiniz canlı yayımı hər dəqiqə Twitch-ə bildirir, gizli vərəqlər istisna olmaqla."
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb
 KeyboardShortcutPrompt:
@@ -3194,7 +3196,7 @@ App Icon:
 App Lock:
   Title: "Tətbiq kilidi"
   Enable: "Ekran kilidi tələb et"
-  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlər də tətbiqin önizləməsini göstərmir."
+  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir."
   Lock After: "Bundan sonra kilidlə"
   Immediately: "Dərhal"
   1 Minute: "1 dəqiqə"

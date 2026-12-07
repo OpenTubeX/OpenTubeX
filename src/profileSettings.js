@@ -70,6 +70,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'enableClosedAppSubscriptionRefresh',
   // The index is one for all profiles
   'indexSubscribedChannels',
+  'saveChannelData',
   'ytDlpMaxConcurrentDownloads',
   'ytDlpDownloadBandwidthLimit',
   'ytDlpAutomaticDownloadRules',

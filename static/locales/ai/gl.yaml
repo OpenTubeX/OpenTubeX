@@ -1412,7 +1412,7 @@ Settings:
     Clear Session Search Cache Confirmation: Queres baleirar a caché de buscas da sesión?
     Session Search Cache Effect: Descartaranse as páxinas de resultados gardadas na caché. Non se modificará o historial de buscas gardado.
     HTTP Cache: "Caché de rede"
-    HTTP Cache Description: Electron garda as respostas da rede no disco para que as solicitudes repetidas carguen sen descargar de novo os mesmos datos. OpenTubeX recrea esta caché cando fai falta.
+    HTTP Cache Description: "Respostas da rede gardadas no disco para que as solicitudes repetidas carguen máis rápido. OpenTubeX recréaas cando fai falta."
     Managed By Electron: Xestionada por Electron
     Clear HTTP Cache: "Baleirar a caché de rede"
     Clear HTTP Cache Confirmation: "Queres baleirar a caché de rede?"
@@ -1454,7 +1454,7 @@ Settings:
     Playlists Description: Garda os nomes e as descricións das listas de reprodución e os vídeos gardados.
     Playlists Effect: Todas as listas de reprodución e as súas listas de vídeos gardados eliminaranse de xeito permanente. Conservaranse os ficheiros multimedia descargados.
     Settings And Sessions: Configuración, sesións de lapelas e recordatorios
-    Settings And Sessions Description: Garda as preferencias da aplicación, as lapelas que se poden restaurar e os recordatorios de emisións en directo. Abre o cartafol do perfil para examinar ou facer unha copia de seguranza destes ficheiros; esta páxina non os elimina.
+    Settings And Sessions Description: "Preferencias da aplicación, lapelas que se poden restaurar e recordatorios de emisións en directo. Abre o cartafol do perfil para examinalos ou facer unha copia de seguranza."
     Cleanup Complete: Rematou a limpeza do almacenamento
     Cleanup Failed: Produciuse un erro ao limpar o almacenamento
     Channel Index: Canles gardadas
@@ -1495,6 +1495,7 @@ Settings:
     Keep Removed Videos For: Conservar vídeos retirados durante
     Show Removed Videos: Mostrar vídeos retirados
     Check Older Videos: Comprobar vídeos anteriores
+    Save Channel Data: "Gardar os datos das canles"
     Index Subscribed Channels: Gardar as canles subscritas en segundo plano
     Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
@@ -2830,12 +2831,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Os comentarios que publiques aquí séguense automaticamente por se reciben respostas, sempre que os avisos de respostas estean activados na configuración dos comentarios."
-    Add to YouTube Watch History: "Os vídeos que reproduces engádense ao teu historial de reprodución de YouTube, para que as recomendacións de YouTube aprendan deles. Non se engade nada mentres o historial estea en pausa en YouTube."
+    Add to YouTube Watch History: "Engade os vídeos que reproduces ao teu historial de reprodución de YouTube, para que as recomendacións aprendan deles, salvo que estea en pausa en YouTube."
     YouTube Watch History: "Se YouTube garda os vídeos que ves con esta canle, en todos os dispositivos. Ao desactivar isto ponse en pausa o historial de reprodución en YouTube."
     Rate Videos: "Mostra os botóns de gústame e non me gusta nos vídeos e nas publicacións. Para mostrar a túa valoración, cada vídeo que abres consúltase en YouTube coa túa conta, así que YouTube sabe que vídeos abres, aínda que non se engadan ao teu historial de reprodución. As valoracións das publicacións non se consultan, así que só se mostran as que fas aquí."
-    Sync Subscriptions: "As canles ás que te subscribes en YouTube engádense a «Tódalas canles», e as canles das que cancelas a subscrición alí elimínanse de todos os perfís. Subscribirse ou cancelar a subscrición aquí en «Tódalas canles» fai o mesmo en YouTube."
+    Sync Subscriptions: "Mantén sincronizadas en ambos os sentidos «Tódalas canles» e as túas subscricións de YouTube. Cancelar unha subscrición en YouTube elimina a canle de todos os perfís."
     Sync Playlists: "As túas listas de reprodución de YouTube, «Ver máis tarde» e «Vídeos que me gustan» aparecen en «As túas listaxes de reprodución», e os cambios que fagas nelas aquí tamén se fan en YouTube. Non se sincronizan cos teus outros dispositivos nin se inclúen cando exportas todas as listas de reprodución ou fas unha copia de seguranza dos teus datos. Cando desactivas isto ou pechas sesión, podes conservalas neste dispositivo como listas de reprodución normais. En calquera caso, seguen en YouTube."
-    Play With Account: "Cando YouTube se nega a reproducir un vídeo sen iniciar sesión, por exemplo por un bloqueo de IP, unha comprobación de «non son un robot» ou unha restrición de idade, OpenTubeX volve solicitalo de inmediato coa túa conta, en lugar de ofrecerche tentalo de novo con ela. Así, YouTube sabe cales destes vídeos reproduces, aínda que non se engadan ao teu historial de reprodución."
+    Play With Account: "Volve cargar de inmediato coa túa conta os vídeos que YouTube bloquea sen iniciar sesión, como os que teñen restrición de idade. YouTube verá entón que os reproduces."
   General Settings:
     Translate Automatically: "Cada tradución é unha solicitude a YouTube. A tradución automática envía moitas máis, o que fai máis probable que YouTube limite temporalmente as solicitudes da túa conexión."
     Invidious Instance Credentials: 'Só é necesario se a instancia pide un nome de usuario e un contrasinal. Só se gardan neste dispositivo e só se envían a esta instancia.'
@@ -2878,7 +2879,7 @@ Tooltips:
     Notifications: Escolle como che avisa OpenTubeX dos directos, os vídeos novos e as descargas automáticas. Con Sistema e na aplicación, as notificacións aparecen dentro de OpenTubeX mentres o usas e como notificacións do sistema noutro caso, e a campá gárdaas. Desactivadas tamén agocha as opcións de notificación.
     Ignore System Haptics Setting: Vibrar ao manter premido e cos xestos aínda que a resposta táctil estea desactivada na configuración de Android.
     Share Menu Playlist: A entrada de lista de reprodución do menú de compartir do sistema garda os vídeos nesta lista.
-    Content Language: O idioma ao que YouTube traduce os títulos e as descricións dos vídeos, se teñen tradución, e que usa para as datas e as contas. Só se aplica á API local.
+    Content Language: "O idioma que usa YouTube para os títulos e as descricións traducidos, as datas e as contas. Só API local."
     Untranslated Languages: «Idiomas que sabes ler» mantén as traducións de YouTube dos títulos, descricións e capítulos dos vídeos, e das descricións das canles, noutros idiomas. Sabes ler o idioma da aplicación, o idioma do contido e os idiomas engadidos en «Tradución». O idioma dun vídeo tómase do seu audio cando YouTube o indica; se non, detéctase a partir do texto. Os nomes das canles sempre manteñen o seu texto orixinal.
     Platforms You Use: OpenTubeX ofrece busca, páxinas de canles e seguimento só para as plataformas marcadas. As canles que segues nas demais consérvanse e volven en canto marques de novo a súa plataforma. YouTube sempre permanece activado.
   Proxy Settings:
@@ -2901,7 +2902,7 @@ Tooltips:
     Autoplay Next Short: Se está activado, o seguinte vídeo curto do feed reprodúcese cando remata un. O último vídeo curto, e un vídeo curto cos comentarios ou outro panel abertos, seguen no seu lugar a opción Repetir os vídeos curtos.
     Enable Video Zoom: Amosa o control de ampliación no menú de configuración do reprodutor e activa os seus atallos de teclado e controis de desprazamento.
     Enable Seek History: Lembra desde onde saltaches en cada vídeo ata que se peche a aplicación. Mostra a lista do historial de saltos no menú de configuración do reprodutor e activa os seus atallos de teclado.
-    Voice-over Translation: Ao solicitar unha tradución, envía o ID, a duración e o idioma seleccionado do vídeo ao servizo non oficial de tradución de voz de Yandex. Está desactivado de maneira predeterminada.
+    Voice-over Translation: "Envía o ID, a duración e o idioma escollido do vídeo ao servizo non oficial de tradución de voz de Yandex cando solicitas unha tradución."
     Hold to Speed Up: Mantén premida a barra espazadora ou o botón esquerdo do rato sobre o reprodutor para multiplicar temporalmente a velocidade de reprodución actual polo valor seleccionado.
     Ambient Mode: Mestura as cores do vídeo coa zona que rodea o reprodutor.
     Parallel Segment Loading: |
@@ -2945,12 +2946,12 @@ Tooltips:
     Daily Shorts Limit: "Conta os vídeos curtos que viches hoxe neste dispositivo."
     Take a Break Reminder: "Pausa o vídeo despois deste tempo de visualización. Unha pausa de 10 minutos ou máis reinicia a conta."
     Bedtime Reminder: "Pausa o vídeo e lémbrache que deixes de velo entre a hora de inicio e a de fin."
-    Shorten View Counts: Amosa de forma abreviada as cifras de visualizacións, de comentarios e de valoracións positivas dos comentarios que YouTube xa redondeou, por exemplo 14 mil en lugar de 14 000. As cifras exactas sempre se amosan completas.
+    Shorten View Counts: "Amosa de forma abreviada as cifras que YouTube xa redondeou, por exemplo 1,4 M en lugar de 1.400.000. As cifras exactas amósanse completas."
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
-    Minimum Views in Search Results: Agocha dos resultados de busca os vídeos con menos visualizacións e carga máis resultados para compensalo. Os vídeos sen reconto de visualizacións, as emisións en directo, as estreas próximas, as canles e as listas de reprodución seguen visibles.
+    Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
   Subscription Settings:
-    Pin Header While Scrolling: "Mantén a cabeceira da páxina de Subscricións, coas súas lapelas e grupos de subscricións, na parte superior da pantalla mentres te desprazas. Nos teléfonos, ocúltase ao desprazarte cara abaixo e volve aparecer ao desprazarte cara arriba. Cando está desactivado, queda na parte superior da páxina e desprázase co feed."
+    Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
     Show in New Content Feed: "A lapela Novo e a sección Novo desde a última visita do inicio só mostran os tipos de contido marcados."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.
@@ -2959,18 +2960,19 @@ Tooltips:
     Show New Content Indicators: Amosa un punto pequeno xunto aos elementos da fonte das subscricións que non estaban presentes na obtención anterior.
     Show Scheduled Live Streams / Premieres First: Mantén as próximas emisións en directo e estreas na parte superior da fonte das subscricións. Se se desactiva, permanecen na posición do anuncio ata que comezan. Actualiza a fonte unha vez despois de desactivar esta opción para obter as datas de anuncio das entradas programadas existentes.
     Auto Refresh Interval: "Frecuencia coa que OpenTubeX actualiza automaticamente a fonte das subscricións mentres a aplicación está aberta. En Android, un intervalo distinto de cero tamén actualiza a fonte mentres a aplicación está pechada."
-    Refresh Subscriptions While App Is Closed: "Actualiza as fontes coa configuración seleccionada. No escritorio, OpenTubeX permanece na bandexa do sistema ata saír. Android controla cando se executan as actualizacións en segundo plano."
+    Refresh Subscriptions While App Is Closed: "Actualiza as fontes en segundo plano. No escritorio, OpenTubeX permanece na bandexa do sistema ata que saias; en Android, o sistema decide cando."
     Notify About New Uploads: Amosa notificacións do sistema neste dispositivo para as canles cuxas notificacións activaches na súa configuración de subscrición. OpenTubeX busca contido novo ao actualizar as subscricións, así que escolle un intervalo de actualización automática. Para recibir notificacións coa aplicación pechada, activa tamén a actualización coa aplicación pechada.
     RSS Feeds Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as túas fontes RSS mentres a aplicación está aberta.
     Faster Subscription Refresh: "Primeiro comproba a fonte RSS de cada canle e só carga os vídeos, Shorts e emisións en directo das canles con novas subidas. As actualizacións automáticas tamén omiten as canles cargadas nos últimos 10 minutos. Nas canles sen novas subidas, as visualizacións, os vídeos eliminados e os títulos cambiados só se actualizan cada poucas horas, e as novas subidas poden aparecer máis tarde cando a fonte RSS vai atrasada. Non dispoñible coa API de Invidious."
     Show Collaborations From Other Channels: "Tamén mostra os vídeos que as canles ás que estás subscrito fixeron xunto con outra canle que os subiu. YouTube só os mostra na lapela Inicio dunha canle, así que unha actualización de vídeos comproba como máximo algunhas canles, e as novas poden tardar un día ou máis en aparecer. Só se atopan as colaboracións máis recentes que se mostran alí, algunhas canles non mostran ningunha e as súas datas de publicación son aproximadas. Non dispoñible coa API de Invidious."
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
-    Enable Twitch Page: Permíteche abrir a páxina de Twitch desde a navegación e a paleta de ordes. Alí podes explorar categorías populares e canles en directo, e buscar en Twitch.
-    Twitch Notify When Live: Avísate cando unha das canles de Twitch que segues comeza a emitir. OpenTubeX compróbao cada poucos minutos mentres está aberto, e tamén mentres está pechado se entón actualiza as subscricións.
+    Enable Twitch Page: "Engade unha páxina de Twitch á navegación e á paleta de ordes para explorar categorías e canles en directo e buscar en Twitch."
+    Twitch Notify When Live: "Avísate cando unha canle de Twitch que segues comeza a emitir. Compróbao cada poucos minutos coa aplicación aberta, e tamén pechada se as actualizacións en segundo plano están activadas."
     Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
     Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
-    Index Subscribed Channels: Garda os vídeos, Shorts, emisións en directo, listaxes de reprodución e publicacións de cada canle subscrita, para que as súas páxinas se abran sen conexión e a paleta de ordes poida buscar nos seus vídeos. OpenTubeX percorre as canles dunha en unha con pausas entre as solicitudes e despois comproba unha vez ao día se cada canle ten elementos novos. As páxinas das canles e as actualizacións das subscricións gardan o que cargan en calquera caso.
-    Notify About Inactive Channels: Avísate cando as canles subscritas e as fontes seguidas non publican nada durante este tempo. Para ver cando publicou cada unha por última vez, ordena a páxina Canles pola última subida ou fíltraa por actividade, ou abre o xestor de fontes RSS. OpenTubeX só coñece as subidas das fontes que actualizou e das páxinas de canles que abriches ou que se gardaron en segundo plano.
+    Save Channel Data: "Garda as canles de YouTube, as listaxes de reprodución e as fontes que carga OpenTubeX, para que as páxinas das canles se abran sen conexión e a paleta de ordes poida buscar nos vídeos das túas subscricións."
+    Index Subscribed Channels: "Garda os vídeos, as listaxes de reprodución e as publicacións de cada canle subscrita, dunha en unha, e despois comproba como máximo unha vez ao día se cada unha ten elementos novos."
+    Notify About Inactive Channels: "Avísate cando as canles subscritas e as fontes non publican nada durante este tempo. A páxina Canles pode ordenalas pola última subida."
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorres co mando a distancia, abre páxinas dende unha barra lateral e reproduce os vídeos en toda a pantalla. Android TV e Google TV comezan con esta opción activada.
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
@@ -2992,8 +2994,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantén visible o botón de DeArrow nos vídeos cuxo título ou miniatura substituíu DeArrow, en lugar de só ao pasar o cursor por riba.
   Twitch Account Settings:
-    Sync Follows: As canles que segues en Twitch tamén se seguen aquí, e as que deixas de seguir alí deixan de seguirse aquí. Seguir ou deixar de seguir unha canle de Twitch aquí fai o mesmo en Twitch. A primeira sincronización só engade canles.
-    Earn Channel Points: "Mentres ves unha emisión en directo, OpenTubeX indícalle a Twitch cada minuto que a estás vendo, como fai o sitio web de Twitch, para que gañes puntos da canle e manteñas as túas series de visualización. Os puntos de bonificación reclámanse por ti. As lapelas de incógnito non informan do que ves."
+    Sync Follows: "Mantén sincronizadas en ambos os sentidos as canles que segues aquí e en Twitch. A primeira sincronización só engade aquí as canles que segues en Twitch."
+    Earn Channel Points: "Indícalle a Twitch cada minuto a emisión en directo que ves, agás nas lapelas de incógnito, para gañar puntos da canle, manter series e reclamar bonificacións."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodución está no principio. Activa a repetición para continuar a reprodución
 External link opening has been disabled in Settings → Privacy: A apertura de ligazóns externas desactivouse en Configuración → Privacidade
 KeyboardShortcutPrompt:
@@ -3255,7 +3257,7 @@ App Icon:
 App Lock:
   Title: "Bloqueo da aplicación"
   Enable: "Esixir bloqueo de pantalla"
-  Enable Tooltip: "Solicita a túa impresión dixital, rostro, PIN, patrón ou contrasinal cando volves a OpenTubeX. En Android 13 e versións posteriores, as aplicacións recentes tampouco amosan unha vista previa da aplicación."
+  Enable Tooltip: "Solicita a túa impresión dixital, rostro, PIN, patrón ou contrasinal cando volves a OpenTubeX. En Android 13 e versións posteriores, tamén agocha a súa vista previa nas aplicacións recentes."
   Lock After: "Bloquear despois de"
   Immediately: "Inmediatamente"
   1 Minute: "1 minuto"

@@ -122,6 +122,7 @@ export const SYNC_SETTING_LABELS = {
   enableWatchStats: 'Settings.Privacy Settings.Enable Watch Statistics',
   enterFullscreenOnDisplayRotate: 'Settings.Player Settings.Enter Fullscreen on Display Rotate',
   fastSubscriptionRefresh: 'Settings.Subscription Settings.Faster Subscription Refresh',
+  saveChannelData: 'Settings.Subscription Settings.Save Channel Data',
   indexSubscribedChannels: 'Settings.Subscription Settings.Index Subscribed Channels',
   inactiveChannelNotificationDays: 'Settings.Subscription Settings.Notify About Inactive Channels',
   fullscreenRotationIgnoresSystemLock: 'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen',

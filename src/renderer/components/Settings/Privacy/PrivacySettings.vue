@@ -112,7 +112,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        :description="$t('Tooltips.General Settings.External Link Handling')"
+        :tooltip="$t('Tooltips.General Settings.External Link Handling')"
         :title="$t('Settings.General Settings.External Link Handling.External Link Handling')"
         :icon="['fas', 'up-right-from-square']"
       >

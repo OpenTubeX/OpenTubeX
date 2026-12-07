@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Rensa cacheminnet för sessionssökningar?
     Session Search Cache Effect: Cachade resultatsidor tas bort. Den sparade sökhistoriken ändras inte.
     HTTP Cache: "Nätverkscache"
-    HTTP Cache Description: Electron lagrar nätverkssvar på disken så att upprepade förfrågningar kan läsas in utan att samma data hämtas igen. OpenTubeX återskapar cacheminnet vid behov.
+    HTTP Cache Description: "Nätverkssvar som sparas på disken så att upprepade förfrågningar läses in snabbare. OpenTubeX återskapar dem vid behov."
     Managed By Electron: Hanteras av Electron
     Clear HTTP Cache: "Rensa nätverkscache"
     Clear HTTP Cache Confirmation: "Rensa nätverkscachen?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: Lagrar spellistenamn, beskrivningar och sparade videor.
     Playlists Effect: Alla spellistor och deras listor över sparade videor tas bort permanent. Nedladdade mediefiler behålls.
     Settings And Sessions: Inställningar, fliksessioner och påminnelser
-    Settings And Sessions Description: Lagrar appinställningar, flikar som kan återställas och påminnelser om liveströmmar. Öppna profilmappen för att granska eller säkerhetskopiera filerna. De tas inte bort från den här sidan.
+    Settings And Sessions Description: "Appinställningar, flikar som kan återställas och påminnelser om liveströmmar. Öppna profilmappen för att granska eller säkerhetskopiera dem."
     Cleanup Complete: Lagringsrensningen är klar
     Cleanup Failed: Lagringsrensningen misslyckades
     Channel Index: Sparade kanaler
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Behåll borttagna videor i
     Show Removed Videos: Visa borttagna videor
     Check Older Videos: Kontrollera äldre videor
+    Save Channel Data: "Spara kanaldata"
     Index Subscribed Channels: Spara prenumererade kanaler i bakgrunden
     Notify About Inactive Channels: Avisera om kanaler utan uppladdningar
   Distraction Free Settings:
@@ -2769,12 +2770,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Kommentarer du skriver här bevakas automatiskt efter svar, så länge svarsaviseringar är aktiverade i kommentarsinställningarna."
-    Sync Subscriptions: "Kanaler som du prenumererar på via YouTube läggs till i Alla kanaler, och kanaler som du slutar prenumerera på där tas bort från alla profiler. Att prenumerera eller avsluta en prenumeration i Alla kanaler här gör samma sak på YouTube."
+    Sync Subscriptions: "Håller Alla kanaler och dina YouTube-prenumerationer synkroniserade, i båda riktningarna. Att avsluta en prenumeration på YouTube tar bort kanalen från alla profiler."
     Sync Playlists: "Dina YouTube-spellistor, Titta senare och Gillade videor visas i Dina spellistor, och ändringar som du gör i dem här görs även på YouTube. De synkroniseras inte till dina andra enheter och tas inte med när du exporterar alla spellistor eller säkerhetskopierar dina data. När du stänger av detta eller loggar ut kan du behålla dem på den här enheten som vanliga spellistor. De finns kvar på YouTube oavsett."
-    Add to YouTube Watch History: "Videor du spelar upp läggs till i din visningshistorik på YouTube, så att rekommendationerna på YouTube lär sig av dem. Inget läggs till medan historiken är pausad på YouTube."
+    Add to YouTube Watch History: "Lägger till videor du spelar upp i din visningshistorik på YouTube, så att rekommendationerna lär sig av dem, om den inte är pausad på YouTube."
     YouTube Watch History: "Om YouTube sparar videorna du tittar på med den här kanalen, på alla enheter. Om du stänger av detta pausas visningshistoriken på YouTube."
     Rate Videos: "Visar knappar för att gilla och ogilla videor och inlägg. För att visa ditt betyg slås varje video du öppnar upp på YouTube med ditt konto, så YouTube får veta vilka videor du öppnar, även när de inte läggs till i din visningshistorik. Betyg på inlägg slås inte upp, så bara de du ger här visas."
-    Play With Account: "När YouTube vägrar spela upp en video utan inloggning, till exempel på grund av en IP-blockering, en ”jag är inte en robot”-kontroll eller en åldersbegränsning, begär OpenTubeX den genast igen med ditt konto i stället för att erbjuda ett nytt försök med det. YouTube får då veta vilka av dessa videor du spelar upp, även när de inte läggs till i din visningshistorik."
+    Play With Account: "Försöker genast igen med ditt konto när YouTube blockerar videor utan inloggning, till exempel åldersbegränsade. YouTube ser då att du spelar upp dem."
   General Settings:
     Translate Automatically: "Varje översättning är en begäran till YouTube. Automatisk översättning skickar många fler, vilket gör det mer sannolikt att YouTube tillfälligt begränsar begäranden från din anslutning."
     Invidious Instance Credentials: 'Behövs bara om instansen ber om ett användarnamn och lösenord. De sparas bara på den här enheten och skickas bara till den här instansen.'
@@ -2817,7 +2818,7 @@ Tooltips:
     Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Av döljer även aviseringsalternativen.
     Ignore System Haptics Setting: Vibrera vid långa tryck och gester även när beröringsåterkoppling är avstängd i Androids inställningar.
     Share Menu Playlist: Spellisteposten i systemets delningsmeny sparar videor i den här spellistan.
-    Content Language: Språket som YouTube översätter videotitlar och -beskrivningar till, om de har en översättning, och använder för datum och antal. Gäller bara det lokala API:et.
+    Content Language: "Språket som YouTube använder för översatta titlar och beskrivningar, datum och antal. Bara lokalt API."
     Untranslated Languages: ”Språk du kan läsa” behåller YouTubes översättningar av videotitlar, beskrivningar och kapitel, och av kanalbeskrivningar, på andra språk. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. En videos språk hämtas från dess ljud när YouTube anger det, annars identifieras det utifrån texten. Kanalnamn behåller alltid sin originaltext.
     Platforms You Use: OpenTubeX erbjuder sökning, kanalsidor och följning bara för de markerade plattformarna. Kanaler du följer på de andra sparas och kommer tillbaka när du markerar deras plattform igen. YouTube är alltid på.
   Proxy Settings:
@@ -2840,7 +2841,7 @@ Tooltips:
     Autoplay Next Short: När detta är aktiverat spelas nästa Short i flödet upp när en slutar. Den sista Shorten, och en Short med kommentarer eller en annan panel öppen, följer i stället Repetera Shorts.
     Enable Video Zoom: Visar zoomkontrollen i spelarens inställningsmeny och aktiverar dess kortkommandon och panoreringskontroller.
     Enable Seek History: Kommer ihåg var du hoppade ifrån i varje video tills appen stängs. Visar hopphistoriklistan i spelarens inställningsmeny och aktiverar dess kortkommandon.
-    Voice-over Translation: Skickar videons ID, längd och valt språk till Yandex inofficiella tjänst för dubbningsöversättning när du begär en översättning. Funktionen är inaktiverad som standard.
+    Voice-over Translation: "Skickar videons ID, längd och valt språk till Yandex inofficiella tjänst för dubbningsöversättning när du begär en översättning."
     Hold to Speed Up: Håll ned mellanslagstangenten eller vänster musknapp över spelaren för att tillfälligt multiplicera den aktuella uppspelningshastigheten med det valda värdet.
     Ambient Mode: Tonar ut videons färger i området runt spelaren.
     Parallel Segment Loading: |
@@ -2884,12 +2885,12 @@ Tooltips:
     Daily Shorts Limit: "Räknar de Shorts du har tittat på på den här enheten i dag."
     Take a Break Reminder: "Pausar videon efter så här lång visningstid. En paus på 10 minuter eller mer startar om räkningen."
     Bedtime Reminder: "Pausar videon och påminner dig om att sluta titta mellan start- och sluttiden."
-    Shorten View Counts: Visar antal visningar, kommentarer och gilla-markeringar på kommentarer i den förkortade form som YouTube redan har avrundat, exempelvis 14 tn i stället för 14 000. Exakta antal visas alltid i sin helhet.
+    Shorten View Counts: "Visar antal som YouTube redan har avrundat i kort form, exempelvis 14 tn i stället för 14 000. Exakta antal visas i sin helhet."
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
-    Minimum Views in Search Results: Döljer videor med färre visningar från sökresultaten och läser in fler resultat för att ersätta dem. Videor utan visningsantal, livesändningar, kommande premiärer, kanaler och spellistor förblir synliga.
+    Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
   Subscription Settings:
-    Pin Header While Scrolling: "Håller sidhuvudet på sidan Prenumerationer, med dess flikar och prenumerationsgrupper, högst upp på skärmen medan du rullar. På telefoner döljs det när du rullar nedåt och visas igen när du rullar uppåt. När det är inaktiverat stannar det högst upp på sidan och rullar bort med flödet."
+    Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
     Show in New Content Feed: "Fliken Nytt och avsnittet Nytt sedan senaste besöket på startsidan visar bara de markerade innehållstyperna."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.
@@ -2898,18 +2899,19 @@ Tooltips:
     Show New Content Indicators: Visar en liten punkt bredvid poster i prenumerationsflödet som inte fanns vid föregående hämtning.
     Show Scheduled Live Streams / Premieres First: Behåller kommande liveströmmar och premiärer högst upp i prenumerationsflödet. När funktionen är inaktiverad ligger de kvar på platsen för tillkännagivandet tills de startar. Uppdatera prenumerationsflödet en gång efter inaktiveringen för att hämta tillkännagivandedatum för befintliga schemalagda poster.
     Auto Refresh Interval: "Hur ofta OpenTubeX automatiskt uppdaterar prenumerationsflödet medan appen är öppen. På Android uppdaterar ett intervall över noll även flödet när appen är stängd."
-    Refresh Subscriptions While App Is Closed: "Uppdaterar flöden med dina valda inställningar. På datorn stannar OpenTubeX i systemfältet tills du avslutar. Android bestämmer när bakgrundsuppdateringar körs."
+    Refresh Subscriptions While App Is Closed: "Uppdaterar flöden i bakgrunden. På datorn stannar OpenTubeX i systemfältet tills du avslutar; på Android bestämmer systemet när."
     Notify About New Uploads: Visar systemaviseringar på den här enheten för kanaler vars aviseringar du har aktiverat i deras prenumerationsinställningar. OpenTubeX söker efter nytt innehåll när prenumerationer uppdateras, så välj ett intervall för automatisk uppdatering. Om du vill få aviseringar medan appen är stängd aktiverar du även uppdatering medan appen är stängd.
     RSS Feeds Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar dina RSS-flöden medan appen är öppen.
     Faster Subscription Refresh: "Kontrollerar först varje kanals RSS-flöde och läser bara in videor, Shorts och livesändningar från kanaler med nya uppladdningar. Automatiska uppdateringar hoppar också över kanaler som lästs in de senaste 10 minuterna. För kanaler utan nya uppladdningar uppdateras visningar, borttagna videor och ändrade titlar bara med några timmars mellanrum, och nya uppladdningar kan dyka upp senare när RSS-flödet släpar efter. Inte tillgängligt med Invidious-API:t."
     Show Collaborations From Other Channels: "Visar även videor som kanaler du prenumererar på har gjort tillsammans med en annan kanal som laddade upp dem. YouTube visar dem bara på en kanals Hem-flik, så en uppdatering av videor kontrollerar högst några kanaler, och nya kan ta en dag eller mer att dyka upp. Bara de senaste samarbetena som visas där hittas, vissa kanaler visar inga, och deras publiceringsdatum är ungefärliga. Inte tillgängligt med Invidious-API:et."
     Platforms Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar kanalerna du följer på andra plattformar medan appen är öppen.
-    Enable Twitch Page: Låter dig öppna Twitch-sidan från navigeringen och kommandopaletten. Där kan du bläddra bland populära kategorier och live-kanaler och söka på Twitch.
-    Twitch Notify When Live: Meddelar dig när en av dina följda Twitch-kanaler börjar streama. OpenTubeX kontrollerar med några minuters mellanrum medan det är öppet, och även medan det är stängt om det då uppdaterar prenumerationer.
+    Enable Twitch Page: "Lägger till en Twitch-sida i navigeringen och kommandopaletten för att bläddra bland kategorier och live-kanaler och söka på Twitch."
+    Twitch Notify When Live: "Meddelar dig när en följd Twitch-kanal börjar sända live. Kontrollerar med några minuters mellanrum medan appen är öppen, och när den är stängd om bakgrundsuppdateringar är på."
     Track Removed Videos: När en video försvinner från de senaste uppladdningarna i en prenumererad kanal kontrollerar OpenTubeX den två gånger och listar den under Borttagna videor om den har raderats, gjorts privat, gjorts olistad eller inte längre är tillgänglig. Den kan bara upptäcka videor som flödena har listat tidigare, och kontrollerar de äldre då och då. Du kan stänga av det för en kanal i dess prenumerationsinställningar. Kräver metadatahistoriken, som aktiveras samtidigt. Den sparar videornas titlar och miniatyrer, och om du rensar den rensas även de borttagna videorna.
     Check Older Videos: Hur ofta OpenTubeX kontrollerar några av de videor som inte längre finns bland de senaste uppladdningarna i spårade kanaler, och det totala antalet visningar för några kanaler. När en kanals antal visningar minskar kontrolleras dess videor tidigare, men bara kontrollen av varje video avgör om den har tagits bort.
-    Index Subscribed Channels: Sparar videor, Shorts, liveströmmar, spellistor och inlägg från alla prenumererade kanaler, så att deras sidor kan öppnas offline och kommandopaletten kan söka i deras videor. OpenTubeX går igenom en kanal i taget med pauser mellan förfrågningarna och kontrollerar sedan varje kanal efter nya objekt en gång om dagen. Kanalsidor och uppdateringar av prenumerationer sparar det de läser in oavsett.
-    Notify About Inactive Channels: Aviserar dig när prenumererade kanaler och följda flöden inte publicerar något på så lång tid. Sortera sidan Kanaler efter senaste uppladdning eller filtrera den efter aktivitet för att se när var och en senast publicerade något, eller öppna RSS-flödeshanteraren. OpenTubeX känner bara till uppladdningar i flöden som det har uppdaterat och på kanalsidor som du har öppnat eller som har sparats i bakgrunden.
+    Save Channel Data: "Sparar YouTube-kanalerna, spellistorna och flödena som OpenTubeX läser in, så att kanalsidor kan öppnas offline och kommandopaletten kan söka i videorna från dina prenumerationer."
+    Index Subscribed Channels: "Sparar videor, spellistor och inlägg från alla prenumererade kanaler, en kanal i taget, och kontrollerar sedan varje kanal efter nya objekt högst en gång per dag."
+    Notify About Inactive Channels: "Aviserar dig när prenumererade kanaler och flöden inte publicerar något på så lång tid. Sidan Kanaler kan sortera dem efter senaste uppladdning."
   Theme Settings:
     TV Layout: Visar stora rader med videor som du rör dig mellan med en fjärrkontroll, öppnar sidor från sidofältet och spelar upp videor på hela skärmen. Android TV och Google TV startar med den påslagen.
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
@@ -2929,8 +2931,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Behåll DeArrow-knappen synlig på videor vars titel eller miniatyrbild har ersatts av DeArrow, i stället för bara vid hovring.
   Twitch Account Settings:
-    Sync Follows: Kanaler som du följer på Twitch följs även här, och kanaler som du slutar följa där slutar följas här. Att följa eller sluta följa en Twitch-kanal här gör samma sak på Twitch. Den första synkroniseringen lägger bara till kanaler.
-    Earn Channel Points: "Medan du tittar på en livesändning berättar OpenTubeX för Twitch varje minut att du tittar, precis som Twitchs webbplats gör, så att du tjänar kanalpoäng och behåller dina tittarsviter. Bonuspoäng hämtas åt dig. Inkognitoflikar rapporterar inte vad du tittar på."
+    Sync Follows: "Håller kanalerna du följer här och på Twitch synkroniserade, i båda riktningarna. Den första synkroniseringen lägger bara till kanalerna du följer på Twitch här."
+    Earn Channel Points: "Rapporterar varje minut vilken livesändning du tittar på till Twitch, utom i inkognitoflikar, så att du tjänar kanalpoäng, behåller sviter och hämtar bonusar."
 The playlist is at the beginning. Enable loop to continue playing: Spellistan är vid början. Aktivera upprepning för att fortsätta spela
 External link opening has been disabled in Settings → Privacy: Öppning av externa länkar har inaktiverats under Inställningar → Integritet
 KeyboardShortcutPrompt:
@@ -3190,7 +3192,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Kräv skärmlås"
-  Enable Tooltip: "Ber om ditt fingeravtryck, ansikte, din pinkod, ditt mönster eller ditt lösenord när du återvänder till OpenTubeX. På Android 13 och senare visar senaste appar inte heller någon förhandsvisning av appen."
+  Enable Tooltip: "Ber om ditt fingeravtryck, ansikte, din pinkod, ditt mönster eller ditt lösenord när du återvänder till OpenTubeX. På Android 13 och senare döljs även förhandsvisningen i senaste appar."
   Lock After: "Lås efter"
   Immediately: "Direkt"
   1 Minute: "1 minut"
