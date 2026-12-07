@@ -123,7 +123,8 @@ function unscaledNumbers(text) {
         // An unknown group keeps the numbers it compares through a factor, but
         // a number beside an unknown value may itself be a factor, and a
         // lightness factor such as var(--oklch-l) scales the whole group.
-        const scaled = left.kind === 'lightness' || right.kind === 'lightness'
+        // Dividing by one does not.
+        const scaled = left.kind === 'lightness' || (!divide && right.kind === 'lightness')
         left = { kind: 'unknown', numbers: scaled ? [] : [left, right].filter(side => side.kind === 'unknown').flatMap(side => side.numbers) }
       } else if (left.kind === 'number' && right.kind === 'number') {
         left = { kind: 'number', numbers: [...left.numbers, ...right.numbers] }
