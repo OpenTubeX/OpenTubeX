@@ -822,12 +822,13 @@ watch(() => store.getters.getWellbeingPauseRequest, request => {
 /**
  * The time this playback still needs to reach its end, which the daily limit
  * counts in played time, so faster playback needs less.
- * @returns {number | null} null for live streams, which have no end
+ * @returns {number | null} null for live streams, which have no end, and
+ * until a soundtrack's length tells which timeline plays and where it resumes
  */
 function getWellbeingPlaybackSeconds(position = getPlaybackPosition() ?? 0) {
   const media = getPositionMedia()
   const duration = getMediaDuration()
-  if (source.value?.isLive || !media || !(duration > 0)) return null
+  if (source.value?.isLive || !media || !(duration > 0) || !hasCompanionMetadata()) return null
   return Math.max(0, duration - position) / Math.max(media.playbackRate || 1, 0.01)
 }
 
@@ -1319,7 +1320,7 @@ function handleMediaLoaded() {
   restoreCompanionPosition()
   addToHistoryOnce()
   applyQueryTimestamp()
-  // Playback can start before a longer soundtrack's length makes it the timeline.
+  // Playback can start before the soundtrack's length decides whether it fits.
   if (player.value?.isPaused() === false) blockPlaybackForWellbeing()
 }
 
