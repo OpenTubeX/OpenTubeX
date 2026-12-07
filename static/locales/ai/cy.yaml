@@ -2547,6 +2547,7 @@ Video:
   Muted Duration: 'Wedi’i dawelu: {duration}'
   Video Title Unavailable: Nid yw teitl y fideo ar gael
 Playlist:
+  Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
   Close Playlist: Cau'r rhestr chwarae

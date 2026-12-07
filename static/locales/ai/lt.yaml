@@ -2908,6 +2908,7 @@ Video:
   Muted Duration: 'Nutildyta: {duration}'
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
 Playlist:
+  Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
   Close Playlist: Uždaryti grojaraštį

@@ -2511,6 +2511,7 @@ Video:
   Muted Duration: ミュート：{duration}
   Video Title Unavailable: 動画のタイトルを取得できません
 Playlist:
+  Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
   Close Playlist: プレイリストを閉じる

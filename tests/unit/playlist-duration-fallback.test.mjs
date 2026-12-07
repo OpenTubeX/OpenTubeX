@@ -5,6 +5,7 @@ import {
   fillMissingPlaylistVideoDurations,
   getRemotePlaylistSortOrderValues,
   getSortedPlaylistItems,
+  sortNeedsEveryPage,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 
@@ -65,4 +66,19 @@ test('remote playlist sort options omit date-added and include publish dates onl
   assert.equal(withoutDates.includes(SORT_BY_VALUES.PublishedOldest), false)
   assert.equal(withoutDates.includes(SORT_BY_VALUES.VideoDurationAscending), true)
   assert.equal(withoutDates.includes(SORT_BY_VALUES.VideoDurationDescending), true)
+})
+
+test('only date sorting of newest-first channel uploads lists can sort without every page', () => {
+  const channelPart = 'abcdefghijklmnopqrstuv'
+  for (const prefix of ['UU', 'UULF', 'UULV', 'UUSH']) {
+    assert.equal(sortNeedsEveryPage(prefix + channelPart, SORT_BY_VALUES.PublishedNewest), false)
+    assert.equal(sortNeedsEveryPage(prefix + channelPart, SORT_BY_VALUES.PublishedOldest), true)
+  }
+  // Popular uploads and other playlists are not in date order
+  assert.equal(sortNeedsEveryPage(`UULP${channelPart}`, SORT_BY_VALUES.PublishedNewest), true)
+  assert.equal(sortNeedsEveryPage(`PL${channelPart}`, SORT_BY_VALUES.PublishedNewest), true)
+  assert.equal(sortNeedsEveryPage(`PL${channelPart}`, SORT_BY_VALUES.Custom), false)
+
+  assert.equal(getRemotePlaylistSortOrderValues(true, `UULF${channelPart}`).includes(SORT_BY_VALUES.AuthorAscending), false)
+  assert.equal(getRemotePlaylistSortOrderValues(true, `PL${channelPart}`).includes(SORT_BY_VALUES.AuthorAscending), true)
 })

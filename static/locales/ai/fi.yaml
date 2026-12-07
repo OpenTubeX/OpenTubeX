@@ -2520,6 +2520,7 @@ Video:
   Muted Duration: 'Mykistetty: {duration}'
   Video Title Unavailable: Videon nimeä ei ole saatavilla
 Playlist:
+  Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
   Close Playlist: Sulje soittolista

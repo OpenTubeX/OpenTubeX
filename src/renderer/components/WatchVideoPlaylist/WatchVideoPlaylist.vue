@@ -312,7 +312,7 @@ import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../
 import { navigationDownloadId } from '../../helpers/downloadPlayback'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, sortNeedsEveryPage, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { isRendered } from '../../helpers/rendered'
@@ -534,7 +534,7 @@ const canLoadMorePlaylistVideos = computed(() => hasUnloadedPlaylistVideos.value
 // playlist may receive a video that belongs before the current next entry,
 // so do not select or wrap to the next video while later pages can still load.
 const isWaitingForNextVideo = computed(() => canLoadMorePlaylistVideos.value &&
-  (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom))
+  (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value || sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)))
 
 // A page that is still loading or failed to load may hold the current video;
 // wrapping to the first or last entry would jump away from its real neighbors.
@@ -547,7 +547,7 @@ const needsMorePlaylistVideos = computed(() => {
   if (!canLoadMorePlaylistVideos.value) return false
   // Reversed playback starts at the end, shuffle picks from the whole playlist,
   // and a sorted remote playlist needs every page to order its videos accurately.
-  if (reversePlaylist.value || shuffleEnabled.value || playlistPanelNearEnd.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) return true
+  if (reversePlaylist.value || shuffleEnabled.value || playlistPanelNearEnd.value || sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)) return true
   if (playlistItems.value.length < requestedPlaylistVideoCount.value) return true
   const index = currentVideoIndexZeroBased.value
   // -1: the current video is on a later page. Loop steps back from the first video to the last.
@@ -1198,12 +1198,24 @@ function parseVisibleLocalPlaylistVideos(items, offset = 0) {
   return filterVisiblePlaylistVideos(parseLocalPlaylistPage(items, offset))
 }
 
+/** Pages of a sorted remote playlist that wait for the last one, see `appendPlaylistVideos` */
+let pendingSortedPlaylistVideos = []
+
 /**
  * Adds the visible videos of the next page. The list grows in place, as copying
- * it for every page would take quadratic time on long playlists.
+ * it for every page would take quadratic time on long playlists. Sorting after
+ * each page would reorder the list every time, so a sort order that needs every
+ * page keeps them until the last one is in, or loading stops, and sorts once.
  * @param {object[]} newVideos
+ * @param {boolean} hasMore
  */
-function appendPlaylistVideos(newVideos) {
+function appendPlaylistVideos(newVideos, hasMore) {
+  if (sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)) {
+    pendingSortedPlaylistVideos.push(...newVideos)
+    if (hasMore) return
+    newVideos = pendingSortedPlaylistVideos
+    pendingSortedPlaylistVideos = []
+  }
   if (newVideos.length === 0) return
   if (remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) {
     playlistItems.value = sortPlaylistItemsForDisplay(
@@ -1242,6 +1254,7 @@ let playlistPageLoader = null
  */
 function setPlaylistPageLoader(loadNextPage, errorMessage = '') {
   playlistPageLoader = loadNextPage && { generation: playlistLoadGeneration, loadNextPage, errorMessage }
+  pendingSortedPlaylistVideos = []
   hasUnloadedPlaylistVideos.value = loadNextPage != null
   playlistContinuationFailed.value = false
 }
@@ -1256,7 +1269,7 @@ async function continueLoadingPlaylistPages() {
     while (needsMorePlaylistVideos.value) {
       const { videos, hasMore } = await loader.loadNextPage()
       if (loader.generation !== playlistLoadGeneration) return
-      appendPlaylistVideos(videos)
+      appendPlaylistVideos(videos, hasMore)
       hasUnloadedPlaylistVideos.value = hasMore
       // Measure the panel with the new videos before deciding on another page.
       await nextTick()
@@ -1266,6 +1279,8 @@ async function continueLoadingPlaylistPages() {
   } catch (err) {
     // Keep the pages already shown instead of replacing them through the fallback.
     if (loader.generation !== playlistLoadGeneration) return
+    // Show the pages that were waiting for the sort
+    appendPlaylistVideos([], false)
     playlistContinuationFailed.value = true
     console.error(err)
     showApiErrorToast(loader.errorMessage, err)
@@ -1353,9 +1368,12 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
 
   // Playback must not wait for later pages when the next video is already cached.
   // A sort preference can finish saving after the page cached its previous order.
+  // A sort order waiting for later pages hands over the videos loaded so far unsorted.
   playlistItems.value = isUserPlaylist.value
     ? sortPlaylistItemsForDisplay(videos, appliedSortOrder.value)
-    : applyReversePlaylistState(videos.slice())
+    : remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
+      ? sortPlaylistItemsForDisplay(videos, remotePlaylistSortOrder.value)
+      : applyReversePlaylistState(videos.slice())
   // Shuffle stays enabled across playlists, so rebuild the order from this one.
   if (shuffleEnabled.value) shufflePlaylistItems()
   isLoading.value = false

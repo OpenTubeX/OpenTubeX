@@ -2512,6 +2512,7 @@ Video:
   Muted Duration: 'Sem som: {duration}'
   Video Title Unavailable: Título do vídeo indisponível
 Playlist:
+  Sort Loading Progress: "A carregar vídeos para ordenar: {loaded} de {total}"
   Playlist Already Preloaded: "Todos os vídeos da lista já estão pré-carregados"
   Playlist Preload Progress: "A pré-carregar vídeos: {completed} de {requested}"
   Close Playlist: Fechar lista de reprodução

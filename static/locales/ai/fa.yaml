@@ -2607,6 +2607,7 @@ Video:
   Muted Duration: 'بی‌صدا: {duration}'
   Video Title Unavailable: عنوان ویدیو در دسترس نیست
 Playlist:
+  Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
   Playlist Already Preloaded: "همه ویدیوهای فهرست پخش از قبل پیش‌بارگذاری شده‌اند"
   Playlist Preload Progress: "در حال پیش‌بارگذاری ویدیوها: {completed} از {requested}"
   Close Playlist: بستن فهرست پخش

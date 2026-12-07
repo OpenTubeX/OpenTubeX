@@ -2526,6 +2526,7 @@ Video:
   Muted Duration: 'Bị tắt tiếng: {duration}'
   Video Title Unavailable: Không có tiêu đề video
 Playlist:
+  Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"
   Close Playlist: Đóng danh sách phát

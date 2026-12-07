@@ -2522,6 +2522,7 @@ Video:
   Muted Duration: 'Mut: {duration}'
   Video Title Unavailable: N'eo ket hegerz titl ar video
 Playlist:
+  Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
   Close Playlist: "Serriñ ar roll-videoioù"

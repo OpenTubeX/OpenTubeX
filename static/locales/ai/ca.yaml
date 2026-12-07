@@ -3016,6 +3016,7 @@ Video:
   Muted Duration: 'Silenciat: {duration}'
   Video Title Unavailable: El títol del vídeo no està disponible
 Playlist:
+  Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
   Playlist: Llista de reproducció

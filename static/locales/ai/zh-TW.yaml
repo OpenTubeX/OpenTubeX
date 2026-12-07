@@ -2514,6 +2514,7 @@ Video:
   Muted Duration: 靜音：{duration}
   Video Title Unavailable: 無法取得影片標題
 Playlist:
+  Sort Loading Progress: "正在載入要排序的影片：{loaded}/{total}"
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
   Close Playlist: 關閉播放清單

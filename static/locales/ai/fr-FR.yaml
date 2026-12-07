@@ -2483,6 +2483,7 @@ Video:
   Muted Duration: 'Muet : {duration}'
   Video Title Unavailable: Titre de la vidéo indisponible
 Playlist:
+  Sort Loading Progress: "Chargement des vidéos à trier : {loaded} sur {total}"
   Playlist Already Preloaded: "Toutes les vidéos de la playlist sont déjà préchargées"
   Playlist Preload Progress: "Préchargement des vidéos : {completed} sur {requested}"
   Close Playlist: Fermer la playlist

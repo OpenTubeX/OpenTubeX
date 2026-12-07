@@ -2511,6 +2511,7 @@ Video:
   Muted Duration: 静音：{duration}
   Video Title Unavailable: 视频标题不可用
 Playlist:
+  Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
   Close Playlist: 关闭播放列表

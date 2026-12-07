@@ -2511,6 +2511,7 @@ Video:
   Muted Duration: 'Stlmené: {duration}'
   Video Title Unavailable: Názov videa nie je dostupný
 Playlist:
+  Sort Loading Progress: "Načítavajú sa videá na zoradenie: {loaded} z {total}"
   Playlist Already Preloaded: "Všetky videá v playliste sú už predbežne načítané"
   Playlist Preload Progress: "Predbežné načítavanie videí: {completed} z {requested}"
   Close Playlist: Zavrieť zoznam videí

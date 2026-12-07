@@ -2511,6 +2511,7 @@ Video:
   Muted Duration: 'Némítva: {duration}'
   Video Title Unavailable: A videó címe nem érhető el
 Playlist:
+  Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
   Close Playlist: Lejátszási lista bezárása

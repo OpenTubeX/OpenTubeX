@@ -2521,6 +2521,7 @@ Video:
   Muted Duration: 'Isilarazita: {duration}'
   Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
 Playlist:
+  Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
   Close Playlist: Itxi erreprodukzio-zerrenda

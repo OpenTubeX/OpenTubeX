@@ -369,8 +369,11 @@ test.describe('a remote YouTube playlist', () => {
       },
     ]
 
-    await page.route(/\/api\/v1\/playlists\/remote-sort-test\?/, route => {
+    let releasePage2
+    const page2Released = new Promise(resolve => { releasePage2 = resolve })
+    await page.route(/\/api\/v1\/playlists\/remote-sort-test\?/, async route => {
       const pageNumber = Number(new URL(route.request().url()).searchParams.get('page') || 1)
+      if (pageNumber !== 1) await page2Released
       const videosForPage = pageNumber === 1 ? page1Videos : page2Videos
       return route.fulfill({
         json: {
@@ -401,8 +404,17 @@ test.describe('a remote YouTube playlist', () => {
     expect(optionValues).toContain('video_duration_ascending')
     expect(optionValues).toContain('video_duration_descending')
 
-    // Sorting loads page 2 automatically so the shortest video on page 2 rises to the top.
+    // Sorting loads page 2 automatically and keeps the list as it was until then,
+    // instead of sorting page 1 first and reordering again.
     await chooseSelectOption(sortSelect, 'video_duration_ascending')
+    const sortLoadingStatus = page.locator('.sortLoadingStatus')
+    await expect(sortLoadingStatus).toHaveAttribute('aria-valuetext', 'Loading videos to sort: 100 of 102')
+    await chooseSelectOption(sortSelect, 'video_duration_descending')
+    await expect(titles(page).first()).toHaveText('Page 1 video 001')
+    await captureAppFramebuffer(app, testInfo, 'remote-playlist-sort-loading')
+    await chooseSelectOption(sortSelect, 'video_duration_ascending')
+    releasePage2()
+    await expect(sortLoadingStatus).toHaveCount(0)
     await expect(titles(page).first()).toHaveText('Shortest on page 2')
     await expect(page.locator('.playlistInfo .playlistThumbnail a')).toHaveAttribute('href', /\/watch\/remp2short0\b/)
     await expect(page.locator('.playlistItems .playlistItem')).toHaveCount(102)

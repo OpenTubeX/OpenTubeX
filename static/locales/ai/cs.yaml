@@ -2511,6 +2511,7 @@ Video:
   Muted Duration: 'Ztlumeno: {duration}'
   Video Title Unavailable: Název videa není dostupný
 Playlist:
+  Sort Loading Progress: "Načítání videí k seřazení: {loaded} z {total}"
   Playlist Already Preloaded: "Všechna videa v playlistu jsou již přednačtena"
   Playlist Preload Progress: "Přednačítání videí: {completed} z {requested}"
   Close Playlist: Zavřít playlist

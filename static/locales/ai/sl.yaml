@@ -2969,6 +2969,7 @@ Video:
   Muted Duration: 'Utišano: {duration}'
   Video Title Unavailable: Naslov videoposnetka ni na voljo
 Playlist:
+  Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"
   Close Playlist: Zapri seznam predvajanja

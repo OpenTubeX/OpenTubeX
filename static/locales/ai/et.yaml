@@ -2444,6 +2444,7 @@ Video:
   Muted Duration: 'Vaigistatud: {duration}'
   Video Title Unavailable: Video pealkiri pole saadaval
 Playlist:
+  Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
   Close Playlist: Sulge esitusloend

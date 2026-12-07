@@ -2527,6 +2527,7 @@ Video:
   Muted Duration: 'Dibisukan: {duration}'
   Video Title Unavailable: Judul video tidak tersedia
 Playlist:
+  Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"
   Close Playlist: Tutup Daftar Putar

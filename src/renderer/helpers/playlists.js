@@ -34,20 +34,42 @@ export function isDurationSortOrder(sortOrder) {
 
 /**
  * Sort orders available for remote YouTube playlists, which have no date-added
- * metadata and only have publish timestamps on some backends.
+ * metadata and only have publish timestamps on some backends. A channel's
+ * uploads list has a single author, so it leaves out sorting by author.
  * @param {boolean} hasPublishedDates
+ * @param {string} [playlistId]
  */
-export function getRemotePlaylistSortOrderValues(hasPublishedDates) {
+export function getRemotePlaylistSortOrderValues(hasPublishedDates, playlistId = '') {
   return [
     SORT_BY_VALUES.Custom,
     ...(hasPublishedDates ? [SORT_BY_VALUES.PublishedNewest, SORT_BY_VALUES.PublishedOldest] : []),
-    SORT_BY_VALUES.AuthorAscending,
-    SORT_BY_VALUES.AuthorDescending,
+    ...(isChannelUploadsPlaylist(playlistId) ? [] : [SORT_BY_VALUES.AuthorAscending, SORT_BY_VALUES.AuthorDescending]),
     SORT_BY_VALUES.VideoTitleAscending,
     SORT_BY_VALUES.VideoTitleDescending,
     SORT_BY_VALUES.VideoDurationAscending,
     SORT_BY_VALUES.VideoDurationDescending,
   ]
+}
+
+/**
+ * A channel's uploads list (`UU…`) or one of its variants, such as `UULF…` for
+ * its videos or `UUPS…` for its popular Shorts, which hold only its own videos.
+ * @param {string} playlistId
+ */
+export function isChannelUploadsPlaylist(playlistId) {
+  return /^UU(?:[A-Z]{2})?[\w-]{22}$/.test(playlistId)
+}
+
+/**
+ * Whether a remote playlist must load every page before it can show this sort
+ * order. Newest-first uploads lists (all uploads, videos, live and Shorts) are
+ * already sorted by date, so their later pages only add older videos below.
+ * @param {string} playlistId
+ * @param {string} sortOrder
+ */
+export function sortNeedsEveryPage(playlistId, sortOrder) {
+  if (sortOrder === SORT_BY_VALUES.Custom) return false
+  return sortOrder !== SORT_BY_VALUES.PublishedNewest || !/^UU(?:LF|LV|SH)?[\w-]{22}$/.test(playlistId)
 }
 
 /**
@@ -249,7 +271,8 @@ export function videoDurationWithFallback(video) {
 /**
  * Returns the playlist items with missing durations filled from matching
  * history entries. Only the items that need a duration are copied; the rest
- * keep their identity.
+ * keep their identity. Upcoming and live videos have no duration yet, so they
+ * do not count as missing one.
  * @param {object[]} playlistItems
  * @param {Record<string, object>} historyCacheById
  * @returns {{ items: object[], anyVideoMissingDuration: boolean }}
@@ -265,7 +288,7 @@ export function fillMissingPlaylistVideoDurations(playlistItems, historyCacheByI
       ? 0
       : videoDurationWithFallback(videoHistory)
 
-    if (fetchedLengthSeconds === 0) {
+    if (fetchedLengthSeconds === 0 && !video.isUpcoming && !video.liveNow) {
       anyVideoMissingDuration = true
     }
     return { ...video, lengthSeconds: fetchedLengthSeconds }

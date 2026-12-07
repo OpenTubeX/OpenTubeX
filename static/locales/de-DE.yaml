@@ -3283,6 +3283,7 @@ Playlist:
   Playlist Preload Complete: 'Vorgeladene Videos: {count}.'
   Playlist Preload Partial: '{preloaded} von {requested} Videos wurden vorgeladen. {failed} konnten nicht vorgeladen werden.'
   Playlist Preload Pagination Failed: Die vollständige Playlist konnte nicht geladen werden. Das Vorladen wurde abgebrochen.
+  Sort Loading Progress: 'Videos zum Sortieren werden geladen: {loaded} von {total}'
   Last Updated On: Zuletzt aktualisiert am
   Playlist: Playlist
   Playlist Title Unavailable: Playlist-Titel nicht verfügbar

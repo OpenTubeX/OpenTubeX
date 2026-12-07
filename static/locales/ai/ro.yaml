@@ -2560,6 +2560,7 @@ Video:
   Muted Duration: 'Fără sonor: {duration}'
   Video Title Unavailable: Titlul videoclipului nu este disponibil
 Playlist:
+  Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
   Close Playlist: Închide playlistul

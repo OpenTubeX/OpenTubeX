@@ -2577,6 +2577,7 @@ Video:
   Muted Duration: 'Gedempt: {duration}'
   Video Title Unavailable: Videotitel niet beschikbaar
 Playlist:
+  Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
   Close Playlist: Afspeellijst sluiten

@@ -2562,6 +2562,7 @@ Video:
   Muted Duration: 'مكتوم: {duration}'
   Video Title Unavailable: عنوان الفيديو غير متاح
 Playlist:
+  Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
   Close Playlist: إغلاق قائمة التشغيل

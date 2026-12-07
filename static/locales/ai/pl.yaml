@@ -2293,6 +2293,7 @@ Downloads:
   Waiting for Charging: "Oczekiwanie na ładowarkę"
   Remove File Failed: Nie można usunąć pobranego pliku.
 Playlist:
+  Sort Loading Progress: "Wczytywanie filmów do sortowania: {loaded} z {total}"
   Playlist Already Preloaded: "Wszystkie filmy z playlisty są już wstępnie wczytane"
   Playlist Preload Progress: "Wstępne wczytywanie filmów: {completed} z {requested}"
   Preload Playlist: "Wstępnie wczytaj wszystkie filmy"

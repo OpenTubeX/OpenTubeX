@@ -2589,6 +2589,7 @@ Video:
   Muted Duration: 'Без звука: {duration}'
   Video Title Unavailable: Наслов видео снимка није доступан
 Playlist:
+  Sort Loading Progress: "Учитавање видео-снимака за сортирање: {loaded} од {total}"
   Playlist Already Preloaded: "Сви видео снимци са плејлисте су већ претходно учитани"
   Playlist Preload Progress: "Претходно учитавање видео снимака: {completed} од {requested}"
   Close Playlist: Затвори листу за репродукцију
