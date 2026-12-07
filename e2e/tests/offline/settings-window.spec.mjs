@@ -5,6 +5,7 @@ import {
   expectOverlayScrollRange,
   goTo,
   goToSettingsSection,
+  pressMouseSideButton,
   recordAnimations,
   sel
 } from '../../helpers/app.mjs'
@@ -53,29 +54,6 @@ async function pressSettingsShortcut(app) {
     }
     preferencesItem.click(undefined, browserWindow, undefined)
   })
-}
-
-/**
- * Presses a mouse side button over the center of the locator, as Chromium
- * reports it for real mice.
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} locator
- * @param {'back' | 'forward'} button
- */
-async function pressMouseSideButton(page, locator, button) {
-  const box = await locator.boundingBox()
-  expect(box, 'Side button target is not visible').not.toBeNull()
-  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  const session = await page.context().newCDPSession(page)
-  try {
-    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point })
-    await session.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed', ...point, button, buttons: button === 'back' ? 8 : 16, clickCount: 1
-    })
-    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button, buttons: 0, clickCount: 1 })
-  } finally {
-    await session.detach()
-  }
 }
 
 test.describe('settings', () => {
