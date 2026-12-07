@@ -4953,7 +4953,8 @@ function clampRewindToSponsorBlockSkips(targetTime, currentTime) {
       clampedTime = segment.endTime
     }
   }
-  return Math.min(clampedTime, currentTime)
+  // A live window that moved past the paused position puts the target ahead, which stays.
+  return Math.max(targetTime, Math.min(clampedTime, currentTime))
 }
 
 // #endregion SponsorBlock
@@ -7854,7 +7855,7 @@ function handlePlay() {
         currentTime
       )
       // Not the viewer's own seek, so it stays out of the seek history.
-      if (rewindTime < currentTime) setCurrentTime(rewindTime)
+      if (rewindTime !== currentTime) setCurrentTime(rewindTime)
     }
   }
 
