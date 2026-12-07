@@ -406,6 +406,9 @@ function resetItems() {
 }
 
 .itemPickerPopover {
+  /* The list reaches through the padding, so its scrollbar sits at the edge. */
+  --item-picker-padding: 12px;
+
   background: var(--card-bg-color);
   border: 1px solid var(--divider-color);
   border-radius: var(--shape-corner-large);
@@ -414,7 +417,7 @@ function resetItems() {
   inline-size: min(520px, 100%);
   inset-block-start: calc(100% + 8px);
   inset-inline-start: 50%;
-  padding: 12px;
+  padding: var(--item-picker-padding);
   position: absolute;
   translate: -50% 0;
   z-index: 20;
@@ -422,6 +425,8 @@ function resetItems() {
 
 .itemPickerList {
   max-block-size: min(50vb, 20rem);
+  margin-inline-end: calc(-1 * var(--item-picker-padding));
+  padding-inline-end: var(--item-picker-padding);
   overflow-y: auto;
 }
 

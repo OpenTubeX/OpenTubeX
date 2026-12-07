@@ -36,6 +36,12 @@
   padding-block-start: 8px;
 }
 
+/* The dock has no padding, so the composer lines up with the messages itself. */
+.fullscreenChat .twitchChatComposer {
+  padding-inline: var(--live-chat-padding-inline);
+  padding-block-end: 12px;
+}
+
 .twitchChatComposer :deep(.ft-input-component) {
   inline-size: 100%;
 }
@@ -72,6 +78,12 @@
   block-size: 220px;
   padding-block-start: 8px;
   border-block-start: 1px solid var(--side-nav-hover-color);
+}
+
+/* Like the messages, the emotes scroll up to the chat card's edge. */
+.twitchEmotePicker :deep(.emotePickerScroller) {
+  margin-inline-end: calc(-1 * var(--live-chat-padding-inline));
+  padding-inline-end: max(var(--live-chat-padding-inline), var(--scrollbar-track-width));
 }
 
 .twitchChatThread {

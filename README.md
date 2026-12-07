@@ -73,19 +73,6 @@ endorsed by, maintained by, or supported by the FreeTube project.
 >
 > If you have an idea or if you found a bug, please submit a [GitHub issue](https://github.com/OpenTubeX/OpenTubeX/issues/new/choose) so that we can track it.  Please [search the existing issues](https://github.com/OpenTubeX/OpenTubeX/issues?q=is%3Aissue+sort%3Arelevance-desc) before submitting to prevent duplicates!
 
-<a id="why-opentubex"></a>
-## ✨ Why OpenTubeX?
-
-OpenTubeX plays YouTube videos without ads, and you don't need a Google account.
-Subscriptions, playlists and history stay on your device unless you turn on sync.
-
-- **Feed.** Sort subscriptions into profiles and choose, per channel, whether its videos, Shorts, live streams or posts appear. You can cap how many videos a channel adds to your feed each day. Optional recommendations rank unwatched videos on your device, based on what you watch and the feedback you give.
-- **Playback.** Save speed and quality per channel, remap keyboard shortcuts, skip silent parts and loop a section with A-B repeat. SponsorBlock skips the segment categories you pick, except on channels you exempt.
-- **Tabs.** Videos open in tabs, and the mini player keeps playing while you switch between them. You can queue videos, and the desktop app restores your tabs when you reopen it.
-- **Interface.** Pick a theme or make your own, reorder the navigation and pin the settings you change often to Quick Settings. The Home page can show subscriptions, videos you haven't finished, playlists and more.
-- **Sync.** Sync is off by default. When you turn it on, your data is end-to-end encrypted, so the sync server can't read it. The [privacy policy](https://opentubex.org/privacy/#desktop-and-mobile-apps) lists what each option shares.
-- **History.** Charts show your daily and weekly watch time. You can search your history and set how long OpenTubeX keeps it.
-
 <a id="screenshots"></a>
 ## 📸 Screenshots
 
@@ -112,23 +99,53 @@ Subscriptions, playlists and history stay on your device unless you turn on sync
 <a id="features"></a>
 ## 🚀 Features
 
-* Cast to Google Cast, FCast and DLNA devices
-* Download videos, audio, subtitles and playlists, and download new uploads from channels you pick automatically
-* Play videos from other sites, and follow channels on Twitch, SoundCloud, PeerTube, Rumble and Odysee without an account
-* Follow RSS and Atom feeds next to your YouTube subscriptions
-* Translate captions, show a second caption track and follow along in a transcript panel
-* See dislike counts with Return YouTube Dislike and replace clickbait titles and thumbnails with DeArrow
-* Hide channels and phrases with block lists, and hide channels on the community-maintained [AiSList](https://github.com/Override92/AiSList) of AI-generated content
-* Set daily watch time and Shorts limits, break and bedtime reminders, and parental controls
-* Search app actions, settings and your library from a command palette with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>K</kbd>
-* Control the app with a gamepad
-* Load videos with the built-in extractor, an Invidious instance or your own Yattee server, and route traffic through a proxy such as Tor
-* Sign in to YouTube if you want to comment, rate videos or keep subscriptions and playlists in sync with your account
-* Import from YouTube Takeout and LibreTube, and back up all your data to one ZIP file
-* Play in the background and add home screen widgets on Android and iOS
-* Open YouTube links from your browser with an [extension](#browser-extensions)
+### Playback
 
-[See all features on the OpenTubeX website](https://opentubex.org/extra-features/).
+* Skip or mute sponsored segments with SponsorBlock, exempt channels you choose, and submit segments from the player
+* See dislike counts with Return YouTube Dislike and replace clickbait titles and thumbnails with DeArrow
+* Save speed, quality, captions, and volume per channel, and use skip silence, A-B repeat, volume boost, or a sleep timer
+* Use chapters and a transcript panel, translate captions, or show two caption tracks at once
+* Watch in a mini player or automatic Picture-in-Picture, switch to audio-only playback, or cast to Google Cast, FCast, and DLNA devices
+
+### Feeds and platforms
+
+* Organize subscriptions into groups, choose per channel whether videos, Shorts, live streams, or posts appear, and get upload or live notifications
+* Follow channels on Twitch, SoundCloud, PeerTube, Rumble, Odysee, and Dailymotion, and conferences on media.ccc.de, without an account, and browse live streams and chat on the Twitch page
+* Follow RSS and Atom feeds and podcasts next to your YouTube subscriptions, and play video or audio links from other sites supported by yt-dlp
+* Turn on local recommendations, search your watch history, and view watch-time charts
+
+### Downloads
+
+* Download videos, audio, subtitles, and playlists for offline playback with yt-dlp
+* Automatically download new uploads from channels you pick
+
+### Focus and wellbeing
+
+* Hide recommendations, comments, Shorts, live chat, or view and like counts with distraction presets
+* Set daily watch-time and Shorts limits, break and bedtime reminders, grayscale mode, and parental controls
+* Filter channels and phrases with block lists, and optionally hide low-effort AI channels using [AiSList](https://github.com/Override92/AiSList)
+
+### Interface and controls
+
+* Open videos in browser-style tabs with session restore, manage a watch queue, and pin channels and playlists
+* Pick a built-in theme or build your own, turn on Ambient Mode, and customize the Home page, navigation, and Quick Settings
+* Search actions, settings, and your library from a command palette with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>K</kbd>, remap keyboard shortcuts, or navigate with a gamepad
+
+### Mobile, TV, and browser
+
+* Play in the background, use share menu actions, and add home screen widgets on Android and iOS
+* Use a remote-friendly layout on Android TV and Google TV, or try the experimental Apple TV app
+* Open YouTube links directly from your browser with an [extension](#browser-extensions)
+
+### Privacy, sync, and data
+
+* Sync subscriptions, playlists, history, tabs, and settings across devices with end-to-end encryption. Sync is off by default, and you can host the [sync server](https://github.com/OpenTubeX/sync-server) yourself
+* Load videos with the built-in extractor, an Invidious instance, or your own Yattee server, and route traffic through a proxy such as Tor
+* Create multiple profiles with separate data, separate settings, or both
+* Optionally sign in to YouTube to comment, rate videos, keep subscriptions and playlists in sync with your account, or add what you watch to your YouTube history
+* Import from YouTube Takeout, NewPipe, LibreTube, Piped, and Invidious, and back up all your data in one ZIP file
+
+→ [See the full feature list with details and screenshots](https://opentubex.org/extra-features/)
 
 <a id="how-does-it-work"></a>
 ## ⚙️ How does it work?

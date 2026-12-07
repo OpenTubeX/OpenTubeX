@@ -78,6 +78,14 @@
   min-block-size: 0;
 }
 
+/* Like the messages, the scrollers reach through the chat card's padding, so
+   their bars sit at its edge. */
+.twitchRewardList,
+.twitchRewardDetailScroller {
+  margin-inline-end: calc(-1 * var(--live-chat-padding-inline));
+  padding-inline-end: max(var(--live-chat-padding-inline), var(--scrollbar-track-width));
+}
+
 .twitchRewardItems {
   display: flex;
   flex-direction: column;
@@ -180,6 +188,11 @@
   min-block-size: 0;
   padding-inline: 6px;
   padding-block-end: 6px;
+}
+
+.twitchRewardEmotePicker :deep(.emotePickerScroller) {
+  margin-inline-end: calc(-6px - var(--live-chat-padding-inline));
+  padding-inline-end: calc(6px + max(var(--live-chat-padding-inline), var(--scrollbar-track-width)));
 }
 
 .twitchRewardChosenEmote {

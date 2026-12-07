@@ -322,6 +322,11 @@
   }
 }
 
+.watchQueue:not(.fullscreenQueue) .queueItems {
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
 @media (orientation: landscape) and (height <= 600px) {
   /* Match the child card's thumbnail rule so its fixed height cannot win. */
   /* stylelint-disable-next-line selector-max-compound-selectors */

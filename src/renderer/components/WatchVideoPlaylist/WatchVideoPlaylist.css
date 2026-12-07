@@ -325,6 +325,11 @@
   resize: none;
 }
 
+.ft-card:not(.fullscreenPlaylist) .playlistItemsWrapper {
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
 .phonePlaylist .playlistHeader {
   flex: none;
 }
