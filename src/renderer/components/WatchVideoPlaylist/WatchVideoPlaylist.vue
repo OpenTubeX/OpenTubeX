@@ -229,7 +229,7 @@
         >
           <FtListVideoNumbered
             v-for="(item, index) in playlistItems"
-            :key="item.playlistItemId || item.videoId"
+            :key="playlistItemKey(item)"
             ref="playlistItem"
             class="playlistItem"
             :data="item"
@@ -336,6 +336,11 @@ const props = defineProps({
   },
   playlistItemId: {
     type: String,
+    default: null,
+  },
+  // The position of the playing entry in a YouTube playlist, which can list a video more than once
+  playlistItemIndex: {
+    type: Number,
     default: null,
   },
   downloadId: {
@@ -698,16 +703,17 @@ watch([() => props.playlistId, sortOrder], ([id], [oldId]) => {
   if (id === oldId && selectedUserPlaylist.value != null) parseUserPlaylist(selectedUserPlaylist.value)
 })
 
-watch(() => props.videoId, (newId, oldId) => {
+const currentItemKey = computed(() => props.playlistItemId ||
+  (props.playlistItemIndex == null ? props.videoId : `${props.videoId}@${props.playlistItemIndex}`))
+
+watch(currentItemKey, (newKey, oldKey) => {
   // Check if next video is from the shuffled list or if the user clicked a different video
   // Automatic skips retain one order until playback succeeds or every entry has failed.
-  if (shuffleEnabled.value && expectedAutoSkipItem !== (props.playlistItemId || newId)) {
-    const newVideoIndex = randomizedPlaylistItems.value.findIndex((item) => {
-      return item.videoId === newId
-    })
+  if (shuffleEnabled.value && expectedAutoSkipItem !== newKey) {
+    const newVideoIndex = findIndexOfCurrentVideoInPlaylist(randomizedPlaylistItems.value, null)
 
     const oldVideoIndex = randomizedPlaylistItems.value.findIndex((item) => {
-      return item.videoId === oldId
+      return playlistItemKey(item) === oldKey || item.videoId === oldKey
     })
 
     // Next and Previous step through the shuffled order, so keep it
@@ -720,8 +726,19 @@ watch(() => props.videoId, (newId, oldId) => {
   }
 })
 
+/**
+ * Identifies an entry, as a playlist can list a video more than once. User playlists
+ * give each entry an ID, YouTube playlists a position, see `playlistItemRoute`.
+ */
 function playlistItemKey(item) {
-  return item?.playlistItemId || item?.videoId || null
+  if (item?.playlistItemId) return item.playlistItemId
+  if (!item?.videoId) return null
+  return remotePlaylistItemIndex(item) == null ? item.videoId : `${item.videoId}@${item.index}`
+}
+
+/** @returns {number | null} */
+function remotePlaylistItemIndex(item) {
+  return !isUserPlaylist.value && !item.playlistItemId && Number.isInteger(item.index) ? item.index : null
 }
 
 function resetUnavailableSkipChain() {
@@ -729,8 +746,7 @@ function resetUnavailableSkipChain() {
   expectedAutoSkipItem = null
 }
 
-watch([() => props.videoId, () => props.playlistItemId], () => {
-  const currentKey = props.playlistItemId || props.videoId
+watch(currentItemKey, (currentKey) => {
   if (expectedAutoSkipItem !== currentKey) resetUnavailableSkipChain()
   expectedAutoSkipItem = null
 }, { flush: 'post' })
@@ -825,6 +841,12 @@ function findIndexOfCurrentVideoInPlaylist(videoList, removedVideoStandIn = prev
   const videoId = props.videoId
   const prevVideoBeforeDeletionPlaylistItemId = removedVideoStandIn?.playlistItemId
   const prevVideoBeforeDeletionPlaylistVideoId = removedVideoStandIn?.videoId
+
+  // The entry at the route's position, unless the playlist changed since and moved it
+  if (props.playlistItemIndex != null) {
+    const index = videoList.findIndex(item => item.videoId === videoId && remotePlaylistItemIndex(item) === props.playlistItemIndex)
+    if (index !== -1) return index
+  }
 
   return videoList.findIndex((item) => {
     if (item.playlistItemId && (playlistItemId || prevVideoBeforeDeletionPlaylistItemId)) {
@@ -1142,6 +1164,8 @@ function playlistItemRoute(item) {
       playlistId: props.playlistId,
       playlistType: props.playlistType,
       playlistItemId: item.playlistItemId,
+      // Without it, the watch view would find the first entry of a repeated video
+      playlistItemIndex: remotePlaylistItemIndex(item) ?? undefined,
       ...(!isUserPlaylist.value && remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
         ? { playlistSortOrder: remotePlaylistSortOrder.value }
         : {}),
@@ -1916,7 +1940,7 @@ watch(
   ([shouldSkip, playlistLoading, watchViewLoading, nextItem, canPlayNext]) => {
     if (!shouldSkip || playlistLoading || watchViewLoading || !canPlayNext) return
 
-    const currentKey = props.playlistItemId || props.videoId
+    const currentKey = currentItemKey.value
     const nextKey = playlistItemKey(nextItem)
     if (!nextKey || nextKey === currentKey || skippedUnavailableItems.has(currentKey) ||
       skippedUnavailableItems.has(nextKey)) return
@@ -1948,6 +1972,7 @@ defineExpose({
   isFetchingPlaylistContinuation,
   isWaitingForNextVideo,
   getPlayingItem: () => playlistItems.value[playingVideoIndex.value] ?? null,
+  isSameEntry: (first, second) => playlistItemKey(first) === playlistItemKey(second),
   getState: () => ({
     index: reversePlaylist.value
       ? playlistItems.value.length - currentVideoIndexOneBased.value

@@ -1,5 +1,6 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { openPagedPlaylist, pagedPlaylistVideoId, waitForPlaylistPagesIdle } from '../../helpers/pagedPlaylist.mjs'
+import { waitForPlayback } from '../../helpers/player.mjs'
 
 // A YouTube playlist of 300 videos in three pages, of which the watch view
 // starts with the first. Later pages load only when something needs them.
@@ -216,4 +217,24 @@ test('the last cached video plays next into the page loaded ahead of it', async 
 
   await watch.evaluate(view => view.$refs.watchVideoPlaylist.playNextVideo())
   await expect(page).toHaveURL(new RegExp(`#/watch/${pagedPlaylistVideoId(100, 99)}\\?`))
+})
+
+test('a video that repeats in the playlist continues to the entry after its repeat', async ({ app, page }) => {
+  const { panel } = await openPagedPlaylist({ app, page }, { videoCount: 3, playableIndex: [0, 1] })
+  const position = panel.locator('.playlistIndex label')
+  await expect(position).toHaveText('1 / 3')
+
+  const endVideo = async () => {
+    const video = await (await waitForPlayback(page)).elementHandle()
+    await video.evaluate(element => { element.currentTime = Math.max(0, element.duration - 0.25) })
+    return video
+  }
+  const firstEntry = await endVideo()
+  await expect(position).toHaveText('2 / 3')
+  // The repeat loads in a new player
+  await expect.poll(() => firstEntry.evaluate(element => element.isConnected)).toBe(false)
+
+  await endVideo()
+  await expect(page).toHaveURL(new RegExp(`#/watch/${pagedPlaylistVideoId(2, 0)}\\?`))
+  await expect(position).toHaveText('3 / 3')
 })

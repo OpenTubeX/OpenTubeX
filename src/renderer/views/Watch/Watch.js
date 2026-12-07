@@ -605,6 +605,8 @@ export default defineComponent({
       playlistType: '',
       playlistSortOrder: '',
       playlistItemId: null,
+      /** @type {number|null} the position of the entry in a YouTube playlist, which can repeat a video */
+      playlistItemIndex: null,
       /** @type {number|null} */
       timestamp: null,
       // This should never be saved into history
@@ -1512,11 +1514,12 @@ export default defineComponent({
       const nextVideo = playlist?.nextVideo
       if (!nextVideo) return null
       // A looping single-video playlist would offer the current entry. Another entry of the
-      // same video has its own playlist item ID, even when the route names only the video.
+      // same video has its own playlist item ID or YouTube playlist position, even when the
+      // route names only the video.
       const playingItem = playlist.getPlayingItem()
-      const currentEntry = nextVideo.playlistItemId && playingItem?.playlistItemId
-        ? nextVideo.playlistItemId === playingItem.playlistItemId
-        : nextVideo.videoId === this.videoId
+      const currentEntry = playingItem == null
+        ? nextVideo.videoId === this.videoId
+        : playlist.isSameEntry(nextVideo, playingItem)
       return currentEntry ? null : nextVideo
     },
     canSkipToPreviousVideo: function () {
@@ -6386,6 +6389,7 @@ export default defineComponent({
 
       this.playlistId = this.tabRoute.query.playlistId
       this.playlistItemId = this.tabRoute.query.playlistItemId
+      this.playlistItemIndex = null
 
       if (this.playlistId == null || this.playlistId.length === 0) {
         this.playlistType = ''
@@ -6430,6 +6434,10 @@ export default defineComponent({
           ? this.tabRoute.query.playlistSortOrder
           : ''
         this.playlistItemId = null
+        const playlistItemIndex = Number(this.tabRoute.query.playlistItemIndex)
+        this.playlistItemIndex = this.tabRoute.query.playlistItemIndex && Number.isSafeInteger(playlistItemIndex) && playlistItemIndex >= 0
+          ? playlistItemIndex
+          : null
         this.watchingPlaylist = true
         return
       }

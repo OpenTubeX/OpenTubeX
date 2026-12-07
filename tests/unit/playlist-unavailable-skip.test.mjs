@@ -15,7 +15,7 @@ const component = [
   slice(source, 'const currentVideoIndexZeroBased =', 'const upcomingVideos ='),
   slice(source, 'function shuffleItems(', 'const playlistItemsWrapper ='),
   slice(source, 'function playNextVideo(', 'function playPreviousVideo() {'),
-  slice(source, 'watch(() => props.videoId, (newId, oldId) => {', 'watch(() => props.playlistItemId,'),
+  slice(source, 'const currentItemKey = computed(', 'watch(() => props.playlistItemId,'),
   slice(source, 'watch(\n  [() => props.autoSkipUnavailable,', '// The watch view owns the skip actions'),
   'globalThis.actions = { playNextVideo, resetUnavailableSkipChain }',
 ].join('\n')
