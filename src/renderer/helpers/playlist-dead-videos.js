@@ -1,11 +1,12 @@
-import { getPlayabilityReasonText } from '../../removedVideos.js'
+import { describesVideo, getPlayabilityReasonText, isRegionRestrictedReason } from '../../removedVideos.js'
 
 const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b|\baccount associated with this video has been terminated\b)/i
 
 export function isUnavailablePlayerResponse(response, videoId) {
-  if (response?.videoDetails?.videoId === videoId && response?.playabilityStatus?.status === 'OK') return false
   const status = response?.playabilityStatus
   const reason = getPlayabilityReasonText(status)
+  // A refusal to play the video doesn't make it dead, and a region block leaves it uncertain
+  if (describesVideo(response, videoId) && !isRegionRestrictedReason(reason)) return false
   if (unavailableReason.test(reason)) return true
   throw new Error(`Could not determine video availability: ${reason || status?.status || 'unknown response'}`)
 }

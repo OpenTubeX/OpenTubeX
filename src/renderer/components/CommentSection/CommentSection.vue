@@ -778,6 +778,7 @@ import {
   saveCommentPins
 } from '../../helpers/commentPins'
 import {
+  EmptyCommentsPageError,
   getLocalCommunityPostComments,
   getLocalComments,
   getLocalTimedComments,
@@ -2721,7 +2722,7 @@ async function getCommentDataLocal(more = false) {
       return
     }
     if (!comments.page.on_response_received_endpoints?.[1]) {
-      throw new Error('The comments response is missing its content')
+      throw new EmptyCommentsPageError()
     }
     if (loadedSortNewest !== undefined) sortOrder.value = loadedSortNewest ? 'newest' : 'top'
 
@@ -2754,9 +2755,15 @@ async function getCommentDataLocal(more = false) {
       return
     }
 
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    // YouTube can send an empty page for a while, or for videos it treats as
+    // private, so the comments stay retryable without a Local API error.
+    const emptyPage = !more && err instanceof EmptyCommentsPageError
+    if (emptyPage) {
+      console.warn(`No comments for ${props.id}:`, err.message)
+    } else {
+      console.error(err)
+      showApiErrorToast(t('Local API Error (Click to copy)'), err)
+    }
     if (more) {
       // Another backend can only start at the first page, so keep the loaded comments.
       moreCommentsLoadFailed.value = true
@@ -2769,6 +2776,9 @@ async function getCommentDataLocal(more = false) {
         return getCommentDataInvidious()
       }
     } else {
+      if (emptyPage) {
+        showToast({ message: t('Comments.YouTube did not return comments'), icon: ['fas', 'comment'] })
+      }
       isLoading.value = false
     }
   }

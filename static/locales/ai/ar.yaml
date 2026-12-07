@@ -2783,6 +2783,7 @@ Comments:
   Reply Count: 'لا توجد ردود ({replyCount}) | رد واحد | ردّان ({replyCount}) | {replyCount} ردود | {replyCount} ردًا | {replyCount} رد'
   Comments are turned off: تم إيقاف التعليقات
   YouTube did not provide advertised replies: وأظهر يوتيوب أن هذا التعليق به ردود، لكنه لم يقدمها. ربما تم حذفها أو إخفاؤها، لذلك تمت إزالة زر الرد.
+  YouTube did not return comments: "لم يُرجع YouTube أي تعليقات. حاول مرة أخرى لاحقًا."
   Pinned by you: مثبت بواسطتك
   A reply is pinned: تم تثبيت الرد
   Filter loaded comments: تصفية التعليقات المحملة

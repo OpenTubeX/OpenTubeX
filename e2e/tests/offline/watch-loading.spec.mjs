@@ -423,7 +423,7 @@ test.describe('local player request concurrency', () => {
     }
   })
 
-  test('loads the watch page instead when YouTube refuses the direct request, for the rest of the session', async ({ app, page }) => {
+  test('loads the watch page instead when YouTube refuses the direct requests of two videos', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await stubAttestation(app.electronApp)
     const watchPages = await routeDirectPlayer(page, () => ({
@@ -432,10 +432,13 @@ test.describe('local player request concurrency', () => {
     await openMockedVideo(page)
     await expect(page.locator('.errorMessage')).not.toBeVisible()
     expect(watchPages).toHaveLength(1)
+    // YouTube can refuse a single video, so the next one still tries the direct request
     await openMockedVideo(page, 'dQw4w9WgXc')
     expect(watchPages).toHaveLength(2)
-    // The second video doesn't try the direct request again
-    expect(await app.electronApp.evaluate(() => globalThis.mintedTokenVideoIds)).toEqual(['jNQXAC9IVRw'])
+    await openMockedVideo(page, 'aqz-KE-bpKQ')
+    expect(watchPages).toHaveLength(3)
+    // After the second refusal, the third video doesn't try it
+    expect(await app.electronApp.evaluate(() => globalThis.mintedTokenVideoIds)).toEqual(['jNQXAC9IVRw', 'dQw4w9WgXc'])
   })
 
   /**
@@ -463,7 +466,7 @@ test.describe('local player request concurrency', () => {
     return visionOsRequests
   }
 
-  test('plays the WEB streams for the rest of the session when googlevideo refuses the visionOS streams', async ({ app, page }) => {
+  test('plays the WEB streams for a while when googlevideo refuses the visionOS streams', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const visionOsRequests = await routeVisionOsPlayer(page, videoId => {
       const url = itag => `https://rr1---sn-opentubex-visionos.googlevideo.com/videoplayback?id=${videoId}&itag=${itag}&c=VISIONOS`

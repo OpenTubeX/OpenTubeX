@@ -3,12 +3,20 @@
 const FALLBACK_KEY = 'visionOsStreamsFallback'
 
 /**
+ * How long videos play the WEB client's streams after googlevideo refused a
+ * visionOS stream. YouTube may serve them again later, such as to another IP
+ * address, but a wrong retry costs a stalled start, so this waits longer than
+ * the direct player.
+ */
+export const VISIONOS_STREAMS_RETRY_DELAY_MS = 30 * 60_000
+
+/**
  * Whether videos can play the direct streams of the visionOS client. They need
  * neither a PO token nor the player script, and play without SABR and its
- * backoffs. Like the direct player, a refusal turns them off until OpenTubeX restarts.
+ * backoffs. Like the direct player, a refusal turns them off for a while.
  */
 export function isVisionOsStreamsEnabled() {
-  return globalThis.sessionStorage?.getItem(FALLBACK_KEY) !== '1'
+  return Date.now() - Number(globalThis.sessionStorage?.getItem(FALLBACK_KEY) ?? 0) >= VISIONOS_STREAMS_RETRY_DELAY_MS
 }
 
 /** Tries the visionOS streams again, as YouTube may serve them to another IP address */
@@ -21,8 +29,8 @@ export function forgetVisionOsStreamsFallback() {
  */
 export function disableVisionOsStreams(reason) {
   if (!isVisionOsStreamsEnabled()) return
-  console.warn(`Playing videos through the WEB client's streams for the rest of the session: ${reason}`)
-  globalThis.sessionStorage?.setItem(FALLBACK_KEY, '1')
+  console.warn(`Playing videos through the WEB client's streams for the next ${VISIONOS_STREAMS_RETRY_DELAY_MS / 60_000} minutes: ${reason}`)
+  globalThis.sessionStorage?.setItem(FALLBACK_KEY, String(Date.now()))
 }
 
 /**

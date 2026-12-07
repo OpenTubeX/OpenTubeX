@@ -38,7 +38,7 @@ import { parseLocalCollaboratorItems, parseLocalVideoChannels } from '../video-c
 import { parseLocalVideoSummary } from '../video-summary'
 
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
-import { disableDirectPlayer, getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled } from './direct-player.js'
+import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
@@ -1328,8 +1328,8 @@ async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
  * @param {string} videoId
  * @param {(input, init) => Promise<Response>} fetchFunc
  * @param {import('googlevideo/protos').ReloadPlaybackContext | undefined} reloadPlaybackContext
- * @returns {Promise<{ session: import('youtubei.js').Session, player: import('youtubei.js').Player, playerResponse: any, poToken: string, nextRequest: Promise<any> } | { fallbackReason: string, sessionWide: boolean } | null>}
- *   `null` without an attestation. A `sessionWide` fallback is YouTube's answer, not a lost connection.
+ * @returns {Promise<{ session: import('youtubei.js').Session, player: import('youtubei.js').Player, playerResponse: any, poToken: string, nextRequest: Promise<any> } | { fallbackReason: string, refused: boolean } | null>}
+ *   `null` without an attestation. A `refused` fallback is YouTube's answer, not a lost connection.
  */
 async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
   if (backgroundAttestation) return null
@@ -1376,12 +1376,12 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
     const fallbackReason = getDirectPlayerFallbackReason(playerResponse)
     if (fallbackReason !== null) {
       abortController.abort()
-      return { fallbackReason, sessionWide: true }
+      return { fallbackReason, refused: true }
     }
     return { session, player, playerResponse, poToken, nextRequest }
   } catch (error) {
     abortController.abort()
-    return { fallbackReason: String(error?.message ?? error), sessionWide: classifyRequestFailure(error) === 'http' }
+    return { fallbackReason: String(error?.message ?? error), refused: classifyRequestFailure(error) === 'http' }
   }
 }
 
@@ -1817,7 +1817,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let direct = null
   let directFallback = null
-  if (lateWatchNext && isDirectPlayerEnabled() && shouldGeneratePoToken()) {
+  if (lateWatchNext && isDirectPlayerEnabled(id) && shouldGeneratePoToken()) {
     direct = await requestDirectPlayer(id, fetchFunc, reloadPlaybackContext)
     if (direct && 'fallbackReason' in direct) {
       directFallback = direct
@@ -2049,8 +2049,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     englishPlayability = await useEnglishPlayabilityReason(info, id)
   }
   // A video that is unavailable either way says nothing about the direct requests
-  if (directFallback?.sessionWide && info.playability_status.status === 'OK') {
-    disableDirectPlayer(directFallback.fallbackReason)
+  if (directFallback?.refused && info.playability_status.status === 'OK') {
+    recordDirectPlayerRefusal(id, directFallback.fallbackReason)
   }
   // Call it once the playback data below is final, as the merge keeps it
   const getWatchNextPromise = () => {
@@ -2559,8 +2559,36 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {{ signal?: AbortSignal }} [options]
  */
 export async function getLocalComments(id, sortBy = undefined, commentId = undefined, { signal } = {}) {
-  const innertube = await createLocalCommentsClient(undefined, { signal })
-  return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+  let response
+  const innertube = await createLocalCommentsClient(data => { response = data }, { signal })
+  // Only the comments page counts, not the session's responses
+  response = undefined
+  try {
+    return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+  } catch (error) {
+    // youtubei.js can't parse a page without any sections
+    if (isEmptyCommentsPage(response)) throw new EmptyCommentsPageError()
+    throw error
+  }
+}
+
+/**
+ * YouTube answers a comments request with an empty page where it shows no
+ * comments, as for videos it treats as private for signed-out viewers.
+ */
+export class EmptyCommentsPageError extends Error {
+  constructor() {
+    super('YouTube returned an empty comments page')
+    this.name = 'EmptyCommentsPageError'
+  }
+}
+
+/**
+ * Whether a raw comments response is a page without any sections, unlike an error response.
+ * @param {any} data
+ */
+function isEmptyCommentsPage(data) {
+  return !!data?.responseContext && !data.error && !data.onResponseReceivedEndpoints
 }
 
 /**
@@ -3656,6 +3684,7 @@ export async function getLocalCommunityPostComments(postId, channelId, sortBy, c
   innertube ??= await createLocalCommentsClient(undefined, { signal })
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
+  if (isEmptyCommentsPage(response.data)) throw new EmptyCommentsPageError()
   return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)
 }
 

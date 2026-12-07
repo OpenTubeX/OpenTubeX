@@ -2768,6 +2768,7 @@ Comments:
   Reply Count: '{replyCount} odgovor | {replyCount} odgovora | {replyCount} odgovora'
   Comments are turned off: Komentari su isključeni
   YouTube did not provide advertised replies: YouTube je prikazao da ovaj komentar ima odgovore, ali ih nije poslao. Možda su izbrisani ili skriveni pa je uklonjen gumb za prikaz odgovora.
+  YouTube did not return comments: "YouTube nije vratio nijedan komentar. Pokušajte ponovno kasnije."
   Pinned by you: Prikvačili ste ovaj komentar
   A reply is pinned: Odgovor je prikvačen
   Filter loaded comments: Filtriraj učitane komentare
