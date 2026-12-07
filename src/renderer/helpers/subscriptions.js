@@ -1907,14 +1907,13 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
         if (!channelPage.has_shorts) return { videos: [] }
         try {
           const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-          const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
+          const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, channel.id))
           videos.forEach(video => {
             video.isShort = true
             // Shorts playlist entries can omit the channel byline.
             if (video.author == null || video.author === 'N/A') {
               video.author = channel.name
             }
-            video.authorId ??= channel.id
           })
           // A playlist lists up to 100 Shorts, so only date those that can be new.
           return { videos: await fillLocalShortDates(videos, channel.id, true) }

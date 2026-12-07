@@ -287,7 +287,8 @@ export function applySubscriptionVideoLimit(
       continue
     }
 
-    const subscription = subscriptionsById.get(video.authorId)
+    const channelId = getLimitedChannelId(video, subscriptionsById)
+    const subscription = subscriptionsById.get(channelId)
     const dailyLimit = subscription?.dailyVideoLimit
     const hasDailyLimit = Number.isInteger(dailyLimit) && dailyLimit > 0
     const limit = hasDailyLimit
@@ -300,8 +301,8 @@ export function applySubscriptionVideoLimit(
     }
 
     const group = hasDailyLimit
-      ? `${video.authorId}\0${getLocalPublicationDay(video)}`
-      : video.authorId
+      ? `${channelId}\0${getLocalPublicationDay(video)}`
+      : channelId
     const count = counts.get(group) ?? 0
 
     if (count < limit) {
@@ -329,6 +330,18 @@ export function applySubscriptionVideoLimit(
       ? video
       : { ...video, subscriptionHiddenVideoCount: hiddenCount }
   })
+}
+
+/**
+ * Collaborations of a subscribed channel carry its name, so they count toward
+ * its limit instead of the uploader's.
+ * @param {object} video
+ * @param {Map<string, object>} subscriptionsById
+ * @returns {string}
+ */
+function getLimitedChannelId(video, subscriptionsById) {
+  if (video.isCollaboration !== true || subscriptionsById.has(video.authorId)) return video.authorId
+  return video.collaborators?.find(collaborator => subscriptionsById.has(collaborator?.id))?.id ?? video.authorId
 }
 
 /**

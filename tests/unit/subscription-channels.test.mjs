@@ -14,6 +14,7 @@ import {
   normalizeSubscriptionChannelSettings,
   parseSubscriptionDailyVideoLimit
 } from '../../src/renderer/helpers/subscription-channels.js'
+import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 
 test('removes empty and malformed subscription entries', () => {
   const subscriptions = new Array(6)
@@ -129,6 +130,37 @@ test('uses the global total limit when a channel has no override', () => {
   assert.deepEqual(
     applySubscriptionVideoLimit(videos, [{ id: 'channel-1' }], 1),
     [{ ...videos[0], subscriptionHiddenVideoCount: 1 }]
+  )
+})
+
+test('limits uploads playlist entries that name no author', () => {
+  // Shorts and collaborations in a channel's uploads playlist have no byline
+  const { parseLocalPlaylistVideos } = createLocalFeedParsers(() => false)
+  const entry = id => ({ type: 'ReelItem', id, title: { text: id }, views: { text: '1 view' }, thumbnails: [] })
+  const videos = parseLocalPlaylistVideos([entry('newest'), entry('older')], 'channel-1')
+
+  assert.deepEqual(
+    applySubscriptionVideoLimit(videos, [{ id: 'channel-1' }], 1).map(video => video.videoId),
+    ['newest']
+  )
+})
+
+test('counts collaborations toward the subscribed collaborator', () => {
+  const collaboration = (videoId, uploaderId) => ({
+    videoId,
+    authorId: uploaderId,
+    isCollaboration: true,
+    collaborators: [{ id: uploaderId }, { id: 'channel-1' }]
+  })
+  const videos = [
+    collaboration('collaboration-1', 'uploader-1'),
+    { videoId: 'upload', authorId: 'channel-1' },
+    collaboration('collaboration-2', 'uploader-2')
+  ]
+
+  assert.deepEqual(
+    applySubscriptionVideoLimit(videos, [{ id: 'channel-1' }], 2).map(video => video.videoId),
+    ['collaboration-1', 'upload']
   )
 })
 
