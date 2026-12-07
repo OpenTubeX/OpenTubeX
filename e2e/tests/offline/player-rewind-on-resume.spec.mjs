@@ -153,3 +153,36 @@ test('resuming does not rewind when the setting is 0', async ({ app, page }) => 
   const pausedAt = await pause(page, video)
   expect(await resume(page, video)).toBeGreaterThanOrEqual(pausedAt)
 })
+
+test('resuming after an auto-skipped SponsorBlock segment stops the rewind at its end', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await page.route('**/api/skipSegments/**', route => route.fulfill({
+    body: JSON.stringify([{
+      videoID: 'jNQXAC9IVRw',
+      segments: [{
+        UUID: 'rewind-sponsor',
+        actionType: 'skip',
+        category: 'sponsor',
+        description: '',
+        locked: 0,
+        segment: [16, 18],
+        videoDuration: 30,
+        votes: 1
+      }]
+    }]),
+    contentType: 'application/json'
+  }))
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateRewindOnResume', 5)
+    window.$store.commit('setUseSponsorBlock', true)
+  })
+  const video = await openMockedVideo(page)
+  await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
+  await video.evaluate((element) => { element.currentTime = 15 })
+  await expect(page.locator('.skippedSegment')).toBeVisible()
+  await expect.poll(() => video.evaluate(element => !element.seeking && element.currentTime >= 18)).toBe(true)
+
+  await pause(page, video)
+  // Rewinding into the segment would play it into an immediate second skip.
+  expect(await resume(page, video)).toBeGreaterThanOrEqual(18 - 0.01)
+})

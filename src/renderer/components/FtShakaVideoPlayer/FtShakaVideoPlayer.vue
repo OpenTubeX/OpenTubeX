@@ -4932,6 +4932,30 @@ function skipSponsorBlockSegments(currentTime) {
   }
 }
 
+/**
+ * Stops a rewind at the end of the last auto-skipped segment that playback already passed,
+ * so resuming shortly after a skip doesn't play into the segment and skip it again.
+ * @param {number} targetTime
+ * @param {number} currentTime
+ */
+function clampRewindToSponsorBlockSkips(targetTime, currentTime) {
+  if (!useSponsorBlock.value || props.sponsorBlockAutoSkipDisabled) return targetTime
+
+  const { autoSkip } = sponsorSkips.value
+  let clampedTime = targetTime
+  for (const segment of sponsorBlockSegments) {
+    if (segment.actionType === 'skip' &&
+      !isSponsorBlockPointSegment(segment) &&
+      !sponsorBlockDoNotSkipSegments.has(segment.uuid) &&
+      autoSkip.has(segment.category) &&
+      segment.endTime > clampedTime &&
+      !isBeforeSponsorBlockSegmentEnd(currentTime, segment.endTime)) {
+      clampedTime = segment.endTime
+    }
+  }
+  return Math.min(clampedTime, currentTime)
+}
+
 // #endregion SponsorBlock
 
 // #region player config
@@ -7824,8 +7848,13 @@ function handlePlay() {
     const pausedSeconds = (performance.now() - rewindOnResumePausedAt) / 1000
     rewindOnResumePausedAt = null
     if (rewindOnResume.value > 0 && pausedSeconds >= rewindOnResumeMinimumPause.value && canSeek()) {
+      const currentTime = video.value.currentTime
+      const rewindTime = clampRewindToSponsorBlockSkips(
+        Math.max(player.seekRange().start, currentTime - rewindOnResume.value),
+        currentTime
+      )
       // Not the viewer's own seek, so it stays out of the seek history.
-      setCurrentTime(Math.max(player.seekRange().start, video.value.currentTime - rewindOnResume.value))
+      if (rewindTime < currentTime) setCurrentTime(rewindTime)
     }
   }
 
