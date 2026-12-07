@@ -665,8 +665,11 @@ the link underline setting instead, which underlines them on hover by default. *
   mask-size: 100px;
 }
 
-:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .logo:hover :is(.logoIcon, .logoText) {
-  background-color: var(--logo-tertiary-color);
+/* Touch input keeps :hover on the last touched element. */
+@media (hover: hover) {
+  :is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .logo:hover :is(.logoIcon, .logoText) {
+    background-color: var(--logo-tertiary-color);
+  }
 }
 
 :is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .logo:active :is(.logoIcon, .logoText) {

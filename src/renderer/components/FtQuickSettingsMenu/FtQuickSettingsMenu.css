@@ -39,9 +39,16 @@
   pointer-events: none;
 }
 
-.profileTrigger:hover,
 .profileTrigger:focus-visible {
   box-shadow: 0 0 0 2px var(--side-nav-hover-color);
+}
+
+/* Touch input keeps :hover on the last touched element, so the trigger would
+   stay outlined after its menu closes or a header swipe started on it. */
+@media (hover: hover) {
+  .profileTrigger:hover {
+    box-shadow: 0 0 0 2px var(--side-nav-hover-color);
+  }
 }
 
 .profileInitial {

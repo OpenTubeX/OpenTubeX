@@ -104,7 +104,7 @@ for (const [view, focusableTabId] of [['history', 'active'], ['closed', 'first-r
       },
     })
     vm.runInContext(source.slice(start, source.indexOf('function activeScrollRef()', start)), context)
-    const focusStart = source.indexOf('function focusActiveTab()')
+    const focusStart = source.indexOf('function focusActiveTab(')
     vm.runInContext(source.slice(focusStart, source.indexOf('function handleDialogKeydown(', focusStart)), context)
     await context.selectView('open', true)
     assert.equal(focused, true)
