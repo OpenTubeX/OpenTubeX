@@ -23,7 +23,7 @@ export async function mockPerformanceServices(page) {
     return abortUnmockedRequest(route)
   })
   // After one failed watch page, the app loads videos through the YouTube home
-  // page for the rest of the session, which the mocked playback does not serve.
+  // page for a while, which the mocked playback does not serve.
   await routeWatchPageHtml(page)
 }
 

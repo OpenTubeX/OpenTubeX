@@ -89,7 +89,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     refreshVisionOsVideoInfo: async () => null,
     backgroundAttestation: null,
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
-    disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
+    recordDirectPlayerRefusal: (videoId, reason) => directPlayerFallbacks.push(reason),
     isAgeRestrictedPlayability,
     classifyRequestFailure,
     getPlayabilityReasonText,
@@ -380,12 +380,12 @@ test('a refused /next does not stop playback, and is retried once playback start
   assert.equal(late.info.streaming_data, result.info.streaming_data)
 })
 
-for (const [name, fallback, watchPagePlays, disables] of [
-  ['YouTube refuses it and the watch page plays', { fallbackReason: 'playability status LOGIN_REQUIRED', sessionWide: true }, true, true],
-  ['the video is unavailable either way', { fallbackReason: 'playability status UNPLAYABLE', sessionWide: true }, false, false],
-  ['the connection drops', { fallbackReason: 'Failed to fetch', sessionWide: false }, true, false],
+for (const [name, fallback, watchPagePlays, records] of [
+  ['YouTube refuses it and the watch page plays', { fallbackReason: 'playability status LOGIN_REQUIRED', refused: true }, true, true],
+  ['the video is unavailable either way', { fallbackReason: 'playability status UNPLAYABLE', refused: true }, false, false],
+  ['the connection drops', { fallbackReason: 'Failed to fetch', refused: false }, true, false],
 ]) {
-  test(`a direct request falls back to the watch page when ${name}${disables ? ', for the rest of the session' : ''}`, async () => {
+  test(`a direct request falls back to the watch page when ${name}${records ? ', and records the refusal' : ''}`, async () => {
     const { load, requests, directPlayerFallbacks, watchPageLoads } = loader({
       direct: () => fallback,
       playability: watchPagePlays ? { status: 'OK' } : { status: 'UNPLAYABLE', reason: 'Video unavailable' },
@@ -394,7 +394,7 @@ for (const [name, fallback, watchPagePlays, disables] of [
     assert.equal(watchPageLoads.count, 1)
     assert.ok(requests.includes('token'))
     assert.equal(result.watchNextPromise, undefined)
-    assert.deepEqual(directPlayerFallbacks, disables ? [fallback.fallbackReason] : [])
+    assert.deepEqual(directPlayerFallbacks, records ? [fallback.fallbackReason] : [])
   })
 }
 
