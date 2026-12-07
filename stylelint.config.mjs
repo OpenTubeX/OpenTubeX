@@ -2,6 +2,7 @@ import logicalSpec from 'stylelint-use-logical-spec'
 import a11y from '@double-great/stylelint-a11y'
 import highPerformanceAnimation from 'stylelint-high-performance-animation'
 import noLayoutAnimation from './_scripts/stylelintNoLayoutAnimation.mjs'
+import oklchLightness from './_scripts/stylelintOklchLightness.mjs'
 
 const GLOBAL_PREFIX_SELECTOR = /:global\((?:[^()]|\([^()]*\))*\)\s*[^\s,]/
 // A compound of only `*`, pseudo-elements and pseudo-classes other than :is(), :where() and the like,
@@ -15,7 +16,7 @@ const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVER
 
 /** @type {import('stylelint').Config} */
 export default {
-  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation],
+  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness],
   extends: ['stylelint-config-standard', 'stylelint-config-sass-guidelines'],
   languageOptions: {
     syntax: {
@@ -96,6 +97,7 @@ export default {
     }],
     // Logical shorthands, flex and grid tracks, and transitions in variables,
     // which the rule above misses.
+    'opentubex/oklch-lightness-scale': true,
     'opentubex/no-layout-animation-properties': [true, {
       ignoreProperties: ['display', 'visibility', 'content-visibility', 'overlay']
     }],

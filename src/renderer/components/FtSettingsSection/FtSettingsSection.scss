@@ -169,7 +169,7 @@
   block-size: 1lh;
 
   /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
-  color: oklch(from var(--primary-text-color) clamp(0.5, l, 0.82) 0.15 75deg);
+  color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
 }
 
 /* A nested card that ends the section keeps the same 20px from its bottom
