@@ -8134,6 +8134,8 @@ export default defineComponent({
       this.activePlaybackEngine = 'yt-dlp'
       this.activePlaybackEngineVersion = source.version
       this.errorMessage = null
+      // A video that yt-dlp plays wasn't removed, so its comments can load
+      if (this.playabilityStatus === 'ERROR') this.playabilityStatus = ''
 
       if (!this.hasResolvedVideoTitle && source.title) {
         this.videoTitle = source.title
