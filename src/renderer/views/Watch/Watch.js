@@ -4906,22 +4906,23 @@ export default defineComponent({
 
           if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
+          // Switching to yt-dlp during the recovery above can already play the video
+          const ytDlpPlaying = this.activePlaybackEngine === 'yt-dlp' &&
+            (this.manifestSrc !== null || this.legacyFormats.length > 0)
           // youtubei.js rejects an ERROR status, such as for a removed video,
           // without YouTube's reason. YouTube has no comments for these either.
           const refusal = handledError.info?.status === 'ERROR' ? handledError.info : null
-          if (refusal) this.playabilityStatus = refusal.status
+          if (refusal && !ytDlpPlaying) this.playabilityStatus = refusal.status
 
           this.isLoading = false
           this.updateTitle()
 
-          if (!this.thumbnail) {
-            this.thumbnail = this.getUnavailableVideoThumbnail()
-          }
-          if (refusal?.reason) {
-            const subreason = getPlayabilitySubreason(refusal)
-            this.errorMessage = `[${refusal.status}] ${refusal.reason}${subreason ? `: ${subreason}` : ''}`
-          } else {
-            this.errorMessage = handledError.message || handledError.toString()
+          if (!ytDlpPlaying) {
+            this.thumbnail ||= this.getUnavailableVideoThumbnail()
+            const subreason = refusal?.reason ? getPlayabilitySubreason(refusal) : undefined
+            this.errorMessage = refusal?.reason
+              ? `[${refusal.status}] ${refusal.reason}${subreason ? `: ${subreason}` : ''}`
+              : handledError.message || handledError.toString()
           }
         }
       } finally {
