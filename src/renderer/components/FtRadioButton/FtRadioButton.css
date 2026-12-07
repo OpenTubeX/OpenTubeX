@@ -98,6 +98,15 @@
   cursor: not-allowed;
 }
 
+/* Forced colors would paint the dot with the background color, which hides
+   which option is selected. */
+@media (forced-colors: active) {
+  .pure-radiobutton input + label::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
 .radioTitle {
   margin-block: 0;
 }

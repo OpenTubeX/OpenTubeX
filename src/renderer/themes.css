@@ -476,6 +476,15 @@ input[type='radio']:focus-visible:not(:disabled) {
   opacity: 0.38;
 }
 
+/* Forced colors would paint the dot with the background color, which hides
+   which radio is selected. */
+@media (forced-colors: active) {
+  :where(input[type='radio'])::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
 /*************** RULE TWEAKS ***************/
 
 /* Default sidenav hover text color not needed to be changed for most themes */
