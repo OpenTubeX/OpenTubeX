@@ -3608,11 +3608,21 @@ Twitch Account:
   Redeem Failed: "Наградата не можа да се вземе: {error}"
   Reward Redeemed: "Взехте {reward}"
   Emote Unlocked: "Отключен емоут {emote}"
+Twitch Chat:
+  Reply To: 'Отговор на {name}'
+  Replying To: 'Отговор до {name}'
+  Cancel Reply: 'Отказ на отговора'
+  Show Thread: 'Показване на нишката'
+  Thread: 'Нишка'
+  Close Thread: 'Затваряне на нишката'
+  Thread Start Missing: 'Тази нишка е започнала, преди да отворите чата.'
+  Mention Suggestions: 'Предложения за споменаване'
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути
   No Emotes Found: Няма намерени емоути
   Subscriber Emote: "{name}, за абонати от ниво {tier}"
   Follower Emote: "{name}, за последователи"
+  Search Results: 'Резултати от търсенето'
 Hashtag:
   Load Error: Видеоклиповете с този хаштаг не можаха да бъдат заредени.

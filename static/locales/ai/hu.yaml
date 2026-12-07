@@ -3586,11 +3586,21 @@ Twitch Account:
   Redeem Failed: "Nem sikerült beváltani a jutalmat: {error}"
   Reward Redeemed: "Beváltva: {reward}"
   Emote Unlocked: "A(z) {emote} emote feloldva"
+Twitch Chat:
+  Reply To: 'Válasz neki: {name}'
+  Replying To: 'Válasz neki: {name}'
+  Cancel Reply: 'Válasz megszakítása'
+  Show Thread: 'Szál megjelenítése'
+  Thread: 'Szál'
+  Close Thread: 'Szál bezárása'
+  Thread Start Missing: 'Ez a szál azelőtt kezdődött, hogy megnyitottad a csevegést.'
+  Mention Suggestions: 'Említési javaslatok'
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése
   No Emotes Found: Nem található emote
   Subscriber Emote: "{name}, {tier}. szintű feliratkozóknak"
   Follower Emote: "{name}, követőknek"
+  Search Results: 'Keresési találatok'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.

@@ -41,7 +41,7 @@ const LIST_ATTEMPTS = 2
 const BROWSE_CATEGORIES = 100
 const BROWSE_STREAMS = 30
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
-const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName } archiveVideo { id } }'
+const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } }'
 const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
 const CLIP_FIELDS = 'slug title createdAt durationSeconds viewCount thumbnailURL(width: 480, height: 272) game { displayName }'
 const CATEGORY_FIELDS = 'slug displayName viewersCount boxArtURL(width: 285, height: 380)'
@@ -77,7 +77,7 @@ const TWITCH_LANGUAGES = { yue: 'ZH_HK', ase: 'ASL' }
 const MAX_TAG_LENGTH = 25
 const TAG_SUGGESTIONS = 10
 const BROADCASTER_FIELDS = 'id login displayName profileImageURL(width: 70)'
-const STREAM_NODE_FIELDS = `id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName } archiveVideo { id } broadcaster { ${BROADCASTER_FIELDS} }`
+const STREAM_NODE_FIELDS = `id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } broadcaster { ${BROADCASTER_FIELDS} }`
 
 /**
  * @param {unknown} value

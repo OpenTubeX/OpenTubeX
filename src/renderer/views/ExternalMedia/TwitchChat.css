@@ -28,6 +28,7 @@
 .twitchChatComposer {
   --input-bottom-spacing: 0;
 
+  position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -52,30 +53,6 @@
   border-block-start: 1px solid var(--side-nav-hover-color);
 }
 
-/* Zero-width emotes cover the emote they follow. Like on Twitch, emotes
-   reach into the spacing between lines instead of spreading them apart. */
-.chatEmote {
-  display: inline-grid;
-  margin-block: -6px;
-  vertical-align: middle;
-}
-
-/* Like the emotes, badges reach into the spacing between lines. */
-.chatBadge {
-  block-size: 18px;
-  inline-size: 18px;
-  margin-block: -4px;
-  margin-inline-end: 4px;
-  vertical-align: middle;
-}
-
-.chatEmoteImage {
-  grid-area: 1 / 1;
-  place-self: center;
-  block-size: 28px;
-  inline-size: auto;
-}
-
 .twitchChatComposerRow {
   display: flex;
   align-items: center;
@@ -95,4 +72,134 @@
   block-size: 220px;
   padding-block-start: 8px;
   border-block-start: 1px solid var(--side-nav-hover-color);
+}
+
+.twitchChatThread {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-block-size: 0;
+}
+
+/* The header stays above the scrolling messages. */
+.twitchChatThreadHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--side-nav-hover-color);
+}
+
+.twitchChatThreadTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.twitchChatThreadNote {
+  margin-block: 6px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.twitchChatReplyBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline-start: 6px;
+  border-inline-start: 3px solid var(--accent-color);
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.twitchChatReplyBarIcon {
+  flex: none;
+}
+
+.twitchChatReplyBarText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twitchChatReplyBarName {
+  margin-inline-end: 4px;
+  color: var(--primary-text-color);
+  font-weight: 600;
+}
+
+/* Opens above the message box, which is at the bottom of the chat. */
+.twitchChatSuggestions {
+  position: absolute;
+  z-index: 10;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: max-content;
+  min-inline-size: 160px;
+  max-inline-size: min(280px, 100%);
+  margin: 0;
+  margin-block-end: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  list-style: none;
+
+  /* Matches the select menus. */
+  box-shadow: 0 2px 6px 2px rgb(0 0 0 / 15%), 0 1px 2px rgb(0 0 0 / 30%);
+  background-color: color-mix(in srgb, var(--primary-color) 4%, var(--card-bg-color));
+  color: var(--primary-text-color);
+}
+
+/* The top layer keeps the suggestions above the player and out of the chat's clipping. */
+.twitchChatSuggestions[popover] {
+  position: fixed;
+  inset: auto;
+  max-inline-size: min(280px, anchor-size(inline));
+  margin: 0;
+  margin-block-end: 4px;
+  position-area: block-start span-inline-end;
+  position-try-fallbacks: flip-block;
+  position-visibility: anchors-visible;
+}
+
+.twitchChatSuggestion {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: var(--shape-corner-small);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.twitchChatSuggestion:hover,
+.twitchChatSuggestion.active {
+  background-color: var(--dropdown-item-hover-color);
+  color: var(--dropdown-item-hover-text-color);
+}
+
+.twitchChatSuggestionName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twitchChatSuggestionLogin {
+  color: var(--secondary-text-color);
+  font-size: 0.75rem;
 }

@@ -3554,11 +3554,21 @@ Twitch Account:
   Redeem Failed: "Impossible d’échanger la récompense : {error}"
   Reward Redeemed: "{reward} échangée"
   Emote Unlocked: "Emote {emote} débloquée"
+Twitch Chat:
+  Reply To: 'Répondre à {name}'
+  Replying To: 'En réponse à {name}'
+  Cancel Reply: 'Annuler la réponse'
+  Show Thread: 'Afficher le fil'
+  Thread: 'Fil'
+  Close Thread: 'Fermer le fil'
+  Thread Start Missing: 'Ce fil a commencé avant que vous n’ouvriez le chat.'
+  Mention Suggestions: 'Suggestions de mentions'
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes
   No Emotes Found: Aucune émoticône trouvée
   Subscriber Emote: "{name}, pour les abonnés de niveau {tier}"
   Follower Emote: "{name}, pour les followers"
+  Search Results: 'Résultats de recherche'
 Hashtag:
   Load Error: Les vidéos de ce hashtag n’ont pas pu être chargées.

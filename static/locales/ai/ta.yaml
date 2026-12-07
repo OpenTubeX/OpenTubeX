@@ -3650,11 +3650,21 @@ Twitch Account:
   Redeem Failed: "வெகுமதியைப் பெற முடியவில்லை: {error}"
   Reward Redeemed: "{reward} பெறப்பட்டது"
   Emote Unlocked: "{emote} எமோட் திறக்கப்பட்டது"
+Twitch Chat:
+  Reply To: '{name}-க்குப் பதிலளி'
+  Replying To: '{name}-க்குப் பதில்'
+  Cancel Reply: 'பதிலை ரத்துசெய்'
+  Show Thread: 'இழையைக் காட்டு'
+  Thread: 'இழை'
+  Close Thread: 'இழையை மூடு'
+  Thread Start Missing: 'நீங்கள் அரட்டையைத் திறப்பதற்கு முன்பே இந்த இழை தொடங்கியது.'
+  Mention Suggestions: 'குறிப்பிடல் பரிந்துரைகள்'
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு
   No Emotes Found: உணர்ச்சிப்படங்கள் எதுவும் இல்லை
   Subscriber Emote: "{name}, நிலை {tier} சந்தாதாரர்களுக்கு"
   Follower Emote: "{name}, பின்தொடர்பவர்களுக்கு"
+  Search Results: 'தேடல் முடிவுகள்'
 Hashtag:
   Load Error: இந்த ஹேஷ்டேக்கின் காணொளிகளை ஏற்ற முடியவில்லை.

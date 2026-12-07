@@ -156,7 +156,7 @@
             />
           </component>
           <FtInlineMetadata
-            v-if="publishedText || viewCountText"
+            v-if="publishedText || viewCountText || streamCategory"
             class="videoInfo"
             icon-labels
           >
@@ -168,6 +168,21 @@
               class="statIcon"
               aria-hidden="true"
             />{{ viewCountText }}</span>
+            <span
+              v-if="streamCategory"
+              class="streamCategory"
+              :title="`${t('Description.Video Category')} ${streamCategory.name}`"
+            ><FtIcon
+              :icon="['fas', 'icons']"
+              class="statIcon"
+              role="img"
+              :aria-label="t('Description.Video Category')"
+            /><RouterLink
+              v-if="streamCategory.route"
+              class="streamCategoryLink"
+              :to="streamCategory.route"
+              :data-tab-title="streamCategory.name"
+            ><bdi>{{ streamCategory.name }}</bdi></RouterLink><bdi v-else>{{ streamCategory.name }}</bdi></span>
             <span
               v-if="publishedText"
               class="uploadedTime"
@@ -309,14 +324,15 @@ import {
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 
 const props = defineProps({
   /**
    * Items from other platforms can also say how long they are, how often they
    * were viewed, whether they are live, what their channel's avatar is, and
    * details like chapters, see PlatformItem.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip'>> & { isLive?: boolean }>}
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId'>> & { isLive?: boolean }>}
    */
   data: {
     type: Object,
@@ -363,6 +379,11 @@ const props = defineProps({
   exactDates: {
     type: Boolean,
     default: false
+  },
+  /** Lists of a single category leave out the category of their live streams */
+  showCategory: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -400,6 +421,12 @@ const channelAvatar = usePlatformChannelAvatar(
   () => ({ platform: props.data.platform, channelId: props.data.channelId, avatar: props.avatar || props.data.authorAvatar }),
   { enabled: () => !hideChannelAvatars.value }
 )
+// Like on Twitch, live streams show their game or topic, which links to its page.
+const streamCategory = computed(() => {
+  if (!props.showCategory || !props.data.isLive || !props.data.category) return null
+  const id = props.data.categoryId
+  return { name: props.data.category, route: platform.value && id && isPlatformEnabled(platform.value.id) ? getPlatformCategoryRoute(platform.value.id, id) : null }
+})
 // Like YouTube results, items of channels on other platforms keep the avatar's space while it loads
 const showChannelAvatar = computed(() => !hideChannelAvatars.value && Boolean(channelAvatar.value || channelRoute.value))
 // Live streams show their viewers instead of their start

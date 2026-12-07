@@ -4753,6 +4753,7 @@ Emote Picker:
   No Emotes Found: Keine Emotes gefunden
   Subscriber Emote: "{name}, für Abonnenten der Stufe {tier}"
   Follower Emote: "{name}, für Follower"
+  Search Results: "Suchergebnisse"
 Twitch Account:
   Send a Message: "Nachricht als {name} senden"
   Send: "Senden"
@@ -4789,6 +4790,15 @@ Twitch Account:
   Redeem Failed: "Belohnung konnte nicht eingelöst werden: {error}"
   Reward Redeemed: "{reward} eingelöst"
   Emote Unlocked: "Emote {emote} freigeschaltet"
+Twitch Chat:
+  Reply To: "{name} antworten"
+  Replying To: "Antwort an {name}"
+  Cancel Reply: "Antwort abbrechen"
+  Show Thread: "Thread anzeigen"
+  Thread: "Thread"
+  Close Thread: "Thread schließen"
+  Thread Start Missing: "Dieser Thread hat begonnen, bevor du den Chat geöffnet hast."
+  Mention Suggestions: "Erwähnungsvorschläge"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

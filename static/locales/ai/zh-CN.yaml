@@ -3585,11 +3585,21 @@ Twitch Account:
   Redeem Failed: "无法兑换奖励：{error}"
   Reward Redeemed: "已兑换 {reward}"
   Emote Unlocked: "已解锁表情 {emote}"
+Twitch Chat:
+  Reply To: '回复 {name}'
+  Replying To: '回复 {name}'
+  Cancel Reply: '取消回复'
+  Show Thread: '显示对话串'
+  Thread: '对话串'
+  Close Thread: '关闭对话串'
+  Thread Start Missing: '此对话串在你打开聊天之前就已开始。'
+  Mention Suggestions: '提及建议'
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情
   No Emotes Found: 未找到表情
   Subscriber Emote: "{name}，{tier} 级订阅者专用"
   Follower Emote: "{name}，关注者专用"
+  Search Results: '搜索结果'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。

@@ -3569,11 +3569,21 @@ Twitch Account:
   Redeem Failed: "Не удалось получить награду: {error}"
   Reward Redeemed: "Получено: {reward}"
   Emote Unlocked: "Смайлик {emote} открыт"
+Twitch Chat:
+  Reply To: 'Ответить {name}'
+  Replying To: 'Ответ {name}'
+  Cancel Reply: 'Отменить ответ'
+  Show Thread: 'Показать ветку'
+  Thread: 'Ветка'
+  Close Thread: 'Закрыть ветку'
+  Thread Start Missing: 'Эта ветка началась до того, как вы открыли чат.'
+  Mention Suggestions: 'Варианты упоминаний'
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов
   No Emotes Found: Эмоуты не найдены
   Subscriber Emote: "{name}, для подписчиков уровня {tier}"
   Follower Emote: "{name}, для фолловеров"
+  Search Results: 'Результаты поиска'
 Hashtag:
   Load Error: Не удалось загрузить видео с этим хештегом.

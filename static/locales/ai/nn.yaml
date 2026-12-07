@@ -3981,9 +3981,19 @@ Twitch Account:
   Redeem Failed: "Klarte ikkje å løysa inn påskjøninga: {error}"
   Reward Redeemed: "Løyste inn {reward}"
   Emote Unlocked: "Låste opp emoten {emote}"
+Twitch Chat:
+  Reply To: 'Svar {name}'
+  Replying To: 'Svarar {name}'
+  Cancel Reply: 'Avbryt svar'
+  Show Thread: 'Vis tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Lukk tråd'
+  Thread Start Missing: 'Denne tråden starta før du opna chatten.'
+  Mention Suggestions: 'Forslag til omtaler'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes
   No Emotes Found: Fann ingen emotes
   Subscriber Emote: "{name}, for abonnentar på nivå {tier}"
   Follower Emote: "{name}, for fylgjarar"
+  Search Results: 'Søkjeresultat'

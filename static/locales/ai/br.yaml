@@ -3596,11 +3596,21 @@ Twitch Account:
   Redeem Failed: "N’haller ket eskemm ar gopr : {error}"
   Reward Redeemed: "Eskemmet : {reward}"
   Emote Unlocked: "Dibrennet eo ar fromlun {emote}"
+Twitch Chat:
+  Reply To: 'Respont da {name}'
+  Replying To: 'O respont da {name}'
+  Cancel Reply: 'Nullañ ar respont'
+  Show Thread: 'Diskouez an neudenn'
+  Thread: 'Neudenn'
+  Close Thread: 'Serriñ an neudenn'
+  Thread Start Missing: 'An neudenn-mañ a zo bet kroget a-raok ma vefe digoret ar flap ganeoc''h.'
+  Mention Suggestions: 'Kinnigoù meneg'
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù
   No Emotes Found: N'eus bet kavet emoji ebet
   Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
   Follower Emote: "{name}, evit an heulierien"
+  Search Results: 'Disoc''hoù an enklask'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.

@@ -3594,11 +3594,21 @@ Twitch Account:
   Redeem Failed: "Mükafatı dəyişmək mümkün olmadı: {error}"
   Reward Redeemed: "{reward} alındı"
   Emote Unlocked: "{emote} emotesi açıldı"
+Twitch Chat:
+  Reply To: '{name} istifadəçisinə cavab ver'
+  Replying To: '{name} istifadəçisinə cavab'
+  Cancel Reply: 'Cavabı ləğv et'
+  Show Thread: 'Mövzunu göstər'
+  Thread: 'Mövzu'
+  Close Thread: 'Mövzunu bağla'
+  Thread Start Missing: 'Bu mövzu siz söhbəti açmazdan əvvəl başlayıb.'
+  Mention Suggestions: 'Qeyd təklifləri'
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar
   No Emotes Found: Emout tapılmadı
   Subscriber Emote: "{name}, {tier}-ci səviyyə abunəçiləri üçün"
   Follower Emote: "{name}, izləyicilər üçün"
+  Search Results: 'Axtarış nəticələri'
 Hashtag:
   Load Error: Bu heşteqin videoları yüklənə bilmədi.

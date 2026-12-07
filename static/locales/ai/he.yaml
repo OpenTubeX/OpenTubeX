@@ -3649,11 +3649,21 @@ Twitch Account:
   Redeem Failed: "לא ניתן לממש את הפרס: {error}"
   Reward Redeemed: "מומש: {reward}"
   Emote Unlocked: "האימוג׳י {emote} נפתח"
+Twitch Chat:
+  Reply To: 'להשיב ל־{name}'
+  Replying To: 'בתגובה ל־{name}'
+  Cancel Reply: 'ביטול התגובה'
+  Show Thread: 'הצגת השרשור'
+  Thread: 'שרשור'
+  Close Thread: 'סגירת השרשור'
+  Thread Start Missing: 'השרשור הזה התחיל לפני שפתחת את הצ׳אט.'
+  Mention Suggestions: 'הצעות לאזכורים'
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים
   No Emotes Found: לא נמצאו אימוטים
   Subscriber Emote: "{name}, למנויים בדרגה {tier}"
   Follower Emote: "{name}, לעוקבים"
+  Search Results: 'תוצאות חיפוש'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.

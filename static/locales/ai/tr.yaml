@@ -3585,11 +3585,21 @@ Twitch Account:
   Redeem Failed: "Ödül kullanılamadı: {error}"
   Reward Redeemed: "{reward} kullanıldı"
   Emote Unlocked: "{emote} ifadesinin kilidi açıldı"
+Twitch Chat:
+  Reply To: '{name} kullanıcısını yanıtla'
+  Replying To: '{name} kullanıcısına yanıt'
+  Cancel Reply: 'Yanıtı iptal et'
+  Show Thread: 'Konuyu göster'
+  Thread: 'Konu'
+  Close Thread: 'Konuyu kapat'
+  Thread Start Missing: 'Bu konu, sohbeti açmanızdan önce başladı.'
+  Mention Suggestions: 'Bahsetme önerileri'
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara
   No Emotes Found: Emote bulunamadı
   Subscriber Emote: "{name}, {tier}. seviye aboneler için"
   Follower Emote: "{name}, takipçiler için"
+  Search Results: 'Arama sonuçları'
 Hashtag:
   Load Error: Bu hashtag’in videoları yüklenemedi.

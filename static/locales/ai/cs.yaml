@@ -3585,11 +3585,21 @@ Twitch Account:
   Redeem Failed: "Odměnu se nepodařilo uplatnit: {error}"
   Reward Redeemed: "Uplatněno: {reward}"
   Emote Unlocked: "Emote {emote} odemčen"
+Twitch Chat:
+  Reply To: 'Odpovědět uživateli {name}'
+  Replying To: 'Odpověď pro {name}'
+  Cancel Reply: 'Zrušit odpověď'
+  Show Thread: 'Zobrazit vlákno'
+  Thread: 'Vlákno'
+  Close Thread: 'Zavřít vlákno'
+  Thread Start Missing: 'Toto vlákno začalo dříve, než jste otevřeli chat.'
+  Mention Suggestions: 'Návrhy zmínek'
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty
   No Emotes Found: Nebyly nalezeny žádné emoty
   Subscriber Emote: "{name}, pro odběratele úrovně {tier}"
   Follower Emote: "{name}, pro sledující"
+  Search Results: 'Výsledky hledání'
 Hashtag:
   Load Error: Videa s tímto hashtagem se nepodařilo načíst.

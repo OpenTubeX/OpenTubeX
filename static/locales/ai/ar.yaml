@@ -3648,11 +3648,21 @@ Twitch Account:
   Redeem Failed: "تعذّر استبدال المكافأة: {error}"
   Reward Redeemed: "تم استبدال {reward}"
   Emote Unlocked: "تم فتح الرمز التعبيري {emote}"
+Twitch Chat:
+  Reply To: 'الرد على {name}'
+  Replying To: 'رد على {name}'
+  Cancel Reply: 'إلغاء الرد'
+  Show Thread: 'عرض سلسلة الردود'
+  Thread: 'سلسلة الردود'
+  Close Thread: 'إغلاق سلسلة الردود'
+  Thread Start Missing: 'بدأت سلسلة الردود هذه قبل أن تفتح الدردشة.'
+  Mention Suggestions: 'اقتراحات الإشارة'
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية
   No Emotes Found: لم يُعثر على رموز تعبيرية
   Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
   Follower Emote: "{name}، للمتابعين"
+  Search Results: 'نتائج البحث'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.

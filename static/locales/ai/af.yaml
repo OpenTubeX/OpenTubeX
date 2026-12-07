@@ -3796,11 +3796,21 @@ Twitch Account:
   Redeem Failed: "Kon nie die beloning inwissel nie: {error}"
   Reward Redeemed: "{reward} ingewissel"
   Emote Unlocked: "Emote {emote} ontsluit"
+Twitch Chat:
+  Reply To: 'Antwoord {name}'
+  Replying To: 'Antwoord aan {name}'
+  Cancel Reply: 'Kanselleer antwoord'
+  Show Thread: 'Wys draad'
+  Thread: 'Draad'
+  Close Thread: 'Sluit draad'
+  Thread Start Missing: 'Hierdie draad het begin voordat jy die klets oopgemaak het.'
+  Mention Suggestions: 'Noemvoorstelle'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes
   No Emotes Found: Geen emotes gevind nie
   Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
   Follower Emote: "{name}, vir volgers"
+  Search Results: 'Soekresultate'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.

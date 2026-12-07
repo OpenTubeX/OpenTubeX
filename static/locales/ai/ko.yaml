@@ -4042,9 +4042,19 @@ Twitch Account:
   Redeem Failed: "보상을 교환하지 못했습니다: {error}"
   Reward Redeemed: "{reward} 교환함"
   Emote Unlocked: "{emote} 이모티콘 잠금 해제됨"
+Twitch Chat:
+  Reply To: '{name}님에게 답장'
+  Replying To: '{name}님에게 답장 중'
+  Cancel Reply: '답장 취소'
+  Show Thread: '스레드 보기'
+  Thread: '스레드'
+  Close Thread: '스레드 닫기'
+  Thread Start Missing: '이 스레드는 채팅을 열기 전에 시작되었습니다.'
+  Mention Suggestions: '멘션 제안'
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색
   No Emotes Found: 이모트를 찾을 수 없음
   Subscriber Emote: "{name}, {tier}티어 구독자 전용"
   Follower Emote: "{name}, 팔로워 전용"
+  Search Results: '검색 결과'

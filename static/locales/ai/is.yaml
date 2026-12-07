@@ -3601,11 +3601,21 @@ Twitch Account:
   Redeem Failed: "Ekki tókst að innleysa verðlaunin: {error}"
   Reward Redeemed: "Innleyst: {reward}"
   Emote Unlocked: "Tjáknið {emote} opnað"
+Twitch Chat:
+  Reply To: 'Svara {name}'
+  Replying To: 'Svar til {name}'
+  Cancel Reply: 'Hætta við svar'
+  Show Thread: 'Sýna þráð'
+  Thread: 'Þráður'
+  Close Thread: 'Loka þræði'
+  Thread Start Missing: 'Þessi þráður hófst áður en þú opnaðir spjallið.'
+  Mention Suggestions: 'Tillögur að tilvísunum'
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum
   No Emotes Found: Engar tjáknmyndir fundust
   Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
   Follower Emote: "{name}, fyrir fylgjendur"
+  Search Results: 'Leitarniðurstöður'
 Hashtag:
   Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.

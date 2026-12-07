@@ -155,7 +155,7 @@
       <!-- Hidden rather than removed while the rewards show, so the messages keep their scroll position -->
       <FtStatusMessage
         v-if="errorMessage"
-        v-show="!rewardsOpen"
+        v-show="!rewardsOpen && !threadView"
         class="liveChatError"
         role="alert"
         tone="neutral"
@@ -164,7 +164,7 @@
       />
       <FtStatusMessage
         v-else-if="visibleMessages.length === 0"
-        v-show="!rewardsOpen"
+        v-show="!rewardsOpen && !threadView"
         class="liveChatMessage"
         tone="neutral"
         :icon="['fas', 'comment']"
@@ -174,7 +174,7 @@
       />
       <div
         v-else
-        v-show="!rewardsOpen"
+        v-show="!rewardsOpen && !threadView"
         class="liveChatBody"
       >
         <div
@@ -189,65 +189,74 @@
           @keydown="handleScrollKeydown"
         >
           <div class="liveChatCommentList">
-            <div
+            <TwitchChatMessage
               v-for="item in renderedMessages"
               :key="item.message.id"
-              v-memo="[item]"
-              class="comment"
-            >
-              <p class="chatContent">
-                <span
-                  v-if="item.timestamp"
-                  class="liveChatTimestamp"
-                >{{ item.timestamp }}</span>
-                <img
-                  v-for="badge in item.badges"
-                  :key="badge.src"
-                  class="chatBadge"
-                  :src="badge.src"
-                  :srcset="badge.srcset"
-                  :alt="badge.title"
-                  :title="badge.title"
-                  referrerpolicy="no-referrer"
-                  decoding="async"
-                >
-                <span
-                  class="channelName"
-                  :style="item.nameStyle"
-                  dir="auto"
-                >{{ item.message.name }}</span>
-                <bdi
-                  v-if="item.parts === null"
-                  class="chatMessage"
-                >{{ item.message.text }}</bdi>
-                <bdi
-                  v-else
-                  class="chatMessage"
-                ><template
-                  v-for="(part, index) in item.parts"
-                  :key="index"
-                ><span
-                  v-if="part.type === 'emote'"
-                  class="chatEmote"
-                  :title="part.title"
-                ><img
-                  v-for="(emote, layer) in part.layers"
-                  :key="layer"
-                  class="chatEmoteImage"
-                  :src="emote.src"
-                  :srcset="emote.srcset || undefined"
-                  :alt="emote.name"
-                  referrerpolicy="no-referrer"
-                  decoding="async"
-                ></span><template v-else>{{ part.text }}</template></template></bdi>
-              </p>
-            </div>
+              v-memo="[item, canReply]"
+              :item="item"
+              :can-reply="canReply && item.replyable"
+              @reply="startReply"
+              @open-thread="openThread"
+            />
           </div>
         </div>
       </div>
+      <!-- Like the rewards, a thread shows in place of the messages, which keep their scroll position. -->
+      <section
+        v-if="threadView"
+        class="twitchChatThread"
+        :aria-labelledby="threadTitleId"
+        @keydown.esc="closeThread"
+      >
+        <header class="twitchChatThreadHeader">
+          <h4
+            :id="threadTitleId"
+            class="twitchChatThreadTitle"
+          >
+            <FtIcon
+              :icon="['fas', 'reply']"
+              aria-hidden="true"
+            />
+            {{ t('Twitch Chat.Thread') }}
+          </h4>
+          <button
+            ref="threadCloseButton"
+            type="button"
+            class="liveChatActionButton"
+            :aria-label="t('Twitch Chat.Close Thread')"
+            :title="t('Twitch Chat.Close Thread')"
+            @click="closeThread"
+          >
+            <FtIcon :icon="['fas', 'xmark']" />
+          </button>
+        </header>
+        <div
+          ref="threadScrollport"
+          v-overlay-scrollbars
+          class="liveChatComments"
+          tabindex="0"
+        >
+          <div class="liveChatCommentList">
+            <p
+              v-if="threadView.missingStart"
+              class="twitchChatThreadNote"
+            >
+              {{ t('Twitch Chat.Thread Start Missing') }}
+            </p>
+            <TwitchChatMessage
+              v-for="item in threadView.items"
+              :key="item.message.id"
+              :item="item"
+              :thread-id="threadView.id"
+              :can-reply="canReply && item.replyable"
+              @reply="startReply"
+            />
+          </div>
+        </div>
+      </section>
       <div
         v-if="showScrollToBottom"
-        v-show="!rewardsOpen"
+        v-show="!rewardsOpen && !threadView"
         class="scrollToBottom"
         :aria-label="t('Video.Scroll to Bottom')"
         role="button"
@@ -262,9 +271,11 @@
       </div>
     </div>
     <!-- The notice stays after signing out, as it can be about the last message sent -->
+    <!-- The suggestions open above the composer, so they leave the reply in view. -->
     <div
       v-if="account || chatNotice"
       class="twitchChatComposer"
+      :style="{ anchorName: suggestions.length > 0 ? suggestionsAnchor : null }"
     >
       <p
         v-if="chatNotice"
@@ -284,13 +295,38 @@
         @keydown.esc="closeEmotePicker"
       />
       <div
+        v-if="account && replyTarget"
+        class="twitchChatReplyBar"
+      >
+        <FtIcon
+          class="twitchChatReplyBarIcon"
+          :icon="['fas', 'reply']"
+          aria-hidden="true"
+        />
+        <p class="twitchChatReplyBarText">
+          <span class="twitchChatReplyBarName">{{ t('Twitch Chat.Replying To', { name: `@${replyTarget.name}` }) }}</span>
+          <bdi>{{ replyTarget.text }}</bdi>
+        </p>
+        <button
+          type="button"
+          class="liveChatActionButton"
+          :aria-label="t('Twitch Chat.Cancel Reply')"
+          :title="t('Twitch Chat.Cancel Reply')"
+          @click="cancelReply"
+        >
+          <FtIcon :icon="['fas', 'xmark']" />
+        </button>
+      </div>
+      <div
         v-if="account"
         class="twitchChatComposerRow"
+        @focusin="composerFocused = true"
+        @focusout="composerFocused = false"
       >
         <FtInput
           ref="composer"
           variant="rounded"
-          :icon="['fas', 'message']"
+          :icon="['fas', replyTarget ? 'reply' : 'message']"
           :show-label="false"
           :label="t('Twitch Account.Send a Message', { name: account.name })"
           :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
@@ -298,9 +334,52 @@
           :disabled="!joined"
           :action-button-label="t('Twitch Account.Send')"
           :force-action-button-icon-name="['fas', 'paper-plane']"
+          :input-attributes="{
+            'aria-autocomplete': 'list',
+            'aria-controls': suggestions.length > 0 ? suggestionsId : null,
+            'aria-activedescendant': suggestions.length > 0 ? `${suggestionsId}-${activeSuggestion}` : null
+          }"
           @input="updateDraft"
-          @click="sendMessage"
+          @clear="updateDraft('')"
+          @click="text => sendMessage(text)"
+          @keydown="handleComposerKeydown"
+          @keyup="updateCaret"
+          @pointerup="updateCaret"
         />
+        <!-- The message box keeps the focus, so the names are picked with its keys. -->
+        <ul
+          v-if="suggestions.length > 0"
+          :id="suggestionsId"
+          ref="suggestionList"
+          :popover="supportsAnchorPositioning ? 'manual' : null"
+          :style="{ positionAnchor: supportsAnchorPositioning ? suggestionsAnchor : null }"
+          class="twitchChatSuggestions"
+          role="listbox"
+          :aria-label="t('Twitch Chat.Mention Suggestions')"
+          @pointerdown.prevent
+        >
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          <li
+            v-for="(suggestion, index) in suggestions"
+            :id="`${suggestionsId}-${index}`"
+            :key="suggestion.login"
+            class="twitchChatSuggestion"
+            :class="{ active: index === activeSuggestion }"
+            role="option"
+            tabindex="-1"
+            :aria-selected="index === activeSuggestion"
+            @click="insertMention(suggestion)"
+          >
+            <bdi
+              class="twitchChatSuggestionName"
+              :style="suggestion.color ? { color: suggestion.color } : null"
+            >{{ suggestion.name }}</bdi>
+            <span
+              v-if="suggestion.name.toLowerCase() !== suggestion.login"
+              class="twitchChatSuggestionLogin"
+            >{{ suggestion.login }}</span>
+          </li>
+        </ul>
         <button
           v-if="canPickEmotes"
           ref="emotePickerButton"
@@ -346,7 +425,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -355,6 +434,8 @@ import FtEmotePicker from '../../components/FtEmotePicker/FtEmotePicker.vue'
 import { appFetch } from '../../helpers/rssHub'
 import { getTwitchReplayPage } from './twitchChatReplay'
 import TwitchRewards from './TwitchRewards.vue'
+import TwitchChatMessage from './TwitchChatMessage.vue'
+import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
 import { tabPresentedKey } from '../../tabs/TabContext'
@@ -470,6 +551,7 @@ async function toggleRewards() {
   }
   rewardsOpen.value = true
   showEmotePicker.value = false
+  openThreadId.value = null
   const loading = loadRewards()
   // The emote rewards wait for the account's emotes, which can have failed to load.
   if (twitchEmotesFailed.value) loadTwitchEmotes(false)
@@ -499,14 +581,18 @@ function handleRedeemed(notice, unlockedEmote) {
   if (unlockedEmote) loadTwitchEmotes(true)
 }
 /**
+ * @typedef {import('./twitchChat').TwitchChatReply} TwitchChatReply
+ * @typedef {{ text: string, reply: TwitchChatReply | null }} OutgoingMessage
+ */
+/**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
  * messages without saying so, and its confirmations don't name the message,
  * so only one is on its way at a time.
- * @type {string | null}
+ * @type {OutgoingMessage | null}
  */
 let pendingMessage = null
 let pendingTimer = null
-/** @type {string | null} the message sent while another was on its way, which follows it */
+/** @type {OutgoingMessage | null} the message sent while another was on its way, which follows it */
 let queuedMessage = null
 /** What the message box holds */
 let draft = ''
@@ -585,51 +671,70 @@ const darkTheme = ref(isDarkTheme())
 const themeObserver = new MutationObserver(() => { darkTheme.value = isDarkTheme() })
 themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-system-theme', 'data-custom-theme'] })
 
+/** The signed-in account, whose mentions stand out in live chats and replays */
+const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
+/** Twitch message IDs, which replies name, unlike the IDs made up for messages without one */
+const REPLYABLE_ID = /^[\w-]{1,64}$/
+
 let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, rendered: new WeakMap() }
-const renderedMessages = computed(() => {
+
+/**
+ * Each message's parts, badges, style, and timestamp, computed once per display configuration.
+ * @returns {(message: any) => any}
+ */
+function getMessageRenderer() {
   const thirdParty = emotes.value
   const twitch = showTwitchEmotes.value
   const dark = darkTheme.value
   const own = ownEmotes.value
   const badges = badgeMap.value
+  const login = accountLogin.value
   const showTimestamps = showLiveChatTimestamps.value
   const currentLocale = showTimestamps ? locale.value : ''
   const currentTimeFormat = showTimestamps ? timeFormat.value : ''
-  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}`
-  // Each message's parts, badges, style, and timestamp are computed once per display configuration.
+  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}`
   if (partsCache.key !== cacheKey || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges) {
     partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, rendered: new WeakMap() }
   }
   const cache = partsCache.rendered
-  return visibleMessages.value.map(message => {
+  return message => {
     let rendered = cache.get(message)
-    if (rendered === undefined) {
-      // The account's own messages find their emotes by name, once the account's emotes load.
-      const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
-      const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
-      const parts = rawParts === null
-        ? null
-        : rawParts.map(part => {
-            if (part.type !== 'emote') return part
-            const layers = part.overlays.length > 0 ? [part.emote, ...part.overlays] : [part.emote]
-            return {
-              type: 'emote',
-              layers,
-              title: part.overlays.length > 0 ? layers.map(emote => emote.name).join(' ') : part.emote.name
-            }
-          })
-      rendered = {
-        message,
-        parts,
-        badges: message.badges.flatMap(key => badges.get(key) ?? []),
-        nameStyle: message.color ? { color: message.color } : undefined,
-        timestamp: showTimestamps ? formatMessageTime(message) : ''
-      }
-      cache.set(message, rendered)
+    if (rendered !== undefined) return rendered
+    // The account's own messages find their emotes by name, once the account's emotes load.
+    const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
+    const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
+    // A reply shows whom it answers, so it leaves out the mention that starts it.
+    const mentionLength = message.reply ? getReplyMentionLength(message.text, message.reply) : 0
+    if (rawParts !== null && mentionLength > 0 && rawParts[0]?.type === 'text' && rawParts[0].text.length >= mentionLength) {
+      rawParts[0] = { type: 'text', text: rawParts[0].text.slice(mentionLength) }
     }
+    const parts = rawParts === null
+      ? null
+      : rawParts.map(part => {
+          if (part.type !== 'emote') return part
+          const layers = part.overlays.length > 0 ? [part.emote, ...part.overlays] : [part.emote]
+          return {
+            type: 'emote',
+            layers,
+            title: part.overlays.length > 0 ? layers.map(emote => emote.name).join(' ') : part.emote.name
+          }
+        })
+    rendered = {
+      message,
+      parts,
+      text: message.text.slice(mentionLength),
+      badges: message.badges.flatMap(key => badges.get(key) ?? []),
+      nameStyle: message.color ? { color: message.color } : undefined,
+      timestamp: showTimestamps ? formatMessageTime(message) : '',
+      mention: mentionsTwitchAccount(message, login),
+      replyable: REPLYABLE_ID.test(message.id)
+    }
+    cache.set(message, rendered)
     return rendered
-  })
-})
+  }
+}
+
+const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
 
 /**
  * The channel's own Twitch emotes, and those the account can send there. Only
@@ -756,10 +861,281 @@ function insertEmote(emote) {
   composer.value?.insertText(emote.name, true)
 }
 
+/** Only a signed-in live chat can answer messages. */
+const canReply = computed(() => account.value !== null)
+/**
+ * The message the next message answers
+ * @type {import('vue').Ref<{ id: string, login: string, name: string, text: string, threadId: string } | null>}
+ */
+const replyTarget = ref(null)
+watch(canReply, can => { if (!can) replyTarget.value = null })
+
+/**
+ * @param {any} message
+ */
+async function startReply(message) {
+  replyTarget.value = {
+    id: message.id,
+    login: message.login,
+    name: message.name,
+    text: message.text.slice(message.reply ? getReplyMentionLength(message.text, message.reply) : 0),
+    threadId: message.reply?.threadId ?? message.id
+  }
+  await nextTick()
+  composer.value?.focus()
+}
+
+function cancelReply() {
+  replyTarget.value = null
+  composer.value?.focus()
+}
+
+/**
+ * Reply threads keep their messages after the chat drops them, so a thread
+ * can show its start. Each message and the message it answers is kept, the
+ * newest ones only.
+ * @type {Map<string, any>}
+ */
+const threadMessages = new Map()
+const MAX_THREAD_MESSAGES = 1000
+/** Counts the changes to the open thread, which the map doesn't report */
+const threadVersion = ref(0)
+/** @type {import('vue').Ref<string | null>} */
+const openThreadId = ref(null)
+const threadTitleId = useId()
+const threadScrollport = useTemplateRef('threadScrollport')
+const threadCloseButton = useTemplateRef('threadCloseButton')
+
+/**
+ * @param {any} message
+ */
+function keepThreadMessage(message) {
+  threadMessages.delete(message.id)
+  threadMessages.set(message.id, message)
+  if (threadMessages.size > MAX_THREAD_MESSAGES) threadMessages.delete(threadMessages.keys().next().value)
+}
+
+/**
+ * @param {any} message a new live message
+ */
+function trackThread(message) {
+  if (!message.reply) return
+  if (!threadMessages.has(message.reply.id)) {
+    const parent = pendingLiveMessages.findLast(candidate => candidate.id === message.reply.id) ??
+      messages.value.findLast(candidate => candidate.id === message.reply.id)
+    if (parent) keepThreadMessage(parent)
+  }
+  keepThreadMessage(message)
+  if (message.reply.threadId === openThreadId.value) threadVersion.value++
+}
+
+/** The open thread's start, as far as it is known, and its replies in order */
+const threadView = computed(() => {
+  const id = openThreadId.value
+  if (id === null) return null
+  // eslint-disable-next-line no-unused-expressions
+  threadVersion.value
+  const replies = [...threadMessages.values()]
+    .filter(message => message.reply?.threadId === id)
+    .sort((a, b) => a.timestamp - b.timestamp)
+  let start = threadMessages.get(id) ?? messages.value.find(message => message.id === id)
+  // The replies to the start tell what it said, without its emotes and badges.
+  const answer = start ? undefined : replies.find(message => message.reply.id === id)
+  if (answer) {
+    start = {
+      id,
+      login: answer.reply.login,
+      name: answer.reply.name,
+      text: answer.reply.text,
+      color: '',
+      // Twitch doesn't tell when it was sent.
+      timestamp: null,
+      emotes: [],
+      badges: []
+    }
+  }
+  const render = getMessageRenderer()
+  return {
+    id,
+    missingStart: !start,
+    items: (start ? [start, ...replies] : replies).map(render)
+  }
+})
+
+/**
+ * @param {any} message a reply
+ */
+async function openThread(message) {
+  const id = message.reply?.threadId
+  if (!id) return
+  rewardsOpen.value = false
+  showEmotePicker.value = false
+  openThreadId.value = id
+  // Twitch's own thread view answers in the thread.
+  if (canReply.value && replyTarget.value?.threadId !== id) {
+    const start = threadView.value.items.find(item => item.replyable)?.message
+    if (start) startReply(start)
+  }
+  await nextTick()
+  if (threadScrollport.value) scrollOverlayToEnd(threadScrollport.value, threadScrollport.value.querySelector('.liveChatCommentList'))
+  if (!canReply.value) threadCloseButton.value?.focus()
+}
+
+/**
+ * @param {KeyboardEvent} [event]
+ */
+async function closeThread(event) {
+  const id = openThreadId.value
+  if (id === null) return
+  event?.stopPropagation()
+  event?.preventDefault()
+  openThreadId.value = null
+  // Leaving the thread leaves its replies, like on Twitch.
+  if (replyTarget.value?.threadId === id) replyTarget.value = null
+  if (document.activeElement === getComposerInput()) return
+  // The messages show again where they were.
+  await nextTick()
+  scrollport.value?.focus()
+}
+
+// A wider chat wraps fewer lines, which shortens the thread's scroll range.
+watch(threadScrollport, (viewport, _previous, onCleanup) => {
+  if (!viewport) return
+  const content = viewport.querySelector('.liveChatCommentList')
+  const observer = new ResizeObserver(() => clampOverlayScrollTop(viewport, content))
+  observer.observe(viewport)
+  if (content) observer.observe(content)
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
+
+// New replies show at the end of the open thread while it is scrolled there.
+watch(() => threadView.value?.items.length, async () => {
+  const viewport = threadScrollport.value
+  if (!viewport) return
+  const atEnd = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
+  await nextTick()
+  if (atEnd) scrollOverlayToEnd(viewport, viewport.querySelector('.liveChatCommentList'))
+})
+
+// Like on Twitch, typing @ suggests the people in the chat.
+const suggestionsId = useId()
+const suggestionsAnchor = `--twitch-mention-suggestions-${suggestionsId.replaceAll(/[^\w-]/g, '')}`
+const suggestionList = useTemplateRef('suggestionList')
+const draftText = ref('')
+const caret = ref(0)
+const composerFocused = ref(false)
+const dismissedQueryStart = ref(-1)
+const activeSuggestion = ref(0)
+const MAX_SUGGESTIONS = 6
+
+const mentionQuery = computed(() => {
+  const before = draftText.value.slice(0, caret.value)
+  const match = /(?:^|\s)@(\w{0,25})$/.exec(before)
+  if (!match) return null
+  const start = caret.value - match[1].length - 1
+  if (start === dismissedQueryStart.value) return null
+  return { start, query: match[1].toLowerCase() }
+})
+
+const suggestions = computed(() => {
+  const query = mentionQuery.value?.query
+  if (query === undefined || !composerFocused.value) return []
+  const own = accountLogin.value
+  /** @type {Map<string, { login: string, name: string, color: string }>} */
+  const chatters = new Map()
+  // The latest chatters first
+  for (let index = messages.value.length - 1; index >= 0; index--) {
+    const { login, name, color } = messages.value[index]
+    if (login && login !== own && !chatters.has(login)) chatters.set(login, { login, name, color })
+  }
+  const matches = [...chatters.values()].filter(({ login, name }) => login.includes(query) || name.toLowerCase().includes(query))
+  const startsWith = ({ login, name }) => login.startsWith(query) || name.toLowerCase().startsWith(query)
+  return [...matches.filter(startsWith), ...matches.filter(chatter => !startsWith(chatter))].slice(0, MAX_SUGGESTIONS)
+})
+let suggestionQuery
+// New chat messages reorder the suggestions without moving the selection off its
+// chatter, while typing starts again at the best match.
+watch(suggestions, (list, previous) => {
+  const query = mentionQuery.value?.query
+  const login = query === suggestionQuery ? previous?.[activeSuggestion.value]?.login : undefined
+  suggestionQuery = query
+  activeSuggestion.value = Math.max(list.findIndex(chatter => chatter.login === login), 0)
+})
+// The suggestions float over the chat instead of pushing it up.
+watch(suggestionList, list => {
+  if (list?.popover && !list.matches(':popover-open')) list.showPopover()
+}, { flush: 'post' })
+
+/** @returns {HTMLInputElement | null} */
+function getComposerInput() {
+  return composer.value?.$el?.querySelector('input') ?? null
+}
+
+function updateCaret() {
+  const input = getComposerInput()
+  if (input) caret.value = input.selectionEnd ?? input.value.length
+}
+
+/**
+ * Localized names, such as in Japanese, don't mention anyone, so their logins do.
+ * @param {{ login: string, name: string }} chatter
+ */
+function getMentionHandle({ login, name }) {
+  return `@${name.toLowerCase() === login ? name : login}`
+}
+
+/**
+ * @param {{ login: string, name: string }} chatter
+ */
+function insertMention(chatter) {
+  const input = getComposerInput()
+  const query = mentionQuery.value
+  if (!input || !query) return
+  const handle = getMentionHandle(chatter)
+  input.focus()
+  input.setSelectionRange(query.start, caret.value)
+  // Edits like typing, so undo still works.
+  if (!document.execCommand('insertText', false, `${handle} `)) {
+    input.setRangeText(`${handle} `, query.start, caret.value, 'end')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  updateCaret()
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function handleComposerKeydown(event) {
+  if (isComposingKey(event)) return
+  const count = suggestions.value.length
+  if (count > 0) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      activeSuggestion.value = (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
+    } else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
+      insertMention(suggestions.value[activeSuggestion.value])
+    } else if (event.key === 'Escape') {
+      event.stopPropagation()
+      dismissedQueryStart.value = mentionQuery.value.start
+    } else {
+      return
+    }
+    event.preventDefault()
+    return
+  }
+  // Escape leaves the thread or the reply before it closes the chat or leaves fullscreen.
+  if (event.key !== 'Escape') return
+  if (openThreadId.value !== null) {
+    closeThread(event)
+  } else if (replyTarget.value !== null) {
+    event.stopPropagation()
+    event.preventDefault()
+    replyTarget.value = null
+  }
+}
+
 function formatMessageTime(message) {
-  return props.target.type === 'replay'
-    ? formatDurationAsTimestamp(message.offset)
-    : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
+  if (props.target.type === 'replay') return message.offset == null ? '' : formatDurationAsTimestamp(message.offset)
+  return message.timestamp == null ? '' : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
 }
 
 function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
@@ -878,11 +1254,39 @@ function handleVisibilityChange() {
 }
 
 function queueLiveMessage(message) {
+  if (recentMessageIds.has(message.id)) return
+  trackThread(message)
   pendingLiveMessages.push(message)
   // Frames stop while hidden, so drop what the list would drop.
   const cap = stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES
   if (pendingLiveMessages.length > 2 * cap) pendingLiveMessages = pendingLiveMessages.slice(-cap)
   scheduleLiveMessageFlush(Boolean(message.own))
+}
+
+let recentMessagesGeneration = 0
+/** The recent messages, which can still arrive live once they show */
+let recentMessageIds = new Set()
+
+/** Like on Twitch, signed-in viewers see what was said before the chat opened. */
+async function loadRecentMessages() {
+  const generation = ++recentMessagesGeneration
+  const signedIn = account.value
+  if (!signedIn) return
+  try {
+    const recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
+    if (generation !== recentMessagesGeneration || stopped) return
+    recentMessageIds = new Set(recent.map(message => message.id))
+    // The chat may have received some of them already, so they merge in time order.
+    const known = new Set([...messages.value, ...pendingLiveMessages].map(message => message.id))
+    const earlier = recent.filter(message => !known.has(message.id))
+    if (earlier.length === 0) return
+    const merged = [...earlier, ...messages.value, ...pendingLiveMessages].sort((a, b) => a.timestamp - b.timestamp)
+    pendingLiveMessages = []
+    messages.value = merged.slice(-(stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES))
+    for (const message of earlier) trackThread(message)
+  } catch (error) {
+    if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
+  }
 }
 
 function trimLiveMessagesToLiveEdge() {
@@ -982,7 +1386,7 @@ function syncScrollPosition() {
   }
 }
 
-/** @returns {string | null} the message that was on its way */
+/** @returns {OutgoingMessage | null} the message that was on its way */
 function settlePendingMessage() {
   const text = pendingMessage
   pendingMessage = null
@@ -1061,12 +1465,14 @@ function handleChatCommand(command, signedIn) {
     const id = command.tags.id
     if (!id || confirmedIds.has(id)) return
     confirmedIds.add(id)
-    const text = settlePendingMessage()
-    if (text !== null) {
+    const sent = settlePendingMessage()
+    if (sent !== null) {
       queueLiveMessage({
         id,
+        login: signedIn.login,
         name: command.tags['display-name'] || signedIn.name,
-        text,
+        text: sent.text,
+        ...(sent.reply ? { reply: sent.reply } : {}),
         color: ownColor,
         timestamp: Date.now(),
         badges: parseTwitchBadgesTag(command.tags.badges),
@@ -1093,9 +1499,9 @@ function handleChatCommand(command, signedIn) {
 }
 
 function sendQueuedMessage() {
-  const text = queuedMessage
+  const queued = queuedMessage
   queuedMessage = null
-  if (text !== null) sendMessage(text, true)
+  if (queued !== null) sendMessage(queued.text, true, queued.reply)
 }
 
 /**
@@ -1103,6 +1509,10 @@ function sendQueuedMessage() {
  */
 function updateDraft(text) {
   draft = text
+  draftText.value = text
+  // A new @ in place of a dismissed one suggests again.
+  if (text[dismissedQueryStart.value] !== '@') dismissedQueryStart.value = -1
+  updateCaret()
 }
 
 /**
@@ -1116,21 +1526,30 @@ function toChatMessage(text) {
 /**
  * @param {string} text
  * @param {boolean} [queued] sent after waiting for the previous message
+ * @param {TwitchChatReply | null} [reply] the message it answers
  */
-function sendMessage(text, queued = false) {
-  const message = toChatMessage(text)
-  if (!message || !joined.value || socket?.readyState !== WebSocket.OPEN) return
+function sendMessage(text, queued = false, reply = replyTarget.value) {
+  const typed = toChatMessage(text)
+  if (!typed || !joined.value || socket?.readyState !== WebSocket.OPEN) return
   if (pendingMessage !== null) {
-    queuedMessage = message
+    queuedMessage = { text: typed, reply }
     return
   }
-  socket.send(`PRIVMSG #${props.target.id} :${message}\r\n`)
-  pendingMessage = message
+  // Like Twitch's own chat, a reply starts with a mention, for chats that don't show replies.
+  // A message that fills the limit leaves it out, which keeps all of the text.
+  const mentioned = reply && getReplyMentionLength(typed, reply) === 0 ? `${getMentionHandle(reply)} ${typed}` : typed
+  const message = mentioned.length <= MAX_MESSAGE_LENGTH ? mentioned : typed
+  socket.send(`${reply ? `@reply-parent-msg-id=${reply.id} ` : ''}PRIVMSG #${props.target.id} :${message}\r\n`)
+  pendingMessage = { text: message, reply }
   // Twitch dropped it, so a new connection starts over without it.
   pendingTimer = setTimeout(reconnect, CONFIRMATION_TIMEOUT_MS)
   chatNotice.value = ''
   // A message that waited leaves what the user typed since.
-  if (!queued || toChatMessage(draft) === message) composer.value?.clear()
+  if (!queued || toChatMessage(draft) === typed) {
+    composer.value?.clear()
+    // Answering in a thread goes on until the thread closes.
+    if (replyTarget.value === reply && (reply === null || openThreadId.value !== reply.threadId)) replyTarget.value = null
+  }
   // Shows the message once Twitch confirms it.
   stayAtEnd = true
 }
@@ -1230,11 +1649,13 @@ watch(() => account.value?.accessToken ?? null, () => {
   chatNotice.value = ''
   reconnect()
   loadRewards()
+  loadRecentMessages()
 })
 document.addEventListener('visibilitychange', handleVisibilityChange)
 if (props.target.type === 'live') {
   connect()
   loadRewards()
+  loadRecentMessages()
 } else {
   fetchReplay()
 }

@@ -1,0 +1,146 @@
+.comment {
+  position: relative;
+}
+
+/* Like on Twitch, messages meant for the account stand out. */
+.comment.mention {
+  padding-inline: 6px;
+  border-inline-start: 3px solid var(--accent-color);
+  border-radius: var(--shape-corner-extra-small);
+  background-color: var(--accent-color-opacity3);
+}
+
+.chatContent {
+  margin-block: 5px 2px;
+  font-size: 12px;
+  overflow-wrap: break-word;
+}
+
+.channelName {
+  color: var(--tertiary-text-color);
+  font-weight: bold;
+  /* stylelint-disable-next-line liberty/use-logical-spec */
+  padding-right: 5px;
+}
+
+/* Names take their direction from their content (`dir="auto"`), so physical
+   spacing keeps the gap before the message on the UI's side when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
+:dir(rtl) > .channelName {
+  padding-right: 0;
+  padding-left: 5px;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
+.liveChatTimestamp {
+  color: var(--tertiary-text-color);
+  font-weight: normal;
+  margin-inline-end: 5px;
+  white-space: nowrap;
+}
+
+/* Zero-width emotes cover the emote they follow. Like on Twitch, emotes
+   reach into the spacing between lines instead of spreading them apart. */
+.chatEmote {
+  display: inline-grid;
+  margin-block: -6px;
+  vertical-align: middle;
+}
+
+/* Like the emotes, badges reach into the spacing between lines. */
+.chatBadge {
+  block-size: 18px;
+  inline-size: 18px;
+  margin-block: -4px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+}
+
+.chatEmoteImage {
+  grid-area: 1 / 1;
+  place-self: center;
+  block-size: 28px;
+  inline-size: auto;
+}
+
+.chatReplyParent {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-inline-size: 100%;
+  margin-block-start: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.chatReplyParent:is(:hover, :focus-visible) {
+  color: var(--primary-text-color);
+}
+
+.chatReplyParentIcon {
+  flex: none;
+}
+
+.chatReplyParentName {
+  flex: none;
+  font-weight: 600;
+}
+
+.chatReplyParentText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Shows over the end of the message while the pointer or focus is on it. */
+.chatReplyButton {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  color: var(--primary-text-color);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.chatReplyButton:hover {
+  background-color: var(--side-nav-hover-color);
+}
+
+.chatReplyButton:focus-visible,
+.comment:hover > .chatReplyButton {
+  opacity: 1;
+}
+
+/* Without hovering, the button always shows, beside the message. */
+@media (hover: none) {
+  .comment:has(> .chatReplyButton) {
+    padding-inline-end: 30px;
+  }
+
+  .chatReplyButton {
+    box-shadow: none;
+    background: none;
+    opacity: 0.7;
+  }
+}
+
+.chatReplyParent.inThread {
+  margin-block-end: 0;
+  cursor: auto;
+}

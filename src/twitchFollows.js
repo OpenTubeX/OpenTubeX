@@ -19,7 +19,7 @@ const RESERVED_PATHS = new Set([
   'p', 'popout', 'search', 'settings', 'signup', 'subscriptions', 'turbo', 'u', 'videos', 'wallet'
 ])
 
-const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName } archiveVideo { id } }'
+const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } }'
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300)'
 /**
  * When a video is deleted, its preview strip, the parts muted for copyrighted
@@ -32,7 +32,7 @@ const CLIP_FIELDS = `clips(first: ${CLIPS_PER_CHANNEL}, criteria: { period: LAST
 
 /**
  * @typedef {{ id: string, login: string, name: string, avatar?: string }} TwitchChannel
- * @typedef {import('./platforms/types.js').PlatformItem & { category?: string }} TwitchFeedItem
+ * @typedef {import('./platforms/types.js').PlatformItem} TwitchFeedItem
  * `archiveId` is the video that records a live stream
  * @typedef {{ live: TwitchFeedItem[], videos: TwitchFeedItem[], clips: TwitchFeedItem[] }} TwitchFeed
  * @typedef {(url: string, options: RequestInit) => Promise<Response>} Fetcher
@@ -109,11 +109,39 @@ function count(value) {
   return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
 }
 
+/** Twitch's category slugs, which name their pages */
+const CATEGORY_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
+
 /**
+ * The game or topic of an item, and the slug of its page where Twitch sends it
  * @param {any} game
+ * @returns {{ category?: string, categoryId?: string }}
  */
 function category(game) {
-  return typeof game?.displayName === 'string' && game.displayName ? { category: game.displayName } : {}
+  if (typeof game?.displayName !== 'string' || !game.displayName) return {}
+  return {
+    category: game.displayName,
+    ...(typeof game.slug === 'string' && CATEGORY_SLUG_PATTERN.test(game.slug) ? { categoryId: game.slug } : {})
+  }
+}
+
+/**
+ * The viewers and category of a channel's live stream, which change while it runs
+ * @param {Fetcher} fetcher
+ * @param {string} login
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<{ viewerCount?: number, category?: string, categoryId?: string } | null>} null while the channel is offline
+ */
+export async function fetchTwitchStreamInfo(fetcher, login, signal) {
+  if (!LOGIN_PATTERN.test(login)) return null
+  const data = await requestTwitch(fetcher, 'query($login: String!) { user(login: $login) { stream { viewersCount game { displayName slug } } } }', { login }, signal)
+  const stream = data.user?.stream
+  if (!stream) return null
+  const viewerCount = count(stream.viewersCount)
+  return {
+    ...(viewerCount === undefined ? {} : { viewerCount }),
+    ...category(stream.game)
+  }
 }
 
 /**

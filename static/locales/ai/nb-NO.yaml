@@ -3589,11 +3589,21 @@ Twitch Account:
   Redeem Failed: "Kunne ikke løse inn belønningen: {error}"
   Reward Redeemed: "Løste inn {reward}"
   Emote Unlocked: "Låste opp emoten {emote}"
+Twitch Chat:
+  Reply To: 'Svar {name}'
+  Replying To: 'Svarer {name}'
+  Cancel Reply: 'Avbryt svar'
+  Show Thread: 'Vis tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Lukk tråd'
+  Thread Start Missing: 'Denne tråden startet før du åpnet chatten.'
+  Mention Suggestions: 'Forslag til omtaler'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes
   No Emotes Found: Fant ingen emotes
   Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
   Follower Emote: "{name}, for følgere"
+  Search Results: 'Søkeresultater'
 Hashtag:
   Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.

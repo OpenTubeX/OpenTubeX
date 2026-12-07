@@ -3585,11 +3585,21 @@ Twitch Account:
   Redeem Failed: "Impossibile riscattare il premio: {error}"
   Reward Redeemed: "Hai riscattato {reward}"
   Emote Unlocked: "Hai sbloccato l’emote {emote}"
+Twitch Chat:
+  Reply To: 'Rispondi a {name}'
+  Replying To: 'In risposta a {name}'
+  Cancel Reply: 'Annulla risposta'
+  Show Thread: 'Mostra thread'
+  Thread: 'Thread'
+  Close Thread: 'Chiudi thread'
+  Thread Start Missing: 'Questo thread è iniziato prima che aprissi la chat.'
+  Mention Suggestions: 'Suggerimenti di menzione'
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cerca emote
   No Emotes Found: Nessuna emote trovata
   Subscriber Emote: "{name}, per gli abbonati di livello {tier}"
   Follower Emote: "{name}, per i follower"
+  Search Results: 'Risultati della ricerca'
 Hashtag:
   Load Error: Impossibile caricare i video di questo hashtag.

@@ -2854,11 +2854,21 @@ Twitch Account:
   Redeem Failed: "Nie udało się odebrać nagrody: {error}"
   Reward Redeemed: "Odebrano: {reward}"
   Emote Unlocked: "Odblokowano emotkę {emote}"
+Twitch Chat:
+  Reply To: 'Odpowiedz użytkownikowi {name}'
+  Replying To: 'Odpowiedź do {name}'
+  Cancel Reply: 'Anuluj odpowiedź'
+  Show Thread: 'Pokaż wątek'
+  Thread: 'Wątek'
+  Close Thread: 'Zamknij wątek'
+  Thread Start Missing: 'Ten wątek zaczął się, zanim otworzono czat.'
+  Mention Suggestions: 'Sugestie wzmianek'
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek
   No Emotes Found: Nie znaleziono emotek
   Subscriber Emote: "{name}, dla subskrybentów poziomu {tier}"
   Follower Emote: "{name}, dla obserwujących"
+  Search Results: 'Wyniki wyszukiwania'
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.

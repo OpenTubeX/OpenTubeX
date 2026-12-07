@@ -4223,6 +4223,135 @@ test.describe('with a Twitch account', () => {
     await expect(chat.locator('.comment').filter({ hasText: 'Dropped' })).toHaveCount(0)
   })
 
+  test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const ircLines = []
+    let socket = null
+    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
+    await setWindowSize(app, page, { width: 1500, height: 980 })
+    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+      socket = ws
+      ws.onMessage(message => {
+        for (const line of String(message).split('\r\n').filter(Boolean)) {
+          ircLines.push(line)
+          if (line.startsWith('JOIN ')) ws.send(userState(null))
+          else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
+        }
+      })
+    })
+    const START_ID = '11111111-0000-4000-8000-000000000001'
+    // Signed in, the chat starts with what was said before it opened, which
+    // the test holds until the chat received some of it live.
+    const recentQueries = []
+    let releaseRecent
+    const recentHeld = new Promise(resolve => { releaseRecent = resolve })
+    await page.route('https://gql.twitch.tv/gql', async route => {
+      const { query, variables } = route.request().postDataJSON()
+      if (!query.includes('recentChatMessages')) return route.fallback()
+      recentQueries.push({ variables, authorization: route.request().headers().authorization })
+      await recentHeld
+      const recent = (id, sentAt, login, text) => ({
+        id,
+        sentAt,
+        deletedAt: null,
+        sender: { login, displayName: login[0].toUpperCase() + login.slice(1), chatColor: null, displayBadges: [] },
+        content: { text, fragments: [{ text, content: null }] },
+        parentMessage: null,
+        threadParentMessage: null
+      })
+      return route.fulfill({
+        json: {
+          data: {
+            channel: {
+              recentChatMessages: [
+                recent('11111111-0000-4000-8000-000000000000', '2023-11-14T22:12:00Z', 'earlybird', 'Good morning chat'),
+                recent(START_ID, '2023-11-14T22:13:20Z', 'starter', 'What should we play next?')
+              ]
+            }
+          }
+        }
+      })
+    })
+    const mediaUrl = 'https://www.twitch.tv/example'
+    await prepareTwitchYtDlp(app, page, mediaUrl, true)
+    await openLiveStream(page, mediaUrl)
+    await waitForPlayback(page)
+
+    const chat = page.locator(`${activeTab} .twitchChat`)
+    const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
+    await expect(composer).toBeEnabled()
+    socket.send([
+      `@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?`,
+      `@display-name=Helper;id=11111111-0000-4000-8000-000000000002;reply-parent-display-name=Starter;reply-parent-msg-body=What\\sshould\\swe\\splay\\snext?;reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};reply-thread-parent-user-login=starter;tmi-sent-ts=1700000001000 :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :@Starter chess, right @exampleviewer?`,
+      '@display-name=Lurker;id=11111111-0000-4000-8000-000000000003;tmi-sent-ts=1700000002000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :hello'
+    ].join('\r\n') + '\r\n')
+    const messages = chat.locator('.liveChatBody .comment')
+    await expect(messages.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'hello'])
+    // The recent messages take their place before the live ones, once each,
+    // even when Twitch sends one of them again.
+    releaseRecent()
+    await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello'])
+    socket.send(`@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?\r\n`)
+    socket.send('@display-name=Lurker;id=11111111-0000-4000-8000-000000000004;tmi-sent-ts=1700000003000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :anyone?\r\n')
+    await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello', 'anyone?'])
+    expect(recentQueries).toEqual([{ variables: { login: 'example' }, authorization: `OAuth ${ACCESS_TOKEN}` }])
+    // The account's mention stands out, and the reply leaves out the mention of whom it answers.
+    await expect(messages.and(page.locator('.mention'))).toHaveText(/chess, right @exampleviewer\?/)
+
+    const start = messages.nth(1)
+    await start.hover()
+    await start.getByRole('button', { name: 'Reply to Starter' }).click()
+    await expect(composer).toBeFocused()
+    const replyBar = chat.locator('.twitchChatReplyBar')
+    await expect(replyBar).toContainText('Replying to @Starter')
+    // Enter picks the chatter instead of sending.
+    await composer.pressSequentially('Sure @HE')
+    const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
+    await expect(suggestions.getByRole('option')).toHaveText(['Helper'])
+    await composer.press('Enter')
+    await expect(composer).toHaveValue('Sure @Helper ')
+    await expect(suggestions).toHaveCount(0)
+    await composer.press('Enter')
+    await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter Sure @Helper`)
+    await expect(replyBar).toHaveCount(0)
+    const own = messages.last()
+    await expect(own.locator('.channelName')).toHaveText('ExampleViewer')
+    await expect(own.locator('.chatMessage')).toHaveText('Sure @Helper')
+
+    // A reply opens its thread, which answers in the thread until it closes.
+    await own.getByRole('button', { name: /Replying to @Starter/ }).click()
+    const thread = chat.getByRole('region', { name: 'Thread' })
+    await expect(thread.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'Sure @Helper'])
+    await expect(replyBar).toContainText('Replying to @Starter')
+    await composer.fill('In the thread')
+    await composer.press('Enter')
+    await expect(thread.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'Sure @Helper', 'In the thread'])
+    expect(ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter In the thread`)
+    // A reply that fills the limit is sent whole, without the mention.
+    const longReply = 'x'.repeat(500)
+    await composer.fill(longReply)
+    await composer.press('Enter')
+    await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :${longReply}`)
+    await expect(thread.locator('.comment')).toHaveCount(5)
+
+    // A wider chat wraps the replies into fewer lines, which shortens the thread's scroll range.
+    socket.send(Array.from({ length: 20 }, (_, index) =>
+      `@display-name=Helper;id=22222222-0000-4000-8000-0000000000${String(index).padStart(2, '0')};reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};tmi-sent-ts=${1700000010000 + index} :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :${'A long reply that wraps across several lines of the thread. '.repeat(3)}`
+    ).join('\r\n') + '\r\n')
+    await expect(thread.locator('.comment')).toHaveCount(25)
+    const threadScroller = thread.locator('.liveChatComments')
+    await expect.poll(() => threadScroller.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
+    const narrowHeight = await threadScroller.locator('.liveChatCommentList').evaluate(element => element.offsetHeight)
+    await setWindowSize(app, page, { width: 1800, height: 1000 })
+    await expect.poll(() => threadScroller.locator('.liveChatCommentList').evaluate(element => element.offsetHeight)).toBeLessThan(narrowHeight)
+    await expectOverlayScrollRange(threadScroller)
+
+    await composer.press('Escape')
+    await expect(thread).toHaveCount(0)
+    await expect(replyBar).toHaveCount(0)
+    await expect(messages).toHaveCount(28)
+  })
+
   test.describe('and chat emotes', () => {
     test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' }, showTwitchChatEmotes: true, showBttvChatEmotes: true } } })
 
@@ -4380,6 +4509,8 @@ test.describe('with a Twitch account', () => {
     const unlockHeld = new Promise(resolve => { releaseUnlock = resolve })
     await page.route('https://gql.twitch.tv/gql', async route => {
       const { query, variables } = route.request().postDataJSON()
+      // The stream's viewers and category load without the account.
+      if (query.includes('viewersCount')) return route.fallback()
       expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
       if (query.includes('subscriptionProducts')) {
         // The first load waits for the test, then fails

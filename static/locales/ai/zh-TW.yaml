@@ -3588,11 +3588,21 @@ Twitch Account:
   Redeem Failed: "無法兌換獎勵：{error}"
   Reward Redeemed: "已兌換 {reward}"
   Emote Unlocked: "已解鎖表情符號 {emote}"
+Twitch Chat:
+  Reply To: '回覆 {name}'
+  Replying To: '回覆 {name}'
+  Cancel Reply: '取消回覆'
+  Show Thread: '顯示討論串'
+  Thread: '討論串'
+  Close Thread: '關閉討論串'
+  Thread Start Missing: '此討論串在你開啟聊天室之前就已開始。'
+  Mention Suggestions: '提及建議'
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號
   No Emotes Found: 找不到表情符號
   Subscriber Emote: "{name}，{tier} 級訂閱者專用"
   Follower Emote: "{name}，追隨者專用"
+  Search Results: '搜尋結果'
 Hashtag:
   Load Error: 無法載入此主題標籤的影片。

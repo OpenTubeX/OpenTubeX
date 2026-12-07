@@ -3641,11 +3641,21 @@ Twitch Account:
   Redeem Failed: "Не вдалося отримати нагороду: {error}"
   Reward Redeemed: "Отримано: {reward}"
   Emote Unlocked: "Смайлик {emote} відкрито"
+Twitch Chat:
+  Reply To: 'Відповісти {name}'
+  Replying To: 'Відповідь {name}'
+  Cancel Reply: 'Скасувати відповідь'
+  Show Thread: 'Показати гілку'
+  Thread: 'Гілка'
+  Close Thread: 'Закрити гілку'
+  Thread Start Missing: 'Ця гілка почалася до того, як ви відкрили чат.'
+  Mention Suggestions: 'Пропозиції згадок'
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Пошук емоутів
   No Emotes Found: Емоути не знайдено
   Subscriber Emote: "{name}, для підписників рівня {tier}"
   Follower Emote: "{name}, для фоловерів"
+  Search Results: 'Результати пошуку'
 Hashtag:
   Load Error: Не вдалося завантажити відео з цим хештегом.
