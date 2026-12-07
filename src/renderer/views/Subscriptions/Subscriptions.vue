@@ -1261,12 +1261,21 @@ const currentTabHasNewContent = computed(() => {
 
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms' | null>} */
 const markingSeenTab = ref(null)
-/** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms' | null>} */
-const markingSeenNewFeedTab = ref(null)
+/**
+ * What marking a tab as seen covers: the New feed marks the shown category in
+ * its tabbed view, and every category in its combined one.
+ * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
+ * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} newFeedTab
+ */
+function markAllSeenScope(tab, newFeedTab) {
+  if (tab !== 'new') return tab
+  return newFeedView.value === 'tabbed' ? `new/tabbed/${newFeedTab}` : 'new/combined'
+}
+/** @type {import('vue').Ref<string | null>} */
+const markingSeenScope = ref(null)
 /** Whether the entries being marked as seen include all that Mark all as seen would mark */
-const markingShownContentAsSeen = computed(() => markingSeenTab.value !== null &&
-  markingSeenTab.value === currentTab.value &&
-  (currentTab.value !== 'new' || newFeedView.value !== 'tabbed' || markingSeenNewFeedTab.value === currentNewFeedTab.value))
+const markingShownContentAsSeen = computed(() => markingSeenScope.value !== null &&
+  markingSeenScope.value === markAllSeenScope(currentTab.value, currentNewFeedTab.value))
 
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
@@ -1280,7 +1289,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
   }
 
   markingSeenTab.value = tab
-  markingSeenNewFeedTab.value = newFeedTab
+  markingSeenScope.value = markAllSeenScope(tab, newFeedTab)
   try {
     const feedTabs = tab === 'new'
       ? newFeedView.value === 'tabbed'
@@ -1374,7 +1383,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
     }
   } finally {
     markingSeenTab.value = null
-    markingSeenNewFeedTab.value = null
+    markingSeenScope.value = null
   }
 }
 
@@ -1974,6 +1983,15 @@ function startHeaderLayoutAnimation(element, keyframes, duration = HEADER_LAYOUT
   }, () => {})
 }
 
+/** What the page shows, which changes the header right away when switched */
+const headerLayoutView = computed(() => [currentTab.value, currentTabView.value, currentNewFeedTab.value, currentPlatformFeedTab.value].join('/'))
+// A switch that keeps the header's size doesn't lay it out again
+watch(headerLayoutView, () => {
+  for (const element of Array.from(headerLayoutAnimations.keys())) {
+    cancelHeaderLayoutAnimation(element)
+  }
+})
+
 /**
  * Slides the header's items, and the panel below while the page is at its top,
  * from where they were to where a change of the header's content, such as Mark
@@ -1990,7 +2008,7 @@ function animateHeaderLayout() {
 
   const headerRect = header.getBoundingClientRect()
   const width = contentBoxWidth(header)
-  const view = [currentTab.value, currentTabView.value, currentNewFeedTab.value, currentPlatformFeedTab.value].join('/')
+  const view = headerLayoutView.value
   const previous = headerLayoutSnapshot !== null && headerLayoutSnapshot.view === view &&
     Math.abs(headerLayoutSnapshot.width - width) < 0.5 && !isReducedMotionEnabled()
     ? headerLayoutSnapshot.positions
