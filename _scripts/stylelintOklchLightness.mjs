@@ -58,11 +58,17 @@ function unscaledNumbers(text) {
   /** Combines the operands of a sum or comparison. */
   const combine = operands => {
     if (operands.some(operand => operand.kind === 'lightness')) {
-      // Scaling one number of a product scales all of it.
-      for (const operand of operands) if (operand.kind === 'number' && operand.numbers.length > 0) reported.push(operand.numbers[0])
+      // Scaling one number of a product scales all of it. An unknown operand
+      // passes on the numbers it was compared or summed with.
+      for (const operand of operands) {
+        if (operand.kind === 'number' && operand.numbers.length > 0) reported.push(operand.numbers[0])
+        else if (operand.kind === 'unknown') reported.push(...operand.numbers)
+      }
       return { kind: 'lightness', numbers: [] }
     }
-    if (operands.some(operand => operand.kind === 'unknown')) return unknown()
+    if (operands.some(operand => operand.kind === 'unknown')) {
+      return { kind: 'unknown', numbers: operands.flatMap(operand => operand.kind === 'number' ? operand.numbers.slice(0, 1) : operand.numbers) }
+    }
     return { kind: 'number', numbers: operands.flatMap(operand => operand.numbers) }
   }
 
@@ -89,7 +95,13 @@ function unscaledNumbers(text) {
       return inner
     }
     if (token.type === 'call') {
-      if (token.text === 'var') return skipCall() === '--oklch-l' ? { kind: 'lightness', numbers: [] } : unknown()
+      if (token.text === 'var') {
+        const name = take('name')?.text
+        // A fallback is a lightness of its own when the property is unset.
+        if (take(',')) sum()
+        if (!take(')')) skipCall()
+        return name === '--oklch-l' ? { kind: 'lightness', numbers: [] } : unknown()
+      }
       if (!['calc', 'min', 'max', 'clamp'].includes(token.text)) {
         skipCall()
         return unknown()
