@@ -215,9 +215,10 @@ function watchMethods(source, names) {
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-  const { continueAfterVideoEnded } = watchMethods(source, ['continueAfterVideoEnded'])
+  const { continueAfterVideoEnded, showWellbeingPromptAtEnd } = watchMethods(source, ['continueAfterVideoEnded', 'showWellbeingPromptAtEnd'])
   const prompts = []
   const watch = {
+    showWellbeingPromptAtEnd,
     queued: true,
     isPlaybackPresented: () => true,
     handleWatchProgressAutoSaveWhenProgressEnabled() {},

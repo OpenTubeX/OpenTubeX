@@ -801,13 +801,18 @@ const twitchWatchTime = createTwitchWatchTimeReporter(() => {
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
-// Whether a reached daily limit lets the current media finish, so it can resume after a pause
+// The reached daily limit that lets the current media finish, so it can resume after a pause
+/** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
 let wellbeingFinishing = false
+watch(() => store.getters.getWellbeing.status, status => {
+  // More time or a new day ends the allowance, so a later limit can't reuse it.
+  if (wellbeingFinishing && status[wellbeingFinishing] !== 'reached') wellbeingFinishing = false
+}, { deep: true })
 watch(() => store.getters.getWellbeingPauseRequest, request => {
   if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
   // Media that ends on its own finishes first, then shows the prompt.
   if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
-    wellbeingFinishing = true
+    wellbeingFinishing = request.untilEnd
     return
   }
   player.value.pause()
@@ -1700,23 +1705,29 @@ function handleMediaEnded(sleepTimerEnded = false) {
   wellbeingFinishing = false
   markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
   handlePlaybackStopped()
+  if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
   // that nothing follows.
   if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId ?? 'web')
 }
 
+/**
+ * Shows the prompt of a daily limit that let this media finish, instead of playing more.
+ * @returns {boolean} whether a limit blocks more playback
+ */
+function showWellbeingPromptAtEnd() {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+  if (wellbeingBlock) store.commit('showWellbeingPrompt', wellbeingBlock)
+  return Boolean(wellbeingBlock)
+}
+
 /** @returns {boolean} whether the next queued item starts */
 function continueWithQueue() {
   wellbeingFinishing = false
-  // Like on the watch page, only media the user can see or hear moves on,
-  // and a digital wellbeing limit that blocks playback keeps the queue for later.
+  // A digital wellbeing limit that blocks playback keeps the queue for later.
+  if (showWellbeingPromptAtEnd()) return false
+  // Like on the watch page, only media the user can see or hear moves on.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
-  // A reached limit that let this media finish shows its prompt now instead of playing more.
-  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
-  if (wellbeingBlock) {
-    store.commit('showWellbeingPrompt', wellbeingBlock)
-    return false
-  }
   return playNextQueuedItem()
 }
 

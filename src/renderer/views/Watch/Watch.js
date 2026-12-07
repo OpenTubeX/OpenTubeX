@@ -1905,11 +1905,18 @@ export default defineComponent({
     '$store.getters.getEnableWatchStats'() {
       this.watchTimeTracker.clear()
     },
+    '$store.getters.getWellbeing.status': {
+      handler(status) {
+        // More time or a new day ends the allowance, so a later limit can't reuse it.
+        if (this.wellbeingFinishing && status[this.wellbeingFinishing] !== 'reached') this.wellbeingFinishing = false
+      },
+      deep: true
+    },
     wellbeingPauseRequest(request) {
       if (!request || (request.shortsOnly && !this.isShort) || this.isPlaybackPaused()) return
       // A video that ends on its own finishes first, then shows the prompt.
       if (request.untilEnd && this.getWellbeingPlaybackSeconds() !== null && !this.$refs.player?.isRepeating()) {
-        this.wellbeingFinishing = true
+        this.wellbeingFinishing = request.untilEnd
         return
       }
       this.$refs.player?.pause()
@@ -1941,7 +1948,8 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
-    // Whether a reached daily limit lets the current video finish, so it can resume after a pause
+    // The reached daily limit that lets the current video finish, so it can resume after a pause
+    /** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
     this.wellbeingFinishing = false
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
@@ -6700,12 +6708,14 @@ export default defineComponent({
       // A reached limit let this video finish, not a replay or the next video.
       this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
+        this.showWellbeingPromptAtEnd()
         this.stopAfterVideoEnded()
         return
       }
       this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
 
       if (sleepTimerEnded) {
+        this.showWellbeingPromptAtEnd()
         this.stopAfterVideoEnded()
         this.handleWatchProgressAutoSaveWhenProgressEnabled()
         return
@@ -6730,10 +6740,21 @@ export default defineComponent({
       this.$refs.player?.stopAutoplay()
     },
 
+    /**
+     * Shows the prompt of a daily limit that let this video finish, instead of playing more.
+     * @returns {boolean} whether a limit blocks more playback
+     */
+    showWellbeingPromptAtEnd: function () {
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
+      if (wellbeingBlock) this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+      return Boolean(wellbeingBlock)
+    },
+
     /** @returns {boolean} whether another video starts or is still coming */
     continueAfterVideoEnded: function () {
       this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
+        this.showWellbeingPromptAtEnd()
         return false
       }
       this.handleWatchProgressAutoSaveWhenProgressEnabled()
@@ -6748,10 +6769,7 @@ export default defineComponent({
       if (!youTubeStyleStandaloneShort && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
         return true
       }
-      // A reached limit that let this video finish shows its prompt now instead of playing more.
-      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
-      if (wellbeingBlock) {
-        this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+      if (this.showWellbeingPromptAtEnd()) {
         return false
       }
       // A bedtime reminder that waited for this video replaces whatever plays next.
