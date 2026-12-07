@@ -3,7 +3,6 @@
     :enabled="phoneLayout"
     :open="sheetOpen"
     :title="title"
-    compact
     bottom
     @close="close"
     @closed="finish"

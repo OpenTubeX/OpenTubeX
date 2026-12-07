@@ -455,6 +455,25 @@ test.describe('editing subscription groups', () => {
     await sheet.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(sheet).toHaveCount(0)
     await expect(page.locator('.profileDropdown')).toHaveCount(0)
+
+    // Like the app's other bottom sheets, it closes when dragged down by its handle.
+    await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
+    const handle = await sheet.locator('.bottomSheetHandle').boundingBox()
+    const session = await page.context().newCDPSession(page)
+    try {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const point = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      for (let step = 1; step <= 5; step++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 20 }] })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    } finally {
+      await session.detach()
+    }
+    await expect(sheet).toHaveCount(0)
+    await expect(page.locator('.profileDropdown')).toHaveCount(0)
+    await expect(page.locator('dialog:modal')).toHaveCount(0)
   })
 })
 

@@ -176,16 +176,6 @@
   visibility: hidden !important;
 }
 
-:global([data-bottom-sheet]) {
-  touch-action: none;
-}
-
-/* Stays on its own layer on Android so the backdrop's layer does not re-raster
-   when the sheet stops sliding, which flickers on Android. See FtPrompt's card. */
-:global(:root.appCapacitorTabs [data-bottom-sheet]) {
-  will-change: transform;
-}
-
 /* The Android Back preview scales and fades these popups from script. Its
    opacity adds an effect node, which repaints the whole popup as the gesture
    starts and ends, and Android WebView can draw those frames before the popup
@@ -200,59 +190,10 @@
   will-change: scroll-position, transform, opacity;
 }
 
-:global([data-bottom-sheet] [data-overlayscrollbars-viewport]) {
-  touch-action: var(--bottom-sheet-scroll-action, pan-down);
-}
-
-/* The dim and blur behind a bottom sheet, which sits beside the sheet rather
-   than around it. A backdrop filter draws its element, with everything inside
-   it, as a separate full-screen pass, so a sheet inside it would add that pass
-   to every frame of a drag. Its container must be a stacking context. */
-:global(.bottomSheetBackdrop) {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: rgb(0 0 0 / 48%);
-  backdrop-filter: var(--modal-backdrop-blur);
-}
-
-:global(.bottomSheetHandle) {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  touch-action: none;
-}
-
-:global(.bottomSheetHandle::before) {
-  content: '';
-  inline-size: 32px;
-  block-size: 4px;
-  border-radius: var(--shape-corner-full);
-  background: var(--secondary-text-color);
-}
-
-.mobileLinkActionsBackdrop {
-  position: fixed;
-  z-index: 1200;
-  inset: 0;
-  display: grid;
-  align-items: end;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mobileLinkActions {
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  max-block-size: calc(var(--phone-viewport-height, 100dvb) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
+/* FtBottomSheet renders the sheet itself. */
+.mobileLinkActionsBackdrop :deep(.mobileLinkActions) {
   gap: 4px;
-  padding-block: 0 max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   padding-inline: max(16px, var(--safe-area-inset-inline-start)) max(16px, var(--safe-area-inset-inline-end));
-  color: var(--primary-text-color);
-  background-color: var(--card-bg-color);
-  border-start-start-radius: var(--shape-corner-extra-large);
-  border-start-end-radius: var(--shape-corner-extra-large);
 }
 
 .mobileLinkActionsScroll {

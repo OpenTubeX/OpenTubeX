@@ -297,213 +297,183 @@
     />
     <FtContextMenu />
     <Teleport :to="mobileContextMenuTarget">
-      <Transition
-        :css="false"
-        @enter="enterMobileContextSheet"
-        @leave="leaveMobileContextSheet"
-        @after-leave="releaseMobileContextSheet"
+      <FtBottomSheet
+        ref="mobileContextSheetRef"
+        :open="!!(mobileContextLink || mobileContextActions)"
+        layer-class="mobileLinkActionsBackdrop"
+        class="mobileLinkActions"
+        role="menu"
+        :aria-label="mobileContextMenuTitle"
+        :can-dismiss-on-back="canDismissMobileContextMenu"
+        :submenu="mobileContextSubmenu"
+        @dismiss="closeMobileLinkActions"
+        @closed="releaseMobileContextSheet"
+        @keydown="handleMobileContextKeydown"
+        @keydown.space.stop
       >
-        <div
-          v-if="mobileContextLink || mobileContextActions"
-          class="mobileLinkActionsBackdrop"
-          @pointerdown.stop
-          @touchstart.stop
-          @touchend.stop
-          @dblclick.stop
-          @click.stop
-          @keydown.esc.stop="backMobileContextMenu"
-        >
-          <!-- Escape on the sheet closes it from the keyboard. -->
-          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-          <div
-            class="bottomSheetBackdrop"
-            data-bottom-sheet-backdrop
-            @click="closeMobileLinkActions"
-          />
-          <section
-            ref="mobileLinkActionsRef"
-            class="mobileLinkActions"
-            data-bottom-sheet
-            role="menu"
-            :aria-label="mobileContextMenuTitle"
-            tabindex="-1"
-            @pointerdown="startMobileContextDrag"
-            @touchmove="moveMobileContextTouch"
-            @scroll.capture="updateMobileContextScrollAction"
-            @click.capture="filterMobileContextClick"
-            @keydown.esc.stop="backMobileContextMenu"
-            @keydown="handleMobileContextKeydown"
-            @keydown.space.stop
+        <div class="mobileLinkActionsHeader">
+          <button
+            v-if="mobileContextMenuStack.length > 1"
+            type="button"
+            class="mobileLinkActionsBack"
+            @click="backMobileContextMenu"
           >
-            <div
-              class="bottomSheetHandle"
+            <FtIcon
+              :icon="['fas', 'arrow-left']"
               aria-hidden="true"
             />
-            <div class="mobileLinkActionsHeader">
-              <button
-                v-if="mobileContextMenuStack.length > 1"
-                type="button"
-                class="mobileLinkActionsBack"
-                @click="backMobileContextMenu"
-              >
-                <FtIcon
-                  :icon="['fas', 'arrow-left']"
-                  aria-hidden="true"
-                />
-                {{ t('Back') }}
-              </button>
-              <strong
-                v-if="mobileContextMenuStack.length === 1"
-                dir="auto"
-              >{{ mobileContextMenuTitle }}</strong>
-            </div>
+            {{ t('Back') }}
+          </button>
+          <strong
+            v-if="mobileContextMenuStack.length === 1"
+            dir="auto"
+          >{{ mobileContextMenuTitle }}</strong>
+        </div>
+        <div
+          ref="mobileLinkActionsScrollRef"
+          v-overlay-scrollbars
+          class="mobileLinkActionsScroll"
+        >
+          <div
+            ref="mobileLinkActionsContentRef"
+            class="mobileLinkActionsContent"
+          >
             <div
-              ref="mobileLinkActionsScrollRef"
-              v-overlay-scrollbars
-              class="mobileLinkActionsScroll"
+              v-if="mobileContextQuickActionGroups.length"
+              class="mobileLinkQuickActionGroups"
             >
               <div
-                ref="mobileLinkActionsContentRef"
-                class="mobileLinkActionsContent"
+                v-for="group in mobileContextQuickActionGroups"
+                :key="group.className"
+                class="mobileLinkQuickActions"
+                :class="group.className"
               >
                 <div
-                  v-if="mobileContextQuickActionGroups.length"
-                  class="mobileLinkQuickActionGroups"
+                  v-for="(row, rowIndex) in group.rows"
+                  :key="rowIndex"
+                  class="mobileLinkQuickActionRow"
                 >
-                  <div
-                    v-for="group in mobileContextQuickActionGroups"
-                    :key="group.className"
-                    class="mobileLinkQuickActions"
-                    :class="group.className"
-                  >
-                    <div
-                      v-for="(row, rowIndex) in group.rows"
-                      :key="rowIndex"
-                      class="mobileLinkQuickActionRow"
-                    >
-                      <button
-                        v-for="action in row"
-                        :key="action.label"
-                        type="button"
-                        :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
-                        :aria-label="quickActionAccessibleName(action)"
-                        :aria-checked="action.pressed"
-                        :disabled="action.enabled === false"
-                        @click="runMobileContextAction(action)"
-                      >
-                        <FtIcon
-                          class="mobileLinkQuickActionIcon"
-                          :icon="action.icon"
-                          aria-hidden="true"
-                        />
-                        <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <template
-                  v-for="(action, index) in mobileContextMenuRows"
-                  :key="`${index}:${action.label}`"
-                >
-                  <div
-                    v-if="action.type === 'separator'"
-                    class="mobileLinkActionsSeparator"
-                    role="separator"
-                  />
                   <button
-                    v-else
+                    v-for="action in row"
+                    :key="action.label"
                     type="button"
-                    :role="action.checked === undefined ? 'menuitem' : action.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
-                    :aria-checked="action.checked"
-                    :aria-label="action.detail ? `${action.label} ${action.detail}` : action.label"
-                    :data-label="action.label"
+                    :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
+                    :aria-label="quickActionAccessibleName(action)"
+                    :aria-checked="action.pressed"
                     :disabled="action.enabled === false"
-                    :aria-haspopup="action.submenu ? 'menu' : undefined"
                     @click="runMobileContextAction(action)"
                   >
-                    <FtRetryImage
-                      v-if="typeof action.icon === 'string'"
-                      :src="action.icon"
-                      :fallback-icon="action.fallbackIcon ?? ['fas', 'circle']"
-                      class="mobileLinkActionImage"
-                      :class="{ roundImageIcon: action.roundIcon }"
-                      alt=""
-                      referrerpolicy="no-referrer"
-                    />
                     <FtIcon
-                      v-else-if="action.icon"
+                      class="mobileLinkQuickActionIcon"
                       :icon="action.icon"
                       aria-hidden="true"
                     />
-                    <span
-                      v-else
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {{ action.label }}
-                      <span
-                        v-if="action.detail"
-                        class="mobileLinkActionDetail"
-                      >{{ action.detail }}</span>
-                    </span>
-                    <span
-                      v-if="action.submenu"
-                      class="mobileLinkSubmenuArrow"
-                      aria-hidden="true"
-                    />
-                    <!-- For rows whose icon does not already turn into the check mark, such as images. -->
-                    <FtIcon
-                      v-else-if="action.checked && action.icon?.[1] !== 'check'"
-                      class="mobileLinkActionCheck"
-                      :icon="['fas', 'check']"
-                      aria-hidden="true"
-                    />
+                    <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
                   </button>
-                </template>
-                <button
-                  v-if="mobileContextLink"
-                  type="button"
-                  role="menuitem"
-                  @click="openMobileContextLink(false)"
-                >
-                  <FtIcon :icon="['fas', 'link']" />
-                  {{ t('Share.Open Link') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCanOpenInTab"
-                  type="button"
-                  role="menuitem"
-                  @click="openMobileContextLink(true)"
-                >
-                  <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
-                  {{ t('Context Menu.Open in a New Tab') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCopyUrl"
-                  type="button"
-                  role="menuitem"
-                  @click="copyMobileContextLink"
-                >
-                  <FtIcon :icon="['fas', 'copy']" />
-                  {{ t('Share.Copy Link') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCopyUrl"
-                  type="button"
-                  role="menuitem"
-                  @click="shareMobileContextLink"
-                >
-                  <FtIcon
-                    :icon="['fas', 'share-nodes']"
-                    aria-hidden="true"
-                  />
-                  {{ t('Share.Share Link') }}
-                </button>
+                </div>
               </div>
             </div>
-          </section>
+            <template
+              v-for="(action, index) in mobileContextMenuRows"
+              :key="`${index}:${action.label}`"
+            >
+              <div
+                v-if="action.type === 'separator'"
+                class="mobileLinkActionsSeparator"
+                role="separator"
+              />
+              <button
+                v-else
+                type="button"
+                :role="action.checked === undefined ? 'menuitem' : action.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
+                :aria-checked="action.checked"
+                :aria-label="action.detail ? `${action.label} ${action.detail}` : action.label"
+                :data-label="action.label"
+                :disabled="action.enabled === false"
+                :aria-haspopup="action.submenu ? 'menu' : undefined"
+                @click="runMobileContextAction(action)"
+              >
+                <FtRetryImage
+                  v-if="typeof action.icon === 'string'"
+                  :src="action.icon"
+                  :fallback-icon="action.fallbackIcon ?? ['fas', 'circle']"
+                  class="mobileLinkActionImage"
+                  :class="{ roundImageIcon: action.roundIcon }"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                />
+                <FtIcon
+                  v-else-if="action.icon"
+                  :icon="action.icon"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  aria-hidden="true"
+                />
+                <span>
+                  {{ action.label }}
+                  <span
+                    v-if="action.detail"
+                    class="mobileLinkActionDetail"
+                  >{{ action.detail }}</span>
+                </span>
+                <span
+                  v-if="action.submenu"
+                  class="mobileLinkSubmenuArrow"
+                  aria-hidden="true"
+                />
+                <!-- For rows whose icon does not already turn into the check mark, such as images. -->
+                <FtIcon
+                  v-else-if="action.checked && action.icon?.[1] !== 'check'"
+                  class="mobileLinkActionCheck"
+                  :icon="['fas', 'check']"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
+            <button
+              v-if="mobileContextLink"
+              type="button"
+              role="menuitem"
+              @click="openMobileContextLink(false)"
+            >
+              <FtIcon :icon="['fas', 'link']" />
+              {{ t('Share.Open Link') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCanOpenInTab"
+              type="button"
+              role="menuitem"
+              @click="openMobileContextLink(true)"
+            >
+              <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
+              {{ t('Context Menu.Open in a New Tab') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCopyUrl"
+              type="button"
+              role="menuitem"
+              @click="copyMobileContextLink"
+            >
+              <FtIcon :icon="['fas', 'copy']" />
+              {{ t('Share.Copy Link') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCopyUrl"
+              type="button"
+              role="menuitem"
+              @click="shareMobileContextLink"
+            >
+              <FtIcon
+                :icon="['fas', 'share-nodes']"
+                aria-hidden="true"
+              />
+              {{ t('Share.Share Link') }}
+            </button>
+          </div>
         </div>
-      </Transition>
+      </FtBottomSheet>
     </Teleport>
     <FtToast />
     <FtProgressBar
@@ -676,7 +646,6 @@
 </template>
 
 <script setup>
-import { useBottomSheetDismiss } from './composables/useBottomSheetDismiss'
 import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
 import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
@@ -733,6 +702,7 @@ import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer
 import DigitalWellbeing from './components/DigitalWellbeing/DigitalWellbeing.vue'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtToast from './components/FtToast/FtToast.vue'
+import FtBottomSheet from './components/FtBottomSheet/FtBottomSheet.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 import FtContextMenu from './components/FtContextMenu/FtContextMenu.vue'
@@ -1504,15 +1474,10 @@ function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
 }
 const mobileLinkActionsPromptId = useId()
-const mobileLinkActionsRef = useTemplateRef('mobileLinkActionsRef')
-const {
-  startDrag: startMobileContextDrag, moveTouch: moveMobileContextTouch, filterClick: filterMobileContextClick,
-  updateScrollAction: updateMobileContextScrollAction,
-  enter: enterMobileContextSheet, leave: leaveMobileContextSheet
-} = useBottomSheetDismiss(mobileLinkActionsRef, closeMobileLinkActions, {
-  canDismissOnBack: () => mobileContextMenuStack.value.length === 1,
-  submenu: { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
-})
+const mobileContextSheetRef = useTemplateRef('mobileContextSheetRef')
+const mobileLinkActionsRef = computed(() => mobileContextSheetRef.value?.sheet ?? null)
+const canDismissMobileContextMenu = () => mobileContextMenuStack.value.length === 1
+const mobileContextSubmenu = { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
 const mobileLinkActionsScrollRef = useTemplateRef('mobileLinkActionsScrollRef')
 const mobileLinkActionsContentRef = useTemplateRef('mobileLinkActionsContentRef')
 watch(mobileLinkActionsContentRef, (content, _, onCleanup) => {
@@ -3716,7 +3681,9 @@ function getAndroidBackPreview() {
       : [{ inlineSize: getComputedStyle(drawer).inlineSize }, { inlineSize: 'var(--desktop-nav-rail-width)' }])
   }
   const target = getAndroidBackTarget()
-  const sheet = getAndroidBackSheet(target) ?? getAndroidBackSheet(target.closest?.('[data-bottom-sheet]'))
+  // FtMobileSheet's bottom sheets sit in a modal dialog, which is the target.
+  const bottomSheet = target.closest?.('[data-bottom-sheet]') ?? target.querySelector?.(':scope > .bottomSheetLayer > [data-bottom-sheet]')
+  const sheet = getAndroidBackSheet(bottomSheet) ?? getAndroidBackSheet(target)
   if (sheet && !target.classList.contains('compactSheet')) return sheet
   const popup = getAndroidBackPopup(target)
   if (popup) {

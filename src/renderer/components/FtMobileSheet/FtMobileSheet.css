@@ -47,14 +47,21 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
 }
 
-.mobileSheet[open].compactSheet.bottomSheet {
-  inset-block: auto calc(100dvb - var(--phone-viewport-top, 0px) - var(--phone-viewport-height, 100dvb));
-  inline-size: 100%;
-  max-inline-size: none;
-  margin: 0;
+/* The open dialog keeps a bottom sheet in the top layer, and FtBottomSheet
+   draws the sheet, its backdrop, and its handle. */
+.mobileSheet[open].bottomSheetHost {
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.bottomSheetHost::backdrop {
+  background: transparent;
+}
+
+.bottomSheetHost :deep(.bottomSheet) {
   padding-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
   padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
-  border-radius: var(--shape-corner-extra-large) var(--shape-corner-extra-large) 0 0;
 }
 
 .compactSheet::backdrop {
@@ -98,7 +105,15 @@
   border: 0;
 }
 
-.compactSheet .mobileSheetHeader h2 {
+/* Below the drag handle */
+.bottomSheetHost .mobileSheetHeader {
+  min-block-size: 0;
+  padding-block: 0 4px;
+  padding-inline: 24px 8px;
+  border: 0;
+}
+
+:is(.compactSheet, .bottomSheetHost) .mobileSheetHeader h2 {
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;

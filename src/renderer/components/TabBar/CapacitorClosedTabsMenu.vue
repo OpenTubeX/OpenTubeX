@@ -1,87 +1,58 @@
 <template>
-  <Transition
-    :css="false"
-    @enter="enter"
-    @leave="leave"
-    @after-leave="finishClose"
+  <FtBottomSheet
+    ref="bottomSheetRef"
+    :open="open"
+    layer-class="capacitorTabActionsBackdrop mode-tablet"
+    class="capacitorTabActions"
+    role="menu"
+    :aria-label="t('Tab Organizer.Recently Closed')"
+    @dismiss="emit('dismiss')"
+    @closed="finishClose"
   >
+    <header class="capacitorTabActionHeader">
+      <strong>{{ t('Tab Organizer.Recently Closed') }}</strong>
+    </header>
     <div
-      v-if="open"
-      class="capacitorTabActionsBackdrop mode-tablet"
-      @contextmenu.prevent="keepSheetFocus"
-      @keydown.esc.stop.prevent="emit('dismiss')"
+      ref="actionList"
+      v-overlay-scrollbars
+      class="capacitorTabActionList"
     >
-      <!-- Escape on the sheet dismisses it from the keyboard. -->
-      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
       <div
-        class="bottomSheetBackdrop"
-        data-bottom-sheet-backdrop
-        @pointerdown.stop
-        @click.stop="emit('dismiss')"
-      />
-      <section
-        ref="sheetRef"
-        class="capacitorTabActions"
-        data-bottom-sheet
-        role="menu"
-        :aria-label="t('Tab Organizer.Recently Closed')"
-        tabindex="-1"
-        @pointerdown="startDrag"
-        @touchmove="moveTouch"
-        @scroll.capture="updateScrollAction"
-        @click.capture="filterClick"
-        @keydown.esc.stop.prevent="emit('dismiss')"
+        ref="actionContent"
+        class="capacitorTabActionContent"
       >
-        <div
-          class="bottomSheetHandle"
-          aria-hidden="true"
-        />
-        <header class="capacitorTabActionHeader">
-          <strong>{{ t('Tab Organizer.Recently Closed') }}</strong>
-        </header>
-        <div
-          ref="actionList"
-          v-overlay-scrollbars
-          class="capacitorTabActionList"
+        <button
+          v-for="tab in closedTabs"
+          :key="tab.id"
+          type="button"
+          role="menuitem"
+          :aria-label="`${t('Restore')}: ${tab.title || tab.route.fullPath}`"
+          @click="emit('restore', tab.id)"
         >
-          <div
-            ref="actionContent"
-            class="capacitorTabActionContent"
-          >
-            <button
-              v-for="tab in closedTabs"
-              :key="tab.id"
-              type="button"
-              role="menuitem"
-              :aria-label="`${t('Restore')}: ${tab.title || tab.route.fullPath}`"
-              @click="emit('restore', tab.id)"
-            >
-              <FtIcon
-                :icon="getTabPageIcon(tab) || ['fas', 'display']"
-                aria-hidden="true"
-              />
-              <span
-                class="closedTabTitle"
-                dir="auto"
-              >{{ tab.title || tab.route.fullPath }}</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              class="dangerAction"
-              @click="emit('clear')"
-            >
-              <FtIcon
-                :icon="['fas', 'trash']"
-                aria-hidden="true"
-              />
-              {{ t('Tab Organizer.Clear') }}
-            </button>
-          </div>
-        </div>
-      </section>
+          <FtIcon
+            :icon="getTabPageIcon(tab) || ['fas', 'display']"
+            aria-hidden="true"
+          />
+          <span
+            class="closedTabTitle"
+            dir="auto"
+          >{{ tab.title || tab.route.fullPath }}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          class="dangerAction"
+          @click="emit('clear')"
+        >
+          <FtIcon
+            :icon="['fas', 'trash']"
+            aria-hidden="true"
+          />
+          {{ t('Tab Organizer.Clear') }}
+        </button>
+      </div>
     </div>
-  </Transition>
+  </FtBottomSheet>
 </template>
 
 <script setup>
@@ -89,7 +60,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useBottomSheetDismiss } from '../../composables/useBottomSheetDismiss'
+import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import store from '../../store/index'
 import { getTabPageIcon } from '../../tabs/tabPageIcon'
@@ -103,18 +74,11 @@ const props = defineProps({
 const emit = defineEmits(['dismiss', 'closed', 'restore', 'clear'])
 const { t } = useI18n()
 const closedTabs = computed(() => store.getters.getClosedTabs)
-const sheetRef = useTemplateRef('sheetRef')
+const bottomSheetRef = useTemplateRef('bottomSheetRef')
+const sheetRef = computed(() => bottomSheetRef.value?.sheet ?? null)
 const actionList = useTemplateRef('actionList')
 const actionContent = useTemplateRef('actionContent')
-const { startDrag, moveTouch, updateScrollAction, filterClick, enter, leave } = useBottomSheetDismiss(sheetRef, () => emit('dismiss'))
 let previousFocus = null
-
-// Android ends the long press that opened the sheet with a context menu on
-// whatever is now under the finger, after moving focus out of the sheet.
-// Without focus, Escape and Back could no longer reach the sheet.
-function keepSheetFocus() {
-  if (!sheetRef.value?.contains(document.activeElement)) sheetRef.value?.focus({ preventScroll: true })
-}
 
 function finishClose() {
   emit('closed')

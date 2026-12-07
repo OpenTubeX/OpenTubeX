@@ -28,7 +28,7 @@
       :is="phoneLayout ? FtMobileSheet : 'div'"
       v-if="open"
       v-bind="phoneLayout
-        ? { title: $t('Comments.Comment filters'), compact: true, bottom: true }
+        ? { title: $t('Comments.Comment filters'), bottom: true }
         : { class: ['commentFilterMenu', { fullscreenCommentFilterMenu: fullscreen }], role: 'dialog', 'aria-label': $t('Comments.Comment filters') }"
       @close="emit('update:open', false)"
     >
