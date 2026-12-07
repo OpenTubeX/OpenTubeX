@@ -2525,19 +2525,38 @@ function toggleCommentReplies(index) {
   }
 }
 
+/** Loads of replies in progress, by the ID of the comment whose replies load. */
+const replyLoads = new Map()
+
 /**
  * @param {number} index
  * @param {string | null} commentId
  */
 async function getCommentReplies(index, commentId = null) {
   const replyId = commentId ?? commentData.value[index].id
-  const targetGeneration = commentListGeneration
   if (loadingReplyIds.value.has(replyId)) {
+    // Callers that check what loaded, such as the search for a highlighted reply, wait for the load in progress.
+    await replyLoads.get(replyId)
     return
   }
 
   loadingReplyIds.value = new Set(loadingReplyIds.value).add(replyId)
+  const load = loadCommentReplies(index, commentId, replyId)
+  replyLoads.set(replyId, load)
+  try {
+    await load
+  } finally {
+    if (replyLoads.get(replyId) === load) replyLoads.delete(replyId)
+  }
+}
 
+/**
+ * @param {number} index
+ * @param {string | null} commentId
+ * @param {string} replyId the comment whose replies load
+ */
+async function loadCommentReplies(index, commentId, replyId) {
+  const targetGeneration = commentListGeneration
   try {
     const comment = findComment(commentData.value[index], commentId)
     const replyToken = comment && replyTokens.get(comment.id)
