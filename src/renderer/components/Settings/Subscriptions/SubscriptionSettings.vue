@@ -168,7 +168,9 @@
           @change="updateShowNewSubscriptionFeedIndicators"
         />
       </FtSettingsRow>
+      <!-- The TV layout never pins the header -->
       <FtSettingsRow
+        v-if="!store.getters.getTvLayout"
         :description="$t('Tooltips.Subscription Settings.Pin Header While Scrolling')"
         :title="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
         :icon="['fas', 'thumbtack']"
