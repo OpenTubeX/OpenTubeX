@@ -2730,7 +2730,7 @@ Comments:
   Reload Comments: コメントを再読み込み
   Reply Count: '{replyCount}件の返信'
   YouTube did not provide advertised replies: YouTubeではこのコメントに返信があると表示されていますが、返信を取得できませんでした。削除または非表示になっている可能性があるため、返信ボタンを削除しました。
-  YouTube did not return comments: "YouTube からこの動画のコメントが返されませんでした。しばらくしてからもう一度お試しください。"
+  YouTube did not return comments: "YouTube からコメントが返されませんでした。しばらくしてからもう一度お試しください。"
   Pinned by you: 自分が固定
   A reply is pinned: 返信が固定されています
   Filter loaded comments: 読み込み済みのコメントを絞り込む

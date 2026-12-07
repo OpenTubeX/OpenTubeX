@@ -2833,7 +2833,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: Паказаць адказы ({replyCount}) ад {channelName} і іншых
   Comments are turned off: Каментары адключаныя
   YouTube did not provide advertised replies: YouTube пазначыў, што гэты каментарый мае адказы, але не перадаў іх. Магчыма, іх выдалілі або схавалі, таму кнопка адказаў была прыбраная.
-  YouTube did not return comments: "YouTube не вярнуў ніводнага каментарыя да гэтага відэа. Паспрабуйце пазней."
+  YouTube did not return comments: "YouTube не вярнуў ніводнага каментарыя. Паспрабуйце пазней."
   Pinned by you: Замацавана вамі
   A reply is pinned: Адказ замацаваны
   Filter loaded comments: Фільтраваць загружаныя каментары
