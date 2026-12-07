@@ -4,6 +4,10 @@
 }
 
 .card {
+  /* The card's inline padding. Nested scrollers reach through it, so their
+     bars sit at the card's edge. */
+  --live-chat-padding-inline: calc(16px * var(--ui-density));
+
   overscroll-behavior: contain;
 }
 
@@ -20,6 +24,9 @@
 }
 
 .card.fullscreenChat {
+  /* The dock pads its sections instead of itself. */
+  --live-chat-padding-inline: 16px;
+
   block-size: 100% !important;
   margin: 0;
   padding: 0;
@@ -35,7 +42,7 @@
   box-sizing: border-box;
   min-inline-size: 0;
   padding-block: 12px 16px;
-  padding-inline: 16px;
+  padding-inline: var(--live-chat-padding-inline);
   overflow: hidden;
 }
 
@@ -384,9 +391,8 @@
      and free of messages, which would not fade there. */
   --live-chat-scrollbar-reserve: var(--scrollbar-track-width);
 
-  /* Move the strip into the card padding, as far as it reaches, so messages
-     keep their width. */
-  --live-chat-scrollbar-bleed: min(var(--live-chat-scrollbar-reserve), 12px);
+  /* Reach through the card padding, so the scrollbar sits at the card's edge. */
+  --live-chat-scrollbar-bleed: var(--live-chat-padding-inline);
 
   contain: layout style;
   inline-size: calc(100% + var(--live-chat-scrollbar-bleed));
@@ -431,7 +437,7 @@
 .liveChatCommentList {
   contain: layout style;
   display: flow-root;
-  padding-inline-end: var(--live-chat-scrollbar-reserve);
+  padding-inline-end: max(var(--live-chat-scrollbar-reserve), var(--live-chat-scrollbar-bleed));
 }
 
 .fullscreenChat .liveChatBody {

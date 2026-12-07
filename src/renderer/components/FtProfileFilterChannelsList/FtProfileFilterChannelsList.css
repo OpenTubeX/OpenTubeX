@@ -31,6 +31,8 @@ h2 {
 
 .channelScroller {
   flex: 1 1 0;
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
 
   /* One row of channels */
   min-block-size: 128px;
