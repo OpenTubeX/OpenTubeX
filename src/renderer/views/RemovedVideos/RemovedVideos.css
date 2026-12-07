@@ -67,6 +67,9 @@
 .removedVideoThumbnail {
   position: relative;
   display: grid;
+
+  /* Fit the 4:3 placeholders of missing thumbnails instead of growing past the box. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -123,13 +126,25 @@
 }
 
 .removedVideoChannel {
+  --ft-channel-avatar-size: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
   color: var(--secondary-text-color);
   font-size: 0.875rem;
   text-decoration: none;
 }
 
+.removedVideoChannel > [dir] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .removedVideoTitle:hover,
-.removedVideoChannel:hover {
+.removedVideoChannel:hover > [dir] {
   text-decoration: underline;
 }
 
