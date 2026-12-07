@@ -4534,13 +4534,16 @@ test.describe('with a Twitch account', () => {
       // Like on Twitch, the message box shows the emotes instead of their names.
       await expect(composer.locator('img')).toHaveCount(2)
       await expect(composer.locator('img').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\//)
+      // Another emote from the open picker follows the last one.
+      await picker.getByRole('button', { name: 'chanEmote3', exact: true }).click()
+      await expectComposerText(composer, 'chanEmote2 sharedEmote chanEmote3 ')
       await page.keyboard.press('Escape')
       await expect(picker).toHaveCount(0)
       await expect(pickerButton).toBeFocused()
 
       await composer.press('Enter')
       const sent = chat.locator('.comment').filter({ hasText: 'ExampleViewer' })
-      await expect(sent.locator('img.chatEmoteImage')).toHaveCount(2)
+      await expect(sent.locator('img.chatEmoteImage')).toHaveCount(3)
       await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
     })
   })

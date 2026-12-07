@@ -348,7 +348,12 @@ function toSingleLine(text) {
  */
 function insertFitting(text, selection) {
   const room = props.maxlength - (readText().length - (selection.end - selection.start))
-  const fitting = toSingleLine(text).slice(0, Math.max(room, 0))
+  let fitting = ''
+  // Whole characters only, as half of a surrogate pair is no character.
+  for (const character of toSingleLine(text)) {
+    if (fitting.length + character.length > room) break
+    fitting += character
+  }
   if (fitting !== '' || selection.start !== selection.end) replace(selection.start, selection.end, fitting)
 }
 
@@ -357,7 +362,8 @@ function insertFitting(text, selection) {
  */
 function handleBeforeInput(event) {
   const type = event.inputType
-  if (type === 'historyUndo' || type === 'historyRedo') {
+  // An input method undoes its own composed text.
+  if ((type === 'historyUndo' || type === 'historyRedo') && !event.isComposing) {
     event.preventDefault()
     stepHistory(type === 'historyUndo' ? -1 : 1)
   } else if (type.startsWith('format') || type === 'insertParagraph' || type === 'insertLineBreak') {
@@ -400,7 +406,7 @@ function handleCompositionEnd(event) {
  */
 function handleKeydown(event) {
   const shortcut = (event.ctrlKey || event.metaKey) && !event.altKey ? event.key.toLowerCase() : ''
-  if (shortcut === 'z' || shortcut === 'y') {
+  if ((shortcut === 'z' || shortcut === 'y') && !event.isComposing) {
     event.preventDefault()
     stepHistory(shortcut === 'y' || event.shiftKey ? 1 : -1)
     return
@@ -458,7 +464,7 @@ watch(() => props.emotes, () => {
   // The composed text shows its emotes once it is complete.
   if (!editor.value || composing) return
   const tokens = tokenize(readText())
-  if (!matchesContent(tokens)) render(tokens, getTextRange() ?? lastSelection)
+  if (!matchesContent(tokens)) render(tokens, getEditRange())
 })
 
 // Content that gets shorter, such as after deleting or sending, leaves no offset past its end.
@@ -502,7 +508,7 @@ function clear() {
  */
 function insertText(text, asWord = false) {
   const current = readText()
-  const { start, end } = getTextRange() ?? lastSelection
+  const { start, end } = getEditRange()
   let insertion = text
   if (asWord) {
     if (start > 0 && !/\s/.test(current[start - 1])) insertion = ` ${insertion}`
@@ -518,15 +524,28 @@ function insertText(text, asWord = false) {
  * @param {number} start
  * @param {number} end
  * @param {string} insertion
+ * @returns {boolean} false when it would not fit within `maxlength`
  */
 function replaceText(start, end, insertion) {
+  // Like an emote, a mention that would not fit is left out, as sending would cut it.
+  if (readText().length - (end - start) + insertion.length > props.maxlength) return false
   editor.value?.focus()
   replace(start, end, insertion)
+  return true
+}
+
+/**
+ * The selection, or where it was when the message box last had the focus,
+ * as rebuilding the content moves the browser's selection out of place meanwhile.
+ * @returns {TextRange}
+ */
+function getEditRange() {
+  return (document.activeElement === editor.value ? getTextRange() : null) ?? lastSelection
 }
 
 /** @returns {number} where the caret is, or was when the message box last had it */
 function getCaret() {
-  return (getTextRange() ?? lastSelection).end
+  return getEditRange().end
 }
 
 defineExpose({ focus, clear, insertText, replaceText, getCaret, editor })
