@@ -1482,7 +1482,8 @@ Settings:
       System: Sistemos (PATH arba pasirinktinis kelias)
       Managed: Valdo OpenTubeX
     Detected Version Template: 'Aptikta yt-dlp versija: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} yra pasenusi. Atnaujinkite ją į {minimum} ar naujesnę versiją, kitaip YouTube vaizdo įrašai gali nepasileisti.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} yra pasenusi. Atsisiuntimai ir atkūrimas per yt-dlp gali veikti netinkamai. Atnaujinkite ją į {minimum} ar naujesnę versiją.'
+    Outdated System yt-dlp Template: 'Jūsų sistemos yt-dlp {version} yra pasenusi. Atsisiuntimai ir atkūrimas per yt-dlp gali veikti netinkamai. Atnaujinkite ją į {minimum} ar naujesnę versiją arba pakeiskite šaltinį į „Valdo OpenTubeX“, kad OpenTubeX galėtų ją atnaujinti.'
     Managed Not Downloaded: yt-dlp dar neatsisiųsta. Norėdami atsisiųsti, spustelėkite toliau esantį mygtuką.
     System yt-dlp Missing Warning: Sistemoje nerasta yt-dlp. Įdiekite ją, toliau nurodykite pasirinktinį kelią arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
     Download yt-dlp: Atsisiųsti yt-dlp

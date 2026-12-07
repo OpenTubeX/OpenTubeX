@@ -1281,7 +1281,8 @@ Settings:
       System: Sistem (PATH veya özel yol)
       Managed: OpenTubeX tarafından yönetilen
     Detected Version Template: 'Algılanan yt-dlp sürümü: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} eski. {minimum} veya daha yeni bir sürüme güncelleyin, aksi halde YouTube videoları oynatılamayabilir.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} eski. İndirmeler ve yt-dlp ile oynatma düzgün çalışmayabilir. {minimum} veya daha yeni bir sürüme güncelleyin.'
+    Outdated System yt-dlp Template: 'Sisteminizdeki yt-dlp {version} eski. İndirmeler ve yt-dlp ile oynatma düzgün çalışmayabilir. {minimum} veya daha yeni bir sürüme güncelleyin ya da OpenTubeX''in onu güncelleyebilmesi için kaynağı "OpenTubeX tarafından yönetilen" olarak değiştirin.'
     Managed Not Downloaded: yt-dlp henüz indirilmedi. İndirmek için aşağıdaki düğmeye tıklayın.
     System yt-dlp Missing Warning: yt-dlp sisteminizde bulunamadı. Yükleyin, aşağıda özel bir yol ayarlayın veya kaynağı "OpenTubeX tarafından yönetilen" olarak değiştirin.
     Download yt-dlp: yt-dlp'yi İndir

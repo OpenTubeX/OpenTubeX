@@ -1281,7 +1281,8 @@ Settings:
       System: System (PATH eller egen sökväg)
       Managed: Hanteras av OpenTubeX
     Detected Version Template: 'Identifierad yt-dlp-version: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} är föråldrad. Uppdatera till {minimum} eller senare, annars kanske YouTube-videor inte spelas upp.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} är föråldrad. Nedladdningar och uppspelning via yt-dlp kanske inte fungerar korrekt. Uppdatera till {minimum} eller senare.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} på ditt system är föråldrad. Nedladdningar och uppspelning via yt-dlp kanske inte fungerar korrekt. Uppdatera till {minimum} eller senare, eller byt källa till "Hanteras av OpenTubeX" så att OpenTubeX kan uppdatera den.'
     Managed Not Downloaded: yt-dlp har inte laddats ned ännu. Klicka på knappen nedan för att ladda ned det.
     System yt-dlp Missing Warning: yt-dlp hittades inte på systemet. Installera det, ange en egen sökväg nedan eller byt källa till "Hanteras av OpenTubeX".
     Download yt-dlp: Ladda ned yt-dlp

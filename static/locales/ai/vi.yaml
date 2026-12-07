@@ -1281,7 +1281,8 @@ Settings:
       System: Hệ thống (PATH hoặc đường dẫn tùy chỉnh)
       Managed: Do OpenTubeX quản lý
     Detected Version Template: 'Phiên bản yt-dlp đã phát hiện: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} đã lỗi thời. Hãy cập nhật lên {minimum} hoặc mới hơn, nếu không video YouTube có thể không phát được.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} đã lỗi thời. Tải xuống và phát qua yt-dlp có thể không hoạt động đúng. Hãy cập nhật lên {minimum} hoặc mới hơn.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} trên hệ thống của bạn đã lỗi thời. Tải xuống và phát qua yt-dlp có thể không hoạt động đúng. Hãy cập nhật lên {minimum} hoặc mới hơn, hoặc chuyển nguồn sang "Do OpenTubeX quản lý" để OpenTubeX có thể cập nhật nó.'
     Managed Not Downloaded: Chưa tải yt-dlp. Nhấp vào nút bên dưới để tải.
     System yt-dlp Missing Warning: Không tìm thấy yt-dlp trên hệ thống. Hãy cài đặt, đặt đường dẫn tùy chỉnh bên dưới hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
     Download yt-dlp: Tải yt-dlp

@@ -1212,7 +1212,8 @@ Settings:
       System: Süsteem (PATH või kohandatud asukoht)
       Managed: OpenTubeXi hallatav
     Detected Version Template: 'Tuvastatud yt-dlp versioon: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} on aegunud. Uuenda see versioonile {minimum} või uuemale, muidu ei pruugi YouTube''i videod esituda.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} on aegunud. Allalaadimised ja esitus yt-dlp kaudu ei pruugi õigesti töötada. Uuenda see versioonile {minimum} või uuemale.'
+    Outdated System yt-dlp Template: 'Sinu süsteemi yt-dlp {version} on aegunud. Allalaadimised ja esitus yt-dlp kaudu ei pruugi õigesti töötada. Uuenda see versioonile {minimum} või uuemale või vaheta allikaks "OpenTubeXi hallatav", et OpenTubeX saaks seda uuendada.'
     Managed Not Downloaded: yt-dlp pole veel alla laaditud. Allalaadimiseks klõpsa allolevat nuppu.
     System yt-dlp Missing Warning: Sinu süsteemist ei leitud yt-dlp-d. Paigalda see, määra allpool kohandatud asukoht või vali allikaks "OpenTubeXi hallatav".
     Download yt-dlp: Laadi yt-dlp alla

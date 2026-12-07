@@ -1284,7 +1284,8 @@ Settings:
       System: System (PATH neu lwybr personol)
       Managed: Rheolir gan OpenTubeX
     Detected Version Template: 'Fersiwn yt-dlp a ganfuwyd: {version}'
-    Outdated yt-dlp Template: 'Mae yt-dlp {version} wedi dyddio. Diweddarwch ef i {minimum} neu''n fwy diweddar, neu efallai na fydd fideos YouTube yn chwarae.'
+    Outdated Managed yt-dlp Template: 'Mae yt-dlp {version} wedi dyddio. Efallai na fydd lawrlwythiadau a chwarae drwy yt-dlp yn gweithio''n iawn. Diweddarwch ef i {minimum} neu''n fwy diweddar.'
+    Outdated System yt-dlp Template: 'Mae yt-dlp {version} ar eich system wedi dyddio. Efallai na fydd lawrlwythiadau a chwarae drwy yt-dlp yn gweithio''n iawn. Diweddarwch ef i {minimum} neu''n fwy diweddar, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX" fel y gall OpenTubeX ei ddiweddaru.'
     Managed Not Downloaded: Nid yw yt-dlp wedi'i lawrlwytho eto. Cliciwch y botwm isod i'w lawrlwytho.
     System yt-dlp Missing Warning: Ni chanfuwyd yt-dlp ar eich system. Gosodwch ef, gosodwch lwybr personol isod, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX".
     Download yt-dlp: Lawrlwytho yt-dlp

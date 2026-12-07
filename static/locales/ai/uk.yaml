@@ -1281,7 +1281,8 @@ Settings:
       System: Системний (PATH або власний шлях)
       Managed: Керується OpenTubeX
     Detected Version Template: 'Виявлена версія yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} застарів. Оновіть його до {minimum} або новішої версії, інакше відео YouTube можуть не відтворюватися.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} застарів. Завантаження і відтворення через yt-dlp можуть працювати неправильно. Оновіть його до {minimum} або новішої версії.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} у вашій системі застарів. Завантаження і відтворення через yt-dlp можуть працювати неправильно. Оновіть його до {minimum} або новішої версії чи змініть джерело на «Керується OpenTubeX», щоб OpenTubeX міг його оновлювати.'
     Managed Not Downloaded: yt-dlp ще не завантажено. Натисніть кнопку нижче, щоб завантажити його.
     System yt-dlp Missing Warning: У системі не знайдено yt-dlp. Встановіть його, укажіть власний шлях нижче або виберіть джерело «Керується OpenTubeX».
     Download yt-dlp: Завантажити yt-dlp

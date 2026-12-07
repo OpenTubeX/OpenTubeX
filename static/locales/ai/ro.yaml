@@ -1283,7 +1283,8 @@ Settings:
       System: Sistem (PATH sau cale personalizată)
       Managed: Gestionată de OpenTubeX
     Detected Version Template: 'Versiune yt-dlp detectată: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} este învechit. Actualizați-l la {minimum} sau mai nou, altfel este posibil ca videoclipurile YouTube să nu fie redate.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} este învechit. Descărcările și redarea prin yt-dlp ar putea să nu funcționeze corect. Actualizați-l la {minimum} sau mai nou.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} din sistemul dvs. este învechit. Descărcările și redarea prin yt-dlp ar putea să nu funcționeze corect. Actualizați-l la {minimum} sau mai nou ori schimbați sursa la „Gestionată de OpenTubeX” pentru ca OpenTubeX să îl poată actualiza.'
     Managed Not Downloaded: yt-dlp nu a fost descărcat încă. Apăsați butonul de mai jos pentru a-l descărca.
     System yt-dlp Missing Warning: yt-dlp nu a fost găsit în sistem. Instalați-l, setați mai jos o cale personalizată sau schimbați sursa la „Gestionată de OpenTubeX”.
     Download yt-dlp: Descarcă yt-dlp

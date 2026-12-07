@@ -1283,7 +1283,8 @@ Settings:
       System: Kerfið (PATH eða sérsniðin slóð)
       Managed: Umsjón OpenTubeX
     Detected Version Template: 'Útgáfa yt-dlp fannst: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} er úrelt. Uppfærðu í {minimum} eða nýrri, annars gætu YouTube-myndskeið ekki spilast.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} er úrelt. Niðurhal og spilun í gegnum yt-dlp gæti ekki virkað rétt. Uppfærðu í {minimum} eða nýrri.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} á kerfinu þínu er úrelt. Niðurhal og spilun í gegnum yt-dlp gæti ekki virkað rétt. Uppfærðu í {minimum} eða nýrri, eða breyttu upprunanum í "Umsjón OpenTubeX" svo OpenTubeX geti uppfært það.'
     Managed Not Downloaded: yt-dlp hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður.
     System yt-dlp Missing Warning: yt-dlp fannst ekki í kerfinu. Settu það upp, tilgreindu sérsniðna slóð fyrir neðan eða veldu "Umsjón OpenTubeX" sem uppruna.
     Download yt-dlp: Hlaða niður yt-dlp

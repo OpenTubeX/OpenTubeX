@@ -1292,7 +1292,8 @@ Settings:
       System: Sistema (PATH ou ruta personalizada)
       Managed: Xestionado por OpenTubeX
     Detected Version Template: 'Versión de yt-dlp detectada: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} está desactualizado. Actualízao á {minimum} ou posterior; se non, é posible que os vídeos de YouTube non se reproduzan.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} está desactualizado. É posible que as descargas e a reprodución con yt-dlp non funcionen correctamente. Actualízao á {minimum} ou posterior.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} do teu sistema está desactualizado. É posible que as descargas e a reprodución con yt-dlp non funcionen correctamente. Actualízao á {minimum} ou posterior, ou cambia a fonte a «Xestionado por OpenTubeX» para que OpenTubeX poida actualizalo.'
     Managed Not Downloaded: Aínda non se descargou yt-dlp. Preme o botón inferior para descargalo.
     System yt-dlp Missing Warning: Non se atopou yt-dlp no sistema. Instálao, indica unha ruta personalizada embaixo ou cambia a orixe a «Xestionado por OpenTubeX».
     Download yt-dlp: Descargar yt-dlp

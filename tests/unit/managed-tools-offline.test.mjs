@@ -46,7 +46,7 @@ function setup(t, online, checkInternet) {
     t: key => key,
     showToast: toast => toasts.push(toast),
     recordNotification: notification => recorded.push(notification),
-    removeOverNotifications: isOver => removals.push(isOver),
+    removeOverNotifications: async isOver => { removals.push(isOver) },
     MANAGED_TOOL_UPDATES_KEY: 'managedToolUpdatedAt',
     localStorage: { items: new Map(), getItem(key) { return this.items.get(key) ?? null }, setItem(key, value) { this.items.set(key, value) }, removeItem(key) { this.items.delete(key) } },
     getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
@@ -217,26 +217,36 @@ test('an outdated system yt-dlp is reported once per version and minimum until a
   app.context.isCapacitor = false
   Object.assign(app.context.store.getters, { getYtDlpSource: 'system', getYtDlpFfmpegSource: 'system' })
   let version = '2026.08.10'
-  app.context.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { available: true, version }, ffmpeg: { available: true }, ffprobe: { available: true } })
+  let source = 'system'
+  app.context.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { source, available: true, version }, ffmpeg: { available: true }, ffprobe: { available: true } })
 
   await app.context.initializeManagedExternalSoftware()
   await app.context.initializeManagedExternalSoftware()
   assert.deepEqual(app.recorded.map(notification => notification.kind), ['tool-outdated'])
-  assert.equal(app.toasts.length, 1)
+  assert.deepEqual(app.toasts.map(toast => toast.message), ['Settings.External Software Settings.Outdated System yt-dlp Template'])
+
+  // The same version from the other source gets that source's advice, and its entry replaces the earlier one
+  source = 'managed'
+  await app.context.initializeManagedExternalSoftware()
+  assert.equal(app.toasts[1].message, 'Settings.External Software Settings.Outdated Managed yt-dlp Template')
+  assert.equal(app.recorded.length, 2)
+  assert.equal(app.removals.length, 2)
+  assert.equal(app.removals[1]({ kind: 'tool-outdated' }), true)
+  source = 'system'
 
   version = MINIMUM_RECOMMENDED_YT_DLP_VERSION
   await app.context.initializeManagedExternalSoftware()
-  assert.equal(app.removals.length, 1)
-  assert.equal(app.removals[0]({ kind: 'tool-outdated' }), true)
+  assert.equal(app.removals.length, 3)
+  assert.equal(app.removals[2]({ kind: 'tool-outdated' }), true)
 
   // Signed-in playback needs a newer yt-dlp
   app.signedIn.value = true
   await app.context.initializeManagedExternalSoftware()
-  assert.equal(app.toasts.length, 2)
+  assert.equal(app.toasts.length, 3)
 
   version = MINIMUM_SIGNED_IN_YT_DLP_VERSION
   await app.context.initializeManagedExternalSoftware()
-  assert.equal(app.removals.length, 2)
+  assert.equal(app.removals.length, 5)
   assert.equal(app.calls.length, 0)
 })
 
@@ -245,7 +255,7 @@ test('an outdated managed yt-dlp is reported even when the ask prompt cannot che
   app.context.isCapacitor = false
   Object.assign(app.context.store.getters, { getExternalSoftwareUpdateMode: 'ask', getYtDlpFfmpegSource: 'system' })
   let version = '2026.06.09'
-  app.context.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { available: true, version }, ffmpeg: { available: true }, ffprobe: { available: true } })
+  app.context.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { source: 'managed', available: true, version }, ffmpeg: { available: true }, ffprobe: { available: true } })
 
   await app.context.initializeManagedExternalSoftware()
   assert.deepEqual(app.recorded.map(notification => notification.kind), ['tool-outdated'])
