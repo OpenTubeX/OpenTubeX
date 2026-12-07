@@ -52,12 +52,12 @@
     color-scheme: var(--native-color-scheme);
 
     --material-tab-tint-color: light-dark(
-      rgb(from oklch(from var(--primary-color) max(l, 0.7) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
-      rgb(from oklch(from var(--primary-color) min(l, 0.4) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+      rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
     );
     --material-tab-selected-color: light-dark(
-      rgb(from oklch(from var(--primary-color) min(l, 0.4) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
-      rgb(from oklch(from var(--primary-color) max(l, 0.9) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+      rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
     );
   }
 }
