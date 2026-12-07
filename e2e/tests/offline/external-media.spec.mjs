@@ -4239,25 +4239,34 @@ test.describe('with a Twitch account', () => {
         }
       })
     })
-    // Signed in, the chat starts with what was said before it opened.
+    const START_ID = '11111111-0000-4000-8000-000000000001'
+    // Signed in, the chat starts with what was said before it opened, which
+    // the test holds until the chat received some of it live.
     const recentQueries = []
-    await page.route('https://gql.twitch.tv/gql', route => {
+    let releaseRecent
+    const recentHeld = new Promise(resolve => { releaseRecent = resolve })
+    await page.route('https://gql.twitch.tv/gql', async route => {
       const { query, variables } = route.request().postDataJSON()
       if (!query.includes('recentChatMessages')) return route.fallback()
       recentQueries.push({ variables, authorization: route.request().headers().authorization })
+      await recentHeld
+      const recent = (id, sentAt, login, text) => ({
+        id,
+        sentAt,
+        deletedAt: null,
+        sender: { login, displayName: login[0].toUpperCase() + login.slice(1), chatColor: null, displayBadges: [] },
+        content: { text, fragments: [{ text, content: null }] },
+        parentMessage: null,
+        threadParentMessage: null
+      })
       return route.fulfill({
         json: {
           data: {
             channel: {
-              recentChatMessages: [{
-                id: '11111111-0000-4000-8000-000000000000',
-                sentAt: '2023-11-14T22:12:00Z',
-                deletedAt: null,
-                sender: { login: 'earlybird', displayName: 'Earlybird', chatColor: null, displayBadges: [] },
-                content: { text: 'Good morning chat', fragments: [{ text: 'Good morning chat', content: null }] },
-                parentMessage: null,
-                threadParentMessage: null
-              }]
+              recentChatMessages: [
+                recent('11111111-0000-4000-8000-000000000000', '2023-11-14T22:12:00Z', 'earlybird', 'Good morning chat'),
+                recent(START_ID, '2023-11-14T22:13:20Z', 'starter', 'What should we play next?')
+              ]
             }
           }
         }
@@ -4271,14 +4280,20 @@ test.describe('with a Twitch account', () => {
     const chat = page.locator(`${activeTab} .twitchChat`)
     const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
     await expect(composer).toBeEnabled()
-    const START_ID = '11111111-0000-4000-8000-000000000001'
     socket.send([
       `@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?`,
       `@display-name=Helper;id=11111111-0000-4000-8000-000000000002;reply-parent-display-name=Starter;reply-parent-msg-body=What\\sshould\\swe\\splay\\snext?;reply-parent-msg-id=${START_ID};reply-parent-user-login=starter;reply-thread-parent-msg-id=${START_ID};reply-thread-parent-user-login=starter;tmi-sent-ts=1700000001000 :helper!helper@helper.tmi.twitch.tv PRIVMSG #example :@Starter chess, right @exampleviewer?`,
       '@display-name=Lurker;id=11111111-0000-4000-8000-000000000003;tmi-sent-ts=1700000002000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :hello'
     ].join('\r\n') + '\r\n')
     const messages = chat.locator('.liveChatBody .comment')
+    await expect(messages.locator('.chatMessage')).toHaveText(['What should we play next?', 'chess, right @exampleviewer?', 'hello'])
+    // The recent messages take their place before the live ones, once each,
+    // even when Twitch sends one of them again.
+    releaseRecent()
     await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello'])
+    socket.send(`@display-name=Starter;id=${START_ID};tmi-sent-ts=1700000000000 :starter!starter@starter.tmi.twitch.tv PRIVMSG #example :What should we play next?\r\n`)
+    socket.send('@display-name=Lurker;id=11111111-0000-4000-8000-000000000004;tmi-sent-ts=1700000003000 :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :anyone?\r\n')
+    await expect(messages.locator('.chatMessage')).toHaveText(['Good morning chat', 'What should we play next?', 'chess, right @exampleviewer?', 'hello', 'anyone?'])
     expect(recentQueries).toEqual([{ variables: { login: 'example' }, authorization: `OAuth ${ACCESS_TOKEN}` }])
     // The account's mention stands out, and the reply leaves out the mention of whom it answers.
     await expect(messages.and(page.locator('.mention'))).toHaveText(/chess, right @exampleviewer\?/)
@@ -4334,7 +4349,7 @@ test.describe('with a Twitch account', () => {
     await composer.press('Escape')
     await expect(thread).toHaveCount(0)
     await expect(replyBar).toHaveCount(0)
-    await expect(messages).toHaveCount(27)
+    await expect(messages).toHaveCount(28)
   })
 
   test.describe('and chat emotes', () => {

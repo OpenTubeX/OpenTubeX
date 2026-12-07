@@ -1133,7 +1133,8 @@ watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented
   const load = async () => {
     try {
       const streamInfo = await fetchTwitchStreamInfo(appFetch, login, controller.signal)
-      if (!controller.signal.aborted && streamInfo) twitchStreamInfo.value = { login, ...streamInfo }
+      // Without a stream, the last viewers and category are gone too.
+      if (!controller.signal.aborted) twitchStreamInfo.value = streamInfo ? { login, ...streamInfo } : null
     } catch (error) {
       if (!controller.signal.aborted) console.warn('Could not load the viewers and category of the Twitch stream', error)
     }

@@ -1254,6 +1254,7 @@ function handleVisibilityChange() {
 }
 
 function queueLiveMessage(message) {
+  if (recentMessageIds.has(message.id)) return
   trackThread(message)
   pendingLiveMessages.push(message)
   // Frames stop while hidden, so drop what the list would drop.
@@ -1263,6 +1264,8 @@ function queueLiveMessage(message) {
 }
 
 let recentMessagesGeneration = 0
+/** The recent messages, which can still arrive live once they show */
+let recentMessageIds = new Set()
 
 /** Like on Twitch, signed-in viewers see what was said before the chat opened. */
 async function loadRecentMessages() {
@@ -1272,11 +1275,14 @@ async function loadRecentMessages() {
   try {
     const recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
     if (generation !== recentMessagesGeneration || stopped) return
-    // The chat may have received some of them already.
+    recentMessageIds = new Set(recent.map(message => message.id))
+    // The chat may have received some of them already, so they merge in time order.
     const known = new Set([...messages.value, ...pendingLiveMessages].map(message => message.id))
     const earlier = recent.filter(message => !known.has(message.id))
     if (earlier.length === 0) return
-    messages.value = [...earlier, ...messages.value].slice(-(stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES))
+    const merged = [...earlier, ...messages.value, ...pendingLiveMessages].sort((a, b) => a.timestamp - b.timestamp)
+    pendingLiveMessages = []
+    messages.value = merged.slice(-(stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES))
     for (const message of earlier) trackThread(message)
   } catch (error) {
     if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
