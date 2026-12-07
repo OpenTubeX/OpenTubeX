@@ -1,11 +1,14 @@
 .syncActivity {
+  /* The expanded list reaches through the padding, so its scrollbar sits at the edge. */
+  --sync-activity-padding: 1.25rem;
+
   container-type: inline-size;
   background-color: var(--secondary-card-bg-color);
   border-radius: var(--shape-corner-extra-large);
   box-sizing: border-box;
   margin-inline: auto;
   max-inline-size: 64rem;
-  padding: 1.25rem;
+  padding: var(--sync-activity-padding);
 }
 
 .activityHeader {
@@ -57,10 +60,10 @@
 }
 
 .activityExpanded {
-  margin-inline-end: -0.5rem;
+  margin-inline-end: calc(-1 * var(--sync-activity-padding));
   max-block-size: min(24rem, 50vb);
   overscroll-behavior-block: contain;
-  padding-inline-end: calc(var(--scrollbar-track-width) + 0.5rem);
+  padding-inline-end: max(var(--sync-activity-padding), calc(var(--scrollbar-track-width) + 0.5rem));
 }
 
 /* Entries form one segmented group: large outer corners, tight inner ones. */
@@ -204,7 +207,7 @@
 
 @media only screen and (width <= 700px) {
   .syncActivity {
-    padding: 1rem;
+    --sync-activity-padding: 1rem;
   }
 }
 

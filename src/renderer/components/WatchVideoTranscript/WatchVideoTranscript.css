@@ -184,6 +184,11 @@
   mask-position: 100% 0, 0 0;
 }
 
+.transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
 /* Chunks that never mounted estimate one line per segment, plus the 2px gap
    between segments; released chunks keep their measured height. */
 .transcriptChunk.windowedListShell {
