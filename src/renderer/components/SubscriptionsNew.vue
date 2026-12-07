@@ -573,8 +573,14 @@ defineExpose({
   transition: opacity 200ms ease;
 }
 
+/* The last entries leave like the whole feed does for Mark all as seen */
 .newFeed :deep(.feed-leave-active[data-feed-leave-in-flow]) {
   position: static;
+  transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+.newFeed :deep(.feed-leave-to[data-feed-leave-in-flow]) {
+  translate: 0 -10px;
 }
 
 .newFeed :deep(.feed-leave-to) {
@@ -588,10 +594,11 @@ defineExpose({
 }
 
 .new-feed-section-leave-active {
-  transition: opacity 200ms ease;
+  transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
 
 .new-feed-section-leave-to {
   opacity: 0;
+  translate: 0 -10px;
 }
 </style>
