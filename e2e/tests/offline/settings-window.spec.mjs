@@ -64,6 +64,7 @@ async function pressSettingsShortcut(app) {
  */
 async function pressMouseSideButton(page, locator, button) {
   const box = await locator.boundingBox()
+  expect(box, 'Side button target is not visible').not.toBeNull()
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   const session = await page.context().newCDPSession(page)
   try {
