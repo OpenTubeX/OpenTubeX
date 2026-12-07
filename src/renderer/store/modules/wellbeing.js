@@ -5,6 +5,11 @@ const STORAGE_KEY = 'OpenTubeX/digitalWellbeing'
 
 /** @typedef {'watch' | 'shorts'} LimitKind */
 /** @typedef {LimitKind | 'break' | 'bedtime'} WellbeingPrompt */
+/**
+ * A limit that stops playback from starting. `seconds`, the time the playback
+ * still needs, marks a video that would run past a limit that is not reached yet.
+ * @typedef {{ kind: LimitKind, seconds?: number }} PlaybackBlock
+ */
 
 function loadSaved() {
   try {
@@ -104,11 +109,17 @@ const state = {
   pauseRequest: null,
   /** @type {WellbeingPrompt | null} */
   prompt: null,
+  // The time the video the limit prompt is about still needs, when it would run past the limit
+  /** @type {number | null} */
+  promptSeconds: null,
   status: {
     /** @type {'off' | 'ok' | 'warning' | 'reached'} */
     watch: 'off',
     /** @type {'off' | 'ok' | 'warning' | 'reached'} */
     shorts: 'off',
+    // Seconds left before each limit is reached, null while it is off
+    /** @type {{ watch: number | null, shorts: number | null }} */
+    remaining: { watch: null, shorts: null },
     // Bedtime that the user has not skipped tonight
     bedtime: false,
     // Bedtime started during a video that the reminder waits for.
@@ -248,15 +259,22 @@ const getters = {
   },
 
   /**
-   * The limit that stops playback from starting, if any.
-   * @returns {(isShort: boolean) => LimitKind | null}
+   * The limit that stops playback from starting, if any. With the `fit` action,
+   * playback that would run past a limit does not start either.
+   * @returns {(isShort: boolean, seconds?: number | null) => PlaybackBlock | null}
+   *   `seconds` is the time the playback still needs, null when it has no end, as live streams
    */
   getWellbeingPlaybackBlock(state, _getters, _rootState, rootGetters) {
-    return isShort => {
-      if (rootGetters.getDailyLimitAction !== 'pause') return null
-      if (state.status.watch === 'reached') return 'watch'
-      if (isShort && state.status.shorts === 'reached') return 'shorts'
-      return null
+    return (isShort, seconds = null) => {
+      const action = rootGetters.getDailyLimitAction
+      if (action !== 'pause' && action !== 'fit') return null
+      /** @type {LimitKind[]} */
+      const kinds = isShort ? ['watch', 'shorts'] : ['watch']
+      const reached = kinds.find(kind => state.status[kind] === 'reached')
+      if (reached) return { kind: reached }
+      if (action !== 'fit' || seconds == null) return null
+      const tooLong = kinds.find(kind => state.status.remaining[kind] !== null && seconds > state.status.remaining[kind])
+      return tooLong ? { kind: tooLong, seconds } : null
     }
   },
 
@@ -394,16 +412,23 @@ const mutations = {
     state.sessionSeconds = 0
   },
 
-  requestWellbeingPause(state, { shortsOnly = false } = {}) {
-    state.pauseRequest = { id: (state.pauseRequest?.id ?? 0) + 1, shortsOnly }
+  /**
+   * @param {typeof state} state
+   * @param {{ shortsOnly?: boolean, untilEnd?: LimitKind }} [request] `untilEnd` lets playback
+   *   that ends on its own finish, and the player that pauses shows the limit's prompt
+   */
+  requestWellbeingPause(state, { shortsOnly = false, untilEnd } = {}) {
+    state.pauseRequest = { id: (state.pauseRequest?.id ?? 0) + 1, shortsOnly, untilEnd }
   },
 
   /**
    * @param {typeof state} state
-   * @param {WellbeingPrompt | null} prompt
+   * @param {WellbeingPrompt | PlaybackBlock | null} prompt
    */
   showWellbeingPrompt(state, prompt) {
-    if (prompt === null || state.prompt === null) state.prompt = prompt
+    if (prompt !== null && state.prompt !== null) return
+    state.prompt = typeof prompt === 'object' ? prompt?.kind ?? null : prompt
+    state.promptSeconds = typeof prompt === 'object' ? prompt?.seconds ?? null : null
   },
 
   updateWellbeingStatus(state, status) {

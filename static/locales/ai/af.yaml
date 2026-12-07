@@ -1709,6 +1709,7 @@ Settings:
       When a Limit Is Reached: Wanneer ’n limiet bereik word
       Remind Me: Herinner my
       Pause Playback: Pouseer afspeel
+      Only Play Videos That Fit: Speel net video’s wat pas
       Take a Break Reminder: Herinnering om ’n pouse te neem
       Every: Elke {duration}
       Bedtime Reminder: Slaaptydherinnering
@@ -3148,7 +3149,7 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s uit soekresultate, Volgende op die kykblad en YouTube-aanbevelings op die tuisblad. Outospeel slaan hulle ook oor."
     Hide Playlist Stats: Versteek die aantal video’s, die aantal kyke, die datum van die laaste opdatering en die totale duur op snitlysbladsye.
     Count Watch Time From: Alle toestelle tel elke toestel wat kykstatistieke sinkroniseer. Hierdie toestel tel slegs wat u hier kyk.
-    When a Limit Is Reached: Pouseer afspeel laat u toe om 15 minute by te voeg of die limiet vir vandag te ignoreer. Met ’n instellingswagwoord kan u ’n limiet slegs in Instellings verhoog.
+    When a Limit Is Reached: Pouseer afspeel laat u toe om 15 minute by te voeg of die limiet vir vandag te ignoreer. «Speel net video’s wat pas» begin nie video’s wat verby die limiet sou loop nie en laat ’n video wat speel klaar speel, terwyl regstreekse uitsendings en herhalende video’s steeds gepouseer word. Met ’n instellingswagwoord kan u ’n limiet slegs in Instellings verhoog.
     Grayscale: "Wys die toep in grystinte sodat dit minder aandag trek. Tydens slaaptyd volg die skedule van die slaaptydherinnering."
     Apply Grayscale To: "Video’s en prente hou die koppelvlak in kleur en maak inhoud soos video’s, duimnaels en avatars grys. Video’s en prente wat nie afgelaai is nie hou ook afgelaaide video’s in kleur."
     Daily Watch Time Limit: Tel wat u vandag gekyk het op alle toestelle wat kykstatistieke sinkroniseer, insluitend kortvideo’s.
@@ -3582,6 +3583,10 @@ Digital Wellbeing:
   Shorts watched today: U het vandag {duration} kortvideo’s gekyk.
   15 More Minutes: Nog 15 minute
   Ignore for Today: Ignoreer vir vandag
+  Not enough watch time left: Nie genoeg kyktyd vandag oor nie
+  Not enough Shorts time left: Nie genoeg tyd vir kortvideo’s vandag oor nie
+  Video needs more time: Hierdie video benodig {needed}, maar slegs {left} van vandag se limiet is oor.
+  Allow This Video: Laat hierdie video toe
   Time to take a break: Tyd om ’n pouse te neem
   Watching for: U kyk al vir {duration}.
   Time for bed: Dis slaaptyd

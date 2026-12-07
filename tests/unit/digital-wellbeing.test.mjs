@@ -110,15 +110,34 @@ test('time flushed after midnight starts a new day and late time does not count 
   assert.equal(state.day.unrecordedSeconds, 20)
 })
 
-test('only the pause action blocks playback, and the Shorts limit only blocks Shorts', () => {
+test('only the pause and fit actions block playback, and the Shorts limit only blocks Shorts', () => {
   const state = structuredClone(wellbeing.state)
   state.status.shorts = 'reached'
   const block = action => wellbeing.getters.getWellbeingPlaybackBlock(state, {}, {}, { getDailyLimitAction: action })
-  assert.equal(block('pause')(true), 'shorts')
+  assert.deepEqual(block('pause')(true), { kind: 'shorts' })
   assert.equal(block('pause')(false), null)
   assert.equal(block('remind')(true), null)
+  assert.deepEqual(block('fit')(true, 10), { kind: 'shorts' })
   state.status.watch = 'reached'
-  assert.equal(block('pause')(false), 'watch')
+  assert.deepEqual(block('pause')(false), { kind: 'watch' })
+  assert.deepEqual(block('fit')(false, null), { kind: 'watch' })
+})
+
+test('the fit action only starts playback that ends before a limit is reached', () => {
+  const state = structuredClone(wellbeing.state)
+  state.status = { ...state.status, watch: 'ok', shorts: 'warning', remaining: { watch: 600, shorts: 90 } }
+  const block = action => wellbeing.getters.getWellbeingPlaybackBlock(state, {}, {}, { getDailyLimitAction: action })
+  assert.equal(block('fit')(false, 600), null)
+  assert.deepEqual(block('fit')(false, 601), { kind: 'watch', seconds: 601 })
+  assert.equal(block('pause')(false, 601), null, 'Pause playback starts any video before the limit')
+  // Live streams have no end and start until a limit is reached.
+  assert.equal(block('fit')(false, null), null)
+  // Shorts count toward both limits, other videos only toward the watch time limit.
+  assert.deepEqual(block('fit')(true, 120), { kind: 'shorts', seconds: 120 })
+  assert.equal(block('fit')(false, 120), null)
+  state.status.shorts = 'off'
+  state.status.remaining.shorts = null
+  assert.equal(block('fit')(true, 120), null)
 })
 
 test('windows share the time and choices that limits count, but not the break session', async () => {

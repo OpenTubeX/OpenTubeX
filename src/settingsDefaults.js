@@ -277,7 +277,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Devices whose watch time counts toward the daily limit: 'all' | 'local'
     dailyWatchTimeLimitDevices: 'all',
     dailyShortsLimit: 0,
-    // 'remind' | 'pause'
+    // 'remind' | 'pause' | 'fit' (only start videos that fit in the time left and let them finish)
     dailyLimitAction: 'pause',
     breakReminderInterval: 0,
     // 'remind' | 'pause'

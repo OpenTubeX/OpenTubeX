@@ -128,6 +128,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     defaultInterval: 5,
     addToYouTubeWatchHistory() {},
     dropQueuedCopyOfCurrentVideo() {},
+    blockPlaybackForWellbeing: () => false,
     switchToAudioInBackground() {},
     $store: { getters: { getAvoidTranslation: 'never', getWellbeingPlaybackBlock: () => null }, commit() {} },
   }
@@ -141,6 +142,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     setTimeout: startTimer, setInterval: startTimer, clearTimeout: stopTimer, clearInterval: stopTimer, Date, tabMediaCoordinator,
   })
   watch.continueAfterVideoEnded = () => ended.continueAfterVideoEnded.call(watch)
+  watch.showWellbeingPromptAtEnd = () => ended.showWellbeingPromptAtEnd.call(watch)
   watch.handleVideoEnded = () => ended.handleVideoEnded.call(watch)
   watch.stopAfterVideoEnded = () => ended.stopAfterVideoEnded.call(watch)
   Object.assign(watch, vm.runInNewContext(`({${extractSourceBetweenMarkers(watchSource, '    handleUpcomingPlaylistVideosChange(videos) {', '\n    preloadUpcomingYtDlpPlaybackSources(')} })`))

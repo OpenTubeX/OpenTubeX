@@ -1563,6 +1563,7 @@ Settings:
       When a Limit Is Reached: Kiam limo estas atingita
       Remind Me: Memorigi min
       Pause Playback: Paŭzigi ludadon
+      Only Play Videos That Fit: Nur ludi videaĵojn, kiuj taŭgas
       Take a Break Reminder: Memorigo por paŭzi
       Every: Ĉiun {duration}
       Bedtime Reminder: Memorigo pri dormotempo
@@ -2940,7 +2941,7 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Kaŝas spektitajn videaĵojn el serĉrezultoj, el Sekve en la spekta paĝo kaj el YouTube-rekomendoj en la Hejmo. Aŭtomata ludado ankaŭ preterlasas ilin."
     Hide Playlist Stats: Kaŝas la nombron de videoj, la nombron de spektoj, la daton de la lasta ĝisdatigo kaj la tutan daŭron en ludlistaj paĝoj.
     Count Watch Time From: Ĉiuj aparatoj kalkulas ĉiun aparaton, kiu sinkronigas spektajn statistikojn. Ĉi tiu aparato kalkulas nur tion, kion vi spektas ĉi tie.
-    When a Limit Is Reached: Paŭzigi ludadon ebligas al vi aldoni 15 minutojn aŭ ignori la limon por hodiaŭ. Kun agorda pasvorto, vi povas altigi limon nur en la agordoj.
+    When a Limit Is Reached: Paŭzigi ludadon ebligas al vi aldoni 15 minutojn aŭ ignori la limon por hodiaŭ. «Nur ludi videaĵojn, kiuj taŭgas» ne komencas videaĵojn, kiuj superus la limon, kaj lasas ludatan videaĵon finiĝi, dum rektaj elsendoj kaj ripetataj videaĵoj ankoraŭ paŭziĝas. Kun agorda pasvorto, vi povas altigi limon nur en la agordoj.
     Grayscale: "Montras la aplikaĵon en grizaj nuancoj, por ke ĝi altiru malpli da atento. Dum dormotempo sekvas la horaron de la memorigo pri dormotempo."
     Apply Grayscale To: "Videaĵoj kaj bildoj tenas la fasadon kolora kaj grizigas enhavon kiel videaĵojn, miniaturojn kaj profilbildojn. Ne elŝutitaj videaĵoj kaj bildoj ankaŭ tenas elŝutitajn videaĵojn koloraj."
     Daily Watch Time Limit: Kalkulas tion, kion vi spektis hodiaŭ en ĉiuj aparatoj, kiuj sinkronigas spektajn statistikojn, inkluzive de videaĵetoj.
@@ -3370,6 +3371,10 @@ Digital Wellbeing:
   Shorts watched today: Vi spektis {duration} da videaĵetoj hodiaŭ.
   15 More Minutes: 15 pliaj minutoj
   Ignore for Today: Ignori por hodiaŭ
+  Not enough watch time left: Ne restas sufiĉe da spekttempo por hodiaŭ
+  Not enough Shorts time left: Ne restas sufiĉe da tempo por videaĵetoj hodiaŭ
+  Video needs more time: Ĉi tiu videaĵo bezonas {needed}, sed nur {left} restas de la hodiaŭa limo.
+  Allow This Video: Permesi ĉi tiun videaĵon
   Time to take a break: Tempo por paŭzi
   Watching for: Vi spektas jam dum {duration}.
   Time for bed: Estas tempo enlitiĝi

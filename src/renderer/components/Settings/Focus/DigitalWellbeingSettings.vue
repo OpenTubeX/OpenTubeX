@@ -93,7 +93,7 @@
           :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached')"
           :value="store.getters.getDailyLimitAction"
           setting-key="dailyLimitAction"
-          :select-names="dailyLimitActionNames"
+          :select-names="[...reminderActionNames, t('Settings.Distraction Free Settings.Digital Wellbeing.Only Play Videos That Fit')]"
           :select-values="DAILY_LIMIT_ACTIONS"
           :option-icons="DAILY_LIMIT_ACTION_ICONS"
           @change="store.dispatch('updateDailyLimitAction', $event)"
@@ -124,9 +124,9 @@
           :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action')"
           :value="store.getters.getBreakReminderAction"
           setting-key="breakReminderAction"
-          :select-names="dailyLimitActionNames"
-          :select-values="DAILY_LIMIT_ACTIONS"
-          :option-icons="DAILY_LIMIT_ACTION_ICONS"
+          :select-names="reminderActionNames"
+          :select-values="BREAK_REMINDER_ACTIONS"
+          :option-icons="BREAK_REMINDER_ACTION_ICONS"
           @change="store.dispatch('updateBreakReminderAction', $event)"
         />
       </FtSettingsRow>
@@ -231,7 +231,6 @@ import store from '../../../store/index'
 import { formatTime } from '../../../helpers/dateFormat'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../../../helpers/uploadNotifications'
 import {
-
   BREAK_INTERVAL_MINUTES,
   DAILY_LIMIT_MINUTES,
   SHORTS_LIMIT_MINUTES,
@@ -245,8 +244,10 @@ const { locale, t } = useI18n()
 const GRAYSCALE_MODES = ['off', 'always', 'bedtime', 'limit']
 const GRAYSCALE_SCOPES = ['app', 'content', 'notDownloaded']
 const GRAYSCALE_MODE_ICONS = [['fas', 'xmark'], ['fas', 'circle-half-stroke'], ['fas', 'moon'], ['fas', 'clock']]
-const DAILY_LIMIT_ACTIONS = ['remind', 'pause']
-const DAILY_LIMIT_ACTION_ICONS = [['fas', 'bell'], ['fas', 'pause']]
+const BREAK_REMINDER_ACTIONS = ['remind', 'pause']
+const BREAK_REMINDER_ACTION_ICONS = [['fas', 'bell'], ['fas', 'pause']]
+const DAILY_LIMIT_ACTIONS = [...BREAK_REMINDER_ACTIONS, 'fit']
+const DAILY_LIMIT_ACTION_ICONS = [...BREAK_REMINDER_ACTION_ICONS, ['fas', 'hourglass-end']]
 const LIMIT_DEVICES = ['all', 'local']
 const BEDTIME_TIMES = Array.from({ length: 48 }, (_, index) =>
   `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}`)
@@ -262,7 +263,7 @@ const grayscaleScopeNames = computed(() => [
   t('Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images'),
   t('Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images Not Downloaded'),
 ])
-const dailyLimitActionNames = computed(() => [
+const reminderActionNames = computed(() => [
   t('Settings.Distraction Free Settings.Digital Wellbeing.Remind Me'),
   t('Settings.Distraction Free Settings.Digital Wellbeing.Pause Playback'),
 ])

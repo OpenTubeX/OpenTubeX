@@ -61,6 +61,48 @@ test.describe('daily watch time limit', () => {
   })
 })
 
+test.describe('only playing videos that fit', () => {
+  test.use({
+    seed: {
+      settings: { ...playbackSettings, dailyWatchTimeLimit: 60, dailyLimitAction: 'fit' },
+      // Five seconds left, less than the video needs
+      watchStats: [{ _id: today, date: today, seconds: 3595 }, migrationDone],
+    }
+  })
+
+  test('a video that runs past the limit does not start, and an allowed one finishes', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page, undefined, { waitForPlayback: false })
+
+    const tooLong = page.getByRole('dialog', { name: 'Not enough watch time left today' })
+    await expect(tooLong).toBeVisible({ timeout: 30_000 })
+    await expect(tooLong).toContainText('of today\'s limit is left.')
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+
+    await tooLong.getByRole('button', { name: 'Allow This Video' }).click()
+    await expect(tooLong).toBeHidden()
+    await video.evaluate(element => element.play())
+    await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime > 0)).toBe(true)
+
+    // Reaching the limit lets the playing video finish instead of pausing it.
+    await commit(page, 'addWellbeingPlayback', { date: today, seconds: 600, isShort: false, recorded: false, now: Date.now() })
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getWellbeing.status.watch)).toBe('reached')
+    const reached = page.getByRole('dialog', { name: 'Daily watch time limit reached' })
+    await expect(reached).toHaveCount(0)
+    expect(await video.evaluate(element => element.paused)).toBe(false)
+
+    // Pausing it does not keep it from finishing.
+    await video.evaluate(element => element.pause())
+    const pausedAt = await video.evaluate(element => element.currentTime)
+    await video.evaluate(element => element.play())
+    await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime)).toBeGreaterThan(pausedAt + 1)
+    await expect(reached).toHaveCount(0)
+
+    await video.evaluate(element => { element.currentTime = element.duration })
+    await expect(reached).toBeVisible()
+  })
+})
+
 test.describe('autoplay countdown', () => {
   test.use({
     seed: {

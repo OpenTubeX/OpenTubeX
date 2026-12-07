@@ -1744,6 +1744,8 @@ export default defineComponent({
       if (!available) this.showDownloadPrompt = false
     },
     videoId() {
+      // Letting a video finish covers only the playback the limit interrupted
+      this.wellbeingFinishing = false
       this.showDownloadPrompt = false
       this.onlinePlaybackChosen = false
       this.shortsNavigation.resetSwipe()
@@ -1903,10 +1905,22 @@ export default defineComponent({
     '$store.getters.getEnableWatchStats'() {
       this.watchTimeTracker.clear()
     },
+    '$store.getters.getWellbeing.status': {
+      handler(status) {
+        // More time or a new day ends the allowance, so a later limit can't reuse it.
+        if (this.wellbeingFinishing && status[this.wellbeingFinishing] !== 'reached') this.wellbeingFinishing = false
+      },
+      deep: true
+    },
     wellbeingPauseRequest(request) {
-      if (request && (!request.shortsOnly || this.isShort) && !this.isPlaybackPaused()) {
-        this.$refs.player?.pause()
+      if (!request || (request.shortsOnly && !this.isShort) || this.isPlaybackPaused()) return
+      // A video that ends on its own finishes first, then shows the prompt.
+      if (request.untilEnd && this.getWellbeingPlaybackSeconds() !== null && !this.$refs.player?.isRepeating()) {
+        this.wellbeingFinishing = request.untilEnd
+        return
       }
+      this.$refs.player?.pause()
+      if (request.untilEnd) this.$store.commit('showWellbeingPrompt', request.untilEnd)
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1934,6 +1948,9 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
+    // The reached daily limit that lets the current video finish, so it can resume after a pause
+    /** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
+    this.wellbeingFinishing = false
     this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
@@ -5594,6 +5611,16 @@ export default defineComponent({
         }
       }
 
+      // Looping or A-B repeat turned on while a reached limit lets the video finish would never end
+      if (this.wellbeingFinishing && this.$refs.player?.isRepeating()) {
+        this.wellbeingFinishing = false
+        const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
+        if (wellbeingBlock) {
+          this.$refs.player.pause()
+          this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+        }
+      }
+
       const elapsedSeconds = currentSeconds - this.currentTime
       const shortsCompletion = getShortsCompletionState({
         blockedBySeek: this.shortsCompletionBlockedBySeek,
@@ -6046,6 +6073,29 @@ export default defineComponent({
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
       })
     },
+    /**
+     * The time this playback still needs to reach its end, which the daily
+     * limit counts in played time, so faster playback needs less.
+     * @param {number} [position] where playback continues, the current time by default
+     * @returns {number | null} null for live streams, which have no end
+     */
+    getWellbeingPlaybackSeconds(position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0) {
+      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(this.videoLengthSeconds > 0)) return null
+      return Math.max(0, this.videoLengthSeconds - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
+    },
+    /**
+     * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
+     * @param {number | null} [seconds] the time the playback needs, see `getWellbeingPlaybackSeconds`
+     * @returns {boolean} whether the limit blocked it
+     */
+    blockPlaybackForWellbeing(seconds = this.getWellbeingPlaybackSeconds()) {
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort, seconds)
+      // A reached limit lets a video it allowed to finish resume after a pause.
+      if (!wellbeingBlock || (wellbeingBlock.seconds === undefined && this.wellbeingFinishing)) return false
+      this.$refs.player?.pause()
+      this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+      return true
+    },
     handleVideoPlaying() {
       // First decoded playback frame is now active: release held late metadata
       // immediately instead of waiting for the next timeupdate tick (~250ms).
@@ -6059,12 +6109,7 @@ export default defineComponent({
         this.$refs.player?.pause()
         return
       }
-      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
-      if (wellbeingBlock) {
-        this.$refs.player?.pause()
-        this.$store.commit('showWellbeingPrompt', wellbeingBlock)
-        return
-      }
+      if (this.blockPlaybackForWellbeing()) return
       this.$store.commit('markWellbeingPlay', Date.now())
       this.dropQueuedCopyOfCurrentVideo()
       this.addToYouTubeWatchHistory()
@@ -6660,13 +6705,17 @@ export default defineComponent({
     },
 
     handlePlayerEnded: function (sleepTimerEnded = false) {
+      // A reached limit let this video finish, not a replay or the next video.
+      this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
+        this.showWellbeingPromptAtEnd()
         this.stopAfterVideoEnded()
         return
       }
       this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
 
       if (sleepTimerEnded) {
+        this.showWellbeingPromptAtEnd()
         this.stopAfterVideoEnded()
         this.handleWatchProgressAutoSaveWhenProgressEnabled()
         return
@@ -6691,9 +6740,21 @@ export default defineComponent({
       this.$refs.player?.stopAutoplay()
     },
 
+    /**
+     * Shows the prompt of a daily limit that let this video finish, instead of playing more.
+     * @returns {boolean} whether a limit blocks more playback
+     */
+    showWellbeingPromptAtEnd: function () {
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort)
+      if (wellbeingBlock) this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+      return Boolean(wellbeingBlock)
+    },
+
     /** @returns {boolean} whether another video starts or is still coming */
     continueAfterVideoEnded: function () {
+      this.wellbeingFinishing = false
       if (!this.isPlaybackPresented()) {
+        this.showWellbeingPromptAtEnd()
         return false
       }
       this.handleWatchProgressAutoSaveWhenProgressEnabled()
@@ -6707,6 +6768,9 @@ export default defineComponent({
       // playback keeps the queue for later.
       if (!youTubeStyleStandaloneShort && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
         return true
+      }
+      if (this.showWellbeingPromptAtEnd()) {
+        return false
       }
       // A bedtime reminder that waited for this video replaces whatever plays next.
       if (this.$store.getters.getWellbeingBedtimeWaiting) {
@@ -6897,10 +6961,18 @@ export default defineComponent({
         return false
       }
 
-      this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
+      // The queued video doesn't inherit the permission to finish the current one.
+      this.wellbeingFinishing = false
       const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
-      if (this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)) {
+      const restartsCurrentVideo = this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)
+      // Restarting a playing video fires no play event to check the limit, and
+      // a limit that blocks playback keeps the queue for later.
+      if (restartsCurrentVideo && this.blockPlaybackForWellbeing(this.getWellbeingPlaybackSeconds(0))) return true
+      this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
+      if (restartsCurrentVideo) {
+        // The replay comes from the queue, so its first play keeps a following copy.
+        this.openedFromQueue = true
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.

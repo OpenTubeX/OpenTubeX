@@ -215,9 +215,10 @@ function watchMethods(source, names) {
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-  const { continueAfterVideoEnded } = watchMethods(source, ['continueAfterVideoEnded'])
+  const { continueAfterVideoEnded, showWellbeingPromptAtEnd } = watchMethods(source, ['continueAfterVideoEnded', 'showWellbeingPromptAtEnd'])
   const prompts = []
   const watch = {
+    showWellbeingPromptAtEnd,
     queued: true,
     isPlaybackPresented: () => true,
     handleWatchProgressAutoSaveWhenProgressEnabled() {},
@@ -384,6 +385,8 @@ for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
       nextQueuedVideo: { videoId: 'saved', queueItemId: 1, route },
       tabRoute: { fullPath: '/watch/saved?downloadId=42' + timestamp },
       tabRouter: { resolve: () => ({ fullPath: '/watch/saved?downloadId=42' }), push() { assert.fail('duplicate must not navigate') } },
+      blockPlaybackForWellbeing: () => false,
+      getWellbeingPlaybackSeconds: () => null,
       $store: { commit: (name, id) => actions.push([name, id]) },
       t: key => key,
       $refs: { player: { setCurrentTime: time => actions.push(['seek', time]), play: () => actions.push(['play']) } },
