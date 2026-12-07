@@ -2085,11 +2085,9 @@ function restoreSettingsWindow() {
   scheduleBoundsSave()
 }
 
-// Popups in the window that close themselves on Escape, such as icon button dropdowns
-const SETTINGS_POPUP_SELECTOR = '[data-settings-escape-scope], .dropdownLayer'
-
 function handleSettingsEscape(event) {
-  if (event.target.closest(`[aria-expanded="true"], ${SETTINGS_POPUP_SELECTOR}`)) return
+  // Popups in the window, such as icon button dropdowns, close themselves.
+  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer')) return
   event.preventDefault()
   event.stopPropagation()
   if (!isInDesktopView.value && showBackButton.value) goBack()
@@ -2116,7 +2114,7 @@ function handleSettingsAuxClick(event) {
     popupButton.click()
     return
   }
-  if (event.target.closest(SETTINGS_POPUP_SELECTOR)) {
+  if (event.target.closest('[data-settings-escape-scope], .dropdownLayer')) {
     event.target.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Escape',
       code: 'Escape',
