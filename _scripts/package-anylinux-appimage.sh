@@ -80,7 +80,7 @@ bsdtar -xf "$DEB_PATH" -C "$extracted_deb"
 data_archive=$(set -- "$extracted_deb"/data.tar.* && echo "$1")
 bsdtar -xf "$data_archive" -C "$extracted_deb"
 
-cp -rv "$extracted_deb"/opt/OpenTubeX/* ./AppDir/bin
+cp -Rv "$extracted_deb"/opt/OpenTubeX/* ./AppDir/bin
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/.DirIcon
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/
 cp -v  "$extracted_deb"/usr/share/applications/opentubex.desktop  ./AppDir/

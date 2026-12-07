@@ -13,8 +13,9 @@ if [[ -z "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]]; then
   export EXPANDED_CODE_SIGN_IDENTITY_NAME='Ad Hoc'
 fi
 
+# shellcheck source=/dev/null # Part of the downloaded Python.xcframework
 source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
 install_stdlib Python.xcframework
-python_version="$(find "$CODESIGNING_FOLDER_PATH/python/lib" -maxdepth 1 -type d -name 'python3.*' -print -quit | xargs basename)"
+python_version="$(basename "$(find "$CODESIGNING_FOLDER_PATH/python/lib" -maxdepth 1 -type d -name 'python3.*' -print -quit)")"
 process_dylibs Python.xcframework "python/lib/$python_version/lib-dynload"
 process_dylibs Python.xcframework python-packages

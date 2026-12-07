@@ -30,8 +30,10 @@ for apk in "$@"; do
     --ks "$ANDROID_NIGHTLY_KEYSTORE" --ks-key-alias opentubex-android-nightly \
     --ks-pass env:ANDROID_NIGHTLY_STORE_PASSWORD \
     "$apk"
-  if ! "$apksigner" verify --verbose --print-certs "$apk" 2>/dev/null |
-    grep --quiet --line-regexp "V3.0 Signer: certificate SHA-256 digest: $expected_signer"; then
+  # Not a pipe: grep --quiet stops reading at the first match, and with pipefail the
+  # apksigner it cut off would fail the check.
+  if ! grep --quiet --line-regexp "V3.0 Signer: certificate SHA-256 digest: $expected_signer" \
+    < <("$apksigner" verify --verbose --print-certs "$apk" 2>/dev/null); then
     echo "$apk is not signed with the private nightly key." >&2
     exit 1
   fi

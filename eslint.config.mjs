@@ -16,26 +16,42 @@ import eslintPluginPromise from 'eslint-plugin-promise'
 
 import activeLocales from './static/locales/activeLocales.json' with { type: 'json' }
 
-import { defineConfig } from 'eslint/config';
+import { defineConfig } from 'eslint/config'
+
+const vueI18nSettings = {
+  localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
+  messageSyntaxVersion: '^11.0.0',
+}
+
+// The plugin presets and the `**/*.{js,vue}` block below allow browser and Node.js globals in all
+// files, so these turn off the ones that do not exist where the code runs.
+const nodeOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.node).filter(name => !(name in globals.browser)).map(name => [name, 'off'])
+)
+const browserOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.browser).filter(name => !(name in globals.node)).map(name => [name, 'off'])
+)
 
 export default defineConfig([
   {
     ignores: [
       'build/',
       'dist/',
-      'eslint.config.mjs',
       // The JSON files inside this directory are auto-generated, so they don't follow the code style rules
       'static/geolocations/'
     ]
   },
   {
+    settings: {
+      'vue-i18n': vueI18nSettings,
+    },
+  },
+  {
     name: 'base',
 
     languageOptions: {
-      ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
-        ...globals.es2022,
         ...globals.node,
         document: 'readonly',
         navigator: 'readonly',
@@ -234,8 +250,16 @@ export default defineConfig([
 
   js.configs.recommended,
   ...eslintPluginVue.configs['flat/recommended'],
-  ...vuejsAccessibility.configs["flat/recommended"],
+  ...vuejsAccessibility.configs['flat/recommended'],
   ...intlifyVueI18N.configs.recommended,
+  {
+    // After the presets above, as the vue-i18n one sets ecmaVersion 2018 for all files
+    name: 'syntax',
+    files: ['**/*.{js,mjs,vue}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+    },
+  },
   {
     files: [
       '**/*.{js,vue}',
@@ -255,15 +279,7 @@ export default defineConfig([
       },
 
       parser: vueEslintParser,
-      ecmaVersion: 2022,
       sourceType: 'module',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
 
     rules: {
@@ -360,19 +376,12 @@ export default defineConfig([
       '_scripts/',
     ],
 
-    extends: [eslintPluginJsonc.configs.base],
+    extends: [eslintPluginJsonc.configs['recommended-with-json']],
     rules: {
       '@stylistic/no-tabs': 'off',
       '@stylistic/comma-spacing': 'off',
       '@stylistic/eol-last': 'off',
       'no-irregular-whitespace': 'off',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
   },
   {
@@ -388,13 +397,6 @@ export default defineConfig([
       'yml/no-irregular-whitespace': 'off',
       '@stylistic/spaced-comment': 'off',
     },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
-    },
   },
   {
     files: ['.github/**/*.{yml,yaml}'],
@@ -402,13 +404,6 @@ export default defineConfig([
     rules: {
       'yml/no-empty-mapping-value': 'off',
       'yml/no-irregular-whitespace': 'off',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
   },
   {
@@ -465,12 +460,6 @@ export default defineConfig([
       ecmaVersion: 'latest',
       sourceType: 'module',
     },
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
-    },
     rules: {
       '@stylistic/space-before-function-paren': 'off',
       '@stylistic/comma-dangle': ['error', 'only-multiline'],
@@ -492,6 +481,38 @@ export default defineConfig([
       'accessor-pairs': 'off',
       // Tests register several stub components in one file
       'vue/one-component-per-file': 'off',
+    },
+  },
+  {
+    name: 'browser-globals',
+    files: ['src/renderer/**/*.{js,vue}', 'browser-extension/*.js'],
+    languageOptions: {
+      globals: nodeOnlyGlobals,
+    },
+  },
+  {
+    files: ['src/renderer/**/*.{js,vue}'],
+    languageOptions: {
+      globals: {
+        // Rspack replaces process.env.* and process.platform at build time
+        process: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['static/pwabuilder-sw.js'],
+    languageOptions: {
+      globals: {
+        ...nodeOnlyGlobals,
+        ...globals.serviceworker,
+      },
+    },
+  },
+  {
+    name: 'node-globals',
+    files: ['src/main/**/*.js'],
+    languageOptions: {
+      globals: browserOnlyGlobals,
     },
   },
   {

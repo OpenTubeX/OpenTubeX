@@ -7,7 +7,7 @@ pre-commit:
       # Only runs when any file with filename
       # matching the glob is being committed
       glob: "*.{js,mjs,vue}"
-      run: pnpm exec eslint --no-color --no-warn-ignored {staged_files}
+      run: pnpm exec eslint --no-color --no-warn-ignored --max-warnings 0 {staged_files}
       skip:
         - rebase
     # The same JSON and YAML files as lint-json and lint-yml
@@ -16,7 +16,7 @@ pre-commit:
         - "static/*.json"
         - "browser-extension/*.json"
         - "*.{yml,yaml}"
-      run: pnpm exec eslint --no-color --no-warn-ignored {staged_files}
+      run: pnpm exec eslint --no-color --no-warn-ignored --max-warnings 0 {staged_files}
       skip:
         - rebase
     typecheck:

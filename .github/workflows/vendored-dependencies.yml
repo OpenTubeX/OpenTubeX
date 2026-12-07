@@ -146,14 +146,14 @@ jobs:
             # SwiftPM checksums are the SHA-256 digests GitHub records for the release assets.
             digests=$(gh api "repos/$repository/releases/tags/$version-full-gpl" \
               --jq '.assets[] | "\(.name) \(.digest // "" | ltrimstr("sha256:"))"')
-            for framework in $(grep -oP '^    \("\K[a-z]+(?=", "[0-9a-f]{64}"\),$)' "$file"); do
+            while read -r framework; do
               digest=$(awk -v name="$framework.xcframework.zip" '$1 == name { print $2 }' <<< "$digests")
               if [[ ! "$digest" =~ ^[0-9a-f]{64}$ ]]; then
                 echo "::error::FFmpegKit $version has no $framework.xcframework.zip digest."
                 exit 1
               fi
               sed -i -E "s/^(    \(\"$framework\", \")[0-9a-f]{64}(\"\),)$/\1$digest\2/" "$file"
-            done
+            done < <(grep -oP '^    \("\K[a-z]+(?=", "[0-9a-f]{64}"\),$)' "$file")
             sed -i -E "s|/releases/download/[0-9.]+-full-gpl\"$|/releases/download/$version-full-gpl\"|" "$file"
             echo "- iOS and iPadOS: [FFmpegKit $version](https://github.com/$repository/releases/tag/$version-full-gpl) (from $current)" >> "$RUNNER_TEMP/changes.md"
           fi
