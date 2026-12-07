@@ -1,0 +1,185 @@
+.videoLayout .phonePanelButton.phoneCommentsButton {
+  gap: 0;
+  padding: 0;
+}
+
+.phoneCommentsOpen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--phone-touch-target, 48px);
+  padding-block: 12px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.phoneCommentsHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: 24px;
+}
+
+.phoneCommentsTitle {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.phoneCommentDots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-block-start: 10px;
+  padding-block: 2px;
+}
+
+.phoneCommentDot {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.3;
+  transition: opacity var(--motion-default-effects), transform var(--motion-default-spatial);
+}
+
+.phoneCommentDot.active {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.phoneCommentPreview {
+  display: grid;
+  block-size: max(32px, 2.8em);
+  margin-block-start: 10px;
+  font-size: 0.875em;
+  line-height: 1.4;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+}
+
+.phoneCommentRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.phoneCommentAvatar {
+  position: relative;
+  flex: 0 0 32px;
+  inline-size: 32px;
+  block-size: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--primary-text-color);
+}
+
+.phoneCommentAvatarImage,
+.phoneCommentAvatarInitial {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.phoneCommentAvatarInitial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary-card-bg-color);
+  font-weight: 600;
+}
+
+.phoneCommentExcerpt {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The opaque card hides the default shimmer, which uses the card's color */
+.phoneCommentAvatar.ft-shimmer,
+.phoneCommentLineSkeleton {
+  background: var(--secondary-card-bg-color);
+}
+
+.phoneCommentAvatar.ft-shimmer::before,
+.phoneCommentLineSkeleton::before {
+  background: linear-gradient(
+    90deg,
+    var(--secondary-card-bg-color) 25%,
+    var(--card-bg-color) 37%,
+    var(--secondary-card-bg-color) 63%
+  );
+}
+
+.phoneCommentExcerptSkeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.phoneCommentLineSkeleton {
+  block-size: 0.875em;
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.phoneCommentLineSkeleton.short {
+  inline-size: 60%;
+}
+
+.phoneCommentDotsReserved {
+  visibility: hidden;
+}
+
+.phoneCommentAuthor {
+  font-weight: 600;
+  color: var(--primary-text-color);
+}
+
+/* The author's name (`<bdi>`) can have another direction than the comment, so
+   physical margins keep the gap on the comment's side of the name. */
+/* stylelint-disable liberty/use-logical-spec */
+.phoneCommentExcerpt:dir(ltr) > .phoneCommentAuthor {
+  margin-right: 4px;
+}
+
+.phoneCommentExcerpt:dir(rtl) > .phoneCommentAuthor {
+  margin-left: 4px;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
+.commentPreview-enter-active,
+.commentPreview-leave-active {
+  transition: opacity var(--motion-default-effects), transform var(--motion-default-effects);
+}
+
+.commentPreview-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.commentPreview-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+[data-reduced-motion='reduce'] .phoneCommentDot,
+[data-reduced-motion='reduce'] .commentPreview-enter-active,
+[data-reduced-motion='reduce'] .commentPreview-leave-active {
+  transition: none;
+}

@@ -1,0 +1,59 @@
+import { shallowReactive } from 'vue'
+import { getExternalMediaUrl } from './tabPageIcon.js'
+
+// Far more tabs than a session opens from lists; the oldest entries go first.
+const OPENED_TAB_AVATAR_LIMIT = 200
+
+/**
+ * Creator avatars of videos and media opened from list items that already
+ * showed them, so their tabs show them before the pages load their own.
+ * @type {Map<string, string>}
+ */
+const avatars = shallowReactive(new Map())
+
+/**
+ * @param {string | undefined} path
+ * @param {string | null | undefined} mediaUrl
+ * @returns {string | null}
+ */
+function getKey(path, mediaUrl) {
+  const videoId = path?.match(/^\/watch\/([^/]+)/)?.[1]
+  if (videoId) return `video:${videoId}`
+  if (path === '/external-media' && mediaUrl) return `media:${mediaUrl}`
+  return null
+}
+
+/**
+ * @param {string} path the internal path being opened
+ * @param {Record<string, unknown> | undefined} query
+ * @param {string | null | undefined} avatar
+ */
+export function rememberOpenedTabAvatar(path, query, avatar) {
+  if (typeof avatar !== 'string' || avatar === '') return
+  let mediaUrl = null
+  if (path === '/external-media') {
+    try {
+      mediaUrl = new URL(String(query?.url)).href
+    } catch {
+      return
+    }
+  }
+  const key = getKey(path, mediaUrl)
+  if (!key) return
+
+  avatars.delete(key)
+  avatars.set(key, avatar.startsWith('//') ? `https:${avatar}` : avatar)
+  if (avatars.size > OPENED_TAB_AVATAR_LIMIT) {
+    avatars.delete(avatars.keys().next().value)
+  }
+}
+
+/**
+ * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
+ * @returns {string | null}
+ */
+export function getOpenedTabAvatar(tab) {
+  const path = tab?.route?.path
+  const key = getKey(path, path === '/external-media' ? getExternalMediaUrl(tab)?.href : null)
+  return key ? avatars.get(key) ?? null : null
+}

@@ -1,0 +1,127 @@
+:deep(.sponsorBlockDraftMarker) {
+  background-color: #fff;
+  background-image: none;
+  box-shadow: 0 0 0 1px #000;
+}
+
+:deep(.abRepeatRange) {
+  position: absolute;
+  z-index: 0;
+  inset-block: -2px;
+  border-block: 2px solid color-mix(in srgb, var(--primary-color) 78%, #fff);
+  background: color-mix(in srgb, var(--primary-color) 32%, transparent);
+}
+
+:deep(.abRepeatRangeInactive) {
+  opacity: 0.55;
+}
+
+:deep(.abRepeatMarker) {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: -21px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  filter: drop-shadow(0 0 1px #000);
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+:deep(.abRepeatMarker::before) {
+  position: absolute;
+  inset-block: 13px 0;
+  inset-inline-start: 21px;
+  inline-size: 2px;
+  background: currentcolor;
+  content: '';
+}
+
+:deep(.abRepeatMarker::after) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 13px;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: calc(5px * var(--ui-roundness));
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  background: #fff;
+  content: attr(data-point);
+  text-shadow: none;
+}
+
+:deep(.abRepeatMarkerB) {
+  color: var(--primary-color);
+}
+
+:deep(.abRepeatMarkerB::after) {
+  color: var(--text-with-main-color);
+  background: var(--primary-color);
+}
+
+:deep(.abRepeatMarkerInactive) {
+  opacity: 0.55;
+}
+
+/* Outranks Shaka's keyboard focus ring. */
+:deep(.shaka-controls-container .abRepeatMarker:focus-visible) {
+  border-radius: calc(6px * var(--ui-roundness));
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.abRepeatDragging :deep(.abRepeatMarker) {
+  cursor: grabbing;
+}
+
+/* Timestamp notes and markers sit on the bar as dots, unlike the chapter gaps. */
+:deep(.timestampNoteMarker) {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  translate: -50% -50%;
+}
+
+:deep(.timestampNoteMarker::after) {
+  position: absolute;
+  inset: 7px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--primary-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+  content: '';
+  transition: scale var(--motion-fast-spatial);
+}
+
+:deep(.timestampNoteMarkerEmpty::after) {
+  background: #000;
+}
+
+:deep(.timestampNoteMarker:hover::after),
+:deep(.timestampNoteMarker:focus-visible::after) {
+  scale: 1.3;
+}
+
+/* Outranks Shaka's keyboard focus ring. */
+:deep(.shaka-controls-container .timestampNoteMarker:focus-visible) {
+  border-radius: 50%;
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}

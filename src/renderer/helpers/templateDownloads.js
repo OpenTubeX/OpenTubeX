@@ -1,0 +1,234 @@
+import store from '../store/index'
+import { ytDlp } from './ytDlp'
+import { showToast } from './utils'
+import { downloadStartFailedMessage } from './downloadErrors'
+import {
+  baseDownloadOptions,
+  DEFAULT_DOWNLOAD_TEMPLATES,
+  getDownloadTemplateOptions,
+  normalizeDownloadOptions,
+  parseCustomDownloadTemplates
+} from './downloadTemplates'
+
+const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
+
+/**
+ * What to download, described like the download prompt's props.
+ * @typedef DownloadTarget
+ * @property {string} title
+ * @property {string} [thumbnail]
+ * @property {string} [videoId]
+ * @property {string} [externalUrl]
+ * @property {string[]} [videoIds] the videos of a user playlist
+ * @property {string} [playlistId] a YouTube playlist's ID
+ * @property {string} [playlistKey] identifies the playlist's downloads
+ * @property {boolean} [isPlaylist]
+ * @property {number} [videoCount]
+ */
+
+/**
+ * @param {Record<string, object>} downloads
+ * @param {DownloadTarget} target
+ * @returns {object | undefined} the latest download of the target that hasn't finished
+ */
+export function findActiveDownload(downloads, target) {
+  return Object.values(downloads).filter(download => {
+    if (!ACTIVE_DOWNLOAD_STATUSES.has(download.status)) return false
+    if (target.externalUrl) return download.retryPayload?.externalUrl === target.externalUrl
+    if (!target.isPlaylist) return download.videoId === target.videoId
+    return !!target.playlistKey && download.playlistKey === target.playlistKey
+  }).at(-1)
+}
+
+/** @type {Set<string>} keys of the targets whose template downloads are starting */
+const startingTargets = new Set()
+
+/**
+ * @param {DownloadTarget} target
+ * @returns {string | null} the same identity {@link findActiveDownload} matches on
+ */
+function targetKey(target) {
+  if (target.externalUrl) return `url:${target.externalUrl}`
+  if (!target.isPlaylist) return `video:${target.videoId}`
+  return target.playlistKey ? `playlist:${target.playlistKey}` : null
+}
+
+/**
+ * Marks the target's download as starting, unless it already is.
+ * @param {DownloadTarget} target
+ * @returns {(() => void) | null} ends the mark, or null when it was starting
+ */
+export function claimDownloadStart(target) {
+  const key = targetKey(target)
+  if (key === null) return () => {}
+  if (startingTargets.has(key)) return null
+  startingTargets.add(key)
+  return () => startingTargets.delete(key)
+}
+
+function openDownloadsButton(t) {
+  return {
+    label: t('Downloads.Open Downloads'),
+    icon: ['fas', 'download'],
+    action: () => store.dispatch('showSettingsWindow', 'downloads')
+  }
+}
+
+/**
+ * Starts a download with a template's options, without the download prompt.
+ * @param {string} templateValue
+ * @param {DownloadTarget} target
+ * @param {{ t: Function, locale: string }} i18n
+ */
+export async function startTemplateDownload(templateValue, target, { t, locale }) {
+  const release = findActiveDownload(store.getters.getYtDlpDownloads, target) ? null : claimDownloadStart(target)
+  if (release === null) {
+    showToast({
+      message: t('Downloads.Already Downloading', { title: target.title }),
+      icon: ['fas', 'download'],
+      buttons: [openDownloadsButton(t)]
+    })
+    return
+  }
+
+  try {
+    await requestTemplateDownload(templateValue, target, { t, locale })
+  } finally {
+    release()
+  }
+}
+
+/**
+ * @param {string} templateValue
+ * @param {DownloadTarget} target
+ * @param {{ t: Function, locale: string }} i18n
+ */
+async function requestTemplateDownload(templateValue, target, { t, locale }) {
+  const folderRequired = process.env.IS_CAPACITOR &&
+    store.getters.getYtDlpDownloadFolderPath === ''
+  if (folderRequired) {
+    let folder = null
+    try {
+      folder = await ytDlp.ytDlpChooseDownloadFolder()
+    } catch (error) {
+      showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    }
+    if (!folder) return
+  }
+
+  const started = await downloadWithTemplate(templateValue, target, locale)
+  if (started === null) return
+  const { result, options } = started
+
+  if (result != null && 'id' in result) {
+    showToast({
+      message: t('Downloads.Download Started', { title: target.title }),
+      icon: ['fas', 'download'],
+      buttons: [openDownloadsButton(t)]
+    })
+  } else {
+    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
+  }
+}
+
+/**
+ * Starts a download with a template's options, without asking or reporting anything.
+ * @param {string} templateValue
+ * @param {DownloadTarget} target
+ * @param {string} locale
+ * @param {{ remember?: boolean, askNotificationPermission?: boolean }} [options]
+ *   `remember` marks the template as the last used one, as picking it from a menu does.
+ * @returns {Promise<{ result: { id: number } | { error: string } | null, options: object } | null>}
+ *   null when the template no longer exists
+ */
+export async function downloadWithTemplate(templateValue, target, locale, { remember = true, askNotificationPermission = true } = {}) {
+  const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
+  if (templateOptions === null) return null
+  // The menus mark the last used template, and the download prompt starts from it. Stored before
+  // the download starts, so renaming or deleting the template in the meantime still updates it.
+  if (remember) store.dispatch('updateYtDlpSelectedTemplate', templateValue)
+
+  const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
+  let result
+  try {
+    result = await ytDlp.ytDlpDownload({
+      ...options,
+      videoId: target.videoId ?? '',
+      ...(target.externalUrl ? { externalUrl: target.externalUrl } : {}),
+      videoIds: [...(target.videoIds ?? [])],
+      playlistId: target.playlistId ?? '',
+      playlistKey: target.playlistKey ?? '',
+      isPlaylist: target.isPlaylist === true,
+      ...(target.isPlaylist && target.videoCount > 0 ? { videoCount: target.videoCount } : {}),
+      title: target.title,
+      thumbnail: target.thumbnail ?? '',
+      template: templateValue
+    }, undefined, { askNotificationPermission })
+  } catch {
+    result = null
+  }
+  return { result, options }
+}
+
+function templateIcon(mode) {
+  if (mode === 'audio') return ['fas', 'music']
+  if (mode === 'subtitles') return ['fas', 'closed-captioning']
+  return ['fas', 'film']
+}
+
+/**
+ * @typedef DownloadMenu
+ * @property {() => DownloadTarget} target
+ * @property {() => void} customize opens the download prompt
+ * @property {Function} t
+ * @property {import('vue').Ref<string>} locale
+ */
+
+/**
+ * Menu entries that start a download with any template, below an entry that
+ * opens the download prompt to customize it first. The last used template is checked.
+ * @param {DownloadMenu} menu
+ */
+export function downloadTemplateMenuItems({ target, customize, t, locale }) {
+  const start = value => startTemplateDownload(value, target(), { t, locale: locale.value })
+  const customTemplates = parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
+  const lastUsed = store.getters.getYtDlpSelectedTemplate
+  const templateItem = (value, label, mode) => ({
+    type: 'radio',
+    label,
+    icon: templateIcon(mode),
+    checked: value === lastUsed,
+    enabled: true,
+    run: () => start(value)
+  })
+  return [
+    {
+      label: t('Downloads.Customize Download'),
+      icon: ['fas', 'sliders'],
+      enabled: true,
+      nearAnchor: true,
+      run: customize
+    },
+    { type: 'separator' },
+    ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => templateItem(template.value, template.label(t), template.options.mode)),
+    ...(customTemplates.length > 0 ? [{ type: 'separator' }] : []),
+    ...customTemplates.map(template => templateItem(`template:${template.name}`, template.name, template.options?.mode))
+  ]
+}
+
+/**
+ * A menu entry with {@link downloadTemplateMenuItems} as its submenu.
+ * @param {DownloadMenu & { label: string, actionId?: string }} menu Shortcuts
+ *   such as swipe actions run the entry itself, which opens the prompt.
+ *   `actionId` identifies it for them.
+ */
+export function downloadMenuItem({ label, actionId, ...menu }) {
+  return {
+    label,
+    ...(actionId ? { actionId } : {}),
+    icon: ['fas', 'download'],
+    enabled: true,
+    run: menu.customize,
+    submenu: downloadTemplateMenuItems(menu)
+  }
+}

@@ -1,0 +1,30 @@
+/* Callers size the avatar with this property, which cannot lose to this file's load order. */
+.channelAvatar {
+  block-size: var(--ft-channel-avatar-size, 24px);
+  color: var(--tertiary-text-color);
+  display: inline-grid;
+  flex: 0 0 var(--ft-channel-avatar-size, 24px);
+  inline-size: var(--ft-channel-avatar-size, 24px);
+  place-items: center;
+}
+
+.channelAvatarImage,
+.channelAvatarFallback {
+  block-size: var(--ft-channel-avatar-size, 24px);
+  border-radius: 50%;
+  inline-size: var(--ft-channel-avatar-size, 24px);
+}
+
+.channelAvatarImage {
+  object-fit: cover;
+}
+
+.channelAvatarFallback {
+  font-size: var(--ft-channel-avatar-size, 24px);
+}
+
+.channelAvatarFallback :deep(.ft-icon__glyph) {
+  block-size: 100%;
+  inline-size: 100%;
+  scale: 1;
+}

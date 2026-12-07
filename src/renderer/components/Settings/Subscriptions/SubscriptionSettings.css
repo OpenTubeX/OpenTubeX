@@ -1,0 +1,21 @@
+.subscriptionChannelSettingsManager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  /* Leaves room for the sync icon after the Subscription settings button */
+  column-gap: 1.5em;
+}
+
+/* The heading holds the tooltip, so the selects only keep room for their
+   sync and reset icons. */
+.autoRefreshIntervalSelects.settingsSelectGrid {
+  --settings-select-indicator-space: calc(8px + 22px + 22px);
+}
+
+/* The four short selects share a row when it has room for them. */
+@container settings-content (inline-size > 1160px) {
+  .autoRefreshIntervalSelects {
+    --settings-select-grid-columns: 4;
+  }
+}

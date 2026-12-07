@@ -1,0 +1,69 @@
+.relatedSettings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.relatedSettingsTitle {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+}
+
+.relatedSettingsList {
+  display: contents;
+  list-style: none;
+}
+
+/* Material 3 assist chips that lead to the related setting */
+.relatedSettingsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-block: 5px;
+  padding-inline: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--secondary-text-color) 65%, transparent);
+  border-radius: var(--shape-corner-small);
+  background: none;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.relatedSettingsLink:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.relatedSettingsLink:focus-visible {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
+.relatedSettingsIcon {
+  flex: none;
+  color: var(--secondary-text-color);
+  font-size: 18px;
+}
+
+.relatedSettingsLabel {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.relatedSettingsLocation {
+  color: var(--secondary-text-color);
+  white-space: nowrap;
+}
+
+.relatedSettingsLocation::before {
+  content: '· ';
+}
