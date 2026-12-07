@@ -7,6 +7,7 @@
       showActionButton,
       showPasswordToggle: inputType === 'password',
       numberInput: inputType === 'number',
+      hasDateArrow: showDateArrow,
       floatingLabel: labelVisible,
       hasValue: inputDataPresent,
       hasHighlights: highlightSegments !== null,
@@ -119,6 +120,15 @@
           aria-hidden="true"
         />
       </button>
+      <!-- Android paints its date field arrow at the field's very edge, so
+           the field shows the select arrow in its place. -->
+      <FtIcon
+        v-if="showDateArrow"
+        :icon="['fas', 'angle-down']"
+        class="dateArrow"
+        :class="{ disabled }"
+        aria-hidden="true"
+      />
       <slot name="extraAction" />
       <!-- The input is a spinbutton for the keyboard and assistive technology. -->
       <span
@@ -440,6 +450,8 @@ const television = computed(() => store.getters.getTelevision)
 // label only as a placeholder, never as a floating label.
 const labelVisible = computed(() => props.showLabel && props.variant !== 'rounded')
 const showLeadingIcon = computed(() => props.icon !== null && !labelVisible.value && props.variant === 'rounded' && !props.isSearch)
+
+const showDateArrow = process.env.IS_CAPACITOR && !process.env.IS_IOS && props.inputType === 'date'
 
 const inputRef = useTemplateRef('inputRef')
 const passwordVisible = ref(false)
