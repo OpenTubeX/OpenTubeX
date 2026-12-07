@@ -199,11 +199,19 @@
   max-inline-size: 100%;
 }
 
+/*
+  Lift them only when the dock reaches their default position. On tall screens
+  the dock already fits below them, and they should not jump whenever the
+  controls show.
+*/
 .ftVideoPlayer:is(:fullscreen, .fullWindow)[data-action-dock-visible='true'] > .skippedSegmentsWrapper {
-  --sponsorblock-notice-bottom: calc(
-    var(--mobile-fullscreen-actions-block-end, 82px) +
-    var(--mobile-fullscreen-actions-block-size) +
-    var(--mobile-fullscreen-overlay-gap, 8px)
+  --sponsorblock-notice-bottom: max(
+    var(--sponsorblock-notice-default-bottom),
+    calc(
+      var(--mobile-fullscreen-actions-block-end, 82px) +
+      var(--mobile-fullscreen-actions-block-size) +
+      var(--mobile-fullscreen-overlay-gap, 8px)
+    )
   );
 }
 
