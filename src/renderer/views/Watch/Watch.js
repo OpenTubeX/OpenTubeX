@@ -6971,6 +6971,8 @@ export default defineComponent({
       if (restartsCurrentVideo && this.blockPlaybackForWellbeing(this.getWellbeingPlaybackSeconds(0))) return true
       this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
       if (restartsCurrentVideo) {
+        // The replay comes from the queue, so its first play keeps a following copy.
+        this.openedFromQueue = true
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.
