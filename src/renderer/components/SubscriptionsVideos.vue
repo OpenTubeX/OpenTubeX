@@ -272,9 +272,12 @@ watch(
     () => store.getters.getSubscriptionSeenVideos
   ],
   () => {
-    if (subscriptionCacheReady.value) {
-      loadVideosFromCacheForAllActiveProfileChannels()
-    }
+    // A refresh that ends during a tab swipe must not stall it
+    afterPageGestures(() => {
+      if (subscriptionCacheReady.value) {
+        loadVideosFromCacheForAllActiveProfileChannels()
+      }
+    })
   }
 )
 

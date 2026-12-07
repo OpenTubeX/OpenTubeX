@@ -204,9 +204,12 @@ watch(
     () => store.getters.getSubscriptionSeenPosts
   ],
   () => {
-    if (subscriptionCacheReady.value) {
-      loadPostsFromCacheForAllActiveProfileChannels()
-    }
+    // A refresh that ends during a tab swipe must not stall it
+    afterPageGestures(() => {
+      if (subscriptionCacheReady.value) {
+        loadPostsFromCacheForAllActiveProfileChannels()
+      }
+    })
   }
 )
 
