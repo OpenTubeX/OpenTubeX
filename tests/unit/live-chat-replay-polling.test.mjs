@@ -8,6 +8,7 @@ import 'youtubei.js'
 // these cover behaviour that only exists thanks to patches/youtubei.js@18.3.0.patch.
 import LiveChat from '../../node_modules/youtubei.js/dist/src/parser/youtube/LiveChat.js'
 import { LiveChatContinuation } from '../../node_modules/youtubei.js/dist/src/parser/continuations.js'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const INITIAL_CONTINUATION = 'INITIAL_CONTINUATION'
 
@@ -287,7 +288,12 @@ test('concurrent polls are collapsed into one request', async () => {
   assert.equal(requests.length, 2)
 })
 
-test('concurrent polls share a transient failure retry sequence', async () => {
+test('concurrent polls share a transient failure retry sequence', async (t) => {
+  // Skip the retry delay. Mocked timers also hold back flush(), so wait for I/O callbacks instead.
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const settle = async () => {
+    for (let index = 0; index < 20; index++) await new Promise((resolve) => setImmediate(resolve))
+  }
   const { liveChat, requests, updates } = createReplay((args, callIndex) => {
     if (callIndex === 1) {
       throw new Error('temporary failure')
@@ -303,20 +309,20 @@ test('concurrent polls share a transient failure retry sequence', async () => {
   })
 
   liveChat.start()
-  await flush()
+  await settle()
 
   const first = liveChat.pollNext()
-  await flush()
+  await settle()
   const second = liveChat.pollNext()
 
   let firstResolved = false
   first.then(() => { firstResolved = true })
-  await flush()
+  await settle()
 
   assert.equal(requests.length, 2)
   assert.equal(firstResolved, false)
 
-  await Promise.all([first, second])
+  await settleRunningTimers(t, Promise.all([first, second]))
 
   assert.equal(requests.length, 3)
   assert.equal(requests[1].args.continuation, 'AFTER_0')

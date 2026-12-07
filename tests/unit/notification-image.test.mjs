@@ -34,13 +34,17 @@ test('notification images stay off while the thumbnail settings hide or blur thu
   assert.equal((await loadNotificationImage('https://i.ytimg.com/vi/abc/mqdefault.jpg')).size, 3)
 })
 
-test('notification images give up on a body that stalls past the timeout', async () => {
+test('notification images give up on a body that stalls past the timeout', { timeout: 5000 }, async t => {
   setNotificationImagesAllowed(() => true)
+  // Time out once the body stalls instead of waiting for the real deadline.
+  const timeout = new AbortController()
+  t.mock.method(AbortSignal, 'timeout', () => timeout.signal)
   respond = async () => new Response(new ReadableStream({
     start(controller) { controller.enqueue(new Uint8Array([1, 2, 3])) },
-    pull() { return new Promise(() => {}) }
+    pull() {
+      timeout.abort(new DOMException('The operation timed out.', 'TimeoutError'))
+      return new Promise(() => {})
+    }
   }))
-  const start = Date.now()
   assert.equal(await loadNotificationImage('https://i.ytimg.com/vi/abc/mqdefault.jpg'), undefined)
-  assert.ok(Date.now() - start < 5000)
 })

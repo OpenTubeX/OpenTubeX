@@ -14,6 +14,7 @@ import {
   monitorKdeWaylandWindowState,
   normalizeKwinWindowInfo,
 } from '../../src/main/kdeWaylandWindowState.js'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 test('extracts KWin runner handles and validates D-Bus window state', () => {
   const matches = [
@@ -381,6 +382,7 @@ test('preserves the window identity across title updates during detection', asyn
 })
 
 test('forwards a restore that KWin reports without polling or focus', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const browserWindow = new EventEmitter()
   browserWindow.getBounds = () => targetWindow().bounds
   browserWindow.getTitle = () => targetWindow().caption
@@ -409,16 +411,16 @@ test('forwards a restore that KWin reports without polling or focus', async t =>
     onMinimizedState: state => states.push(state),
   })
   t.after(stop)
-  await new Promise(resolve => setTimeout(resolve, 10))
+  await advance(t, 10)
 
   browserWindow.emit('blur')
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await advance(t, 20)
   assert.deepEqual(states, [true])
   // One check covers a restore that happened before the watch started
   assert.equal(windowQueries, 1)
 
   minimizedListener('other', false)
-  await new Promise(resolve => setTimeout(resolve, 1_100))
+  await advance(t, 1_100)
   assert.deepEqual(states, [true])
   assert.equal(windowQueries, 1)
 
@@ -426,6 +428,16 @@ test('forwards a restore that KWin reports without polling or focus', async t =>
   assert.deepEqual(states, [true, false])
   assert.equal(minimizedListener, null)
 })
+
+/** Lets pending work run, advances mocked timers, and lets the work they start run. */
+async function advance (t, milliseconds) {
+  const settle = async () => {
+    for (let index = 0; index < 20; index++) await new Promise(resolve => setImmediate(resolve))
+  }
+  await settle()
+  t.mock.timers.tick(milliseconds)
+  await settle()
+}
 
 function windowInfo (overrides = {}) {
   return {
@@ -535,6 +547,7 @@ test('gives up on a session bus that stays too slow', async t => {
 })
 
 test('retries the restore check when its first query fails', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const browserWindow = new EventEmitter()
   browserWindow.getBounds = () => targetWindow().bounds
   browserWindow.getTitle = () => targetWindow().caption
@@ -558,12 +571,12 @@ test('retries the restore check when its first query fails', async t => {
     onMinimizedState: state => states.push(state),
   })
   t.after(stop)
-  await new Promise(resolve => setTimeout(resolve, 10))
+  await advance(t, 10)
 
   browserWindow.emit('blur')
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await advance(t, 20)
   assert.deepEqual(states, [true])
-  await new Promise(resolve => setTimeout(resolve, 1100))
+  await advance(t, 1100)
   assert.equal(windowQueries, 2)
   assert.deepEqual(states, [true, false])
 })
@@ -605,8 +618,9 @@ test('retries a reporter reload that fails after a reconnect', async t => {
 
   const backend = await createKdeWaylandWindowStateBackend()
   assert.notEqual(backend, null)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   bus.emit('reconnected', { name: bus.name })
-  await retried
+  await settleRunningTimers(t, retried)
   assert.equal(loads, 3)
   await backend.close()
 })

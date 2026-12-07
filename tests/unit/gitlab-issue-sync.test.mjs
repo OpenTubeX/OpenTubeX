@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { content, createClient, sync } from '../../_scripts/gitlabIssueSync.mjs'
 import { renderTemplates } from '../../_scripts/gitlabIssueTemplates.mjs'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const template = renderTemplates().get('Feature request.md')
 
@@ -204,6 +205,8 @@ test('omits missing, confidential, and ambiguous counterparts without leaking pr
 })
 
 test('GitLab requests retry transient failures, and note creation only when rate-limited', async t => {
+  // Skip the retry and note pacing delays.
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const requests = []
   const failures = [new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }), { ok: false, status: 502 }]
   t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -213,21 +216,21 @@ test('GitLab requests retry transient failures, and note creation only when rate
     return failure ?? { ok: true, json: async () => [] }
   })
   const client = createClient('test-token', 'media-token', 1)
-  assert.deepEqual(await client.gl('user'), [])
+  assert.deepEqual(await settleRunningTimers(t, client.gl('user')), [])
   assert.deepEqual(requests, ['GET', 'GET', 'GET'])
   failures.push({ ok: false, status: 404 })
-  await assert.rejects(client.gl('user'), { message: 'GitLab GET user: HTTP 404' })
+  await assert.rejects(settleRunningTimers(t, client.gl('user')), { message: 'GitLab GET user: HTTP 404' })
   failures.push(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
   requests.length = 0
-  await assert.rejects(client.gl('notes', 'POST', { body: 'Reply' }), { message: 'GitLab POST notes: TimeoutError' })
+  await assert.rejects(settleRunningTimers(t, client.gl('notes', 'POST', { body: 'Reply' })), { message: 'GitLab POST notes: TimeoutError' })
   assert.deepEqual(requests, ['POST'])
   // A rate-limited note was rejected, so it waits for the reset and posts again.
   failures.push({ ok: false, status: 429, headers: new Headers({ 'Retry-After': '0' }) })
   requests.length = 0
-  assert.deepEqual(await client.gl('notes', 'POST', { body: 'Reply' }), [])
+  assert.deepEqual(await settleRunningTimers(t, client.gl('notes', 'POST', { body: 'Reply' })), [])
   assert.deepEqual(requests, ['POST', 'POST'])
   failures.push(...Array(3).fill({ ok: false, status: 503 }))
-  await assert.rejects(client.gl('user'), { message: 'GitLab GET user: HTTP 503' })
+  await assert.rejects(settleRunningTimers(t, client.gl('user')), { message: 'GitLab GET user: HTTP 503' })
 })
 
 test('rewrites GitLab uploads and escapes only GitHub-to-GitLab quick actions', () => {

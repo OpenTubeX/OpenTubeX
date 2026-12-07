@@ -9,6 +9,7 @@ import { waitForYtDlpFormatAvailability } from '../../src/renderer/helpers/playe
 import { getEarliestYtDlpFormatExpiry, isYtDlpPlaybackSourceCacheable, YtDlpPlaybackSourceCache } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
 import { preloadYtDlpPlaybackSources } from '../../src/renderer/helpers/player/ytDlpPlaybackPreload.js'
 import { avoidUnreachableGoogleVideoHost, setAlwaysUseGoogleVideoBackupServer } from '../../src/renderer/helpers/player/googleVideoFallback.js'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const code = (await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8'))
   .replace(/^import .+$/gm, '')
@@ -171,14 +172,15 @@ test('keeps usable formats cacheable when another format is rejected without a t
   assert.deepEqual(extractions, ['video000001'])
 })
 
-test('recovers timed-out formats after the bulk playlist preload before reporting completion', async () => {
+test('recovers timed-out formats after the bulk playlist preload before reporting completion', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { getSource, extractions, saved } = playbackLoader({ timeoutAttempts: 2 })
   const progressUpdates = []
-  const result = await preloadYtDlpPlaybackSources(['video000001', 'video000002'], {
+  const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(['video000001', 'video000002'], {
     concurrency: 1,
     loadSource: getSource,
     onProgress: progress => progressUpdates.push(progress),
-  })
+  }))
 
   assert.deepEqual(result, { requested: 2, preloaded: 2, failed: 0 })
   assert.deepEqual(extractions, ['video000001', 'video000001', 'video000002', 'video000001'])
@@ -189,9 +191,10 @@ test('recovers timed-out formats after the bulk playlist preload before reportin
   assert.equal(progressUpdates.at(-1).completed, 2)
 })
 
-test('reports persistent format timeouts as a preload failure after bounded retries', async () => {
+test('reports persistent format timeouts as a preload failure after bounded retries', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { getSource, extractions, saved } = playbackLoader()
-  const result = await preloadYtDlpPlaybackSources(['video000001'], { loadSource: getSource })
+  const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(['video000001'], { loadSource: getSource }))
 
   assert.deepEqual(result, { requested: 1, preloaded: 0, failed: 1 })
   assert.equal(extractions.length, 6)
