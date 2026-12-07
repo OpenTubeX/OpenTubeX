@@ -9,6 +9,7 @@
       aria-hidden="true"
     />
     <div
+      ref="scroller"
       v-overlay-scrollbars
       class="twitchComposerScroller"
     >
@@ -36,6 +37,7 @@
         spellcheck="false"
         @beforeinput="handleBeforeInput"
         @input="handleInput"
+        @compositionstart="composing = true"
         @compositionend="handleCompositionEnd"
         @keydown="handleKeydown"
         @paste="handlePaste"
@@ -63,8 +65,9 @@
 </template>
 
 <script setup>
-import { ref, useTemplateRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
+import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -86,6 +89,9 @@ const emit = defineEmits(['input', 'send', 'keydown'])
  */
 
 const editor = useTemplateRef('editor')
+const scroller = useTemplateRef('scroller')
+/** Whether an input method is composing text, which rebuilding the content would end */
+let composing = false
 const hasText = ref(false)
 let emittedText = ''
 /** Where the selection was when the message box last had it, for emotes picked meanwhile */
@@ -101,6 +107,8 @@ let history = [{ text: '', selection: { start: 0, end: 0 } }]
 let historyIndex = 0
 /** @type {string | null} */
 let lastEditType = null
+/** Where the caret was after the last edit, as a run of edits continues from there */
+let lastEditCaret = -1
 
 const EMOTE_CLASS = 'twitchComposerEmote'
 
@@ -257,8 +265,14 @@ function record(text, selection, type, data = null) {
     return
   }
   history.length = historyIndex + 1
-  const joins = type !== null && type === lastEditType && historyIndex > 0 &&
+  // A run continues where the last edit left the caret, so moving it starts a new step.
+  const removed = current.text.length - text.length
+  const continues = type === 'insertText'
+    ? selection.end - (data?.length ?? 0) === lastEditCaret
+    : selection.end === lastEditCaret || selection.end === lastEditCaret - removed
+  const joins = type !== null && type === lastEditType && historyIndex > 0 && continues &&
     (type.startsWith('delete') || (type === 'insertText' && !/\s/.test(data ?? '')))
+  lastEditCaret = selection.end
   if (joins) {
     history[historyIndex] = { text, selection }
   } else {
@@ -353,11 +367,10 @@ function handleBeforeInput(event) {
     const data = event.data ?? event.dataTransfer?.getData('text/plain') ?? ''
     const selection = getTextRange()
     if (!selection) return
-    if (/[\r\n]/.test(data)) {
+    // Like a text field's maxlength, as much text as fits goes in.
+    if (/[\r\n]/.test(data) || readText().length - (selection.end - selection.start) + data.length > props.maxlength) {
       event.preventDefault()
       insertFitting(data, selection)
-    } else if (readText().length - (selection.end - selection.start) + data.length > props.maxlength) {
-      event.preventDefault()
     }
   }
 }
@@ -378,6 +391,7 @@ function handleInput(event) {
  * @param {CompositionEvent} event
  */
 function handleCompositionEnd(event) {
+  composing = false
   sync(true, 'insertText', event.data)
 }
 
@@ -441,10 +455,23 @@ function handleBlur() {
 
 // Emotes that load or turn off change how the text shows.
 watch(() => props.emotes, () => {
-  if (!editor.value) return
+  // The composed text shows its emotes once it is complete.
+  if (!editor.value || composing) return
   const tokens = tokenize(readText())
   if (!matchesContent(tokens)) render(tokens, getTextRange() ?? lastSelection)
 })
+
+// Content that gets shorter, such as after deleting or sending, leaves no offset past its end.
+/** @type {ResizeObserver | null} */
+let resizeObserver = null
+onMounted(() => {
+  resizeObserver = new ResizeObserver(() => {
+    if (scroller.value && editor.value) clampOverlayScrollTop(scroller.value, editor.value)
+  })
+  resizeObserver.observe(editor.value)
+  resizeObserver.observe(scroller.value)
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
 
 function send() {
   const text = readText()

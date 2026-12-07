@@ -4257,6 +4257,12 @@ test.describe('with a Twitch account', () => {
     await expect(chat.locator('.comment').filter({ hasText: `First line ${words}` })).toContainText('ExampleViewer')
     expect(ircLines).toContain(`PRIVMSG #example :First line ${words}`)
     await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBe(oneLineHeight)
+    // A message longer than the box scrolls, and shortening it leaves no offset past its end.
+    await composer.fill('scrolling message '.repeat(30).trim())
+    await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await composer.fill('short')
+    await expectOverlayScrollRange(scroller)
     // A refused message shows Twitch's reason instead of the message
     await composer.fill('Too fast')
     await composer.press('Enter')
