@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +24,9 @@ export async function prepareCastSender(output = 'dist', platform = process.plat
   const executable = platform === 'win32' ? 'opentubex-cast.exe' : 'opentubex-cast'
   const outputs = [executable, 'cast-sender-licenses.txt']
   // go.mod pins the Go toolchain, so the inputs cover the compiler version too.
-  const cache = await cachedBuild(`cast-sender-${goPlatform}-${goArch}`, { files: await getCastSenderInputs() }, outputs, async target => {
+  // Inherited Go settings that change the binary are part of the key.
+  const values = ['GOAMD64', 'GOARM64', 'GOEXPERIMENT', 'GOFLAGS'].map(name => `${name}=${process.env[name] ?? ''}`)
+  await cachedBuild(`cast-sender-${goPlatform}-${goArch}`, { files: await getCastSenderInputs(), values }, outputs, async target => {
     const options = {
       cwd: resolve(root, '_scripts/cast-sender'),
       env: { ...process.env, CGO_ENABLED: '0', GOOS: goPlatform, GOARCH: goArch },
@@ -33,10 +35,7 @@ export async function prepareCastSender(output = 'dist', platform = process.plat
     await execFileAsync('go', ['build', '-mod=readonly', '-trimpath', '-ldflags=-s -w',
       '-o', resolve(target, executable), '.'], options)
     await writeCastSenderLicenses(target, options)
-  })
-  const directory = resolve(root, output)
-  await mkdir(directory, { recursive: true })
-  for (const file of outputs) await copyFile(join(cache, file), join(directory, file))
+  }, output)
 }
 
 export async function writeCastSenderLicenses(directory, options) {

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rename, rm } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,9 +14,9 @@ const root = fileURLToPath(new URL('../', import.meta.url))
  * files and other values, such as tool versions, that determine the output
  * @param {string[]} outputs file names that `build` writes
  * @param {(directory: string) => Promise<void>} build writes `outputs` into `directory`
- * @returns {Promise<string>} the directory that holds `outputs`
+ * @param {string} destination directory to copy `outputs` to, absolute or relative to the repository
  */
-export async function cachedBuild(name, { files, values = [] }, outputs, build) {
+export async function cachedBuild(name, { files, values = [] }, outputs, build, destination) {
   const hash = createHash('sha256')
   for (const file of files) {
     hash.update(`${file}\0`).update(await readFile(path.join(root, file))).update('\0')
@@ -24,6 +24,21 @@ export async function cachedBuild(name, { files, values = [] }, outputs, build) 
   for (const value of values) hash.update(`${value}\0`)
   const key = hash.digest('hex').slice(0, 24)
   const parent = path.join(root, '.cache/native', name)
+  const target = path.resolve(root, destination)
+  await mkdir(target, { recursive: true })
+  for (let attempt = 1; ; attempt++) {
+    const directory = await prepare(parent, key, outputs, build)
+    try {
+      for (const file of outputs) await copyFile(path.join(directory, file), path.join(target, file))
+      return
+    } catch (error) {
+      // A parallel build from other inputs pruned this entry, so build it again.
+      if (error.code !== 'ENOENT' || attempt === 2) throw error
+    }
+  }
+}
+
+async function prepare(parent, key, outputs, build) {
   const directory = path.join(parent, key)
   const isComplete = () => outputs.every(file => existsSync(path.join(directory, file)))
   if (isComplete()) return directory
