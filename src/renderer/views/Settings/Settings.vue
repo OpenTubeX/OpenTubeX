@@ -1697,10 +1697,12 @@ async function openSearchResult(sectionType, match) {
         .at(-1) ?? visibleTextElements
         .filter(element => getSearchTargetText(element).startsWith(`${normalizedLabel}:`))
         .at(-1)
-      const settingsSection = labelElement?.matches('h1, h2, h3, h4')
-        ? labelElement.closest('.settingsSection')
+      // A heading highlights what it titles: its checkbox list or labeled
+      // group, or else its whole section.
+      const headedTarget = labelElement?.matches('h1, h2, h3, h4')
+        ? labelElement.closest('.pure-checkbox, [role="group"], .settingsSection')
         : null
-      const control = settingsSection ?? labelElement?.closest(
+      const control = headedTarget ?? labelElement?.closest(
         '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
         '.pure-checkbox, .themePickerEntry, ' +
         '.settingChip, .settingsRow'
