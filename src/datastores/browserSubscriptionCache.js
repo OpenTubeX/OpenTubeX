@@ -74,7 +74,7 @@ function compactSingleChannelRecord(record) {
  * for instant first-page rendering.
  * @param {object[]} records
  */
-export function buildSubscriptionCacheStartupSnapshot(records) {
+function buildSubscriptionCacheStartupSnapshot(records) {
   const selectedByFeed = {}
   for (const [field, limit] of Object.entries(STARTUP_SNAPSHOT_LIMITS)) {
     const keep = new Set()
