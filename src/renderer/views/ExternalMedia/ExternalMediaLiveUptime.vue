@@ -1,5 +1,6 @@
 <template>
   <span
+    ref="root"
     class="liveUptime"
     :title="t('Video.Stream Uptime')"
   ><FtIcon
@@ -11,7 +12,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { FtIcon } from '@opentubex/icons'
@@ -36,6 +37,13 @@ const { t } = useI18n()
 const now = ref(Date.now())
 /** @type {ReturnType<typeof setTimeout> | null} */
 let timer = null
+const root = useTemplateRef('root')
+// Whether the uptime is scrolled into view, unknown until the observer first reports
+let onScreen = false
+const observer = new IntersectionObserver(entries => {
+  onScreen = entries[entries.length - 1].isIntersecting
+  update()
+})
 
 function tick() {
   now.value = Date.now()
@@ -43,16 +51,18 @@ function tick() {
   timer = setTimeout(tick, 1000 - (((now.value - props.startedAt) % 1000) + 1000) % 1000)
 }
 
-// Nobody sees the uptime in a background tab or hidden app, so it only catches up when shown.
+// Nobody sees the uptime offscreen, in a background tab or in a hidden app, so it only catches up when shown.
 function update() {
   clearTimeout(timer)
   timer = null
-  if (props.active && !isAppHidden()) tick()
+  if (props.active && onScreen && !isAppHidden()) tick()
 }
 
-watch(() => [props.active, props.startedAt], update, { immediate: true })
+watch(() => [props.active, props.startedAt], update)
 document.addEventListener('visibilitychange', update)
+onMounted(() => observer.observe(root.value))
 onBeforeUnmount(() => {
+  observer.disconnect()
   document.removeEventListener('visibilitychange', update)
   clearTimeout(timer)
 })

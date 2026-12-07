@@ -1189,12 +1189,13 @@ watch(() => liveStreamInfo.value?.title, title => {
   if (!title || !info.value || title === info.value.title) return
   info.value = { ...info.value, title }
   setTabTitle(title)
-  const entry = historyEntry.value
-  // Live streams save no positions that would carry the new title, and a whole record
-  // from the cache could undo a newer save that hasn't reached it.
-  if (historyAdded && entry && entry.title !== title) {
-    trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: entry.videoId, title }] }))
-  }
+})
+// Live streams save no positions that would carry a new title, so the saved one follows a rename,
+// also one that arrives while the first history write is pending. Only the title, since a whole
+// record from the cache could undo a newer save that hasn't reached it.
+watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]) => {
+  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
+  trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
 })
 const concurrentViewCount = computed(() => {
   if (store.getters.getHideVideoViews) return null
