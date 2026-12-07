@@ -209,6 +209,10 @@ test.describe('subscriptions header layout', () => {
 
     await expect(page.getByText(/Videos feed last updated:/)).toBeVisible()
     await expect(page.getByText(/Next auto refresh:/)).toBeVisible()
+    // The status moves the header's items, which slide into their new places
+    await page.locator('.subscriptionsHeader').evaluate(header => Promise.all(header.getAnimations({ subtree: true })
+      .filter(animation => animation.effect.getKeyframes().some(frame => frame.translate != null))
+      .map(animation => animation.finished.catch(() => {}))))
     const refreshStatusLayout = await page.evaluate(() => {
       const updated = document.querySelector('.headerRefreshWidget > .lastRefreshTimestamp').getBoundingClientRect()
       const refresh = document.querySelector('.headerRefreshWidget .refreshButton').getBoundingClientRect()
