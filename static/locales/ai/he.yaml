@@ -2795,6 +2795,7 @@ Comments:
   Comments are turned off: התגובות מושבתות
   YouTube did not provide advertised replies: YouTube ציין שיש תשובות לתגובה הזאת, אך לא סיפק אותן. ייתכן שהן נמחקו או הוסתרו, ולכן כפתור התשובות הוסר.
   YouTube did not return comments: "YouTube לא החזיר תגובות. יש לנסות שוב מאוחר יותר."
+  YouTube refused comments: "YouTube סירב לטעון תגובות מכתובת ה־IP שלך, כפי שהוא עושה לעיתים קרובות עבור VPN, שרתי פרוקסי ו־Tor. נסה שוב מאוחר יותר, או עבור ל־VPN או לשרת פרוקסי אחר."
   Pinned by you: הוצמד על ידך
   A reply is pinned: תשובה מוצמדת
   Filter loaded comments: סינון התגובות שנטענו

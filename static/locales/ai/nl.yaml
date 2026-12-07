@@ -2804,6 +2804,7 @@ Comments:
   Comments are turned off: Reacties zijn uitgeschakeld
   YouTube did not provide advertised replies: YouTube gaf aan dat deze reactie antwoorden heeft, maar leverde ze niet aan. Ze zijn mogelijk verwijderd of verborgen. Daarom is de antwoordknop weggehaald.
   YouTube did not return comments: "YouTube heeft geen reacties teruggegeven. Probeer het later opnieuw."
+  YouTube refused comments: "YouTube weigerde reacties te laden vanaf je IP-adres, zoals het vaak doet bij VPN's, proxy's en Tor. Probeer het later opnieuw of schakel over naar een andere VPN of proxy."
   Pinned by you: Door jou vastgezet
   A reply is pinned: Er is een antwoord vastgezet
   Filter loaded comments: Geladen reacties filteren

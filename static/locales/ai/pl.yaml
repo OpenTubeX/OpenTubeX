@@ -1967,6 +1967,7 @@ Comments:
   Comments are turned off: Komentarze są wyłączone
   YouTube did not provide advertised replies: YouTube wskazał, że ten komentarz ma odpowiedzi, ale ich nie udostępnił. Mogły zostać usunięte lub ukryte, dlatego przycisk odpowiedzi został usunięty.
   YouTube did not return comments: "YouTube nie zwrócił żadnych komentarzy. Spróbuj ponownie później."
+  YouTube refused comments: "YouTube odmówił wczytania komentarzy z Twojego adresu IP, jak często robi w przypadku VPN, serwerów proxy i sieci Tor. Spróbuj ponownie później lub przełącz się na inny VPN lub serwer proxy."
   Pinned by you: Przypięte przez ciebie
   A reply is pinned: Odpowiedź jest przypięta
   Filter loaded comments: Filtruj wczytane komentarze

@@ -2752,6 +2752,7 @@ Comments:
   Reply Count: 1 απάντηση | {replyCount} απαντήσεις
   YouTube did not provide advertised replies: Το YouTube έδειξε ότι αυτό το σχόλιο έχει απαντήσεις, αλλά δεν τις παρείχε. Ίσως έχουν διαγραφεί ή αποκρυφτεί, γι' αυτό αφαιρέθηκε το κουμπί απαντήσεων.
   YouTube did not return comments: "Το YouTube δεν επέστρεψε σχόλια. Δοκιμάστε ξανά αργότερα."
+  YouTube refused comments: "Το YouTube αρνήθηκε να φορτώσει σχόλια από τη διεύθυνση IP σας, όπως κάνει συχνά για VPN, διακομιστές μεσολάβησης και Tor. Δοκιμάστε ξανά αργότερα ή αλλάξτε σε άλλο VPN ή διακομιστή μεσολάβησης."
   Pinned by you: Καρφιτσώθηκε από εσάς
   A reply is pinned: Μια απάντηση είναι καρφιτσωμένη
   Filter loaded comments: Φιλτράρισμα φορτωμένων σχολίων

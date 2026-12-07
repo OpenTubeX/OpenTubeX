@@ -2825,6 +2825,7 @@ Comments:
   Comments are turned off: Kommentarer er slået fra
   YouTube did not provide advertised replies: YouTube viste, at kommentaren har svar, men leverede dem ikke. De kan være blevet slettet eller skjult, så svarknappen blev fjernet.
   YouTube did not return comments: "YouTube returnerede ingen kommentarer. Prøv igen senere."
+  YouTube refused comments: "YouTube nægtede at indlæse kommentarer fra din IP-adresse, som den ofte gør for VPN'er, proxyer og Tor. Prøv igen senere, eller skift til et andet VPN eller en anden proxy."
   Pinned by you: Fastgjort af dig
   A reply is pinned: Et svar er fastgjort
   Filter loaded comments: Filtrer indlæste kommentarer

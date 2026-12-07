@@ -2736,6 +2736,7 @@ Comments:
   Reply Count: 1 risposta | {replyCount} risposte | {replyCount} risposte
   YouTube did not provide advertised replies: YouTube ha indicato la presenza di risposte a questo commento, ma non le ha fornite. Potrebbero essere state eliminate o nascoste, quindi il pulsante delle risposte è stato rimosso.
   YouTube did not return comments: "YouTube non ha restituito alcun commento. Riprova più tardi."
+  YouTube refused comments: "YouTube si è rifiutato di caricare i commenti dal tuo indirizzo IP, come fa spesso con VPN, proxy e Tor. Riprova più tardi o passa a un'altra VPN o a un altro proxy."
   Pinned by you: Fissato da te
   A reply is pinned: Una risposta è fissata
   Filter loaded comments: Filtra commenti caricati

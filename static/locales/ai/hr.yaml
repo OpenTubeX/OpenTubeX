@@ -2774,6 +2774,7 @@ Comments:
   Comments are turned off: Komentari su isključeni
   YouTube did not provide advertised replies: YouTube je prikazao da ovaj komentar ima odgovore, ali ih nije poslao. Možda su izbrisani ili skriveni pa je uklonjen gumb za prikaz odgovora.
   YouTube did not return comments: "YouTube nije vratio nijedan komentar. Pokušajte ponovno kasnije."
+  YouTube refused comments: "YouTube je odbio učitati komentare s vaše IP adrese, kao što to često čini za VPN-ove, proxy poslužitelje i Tor. Pokušajte ponovno kasnije ili se prebacite na drugi VPN ili proxy."
   Pinned by you: Prikvačili ste ovaj komentar
   A reply is pinned: Odgovor je prikvačen
   Filter loaded comments: Filtriraj učitane komentare

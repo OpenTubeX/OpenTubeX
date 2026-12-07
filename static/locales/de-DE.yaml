@@ -3411,6 +3411,7 @@ Comments:
     YouTube hat angezeigt, dass dieser Kommentar Antworten enthält, diese aber nicht bereitgestellt. Möglicherweise wurden
     sie gelöscht oder ausgeblendet, daher wurde die Antwortschaltfläche entfernt.
   YouTube did not return comments: "YouTube hat keine Kommentare geliefert. Versuche es später erneut."
+  YouTube refused comments: "YouTube hat das Laden der Kommentare von deiner IP-Adresse abgelehnt, wie so oft bei VPNs, Proxys und Tor. Versuche es später erneut oder wechsle zu einem anderen VPN oder Proxy."
   Highlighted comment: Hervorgehobener Kommentar
   Highlighted reply: Hervorgehobene Antwort
   Search loaded comments: Geladene Kommentare durchsuchen

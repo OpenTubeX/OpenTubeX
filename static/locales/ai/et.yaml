@@ -2670,6 +2670,7 @@ Comments:
   Comments are turned off: Kommentaarid on välja lülitatud
   YouTube did not provide advertised replies: YouTube näitas, et sellel kommentaaril on vastuseid, kuid ei edastanud neid. Need võivad olla kustutatud või peidetud, seega eemaldati vastamisnupp.
   YouTube did not return comments: "YouTube ei tagastanud ühtegi kommentaari. Proovi hiljem uuesti."
+  YouTube refused comments: "YouTube keeldus sinu IP-aadressilt kommentaare laadimast, nagu see sageli VPN-ide, puhverserverite ja Tori puhul teeb. Proovi hiljem uuesti või vaheta teise VPN-i või puhverserveri vastu."
   Pinned by you: Sinu kinnitatud
   A reply is pinned: Üks vastus on kinnitatud
   Filter loaded comments: Filtreeri laaditud kommentaare

@@ -226,6 +226,13 @@
       class="commentsContentWrapper"
       @scroll.passive="rememberFullscreenScroll"
     >
+      <p
+        v-if="commentsRefused && canPerformInitialCommentLoading"
+        class="commentsRefused"
+        role="status"
+      >
+        {{ $t('Comments.YouTube refused comments') }}
+      </p>
       <FtButton
         v-if="canPerformInitialCommentLoading"
         class="getCommentsTitle"
@@ -778,6 +785,7 @@ import {
   saveCommentPins
 } from '../../helpers/commentPins'
 import {
+  CommentsRefusedError,
   EmptyCommentsPageError,
   getLocalCommunityPostComments,
   getLocalComments,
@@ -2070,6 +2078,21 @@ let automaticInitialLoadFailed = false
 // A failed page brings back the sentinel the same way, so automatic loading
 // stops until the user asks for the next page again.
 const moreCommentsLoadFailed = ref(false)
+// YouTube kept refusing the first page from this IP address. Explained in
+// place of a toast, above the button that tries again.
+const commentsRefused = ref(false)
+
+/**
+ * Shows why loading comments from the local API failed.
+ * @param {unknown} error
+ */
+function showLocalCommentsError(error) {
+  if (error instanceof CommentsRefusedError) {
+    showToast({ message: t('Comments.YouTube refused comments'), time: 10000, icon: ['fas', 'comment'] })
+  } else {
+    showApiErrorToast(t('Local API Error (Click to copy)'), error)
+  }
+}
 
 let commentLoadController = new AbortController()
 onBeforeUnmount(() => {
@@ -2084,6 +2107,7 @@ watch(() => props.commentsDisabled, (disabled) => {
   commentLoadController = new AbortController()
   automaticInitialLoadFailed = false
   moreCommentsLoadFailed.value = false
+  commentsRefused.value = false
   isLoading.value = false
   isLoadingMoreComments.value = false
   loadingReplyIds.value = new Set()
@@ -2102,6 +2126,7 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
     commentListGeneration++
     automaticInitialLoadFailed = false
     moreCommentsLoadFailed.value = false
+    commentsRefused.value = false
     isLoading.value = false
     isLoadingMoreComments.value = false
     loadingReplyIds.value = new Set()
@@ -2449,6 +2474,7 @@ async function getCommentData() {
   showComments.value = false
   isLoading.value = true
   areCommentsDisabled.value = false
+  commentsRefused.value = false
 
   const useInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)
 
@@ -2831,11 +2857,15 @@ async function getCommentDataLocal(more = false) {
     // YouTube can send an empty page for a while, or for videos it treats as
     // private, so the comments stay retryable without a Local API error.
     const emptyPage = !more && err instanceof EmptyCommentsPageError
+    // Without a fallback, the comment section explains it instead of a toast
+    const refusedInPlace = !more && err instanceof CommentsRefusedError &&
+      !(backendFallback.value && backendPreference.value === 'local')
     if (emptyPage) {
       console.warn(`No comments for ${props.id}:`, err.message)
     } else {
       console.error(err)
-      showApiErrorToast(t('Local API Error (Click to copy)'), err)
+      if (refusedInPlace) commentsRefused.value = true
+      else showLocalCommentsError(err)
     }
     if (more) {
       // Another backend can only start at the first page, so keep the loaded comments.
@@ -2891,7 +2921,8 @@ async function getTimedCommentDataLocal() {
     }
 
     console.error(err)
-    showApiErrorToast(t('Local API Error (Click to copy)'), err)
+    // Top comments explain the refusal if YouTube refuses them too
+    if (!(err instanceof CommentsRefusedError)) showLocalCommentsError(err)
     sortOrder.value = 'top'
     return getCommentDataLocal()
   }
@@ -2926,7 +2957,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
     } catch (err) {
       if (targetGeneration === commentListGeneration) {
         console.error(err)
-        showApiErrorToast(t('Local API Error (Click to copy)'), err)
+        showLocalCommentsError(err)
       }
       return
     }
@@ -3071,8 +3102,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
       return
     }
 
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalCommentsError(err)
     if (canFallBack) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       await getCommentRepliesInvidious(index, commentId, invidiousReplyToken, comment, continuation)

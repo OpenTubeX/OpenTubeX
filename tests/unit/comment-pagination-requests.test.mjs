@@ -35,6 +35,7 @@ function createComments() {
     commentData: { value: [] },
     nextPageToken: { value: null },
     moreCommentsLoadFailed: { value: false },
+    commentsRefused: { value: false },
     isLoading: { value: false },
     isLoadingMoreComments: { value: false },
     loadingReplyIds: { value: new Set() },

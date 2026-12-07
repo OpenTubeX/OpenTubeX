@@ -2745,6 +2745,7 @@ Comments:
   Reply Count: 1 vastaus | {replyCount} vastausta
   YouTube did not provide advertised replies: YouTube ilmoitti, että kommenttiin on vastauksia, mutta ei toimittanut niitä. Ne on ehkä poistettu tai piilotettu, joten vastauspainike poistettiin.
   YouTube did not return comments: "YouTube ei palauttanut yhtään kommenttia. Yritä myöhemmin uudelleen."
+  YouTube refused comments: "YouTube kieltäytyi lataamasta kommentteja IP-osoitteestasi, kuten se usein tekee VPN-yhteyksille, välityspalvelimille ja Torille. Yritä myöhemmin uudelleen tai vaihda toiseen VPN-yhteyteen tai välityspalvelimeen."
   Pinned by you: Sinun kiinnittämäsi
   A reply is pinned: Vastaus on kiinnitetty
   Filter loaded comments: Suodata ladattuja kommentteja

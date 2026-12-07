@@ -2619,8 +2619,19 @@ export async function getLocalTimedComments(videoId, { signal } = {}) {
 }
 
 // YouTube refuses many comment requests from IPs it throttles, such as Tor
-// exits, with HTTP 403, but usually answers one of the next few attempts.
+// exits, with HTTP 403, but often answers one of the next few attempts.
 const REFUSED_COMMENT_REQUEST_RETRIES = 4
+
+/**
+ * YouTube kept refusing the comment requests from this IP address with its
+ * "unusual traffic" page, as it does for many VPN, proxy, and Tor addresses.
+ */
+export class CommentsRefusedError extends Error {
+  constructor() {
+    super('YouTube refused to load the comments from this IP address (HTTP 403)')
+    this.name = 'CommentsRefusedError'
+  }
+}
 
 /**
  * Fetches comments, retrying the requests that YouTube refused.
@@ -2632,9 +2643,12 @@ async function fetchRetryingRefusedComments(input, init) {
   const url = input instanceof Request ? input.url : String(input)
   for (let retry = 0; ; retry++) {
     const response = await localApiFetch(input, init)
-    if (response.status !== 403 || retry === REFUSED_COMMENT_REQUEST_RETRIES ||
-      !url.startsWith('https://www.youtube.com/youtubei/v1/next')) return response
+    if (response.status !== 403 || !url.startsWith('https://www.youtube.com/youtubei/v1/next')) return response
+    // Innertube errors are JSON, but this refusal is Google's HTML "Sorry" page
+    const refusedIpAddress = response.headers.get('content-type')?.startsWith('text/html')
+    if (retry === REFUSED_COMMENT_REQUEST_RETRIES && !refusedIpAddress) return response
     await response.body?.cancel()
+    if (retry === REFUSED_COMMENT_REQUEST_RETRIES) throw new CommentsRefusedError()
   }
 }
 

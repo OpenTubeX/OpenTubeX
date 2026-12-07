@@ -2752,6 +2752,7 @@ Comments:
   Reply Count: '{replyCount} balasan'
   YouTube did not provide advertised replies: YouTube menunjukkan bahwa komentar ini memiliki balasan, tetapi tidak menyediakannya. Balasan mungkin telah dihapus atau disembunyikan, jadi tombol balasan dihilangkan.
   YouTube did not return comments: "YouTube tidak mengembalikan komentar apa pun. Coba lagi nanti."
+  YouTube refused comments: "YouTube menolak memuat komentar dari alamat IP Anda, seperti yang sering terjadi pada VPN, proksi, dan Tor. Coba lagi nanti, atau beralih ke VPN atau proksi lain."
   Pinned by you: Disematkan oleh Anda
   A reply is pinned: Balasan disematkan
   Filter loaded comments: Filter komentar yang telah dimuat

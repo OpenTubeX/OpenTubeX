@@ -2737,6 +2737,7 @@ Comments:
   Comments are turned off: A hozzászólások ki vannak kapcsolva
   YouTube did not provide advertised replies: A YouTube jelezte, hogy a hozzászóláshoz válaszok tartoznak, de nem adta át őket. Lehet, hogy törölték vagy elrejtették őket, ezért a válasz gombot eltávolítottuk.
   YouTube did not return comments: "A YouTube nem adott vissza hozzászólást. Próbáld újra később."
+  YouTube refused comments: "A YouTube megtagadta a hozzászólások betöltését az IP-címedről, ahogy VPN-ek, proxyk és a Tor esetén gyakran teszi. Próbáld újra később, vagy válts másik VPN-re vagy proxyra."
   Pinned by you: Ön által kitűzve
   A reply is pinned: Egy válasz ki van tűzve
   Filter loaded comments: Betöltött hozzászólások szűrése

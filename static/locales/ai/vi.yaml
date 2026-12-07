@@ -2753,6 +2753,7 @@ Comments:
   Comments are turned off: Bình luận đã bị tắt
   YouTube did not provide advertised replies: YouTube cho biết bình luận này có phản hồi nhưng không cung cấp nội dung. Các phản hồi có thể đã bị xóa hoặc ẩn, nên nút phản hồi đã được gỡ bỏ.
   YouTube did not return comments: "YouTube không trả về bình luận nào. Vui lòng thử lại sau."
+  YouTube refused comments: "YouTube đã từ chối tải bình luận từ địa chỉ IP của bạn, như thường xảy ra với VPN, proxy và Tor. Hãy thử lại sau hoặc chuyển sang VPN hoặc proxy khác."
   Pinned by you: Do bạn ghim
   A reply is pinned: Có một phản hồi được ghim
   Filter loaded comments: Lọc bình luận đã tải

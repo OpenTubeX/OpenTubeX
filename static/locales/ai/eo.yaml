@@ -2803,6 +2803,7 @@ Comments:
   Reply Count: 1 respondo | {replyCount} respondoj
   YouTube did not provide advertised replies: YouTube montris, ke ĉi tiu komento havas respondojn, sed ne provizis ilin. Ili eble estis forigitaj aŭ kaŝitaj, do la respondbutono estis forigita.
   YouTube did not return comments: "YouTube ne redonis komentojn. Provu denove poste."
+  YouTube refused comments: "YouTube rifuzis ŝargi komentojn de via IP-adreso, kiel ĝi ofte faras por VPN-oj, prokuriloj kaj Tor. Provu denove poste, aŭ ŝanĝu al alia VPN aŭ prokurilo."
   Pinned by you: Alpinglita de vi
   A reply is pinned: Respondo estas alpinglita
   Filter loaded comments: Filtri ŝargitajn komentojn
