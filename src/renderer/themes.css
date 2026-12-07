@@ -413,6 +413,69 @@ input[type='search']::-webkit-search-cancel-button:active {
   background-color: var(--primary-color-active);
 }
 
+/* Visible native radios match FtRadioButton's Material 3 Expressive radio. Zero
+   specificity lets components that hide or restyle their radios override it. */
+:where(input[type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 2px;
+  border: 2px solid var(--secondary-text-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    border-color var(--motion-fast-effects),
+    box-shadow var(--motion-fast-effects),
+    scale var(--motion-fast-spatial);
+}
+
+/* The dot fills the ring's box and is clipped to its center, so both stay
+   concentric at fractional UI Scale. */
+:where(input[type='radio'])::before {
+  content: '';
+  background-color: currentcolor;
+  clip-path: circle(5px);
+  scale: 0;
+  transition: scale var(--motion-fast-spatial);
+}
+
+:where(input[type='radio']:checked) {
+  border-color: currentcolor;
+}
+
+:where(input[type='radio']:checked)::before {
+  scale: 1;
+}
+
+:where(input[type='radio']:not(:disabled):hover, label:hover > input[type='radio']:not(:disabled)) {
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Beats the global focus ring, whose inset shadow would hide the state layer,
+   and moves the ring outside the state layer. */
+input[type='radio']:focus-visible:not(:disabled) {
+  outline-offset: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Pressing shrinks the ring and its dot under a stronger state layer, whose
+   spread grows so its outer size stays the same. */
+:where(input[type='radio']:not(:disabled):active, label:active > input[type='radio']:not(:disabled)) {
+  scale: 0.85;
+  box-shadow: 0 0 0 11px color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+:where(input[type='radio']:disabled) {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
 /*************** RULE TWEAKS ***************/
 
 /* Default sidenav hover text color not needed to be changed for most themes */

@@ -30,11 +30,6 @@
   background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
 }
 
-.appIconPreset:has(:focus-visible) {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
-}
-
 .appIconPreset:hover {
   background: var(--secondary-card-bg-color);
 }
@@ -53,6 +48,11 @@
 }
 
 .appIconPreset input {
-  accent-color: var(--primary-color);
   margin-block-start: auto;
+}
+
+/* The tile already shows its disabled state. */
+.appIconPreset input:disabled {
+  cursor: inherit;
+  opacity: 1;
 }
