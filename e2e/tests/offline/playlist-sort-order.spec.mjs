@@ -449,4 +449,77 @@ test.describe('a remote YouTube playlist', () => {
     await expect(watchPlaylist.locator('.playlistItem')).toHaveCount(102)
     await expect(watchPlaylist.locator('.playlistItem .h3Title').first()).toHaveText('Longest on page 2')
   })
+
+  test('carries the oldest first order of channel uploads to the watch page', async ({ page }) => {
+    const playlistId = `UU${'u'.repeat(22)}`
+    const newestFirstTitles = ['Newest upload', 'Newer upload', 'Older upload', 'Oldest upload']
+    const videos = newestFirstTitles.map((title, index) => ({
+      type: 'video',
+      title,
+      videoId: `uploads${String(index).padStart(4, '0')}`,
+      author: 'Playlist channel',
+      authorId: 'UCplaylistchannel',
+      authorUrl: '/channel/UCplaylistchannel',
+      videoThumbnails: [],
+      index,
+      lengthSeconds: 60,
+      liveNow: false,
+    }))
+    await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
+      json: {
+        title: 'Oldest upload',
+        videoId: 'uploads0003',
+        viewCount: 1,
+        paid: false,
+        subCountText: '1',
+        likeCount: 1,
+        dislikeCount: 0,
+        genre: 'Education',
+        keywords: [],
+        author: 'Playlist channel',
+        authorId: 'UCplaylistchannel',
+        authorThumbnails: [],
+        description: '',
+        descriptionHtml: '',
+        published: 1_700_000_000,
+        recommendedVideos: [],
+        liveNow: false,
+        premiereTimestamp: 0,
+        isFamilyFriendly: true,
+        isPostLiveDvr: false,
+        isListed: true,
+        captions: [],
+        lengthSeconds: 60,
+        formatStreams: [],
+        adaptiveFormats: [],
+        videoThumbnails: [],
+      },
+    }))
+    await page.route(new RegExp(`/api/v1/playlists/${playlistId}\\b`), route => route.fulfill({
+      json: {
+        type: 'playlist',
+        title: 'Uploads from Playlist channel',
+        playlistId,
+        author: 'Playlist channel',
+        authorId: 'UCplaylistchannel',
+        authorThumbnails: [],
+        description: '',
+        descriptionHtml: '',
+        videoCount: videos.length,
+        viewCount: 1,
+        updated: 1_700_000_000,
+        videos,
+      },
+    }))
+
+    const tab = await page.evaluate(route => window.ftElectron.tabs.create({ route, makeActive: false }), `/playlist/${playlistId}`)
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    await expect(titles(page)).toHaveText(newestFirstTitles)
+    await chooseSelectOption(page.locator('.sortSelect select'), 'published_ascending')
+    await expect(titles(page)).toHaveText(newestFirstTitles.toReversed())
+
+    // The watch page sorts the handed over videos itself instead of reversing them again
+    await titles(page).first().click()
+    await expect(page.locator('.watchVideoPlaylist:visible .playlistItem .h3Title')).toHaveText(newestFirstTitles.toReversed())
+  })
 })
