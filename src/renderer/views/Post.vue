@@ -225,7 +225,12 @@ async function loadDataInvidiousAsync(generation) {
 // loadPost resets the route-derived state (id, authorId, post, isLoading)
 // before loading either backend.
 watch(() => route.params.id, () => {
-  if (isOwnRoute()) loadPost()
+  if (isOwnRoute()) {
+    loadPost()
+  } else {
+    // A late response must not add its author to the route and return to this post
+    postLoadGeneration++
+  }
 }, { immediate: true })
 const isIncognitoTab = useIncognitoTab()
 // Opening a link to a comment, as from a notification or the list of

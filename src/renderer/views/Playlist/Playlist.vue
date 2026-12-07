@@ -1226,7 +1226,11 @@ function parseUserPlaylist(playlist) {
 
 // react to route changes...
 watch(playlistId, () => {
-  if (!isOwnRoute()) return
+  if (!isOwnRoute()) {
+    // Responses for the playlist the page is leaving are no longer shown
+    playlistRequestGeneration++
+    return
+  }
   // Route parameter changes, such as on the web build, leave the playlist without a leave guard
   removeToBeDeletedVideosSometimes()
   resetState()

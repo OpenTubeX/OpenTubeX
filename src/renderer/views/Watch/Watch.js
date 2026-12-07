@@ -1849,7 +1849,11 @@ export default defineComponent({
       }
     },
     async 'tabRoute.fullPath'(fullPath, previousFullPath) {
-      if (!this.isOwnRoute()) return
+      if (!this.isOwnRoute()) {
+        // Responses for the video the view is leaving are no longer shown
+        this.videoLoadGeneration++
+        return
+      }
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===

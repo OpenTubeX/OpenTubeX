@@ -232,7 +232,12 @@ onMounted(() => {
 })
 
 watch(() => route.params.hashtag, () => {
-  if (isOwnRoute()) reloadHashtag()
+  if (isOwnRoute()) {
+    reloadHashtag()
+  } else {
+    // Responses for the hashtag the page is leaving are no longer shown
+    requestGeneration++
+  }
 })
 
 function reloadHashtag() {

@@ -396,7 +396,11 @@ watch(minimumViews, () => loadMoreIfFewVisible())
 
 // Also searches YouTube once the platform searched is no longer used
 watch([route, searchPlatform], () => {
-  if (!isOwnRoute()) return
+  if (!isOwnRoute()) {
+    // Results for the search the page is leaving are no longer shown
+    searchRequestId++
+    return
+  }
   const query_ = route.params.query.trim()
   const searchSettings = getRouteSearchSettings()
 

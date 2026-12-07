@@ -904,7 +904,12 @@ const currentTabViewAllRoute = computed(() => {
 })
 
 watch(route, () => {
-  if (!isOwnRoute()) return
+  if (!isOwnRoute()) {
+    // A late URL resolution must not navigate back to this channel
+    channelRouteGeneration += 1
+    abortChannelRequests()
+    return
+  }
   // Search from the end so a batched watcher run consumes every replacement up to the latest copy of this path.
   const ownRouteIndex = ownRouteFullPaths.lastIndexOf(route.fullPath)
   if (ownRouteIndex !== -1) {
