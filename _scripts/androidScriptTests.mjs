@@ -64,7 +64,7 @@ const SCRIPTS = [
   ['offline-mini-player', 18],
   ['offline-queue-playback', 82],
   ['offline-recommendations', 5],
-  ['organizer-animation', 9],
+  ['organizer-animation', 13],
   ['organizer-native-tap', 3],
   ['picture-in-picture-lifecycle', 90],
   ['picture-in-picture-rendering', 8],

@@ -45,11 +45,25 @@ test('Android organizer button morphs into the active card and remains interacti
         window.__organizerAnimationFrame = requestAnimationFrame(record)
       }
       window.__organizerAnimationFrame = requestAnimationFrame(record)
+      // A software-rendered emulator can draw no frame for seconds while the
+      // organizer first appears, longer than the whole morph. Slow the tap's
+      // morph so the frames it draws land partway. A timer still runs while
+      // frames are starved, before the next frame commits the animation.
+      const slowed = new WeakSet()
+      window.__organizerAnimationSlowdown = setInterval(() => {
+        for (const animation of document.querySelector('.organizerSwipePage')?.getAnimations() ?? []) {
+          if (slowed.has(animation) || animation.playState !== 'running') continue
+          slowed.add(animation)
+          animation.playbackRate /= 8
+        }
+      }, 4)
     })
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
     await expect(moving).toHaveCount(0, settled)
     const samples = await page.evaluate(() => {
+      clearInterval(window.__organizerAnimationSlowdown)
+      delete window.__organizerAnimationSlowdown
       cancelAnimationFrame(window.__organizerAnimationFrame)
       const samples = window.__organizerAnimationSamples
       delete window.__organizerAnimationFrame
@@ -57,8 +71,15 @@ test('Android organizer button morphs into the active card and remains interacti
       delete window.__organizerAnimationFrameTimes
       return samples
     })
-    assert.ok(samples.some((scale, index) => scale < 0.95 && scale > 0.5 && scale < samples[index - 1]),
-      `tapping must paint intermediate shrinking frames: ${JSON.stringify(samples)}`)
+    // The page shrinks to its card's width, about 0.45 of a phone's. A starved
+    // emulator paints only a few frames of the morph, so compare against that
+    // end rather than a fixed scale.
+    const endScale = await page.evaluate(() => {
+      const preview = document.querySelector('#capacitor-phone-tab-dialog .capacitorPhoneTabTarget[aria-selected="true"] .capacitorTabPreview')
+      return preview.getBoundingClientRect().width / document.querySelector('.app > .routerView').getBoundingClientRect().width
+    })
+    assert.ok(samples.some((scale, index) => scale < 0.95 && scale > endScale + 0.01 && scale < samples[index - 1]),
+      `tapping must paint intermediate shrinking frames above the end scale ${endScale}: ${JSON.stringify(samples)}`)
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
     await expectTabOrganizerClosed(page)
@@ -109,6 +130,8 @@ test('Android organizer button morphs into the active card and remains interacti
     const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
     if (await close.isVisible()) await close.click()
     await page.evaluate(async saved => {
+      clearInterval(window.__organizerAnimationSlowdown)
+      delete window.__organizerAnimationSlowdown
       cancelAnimationFrame(window.__organizerAnimationFrame)
       delete window.__organizerAnimationFrame
       delete window.__organizerAnimationSamples
