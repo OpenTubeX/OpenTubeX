@@ -6,6 +6,7 @@ import {
   preloadYtDlpPlaybackSources,
   selectYtDlpPreloadVideoIds,
 } from '../../src/renderer/helpers/player/ytDlpPlaybackPreload.js'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const video = videoId => ({ videoId })
 const source = videoId => ({
@@ -110,7 +111,8 @@ test('does not fall back to recommendations at the end of a playlist', () => {
   }), [])
 })
 
-test('preloads unique videos with bounded concurrency and reports failures', async () => {
+test('preloads unique videos with bounded concurrency and reports failures', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   let active = 0
   let peakActive = 0
   const loaded = []
@@ -149,7 +151,7 @@ test('preloads unique videos with bounded concurrency and reports failures', asy
   release.get('video000002')(new Error('unavailable'))
   release.get('video000003')()
 
-  assert.deepEqual(await resultPromise, {
+  assert.deepEqual(await settleRunningTimers(t, resultPromise), {
     requested: 3,
     preloaded: 2,
     failed: 1,
@@ -235,7 +237,8 @@ test('raises the shared preload concurrency limit when configured', async () => 
   assert.equal(peakActive, 32)
 })
 
-test('reports sources that cannot be cached as preload failures', async () => {
+test('reports sources that cannot be cached as preload failures', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const attempts = new Map()
   const results = new Map([
     ['live0000001', { isLive: true, expiryDate: new Date(Date.now() + 10 * 60 * 1000) }],
@@ -245,12 +248,12 @@ test('reports sources that cannot be cached as preload failures', async () => {
     ['cached00001', source('cached00001')],
   ])
 
-  assert.deepEqual(await preloadYtDlpPlaybackSources([...results.keys()], {
+  assert.deepEqual(await settleRunningTimers(t, preloadYtDlpPlaybackSources([...results.keys()], {
     loadSource: async videoId => {
       attempts.set(videoId, (attempts.get(videoId) ?? 0) + 1)
       return results.get(videoId)
     }
-  }), {
+  })), {
     requested: 5,
     preloaded: 1,
     failed: 4,
@@ -261,7 +264,8 @@ test('reports sources that cannot be cached as preload failures', async () => {
   }
 })
 
-test('retries incomplete metadata after the bulk playlist preload finishes', async () => {
+test('retries incomplete metadata after the bulk playlist preload finishes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const videoIds = Array.from({ length: 64 }, (_, index) => `video${index}`)
   const incompleteVideoIds = new Set(videoIds.slice(0, 20))
   const attempts = new Map()
@@ -270,7 +274,7 @@ test('retries incomplete metadata after the bulk playlist preload finishes', asy
   let activeRetries = 0
   let peakActiveRetries = 0
 
-  const result = await preloadYtDlpPlaybackSources(videoIds, {
+  const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(videoIds, {
     concurrency: 32,
     loadSource: async videoId => {
       loaded.push(videoId)
@@ -288,7 +292,7 @@ test('retries incomplete metadata after the bulk playlist preload finishes', asy
       }
     },
     onProgress: progress => progressUpdates.push(progress),
-  })
+  }))
 
   assert.deepEqual(result, { requested: 64, preloaded: 64, failed: 0 })
   assert.equal(attempts.get('video5'), 3)
@@ -299,16 +303,17 @@ test('retries incomplete metadata after the bulk playlist preload finishes', asy
   assert.ok(progressUpdates.slice(0, -1).every(progress => progress.completed < 64))
 })
 
-test('retries a failed playlist extraction and reports only its final result', async () => {
+test('retries a failed playlist extraction and reports only its final result', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   let attempts = 0
   const progressUpdates = []
-  const result = await preloadYtDlpPlaybackSources(['video000001'], {
+  const result = await settleRunningTimers(t, preloadYtDlpPlaybackSources(['video000001'], {
     loadSource: async videoId => {
       if (++attempts === 1) throw new Error('yt-dlp extraction timed out')
       return source(videoId)
     },
     onProgress: progress => progressUpdates.push(progress),
-  })
+  }))
 
   assert.deepEqual(result, { requested: 1, preloaded: 1, failed: 0 })
   assert.equal(attempts, 2)

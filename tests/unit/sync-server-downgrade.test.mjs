@@ -48,6 +48,7 @@ import { mergeSubscriptionSeenVideos } from '../../src/subscriptionSeenVideos.js
 import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { mergeRssFeedSeenItems, syncRssFeedSeenItems } from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as profileSettings from '../../src/profileSettings.js'
+import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const collectionContext = privacy.syncCollectionContext
 
@@ -2694,7 +2695,8 @@ test('background activity skips another renderer download while explicit refresh
   assert.equal(lockOptions[1].ifAvailable, false)
 })
 
-test('the live listener retries failed message refresh independently of completed library sync', async () => {
+test('the live listener retries failed message refresh independently of completed library sync', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const f = liveFixture()
   const dispatch = f.context.dispatch
   let refreshes = 0
@@ -2707,7 +2709,7 @@ test('the live listener retries failed message refresh independently of complete
     }
     return dispatch(action, value)
   }
-  await f.actions.startSyncServerLive(f.context)
+  await settleRunningTimers(t, f.actions.startSyncServerLive(f.context))
   assert.equal(refreshes, 2)
   assert.equal(f.context.state.syncServerStatus, 'success')
   assert.equal(f.context.state.syncServerError, '')

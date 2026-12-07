@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { setTimeout } from 'node:timers/promises'
+// Looked up on each call, so tests can mock the timers
+import timers from 'node:timers/promises'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { toMarkdown } from 'mdast-util-to-markdown'
 import { gfmFromMarkdown, gfmToMarkdown } from 'mdast-util-gfm'
@@ -56,7 +57,7 @@ async function gitlab(retryDelay, label, request) {
         throw new SyncError(`${label}: ${error.name}${error.cause?.code ? ` ${error.cause.code}` : ''}`)
       }
       // Retry-After is rounded, so wait one more second to land after the reset.
-      await setTimeout(limited ? (error.retryAfter + 1) * 1000 : retryDelay * attempt)
+      await timers.setTimeout(limited ? (error.retryAfter + 1) * 1000 : retryDelay * attempt)
     }
   }
 }
@@ -427,7 +428,7 @@ export function createClient(token, mediaToken, retryDelay = 2000) {
     },
     async gh(path, method = 'GET', body) {
       // Space mutations to stay below GitHub's secondary content-creation limits.
-      if (method !== 'GET') await setTimeout(1100)
+      if (method !== 'GET') await timers.setTimeout(1100)
       return gh(['api', path, '--method', method, ...body ? ['--input', '-'] : []], body && JSON.stringify(body))
     },
     // GITHUB_TOKEN cannot write to the media repository.

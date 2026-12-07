@@ -103,7 +103,14 @@ test('unavailable or invalid seekbar previews do not prevent Twitch VOD playback
 
 test('stalled seekbar previews have a short deadline without preventing Twitch VOD playback', async t => {
   for (const stage of ['request', 'body']) {
-    await t.test(stage, async () => {
+    await t.test(stage, async t => {
+      // Expire deadlines on demand instead of waiting for them.
+      const deadlines = new Map()
+      t.mock.method(AbortSignal, 'timeout', milliseconds => {
+        const controller = new AbortController()
+        deadlines.set(controller.signal, { milliseconds, expire: () => controller.abort(new DOMException('The operation timed out.', 'TimeoutError')) })
+        return controller.signal
+      })
       let previewSignal
       const fetcher = async (url, options) => {
         if (url === 'https://gql.twitch.tv/gql') {
@@ -120,6 +127,7 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
           previewSignal = options.signal
           const stalled = () => new Promise((resolve, reject) => {
             previewSignal.addEventListener('abort', () => reject(previewSignal.reason), { once: true })
+            deadlines.get(previewSignal).expire()
           })
           return stage === 'request' ? stalled() : { ok: true, json: stalled }
         }
@@ -127,20 +135,11 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
         if (url.endsWith('/720p60/segment-1.ts')) return new Response(Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]))
         return new Response('', { status: 404 })
       }
-      let deadline
-      try {
-        const result = await Promise.race([
-          fetchTwitchSubOnlyVod('12345', fetcher),
-          new Promise((resolve, reject) => {
-            deadline = setTimeout(() => reject(new Error('Optional previews delayed playback for two seconds')), 2000)
-          })
-        ])
-        assert.equal(previewSignal.aborted, true)
-        assert.equal(result.storyboardVtt, null)
-        assert.match(result.playlist, /#EXT-X-STREAM-INF/)
-      } finally {
-        clearTimeout(deadline)
-      }
+      const result = await fetchTwitchSubOnlyVod('12345', fetcher)
+      assert.ok(deadlines.get(previewSignal).milliseconds < 2000, 'Optional previews may delay playback for two seconds')
+      assert.equal(previewSignal.aborted, true)
+      assert.equal(result.storyboardVtt, null)
+      assert.match(result.playlist, /#EXT-X-STREAM-INF/)
     })
   }
 })
