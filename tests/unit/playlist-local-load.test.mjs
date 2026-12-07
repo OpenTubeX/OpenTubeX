@@ -108,7 +108,7 @@ function harness({ random } = {}) {
     console: { error: error => errors.push(error) },
   }
   vm.runInNewContext(extractSourceBetweenMarkers(playlistSource, '// Unmounting stops the playlist watcher', '\nlet previewAnimationFrame'), context)
-  const load = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function appendPlaylistVideos(', '\nfunction parseUserPlaylist(')}\ngetPlaylistInformationLocal`, context)
+  const load = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'let remotePlaylistVideosInLoadOrder', '\nfunction parseUserPlaylist(')}\ngetPlaylistInformationLocal`, context)
   const state = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'const currentVideoIndexZeroBased =', '\nwatch(')}\n;({ nextVideo, isWaitingForNextVideo, upcomingVideos, canLoadMorePlaylistVideos, needsMorePlaylistVideos })`, context)
   Object.assign(context, state)
   const stopLoadingOnDemand = vm.runInNewContext(extractSourceBetweenMarkers(playlistSource, 'watch(needsMorePlaylistVideos,', '\nwatch(storedReversePlaylist'), context)
@@ -440,6 +440,23 @@ test('a sorted remote playlist shows the pages it loaded when a later page fails
   await loading
 
   assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['shortest', 'short', 'long'])
+})
+
+test('a channel uploads list sorted oldest first reverses every page it loaded', async () => {
+  const state = harness()
+  state.props.playlistId = `UU${'a'.repeat(22)}`
+  state.remotePlaylistSortOrder.value = SORT_BY_VALUES.PublishedOldest
+  const loading = state.load()
+  state.resolveFirstPage([{ videoId: 'newest' }, { videoId: 'newer' }])
+  await settle()
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['newer', 'newest'])
+
+  state.finishContinuation([{ videoId: 'older' }], true)
+  await settle()
+  state.finishContinuation([{ videoId: 'oldest' }])
+  await loading
+
+  assert.deepEqual(state.playlistItems.value.map(video => video.videoId), ['oldest', 'older', 'newer', 'newest'])
 })
 
 test('a failed page stops loading on demand and lets loop wrap around the loaded videos', async () => {

@@ -1198,30 +1198,32 @@ function parseVisibleLocalPlaylistVideos(items, offset = 0) {
   return filterVisiblePlaylistVideos(parseLocalPlaylistPage(items, offset))
 }
 
-/** Pages of a sorted remote playlist that wait for the last one, see `appendPlaylistVideos` */
-let pendingSortedPlaylistVideos = []
+/**
+ * The visible videos of a remote playlist in the order its pages returned
+ * them, see `appendPlaylistVideos`
+ * @type {VideoData[]}
+ */
+let remotePlaylistVideosInLoadOrder = []
 
 /**
  * Adds the visible videos of the next page. The list grows in place, as copying
  * it for every page would take quadratic time on long playlists. Sorting after
  * each page would reorder the list every time, so a sorted remote playlist
- * keeps them until the last one is in, or loading stops, and sorts once.
+ * collects them in load order until the last one is in, or loading stops, and
+ * sorts them all once. Sorting the shown list again would not work, as an
+ * uploads list sorts oldest first by reversing its own order.
  * @param {object[]} newVideos
  * @param {boolean} hasMore
  */
 function appendPlaylistVideos(newVideos, hasMore) {
+  remotePlaylistVideosInLoadOrder.push(...newVideos)
   if (remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) {
-    pendingSortedPlaylistVideos.push(...newVideos)
     if (hasMore) return
-    newVideos = pendingSortedPlaylistVideos
-    pendingSortedPlaylistVideos = []
-  }
-  if (newVideos.length === 0) return
-  if (remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) {
-    playlistItems.value = sortPlaylistItemsForDisplay(
-      playlistItems.value.concat(newVideos),
-      remotePlaylistSortOrder.value
-    )
+    newVideos = remotePlaylistVideosInLoadOrder.slice(playlistItems.value.length)
+    if (newVideos.length === 0) return
+    playlistItems.value = sortPlaylistItemsForDisplay(remotePlaylistVideosInLoadOrder, remotePlaylistSortOrder.value)
+  } else if (newVideos.length === 0) {
+    return
   } else if (reversePlaylist.value) {
     playlistItems.value = newVideos.toReversed().concat(playlistItems.value)
   } else {
@@ -1254,7 +1256,7 @@ let playlistPageLoader = null
  */
 function setPlaylistPageLoader(loadNextPage, errorMessage = '') {
   playlistPageLoader = loadNextPage && { generation: playlistLoadGeneration, loadNextPage, errorMessage }
-  pendingSortedPlaylistVideos = []
+  remotePlaylistVideosInLoadOrder = []
   hasUnloadedPlaylistVideos.value = loadNextPage != null
   playlistContinuationFailed.value = false
 }
@@ -1279,7 +1281,7 @@ async function continueLoadingPlaylistPages() {
   } catch (err) {
     // Keep the pages already shown instead of replacing them through the fallback.
     if (loader.generation !== playlistLoadGeneration) return
-    // Show the pages that were waiting for the sort
+    // Sort and show the pages that were waiting for the last one
     appendPlaylistVideos([], false)
     playlistContinuationFailed.value = true
     console.error(err)
@@ -1338,6 +1340,18 @@ function sortPlaylistItemsForDisplay(videos, order) {
 }
 
 /**
+ * Orders the first videos of a remote playlist for display and keeps them in
+ * load order for sorting again once later pages load.
+ * @param {VideoData[]} videos
+ */
+function showFirstRemotePlaylistVideos(videos) {
+  remotePlaylistVideosInLoadOrder = videos.slice()
+  return remotePlaylistSortOrder.value === SORT_BY_VALUES.Custom
+    ? applyReversePlaylistState(videos.slice())
+    : sortPlaylistItemsForDisplay(videos, remotePlaylistSortOrder.value)
+}
+
+/**
  * @param {{ id: string, title: string, channelName: string, channelId: string, items: VideoData[], sortOrder?: string, continuationData: string | null, nextInvidiousPage?: number | null }} cachedPlaylist
  */
 function loadCachedPlaylistInformation(cachedPlaylist) {
@@ -1369,13 +1383,11 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
   }
 
   // Playback must not wait for later pages when the next video is already cached.
-  // A sort preference can finish saving after the page cached its previous order.
-  // A sort order waiting for later pages hands over the videos loaded so far unsorted.
+  // The page hands over its videos in load order, and a sort preference can
+  // finish saving after the page cached its previous order, so sort them here.
   playlistItems.value = isUserPlaylist.value
     ? sortPlaylistItemsForDisplay(videos, appliedSortOrder.value)
-    : remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
-      ? sortPlaylistItemsForDisplay(videos, remotePlaylistSortOrder.value)
-      : applyReversePlaylistState(videos.slice())
+    : showFirstRemotePlaylistVideos(videos)
   // Shuffle stays enabled across playlists, so rebuild the order from this one.
   if (shuffleEnabled.value) shufflePlaylistItems()
   isLoading.value = false
@@ -1404,9 +1416,7 @@ async function getPlaylistInformationLocal() {
       remotePlaylistSortOrder.value = props.playlistSortOrder
     }
     const firstPageVideos = parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0))
-    playlistItems.value = remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
-      ? sortPlaylistItemsForDisplay(firstPageVideos, remotePlaylistSortOrder.value)
-      : applyReversePlaylistState(firstPageVideos)
+    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
     if (shuffleEnabled.value) shufflePlaylistItems()
     isLoading.value = false
   } catch (err) {
@@ -1453,9 +1463,7 @@ async function getPlaylistInformationInvidious() {
       remotePlaylistSortOrder.value = props.playlistSortOrder
     }
     const firstPageVideos = filterVisiblePlaylistVideos(result.videos)
-    playlistItems.value = remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
-      ? sortPlaylistItemsForDisplay(firstPageVideos, remotePlaylistSortOrder.value)
-      : applyReversePlaylistState(firstPageVideos)
+    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
     if (shuffleEnabled.value) shufflePlaylistItems()
     isLoading.value = false
   } catch (err) {

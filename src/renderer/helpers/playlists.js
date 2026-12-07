@@ -84,7 +84,7 @@ function isNewestFirstUploadsPlaylist(playlistId) {
  */
 export function getSortedRemotePlaylistItems(playlistId, playlistItems, sortOrder, locale, reversed = false) {
   if (sortOrder === SORT_BY_VALUES.PublishedOldest && isNewestFirstUploadsPlaylist(playlistId)) {
-    return reversed ? playlistItems : playlistItems.toReversed()
+    return reversed ? playlistItems.slice() : playlistItems.toReversed()
   }
   return getSortedPlaylistItems(playlistItems, sortOrder, locale, reversed)
 }

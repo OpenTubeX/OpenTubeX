@@ -1908,8 +1908,9 @@ function cachePlaylistForWatchTransition(to) {
         totalVideoCount: videoCount.value,
         channelName: channelName.value,
         channelId: channelId.value,
-        // A sort order waiting for pages still shows the earlier list, which may leave out loaded videos
-        items: loadingPagesForSort.value ? filterAvailablePlaylistItems(shownPlaylistItems.value) : availablePlaylistItems.value,
+        // In load order, as the watch page sorts them itself and an uploads
+        // list sorts oldest first by reversing it
+        items: filterAvailablePlaylistItems(shownPlaylistItems.value),
         sortOrder: isUserPlaylistRequested.value ? undefined : sortOrder.value,
         fetchedLocalPlaylistItemCount,
         continuationData: continuationData.value
