@@ -76,8 +76,9 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
               // Errors such as HTTP 404 or 500 often go away on their own, so the
               // channel is fetched again after the others. Its failure is saved
               // anyway in case the refresh stops first; the app imports results
-              // oldest first, so a loaded retry clears it again.
-              if (retryLaterOnFailure) {
+              // oldest first, so a loaded retry clears it again. A channel
+              // that YouTube reports as gone fails again.
+              if (retryLaterOnFailure && !error.channelUnavailable) {
                 retryLater.push(channelId)
               } else {
                 for (const feed of targets) failed.add(feed.key)

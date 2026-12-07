@@ -41,7 +41,8 @@ function parseSubscriptionFeed({ format, data: serializedData, text, feedType, c
       continuation: feedType === 'live' && selected ? getEmptyLiveContinuation(data) : null,
     }
   } catch (error) {
-    if (error instanceof Utils.ChannelError) return null
+    // Keeps YouTube's reason, such as a termination for violating its guidelines
+    if (error instanceof Utils.ChannelError) return { alert: error.message }
     throw error
   }
 }

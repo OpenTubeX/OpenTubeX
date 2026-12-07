@@ -188,7 +188,8 @@ for (const [feed, path] of Object.entries({ shorts: 'shorts', live: 'streams', p
 
 test('a channel that YouTube reports as gone fails as unavailable without asking other sources', async () => {
   const requests = createBackgroundSubscriptionRequests({ useRss: false, fallback: true, instanceUrl: 'https://invidious.example' })
-  const gone = { alerts: [{ alertRenderer: { type: 'ERROR' } }] }
+  // The reason is shown above the feeds
+  const gone = { alerts: [{ alertRenderer: { type: 'ERROR', text: { runs: [{ text: 'This channel was ' }, { text: 'removed.' }] } } }] }
   // A failed Live tab request is checked with the channel's page, which tells why
   for (const [feed, tabFails] of [['videos', false], ['live', true]]) {
     const formats = []
@@ -197,7 +198,7 @@ test('a channel that YouTube reports as gone fails as unavailable without asking
       if (request.format !== 'local') throw new TypeError('Failed to fetch')
       if (tabFails && JSON.parse(request.body).params) throw new Error('HTTP 404')
       return JSON.stringify(gone)
-    }), { message: 'Channel unavailable', channelUnavailable: true })
+    }), { message: 'This channel was removed.', channelUnavailable: true })
     assert.deepEqual(formats, tabFails ? ['local', 'local'] : ['local'])
   }
 })
@@ -305,10 +306,10 @@ test('a failed channel is saved for each profile, so the app lists it above the 
   await scheduler.setBackground(true)
   now = 100
   await scheduler.tick()
-  // Fetched again after the others, whose failure replaces the first one in its slot
-  assert.deepEqual(fetched, ['UC1', 'UC2', 'UC1'])
+  // A channel that YouTube reports as gone isn't fetched again after the others
+  assert.deepEqual(fetched, ['UC1', 'UC2'])
   const failures = saved.filter(result => result.kind === 'channelFailure')
-  assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'all', 'custom', 'custom'])
+  assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'custom'])
   assert.deepEqual(failures[0], {
     kind: 'channelFailure',
     profileId: failures[0].profileId,

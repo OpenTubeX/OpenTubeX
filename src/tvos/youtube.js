@@ -208,8 +208,8 @@ export async function playlistMore({ continuation }) {
  * @param {{ id: string }} input
  */
 export async function channel({ id }) {
+  // Throws YouTube's reason for a deleted or terminated channel
   const result = await getLocalChannelVideos(id, store.getters.getShowFamilyFriendlyOnly)
-  if (!result) throw new Error('This channel does not exist')
   const videos = result.videos.map(toVideo)
   /** @type {string | null} */
   let continuation = null

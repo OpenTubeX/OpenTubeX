@@ -4910,13 +4910,24 @@ export default defineComponent({
 
           if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
+          // Switching to yt-dlp during the recovery above can already play the video
+          const ytDlpPlaying = this.activePlaybackEngine === 'yt-dlp' &&
+            (this.manifestSrc !== null || this.legacyFormats.length > 0)
+          // youtubei.js rejects an ERROR status, such as for a removed video,
+          // without YouTube's reason. YouTube has no comments for these either.
+          const refusal = handledError.info?.status === 'ERROR' ? handledError.info : null
+          if (refusal && !ytDlpPlaying) this.playabilityStatus = refusal.status
+
           this.isLoading = false
           this.updateTitle()
 
-          if (!this.thumbnail) {
-            this.thumbnail = this.getUnavailableVideoThumbnail()
+          if (!ytDlpPlaying) {
+            this.thumbnail ||= this.getUnavailableVideoThumbnail()
+            const subreason = refusal?.reason ? getPlayabilitySubreason(refusal) : undefined
+            this.errorMessage = refusal?.reason
+              ? `[${refusal.status}] ${refusal.reason}${subreason ? `: ${subreason}` : ''}`
+              : handledError.message || handledError.toString()
           }
-          this.errorMessage = handledError.message || handledError.toString()
         }
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId)) {
@@ -8133,6 +8144,8 @@ export default defineComponent({
       this.activePlaybackEngine = 'yt-dlp'
       this.activePlaybackEngineVersion = source.version
       this.errorMessage = null
+      // A video that yt-dlp plays wasn't removed, so its comments can load
+      if (this.playabilityStatus === 'ERROR') this.playabilityStatus = ''
 
       if (!this.hasResolvedVideoTitle && source.title) {
         this.videoTitle = source.title
