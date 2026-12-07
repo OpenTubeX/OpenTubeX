@@ -2093,6 +2093,7 @@ Channel:
       Most Videos: Больше всего видео
       Fewest Videos: Меньше всего видео
 Video:
+  Stream Uptime: Время трансляции
   RegionRestricted: 'Это видео недоступно в вашей стране.'
   RegionRestrictedAvailableIn: 'Это видео недоступно в вашей стране. Оно доступно только в следующих странах: {countries}.'
   Live videos cannot be marked as watched: 'Прямые трансляции и предстоящие видео можно отметить как просмотренные только после их окончания'

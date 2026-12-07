@@ -2126,6 +2126,7 @@ Channel:
       Most Videos: En Çok Video
       Fewest Videos: En Az Video
 Video:
+  Stream Uptime: Yayın süresi
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
   Live videos cannot be marked as watched: 'Canlı yayınlar ve yaklaşan videolar ancak sona erdikten sonra izlendi olarak işaretlenebilir'

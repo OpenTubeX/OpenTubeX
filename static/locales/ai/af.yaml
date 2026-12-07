@@ -2376,6 +2376,7 @@ Channel:
       Most Videos: Meeste video’s
       Fewest Videos: Minste video’s
 Video:
+  Stream Uptime: Looptyd
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'

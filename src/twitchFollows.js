@@ -126,19 +126,25 @@ function category(game) {
 }
 
 /**
- * The viewers and category of a channel's live stream, which change while it runs
+ * The title, start, viewers and category of a channel's live stream, which
+ * change while it runs, apart from the start
  * @param {Fetcher} fetcher
  * @param {string} login
  * @param {AbortSignal} [signal]
- * @returns {Promise<{ viewerCount?: number, category?: string, categoryId?: string } | null>} null while the channel is offline
+ * @returns {Promise<{ title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string } | null>}
+ *   null while the channel is offline. `startedAt` is in ms since the epoch.
  */
 export async function fetchTwitchStreamInfo(fetcher, login, signal) {
   if (!LOGIN_PATTERN.test(login)) return null
-  const data = await requestTwitch(fetcher, 'query($login: String!) { user(login: $login) { stream { viewersCount game { displayName slug } } } }', { login }, signal)
+  const data = await requestTwitch(fetcher, 'query($login: String!) { user(login: $login) { stream { title createdAt viewersCount game { displayName slug } } } }', { login }, signal)
   const stream = data.user?.stream
   if (!stream) return null
+  const title = typeof stream.title === 'string' ? stream.title.trim() : ''
+  const startedAt = timestamp(stream.createdAt)
   const viewerCount = count(stream.viewersCount)
   return {
+    ...(title ? { title } : {}),
+    ...(startedAt === null ? {} : { startedAt }),
     ...(viewerCount === undefined ? {} : { viewerCount }),
     ...category(stream.game)
   }

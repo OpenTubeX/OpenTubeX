@@ -2167,6 +2167,7 @@ Channel:
       Most Videos: الأكثر فيديوهات
       Fewest Videos: الأقل فيديوهات
 Video:
+  Stream Uptime: مدة البث
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
   Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'

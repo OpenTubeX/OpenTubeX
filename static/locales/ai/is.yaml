@@ -2132,6 +2132,7 @@ Channel:
       Most Videos: Flest myndskeið
       Fewest Videos: Fæst myndskeið
 Video:
+  Stream Uptime: Útsendingartími
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'

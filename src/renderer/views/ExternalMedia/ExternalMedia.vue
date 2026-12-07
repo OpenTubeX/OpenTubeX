@@ -248,8 +248,13 @@
                     role="img"
                     :aria-label="publishedDateLabel"
                   />{{ formattedPublishedDate }}</time>
+                  <ExternalMediaLiveUptime
+                    v-if="liveStartedAt !== null"
+                    :started-at="liveStartedAt"
+                    :active="isTabPresented ?? true"
+                  />
                   <span
-                    v-if="publishedTimeAgo"
+                    v-else-if="publishedTimeAgo"
                     class="publishedTimeAgo"
                   ><FtIcon
                     :icon="['fas', 'clock']"
@@ -575,6 +580,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRe
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
+import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
 
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -1149,11 +1155,11 @@ const formattedViewCount = computed(() => {
 
 /** The Twitch channel that streams the live media */
 const twitchLiveLogin = computed(() => source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null)
-/** @type {import('vue').ShallowRef<{ login: string, viewerCount?: number, category?: string, categoryId?: string } | null>} */
+/** @type {import('vue').ShallowRef<{ login: string, title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string } | null>} */
 const twitchStreamInfo = shallowRef(null)
 const TWITCH_STREAM_INFO_REFRESH_MS = 60_000
-// The viewers and category of a Twitch stream change while it runs, and
-// yt-dlp knows only the viewers when it loaded. Background tabs keep the last.
+// The title, viewers and category of a Twitch stream change while it runs, and
+// yt-dlp knows only those from when it loaded. Background tabs keep the last.
 watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented], _previous, onCleanup) => {
   if (login === null) {
     twitchStreamInfo.value = null
@@ -1179,6 +1185,11 @@ watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented
   })
 }, { immediate: true })
 const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
+watch(() => liveStreamInfo.value?.title, title => {
+  if (!title || !info.value || title === info.value.title) return
+  info.value = { ...info.value, title }
+  setTabTitle(title)
+})
 const concurrentViewCount = computed(() => {
   if (store.getters.getHideVideoViews) return null
   return metadata.value.concurrentViewCount ??
@@ -1211,6 +1222,11 @@ const formattedPublishedDate = computed(() => formatDate(
   store.getters.getDateFormat,
   { dateStyle: 'medium', ...(publishedTimestamp.value === null ? { timeZone: 'UTC' } : {}) }
 ).replaceAll(' ', '\u00A0'))
+/** When the live media started streaming, in ms since the epoch */
+const liveStartedAt = computed(() => {
+  if (info.value?.liveStatus !== 'is_live') return null
+  return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
+})
 const publishedTimeAgo = computed(() => {
   const date = new Date(publishedDate.value).getTime()
   if (!locale.value || !Number.isFinite(date) || date <= 0 || date > relativeTimeNow.value) return ''

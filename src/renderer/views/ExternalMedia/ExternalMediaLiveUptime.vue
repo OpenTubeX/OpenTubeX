@@ -1,0 +1,68 @@
+<template>
+  <span
+    class="liveUptime"
+    :title="t('Video.Stream Uptime')"
+  ><FtIcon
+    :icon="['fas', 'clock']"
+    class="statIcon"
+    role="img"
+    :aria-label="t('Video.Stream Uptime')"
+  />{{ uptime }}</span>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { FtIcon } from '@opentubex/icons'
+import { isAppHidden } from '../../helpers/appVisibility'
+import { formatDurationAsTimestamp } from '../../helpers/utils'
+
+const props = defineProps({
+  /** When the stream started, in ms since the epoch */
+  startedAt: {
+    type: Number,
+    required: true
+  },
+  /** Whether the uptime is on screen */
+  active: {
+    type: Boolean,
+    default: true
+  }
+})
+
+const { t } = useI18n()
+
+const now = ref(Date.now())
+/** @type {ReturnType<typeof setTimeout> | null} */
+let timer = null
+
+function tick() {
+  now.value = Date.now()
+  // The next second of the uptime, not of the clock
+  timer = setTimeout(tick, 1000 - (((now.value - props.startedAt) % 1000) + 1000) % 1000)
+}
+
+// Nobody sees the uptime in a background tab or hidden app, so it only catches up when shown.
+function update() {
+  clearTimeout(timer)
+  timer = null
+  if (props.active && !isAppHidden()) tick()
+}
+
+watch(() => [props.active, props.startedAt], update, { immediate: true })
+document.addEventListener('visibilitychange', update)
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', update)
+  clearTimeout(timer)
+})
+
+const uptime = computed(() => formatDurationAsTimestamp(Math.max(0, (now.value - props.startedAt) / 1000)))
+</script>
+
+<style scoped>
+.liveUptime {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+</style>

@@ -2552,6 +2552,7 @@ Channel:
       Most Videos: Més vídeos
       Fewest Videos: Menys vídeos
 Video:
+  Stream Uptime: Temps en directe
   RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
   RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'
   Live videos cannot be marked as watched: 'Les emissions en directe i els vídeos programats no es poden marcar com a vistos fins que acabin'

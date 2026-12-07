@@ -2139,6 +2139,7 @@ Channel:
       Most Videos: Περισσότερα βίντεο
       Fewest Videos: Λιγότερα βίντεο
 Video:
+  Stream Uptime: Χρόνος μετάδοσης
   RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
   RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'
   Live videos cannot be marked as watched: 'Οι ζωντανές μεταδόσεις και τα επερχόμενα βίντεο μπορούν να επισημανθούν ως προβληθέντα μόνο αφού τελειώσουν'

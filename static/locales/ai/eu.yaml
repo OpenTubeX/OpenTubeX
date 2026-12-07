@@ -2126,6 +2126,7 @@ Channel:
       Most Videos: Bideo gehien
       Fewest Videos: Bideo gutxien
 Video:
+  Stream Uptime: Zuzeneko denbora
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
   Live videos cannot be marked as watched: 'Zuzeneko emanaldiak eta datozen bideoak ezin dira ikusitako gisa markatu amaitu arte'

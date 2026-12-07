@@ -2171,6 +2171,7 @@ Channel:
       Most Videos: הכי הרבה סרטונים
       Fewest Videos: הכי מעט סרטונים
 Video:
+  Stream Uptime: זמן שידור
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'

@@ -2135,6 +2135,7 @@ Channel:
       Most Videos: Nhiều video nhất
       Fewest Videos: Ít video nhất
 Video:
+  Stream Uptime: Thời gian phát trực tiếp
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'

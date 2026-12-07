@@ -2144,6 +2144,7 @@ Channel:
       Most Videos: Y Nifer Mwyaf o Fideos
       Fewest Videos: Y Nifer Lleiaf o Fideos
 Video:
+  Stream Uptime: Amser darlledu
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'

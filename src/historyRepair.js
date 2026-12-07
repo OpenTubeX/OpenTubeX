@@ -71,7 +71,8 @@ export function parseHistoryRepairPlayer(response, videoId) {
   }
 }
 
-const HISTORY_REPAIR_OUTPUT_TEMPLATE = '%(.{id,title,channel,uploader,channel_id,description,duration,timestamp,upload_date,is_live,live_status})j'
+// yt-dlp appends the extraction's date and time to the title of a livestream, unlike to its fulltitle.
+const HISTORY_REPAIR_OUTPUT_TEMPLATE = '%(.{id,fulltitle,title,channel,uploader,channel_id,description,duration,timestamp,upload_date,is_live,live_status})j'
 
 export function historyRepairYtDlpArguments() {
   return ['--no-playlist', '--no-warnings', '--no-progress', '--socket-timeout', '15', '--skip-download', '--ignore-no-formats-error', '--print', HISTORY_REPAIR_OUTPUT_TEMPLATE]
@@ -92,7 +93,7 @@ export function parseHistoryRepairYtDlp(info, videoId) {
   if (info?.id !== videoId) throw new HistoryRepairUnavailableError('Video metadata unavailable')
   const uploadDate = /^(\d{4})(\d{2})(\d{2})$/.exec(info.upload_date ?? '')
   return {
-    title: info.title,
+    title: info.fulltitle || info.title,
     author: info.channel || info.uploader,
     authorId: info.channel_id,
     description: info.description,

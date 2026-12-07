@@ -2126,6 +2126,7 @@ Channel:
       Most Videos: 影片最多
       Fewest Videos: 影片最少
 Video:
+  Stream Uptime: 直播時長
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
   Live videos cannot be marked as watched: '直播和即將推出的影片要等結束後才能標示為已觀看'

@@ -2098,6 +2098,7 @@ Channel:
       Most Videos: Le plus de vidéos
       Fewest Videos: Le moins de vidéos
 Video:
+  Stream Uptime: Durée du direct
   RegionRestricted: 'Cette vidéo n''est pas disponible dans votre pays.'
   RegionRestrictedAvailableIn: 'Cette vidéo n''est pas disponible dans votre pays. Elle est uniquement disponible dans les pays suivants : {countries}.'
   Live videos cannot be marked as watched: 'Les diffusions en direct et les vidéos à venir ne peuvent être marquées comme vues qu’une fois terminées'

@@ -2190,6 +2190,7 @@ Channel:
       Most Videos: Највише видео-снимака
       Fewest Videos: Најмање видео-снимака
 Video:
+  Stream Uptime: Време преноса
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
   Live videos cannot be marked as watched: 'Преноси уживо и предстојећи видео снимци могу се означити као одгледани тек када се заврше'
