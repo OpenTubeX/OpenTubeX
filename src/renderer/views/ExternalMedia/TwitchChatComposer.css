@@ -1,0 +1,144 @@
+/* Shaped like the app's rounded fields, see FtInput. The icon and the send
+   button stay beside the last line, where the user types. */
+.twitchComposer {
+  --composer-line-height: 24px;
+
+  display: flex;
+  align-items: flex-end;
+  min-inline-size: 0;
+  border-radius: var(--shape-corner-extra-large);
+  background-color: var(--search-bar-color);
+  box-shadow: inset 0 0 0 1px var(--input-border-color, transparent);
+  color: var(--primary-text-color);
+  transition: background-color var(--motion-fast-effects);
+}
+
+.twitchComposer:not(.disabled):hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--search-bar-color));
+}
+
+.twitchComposer:has(.twitchComposerEditor:focus) {
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+}
+
+@media (forced-colors: active) {
+  .twitchComposer:has(.twitchComposerEditor:focus) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.twitchComposerIcon {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-end: calc((var(--form-control-height) - 14px) / 2);
+  margin-inline-start: 16px;
+  font-size: 14px;
+  color: var(--secondary-text-color);
+}
+
+/* Like on Twitch, the message box grows with a long message, for a few
+   lines, then scrolls. */
+.twitchComposerScroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-block-size: calc(var(--form-control-height) + 4 * var(--composer-line-height));
+  overflow-y: auto;
+}
+
+.twitchComposerEditor,
+.twitchComposerPlaceholder {
+  box-sizing: border-box;
+  padding-block: calc((var(--form-control-height) - var(--composer-line-height)) / 2);
+  padding-inline: 6px 3px;
+  font-size: 16px;
+  line-height: var(--composer-line-height);
+}
+
+.twitchComposerEditor {
+  min-block-size: var(--form-control-height);
+  caret-color: var(--primary-color);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The field draws the focus ring around the icon and the button too. */
+/* stylelint-disable-next-line a11y/no-outline-none */
+.twitchComposerEditor:focus {
+  outline: none;
+}
+
+.twitchComposerPlaceholder {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.disabled .twitchComposerEditor,
+.disabled .twitchComposerPlaceholder,
+.disabled .twitchComposerIcon {
+  opacity: 0.38;
+}
+
+.disabled .twitchComposerEditor {
+  cursor: not-allowed;
+}
+
+/* The script creates the emotes, which therefore lack the scoped attribute.
+   They stay inline, as the text of blocks would copy with line breaks. */
+.twitchComposerEditor :deep(.twitchComposerEmoteImage) {
+  block-size: var(--composer-line-height);
+  inline-size: auto;
+  vertical-align: top;
+}
+
+/* The name stays in the text, without taking up space. */
+.twitchComposerEditor :deep(.twitchComposerEmoteName) {
+  font-size: 0;
+  line-height: 0;
+}
+
+.twitchComposerSend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-block-end: calc((var(--form-control-height) - 36px) / 2);
+  margin-inline: 0 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--primary-text-color);
+  font-size: 16px;
+  opacity: 0.5;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.twitchComposerSend.enabled {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.twitchComposerSend:disabled {
+  cursor: not-allowed;
+}
+
+.twitchComposerSend.enabled:hover {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.twitchComposerSend.enabled:active {
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--side-nav-active-color);
+  color: var(--side-nav-active-text-color);
+}

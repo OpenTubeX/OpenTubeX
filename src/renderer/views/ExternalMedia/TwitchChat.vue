@@ -323,25 +323,22 @@
         @focusin="composerFocused = true"
         @focusout="composerFocused = false"
       >
-        <FtInput
+        <TwitchChatComposer
           ref="composer"
-          variant="rounded"
           :icon="['fas', replyTarget ? 'reply' : 'message']"
-          :show-label="false"
           :label="t('Twitch Account.Send a Message', { name: account.name })"
           :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
+          :send-label="t('Twitch Account.Send')"
           :maxlength="MAX_MESSAGE_LENGTH"
           :disabled="!joined"
-          :action-button-label="t('Twitch Account.Send')"
-          :force-action-button-icon-name="['fas', 'paper-plane']"
+          :emotes="composerEmotes"
           :input-attributes="{
             'aria-autocomplete': 'list',
             'aria-controls': suggestions.length > 0 ? suggestionsId : null,
             'aria-activedescendant': suggestions.length > 0 ? `${suggestionsId}-${activeSuggestion}` : null
           }"
           @input="updateDraft"
-          @clear="updateDraft('')"
-          @click="text => sendMessage(text)"
+          @send="text => sendMessage(text)"
           @keydown="handleComposerKeydown"
           @keyup="updateCaret"
           @pointerup="updateCaret"
@@ -419,7 +416,6 @@ import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
@@ -435,6 +431,7 @@ import { appFetch } from '../../helpers/rssHub'
 import { getTwitchReplayPage } from './twitchChatReplay'
 import TwitchRewards from './TwitchRewards.vue'
 import TwitchChatMessage from './TwitchChatMessage.vue'
+import TwitchChatComposer from './TwitchChatComposer.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
@@ -778,6 +775,21 @@ const ownedEmoteIds = computed(() => twitchEmoteData.value?.available
 const ownEmotes = computed(() => new Map((twitchEmoteData.value?.available ?? [])
   .flatMap(group => group.emotes.map(emote => [emote.name, emote.id]))))
 
+/** The emotes the message box shows by name, which the message shows once sent */
+const composerEmotes = computed(() => {
+  const dark = darkTheme.value
+  /** @type {Map<string, { src: string, srcset?: string }>} */
+  const images = new Map()
+  // Like in the messages, Twitch's emotes come before the other services'.
+  if (showTwitchEmotes.value) {
+    for (const [name, id] of ownEmotes.value) images.set(name, getTwitchEmoteImage(id, dark))
+  }
+  for (const [name, emote] of emotes.value) {
+    if (!images.has(name)) images.set(name, { src: emote.src, srcset: emote.srcset })
+  }
+  return images
+})
+
 const showEmotePicker = ref(false)
 const emotePicker = useTemplateRef('emotePicker')
 const emotePickerButton = useTemplateRef('emotePickerButton')
@@ -992,7 +1004,7 @@ async function closeThread(event) {
   openThreadId.value = null
   // Leaving the thread leaves its replies, like on Twitch.
   if (replyTarget.value?.threadId === id) replyTarget.value = null
-  if (document.activeElement === getComposerInput()) return
+  if (document.activeElement === composer.value?.editor) return
   // The messages show again where they were.
   await nextTick()
   scrollport.value?.focus()
@@ -1066,14 +1078,8 @@ watch(suggestionList, list => {
   if (list?.popover && !list.matches(':popover-open')) list.showPopover()
 }, { flush: 'post' })
 
-/** @returns {HTMLInputElement | null} */
-function getComposerInput() {
-  return composer.value?.$el?.querySelector('input') ?? null
-}
-
 function updateCaret() {
-  const input = getComposerInput()
-  if (input) caret.value = input.selectionEnd ?? input.value.length
+  if (composer.value) caret.value = composer.value.getCaret()
 }
 
 /**
@@ -1088,17 +1094,9 @@ function getMentionHandle({ login, name }) {
  * @param {{ login: string, name: string }} chatter
  */
 function insertMention(chatter) {
-  const input = getComposerInput()
   const query = mentionQuery.value
-  if (!input || !query) return
-  const handle = getMentionHandle(chatter)
-  input.focus()
-  input.setSelectionRange(query.start, caret.value)
-  // Edits like typing, so undo still works.
-  if (!document.execCommand('insertText', false, `${handle} `)) {
-    input.setRangeText(`${handle} `, query.start, caret.value, 'end')
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  }
+  if (!composer.value || !query) return
+  composer.value.replaceText(query.start, caret.value, `${getMentionHandle(chatter)} `)
   updateCaret()
 }
 
@@ -1120,6 +1118,12 @@ function handleComposerKeydown(event) {
       return
     }
     event.preventDefault()
+    return
+  }
+  // The message box wraps long messages, but chat messages have no line breaks, so Enter sends.
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    sendMessage(draft)
     return
   }
   // Escape leaves the thread or the reply before it closes the chat or leaves fullscreen.
