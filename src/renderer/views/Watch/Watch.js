@@ -3794,10 +3794,11 @@ export default defineComponent({
         ? this.t('Video.Private')
         : this.t('Video.DRMProtected')
       this.skipUnavailablePlaylistVideo = type === 'private'
-      // A Metadata panel carried over from the previous Short would stay open empty
-      if (type === 'private' && this.shortsMetadataOpen) {
-        if (this.mobilePanel === 'metadata') this.closeShortsPhonePanel()
-        else this.shortsMetadataOpen = false
+      // Panels carried over from the previous Short would stay open empty
+      if (type === 'private') {
+        this.closeShortsPhonePanel()
+        if (this.showTranscript) this.closeTranscript()
+        if (this.showSidebarSponsorBlock) this.closeSidebarSponsorBlock()
       }
     },
 

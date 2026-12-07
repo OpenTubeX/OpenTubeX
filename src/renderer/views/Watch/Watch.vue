@@ -681,7 +681,7 @@
             <span>{{ $t('Video.Transcript.Title') }}</span>
           </div>
           <div
-            v-if="!isLoading && useSponsorBlock && !isUpcoming"
+            v-if="!isLoading && !isPrivateVideo && useSponsorBlock && !isUpcoming"
             class="shortsAction shortsComponentAction"
             :class="{ active: showSidebarSponsorBlock }"
           >
