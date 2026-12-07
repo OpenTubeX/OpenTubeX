@@ -157,8 +157,10 @@ export function chooseAutoVariantsWithDisabled(
   }
   // Keep the audio of the playable variants, which follow the chosen language and role
   const audioStreams = new Set(playableVariants.map(variant => variant.audio))
-  const disabledWithinRestrictions = candidates.filter(variant => !playable.has(variant) && variant.video &&
-    chosenVideoIds.has(variant.video.id) && audioStreams.has(variant.audio) && meetsRestrictions(variant))
+  // Streams that failed to append stay disabled for good
+  const disabledWithinRestrictions = candidates.filter(variant => !playable.has(variant) &&
+    Number.isFinite(variant.disabledUntilTime) && variant.video && chosenVideoIds.has(variant.video.id) &&
+    audioStreams.has(variant.audio) && meetsRestrictions(variant))
   if (disabledWithinRestrictions.length === 0) {
     return autoVariants
   }

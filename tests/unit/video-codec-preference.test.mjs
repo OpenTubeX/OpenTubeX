@@ -195,8 +195,8 @@ test('Auto retries disabled streams within the ABR restrictions instead of excee
   ).map(variant => `${variant.video.height}/${variant.audio.id}`)
 
   // A failed request disables a video stream with every audio stream
-  const disable = height => variants.forEach(variant => {
-    if (variant.video.height === height) variant.disabledUntilTime = 1
+  const disable = (height, disabledUntilTime = 1) => variants.forEach(variant => {
+    if (variant.video.height === height) variant.disabledUntilTime = disabledUntilTime
   })
 
   disable(360)
@@ -206,4 +206,8 @@ test('Auto retries disabled streams within the ABR restrictions instead of excee
   // is offered again, with the audio of the chosen language
   disable(144)
   assert.deepEqual(choose(), ['720/10', '720/11', '144/10', '144/11'])
+
+  // Streams that failed to append are not offered again
+  disable(144, Infinity)
+  assert.deepEqual(choose(), ['720/10', '720/11', '360/10', '360/11'])
 })
