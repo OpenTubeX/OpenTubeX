@@ -186,6 +186,7 @@ import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionCha
 import { useRefreshAllSubscriptionFeeds } from '../composables/useRefreshAllSubscriptionFeeds'
 import { getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../helpers/newSubscriptionFeed'
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../helpers/sharedNewSubscriptionFeed'
+import { afterPageGestures } from '../helpers/pageGestures'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../helpers/subscription-channels'
 import { applyAnimationSpeed } from '../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
@@ -296,8 +297,11 @@ watch([
   () => store.getters.getSubscriptionFeedRefreshTab
 ], ([refreshing]) => {
   if (!refreshing) {
-    cachedContentDuringRefresh.value = null
     isLargeCachedFeed = false
+    // Showing the whole refreshed feed blocks the page for a moment
+    afterPageGestures(() => {
+      if (!store.getters.getSubscriptionFeedRefreshInProgress) cachedContentDuringRefresh.value = null
+    })
     return
   }
 

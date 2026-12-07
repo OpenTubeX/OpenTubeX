@@ -171,6 +171,7 @@ function loadOrganizerSwipe(document, open, updates) {
     disposed: false,
     document,
     window: globalThis.window,
+    getViewportHeight: () => globalThis.window.innerHeight,
     organizerGesture: ref(false),
     skipDialogTransition: ref(false),
     activeView: ref('open'),

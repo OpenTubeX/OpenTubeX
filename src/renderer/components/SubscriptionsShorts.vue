@@ -22,6 +22,7 @@ import store from '../store/index'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../composables/useRelativeTimeClock'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
+import { afterPageGestures } from '../helpers/pageGestures'
 import { updateVideoListAfterProcessing } from '../helpers/subscriptions'
 import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
@@ -275,7 +276,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      loadVideosFromCacheForAllActiveProfileChannels()
+      afterPageGestures(loadVideosFromCacheForAllActiveProfileChannels)
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionShortsLastRefreshTimestamp
     }
   } finally {

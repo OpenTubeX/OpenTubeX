@@ -1,5 +1,6 @@
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, reactive, watch } from 'vue'
 
+import { isPageGestureActive } from '../helpers/pageGestures'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../helpers/subscriptions'
 import { useTabContext } from '../tabs/TabContext'
 import store from '../store/index'
@@ -14,6 +15,9 @@ const FEED_UPDATE_INTERVAL_MS = 100
 const LARGE_REFRESH_UPDATE_INTERVAL_MS = 2000
 const LARGE_REFRESH_IDLE_RATIO = 10
 const MAX_INCREMENTAL_CHANNELS = 20
+// Publishing blocks the page for a moment, so it waits until tab swipes and
+// the tab organizer have settled, also between swipes through several tabs.
+const PAGE_GESTURE_GRACE_MS = 500
 const updateVersions = reactive({
   videos: 0,
   shorts: 0,
@@ -43,6 +47,7 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
   let publishing = false
   let updatePending = false
   let isActive = true
+  let pageGestureEndedAt = 0
 
   function isPresented() {
     return isTabPresented?.value !== false
@@ -59,7 +64,7 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
   async function run() {
     timeout = null
 
-    if (!isActive || !isPresented()) {
+    if (!isActive || !isPresented() || isPageGestureActive.value) {
       return
     }
 
@@ -82,11 +87,12 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
   }
 
   function schedule() {
-    if (!isActive || !isPresented() || publishing || timeout !== null) {
+    if (!isActive || !isPresented() || isPageGestureActive.value || publishing || timeout !== null) {
       return
     }
 
-    const remaining = updateInterval() - (Date.now() - lastRun)
+    const now = Date.now()
+    const remaining = Math.max(updateInterval() - (now - lastRun), PAGE_GESTURE_GRACE_MS - (now - pageGestureEndedAt))
     timeout = setTimeout(run, Math.max(remaining, 0))
   }
 
@@ -106,6 +112,16 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
     clearTimeout(timeout)
     timeout = null
     schedule()
+  })
+
+  watch(isPageGestureActive, (active) => {
+    if (active) {
+      clearTimeout(timeout)
+      timeout = null
+      return
+    }
+    pageGestureEndedAt = Date.now()
+    if (updatePending) schedule()
   })
 
   if (isTabPresented !== null) {
