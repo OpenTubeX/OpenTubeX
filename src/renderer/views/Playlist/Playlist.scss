@@ -458,6 +458,10 @@
         margin-block: var(--playlist-label-outset) 0;
       }
 
+      .sortSelect {
+        margin-block-start: 0;
+      }
+
       // The full-width select puts the status on its own line below
       .sortLoadingStatus {
         min-block-size: 0;
