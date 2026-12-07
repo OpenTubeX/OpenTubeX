@@ -23,20 +23,20 @@ public class SubscriptionRefreshResultIndexTest {
             Files.write(new File(directory, "slot-" + i + ".json").toPath(), String.format("%013d", i).getBytes(StandardCharsets.UTF_8));
         }
         AtomicInteger reads = new AtomicInteger();
-        SubscriptionRefreshResultIndex.IdReader readId = file -> {
+        SubscriptionRefreshResultIndex.HeaderReader readHeader = file -> {
             reads.incrementAndGet();
-            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            return new SubscriptionRefreshResultIndex.Header(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8), "videos");
         };
-        SubscriptionRefreshResultIndex index = new SubscriptionRefreshResultIndex(directory, readId);
+        SubscriptionRefreshResultIndex index = new SubscriptionRefreshResultIndex(directory, readHeader);
         for (int i = 0; i < 900; i++) {
-            File file = index.first();
-            String id = readId.read(file);
+            File file = index.first(null);
+            String id = readHeader.read(file).id();
             assertEquals(String.format("%013d", i), id);
             assertEquals(file, index.get(id));
             assertTrue(file.delete());
             index.remove(file);
         }
-        assertNull(index.first());
+        assertNull(index.first(null));
         assertEquals(1800, reads.get());
     }
 
@@ -45,18 +45,28 @@ public class SubscriptionRefreshResultIndexTest {
         File directory = temporary.newFolder();
         File slot = new File(directory, "slot.json");
         File other = new File(directory, "other.json");
-        Files.write(slot.toPath(), "001".getBytes(StandardCharsets.UTF_8));
-        Files.write(other.toPath(), "002".getBytes(StandardCharsets.UTF_8));
-        SubscriptionRefreshResultIndex index = new SubscriptionRefreshResultIndex(directory, file -> new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-        Files.write(slot.toPath(), "003".getBytes(StandardCharsets.UTF_8));
-        index.put(slot, "003");
+        File shorts = new File(directory, "shorts.json");
+        Files.write(slot.toPath(), "001 videos".getBytes(StandardCharsets.UTF_8));
+        Files.write(other.toPath(), "002 videos".getBytes(StandardCharsets.UTF_8));
+        Files.write(shorts.toPath(), "004 shorts".getBytes(StandardCharsets.UTF_8));
+        SubscriptionRefreshResultIndex.HeaderReader readHeader = file -> {
+            String[] header = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).split(" ");
+            return new SubscriptionRefreshResultIndex.Header(header[0], header[1]);
+        };
+        SubscriptionRefreshResultIndex index = new SubscriptionRefreshResultIndex(directory, readHeader);
+        Files.write(slot.toPath(), "003 videos".getBytes(StandardCharsets.UTF_8));
+        index.put(slot, "003", "videos");
         assertNull(index.get("001"));
-        assertEquals(other, index.first());
+        assertEquals(other, index.first(null));
         assertEquals(slot, index.get("003"));
 
-        SubscriptionRefreshResultIndex restarted = new SubscriptionRefreshResultIndex(directory, file -> new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-        assertEquals(other, restarted.first());
+        SubscriptionRefreshResultIndex restarted = new SubscriptionRefreshResultIndex(directory, readHeader);
+        assertEquals(other, restarted.first(null));
         assertNull(restarted.get("001"));
         assertEquals(slot, restarted.get("003"));
+        // The feed imported last continues before older results of other feeds
+        assertEquals(shorts, restarted.first("shorts"));
+        restarted.remove(shorts);
+        assertEquals(other, restarted.first("shorts"));
     }
 }

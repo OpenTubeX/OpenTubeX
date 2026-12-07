@@ -40,6 +40,8 @@ final class SubscriptionRefreshResultStore {
         "pp", "rs", "sqp", "usqp", "redir_token", "continue", "days_since_epoch"
     ));
     private static final Pattern LEADING_ID = Pattern.compile("\\{\"id\":\"([0-9]{13}-[0-9a-f-]{36})\"[,}]");
+    // Comes before the payload, and escaped quotes keep it from matching inside the profile ID
+    private static final Pattern FEED_TYPE = Pattern.compile("\"feedType\":\"([a-z]+)\"");
     private static File indexedDirectory;
     private static SubscriptionRefreshResultIndex index;
 
@@ -85,7 +87,13 @@ final class SubscriptionRefreshResultStore {
         JSONObject result = baseResult("channel", profileId, feedType, timestamp)
             .put("channelId", payload.channelId);
         String head = result.toString();
-        write(context, result.getString("id"), head.substring(0, head.length() - 1) + ",\"payload\":" + payload.json + '}', slot);
+        write(
+            context,
+            result.getString("id"),
+            feedType,
+            head.substring(0, head.length() - 1) + ",\"payload\":" + payload.json + '}',
+            slot
+        );
         try (FileOutputStream output = new FileOutputStream(fingerprintFile)) {
             output.write(payload.fingerprint.getBytes(StandardCharsets.UTF_8));
         } catch (IOException error) {
@@ -165,8 +173,9 @@ final class SubscriptionRefreshResultStore {
         }
     }
 
-    static synchronized JSONObject readNext(Context context) throws IOException, JSONException {
-        File file = index(context).first();
+    /** @param feedType the feed the app imported last, whose results come first, or null */
+    static synchronized JSONObject readNext(Context context, String feedType) throws IOException, JSONException {
+        File file = index(context).first(feedType);
         return file == null ? null : read(file);
     }
 
@@ -206,10 +215,10 @@ final class SubscriptionRefreshResultStore {
     }
 
     private static void write(Context context, JSONObject result, String slot) throws IOException, JSONException {
-        write(context, result.getString("id"), result.toString(), slot);
+        write(context, result.getString("id"), result.getString("feedType"), result.toString(), slot);
     }
 
-    private static void write(Context context, String id, String json, String slot) throws IOException {
+    private static void write(Context context, String id, String feedType, String json, String slot) throws IOException {
         File directory = directory(context);
         SubscriptionRefreshResultIndex pending = directory.equals(indexedDirectory) ? index : null;
         File target = new File(directory, slotName(slot) + ".json");
@@ -227,7 +236,7 @@ final class SubscriptionRefreshResultStore {
                 throw new IOException("Unable to commit pending refresh result");
             }
         }
-        if (pending != null) pending.put(target, id);
+        if (pending != null) pending.put(target, id, feedType);
     }
 
     private static SubscriptionRefreshResultIndex index(Context context) throws IOException {
@@ -237,7 +246,7 @@ final class SubscriptionRefreshResultStore {
             // a write that was interrupted with its process.
             File[] temporaryFiles = directory.listFiles((dir, name) -> name.endsWith(".tmp"));
             if (temporaryFiles != null) for (File file : temporaryFiles) file.delete();
-            index = new SubscriptionRefreshResultIndex(directory, SubscriptionRefreshResultStore::readId);
+            index = new SubscriptionRefreshResultIndex(directory, SubscriptionRefreshResultStore::readHeader);
             indexedDirectory = directory;
         }
         return index;
@@ -324,12 +333,16 @@ final class SubscriptionRefreshResultStore {
         return String.format("%013d-%s", System.currentTimeMillis(), UUID.randomUUID());
     }
 
-    /**
-     * Results can hold large responses. Their writer puts the ID first, so read only
-     * the start of the file to index it, and parse the rest when it is imported.
-     */
     static String readId(File file) throws IOException {
-        byte[] head = new byte[(int) Math.min(file.length(), 128)];
+        return readHeader(file).id();
+    }
+
+    /**
+     * Results can hold large responses. Their writer puts the ID and feed type first,
+     * so read only the start of the file to index it, and parse the rest when it is imported.
+     */
+    static SubscriptionRefreshResultIndex.Header readHeader(File file) throws IOException {
+        byte[] head = new byte[(int) Math.min(file.length(), 512)];
         try (FileInputStream input = new FileInputStream(file)) {
             int offset = 0;
             while (offset < head.length) {
@@ -337,11 +350,16 @@ final class SubscriptionRefreshResultStore {
                 if (count < 0) break;
                 offset += count;
             }
-            Matcher id = LEADING_ID.matcher(new String(head, 0, offset, StandardCharsets.UTF_8));
-            if (id.lookingAt()) return id.group(1);
+            String text = new String(head, 0, offset, StandardCharsets.UTF_8);
+            Matcher id = LEADING_ID.matcher(text);
+            Matcher feedType = FEED_TYPE.matcher(text);
+            if (id.lookingAt() && feedType.find(id.end())) {
+                return new SubscriptionRefreshResultIndex.Header(id.group(1), feedType.group(1));
+            }
         }
         try {
-            return read(file).getString("id");
+            JSONObject result = read(file);
+            return new SubscriptionRefreshResultIndex.Header(result.getString("id"), result.optString("feedType", null));
         } catch (JSONException error) {
             throw new IOException("Invalid pending refresh result", error);
         }

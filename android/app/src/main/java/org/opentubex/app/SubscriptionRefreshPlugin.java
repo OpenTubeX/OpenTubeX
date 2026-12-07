@@ -322,7 +322,7 @@ public class SubscriptionRefreshPlugin extends Plugin {
     public void nextPendingResult(PluginCall call) {
         try {
             JSObject response = new JSObject();
-            response.put("result", SubscriptionRefreshResultStore.readNext(getContext()));
+            response.put("result", SubscriptionRefreshResultStore.readNext(getContext(), call.getString("feedType")));
             call.resolve(response);
         } catch (Exception error) {
             call.reject("Unable to read pending subscription refresh data", error);

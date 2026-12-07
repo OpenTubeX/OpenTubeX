@@ -158,9 +158,9 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
     },
     async setBackground(value) { background = value; if (worker) await call('background', value && configuration?.enabled === true && net.isOnline()) },
     completed(value) { return worker ? call('completed', value) : Promise.resolve() },
-    async next() {
+    async next(feedType) {
       if (!worker && !existsSync(resultPath)) return null
-      const result = await call('next')
+      const result = await call('next', feedType)
       // A disabled feature may still briefly need the worker to drain saved results.
       if (!configuration?.enabled && result === null && pending.size === 0) stopWorker()
       return result
