@@ -597,6 +597,7 @@
 </template>
 
 <script setup>
+import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
@@ -675,7 +676,6 @@ import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
-const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
 const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
 const FtVideoSummaryPopover = defineAsyncComponent(() => import('../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'))
 const FtVideoSummaryPrompt = defineAsyncComponent(() => import('../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'))

@@ -28,6 +28,12 @@ export function cacheStartupAppearance(appearance) {
 export function whenStartupSplashHidden(callback) {
   if (document.getElementById('startup-splash')) {
     document.addEventListener('startup-splash-hidden', () => {
+      // Desktop reads its library before the splash leaves and runs the rest
+      // right away.
+      if (!process.env.IS_CAPACITOR) {
+        callback()
+        return
+      }
       // Yield two frames so the first uncovered paints land before deferred
       // library hydration and background monitors contend for the main thread.
       // A hidden page paints no frames, so it runs the callback right away.

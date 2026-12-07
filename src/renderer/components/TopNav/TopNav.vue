@@ -297,15 +297,15 @@
 <script setup>
 import { syncProgressLabel } from '../../helpers/syncProgressLabel'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import FtInput from '../FtInput/FtInput.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.vue'
 import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
-import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -326,16 +326,6 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
-
-const loadFtInput = () => import('../FtInput/FtInput.vue')
-const FtInput = defineAsyncComponent(loadFtInput)
-if (!process.env.IS_CAPACITOR) {
-  loadFtInput().catch(() => {})
-} else {
-  whenStartupSplashHidden(() => {
-    loadFtInput().catch(() => {})
-  })
-}
 
 const { t } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -1522,33 +1512,13 @@ function removeSearchHistoryEntryInDbAndCache(query, { dataListIndex }) {
   })
 }
 
-/** Set while the lazy search input loads, so it takes focus once it renders. */
-let pendingSearchFocus = null
-
 async function focusSearch(selectText = false) {
   if (hideSearchBar.value) return
   showSearchContainer.value = true
-  pendingSearchFocus = null
-  if (searchInput.value == null) {
-    pendingSearchFocus = { selectText: selectText === true }
-    loadFtInput().catch(() => {
-      pendingSearchFocus = null
-    })
-    return
-  }
   await nextTick()
   searchInput.value?.focus()
   if (selectText === true) searchInput.value?.select()
 }
-
-watch(searchInput, input => {
-  const pending = pendingSearchFocus
-  if (input == null || pending == null) return
-  pendingSearchFocus = null
-  if (!showSearchContainer.value) return
-  input.focus()
-  if (pending.selectText) input.select()
-}, { flush: 'post' })
 
 function closePhoneSearch(event) {
   if (!phoneLayout.value || !showSearchContainer.value) return

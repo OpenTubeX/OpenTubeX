@@ -2551,6 +2551,8 @@ onMounted(async () => {
     // the startup splash has uncovered the app, keeping the reveal smooth.
     whenStartupSplashHidden(async () => {
       if (appUnmounted) return
+      // Desktop read its whole library before the first paint.
+      if (process.env.IS_ELECTRON) startSubscriptionAutoRefresh()
       // Start the deferred reads first: until they finish, writes to the
       // history and playlists wait for them, and sync and refreshes don't start.
       const fullLibraryReady = Promise.all([

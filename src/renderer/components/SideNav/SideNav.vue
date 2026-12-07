@@ -49,7 +49,7 @@
       />
       <hr>
       <div
-        v-if="!isMobileLayout && pinnedPlaylists.length > 0"
+        v-if="pinnedPlaylists.length > 0"
         class="mobileHidden pinnedPlaylists"
         @pointerdown.capture="startPlaylistDrag"
         @touchmove="holdPlaylistDrag"
@@ -96,7 +96,7 @@
         <hr v-if="pinnedChannels.length > 0 || !hideActiveSubscriptions">
       </div>
       <div
-        v-if="!isMobileLayout && pinnedChannels.length > 0"
+        v-if="pinnedChannels.length > 0"
         class="mobileHidden pinnedChannels"
         @pointerdown.capture="startChannelDrag"
         @touchmove="holdChannelDrag"
