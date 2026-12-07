@@ -232,3 +232,33 @@ test('writes during the deferred history load keep the stored record and survive
   assert.deepEqual(toRaw(store.state.history.historyCacheSorted).map(record => record.watchProgress), [70])
   assert.equal(store.state.history.historyDeferred, false)
 })
+
+test('a failed deferred history read stops writes until a later read succeeds', async () => {
+  let failRead = true
+  const writes = []
+  const store = fixture({
+    find: async () => {
+      if (failRead) throw new Error('read failed')
+      return [video('stored', 40)]
+    },
+    updateWatchProgress: async (videoId, watchProgress) => { writes.push([videoId, watchProgress]) },
+  })
+  store.commit('setHistoryDeferred', true)
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    // Syncs and writes would otherwise treat the unread records as deleted.
+    await assert.rejects(store.dispatch('ensureHistoryLoaded'))
+    await store.dispatch('updateWatchProgress', { videoId: 'stored', watchProgress: 60 })
+  } finally {
+    console.error = originalError
+  }
+  assert.deepEqual(writes, [])
+  assert.equal(store.state.history.historyDeferred, true)
+
+  failRead = false
+  assert.equal(await store.dispatch('ensureHistoryLoaded'), true)
+  await store.dispatch('updateWatchProgress', { videoId: 'stored', watchProgress: 60 })
+  assert.deepEqual(writes, [['stored', 60]])
+  assert.equal(store.getters.getHistoryCacheById.stored.watchProgress, 60)
+})

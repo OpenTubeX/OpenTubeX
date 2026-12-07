@@ -96,10 +96,13 @@ const actions = {
    * and the load would replace the cache with records read before the write.
    * @returns {Promise<boolean>}
    */
-  ensureHistoryLoaded({ dispatch, state }) {
-    if (!state.historyDeferred) return Promise.resolve(true)
-    if (historyLoadPromise && historyLoadScope === getDataScope()) return historyLoadPromise
-    return dispatch('grabHistory')
+  async ensureHistoryLoaded({ dispatch, state }) {
+    if (!state.historyDeferred) return true
+    await (historyLoadPromise && historyLoadScope === getDataScope() ? historyLoadPromise : dispatch('grabHistory'))
+    // Writes and syncs would treat the unread records as missing or deleted.
+    // The next call reads the history again.
+    if (state.historyDeferred) throw new Error('The history could not be loaded')
+    return true
   },
 
   /**

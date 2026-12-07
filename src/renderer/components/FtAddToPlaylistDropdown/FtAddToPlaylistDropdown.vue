@@ -103,7 +103,7 @@ import { getVideoThumbnailUrl, showToast } from '../../helpers/utils'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 // Startup reads the playlists after the first paint, so the list may still be empty.
-store.dispatch('ensurePlaylistsLoaded')
+store.dispatch('ensurePlaylistsLoaded').catch(console.error)
 
 const props = defineProps({
   belowPlayer: { type: Boolean, default: true },

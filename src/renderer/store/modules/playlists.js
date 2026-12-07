@@ -794,10 +794,12 @@ const actions = {
   /**
    * Loads the playlists when startup deferred them. Every write waits for this.
    */
-  ensurePlaylistsLoaded({ dispatch, state }) {
-    if (!state.playlistsDeferred) return Promise.resolve()
-    if (playlistsLoadPromise && playlistsLoadScope === getDataScope()) return playlistsLoadPromise
-    return dispatch('grabAllPlaylists')
+  async ensurePlaylistsLoaded({ dispatch, state }) {
+    if (!state.playlistsDeferred) return
+    await (playlistsLoadPromise && playlistsLoadScope === getDataScope() ? playlistsLoadPromise : dispatch('grabAllPlaylists'))
+    // Writes and syncs would treat the unread playlists as missing or deleted.
+    // The next call reads them again.
+    if (state.playlistsDeferred) throw new Error('The playlists could not be loaded')
   },
 }
 

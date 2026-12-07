@@ -84,7 +84,7 @@ import {
 } from '../../helpers/youtube-sync'
 
 // Startup reads the playlists after the first paint, so the list may still be empty.
-store.dispatch('ensurePlaylistsLoaded')
+store.dispatch('ensurePlaylistsLoaded').catch(console.error)
 
 const { t } = useI18n()
 
