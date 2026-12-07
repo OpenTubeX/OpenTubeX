@@ -2698,6 +2698,7 @@ Comments:
   Reload Comments: Перезагрузить комментарии
   Reply Count: '{replyCount} ответ | {replyCount} ответа | {replyCount} ответов'
   YouTube did not provide advertised replies: YouTube указал, что на этот комментарий есть ответы, но не предоставил их. Возможно, они удалены или скрыты, поэтому кнопка ответов убрана.
+  YouTube did not return comments: "YouTube не вернул ни одного комментария к этому видео. Повторите попытку позже."
   Pinned by you: Закреплено вами
   A reply is pinned: Ответ закреплён
   Filter loaded comments: Фильтровать загруженные комментарии

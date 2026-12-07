@@ -18,6 +18,11 @@ test('only deleted, private, or terminated-account responses are treated as dead
     playabilityStatus: { status: 'UNPLAYABLE', reason: 'The page needs to be reloaded.' },
     microformat: { playerMicroformatRenderer: {} }
   }, 'a'), false)
+  assert.throws(() => isUnavailablePlayerResponse({
+    videoDetails: { videoId: 'a' },
+    playabilityStatus: { status: 'UNPLAYABLE', reason: 'The uploader has not made this video available in your country' },
+    microformat: { playerMicroformatRenderer: {} }
+  }, 'a'))
   assert.equal(isUnavailableInvidiousResponse({ error: 'This video has been removed' }, 'a'), true)
   assert.throws(() => isUnavailableInvidiousResponse({ error: 'Rate limited' }, 'a'))
   assert.throws(() => isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'This video is not available in your country' } }, 'a'))

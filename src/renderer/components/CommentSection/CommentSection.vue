@@ -2755,7 +2755,8 @@ async function getCommentDataLocal(more = false) {
       return
     }
 
-    // Not an error to report, but Invidious may still get the comments from YouTube.
+    // YouTube can send an empty page for a while, or for videos it treats as
+    // private, so the comments stay retryable without a Local API error.
     const emptyPage = !more && err instanceof EmptyCommentsPageError
     if (emptyPage) {
       console.warn(`No comments for ${props.id}:`, err.message)
@@ -2774,14 +2775,10 @@ async function getCommentDataLocal(more = false) {
       } else {
         return getCommentDataInvidious()
       }
-    } else if (emptyPage) {
-      // Shows that there are no comments, with a button to reload them
-      localCommentsInstance = undefined
-      commentData.value = []
-      nextPageToken.value = null
-      isLoading.value = false
-      showComments.value = true
     } else {
+      if (emptyPage) {
+        showToast({ message: t('Comments.YouTube did not return comments'), icon: ['fas', 'comment'] })
+      }
       isLoading.value = false
     }
   }

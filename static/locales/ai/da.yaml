@@ -2819,6 +2819,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: Vis {replyCount} svar fra {channelName} og andre
   Comments are turned off: Kommentarer er slået fra
   YouTube did not provide advertised replies: YouTube viste, at kommentaren har svar, men leverede dem ikke. De kan være blevet slettet eller skjult, så svarknappen blev fjernet.
+  YouTube did not return comments: "YouTube returnerede ingen kommentarer til denne video. Prøv igen senere."
   Pinned by you: Fastgjort af dig
   A reply is pinned: Et svar er fastgjort
   Filter loaded comments: Filtrer indlæste kommentarer

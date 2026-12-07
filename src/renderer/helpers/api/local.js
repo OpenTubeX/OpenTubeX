@@ -2584,10 +2584,11 @@ export class EmptyCommentsPageError extends Error {
 }
 
 /**
- * @param {any} data a raw comments response
+ * Whether a raw comments response is a page without any sections, unlike an error response.
+ * @param {any} data
  */
 function isEmptyCommentsPage(data) {
-  return !!data && typeof data === 'object' && !data.onResponseReceivedEndpoints
+  return !!data?.responseContext && !data.error && !data.onResponseReceivedEndpoints
 }
 
 /**
