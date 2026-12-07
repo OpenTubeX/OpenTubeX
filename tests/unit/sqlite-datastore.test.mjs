@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { promisify } from 'node:util'
 import Datastore from '@seald-io/nedb'
+import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createDesktopDatastore, createNedbFileSource, createNodeSqliteDriver, createWorkerDrivers, desktopDatastorePaths } from '../../src/datastores/sqliteNode.js'
 
@@ -632,6 +633,39 @@ test('indexed lookups find string and numeric IDs exactly like NeDB', async (t) 
   assert.equal(await store.countAsync({ _id: { $nin: [Infinity] } }), 3)
   // An array field is not an indexed scalar, but NeDB matches its members.
   assert.deepEqual((await store.findAsync({ videoId: 'x' })).map(doc => doc._id).sort(), ['5', 'z'])
+
+  // Large selections match with a Set, with NeDB's results: members of arrays,
+  // no string and number mixing, and the query's other fields too.
+  const many = ['x', ...Array.from({ length: 40 }, (_, index) => `other-${index}`)]
+  await store.insertAsync({ _id: 'nested', videoId: [['x']] })
+  assert.deepEqual((await store.findAsync({ videoId: { $in: many } })).map(doc => doc._id).sort(), ['5', 'nested', 'z'])
+  await store.removeAsync({ _id: 'nested' })
+  assert.deepEqual(await store.findAsync({ _id: { $in: [5, ...many] } }), [{ _id: 5, videoId: 'y' }])
+  assert.equal(await store.countAsync({ _id: { $in: ['5', ...many] }, videoId: 'y' }), 0)
+  assert.equal(await store.removeAsync({ _id: { $in: ['5', ...many] } }, { multi: true }), 1)
+  assert.deepEqual((await store.findAsync({})).map(doc => doc._id).sort(), [5, 'z'])
+
+  // The query's other fields narrow an indexed read, also matching members of arrays
+  await store.insertAsync([
+    { _id: 'k1', videoId: 'x', kind: 'item' },
+    { _id: 'k2', videoId: 'x', kind: ['other', 'item'] },
+    { _id: 'k3', videoId: 'x', kind: 'playlist' },
+    { _id: 'k4', videoId: ['x'], kind: 'item' },
+  ])
+  assert.deepEqual((await store.findAsync({ videoId: 'x', kind: 'item' })).map(doc => doc._id).sort(), ['k1', 'k2', 'k4'])
+  assert.equal((await store.updateAsync({ videoId: 'x', kind: 'playlist' }, { $set: { seen: true } }, { multi: true })).numAffected, 1)
+
+  // A large selection by createIdQuery reads only its rows, through the index
+  const read = []
+  const execute = store.driver.execute
+  store.driver.execute = (statements, transaction) => {
+    read.push(...statements.map(([sql]) => sql))
+    return execute(statements, transaction)
+  }
+  const selected = await store.findAsync(createIdQuery('_id', ['k1', 'k3', ...Array.from({ length: 300 }, (_, index) => `missing-${index}`)]))
+  assert.deepEqual(selected.map(doc => doc._id).sort(), ['k1', 'k3'])
+  assert.equal(read.includes('SELECT id, data, has_children FROM docs'), false)
+  store.driver.execute = execute
 })
 
 test('desktop databases run in a worker thread', async (t) => {

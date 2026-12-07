@@ -91,7 +91,7 @@
 <script setup>
 import FtInput from '../FtInput/FtInput.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, toRaw, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -209,7 +209,8 @@ const containedIds = computed(() => {
 
   return new Set(
     allPlaylists.value
-      .filter((playlist) => playlist.videos.some((video) => video.videoId === videoId))
+      // Reading the list tracks its replacement; its raw videos skip a proxy for each
+      .filter((playlist) => toRaw(playlist.videos).some((video) => video.videoId === videoId))
       .map((playlist) => playlist._id)
   )
 })

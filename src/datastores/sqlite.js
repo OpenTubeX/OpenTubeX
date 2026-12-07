@@ -2,6 +2,7 @@ import Datastore from '@seald-io/nedb'
 import Cursor from '@seald-io/nedb/lib/cursor.js'
 import model from '@seald-io/nedb/lib/model.js'
 import { uid } from '@seald-io/nedb/lib/customUtils.js'
+import { idQuerySelections } from './idQuery.js'
 import { SCHEMA_VERSION } from './sqliteSchemaVersion.js'
 
 const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -67,6 +68,43 @@ function keyOf(id) {
 }
 
 /** Keys that lookups pass to SQLite as they are, which JSON keeps only for finite numbers. */
+// Below this, NeDB's own matcher is as fast
+const SET_MATCH_MIN_VALUES = 16
+
+/**
+ * NeDB's $in matcher compares every document with every selected value, so
+ * reads of many IDs, such as of every subscribed channel, take quadratic
+ * time. This matches large selections of strings and numbers with a Set
+ * instead, also against members of array values, as NeDB does.
+ * @param {Record<string, any>} query
+ * @returns {Record<string, any>}
+ */
+export function withSetMatching(query) {
+  if (query === null || typeof query !== 'object' || Object.hasOwn(query, '$where')) return query
+  /** @type {Map<string, Set<string | number>> | null} */
+  let sets = null
+  for (const [field, value] of Object.entries(query)) {
+    const values = value?.$in
+    if (!FIELD_NAME.test(field) || !Array.isArray(values) || Object.keys(value).length !== 1 ||
+      values.length < SET_MATCH_MIN_VALUES || !values.every(item => typeof item === 'string' || typeof item === 'number')) continue
+    sets ??= new Map()
+    sets.set(field, new Set(values))
+  }
+  if (sets === null) return query
+  const selected = sets
+  const rewritten = { ...query }
+  for (const field of selected.keys()) delete rewritten[field]
+  rewritten.$where = function () {
+    for (const [field, set] of selected) {
+      // NeDB also matches members of nested arrays
+      const matches = value => Array.isArray(value) ? value.some(matches) : set.has(value)
+      if (!matches(this[field])) return false
+    }
+    return true
+  }
+  return rewritten
+}
+
 function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
@@ -530,10 +568,16 @@ export class SqliteDatastore {
     ]
   }
 
-  _indexQuery(field, multiple) {
+  /**
+   * @param {string} field
+   * @param {boolean} multiple
+   * @param {string[]} [filters] more fields that must equal a string
+   */
+  _indexQuery(field, multiple, filters = []) {
     // NeDB also matches members of array values, so include those documents.
-    return `${SELECT_DOCS} WHERE json_extract(data, '$.${field}') ${multiple ? 'IN (SELECT value FROM json_each(?))' : '= ?'}
-      UNION ALL ${SELECT_DOCS} WHERE json_type(data, '$.${field}') = 'array'`
+    const narrowed = filters.map(filter => ` AND (json_extract(data, '$.${filter}') = ? OR json_type(data, '$.${filter}') = 'array')`).join('')
+    return `${SELECT_DOCS} WHERE json_extract(data, '$.${field}') ${multiple ? 'IN (SELECT value FROM json_each(?))' : '= ?'}${narrowed}
+      UNION ALL ${SELECT_DOCS} WHERE json_type(data, '$.${field}') = 'array'${narrowed}`
   }
 
   /**
@@ -542,6 +586,9 @@ export class SqliteDatastore {
    * @returns {{ statement: Statement, large?: boolean, mayMatch: (doc: object) => boolean } | null}
    */
   _indexedLookup(query) {
+    // A large selection by createIdQuery matches with its Set, and reads its rows like a small one
+    const selection = typeof query.$where === 'function' ? idQuerySelections.get(query.$where) : undefined
+    if (selection && !Object.hasOwn(query, selection.field)) query = { ...query, [selection.field]: { $in: selection.values } }
     // Every document but a few, such as the settings without a large one.
     const excluded = query._id?.$nin
     if (Array.isArray(excluded) && Object.keys(query._id).length === 1 && excluded.every(isPrimitiveKey)) {
@@ -558,9 +605,16 @@ export class SqliteDatastore {
       if (multiple ? !values.every(usable) : !usable(value)) continue
       const param = multiple ? JSON.stringify(values) : value
       const matching = new Set(multiple ? values : [value])
-      return field === '_id'
-        ? { statement: [multiple ? SQL.byIds : SQL.byId, [param]], mayMatch: doc => matching.has(doc._id) }
-        : { statement: [this._indexQuery(field, multiple), [param]], mayMatch: doc => Array.isArray(doc[field]) || matching.has(doc[field]) }
+      if (field === '_id') return { statement: [multiple ? SQL.byIds : SQL.byId, [param]], mayMatch: doc => matching.has(doc._id) }
+      // The query's other string equalities leave out rows in SQLite, so
+      // documents such as a channel's large playlists are not read and parsed.
+      const filters = Object.keys(query).filter(other => other !== field && FIELD_NAME.test(other) && typeof query[other] === 'string')
+      const filterValues = filters.map(filter => query[filter])
+      const passesFilters = doc => filters.every(filter => Array.isArray(doc[filter]) || doc[filter] === query[filter])
+      return {
+        statement: [this._indexQuery(field, multiple, filters), [param, ...filterValues, ...filterValues]],
+        mayMatch: doc => (Array.isArray(doc[field]) || matching.has(doc[field])) && passesFilters(doc),
+      }
     }
     return null
   }
@@ -602,8 +656,9 @@ export class SqliteDatastore {
 
   async _matches(query, withChildren, multi) {
     const matches = []
+    const matchQuery = withSetMatching(query)
     for (const candidate of await this._candidates(query, withChildren)) {
-      if (!model.match(candidate.doc, query)) continue
+      if (!model.match(candidate.doc, matchQuery)) continue
       matches.push(candidate)
       if (!multi) break
     }
@@ -621,12 +676,13 @@ export class SqliteDatastore {
    */
   _cursor(query, execFn) {
     const field = this.childField
+    // The cursor matches with the rewritten query, and the lookup reads with the original one
     const cursor = new Cursor({
       executor: this.executor,
-      _getCandidatesAsync: query => this._getCandidatesAsync(query, Boolean(field) && (
+      _getCandidatesAsync: () => this._getCandidatesAsync(query, Boolean(field) && (
         projects(cursor._projection, field) || references(query, field) || references(cursor._sort, field)
       )),
-    }, query, execFn)
+    }, withSetMatching(query), execFn)
     return cursor
   }
 
@@ -765,6 +821,14 @@ export class SqliteDatastore {
   }
 
   async countAsync(query = {}) {
+    // Everything matches an empty query, so skip reading every document.
+    if (Object.keys(query).length === 0) {
+      return this._exclusive(async () => {
+        if (this.dropped) return 0
+        const [[count]] = await this._query(SQL.count)
+        return count
+      }, 'read')
+    }
     return (await this.findAsync(query)).length
   }
 

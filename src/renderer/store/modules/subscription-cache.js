@@ -611,7 +611,7 @@ const mutations = {
   updateShortsCacheWithChannelPageShorts(state, { channelId, entries }) {
     const cachedObject = state.shortsCache[channelId]
 
-    if (cachedObject && cachedObject.videos.length > 0) {
+    if (cachedObject?.videos?.length > 0) {
       cachedObject.videos.forEach(cachedVideo => {
         const channelVideo = entries.find(short => cachedVideo.videoId === short.videoId)
 
@@ -660,10 +660,11 @@ const mutations = {
 
   clearCachesForManyChannels(state, channelIds) {
     channelIds.forEach((channelId) => {
-      state.videoCache[channelId] = null
-      state.liveCache[channelId] = null
-      state.shortsCache[channelId] = null
-      state.postsCache[channelId] = null
+      // Readers expect an entry to be an object, so remove it entirely
+      delete state.videoCache[channelId]
+      delete state.liveCache[channelId]
+      delete state.shortsCache[channelId]
+      delete state.postsCache[channelId]
     })
   },
 

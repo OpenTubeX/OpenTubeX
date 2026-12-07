@@ -18,13 +18,32 @@ function * filterVideoSteps(videos, query, caseSensitive = false, locale = 'en-U
   const matches = []
   for (const video of videos) {
     yield
-    const fields = [video.title, video.author]
-      .filter(value => typeof value === 'string')
-      .map(normalize)
-    if (tokens.every(token => fields.some(field => field.includes(token) ||
-      (!caseSensitive && Number.isFinite(fuzzyTextScore(token, field)))))) matches.push(video)
+    const fields = caseSensitive ? [video.title, video.author].filter(value => typeof value === 'string') : normalizedFields(video, locale)
+    // Fuzzy matching costs far more, so it only runs when no field contains the term
+    if (tokens.every(token => fields.some(field => field.includes(token)) ||
+      (!caseSensitive && fields.some(field => Number.isFinite(fuzzyTextScore(token, field)))))) matches.push(video)
   }
   return matches
+}
+
+/** @type {WeakMap<object, { title: unknown, author: unknown, locale: string, fields: string[] }>} */
+const normalizedFieldCache = new WeakMap()
+
+/**
+ * The normalized title and channel of a record, kept for the next search, as
+ * each keystroke searches the whole history again.
+ * @param {{ title?: string, author?: string }} video
+ * @param {string} locale
+ * @returns {string[]}
+ */
+function normalizedFields(video, locale) {
+  const cached = normalizedFieldCache.get(video)
+  if (cached !== undefined && cached.title === video.title && cached.author === video.author && cached.locale === locale) return cached.fields
+  const fields = [video.title, video.author]
+    .filter(value => typeof value === 'string')
+    .map(value => normalizeSearchText(value, locale))
+  normalizedFieldCache.set(video, { title: video.title, author: video.author, locale, fields })
+  return fields
 }
 
 /**

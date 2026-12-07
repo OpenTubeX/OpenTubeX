@@ -320,8 +320,10 @@ import {
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
+import { useTabContext } from '../../tabs/TabContext'
 
 const route = useRoute()
+const { isTabPresented } = useTabContext()
 const router = useRouter()
 const { locale, t } = useI18n()
 
@@ -522,8 +524,9 @@ const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscri
 
 // Counts the channel index saves, in any window, that changed a listed channel's last upload
 const savedLastUploadChanges = ref(0)
+const lastUploadChannelIdSet = computed(() => new Set(lastUploadChannelIds.value))
 const stopLastUploadChanges = onLastUploadChange((channelId) => {
-  if (lastUploadChannelIds.value.includes(channelId)) savedLastUploadChanges.value++
+  if (lastUploadChannelIdSet.value.has(channelId)) savedLastUploadChanges.value++
 })
 onBeforeUnmount(stopLastUploadChanges)
 
@@ -538,13 +541,42 @@ function lastUploadSources() {
   ]
 }
 
+// A feed refresh updates the channels one at a time, and each reload reads
+// every listed channel, so reload at most once a second, and only while shown.
+const LAST_UPLOADS_RELOAD_INTERVAL_MS = 1000
 let lastUploadsRequest = 0
-watch(() => showLastUploads.value && lastUploadSources(), async (needed) => {
-  if (!needed) return
+let lastUploadsTimer = null
+let lastUploadsLoadedAt = -Infinity
+let lastUploadsStale = false
+
+async function reloadLastUploads() {
+  lastUploadsTimer = null
+  if (isTabPresented && !isTabPresented.value) {
+    lastUploadsStale = true
+    return
+  }
+  lastUploadsStale = false
+  lastUploadsLoadedAt = performance.now()
   const request = ++lastUploadsRequest
   const youtube = await loadYouTubeLastUploads(lastUploadChannelIds.value)
   if (request === lastUploadsRequest) lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
+}
+
+watch(() => showLastUploads.value && lastUploadSources(), (needed) => {
+  if (!needed || lastUploadsTimer !== null) return
+  const wait = Math.max(0, lastUploadsLoadedAt + LAST_UPLOADS_RELOAD_INTERVAL_MS - performance.now())
+  if (wait === 0) {
+    reloadLastUploads()
+  } else {
+    lastUploadsTimer = setTimeout(reloadLastUploads, wait)
+  }
 }, { immediate: true })
+
+watch(() => isTabPresented?.value, (presented) => {
+  if (presented && lastUploadsStale && showLastUploads.value) reloadLastUploads()
+})
+
+onBeforeUnmount(() => clearTimeout(lastUploadsTimer))
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
 
@@ -1088,6 +1120,8 @@ async function saveStateInRouter(query) {
 }
 
 function keyboardShortcutHandler(event) {
+  // Pages in other tabs stay mounted
+  if (isTabPresented && !isTabPresented.value) return
   ctrlFHandler(event, searchBarChannels.value)
 }
 

@@ -47,8 +47,11 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
     task.catch(logVisualizerError)
   }
 
+  // A graph built after unmounting would keep its audio context open
+  let disposed = false
+
   function canDraw() {
-    return active.value &&
+    return !disposed && active.value &&
       !isAppHidden() &&
       document.documentElement.dataset.reducedMotion !== 'reduce' &&
       video.value?.paused === false
@@ -205,13 +208,15 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
 
   async function ensureAudioGraph() {
     const videoElement = video.value
-    if (audioContext || !videoElement || typeof videoElement.captureStream !== 'function') {
+    if (disposed || audioContext || !videoElement || typeof videoElement.captureStream !== 'function') {
       return Boolean(audioContext)
     }
 
     try {
       if (capturedStream?.getAudioTracks().length && !hasLiveCapturedAudioTrack()) {
         await disposeAudioGraph()
+        // Another start may have built a graph meanwhile, or the player unmounted
+        if (disposed || audioContext || video.value !== videoElement) return Boolean(audioContext)
       }
 
       if (!capturedStream) {
@@ -367,6 +372,7 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
   })
 
   onBeforeUnmount(() => {
+    disposed = true
     detachVideoListeners(video.value)
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     resizeObserver?.disconnect()

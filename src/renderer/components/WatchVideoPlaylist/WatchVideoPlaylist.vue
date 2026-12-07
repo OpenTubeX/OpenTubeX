@@ -302,6 +302,7 @@ import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, extractNumberF
 import {
   getLocalCachedFeedContinuation,
   getLocalPlaylist,
+  getLocalPlaylistChannelName,
   getLocalPlaylistContinuation,
   parseLocalPlaylistPage,
 } from '../../helpers/api/local'
@@ -673,16 +674,24 @@ watch(userPlaylistsReady, () => {
   getPlaylistInfoWithDelay()
 })
 
-watch(selectedUserPlaylistVideoCount, () => {
+watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], () => {
+  // The playlist was deleted, or the profile changed to one without it
+  if (selectedUserPlaylist.value == null) return
   // Re-fetch from local store when current user playlist updated
   parseUserPlaylist(selectedUserPlaylist.value)
-  shufflePlaylistItems()
+  // A new order when videos were added or removed, also when as many were added as removed
+  if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) shufflePlaylistItems()
 })
 
-watch(selectedUserPlaylistLastUpdatedAt, () => {
-  // Re-fetch from local store when current user playlist updated
-  parseUserPlaylist(selectedUserPlaylist.value)
-})
+/**
+ * @param {object[]} first
+ * @param {object[]} second
+ */
+function haveSamePlaylistItems(first, second) {
+  if (first.length !== second.length) return false
+  const keys = new Set(first.map(playlistItemKey))
+  return second.every(item => keys.has(playlistItemKey(item)))
+}
 
 watch([() => props.playlistId, sortOrder], ([id], [oldId]) => {
   // Re-sort when the playlist page changes the sort order. Switching playlists loads them separately.
@@ -701,7 +710,10 @@ watch(() => props.videoId, (newId, oldId) => {
       return item.videoId === oldId
     })
 
-    if ((newVideoIndex - 1) !== oldVideoIndex) {
+    // Next and Previous step through the shuffled order, so keep it
+    const steppedForward = newVideoIndex - 1 === oldVideoIndex
+    const steppedBack = newVideoIndex !== -1 && newVideoIndex + 1 === oldVideoIndex
+    if (!steppedForward && !steppedBack) {
       // User clicked a different video than expected. Re-shuffle the list
       shufflePlaylistItems()
     }
@@ -1360,20 +1372,9 @@ async function getPlaylistInformationLocal() {
     const playlist = await getLocalPlaylist(playlistId)
     if (generation !== playlistLoadGeneration) return
 
-    let channelName_
-
-    if (playlist.info.author) {
-      channelName_ = playlist.info.author.name
-    } else {
-      const subtitle = playlist.info.subtitle.toString()
-
-      const index = subtitle.lastIndexOf('•')
-      channelName_ = subtitle.substring(0, index).trim()
-    }
-
     playlistTitle.value = playlist.info.title
     playlistTotalVideoCount.value = extractNumberFromString(playlist.info.total_items)
-    channelName.value = channelName_
+    channelName.value = getLocalPlaylistChannelName(playlist.info)
     channelId.value = playlist.info.author?.id
 
     setPlaylistPageLoader(playlist.has_continuation ? localPlaylistPageLoader(playlist, undefined, playlist.items.length) : null, t('Local API Error (Click to copy)'))

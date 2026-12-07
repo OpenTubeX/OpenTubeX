@@ -27,9 +27,11 @@ export function createRecommendationStore(db, createEpoch = () => crypto.randomU
     return { epoch, revision, records: await db.findAsync({ _id: { $ne: 'meta' } }) }
   }
   return {
-    find: () => queue(async () => {
+    /** @param {{ onExpired?: () => void }} [options] onExpired runs when the read removed expired records */
+    find: ({ onExpired } = {}) => queue(async () => {
       const expired = await db.removeAsync({ _id: { $ne: 'meta' }, updatedAt: { $lt: Date.now() - RECOMMENDATION_RETENTION_MS } }, { multi: true })
       if (recordCount !== null) recordCount -= expired
+      if (expired > 0) onExpired?.()
       return snapshot()
     }),
     record(event) {

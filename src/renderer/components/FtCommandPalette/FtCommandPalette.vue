@@ -226,13 +226,20 @@ let resultsResizeObserver = null
 const videoMatches = ref([])
 const searchPending = ref(false)
 const videoRevision = ref(0)
-/** The saved videos of the subscribed channels, read when the palette opens */
+/** The saved videos of the subscribed channels, read once a search starts */
 const subscriptionVideos = shallowRef([])
-findIndexedVideos(store.getters.getActiveProfile.subscriptions.map(channel => channel.id))
-  .then(videos => {
-    subscriptionVideos.value = videos
-  })
-  .catch(error => console.error(error))
+// Reading them parses every saved item of every subscription, which running a
+// command or switching tabs doesn't need.
+let subscriptionVideosRequested = false
+watch(() => query.value.trim() !== '', (searching) => {
+  if (!searching || subscriptionVideosRequested) return
+  subscriptionVideosRequested = true
+  findIndexedVideos(store.getters.getActiveProfile.subscriptions.map(channel => channel.id))
+    .then(videos => {
+      subscriptionVideos.value = videos
+    })
+    .catch(error => console.error(error))
+}, { immediate: true })
 const downloadsById = new Map(Object.values(props.videoSources.downloads).map(download => [download.id, download]))
 const unsubscribeVideos = store.subscribe(mutation => {
   if (mutation.type === 'upsertYtDlpDownload') {

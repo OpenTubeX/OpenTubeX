@@ -479,6 +479,7 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadMenuItem, downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
 import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
+import { useTabContext } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -602,6 +603,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
+const { isTabPresented } = useTabContext()
 
 const { t, locale } = useI18n()
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -1566,6 +1568,8 @@ const searchInput = useTemplateRef('searchInput')
  * @param {KeyboardEvent} event
  */
 function keyboardShortcutHandler(event) {
+  // Pages in other tabs stay mounted
+  if (isTabPresented && !isTabPresented.value) return
   ctrlFHandler(event, searchInput.value)
 }
 

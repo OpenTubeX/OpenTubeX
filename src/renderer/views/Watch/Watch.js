@@ -5,6 +5,7 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import PhoneCommentsButton from '../../components/PhoneCommentsButton/PhoneCommentsButton.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
@@ -297,6 +298,7 @@ export default defineComponent({
     const { t, locale } = useI18n()
     const tabRoute = useRoute()
     const tabRouter = useRouter()
+    const isOwnRoute = useOwnRoute(tabRoute)
     const { tabId, isTabPresented, lifecycle: tabLifecycle } = useTabContext()
     const isIncognitoTab = useIncognitoTab()
     const watchNavigation = inject(watchNavigationKey, null)
@@ -307,7 +309,7 @@ export default defineComponent({
     const liveChat = shallowRef(null)
     // Opening a video marks it as seen in the New feed however it was opened
     watch([() => tabRoute.params.id, () => store.getters.getSubscriptionCacheReady], ([videoId, cacheReady]) => {
-      if (cacheReady && !isIncognitoTab.value) {
+      if (cacheReady && !isIncognitoTab.value && isOwnRoute()) {
         store.dispatch('markSubscriptionVideoAsSeen', videoId)
       }
     }, { immediate: true })
@@ -327,6 +329,7 @@ export default defineComponent({
       watchNavigation,
       tabRoute,
       tabRouter,
+      isOwnRoute,
       setTabTitle,
       setTabAvatar,
       showTabToast,
@@ -1846,6 +1849,11 @@ export default defineComponent({
       }
     },
     async 'tabRoute.fullPath'(fullPath, previousFullPath) {
+      if (!this.isOwnRoute()) {
+        // Responses for the video the view is leaving are no longer shown
+        this.videoLoadGeneration++
+        return
+      }
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===

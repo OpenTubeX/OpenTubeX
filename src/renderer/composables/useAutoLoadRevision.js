@@ -8,7 +8,7 @@ import store from '../store/index'
  * left out, leaves it in view, so a key for the next page wrapper changes with
  * each new continuation to check again. An unchanged continuation keeps the
  * key, so a source repeating it doesn't load the same page in a loop.
- * @param {() => string | null} continuation
+ * @param {() => unknown} continuation
  * @returns {import('vue').ComputedRef<number>} 0 while automatic loading is off,
  * so the wrapper's button keeps focus
  */

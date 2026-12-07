@@ -1134,6 +1134,17 @@ function getMentionCandidates(threadId) {
  * edited here, for example from a request that started before.
  * @param {Comment[]} comments
  */
+/**
+ * Keeps the comments posted here that a first page replacing the list leaves
+ * out, such as one posted while the list reloaded.
+ * @param {Comment[]} comments
+ */
+function withPostedComments(comments) {
+  const listed = new Set(comments.map(comment => comment.id))
+  const posted = commentData.value.filter(comment => youTubeComments.postedBy.has(comment.id) && !listed.has(comment.id))
+  return posted.length > 0 ? [...posted, ...comments] : comments
+}
+
 function withLocalCommentChanges(comments) {
   if (deletedCommentIds.size === 0 && editedCommentTexts.size === 0) return comments
   return comments
@@ -1472,6 +1483,7 @@ function getVisibleReplyNodes(comment) {
 }
 
 function commentTreeHasPersonalPin(comment) {
+  if (personalPinnedCommentIds.value.size === 0) return false
   return isCommentPersonallyPinned(comment.id) ||
     hasPinnedCommentReply(personalPinnedCommentIds.value, comment.id) ||
     comment.replies.some(commentTreeHasPersonalPin)
@@ -1510,7 +1522,7 @@ function getTimedCommentOrder(comment) {
 
 const visibleCommentEntries = computed(() => {
   const timedCutoff = timedCommentCutoff.value
-  return commentEntries.value
+  const entries = commentEntries.value
     .filter(({ comment }) => !(comment.timedSeconds > timedCutoff))
     .map(({ comment, index }) => ({
       comment,
@@ -1522,11 +1534,14 @@ const visibleCommentEntries = computed(() => {
         commentMatchesActiveFilters(comment) ||
         replyNodes.length > 0
     })
-    .sort(({ comment: first }, { comment: second }) => {
-      return Number(commentTreeHasPersonalPin(second)) - Number(commentTreeHasPersonalPin(first)) ||
-        // Timed comments show the latest moment first, as the video reaches them.
-        (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
-    })
+  if (personalPinnedCommentIds.value.size === 0 && !isTimedSort.value) return entries
+  // Each check walks the loaded replies, so check each thread once instead of in every comparison
+  const pinned = new Set(entries.filter(({ comment }) => commentTreeHasPersonalPin(comment)).map(({ comment }) => comment))
+  return entries.sort(({ comment: first }, { comment: second }) => {
+    return Number(pinned.has(second)) - Number(pinned.has(first)) ||
+      // Timed comments show the latest moment first, as the video reaches them.
+      (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
+  })
 })
 
 function countLoadedComments(comment) {
@@ -2739,7 +2754,7 @@ async function getCommentDataLocal(more = false) {
     if (more) {
       commentData.value = commentData.value.concat(withLocalCommentChanges(parsedComments))
     } else {
-      commentData.value = withLocalCommentChanges(parsedComments)
+      commentData.value = withPostedComments(withLocalCommentChanges(parsedComments))
     }
 
     nextPageToken.value = comments.has_continuation ? comments : null
@@ -2808,7 +2823,7 @@ async function getTimedCommentDataLocal() {
       }
     }
 
-    commentData.value = withLocalCommentChanges(comments)
+    commentData.value = withPostedComments(withLocalCommentChanges(comments))
     nextPageToken.value = null
     isLoading.value = false
     showComments.value = true

@@ -105,7 +105,7 @@
 
         <FtAutoLoadNextPageWrapper
           v-if="hasMoreResults"
-          :key="currentTab"
+          :key="`${currentTab}:${autoLoadRevision}`"
           :loading="isLoadingMore"
           :paused="nextPageFailed"
           @load-next-page="handleFetchMore"
@@ -144,6 +144,8 @@ import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrappe
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { useRoute } from 'vue-router'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getHashtagLocal, getHashtagShortsLocal, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { formatNumber, getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../../helpers/utils'
@@ -155,6 +157,7 @@ import { useTabTitle } from '../../tabs/TabContext'
 const { t } = useI18n()
 
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const setTabTitle = useTabTitle()
 
 const headingId = useId()
@@ -190,6 +193,9 @@ const shortsLoadFailed = ref(false)
 
 const hasShortsTab = computed(() => hashtagFeed.value !== null && hasHashtagShortsTab(hashtagFeed.value))
 const shownItems = computed(() => currentTab.value === 'shorts' ? shorts.value : videos.value)
+// Each loaded page checks again whether the end of the list is in view, also
+// one that finishes after switching tabs, whose request the guard dropped.
+const autoLoadRevision = useAutoLoadRevision(() => [hashtagContinuationData.value, shortsContinuationData.value, pageNumber.value])
 const hasMoreResults = computed(() => currentTab.value === 'shorts' ? shortsContinuationData.value !== null : hasMoreVideos.value)
 
 /**
@@ -225,7 +231,14 @@ onMounted(() => {
   getHashtag()
 })
 
-watch(() => route.params.hashtag, reloadHashtag)
+watch(() => route.params.hashtag, () => {
+  if (isOwnRoute()) {
+    reloadHashtag()
+  } else {
+    // Responses for the hashtag the page is leaving are no longer shown
+    requestGeneration++
+  }
+})
 
 function reloadHashtag() {
   resetData()

@@ -135,14 +135,16 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
   }
 
   // A paused video produces no new frames, so the timer stops itself once the
-  // blend has settled (see drawAmbientFrame) and playing again restarts it.
+  // blend has settled (see drawAmbientFrame) and playing or seeking restarts it.
   function attachPlaybackListeners() {
     const videoElement = video.value
-    if (!videoElement || playbackListenersAttached) {
+    if (!videoElement || playbackListenersAttached === videoElement) {
       return
     }
 
+    detachPlaybackListeners()
     videoElement.addEventListener('play', resumeAmbientTicking)
+    videoElement.addEventListener('seeked', resumeAmbientTicking)
     playbackListenersAttached = videoElement
   }
 
@@ -152,6 +154,7 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
     }
 
     playbackListenersAttached.removeEventListener('play', resumeAmbientTicking)
+    playbackListenersAttached.removeEventListener('seeked', resumeAmbientTicking)
     playbackListenersAttached = null
   }
 

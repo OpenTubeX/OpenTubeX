@@ -772,8 +772,13 @@ const recentPlaylists = computed(() => store.getters.getAllPlaylists
     return bTimestamp - aTimestamp
   }))
 // Downloads without a playable file open the Downloads window instead.
-const recentDownloadEntries = computed(() => getRecentDownloads(store.getters.getYtDlpDownloads)
-  .map(download => ({ download, route: downloadRoute(download) })))
+// Progress updates of running downloads leave the finished ones as they are.
+const recentDownloadEntries = computed(previous => {
+  const downloads = getRecentDownloads(store.getters.getYtDlpDownloads)
+  return previous?.length === downloads.length && downloads.every((download, index) => download === previous[index].download)
+    ? previous
+    : downloads.map(download => ({ download, route: downloadRoute(download) }))
+})
 const newSubscriptionEntries = useHomeNewSubscriptionEntries()
 const newSubscriptionFeedRoute = Object.freeze({
   path: '/subscriptions',

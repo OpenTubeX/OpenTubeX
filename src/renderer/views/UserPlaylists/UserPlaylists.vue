@@ -830,6 +830,8 @@ const searchBar = useTemplateRef('searchBar')
  * @param {KeyboardEvent} event
  */
 function keyboardShortcutHandler(event) {
+  // Pages in other tabs stay mounted
+  if (isTabPresented && !isTabPresented.value) return
   ctrlFHandler(event, searchBar.value)
 }
 

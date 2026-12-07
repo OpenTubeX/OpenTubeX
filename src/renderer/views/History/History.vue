@@ -474,7 +474,7 @@ import { useTabContext } from '../../tabs/TabContext'
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { tabId } = useTabContext()
+const { tabId, isTabPresented } = useTabContext()
 const dataLimitStorageKey = tabId ? `History/${tabId}/dataLimit` : 'History/dataLimit'
 
 const oldDataLimit = sessionStorage.getItem(dataLimitStorageKey)
@@ -917,6 +917,8 @@ watch(() => route.query, routeQuery => {
  * @param {KeyboardEvent} event
  */
 function keyboardShortcutHandler(event) {
+  // Pages in other tabs stay mounted
+  if (isTabPresented && !isTabPresented.value) return
   ctrlFHandler(event, searchBar.value)
 }
 

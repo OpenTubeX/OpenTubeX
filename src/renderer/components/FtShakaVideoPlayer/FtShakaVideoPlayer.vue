@@ -3192,8 +3192,19 @@ const mobileMiniBarOverlay = useTemplateRef('mobileMiniBarOverlay')
 
 const video = useTemplateRef('video')
 
+/**
+ * Plays without an unhandled rejection when a pause or a new source
+ * interrupts the request, such as when pressing play and pause quickly.
+ * @param {HTMLMediaElement | null | undefined} element
+ */
+function playMedia(element) {
+  element?.play().catch(error => {
+    if (error?.name !== 'AbortError') console.warn('Could not play the video', error)
+  })
+}
+
 function replayEndedVideo() {
-  video.value?.play()
+  playMedia(video.value)
 }
 
 const sleepTimer = useSleepTimer({
@@ -6570,7 +6581,7 @@ function handleVrSurfaceClick(event) {
 
   // Shaka skips its usual surface play/pause handler while VR is active.
   if (video.value.paused) {
-    video.value.play()
+    playMedia(video.value)
   } else {
     video.value.pause()
   }
@@ -7927,7 +7938,7 @@ function handleEnded() {
     // Seeking to the media end can queue ended after seeked has returned
     // playback to A, which must not count or seek again.
     checkAbRepeatBoundary()
-    video.value.play()
+    playMedia(video.value)
     return
   }
 
@@ -9627,7 +9638,7 @@ async function takeScreenshot() {
       if (timestampNote.value !== null) {
         resumeAfterTimestampNote = true
       } else {
-        video_.play()
+        playMedia(video_)
       }
     }
   }
@@ -9753,7 +9764,7 @@ async function addTimestampMarker() {
 
 function closeTimestampNote() {
   timestampNote.value = null
-  if (resumeAfterTimestampNote) video.value?.play()
+  if (resumeAfterTimestampNote) playMedia(video.value)
   resumeAfterTimestampNote = false
 }
 
@@ -10114,7 +10125,7 @@ function toggleCaptions() {
 
 function toggleShortsPlayback() {
   if (video.value.paused) {
-    video.value.play()
+    playMedia(video.value)
   } else {
     video.value.pause()
   }
@@ -12722,21 +12733,21 @@ async function keyboardShortcutHandler(event) {
     // The center of a TV remote's D-pad plays and pauses the video it is on.
     case event.key === 'Enter' && store.getters.getTelevision && event.target === container.value:
       event.preventDefault()
-      video_.paused ? video_.play() : video_.pause()
+      video_.paused ? playMedia(video_) : video_.pause()
       break
     case isSpaceKey(event) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey:
       event.preventDefault()
       if (holdPlaybackRateMultiplier.value) {
         startTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE)
       } else {
-        video_.paused ? video_.play() : video_.pause()
+        video_.paused ? playMedia(video_) : video_.pause()
         blurTooltipButtons()
       }
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.PLAY):
       // Toggle Play/Pause
       event.preventDefault()
-      video_.paused ? video_.play() : video_.pause()
+      video_.paused ? playMedia(video_) : video_.pause()
       blurTooltipButtons()
       break
     case !disableAbRepeat.value && matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SET_AB_REPEAT_START):
@@ -14313,7 +14324,7 @@ async function handleLoaded() {
   applyPendingPresentationModes()
 
   if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery) {
-    video.value?.play()
+    playMedia(video.value)
   }
   if (props.resumePlaybackAfterSabrReload || suppressInitialAutoplay) {
     emit('resume-playback-after-sabr-reload-done')
@@ -14694,7 +14705,7 @@ watch(
     if (formatSwitchEndsPaused(switchState)) {
       video_.pause()
     } else {
-      video_.play()
+      playMedia(video_)
     }
   }
 )
