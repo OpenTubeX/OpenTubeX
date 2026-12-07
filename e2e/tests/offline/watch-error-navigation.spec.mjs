@@ -7,7 +7,7 @@ import { choosePickerPaths, abortUnmockedRequest, goTo, repoRoot, sel, test, exp
 import { fixtureKey } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
-import { watchViewHandle } from '../../helpers/watch.mjs'
+import { mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
 const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
@@ -449,5 +449,64 @@ test('a late video response cannot replace the title after going back', async ({
     await expect(page.locator('.tabBar .tab.active')).not.toContainText('Me at the zoo')
   } finally {
     releaseMetadataResponse()
+  }
+})
+
+test('a late refusal does not show its error over a video that yt-dlp already plays', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+
+  const executable = path.join(app.userDataDir, 'late-refusal-yt-dlp.sh')
+  const metadata = {
+    title: 'Title from yt-dlp',
+    is_live: false,
+    live_status: 'not_live',
+    manifest_url: 'https://example.invalid/late-refusal.m3u8',
+    formats: [],
+    duration: 60
+  }
+  await writeFile(executable, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    `printf '%s\\n' '${JSON.stringify(metadata)}'`
+  ].join('\n'))
+  await chmod(executable, 0o755)
+
+  await mockUnplayableWatchPage(app, page)
+  let playerRequests = 0
+  let releasePlayerResponse
+  const playerResponseReleased = new Promise(resolve => { releasePlayerResponse = resolve })
+  await page.route('**/youtubei/v1/player*', async route => {
+    playerRequests++
+    await playerResponseReleased
+    const json = demoPlayerResponse('jNQXAC9IVRw')
+    json.playabilityStatus = { status: 'ERROR', reason: 'Video unavailable' }
+    delete json.streamingData
+    await route.fulfill({ json }).catch(() => {})
+  })
+  await page.route('https://example.invalid/late-refusal.m3u8', route => route.fulfill({
+    contentType: 'application/x-mpegURL',
+    body: '#EXTM3U\n'
+  }))
+  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+
+  try {
+    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+    await page.locator(sel.searchInput).press('Enter')
+    await expect.poll(() => playerRequests).toBeGreaterThan(0)
+
+    // The user switches to yt-dlp while the built-in extraction still waits for YouTube
+    const watchView = await watchViewHandle(page)
+    await watchView.evaluate(view => view.handlePlaybackEngineChange('yt-dlp'))
+    await expect.poll(() => watchView.evaluate(view => view.activePlaybackEngine)).toBe('yt-dlp')
+
+    releasePlayerResponse()
+    await expect.poll(() => watchView.evaluate(view => view.isLoading)).toBe(false)
+    expect(await watchView.evaluate(view => ({ error: view.errorMessage, status: view.playabilityStatus })))
+      .toEqual({ error: null, status: '' })
+    // The empty test manifest can fail playback later with an unrelated player error
+    await expect(page.locator('.errorMessage', { hasText: 'Video unavailable' })).toHaveCount(0)
+  } finally {
+    releasePlayerResponse()
   }
 })
