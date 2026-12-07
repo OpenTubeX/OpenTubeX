@@ -997,7 +997,7 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     }
     return { data, session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
-    console.warn(`Using the WEB streams for ${videoId}, as the visionOS request failed`, error)
+    console.warn('Using the WEB streams for %s, as the visionOS request failed', videoId, error)
     return null
   }
 }
