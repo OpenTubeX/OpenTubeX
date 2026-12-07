@@ -135,11 +135,15 @@
   vertical-align: 0;
 }
 
+// Touch input keeps :hover on the last touched element, so a header control
+// would stay highlighted after a tap or after a swipe started on it.
 .navButton,
 :deep(.ftIconButton:not(.arrowDisabled) .iconButton) {
-  &:hover {
-    background-color: var(--header-button-hover-color);
-    color: var(--header-button-hover-text-color);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--header-button-hover-color);
+      color: var(--header-button-hover-text-color);
+    }
   }
 
   &:active {
@@ -164,10 +168,12 @@
   background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
 }
 
-.downloadsButton.active:hover,
-.settingsButton.active:hover,
-.minimizedUtilityButton:hover {
-  background-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+@media (hover: hover) {
+  .downloadsButton.active:hover,
+  .settingsButton.active:hover,
+  .minimizedUtilityButton:hover {
+    background-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  }
 }
 
 .navIcon {
@@ -192,8 +198,10 @@
     color: var(--primary-color);
     background-color: color-mix(in srgb, var(--primary-color) 16%, var(--search-bar-color));
 
-    &:hover {
-      background-color: color-mix(in srgb, var(--primary-color) 26%, var(--search-bar-color));
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in srgb, var(--primary-color) 26%, var(--search-bar-color));
+      }
     }
   }
 }
@@ -225,9 +233,11 @@
     padding-inline: 10px;
     transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 
-    &:hover {
-      background-color: var(--header-button-hover-color);
-      color: var(--header-button-hover-text-color);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--header-button-hover-color);
+        color: var(--header-button-hover-text-color);
+      }
     }
 
     &:active {
@@ -414,10 +424,16 @@
     cursor: pointer;
     transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 
-    &:hover,
     &:focus-visible {
       background-color: var(--header-button-hover-color);
       color: var(--header-button-hover-text-color);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--header-button-hover-color);
+        color: var(--header-button-hover-text-color);
+      }
     }
 
     &:active {

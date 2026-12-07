@@ -1010,8 +1010,10 @@ const organizerSwipe = {
       await nextTick()
       if (organizerTransition !== state) return
       // Focus before accepting further interaction, not after the animation:
-      // a menu opened during settlement must retain its own focus.
-      focusActiveTab()
+      // a menu opened during settlement must retain its own focus. A swipe is
+      // touch input without a focus change, after which Chromium shows where
+      // scripts move the focus.
+      focusActiveTab({ focusVisible: false })
     }
     await state.animation?.finish(commit)
     if (organizerTransition !== state) return
@@ -1246,13 +1248,16 @@ function closeSwitcher() {
 // Set once the organizer becomes modal, until it has closed. Prewarming it at
 // startup or cancelling a pull never makes it modal or gives it focus.
 let organizerWasModal = false
+// Whether the organizer showed its focus when it closed. The trigger shows the
+// returned focus only then, not after a swipe and taps.
+let organizerFocusVisible = false
 function restoreTriggerFocus() {
   if (!organizerWasModal) return
   organizerWasModal = false
   // Focus inside the organizer falls back to the body when it closes. Keep
   // focus that something else has taken since.
   if (document.activeElement && document.activeElement !== document.body) return
-  triggerRef.value?.focus({ preventScroll: true })
+  triggerRef.value?.focus({ preventScroll: true, focusVisible: organizerFocusVisible })
 }
 
 /**
@@ -1724,11 +1729,12 @@ async function cancelSelection() {
 }
 
 // The active tab, or the first search result while a search hides it
-function focusActiveTab() {
+/** @param {FocusOptions} [options] */
+function focusActiveTab(options) {
   if (!focusableTabId.value) return
   dialogRef.value
     ?.querySelector(`.capacitorPhoneTabTarget[data-tab-id="${CSS.escape(focusableTabId.value)}"]`)
-    ?.focus({ preventScroll: true })
+    ?.focus({ preventScroll: true, ...options })
 }
 
 function handleDialogKeydown(event) {
@@ -1764,6 +1770,9 @@ watch(open, async (isOpen) => {
     observeActiveContent()
     if (!organizerGesture.value) focusActiveTab()
   } else {
+    // Runs before the organizer and its prompts leave the DOM. Focus can be in a
+    // prompt above the organizer, such as Open All Tabs confirmed by keyboard.
+    organizerFocusVisible = document.activeElement?.matches(':focus-visible') === true
     const scroll = activeScrollRef()
     if (scroll) viewScrollTop[activeView.value] = scroll.scrollTop
     stopObservingContent()
