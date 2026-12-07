@@ -167,7 +167,7 @@ test('importing subscriptions keeps channels added meanwhile and the settings of
   assert.deepEqual(await db.profiles.findOneAsync({ _id: 'allChannels' }), profile)
 })
 
-test('restoring playlists into another profile saves them there after waiting for the startup load', async () => {
+test('restoring playlists saves them in the profile they were restored into', async () => {
   let dataScope = null
   const withDataScope = (scope, operation) => {
     const previous = dataScope
@@ -175,17 +175,32 @@ test('restoring playlists into another profile saves them there after waiting fo
     try { return operation() } finally { dataScope = previous }
   }
   const savedIn = []
+  const waitedIn = []
+  let shownLoadFails = true
   const DBPlaylistHandlers = { mergeBackup: async playlist => { savedIn.push(dataScope); return playlist } }
   const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, {
     DBPlaylistHandlers,
     console,
-    // The deferred startup load always yields before the restore saves.
-    whenPlaylistsWritable: async () => {},
+    // The shown playlists' deferred startup read always yields, and here fails.
+    whenPlaylistsWritable: async () => {
+      waitedIn.push(dataScope)
+      if (shownLoadFails) throw new Error('read failed')
+    },
     getDataScope: () => dataScope,
     withDataScope,
   })
+  const context = { commit: () => {}, rootGetters: { getActiveDataScope: null } }
+  const playlists = [{ _id: 'a', playlistName: 'A', videos: [] }]
 
-  const restored = withDataScope('other-profile', () => mergePlaylistBackup({ commit: () => {} }, [{ _id: 'a', playlistName: 'A', videos: [] }]))
-  assert.equal(await restored, true)
+  // Another profile's playlists don't depend on the shown ones.
+  assert.equal(await withDataScope('other-profile', () => mergePlaylistBackup(context, playlists)), true)
   assert.deepEqual(savedIn, ['other-profile'])
+  assert.deepEqual(waitedIn, [])
+
+  // The shown ones wait for their read.
+  await assert.rejects(mergePlaylistBackup(context, playlists))
+  shownLoadFails = false
+  assert.equal(await mergePlaylistBackup(context, playlists), true)
+  assert.deepEqual(savedIn, ['other-profile', null])
+  assert.deepEqual(waitedIn, [null, null])
 })

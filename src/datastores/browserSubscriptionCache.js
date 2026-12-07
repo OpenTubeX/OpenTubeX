@@ -141,9 +141,13 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   // The sequence of the newest write that completed. The store applies a
   // write right after it completes, so its state includes every write up to this.
   let committedSeq = 0
-  // The sequence each full read's records include writes up to.
-  /** @type {WeakMap<object[], number>} */
+  // The sequence each full read's records include writes up to, and when the
+  // read started, which bounds the other instances' writes it includes.
+  /** @type {WeakMap<object[], { seq: number, at: number }>} */
   const fullReadSeqs = new WeakMap()
+  // When this instance's first full read started. The store's state, which
+  // that read loaded, includes other instances' writes from before it.
+  let firstFullReadAt = null
   /** @type {{ writes: number, records: Promise<() => object[]>, expiry: ReturnType<typeof setTimeout> } | null} */
   let prefetched = null
   /** @type {{ writes: number, snapshot: Promise<object[] | null>, expiry: ReturnType<typeof setTimeout> } | null} */
@@ -151,7 +155,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
 
   function putDelta(metadata, seq, channelId, record) {
     metadata.put(
-      { kind: 'delta', channelId, token: instanceToken, seq, record: record === null ? null : compactSingleChannelRecord(record) },
+      { kind: 'delta', channelId, token: instanceToken, seq, at: Date.now(), record: record === null ? null : compactSingleChannelRecord(record) },
       `${STARTUP_SNAPSHOT_DELTA_PREFIX}${channelId}`
     )
   }
@@ -259,10 +263,12 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   async function readAll(deferred = false) {
     const db = await database()
     const readSeq = txSeq
+    const readAt = Date.now()
     return transaction(db, ['channels'], 'readonly', (tx, done) => {
       const request = tx.objectStore('channels').getAll()
       request.onsuccess = () => {
-        fullReadSeqs.set(request.result, readSeq)
+        fullReadSeqs.set(request.result, { seq: readSeq, at: readAt })
+        firstFullReadAt ??= readAt
         done(deferred ? () => request.result : request.result)
       }
     })
@@ -432,7 +438,11 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     async saveStartupSnapshot(records, { readFrom } = {}) {
       // Deltas of writes the records lack stay to overlay the new base. Those
       // of an unknown read stay too: each is its channel's newest record.
-      const capturedSeq = readFrom ? (fullReadSeqs.get(readFrom) ?? 0) : committedSeq
+      const source = readFrom ? fullReadSeqs.get(readFrom) : null
+      const capturedSeq = readFrom ? (source?.seq ?? 0) : committedSeq
+      // Other instances' deltas, such as the background sync's, stay unless
+      // the records' read started after them.
+      const foreignBound = readFrom ? (source?.at ?? null) : firstFullReadAt
       const snapshot = buildSubscriptionCacheStartupSnapshot(records)
       const db = await database()
       return transaction(db, ['metadata'], 'readwrite', tx => {
@@ -447,9 +457,10 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
             const value = cursor.value
             // Keep deltas written after this snapshot's source read so concurrent
             // refreshes or seen marks still overlay the new base snapshot.
-            if (!(value?.token === instanceToken && value.seq > capturedSeq)) {
-              cursor.delete()
-            }
+            const keep = value?.token === instanceToken
+              ? value.seq > capturedSeq
+              : foreignBound === null || typeof value?.at !== 'number' || value.at >= foreignBound
+            if (!keep) cursor.delete()
             cursor.continue()
           }
         }

@@ -5755,7 +5755,10 @@ export default defineComponent({
      * @param {string} videoId
      */
     loadHistoryEntry(videoId) {
-      if (!this.$store.state.history.historyDeferred || !videoId) return
+      if (!this.$store.state.history.historyDeferred || !videoId) {
+        this.historyEntryPendingId = null
+        return
+      }
       this.historyEntryPendingId = videoId
       this.$store.dispatch('ensureHistoryEntries', [videoId]).catch(console.error).finally(() => {
         if (this.historyEntryPendingId === videoId) this.historyEntryPendingId = null

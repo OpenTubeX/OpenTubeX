@@ -133,3 +133,17 @@ test('a feed cache change of another window does not replace a later write of th
   assert.equal(await window.save(), true)
   assert.equal(writes.length, 1)
 })
+
+test('a mirror its window has not loaded ignores other windows\' changes until it loads', async () => {
+  // The window loaded the platform feeds but not RSS, so a save of a partly
+  // applied RSS state would remove the feeds that state lacks.
+  const platform = createWindow('platform:', [])
+  await platform.mirror.loaded
+  const rss = createWindow('rss:', [])
+  remoteListener('upsert', { docs: [{ _id: 'rss:https://refreshed.example.test/feed', items: [] }], removed: [] })
+  assert.deepEqual(rss.changes, [])
+
+  await rss.mirror.loaded
+  remoteListener('upsert', { docs: [{ _id: 'rss:https://later.example.test/feed', items: [] }], removed: [] })
+  assert.deepEqual(rss.changes.map(change => [...change.keys()]), [['https://later.example.test/feed']])
+})

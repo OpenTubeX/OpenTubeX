@@ -108,7 +108,8 @@ function nativeDrivers() {
       const batch = plugin.inspectAll({ names: missing }).then(response => response?.results ?? {})
       batch.catch(() => {})
       for (const name of missing) {
-        preinspected.set(name, batch.then(results => results[name] ?? null))
+        // Inspecting is an optimization, so a failed batch lets each open read its schema.
+        preinspected.set(name, batch.then(results => results[name] ?? null, () => null))
       }
     }
   const inspect = name => async () => {

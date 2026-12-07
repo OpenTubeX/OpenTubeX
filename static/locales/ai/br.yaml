@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Kuzhet eo an holl rannoù
   All sections hidden description: Personelait ar bajenn degemer evit diskouez ur rann en-dro.
 Subscriptions:
+  Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
     Toast: "N'eus ket bet gallet adkargañ chadennoù koumanantet zo. Klikit evit o gwelout."
@@ -2129,6 +2130,7 @@ Channel:
       Most Videos: Ar muiañ a videoioù
       Fewest Videos: Ar nebeutañ a videoioù
 Video:
+  History could not be updated: "N'eus ket bet gallet hizivaat ho roll-istor."
   Stream Uptime: Padelezh ar skignañ
   RegionRestricted: 'N''eo ket hegerz ar video-mañ en ho pro.'
   RegionRestrictedAvailableIn: 'N''eo ket hegerz ar video-mañ en ho pro. Hegerz eo hepken e: {countries}.'

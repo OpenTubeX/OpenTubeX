@@ -74,4 +74,16 @@ test('restored sync settings sign out and leave the old installation its device 
     commit: (mutation, value) => calls.push([mutation, value]),
   }), /Could not sign restored app data out of sync/)
   assert.deepEqual(calls, ['disconnectSyncServer', ['setSyncServerToken', '']])
+
+  // So does one whose sign-out failed before it reached the token
+  calls.length = 0
+  await assert.rejects(forgetRestoredSyncServerDevice({
+    rootState: { settings },
+    dispatch: async action => {
+      calls.push(action)
+      throw new Error('stopping automatic sync failed')
+    },
+    commit: (mutation, value) => calls.push([mutation, value]),
+  }), /stopping automatic sync failed/)
+  assert.deepEqual(calls, ['disconnectSyncServer', ['setSyncServerToken', '']])
 })

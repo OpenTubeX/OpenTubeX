@@ -319,10 +319,13 @@ async function withSubscriptionRefreshLock(tab, profileId, refresh, options) {
   try {
     // Startup shows a trimmed feed cache and part of the history until it
     // reads the rest after the first paint. New entries are recognized against both.
+    const cancelCountBeforeLoad = cancelCount
     await Promise.all([
       store.dispatch('ensureFullSubscriptionCacheLoaded'),
       store.dispatch('ensureHistoryLoaded'),
     ])
+    // A cancel while the reads ran has no refresh to stop yet.
+    if (cancelCount !== cancelCountBeforeLoad) return null
     return await runWithSubscriptionRefreshLock(tab, profileId, refresh, options)
   } finally {
     setRendererRefreshReserved(false)

@@ -508,11 +508,18 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
   // Startup reads the history and playlists after the first paint. Merging
   // them before would delete the unread ones from the server.
-  await Promise.all([
-    dispatch('ensureHistoryLoaded'),
-    dispatch('ensurePlaylistsLoaded'),
-    whenSyncServerUnheld(),
-  ])
+  try {
+    await Promise.all([
+      dispatch('ensureHistoryLoaded'),
+      dispatch('ensurePlaylistsLoaded'),
+      whenSyncServerUnheld(),
+    ])
+  } catch (error) {
+    // Reported like a failed sync, which schedules a retry.
+    commit('setSyncServerError', error.message)
+    commit('setSyncServerStatus', 'error')
+    throw error
+  }
   await whenSyncServerSnapshotLoaded()
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
   const settings = rootState.settings
@@ -2199,7 +2206,13 @@ const actions = {
     const { syncServerToken, syncServerDeviceId } = rootState.settings
     forgetSyncDeviceId()
     if (!syncServerToken && !syncServerDeviceId) return
-    await dispatch('disconnectSyncServer')
+    try {
+      await dispatch('disconnectSyncServer')
+    } catch (error) {
+      // Keep the restored token out of this session; the next launch tries again.
+      commit('setSyncServerToken', '')
+      throw error
+    }
     if (rootState.settings.syncServerToken) {
       // Saving failed. Keep the token out of this session; the next launch tries again.
       commit('setSyncServerToken', '')
@@ -2444,6 +2457,8 @@ const actions = {
       commit('setSyncServerStatus', 'error')
       return
     }
+    // Restored app data is signed out of sync before any request uses its token.
+    await whenSyncServerUnheld()
     // Sync may have been turned off while the snapshot loaded.
     if (!rootState.settings.syncServerEnabled || !rootState.settings.syncServerToken) return
     const snapshot = parseSnapshot(rootState.settings.syncServerSnapshot)

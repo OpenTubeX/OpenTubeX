@@ -468,6 +468,9 @@ function open(event) {
   }
 
   let { message, time, action, abortSignal, image, avatar, icon, buttons, buttonAction, verticalButtons, dismissible, dismissOnAction } = event.detail
+  // A toast queued until this component loaded can have ended meanwhile, and
+  // its signal fires no abort event anymore.
+  if (abortSignal?.aborted) return
   if (buttonAction === 'open-sync-settings') {
     buttons = [{
       label: t('Settings.Sync Settings.Sync Settings'),

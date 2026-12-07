@@ -93,12 +93,16 @@ function syncOnLocalChanges(store) {
         ? 'settings'
         : SYNC_ACTION_REASONS.get(action.type)
       if (reason) {
-        if (!trackingInitialized) ensureTracking(store.state)
+        if (!trackingInitialized) {
+          // Without sync there is nothing to schedule.
+          if (!canSync(store.state)) return
+          ensureTracking(store.state)
+        }
         actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
       }
     },
     after: action => {
-      if (remoteActions.has(action)) return
+      if (remoteActions.has(action) || !actionRevisions.has(action)) return
       const setting = action.type.startsWith('update')
         ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
         : ''

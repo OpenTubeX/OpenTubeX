@@ -124,14 +124,17 @@ const actions = {
    * New feed without waiting for tens of thousands of older records.
    * @returns {Promise<boolean>} false when the records could not be read this way
    */
-  async grabHistoryForVideoIds({ commit, state }, videoIds) {
+  async grabHistoryForVideoIds({ commit, state, rootGetters }, videoIds) {
     if (!state.historyDeferred || !Array.isArray(videoIds) || videoIds.length === 0) return true
     if (typeof DBHistoryHandlers.findByVideoIds !== 'function') return false
     const scope = getDataScope()
     const missing = videoIds.filter(id => typeof id === 'string' && !Object.hasOwn(state.historyCacheById, id))
     if (missing.length === 0) return true
     try {
-      const records = await DBHistoryHandlers.findByVideoIds(missing)
+      const cutoff = getRetentionCutoff(rootGetters?.getHistoryRetentionDays)
+      // The full read deletes expired records first, so leave them out here too.
+      const records = (await DBHistoryHandlers.findByVideoIds(missing))
+        .filter(record => cutoff === null || !(record.timeWatched < cutoff))
       if (scope !== getDataScope() || !state.historyDeferred) return true
       if (records.length > 0) commit('mergeHistoryEntriesById', records)
       return true
@@ -207,11 +210,14 @@ const actions = {
       : result.records.length
   },
 
+  /** @returns {Promise<boolean>} whether the record was saved */
   async updateHistory({ dispatch }, record) {
     try {
       await dispatch('updateSubscriptionHistory', { records: [record] })
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
@@ -297,12 +303,12 @@ const actions = {
   },
 
   async markAllHistoryAsWatched({ dispatch, state }) {
-    await whenHistoryWritable({ dispatch, state })
-    const records = state.historyCacheSorted
-      .filter(record => record.isWatched !== true && canMarkHistoryEntryAsWatched(record))
-      .map(record => ({ ...record, isWatched: true }))
-    if (records.length === 0) return 0
     try {
+      await whenHistoryWritable({ dispatch, state })
+      const records = state.historyCacheSorted
+        .filter(record => record.isWatched !== true && canMarkHistoryEntryAsWatched(record))
+        .map(record => ({ ...record, isWatched: true }))
+      if (records.length === 0) return 0
       return await dispatch('updateSubscriptionHistory', { records })
     } catch (errMessage) {
       console.error(errMessage)
@@ -315,8 +321,10 @@ const actions = {
       await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.delete(videoId)
       commit('removeFromHistoryCacheById', videoId)
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
@@ -365,8 +373,10 @@ const actions = {
       await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.updateWatchProgress(videoId, watchProgress)
       commit('updateRecordWatchProgressInHistoryCache', { videoId, watchProgress })
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
@@ -380,8 +390,10 @@ const actions = {
       await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.updateLastViewedPlaylist(videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId)
       commit('updateRecordLastViewedPlaylistIdInHistoryCache', { videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId })
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
@@ -390,8 +402,10 @@ const actions = {
       await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.unsetLastViewedPlaylistForVideos(videoIds, lastViewedPlaylistId)
       commit('unsetRecordsLastViewedPlaylistIdInHistoryCache', { videoIds, lastViewedPlaylistId })
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
@@ -400,8 +414,10 @@ const actions = {
       await whenHistoryWritable({ dispatch, state })
       await DBHistoryHandlers.unsetLastViewedPlaylists(lastViewedPlaylistIds)
       commit('unsetRecordsLastViewedPlaylistIdsInHistoryCache', lastViewedPlaylistIds)
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 }

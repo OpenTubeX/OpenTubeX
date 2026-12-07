@@ -215,6 +215,7 @@ Home Page:
   All sections hidden: Сви одељци су сакривени
   All sections hidden description: Прилагодите почетну страницу да бисте поново приказали одељак.
 Subscriptions:
+  Refresh Cancel Failed: "Освежавање није могло да се откаже. Покушајте поново."
   Channel Errors:
     Summary: "{count} канал није могуће освежити. | {count} канала није могуће освежити. | {count} канала није могуће освежити."
     Toast: "Неке канале на које сте претплаћени није могуће освежити. Кликните да их видите."
@@ -2191,6 +2192,7 @@ Channel:
       Most Videos: Највише видео-снимака
       Fewest Videos: Најмање видео-снимака
 Video:
+  History could not be updated: "Историја није могла да се ажурира."
   Stream Uptime: Време преноса
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'

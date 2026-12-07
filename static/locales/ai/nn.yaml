@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Alle delar er gøymde
   All sections hidden description: Tilpass heimesida for å vise ein del igjen.
 Subscriptions:
+  Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast."
     Toast: "Nokre abonnerte kanalar kunne ikkje oppdaterast. Klikk for å sjå dei."
@@ -2354,6 +2355,7 @@ Channel:
       Most Videos: Flest videoar
       Fewest Videos: Færrast videoar
 Video:
+  History could not be updated: "Historikken din kunne ikkje oppdaterast."
   Stream Uptime: Sendetid
   RegionRestricted: 'Denne videoen er ikkje tilgjengeleg i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikkje tilgjengeleg i landet ditt. Videoen er berre tilgjengeleg i {countries}.'

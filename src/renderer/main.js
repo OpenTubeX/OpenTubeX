@@ -211,8 +211,8 @@ if (supportsYtDlp && !isAndroidBackgroundRenderer) {
       .then(({ startYtDlpDownloads }) => startYtDlpDownloads(store, i18n))
       .catch(error => console.warn('Could not load download history', error))
   }
+  bufferYtDlpDownloadEvents()
   if (process.env.IS_CAPACITOR) {
-    bufferYtDlpDownloadEvents()
     whenStartupSplashHidden(loadDownloads)
   } else {
     loadDownloads()

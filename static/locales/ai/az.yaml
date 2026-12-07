@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Bütün bölmələr gizlədilib
   All sections hidden description: Bölməni yenidən göstərmək üçün ana səhifəni fərdiləşdirin.
 Subscriptions:
+  Refresh Cancel Failed: "Yeniləmə ləğv edilə bilmədi. Yenidən cəhd edin."
   Channel Errors:
     Summary: "1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi."
     Toast: "Abunə olduğunuz bəzi kanallar yenilənə bilmədi. Baxmaq üçün klikləyin."
@@ -2139,6 +2140,7 @@ Channel:
       Most Videos: Ən çox video
       Fewest Videos: Ən az video
 Video:
+  History could not be updated: "Tarixçəniz yenilənə bilmədi."
   Stream Uptime: Yayım müddəti
   RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
   RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'

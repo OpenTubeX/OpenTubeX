@@ -319,7 +319,8 @@ import {
   openInExternalPlayer as openExternalPlayer,
   openInternalPath,
   shareLink,
-  showToast
+  showToast,
+  ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
@@ -617,44 +618,61 @@ watch(canDownload, (enabled) => {
 })
 
 async function setWatched(watched, fully = false) {
-  // Startup may not have read the history yet, and the record keeps its details
-  const id = historyId.value
-  await store.dispatch('ensureHistoryEntries', [id])
-  if (historyId.value !== id) return
-  const entry = historyEntry.value
-  if (watched) {
-    const lengthSeconds = entry?.lengthSeconds > 0 ? entry.lengthSeconds : (props.data.duration ?? 0)
-    // Like YouTube videos, the item keeps its history details and only gains them when it has none.
-    store.dispatch('updateHistory', {
-      videoId: historyId.value,
-      title: props.data.title,
-      author: props.data.author,
-      authorId: getExternalMediaAuthorId(props.data.platform, props.data.channelId),
-      ...(channelAvatar.value ? { authorThumbnail: channelAvatar.value } : {}),
-      thumbnail: props.data.thumbnail,
-      published: props.data.published ?? 0,
-      description: '',
-      ...(Number.isFinite(props.data.viewCount) ? { viewCount: props.data.viewCount } : {}),
-      isLive: false,
-      isUpcoming: false,
-      type: 'video',
-      ...entry,
-      lengthSeconds,
-      watchProgress: fully ? lengthSeconds : (entry?.watchProgress ?? 0),
-      isWatched: true,
-      timeWatched: entry?.timeWatched ?? Date.now(),
-    })
-    markAsSeen()
-  } else if (store.getters.getWatchedPercentageThreshold === 0) {
-    store.dispatch('removeFromHistory', historyId.value)
-  } else {
-    store.dispatch('updateHistory', { ...entry, isWatched: false })
+  const saved = await saveWatched(watched, fully)
+  // The item shows another video now.
+  if (saved === null) return
+  if (saved === false) {
+    showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+    return
   }
   showToast({
     message: watched ? t('Video.Video has been marked as watched') : t('Video.Video has been unmarked as watched'),
     image: thumbnail.value || null,
     icon: ['fas', watched ? 'eye' : 'eye-slash']
   })
+}
+
+/** @returns {Promise<boolean | null | undefined>} false when the history was not saved, null when the item changed */
+async function saveWatched(watched, fully) {
+  // Startup may not have read the history yet, and the record keeps its details
+  const id = historyId.value
+  try {
+    await store.dispatch('ensureHistoryEntries', [id])
+  } catch (error) {
+    // A record built without the stored one would replace its details.
+    console.error(error)
+    return false
+  }
+  if (historyId.value !== id) return null
+  const entry = historyEntry.value
+  if (!watched) {
+    return store.getters.getWatchedPercentageThreshold === 0
+      ? store.dispatch('removeFromHistory', id)
+      : store.dispatch('updateHistory', { ...entry, isWatched: false })
+  }
+  const lengthSeconds = entry?.lengthSeconds > 0 ? entry.lengthSeconds : (props.data.duration ?? 0)
+  // Like YouTube videos, the item keeps its history details and only gains them when it has none.
+  const saved = await store.dispatch('updateHistory', {
+    videoId: id,
+    title: props.data.title,
+    author: props.data.author,
+    authorId: getExternalMediaAuthorId(props.data.platform, props.data.channelId),
+    ...(channelAvatar.value ? { authorThumbnail: channelAvatar.value } : {}),
+    thumbnail: props.data.thumbnail,
+    published: props.data.published ?? 0,
+    description: '',
+    ...(Number.isFinite(props.data.viewCount) ? { viewCount: props.data.viewCount } : {}),
+    isLive: false,
+    isUpcoming: false,
+    type: 'video',
+    ...entry,
+    lengthSeconds,
+    watchProgress: fully ? lengthSeconds : (entry?.watchProgress ?? 0),
+    isWatched: true,
+    timeWatched: entry?.timeWatched ?? Date.now(),
+  })
+  if (saved !== false) markAsSeen()
+  return saved
 }
 
 function removeFromHistory() {

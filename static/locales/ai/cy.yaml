@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Mae pob adran wedi'i chuddio
   All sections hidden description: Addaswch yr hafan i ddangos adran eto.
 Subscriptions:
+  Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
     Toast: "Methwyd adnewyddu rhai sianeli rydych wedi tanysgrifio iddynt. Cliciwch i'w gweld."
@@ -2145,6 +2146,7 @@ Channel:
       Most Videos: Y Nifer Mwyaf o Fideos
       Fewest Videos: Y Nifer Lleiaf o Fideos
 Video:
+  History could not be updated: "Nid oedd modd diweddaru eich hanes."
   Stream Uptime: Amser darlledu
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'

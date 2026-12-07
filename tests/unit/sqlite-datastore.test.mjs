@@ -721,6 +721,18 @@ test('a prefetched full read is used once, and never after a write', async (t) =
   assert.deepEqual(await earlier, [{ _id: 'b', n: 2 }])
   assert.equal((await store.findAsync({})).length, 2)
   assert.equal(reads.length, 6, 'the prefetch is left for the read after it')
+
+  // A failed prefetch leaves the read to query again instead of failing it.
+  let failNext = true
+  store.driver.execute = (statements, transaction) => {
+    if (failNext && statements.some(([sql]) => sql === 'SELECT id, data, has_children FROM docs')) {
+      failNext = false
+      return Promise.reject(new Error('busy'))
+    }
+    return execute(statements, transaction)
+  }
+  store.prefetchAll()
+  assert.deepEqual(await store.findAsync({}).sort({ _id: 1 }), [{ _id: 'a', n: 3 }, { _id: 'b', n: 2 }])
 })
 
 test('a prefetched large read is parsed only by the read that uses it', async (t) => {

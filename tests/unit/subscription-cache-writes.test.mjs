@@ -692,3 +692,37 @@ test('a channel page write in a separate profile keeps the shared feed state of 
   assert.deepEqual([feedState.isNewInFeedScope(cached, null), feedState.isNewInFeedScope(cached, 'separate')], [true, false])
   assert.ok(!('subscriptionFeedScope' in written[0][0]))
 })
+
+test('a collaboration check stores nothing while a failed full cache read leaves the startup snapshot', async () => {
+  const writes = []
+  const context = vm.createContext({
+    saveIndexedFeedEntries() {},
+    console: { ...console, error() {} },
+    toRaw,
+    ...feedState,
+    ensureSubscriptionFeedEntryState,
+    keepCachedSubscriptionCollaborations,
+    mergeSubscriptionCollaborations,
+    DBSubscriptionCacheHandlers: {
+      async updateVideosByChannelId(...args) { writes.push(args) },
+    },
+  })
+  vm.runInContext(moduleSource, context)
+  const { actions, mutations, state } = context.cacheModule
+  // The snapshot holds only the channel's newest upload of many.
+  state.videoCache.channel = { videos: [{ videoId: 'newest', isNewInSubscriptionFeed: false }], timestamp: new Date(1000) }
+  state.subscriptionCacheReady = true
+  state.subscriptionCachePartial = true
+  const rootGetters = { getHistoryCacheById: {}, getIncludeSubscriptionCollaborations: true }
+  const actionContext = { state, rootGetters, commit: (type, payload) => mutations[type](state, payload) }
+  // The full read fails and leaves the snapshot.
+  actionContext.dispatch = (type, payload) => type === 'grabAllSubscriptions'
+    ? Promise.resolve()
+    : actions[type](actionContext, payload)
+
+  await assert.rejects(actions.updateSubscriptionCollaborationsByChannel(actionContext, {
+    channelId: 'channel',
+    collaborations: [{ videoId: 'collaboration', isCollaboration: true }],
+  }))
+  assert.deepEqual(writes, [])
+})

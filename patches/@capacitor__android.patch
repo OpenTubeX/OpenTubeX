@@ -215,7 +215,7 @@ index cec171946cb4838948ffd6c51196908b3a06ddd5..615f88496726a450690d1113dd82af1b
      }
  
 diff --git a/capacitor/src/main/java/com/getcapacitor/JSExport.java b/capacitor/src/main/java/com/getcapacitor/JSExport.java
-index 04f22ebb11c6362422aacaf43660274bfb88a2f4..9ff5b060af2250efc7285f392570db130b5b7409 100644
+index 04f22ebb11c6362422aacaf43660274bfb88a2f4..282f0e92b1b613808c248b22b2e7af278cb8e21a 100644
 --- a/capacitor/src/main/java/com/getcapacitor/JSExport.java
 +++ b/capacitor/src/main/java/com/getcapacitor/JSExport.java
 @@ -8,14 +8,16 @@ import java.io.IOException;
@@ -355,7 +355,17 @@ index 04f22ebb11c6362422aacaf43660274bfb88a2f4..9ff5b060af2250efc7285f392570db13
      }
  
      public static String getFilesContent(Context context, String path) {
-@@ -125,95 +152,40 @@ public class JSExport {
+@@ -113,7 +140,8 @@ public class JSExport {
+             if (content.length > 0) {
+                 for (String file : content) {
+                     if (!file.endsWith(".map")) {
+-                        builder.append(getFilesContent(context, path + "/" + file));
++                        // Keeps a script's last line comment from swallowing the next file
++                        builder.append(getFilesContent(context, path + "/" + file)).append('\n');
+                     }
+                 }
+             } else {
+@@ -125,95 +153,40 @@ public class JSExport {
          return builder.toString();
      }
  
@@ -524,7 +534,7 @@ index ede47f582332e28438f08261e472010a68650fdb..1934e6db2bda86cfe5d7bbdfdebd4592
  
      private void triggerPermissionCallback(Method method, Map<String, Boolean> permissionResultMap) {
 diff --git a/capacitor/src/main/java/com/getcapacitor/PluginHandle.java b/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
-index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2bf86adee 100644
+index 7387d69b91983c6718b6e3332bf919511b1751bc..4a3444d854354be096f46c99c85dafc968b14c5c 100644
 --- a/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
 +++ b/capacitor/src/main/java/com/getcapacitor/PluginHandle.java
 @@ -1,11 +1,16 @@
@@ -544,11 +554,10 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
  
  /**
   * PluginHandle is an instance of a plugin that has been registered
-@@ -13,6 +18,33 @@ import java.util.Map;
+@@ -13,6 +18,21 @@ import java.util.Map;
   */
  public class PluginHandle {
  
-+    private static final Map<String, PluginMethodHandle> BASE_PLUGIN_METHODS = indexBasePluginMethods();
 +    private static final Set<String> EAGER_LIFECYCLE_METHODS = new HashSet<>(
 +        Arrays.asList(
 +            "load",
@@ -564,21 +573,10 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
 +        )
 +    );
 +
-+    private static Map<String, PluginMethodHandle> indexBasePluginMethods() {
-+        Map<String, PluginMethodHandle> methods = new HashMap<>();
-+        for (Method methodReflect : Plugin.class.getDeclaredMethods()) {
-+            PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
-+            if (method != null) {
-+                methods.put(methodReflect.getName(), new PluginMethodHandle(methodReflect, method));
-+            }
-+        }
-+        return methods;
-+    }
-+
      private final Bridge bridge;
      private final Class<? extends Plugin> pluginClass;
  
-@@ -22,7 +54,17 @@ public class PluginHandle {
+@@ -22,7 +42,17 @@ public class PluginHandle {
  
      private CapacitorPlugin pluginAnnotation;
  
@@ -597,7 +595,7 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
  
      private PluginHandle(Class<? extends Plugin> clazz, Bridge bridge) throws InvalidPluginException {
          this.bridge = bridge;
-@@ -46,7 +88,11 @@ public class PluginHandle {
+@@ -46,7 +76,11 @@ public class PluginHandle {
  
      public PluginHandle(Bridge bridge, Class<? extends Plugin> pluginClass) throws InvalidPluginException, PluginLoadException {
          this(pluginClass, bridge);
@@ -610,7 +608,7 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
      }
  
      public PluginHandle(Bridge bridge, Plugin plugin) throws InvalidPluginException {
-@@ -66,33 +112,64 @@ public class PluginHandle {
+@@ -66,33 +100,64 @@ public class PluginHandle {
          return this.pluginAnnotation;
      }
  
@@ -684,7 +682,7 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
          return this.instance;
      }
  
-@@ -123,18 +200,24 @@ public class PluginHandle {
+@@ -123,18 +188,28 @@ public class PluginHandle {
       * invocation later
       */
      private void indexMethods(Class<? extends Plugin> plugin) {
@@ -692,18 +690,21 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..6e5692ddae648aaf3f5a01184ad75ea2
 -        Method[] methods = pluginClass.getMethods();
 -
 -        for (Method methodReflect : methods) {
--            PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
++        // The public method surface decides what JavaScript can call, as upstream:
++        // it includes interface default methods and only the effective overrides.
++        for (Method methodReflect : plugin.getMethods()) {
+             PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
 -
 -            if (method == null) {
 -                continue;
-+        pluginMethods.putAll(BASE_PLUGIN_METHODS);
++            if (method != null) {
++                pluginMethods.put(methodReflect.getName(), new PluginMethodHandle(methodReflect, method));
++            }
++        }
++        // Plugins that override lifecycle hooks or declare callbacks load eagerly.
 +        boolean eager = this.pluginAnnotation.permissions().length > 0;
 +        for (Class<?> cursor = plugin; cursor != null && cursor != Plugin.class && cursor != Object.class; cursor = cursor.getSuperclass()) {
 +            for (Method methodReflect : cursor.getDeclaredMethods()) {
-+                PluginMethod method = methodReflect.getAnnotation(PluginMethod.class);
-+                if (method != null) {
-+                    pluginMethods.putIfAbsent(methodReflect.getName(), new PluginMethodHandle(methodReflect, method));
-+                }
 +                if (
 +                    !eager &&
 +                    (EAGER_LIFECYCLE_METHODS.contains(methodReflect.getName()) ||

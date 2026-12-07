@@ -307,7 +307,10 @@ const actions = {
     fullSubscriptionCacheLoadPromise ??= dispatch('grabAllSubscriptions', { useStartupSnapshot: false }).finally(() => {
       fullSubscriptionCacheLoadPromise = null
     })
-    return fullSubscriptionCacheLoadPromise
+    await fullSubscriptionCacheLoadPromise
+    // Writes would replace the stored feeds with the trimmed startup snapshot.
+    // The next call reads the cache again.
+    if (state.subscriptionCachePartial) throw new Error('The subscription cache could not be loaded')
   },
 
   async grabAllSubscriptions({ commit, dispatch, state, rootState, rootGetters }, { useStartupSnapshot = false } = {}) {
@@ -535,24 +538,27 @@ const actions = {
     channelIdsByTab = {},
     entriesByTab
   }) {
-    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
-    // Separate profiles mark entries seen in their own feeds.
+    // Separate profiles mark entries seen in their own feeds. Read the profile
+    // before waiting for the cache, as a profile switch can complete meanwhile.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const cacheConfigs = {
       videos: {
-        cache: applySubscriptionSeenVideosToCache(state.videoCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.videoCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       shorts: {
-        cache: applySubscriptionSeenVideosToCache(state.shortsCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.shortsCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       live: {
-        cache: applySubscriptionSeenVideosToCache(state.liveCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.liveCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       posts: {
-        cache: applySubscriptionSeenPostsToCache(state.postsCache, rootGetters?.getSubscriptionSeenPosts, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope),
         entriesKey: 'posts'
       }
     }
@@ -621,8 +627,10 @@ const actions = {
   },
 
   async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, videoId) {
-    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const cacheConfigs = [
       {
         cache: state.videoCache,
@@ -643,7 +651,7 @@ const actions = {
     for (const { cache, tab } of cacheConfigs) {
       for (const [channelId, cacheEntry] of Object.entries(toRaw(cache))) {
         if (!cacheEntry?.videos?.some(video => video.videoId === videoId)) continue
-        const effectiveCache = applySubscriptionSeenVideosToCache(cache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null)
+        const effectiveCache = applySubscriptionSeenVideosToCache(cache, seenVideosState, scope)
         const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
         if (entry?.isNewInSubscriptionFeed !== true) {
           continue
@@ -681,10 +689,12 @@ const actions = {
   },
 
   async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, postId) {
-    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const marks = []
-    const cache = applySubscriptionSeenPostsToCache(state.postsCache, rootGetters?.getSubscriptionSeenPosts, rootGetters?.getActiveDataScope ?? null)
+    const cache = applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope)
     for (const [channelId, cacheEntry] of Object.entries(cache)) {
       const entry = cacheEntry?.posts?.find(post => post.postId === postId)
       if (entry?.isNewInSubscriptionFeed !== true) {

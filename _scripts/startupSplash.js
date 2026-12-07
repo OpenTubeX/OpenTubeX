@@ -21,7 +21,8 @@ function cookieShape() {
 const STARTUP_SCRIPT = path.join(__dirname, '../src/renderer/startup/boot.js')
 
 module.exports = ({ stillSplash = false } = {}) => {
-  const script = readFileSync(STARTUP_SCRIPT, 'utf8').trim()
+  // HTML parsing turns CRLF into LF, which the CSP hash has to match.
+  const script = readFileSync(STARTUP_SCRIPT, 'utf8').replaceAll(/\r\n?/g, '\n').trim()
   const scriptHash = crypto.createHash('sha256').update(script, 'utf8').digest('base64')
   return {
     styles: readFileSync(path.join(__dirname, '../src/renderer/startup/splash.css'), 'utf8') + cookieShape() + (stillSplash ? STILL_SPLASH : ''),

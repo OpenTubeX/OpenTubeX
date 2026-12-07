@@ -456,7 +456,8 @@ async function getWatchContent() {
   if (watchContent.value || !initialized.value) return watchContent.value
   watchContentMounted.value = true
   await loadTabWatchContent()
-  if (watchContent.value) return watchContent.value
+  // The tab may have unloaded while the component loaded.
+  if (watchContent.value || !initialized.value) return watchContent.value
   return new Promise(resolve => {
     const stop = watch([watchContent, initialized], ([content, mounted]) => {
       if (!content && mounted) return

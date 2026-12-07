@@ -637,7 +637,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -2022,10 +2022,17 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   }
 
   try {
-    // Startup may not have read the history with the saved position yet
-    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value])
+    // Startup may not have read the history with the saved position yet. The
+    // media still plays without it, from the link's time or the start.
+    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value]).catch(error => {
+      console.error('Failed to read the saved position', error)
+    })
+    // Podcast episodes take their title and cover from the cached feed.
+    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+      console.error('Failed to read the cached feeds', error)
+    })
     const result = await getExternalYtDlpPlaybackSource(url, useCookies)
-    await historyRead
+    await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
       releaseTwitchVodRegistration(result.source)
       return

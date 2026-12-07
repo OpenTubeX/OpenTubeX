@@ -4,15 +4,20 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const handler = source.slice(source.indexOf('async function markAsWatched('), source.indexOf('\nasync function unmarkAsWatched'))
+const handler = source.slice(source.indexOf('/** Whether the card lacks its own duration'), source.indexOf('\nasync function unmarkAsWatched'))
 const eligibility = source.slice(source.indexOf('const canMarkAsFullySeen ='), source.indexOf('\nconst watchProgress ='))
 
-async function mark({ fullySeen = false, entry, allowed = true, length = 120, stored } = {}) {
+async function mark({ fullySeen = false, entry, allowed = true, length = 120, ownLength = length, stored } = {}) {
   const updates = []
   const context = {
     canMarkAsWatched: { value: allowed },
     historyEntry: { value: entry },
-    props: { data: { lengthSeconds: '' } },
+    get historyEntryExists() { return { value: context.historyEntry.value !== undefined } },
+    props: { data: { lengthSeconds: ownLength } },
+    duration: { value: '' },
+    formatDurationAsTimestamp: String,
+    watch() {},
+    ERROR_TOAST_ICON: [],
     store: {
       dispatch: async (action, data) => {
         // The record that startup had not read yet
@@ -56,6 +61,9 @@ test('ordinary watched action preserves playback progress', async () => {
   assert.equal((await mark({ fullySeen: true, allowed: false })).length, 0)
   const [{ data }] = await mark({ stored: { watchProgress: 30, timeWatched: 123, lastViewedPlaylistId: 'playlist' } })
   assert.deepEqual([data.watchProgress, data.timeWatched, data.lastViewedPlaylistId], [30, 123, 'playlist'], 'an unread record keeps its details')
+  // An RSS card has no duration of its own and keeps the one its unread record saved.
+  const [{ data: rss }] = await mark({ length: '0:00', stored: { watchProgress: 30, lengthSeconds: 300 } })
+  assert.equal(rss.lengthSeconds, 300)
 })
 
 test('fully seen requires a watchable video with a finite positive duration', () => {

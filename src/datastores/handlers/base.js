@@ -327,7 +327,10 @@ class Settings {
   static async upsert(_id, value) {
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
-    return db.settings.updateAsync({ _id }, await encodeSetting(_id, value, this.cipher()), { upsert: true })
+    const encoded = await encodeSetting(_id, value, this.cipher())
+    // A prefetch started while this waited read the marks before this write.
+    this._invalidateSeenMarksPrefetch(_id)
+    return db.settings.updateAsync({ _id }, encoded, { upsert: true })
   }
 
   static _updateIfUnchanged(_id, expectedValue, value) {

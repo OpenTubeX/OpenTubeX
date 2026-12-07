@@ -2562,12 +2562,14 @@ onMounted(async () => {
         dataScopeReady.then(() => store.dispatch('ensurePlaylistsLoaded')),
         searchHistoryReady ?? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
       ])
-      fullLibraryReady.then(() => {
+      // Start the services even when a read failed: syncs, refreshes, and
+      // writes read what is still missing again and stop while it is.
+      fullLibraryReady.catch(error => console.error('Failed to load the library', error)).then(() => {
         if (appUnmounted) return
         if (!process.env.IS_ELECTRON) startLibraryServices()
         startSubscriptionAutoRefresh()
         startBackgroundMonitors()
-      }).catch(error => console.error('Failed to load the library', error))
+      })
       scheduleIdleStartupWork()
       initializeManagedExternalSoftware().catch(error => console.error('Failed to initialize managed external software', error))
       if (supportsYtDlp) {
@@ -5407,16 +5409,23 @@ async function handleLinkClick(event, link) {
       morphFrom: link
     })
   } else {
+    // The link stays with its tab while the platform lookup loads, see handleYoutubeLink
+    const sourceTabId = navigation ? navigation.getPresentedTabId() : null
     const platformChannel = await getLinkedPlatformChannel(href)
     if (platformChannel) {
-      openInternalPath({
-        ...getPlatformChannelRoute(platformChannel.platform, platformChannel.id),
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive: !isMiddleClick,
-        lazyLoad,
-        morphFrom: link
-      })
+      const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
+      if (navigation && sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
+        navigation.push(sourceTabId, { path: route.path, query: route.query })
+      } else {
+        openInternalPath({
+          ...route,
+          doCreateNewWindow,
+          doCreateNewTab,
+          makeActive: !isMiddleClick,
+          lazyLoad,
+          morphFrom: link
+        })
+      }
     } else {
       handleExternalLink(href, { background: isMiddleClick })
     }

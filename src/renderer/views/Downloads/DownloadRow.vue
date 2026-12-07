@@ -382,6 +382,7 @@ import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { lightHaptic } from '../../helpers/mobileHaptics'
@@ -481,20 +482,29 @@ function getThumbnailSwipeAction(direction) {
     undo: watched,
     run: async () => {
       // Startup may not have read the history yet, and the records keep their details
-      await store.dispatch('ensureHistoryEntries', entries.map(video => video.videoId))
+      try {
+        await store.dispatch('ensureHistoryEntries', entries.map(video => video.videoId))
+      } catch (error) {
+        // Records built without the stored ones would replace their details.
+        console.error(error)
+        showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+        return
+      }
       for (const listed of entries) {
         const history = store.getters.getHistoryCacheById[listed.videoId]
         const video = { ...listed, ...history, lengthSeconds: listed.lengthSeconds ?? history?.lengthSeconds }
-        if (watched && store.getters.getWatchedPercentageThreshold === 0) {
-          await store.dispatch('removeFromHistory', video.videoId)
-        } else {
-          await store.dispatch('updateHistory', {
-            ...video,
-            isWatched: !watched,
-            type: 'video',
-            watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
-            timeWatched: video.timeWatched ?? Date.now(),
-          })
+        const saved = watched && store.getters.getWatchedPercentageThreshold === 0
+          ? await store.dispatch('removeFromHistory', video.videoId)
+          : await store.dispatch('updateHistory', {
+              ...video,
+              isWatched: !watched,
+              type: 'video',
+              watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
+              timeWatched: video.timeWatched ?? Date.now(),
+            })
+        if (saved === false) {
+          showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+          return
         }
       }
     },

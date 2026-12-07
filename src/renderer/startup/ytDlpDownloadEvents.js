@@ -8,18 +8,29 @@ const buffered = []
 let handlers = null
 let listening = false
 
+/** @param {string} event @param {any} data */
+function deliver(event, data) {
+  if (handlers) handlers[event](data)
+  else buffered.push([event, data])
+}
+
 /**
- * Listens for native download events from startup on, as the native side does
- * not keep them, and holds them until the deferred download module attaches.
+ * Listens for download events from startup on, as neither the native side nor
+ * the main process keeps them, and holds them until the deferred download
+ * module attaches.
  */
 export function bufferYtDlpDownloadEvents() {
-  if (!ytDlpNative || listening) return
+  if (listening) return
+  if (process.env.IS_ELECTRON) {
+    listening = true
+    window.ftElectron.handleYtDlpDownloadStatus(download => deliver('downloadStatus', download))
+    window.ftElectron.handleYtDlpDownloadsRemoved(ids => deliver('downloadsRemoved', { ids }))
+    return
+  }
+  if (!ytDlpNative) return
   listening = true
   for (const event of ['downloadStatus', 'downloadsRemoved']) {
-    ytDlpNative.addListener(event, data => {
-      if (handlers) handlers[event](data)
-      else buffered.push([event, data])
-    }).catch(error => console.error(`Could not listen for ${event}`, error))
+    ytDlpNative.addListener(event, data => deliver(event, data)).catch(error => console.error(`Could not listen for ${event}`, error))
   }
 }
 

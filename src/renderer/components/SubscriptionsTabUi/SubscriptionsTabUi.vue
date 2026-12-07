@@ -367,7 +367,7 @@ const hasNewContent = computed(() => {
 
 function increaseLimit() {
   if (store.getters.getSubscriptionCachePartial) {
-    store.dispatch('ensureFullSubscriptionCacheLoaded')
+    store.dispatch('ensureFullSubscriptionCacheLoaded').catch(console.error)
   }
   dataLimit.value += props.initialDataLimit
   sessionStorage.setItem(subscriptionLimitStorageKey, dataLimit.value.toFixed(0))

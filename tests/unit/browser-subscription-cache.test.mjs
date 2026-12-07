@@ -190,6 +190,21 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     const afterRunning = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
     assert.deepEqual(afterRunning.ch2.videos.map(v => v.videoId), ['v6', 'v2'])
 
+    // Another instance's newer write, such as the background sync's, survives
+    // a save of records read before it, and only a later read drops its delta.
+    const other = createBrowserSubscriptionCache(async () => [])
+    const readBeforeOther = await cache.find()
+    await new Promise(resolve => setTimeout(resolve, 2))
+    await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))
+    await cache.saveStartupSnapshot(readBeforeOther, { readFrom: readBeforeOther })
+    const withOther = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(withOther.ch1.videos.map(v => v.videoId), ['v7', 'v5'])
+    await new Promise(resolve => setTimeout(resolve, 2))
+    const readAfterOther = await cache.find()
+    await cache.saveStartupSnapshot(readAfterOther, { readFrom: readAfterOther })
+    const deltas = (await other.findStartupSnapshot()).find(r => r._id === 'ch1')
+    assert.deepEqual(deltas.videos.map(v => v.videoId), ['v7', 'v5'])
+
     // deleteAll clears channels and resets the startup snapshot to empty.
     await cache.deleteAll()
     assert.deepEqual(await cache.findStartupSnapshot(), [])

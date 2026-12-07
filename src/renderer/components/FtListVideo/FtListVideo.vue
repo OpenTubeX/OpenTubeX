@@ -633,6 +633,7 @@ import { usesInvidiousInstance } from '../../../apiBackends'
 
 import {
   copyToClipboard,
+  ERROR_TOAST_ICON,
   formatDurationAsTimestamp,
   formatViewCount,
   getCachedOembedInfo,
@@ -2784,13 +2785,7 @@ function parseVideoData() {
   // Collaboration videos have no authorId; the first collaborator is the main author
   channelId.value = props.data.authorId ?? channelCollaborators.value[0]?.id ?? null
 
-  if ((props.data.lengthSeconds === '' || props.data.lengthSeconds === '0:00') && historyEntryExists.value) {
-    lengthSeconds.value = historyEntry.value.lengthSeconds
-    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
-  } else {
-    lengthSeconds.value = props.data.lengthSeconds
-    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
-  }
+  resolveDuration()
 
   description.value = props.data.description
   isStation.value = props.data.isStation === true
@@ -2828,6 +2823,34 @@ async function fetchSponsorBlockVideoLabel(videoId) {
   }
 }
 
+/** Whether the card lacks its own duration, as RSS items do */
+function lacksOwnDuration() {
+  return props.data.lengthSeconds === '' || props.data.lengthSeconds === '0:00'
+}
+
+/** A card without its own duration shows the one its history record saved. */
+function resolveDuration() {
+  if (lacksOwnDuration() && historyEntryExists.value) {
+    lengthSeconds.value = historyEntry.value.lengthSeconds
+    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
+  } else {
+    lengthSeconds.value = props.data.lengthSeconds
+    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
+  }
+}
+
+// Startup can read the history record after the card rendered.
+watch(() => lacksOwnDuration() ? historyEntry.value?.lengthSeconds : undefined, (length, previous) => {
+  if (length !== previous) resolveDuration()
+})
+
+function showHistoryUpdateFailed() {
+  showToast({
+    message: t('Video.History could not be updated'),
+    icon: ERROR_TOAST_ICON,
+  })
+}
+
 async function markAsWatched(fullySeen = false) {
   if (!canMarkAsWatched.value) {
     return
@@ -2835,8 +2858,16 @@ async function markAsWatched(fullySeen = false) {
 
   // Startup may not have read the history yet, and the record keeps its details
   const videoId = id.value
-  await store.dispatch('ensureHistoryEntries', [videoId])
+  try {
+    await store.dispatch('ensureHistoryEntries', [videoId])
+  } catch (error) {
+    // A record built without the stored one would replace its details.
+    console.error(error)
+    showHistoryUpdateFailed()
+    return
+  }
   if (id.value !== videoId) return
+  resolveDuration()
   const videoData = {
     ...historyEntry.value,
     videoId: id.value,
@@ -2857,7 +2888,10 @@ async function markAsWatched(fullySeen = false) {
     type: 'video'
   }
 
-  store.dispatch('updateHistory', videoData)
+  if (await store.dispatch('updateHistory', videoData) === false) {
+    showHistoryUpdateFailed()
+    return
+  }
 
   showToast({
     message: t('Video.Video has been marked as watched'),
@@ -2867,13 +2901,21 @@ async function markAsWatched(fullySeen = false) {
 }
 
 async function unmarkAsWatched() {
-  if (watchedPercentageThreshold.value === 0) {
-    await store.dispatch('removeFromHistory', id.value)
-  } else {
-    await store.dispatch('updateHistory', {
-      ...historyEntry.value,
-      isWatched: false,
-    })
+  let saved
+  try {
+    saved = watchedPercentageThreshold.value === 0
+      ? await store.dispatch('removeFromHistory', id.value)
+      : await store.dispatch('updateHistory', {
+          ...historyEntry.value,
+          isWatched: false,
+        })
+  } catch (error) {
+    console.error(error)
+    saved = false
+  }
+  if (saved === false) {
+    showHistoryUpdateFailed()
+    return
   }
 
   showToast({

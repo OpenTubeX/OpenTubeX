@@ -675,7 +675,10 @@ export class SqliteDatastore {
       this.prefetched = null
       // The timer would keep the rows in memory until it fires.
       clearTimeout(prefetched.expiry)
-      if (prefetched.writes === this.writes) return prefetched.rows.then(rows => typeof rows === 'function' ? rows() : rows)
+      if (prefetched.writes === this.writes) {
+        // A failed prefetch leaves the read to query again.
+        return prefetched.rows.then(rows => typeof rows === 'function' ? rows() : rows, () => this._query(SQL.all, [], true, 1))
+      }
     }
     return this._query(SQL.all, [], true, 1)
   }

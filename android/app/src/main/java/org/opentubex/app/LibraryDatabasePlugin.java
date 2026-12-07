@@ -184,23 +184,24 @@ public class LibraryDatabasePlugin extends Plugin {
 
     private void preinspectSecondaryDatabases(File dbDir) {
         for (String name : SECONDARY_INSPECT_DATABASES) {
+            // Queued under the lock, so a destroy queues its close after this inspection.
             synchronized (this) {
                 if (destroyed) return;
                 used.add(name);
-            }
-            executor(name).execute(() -> {
-                if (!new File(dbDir, "library-" + name + ".sqlite").isFile()) return;
-                try {
-                    LibraryDatabase db = database(name);
-                    JSONObject info = db.inspect();
-                    String stamp = db.changeStamp();
-                    synchronized (this) {
-                        if (!destroyed) inspected.put(name, new Inspected(info, stamp));
+                executor(name).execute(() -> {
+                    if (!new File(dbDir, "library-" + name + ".sqlite").isFile()) return;
+                    try {
+                        LibraryDatabase db = database(name);
+                        JSONObject info = db.inspect();
+                        String stamp = db.changeStamp();
+                        synchronized (this) {
+                            if (!destroyed) inspected.put(name, new Inspected(info, stamp));
+                        }
+                    } catch (Exception ignored) {
+                        // Normal JS open will report any database error.
                     }
-                } catch (Exception ignored) {
-                    // Normal JS open will report any database error.
-                }
-            });
+                });
+            }
         }
     }
 

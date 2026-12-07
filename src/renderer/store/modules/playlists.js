@@ -48,6 +48,18 @@ async function whenPlaylistsWritable({ dispatch, state }) {
   if (state.playlistsDeferred) await dispatch('ensurePlaylistsLoaded')
 }
 
+/**
+ * Removes the history's references to playlists or their videos before they
+ * are deleted, and stops the deletion when that fails, as the history would
+ * keep opening the deleted playlist.
+ * @param {Function} dispatch
+ * @param {'unsetLastViewedPlaylists' | 'unsetLastViewedPlaylistForVideos'} action
+ * @param {any} payload
+ */
+async function clearLastViewedPlaylist(dispatch, action, payload) {
+  if (await dispatch(action, payload) !== true) throw new Error('Could not remove the playlist from the history')
+}
+
 function generateRandomPlaylistName() {
   return `Playlist ${new Date().toISOString()}-${Math.floor(Math.random() * 10000)}`
 }
@@ -368,7 +380,9 @@ const actions = {
   async mergePlaylistBackup({ commit, dispatch, rootGetters, state }, playlists) {
     // Read the scope before waiting, which ends the caller's `withDataScope`.
     const scope = getDataScope()
-    await whenPlaylistsWritable({ dispatch, state })
+    // Only the shown playlists wait for their deferred read. Another profile's
+    // are merged in its datastore directly.
+    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {
@@ -677,7 +691,7 @@ const actions = {
     try {
       await whenPlaylistsWritable({ dispatch, state })
       const playlistIds = getters.getAllPlaylists.map(playlist => playlist._id)
-      await dispatch('unsetLastViewedPlaylists', playlistIds)
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', playlistIds)
 
       await DBPlaylistHandlers.deleteAll()
       commit('removeAllPlaylists')
@@ -705,7 +719,7 @@ const actions = {
   async removeAllVideos({ commit, dispatch, state }, _id) {
     try {
       await whenPlaylistsWritable({ dispatch, state })
-      await dispatch('unsetLastViewedPlaylists', [_id])
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', [_id])
 
       await DBPlaylistHandlers.deleteAllVideosByPlaylistId(_id)
       commit('removeAllVideos', _id)
@@ -718,7 +732,7 @@ const actions = {
     try {
       await whenPlaylistsWritable({ dispatch, state })
       const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === playlistId))
-      await dispatch('unsetLastViewedPlaylists', [playlistId])
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', [playlistId])
 
       await DBPlaylistHandlers.delete(playlistId)
       commit('removePlaylist', playlistId)
@@ -732,7 +746,7 @@ const actions = {
   async removePlaylists({ commit, dispatch, state }, playlistIds) {
     try {
       await whenPlaylistsWritable({ dispatch, state })
-      await dispatch('unsetLastViewedPlaylists', playlistIds)
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', playlistIds)
 
       await DBPlaylistHandlers.deleteMultiple(playlistIds)
       commit('removePlaylists', playlistIds)
@@ -748,7 +762,7 @@ const actions = {
       const { _id, videoId, playlistItemId } = payload
       const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
 
-      await dispatch('unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
 
       const lastUpdatedAt = Date.now()
 
@@ -775,7 +789,7 @@ const actions = {
     const { _id, playlistItemIds, videoIds } = payload
     const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
 
-    await dispatch('unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
+    await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
     const lastUpdatedAt = Date.now()
 

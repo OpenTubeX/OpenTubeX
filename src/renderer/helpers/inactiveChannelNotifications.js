@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import { getPlatformChannelKey } from '../../platforms/routes'
 import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, isInactive, loadYouTubeLastUploads } from './lastUploads'
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
-import { getFollowedChannels } from './platformFeed'
+import { getFollowedChannels, platformFeedCacheLoaded } from './platformFeed'
 import { rssFeedCacheLoaded } from './rssFeeds'
 import { openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
@@ -72,7 +72,7 @@ function notificationsOn() {
 async function check(isCurrent) {
   const days = store.getters.getInactiveChannelNotificationDays
   if (!(days > 0) || !store.getters.getSubscriptionCacheReady || !notificationsOn()) return
-  await rssFeedCacheLoaded
+  await Promise.all([rssFeedCacheLoaded, platformFeedCacheLoaded])
   const now = Date.now()
   const t = i18n.global.t
   const period = formatInactivityPeriod(days, i18n.global.locale.value)
