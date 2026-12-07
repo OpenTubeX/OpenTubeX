@@ -9,9 +9,12 @@
 export async function settleRunningTimers(t, promise) {
   let settled = false
   promise.then(() => { settled = true }, () => { settled = true })
-  // Bounded, so a promise that no timer can settle fails the test instead of hanging the run.
-  for (let iteration = 0; !settled; iteration++) {
-    if (iteration === 10_000) throw new Error('The promise did not settle after running every pending timer')
+  // Real I/O can still be in flight, so give up only after a generous real-time
+  // deadline. A promise that nothing settles then fails the test instead of
+  // hanging the run. performance.now() is not mocked.
+  const deadline = performance.now() + 30_000
+  while (!settled) {
+    if (performance.now() > deadline) throw new Error('The promise did not settle after running every pending timer')
     await new Promise(resolve => setImmediate(resolve))
     t.mock.timers.runAll()
   }
