@@ -20,13 +20,11 @@
     touch-action: pan-y;
   }
 
+  /* Downward pulls open the tab organizer. Android WebView cancels a touch
+     whose events a busy phone acknowledges late unless its touch-action is
+     none, which would snap a pull back halfway. */
   .app.capacitorPhoneLayout &:where(:has(.capacitorPhoneTabSwitcherButton)) {
     touch-action: none;
-
-    @supports (touch-action: pan-down) {
-      /* An upward finger movement scrolls down; downward pulls open tabs. */
-      touch-action: pan-down;
-    }
   }
 
   @media only screen and (width <= 680px) {
