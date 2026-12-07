@@ -105,10 +105,20 @@ test.describe('trending page', () => {
     await expect(sportsTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
 
+    // The category's results fade in together: their grid animates instead of
+    // each card, and that animation can finish before a polling assertion sees it.
+    await page.evaluate(() => {
+      window.__trendingGridAnimated = false
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...args) {
+        if (this.matches('#trendingPanel .autoGrid')) window.__trendingGridAnimated = true
+        return animate.apply(this, args)
+      }
+    })
     const gamingTab = page.getByRole('tab', { name: 'Gaming' })
     await gamingTab.click()
 
-    await expect(page.locator('#trendingPanel .autoGrid > .feed-enter-active').first()).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.__trendingGridAnimated)).toBe(true)
 
     await expect(gamingTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
