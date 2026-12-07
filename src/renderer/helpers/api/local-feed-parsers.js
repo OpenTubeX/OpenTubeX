@@ -706,9 +706,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
   /**
    * Parses playlist entries and removes members-only videos unless authenticated playback is configured.
    * @param {(import('youtubei.js').YTNodes.PlaylistVideo|import('youtubei.js').YTNodes.ReelItem|import('youtubei.js').YTNodes.ShortsLockupView|import('youtubei.js').YTNodes.LockupView)[]} videos
+   * @param {string} [channelId] the channel whose uploads playlist this is. Its
+   * Shorts and collaborations name no single author, so they get this one.
    */
-  function parseLocalPlaylistVideos(videos) {
-    return videos.map(parseLocalPlaylistVideo).filter(video => video != null)
+  function parseLocalPlaylistVideos(videos, channelId) {
+    const parsed = videos.map(parseLocalPlaylistVideo).filter(video => video != null)
+    if (channelId) parsed.forEach(video => { video.authorId ??= channelId })
+    return parsed
   }
 
   /**
@@ -1550,7 +1554,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     const { data } = payload
     let entries
     if (payload.backgroundFormat === 'localPlaylist') {
-      entries = parseLocalPlaylistVideos(new YT.Playlist(null, { data }).items)
+      entries = parseLocalPlaylistVideos(new YT.Playlist(null, { data }).items, channelId)
     } else {
       const channel = new YT.Channel(null, { data })
       const { name } = parseLocalChannelHeader(channel, true)

@@ -2876,7 +2876,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
       if (result?.needsUploadsPlaylist) {
         try {
           const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
-          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
+          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, result.channelId))
         } catch (error) {
           if (!isLocalPlaylistAlertError(error)) throw error
         }
@@ -2897,7 +2897,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
       try {
         const playlist = await innertube.getPlaylist(getChannelPlaylistId(channelId, 'videos', 'newest'))
 
-        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
+        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
       } catch (error) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel

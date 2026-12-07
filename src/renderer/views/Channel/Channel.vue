@@ -1636,7 +1636,7 @@ async function getChannelVideosLocal() {
         return
       }
 
-      latestVideos.value = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
+      latestVideos.value = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, id.value))
       videoContinuationData.value = playlist.has_continuation ? playlist : null
       tabApiUsed.set('videos', 'local')
       setElementListLoading('videos', false)
@@ -1708,7 +1708,7 @@ async function getChannelVideosLocalMore() {
       if (!isCurrentRequest()) return
 
       if (continuation) {
-        latestVideos.value = latestVideos.value.concat(parseInRequestLanguage(continuation, () => parseLocalPlaylistVideos(continuation.items)))
+        latestVideos.value = latestVideos.value.concat(parseInRequestLanguage(continuation, () => parseLocalPlaylistVideos(continuation.items, id.value)))
         videoContinuationData.value = continuation.has_continuation ? continuation : null
       } else {
         videoContinuationData.value = null

@@ -287,32 +287,33 @@ export function applySubscriptionVideoLimit(
       continue
     }
 
-    const subscription = subscriptionsById.get(video.authorId)
-    const dailyLimit = subscription?.dailyVideoLimit
-    const hasDailyLimit = Number.isInteger(dailyLimit) && dailyLimit > 0
-    const limit = hasDailyLimit
-      ? dailyLimit
-      : dailyLimit === null ? null : globalLimit
+    const groups = []
+    for (const channelId of getLimitedChannelIds(video, subscriptionsById)) {
+      const dailyLimit = subscriptionsById.get(channelId)?.dailyVideoLimit
+      const hasDailyLimit = Number.isInteger(dailyLimit) && dailyLimit > 0
+      const limit = hasDailyLimit
+        ? dailyLimit
+        : dailyLimit === null ? null : globalLimit
+      if (limit === null) continue
 
-    if (limit === null) {
-      keptVideos.push(video)
-      continue
+      const group = hasDailyLimit
+        ? `${channelId}\0${getLocalPublicationDay(video)}`
+        : channelId
+      groups.push({ group, limit, count: counts.get(group) ?? 0 })
     }
 
-    const group = hasDailyLimit
-      ? `${video.authorId}\0${getLocalPublicationDay(video)}`
-      : video.authorId
-    const count = counts.get(group) ?? 0
-
-    if (count < limit) {
+    const fullGroup = groups.find(({ count, limit }) => count >= limit)
+    if (fullGroup === undefined) {
       const keptIndex = keptVideos.length
-      if (count === 0) firstKeptIndexByGroup.set(group, keptIndex)
-      counts.set(group, count + 1)
+      for (const { group, count } of groups) {
+        if (count === 0) firstKeptIndexByGroup.set(group, keptIndex)
+        counts.set(group, count + 1)
+      }
       keptVideos.push(video)
       continue
     }
 
-    const firstKeptIndex = firstKeptIndexByGroup.get(group)
+    const firstKeptIndex = firstKeptIndexByGroup.get(fullGroup.group)
     if (firstKeptIndex !== undefined) {
       hiddenCountsByKeptIndex.set(
         firstKeptIndex,
@@ -329,6 +330,24 @@ export function applySubscriptionVideoLimit(
       ? video
       : { ...video, subscriptionHiddenVideoCount: hiddenCount }
   })
+}
+
+/**
+ * Videos with several channels carry the names of the subscribed ones, so they
+ * count toward each of their limits. A collaboration without a subscribed
+ * channel counts toward its uploader.
+ * @param {object} video
+ * @param {Map<string, object>} subscriptionsById
+ * @returns {string[]}
+ */
+function getLimitedChannelIds(video, subscriptionsById) {
+  const channelIds = new Set(video.isCollaboration === true ? [] : [video.authorId])
+  if (Array.isArray(video.collaborators)) {
+    for (const collaborator of video.collaborators) {
+      if (subscriptionsById.has(collaborator?.id)) channelIds.add(collaborator.id)
+    }
+  }
+  return channelIds.size > 0 ? [...channelIds] : [video.authorId]
 }
 
 /**
