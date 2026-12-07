@@ -3,17 +3,19 @@ import { findWatchComponent, openMockedVideo, playWhenLoaded, seekAsViewer } fro
 import { DASH_DEMO_FIRST_CLUSTER, DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange, requestedDashDemoRange } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
+const SETTINGS = {
+  videoPlaybackEngine: 'built-in',
+  ytDlpPlaybackEngineDefaultMigration: true,
+  defaultVideoFormat: 'legacy',
+  rememberHistory: true,
+  keepPlayingOnNavigation: false,
+  watchedProgressSavingMode: 'auto',
+  useSponsorBlock: false,
+}
+
 test.use({
   seed: {
-    settings: {
-      videoPlaybackEngine: 'built-in',
-      ytDlpPlaybackEngineDefaultMigration: true,
-      defaultVideoFormat: 'legacy',
-      rememberHistory: true,
-      keepPlayingOnNavigation: false,
-      watchedProgressSavingMode: 'auto',
-      useSponsorBlock: false,
-    },
+    settings: SETTINGS,
     history: [{ ...watchHistoryEntry, watchProgress: 10, lengthSeconds: 19 }],
   },
 })
@@ -93,6 +95,20 @@ for (const position of [0, 12]) {
     await expect.poll(() => savedProgress(app)).toBe(position)
   })
 }
+
+test.describe('with a 0% watched threshold', () => {
+  test.use({ seed: { settings: { ...SETTINGS, watchedPercentageThreshold: 0 } } })
+
+  test('marks a video watched when a seek during a pause adds it to the history', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page)
+    await video.evaluate(element => element.pause())
+    await video.evaluate(seekAsViewer, 12)
+    await page.locator(sel.backButton).click()
+    await expect.poll(() => savedRecord(app)?.watchProgress).toBe(12)
+    expect(savedRecord(app).isWatched).toBe(true)
+  })
+})
 
 test('saves the position of a playing video when the app goes to the background', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)

@@ -1473,7 +1473,15 @@ function addToHistoryOnce(chosenSeconds) {
   historyAdded = true
   // With progress saving off, a seek or timestamp link only sets where playback continues.
   const chosen = store.getters.getWatchedProgressSavingMode === 'never' ? null : historyChosenSeconds ?? startTimestamp
-  addToHistory(chosen ?? historyEntry.value?.watchProgress ?? 0)
+  // At a 0% threshold, joining the history already counts as watched, even
+  // when the viewer pauses or leaves before the next time update could mark it.
+  const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
+    !isHistoryEntryWatched(historyEntry.value)
+  const write = addToHistory(chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  if (marksWatched) {
+    watchedMarkPending = write
+    write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
+  }
   return true
 }
 
