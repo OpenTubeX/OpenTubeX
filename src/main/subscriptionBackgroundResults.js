@@ -55,7 +55,8 @@ export function createSubscriptionBackgroundResults(directory) {
       return run(async () => {
         // The oldest result, with completions after results of the same time.
         // A scan instead of a sort, as the app imports a backlog one at a time.
-        const compare = (a, b) => Number(b.feedType === feedType) - Number(a.feedType === feedType) ||
+        const preferred = result => feedType !== undefined && result.feedType === feedType
+        const compare = (a, b) => Number(preferred(b)) - Number(preferred(a)) ||
           a.timestamp - b.timestamp ||
           Number(a.kind === 'completion') - Number(b.kind === 'completion')
         let firstKey = null
