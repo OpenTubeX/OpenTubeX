@@ -20,9 +20,11 @@
   margin-block-start: 10px;
 }
 
-.select-container {
+.channelContent {
   --channel-sort-label-space: 7px;
+}
 
+.select-container {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-end;
@@ -60,7 +62,7 @@
 }
 
 @media (any-pointer: coarse), (width <= 680px) {
-  .select-container {
+  .channelContent {
     --channel-sort-label-space: 8px;
   }
 }
@@ -98,14 +100,22 @@
   display: flex;
   flex: 1 1 auto;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
-/* Only the half-height of the floating label rises above the chips' row */
+/* The chips take the sort's field height and label space even while the sort
+   is hidden, so they stay centered on its field instead of moving when it
+   appears with the results. */
+.channelSearchControls > .channelSearchFilters {
+  min-block-size: var(--form-control-height);
+  margin-block-start: var(--channel-sort-label-space);
+}
+
 .channelSearchControls > .channelSearchSort {
   flex: 0 1 200px;
   min-inline-size: 0;
-  margin-block: 0;
+  margin-block: var(--channel-sort-label-space) 0;
 }
 
 /* Material 3 filter chips */
