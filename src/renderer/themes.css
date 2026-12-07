@@ -123,6 +123,14 @@
   inherits: false;
 }
 
+/* TabBrowsingPage sets the width a page behind Watch keeps on the page itself.
+   Its descendants don't use it, and an inherited custom property would
+   restyle every one of them when it changes. */
+@property --browsing-page-width {
+  syntax: '*';
+  inherits: false;
+}
+
 body {
   margin: 0;
   min-block-size: 100vb;

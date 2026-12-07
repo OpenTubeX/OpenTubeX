@@ -115,6 +115,22 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 - When switching menu views, restore the viewport position of elements with overlay scrollbars with `restoreOverlayScrollTop`. After DOM updates that reduce the scroll range, call `clampOverlayScrollTop` with the rendered content end, observing a stable content wrapper when practical. Do not rely on focus, DOM replacement, or a possibly stale `scrollHeight`.
 - Cover the range-reducing triggers a surface supports (resize, responsive layout changes, searching, filtering, collapsing, removing, replacing content) with regression tests, extending the surface's existing scroll-range test when there is one: scroll to the bottom first, then verify valid offsets, no empty space, and scrollbar thumb/overflow state matching the new range.
 
+## Performance
+
+Build features fast from the start. Most past performance fixes were in recently added features that had only been checked on a fast desktop with little data; the slowness showed up on phones, with large libraries, or under load. Stylelint enforces some of these rules.
+
+- Gestures, drags, and animations change only `transform` and `opacity` per frame, and apply size changes once, after settling. Don't write reactive state or read layout on each pointer event: use the cached size from `helpers/viewport.js`, and read all measurements before writing in one pass per frame. Keep elements that move promoted for as long as they can move; adding `will-change` when a gesture starts flickers on Android.
+- Hide large subtrees with `content-visibility: hidden`, not by toggling `display`, `visibility`, `inert`, or `pointer-events` on them, and don't set inherited custom properties on large containers. Register properties that only their own element reads with `@property { inherits: false }` in `themes.css`.
+- Don't put `:has()` on the page root or ahead of a subject that matches many elements, and don't set custom properties on `:root` in lazily loaded CSS. Set a class from the component or `useRootClass()` instead.
+- Lists that can grow, such as feeds, chat, history, transcripts, and notifications: no per-row observers, transitions, components that are expensive to mount, or parsers. Share one observer, cap how many rows stay in the DOM, and batch streaming updates. Use `shallowRef` for large arrays, keep computed results stable when their content is unchanged, and don't rebuild a whole list when one item changes. Pause list windowing (`holdWindowedLists()`) while an animation transforms or clips the page.
+- Pass changing values such as `currentTime`, progress, or countdowns as getters or to small components, not as props of large templates. Never measure layout during render.
+- Work that grows with the library (subscriptions, history, playlists, the channel index) must not use nested lookups, full scans, or whole-file rewrites per update.
+- Hidden and offscreen UI does no work: stop offscreen animations, timers, and observers, ignore the 0×0 sizes of hidden elements, and defer background refreshes during gestures (`holdPageGesture()`).
+- On phones, avoid `backdrop-filter` behind or around anything that moves. Use `FtFixedBackground` instead of `background-attachment: fixed`, which repaints the whole scroller on every scroll frame.
+- Overlays that open other overlays hand off directly instead of waiting for the first one's exit animation.
+- Before handoff, measure anything with animations, gestures, growing lists, or work that scales with the library: count layouts, restyled elements, renders, or DOM mutations with a large data set and `E2E_CPU_THROTTLE=4`, and check gestures on an Android emulator. Report the numbers, and don't claim a speedup you didn't measure. Add or extend a `*-performance.spec.mjs` when the change meets the test bar.
+- After fixing a performance problem, fix the same pattern in sibling code.
+
 ## Dependencies and data formats
 
 - The npm `allow` list in `.github/dependabot.yml` must contain exactly the direct dependencies in `package.json` that are absent from the latest `package.json` on FreeTube's `development` branch; FreeTube manages shared ones. Fetch FreeTube's `development` and resync the list whenever dependencies or the Dependabot configuration change.
