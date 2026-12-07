@@ -4,7 +4,8 @@
 // numbers in that expression keep the 0 to 1 scale, so `min(l, 0.5)` comes out
 // as 0.5% lightness, nearly black. oklchLightnessScale.js sets --oklch-l to 100
 // there and leaves it at 1 elsewhere, so a number multiplied by it means the
-// same lightness in every engine. A lightness without `l` needs no scaling.
+// same lightness in every engine. A lightness without `l`, and a number that
+// multiplies or divides it, need no scaling.
 import stylelint from 'stylelint'
 
 const ruleName = 'opentubex/oklch-lightness-scale'
@@ -18,6 +19,9 @@ const RELATIVE_COLOR = /\b(?:oklch|oklab)\(\s*from\s/gi
 // Unitless numbers that are not part of a name, a hex color, or a dimension.
 const NUMBER = /(?<![\w.#-])\d*\.?\d+(?![\w.%(])/g
 const SCALED = /^\s*\*\s*var\(\s*--oklch-l\s*\)/
+// A factor or divisor, as in `l * 0.8`, scales both lightness scales alike.
+const FACTOR_BEFORE = /[*/]\s*$/
+const FACTOR_AFTER = /^\s*[*/]/
 const L_KEYWORD = /(?<![\w-])l(?![\w-])/
 
 /**
@@ -59,7 +63,9 @@ const rule = primary => (root, result) => {
       const lightness = argumentsAt(decl.value, decl.value.indexOf('(', match.index) + 1)[2]
       if (!lightness || !L_KEYWORD.test(lightness.text)) continue
       for (const number of lightness.text.matchAll(NUMBER)) {
-        if (Number(number[0]) === 0 || SCALED.test(lightness.text.slice(number.index + number[0].length))) continue
+        const before = lightness.text.slice(0, number.index)
+        const after = lightness.text.slice(number.index + number[0].length)
+        if (Number(number[0]) === 0 || SCALED.test(after) || FACTOR_BEFORE.test(before) || FACTOR_AFTER.test(after)) continue
         const index = valueIndex + lightness.index + number.index
         stylelint.utils.report({
           ruleName,
