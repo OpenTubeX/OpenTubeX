@@ -215,11 +215,6 @@ async function apply() {
   background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
 }
 
-.overlapChoices input {
-  flex-shrink: 0;
-  accent-color: var(--primary-color);
-}
-
 .overlapChoices label > span {
   display: grid;
   gap: 6px;
