@@ -58,6 +58,7 @@
 <script setup>
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useOwnRoute } from '../composables/useOwnRoute'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../components/FtButton/FtButton.vue'
@@ -84,6 +85,7 @@ const { t } = useI18n()
 
 const router = useRouter()
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const setTabTitle = useTabTitle()
 
 const id = ref('')
@@ -222,13 +224,15 @@ async function loadDataInvidiousAsync(generation) {
 // Single trigger for the initial load and any subsequent route id change.
 // loadPost resets the route-derived state (id, authorId, post, isLoading)
 // before loading either backend.
-watch(() => route.params.id, loadPost, { immediate: true })
+watch(() => route.params.id, () => {
+  if (isOwnRoute()) loadPost()
+}, { immediate: true })
 const isIncognitoTab = useIncognitoTab()
 // Opening a link to a comment, as from a notification or the list of
 // watched comments, keeps the comments watched in its thread watched longer,
 // except in incognito tabs, which leave no trace.
 watch([() => route.params.id, highlightedCommentId], ([postId, commentId]) => {
-  if (typeof postId !== 'string' || commentId === null || isIncognitoTab.value) return
+  if (!isOwnRoute() || typeof postId !== 'string' || commentId === null || isIncognitoTab.value) return
   markWatchedThreadOpened(postId, commentId)
     .catch(error => console.error('Failed to count opening a watched comment', error))
 }, { immediate: true })

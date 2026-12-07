@@ -286,7 +286,10 @@ export function usePlaybackRate({
       temporaryPlaybackRateIndicatorMessage.value = `${Number.parseFloat(temporaryPlaybackRate.toFixed(2))}x`
       showTemporaryPlaybackRateIndicator.value = true
       if (wasPausedBeforeTemporaryPlayback) {
-        video.value.play()
+        // Releasing the hold quickly pauses again, which interrupts this request
+        video.value.play().catch(playError => {
+          if (playError?.name !== 'AbortError') console.warn('Could not play the video', playError)
+        })
       }
     } catch (error) {
       temporaryPlaybackRateSources.delete(source)

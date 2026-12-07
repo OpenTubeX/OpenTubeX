@@ -105,6 +105,7 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     video: { value: video },
     timestampNote: { value: null },
     capturePlayerFrame: async source => source,
+    playMedia: element => element?.play(),
     screenshotMode: { value: mode },
     screenshotFormat: { value: 'png' },
     screenshotQuality: { value: 95 },

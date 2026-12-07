@@ -88,6 +88,7 @@ for (const pauseDuringLoad of [false, true]) {
       player: { getTextTracks: () => [], getConfiguration: () => ({ abr: { enabled: true } }) },
       captionSources: new Map(),
       queuePlaybackRateRestore() {},
+      playMedia: element => element?.play(),
       preferAutoQuality: { value: true },
       restoreCaptionTranslation: null,
       restoreCaptionIndex: null,

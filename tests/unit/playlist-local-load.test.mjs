@@ -93,6 +93,7 @@ function harness({ random } = {}) {
     parseInRequestLanguage,
     extractNumberFromString: value => Number(value),
     getLocalPlaylist: () => firstPage.promise,
+    getLocalPlaylistChannelName: info => info.author?.name ?? '',
     getLocalPlaylistContinuation: () => {
       continuationRequests++
       return continuation.promise

@@ -8,7 +8,7 @@ function fixture({ paused = false, multiplier = 2 } = {}) {
     playbackRate: 1.5,
     defaultPlaybackRate: 1,
     paused,
-    play() { video.paused = false },
+    play() { video.paused = false; return Promise.resolve() },
     pause() { video.paused = true },
   }
   const userSet = []

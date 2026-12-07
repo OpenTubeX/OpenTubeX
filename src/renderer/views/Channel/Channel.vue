@@ -424,6 +424,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 import { YTNodes } from 'youtubei.js'
 
 import ChannelAbout from '../../components/ChannelAbout/ChannelAbout.vue'
@@ -517,6 +518,7 @@ import { connectionEvents, getConnectionState, getWaitingOrigins } from '../../h
 
 const { locale, t } = useI18n()
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
@@ -902,6 +904,7 @@ const currentTabViewAllRoute = computed(() => {
 })
 
 watch(route, () => {
+  if (!isOwnRoute()) return
   // Search from the end so a batched watcher run consumes every replacement up to the latest copy of this path.
   const ownRouteIndex = ownRouteFullPaths.lastIndexOf(route.fullPath)
   if (ownRouteIndex !== -1) {
@@ -1663,7 +1666,8 @@ async function getChannelVideosLocal() {
     if (isSubscribedInAnyProfile.value && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         videos: latestVideos.value
       })
     }
@@ -1755,7 +1759,8 @@ async function channelInvidiousVideos(sortByChanged = false) {
     if (isSubscribedInAnyProfile.value && !more && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionVideosCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         videos: latestVideos.value
       })
     }
@@ -2003,7 +2008,8 @@ async function getChannelLiveLocal() {
     if (isSubscribedInAnyProfile.value && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionLiveCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         videos: latestLive.value
       })
     }
@@ -2073,7 +2079,8 @@ async function channelInvidiousLive(sortByChanged) {
     if (isSubscribedInAnyProfile.value && !more && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
       store.dispatch('updateSubscriptionLiveCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         videos: latestLive.value
       })
     }
@@ -2709,7 +2716,8 @@ async function getCommunityPostsLocal() {
     if (isSubscribedInAnyProfile.value && latestCommunityPosts.value.length > 0) {
       store.dispatch('updateSubscriptionPostsCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         posts: latestCommunityPosts.value
       })
     }
@@ -2781,7 +2789,8 @@ async function getCommunityPostsInvidious() {
     if (isSubscribedInAnyProfile.value && !more && latestCommunityPosts.value.length > 0) {
       store.dispatch('updateSubscriptionPostsCacheByChannel', {
         channelId: id.value,
-        indexed: !isIncognitoTab.value,
+        // useChannelTabIndexing already saves the lists this page loads
+        indexed: false,
         posts: latestCommunityPosts.value
       })
     }
@@ -3765,7 +3774,8 @@ function handleSubscription() {
   if (videoSortBy.value === 'newest' && hasFetchedTab('videos') && latestVideos.value.length > 0) {
     store.dispatch('updateSubscriptionVideosCacheByChannel', {
       channelId: id.value,
-      indexed: !isIncognitoTab.value,
+      // useChannelTabIndexing already saves the lists this page loads
+      indexed: false,
       videos: latestVideos.value
     })
   }
@@ -3773,7 +3783,8 @@ function handleSubscription() {
   if (liveSortBy.value === 'newest' && hasFetchedTab('live') && latestLive.value.length > 0) {
     store.dispatch('updateSubscriptionLiveCacheByChannel', {
       channelId: id.value,
-      indexed: !isIncognitoTab.value,
+      // useChannelTabIndexing already saves the lists this page loads
+      indexed: false,
       videos: latestLive.value
     })
   }
@@ -3781,7 +3792,8 @@ function handleSubscription() {
   if (hasFetchedTab('community') && latestCommunityPosts.value.length > 0) {
     store.dispatch('updateSubscriptionPostsCacheByChannel', {
       channelId: id.value,
-      indexed: !isIncognitoTab.value,
+      // useChannelTabIndexing already saves the lists this page loads
+      indexed: false,
       posts: latestCommunityPosts.value
     })
   }

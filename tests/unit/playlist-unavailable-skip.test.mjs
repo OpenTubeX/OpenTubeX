@@ -172,3 +172,21 @@ test('reports a single-item playlist loop as a navigation only when the route ch
   assert.equal(timestamped.actions.playNextVideo(), null, 'dropping the timestamp does not reload the video')
   assert.deepEqual(timestamped.restarts, [{ autoplay: false }])
 })
+
+test('stepping back through a shuffled playlist keeps its order', async t => {
+  const playlist = setup(t)
+  const order = playlist.randomizedPlaylistItems.value
+  // Previous plays the entry before the current one in the shuffled order
+  playlist.props.videoId = 'B'
+  playlist.props.playlistItemId = 'B'
+  await nextTick()
+  assert.equal(playlist.randomizedPlaylistItems.value, order)
+  // Choosing another video starts a new order
+  playlist.props.videoId = 'C'
+  playlist.props.playlistItemId = 'C'
+  await nextTick()
+  playlist.props.videoId = 'A'
+  playlist.props.playlistItemId = 'A'
+  await nextTick()
+  assert.notEqual(playlist.randomizedPlaylistItems.value, order)
+})

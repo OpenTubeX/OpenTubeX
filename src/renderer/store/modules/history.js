@@ -390,9 +390,11 @@ const mutations = {
   unsetRecordsLastViewedPlaylistIdsInHistoryCache(state, playlistIds) {
     const playlistIdSet = new Set(playlistIds)
 
-    for (const record of state.historyCacheSorted) {
+    // Read the raw records, so only the changed ones get reactive proxies
+    for (const rawRecord of toRaw(state.historyCacheSorted)) {
       // Don't unset if the item was removed from the watch history or if the last viewed playlist does not match
-      if (record && playlistIdSet.has(record.lastViewedPlaylistId)) {
+      if (rawRecord && playlistIdSet.has(rawRecord.lastViewedPlaylistId)) {
+        const record = state.historyCacheById[rawRecord.videoId] ?? rawRecord
         delete record.lastViewedPlaylistId
         delete record.lastViewedPlaylistType
         delete record.lastViewedPlaylistItemId

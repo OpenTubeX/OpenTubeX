@@ -294,10 +294,19 @@ const activeDownloads = computed(() => downloads.value.filter(download => (
 const queuedDownloads = computed(() => downloads.value
   .filter(download => download.status === 'queued' || (download.status === 'paused' && download.started !== true))
   .sort((a, b) => (a.queuePosition ?? a.id) - (b.queuePosition ?? b.id)))
-const canceledDownloads = computed(() => downloads.value.filter(download => download.status === 'cancelled'))
-const finishedDownloads = computed(() => downloads.value.filter(download => (
+/**
+ * Progress updates replace only the running download, so lists without it
+ * keep their array, and the lists and filters built from them stay as they are.
+ * @param {object[] | undefined} previous
+ * @param {object[]} next
+ */
+function keepUnchangedList(previous, next) {
+  return previous?.length === next.length && next.every((download, index) => download === previous[index]) ? previous : next
+}
+const canceledDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => download.status === 'cancelled')))
+const finishedDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => (
   !['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused', 'cancelled'].includes(download.status)
-)))
+))))
 const completedDownloads = computed(() => finishedDownloads.value.filter(download => download.status === 'completed'))
 const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(download => download.status !== 'completed'))
 const formatValues = computed(() => ['', ...new Set(completedDownloads.value.flatMap(downloadFormats))].sort((a, b) => a.localeCompare(b)))

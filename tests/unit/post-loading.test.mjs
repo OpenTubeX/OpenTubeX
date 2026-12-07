@@ -29,6 +29,7 @@ function mountPost(t, backend, fallback = true) {
     shallowRef,
     watch,
     useRoute: () => route,
+    useOwnRoute: () => () => true,
     useRouter: () => ({ replace: value => replacements.push(value) }),
     useI18n: () => ({ t: value => value }),
     useTabTitle: () => title => titles.push(title),

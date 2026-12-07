@@ -317,13 +317,18 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
   handleDatastoreRequests(IpcChannels.DB_RECOMMENDATIONS, async (event, { action, data, scope: requestedScope }) => {
     const { scope, handlers } = await resolveScope(requestedScope)
     let result
-    if (action === DBActions.GENERAL.FIND) result = await handlers.recommendations.find()
+    // Reads only change what other windows show when they remove expired records
+    let changed = action !== DBActions.GENERAL.FIND
+    if (action === DBActions.GENERAL.FIND) result = await handlers.recommendations.find({ onExpired: () => { changed = true } })
     else if (action === DBActions.GENERAL.UPSERT) result = await handlers.recommendations.record(data)
     else if (action === DBActions.GENERAL.DELETE_MULTIPLE) result = await handlers.recommendations.remove(data)
     else if (action === DBActions.GENERAL.DELETE_ALL) result = await handlers.recommendations.reset()
     else throw new Error('Invalid recommendation action')
-    // The result carries its own revision.
-    sendToOtherAppWindows(event.sender, IpcChannels.SYNC_RECOMMENDATIONS, scope === null ? result : { ...result, scope })
+    // The result carries its own revision. Each snapshot holds every record,
+    // so reads that changed nothing are not sent.
+    if (changed) {
+      sendToOtherAppWindows(event.sender, IpcChannels.SYNC_RECOMMENDATIONS, scope === null ? result : { ...result, scope })
+    }
     return result
   })
 

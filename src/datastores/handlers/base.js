@@ -2136,12 +2136,11 @@ class ChannelIndex {
   }
 
   static async getStats() {
-    const [channels, items, documents] = await Promise.all([
+    const [channels, documents] = await Promise.all([
       db.channelIndex.countAsync({ kind: 'channel' }),
-      db.channelIndex.countAsync({ kind: 'item' }),
       db.channelIndex.countAsync({}),
     ])
-    return { channels, items, documents }
+    return { channels, documents }
   }
 
   static deleteAll() {
@@ -2199,7 +2198,11 @@ class TabSession {
 let profilesLoadPromise
 
 function loadProfilesDatastore() {
-  profilesLoadPromise ??= db.profiles.loadDatabaseAsync()
+  // A failed load is retried by the next caller, like the other datastores
+  profilesLoadPromise ??= db.profiles.loadDatabaseAsync().catch(error => {
+    profilesLoadPromise = null
+    throw error
+  })
   return profilesLoadPromise
 }
 

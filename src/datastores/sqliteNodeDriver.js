@@ -3,10 +3,10 @@ import { readdirSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-// A refresh rebuilds this cache, so its writes need not wait for the disk.
-// In write-ahead-log mode a crash still keeps every committed transaction;
-// only power loss can drop the last ones.
-const REBUILDABLE_DATABASES = new Set(['subscription-cache'])
+// Refreshes and channel pages rebuild these, so their writes need not wait
+// for the disk. In write-ahead-log mode a crash still keeps every committed
+// transaction; only power loss can drop the last ones.
+const REBUILDABLE_DATABASES = new Set(['subscription-cache', 'channel-index'])
 
 /**
  * Electron's built-in SQLite. Statements run synchronously, so every batch is

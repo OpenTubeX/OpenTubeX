@@ -205,6 +205,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -246,6 +247,7 @@ import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatfo
 
 const { t } = useI18n()
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 
 const SEARCH_PLATFORM_STORAGE_KEY = 'searchPlatform'
@@ -394,6 +396,7 @@ watch(minimumViews, () => loadMoreIfFewVisible())
 
 // Also searches YouTube once the platform searched is no longer used
 watch([route, searchPlatform], () => {
+  if (!isOwnRoute()) return
   const query_ = route.params.query.trim()
   const searchSettings = getRouteSearchSettings()
 

@@ -260,7 +260,7 @@ export function useHomeRecommendations(visible) {
       .filter(([id]) => subscriptionIds.has(id))
       .toSorted(([a], [b]) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
       .slice(0, 12)
-      .flatMap(([id, entry]) => (entry.videos ?? []).slice(0, 30).map(video => ({
+      .flatMap(([id, entry]) => (entry?.videos ?? []).slice(0, 30).map(video => ({
         ...video,
         recommendationSources: [{ type: 'subscription', id }],
       })))])

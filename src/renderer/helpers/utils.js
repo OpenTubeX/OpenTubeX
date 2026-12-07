@@ -1315,7 +1315,8 @@ export function ctrlFHandler(event, inputElement) {
   switch (event.key) {
     case 'F':
     case 'f':
-      if (((process.platform !== 'darwin' && event.ctrlKey) || (process.platform === 'darwin' && event.metaKey))) {
+      if (((process.platform !== 'darwin' && event.ctrlKey) || (process.platform === 'darwin' && event.metaKey)) &&
+        !event.shiftKey && !event.altKey) {
         nextTick(() => inputElement?.focus())
       }
   }
