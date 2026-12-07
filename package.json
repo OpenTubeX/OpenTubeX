@@ -148,7 +148,7 @@
     "@iconify/utils": "^3.1.5",
     "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@lezer/html": "^1.3.13",
-    "@lezer/markdown": "^1.8.2",
+    "@lezer/markdown": "^1.8.3",
     "@magda/tree-kill": "1.2.3",
     "@playwright/test": "^1.65.2",
     "@rspack/cli": "^2.3.4",
