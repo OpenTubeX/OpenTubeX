@@ -2884,10 +2884,10 @@ Tooltips:
     Daily Shorts Limit: "Započítává Shorts, které jste dnes sledovali na tomto zařízení."
     Take a Break Reminder: "Po této době sledování pozastaví video. Přestávka 10 minut nebo delší spustí počítání znovu."
     Bedtime Reminder: "Pozastaví video a mezi časem začátku a konce vám připomene, abyste přestali sledovat."
-    Shorten View Counts: "Zobrazí počty, které YouTube již zaokrouhlil, ve zkrácené podobě, například 14K místo 14 000. Přesné počty zůstanou celé."
+    Shorten View Counts: "Zobrazí počty, které YouTube již zaokrouhlil, ve zkrácené podobě, například 14 tis. místo 14 000. Přesné počty zůstanou celé."
     Blocked Items: Skrýt odstraní videa, playlisty a kanály, které odpovídají seznamům níže. Rozmazat je zobrazí rozmazané, dokud je neodkryjete. Zobrazit seznamy ignoruje.
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
-    Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
+    Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
   Subscription Settings:
     Pin Header While Scrolling: "Při posouvání drží karty a skupiny stránky Odběry nahoře. Na telefonech se při posouvání dolů skryjí."
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
@@ -2905,11 +2905,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Zobrazuje také videa, která odebírané kanály natočily společně s jiným kanálem, jenž je nahrál. YouTube je uvádí pouze na kartě Domů daného kanálu, takže aktualizace videí zkontroluje nejvýše několik kanálů a nové se mohou objevit až za den nebo později. Najdou se jen nejnovější spolupráce, které se tam zobrazují, některé kanály žádné nezobrazují a jejich data zveřejnění jsou přibližná. Není k dispozici s rozhraním Invidious API."
     Platforms Auto Refresh Interval: Jak často OpenTubeX automaticky obnovuje kanály, které sledujete na jiných platformách, když je aplikace otevřená.
     Enable Twitch Page: "Přidá stránku Twitch do navigace a palety příkazů pro procházení kategorií a živých kanálů a vyhledávání na Twitchi."
-    Twitch Notify When Live: "Upozorní vás, když sledovaný kanál na Twitchi začne vysílat. Kontroluje každých několik minut, a když je zavřený, pokud jsou zapnuté aktualizace na pozadí."
+    Twitch Notify When Live: "Upozorní vás, když sledovaný kanál na Twitchi začne vysílat. Kontroluje každých několik minut, dokud je otevřený, a když je zavřený, pokud jsou zapnuté aktualizace na pozadí."
     Track Removed Videos: Když video zmizí z nejnovějších nahrávek odebíraného kanálu, OpenTubeX ho dvakrát zkontroluje a zařadí do Odstraněných videí, pokud bylo smazáno, nastaveno jako soukromé nebo neveřejné, nebo již není dostupné. Všimne si jen videí, která se dříve objevila v přehledech odběrů, a ta starší čas od času zkontroluje. Pro kanál to můžete vypnout v jeho nastavení odběru. Vyžaduje historii metadat, která se zapne spolu s touto funkcí. Historie uchovává jejich názvy a náhledy a její vymazání vymaže i odstraněná videa.
     Check Older Videos: Jak často OpenTubeX kontroluje část videí, která už nepatří mezi nejnovější nahrávky sledovaných kanálů, a celkový počet zhlédnutí některých kanálů. Když počet zhlédnutí kanálu klesne, jeho videa se zkontrolují dříve, ale o tom, zda bylo video odstraněno, rozhoduje jen kontrola každého videa.
-    Save Channel Data: "Ukládá kanály, playlisty a zdroje, které OpenTubeX načte, aby se stránky kanálů otevíraly bez připojení a paleta příkazů mohla vyhledávat v jejich videích."
-    Index Subscribed Channels: "Ukládá videa, playlisty a příspěvky všech odebíraných kanálů, jeden kanál po druhém, a pak každý denně kontroluje, zda nemá nové položky."
+    Save Channel Data: "Ukládá kanály YouTube, playlisty a zdroje, které OpenTubeX načte, aby se stránky kanálů otevíraly bez připojení a paleta příkazů mohla vyhledávat ve videích vašich odběrů."
+    Index Subscribed Channels: "Ukládá videa, playlisty a příspěvky všech odebíraných kanálů, jeden kanál po druhém, a pak každý nejvýše jednou denně kontroluje, zda nemá nové položky."
     Notify About Inactive Channels: "Upozorní vás, když odebírané kanály a kanály RSS tak dlouho nic nezveřejní. Stránku Kanály lze seřadit podle posledního nahrání."
   Theme Settings:
     TV Layout: Zobrazuje velké řady videí, mezi kterými se pohybujete dálkovým ovladačem, otevírá stránky z boční lišty a přehrává videa na celé obrazovce. Na Android TV a Google TV je zapnuté od začátku.
@@ -2930,7 +2930,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Ponechat tlačítko DeArrow viditelné u videí, jejichž název nebo náhled DeArrow nahradil, místo jen při najetí myší.
   Twitch Account Settings:
-    Sync Follows: "Udržuje kanály, které sledujete zde a na Twitchi, synchronizované v obou směrech. První synchronizace kanály jen přidává."
+    Sync Follows: "Udržuje kanály, které sledujete zde a na Twitchi, synchronizované v obou směrech. První synchronizace sem jen přidá kanály, které sledujete na Twitchi."
     Earn Channel Points: "Každou minutu hlásí Twitchi živý přenos, který sledujete, kromě anonymních karet, abyste získávali body kanálu, udrželi si série a vyzvedávali bonusy."
 The playlist is at the beginning. Enable loop to continue playing: Playlist je na začátku. Chcete-li pokračovat v přehrávání, zapněte opakování
 External link opening has been disabled in Settings → Privacy: Otevírání externích odkazů bylo zakázáno v Nastavení → Soukromí

@@ -2973,11 +2973,11 @@ Tooltips:
     Daily Shorts Limit: "Tæller de Shorts, du har set på denne enhed i dag."
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
-    Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t. i stedet for 14.000. Nøjagtige tal vises fuldt ud."
+    Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."
     Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
-    Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, premierer og videoer uden antal visninger forbliver synlige."
+    Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
@@ -2995,11 +2995,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoer, som kanaler, du abonnerer på, har lavet sammen med en anden kanal, der har uploadet dem. YouTube viser dem kun på en kanals Hjem-fane, så en opdatering af videoer tjekker højst nogle få kanaler, og nye kan tage en dag eller mere om at dukke op. Kun de nyeste samarbejder, der vises der, findes, nogle kanaler viser ingen, og deres udgivelsesdatoer er omtrentlige. Ikke tilgængelig med Invidious-API'et."
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
     Enable Twitch Page: "Tilføjer en Twitch-side til navigationen og kommandopaletten, hvor du kan gennemse kategorier og live kanaler og søge på Twitch."
-    Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
+    Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
     Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, og tjekker de ældre fra tid til anden. Du kan slå det fra for en kanal i dens abonnementsindstillinger. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
     Check Older Videos: Hvor ofte OpenTubeX tjekker nogle af de videoer, der ikke længere er blandt de seneste uploads fra sporede kanaler, og det samlede antal visninger for nogle kanaler. Når en kanals antal visninger falder, tjekkes dens videoer tidligere, men kun tjekket af hver video afgør, om den er fjernet.
-    Save Channel Data: "Gemmer de kanaler, playlister og feeds, som OpenTubeX indlæser, så kanalsider kan åbnes offline, og kommandopaletten kan søge i deres videoer."
-    Index Subscribed Channels: "Gemmer videoer, playlister og opslag fra alle abonnerede kanaler, én kanal ad gangen, og tjekker derefter hver af dem dagligt for nye elementer."
+    Save Channel Data: "Gemmer de YouTube-kanaler, playlister og feeds, som OpenTubeX indlæser, så kanalsider kan åbnes offline, og kommandopaletten kan søge i videoerne fra dine abonnementer."
+    Index Subscribed Channels: "Gemmer videoer, playlister og opslag fra alle abonnerede kanaler, én kanal ad gangen, og tjekker derefter hver af dem for nye elementer højst én gang om dagen."
     Notify About Inactive Channels: "Giver dig besked, når abonnerede kanaler og feeds ikke udgiver noget i så lang tid. Siden Kanaler kan sortere dem efter seneste upload."
   Theme Settings:
     TV Layout: Viser store rækker af videoer, som du bevæger dig igennem med en fjernbetjening, åbner sider fra en bjælke i siden og afspiller videoer på hele skærmen. Android TV og Google TV starter med den slået til.
@@ -3022,7 +3022,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer, hvis titel eller miniaturebillede er erstattet af DeArrow, i stedet for kun når musen holdes over.
   Twitch Account Settings:
-    Sync Follows: "Holder de kanaler, du følger her og på Twitch, synkroniseret i begge retninger. Den første synkronisering tilføjer kun kanaler."
+    Sync Follows: "Holder de kanaler, du følger her og på Twitch, synkroniseret i begge retninger. Den første synkronisering tilføjer kun de kanaler, du følger på Twitch, her."
     Earn Channel Points: "Rapporterer hvert minut den livestream, du ser, til Twitch, undtagen i inkognitofaner, for at optjene kanalpoint, bevare streaks og indløse bonusser."
 The playlist is at the beginning. Enable loop to continue playing: Playlistens begyndelse er nået. Slå gentagelse til for at fortsætte afspilningen
 External link opening has been disabled in Settings → Privacy: Åbning af eksterne links er slået fra under Indstillinger → Privatliv

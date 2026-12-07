@@ -2951,10 +2951,10 @@ Tooltips:
     Daily Shorts Limit: Kalkulas la videaĵetojn, kiujn vi spektis en ĉi tiu aparato hodiaŭ.
     Take a Break Reminder: Paŭzigas la videaĵon post tiom da spektado. Paŭzo de 10 minutoj aŭ pli rekomencigas la kalkulon.
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
-    Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14K anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
+    Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14k anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
-    Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
+    Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
   Subscription Settings:
     Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
@@ -2972,11 +2972,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
-    Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn, kaj ankaŭ dum fermita, se fonaj aktualigoj estas ŝaltitaj."
+    Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
-    Save Channel Data: "Konservas la kanalojn, ludlistojn kaj fluojn, kiujn OpenTubeX ŝargas, por ke kanalaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en iliaj videaĵoj."
-    Index Subscribed Channels: "Konservas la videaĵojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, po unu kanalo, poste ĉiutage kontrolas ĉiun pri novaj eroj."
+    Save Channel Data: "Konservas la YouTube-kanalojn, ludlistojn kaj fluojn, kiujn OpenTubeX ŝargas, por ke kanalaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en la videaĵoj de viaj abonoj."
+    Index Subscribed Channels: "Konservas la videaĵojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, po unu kanalo, poste kontrolas ĉiun pri novaj eroj maksimume unufoje tage."
     Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
@@ -2997,7 +2997,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
   Twitch Account Settings:
-    Sync Follows: "Tenas sinkronigitaj ambaŭdirekte la kanalojn, kiujn vi sekvas ĉi tie kaj ĉe Twitch. La unua sinkronigo nur aldonas kanalojn."
+    Sync Follows: "Tenas sinkronigitaj ambaŭdirekte la kanalojn, kiujn vi sekvas ĉi tie kaj ĉe Twitch. La unua sinkronigo nur aldonas ĉi tien la kanalojn, kiujn vi sekvas ĉe Twitch."
     Earn Channel Points: "Ĉiuminute raportas al Twitch la rektan elsendon, kiun vi spektas, krom en inkognitaj langetoj, por gajni kanalpoentojn, konservi spektoseriojn kaj preni bonusojn."
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)

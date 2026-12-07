@@ -3197,13 +3197,13 @@ Tooltips:
     Daily Shorts Limit: "Tel Shorts du har sett på denne eininga i dag."
     Take a Break Reminder: "Set videoen på pause etter så lang sjåtid. Ein pause på 10 minutt eller meir startar teljinga på nytt."
     Bedtime Reminder: "Set videoen på pause og minner deg på å slutte å sjå mellom start- og sluttidspunktet."
-    Shorten View Counts: "Viser tal som YouTube allereie har avrunda, i kortform, til dømes 14K i staden for 14 000. Nøyaktige tal blir viste i full lengd."
+    Shorten View Counts: "Viser tal som YouTube allereie har avrunda, i kortform, til dømes 14k i staden for 14 000. Nøyaktige tal blir viste i full lengd."
     Blocked Items: Gøym fjernar videoar, spelelister og kanalar som samsvarar med listene nedanfor. Gjer uskarp viser dei uskarpe til du avslører dei. Vis ignorerer listene.
     Hide Subscriptions Live: Denne innstillinga vert overstyrt av innstillinga "{appWideSetting}" for heile appen i underdelen "{subsection}" under "{settingsSection}"
     Hide Videos, Playlists and Channels Containing Text: Skriv inn eit ord, ein del av eit ord eller ei setning, utan skilnad på store og små bokstavar, for å gøyme alle videoar, spelelister og kanalar med ein originaltittel som inneheld teksten. Dette gjeld i heile OpenTubeX, bortsett frå Historikk, Dine spelelister og videoar i spelelister.
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
-    Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, premierar og videoar utan visingstal er framleis synlege."
+    Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
   Subscription Settings:
     Pin Header While Scrolling: "Held fanene og gruppene på Abonnement-sida øvst medan du rullar. På telefonar blir dei skjulte når du rullar ned."
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
@@ -3221,11 +3221,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoar som kanalar du abonnerer på har laga saman med ein annan kanal som lasta dei opp. YouTube viser dei berre på Heim-fana til ein kanal, så ei oppdatering av videoar sjekkar høgst nokre få kanalar, og nye kan bruke ein dag eller meir på å dukke opp. Berre dei nyaste samarbeida som blir viste der, blir funne, nokre kanalar viser ingen, og publiseringsdatoane er omtrentlege. Ikkje tilgjengeleg med Invidious-API-et."
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: "Legg til ei Twitch-side i navigasjonen og kommandopaletten for å bla gjennom kategoriar og kanalar som sender direkte, og søkje på Twitch."
-    Twitch Notify When Live: "Varslar deg når ein Twitch-kanal du følgjer, går direkte. Sjekkar med nokre minutts mellomrom, og òg medan appen er lukka dersom bakgrunnsoppdateringar er på."
+    Twitch Notify When Live: "Varslar deg når ein Twitch-kanal du følgjer, går direkte. Sjekkar med nokre minutts mellomrom medan appen er open, og òg når appen er lukka dersom bakgrunnsoppdateringar er på."
     Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
     Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
-    Save Channel Data: "Lagrar kanalane, spelelistene og straumane OpenTubeX lastar inn, slik at kanalsider kan opnast utan nettilgang og kommandopaletten kan søkje i videoane deira."
-    Index Subscribed Channels: "Lagrar videoar, spelelister og innlegg frå alle abonnerte kanalar, éin kanal om gongen, og sjekkar deretter kvar av dei dagleg for nye element."
+    Save Channel Data: "Lagrar YouTube-kanalane, spelelistene og straumane OpenTubeX lastar inn, slik at kanalsider kan opnast utan nettilgang og kommandopaletten kan søkje i videoane til kanalane du abonnerer på."
+    Index Subscribed Channels: "Lagrar videoar, spelelister og innlegg frå alle abonnerte kanalar, éin kanal om gongen, og sjekkar deretter kvar av dei for nye element høgst éin gong om dagen."
     Notify About Inactive Channels: "Varslar deg når abonnerte kanalar og straumar ikkje publiserer noko på så lang tid. Kanalar-sida kan sortere dei etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
@@ -3250,7 +3250,7 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
   Twitch Account Settings:
-    Sync Follows: "Held kanalane du følgjer her og på Twitch synkroniserte, i begge retningar. Den første synkroniseringa legg berre til kanalar."
+    Sync Follows: "Held kanalane du følgjer her og på Twitch synkroniserte, i begge retningar. Den første synkroniseringa hentar berre inn kanalane du følgjer på Twitch."
     Earn Channel Points: "Rapporterer direktesendinga du ser på til Twitch kvart minutt, unntatt i inkognitofaner, for å tene kanalpoeng, halde på rekkjer og hente bonusar."
 Autoplay Interruption Timer: Automatisk avspeling vart avbroten etter {autoplayInterruptionIntervalHours} timar utan aktivitet
 The playlist is at the beginning. Enable loop to continue playing: Spelelista er på byrjinga. Slå på gjentaking for å spele vidare

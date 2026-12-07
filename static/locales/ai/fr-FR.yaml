@@ -2858,7 +2858,7 @@ Tooltips:
     Shorten View Counts: "Affiche sous forme abrégée les nombres que YouTube a déjà arrondis, par exemple 14 k au lieu de 14 000. Les nombres exacts restent affichés en entier."
     Blocked Items: Masquer retire les vidéos, playlists et chaînes qui correspondent aux listes ci-dessous. Flouter les affiche floutées jusqu’à ce que vous les révéliez. Afficher ignore les listes.
     Show Watch Dates: Affiche sous les vidéos visionnées des listes de vidéos la date à laquelle vous les avez regardées pour la dernière fois.
-    Minimum Views in Search Results: "Masque les vidéos ayant moins de vues dans les résultats de recherche. Les diffusions en direct, les premières et les vidéos sans nombre de vues restent visibles."
+    Minimum Views in Search Results: "Masque les vidéos ayant moins de vues dans les résultats de recherche. Les diffusions en direct, les premières à venir et les vidéos sans nombre de vues restent visibles."
   Subscription Settings:
     Pin Header While Scrolling: "Garde les onglets et les groupes de la page Abonnements en haut pendant le défilement. Sur les téléphones, ils se masquent quand vous faites défiler vers le bas."
     Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont actualisés juste après. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
@@ -2876,11 +2876,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Affiche aussi les vidéos que les chaînes auxquelles vous êtes abonné ont réalisées avec une autre chaîne qui les a mises en ligne. YouTube ne les liste que dans l'onglet Accueil d'une chaîne, donc une actualisation des vidéos vérifie au plus quelques chaînes, et les nouvelles peuvent mettre un jour ou plus à apparaître. Seules les collaborations les plus récentes qui y sont affichées sont trouvées, certaines chaînes n'en affichent aucune et leurs dates de publication sont approximatives. Non disponible avec l'API Invidious."
     Platforms Auto Refresh Interval: Fréquence à laquelle OpenTubeX actualise automatiquement les chaînes que vous suivez sur d’autres plateformes lorsque l’application est ouverte.
     Enable Twitch Page: "Ajoute une page Twitch à la navigation et à la palette de commandes pour parcourir les catégories et les chaînes en direct et faire des recherches sur Twitch."
-    Twitch Notify When Live: "Vous avertit lorsqu’une chaîne Twitch suivie commence un stream. Vérifie toutes les quelques minutes, et aussi une fois fermé si les actualisations en arrière-plan sont activées."
+    Twitch Notify When Live: "Vous avertit lorsqu’une chaîne Twitch suivie commence un stream. Vérifie toutes les quelques minutes lorsque l’application est ouverte, et aussi une fois fermée si les actualisations en arrière-plan sont activées."
     Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, et vérifie les plus anciennes de temps en temps. Vous pouvez le désactiver pour une chaîne dans ses paramètres d'abonnement. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
     Check Older Videos: Fréquence à laquelle OpenTubeX vérifie une partie des vidéos qui ne figurent plus parmi les dernières mises en ligne des chaînes suivies, ainsi que le nombre total de vues de certaines chaînes. Lorsque le nombre de vues d'une chaîne baisse, ses vidéos sont vérifiées plus tôt, mais seule la vérification de chaque vidéo détermine si elle a été retirée.
-    Save Channel Data: "Enregistre les chaînes, playlists et flux que charge OpenTubeX, afin que les pages des chaînes s’ouvrent hors ligne et que la palette de commandes puisse rechercher dans leurs vidéos."
-    Index Subscribed Channels: "Enregistre les vidéos, playlists et posts de chaque chaîne abonnée, une chaîne à la fois, puis vérifie chaque jour si chacune a de nouveaux éléments."
+    Save Channel Data: "Enregistre les chaînes YouTube, playlists et flux que charge OpenTubeX, afin que les pages des chaînes s’ouvrent hors ligne et que la palette de commandes puisse rechercher dans les vidéos de vos abonnements."
+    Index Subscribed Channels: "Enregistre les vidéos, playlists et posts de chaque chaîne abonnée, une chaîne à la fois, puis vérifie au plus une fois par jour si chacune a de nouveaux éléments."
     Notify About Inactive Channels: "Vous avertit lorsque des chaînes abonnées et des flux ne publient rien pendant cette durée. La page Chaînes peut les trier par dernière mise en ligne."
   Theme Settings:
     TV Layout: Affiche de grandes rangées de vidéos que vous parcourez avec une télécommande, ouvre les pages depuis une barre latérale et lit les vidéos en plein écran. Android TV et Google TV démarrent avec cette option activée.
@@ -2901,7 +2901,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Garde le bouton DeArrow visible sur les vidéos dont le titre ou la miniature a été remplacé par DeArrow, au lieu de ne l'afficher qu'au survol.
   Twitch Account Settings:
-    Sync Follows: "Synchronise dans les deux sens les chaînes que vous suivez ici et sur Twitch. La première synchronisation ne fait qu’ajouter des chaînes."
+    Sync Follows: "Synchronise dans les deux sens les chaînes que vous suivez ici et sur Twitch. La première synchronisation ne fait qu’ajouter ici les chaînes que vous suivez sur Twitch."
     Earn Channel Points: "Signale chaque minute à Twitch le live que vous regardez, sauf dans les onglets de navigation privée, pour gagner des points de chaîne, conserver vos séries et récupérer les bonus."
 The playlist is at the beginning. Enable loop to continue playing: La playlist est au début. Activez la lecture en boucle pour continuer
 External link opening has been disabled in Settings → Privacy: L’ouverture des liens externes a été désactivée dans Paramètres → Confidentialité

@@ -2955,7 +2955,7 @@ Tooltips:
     Shorten View Counts: "Toont aantallen die YouTube al heeft afgerond in verkorte vorm, zoals 14K in plaats van 14.000. Exacte aantallen blijven volledig."
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
-    Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, premières en video's zonder aantal weergaven blijven zichtbaar."
+    Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
@@ -2973,11 +2973,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Toont ook video's die kanalen waarop je bent geabonneerd hebben gemaakt samen met een ander kanaal dat ze heeft geüpload. YouTube toont deze alleen op het tabblad Home van een kanaal, dus een vernieuwing van video's controleert hooguit een paar kanalen, en nieuwe kunnen een dag of langer nodig hebben om te verschijnen. Alleen de nieuwste samenwerkingen die daar worden getoond, worden gevonden, sommige kanalen tonen er geen en hun publicatiedatums zijn bij benadering. Niet beschikbaar met de Invidious-API."
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: "Voegt een Twitch-pagina toe aan de navigatie en het opdrachtpalet om categorieën en live kanalen te bekijken en op Twitch te zoeken."
-    Twitch Notify When Live: "Geeft een melding wanneer een gevolgd Twitch-kanaal live gaat. Controleert om de paar minuten, en ook als de app gesloten is wanneer verversen op de achtergrond aan staat."
+    Twitch Notify When Live: "Geeft een melding wanneer een gevolgd Twitch-kanaal live gaat. Controleert om de paar minuten terwijl de app open is, en ook als die gesloten is wanneer verversen op de achtergrond aan staat."
     Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
     Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.
-    Save Channel Data: "Slaat de kanalen, afspeellijsten en feeds op die OpenTubeX laadt, zodat kanaalpagina's offline openen en het opdrachtpalet in hun video's kan zoeken."
-    Index Subscribed Channels: "Slaat de video's, afspeellijsten en posts van elk geabonneerd kanaal op, één kanaal tegelijk, en controleert daarna elk kanaal dagelijks op nieuwe items."
+    Save Channel Data: "Slaat de YouTube-kanalen, afspeellijsten en feeds op die OpenTubeX laadt, zodat kanaalpagina's offline openen en het opdrachtpalet in de video's van je abonnementen kan zoeken."
+    Index Subscribed Channels: "Slaat de video's, afspeellijsten en posts van elk geabonneerd kanaal op, één kanaal tegelijk, en controleert daarna elk kanaal hoogstens één keer per dag op nieuwe items."
     Notify About Inactive Channels: "Geeft een melding wanneer geabonneerde kanalen en feeds zo lang niets publiceren. De pagina Kanalen kan ze sorteren op laatste upload."
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
@@ -3000,7 +3000,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen.
   Twitch Account Settings:
-    Sync Follows: "Houdt de kanalen die je hier en op Twitch volgt in beide richtingen gesynchroniseerd. De eerste synchronisatie voegt alleen kanalen toe."
+    Sync Follows: "Houdt de kanalen die je hier en op Twitch volgt in beide richtingen gesynchroniseerd. De eerste synchronisatie voegt alleen de kanalen die je op Twitch volgt hier toe."
     Earn Channel Points: "Meldt de livestream die je bekijkt elke minuut aan Twitch, behalve in incognitotabbladen, om kanaalpunten te verdienen, reeksen te behouden en bonussen te claimen."
 The playlist is at the beginning. Enable loop to continue playing: De afspeellijst staat aan het begin. Schakel herhalen in om door te gaan met afspelen
 External link opening has been disabled in Settings → Privacy: Het openen van externe links is uitgeschakeld via Instellingen → Privacy

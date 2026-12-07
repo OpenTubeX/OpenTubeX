@@ -3159,10 +3159,10 @@ Tooltips:
     Daily Shorts Limit: Tel die kortvideo’s wat u vandag op hierdie toestel gekyk het.
     Take a Break Reminder: Pouseer die video na soveel kyk. ’n Pouse van 10 minute of meer begin die telling weer.
     Bedtime Reminder: Pouseer die video en herinner u om op te hou kyk tussen die begin- en eindtyd.
-    Shorten View Counts: "Wys getalle wat YouTube reeds afgerond het in kort vorm, bv. 14K in plaas van 14 000. Presiese getalle bly volledig."
+    Shorten View Counts: "Wys getalle wat YouTube reeds afgerond het in kort vorm, bv. 14 k in plaas van 14 000. Presiese getalle bly volledig."
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
-    Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, premières en video's sonder 'n kykgetal bly sigbaar."
+    Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
@@ -3180,11 +3180,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Wys ook video's wat kanale waarop jy ingeteken is saam met 'n ander kanaal gemaak het wat dit opgelaai het. YouTube lys dit net op 'n kanaal se Tuis-oortjie, so 'n video-verfrissing gaan hoogstens 'n paar kanale na, en nuwes kan 'n dag of langer neem om te verskyn. Net die nuutste samewerkings wat daar gewys word, word gevind, sommige kanale wys geen nie, en hul publikasiedatums is benaderd. Nie beskikbaar met die Invidious-API nie."
     Platforms Auto Refresh Interval: Hoe gereeld OpenTubeX die kanale wat u op ander platforms volg, outomaties verfris terwyl die toep oop is.
     Enable Twitch Page: "Voeg ’n Twitch-bladsy by die navigasie en die opdragpalet om deur kategorieë en regstreekse kanale te blaai en Twitch te deursoek."
-    Twitch Notify When Live: "Stel jou in kennis wanneer ’n gevolgde Twitch-kanaal begin uitsaai. Kyk elke paar minute, en ook terwyl dit toe is as agtergrondverfrissings aan is."
+    Twitch Notify When Live: "Stel jou in kennis wanneer ’n gevolgde Twitch-kanaal begin uitsaai. Kyk elke paar minute terwyl dit oop is, en terwyl dit toe is as agtergrondverfrissings aan is."
     Track Removed Videos: Wanneer ’n video uit die nuutste oplaaie van ’n kanaal waarop u ingeteken is verdwyn, gaan OpenTubeX dit twee keer na en lys dit onder Verwyderde video’s as dit geskrap, privaat gemaak of ongelys gemaak is, of nie meer beskikbaar is nie. Dit kan net video’s opmerk wat voorheen in die voere verskyn het, en gaan die ouer video’s van tyd tot tyd na. U kan dit vir ’n kanaal in sy intekeninstellings afskakel. Vereis die metadatageskiedenis, wat saam daarmee aangeskakel word. Dit hou hul titels en duimnaels, en as u dit uitvee, word die verwyderde video’s ook uitgevee.
     Check Older Videos: Hoe gereeld OpenTubeX sommige van die video’s nagaan wat nie meer onder die nuutste oplaaie van nagespoorde kanale is nie, en die totale kyktellings van sommige kanale. Wanneer ’n kanaal se kyktelling daal, word sy video’s gouer nagegaan, maar slegs die nagaan van elke video besluit of dit verwyder is.
-    Save Channel Data: "Stoor die kanale, afspeellyste en voere wat OpenTubeX laai, sodat kanaalblaaie vanlyn oopmaak en die opdragpalet hulle video’s kan deursoek."
-    Index Subscribed Channels: "Stoor die video’s, afspeellyste en plasings van elke ingetekende kanaal, een kanaal op ’n slag, en kyk dan daagliks by elkeen na nuwe items."
+    Save Channel Data: "Stoor die YouTube-kanale, afspeellyste en voere wat OpenTubeX laai, sodat kanaalblaaie vanlyn oopmaak en die opdragpalet die video’s van jou intekeninge kan deursoek."
+    Index Subscribed Channels: "Stoor die video’s, afspeellyste en plasings van elke ingetekende kanaal, een kanaal op ’n slag, en kyk dan hoogstens een keer per dag by elkeen na nuwe items."
     Notify About Inactive Channels: "Stel u in kennis wanneer ingetekende kanale en voere so lank niks publiseer nie. Die Kanale-blad kan hulle volgens laaste oplaai sorteer."
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
@@ -3207,7 +3207,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
   Twitch Account Settings:
-    Sync Follows: "Hou die kanale wat u hier en op Twitch volg in beide rigtings gesinchroniseer. Die eerste sinkronisering voeg slegs kanale by."
+    Sync Follows: "Hou die kanale wat u hier en op Twitch volg in beide rigtings gesinchroniseer. Die eerste sinkronisering voeg slegs die kanale wat u op Twitch volg hier by."
     Earn Channel Points: "Meld elke minuut die regstreekse stroom wat jy kyk aan Twitch, behalwe in incognito-oortjies, om kanaalpunte te verdien, kykreekse te behou en bonusse te eis."
 Yattee Server:
   API Error (Click to copy): Yattee-bedienerfout (klik om te kopieer)

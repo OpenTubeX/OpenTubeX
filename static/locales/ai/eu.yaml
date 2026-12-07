@@ -2894,10 +2894,10 @@ Tooltips:
     Daily Shorts Limit: "Gaur gailu honetan ikusi dituzun Shorts bideoak zenbatzen ditu."
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
-    Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 14K, 14.000 ordez. Kopuru zehatzak osorik erakusten dira."
+    Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
-    Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
+    Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
@@ -2915,11 +2915,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Harpidetuta zauden kanalek igo dituen beste kanal batekin batera egindako bideoak ere erakusten ditu. YouTubek kanal baten Hasiera fitxan bakarrik zerrendatzen ditu, beraz, bideoen freskatze batek gehienez kanal gutxi batzuk egiaztatzen ditu, eta berriak agertzeko egun bat edo gehiago behar izan daiteke. Han erakutsitako lankidetza berrienak bakarrik aurkitzen dira, kanal batzuek ez dute bat ere erakusten, eta argitaratze-datak gutxi gorabeherakoak dira. Ez dago erabilgarri Invidious APIarekin."
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: "Twitch orri bat gehitzen die nabigazioari eta komando-paletari, kategoriak eta zuzeneko kanalak arakatzeko eta Twitch-en bilatzeko."
-    Twitch Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch kanal batek emanaldia hasten duenean. Minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
+    Twitch Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
-    Save Channel Data: "OpenTubeX-ek kargatzen dituen kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, kanal-orriak lineaz kanpo irekitzeko eta komando-paletak haien bideoetan bilatu ahal izateko."
-    Index Subscribed Channels: "Harpidetutako kanal bakoitzaren bideoak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, kanalez kanal, eta gero egunero egiaztatzen du bakoitzak elementu berririk duen."
+    Save Channel Data: "OpenTubeX-ek kargatzen dituen YouTube kanalak, erreprodukzio-zerrendak eta jarioak gordetzen ditu, kanal-orriak lineaz kanpo irekitzeko eta komando-paletak zure harpidetzen bideoetan bilatu ahal izateko."
+    Index Subscribed Channels: "Harpidetutako kanal bakoitzaren bideoak, erreprodukzio-zerrendak eta argitalpenak gordetzen ditu, kanalez kanal, eta gero egunean behin gehienez egiaztatzen du bakoitzak elementu berririk duen."
     Notify About Inactive Channels: "Jakinarazpena bidaltzen dizu harpidetutako kanalek eta jarioek denbora horretan ezer argitaratzen ez dutenean. Kanalak orriak azken igoeraren arabera ordena ditzake."
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
@@ -2940,8 +2940,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
   Twitch Account Settings:
-    Sync Follows: "Hemen eta Twitch-en jarraitzen dituzun kanalak sinkronizatuta mantentzen ditu, bi norabideetan. Lehen sinkronizazioak kanalak gehitu besterik ez du egiten."
-    Earn Channel Points: "Minuturo jakinarazten dio Twitch-i zein zuzeneko emanaldi ikusten duzun, fitxa ezkutuetan izan ezik, kanaleko puntuak irabazteko, boladak mantentzeko eta bonusak eskuratzeko."
+    Sync Follows: "Hemen eta Twitch-en jarraitzen dituzun kanalak sinkronizatuta mantentzen ditu, bi norabideetan. Lehen sinkronizazioak Twitch-en jarraitzen dituzun kanalak hona gehitu besterik ez du egiten."
+    Earn Channel Points: "Minuturo jakinarazten dio Twitch-i zein zuzeneko emanaldi ikusten duzun, ezkutuko fitxetan izan ezik, kanaleko puntuak irabazteko, boladak mantentzeko eta bonusak eskuratzeko."
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:

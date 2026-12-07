@@ -2841,7 +2841,7 @@ Tooltips:
     Shorten View Counts: "Mostra de forma abreviada as contagens que o YouTube já arredondou, como 14 mil em vez de 14.000. As contagens exatas aparecem por extenso."
     Blocked Items: Ocultar remove vídeos, playlists e canais que correspondem às listas abaixo. Desfocar os mostra desfocados até que você os revele. Mostrar ignora as listas.
     Show Watch Dates: Mostra abaixo dos vídeos assistidos nas listas de vídeos quando você os assistiu pela última vez.
-    Minimum Views in Search Results: "Oculta dos resultados da pesquisa os vídeos com menos visualizações. Transmissões ao vivo, estreias e vídeos sem contagem de visualizações continuam visíveis."
+    Minimum Views in Search Results: "Oculta dos resultados da pesquisa os vídeos com menos visualizações. Transmissões ao vivo, próximas estreias e vídeos sem contagem de visualizações continuam visíveis."
   Subscription Settings:
     Pin Header While Scrolling: "Mantém as abas e os grupos da página Inscrições no topo enquanto você rola. Em celulares, eles se ocultam quando você rola para baixo."
     Refresh These Feeds Together: "Ao atualizar um dos feeds marcados, os outros feeds marcados são atualizados logo em seguida. As atualizações automáticas continuam seguindo o intervalo de cada feed."
@@ -2859,11 +2859,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Também mostra vídeos que os canais em que você está inscrito fizeram junto com outro canal que os enviou. O YouTube só os lista na guia Início de um canal, então uma atualização de vídeos verifica no máximo alguns canais, e as novas podem levar um dia ou mais para aparecer. Só são encontradas as colaborações mais recentes mostradas ali, alguns canais não mostram nenhuma e as datas de publicação são aproximadas. Não disponível com a API do Invidious."
     Platforms Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente os canais que você segue em outras plataformas enquanto o aplicativo está aberto.
     Enable Twitch Page: "Adiciona uma página da Twitch à navegação e à paleta de comandos para explorar categorias e canais ao vivo e pesquisar na Twitch."
-    Twitch Notify When Live: "Avisa quando um canal da Twitch que você segue entra ao vivo. Verifica a cada poucos minutos, e também com o app fechado se as atualizações em segundo plano estiverem ativadas."
+    Twitch Notify When Live: "Avisa quando um canal da Twitch que você segue entra ao vivo. Verifica a cada poucos minutos com o app aberto, e também com o app fechado se as atualizações em segundo plano estiverem ativadas."
     Track Removed Videos: Quando um vídeo desaparece dos envios mais recentes de um canal inscrito, o OpenTubeX o verifica duas vezes e o lista em Vídeos removidos se ele foi excluído, tornado privado ou não listado, ou não está mais disponível. Só é possível detectar vídeos que os feeds listaram antes, e os mais antigos são verificados de tempos em tempos. Você pode desativar isso para um canal nas configurações de inscrição dele. Requer o histórico de metadados, que é ativado junto. Ele guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
     Check Older Videos: Com que frequência o OpenTubeX verifica alguns dos vídeos que não estão mais entre os envios mais recentes dos canais rastreados, e o total de visualizações de alguns canais. Quando as visualizações de um canal caem, os vídeos dele são verificados mais cedo, mas só a verificação de cada vídeo decide se ele foi removido.
-    Save Channel Data: "Salva os canais, playlists e feeds que o OpenTubeX carrega, para que as páginas de canais abram offline e a paleta de comandos possa pesquisar nos vídeos deles."
-    Index Subscribed Channels: "Salva os vídeos, playlists e publicações de cada canal inscrito, um canal por vez, e depois verifica diariamente se cada um tem itens novos."
+    Save Channel Data: "Salva os canais do YouTube, playlists e feeds que o OpenTubeX carrega, para que as páginas de canais abram offline e a paleta de comandos possa pesquisar nos vídeos dos seus canais inscritos."
+    Index Subscribed Channels: "Salva os vídeos, playlists e publicações de cada canal inscrito, um canal por vez, e depois verifica no máximo uma vez por dia se cada um tem itens novos."
     Notify About Inactive Channels: "Avisa você quando canais inscritos e feeds não publicam nada por esse tempo. A página Canais pode ordená-los por último envio."
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
@@ -2884,7 +2884,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantém o botão do DeArrow visível nos vídeos cujo título ou miniatura foi substituído pelo DeArrow, em vez de só ao passar o mouse.
   Twitch Account Settings:
-    Sync Follows: "Mantém sincronizados, nos dois sentidos, os canais que você segue aqui e na Twitch. A primeira sincronização só adiciona canais."
+    Sync Follows: "Mantém sincronizados, nos dois sentidos, os canais que você segue aqui e na Twitch. A primeira sincronização só adiciona aqui os canais que você segue na Twitch."
     Earn Channel Points: "Informa à Twitch a cada minuto a transmissão ao vivo que você assiste, exceto em abas anônimas, para ganhar pontos do canal, manter sequências e resgatar bônus."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodução está no início. Ative a repetição para continuar reproduzindo
 External link opening has been disabled in Settings → Privacy: A abertura de links externas foi desativada em Configurações → Privacidade

@@ -2764,10 +2764,10 @@ Tooltips:
     Daily Shorts Limit: "Counts the Shorts you watched on this device today."
     Take a Break Reminder: "Pauses the video after this much watching. A pause of 10 minutes or more starts the count again."
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
-    Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14K instead of 14,000. Exact counts stay in full."
+    Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14k instead of 14,000. Exact counts stay in full."
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
-    Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, premieres, and videos without a view count stay visible."
+    Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
@@ -2784,11 +2784,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API."
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
-    Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes, and while closed if background refreshes are on."
+    Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
-    Save Channel Data: "Saves the channels, playlists, and feeds that OpenTubeX loads, so channel pages open offline and the command palette can search their videos."
-    Index Subscribed Channels: "Saves the videos, playlists, and posts of every subscribed channel, one channel at a time, then checks each one for new items daily."
+    Save Channel Data: "Saves the YouTube channels, playlists, and feeds that OpenTubeX loads, so channel pages open offline and the command palette can search your subscriptions' videos."
+    Index Subscribed Channels: "Saves the videos, playlists, and posts of every subscribed channel, one channel at a time, then checks each one for new items at most once a day."
     Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
@@ -2809,7 +2809,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
   Twitch Account Settings:
-    Sync Follows: "Keeps the channels you follow here and on Twitch in sync, in both directions. The first sync only adds channels."
+    Sync Follows: "Keeps the channels you follow here and on Twitch in sync, in both directions. The first sync only adds your Twitch follows here."
     Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy

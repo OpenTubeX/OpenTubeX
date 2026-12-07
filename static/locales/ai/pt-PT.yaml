@@ -2888,7 +2888,7 @@ Tooltips:
     Shorten View Counts: "Mostra em formato abreviado as contagens que o YouTube já arredondou, como 14 mil em vez de 14 000. As contagens exatas são mostradas por extenso."
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
-    Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as estreias e os vídeos sem contagem de visualizações continuam visíveis."
+    Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
   Subscription Settings:
     Pin Header While Scrolling: "Mantém os separadores e os grupos da página Subscrições no topo enquanto desloca. Nos telemóveis, ocultam-se quando desloca para baixo."
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
@@ -2906,11 +2906,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Mostra também os vídeos que os canais que subscreve fizeram juntamente com outro canal que os carregou. O YouTube só os lista no separador Página inicial de um canal, por isso uma atualização de vídeos verifica no máximo alguns canais e as novas podem demorar um dia ou mais a aparecer. Só são encontradas as colaborações mais recentes ali mostradas, alguns canais não mostram nenhuma e as datas de publicação são aproximadas. Não disponível com a API do Invidious."
     Platforms Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente os canais que segue noutras plataformas enquanto a aplicação está aberta.
     Enable Twitch Page: "Adiciona uma página da Twitch à navegação e à paleta de comandos para explorar categorias e canais em direto e pesquisar na Twitch."
-    Twitch Notify When Live: "Avisa-o quando um canal da Twitch que segue entra em direto. Verifica a cada poucos minutos, e também com a aplicação fechada se as atualizações em segundo plano estiverem ativas."
+    Twitch Notify When Live: "Avisa-o quando um canal da Twitch que segue entra em direto. Verifica a cada poucos minutos com a aplicação aberta, e também com a aplicação fechada se as atualizações em segundo plano estiverem ativas."
     Track Removed Videos: Quando um vídeo desaparece dos carregamentos mais recentes de um canal subscrito, o OpenTubeX verifica-o duas vezes e lista-o em Vídeos removidos se tiver sido eliminado, tornado privado ou não listado, ou se já não estiver disponível. Só consegue detetar vídeos que os feeds apresentaram antes, e verifica os mais antigos de vez em quando. Pode desativá-lo para um canal nas definições de subscrição desse canal. Requer o histórico de metadados, que é ativado em conjunto. Este guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
     Check Older Videos: Com que frequência o OpenTubeX verifica alguns dos vídeos que já não estão entre os carregamentos mais recentes dos canais monitorizados, e o total de visualizações de alguns canais. Quando as visualizações de um canal descem, os vídeos dele são verificados mais cedo, mas só a verificação de cada vídeo decide se foi removido.
-    Save Channel Data: "Guarda os canais, as listas de reprodução e os feeds que o OpenTubeX carrega, para que as páginas de canais abram sem ligação e a paleta de comandos possa pesquisar nos respetivos vídeos."
-    Index Subscribed Channels: "Guarda os vídeos, listas de reprodução e publicações de todos os canais subscritos, um canal de cada vez, e depois verifica diariamente se cada um tem itens novos."
+    Save Channel Data: "Guarda os canais do YouTube, as listas de reprodução e os feeds que o OpenTubeX carrega, para que as páginas de canais abram sem ligação e a paleta de comandos possa pesquisar nos vídeos dos canais subscritos."
+    Index Subscribed Channels: "Guarda os vídeos, listas de reprodução e publicações de todos os canais subscritos, um canal de cada vez, e depois verifica, no máximo uma vez por dia, se cada um tem itens novos."
     Notify About Inactive Channels: "Avisa-o quando os canais subscritos e os feeds não publicam nada durante este tempo. A página Canais pode ordená-los por último carregamento."
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorre com o comando, abre páginas a partir de uma barra lateral e reproduz os vídeos em ecrã inteiro. Android TV e Google TV começam com esta opção ativada.
@@ -2933,7 +2933,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantém o botão do DeArrow visível nos vídeos cujo título ou miniatura foi substituído pelo DeArrow, em vez de apenas ao passar o rato.
   Twitch Account Settings:
-    Sync Follows: "Mantém sincronizados, nos dois sentidos, os canais que segue aqui e na Twitch. A primeira sincronização apenas adiciona canais."
+    Sync Follows: "Mantém sincronizados, nos dois sentidos, os canais que segue aqui e na Twitch. A primeira sincronização apenas adiciona aqui os canais que segue na Twitch."
     Earn Channel Points: "Informa a Twitch a cada minuto da transmissão em direto que está a ver, exceto em separadores anónimos, para ganhar pontos do canal, manter sequências e resgatar bónus."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodução está no início. Ative a repetição para continuar a reproduzir
 External link opening has been disabled in Settings → Privacy: A abertura de hiperligações externas foi desativada em Definições → Privacidade

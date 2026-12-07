@@ -2925,7 +2925,7 @@ Tooltips:
     Shorten View Counts: "Prikazuje skraćeno brojeve koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi prikazuju se u cijelosti."
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
-    Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, premijere i videozapisi bez broja pregleda ostaju vidljivi."
+    Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
   Subscription Settings:
     Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
@@ -2943,11 +2943,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Prikazuje i videozapise koje su kanali na koje ste pretplaćeni napravili zajedno s drugim kanalom koji ih je prenio. YouTube ih navodi samo na kartici Početna kanala, pa osvježavanje videozapisa provjerava najviše nekoliko kanala, a novim suradnjama može trebati dan ili više da se pojave. Pronalaze se samo najnovije suradnje prikazane ondje, neki kanali ne prikazuju nijednu, a datumi objave su približni. Nije dostupno s Invidious API-jem."
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: "Dodaje stranicu Twitch u navigaciju i paletu naredbi za pregledavanje kategorija i kanala uživo te pretraživanje Twitcha."
-    Twitch Notify When Live: "Obavještava vas kada Twitch kanal koji pratite počne s prijenosom. Provjerava svakih nekoliko minuta, a i dok je aplikacija zatvorena ako je osvježavanje u pozadini uključeno."
+    Twitch Notify When Live: "Obavještava vas kada Twitch kanal koji pratite počne s prijenosom. Provjerava svakih nekoliko minuta dok je aplikacija otvorena, a i dok je zatvorena ako je osvježavanje u pozadini uključeno."
     Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
     Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
-    Save Channel Data: "Sprema kanale, zbirke i izvore koje OpenTubeX učita kako bi se stranice kanala otvarale izvan mreže, a paleta naredbi mogla pretraživati njihove videozapise."
-    Index Subscribed Channels: "Sprema videozapise, zbirke i objave svakog pretplaćenog kanala, jedan po jedan, a zatim svakodnevno provjerava ima li svaki kanal novih stavki."
+    Save Channel Data: "Sprema YouTube kanale, zbirke i izvore koje OpenTubeX učita kako bi se stranice kanala otvarale izvan mreže, a paleta naredbi mogla pretraživati videozapise pretplaćenih kanala."
+    Index Subscribed Channels: "Sprema videozapise, zbirke i objave svakog pretplaćenog kanala, jedan po jedan, a zatim najviše jednom dnevno provjerava ima li svaki kanal novih stavki."
     Notify About Inactive Channels: "Obavještava vas kada pretplaćeni kanali i izvori toliko dugo ništa ne objave. Stranica Kanali može ih poredati po zadnjoj objavi."
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
@@ -2970,7 +2970,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
   Twitch Account Settings:
-    Sync Follows: "Usklađuje kanale koje pratiš ovdje i na Twitchu u oba smjera. Prva sinkronizacija samo dodaje kanale."
+    Sync Follows: "Usklađuje kanale koje pratiš ovdje i na Twitchu u oba smjera. Prva sinkronizacija samo dodaje ovdje kanale koje pratiš na Twitchu."
     Earn Channel Points: "Svake minute javlja Twitchu koji prijenos uživo gledaš, osim u anonimnim karticama, kako bi skupljao bodove kanala, zadržao nizove i preuzimao bonuse."
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost

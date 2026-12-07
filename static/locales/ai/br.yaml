@@ -2851,7 +2851,7 @@ Tooltips:
     Autoplay Next Short: Pa vez gweredekaet, e vez lennet ar video berr da-heul er gwazh pa echu unan. Ar video berr diwezhañ, hag ur video berr gant an evezhiadennoù pe ur banell all digor, a heuilh « Lenn ar videoioù berr (Shorts) en ur voul » kentoc’h.
     Enable Video Zoom: "Diskouez ar reoler Zoum e lañser arventennoù al lenner ha gweredekaat e verradennoù klavier hag e reolerezhioù zilec'hiañ."
     Enable Seek History: Derc'hel a ra soñj eus al lec'hioù ma oac'h lammet diouto e pep video betek ma vez serret an arload. Diskouez a ra roll istor al lammoù e lañser arventennoù al lenner hag e weredeka e berradennoù klavier.
-    Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh dieub Yandex pa c'houlennit un droidigezh."
+    Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh anofisiel Yandex pa c'houlennit un droidigezh."
     Hold to Speed Up: Dalc'hit ar varrenn esaouiñ pe bouton kleiz al logodenn war al lenner evit liesaat an tizh lenn bremanel gant an talvoud dibabet evit ur pennad.
     Ambient Mode: "Meskañ livioù ar video gant an takad tro-dro d'al lenner."
     Parallel Segment Loading: |
@@ -2895,10 +2895,10 @@ Tooltips:
     Daily Shorts Limit: "Kontañ ar Shorts ho peus sellet hiziv war an trevnad-mañ."
     Take a Break Reminder: "Ehanañ ar video goude kement-se a amzer sellet. Un ehan a 10 munutenn pe muioc'h a adlañs ar c'hont."
     Bedtime Reminder: "Ehanañ ar video ha degas da soñj deoc'h paouez da sellet etre an eur deroù hag an eur fin."
-    Shorten View Counts: "Diskouez er stumm berr an niveroù rontaet dija gant YouTube, da skouer 14K e-lec'h 14 000. An niveroù resis a chom en o fezh."
+    Shorten View Counts: "Diskouez er stumm berr an niveroù rontaet dija gant YouTube, da skouer 14k e-lec'h 14 000. An niveroù resis a chom en o fezh."
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
-    Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù hag ar videoioù hep niver gweladennoù a chom gwelus."
+    Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
@@ -2916,11 +2916,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
-    Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù, ha pa vez serret ivez ma vez gweredekaet an hizivadurioù en drekleur."
+    Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
-    Save Channel Data: "Enrollañ a ra ar chadennoù, ar rolloù-videoioù hag ar gwazhioù a garg OpenTubeX, evit ma vefe digoret pajennoù ar chadennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask en o videoioù."
-    Index Subscribed Channels: "Enrollañ a ra videoioù, rolloù-videoioù ha pennadoù pep chadenn koumanantet, ur chadenn war-lerc'h eben, ha goude e wiri pep hini bemdez evit kavout elfennoù nevez."
+    Save Channel Data: "Enrollañ a ra ar chadennoù YouTube, ar rolloù-videoioù hag ar gwazhioù a garg OpenTubeX, evit ma vefe digoret pajennoù ar chadennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask e videoioù ho koumanantoù."
+    Index Subscribed Channels: "Enrollañ a ra videoioù, rolloù-videoioù ha pennadoù pep chadenn koumanantet, ur chadenn war-lerc'h eben, ha goude e wiri pep hini ur wech an deiz d'ar muiañ evit kavout elfennoù nevez."
     Notify About Inactive Channels: "Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù e-pad ken pell all. Pajenn ar chadennoù a c'hall o urzhiañ dre an embannadur diwezhañ."
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
@@ -2941,7 +2941,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
   Twitch Account Settings:
-    Sync Follows: "Goubredañ a ra ar chadennoù a heuliit amañ ha war Twitch, en daou du. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù."
+    Sync Follows: "Goubredañ a ra ar chadennoù a heuliit amañ ha war Twitch, en daou du. Ar goubredañ kentañ ne ra nemet ouzhpennañ amañ ar chadennoù a heuliit war Twitch."
     Earn Channel Points: "Lavarout a ra da Twitch bep munutenn ouzh peseurt lusk war-eeun e sellit, nemet en ivinelloù kuzh, evit gounit poentoù chadenn, mirout an heuliadoù ha kaout ar bonusoù."
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"

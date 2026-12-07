@@ -2892,7 +2892,7 @@ Tooltips:
     Shorten View Counts: "Viser tall som YouTube allerede har avrundet, i kortform, for eksempel 14k i stedet for 14 000. Nøyaktige tall vises i sin helhet."
     Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
-    Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, premierer og videoer uten visningstall forblir synlige."
+    Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanene og gruppene på Abonnementer-siden øverst mens du ruller. På telefoner skjules de når du ruller ned."
     Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres de andre avkryssede rett etterpå. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
@@ -2910,11 +2910,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoer som kanaler du abonnerer på har laget sammen med en annen kanal som lastet dem opp. YouTube viser dem bare på en kanals Hjem-fane, så en oppdatering av videoer sjekker høyst noen få kanaler, og nye kan bruke en dag eller mer på å dukke opp. Bare de nyeste samarbeidene som vises der blir funnet, noen kanaler viser ingen, og publiseringsdatoene er omtrentlige. Ikke tilgjengelig med Invidious-API-et."
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk oppdaterer kanalene du følger på andre plattformer mens appen er åpen.
     Enable Twitch Page: "Legger til en Twitch-side i navigasjonen og kommandopaletten for å bla gjennom kategorier og direktesendende kanaler og søke på Twitch."
-    Twitch Notify When Live: "Varsler deg når en Twitch-kanal du følger, går direkte. Sjekker med noen minutters mellomrom, og også mens appen er lukket hvis bakgrunnsoppdateringer er på."
+    Twitch Notify When Live: "Varsler deg når en Twitch-kanal du følger, går direkte. Sjekker med noen minutters mellomrom mens appen er åpen, og også mens den er lukket hvis bakgrunnsoppdateringer er på."
     Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, og sjekker de eldre fra tid til annen. Du kan slå det av for en kanal i abonnementsinnstillingene dens. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
     Check Older Videos: Hvor ofte OpenTubeX sjekker noen av videoene som ikke lenger er blant de nyeste opplastingene til sporede kanaler, og det totale antallet visninger for noen kanaler. Når antallet visninger for en kanal synker, sjekkes videoene dens tidligere, men bare sjekken av hver video avgjør om den ble fjernet.
-    Save Channel Data: "Lagrer kanalene, spillelistene og strømmene OpenTubeX laster inn, slik at kanalsider kan åpnes uten nett og kommandopaletten kan søke i videoene deres."
-    Index Subscribed Channels: "Lagrer videoer, spillelister og oppføringer fra alle abonnerte kanaler, én kanal om gangen, og sjekker deretter hver av dem daglig for nye elementer."
+    Save Channel Data: "Lagrer YouTube-kanalene, spillelistene og strømmene OpenTubeX laster inn, slik at kanalsider kan åpnes uten nett og kommandopaletten kan søke i videoene til kanalene du abonnerer på."
+    Index Subscribed Channels: "Lagrer videoer, spillelister og oppføringer fra alle abonnerte kanaler, én kanal om gangen, og sjekker deretter hver av dem for nye elementer høyst én gang om dagen."
     Notify About Inactive Channels: "Varsler deg når abonnerte kanaler og strømmer ikke publiserer noe på så lang tid. Kanaler-siden kan sortere dem etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoer som du beveger deg gjennom med en fjernkontroll, åpner sider fra en stolpe på siden og spiller av videoer på hele skjermen. Android TV og Google TV starter med dette slått på.
@@ -2935,7 +2935,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over.
   Twitch Account Settings:
-    Sync Follows: "Holder kanalene du følger her og på Twitch synkronisert, i begge retninger. Den første synkroniseringen legger bare til kanaler."
+    Sync Follows: "Holder kanalene du følger her og på Twitch synkronisert, i begge retninger. Den første synkroniseringen henter bare inn kanalene du følger på Twitch."
     Earn Channel Points: "Rapporterer direktesendingen du ser på til Twitch hvert minutt, unntatt i inkognitofaner, for å tjene kanalpoeng, beholde rekker og hente bonuser."
 The playlist is at the beginning. Enable loop to continue playing: Spillelisten er ved begynnelsen. Slå på gjentakelse for å fortsette avspillingen
 External link opening has been disabled in Settings → Privacy: Åpning av eksterne lenker er slått av under Innstillinger → Personvern

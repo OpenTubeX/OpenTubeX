@@ -2946,10 +2946,10 @@ Tooltips:
     Daily Shorts Limit: "Conta os vídeos curtos que viches hoxe neste dispositivo."
     Take a Break Reminder: "Pausa o vídeo despois deste tempo de visualización. Unha pausa de 10 minutos ou máis reinicia a conta."
     Bedtime Reminder: "Pausa o vídeo e lémbrache que deixes de velo entre a hora de inicio e a de fin."
-    Shorten View Counts: "Amosa de forma abreviada as cifras que YouTube xa redondeou, por exemplo 14 mil en lugar de 14 000. As cifras exactas amósanse completas."
+    Shorten View Counts: "Amosa de forma abreviada as cifras que YouTube xa redondeou, por exemplo 1,4 M en lugar de 1.400.000. As cifras exactas amósanse completas."
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
-    Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as estreas e os vídeos sen reconto de visualizacións seguen visibles."
+    Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
   Subscription Settings:
     Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
@@ -2967,11 +2967,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Tamén mostra os vídeos que as canles ás que estás subscrito fixeron xunto con outra canle que os subiu. YouTube só os mostra na lapela Inicio dunha canle, así que unha actualización de vídeos comproba como máximo algunhas canles, e as novas poden tardar un día ou máis en aparecer. Só se atopan as colaboracións máis recentes que se mostran alí, algunhas canles non mostran ningunha e as súas datas de publicación son aproximadas. Non dispoñible coa API de Invidious."
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
     Enable Twitch Page: "Engade unha páxina de Twitch á navegación e á paleta de ordes para explorar categorías e canles en directo e buscar en Twitch."
-    Twitch Notify When Live: "Avísate cando unha canle de Twitch que segues comeza a emitir. Compróbao cada poucos minutos, e tamén coa aplicación pechada se as actualizacións en segundo plano están activadas."
+    Twitch Notify When Live: "Avísate cando unha canle de Twitch que segues comeza a emitir. Compróbao cada poucos minutos coa aplicación aberta, e tamén pechada se as actualizacións en segundo plano están activadas."
     Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
     Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
-    Save Channel Data: "Garda as canles, as listaxes de reprodución e as fontes que carga OpenTubeX, para que as páxinas das canles se abran sen conexión e a paleta de ordes poida buscar nos seus vídeos."
-    Index Subscribed Channels: "Garda os vídeos, as listaxes de reprodución e as publicacións de cada canle subscrita, dunha en unha, e despois comproba a diario se cada unha ten elementos novos."
+    Save Channel Data: "Garda as canles de YouTube, as listaxes de reprodución e as fontes que carga OpenTubeX, para que as páxinas das canles se abran sen conexión e a paleta de ordes poida buscar nos vídeos das túas subscricións."
+    Index Subscribed Channels: "Garda os vídeos, as listaxes de reprodución e as publicacións de cada canle subscrita, dunha en unha, e despois comproba como máximo unha vez ao día se cada unha ten elementos novos."
     Notify About Inactive Channels: "Avísate cando as canles subscritas e as fontes non publican nada durante este tempo. A páxina Canles pode ordenalas pola última subida."
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorres co mando a distancia, abre páxinas dende unha barra lateral e reproduce os vídeos en toda a pantalla. Android TV e Google TV comezan con esta opción activada.
@@ -2994,7 +2994,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantén visible o botón de DeArrow nos vídeos cuxo título ou miniatura substituíu DeArrow, en lugar de só ao pasar o cursor por riba.
   Twitch Account Settings:
-    Sync Follows: "Mantén sincronizadas en ambos os sentidos as canles que segues aquí e en Twitch. A primeira sincronización só engade canles."
+    Sync Follows: "Mantén sincronizadas en ambos os sentidos as canles que segues aquí e en Twitch. A primeira sincronización só engade aquí as canles que segues en Twitch."
     Earn Channel Points: "Indícalle a Twitch cada minuto a emisión en directo que ves, agás nas lapelas de incógnito, para gañar puntos da canle, manter series e reclamar bonificacións."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodución está no principio. Activa a repetición para continuar a reprodución
 External link opening has been disabled in Settings → Privacy: A apertura de ligazóns externas desactivouse en Configuración → Privacidade

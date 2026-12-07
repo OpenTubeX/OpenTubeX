@@ -2925,7 +2925,7 @@ Tooltips:
     Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
-    Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières a fideos heb gyfrif golygon yn aros yn weladwy."
+    Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
@@ -2943,11 +2943,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: "Yn ychwanegu tudalen Twitch at y llywio a'r palet gorchmynion ar gyfer pori categorïau a sianeli byw a chwilio Twitch."
-    Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
+    Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau tra bo ar agor, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.
-    Save Channel Data: "Mae'n cadw'r sianeli, y rhestrau chwarae a'r ffrydiau y mae OpenTubeX yn eu llwytho, fel y bydd tudalennau sianeli'n agor all-lein ac y gall y palet gorchmynion chwilio eu fideos."
-    Index Subscribed Channels: "Mae'n cadw fideos, rhestrau chwarae a phostiadau pob sianel rydych wedi tanysgrifio iddi, un sianel ar y tro, yna'n gwirio pob un am eitemau newydd bob dydd."
+    Save Channel Data: "Mae'n cadw'r sianeli YouTube, y rhestrau chwarae a'r ffrydiau y mae OpenTubeX yn eu llwytho, fel y bydd tudalennau sianeli'n agor all-lein ac y gall y palet gorchmynion chwilio fideos eich tanysgrifiadau."
+    Index Subscribed Channels: "Mae'n cadw fideos, rhestrau chwarae a phostiadau pob sianel rydych wedi tanysgrifio iddi, un sianel ar y tro, yna'n gwirio pob un am eitemau newydd unwaith y dydd ar y mwyaf."
     Notify About Inactive Channels: "Mae'n eich hysbysu pan nad yw sianeli tanysgrifiedig a ffrydiau'n cyhoeddi dim am gyhyd â hyn. Gall y dudalen Sianeli eu trefnu yn ôl yr uwchlwythiad diwethaf."
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
@@ -2970,7 +2970,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
   Twitch Account Settings:
-    Sync Follows: "Mae'n cadw'r sianeli rydych chi'n eu dilyn yma ac ar Twitch mewn cysondeb, i'r ddau gyfeiriad. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf."
+    Sync Follows: "Mae'n cadw'r sianeli rydych chi'n eu dilyn yma ac ar Twitch mewn cysondeb, i'r ddau gyfeiriad. Dim ond ychwanegu yma'r sianeli rydych chi'n eu dilyn ar Twitch y mae'r cysoni cyntaf."
     Earn Channel Points: "Mae'n adrodd i Twitch bob munud pa ffrwd fyw rydych yn ei gwylio, ac eithrio mewn tabiau incognito, i ennill pwyntiau sianel, cadw rhediadau a hawlio bonysau."
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd

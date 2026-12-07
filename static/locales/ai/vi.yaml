@@ -2901,10 +2901,10 @@ Tooltips:
     Daily Shorts Limit: "Tính các Shorts bạn đã xem hôm nay trên thiết bị này."
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
-    Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14K thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
+    Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
-    Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, buổi công chiếu và video không rõ số lượt xem vẫn hiển thị."
+    Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
@@ -2922,11 +2922,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
-    Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần, và cả khi đã đóng nếu bật làm mới trong nền."
+    Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
-    Save Channel Data: "Lưu các kênh, danh sách phát và nguồn cấp mà OpenTubeX tải, để trang kênh mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của chúng."
-    Index Subscribed Channels: "Lưu video, danh sách phát và bài đăng của mọi kênh đã đăng ký, lần lượt từng kênh, rồi kiểm tra mục mới của mỗi kênh hằng ngày."
+    Save Channel Data: "Lưu các kênh YouTube, danh sách phát và nguồn cấp mà OpenTubeX tải, để trang kênh mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của các kênh đã đăng ký."
+    Index Subscribed Channels: "Lưu video, danh sách phát và bài đăng của mọi kênh đã đăng ký, lần lượt từng kênh, rồi kiểm tra mục mới của mỗi kênh tối đa một lần mỗi ngày."
     Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
@@ -2949,7 +2949,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
-    Sync Follows: "Đồng bộ hai chiều các kênh bạn theo dõi ở đây và trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh."
+    Sync Follows: "Đồng bộ hai chiều các kênh bạn theo dõi ở đây và trên Twitch. Lần đồng bộ đầu tiên chỉ thêm vào đây các kênh bạn theo dõi trên Twitch."
     Earn Channel Points: "Báo cho Twitch mỗi phút buổi phát trực tiếp bạn đang xem, trừ trong thẻ ẩn danh, để nhận điểm kênh, giữ chuỗi xem và nhận thưởng."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư

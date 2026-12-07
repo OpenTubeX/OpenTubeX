@@ -2884,10 +2884,10 @@ Tooltips:
     Daily Shorts Limit: "Bu cihazda bugün izlediğiniz kısa videoları sayar."
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
-    Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
+    Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
-    Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, prömiyerler ve görüntüleme sayısı olmayan videolar görünür kalır."
+    Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
@@ -2905,11 +2905,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Abone olduğunuz kanalların, bunları yükleyen başka bir kanalla birlikte yaptığı videoları da gösterir. YouTube bunları yalnızca bir kanalın Ana Sayfa sekmesinde listeler, bu nedenle bir video yenilemesi en fazla birkaç kanalı kontrol eder ve yenilerinin görünmesi bir gün veya daha uzun sürebilir. Yalnızca orada gösterilen en son ortak çalışmalar bulunur, bazı kanallar hiç göstermez ve yayın tarihleri yaklaşıktır. Invidious API ile kullanılamaz."
     Platforms Auto Refresh Interval: Uygulama açıkken OpenTubeX'in diğer platformlarda takip ettiğiniz kanalları ne sıklıkla otomatik olarak yenilediği.
     Enable Twitch Page: "Kategorilere ve canlı kanallara göz atmak ve Twitch'te arama yapmak için gezinmeye ve komut paletine bir Twitch sayfası ekler."
-    Twitch Notify When Live: "Takip ettiğiniz bir Twitch kanalı yayına başladığında size bildirir. Birkaç dakikada bir kontrol eder; arka plan yenilemeleri açıksa uygulama kapalıyken de."
+    Twitch Notify When Live: "Takip ettiğiniz bir Twitch kanalı yayına başladığında size bildirir. Uygulama açıkken birkaç dakikada bir kontrol eder; arka plan yenilemeleri açıksa uygulama kapalıyken de."
     Track Removed Videos: Abone olunan bir kanalın son yüklemelerinden bir video kaybolduğunda OpenTubeX onu iki kez denetler ve silinmiş, özel yapılmış, listelenmemiş yapılmış ya da artık kullanılamıyorsa Kaldırılan Videolar altında listeler. Yalnızca akışların daha önce listelediği videoları fark edebilir ve eski olanları zaman zaman denetler. Bir kanal için bunu kanalın abonelik ayarlarından kapatabilirsiniz. Bununla birlikte açılan meta veri geçmişini gerektirir. Meta veri geçmişi videoların başlıklarını ve küçük resimlerini saklar; temizlenmesi kaldırılan videoları da temizler.
     Check Older Videos: OpenTubeX'in izlenen kanalların son yüklemeleri arasında artık bulunmayan videoların bir kısmını ve bazı kanalların toplam görüntülenme sayısını ne sıklıkla denetleyeceği. Bir kanalın görüntülenme sayısı düştüğünde videoları daha erken denetlenir, ancak bir videonun kaldırılıp kaldırılmadığına yalnızca o videonun denetimi karar verir.
-    Save Channel Data: "OpenTubeX'in yüklediği kanalları, oynatma listelerini ve akışları kaydeder; böylece kanal sayfaları çevrim dışı açılabilir ve komut paleti videolarında arama yapabilir."
-    Index Subscribed Channels: "Abone olunan her kanalın videolarını, oynatma listelerini ve gönderilerini kanal kanal kaydeder, ardından her birini her gün yeni öğeler için denetler."
+    Save Channel Data: "OpenTubeX'in yüklediği YouTube kanallarını, oynatma listelerini ve akışları kaydeder; böylece kanal sayfaları çevrim dışı açılabilir ve komut paleti abone olunan kanalların videolarında arama yapabilir."
+    Index Subscribed Channels: "Abone olunan her kanalın videolarını, oynatma listelerini ve gönderilerini kanal kanal kaydeder, ardından her birini günde en fazla bir kez yeni öğeler için denetler."
     Notify About Inactive Channels: "Abone olunan kanallar ve akışlar bu kadar süre hiçbir şey yayımlamadığında sizi bilgilendirir. Kanallar sayfası bunları son yüklemeye göre sıralayabilir."
   Theme Settings:
     TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
@@ -2930,7 +2930,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
   Twitch Account Settings:
-    Sync Follows: "Burada ve Twitch'te takip ettiğiniz kanalları iki yönlü olarak eşitler. İlk eşitleme yalnızca kanal ekler."
+    Sync Follows: "Burada ve Twitch'te takip ettiğiniz kanalları iki yönlü olarak eşitler. İlk eşitleme yalnızca Twitch'te takip ettiğiniz kanalları buraya ekler."
     Earn Channel Points: "İzlediğiniz canlı yayını, gizli sekmeler hariç, her dakika Twitch'e bildirir; böylece kanal puanları kazanır, serilerinizi korur ve bonusları alırsınız."
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı

@@ -3,7 +3,7 @@ category: feature
 references: [3815]
 ---
 
-With channel data saving turned on, the command palette finds videos from your subscribed channels.
+With channel data saving turned on, the command palette finds saved videos from your subscribed channels.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/b393e9e9-7c7a-4dd3-aad9-d6dd4b825596">

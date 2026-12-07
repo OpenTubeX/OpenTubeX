@@ -3389,14 +3389,14 @@ Tooltips:
     Daily Shorts Limit: "Šteje kratke videoposnetke, ki ste jih danes gledali v tej napravi."
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
-    Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
+    Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
     Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. Prikaži prezre sezname.
     Hide Channels: Vnesite ID kanala, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin ter priporočil. Vneseni ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami.
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«
     Hide Videos, Playlists and Channels Containing Text: Vnesite besedo, del besede ali besedno zvezo ne glede na velikost črk, da po vsej aplikaciji OpenTubeX skrijete videoposnetke, sezname predvajanja in kanale, katerih izvirni naslovi jo vsebujejo. Izvzeti so le Zgodovina, Vaši seznami predvajanja in videoposnetki znotraj seznamov predvajanja.
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
-    Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, premiere in videoposnetki brez števila ogledov ostanejo vidni."
+    Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
@@ -3414,11 +3414,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Prikaže tudi videoposnetke, ki so jih naročeni kanali ustvarili skupaj z drugim kanalom, ki jih je naložil. YouTube jih navaja samo na zavihku Domov kanala, zato osvežitev videoposnetkov preveri največ nekaj kanalov, nova sodelovanja pa se lahko pojavijo šele po dnevu ali več. Najdena so samo najnovejša sodelovanja, prikazana tam, nekateri kanali ne prikazujejo nobenega, datumi objave pa so približni. Ni na voljo z API-jem Invidious."
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: "Navigaciji in paleti ukazov doda stran Twitch za brskanje po kategorijah in kanalih v živo ter iskanje po Twitchu."
-    Twitch Notify When Live: "Obvesti vas, ko spremljani kanal Twitch začne oddajati. Preverja vsakih nekaj minut, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju."
+    Twitch Notify When Live: "Obvesti vas, ko spremljani kanal Twitch začne oddajati. Preverja vsakih nekaj minut, ko je aplikacija odprta, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju."
     Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
     Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
-    Save Channel Data: "Shrani kanale, sezname predvajanja in vire, ki jih naloži OpenTubeX, da se strani kanalov odprejo brez povezave in lahko paleta ukazov išče po njihovih videoposnetkih."
-    Index Subscribed Channels: "Shrani videoposnetke, sezname predvajanja in objave vseh naročenih kanalov, en kanal naenkrat, nato pa vsak dan preveri, ali ima posamezen kanal nove elemente."
+    Save Channel Data: "Shrani kanale YouTube, sezname predvajanja in vire, ki jih naloži OpenTubeX, da se strani kanalov odprejo brez povezave in lahko paleta ukazov išče po videoposnetkih naročenih kanalov."
+    Index Subscribed Channels: "Shrani videoposnetke, sezname predvajanja in objave vseh naročenih kanalov, en kanal naenkrat, nato pa največ enkrat na dan preveri, ali ima posamezen kanal nove elemente."
     Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
@@ -3444,7 +3444,7 @@ Tooltips:
     UseDeArrowThumbnails: Sličice videoposnetkov zamenja s sličicami iz DeArrow.
     Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
   Twitch Account Settings:
-    Sync Follows: "Sinhronizira kanale, ki jih spremljate tukaj in v storitvi Twitch, v obe smeri. Prva sinhronizacija kanale samo doda."
+    Sync Follows: "Sinhronizira kanale, ki jih spremljate tukaj in v storitvi Twitch, v obe smeri. Prva sinhronizacija sem samo doda kanale, ki jih spremljate v storitvi Twitch."
     Earn Channel Points: "Vsako minuto sporoči Twitchu, kateri prenos v živo gledate (razen v zavihkih brez beleženja), da zbirate točke kanala, ohranite nize in prevzamete bonuse."
 Unknown YouTube url type, cannot be opened in app: Tega URL-ja za YouTube ni mogoče odpreti v aplikaciji, ker njegova vrsta ni znana
 Autoplay Interruption Timer: Samodejno predvajanje je bilo preklicano zaradi {autoplayInterruptionIntervalHours} ur nedejavnosti

@@ -2845,10 +2845,10 @@ Tooltips:
     Daily Shorts Limit: "Cuenta los Shorts que has visto hoy en este dispositivo."
     Take a Break Reminder: "Pausa el vídeo tras este tiempo de visualización. Una pausa de 10 minutos o más reinicia el recuento."
     Bedtime Reminder: "Pausa el vídeo y te recuerda que dejes de verlo entre la hora de inicio y la de fin."
-    Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya ha redondeado, p. ej., 14K en lugar de 14.000. Los recuentos exactos se muestran completos."
+    Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya ha redondeado, p. ej., 14 mil en lugar de 14.000. Los recuentos exactos se muestran completos."
     Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. Mostrar ignora las listas.
     Show Watch Dates: Muestra debajo de los vídeos vistos en las listas de vídeos cuándo los viste por última vez.
-    Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
+    Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazas. En los teléfonos, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
@@ -2866,11 +2866,11 @@ Tooltips:
     Show Collaborations From Other Channels: "También muestra los vídeos que los canales a los que estás suscrito han hecho junto con otro canal que los ha subido. YouTube solo los muestra en la pestaña Inicio de un canal, así que una actualización de vídeos revisa como máximo algunos canales, y las nuevas pueden tardar un día o más en aparecer. Solo se encuentran las colaboraciones más recientes que se muestran ahí, algunos canales no muestran ninguna y sus fechas de publicación son aproximadas. No disponible con la API de Invidious."
     Platforms Auto Refresh Interval: Con qué frecuencia OpenTubeX actualiza automáticamente los canales que sigues en otras plataformas mientras la aplicación está abierta.
     Enable Twitch Page: "Añade una página de Twitch a la navegación y a la paleta de comandos para explorar categorías y canales en directo y buscar en Twitch."
-    Twitch Notify When Live: "Te avisa cuando un canal de Twitch que sigues empieza a emitir. Lo comprueba cada pocos minutos, y también con la aplicación cerrada si las actualizaciones en segundo plano están activadas."
+    Twitch Notify When Live: "Te avisa cuando un canal de Twitch que sigues empieza a emitir. Lo comprueba cada pocos minutos con la aplicación abierta, y también cerrada si las actualizaciones en segundo plano están activadas."
     Track Removed Videos: Cuando un video desaparece de las últimas subidas de un canal suscrito, OpenTubeX lo comprueba dos veces y lo muestra en Videos retirados si se eliminó, se hizo privado, se dejó como no listado o ya no está disponible. Solo puede detectar videos que los feeds mostraron antes, y comprueba los más antiguos de vez en cuando. Se puede desactivar para un canal en su configuración de suscripción. Requiere el historial de metadatos, que se activa junto con esta opción. Este guarda sus títulos y miniaturas, y borrarlo también borra los videos retirados.
     Check Older Videos: Con qué frecuencia OpenTubeX comprueba algunos de los videos que ya no están entre las últimas subidas de los canales registrados, y el total de vistas de algunos canales. Cuando las vistas de un canal bajan, sus videos se comprueban antes, pero solo la comprobación de cada video decide si se retiró.
-    Save Channel Data: "Guarda los canales, las listas de reproducción y las fuentes que carga OpenTubeX, para que las páginas de canales se abran sin conexión y la paleta de comandos pueda buscar en sus vídeos."
-    Index Subscribed Channels: "Guarda los vídeos, las listas de reproducción y las publicaciones de cada canal suscrito, de uno en uno, y después comprueba a diario si cada uno tiene elementos nuevos."
+    Save Channel Data: "Guarda los canales de YouTube, las listas de reproducción y las fuentes que carga OpenTubeX, para que las páginas de canales se abran sin conexión y la paleta de comandos pueda buscar en los vídeos de tus suscripciones."
+    Index Subscribed Channels: "Guarda los vídeos, las listas de reproducción y las publicaciones de cada canal suscrito, de uno en uno, y después comprueba como máximo una vez al día si cada uno tiene elementos nuevos."
     Notify About Inactive Channels: "Te avisa cuando los canales suscritos y las fuentes no publican nada durante este tiempo. La página Canales puede ordenarlos por última subida."
   Theme Settings:
     TV Layout: Muestra filas grandes de vídeos que recorres con el mando a distancia, abre páginas desde una barra lateral y reproduce los vídeos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
@@ -2891,7 +2891,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los vídeos cuyo título o miniatura ha sustituido DeArrow, en lugar de solo al pasar el cursor.
   Twitch Account Settings:
-    Sync Follows: "Mantiene sincronizados en ambos sentidos los canales que sigues aquí y en Twitch. La primera sincronización solo añade canales."
+    Sync Follows: "Mantiene sincronizados en ambos sentidos los canales que sigues aquí y en Twitch. La primera sincronización solo añade aquí los canales que sigues en Twitch."
     Earn Channel Points: "Indica a Twitch cada minuto la emisión en directo que ves, salvo en pestañas de incógnito, para ganar puntos del canal, mantener rachas y reclamar bonificaciones."
 The playlist is at the beginning. Enable loop to continue playing: La lista de reproducción está al principio. Activa la repetición para seguir reproduciendo
 External link opening has been disabled in Settings → Privacy: La apertura de enlaces externos se ha desactivado en Ajustes → Privacidad

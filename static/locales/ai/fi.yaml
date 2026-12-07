@@ -2896,7 +2896,7 @@ Tooltips:
     Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
-    Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
+    Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
@@ -2914,11 +2914,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
-    Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein, ja myös suljettuna, jos taustapäivitykset ovat käytössä."
+    Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
-    Save Channel Data: "Tallentaa OpenTubeXin lataamat kanavat, soittolistat ja syötteet, jotta kanavasivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea niiden videoista."
-    Index Subscribed Channels: "Tallentaa jokaisen tilatun kanavan videot, soittolistat ja julkaisut kanava kerrallaan ja tarkistaa sen jälkeen jokaisen kanavan uudet kohteet päivittäin."
+    Save Channel Data: "Tallentaa OpenTubeXin lataamat YouTube-kanavat, soittolistat ja syötteet, jotta kanavasivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea tilaustesi videoista."
+    Index Subscribed Channels: "Tallentaa jokaisen tilatun kanavan videot, soittolistat ja julkaisut kanava kerrallaan ja tarkistaa sen jälkeen jokaisen kanavan uudet kohteet enintään kerran päivässä."
     Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
@@ -2939,7 +2939,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
   Twitch Account Settings:
-    Sync Follows: "Pitää täällä ja Twitchissä seuraamasi kanavat synkronoituina molempiin suuntiin. Ensimmäinen synkronointi vain lisää kanavia."
+    Sync Follows: "Pitää täällä ja Twitchissä seuraamasi kanavat synkronoituina molempiin suuntiin. Ensimmäinen synkronointi vain lisää tänne Twitchissä seuraamasi kanavat."
     Earn Channel Points: "Kertoo Twitchille joka minuutti, mitä suoratoistoa katsot, paitsi incognito-välilehdillä, jotta ansaitset kanavapisteitä, pidät katseluputket ja lunastat bonukset."
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja

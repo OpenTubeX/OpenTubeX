@@ -2914,7 +2914,7 @@ Tooltips:
     Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
-    Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana, dan video tanpa jumlah penayangan tetap terlihat."
+    Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
@@ -2932,11 +2932,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Juga menampilkan video yang dibuat oleh saluran yang Anda langgani bersama saluran lain yang mengunggahnya. YouTube hanya mencantumkannya di tab Beranda saluran, jadi penyegaran video memeriksa paling banyak beberapa saluran, dan yang baru bisa memerlukan waktu sehari atau lebih untuk muncul. Hanya kolaborasi terbaru yang ditampilkan di sana yang ditemukan, beberapa saluran tidak menampilkannya sama sekali, dan tanggal publikasinya merupakan perkiraan. Tidak tersedia dengan API Invidious."
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
-    Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit, dan juga saat aplikasi ditutup jika penyegaran latar belakang aktif."
+    Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
-    Save Channel Data: "Menyimpan kanal, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video-videonya."
-    Index Subscribed Channels: "Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, satu kanal dalam satu waktu, lalu memeriksa item baru di setiap kanal setiap hari."
+    Save Channel Data: "Menyimpan kanal YouTube, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video dari langganan Anda."
+    Index Subscribed Channels: "Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, satu kanal dalam satu waktu, lalu memeriksa item baru di setiap kanal paling banyak sekali sehari."
     Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
@@ -2957,7 +2957,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
-    Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal."
+    Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal yang Anda ikuti di Twitch ke sini."
     Earn Channel Points: "Melaporkan siaran langsung yang Anda tonton ke Twitch setiap menit, kecuali di tab penyamaran, untuk mendapatkan poin kanal, mempertahankan rentetan, dan mengklaim bonus."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi

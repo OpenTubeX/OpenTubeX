@@ -3351,13 +3351,13 @@ Tooltips:
     Daily Shorts Limit: "Cuenta los Shorts que miraste hoy en este dispositivo."
     Take a Break Reminder: "Pausa el video después de este tiempo de reproducción. Una pausa de 10 minutos o más reinicia el conteo."
     Bedtime Reminder: "Pausa el video y te recuerda que dejes de mirar entre la hora de inicio y la de fin."
-    Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya redondeó, p. ej., 14K en lugar de 14.000. Los recuentos exactos se muestran completos."
+    Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya redondeó, p. ej., 14 k en lugar de 14.000. Los recuentos exactos se muestran completos."
     Blocked Items: Ocultar quita los videos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los revelés. Mostrar ignora las listas.
     Hide Channels: Ingresá un ID del canal para ocultar todos los videos, listas de reproducción y el propio canal para que no aparezcan en las búsquedas, tendencias, más populares y recomendados. El ID del canal introducido debe coincidir completamente y se debe distinguir entre mayúsculas y minúsculas.
     Hide Videos, Playlists and Channels Containing Text: Ingresá una palabra, fragmento de palabra o frase (sin distinguir mayúsculas de minúsculas) para ocultar todos los videos y listas de reproducción cuyos títulos originales la contengan en todo OpenTubeX, excluyendo únicamente Historial, Tus listas de reproducción y los videos dentro de las listas de reproducción.
     Hide Videos on Watch: Oculta los videos vistos de las pestañas de Videos, Shorts y En directo en las páginas de Suscripciones y Canales. Esto no afecta a la pestaña de inicio en las páginas de Canales
     Show Watch Dates: Muestra debajo de los videos vistos en las listas de videos cuándo los viste por última vez.
-    Minimum Views in Search Results: "Oculta de los resultados de búsqueda los videos con menos visualizaciones. Las transmisiones en vivo, los estrenos y los videos sin recuento de visualizaciones siguen visibles."
+    Minimum Views in Search Results: "Oculta de los resultados de búsqueda los videos con menos visualizaciones. Las transmisiones en vivo, los próximos estrenos y los videos sin recuento de visualizaciones siguen visibles."
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazás. En los teléfonos, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
@@ -3376,11 +3376,11 @@ Tooltips:
     Show Collaborations From Other Channels: "También muestra los videos que los canales a los que estás suscripto hicieron junto con otro canal que los subió. YouTube solo los muestra en la pestaña Inicio de un canal, así que una actualización de videos revisa como máximo algunos canales, y las nuevas pueden tardar un día o más en aparecer. Solo se encuentran las colaboraciones más recientes que se muestran ahí, algunos canales no muestran ninguna y sus fechas de publicación son aproximadas. No disponible con la API de Invidious."
     Platforms Auto Refresh Interval: Con qué frecuencia OpenTubeX actualiza automáticamente los canales que seguís en otras plataformas mientras la aplicación está abierta.
     Enable Twitch Page: "Agrega una página de Twitch a la navegación y a la paleta de comandos para explorar categorías y canales en vivo y buscar en Twitch."
-    Twitch Notify When Live: "Te avisa cuando un canal de Twitch que seguís empieza a transmitir. Revisa cada pocos minutos, y también con la aplicación cerrada si las actualizaciones en segundo plano están activadas."
+    Twitch Notify When Live: "Te avisa cuando un canal de Twitch que seguís empieza a transmitir. Revisa cada pocos minutos con la aplicación abierta, y también cerrada si las actualizaciones en segundo plano están activadas."
     Track Removed Videos: Cuando un video desaparece de las últimas subidas de un canal suscrito, OpenTubeX lo comprueba dos veces y lo muestra en Videos retirados si se eliminó, se hizo privado, se dejó como no listado o ya no está disponible. Solo puede detectar videos que los feeds mostraron antes, y comprueba los más antiguos de vez en cuando. Se puede desactivar para un canal en su configuración de suscripción. Requiere el historial de metadatos, que se activa junto con esta opción. Este guarda sus títulos y miniaturas, y borrarlo también borra los videos retirados.
     Check Older Videos: Con qué frecuencia OpenTubeX comprueba algunos de los videos que ya no están entre las últimas subidas de los canales registrados, y el total de vistas de algunos canales. Cuando las vistas de un canal bajan, sus videos se comprueban antes, pero solo la comprobación de cada video decide si se retiró.
-    Save Channel Data: "Guarda los canales, las listas de reproducción y los feeds que carga OpenTubeX, para que las páginas de canales se abran sin conexión y la paleta de comandos pueda buscar en sus videos."
-    Index Subscribed Channels: "Guarda los videos, las listas de reproducción y las publicaciones de cada canal suscrito, de a uno, y después revisa a diario si cada uno tiene elementos nuevos."
+    Save Channel Data: "Guarda los canales de YouTube, las listas de reproducción y los feeds que carga OpenTubeX, para que las páginas de canales se abran sin conexión y la paleta de comandos pueda buscar en los videos de tus suscripciones."
+    Index Subscribed Channels: "Guarda los videos, las listas de reproducción y las publicaciones de cada canal suscrito, de a uno, y después revisa como máximo una vez al día si cada uno tiene elementos nuevos."
     Notify About Inactive Channels: "Te avisa cuando los canales suscritos y los feeds no publican nada durante este tiempo. La página Canales puede ordenarlos por última subida."
   Theme Settings:
     TV Layout: Muestra filas grandes de videos que recorrés con el control remoto, abre páginas desde una barra lateral y reproduce los videos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
@@ -3406,7 +3406,7 @@ Tooltips:
     UseDeArrowThumbnails: Sustituye las miniaturas de video por miniaturas de DeArrow.
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los videos cuyo título o miniatura fue reemplazado por DeArrow, en lugar de solo al pasar el cursor.
   Twitch Account Settings:
-    Sync Follows: "Mantiene sincronizados en ambos sentidos los canales que seguís acá y en Twitch. La primera sincronización solo agrega canales."
+    Sync Follows: "Mantiene sincronizados en ambos sentidos los canales que seguís acá y en Twitch. La primera sincronización solo agrega acá los canales que seguís en Twitch."
     Earn Channel Points: "Le avisa a Twitch cada minuto qué transmisión en vivo mirás, salvo en pestañas de incógnito, para ganar puntos del canal, mantener rachas y reclamar bonificaciones."
 Local API Error (Click to copy): Error de la API local (Clic para copiar el código)
 Invidious API Error (Click to copy): Error de la API de Invidious (Clic para copiar el código)

@@ -2903,7 +2903,7 @@ Tooltips:
     Shorten View Counts: "Sýnir tölur sem YouTube hefur þegar námundað á styttu formi, t.d. 14 þ. í stað 14.000. Nákvæmar tölur eru sýndar fullskrifaðar."
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
-    Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
+    Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
   Subscription Settings:
     Pin Header While Scrolling: "Heldur flipum og hópum Áskriftasíðunnar efst á meðan þú skrunar. Í símum hverfa þeir þegar þú skrunar niður."
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
@@ -2921,11 +2921,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
     Enable Twitch Page: "Bætir Twitch-síðu við leiðsögnina og skipanaspjaldið til að skoða flokka og rásir í beinni og leita á Twitch."
-    Twitch Notify When Live: "Lætur þig vita þegar Twitch-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti, og líka þegar forritið er lokað ef bakgrunnsuppfærslur eru virkar."
+    Twitch Notify When Live: "Lætur þig vita þegar Twitch-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti meðan forritið er opið, og líka þegar það er lokað ef bakgrunnsuppfærslur eru virkar."
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.
-    Save Channel Data: "Vistar rásirnar, spilunarlistana og straumana sem OpenTubeX hleður inn, svo rásasíður opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum þeirra."
-    Index Subscribed Channels: "Vistar myndskeið, spilunarlista og færslur allra rása í áskrift, eina rás í einu, og athugar síðan hverja þeirra daglega eftir nýjum atriðum."
+    Save Channel Data: "Vistar YouTube-rásirnar, spilunarlistana og straumana sem OpenTubeX hleður inn, svo rásasíður opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum rása í áskrift."
+    Index Subscribed Channels: "Vistar myndskeið, spilunarlista og færslur allra rása í áskrift, eina rás í einu, og athugar síðan hverja þeirra eftir nýjum atriðum í mesta lagi einu sinni á dag."
     Notify About Inactive Channels: "Lætur þig vita þegar rásir í áskrift og straumar birta ekkert í svona langan tíma. Hægt er að raða Rásasíðunni eftir síðustu upphleðslu."
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
@@ -2946,7 +2946,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
-    Sync Follows: "Samstillir rásirnar sem þú fylgir hér og á Twitch, í báðar áttir. Fyrsta samstillingin bætir aðeins við rásum."
+    Sync Follows: "Samstillir rásirnar sem þú fylgir hér og á Twitch, í báðar áttir. Fyrsta samstillingin bætir aðeins við hér þeim rásum sem þú fylgir á Twitch."
     Earn Channel Points: "Tilkynnir Twitch á hverri mínútu um beina streymið sem þú horfir á, nema í huliðsflipum, til að vinna inn rásarstig, halda áhorfsröðum og sækja bónusa."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd

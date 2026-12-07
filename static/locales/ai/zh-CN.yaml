@@ -2884,10 +2884,10 @@ Tooltips:
     Daily Shorts Limit: "统计你今天在此设备上观看的 Shorts。"
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
-    Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 14K 而不是 14,000。精确数字保持完整显示。"
+    Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
-    Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、首播和观看次数未知的视频仍会显示。"
+    Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
   Subscription Settings:
     Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
@@ -2905,11 +2905,11 @@ Tooltips:
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
-    Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
+    Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
-    Save Channel Data: "保存 OpenTubeX 加载的频道、播放列表和订阅源，以便离线打开频道页面，并且命令面板可以搜索其中的视频。"
-    Index Subscribed Channels: "逐个保存每个已订阅频道的视频、播放列表和帖子，之后每天检查每个频道是否有新内容。"
+    Save Channel Data: "保存 OpenTubeX 加载的 YouTube 频道、播放列表和订阅源，以便离线打开频道页面，并且命令面板可以搜索已订阅频道的视频。"
+    Index Subscribed Channels: "逐个保存每个已订阅频道的视频、播放列表和帖子，之后每天最多检查一次每个频道是否有新内容。"
     Notify About Inactive Channels: "当已订阅的频道和订阅源这么长时间没有发布任何内容时发出通知。频道页面可以按最近上传排序。"
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
@@ -2930,7 +2930,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
   Twitch Account Settings:
-    Sync Follows: "双向同步你在这里和在 Twitch 上关注的频道。首次同步只会添加频道。"
+    Sync Follows: "双向同步你在这里和在 Twitch 上关注的频道。首次同步只会将你在 Twitch 上关注的频道添加到这里。"
     Earn Channel Points: "每分钟向 Twitch 报告你正在观看的直播（无痕标签页除外），以赚取频道积分、保持连胜并领取奖励。"
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接

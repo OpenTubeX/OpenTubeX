@@ -2885,10 +2885,10 @@ Tooltips:
     Daily Shorts Limit: "Räknar de Shorts du har tittat på på den här enheten i dag."
     Take a Break Reminder: "Pausar videon efter så här lång visningstid. En paus på 10 minuter eller mer startar om räkningen."
     Bedtime Reminder: "Pausar videon och påminner dig om att sluta titta mellan start- och sluttiden."
-    Shorten View Counts: "Visar antal som YouTube redan har avrundat i kort form, exempelvis 14 tn i stället för 14 000. Exakta antal visas i sin helhet."
+    Shorten View Counts: "Visar antal som YouTube redan har avrundat i kort form, exempelvis 14 tn i stället för 14 000. Exakta antal visas i sin helhet."
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
-    Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, premiärer och videor utan visningsantal förblir synliga."
+    Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
@@ -2906,11 +2906,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Visar även videor som kanaler du prenumererar på har gjort tillsammans med en annan kanal som laddade upp dem. YouTube visar dem bara på en kanals Hem-flik, så en uppdatering av videor kontrollerar högst några kanaler, och nya kan ta en dag eller mer att dyka upp. Bara de senaste samarbetena som visas där hittas, vissa kanaler visar inga, och deras publiceringsdatum är ungefärliga. Inte tillgängligt med Invidious-API:et."
     Platforms Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar kanalerna du följer på andra plattformar medan appen är öppen.
     Enable Twitch Page: "Lägger till en Twitch-sida i navigeringen och kommandopaletten för att bläddra bland kategorier och live-kanaler och söka på Twitch."
-    Twitch Notify When Live: "Meddelar dig när en följd Twitch-kanal börjar sända live. Kontrollerar med några minuters mellanrum, och när appen är stängd om bakgrundsuppdateringar är på."
+    Twitch Notify When Live: "Meddelar dig när en följd Twitch-kanal börjar sända live. Kontrollerar med några minuters mellanrum medan appen är öppen, och när den är stängd om bakgrundsuppdateringar är på."
     Track Removed Videos: När en video försvinner från de senaste uppladdningarna i en prenumererad kanal kontrollerar OpenTubeX den två gånger och listar den under Borttagna videor om den har raderats, gjorts privat, gjorts olistad eller inte längre är tillgänglig. Den kan bara upptäcka videor som flödena har listat tidigare, och kontrollerar de äldre då och då. Du kan stänga av det för en kanal i dess prenumerationsinställningar. Kräver metadatahistoriken, som aktiveras samtidigt. Den sparar videornas titlar och miniatyrer, och om du rensar den rensas även de borttagna videorna.
     Check Older Videos: Hur ofta OpenTubeX kontrollerar några av de videor som inte längre finns bland de senaste uppladdningarna i spårade kanaler, och det totala antalet visningar för några kanaler. När en kanals antal visningar minskar kontrolleras dess videor tidigare, men bara kontrollen av varje video avgör om den har tagits bort.
-    Save Channel Data: "Sparar kanalerna, spellistorna och flödena som OpenTubeX läser in, så att kanalsidor kan öppnas offline och kommandopaletten kan söka i deras videor."
-    Index Subscribed Channels: "Sparar videor, spellistor och inlägg från alla prenumererade kanaler, en kanal i taget, och kontrollerar sedan varje kanal efter nya objekt dagligen."
+    Save Channel Data: "Sparar YouTube-kanalerna, spellistorna och flödena som OpenTubeX läser in, så att kanalsidor kan öppnas offline och kommandopaletten kan söka i videorna från dina prenumerationer."
+    Index Subscribed Channels: "Sparar videor, spellistor och inlägg från alla prenumererade kanaler, en kanal i taget, och kontrollerar sedan varje kanal efter nya objekt högst en gång per dag."
     Notify About Inactive Channels: "Aviserar dig när prenumererade kanaler och flöden inte publicerar något på så lång tid. Sidan Kanaler kan sortera dem efter senaste uppladdning."
   Theme Settings:
     TV Layout: Visar stora rader med videor som du rör dig mellan med en fjärrkontroll, öppnar sidor från sidofältet och spelar upp videor på hela skärmen. Android TV och Google TV startar med den påslagen.
@@ -2931,7 +2931,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Behåll DeArrow-knappen synlig på videor vars titel eller miniatyrbild har ersatts av DeArrow, i stället för bara vid hovring.
   Twitch Account Settings:
-    Sync Follows: "Håller kanalerna du följer här och på Twitch synkroniserade, i båda riktningarna. Den första synkroniseringen lägger bara till kanaler."
+    Sync Follows: "Håller kanalerna du följer här och på Twitch synkroniserade, i båda riktningarna. Den första synkroniseringen lägger bara till kanalerna du följer på Twitch här."
     Earn Channel Points: "Rapporterar varje minut vilken livesändning du tittar på till Twitch, utom i inkognitoflikar, så att du tjänar kanalpoäng, behåller sviter och hämtar bonusar."
 The playlist is at the beginning. Enable loop to continue playing: Spellistan är vid början. Aktivera upprepning för att fortsätta spela
 External link opening has been disabled in Settings → Privacy: Öppning av externa länkar har inaktiverats under Inställningar → Integritet

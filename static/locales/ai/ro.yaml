@@ -2942,7 +2942,7 @@ Tooltips:
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
-    Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele și videoclipurile fără număr de vizionări rămân vizibile."
+    Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
@@ -2960,11 +2960,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
-    Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
+    Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
-    Save Channel Data: "Salvează canalele, listele de redare și fluxurile pe care le încarcă OpenTubeX, astfel încât paginile canalelor să se deschidă offline, iar paleta de comenzi să poată căuta în videoclipurile lor."
-    Index Subscribed Channels: "Salvează videoclipurile, listele de redare și postările fiecărui canal la care sunteți abonat, câte un canal pe rând, apoi verifică zilnic fiecare canal pentru elemente noi."
+    Save Channel Data: "Salvează canalele YouTube, listele de redare și fluxurile pe care le încarcă OpenTubeX, astfel încât paginile canalelor să se deschidă offline, iar paleta de comenzi să poată căuta în videoclipurile canalelor la care sunteți abonat."
+    Index Subscribed Channels: "Salvează videoclipurile, listele de redare și postările fiecărui canal la care sunteți abonat, câte un canal pe rând, apoi verifică fiecare canal pentru elemente noi cel mult o dată pe zi."
     Notify About Inactive Channels: "Vă notifică atunci când canalele la care sunteți abonat și fluxurile nu publică nimic atât de mult timp. Pagina Canale le poate sorta după ultima încărcare."
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
@@ -2987,7 +2987,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
   Twitch Account Settings:
-    Sync Follows: "Sincronizează în ambele sensuri canalele pe care le urmăriți aici și pe Twitch. Prima sincronizare doar adaugă canale."
+    Sync Follows: "Sincronizează în ambele sensuri canalele pe care le urmăriți aici și pe Twitch. Prima sincronizare doar adaugă aici canalele pe care le urmăriți pe Twitch."
     Earn Channel Points: "Raportează lui Twitch în fiecare minut transmisiunea live pe care o urmăriți, cu excepția filelor incognito, pentru a câștiga puncte de canal, a păstra seriile și a revendica bonusuri."
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate

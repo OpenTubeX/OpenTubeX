@@ -2821,7 +2821,7 @@ Tooltips:
     Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
-    Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
+    Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
   Subscription Settings:
     Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
@@ -2839,11 +2839,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Näitab ka videoid, mille tellitud kanalid tegid koos teise kanaliga, kes need üles laadis. YouTube näitab neid ainult kanali avalehe vahekaardil, seega kontrollib videote värskendus kõige rohkem mõnda kanalit ja uute ilmumine võib võtta päeva või kauem. Leitakse ainult seal näidatud uusimad koostööd, mõned kanalid ei näita ühtegi ja nende avaldamiskuupäevad on ligikaudsed. Pole Invidiouse API-ga saadaval."
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: "Lisab navigeerimisse ja käsupaletti Twitchi lehe, kus saad sirvida kategooriaid ja otsekanaleid ning otsida Twitchist."
-    Twitch Notify When Live: "Teavitab sind, kui jälgitav Twitchi kanal alustab otseülekannet. Kontrollib iga paari minuti järel ja suletuna ka siis, kui taustavärskendused on sisse lülitatud."
+    Twitch Notify When Live: "Teavitab sind, kui jälgitav Twitchi kanal alustab otseülekannet. Kontrollib avatuna iga paari minuti järel ja suletuna siis, kui taustavärskendused on sisse lülitatud."
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
-    Save Channel Data: "Salvestab kanalid, esitusloendid ja vood, mida OpenTubeX laadib, et kanalilehed avaneksid võrguühenduseta ja käsupalett saaks nende videotest otsida."
-    Index Subscribed Channels: "Salvestab iga tellitud kanali videod, esitusloendid ja postitused, üks kanal korraga, ning kontrollib seejärel iga päev iga kanali uusi kirjeid."
+    Save Channel Data: "Salvestab YouTube'i kanalid, esitusloendid ja vood, mida OpenTubeX laadib, et kanalilehed avaneksid võrguühenduseta ja käsupalett saaks otsida su tellimuste videotest."
+    Index Subscribed Channels: "Salvestab iga tellitud kanali videod, esitusloendid ja postitused, üks kanal korraga, ning kontrollib seejärel iga kanali uusi kirjeid kõige rohkem kord päevas."
     Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
@@ -2864,7 +2864,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
   Twitch Account Settings:
-    Sync Follows: "Hoiab siin ja Twitchis jälgitavad kanalid mõlemas suunas sünkroonis. Esimene sünkroonimine ainult lisab kanaleid."
+    Sync Follows: "Hoiab siin ja Twitchis jälgitavad kanalid mõlemas suunas sünkroonis. Esimene sünkroonimine lisab siia ainult su Twitchis jälgitavad kanalid."
     Earn Channel Points: "Teatab Twitchile iga minut, millist otseülekannet vaatad, välja arvatud inkognito vahekaartidel, et teenida kanalipunkte, hoida seeriaid ja lunastada boonuseid."
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud

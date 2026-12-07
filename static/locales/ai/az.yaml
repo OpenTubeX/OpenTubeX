@@ -2909,7 +2909,7 @@ Tooltips:
     Shorten View Counts: "YouTube-un artıq yuvarlaqlaşdırdığı sayları qısa formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar tam qalır."
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
-    Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, premyeralar və baxış sayı olmayan videolar görünən qalır."
+    Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
   Subscription Settings:
     Pin Header While Scrolling: "Sürüşdürərkən Abunəliklər səhifəsinin nişanlarını və qruplarını yuxarıda saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənirlər."
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
@@ -2927,11 +2927,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Abunə olduğunuz kanalların onları yükləyən başqa kanalla birlikdə hazırladığı videoları da göstərir. YouTube bunları yalnız kanalın Əsas səhifə tabında göstərir, buna görə video yeniləməsi ən çoxu bir neçə kanalı yoxlayır və yeniləri görünmək üçün bir gün və ya daha çox çəkə bilər. Yalnız orada göstərilən ən son əməkdaşlıqlar tapılır, bəzi kanallar heç birini göstərmir və onların dərc tarixləri təxminidir. Invidious API ilə mövcud deyil."
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: "Kateqoriyalara və canlı kanallara baxmaq və Twitch-də axtarış etmək üçün naviqasiyaya və əmr palitrasına Twitch səhifəsi əlavə edir."
-    Twitch Notify When Live: "İzlədiyiniz Twitch kanalı yayına başlayanda sizə bildiriş göndərir. Hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
+    Twitch Notify When Live: "İzlədiyiniz Twitch kanalı yayına başlayanda sizə bildiriş göndərir. Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
     Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
     Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.
-    Save Channel Data: "OpenTubeX-in yüklədiyi kanalları, pleylistləri və axınları saxlayır ki, kanal səhifələri oflayn açılsın və əmr palitrası onların videolarında axtarış edə bilsin."
-    Index Subscribed Channels: "Abunə olduğunuz hər kanalın videolarını, pleylistlərini və paylaşımlarını kanalları bir-bir keçərək saxlayır, sonra hər birini gündəlik yeni elementlər üçün yoxlayır."
+    Save Channel Data: "OpenTubeX-in yüklədiyi YouTube kanallarını, pleylistləri və axınları saxlayır ki, kanal səhifələri oflayn açılsın və əmr palitrası abunəliklərinizin videolarında axtarış edə bilsin."
+    Index Subscribed Channels: "Abunə olduğunuz hər kanalın videolarını, pleylistlərini və paylaşımlarını kanalları bir-bir keçərək saxlayır, sonra hər birini gündə ən çox bir dəfə yeni elementlər üçün yoxlayır."
     Notify About Inactive Channels: "Abunə olduğunuz kanallar və axınlar bu qədər müddət heç nə dərc etmədikdə sizə bildiriş göndərir. Kanallar səhifəsi onları son yükləməyə görə sıralaya bilər."
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
@@ -2952,7 +2952,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
   Twitch Account Settings:
-    Sync Follows: "Burada və Twitch-də izlədiyiniz kanalları hər iki istiqamətdə sinxron saxlayır. İlk sinxronlaşdırma yalnız kanal əlavə edir."
+    Sync Follows: "Burada və Twitch-də izlədiyiniz kanalları hər iki istiqamətdə sinxron saxlayır. İlk sinxronlaşdırma yalnız Twitch-də izlədiyiniz kanalları buraya əlavə edir."
     Earn Channel Points: "Kanal xalları qazanmaq, seriyaları qorumaq və bonusları götürmək üçün izlədiyiniz canlı yayımı hər dəqiqə Twitch-ə bildirir, gizli vərəqlər istisna olmaqla."
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb

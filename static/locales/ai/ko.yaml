@@ -3273,13 +3273,13 @@ Tooltips:
     Daily Shorts Limit: "이 기기에서 오늘 시청한 Shorts를 계산합니다."
     Take a Break Reminder: "이 시간만큼 시청하면 동영상을 일시 정지합니다. 10분 이상 쉬면 처음부터 다시 계산합니다."
     Bedtime Reminder: "시작 시간과 종료 시간 사이에 동영상을 일시 정지하고 시청을 그만하도록 알려 줍니다."
-    Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 14K처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
+    Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 1.4만처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
     Blocked Items: 숨기기는 아래 목록과 일치하는 동영상, 재생목록 및 채널을 제거합니다. 흐리게는 직접 표시할 때까지 흐리게 보여 줍니다. 표시는 목록을 무시합니다.
     Hide Subscriptions Live: 이 설정은 "{settingsSection}"의 "{subsection}" 섹션에 있는 앱 전체 "{appWideSetting}" 설정으로 재정의됩니다
     Hide Videos, Playlists and Channels Containing Text: 단어, 단어 일부 또는 구문을 입력하면 원본 제목에 해당 텍스트가 포함된 모든 동영상, 재생목록 및 채널을 OpenTubeX 전체에서 숨깁니다. 대소문자를 구분하지 않습니다. 시청 기록, 내 재생목록 및 재생목록 안의 동영상은 제외됩니다.
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
-    Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
+    Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
   Subscription Settings:
     Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
@@ -3297,11 +3297,11 @@ Tooltips:
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: "탐색 메뉴와 명령 팔레트에 Twitch 페이지를 추가하여 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있게 합니다."
-    Twitch Notify When Live: "팔로우한 Twitch 채널이 방송을 시작하면 알려 줍니다. 몇 분마다 확인하며, 백그라운드 새로 고침이 켜져 있으면 앱이 닫혀 있어도 확인합니다."
+    Twitch Notify When Live: "팔로우한 Twitch 채널이 방송을 시작하면 알려 줍니다. 앱이 열려 있는 동안 몇 분마다 확인하며, 백그라운드 새로 고침이 켜져 있으면 앱이 닫혀 있어도 확인합니다."
     Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
     Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
-    Save Channel Data: "OpenTubeX가 불러온 채널, 재생목록 및 피드를 저장하여 채널 페이지를 오프라인으로 열고 명령 팔레트에서 해당 동영상을 검색할 수 있게 합니다."
-    Index Subscribed Channels: "구독한 모든 채널의 동영상, 재생목록 및 게시물을 한 번에 한 채널씩 저장한 다음, 매일 각 채널에 새 항목이 있는지 확인합니다."
+    Save Channel Data: "OpenTubeX가 불러온 YouTube 채널, 재생목록 및 피드를 저장하여 채널 페이지를 오프라인으로 열고 명령 팔레트에서 구독한 채널의 동영상을 검색할 수 있게 합니다."
+    Index Subscribed Channels: "구독한 모든 채널의 동영상, 재생목록 및 게시물을 한 번에 한 채널씩 저장한 다음, 하루에 최대 한 번 각 채널에 새 항목이 있는지 확인합니다."
     Notify About Inactive Channels: "구독한 채널과 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 채널 페이지에서 마지막 업로드순으로 정렬할 수 있습니다."
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
@@ -3327,7 +3327,7 @@ Tooltips:
     UseDeArrowThumbnails: 동영상 썸네일을 DeArrow의 썸네일로 바꿉니다.
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
   Twitch Account Settings:
-    Sync Follows: "여기와 Twitch에서 팔로우하는 채널을 양방향으로 동기화합니다. 첫 동기화에서는 채널을 추가하기만 합니다."
+    Sync Follows: "여기와 Twitch에서 팔로우하는 채널을 양방향으로 동기화합니다. 첫 동기화에서는 Twitch에서 팔로우하는 채널을 여기에 추가하기만 합니다."
     Earn Channel Points: "시크릿 탭을 제외하고 시청 중인 라이브 방송을 매분 Twitch에 알려 채널 포인트를 얻고, 연속 기록을 유지하고, 보너스를 받습니다."
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요

@@ -2888,7 +2888,7 @@ Tooltips:
     Shorten View Counts: "A YouTube által már kerekített számokat rövidítve jeleníti meg, például 14 E a 14 000 helyett. A pontos számok teljesen jelennek meg."
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
-    Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a premierek és a megtekintésszám nélküli videók láthatók maradnak."
+    Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
   Subscription Settings:
     Pin Header While Scrolling: "Görgetés közben felül tartja a Feliratkozások oldal lapjait és csoportjait. Telefonokon lefelé görgetéskor elrejtőznek."
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
@@ -2906,11 +2906,11 @@ Tooltips:
     Show Collaborations From Other Channels: "Azokat a videókat is megjeleníti, amelyeket a feliratkozott csatornák egy másik, azokat feltöltő csatornával közösen készítettek. A YouTube ezeket csak a csatorna Kezdőlap lapján listázza, ezért egy videófrissítés legfeljebb néhány csatornát ellenőriz, és az újak megjelenése egy napig vagy tovább is tarthat. Csak az ott megjelenő legújabb közös videók találhatók meg, egyes csatornák egyet sem mutatnak, és a közzétételi dátumuk hozzávetőleges. Az Invidious API-val nem érhető el."
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
-    Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
+    Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
-    Save Channel Data: "Menti az OpenTubeX által betöltött csatornákat, lejátszási listákat és hírcsatornákat, hogy a csatornaoldalak offline is megnyíljanak, és a parancspaletta kereshessen a videóikban."
-    Index Subscribed Channels: "Egyenként menti minden feliratkozott csatorna videóit, lejátszási listáit és bejegyzéseit, majd naponta ellenőrzi mindegyiket új elemekért."
+    Save Channel Data: "Menti az OpenTubeX által betöltött YouTube-csatornákat, lejátszási listákat és hírcsatornákat, hogy a csatornaoldalak offline is megnyíljanak, és a parancspaletta kereshessen a feliratkozásaid videóiban."
+    Index Subscribed Channels: "Egyenként menti minden feliratkozott csatorna videóit, lejátszási listáit és bejegyzéseit, majd legfeljebb naponta egyszer ellenőrzi mindegyiket új elemekért."
     Notify About Inactive Channels: "Értesítést küld, ha a feliratkozott csatornák és hírcsatornák ennyi ideig nem tesznek közzé semmit. A Csatornák oldalon az utolsó feltöltés szerint rendezhetők."
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
@@ -2931,7 +2931,7 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
   Twitch Account Settings:
-    Sync Follows: "Mindkét irányban szinkronban tartja az itt és a Twitchen követett csatornáit. Az első szinkronizálás csak hozzáad csatornákat."
+    Sync Follows: "Mindkét irányban szinkronban tartja az itt és a Twitchen követett csatornáit. Az első szinkronizálás csak hozzáadja ide a Twitchen követett csatornákat."
     Earn Channel Points: "Percenként jelzi a Twitchnek, melyik élő közvetítést nézed, kivéve az inkognitó lapokon, hogy csatornapontokat gyűjts, megtartsd a sorozataidat és beváltsd a bónuszokat."
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
