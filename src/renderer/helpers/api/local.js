@@ -2559,8 +2559,17 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {{ signal?: AbortSignal }} [options]
  */
 export async function getLocalComments(id, sortBy = undefined, commentId = undefined, { signal } = {}) {
-  const innertube = await createLocalCommentsClient(undefined, { signal })
-  return setRequestLanguage(await parseCommentsPage(() => innertube.getComments(id, sortBy, commentId)), innertube.session.lang)
+  let response
+  const innertube = await createLocalCommentsClient(data => { response = data }, { signal })
+  // Only the comments page counts, not the session's responses
+  response = undefined
+  try {
+    return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+  } catch (error) {
+    // youtubei.js can't parse a page without any sections
+    if (isEmptyCommentsPage(response)) throw new EmptyCommentsPageError()
+    throw error
+  }
 }
 
 /**
@@ -2575,19 +2584,10 @@ export class EmptyCommentsPageError extends Error {
 }
 
 /**
- * @template T
- * @param {() => T | Promise<T>} parse
- * @returns {Promise<T>}
+ * @param {any} data a raw comments response
  */
-async function parseCommentsPage(parse) {
-  try {
-    return await parse()
-  } catch (error) {
-    if (error instanceof Utils.InnertubeError && error.message === 'The comments page did not have any content') {
-      throw new EmptyCommentsPageError()
-    }
-    throw error
-  }
+function isEmptyCommentsPage(data) {
+  return !!data && typeof data === 'object' && !data.onResponseReceivedEndpoints
 }
 
 /**
@@ -3683,7 +3683,8 @@ export async function getLocalCommunityPostComments(postId, channelId, sortBy, c
   innertube ??= await createLocalCommentsClient(undefined, { signal })
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
-  return setRequestLanguage(await parseCommentsPage(() => new YT.Comments(innertube.actions, response.data)), innertube.session.lang)
+  if (isEmptyCommentsPage(response.data)) throw new EmptyCommentsPageError()
+  return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)
 }
 
 /**
