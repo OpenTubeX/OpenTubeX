@@ -182,23 +182,30 @@
                   :to="markAllSeenBesideTabs ? tabsRowRef : titleActionsRef"
                   :disabled="!headerFitsOneRow && !markAllSeenBesideTitle"
                 >
-                  <FtButton
-                    class="markAllSeenButton"
-                    type="button"
-                    theme="primary"
-                    variant="outlined"
-                    size="extra-small"
-                    :disabled="markingSeenTab !== null || currentTabRefreshing"
-                    @click="markAllAsSeen(currentTab, undefined, true)"
+                  <!-- Leaves with the entries it dismisses instead of waiting disabled until they are saved -->
+                  <Transition
+                    name="mark-all-seen"
+                    @leave="finishTransition"
                   >
-                    <FtIcon
-                      :icon="['fas', 'check-double']"
-                      aria-hidden="true"
-                    />
-                    <span class="markAllSeenLabel">
-                      {{ $t('Subscriptions.Mark All as Seen') }}
-                    </span>
-                  </FtButton>
+                    <FtButton
+                      v-if="!markingShownContentAsSeen"
+                      class="markAllSeenButton"
+                      type="button"
+                      theme="primary"
+                      variant="outlined"
+                      size="extra-small"
+                      :disabled="markingSeenTab !== null || currentTabRefreshing"
+                      @click="markAllAsSeen(currentTab, undefined, true)"
+                    >
+                      <FtIcon
+                        :icon="['fas', 'check-double']"
+                        aria-hidden="true"
+                      />
+                      <span class="markAllSeenLabel">
+                        {{ $t('Subscriptions.Mark All as Seen') }}
+                      </span>
+                    </FtButton>
+                  </Transition>
                 </Teleport>
                 <!-- A bare refresh button takes no row of its own on phones -->
                 <Teleport
@@ -423,7 +430,7 @@ import SubscriptionsPosts from '../../components/SubscriptionPosts/Subscriptions
 import SubscriptionsFeeds from '../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'
 import SubscriptionsPlatforms from '../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue'
 
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
+import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
@@ -1254,6 +1261,21 @@ const currentTabHasNewContent = computed(() => {
 
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms' | null>} */
 const markingSeenTab = ref(null)
+/**
+ * What marking a tab as seen covers: the New feed marks the shown category in
+ * its tabbed view, and every category in its combined one.
+ * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
+ * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} newFeedTab
+ */
+function markAllSeenScope(tab, newFeedTab) {
+  if (tab !== 'new') return tab
+  return newFeedView.value === 'tabbed' ? `new/tabbed/${newFeedTab}` : 'new/combined'
+}
+/** @type {import('vue').Ref<string | null>} */
+const markingSeenScope = ref(null)
+/** Whether the entries being marked as seen include all that Mark all as seen would mark */
+const markingShownContentAsSeen = computed(() => markingSeenScope.value !== null &&
+  markingSeenScope.value === markAllSeenScope(currentTab.value, currentNewFeedTab.value))
 
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
@@ -1267,6 +1289,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
   }
 
   markingSeenTab.value = tab
+  markingSeenScope.value = markAllSeenScope(tab, newFeedTab)
   try {
     const feedTabs = tab === 'new'
       ? newFeedView.value === 'tabbed'
@@ -1360,6 +1383,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
     }
   } finally {
     markingSeenTab.value = null
+    markingSeenScope.value = null
   }
 }
 
@@ -1858,6 +1882,182 @@ function fitTabLabels(tabs) {
   }
 }
 
+/**
+ * The header's items that move as a whole when its layout changes. Items that
+ * only lay out their children, such as the refresh widget on phones, are
+ * replaced by those children.
+ */
+const HEADER_LAYOUT_ITEMS = [
+  '.pageTitle',
+  '.tabsRow > .tabs',
+  '.markAllSeenButton',
+  '.headerControls > *',
+  '.headerActions > :not(.headerControls)',
+  ':scope > .newFeedTabs',
+  ':scope > .subscriptionGroups'
+].join(', ')
+const HEADER_LAYOUT_DURATION = 200
+// Changing rows moves along both rows in turn, which takes longer
+const HEADER_ROW_CHANGE_DURATION = 300
+
+/**
+ * The layout positions of the header's items, relative to the header, and of
+ * the panel below it, from the last layout of the header.
+ * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number }> } | null}
+ */
+let headerLayoutSnapshot = null
+/** @type {Map<Element, Animation>} */
+const headerLayoutAnimations = new Map()
+
+/** @param {HTMLElement} header */
+function headerLayoutItems(header) {
+  const items = new Set()
+  for (const element of header.querySelectorAll(HEADER_LAYOUT_ITEMS)) {
+    for (const item of getComputedStyle(element).display === 'contents' ? element.children : [element]) {
+      if (item.getClientRects().length > 0) items.add(item)
+    }
+  }
+  // Moving an item moves what it contains along with it
+  return Array.from(items).filter(item => !Array.from(items).some(other => other !== item && other.contains(item)))
+}
+
+/**
+ * The offset that a layout animation currently adds to an element.
+ * @param {Element} element
+ */
+function headerLayoutOffset(element) {
+  if (!headerLayoutAnimations.has(element)) return { x: 0, y: 0 }
+  const [x = 0, y = 0] = getComputedStyle(element).translate.split(' ').map(value => Number.parseFloat(value) || 0)
+  return { x, y }
+}
+
+/** @param {Element} element */
+function cancelHeaderLayoutAnimation(element) {
+  headerLayoutAnimations.get(element)?.cancel()
+  headerLayoutAnimations.delete(element)
+}
+
+/** @param {number} progress */
+function easeOutCubic(progress) {
+  return 1 - (1 - Math.min(Math.max(progress, 0), 1)) ** 3
+}
+
+/**
+ * Keyframes that move an element from an offset back into place. One that
+ * changes rows moves across on the lower row, so that it doesn't pass over the
+ * title and the other items of the upper row: across and then up, or down and
+ * then across.
+ * @param {number} x
+ * @param {number} y
+ * @returns {Keyframe[]}
+ */
+function headerLayoutMoveKeyframes(x, y) {
+  if (Math.abs(x) < 1 || Math.abs(y) < 1) {
+    return [
+      { translate: `${x}px ${y}px`, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+      { translate: '0 0' }
+    ]
+  }
+
+  const steps = 16
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const progress = step / steps
+    const first = easeOutCubic(progress / 0.65)
+    const second = easeOutCubic((progress - 0.35) / 0.65)
+    const [xProgress, yProgress] = y > 0 ? [first, second] : [second, first]
+    return { translate: `${x * (1 - xProgress)}px ${y * (1 - yProgress)}px` }
+  })
+}
+
+/**
+ * @param {Element} element
+ * @param {Keyframe[]} keyframes
+ * @param {number} [duration]
+ */
+function startHeaderLayoutAnimation(element, keyframes, duration = HEADER_LAYOUT_DURATION) {
+  cancelHeaderLayoutAnimation(element)
+  const animation = applyAnimationSpeed(element.animate(keyframes, { duration }))
+  headerLayoutAnimations.set(element, animation)
+  animation.finished.then(() => {
+    if (headerLayoutAnimations.get(element) === animation) headerLayoutAnimations.delete(element)
+  }, () => {})
+}
+
+/** What the page shows, which changes the header right away when switched */
+const headerLayoutView = computed(() => [currentTab.value, currentTabView.value, currentNewFeedTab.value, currentPlatformFeedTab.value].join('/'))
+// A switch that keeps the header's size doesn't lay it out again
+watch(headerLayoutView, () => {
+  for (const element of Array.from(headerLayoutAnimations.keys())) {
+    cancelHeaderLayoutAnimation(element)
+  }
+})
+
+/**
+ * Slides the header's items, and the panel below while the page is at its top,
+ * from where they were to where a change of the header's content, such as Mark
+ * all as seen leaving, moves them, and fades in new ones. Switching tabs, sub-tabs
+ * or views changes the header right away along with the panel, as does resizing
+ * the window or changing the UI scale.
+ */
+function animateHeaderLayout() {
+  const header = headerRef.value
+  if (!(header instanceof HTMLElement) || header.getClientRects().length === 0) {
+    headerLayoutSnapshot = null
+    return
+  }
+
+  const headerRect = header.getBoundingClientRect()
+  const width = contentBoxWidth(header)
+  const view = headerLayoutView.value
+  const previous = headerLayoutSnapshot !== null && headerLayoutSnapshot.view === view &&
+    Math.abs(headerLayoutSnapshot.width - width) < 0.5 && !isReducedMotionEnabled()
+    ? headerLayoutSnapshot.positions
+    : null
+  const panel = header.parentElement?.querySelector(':scope > [role="tabpanel"]')
+  /** @type {Map<Element, { x: number, y: number }>} */
+  const positions = new Map()
+
+  for (const item of headerLayoutItems(header)) {
+    const rect = item.getBoundingClientRect()
+    const offset = headerLayoutOffset(item)
+    positions.set(item, { x: rect.left - offset.x - headerRect.left, y: rect.top - offset.y - headerRect.top })
+  }
+  // The panel's own position, as the header stays at the top while scrolling
+  if (panel instanceof HTMLElement) {
+    positions.set(panel, { x: 0, y: panel.offsetTop })
+  }
+
+  for (const element of headerLayoutAnimations.keys()) {
+    if (previous === null || !positions.has(element)) cancelHeaderLayoutAnimation(element)
+  }
+
+  if (previous !== null) {
+    for (const [element, position] of positions) {
+      const before = previous.get(element)
+      if (before === undefined) {
+        // The panel's content changes with it, which it animates itself
+        if (element !== panel) startHeaderLayoutAnimation(element, [{ opacity: 0, easing: 'ease-out' }, { opacity: 1 }])
+        continue
+      }
+      // Scrolling keeps the panel's content in place while the header changes size
+      if (element === panel && window.scrollY > 0) {
+        cancelHeaderLayoutAnimation(element)
+        continue
+      }
+
+      const offset = headerLayoutOffset(element)
+      const x = before.x + offset.x - position.x
+      const y = before.y + offset.y - position.y
+      if (Math.abs(before.x - position.x) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
+        startHeaderLayoutAnimation(element, headerLayoutMoveKeyframes(x, y),
+          Math.abs(y) < 1 || Math.abs(x) < 1 ? HEADER_LAYOUT_DURATION : HEADER_ROW_CHANGE_DURATION)
+      }
+    }
+  }
+
+  headerLayoutSnapshot = { width, view, positions }
+}
+
 function updateHeaderLayout() {
   updateHeaderFitsOneRow()
   updateGroupsBesideNewFeedTabs()
@@ -1974,6 +2174,8 @@ onMounted(() => {
   if (typeof ResizeObserver === 'function') {
     headerResizeObserver = new ResizeObserver(() => {
       updateHeaderLayout()
+      // Once the header takes its new layout
+      nextTick(animateHeaderLayout)
     })
     observeHeaderRow()
   } else {

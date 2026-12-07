@@ -1779,7 +1779,8 @@ test.describe('large combined new feed', () => {
           await expect.poll(() => page.evaluate(() => !!window.__finishSavingSeenMarks)).toBe(true)
           await expect(page.locator('.newFeed [data-feed-item-key]')).toHaveCount(0)
           await expect(page.getByText('There is no new content.', { exact: true })).toBeVisible({ timeout: 1000 })
-          await expect(page.getByRole('button', { name: 'Mark all as seen' })).toBeDisabled()
+          // The button leaves with the cards instead of waiting disabled for the save
+          await expect(page.getByRole('button', { name: 'Mark all as seen' })).toHaveCount(0)
         } finally {
           await page.evaluate(() => window.__finishSavingSeenMarks?.())
         }
@@ -1802,7 +1803,8 @@ test.describe('large combined new feed', () => {
           window.__markAllSeenMetrics = { leaveReflows: 0, scrollAtCommit: null, animations: [] }
           const animate = Element.prototype.animate
           Element.prototype.animate = function (...args) {
-            if (this.matches('.newFeed')) {
+            // Not the slide that follows the header as Mark all as seen leaves it
+            if (this.matches('.newFeed') && args[0].some(frame => frame.opacity != null)) {
               window.__markAllSeenMetrics.animations.push({ scrollY: window.scrollY, frames: args[0] })
             }
             return animate.apply(this, args)

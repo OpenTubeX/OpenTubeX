@@ -81,6 +81,15 @@
   min-inline-size: 0;
 }
 
+.mark-all-seen-leave-active {
+  pointer-events: none;
+  transition: opacity 200ms ease-in;
+}
+
+.mark-all-seen-leave-to {
+  opacity: 0;
+}
+
 .headerActions {
   align-items: center;
   display: flex;
