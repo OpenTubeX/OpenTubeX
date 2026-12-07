@@ -453,9 +453,10 @@
         }
       }
 
-      // Only leave room for the floating label so the gap below the search field matches the one above it.
+      // Leave the same space above the floating label as the search field has
+      // above its label and below its outline in the card above.
       .sortRow {
-        margin-block: var(--playlist-label-outset) 0;
+        margin-block: calc(16px + var(--playlist-label-outset)) 0;
       }
 
       .sortSelect {

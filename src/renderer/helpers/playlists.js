@@ -35,14 +35,17 @@ export function isDurationSortOrder(sortOrder) {
 /**
  * Sort orders available for remote YouTube playlists, which have no date-added
  * metadata and only have publish timestamps on some backends. A channel's
- * uploads list has a single author, so it leaves out sorting by author.
+ * uploads list has a single author, so it leaves out sorting by author, and a
+ * newest-first one is already sorted by date, so it only adds oldest first.
  * @param {boolean} hasPublishedDates
  * @param {string} [playlistId]
  */
 export function getRemotePlaylistSortOrderValues(hasPublishedDates, playlistId = '') {
+  let dateSortOrders = hasPublishedDates ? [SORT_BY_VALUES.PublishedNewest, SORT_BY_VALUES.PublishedOldest] : []
+  if (isNewestFirstUploadsPlaylist(playlistId)) dateSortOrders = [SORT_BY_VALUES.PublishedOldest]
   return [
     SORT_BY_VALUES.Custom,
-    ...(hasPublishedDates ? [SORT_BY_VALUES.PublishedNewest, SORT_BY_VALUES.PublishedOldest] : []),
+    ...dateSortOrders,
     ...(isChannelUploadsPlaylist(playlistId) ? [] : [SORT_BY_VALUES.AuthorAscending, SORT_BY_VALUES.AuthorDescending]),
     SORT_BY_VALUES.VideoTitleAscending,
     SORT_BY_VALUES.VideoTitleDescending,
@@ -61,15 +64,29 @@ export function isChannelUploadsPlaylist(playlistId) {
 }
 
 /**
- * Whether a remote playlist must load every page before it can show this sort
- * order. Newest-first uploads lists (all uploads, videos, live and Shorts) are
- * already sorted by date, so their later pages only add older videos below.
+ * A channel's uploads list that YouTube sorts newest first: all uploads, or
+ * its videos, live streams or Shorts.
  * @param {string} playlistId
- * @param {string} sortOrder
  */
-export function sortNeedsEveryPage(playlistId, sortOrder) {
-  if (sortOrder === SORT_BY_VALUES.Custom) return false
-  return sortOrder !== SORT_BY_VALUES.PublishedNewest || !/^UU(?:LF|LV|SH)?[\w-]{22}$/.test(playlistId)
+function isNewestFirstUploadsPlaylist(playlistId) {
+  return /^UU(?:LF|LV|SH)?[\w-]{22}$/.test(playlistId)
+}
+
+/**
+ * Sorts the videos of a remote playlist. A newest-first uploads list shows
+ * oldest first as its own order reversed, which keeps the order of videos
+ * whose relative upload dates, such as "1 year ago", are the same.
+ * @param {string} playlistId
+ * @param {object[]} playlistItems
+ * @param {string} sortOrder
+ * @param {string} locale
+ * @param {boolean} [reversed]
+ */
+export function getSortedRemotePlaylistItems(playlistId, playlistItems, sortOrder, locale, reversed = false) {
+  if (sortOrder === SORT_BY_VALUES.PublishedOldest && isNewestFirstUploadsPlaylist(playlistId)) {
+    return reversed ? playlistItems : playlistItems.toReversed()
+  }
+  return getSortedPlaylistItems(playlistItems, sortOrder, locale, reversed)
 }
 
 /**

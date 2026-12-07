@@ -10,7 +10,7 @@ import {
   getSortedPlaylistItems,
   isDurationSortOrder,
   isPlaylistSortOrder,
-  sortNeedsEveryPage,
+  getSortedRemotePlaylistItems,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
@@ -68,7 +68,8 @@ function harness({ random } = {}) {
     SORT_BY_VALUES,
     isPlaylistSortOrder,
     isDurationSortOrder,
-    sortNeedsEveryPage,
+    getSortedRemotePlaylistItems,
+    isUserPlaylist: ref(false),
     fillMissingPlaylistVideoDurations,
     getSortedPlaylistItems,
     toRaw,

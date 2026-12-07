@@ -311,7 +311,7 @@ import {
   parseLocalPlaylistLastUpdated,
   updatePlaylistBookmarkMetadata,
 } from '../../helpers/playlist-bookmarks'
-import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, sortNeedsEveryPage, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
@@ -833,10 +833,11 @@ const sortedPlaylistItems = computed(() => {
   let items
   if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
     items = shownPlaylistItems.value
-  } else if (isDurationSortOrder(sortOrder.value)) {
-    items = getSortedPlaylistItems(getPlaylistItemsWithDuration(), sortOrder.value, locale.value)
   } else {
-    items = getSortedPlaylistItems(shownPlaylistItems.value, sortOrder.value, locale.value)
+    const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItems.value
+    items = isUserPlaylistRequested.value
+      ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
+      : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
   }
   lastSortedPlaylistItems = items
   return items
@@ -856,8 +857,7 @@ const loadingPagesForSearch = computed(() =>
 
 // Sorting only sees loaded videos, so YouTube playlists load their remaining pages while sorted
 const loadingPagesForSort = computed(() =>
-  !isUserPlaylistRequested.value && sortNeedsEveryPage(playlistId.value, sortOrder.value) &&
-    moreVideoDataAvailable.value && nextPageError.value === ''
+  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
 )
 
 const sortLoadingProgress = computed(() => {

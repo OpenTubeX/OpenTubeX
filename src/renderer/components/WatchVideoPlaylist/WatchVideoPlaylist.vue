@@ -312,7 +312,7 @@ import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../
 import { navigationDownloadId } from '../../helpers/downloadPlayback'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, sortNeedsEveryPage, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { isRendered } from '../../helpers/rendered'
@@ -534,7 +534,7 @@ const canLoadMorePlaylistVideos = computed(() => hasUnloadedPlaylistVideos.value
 // playlist may receive a video that belongs before the current next entry,
 // so do not select or wrap to the next video while later pages can still load.
 const isWaitingForNextVideo = computed(() => canLoadMorePlaylistVideos.value &&
-  (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value || sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)))
+  (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom))
 
 // A page that is still loading or failed to load may hold the current video;
 // wrapping to the first or last entry would jump away from its real neighbors.
@@ -547,7 +547,7 @@ const needsMorePlaylistVideos = computed(() => {
   if (!canLoadMorePlaylistVideos.value) return false
   // Reversed playback starts at the end, shuffle picks from the whole playlist,
   // and a sorted remote playlist needs every page to order its videos accurately.
-  if (reversePlaylist.value || shuffleEnabled.value || playlistPanelNearEnd.value || sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)) return true
+  if (reversePlaylist.value || shuffleEnabled.value || playlistPanelNearEnd.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) return true
   if (playlistItems.value.length < requestedPlaylistVideoCount.value) return true
   const index = currentVideoIndexZeroBased.value
   // -1: the current video is on a later page. Loop steps back from the first video to the last.
@@ -1204,13 +1204,13 @@ let pendingSortedPlaylistVideos = []
 /**
  * Adds the visible videos of the next page. The list grows in place, as copying
  * it for every page would take quadratic time on long playlists. Sorting after
- * each page would reorder the list every time, so a sort order that needs every
- * page keeps them until the last one is in, or loading stops, and sorts once.
+ * each page would reorder the list every time, so a sorted remote playlist
+ * keeps them until the last one is in, or loading stops, and sorts once.
  * @param {object[]} newVideos
  * @param {boolean} hasMore
  */
 function appendPlaylistVideos(newVideos, hasMore) {
-  if (sortNeedsEveryPage(props.playlistId, remotePlaylistSortOrder.value)) {
+  if (remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) {
     pendingSortedPlaylistVideos.push(...newVideos)
     if (hasMore) return
     newVideos = pendingSortedPlaylistVideos
@@ -1332,7 +1332,9 @@ function sortPlaylistItemsForDisplay(videos, order) {
   const items = isDurationSortOrder(order)
     ? fillMissingPlaylistVideoDurations(videos, toRaw(store.getters.getHistoryCacheById)).items
     : videos
-  return getSortedPlaylistItems(items, order, locale.value, reversePlaylist.value)
+  return isUserPlaylist.value
+    ? getSortedPlaylistItems(items, order, locale.value, reversePlaylist.value)
+    : getSortedRemotePlaylistItems(props.playlistId, items, order, locale.value, reversePlaylist.value)
 }
 
 /**

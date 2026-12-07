@@ -9,7 +9,7 @@ import {
   fillMissingPlaylistVideoDurations,
   getSortedPlaylistItems,
   isDurationSortOrder,
-  sortNeedsEveryPage,
+  getSortedRemotePlaylistItems,
   isPlaylistSortOrder,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
@@ -49,7 +49,7 @@ function harness(pages, { needed = true } = {}) {
     SORT_BY_VALUES,
     isPlaylistSortOrder,
     isDurationSortOrder,
-    sortNeedsEveryPage,
+    getSortedRemotePlaylistItems,
     fillMissingPlaylistVideoDurations,
     getSortedPlaylistItems,
     toRaw,
