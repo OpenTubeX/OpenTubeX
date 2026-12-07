@@ -778,6 +778,7 @@ import {
   saveCommentPins
 } from '../../helpers/commentPins'
 import {
+  EmptyCommentsPageError,
   getLocalCommunityPostComments,
   getLocalComments,
   getLocalTimedComments,
@@ -2721,7 +2722,7 @@ async function getCommentDataLocal(more = false) {
       return
     }
     if (!comments.page.on_response_received_endpoints?.[1]) {
-      throw new Error('The comments response is missing its content')
+      throw new EmptyCommentsPageError()
     }
     if (loadedSortNewest !== undefined) sortOrder.value = loadedSortNewest ? 'newest' : 'top'
 
@@ -2754,9 +2755,14 @@ async function getCommentDataLocal(more = false) {
       return
     }
 
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    // Not an error to report, but Invidious may still get the comments from YouTube.
+    const emptyPage = !more && err instanceof EmptyCommentsPageError
+    if (emptyPage) {
+      console.warn(`No comments for ${props.id}:`, err.message)
+    } else {
+      console.error(err)
+      showApiErrorToast(t('Local API Error (Click to copy)'), err)
+    }
     if (more) {
       // Another backend can only start at the first page, so keep the loaded comments.
       moreCommentsLoadFailed.value = true
@@ -2768,6 +2774,13 @@ async function getCommentDataLocal(more = false) {
       } else {
         return getCommentDataInvidious()
       }
+    } else if (emptyPage) {
+      // Shows that there are no comments, with a button to reload them
+      localCommentsInstance = undefined
+      commentData.value = []
+      nextPageToken.value = null
+      isLoading.value = false
+      showComments.value = true
     } else {
       isLoading.value = false
     }
