@@ -164,6 +164,24 @@ test('counts collaborations toward the subscribed collaborator', () => {
   )
 })
 
+test('counts a collaboration toward every subscribed collaborator', () => {
+  const collaboration = (videoId, collaboratorIds) => ({
+    videoId,
+    authorId: 'uploader',
+    isCollaboration: true,
+    collaborators: ['uploader', ...collaboratorIds].map(id => ({ id }))
+  })
+  const videos = [
+    collaboration('first', ['channel-1', 'channel-2']),
+    collaboration('second', ['channel-2', 'channel-1'])
+  ]
+
+  assert.deepEqual(
+    applySubscriptionVideoLimit(videos, [{ id: 'channel-1' }, { id: 'channel-2' }], 1),
+    [{ ...videos[0], subscriptionHiddenVideoCount: 1 }]
+  )
+})
+
 test('allows a channel to opt out of the global limit', () => {
   const videos = [
     { videoId: 'newest', authorId: 'channel-1', published: new Date(2026, 7, 31, 12).getTime() },
