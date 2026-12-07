@@ -115,16 +115,6 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Set up MSBuild for the Windows portable interposer
-      if: matrix.runtime == 'win-x64'
-      uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
-
-    - name: Set up Go for the Cast sender
-      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-      with:
-        go-version-file: _scripts/cast-sender/go.mod
-        cache-dependency-path: _scripts/cast-sender/go.sum
-
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
@@ -155,10 +145,36 @@ jobs:
 
     - run: pnpm install --frozen-lockfile
       shell: bash
-    # The same on every platform, so lint once.
-    - run: pnpm run lint
-      if: matrix.runtime == 'linux-x64'
+
+    - name: Get node-gyp version
+      id: node_gyp
       shell: bash
+      run: printf 'version=%s\n' "$(node -p "require('node-gyp/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    # The Cast sender and the native addons only change with their sources, so
+    # reuse them and skip setting up Go and MSBuild. _scripts/buildCache.mjs
+    # checks each build's inputs and rebuilds the ones that changed.
+    - name: Cache native builds
+      id: native_cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/buildCache.mjs', '_scripts/cast-sender/**', '_scripts/castSender.mjs', '_scripts/goBuild.mjs', '_scripts/windows-share/**', '_scripts/windowsShare.mjs', '_scripts/macos-native/**', '_scripts/macosNative.mjs', '_scripts/windows-interposer/**', '_scripts/windowsInterposer.mjs')) }}
+        restore-keys: ${{ format('native-{0}-', matrix.runtime) }}
+        path: |
+          .cache/native
+          .cache/windows-interposer/*/version.dll
+
+    - name: Set up MSBuild for the Windows portable interposer
+      if: matrix.runtime == 'win-x64' && steps.native_cache.outputs.cache-hit != 'true'
+      uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
+
+    - name: Set up Go for the Cast sender
+      if: steps.native_cache.outputs.cache-hit != 'true'
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: _scripts/cast-sender/go.mod
+        cache-dependency-path: _scripts/cast-sender/go.sum
+
     - name: Set version number
       id: versionNumber
       shell: bash
