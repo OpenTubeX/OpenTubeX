@@ -39,6 +39,7 @@ PATH="$fixture/bin:$PATH" bash "$fixture/_scripts/setupIosYtDlp.sh"
 [[ "$(cat "$IOS_SETUP_TEST_CALLS")" == download ]]
 patch_sha="$(shasum -a 256 "$fixture/_scripts/iosYtDlpWebkitNavigation.patch" | cut -d' ' -f1)"
 eval "$(grep '^pins=' "$fixture/_scripts/setupIosYtDlp.sh")"
+# shellcheck disable=SC2154 # The eval above defines pins
 [[ "$(cat "$fixture/ios/App/python-packages/.pins")" == "${pins[*]} $patch_sha" ]]
 [[ -f "$fixture/ios/App/python-packages/certifi/cacert.pem" ]]
 PATH="$fixture/bin:$PATH" bash "$fixture/_scripts/setupIosYtDlp.sh"

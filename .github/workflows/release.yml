@@ -389,6 +389,7 @@ jobs:
       working-directory: release-assets
       shell: bash
       run: |
+        # shellcheck disable=SC2016 # The single-quoted script is JavaScript
         node -e 'const { createHash } = require("node:crypto"); const fs = require("node:fs")
         for (const file of fs.readdirSync(".")) console.log(`${createHash("sha256").update(fs.readFileSync(file)).digest("hex")}  ${file}`)' \
           > "$RUNNER_TEMP/checksums.txt"

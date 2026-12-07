@@ -52,10 +52,8 @@ Run the checks for the areas you changed:
 
 | Command | Checks |
 | --- | --- |
-| `pnpm run lint` | JavaScript, Vue, styles, and release notes |
-| `pnpm run typecheck` | Files that start with `// @ts-check` |
+| `pnpm run lint` | JavaScript, Vue, styles, release notes, static JSON and YAML files, and types in files that start with `// @ts-check` |
 | `pnpm run test:unit` | Unit tests and AI translations |
-| `pnpm run lint-json` / `pnpm run lint-yml` | Static JSON and YAML files |
 
 `pnpm run lint-fix` fixes many lint errors for you.
 

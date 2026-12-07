@@ -41,10 +41,6 @@ export default {
       }
     },
     {
-      files: '**/*.css',
-      rules: { }
-    },
-    {
       files: '**/*.vue',
       customSyntax: 'postcss-html',
       rules: {

@@ -56,8 +56,9 @@ jobs:
           while :; do
             # Tolerate API errors; the next attempt retries them.
             head=$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha) || head=
-            if [ -n "$head" ] && gh api "repos/$REPOSITORY/actions/workflows/gradle-wrapper.yml/runs?status=success" \
-              --jq '.workflow_runs[].head_sha' | grep -qx "$head"; then
+            # Not a pipe: grep -q stops reading at the first match, which can fail gh under pipefail
+            if [ -n "$head" ] && grep -qx "$head" < <(gh api "repos/$REPOSITORY/actions/workflows/gradle-wrapper.yml/runs?status=success" \
+              --jq '.workflow_runs[].head_sha'); then
               echo "Validation run for $head is listed."
               break
             fi

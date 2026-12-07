@@ -110,6 +110,17 @@ updates:
     labels:
       - "PR: waiting for review"
       - "PR: dependencies"
+  - package-ecosystem: "gomod"
+    directory: "/_scripts/actionlint"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "PR: waiting for review"
+      - "PR: dependencies"
+    allow:
+      # Go marks tool modules as indirect, which Dependabot skips by default
+      - dependency-name: "github.com/rhysd/actionlint"
+        dependency-type: "all"
   - package-ecosystem: "docker"
     directory: "/docker"
     schedule:
