@@ -1282,7 +1282,7 @@ Settings:
       Managed: Az OpenTubeX felügyeletével
     Detected Version Template: 'Észlelt yt-dlp-verzió: {version}'
     Outdated Managed yt-dlp Template: 'Az yt-dlp {version} elavult. Előfordulhat, hogy a letöltések és az yt-dlp-n keresztüli lejátszás nem működik megfelelően. Frissítse {minimum} vagy újabb verzióra.'
-    Outdated System yt-dlp Template: 'A rendszerén lévő yt-dlp {version} elavult. Előfordulhat, hogy a letöltések és az yt-dlp-n keresztüli lejátszás nem működik megfelelően. Frissítse {minimum} vagy újabb verzióra, vagy állítsa a forrást „Az OpenTubeX felügyeletével” értékre, hogy az OpenTubeX naprakészen tartsa.'
+    Outdated System yt-dlp Template: 'A rendszerén lévő yt-dlp {version} elavult. Előfordulhat, hogy a letöltések és az yt-dlp-n keresztüli lejátszás nem működik megfelelően. Frissítse {minimum} vagy újabb verzióra, vagy állítsa a forrást „Az OpenTubeX felügyeletével” értékre, hogy az OpenTubeX frissíthesse.'
     Managed Not Downloaded: Az yt-dlp még nincs letöltve. A letöltéshez kattintson az alábbi gombra.
     System yt-dlp Missing Warning: Az yt-dlp nem található a rendszeren. Telepítse, adjon meg alább egy egyéni elérési utat, vagy váltson „Az OpenTubeX felügyeletével” forrásra.
     Download yt-dlp: yt-dlp letöltése

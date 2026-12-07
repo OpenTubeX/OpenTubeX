@@ -1826,7 +1826,7 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
 
   // An update replaces an outdated managed yt-dlp below
   const outdatedYtDlpReported = info.ytDlp.available && !binariesToUpdate.includes('yt-dlp') &&
-    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || store.getters.getYtDlpSource === 'managed')
+    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || info.ytDlp.source === 'managed')
   // The outdated warning already offers its update
   const notOffered = outdatedYtDlpReported ? ['yt-dlp'] : []
 
@@ -1972,7 +1972,7 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
 }
 
 // The outdated yt-dlp version the user was last told about, with the minimum it
-// missed, so each one is reported once.
+// missed and its source, so each one is reported once.
 const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
 /** @type {AbortController | null} closes the outdated warning once it no longer applies */
 let outdatedYtDlpToast = null
@@ -1990,8 +1990,9 @@ function notifyAboutOutdatedYtDlp(version, managed) {
     return false
   }
   const minimum = minimumRecommendedYtDlpVersion(signedIn)
-  // Configuring cookies later raises the minimum, which is reported again
-  const notice = `${version} ${minimum}`
+  // Configuring cookies later raises the minimum, which is reported again, and
+  // switching the source changes the advice
+  const notice = `${version} ${minimum} ${managed ? 'managed' : 'system'}`
   if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
     return false
   }
@@ -2032,12 +2033,13 @@ function notifyAboutOutdatedYtDlp(version, managed) {
           }
     ]
   })
-  recordNotification({
+  // Replaces the entry about an earlier version or source
+  removeOverNotifications(entry => entry.kind === 'tool-outdated').then(() => recordNotification({
     kind: 'tool-outdated',
     ...target,
     title: t('Settings.External Software Settings.External Software Settings'),
     body: message
-  })
+  }))
   return true
 }
 

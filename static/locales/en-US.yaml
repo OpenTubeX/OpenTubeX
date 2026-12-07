@@ -1976,7 +1976,7 @@ Settings:
       Managed: Managed by OpenTubeX
     Detected Version Template: 'Detected yt-dlp version: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} is outdated. Downloads and playback through yt-dlp may not work correctly. Update it to {minimum} or newer.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} on your system is outdated. Downloads and playback through yt-dlp may not work correctly. Update it to {minimum} or newer, or switch the source to "Managed by OpenTubeX" so OpenTubeX keeps it up to date.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} on your system is outdated. Downloads and playback through yt-dlp may not work correctly. Update it to {minimum} or newer, or switch the source to "Managed by OpenTubeX" so OpenTubeX can update it.'
     Managed Not Downloaded: yt-dlp has not been downloaded yet. Click the button below to download it.
     System yt-dlp Missing Warning: yt-dlp was not found on your system. Install it, set a custom path below, or switch the source to "Managed by OpenTubeX".
     Download yt-dlp: Download yt-dlp

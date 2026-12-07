@@ -1282,7 +1282,7 @@ Settings:
       Managed: Διαχείριση από το OpenTubeX
     Detected Version Template: 'Εντοπίστηκε έκδοση yt-dlp: {version}'
     Outdated Managed yt-dlp Template: 'Το yt-dlp {version} είναι παλιό. Οι λήψεις και η αναπαραγωγή μέσω yt-dlp ίσως να μη λειτουργούν σωστά. Ενημερώστε το στην {minimum} ή νεότερη.'
-    Outdated System yt-dlp Template: 'Το yt-dlp {version} του συστήματός σας είναι παλιό. Οι λήψεις και η αναπαραγωγή μέσω yt-dlp ίσως να μη λειτουργούν σωστά. Ενημερώστε το στην {minimum} ή νεότερη ή αλλάξτε την πηγή σε «Διαχείριση από το OpenTubeX», ώστε το OpenTubeX να το διατηρεί ενημερωμένο.'
+    Outdated System yt-dlp Template: 'Το yt-dlp {version} του συστήματός σας είναι παλιό. Οι λήψεις και η αναπαραγωγή μέσω yt-dlp ίσως να μη λειτουργούν σωστά. Ενημερώστε το στην {minimum} ή νεότερη ή αλλάξτε την πηγή σε «Διαχείριση από το OpenTubeX», ώστε το OpenTubeX να μπορεί να το ενημερώνει.'
     Managed Not Downloaded: Δεν έχει γίνει ακόμη λήψη του yt-dlp. Κάντε κλικ στο παρακάτω κουμπί για να το κατεβάσετε.
     System yt-dlp Missing Warning: Το yt-dlp δεν βρέθηκε στο σύστημά σας. Εγκαταστήστε το, ορίστε παρακάτω μια προσαρμοσμένη διαδρομή ή αλλάξτε την προέλευση σε «Διαχείριση από το OpenTubeX».
     Download yt-dlp: Λήψη yt-dlp

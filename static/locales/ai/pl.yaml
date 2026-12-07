@@ -817,7 +817,7 @@ Settings:
       Channel: Nazwa kanału
   External Software Settings:
     Outdated Managed yt-dlp Template: 'yt-dlp {version} jest nieaktualny. Pobieranie i odtwarzanie przez yt-dlp może nie działać poprawnie. Zaktualizuj go do wersji {minimum} lub nowszej.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} w Twoim systemie jest nieaktualny. Pobieranie i odtwarzanie przez yt-dlp może nie działać poprawnie. Zaktualizuj go do wersji {minimum} lub nowszej albo zmień źródło na „Zarządzane przez OpenTubeX”, aby OpenTubeX dbał o jego aktualność.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} w Twoim systemie jest nieaktualny. Pobieranie i odtwarzanie przez yt-dlp może nie działać poprawnie. Zaktualizuj go do wersji {minimum} lub nowszej albo zmień źródło na „Zarządzane przez OpenTubeX”, aby OpenTubeX mógł go aktualizować.'
     Create YouTube session: "Utwórz sesję YouTube"
     YouTube session hint: "Zaloguj się w razie potrzeby i zapisz sesję. W ustawieniach wybierz, czy używać jej do pobierania, odtwarzania lub napisów."
     YouTube session failed: "Nie udało się zapisać sesji YouTube."

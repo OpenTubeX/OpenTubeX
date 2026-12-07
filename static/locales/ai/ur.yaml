@@ -1359,7 +1359,7 @@ Settings:
       Managed: OpenTubeX کے زیر انتظام
     Detected Version Template: 'yt-dlp کا ورژن ملا: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} پرانا ہے۔ yt-dlp کے ذریعے ڈاؤن لوڈز اور پلے بیک شاید ٹھیک سے کام نہ کریں۔ اسے {minimum} یا نئے ورژن پر اپ ڈیٹ کریں۔'
-    Outdated System yt-dlp Template: 'آپ کے سسٹم پر yt-dlp {version} پرانا ہے۔ yt-dlp کے ذریعے ڈاؤن لوڈز اور پلے بیک شاید ٹھیک سے کام نہ کریں۔ اسے {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں تاکہ OpenTubeX اسے اپ ٹو ڈیٹ رکھے۔'
+    Outdated System yt-dlp Template: 'آپ کے سسٹم پر yt-dlp {version} پرانا ہے۔ yt-dlp کے ذریعے ڈاؤن لوڈز اور پلے بیک شاید ٹھیک سے کام نہ کریں۔ اسے {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں تاکہ OpenTubeX اسے اپ ڈیٹ کر سکے۔'
     Managed Not Downloaded: yt-dlp ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System yt-dlp Missing Warning: آپ کے سسٹم پر yt-dlp نہیں ملا۔ اسے انسٹال کریں، نیچے حسب ضرورت راستہ سیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
     Download yt-dlp: yt-dlp ڈاؤن لوڈ کریں

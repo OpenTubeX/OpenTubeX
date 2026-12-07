@@ -1282,7 +1282,7 @@ Settings:
       Managed: "Meret gant OpenTubeX"
     Detected Version Template: "Stumm yt-dlp dinoet: {version}"
     Outdated Managed yt-dlp Template: 'Diamzeret eo yt-dlp {version}. Marteze ne''z aio ket mat ar pellgargadurioù hag al lenn dre yt-dlp. Hizivait anezhañ da {minimum} pe nevesoc''h.'
-    Outdated System yt-dlp Template: 'Diamzeret eo yt-dlp {version} war ho reizhiad. Marteze ne''z aio ket mat ar pellgargadurioù hag al lenn dre yt-dlp. Hizivait anezhañ da {minimum} pe nevesoc''h, pe cheñchit an tarzh da «Meret gant OpenTubeX» evit ma vo hizivaet gant OpenTubeX.'
+    Outdated System yt-dlp Template: 'Diamzeret eo yt-dlp {version} war ho reizhiad. Marteze ne''z aio ket mat ar pellgargadurioù hag al lenn dre yt-dlp. Hizivait anezhañ da {minimum} pe nevesoc''h, pe cheñchit an tarzh da «Meret gant OpenTubeX» evit ma c''hallfe OpenTubeX e hizivaat.'
     Managed Not Downloaded: "N'eo ket bet pellgarget yt-dlp c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ."
     System yt-dlp Missing Warning: "N'eo ket bet kavet yt-dlp war ho reizhiad. Staliit anezhañ, lakait un hent personelaet amañ dindan pe dibabit «Meret gant OpenTubeX» evel tarzh."
     Download yt-dlp: "Pellgargañ yt-dlp"

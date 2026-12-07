@@ -1282,7 +1282,7 @@ Settings:
       Managed: Dikelola oleh OpenTubeX
     Detected Version Template: 'Versi yt-dlp yang terdeteksi: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} sudah usang. Unduhan dan pemutaran melalui yt-dlp mungkin tidak berfungsi dengan benar. Perbarui ke {minimum} atau yang lebih baru.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} di sistem Anda sudah usang. Unduhan dan pemutaran melalui yt-dlp mungkin tidak berfungsi dengan benar. Perbarui ke {minimum} atau yang lebih baru, atau ubah sumbernya ke "Dikelola oleh OpenTubeX" agar OpenTubeX selalu memperbaruinya.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} di sistem Anda sudah usang. Unduhan dan pemutaran melalui yt-dlp mungkin tidak berfungsi dengan benar. Perbarui ke {minimum} atau yang lebih baru, atau ubah sumbernya ke "Dikelola oleh OpenTubeX" agar OpenTubeX dapat memperbaruinya.'
     Managed Not Downloaded: yt-dlp belum diunduh. Klik tombol di bawah untuk mengunduhnya.
     System yt-dlp Missing Warning: yt-dlp tidak ditemukan di sistem Anda. Pasang yt-dlp, tentukan jalur khusus di bawah, atau ubah sumber ke "Dikelola oleh OpenTubeX".
     Download yt-dlp: Unduh yt-dlp

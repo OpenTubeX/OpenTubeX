@@ -1381,7 +1381,7 @@ Settings:
       Managed: Forvalta av OpenTubeX
     Detected Version Template: 'Oppdaga yt-dlp-versjon: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} er utdatert. Nedlastingar og avspeling via yt-dlp fungerer kanskje ikkje som dei skal. Oppdater til {minimum} eller nyare.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} på systemet ditt er utdatert. Nedlastingar og avspeling via yt-dlp fungerer kanskje ikkje som dei skal. Oppdater til {minimum} eller nyare, eller byt kjelda til «Forvalta av OpenTubeX» slik at OpenTubeX held det oppdatert.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} på systemet ditt er utdatert. Nedlastingar og avspeling via yt-dlp fungerer kanskje ikkje som dei skal. Oppdater til {minimum} eller nyare, eller byt kjelda til «Forvalta av OpenTubeX» slik at OpenTubeX kan oppdatere det.'
     Managed Not Downloaded: yt-dlp er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned.
     System yt-dlp Missing Warning: Fann ikkje yt-dlp på systemet. Installer det, vel ein tilpassa stig nedanfor eller byt kjelde til "Forvalta av OpenTubeX".
     Download yt-dlp: Last ned yt-dlp

@@ -1282,7 +1282,7 @@ Settings:
       Managed: OpenTubeX:n hallitsema
     Detected Version Template: 'Havaittu yt-dlp:n versio: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} on vanhentunut. Lataukset ja toisto yt-dlp:n kautta eivät ehkä toimi oikein. Päivitä se versioon {minimum} tai uudempaan.'
-    Outdated System yt-dlp Template: 'Järjestelmäsi yt-dlp {version} on vanhentunut. Lataukset ja toisto yt-dlp:n kautta eivät ehkä toimi oikein. Päivitä se versioon {minimum} tai uudempaan tai vaihda lähteeksi "OpenTubeX:n hallitsema", jotta OpenTubeX pitää sen ajan tasalla.'
+    Outdated System yt-dlp Template: 'Järjestelmäsi yt-dlp {version} on vanhentunut. Lataukset ja toisto yt-dlp:n kautta eivät ehkä toimi oikein. Päivitä se versioon {minimum} tai uudempaan tai vaihda lähteeksi "OpenTubeX:n hallitsema", jotta OpenTubeX voi päivittää sen.'
     Managed Not Downloaded: yt-dlp:tä ei ole vielä ladattu. Lataa se napsauttamalla alla olevaa painiketta.
     System yt-dlp Missing Warning: yt-dlp:tä ei löytynyt järjestelmästä. Asenna se, määritä mukautettu polku alla tai vaihda lähteeksi "OpenTubeX:n hallitsema".
     Download yt-dlp: Lataa yt-dlp

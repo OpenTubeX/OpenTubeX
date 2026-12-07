@@ -1462,7 +1462,7 @@ Settings:
       Managed: OpenTubeX에서 관리
     Detected Version Template: '감지된 yt-dlp 버전: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version}은(는) 오래된 버전입니다. yt-dlp를 통한 다운로드와 재생이 제대로 작동하지 않을 수 있습니다. {minimum} 이상으로 업데이트하세요.'
-    Outdated System yt-dlp Template: '시스템의 yt-dlp {version}은(는) 오래된 버전입니다. yt-dlp를 통한 다운로드와 재생이 제대로 작동하지 않을 수 있습니다. {minimum} 이상으로 업데이트하거나, OpenTubeX가 최신 상태로 유지하도록 소스를 "OpenTubeX에서 관리"로 변경하세요.'
+    Outdated System yt-dlp Template: '시스템의 yt-dlp {version}은(는) 오래된 버전입니다. yt-dlp를 통한 다운로드와 재생이 제대로 작동하지 않을 수 있습니다. {minimum} 이상으로 업데이트하거나, OpenTubeX가 업데이트할 수 있도록 소스를 "OpenTubeX에서 관리"로 변경하세요.'
     Managed Not Downloaded: 아직 yt-dlp를 다운로드하지 않았습니다. 아래 버튼을 클릭하여 다운로드하세요.
     System yt-dlp Missing Warning: 시스템에서 yt-dlp를 찾을 수 없습니다. 설치하거나 아래에서 사용자 지정 경로를 설정하거나 소스를 "OpenTubeX에서 관리"로 변경하세요.
     Download yt-dlp: yt-dlp 다운로드

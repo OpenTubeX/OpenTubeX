@@ -1545,7 +1545,7 @@ Settings:
       Managed: Gestionat per l'OpenTubeX
     Detected Version Template: 'Versió de yt-dlp detectada: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} està obsolet. És possible que les baixades i la reproducció amb yt-dlp no funcionin correctament. Actualitzeu-lo a la {minimum} o posterior.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} del vostre sistema està obsolet. És possible que les baixades i la reproducció amb yt-dlp no funcionin correctament. Actualitzeu-lo a la {minimum} o posterior, o canvieu la font a "Gestionat per l''OpenTubeX" perquè l''OpenTubeX el mantingui actualitzat.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} del vostre sistema està obsolet. És possible que les baixades i la reproducció amb yt-dlp no funcionin correctament. Actualitzeu-lo a la {minimum} o posterior, o canvieu la font a "Gestionat per l''OpenTubeX" perquè l''OpenTubeX el pugui actualitzar.'
     Managed Not Downloaded: Encara no s'ha baixat yt-dlp. Feu clic al botó de sota per baixar-lo.
     System yt-dlp Missing Warning: No s'ha trobat yt-dlp al sistema. Instal·leu-lo, definiu un camí personalitzat a sota o canvieu l'origen a "Gestionat per l'OpenTubeX".
     Download yt-dlp: Baixa yt-dlp

@@ -1319,7 +1319,7 @@ Settings:
       Managed: تحت مدیریت OpenTubeX
     Detected Version Template: 'نسخهٔ شناسایی‌شدهٔ yt-dlp: {version}'
     Outdated Managed yt-dlp Template: 'yt-dlp {version} قدیمی است. ممکن است دانلودها و پخش از طریق yt-dlp درست کار نکنند. آن را به {minimum} یا جدیدتر به‌روز کنید.'
-    Outdated System yt-dlp Template: 'yt-dlp {version} روی سیستم شما قدیمی است. ممکن است دانلودها و پخش از طریق yt-dlp درست کار نکنند. آن را به {minimum} یا جدیدتر به‌روز کنید، یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید تا OpenTubeX آن را به‌روز نگه دارد.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} روی سیستم شما قدیمی است. ممکن است دانلودها و پخش از طریق yt-dlp درست کار نکنند. آن را به {minimum} یا جدیدتر به‌روز کنید، یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید تا OpenTubeX بتواند آن را به‌روز کند.'
     Managed Not Downloaded: yt-dlp هنوز بارگیری نشده است. برای بارگیری، روی دکمهٔ زیر کلیک کنید.
     System yt-dlp Missing Warning: yt-dlp در سیستم شما پیدا نشد. آن را نصب کنید، در پایین مسیر سفارشی تعیین کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
     Download yt-dlp: بارگیری yt-dlp

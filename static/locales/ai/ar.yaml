@@ -1293,7 +1293,7 @@ Settings:
       Managed: تتم إدارته بواسطة OpenTubeX
     Detected Version Template: 'تم اكتشاف إصدار yt-dlp: {version}'
     Outdated Managed yt-dlp Template: 'إصدار yt-dlp {version} قديم. قد لا تعمل التنزيلات والتشغيل عبر yt-dlp بشكل صحيح. حدّثه إلى {minimum} أو أحدث.'
-    Outdated System yt-dlp Template: 'إصدار yt-dlp {version} المثبّت على نظامك قديم. قد لا تعمل التنزيلات والتشغيل عبر yt-dlp بشكل صحيح. حدّثه إلى {minimum} أو أحدث، أو غيّر المصدر إلى "تتم إدارته بواسطة OpenTubeX" ليبقيه OpenTubeX محدّثًا.'
+    Outdated System yt-dlp Template: 'إصدار yt-dlp {version} المثبّت على نظامك قديم. قد لا تعمل التنزيلات والتشغيل عبر yt-dlp بشكل صحيح. حدّثه إلى {minimum} أو أحدث، أو غيّر المصدر إلى "تتم إدارته بواسطة OpenTubeX" ليتمكن OpenTubeX من تحديثه.'
     Managed Not Downloaded: لم يتم تنزيل yt-dlp بعد. انقر على الزر أدناه لتنزيله.
     System yt-dlp Missing Warning: لم يتم العثور على yt-dlp على نظامك. قم بتثبيته، أو قم بتعيين مسار مخصص أدناه، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
     Download yt-dlp: تحميل yt-dlp
