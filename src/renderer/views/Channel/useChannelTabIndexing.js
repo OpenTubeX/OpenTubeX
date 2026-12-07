@@ -9,7 +9,7 @@ import { channelIndexItemId } from '../../../channelIndex'
  * places them in the tab.
  * @param {object} options
  * @param {() => string} options.channelId
- * @param {() => boolean} options.enabled false while the page shows saved data
+ * @param {() => boolean} options.enabled false while the page shows saved data or must not save
  * @param {{
  *   tab: string,
  *   list: import('vue').Ref<Record<string, any>[]>,
@@ -22,9 +22,10 @@ export function useChannelTabIndexing({ channelId, enabled, tabs }) {
     /** @type {{ channelId: string, order: string, count: number, lastId: string | null } | null} */
     let saved = null
 
-    watch([list, continuation], ([items, next]) => {
+    // Turning saving on saves the lists already loaded
+    watch([list, continuation, enabled], ([items, next, isEnabled]) => {
       const id = channelId()
-      if (!enabled() || items.length === 0) {
+      if (!isEnabled || items.length === 0) {
         saved = null
         return
       }

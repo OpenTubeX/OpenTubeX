@@ -3380,8 +3380,9 @@ useChannelTabIndexing({
   ],
 })
 
-// Saves the details once the channel loaded, and its About tab once that did
-watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels], () => {
+// Saves the details once the channel loaded, and its About tab once that did,
+// or once saving is turned on
+watch([isLoading, channelTabs, channelName, thumbnailUrl, bannerUrl, subCount, description, joined, links, relatedChannels, () => store.getters.getSaveChannelData], () => {
   if (isLoading.value || errorMessage.value || apiUsed === 'saved' || apiUsed === '' || !hasLoadedDetails.value || !id.value || isIncognitoTab.value || !store.getters.getSaveChannelData) return
   const aboutLoaded = apiUsed === 'invidious' || (loadedTabs.has('about') && !elementListLoadingTabs.value.about && !failedTabs.has('about'))
   saveIndexedChannel({

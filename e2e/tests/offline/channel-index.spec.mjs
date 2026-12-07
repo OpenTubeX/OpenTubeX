@@ -144,12 +144,12 @@ test('a channel search that its route keeps shows saved results offline', async 
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
 })
 
-test('a channel opened in an incognito tab or while saving channel data is off is not saved', async ({ page }) => {
+test('a channel opened in an incognito tab or while saving channel data is off is not saved, until saving is turned on', async ({ page }) => {
   await mockChannel(page, { offline: false })
   // Subscribed channels, whose pages also update the subscription feeds
   const incognitoId = CHANNEL_ID
   const offId = SECOND_CHANNEL_ID
-  const otherId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+  const laterId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
   const titles = page.locator('.channelContent:visible #videoPanel').getByRole('heading', { level: 3 })
   const incognito = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}`,
@@ -163,19 +163,24 @@ test('a channel opened in an incognito tab or while saving channel data is off i
   const off = await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), offId)
   await expect(page.locator(`.tab[data-tab-id="${off.id}"]`)).toHaveClass(/\bactive\b/)
   await expect(titles).toHaveText(VIDEOS.map(item => item.title))
-  await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', true))
+  await page.evaluate(tabId => window.ftElectron.tabs.close(tabId), off.id)
+  await expect(page.locator(`.tab[data-tab-id="${off.id}"]`)).toHaveCount(0)
 
-  // Another channel, opened after them in a regular tab with saving on, is saved after any write of theirs
-  await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), otherId)
+  // A channel that is still open when saving is turned on is saved with what it loaded,
+  // after any write of the others
+  const later = await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), laterId)
+  await expect(page.locator(`.tab[data-tab-id="${later.id}"]`)).toHaveClass(/\bactive\b/)
+  await expect(titles).toHaveText(VIDEOS.map(item => item.title))
+  await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', true))
   // The channel index's GET_CHANNELS and GET_CHANNEL actions, see DBActions in src/constants.js
-  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, offId, otherId])
-  await expect.poll(async () => (await savedChannels()).map(doc => doc.channelId)).toContain(otherId)
+  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, offId, laterId])
+  await expect.poll(async () => (await savedChannels()).map(doc => [doc.channelId, doc.name])).toContainEqual([laterId, 'Garden Channel'])
   await expect.poll(async () => {
-    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), otherId)
+    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), laterId)
     return items.length
   }).toBe(VIDEOS.length)
 
-  expect((await savedChannels()).map(doc => doc.channelId)).toEqual([otherId])
+  expect((await savedChannels()).map(doc => doc.channelId)).toEqual([laterId])
   for (const channelId of [incognitoId, offId]) {
     const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), channelId)
     expect(items).toEqual([])
