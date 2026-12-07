@@ -1769,9 +1769,9 @@ watch(open, async (isOpen) => {
     observeActiveContent()
     if (!organizerGesture.value) focusActiveTab()
   } else {
-    // Runs before the organizer leaves the DOM.
-    const focused = document.activeElement
-    organizerFocusVisible = !!focused && !!dialogRef.value?.contains(focused) && focused.matches(':focus-visible')
+    // Runs before the organizer and its prompts leave the DOM. Focus can be in a
+    // prompt above the organizer, such as Open All Tabs confirmed by keyboard.
+    organizerFocusVisible = document.activeElement?.matches(':focus-visible') === true
     const scroll = activeScrollRef()
     if (scroll) viewScrollTop[activeView.value] = scroll.scrollTop
     stopObservingContent()
