@@ -534,7 +534,7 @@
               />
             </div>
             <div
-              v-else
+              v-else-if="!isPrivateVideo"
               class="shortsChannelRow"
             >
               <component
@@ -568,7 +568,7 @@
             </div>
           </template>
           <h1
-            v-if="!isLoading"
+            v-if="!isLoading && !isPrivateVideo"
             class="shortsExternalTitle"
           >
             <button
@@ -637,7 +637,7 @@
             <span class="shortsSkeletonSound ft-shimmer" />
           </template>
           <div
-            v-if="!isLoading"
+            v-if="!isLoading && !isPrivateVideo"
             class="shortsAction shortsComponentAction shortsMetadataAction"
             :class="{ active: shortsMetadataOpen }"
           >
@@ -681,7 +681,7 @@
             <span>{{ $t('Video.Transcript.Title') }}</span>
           </div>
           <div
-            v-if="!isLoading && useSponsorBlock && !isUpcoming"
+            v-if="!isLoading && !isPrivateVideo && useSponsorBlock && !isUpcoming"
             class="shortsAction shortsComponentAction"
             :class="{ active: showSidebarSponsorBlock }"
           >
@@ -695,7 +695,7 @@
             <span>{{ $t('Settings.SponsorBlock Settings.SponsorBlock Settings') }}</span>
           </div>
           <div
-            v-if="!isLoading && !hideSharingActions"
+            v-if="!isLoading && !isPrivateVideo && !hideSharingActions"
             class="shortsAction shortsComponentAction"
           >
             <FtShareButton
@@ -708,7 +708,7 @@
             <span>{{ $t('Share.Share Video') }}</span>
           </div>
           <div
-            v-if="!isLoading && showPlaylists && !isUpcoming"
+            v-if="!isLoading && !isPrivateVideo && showPlaylists && !isUpcoming"
             class="shortsAction shortsComponentAction"
           >
             <FtIconButton
@@ -725,7 +725,7 @@
             <span>{{ $t('User Playlists.Add to Playlist') }}</span>
           </div>
           <div
-            v-if="!isLoading && isQuickBookmarkEnabled"
+            v-if="!isLoading && !isPrivateVideo && isQuickBookmarkEnabled"
             class="shortsAction shortsComponentAction shortsQuickBookmark"
             :class="{ shortsQuickBookmarked: isCurrentVideoQuickBookmarked }"
           >
@@ -963,7 +963,7 @@
         :disabled="!fullscreenMetadataOpen"
       >
         <watch-video-info
-          v-if="!isLoading && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenMetadataOpen)"
           :id="videoId"
           :title="videoTitle"
           :channel-id="channelId"
@@ -1065,7 +1065,7 @@
           </template>
         </watch-video-info>
         <WatchVideoInfoPanels
-          v-if="!isLoading && infoPanels && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && infoPanels && (!customShortsPlayerActive || fullscreenMetadataOpen)"
           :panels="infoPanels"
           class="watchVideo"
         />
@@ -1106,7 +1106,7 @@
           @open="openPhonePanel('comments')"
         />
         <PhoneDescriptionButton
-          v-if="phonePanelsEnabled && !isLoading && videoDescriptionMode !== 'hide'"
+          v-if="phonePanelsEnabled && !isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide'"
           :description="videoDescription"
           :description-html="videoDescriptionHtml"
           :tags="videoTags"
@@ -1128,7 +1128,7 @@
           @close="mobilePanel = null"
         >
           <watch-video-description
-            v-if="!isLoading && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+            v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenMetadataOpen)"
             :description="videoDescription"
             :description-html="videoDescriptionHtml"
             :tags="videoTags"

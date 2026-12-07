@@ -1444,6 +1444,10 @@ export default defineComponent({
     hideComments: function () {
       return this.$store.getters.getHideComments
     },
+    /** Private videos load no metadata, so their info, description and actions would be empty. */
+    isPrivateVideo: function () {
+      return this.nonRetryablePlaybackError === 'private' && !this.localFilePlayback
+    },
     commentsAvailable: function () {
       return areCommentsAvailable(this)
     },
@@ -3790,6 +3794,16 @@ export default defineComponent({
         ? this.t('Video.Private')
         : this.t('Video.DRMProtected')
       this.skipUnavailablePlaylistVideo = type === 'private'
+      // Panels carried over from the previous Short would stay open empty
+      if (type === 'private') {
+        this.closeShortsPhonePanel()
+        if (this.showTranscript) this.closeTranscript()
+        if (this.showSidebarSponsorBlock) {
+          this.closeSidebarSponsorBlock()
+          // The previous Short's player may already be gone and cannot report the close
+          this.showSidebarSponsorBlock = false
+        }
+      }
     },
 
     /**

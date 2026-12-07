@@ -573,6 +573,7 @@ Settings:
     Setting object has insufficient data, skipping item: Setting object has insufficient data, skipping item
     Unknown setting key: 'Unknown setting key: {key}'
     Non-transferable setting key: 'Non-transferable setting key: {key}'
+    Playlists have been successfully imported: 1/{total} playlist has been successfully imported | {count}/{total} playlists have been successfully imported
   Distraction Free Settings:
     Hide Live Chat: "Hide live chat"
     Hide Popular Videos: Hide Popular Videos
@@ -683,6 +684,7 @@ Settings:
     Replace HTTP Cache: Replace HTTP cache
     Experimental Settings: Experimental
     Warning: These settings are experimental, they may cause crashes while enabled. Making backups is highly recommended. Use at your own risk!
+    Disable Hardware Acceleration: Disable Hardware Acceleration
   Password Dialog:
     Password: Password
     Enter Password To Unlock: Enter password to unlock settings
@@ -843,6 +845,7 @@ Profile:
   Edit Profile Name: Edit profile name
   Open Profile Dropdown: Open profile dropdown
   Close Profile Dropdown: Close profile dropdown
+  Go To Profile Manager: Go to Profile Manager
 Channel:
   Subscribe: 'Subscribe'
   Unsubscribe: 'Unsubscribe'
@@ -875,6 +878,7 @@ Channel:
     Details: Details
     Joined: Joined
     Location: Location
+    Links: Links
   This channel does not exist: This channel does not exist
   Channel Tabs: Channel tabs
   This channel does not allow searching: This channel does not allow searching
@@ -905,6 +909,9 @@ Channel:
     Courses: Courses
     This channel does not currently have any courses: This channel does not currently have any courses
   View All: View All
+  Shows:
+    Shows: Shows
+    This channel does not currently have any shows: This channel does not currently have any shows
 Video:
   Mark As Watched: 'Mark As Watched'
   Unmark As Watched: 'Unmark As Watched'
@@ -1023,7 +1030,7 @@ Video:
     Skipped segment: '{segmentCategory} Skipped'
     Autoplay is off: Autoplay is off
     Autoplay is on: Autoplay is on
-  IP block: YouTube has blocked your IP address from watching videos. Please try switching to a different VPN or proxy.
+  IP block: YouTube has blocked your IP address from watching videos, or this video may contain content featuring minors that YouTube restricts access to for signed-out users. If this is an IP block, try switching to a different VPN or proxy.
   Unlisted: Unlisted
   MembersOnly: Members-only videos cannot be watched with OpenTubeX as they require Google login and paid membership to the uploader's channel.
   AgeRestricted: Age-restricted videos cannot be watched with OpenTubeX as they require Google login and using an age-verified YouTube account.

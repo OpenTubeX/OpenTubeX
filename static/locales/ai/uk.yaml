@@ -246,8 +246,6 @@ Subscriptions:
   Show Combined View: Показати разом
   Newest First: Спочатку найновіші
   Oldest First: Спочатку найстаріші
-  Posts:
-    RSS Message: 'YouTube не надає RSS-каналів для дописів. Вимкніть налаштування "{rssSetting}", щоб переглядати дописи, або ввімкніть "{hideSetting}", щоб приховати цю вкладку.'
   RSS Feeds:
     Feed: Стрічка
     All Feeds: Усі стрічки
@@ -346,7 +344,6 @@ User Playlists:
   Saved Playlists Refresh Failed: 'Не вдалося оновити деякі збережені списки відтворення.'
   Save: "Зберегти"
   Edit: "Змінити"
-  This playlist is private or does not exist.: "Цей плейлист приватний або не існує."
   Pin to Navigation: "Закріпити в навігації"
   Unpin from Navigation: "Відкріпити від навігації"
   Pin to Top: "Закріпити вгорі"
@@ -377,8 +374,6 @@ User Playlists:
   Remove Saved Playlist: "Видалити збережений плейліст"
   Load More Playlists: Завантажити більше списків відтворення
   Save to: Зберегти до…
-  Move Video to the Top: Перемістити відео на початок
-  Move Video to the Bottom: Перемістити відео в кінець
   Quick Bookmark Icon: Піктограма швидкої закладки
   Custom Emoji: Власний емодзі
   Choose Image: Вибрати зображення
@@ -990,8 +985,6 @@ Settings:
     Minimum Pause Before Rewinding: "Мінімальна пауза перед перемотуванням"
     Mono Audio: 'Моно-звук'
     Normalize Loudness: 'Нормалізувати гучність'
-    Default Media Format:
-      Default Media Format: 'Типовий формат медіа'
     Pause on Stream Recovery: "Призупиняти після помилок відтворення"
     Pause When Muted: "Призупиняти в разі вимкнення звуку"
     Buffering:
@@ -1083,10 +1076,6 @@ Settings:
         Magenta: Пурпурний
         Red: Червоний
         Black: Чорний
-    Default Viewing Mode:
-      Full Window (Always On): На все вікно (завжди)
-      Full Screen (Always On): На весь екран (завжди)
-      Tooltip: Більшість типових режимів перегляду застосовуються лише на початку кожного сеансу перегляду. Зміни, внесені протягом сеансу, діють до його завершення. Постійні режими перегляду застосовуються після кожного переходу до нового відео, незалежно від змін режиму під час перегляду попереднього відео.
     Auto Picture in Picture:
       Auto Picture in Picture: Автоматично переходити в режим «Картинка в картинці»
       On Tab Change: Під час перемикання вкладок
@@ -1568,9 +1557,6 @@ Settings:
     Show Video Title: Показувати назву відео
     Show Bottom Right Actions Dock: "Показувати дії внизу праворуч"
     Paused Interface Hide Delay: "Приховувати елементи керування на паузі через"
-    Add: Додати
-    Remove: Видалити
-    Hide Channel Shows: Приховати вкладку «Шоу» каналу
     Rows:
       Video Lists: Списки відео
       Video Lists Description: Стрічки, результати пошуку, сторінки каналів і «Далі»
@@ -1661,16 +1647,7 @@ Settings:
     Data And Storage: Дані та сховище
     Profile Directory: Папка профілю
     Open Profile Directory: Відкрити папку профілю
-    Settings File: Файл налаштувань
-    Import Settings: Імпортувати налаштування
-    Export Settings: Експортувати налаштування
-    Settings Tooltip: Налаштування, що залежать від ОС або користувача, а також експериментальні налаштування не можна експортувати чи імпортувати (наприклад, проксі, зовнішній програвач, папку знімків екрана...)
     Invalid JSON row, skipping item: Недійсний JSON у рядку {row}, елемент пропущено
-    All settings have been successfully imported: Усі налаштування успішно імпортовано
-    All settings have been successfully exported: Усі налаштування успішно експортовано
-    Setting object has insufficient data, skipping item: Об’єкт налаштування містить недостатньо даних, елемент пропущено
-    Unknown setting key: 'Невідомий ключ налаштування: {key}'
-    Non-transferable setting key: 'Ключ налаштування, який не можна перенести: {key}'
     Import subscriptions formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервна копія NewPipe (.zip), резервна копія LibreTube або експорт FreeTube (.json)'
     Import history formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервна копія LibreTube (.json), Invidious (.json), резервна копія NewPipe (.zip)'
     Import playlists formats: 'Підтримувані формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервна копія NewPipe (.zip), LibreTube (.json), Piped (.json)'
@@ -1682,7 +1659,6 @@ Settings:
     Invalid channel playback speeds file: "У цьому файлі не знайдено швидкостей відтворення каналів"
     Channel playback speeds imported: "Імпортовано швидкість відтворення {count} каналу | Імпортовано швидкості відтворення {count} каналів | Імпортовано швидкості відтворення {count} каналів"
     Channels not found: "Не вдалося знайти {count} канал | Не вдалося знайти {count} канали | Не вдалося знайти {count} каналів"
-    Playlists have been successfully imported: "Успішно імпортовано {count}/{total} плейлист | Успішно імпортовано {count}/{total} плейлисти | Успішно імпортовано {count}/{total} плейлистів"
     Import subscription groups hint: Щоб розподілити канали за групами, додайте у файлі .csv після назви каналу стовпець із назвами груп через крапку з комою або імпортуйте файл .opml з теками. Відсутні групи буде створено.
     Takeout description: "Імпортувати підписки, плейлисти, історію переглядів та історію пошуку з ZIP-файлу Google Takeout."
     Individual data: "Окремі дані"
@@ -1896,9 +1872,6 @@ Settings:
     Reloading video after IP block recovery: Повторне завантаження відео після зняття блокування IP-адреси
     Failed to select IP block recovery script: Не вдалося вибрати сценарій відновлення після блокування IP-адреси
   SponsorBlock Settings:
-    Excluded Channels:
-      Excluded Channels: "Виключені канали"
-      Tooltip: "Введіть ID каналу, щоб сегменти SponsorBlock у його відео не пропускалися. ID має точно збігатися з урахуванням регістру."
     Enable SponsorBlock Submission: Увімкнути надсилання даних до SponsorBlock
     SponsorBlock Private User ID (optional): Приватний ID користувача (необов’язково)
     SponsorBlock Private User ID Tooltip: Вставте приватний ідентифікатор користувача SponsorBlock із розширення браузера. Залиште поле порожнім, щоб використати ідентифікатор, створений застосунком.
@@ -1919,16 +1892,11 @@ Settings:
     Enable Return YouTube Dislike: Увімкнути Return YouTube Dislike
     Return YouTube Dislike Url: URL API
     Enable Return YouTube Dislike Description: "Показує приблизну кількість дизлайків із проєкту Return YouTube Dislike."
-  Parental Control Settings:
-    Disable Channel Links: Вимкнути посилання на канали
   Password Dialog:
     Incorrect Password: Неправильний пароль
     Unlock: Розблокувати
     Unlocking: Розблокування…
-  Search Settings: Пошук налаштувань
   No Settings Found: Налаштувань не знайдено
-  Experimental Settings:
-    Disable Hardware Acceleration: Вимкнути апаратне прискорення
   Interface Customizer:
     Customize Interface: "Налаштувати інтерфейс"
     Preview: "Попередній перегляд"
@@ -2110,7 +2078,6 @@ Profile:
   Use Initial: Використати ініціал
   The selected image could not be loaded: Не вдалося завантажити вибране зображення
   Theme Color: Колір теми
-  Go To Profile Manager: Перейти до керування профілями
   Keep Settings Separate: "Окремі налаштування"
   Keep Settings Separate Tooltip: "Дає цьому профілю власні налаштування, які спочатку збігаються зі спільними. Поки цей профіль активний, зміни в Налаштуваннях застосовуються лише до нього. Налаштування цього пристрою, як-от синхронізація, проксі, резервні копії та теки завантажень, залишаються спільними."
   Own Settings: "Власні налаштування"
@@ -2125,8 +2092,6 @@ Channel:
   More videos per day: "Більше відео на день"
   Verified: Підтверджено
   Official Artist Channel: Офіційний канал виконавця
-  About:
-    Links: Посилання
   Subscription settings: Налаштування підписки
   Failed to save subscription settings: Не вдалося зберегти налаштування каналу
   Videos per day: Відео на день
@@ -2143,7 +2108,6 @@ Channel:
   Channel Name Unavailable: Назва каналу недоступна
   Search Result Types: Типи результатів пошуку
   All Results: Усі
-  View All: Переглянути всі
   Videos:
     This channel has videos but none could be displayed, try fetching more: "На цьому каналі є відео, але жодне не вдалося показати. Спробуйте завантажити ще"
   Posts:
@@ -2155,9 +2119,6 @@ Channel:
     Incorrect: "Неправильно"
     Post Load Error: Не вдалося завантажити допис.
     Search Posts: Пошук у дописах
-  Shows:
-    Shows: Шоу
-    This channel does not currently have any shows: На цьому каналі наразі немає шоу
   Show refresh errors: "Показувати помилки оновлення"
   Track removed videos: Відстежувати видалені відео
   Tab Load Error: Не вдалося завантажити цю вкладку.
@@ -2232,9 +2193,6 @@ Video:
   Configure Restricted Playback Cookies Hint: "Налаштуйте файли cookie в меню Налаштування → Додатково → Зовнішнє програмне забезпечення → Файли cookie yt-dlp."
   Try With Configured Cookies: Спробувати з налаштованими файлами cookie
   Restricted Playback Authentication Failed Template: 'yt-dlp не вдалося отримати доступ до цього відео з налаштованими файлами cookie: {error}'
-  Private: Приватні відео не можна переглядати в OpenTubeX, оскільки для цього потрібно ввійти в Google і бути власником відео.
-  Collapse Playlist: Згорнути список відтворення
-  Expand Playlist: Розгорнути список відтворення
   Unmark As Watched: Позначити як непереглянуте
   Video has been unmarked as watched: Відео позначено як непереглянуте
   Save Channel Playback Speed: Зберегти швидкість відтворення для каналу
@@ -2259,8 +2217,6 @@ Video:
   Notification unavailable: Системні сповіщення недоступні
   Scheduled video starting: Заплановане відео починається
   Live notification body: '{videoTitle} починається зараз'
-  Premiere: Прем’єра
-  AI: ШІ
   AI-generated content: Вміст, створений ШІ
   Collaborators: Співавтори
   Live Chat Replay: Повтор чату наживо
@@ -2515,9 +2471,6 @@ Video:
       Note at {time}: Нотатка на {time}
       Note: Нотатка
     Hide Video: Приховати відео
-  Station: Станція
-  Playlist:
-    Unavailable videos are hidden: '{count} недоступне відео приховано | {count} недоступні відео приховано | {count} недоступних відео приховано'
   External Media:
     Open Local Network Link: "Відкрити {url}? Це посилання веде на цей комп’ютер або у вашу локальну мережу."
     Dislikes: "дизлайк | дизлайки | дизлайків"
@@ -2544,7 +2497,6 @@ Video:
       subscriber_only: "Лише для підписників"
       needs_auth: "Потрібен вхід"
       unlisted: "Не в списку"
-  How this was made: Як це було створено
   Save Queue to Playlist: "Зберегти чергу в список відтворення"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: Чат в режимі реального часу наразі не підтримується сервером Yattee. Потрібне пряме з’єднання з YouTube.
   External Player:
@@ -2572,7 +2524,6 @@ Playlist:
   Playlist Preload Complete: "Попередньо завантажено відео: {count}."
   Playlist Preload Partial: "Попередньо завантажено {preloaded} з {requested} відео. Не вдалося попередньо завантажити {failed} відео."
   Playlist Preload Pagination Failed: "Не вдалося завантажити весь список, тому попереднє завантаження скасовано."
-  Unavailable videos are hidden: Недоступні відео приховано
   Add Playlist to Queue: "Додати список відтворення до черги"
   Playlist Added to Queue: "Список відтворення додано до черги"
   Sort By:
@@ -2783,7 +2734,6 @@ Comments:
   Getting comment replies, please wait: Отримуємо відповіді на коментар, зачекайте
   Reload Comments: Перезавантажити коментарі
   Reply Count: '{replyCount} відповідь | {replyCount} відповіді | {replyCount} відповідей'
-  Comments are turned off: Коментарі вимкнено
   YouTube did not provide advertised replies: YouTube показав, що на цей коментар є відповіді, але не надав їх. Можливо, їх видалено або приховано, тому кнопку відповіді прибрано.
   YouTube did not return comments: "YouTube не повернув жодного коментаря. Спробуйте пізніше."
   Pinned by you: Закріплено вами
@@ -2980,8 +2930,6 @@ Tooltips:
     Use Grid Player Menu: Розміщує меню налаштувань відеопрогравача у вигляді сітки плиток замість списку рядків.
     Modal Backdrop: "Визначає, як виглядає застосунок за діалогами й меню. Розмиття може сповільнювати роботу на менш потужних пристроях."
     Click Scrollbar Track to Scroll: "Клацання по смузі прокручування поза повзунком прокручує приблизно на одну сторінку в бік клацання. Поки це ввімкнено, видима смуга прокручування перехоплює клацання по елементах під нею. Смуга прокручування панелі вкладок завжди працює так."
-  Experimental Settings:
-    Disable Hardware Acceleration: Вимикає апаратне прискорення GPU. Може усунути графічні проблеми, але, ймовірно, знизить продуктивність.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Залишати кнопку DeArrow видимою на відео, у яких DeArrow замінив назву або ескіз, а не лише при наведенні курсора.
   Twitch Account Settings:
@@ -3213,8 +3161,6 @@ Channels:
     Last Upload Oldest: Останнє завантаження (спочатку старі)
 Search Bar:
   Use Suggestion: Використати підказку
-  Open Search Container: Відкрити поле пошуку
-  Search: Пошук
   Video Link: "Відео: {title}"
   Channel Link: "Канал: {title}"
 Theme Discovery:

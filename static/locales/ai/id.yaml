@@ -344,7 +344,6 @@ User Playlists:
   Saved Playlists Refresh Failed: 'Beberapa playlist tersimpan tidak dapat diperbarui.'
   Save: "Simpan"
   Edit: "Sunting"
-  This playlist is private or does not exist.: "Daftar putar ini bersifat pribadi atau tidak ada."
   Pin to Navigation: "Sematkan ke Navigasi"
   Unpin from Navigation: "Lepas Sematan dari Navigasi"
   Pin to Top: "Sematkan di atas"
@@ -986,8 +985,6 @@ Settings:
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalkan kenyaringan'
-    Default Media Format:
-      Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda setelah galat pemutaran"
     Pause When Muted: "Jeda saat dibisukan"
     Buffering:
@@ -1663,7 +1660,6 @@ Settings:
     Invalid channel playback speeds file: "Tidak ada kecepatan pemutaran kanal yang ditemukan dalam berkas ini"
     Channel playback speeds imported: "Kecepatan pemutaran {count} kanal telah diimpor"
     Channels not found: "{count} kanal tidak dapat ditemukan"
-    Playlists have been successfully imported: "{count}/{total} daftar putar berhasil diimpor"
     Import subscription groups hint: Untuk mengelompokkan saluran, tambahkan kolom setelah judul saluran dalam file .csv yang berisi nama grup yang dipisahkan titik koma, atau impor file .opml dengan folder. Grup yang belum ada akan dibuat.
     Takeout description: "Impor langganan, playlist, riwayat tontonan, dan riwayat penelusuran dari file ZIP Google Takeout."
     Individual data: "Data individual"
@@ -1877,9 +1873,6 @@ Settings:
     Reloading video after IP block recovery: Memuat ulang video setelah pemulihan blokir IP
     Failed to select IP block recovery script: Gagal memilih skrip pemulihan blokir IP
   SponsorBlock Settings:
-    Excluded Channels:
-      Excluded Channels: "Saluran yang dikecualikan"
-      Tooltip: "Masukkan ID saluran agar segmen SponsorBlock di videonya tidak dilewati. ID harus sama persis dan peka huruf besar-kecil."
     Enable SponsorBlock Submission: Aktifkan Pengiriman SponsorBlock
     SponsorBlock Private User ID (optional): ID pengguna pribadi (opsional)
     SponsorBlock Private User ID Tooltip: Tempel ID pengguna pribadi SponsorBlock dari ekstensi peramban. Biarkan kosong untuk menggunakan ID yang dibuat aplikasi.
@@ -1904,7 +1897,6 @@ Settings:
     Incorrect Password: Kata sandi salah
     Unlock: Buka kunci
     Unlocking: Membuka kunci…
-  Search Settings: Cari pengaturan
   No Settings Found: Pengaturan tidak ditemukan
   Interface Customizer:
     Customize Interface: "Sesuaikan antarmuka"
@@ -2130,9 +2122,6 @@ Channel:
     Incorrect: "Salah"
     Post Load Error: Postingan tidak dapat dimuat.
     Search Posts: Cari Pos
-  Shows:
-    Shows: Acara
-    This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
   Tab Load Error: Tab ini tidak dapat dimuat.

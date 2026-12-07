@@ -754,7 +754,7 @@ Channel:
   Posts:
     This channel currently does not have any posts: Den här kanalen har för närvarande inga inlägg
     votes: 'Röster: {votes}'
-    Reveal Answers: Visa svar
+    Reveal Answers: Visa svaren
     Hide Answers: Dölj svar
     View Full Post: Visa hela inlägget
     Video hidden by OpenTubeX: Videon har dolts av OpenTubeX
@@ -1003,7 +1003,7 @@ The playlist has been reversed: 'Spellistans ordning har vänts'
 Playing Next Video: 'Spelar upp nästa video'
 Playing Previous Video: 'Spelar upp föregående video'
 Canceled next video autoplay: 'Automatisk uppspelning av nästa video avbröts'
-'The playlist has ended. Enable loop to continue playing': 'Spellistan är slut. Aktivera upprepning för att spela upp den igen.'
+'The playlist has ended. Enable loop to continue playing': 'Spellistan är slut. Aktivera upprepning för att fortsätta spela'
 
 Yes: 'Ja'
 No: 'Nej'
@@ -1061,7 +1061,7 @@ Channels:
   Title: Kanallista
   Search bar placeholder: Sök efter kanaler
   Unsubscribe Prompt: Vill du avsluta prenumerationen på ”{channelName}”?
-  Count: 'Antal kanaler som hittades: {number}'
+  Count: 'Antal kanaler som hittades: {number}.'
   Empty: Din kanallista är tom.
 Preferences: Inställningar
 Ok: OK

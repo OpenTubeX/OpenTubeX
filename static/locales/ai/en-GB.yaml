@@ -1596,7 +1596,6 @@ Settings:
     Invalid channel playback speeds file: "No channel playback speeds were found in this file"
     Channel playback speeds imported: "Imported the playback speed of {count} channel | Imported the playback speeds of {count} channels"
     Channels not found: "{count} channel could not be found | {count} channels could not be found"
-    Playlists have been successfully imported: "1/{total} playlist has been successfully imported | {count}/{total} playlists have been successfully imported"
     Import subscription groups hint: To sort channels into groups, add a column after the channel title in a .csv file with group names separated by semicolons, or import an .opml file with folders. Missing groups are created.
     Takeout description: "Import subscriptions, playlists, watch history, and search history from a Google Takeout ZIP file."
     Individual data: "Individual data"
@@ -1834,8 +1833,6 @@ Settings:
     Unlock: Unlock
     Unlocking: Unlocking…
   No Settings Found: No settings found
-  Experimental Settings:
-    Disable Hardware Acceleration: "Disable hardware acceleration"
   Interface Customizer:
     Customize Interface: "Customise interface"
     Preview: "Preview"
@@ -1953,7 +1950,6 @@ Profile:
   Use Initial: Use Initial
   The selected image could not be loaded: The selected image could not be loaded
   Theme Color: Theme Colour
-  Go To Profile Manager: Go to Profile Manager
   Keep Settings Separate: "Keep settings separate"
   Keep Settings Separate Tooltip: "Gives this profile its own settings, which start out the same as your shared settings. While this profile is active, changes in Settings only apply to it. Settings of this device, such as sync, proxy, backups, and download folders, stay shared."
   Own Settings: "Own settings"
@@ -1968,8 +1964,6 @@ Channel:
   More videos per day: "More videos per day"
   Verified: Verified
   Official Artist Channel: Official Artist Channel
-  About:
-    Links: Links
   Subscription settings: Subscription settings
   Failed to save subscription settings: Failed to save channel settings
   Videos per day: Videos per day
@@ -1997,9 +1991,6 @@ Channel:
     Incorrect: "Incorrect"
     Post Load Error: The post could not be loaded.
     Search Posts: Search Posts
-  Shows:
-    Shows: Shows
-    This channel does not currently have any shows: This channel does not currently have any shows
   Show refresh errors: "Show refresh errors"
   Track removed videos: Track removed videos
   Tab Load Error: This tab could not be loaded.
