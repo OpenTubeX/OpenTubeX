@@ -83,11 +83,15 @@ jobs:
         count="$(node _scripts/crowdinPostprocess.mjs prepare-upload "$base")"
         echo "count=$count" >> "$GITHUB_OUTPUT"
 
+    # Crowdin skips translations equal to their source string by default and
+    # keeps the older translation, which the next download would bring back.
+    # prepare-upload leaves only deliberate changes, so import those too.
     - if: steps.translations.outputs.count != '' && steps.translations.outputs.count != '0'
       uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
       with:
         upload_sources: false
         upload_translations: true
+        import_eq_suggestions: true
         download_translations: false
         crowdin_branch_name: development
       env:
