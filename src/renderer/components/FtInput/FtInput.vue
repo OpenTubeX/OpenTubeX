@@ -1134,8 +1134,12 @@ onBeforeUnmount(() => {
 
 /** Closes the suggestions without picking one, as Escape or the mouse's Back button do. */
 function dismissOptions() {
-  // Focusing the field opens the suggestions, so it comes first.
-  if (optionsList.value?.contains(document.activeElement)) inputRef.value?.focus()
+  // Focusing the field opens the suggestions, so it comes first. A TV remote's
+  // focus opens no keyboard there, as in handleRemoveClick.
+  if (optionsList.value?.contains(document.activeElement) && inputRef.value) {
+    if (television.value) focusWithRemote(inputRef.value)
+    else inputRef.value.focus()
+  }
   searchState.showOptions = false
   searchState.isPointerInList = false
   searchState.keyboardSelectedOptionIndex = -1
