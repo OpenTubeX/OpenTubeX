@@ -11,8 +11,10 @@
       :icon="['fas', 'check']"
       :message="t('Subscriptions.No New Content')"
     />
+    <!-- Another category replaces the sections instead of fading them out above its own -->
     <TransitionGroup
       v-if="!clearingVisibleContent"
+      :key="activeCategory ?? 'combined'"
       name="new-feed-section"
       :duration="getSectionDurations()"
     >
