@@ -1286,7 +1286,8 @@ Settings:
       System: Sustav (PATH ili prilagođena putanja)
       Managed: Upravlja OpenTubeX
     Detected Version Template: 'Otkrivena verzija alata yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} je zastario. Ažurirajte ga na {minimum} ili noviju verziju, inače se YouTube videozapisi možda neće reproducirati.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} je zastario. Preuzimanja i reprodukcija putem yt-dlp-a možda neće ispravno raditi. Ažurirajte ga na {minimum} ili noviju verziju.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} na vašem sustavu je zastario. Preuzimanja i reprodukcija putem yt-dlp-a možda neće ispravno raditi. Ažurirajte ga na {minimum} ili noviju verziju ili promijenite izvor u "Upravlja OpenTubeX" kako bi ga OpenTubeX održavao ažurnim.'
     Managed Not Downloaded: yt-dlp još nije preuzet. Kliknite gumb u nastavku da biste ga preuzeli.
     System yt-dlp Missing Warning: yt-dlp nije pronađen na sustavu. Instalirajte ga, u nastavku postavite prilagođenu putanju ili promijenite izvor na "Upravlja OpenTubeX".
     Download yt-dlp: Preuzmi yt-dlp

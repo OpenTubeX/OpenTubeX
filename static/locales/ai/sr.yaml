@@ -1304,7 +1304,8 @@ Settings:
       System: Системски (PATH или прилагођена путања)
       Managed: Управља OpenTubeX
     Detected Version Template: 'Откривена верзија програма yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} је застарео. Ажурирајте га на {minimum} или новију верзију, иначе се YouTube видео снимци можда неће репродуковати.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} је застарео. Преузимања и репродукција преко yt-dlp-а можда неће радити исправно. Ажурирајте га на {minimum} или новију верзију.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} на вашем систему је застарео. Преузимања и репродукција преко yt-dlp-а можда неће радити исправно. Ажурирајте га на {minimum} или новију верзију или промените извор у „Управља OpenTubeX“ да би га OpenTubeX одржавао ажурним.'
     Managed Not Downloaded: yt-dlp још није преузет. Кликни на дугме испод да га преузмеш.
     System yt-dlp Missing Warning: yt-dlp није пронађен на систему. Инсталирај га, подеси прилагођену путању испод или пребаци извор на „Управља OpenTubeX“.
     Download yt-dlp: Преузми yt-dlp

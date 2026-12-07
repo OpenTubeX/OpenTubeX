@@ -1281,7 +1281,8 @@ Settings:
       System: システム（PATHまたはカスタムパス）
       Managed: OpenTubeXで管理
     Detected Version Template: '検出したyt-dlpのバージョン: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} は古いバージョンです。{minimum} 以降に更新しないと、YouTube の動画を再生できない場合があります。'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} は古いバージョンです。yt-dlp によるダウンロードや再生が正しく動作しない場合があります。{minimum} 以降に更新してください。'
+    Outdated System yt-dlp Template: 'システムの yt-dlp {version} は古いバージョンです。yt-dlp によるダウンロードや再生が正しく動作しない場合があります。{minimum} 以降に更新するか、ソースを「OpenTubeXで管理」に切り替えて OpenTubeX に最新の状態を保たせてください。'
     Managed Not Downloaded: yt-dlpはまだダウンロードされていません。下のボタンをクリックしてダウンロードしてください。
     System yt-dlp Missing Warning: システムにyt-dlpが見つかりません。インストールするか、下でカスタムパスを指定するか、入手元を「OpenTubeXで管理」に変更してください。
     Download yt-dlp: yt-dlpをダウンロード

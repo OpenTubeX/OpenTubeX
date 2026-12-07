@@ -1296,7 +1296,8 @@ Settings:
       System: מערכת (PATH או נתיב מותאם אישית)
       Managed: מנוהל בידי OpenTubeX
     Detected Version Template: 'גרסת yt-dlp שזוהתה: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} מיושן. יש לעדכן אותו לגרסה {minimum} ומעלה, אחרת ייתכן שסרטוני YouTube לא יתנגנו.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} מיושן. ייתכן שהורדות והפעלה דרך yt-dlp לא יעבדו כראוי. יש לעדכן אותו לגרסה {minimum} ומעלה.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} במערכת שלך מיושן. ייתכן שהורדות והפעלה דרך yt-dlp לא יעבדו כראוי. יש לעדכן אותו לגרסה {minimum} ומעלה, או להחליף את המקור ל"מנוהל בידי OpenTubeX" כדי ש-OpenTubeX ישמור אותו מעודכן.'
     Managed Not Downloaded: yt-dlp עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו.
     System yt-dlp Missing Warning: yt-dlp לא נמצא במערכת. התקינו אותו, הגדירו נתיב מותאם אישית למטה או החליפו את המקור ל"מנוהל בידי OpenTubeX".
     Download yt-dlp: הורדת yt-dlp

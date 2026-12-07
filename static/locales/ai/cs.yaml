@@ -1281,7 +1281,8 @@ Settings:
       System: Systém (PATH nebo vlastní cesta)
       Managed: Spravováno aplikací OpenTubeX
     Detected Version Template: 'Zjištěná verze yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} je zastaralý. Aktualizujte jej na {minimum} nebo novější, jinak se videa z YouTube nemusí přehrát.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} je zastaralý. Stahování a přehrávání přes yt-dlp nemusí fungovat správně. Aktualizujte jej na {minimum} nebo novější.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} ve vašem systému je zastaralý. Stahování a přehrávání přes yt-dlp nemusí fungovat správně. Aktualizujte jej na {minimum} nebo novější, nebo přepněte zdroj na „Spravováno aplikací OpenTubeX“, aby jej OpenTubeX udržoval aktuální.'
     Managed Not Downloaded: yt-dlp zatím není stažený. Stáhnete jej kliknutím na tlačítko níže.
     System yt-dlp Missing Warning: yt-dlp nebyl v systému nalezen. Nainstalujte jej, nastavte níže vlastní cestu nebo změňte zdroj na „Spravováno aplikací OpenTubeX“.
     Download yt-dlp: Stáhnout yt-dlp

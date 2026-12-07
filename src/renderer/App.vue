@@ -1999,7 +1999,9 @@ function notifyAboutOutdatedYtDlp(version, managed) {
   outdatedYtDlpToast?.abort()
   outdatedYtDlpToast = new AbortController()
 
-  const message = t('Settings.External Software Settings.Outdated yt-dlp Template', { version, minimum })
+  const message = managed
+    ? t('Settings.External Software Settings.Outdated Managed yt-dlp Template', { version, minimum })
+    : t('Settings.External Software Settings.Outdated System yt-dlp Template', { version, minimum })
   const target = getSettingsNotificationTarget('external-software')
   showToast({
     message,

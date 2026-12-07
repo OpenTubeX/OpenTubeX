@@ -1315,7 +1315,8 @@ Settings:
       System: Сістэмная (PATH або карыстальніцкі шлях)
       Managed: Пад кіраваннем OpenTubeX
     Detected Version Template: 'Выяўленая версія yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} састарэў. Абнавіце яго да {minimum} або навейшай версіі, інакш відэа YouTube могуць не прайгравацца.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} састарэў. Спампоўванні і прайграванне праз yt-dlp могуць працаваць няправільна. Абнавіце яго да {minimum} або навейшай версіі.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} у вашай сістэме састарэў. Спампоўванні і прайграванне праз yt-dlp могуць працаваць няправільна. Абнавіце яго да {minimum} або навейшай версіі ці змяніце крыніцу на «Пад кіраваннем OpenTubeX», каб OpenTubeX абнаўляў яго сам.'
     Managed Not Downloaded: yt-dlp яшчэ не спампаваны. Каб спампаваць яго, націсніце кнопку ніжэй.
     System yt-dlp Missing Warning: yt-dlp не знойдзены ў сістэме. Усталюйце яго, задайце карыстальніцкі шлях ніжэй або выберыце крыніцу «Пад кіраваннем OpenTubeX».
     Download yt-dlp: Спампаваць yt-dlp

@@ -1293,7 +1293,8 @@ Settings:
       System: Sistem (PATH və ya fərdi yol)
       Managed: OpenTubeX tərəfindən idarə olunur
     Detected Version Template: 'Aşkarlanan yt-dlp versiyası: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} köhnədir. Onu {minimum} və ya daha yeni versiyaya yeniləyin, əks halda YouTube videoları oynadılmaya bilər.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} köhnədir. yt-dlp vasitəsilə endirmələr və oynatma düzgün işləməyə bilər. Onu {minimum} və ya daha yeni versiyaya yeniləyin.'
+    Outdated System yt-dlp Template: 'Sisteminizdəki yt-dlp {version} köhnədir. yt-dlp vasitəsilə endirmələr və oynatma düzgün işləməyə bilər. Onu {minimum} və ya daha yeni versiyaya yeniləyin, yaxud OpenTubeX onu yeni saxlasın deyə mənbəni “OpenTubeX tərəfindən idarə olunur” seçiminə dəyişin.'
     Managed Not Downloaded: yt-dlp hələ endirilməyib. Endirmək üçün aşağıdakı düyməni klikləyin.
     System yt-dlp Missing Warning: Sisteminizdə yt-dlp tapılmadı. Onu quraşdırın, aşağıda fərdi yol təyin edin və ya mənbəni “OpenTubeX tərəfindən idarə olunur” seçiminə dəyişin.
     Download yt-dlp: yt-dlp endir

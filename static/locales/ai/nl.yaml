@@ -1296,7 +1296,8 @@ Settings:
       System: Systeem (PATH of aangepast pad)
       Managed: Beheerd door OpenTubeX
     Detected Version Template: 'Gedetecteerde yt-dlp-versie: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} is verouderd. Werk het bij naar {minimum} of nieuwer, anders worden YouTube-video’s mogelijk niet afgespeeld.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} is verouderd. Downloads en afspelen via yt-dlp werken mogelijk niet goed. Werk het bij naar {minimum} of nieuwer.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} op je systeem is verouderd. Downloads en afspelen via yt-dlp werken mogelijk niet goed. Werk het bij naar {minimum} of nieuwer, of zet de bron op "Beheerd door OpenTubeX" zodat OpenTubeX het up-to-date houdt.'
     Managed Not Downloaded: yt-dlp is nog niet gedownload. Klik op de knop hieronder om het te downloaden.
     System yt-dlp Missing Warning: yt-dlp is niet op je systeem gevonden. Installeer het, stel hieronder een aangepast pad in of wijzig de bron in "Beheerd door OpenTubeX".
     Download yt-dlp: yt-dlp downloaden

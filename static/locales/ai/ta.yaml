@@ -1302,7 +1302,8 @@ Settings:
       System: கணினி (PATH அல்லது தனிப்பயன் பாதை)
       Managed: OpenTubeX நிர்வகிப்பது
     Detected Version Template: 'கண்டறிந்த yt-dlp பதிப்பு: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} பழையது. அதை {minimum} அல்லது புதிய பதிப்புக்குப் புதுப்பிக்கவும், இல்லையெனில் YouTube காணொளிகள் இயங்காமல் போகலாம்.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} பழையது. yt-dlp மூலமான பதிவிறக்கங்களும் இயக்கமும் சரியாகச் செயல்படாமல் போகலாம். அதை {minimum} அல்லது புதிய பதிப்புக்குப் புதுப்பிக்கவும்.'
+    Outdated System yt-dlp Template: 'உங்கள் கணினியிலுள்ள yt-dlp {version} பழையது. yt-dlp மூலமான பதிவிறக்கங்களும் இயக்கமும் சரியாகச் செயல்படாமல் போகலாம். அதை {minimum} அல்லது புதிய பதிப்புக்குப் புதுப்பிக்கவும், அல்லது OpenTubeX அதைப் புதுப்பித்த நிலையில் வைத்திருக்க மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.'
     Managed Not Downloaded: yt-dlp இன்னும் பதிவிறக்கப்படவில்லை. அதைப் பதிவிறக்கக் கீழுள்ள பொத்தானைக் கிளிக் செய்யவும்.
     System yt-dlp Missing Warning: உங்கள் கணினியில் yt-dlp கிடைக்கவில்லை. அதை நிறுவவும், கீழே தனிப்பயன் பாதையை அமைக்கவும் அல்லது மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.
     Download yt-dlp: yt-dlp-ஐப் பதிவிறக்கு

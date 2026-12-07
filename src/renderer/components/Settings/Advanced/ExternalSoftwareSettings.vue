@@ -71,10 +71,9 @@
             class="ytDlpStatus ytDlpWarning"
           >
             <FtIcon :icon="['fas', 'triangle-exclamation']" />
-            {{ t('Settings.External Software Settings.Outdated yt-dlp Template', {
-              version: ytDlpInfo.version,
-              minimum: minimumRecommendedYtDlpVersion(signedInPlayback)
-            }) }}
+            {{ ytDlpSource === 'managed'
+              ? t('Settings.External Software Settings.Outdated Managed yt-dlp Template', outdatedYtDlpParams)
+              : t('Settings.External Software Settings.Outdated System yt-dlp Template', outdatedYtDlpParams) }}
           </p>
           <p
             v-else
@@ -472,6 +471,10 @@ const ytDlpInfo = computed(() => ytDlpSource.value === 'managed'
 
 // Signed-in playback needs a newer yt-dlp
 const signedInPlayback = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters))
+const outdatedYtDlpParams = computed(() => ({
+  version: ytDlpInfo.value?.version,
+  minimum: minimumRecommendedYtDlpVersion(signedInPlayback.value)
+}))
 
 const supportedBrowsers = computed(() => ytDlpInfo.value?.supportedBrowsers ?? [])
 const browserValues = computed(() => {

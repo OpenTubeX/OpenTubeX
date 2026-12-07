@@ -1281,7 +1281,8 @@ Settings:
       System: 系统（PATH 或自定义路径）
       Managed: 由 OpenTubeX 管理
     Detected Version Template: '检测到的 yt-dlp 版本：{version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} 已过时。请更新到 {minimum} 或更高版本，否则 YouTube 视频可能无法播放。'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} 已过时。通过 yt-dlp 进行的下载和播放可能无法正常工作。请更新到 {minimum} 或更高版本。'
+    Outdated System yt-dlp Template: '系统中的 yt-dlp {version} 已过时。通过 yt-dlp 进行的下载和播放可能无法正常工作。请更新到 {minimum} 或更高版本，或将来源切换为“由 OpenTubeX 管理”，让 OpenTubeX 保持其为最新版本。'
     Managed Not Downloaded: 尚未下载 yt-dlp。点击下方按钮进行下载。
     System yt-dlp Missing Warning: 系统中未找到 yt-dlp。请安装该工具，在下方设置自定义路径，或将来源切换为“由 OpenTubeX 管理”。
     Download yt-dlp: 下载 yt-dlp

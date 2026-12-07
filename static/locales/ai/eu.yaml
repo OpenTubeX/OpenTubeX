@@ -1281,7 +1281,8 @@ Settings:
       System: Sistema (PATH edo bide-izen pertsonalizatua)
       Managed: OpenTubeX aplikazioak kudeatua
     Detected Version Template: 'Hautemandako yt-dlp bertsioa: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} zaharkituta dago. Eguneratu {minimum} bertsiora edo berriagora; bestela, baliteke YouTubeko bideoak ez erreproduzitzea.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} zaharkituta dago. Baliteke yt-dlp bidezko deskargek eta erreprodukzioak behar bezala ez funtzionatzea. Eguneratu {minimum} bertsiora edo berriagora.'
+    Outdated System yt-dlp Template: 'Zure sistemako yt-dlp {version} zaharkituta dago. Baliteke yt-dlp bidezko deskargek eta erreprodukzioak behar bezala ez funtzionatzea. Eguneratu {minimum} bertsiora edo berriagora, edo aldatu iturburua "OpenTubeX aplikazioak kudeatua" aukerara, OpenTubeX-ek eguneratuta izan dezan.'
     Managed Not Downloaded: yt-dlp ez da deskargatu oraindik. Egin klik beheko botoian deskargatzeko.
     System yt-dlp Missing Warning: Ez da yt-dlp aurkitu sisteman. Instalatu, ezarri bide-izen pertsonalizatu bat behean edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
     Download yt-dlp: Deskargatu yt-dlp
