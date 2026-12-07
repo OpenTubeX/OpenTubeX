@@ -2427,7 +2427,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../helpers/player/autoQuality'
-import { getMeteredAutoQualityMaxPixels, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
+import { getMeteredAutoQualityMaxPixels, getMeteredConnection, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
 import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin'
 import { prepareGoogleVideoRequest } from '../../helpers/player/playbackRequestPolicy'
 import {
@@ -4257,8 +4257,10 @@ const unlimitedVideoQuality = computed(() => {
 /**
  * Whether the user picked a quality in the player since the network became metered.
  * The metered network limit leaves their choice alone until the network changes.
+ * A reload keeps it, unless the network became metered again in the meantime.
  */
-const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true)
+const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true &&
+  props.sabrReloadState.meteredConnection === getMeteredConnection())
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -4294,11 +4296,14 @@ watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([met
     preferredVideoQuality.value,
     typeof activeVariant?.audioBandwidth === 'number' ? activeVariant.audioBandwidth : undefined,
     activeVariant?.label || undefined,
-    true,
-    // A lower quality plays what is already buffered first, as it no longer costs data.
-    // A higher one replaces the buffer, which can last minutes at a low quality, but keeps
-    // a few seconds of it so playback doesn't stall.
-    preferredVideoQuality.value > activeQuality ? NETWORK_CHANGE_SAFE_MARGIN_SECONDS : null
+    {
+      keepActiveQuality: true,
+      language: activeVariant?.language,
+      // A lower quality plays what is already buffered first, as it no longer costs data.
+      // A higher one replaces the buffer, which can last minutes at a low quality, but keeps
+      // a few seconds of it so playback doesn't stall.
+      clearBufferSafeMargin: preferredVideoQuality.value > activeQuality ? NETWORK_CHANGE_SAFE_MARGIN_SECONDS : null
+    }
   )
 })
 
@@ -9348,16 +9353,20 @@ function selectReadableDubAudioTrack() {
  * @param {number} quality
  * @param {number | undefined} audioBandwidth
  * @param {string | undefined} label
- * @param {boolean} [keepActiveQuality] leaves a variant of the same quality playing,
+ * @param {object} [options]
+ * @param {boolean} [options.keepActiveQuality] leaves a variant of the same quality playing,
  *   which the start of playback already chose
- * @param {number | null} [clearBufferSafeMargin] replaces the buffered media after this many
+ * @param {number | null} [options.clearBufferSafeMargin] replaces the buffered media after this many
  *   seconds with the new quality, instead of playing all of it first
+ * @param {string} [options.language] the audio language to keep when the audio has no label
  */
-function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false, clearBufferSafeMargin = null) {
+function setDashQuality(quality, audioBandwidth, label, { keepActiveQuality = false, clearBufferSafeMargin = null, language } = {}) {
   let variants = player.getVariantTracks()
 
   if (label) {
     variants = variants.filter(variant => variant.label === label)
+  } else if (language && variants.some(variant => variant.language === language)) {
+    variants = variants.filter(variant => variant.language === language)
   } else if (hasMultipleAudioTracks.value) {
     variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
   }
@@ -14195,7 +14204,7 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
         // Let shaka-player's ABR pick the variant when auto quality is preferred.
         // Otherwise playback already started in the chosen quality, see chooseStartVariant.
         if (!preferAutoQuality.value) {
-          setDashQuality(preferredVideoQuality.value, undefined, undefined, true)
+          setDashQuality(preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true })
         } else {
           selectReadableDubAudioTrack()
         }
@@ -14492,6 +14501,7 @@ let formatSwitchGeneration = 0
  *   useAutoQuality: boolean,
  *   audioBandwidth: number|undefined,
  *   label: string|undefined,
+ *   language: string|undefined,
  *   previousQuality: number|undefined,
  *   dashQuality: number|undefined,
  *   dashQualityLimit: number
@@ -14636,6 +14646,7 @@ watch(
           ? activeVariant.audioBandwidth
           : undefined,
         label: activeVariant?.label || undefined,
+        language: activeVariant?.language || undefined,
         previousQuality: oldFormat === 'dash' && activeVariant
           ? (activeVariant.height > activeVariant.width ? activeVariant.width : activeVariant.height)
           : undefined,
@@ -14683,6 +14694,7 @@ watch(
       useAutoQuality,
       audioBandwidth,
       label,
+      language,
       previousQuality,
       dashQuality,
       dashQualityLimit
@@ -14743,7 +14755,7 @@ watch(
         } else {
           if (dimension) {
             // A network change while the source loaded skipped applying its quality limit
-            setDashQuality(dashQualityLimit === preferredVideoQuality.value ? dimension : preferredVideoQuality.value, audioBandwidth, label)
+            setDashQuality(dashQualityLimit === preferredVideoQuality.value ? dimension : preferredVideoQuality.value, audioBandwidth, label, { language })
           } else {
             let variants = player.getVariantTracks()
 
@@ -15224,11 +15236,13 @@ function getSabrReloadState() {
     captionTimingOffset,
     localCaptions: localCaptions.value,
     playbackRate: getCurrentPlaybackRate(),
-    // The preferred quality, which the reloaded player limits again on metered networks
-    videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value
+    // The preferred quality, which the reloaded player limits again on metered networks.
+    // Auto stays auto, as its fallback quality would become a fixed one.
+    videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
       ? `${unlimitedVideoQuality.value}`
       : getActiveVariantQuality(),
     meteredQualityLimitOverridden: meteredQualityLimitOverridden.value,
+    meteredConnection: getMeteredConnection(),
     loopEnabled: video.value?.loop === true,
     abRepeat: {
       start: abRepeatStart.value,

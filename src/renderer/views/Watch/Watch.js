@@ -8814,6 +8814,7 @@ export default defineComponent({
         videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
           this.normalizeVideoQuality(this.currentVideoQuality) || null,
         meteredQualityLimitOverridden: payload?.meteredQualityLimitOverridden === true,
+        meteredConnection: Number.isInteger(payload?.meteredConnection) ? payload.meteredConnection : null,
         loopEnabled: payload?.loopEnabled === true,
         abRepeat: {
           start: Number.isFinite(payload?.abRepeat?.start) ? payload.abRepeat.start : null,

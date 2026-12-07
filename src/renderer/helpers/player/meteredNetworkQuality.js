@@ -7,6 +7,27 @@ import { ref } from 'vue'
 export const networkMetered = ref(false)
 
 /**
+ * Counts how often the network became metered, so that state saved during
+ * one metered connection doesn't carry over to a later one.
+ */
+let meteredConnection = 0
+
+/**
+ * @param {boolean} metered
+ */
+export function setNetworkMetered(metered) {
+  if (metered && !networkMetered.value) meteredConnection++
+  networkMetered.value = metered
+}
+
+/**
+ * @returns {number}
+ */
+export function getMeteredConnection() {
+  return meteredConnection
+}
+
+/**
  * Lowers a quality to the `meteredNetworkQualityLimit` setting while the network is metered.
  * The player applies it again whenever the network changes, but leaves a quality that the
  * user picked on a metered network alone.
