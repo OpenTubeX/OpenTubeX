@@ -166,3 +166,26 @@ test('importing subscriptions keeps channels added meanwhile and the settings of
   assert.deepEqual(profile.icon, { name: 'star' })
   assert.deepEqual(await db.profiles.findOneAsync({ _id: 'allChannels' }), profile)
 })
+
+test('restoring playlists into another profile saves them there after waiting for the startup load', async () => {
+  let dataScope = null
+  const withDataScope = (scope, operation) => {
+    const previous = dataScope
+    dataScope = scope
+    try { return operation() } finally { dataScope = previous }
+  }
+  const savedIn = []
+  const DBPlaylistHandlers = { mergeBackup: async playlist => { savedIn.push(dataScope); return playlist } }
+  const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, {
+    DBPlaylistHandlers,
+    console,
+    // The deferred startup load always yields before the restore saves.
+    whenPlaylistsWritable: async () => {},
+    getDataScope: () => dataScope,
+    withDataScope,
+  })
+
+  const restored = withDataScope('other-profile', () => mergePlaylistBackup({ commit: () => {} }, [{ _id: 'a', playlistName: 'A', videos: [] }]))
+  assert.equal(await restored, true)
+  assert.deepEqual(savedIn, ['other-profile'])
+})

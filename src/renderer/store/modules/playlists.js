@@ -299,10 +299,11 @@ const actions = {
   async addPlaylists({ state, commit, getters, dispatch }, payload) {
     payload.forEach(processNewPlayist)
 
+    // Read the scope before waiting, which ends any `withDataScope` call.
+    const scope = getDataScope()
     try {
       await whenPlaylistsWritable({ dispatch, state })
-      const scope = getDataScope()
-      await DBPlaylistHandlers.create(payload)
+      await withDataScope(scope, () => DBPlaylistHandlers.create(payload))
       // Saved in a profile whose playlists are no longer shown
       if (scope !== getDataScope()) return true
 
@@ -365,8 +366,9 @@ const actions = {
    */
   // Restores into the data scope active when it is dispatched, see `withDataScope`.
   async mergePlaylistBackup({ commit, dispatch, rootGetters, state }, playlists) {
-    await whenPlaylistsWritable({ dispatch, state })
+    // Read the scope before waiting, which ends the caller's `withDataScope`.
     const scope = getDataScope()
+    await whenPlaylistsWritable({ dispatch, state })
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {

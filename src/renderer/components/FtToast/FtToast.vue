@@ -87,7 +87,7 @@ import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
-import { markToastListenerReady, resetToastListenerReady, showToast, ToastEventBus } from '../../helpers/utils'
+import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
 import store from '../../store'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtToastItem from './FtToastItem.vue'
@@ -106,7 +106,6 @@ const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
 let persistentHolderResizeObserver = null
 
-let removeShowToastListener = null
 const { t } = useI18n()
 
 /**
@@ -646,12 +645,6 @@ onMounted(() => {
   markToastListenerReady()
   removeFullscreenListener = onFullscreenLayerChange(updateFullscreenTarget)
   updateFullscreenTarget()
-
-  if (process.env.IS_ELECTRON) {
-    removeShowToastListener = window.ftElectron.handleShowToast((message, time, icon, buttonAction) => {
-      showToast({ message, time, icon, buttonAction })
-    })
-  }
 })
 
 onBeforeUnmount(() => {
@@ -665,7 +658,6 @@ onBeforeUnmount(() => {
   connectionEvents.removeEventListener('change', updateConnectionState)
   frontToastResizeObserver?.disconnect()
   toastListObserver?.disconnect()
-  removeShowToastListener?.()
   messageIntervals.forEach(clearInterval)
   messageIntervals.clear()
   abortListeners.forEach(remove => remove())

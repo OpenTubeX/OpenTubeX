@@ -1379,6 +1379,13 @@ const mountToastOnDemand = () => {
   if (!toastMounted.value) toastMounted.value = true
 }
 ToastEventBus.addEventListener('toast-open', mountToastOnDemand)
+// Other windows' toasts can arrive before FtToast loads, which then shows the
+// queued ones.
+const removeShowToastListener = process.env.IS_ELECTRON
+  ? window.ftElectron.handleShowToast((message, time, icon, buttonAction) => {
+      showToast({ message, time, icon, buttonAction })
+    })
+  : null
 let gamepadNavigationModule = null
 let gamepadNavigationPromise = null
 function loadGamepadNavigation() {
@@ -2672,6 +2679,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  removeShowToastListener?.()
   appUnmounted = true
   ToastEventBus.removeEventListener('toast-open', mountToastOnDemand)
   cancelPageSwipe()
