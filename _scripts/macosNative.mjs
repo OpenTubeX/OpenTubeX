@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { copyFile } from 'node:fs/promises'
+import { copyFile, mkdir, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,11 @@ export async function prepareMacosNative(arch = process.arch, outputDirectory = 
     // The addon only uses Node-API, so it depends on the Node major version, not the exact headers.
     values: [require('node-gyp/package.json').version, process.versions.node.split('.')[0]]
   }, ['macos_native.node'], async target => {
+    // Compile a private copy, so builds for other architectures running at the
+    // same time cannot swap their outputs.
+    const workspace = path.join(target, 'source')
+    await mkdir(workspace)
+    for (const file of ['binding.gyp', 'window.mm']) await copyFile(path.join(directory, file), path.join(workspace, file))
     const nodeDir = path.dirname(path.dirname(process.execPath))
     const args = [require.resolve('node-gyp/bin/node-gyp.js'), 'rebuild', `--arch=${arch}`]
     // Use the local Node headers when present so builds do not fail on transient
@@ -24,11 +29,12 @@ export async function prepareMacosNative(arch = process.arch, outputDirectory = 
       args.push(`--nodedir=${nodeDir}`)
     }
     const result = spawnSync(process.execPath, args, {
-      cwd: directory,
+      cwd: workspace,
       stdio: 'inherit'
     })
     if (result.error || result.status !== 0) throw new Error('Could not build the macOS window integration', { cause: result.error })
-    await copyFile(path.join(directory, 'build/Release/macos_native.node'), path.join(target, 'macos_native.node'))
+    await copyFile(path.join(workspace, 'build/Release/macos_native.node'), path.join(target, 'macos_native.node'))
+    await rm(workspace, { recursive: true, force: true })
   }, outputDirectory)
 }
 
