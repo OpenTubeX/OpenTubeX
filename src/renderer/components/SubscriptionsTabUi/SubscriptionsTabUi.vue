@@ -341,9 +341,11 @@ const filteredVideoList = computed(() => {
   }
 
   if (!props.isCommunity) {
+    // Collaborations count toward a collaborator in the feed, so channels
+    // outside the active group must not take them
     videoList = applySubscriptionVideoLimit(
       videoList,
-      store.getters.getActiveProfile.subscriptions,
+      store.getters.getActiveFeedSubscriptions,
       globalVideoLimit.value
     )
   }
