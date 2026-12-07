@@ -26,7 +26,8 @@ function updateActiveAnimations() {
  */
 function isAnimationSpeedManaged(target) {
   return target instanceof Element && (
-    target.matches('.feed-enter-active, .feed-move') ||
+    // A leaving card can carry the move class too, but its fade has a fixed duration.
+    target.matches('.feed-enter-active, .feed-move:not(.feed-leave-active)') ||
     target.closest('[data-animation-speed-managed], .timeout-indicator, .timeout-indicator-clip') !== null
   )
 }

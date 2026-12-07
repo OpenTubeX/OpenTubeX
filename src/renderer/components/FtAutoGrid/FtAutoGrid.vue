@@ -279,8 +279,11 @@ onUpdated(() => {
   fillingEmptyGrid = false
 })
 
+const IN_FLOW_LEAVE_ATTRIBUTE = 'data-feed-leave-in-flow'
 let leavingItemLayouts = null
 let pendingLeavingItems = []
+/** Leaving cards that keep their place, which a later card that enters needs back */
+let inFlowLeavingItems = []
 onBeforeUpdate(() => {
   leavingItemLayouts = null
   pendingLeavingItems = []
@@ -294,6 +297,26 @@ onBeforeUpdate(() => {
     !retainedKeys.has(element.getAttribute('data-feed-item-key')) &&
     !element.classList.contains('feed-leave-active')
   ))
+  // With no cards left to take their places, the last cards stay in flow, so
+  // the content around the grid waits for them instead of moving under them.
+  // Cards that left earlier stay out of flow, or they would push these down.
+  if (props.itemKeys.length > 0) {
+    // Out of flow, their measured position already includes the offset.
+    for (const element of inFlowLeavingItems) {
+      element.removeAttribute(IN_FLOW_LEAVE_ATTRIBUTE)
+      element.style.transform = ''
+    }
+    inFlowLeavingItems = []
+  } else {
+    // The leave transition stops a card's move, which would snap it to its
+    // end. It fades where it is instead. Read every offset before writing.
+    const offsets = leaving.map(element => getComputedStyle(element).transform)
+    leaving.forEach((element, index) => {
+      if (offsets[index] !== 'none') element.style.transform = offsets[index]
+      element.setAttribute(IN_FLOW_LEAVE_ATTRIBUTE, '')
+    })
+    inFlowLeavingItems = [...inFlowLeavingItems.filter(element => element.isConnected), ...leaving]
+  }
   if (leaving.length === 0) return
   leavingItemLayouts = measureLeavingItemLayouts(grid)
   pendingLeavingItems = leaving
