@@ -26,10 +26,18 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
   /** @type {number | null} */
   let scrollMiniVolumeHideTimeout = null
   let scrollMiniPointerRevealSuppressedUntil = 0
+  // The first pointer position over the player since its controls hid or the
+  // pointer left it. The controls come back once the pointer has moved far
+  // enough from there, however small the steps between pointer events are.
   /** @type {number | null} */
-  let scrollMiniPointerRevealSampleX = null
+  let scrollMiniPointerRevealAnchorX = null
   /** @type {number | null} */
-  let scrollMiniPointerRevealSampleY = null
+  let scrollMiniPointerRevealAnchorY = null
+
+  function resetScrollMiniPointerRevealAnchor() {
+    scrollMiniPointerRevealAnchorX = null
+    scrollMiniPointerRevealAnchorY = null
+  }
 
   function clearScrollMiniPlayPauseHideTimeout() {
     if (scrollMiniPlayPauseHideTimeout != null) {
@@ -62,6 +70,7 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
   function hideScrollMiniPlayPause() {
     clearScrollMiniPlayPauseHideTimeout()
     scrollMiniPlayPauseVisible.value = false
+    resetScrollMiniPointerRevealAnchor()
   }
 
   function scheduleScrollMiniPlayPauseHide() {
@@ -118,8 +127,7 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
       return
     }
 
-    scrollMiniPointerRevealSampleX = null
-    scrollMiniPointerRevealSampleY = null
+    resetScrollMiniPointerRevealAnchor()
 
     if (scrollMiniPlayPauseVisible.value) {
       scheduleScrollMiniPlayPauseHide()
@@ -156,17 +164,14 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
     if (!canRevealScrollMiniPlayPauseFromPointer()) return
     if (event.pointerType === 'mouse' && event.buttons !== 0) return
 
-    if (scrollMiniPointerRevealSampleX == null || scrollMiniPointerRevealSampleY == null) {
-      scrollMiniPointerRevealSampleX = event.clientX
-      scrollMiniPointerRevealSampleY = event.clientY
+    if (scrollMiniPointerRevealAnchorX == null || scrollMiniPointerRevealAnchorY == null) {
+      scrollMiniPointerRevealAnchorX = event.clientX
+      scrollMiniPointerRevealAnchorY = event.clientY
       return
     }
 
-    const dx = event.clientX - scrollMiniPointerRevealSampleX
-    const dy = event.clientY - scrollMiniPointerRevealSampleY
-    scrollMiniPointerRevealSampleX = event.clientX
-    scrollMiniPointerRevealSampleY = event.clientY
-
+    const dx = event.clientX - scrollMiniPointerRevealAnchorX
+    const dy = event.clientY - scrollMiniPointerRevealAnchorY
     if (Math.hypot(dx, dy) < SCROLL_MINI_POINTER_REVEAL_MIN_DISTANCE) return
 
     showScrollMiniPlayPause(true)
