@@ -303,16 +303,18 @@ const missingAvatarIds = computed(() => showAvatars.value && shownView.value ===
   : [])
 // Channels whose lookup ran without an avatar, so that other avatars arriving don't retry them
 const unavailableAvatarIds = new Set()
-let avatarGeneration = 0
+const pendingAvatarIds = new Set()
+let unmounted = false
 
 watch(() => missingAvatarIds.value.join('\n'), () => {
-  const generation = ++avatarGeneration
   const backendOptions = { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }
   for (const id of missingAvatarIds.value) {
-    if (unavailableAvatarIds.has(id)) continue
-    // A channel that is still shown keeps its queued lookup: the pending request is shared.
-    fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => generation === avatarGeneration })
+    if (pendingAvatarIds.has(id) || unavailableAvatarIds.has(id)) continue
+    pendingAvatarIds.add(id)
+    // A queued lookup is dropped when its row isn't shown anymore once its turn comes.
+    fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => !unmounted && missingAvatarIds.value.includes(id) })
       .then(info => {
+        pendingAvatarIds.delete(id)
         // Still shown without an avatar, so the lookup ran instead of being dropped
         if (!info?.thumbnail && missingAvatarIds.value.includes(id)) unavailableAvatarIds.add(id)
         // A channel without an avatar can still have the name the row lacks
@@ -321,7 +323,7 @@ watch(() => missingAvatarIds.value.join('\n'), () => {
   }
 }, { immediate: true })
 
-onBeforeUnmount(() => { avatarGeneration++ })
+onBeforeUnmount(() => { unmounted = true })
 
 /**
  * @param {string} view
