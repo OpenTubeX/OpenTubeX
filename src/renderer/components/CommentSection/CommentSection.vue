@@ -2699,6 +2699,18 @@ async function loadHighlightedReply() {
       break
     }
   }
+
+  // Sorted by top comments, YouTube leaves out some replies, such as those
+  // nested under a reply, which the newest comments include.
+  if (
+    !sortNewest.value &&
+    !thread.hasReplyToken &&
+    !findComment(thread, highlightedCommentId) &&
+    highlightedCommentId === props.highlightedCommentId &&
+    commentData.value[threadIndex] === thread
+  ) {
+    handleSortChange('newest')
+  }
 }
 
 /**

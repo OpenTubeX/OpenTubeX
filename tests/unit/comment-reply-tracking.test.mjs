@@ -35,7 +35,7 @@ test('announces each reply to an own comment once, but not own replies', () => {
   assert.deepEqual(second.added.map(item => item.id), ['thread1.c'])
 })
 
-test('in another thread, announces only later replies that mention the whole handle', () => {
+test('in another thread, announces only later replies that answer the author', () => {
   const [thread] = trackComment([], { ...own, threadId: 'thread1', commentId: 'thread1.mine' }, 1000)
   const { added } = findNewReplies(thread, [
     reply('before', 'UCother', '@me earlier'),
@@ -49,6 +49,16 @@ test('in another thread, announces only later replies that mention the whole han
   assert.deepEqual(added.map(item => item.id), ['thread1.mention'])
   // Without the account's reply, earlier mentions do not count as answers.
   assert.deepEqual(findNewReplies(thread, [reply('mention', 'UCother', '@me hi')]).added, [])
+
+  // YouTube can nest answers under the reply they answer, without a mention.
+  const nested = (id, authorId, parentId) => ({ ...reply(id, authorId, 'Why?'), parentId: `thread1.${parentId}` })
+  assert.deepEqual(findNewReplies(thread, [
+    reply('mine', 'UCme', 'My reply'),
+    nested('answer', 'UCother', 'mine'),
+    nested('deeper', 'UCthird', 'answer'),
+    reply('unrelated', 'UCother', 'Not for you'),
+    nested('elsewhere', 'UCthird', 'unrelated')
+  ]).added.map(item => item.id), ['thread1.answer'])
 })
 
 test('posting in a watched thread again keeps its state and extends watching', () => {
