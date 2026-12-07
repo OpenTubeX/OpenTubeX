@@ -2427,7 +2427,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../helpers/player/autoQuality'
-import { getMeteredAutoQualityMaxPixels, limitQualityOnMeteredNetwork } from '../../helpers/player/meteredNetworkQuality'
+import { getMeteredAutoQualityMaxPixels, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
 import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin'
 import { prepareGoogleVideoRequest } from '../../helpers/player/playbackRequestPolicy'
 import {
@@ -4234,29 +4234,72 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
 })
 
 /**
- * The numeric quality to start with. Auto is handled separately by
- * `preferAutoQuality`, so that the quality selection code paths, which all
- * work with resolutions, keep a usable value to fall back to.
+ * The numeric quality that the user prefers, before the metered network limit lowers it.
+ * Auto is handled separately by `preferAutoQuality`, so that the quality selection
+ * code paths, which all work with resolutions, keep a usable value to fall back to.
  * @type {import('vue').ComputedRef<number>}
  */
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-
-  return parseInt(limitQualityOnMeteredNetwork(
-    value === 'auto' ? getAutoQualityFallback() : value,
-    store.getters.getMeteredNetworkQualityLimit
-  ))
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const preferredVideoQuality = computed(() => {
+const unlimitedVideoQuality = computed(() => {
   // A channel specific auto falls back like the default quality does
   if (props.currentVideoQuality === 'auto') {
-    return parseInt(limitQualityOnMeteredNetwork(getAutoQualityFallback(), store.getters.getMeteredNetworkQualityLimit))
+    return parseInt(getAutoQualityFallback())
   }
 
   const value = Number.parseInt(props.currentVideoQuality)
-  return Number.isNaN(value) ? defaultQuality.value : value
+  if (!Number.isNaN(value)) {
+    return value
+  }
+
+  const defaultQuality = store.getters.getDefaultQuality
+  return parseInt(defaultQuality === 'auto' ? getAutoQualityFallback() : defaultQuality)
+})
+
+/**
+ * Whether the user picked a quality in the player since the network became metered.
+ * The metered network limit leaves their choice alone until the network changes.
+ */
+const meteredQualityLimitOverridden = ref(false)
+
+/** @type {import('vue').ComputedRef<number>} */
+const preferredVideoQuality = computed(() => {
+  if (meteredQualityLimitOverridden.value) {
+    return unlimitedVideoQuality.value
+  }
+
+  return parseInt(limitQualityOnMeteredNetwork(`${unlimitedVideoQuality.value}`, store.getters.getMeteredNetworkQualityLimit))
+})
+
+const NETWORK_CHANGE_SAFE_MARGIN_SECONDS = 5
+
+// Apply the limit for metered networks when the network or the limit changes during playback,
+// for example when leaving Wi-Fi for mobile data, and lift it again when returning
+watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([metered], [wasMetered]) => {
+  if (metered && !wasMetered) {
+    meteredQualityLimitOverridden.value = false
+  }
+
+  if (!player) {
+    return
+  }
+
+  player.configure('abr.restrictions.maxPixels', getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit))
+
+  if (props.format !== 'dash' || !hasLoaded.value || player.getConfiguration().abr.enabled) {
+    return
+  }
+
+  const activeVariant = player.getVariantTracks().find(track => track.active)
+  const activeQuality = Number(getActiveVariantQuality())
+  setDashQuality(
+    preferredVideoQuality.value,
+    typeof activeVariant?.audioBandwidth === 'number' ? activeVariant.audioBandwidth : undefined,
+    activeVariant?.label || undefined,
+    true,
+    // A lower quality plays what is already buffered first, as it no longer costs data.
+    // A higher one replaces the buffer, which can last minutes at a low quality, but keeps
+    // a few seconds of it so playback doesn't stall.
+    preferredVideoQuality.value > activeQuality ? NETWORK_CHANGE_SAFE_MARGIN_SECONDS : null
+  )
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -9307,8 +9350,10 @@ function selectReadableDubAudioTrack() {
  * @param {string | undefined} label
  * @param {boolean} [keepActiveQuality] leaves a variant of the same quality playing,
  *   which the start of playback already chose
+ * @param {number | null} [clearBufferSafeMargin] replaces the buffered media after this many
+ *   seconds with the new quality, instead of playing all of it first
  */
-function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false) {
+function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false, clearBufferSafeMargin = null) {
   let variants = player.getVariantTracks()
 
   if (label) {
@@ -9367,7 +9412,11 @@ function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = fals
       getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
   }
 
-  player.selectVariantTrack(chosenVariant)
+  if (clearBufferSafeMargin === null) {
+    player.selectVariantTrack(chosenVariant)
+  } else {
+    player.selectVariantTrack(chosenVariant, true, clearBufferSafeMargin)
+  }
 }
 
 /**
@@ -11232,6 +11281,7 @@ function registerLegacyQualitySelection() {
     // at 360p, so remembering an automatically chosen one would downgrade the preferred quality
     // when switching back to the DASH formats.
     if (userSelected && quality !== null) {
+      meteredQualityLimitOverridden.value = true
       emit('video-quality-updated', quality)
       emit('video-quality-user-set', quality)
     }
@@ -13579,6 +13629,9 @@ function handleQualityMenuClick(event) {
       const quality = getActiveVariantQuality()
 
       if (quality !== null) {
+        meteredQualityLimitOverridden.value = true
+        // The variant change skips qualities within the metered network limit
+        emit('video-quality-updated', quality)
         emit('video-quality-user-set', quality)
       }
     }, 50)
@@ -13828,7 +13881,10 @@ onMounted(async () => {
 
     const quality = getActiveVariantQuality()
 
-    if (quality !== null) {
+    // Keep reporting the preferred quality while the metered network limit lowers it,
+    // so that it comes back on an unmetered network and in channel settings
+    if (quality !== null && !(preferredVideoQuality.value < unlimitedVideoQuality.value &&
+      Number(quality) <= preferredVideoQuality.value)) {
       emit('video-quality-updated', quality)
     }
   })
