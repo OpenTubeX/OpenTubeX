@@ -333,17 +333,20 @@ export function applySubscriptionVideoLimit(
 }
 
 /**
- * Collaborations carry the names of the subscribed channels in them, so they
- * count toward each of their limits instead of the uploader's.
+ * Videos with several channels carry the names of the subscribed ones, so they
+ * count toward each of their limits. A collaboration without a subscribed
+ * channel counts toward its uploader.
  * @param {object} video
  * @param {Map<string, object>} subscriptionsById
  * @returns {string[]}
  */
 function getLimitedChannelIds(video, subscriptionsById) {
-  if (video.isCollaboration !== true || !Array.isArray(video.collaborators)) return [video.authorId]
-  const channelIds = new Set(video.collaborators
-    .map(collaborator => collaborator?.id)
-    .filter(id => subscriptionsById.has(id)))
+  const channelIds = new Set(video.isCollaboration === true ? [] : [video.authorId])
+  if (Array.isArray(video.collaborators)) {
+    for (const collaborator of video.collaborators) {
+      if (subscriptionsById.has(collaborator?.id)) channelIds.add(collaborator.id)
+    }
+  }
   return channelIds.size > 0 ? [...channelIds] : [video.authorId]
 }
 

@@ -180,6 +180,17 @@ test('counts a collaboration toward every subscribed collaborator', () => {
     applySubscriptionVideoLimit(videos, [{ id: 'channel-1' }, { id: 'channel-2' }], 1),
     [{ ...videos[0], subscriptionHiddenVideoCount: 1 }]
   )
+
+  // A subscribed uploader's own entry replaces the collaboration in the feed
+  const upload = { videoId: 'upload', authorId: 'uploader', collaborators: [{ id: 'uploader' }, { id: 'channel-1' }] }
+  assert.deepEqual(
+    applySubscriptionVideoLimit(
+      [upload, { videoId: 'other', authorId: 'channel-1' }],
+      [{ id: 'uploader' }, { id: 'channel-1' }],
+      1
+    ),
+    [{ ...upload, subscriptionHiddenVideoCount: 1 }]
+  )
 })
 
 test('allows a channel to opt out of the global limit', () => {
