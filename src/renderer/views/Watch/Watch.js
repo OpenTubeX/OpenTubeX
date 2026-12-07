@@ -1517,8 +1517,9 @@ export default defineComponent({
       // same video has its own playlist item ID or YouTube playlist position, even when the
       // route names only the video.
       const playingItem = playlist.getPlayingItem()
+      // Once removed, the playing entry is only known by its route.
       const currentEntry = playingItem == null
-        ? nextVideo.videoId === this.videoId
+        ? playlist.isRoutedEntry(nextVideo)
         : playlist.isSameEntry(nextVideo, playingItem)
       return currentEntry ? null : nextVideo
     },

@@ -706,15 +706,16 @@ watch([() => props.playlistId, sortOrder], ([id], [oldId]) => {
 const currentItemKey = computed(() => props.playlistItemId ||
   (props.playlistItemIndex == null ? props.videoId : `${props.videoId}@${props.playlistItemIndex}`))
 
-watch(currentItemKey, (newKey, oldKey) => {
+watch([currentItemKey, () => props.videoId], ([newKey], [oldKey, oldVideoId]) => {
   // Check if next video is from the shuffled list or if the user clicked a different video
   // Automatic skips retain one order until playback succeeds or every entry has failed.
   if (shuffleEnabled.value && expectedAutoSkipItem !== newKey) {
-    const newVideoIndex = findIndexOfCurrentVideoInPlaylist(randomizedPlaylistItems.value, null)
+    const order = randomizedPlaylistItems.value
+    const newVideoIndex = findIndexOfCurrentVideoInPlaylist(order, null)
 
-    const oldVideoIndex = randomizedPlaylistItems.value.findIndex((item) => {
-      return playlistItemKey(item) === oldKey || item.videoId === oldKey
-    })
+    // Like the current entry, a route position the playlist no longer has matches the video's first entry
+    const oldEntryIndex = order.findIndex(item => playlistItemKey(item) === oldKey)
+    const oldVideoIndex = oldEntryIndex === -1 ? order.findIndex(item => item.videoId === oldVideoId) : oldEntryIndex
 
     // Next and Previous step through the shuffled order, so keep it
     const steppedForward = newVideoIndex - 1 === oldVideoIndex
@@ -843,10 +844,11 @@ function findIndexOfCurrentVideoInPlaylist(videoList, removedVideoStandIn = prev
   const prevVideoBeforeDeletionPlaylistVideoId = removedVideoStandIn?.videoId
 
   // The entry at the route's position, unless the playlist changed since and moved it.
-  // A later page may hold it, so don't settle for another copy of the video before it loads.
+  // A later page may hold it, even one that failed to load, so don't settle for
+  // another copy of the video before every page has loaded.
   if (props.playlistItemIndex != null) {
     const index = videoList.findIndex(item => item.videoId === videoId && remotePlaylistItemIndex(item) === props.playlistItemIndex)
-    if (index !== -1 || canLoadMorePlaylistVideos.value) return index
+    if (index !== -1 || hasUnloadedPlaylistVideos.value) return index
   }
 
   return videoList.findIndex((item) => {
@@ -1974,6 +1976,7 @@ defineExpose({
   isWaitingForNextVideo,
   getPlayingItem: () => playlistItems.value[playingVideoIndex.value] ?? null,
   isSameEntry: (first, second) => playlistItemKey(first) === playlistItemKey(second),
+  isRoutedEntry: item => playlistItemKey(item) === currentItemKey.value,
   getState: () => ({
     index: reversePlaylist.value
       ? playlistItems.value.length - currentVideoIndexOneBased.value
