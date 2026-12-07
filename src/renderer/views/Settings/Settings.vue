@@ -683,6 +683,8 @@ let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
+/** @type {Element | null} */
+let searchHighlightTarget = null
 let standaloneClampFrame = null
 let pendingContentScrollTop = null
 /** Scroll offset of the settings section that opened a view Back returns from */
@@ -1757,14 +1759,21 @@ async function openSearchResult(sectionType, match) {
   if (!target) return
 
   target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  // Clear the previous result's highlight, and restart the animation if the
+  // same result is selected repeatedly.
+  if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
+  searchHighlightTarget?.classList.remove('settingsSearchTarget')
   target.classList.remove('settingsSearchTarget')
-  // Restart the animation if the same result is selected repeatedly.
+  searchHighlightTarget = target
   await new Promise(resolve => requestAnimationFrame(resolve))
+  // A newer search took over during the frame.
+  if (searchHighlightTarget !== target) return target
   target.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTimer = setTimeout(() => {
     target.classList.remove('settingsSearchTarget')
     searchHighlightTimer = null
+    searchHighlightTarget = null
   }, 2200)
   return target
 }
