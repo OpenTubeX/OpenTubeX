@@ -260,9 +260,9 @@ export function untrackComment(threads, comment) {
 
 /**
  * Replies to announce, except the account's own: for a top-level comment,
- * every reply in its thread, otherwise those that follow the comment and
- * answer its author. YouTube nests answers under the reply they answer, or
- * serves them flat, where they mention the author's handle instead.
+ * every reply in its thread, otherwise those that answer its author's
+ * comments from it on. YouTube nests answers under the reply they answer, or
+ * serves them flat after it, where they mention the author's handle instead.
  * @param {TrackedCommentThread} thread
  * @param {CommentReply[]} replies the thread's replies in order, each followed by those nested under it
  * @param {string} [signedInId] the channel signed in now, which may differ from the one it was watched with
@@ -286,11 +286,17 @@ export function findNewReplies(thread, replies, signedInId = '') {
   const seen = new Set(thread.seen)
   const isOwn = (/** @type {CommentReply} */ reply) => (accountId !== '' && reply.authorId === accountId) ||
     (signedInId !== '' && reply.authorId === signedInId)
-  // The author's replies from the watched one on, whose nested answers carry no mention.
-  const answered = new Set(replies.filter((reply, index) => index >= start - 1 && reply.authorId === thread.channelId).map(reply => reply.id))
+  // Nested answers carry no mention, and come after the reply they answer
+  // rather than in the order they were posted. They count under the author's
+  // watched comments, which follow the earliest one, and under the author's
+  // replies that follow it.
+  const answered = new Set([
+    ...getHeartComments(thread).map(comment => comment.id),
+    ...replies.filter((reply, index) => index >= start - 1 && reply.authorId === thread.channelId).map(reply => reply.id)
+  ])
   const fresh = replies.filter((reply, index) => index >= start && !seen.has(reply.id))
-  const added = fresh.filter(reply => !isOwn(reply) &&
-    (wholeThread || answered.has(reply.parentId ?? '') || mention?.test(reply.text)))
+  const added = replies.filter((reply, index) => !seen.has(reply.id) && !isOwn(reply) &&
+    (wholeThread || answered.has(reply.parentId ?? '') || (index >= start && mention?.test(reply.text))))
   return {
     added,
     active: added.length > 0 || fresh.some(isOwn),

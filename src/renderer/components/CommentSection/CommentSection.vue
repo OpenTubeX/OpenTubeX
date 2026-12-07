@@ -2666,6 +2666,28 @@ function prioritizeHighlightedComment(comments) {
   return pinnedComments.concat(unpinnedComments)
 }
 
+/**
+ * The first comment of a thread, from the thread itself on, whose replies can
+ * load further.
+ * @param {Comment} comment
+ * @param {Set<string>} skipped the comments not to load again
+ * @returns {Comment | null}
+ */
+function findCommentWithReplyToken(comment, skipped) {
+  if (comment.hasReplyToken && !skipped.has(comment.id)) {
+    return comment
+  }
+
+  for (const reply of comment.replies) {
+    const match = findCommentWithReplyToken(reply, skipped)
+    if (match) {
+      return match
+    }
+  }
+
+  return null
+}
+
 async function loadHighlightedReply() {
   const highlightedCommentId = props.highlightedCommentId
   const rootCommentId = getHighlightedRootCommentId()
@@ -2679,24 +2701,29 @@ async function loadHighlightedReply() {
     return
   }
 
+  // Replies nested under a reply can need pages of their own. Those whose
+  // pages ran out, or did not load, are not loaded again.
+  const exhausted = new Set()
   let loadedPageCount = 0
+  let target
   while (
     !findComment(thread, highlightedCommentId) &&
-    thread.hasReplyToken &&
+    (target = findCommentWithReplyToken(thread, exhausted)) &&
     loadedPageCount < MAX_HIGHLIGHTED_REPLY_PAGES
   ) {
-    const previousReplyCount = thread.replies.length
-    const previousReplyToken = replyTokens.get(thread.id)
+    const previousReplyCount = target.replies.length
+    const previousReplyToken = replyTokens.get(target.id)
 
     if (highlightedCommentId !== props.highlightedCommentId || commentData.value[threadIndex] !== thread) {
       return
     }
 
-    await getCommentReplies(threadIndex)
+    await getCommentReplies(threadIndex, target === thread ? null : target.id)
     loadedPageCount++
 
-    if (thread.replies.length === previousReplyCount && replyTokens.get(thread.id) === previousReplyToken) {
-      break
+    const loaded = findComment(thread, target.id)
+    if (!loaded || (loaded.replies.length === previousReplyCount && replyTokens.get(target.id) === previousReplyToken)) {
+      exhausted.add(target.id)
     }
   }
 
@@ -2704,7 +2731,7 @@ async function loadHighlightedReply() {
   // nested under a reply, which the newest comments include.
   if (
     !sortNewest.value &&
-    !thread.hasReplyToken &&
+    !findCommentWithReplyToken(thread, exhausted) &&
     !findComment(thread, highlightedCommentId) &&
     highlightedCommentId === props.highlightedCommentId &&
     commentData.value[threadIndex] === thread

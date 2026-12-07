@@ -59,6 +59,16 @@ test('in another thread, announces only later replies that answer the author', (
     reply('unrelated', 'UCother', 'Not for you'),
     nested('elsewhere', 'UCthird', 'unrelated')
   ]).added.map(item => item.id), ['thread1.answer'])
+
+  // A later reply in an earlier branch comes first in the tree, but its answers count.
+  const [both] = trackComment([thread], { ...own, threadId: 'thread1', commentId: 'thread1.later', accountId: 'UCme' }, 2000)
+  assert.deepEqual(findNewReplies(both, [
+    reply('earlier', 'UCme', 'Not watched'),
+    nested('old', 'UCother', 'earlier'),
+    nested('later', 'UCme', 'earlier'),
+    nested('reply', 'UCother', 'later'),
+    reply('mine', 'UCme', 'My reply')
+  ]).added.map(item => item.id), ['thread1.reply'])
 })
 
 test('posting in a watched thread again keeps its state and extends watching', () => {
