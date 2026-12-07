@@ -105,21 +105,64 @@ function isUniversal(compound) {
 }
 
 /**
+ * Returns the complex selectors inside each :is(), :where() or :not() of a
+ * compound, which match like the compound's own.
+ * @param {string} compound
+ * @param {string} names
+ * @returns {string[]}
+ */
+function wrappedSelectors(compound, names = 'is|where|not') {
+  return simplesOf(compound).flatMap(simple => {
+    const wrapper = new RegExp(`^:(?:${names})\\(`, 'i').exec(simple)
+    return wrapper ? splitTopLevel(simple.slice(wrapper[0].length, -1), ',').map(argument => argument.trim()) : []
+  })
+}
+
+/**
  * Whether the compound can match the page root, also through :is() or
  * :where(), such as `.app`, `:root:not(.a)` or `:where(.app, .b)`.
  * @param {string} compound
  * @returns {boolean}
  */
 function isPageRoot(compound) {
-  return simplesOf(compound).some(simple => {
-    if (PAGE_ROOT_SIMPLE.test(simple)) return true
-    const wrapper = /^:(is|where)\(/i.exec(simple)
-    if (!wrapper) return false
-    return splitTopLevel(simple.slice(wrapper[0].length, -1), ',').some(argument => {
-      const compounds = compoundsOf(argument)
+  return simplesOf(compound).some(simple => PAGE_ROOT_SIMPLE.test(simple)) ||
+    wrappedSelectors(compound, 'is|where').some(selector => {
+      const compounds = compoundsOf(selector)
       return compounds.length > 0 && isPageRoot(compounds.at(-1))
     })
-  })
+}
+
+/**
+ * Whether the compound itself is a :has() anchor, through a :has() or a
+ * :not(:has()) of its own rather than one in an :is() branch.
+ * @param {string} compound
+ * @returns {boolean}
+ */
+function anchorsHas(compound) {
+  return simplesOf(compound).some(simple => /^:has\(/i.test(simple) || (/^:not\(/i.test(simple) && HAS.test(simple)))
+}
+
+/**
+ * Whether a compound of the selector anchors a :has() on the page root,
+ * also inside :is(), :where() and :not() branches.
+ * @param {string} selector
+ * @returns {boolean}
+ */
+function hasRootAnchor(selector) {
+  return compoundsOf(selector).some(compound => (anchorsHas(compound) && isPageRoot(compound)) ||
+    wrappedSelectors(compound).some(hasRootAnchor))
+}
+
+/**
+ * Whether the selector, or one inside its :is(), :where() and :not()
+ * branches, has a universal subject behind a :has().
+ * @param {string} selector
+ * @returns {boolean}
+ */
+function hasUniversalSubject(selector) {
+  const compounds = compoundsOf(selector)
+  if (compounds.length > 1 && compounds.slice(0, -1).some(compound => HAS.test(compound)) && isUniversal(compounds.at(-1))) return true
+  return compounds.some(compound => wrappedSelectors(compound).some(hasUniversalSubject))
 }
 
 /**
@@ -149,9 +192,16 @@ function hasArguments(selector) {
     let depth = 1
     let index = match.index + match[0].length
     const start = index
+    let quote = ''
     for (; index < selector.length && depth > 0; index++) {
-      if (selector[index] === '(') depth++
-      else if (selector[index] === ')') depth--
+      const character = selector[index]
+      if (quote) {
+        if (character === '\\') index++
+        else if (character === quote) quote = ''
+      } else if (character === '"' || character === "'") quote = character
+      else if (character === '\\') index++
+      else if (character === '(') depth++
+      else if (character === ')') depth--
     }
     found.push(selector.slice(start, index - 1))
   }
@@ -169,7 +219,12 @@ function resolvedSelectors(rule) {
   while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent
   if (!parent || parent.type !== 'rule') return own
   const parents = resolvedSelectors(/** @type {import('postcss').Rule} */ (parent))
-  return parents.flatMap(outer => own.map(inner => inner.includes('&') ? inner.replaceAll('&', outer) : `${outer} ${inner}`))
+  // Sass replaces each & with each parent selector on its own.
+  return own.flatMap(inner => inner.includes('&')
+    ? inner.split('&').reduce((prefixes, part, index) => index === 0
+        ? [part]
+        : prefixes.flatMap(prefix => parents.map(outer => `${prefix}${outer}${part}`)), /** @type {string[]} */ ([]))
+    : parents.map(outer => `${outer} ${inner}`))
 }
 
 /** @type {import('stylelint').Rule} */
@@ -192,19 +247,19 @@ const rule = primary => (root, result) => {
       stylelint.utils.report({ ruleName, result, node, message: messages[kind](selector), word: node.selector })
     }
 
-    for (const selector of splitTopLevel(node.selector, ',').map(part => part.trim())) {
-      if (hasArguments(selector).some(argument => /\[\s*style\b/i.test(argument))) report('inlineStyle', selector)
-    }
-
-    // A nested rule's subject can sit behind its parent's :has().
-    for (const selector of resolvedSelectors(node)) {
-      const compounds = compoundsOf(unwrapVue(selector))
-      if (compounds.some(compound => HAS.test(compound) && isPageRoot(compound))) {
-        report('rootAnchor', selector)
-      }
-      if (compounds.slice(0, -1).some(compound => HAS.test(compound)) && isUniversal(compounds.at(-1))) {
-        report('universalSubject', selector)
-      }
+    // Resolve nesting, since a nested rule's subject can sit behind its
+    // parent's :has(), and & can sit inside a :has(). Leave a root anchor or
+    // an inline style match that the parent rule already has to its report.
+    let parent = node.parent
+    while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent
+    const parentSelectors = parent?.type === 'rule' ? resolvedSelectors(/** @type {import('postcss').Rule} */ (parent)).map(unwrapVue) : []
+    /** @param {string} selector */
+    const matchesInlineStyle = selector => hasArguments(selector).some(argument => /\[\s*style\b/i.test(argument))
+    for (const resolved of resolvedSelectors(node)) {
+      const selector = unwrapVue(resolved)
+      if (matchesInlineStyle(selector) && !parentSelectors.some(matchesInlineStyle)) report('inlineStyle', resolved)
+      if (hasRootAnchor(selector) && !parentSelectors.some(hasRootAnchor)) report('rootAnchor', resolved)
+      if (hasUniversalSubject(selector)) report('universalSubject', resolved)
     }
   })
 }

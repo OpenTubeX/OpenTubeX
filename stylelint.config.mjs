@@ -15,6 +15,9 @@ const UNIVERSAL_COMPOUND = String.raw`(?:\*|::?(?!is\(|where\(|has\(|deep\(|glob
 // when one is dismissed.
 const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVERSAL_COMPOUND}\s*[+~]\s*${UNIVERSAL_COMPOUND}(?=$|[\s>+~),])|[+~]\s*${UNIVERSAL_COMPOUND}\s*$|:deep\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*[+~]\s*${UNIVERSAL_COMPOUND}\s*\)\s*$`)
 
+// The fixed keyword outside parentheses, such as in `background: url(a.png) fixed`.
+const FIXED_ATTACHMENT = /^(?:[^()]|\((?:[^()]|\([^()]*\))*\))*?(?<![\w-])fixed(?![\w-])/i
+
 /** @type {import('stylelint').Config} */
 export default {
   plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness, noCostlyHas],
@@ -93,11 +96,12 @@ export default {
       {
         // Chromium 119, the WebView our Android 8 tests use, can crash the renderer on these.
         '/.*/': [/\bfrom\s+color-mix\(/],
-        // A fixed background repaints the whole scroller on every scroll frame.
-        '/^background(-attachment)?$/': [/(?<![\w-])fixed(?![\w-])/]
+        // A fixed background repaints the whole scroller on every scroll frame. Skip
+        // parentheses, such as url() and var(), which can contain the word.
+        '/^background(-attachment)?$/': [FIXED_ATTACHMENT]
       },
       {
-        message: (/** @type {string} */ property) => /^background/.test(property)
+        message: (/** @type {string} */ _property, /** @type {string} */ value) => FIXED_ATTACHMENT.test(value)
           ? 'Unexpected fixed background, which repaints the whole scroller on every scroll frame; use FtFixedBackground or --fixed-background-host-attachment'
           : 'Mix relative colors instead of taking a relative color of a color-mix(); Chromium 119 can crash on it'
       }
