@@ -292,6 +292,18 @@ test('external media joins the watch history, where its menu marks it as watched
   await menu.getByRole('menuitem', { name: 'Remove From History' }).click()
   await expect(item).toHaveCount(0)
   expect(await savedExternalEntry(page, mediaUrl)).toBeNull()
+
+  // At a 0% threshold, a seek during a pause that adds the media to the history also marks it watched.
+  await page.evaluate(() => window.$store.dispatch('updateWatchedPercentageThreshold', 0))
+  // The first tab keeps the media loaded, which joined the history before
+  await page.keyboard.press('Control+t')
+  await expect(page.locator(sel.tabs).nth(1)).toHaveClass(/active/)
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const reopened = await waitForPlayback(page)
+  await reopened.evaluate(element => element.pause())
+  await reopened.evaluate(seekAsViewer, 12)
+  await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
 })
 
 test('positions saved by earlier versions move into the watch history in watch order', async ({ app, page }) => {

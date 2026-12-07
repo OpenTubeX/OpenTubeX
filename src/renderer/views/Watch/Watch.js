@@ -5791,12 +5791,19 @@ export default defineComponent({
       this.playbackHistoryStarted = true
 
       if (this.rememberHistory) {
+        // At a 0% threshold, joining the history already counts as watched, even
+        // when the viewer pauses or leaves before the next time update could mark it.
+        const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
+          !isHistoryEntryWatched(this.historyEntry)
+        const videoId = this.videoId
+        if (marksWatched) this.watchedMarkPendingVideoIds.add(videoId)
         // With progress saving off, a seek or timestamp link only sets where playback continues.
         // Otherwise, the chosen position also keeps this write from overtaking the progress
         // saved right after it, such as when leaving.
-        this.addToHistory(this.watchedProgressSavingEnabled
+        const write = this.addToHistory(this.watchedProgressSavingEnabled
           ? this.historyChosenSeconds ?? this.timestamp ?? this.historyEntry?.watchProgress ?? 0
-          : (this.historyEntry?.watchProgress ?? 0))
+          : (this.historyEntry?.watchProgress ?? 0), marksWatched || undefined)
+        if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
         // Otherwise the value is not saved for first time watched videos
