@@ -313,12 +313,10 @@ watch(() => missingAvatarIds.value.join('\n'), () => {
     // A channel that is still shown keeps its queued lookup: the pending request is shared.
     fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => generation === avatarGeneration })
       .then(info => {
-        if (info?.thumbnail) {
-          loadedChannels.set(id, info)
-        } else if (missingAvatarIds.value.includes(id)) {
-          // Still shown, so the lookup ran instead of being dropped
-          unavailableAvatarIds.add(id)
-        }
+        // Still shown without an avatar, so the lookup ran instead of being dropped
+        if (!info?.thumbnail && missingAvatarIds.value.includes(id)) unavailableAvatarIds.add(id)
+        // A channel without an avatar can still have the name the row lacks
+        if (info) loadedChannels.set(id, info)
       })
   }
 }, { immediate: true })
