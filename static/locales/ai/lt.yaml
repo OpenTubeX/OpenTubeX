@@ -2785,7 +2785,7 @@ Video:
       ContributionStatsError: Indėlio statistika nepasiekiama. Pabandykite atnaujinti.
       ContributionStatsNoUserId: Pateikite segmentą arba importuokite savo SponsorBlock naudotojo ID, kad matytumėte indėlio statistiką.
       Submissions: Pateikimai
-      Segments: Segmentai
+      Skips: Praleidimai
       TimeSaved: Sutaupytas laikas
       AutoSkipEnabled: Automatiškai praleisti segmentus
       AutoSkipOn: 'Įjungta'

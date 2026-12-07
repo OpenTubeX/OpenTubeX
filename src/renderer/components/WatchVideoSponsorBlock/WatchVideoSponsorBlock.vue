@@ -93,7 +93,7 @@
             <dd>{{ formatNumber(contributionStats.segmentCount) }}</dd>
           </div>
           <div class="sponsorBlockContributionMetric">
-            <dt>{{ $t('Video.Player.SponsorBlock.Segments') }}</dt>
+            <dt>{{ $t('Video.Player.SponsorBlock.Skips') }}</dt>
             <dd>{{ formatNumber(contributionStats.viewCount) }}</dd>
           </div>
           <div class="sponsorBlockContributionMetric">

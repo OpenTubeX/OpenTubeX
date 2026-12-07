@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: Statistiky příspěvků nejsou dostupné. Zkuste je obnovit.
       ContributionStatsNoUserId: Chcete-li zobrazit statistiky příspěvků, odešlete úsek nebo importujte své ID uživatele SponsorBlock.
       Submissions: Odeslání
-      Segments: Úseky
+      Skips: Přeskočení
       TimeSaved: Ušetřený čas
       AutoSkipEnabled: Automaticky přeskakovat úseky
       AutoSkipOn: 'Zapnuto'

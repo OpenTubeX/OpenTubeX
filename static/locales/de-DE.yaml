@@ -3044,7 +3044,7 @@ Video:
       ContributionStatsError: Beitragsstatistiken sind nicht verfügbar. Versuche, sie zu aktualisieren.
       ContributionStatsNoUserId: Reiche ein Segment ein oder importiere deine SponsorBlock-Benutzer-ID, um Beitragsstatistiken anzuzeigen.
       Submissions: Beiträge
-      Segments: Segmente
+      Skips: Übersprungen
       TimeSaved: Gesparte Zeit
       AutoSkipEnabled: Segmente automatisch überspringen
       AutoSkipOn: An

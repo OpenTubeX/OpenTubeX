@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: Le statistiche dei contributi non sono disponibili. Prova ad aggiornarle.
       ContributionStatsNoUserId: Invia un segmento o importa il tuo ID utente SponsorBlock per vedere le statistiche dei contributi.
       Submissions: Invii
-      Segments: Segmenti
+      Skips: Salti
       TimeSaved: Tempo risparmiato
       AutoSkipEnabled: Salta automaticamente i segmenti
       AutoSkipOn: 'Attivo'

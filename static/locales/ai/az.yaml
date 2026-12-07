@@ -2416,7 +2416,7 @@ Video:
       ContributionStatsError: Töhfə statistikası əlçatmazdır. Yeniləməyə cəhd edin.
       ContributionStatsNoUserId: Töhfə statistikasını görmək üçün seqment göndərin və ya SponsorBlock istifadəçi ID-nizi idxal edin.
       Submissions: Göndərilənlər
-      Segments: Seqmentlər
+      Skips: Keçmə sayı
       TimeSaved: Qənaət edilən vaxt
       AutoSkipEnabled: Seqmentləri avtomatik keç
       AutoSkipOn: 'Aktiv'

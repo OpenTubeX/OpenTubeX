@@ -2695,7 +2695,7 @@ Video:
       ContributionStatsError: Bydraestatistieke is nie beskikbaar nie. Probeer verfris.
       ContributionStatsNoUserId: Dien ’n segment in of voer u SponsorBlock-gebruikers-ID in om bydraestatistieke te sien.
       Submissions: Indienings
-      Segments: Segmente
+      Skips: Oorgeslaan
       TimeSaved: Tyd bespaar
       AutoSkipEnabled: Slaan segmente outomaties oor
       AutoSkipOn: 'Aan'

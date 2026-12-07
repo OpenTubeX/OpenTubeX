@@ -2442,7 +2442,7 @@ Video:
       ContributionStatsError: Статистика внеску недоступна. Спробуйте оновити.
       ContributionStatsNoUserId: Надішліть сегмент або імпортуйте свій ідентифікатор користувача SponsorBlock, щоб переглянути статистику внеску.
       Submissions: Надсилання
-      Segments: Сегменти
+      Skips: Пропуски
       TimeSaved: Заощаджений час
       AutoSkipEnabled: Автоматично пропускати сегменти
       AutoSkipOn: 'Увімкнено'

@@ -2557,7 +2557,7 @@ Video:
       ContributionStatsError: شراکت کے اعداد و شمار دستیاب نہیں ہیں۔ ریفریش کر کے دیکھیں۔
       ContributionStatsNoUserId: شراکت کے اعداد و شمار دیکھنے کے لیے کوئی سیگمنٹ جمع کرائیں یا اپنی SponsorBlock صارف ID امپورٹ کریں۔
       Submissions: جمع کرائے گئے
-      Segments: سیگمنٹس
+      Skips: اسکیپس
       TimeSaved: بچایا گیا وقت
       AutoSkipEnabled: سیگمنٹس خود بخود اسکیپ کریں
       AutoSkipOn: 'آن'

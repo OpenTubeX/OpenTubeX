@@ -2454,7 +2454,7 @@ Video:
       ContributionStatsError: Bijdragestatistieken zijn niet beschikbaar. Probeer ze te vernieuwen.
       ContributionStatsNoUserId: Dien een segment in of importeer je SponsorBlock-gebruikers-ID om bijdragestatistieken te bekijken.
       Submissions: Inzendingen
-      Segments: Segmenten
+      Skips: Overgeslagen
       TimeSaved: Bespaarde tijd
       AutoSkipEnabled: Segmenten automatisch overslaan
       AutoSkipOn: Aan

@@ -2427,7 +2427,7 @@ Video:
       ContributionStatsError: Statistika doprinosa nije dostupna. Pokušajte je osvježiti.
       ContributionStatsNoUserId: Pošaljite segment ili uvezite svoj korisnički ID za SponsorBlock kako biste vidjeli statistiku doprinosa.
       Submissions: Poslani segmenti
-      Segments: Segmenti
+      Skips: Preskakanja
       TimeSaved: Ušteđeno vrijeme
       AutoSkipEnabled: Automatski preskači segmente
       AutoSkipOn: 'Uključeno'

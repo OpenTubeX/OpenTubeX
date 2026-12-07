@@ -2471,7 +2471,7 @@ Video:
       ContributionStatsError: Bidragsstatistikken er ikke tilgængelig. Prøv at opdatere.
       ContributionStatsNoUserId: Indsend et segment, eller importér dit SponsorBlock-bruger-id for at se bidragsstatistik.
       Submissions: Indsendelser
-      Segments: Segmenter
+      Skips: Overspringninger
       TimeSaved: Sparet tid
       AutoSkipEnabled: Spring automatisk segmenter over
       AutoSkipOn: 'Til'

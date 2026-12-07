@@ -158,7 +158,7 @@ test.describe('watch page', () => {
     const panel = page.locator('.watchVideoSponsorBlock')
     const stats = panel.locator('.sponsorBlockContributionStats')
     await expect(stats).toContainText('Your contributions')
-    await expect(stats.locator('dt')).toHaveText(['Submissions', 'Segments', 'Time saved'])
+    await expect(stats.locator('dt')).toHaveText(['Submissions', 'Skips', 'Time saved'])
     await expect(stats.locator('dd')).toHaveText(['42', '1,234', '379 hr 19 min'])
     const metricLayout = await stats.locator('.sponsorBlockContributionMetric').evaluateAll(metrics => {
       return metrics.map((metric) => {

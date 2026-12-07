@@ -2484,7 +2484,7 @@ Video:
       ContributionStatsError: آمار مشارکت در دسترس نیست. دوباره تازه‌سازی کنید.
       ContributionStatsNoUserId: برای دیدن آمار مشارکت، بخشی ارسال کنید یا شناسهٔ کاربری SponsorBlock خود را وارد کنید.
       Submissions: ارسال‌ها
-      Segments: بخش‌ها
+      Skips: دفعات رد کردن
       TimeSaved: زمان ذخیره‌شده
       AutoSkipEnabled: ردکردن خودکار بخش‌ها
       AutoSkipOn: 'روشن'

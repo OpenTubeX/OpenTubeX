@@ -2853,7 +2853,7 @@ Video:
       ContributionStatsError: Statistika prispevkov ni na voljo. Poskusite osvežiti.
       ContributionStatsNoUserId: Pošljite odsek ali uvozite svoj uporabniški ID za SponsorBlock, da si ogledate statistiko prispevkov.
       Submissions: Prispevki
-      Segments: Odseki
+      Skips: Preskoki
       TimeSaved: Prihranjeni čas
       AutoSkipEnabled: Samodejno preskoči odseke
       AutoSkipOn: 'Vklopljeno'

@@ -2427,7 +2427,7 @@ Video:
       ContributionStatsError: Nid yw ystadegau cyfraniadau ar gael. Rhowch gynnig ar adnewyddu.
       ContributionStatsNoUserId: Cyflwynwch segment neu fewnforiwch eich ID defnyddiwr SponsorBlock i weld ystadegau cyfraniadau.
       Submissions: Cyflwyniadau
-      Segments: Segmentau
+      Skips: Hepgoriadau
       TimeSaved: Amser a arbedwyd
       AutoSkipEnabled: Hepgor segmentau'n awtomatig
       AutoSkipOn: 'Ymlaen'

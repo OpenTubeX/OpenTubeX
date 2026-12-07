@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: Štatistiky príspevkov nie sú dostupné. Skúste ich obnoviť.
       ContributionStatsNoUserId: Ak chcete zobraziť štatistiky príspevkov, odošlite segment alebo importujte svoje ID používateľa SponsorBlock.
       Submissions: Odoslania
-      Segments: Segmenty
+      Skips: Preskočenia
       TimeSaved: Ušetrený čas
       AutoSkipEnabled: Automaticky preskakovať segmenty
       AutoSkipOn: 'Zapnuté'

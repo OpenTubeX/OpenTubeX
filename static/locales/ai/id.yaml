@@ -2418,7 +2418,7 @@ Video:
       ContributionStatsError: Statistik kontribusi tidak tersedia. Coba perbarui.
       ContributionStatsNoUserId: Kirim segmen atau impor ID pengguna SponsorBlock Anda untuk melihat statistik kontribusi.
       Submissions: Pengiriman
-      Segments: Segmen
+      Skips: Dilewati
       TimeSaved: Waktu yang dihemat
       AutoSkipEnabled: Lewati segmen secara otomatis
       AutoSkipOn: 'Aktif'

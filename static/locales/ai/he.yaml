@@ -2448,7 +2448,7 @@ Video:
       ContributionStatsError: נתוני התרומות אינם זמינים. כדאי לנסות לרענן.
       ContributionStatsNoUserId: כדי לראות את נתוני התרומות, יש לשלוח קטע או לייבא את מזהה המשתמש שלך ב-SponsorBlock.
       Submissions: שליחות
-      Segments: קטעים
+      Skips: דילוגים
       TimeSaved: זמן שנחסך
       AutoSkipEnabled: דילוג אוטומטי על קטעים
       AutoSkipOn: 'פעיל'

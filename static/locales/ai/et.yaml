@@ -2328,7 +2328,7 @@ Video:
       ContributionStatsError: Panuse statistika pole saadaval. Proovi värskendada.
       ContributionStatsNoUserId: Panuse statistika nägemiseks saada lõik või impordi oma SponsorBlocki kasutaja-ID.
       Submissions: Saadetud lõigud
-      Segments: Lõigud
+      Skips: Vahelejätmised
       TimeSaved: Säästetud aeg
       AutoSkipEnabled: Jäta lõigud automaatselt vahele
       AutoSkipOn: 'Sees'

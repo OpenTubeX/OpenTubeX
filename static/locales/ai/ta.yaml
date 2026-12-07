@@ -2456,7 +2456,7 @@ Video:
       ContributionStatsError: பங்களிப்புப் புள்ளிவிவரங்கள் கிடைக்கவில்லை. புதுப்பித்து முயலவும்.
       ContributionStatsNoUserId: பங்களிப்புப் புள்ளிவிவரங்களைப் பார்க்க ஒரு பகுதியைச் சமர்ப்பிக்கவும் அல்லது உங்கள் SponsorBlock பயனர் ID-ஐ இறக்குமதி செய்யவும்.
       Submissions: சமர்ப்பிப்புகள்
-      Segments: பகுதிகள்
+      Skips: தவிர்ப்புகள்
       TimeSaved: சேமித்த நேரம்
       AutoSkipEnabled: பகுதிகளைத் தானாகத் தவிர்
       AutoSkipOn: இயக்கம்

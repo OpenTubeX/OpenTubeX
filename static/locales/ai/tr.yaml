@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: Katkı istatistikleri kullanılamıyor. Yenilemeyi deneyin.
       ContributionStatsNoUserId: Katkı istatistiklerini görmek için bir bölüm gönderin veya SponsorBlock kullanıcı kimliğinizi içe aktarın.
       Submissions: Gönderimler
-      Segments: Bölümler
+      Skips: Atlamalar
       TimeSaved: Kazanılan süre
       AutoSkipEnabled: Bölümleri otomatik atla
       AutoSkipOn: Açık

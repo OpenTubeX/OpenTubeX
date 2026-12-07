@@ -2363,7 +2363,7 @@ Video:
       ContributionStatsError: Статистика вклада недоступна. Попробуйте обновить.
       ContributionStatsNoUserId: Отправьте фрагмент или импортируйте свой идентификатор пользователя SponsorBlock, чтобы увидеть статистику вклада.
       Submissions: Отправленные фрагменты
-      Segments: Фрагменты
+      Skips: Пропуски
       TimeSaved: Сэкономленное время
       AutoSkipEnabled: Автоматически пропускать фрагменты
       AutoSkipOn: 'Вкл.'

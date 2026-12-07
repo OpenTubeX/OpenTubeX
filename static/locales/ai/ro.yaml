@@ -2437,7 +2437,7 @@ Video:
       ContributionStatsError: Statisticile contribuțiilor nu sunt disponibile. Încercați să reîmprospătați.
       ContributionStatsNoUserId: Trimiteți un segment sau importați ID-ul de utilizator SponsorBlock pentru a vedea statisticile contribuțiilor.
       Submissions: Trimiteri
-      Segments: Segmente
+      Skips: Omiteri
       TimeSaved: Timp economisit
       AutoSkipEnabled: Omite automat segmentele
       AutoSkipOn: 'Activată'

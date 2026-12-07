@@ -2751,7 +2751,7 @@ Video:
       ContributionStatsError: 기여 통계를 사용할 수 없습니다. 새로 고쳐 보세요.
       ContributionStatsNoUserId: 기여 통계를 보려면 구간을 제출하거나 SponsorBlock 사용자 ID를 가져오세요.
       Submissions: 제출 수
-      Segments: 구간 수
+      Skips: 건너뛴 횟수
       TimeSaved: 절약한 시간
       AutoSkipEnabled: 구간 자동 건너뛰기
       AutoSkipOn: 켜기

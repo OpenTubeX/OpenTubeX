@@ -2900,7 +2900,7 @@ Video:
       ContributionStatsError: Les estadístiques de contribucions no estan disponibles. Proveu d'actualitzar-les.
       ContributionStatsNoUserId: Envieu un segment o importeu l'ID d'usuari de SponsorBlock per veure les estadístiques de contribucions.
       Submissions: Enviaments
-      Segments: Segments
+      Skips: Omissions
       TimeSaved: Temps estalviat
       AutoSkipEnabled: Omet automàticament els segments
       AutoSkipOn: Activat

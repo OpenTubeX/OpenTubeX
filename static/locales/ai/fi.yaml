@@ -2403,7 +2403,7 @@ Video:
       ContributionStatsError: Osallistumistilastoja ei ole saatavilla. Yritä päivittää.
       ContributionStatsNoUserId: Lähetä osuus tai tuo SponsorBlock-käyttäjätunnuksesi, jotta näet osallistumistilastot.
       Submissions: Lähetykset
-      Segments: Osuudet
+      Skips: Ohitukset
       TimeSaved: Säästetty aika
       AutoSkipEnabled: Ohita osuudet automaattisesti
       AutoSkipOn: 'Käytössä'

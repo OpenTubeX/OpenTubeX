@@ -2485,7 +2485,7 @@ Video:
       ContributionStatsError: Статыстыка ўнёску недаступная. Паспрабуйце абнавіць.
       ContributionStatsNoUserId: Каб убачыць статыстыку ўнёску, адпраўце сегмент або імпартуйце свой ідэнтыфікатар карыстальніка SponsorBlock.
       Submissions: Адпраўленні
-      Segments: Сегменты
+      Skips: Пропускі
       TimeSaved: Зэканомлены час
       AutoSkipEnabled: Аўтаматычна прапускаць сегменты
       AutoSkipOn: 'Укл.'

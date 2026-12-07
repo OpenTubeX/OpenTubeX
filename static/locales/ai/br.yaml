@@ -2406,7 +2406,7 @@ Video:
       ContributionStatsError: "N'eo ket hegerz stadegoù an degasadennoù. Klaskit adkargañ."
       ContributionStatsNoUserId: "Kasit ur rann pe enporzhiit hoc'h naoudi implijer SponsorBlock evit gwelet stadegoù an degasadennoù."
       Submissions: "Kasadennoù"
-      Segments: "Rannoù"
+      Skips: "Lammoù"
       TimeSaved: "Amzer gounezet"
       AutoSkipEnabled: "Lammat dre ar rannoù ent emgefreek"
       AutoSkipOn: "Enaouet"

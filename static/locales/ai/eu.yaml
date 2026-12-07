@@ -2405,7 +2405,7 @@ Video:
       ContributionStatsError: Ekarpenen estatistikak ez daude erabilgarri. Saiatu freskatzen.
       ContributionStatsNoUserId: Bidali segmentu bat edo inportatu SponsorBlock erabiltzaile-IDa ekarpenen estatistikak ikusteko.
       Submissions: Bidalketak
-      Segments: Segmentuak
+      Skips: Saltoak
       TimeSaved: Aurreztutako denbora
       AutoSkipEnabled: Saltatu segmentuak automatikoki
       AutoSkipOn: 'Aktibatuta'

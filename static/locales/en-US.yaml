@@ -3512,7 +3512,7 @@ Video:
       ContributionStatsError: Contribution stats are unavailable. Try refreshing.
       ContributionStatsNoUserId: Submit a segment or import your SponsorBlock user ID to see contribution stats.
       Submissions: Submissions
-      Segments: Segments
+      Skips: Skips
       TimeSaved: Time saved
       AutoSkipEnabled: Automatically skip segments
       AutoSkipOn: 'On'

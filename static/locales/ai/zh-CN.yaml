@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: 贡献统计信息不可用。请尝试刷新。
       ContributionStatsNoUserId: 提交片段或导入你的 SponsorBlock 用户 ID 后即可查看贡献统计信息。
       Submissions: 提交次数
-      Segments: 片段
+      Skips: 跳过次数
       TimeSaved: 节省的时间
       AutoSkipEnabled: 自动跳过片段
       AutoSkipOn: '开'

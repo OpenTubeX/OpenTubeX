@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: 貢献の統計を取得できません。更新してください。
       ContributionStatsNoUserId: 区間を送信するか、SponsorBlockユーザーIDをインポートすると貢献の統計を表示できます。
       Submissions: 送信数
-      Segments: 区間数
+      Skips: スキップ回数
       TimeSaved: 節約した時間
       AutoSkipEnabled: 区間を自動的にスキップ
       AutoSkipOn: 'オン'

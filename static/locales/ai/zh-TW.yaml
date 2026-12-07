@@ -2398,7 +2398,7 @@ Video:
       ContributionStatsError: 無法取得貢獻統計資料。請嘗試重新整理。
       ContributionStatsNoUserId: 請提交片段或匯入您的 SponsorBlock 使用者 ID，以檢視貢獻統計資料。
       Submissions: 提交次數
-      Segments: 片段
+      Skips: 略過次數
       TimeSaved: 節省的時間
       AutoSkipEnabled: 自動略過片段
       AutoSkipOn: '開啟'

@@ -2442,7 +2442,7 @@ Video:
       ContributionStatsError: إحصائيات المساهمة غير متوفرة. حاول التحديث.
       ContributionStatsNoUserId: قم بإرسال شريحة أو قم باستيراد معرف مستخدم SponsorBlock الخاص بك لرؤية إحصائيات المساهمة.
       Submissions: التقديمات
-      Segments: شرائح
+      Skips: مرات التخطي
       TimeSaved: تم حفظ الوقت
       AutoSkipEnabled: تخطي المقاطع تلقائيًا
       AutoSkipOn: على

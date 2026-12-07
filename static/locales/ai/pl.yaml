@@ -1726,7 +1726,7 @@ Video:
       ContributionStatsError: Statystyki wkładu są niedostępne. Spróbuj je odświeżyć.
       ContributionStatsNoUserId: Prześlij segment lub zaimportuj swój identyfikator użytkownika SponsorBlock, aby wyświetlić statystyki wkładu.
       Submissions: Zgłoszenia
-      Segments: Segmenty
+      Skips: Pominięcia
       TimeSaved: Zaoszczędzony czas
       MuteSegment: Wycisz segment
       FullVideoLabel: '{segmentCategory} · Cały film'

@@ -2411,7 +2411,7 @@ Video:
       ContributionStatsError: Статистиката за приноса не е налична. Опитайте да я обновите.
       ContributionStatsNoUserId: Изпратете сегмент или импортирайте своя потребителски идентификатор за SponsorBlock, за да видите статистиката за приноса.
       Submissions: Изпращания
-      Segments: Сегменти
+      Skips: Пропускания
       TimeSaved: Спестено време
       AutoSkipEnabled: Автоматично пропускане на сегментите
       AutoSkipOn: 'Включено'

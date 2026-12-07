@@ -2411,7 +2411,7 @@ Video:
       ContributionStatsError: Τα στατιστικά συνεισφορών δεν είναι διαθέσιμα. Δοκιμάστε να τα ανανεώσετε.
       ContributionStatsNoUserId: Υποβάλετε ένα τμήμα ή εισαγάγετε το αναγνωριστικό χρήστη SponsorBlock για να δείτε στατιστικά συνεισφορών.
       Submissions: Υποβολές
-      Segments: Τμήματα
+      Skips: Παραλείψεις
       TimeSaved: Χρόνος που εξοικονομήθηκε
       AutoSkipEnabled: Αυτόματη παράλειψη τμημάτων
       AutoSkipOn: 'Ενεργή'

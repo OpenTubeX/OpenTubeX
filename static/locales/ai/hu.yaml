@@ -2395,7 +2395,7 @@ Video:
       ContributionStatsError: A közreműködési statisztikák nem érhetők el. Próbálja meg frissíteni.
       ContributionStatsNoUserId: A közreműködési statisztikák megtekintéséhez küldjön be egy szakaszt, vagy importálja SponsorBlock-felhasználóazonosítóját.
       Submissions: Beküldések
-      Segments: Szakaszok
+      Skips: Átugrások
       TimeSaved: Megtakarított idő
       AutoSkipEnabled: Szakaszok automatikus átugrása
       AutoSkipOn: 'Be'

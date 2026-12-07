@@ -2411,7 +2411,7 @@ Video:
       ContributionStatsError: Tölfræði um framlög er ekki tiltæk. Reyndu að endurnýja.
       ContributionStatsNoUserId: Sendu inn kafla eða flyttu inn SponsorBlock-notandakennið þitt til að sjá tölfræði um framlög.
       Submissions: Innsendingar
-      Segments: Kaflar
+      Skips: Yfirhopp
       TimeSaved: Sparaður tími
       AutoSkipEnabled: Hoppa sjálfkrafa yfir kafla
       AutoSkipOn: 'Kveikt'

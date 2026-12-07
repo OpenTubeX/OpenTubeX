@@ -2407,7 +2407,7 @@ Video:
       ContributionStatsError: Không có thống kê đóng góp. Hãy thử làm mới.
       ContributionStatsNoUserId: Gửi một phân đoạn hoặc nhập ID người dùng SponsorBlock để xem thống kê đóng góp.
       Submissions: Lượt gửi
-      Segments: Phân đoạn
+      Skips: Lượt bỏ qua
       TimeSaved: Thời gian tiết kiệm
       AutoSkipEnabled: Tự động bỏ qua phân đoạn
       AutoSkipOn: 'Bật'
