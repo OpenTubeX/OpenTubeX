@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: 要清除工作階段搜尋快取嗎？
     Session Search Cache Effect: 快取的結果頁面將遭捨棄。已儲存的搜尋記錄不會變更。
     HTTP Cache: "網路快取"
-    HTTP Cache Description: Electron 會將網路回應儲存在磁碟上，讓重複的要求不必再次下載相同資料即可載入。OpenTubeX 會視需要重建此快取。
+    HTTP Cache Description: "儲存在磁碟上的網路回應，讓重複的要求載入得更快。OpenTubeX 會視需要重建它們。"
     Managed By Electron: 由 Electron 管理
     Clear HTTP Cache: "清除網路快取"
     Clear HTTP Cache Confirmation: "要清除網路快取嗎？"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: 儲存播放清單名稱、說明和已儲存的影片。
     Playlists Effect: 每個播放清單及其中儲存的影片清單都將永久刪除。已下載的媒體檔案會保留。
     Settings And Sessions: 設定、分頁工作階段和提醒
-    Settings And Sessions Description: 儲存應用程式偏好設定、可還原的分頁和直播提醒。請開啟設定檔資料夾以檢查或備份這些檔案；此頁面不會刪除它們。
+    Settings And Sessions Description: "應用程式偏好設定、可還原的分頁和直播提醒。請開啟設定檔資料夾以檢查或備份它們。"
     Cleanup Complete: 儲存空間清理完成
     Cleanup Failed: 儲存空間清理失敗
     Channel Index: 已儲存的頻道
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: 已移除影片保留時間
     Show Removed Videos: 顯示已移除的影片
     Check Older Videos: 檢查較舊的影片
+    Save Channel Data: "儲存頻道資料"
     Index Subscribed Channels: 在背景儲存已訂閱的頻道
     Notify About Inactive Channels: 通知無上傳的頻道
   Distraction Free Settings:
@@ -2771,12 +2772,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "只要在留言設定中開啟回覆通知，你在這裡發布的留言就會自動追蹤回覆。"
-    Sync Subscriptions: "您在 YouTube 上訂閱的頻道會加入「所有頻道」，在 YouTube 上取消訂閱的頻道則會從所有設定檔中移除。在這裡的「所有頻道」中訂閱或取消訂閱，也會在 YouTube 上進行相同操作。"
+    Sync Subscriptions: "雙向同步「所有頻道」和您的 YouTube 訂閱。在 YouTube 上取消訂閱會將頻道從所有設定檔中移除。"
     Sync Playlists: "您的 YouTube 播放清單、「稍後觀看」和「喜歡的影片」會顯示在「您的播放清單」中，您在這裡對它們所做的變更也會套用到 YouTube。它們不會同步到您的其他裝置，在您匯出所有播放清單或備份資料時也不會包含在內。關閉此選項或登出時，您可以將它們以一般播放清單的形式保留在這部裝置上。無論如何，它們都會保留在 YouTube 上。"
-    Add to YouTube Watch History: "您播放的影片會加入您的 YouTube 觀看紀錄，讓 YouTube 的推薦內容從中學習。在 YouTube 上暫停觀看紀錄時，不會加入任何內容。"
+    Add to YouTube Watch History: "將您播放的影片加入您的 YouTube 觀看紀錄，讓推薦內容從中學習，除非您已在 YouTube 上暫停觀看紀錄。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
     Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
-    Play With Account: "當 YouTube 拒絕在未登入的情況下播放影片時（例如因為 IP 封鎖、「我不是機器人」驗證或年齡限制），OpenTubeX 會立即使用你的帳戶重新請求該影片，而不是提供使用該帳戶重試的選項。如此一來，即使這些影片沒有加入你的觀看紀錄，YouTube 仍會得知你播放了其中哪些影片。"
+    Play With Account: "對於 YouTube 在未登入時封鎖的影片（例如有年齡限制的影片），立即使用你的帳戶重試。YouTube 會因此得知你播放了它們。"
   General Settings:
     Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"
     Invidious Instance Credentials: '僅在執行個體要求使用者名稱和密碼時需要。它們只會儲存在此裝置上，並且只會傳送到此執行個體。'
@@ -2819,7 +2820,7 @@ Tooltips:
     Notifications: 選擇 OpenTubeX 如何通知你直播、新上傳內容和自動下載。選擇「系統和應用程式內」時，使用 OpenTubeX 期間通知會顯示在應用程式內，其他時候則顯示為系統通知，並保存在鈴鐺中。「關閉」也會隱藏通知選項。
     Ignore System Haptics Setting: 即使在 Android 設定中關閉了觸控回饋，長按和手勢時仍會震動。
     Share Menu Playlist: 系統分享選單中的播放清單項目會將影片儲存至此播放清單。
-    Content Language: YouTube 將影片標題和說明翻譯成的語言（若有翻譯），也用於日期和數量。僅適用於本機 API。
+    Content Language: "YouTube 用於翻譯後的標題和說明、日期及數量的語言。僅限本機 API。"
     Untranslated Languages: 「您看得懂的語言」會對其他語言的影片標題、說明與章節，以及頻道說明保留 YouTube 的翻譯。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。YouTube 標明音訊語言時，影片語言取自音訊，否則依文字偵測。頻道名稱一律保留原文。
     Platforms You Use: OpenTubeX 只為勾選的平台提供搜尋、頻道頁面與追蹤功能。你在其他平台上追蹤的頻道會保留，重新勾選其平台後就會回來。YouTube 一律保持開啟。
   Proxy Settings:
@@ -2842,7 +2843,7 @@ Tooltips:
     Autoplay Next Short: 啟用後，一部 Shorts 結束時會播放動態中的下一部 Shorts。最後一部 Shorts，以及開啟了留言或其他面板的 Shorts，則改為遵循「循環播放 Shorts」設定。
     Enable Video Zoom: 在播放器的設定選單中顯示縮放控制項，並啟用其鍵盤快捷鍵與平移控制項。
     Enable Seek History: 在應用程式關閉前記住你在每部影片中從哪裡跳轉。在播放器設定選單中顯示跳轉紀錄清單，並啟用其鍵盤快速鍵。
-    Voice-over Translation: 當您要求翻譯時，將影片 ID、長度與所選語言傳送至非官方 Yandex 語音翻譯服務。預設為停用。
+    Voice-over Translation: "當您要求翻譯時，將影片 ID、長度與所選語言傳送至非官方 Yandex 語音翻譯服務。"
     Hold to Speed Up: 在播放器上按住空白鍵或滑鼠左鍵，即可暫時將目前的播放速度乘以所選倍數。
     Ambient Mode: 將影片色彩融合至播放器周圍區域。
     Parallel Segment Loading: |
@@ -2886,12 +2887,12 @@ Tooltips:
     Daily Shorts Limit: "計算你今天在此裝置上觀看的 Shorts。"
     Take a Break Reminder: "觀看達到這段時間後暫停影片。暫停 10 分鐘或更久會重新開始計算。"
     Bedtime Reminder: "在開始時間與結束時間之間暫停影片，並提醒你停止觀看。"
-    Shorten View Counts: 將 YouTube 已四捨五入的觀看次數、留言數與留言按讚數以縮寫顯示，例如以 14K 取代 14,000。精確數字一律完整顯示。
+    Shorten View Counts: "將 YouTube 已四捨五入的數字以縮寫顯示，例如以 14K 取代 14,000。精確數字仍完整顯示。"
     Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。「顯示」會忽略這些清單。
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
-    Minimum Views in Search Results: 從搜尋結果中隱藏觀看次數較少的影片，並載入更多結果補足。觀看次數未知的影片、直播、即將首播的影片、頻道和播放清單仍會顯示。
+    Minimum Views in Search Results: "從搜尋結果中隱藏觀看次數較少的影片。直播、首播和觀看次數未知的影片仍會顯示。"
   Subscription Settings:
-    Pin Header While Scrolling: "捲動時將訂閱頁面的標題列（包括其分頁和訂閱群組）保持在畫面頂端。在手機上，向下捲動時會隱藏，向上捲動時會重新顯示。停用後，它會留在頁面頂端，並隨動態一起捲動消失。"
+    Pin Header While Scrolling: "捲動時將訂閱頁面的分頁和群組保持在頂端。在手機上，向下捲動時會隱藏。"
     Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Show in New Content Feed: "「新內容」分頁和首頁的「自上次造訪以來的新內容」區段只會顯示勾選的內容類型。"
     Fetch Feed on Startup: 啟用後，OpenTubeX 會在啟動及開啟新視窗時自動擷取您的訂閱動態消息。
@@ -2900,18 +2901,19 @@ Tooltips:
     Show New Content Indicators: 在上次擷取時尚未出現的訂閱動態消息項目旁顯示小圓點。
     Show Scheduled Live Streams / Premieres First: 將即將開始的直播與首播保留在訂閱動態消息頂端。停用後，這些項目會留在公告時的位置，直到開始為止。停用後請重新整理一次訂閱動態消息，以取得現有排程項目的公告日期。
     Auto Refresh Interval: "應用程式開啟時，OpenTubeX 自動重新整理訂閱動態消息的頻率。 在 Android 上，非零間隔也會在應用程式關閉時重新整理訂閱源。"
-    Refresh Subscriptions While App Is Closed: "使用所選設定重新整理訂閱。在桌面版，OpenTubeX 會留在系統匣中，直到您結束程式。Android 系統決定背景重新整理的執行時間。"
+    Refresh Subscriptions While App Is Closed: "在背景重新整理摘要。在桌面版，OpenTubeX 會留在系統匣中，直到您結束程式；在 Android 上，由系統決定何時執行。"
     Notify About New Uploads: 在此裝置上為你在訂閱設定中開啟了通知的頻道顯示系統通知。OpenTubeX 會在重新整理訂閱時檢查新內容，因此請選擇自動重新整理間隔。若要在應用程式關閉時也收到通知，請同時啟用應用程式關閉時重新整理訂閱。
     RSS Feeds Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理 RSS 摘要的頻率。
     Faster Subscription Refresh: "先檢查每個頻道的 RSS 資訊提供，只載入有新上傳內容的頻道的影片、Shorts 和直播。自動重新整理也會略過過去 10 分鐘內載入過的頻道。對於沒有新上傳內容的頻道，觀看次數、已移除的影片和變更的標題每隔幾小時才會更新一次，而且當 RSS 資訊提供延遲時，新上傳的內容可能會較晚出現。使用 Invidious API 時無法使用。"
     Show Collaborations From Other Channels: "同時顯示你訂閱的頻道與上傳這些影片的其他頻道合作製作的影片。YouTube 只在頻道的首頁分頁中列出這些影片，因此每次重新整理影片最多只檢查少數幾個頻道，新的合作影片可能需要一天或更久才會出現。只能找到那裡顯示的最新合作影片，有些頻道不會顯示任何合作影片，且其發布日期為大略時間。使用 Invidious API 時無法使用。"
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
-    Enable Twitch Page: 讓你從導覽和命令選擇區開啟 Twitch 頁面。你可以在該頁面瀏覽熱門分類和直播頻道，並搜尋 Twitch。
-    Twitch Notify When Live: 你追隨的某個 Twitch 頻道開始直播時通知你。OpenTubeX 開啟時每隔幾分鐘檢查一次；關閉時若仍會重新整理訂閱內容，也會檢查。
+    Enable Twitch Page: "在導覽和命令選擇區中新增 Twitch 頁面，用於瀏覽分類和直播頻道以及搜尋 Twitch。"
+    Twitch Notify When Live: "你追隨的 Twitch 頻道開始直播時通知你。每隔幾分鐘檢查一次；若已開啟背景重新整理，關閉時也會檢查。"
     Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
     Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
-    Index Subscribed Channels: 儲存每個已訂閱頻道的影片、Shorts、直播、播放清單和貼文，讓其頁面可以離線開啟，且命令選擇區可以搜尋其影片。OpenTubeX 一次處理一個頻道，請求之間會暫停，之後每天檢查一次每個頻道是否有新項目。無論如何，頻道頁面和訂閱重新整理都會儲存它們載入的內容。
-    Notify About Inactive Channels: 當已訂閱的頻道和已追蹤的摘要這麼長時間沒有發布任何內容時發出通知。要查看每個頻道或摘要最後一次發布的時間，請將頻道頁面依最後上傳排序，或依活動篩選，也可以開啟 RSS 摘要管理員。OpenTubeX 只知道它重新整理過的摘要中的上傳，以及你開啟過或在背景儲存的頻道頁面上的上傳。
+    Save Channel Data: "儲存 OpenTubeX 載入的頻道、播放清單和摘要，讓頻道頁面可以離線開啟，且命令選擇區可以搜尋其中的影片。"
+    Index Subscribed Channels: "逐一儲存每個已訂閱頻道的影片、播放清單和貼文，之後每天檢查每個頻道是否有新項目。"
+    Notify About Inactive Channels: "當已訂閱的頻道和摘要這麼長時間沒有發布任何內容時發出通知。頻道頁面可依最後上傳排序。"
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
@@ -2931,8 +2933,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在標題或縮圖已被 DeArrow 取代的影片上一律顯示 DeArrow 按鈕，而非僅在滑鼠游標停留時顯示。
   Twitch Account Settings:
-    Sync Follows: 您在 Twitch 上追隨的頻道也會在這裡追隨，在 Twitch 上取消追隨的頻道也會在這裡取消追隨。在這裡追隨或取消追隨 Twitch 頻道，也會在 Twitch 上進行相同操作。首次同步只會新增頻道。
-    Earn Channel Points: "觀看直播時，OpenTubeX 會像 Twitch 網站一樣每分鐘告知 Twitch 你正在觀看，讓你賺取頻道點數並維持觀看連續紀錄。獎勵點數會自動為你領取。無痕分頁不會回報你觀看的內容。"
+    Sync Follows: "雙向同步您在這裡和在 Twitch 上追隨的頻道。首次同步只會新增頻道。"
+    Earn Channel Points: "每分鐘向 Twitch 回報你正在觀看的直播（無痕分頁除外），以賺取頻道點數、維持連續紀錄並領取獎勵。"
 The playlist is at the beginning. Enable loop to continue playing: 播放清單已在開頭。啟用循環播放即可繼續播放
 External link opening has been disabled in Settings → Privacy: 已在「設定」→「隱私權」中停用開啟外部連結
 KeyboardShortcutPrompt:
@@ -3188,7 +3190,7 @@ App Icon:
 App Lock:
   Title: "應用程式鎖定"
   Enable: "要求螢幕鎖定"
-  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。在 Android 13 及更新版本中，最近使用的應用程式清單也不再顯示應用程式預覽。"
+  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。在 Android 13 及更新版本中，也會在最近使用的應用程式中隱藏其預覽。"
   Lock After: "鎖定時間"
   Immediately: "立即"
   1 Minute: "1 分鐘"

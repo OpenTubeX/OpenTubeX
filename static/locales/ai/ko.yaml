@@ -1595,7 +1595,7 @@ Settings:
     Clear Session Search Cache Confirmation: 세션 검색 캐시를 지우시겠습니까?
     Session Search Cache Effect: 캐시된 결과 페이지를 삭제합니다. 저장된 검색 기록은 변경되지 않습니다.
     HTTP Cache: "네트워크 캐시"
-    HTTP Cache Description: Electron은 같은 데이터를 다시 다운로드하지 않고 반복 요청을 불러올 수 있도록 네트워크 응답을 디스크에 저장합니다. OpenTubeX는 필요할 때 이 캐시를 다시 만듭니다.
+    HTTP Cache Description: "반복 요청을 더 빠르게 불러오도록 디스크에 저장된 네트워크 응답입니다. OpenTubeX는 필요할 때 이를 다시 만듭니다."
     Managed By Electron: Electron에서 관리
     Clear HTTP Cache: "네트워크 캐시 지우기"
     Clear HTTP Cache Confirmation: "네트워크 캐시를 지우시겠습니까?"
@@ -1637,7 +1637,7 @@ Settings:
     Playlists Description: 재생목록 이름, 설명 및 저장된 동영상을 보관합니다.
     Playlists Effect: 모든 재생목록과 저장된 동영상 목록이 영구적으로 삭제됩니다. 다운로드한 미디어 파일은 유지됩니다.
     Settings And Sessions: 설정, 탭 세션 및 알림
-    Settings And Sessions Description: 앱 설정, 복원 가능한 탭 및 실시간 스트림 알림을 저장합니다. 파일을 확인하거나 백업하려면 프로필 디렉터리를 여세요. 이 페이지에서는 삭제할 수 없습니다.
+    Settings And Sessions Description: "앱 설정, 복원 가능한 탭 및 실시간 스트림 알림입니다. 확인하거나 백업하려면 프로필 디렉터리를 여세요."
     Cleanup Complete: 저장 공간 정리를 마쳤습니다
     Cleanup Failed: 저장 공간 정리에 실패했습니다
     Channel Index: 저장된 채널
@@ -1681,6 +1681,7 @@ Settings:
     Keep Removed Videos For: 사라진 동영상 보관 기간
     Show Removed Videos: 사라진 동영상 표시
     Check Older Videos: 이전 동영상 확인
+    Save Channel Data: "채널 데이터 저장"
     Index Subscribed Channels: 백그라운드에서 구독한 채널 저장
     Notify About Inactive Channels: 업로드가 없는 채널 알림
   Distraction Free Settings:
@@ -3154,12 +3155,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "댓글 설정에서 답글 알림이 켜져 있으면 여기에 작성한 댓글은 자동으로 답글 확인 목록에 추가됩니다."
-    Add to YouTube Watch History: "재생한 동영상이 YouTube 시청 기록에 추가되어 YouTube 추천에 반영됩니다. YouTube에서 기록이 일시중지된 동안에는 아무것도 추가되지 않습니다."
+    Add to YouTube Watch History: "재생한 동영상을 YouTube 시청 기록에 추가하여 추천에 반영되게 합니다. 단, YouTube에서 기록이 일시중지된 경우는 제외됩니다."
     YouTube Watch History: "이 채널로 시청한 동영상을 YouTube가 모든 기기에서 저장할지 여부입니다. 이 옵션을 끄면 YouTube의 시청 기록이 일시중지됩니다."
     Rate Videos: "동영상과 게시물에 좋아요 및 싫어요 버튼을 표시합니다. 평가를 표시하려면 여는 모든 동영상을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 어떤 동영상을 열었는지 알게 됩니다. 게시물 평가는 조회하지 않으므로 여기서 한 평가만 표시됩니다."
-    Sync Subscriptions: "YouTube에서 구독한 채널은 “모든 채널”에 추가되고, YouTube에서 구독 취소한 채널은 모든 프로필에서 삭제됩니다. 여기서 “모든 채널”의 채널을 구독하거나 구독 취소하면 YouTube에서도 똑같이 적용됩니다."
+    Sync Subscriptions: "“모든 채널”과 YouTube 구독을 양방향으로 동기화합니다. YouTube에서 구독을 취소하면 모든 프로필에서 채널이 삭제됩니다."
     Sync Playlists: "YouTube 재생 목록, “나중에 볼 동영상”, “좋아요 표시한 동영상”이 “나의 재생 목록”에 표시되며, 여기서 변경한 내용은 YouTube에도 반영됩니다. 다른 기기와 동기화되지 않으며 모든 재생 목록을 내보내거나 데이터를 백업할 때도 포함되지 않습니다. 이 옵션을 끄거나 로그아웃할 때 이 기기에 일반 재생 목록으로 유지할 수 있습니다. 어느 경우든 YouTube에는 그대로 남아 있습니다."
-    Play With Account: "IP 차단, “로봇이 아닙니다” 확인, 연령 제한 등의 이유로 YouTube가 로그인하지 않은 상태에서 동영상 재생을 거부하면 OpenTubeX가 계정으로 다시 시도하도록 제안하는 대신 바로 내 계정으로 다시 요청합니다. 그러면 시청 기록에 추가되지 않더라도 이러한 동영상 중 어떤 동영상을 재생하는지 YouTube가 알게 됩니다."
+    Play With Account: "로그인하지 않은 상태에서 YouTube가 차단하는 동영상(예: 연령 제한 동영상)을 바로 내 계정으로 다시 시도합니다. 그러면 YouTube가 재생 사실을 알게 됩니다."
   General Settings:
     Translate Automatically: "번역할 때마다 YouTube에 요청을 보냅니다. 자동으로 번역하면 요청이 훨씬 많아져 YouTube가 사용자의 연결에서 오는 요청을 일시적으로 제한할 가능성이 커집니다."
     Invidious Instance Credentials: '인스턴스에서 사용자 이름과 비밀번호를 요구하는 경우에만 필요합니다. 이 기기에만 저장되며 이 인스턴스로만 전송됩니다.'
@@ -3203,7 +3204,7 @@ Tooltips:
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
-    Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
+    Content Language: "YouTube가 번역된 제목과 설명, 날짜 및 수치에 사용하는 언어입니다. 로컬 API 전용입니다."
     Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
     Platforms You Use: OpenTubeX는 선택한 플랫폼에 대해서만 검색, 채널 페이지, 팔로우를 제공합니다. 다른 플랫폼에서 팔로우한 채널은 저장된 채로 유지되며 해당 플랫폼을 다시 선택하면 돌아옵니다. YouTube는 항상 켜져 있습니다.
   Proxy Settings:
@@ -3226,7 +3227,7 @@ Tooltips:
     Autoplay Next Short: 사용하면 Shorts가 끝날 때 피드의 다음 Shorts를 재생합니다. 마지막 Shorts와 댓글 또는 다른 패널이 열려 있는 Shorts는 대신 Shorts 반복 재생 설정을 따릅니다.
     Enable Video Zoom: 플레이어 설정 메뉴에 확대/축소 컨트롤을 표시하고 키보드 단축키와 화면 이동 컨트롤을 활성화합니다.
     Enable Seek History: 앱을 닫을 때까지 각 동영상에서 이동하기 전의 위치를 기억합니다. 플레이어 설정 메뉴에 탐색 기록 목록을 표시하고 관련 키보드 단축키를 활성화합니다.
-    Voice-over Translation: 번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다. 기본적으로 비활성화되어 있습니다.
+    Voice-over Translation: "번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다."
     Hold to Speed Up: 플레이어 위에서 스페이스바 또는 마우스 왼쪽 버튼을 길게 누르면 현재 재생 속도에 선택한 배수가 일시적으로 곱해집니다.
     Ambient Mode: 동영상 색상을 플레이어 주변 영역에 혼합합니다.
     Parallel Segment Loading: |
@@ -3272,15 +3273,15 @@ Tooltips:
     Daily Shorts Limit: "이 기기에서 오늘 시청한 Shorts를 계산합니다."
     Take a Break Reminder: "이 시간만큼 시청하면 동영상을 일시 정지합니다. 10분 이상 쉬면 처음부터 다시 계산합니다."
     Bedtime Reminder: "시작 시간과 종료 시간 사이에 동영상을 일시 정지하고 시청을 그만하도록 알려 줍니다."
-    Shorten View Counts: YouTube에서 이미 반올림해 줄여 표시한 조회수, 댓글 수와 댓글 좋아요 수를 표시합니다. 예를 들어 14,000 대신 14K로 표시합니다. 정확한 수치는 항상 전체 자릿수로 표시합니다.
+    Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 14K처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
     Blocked Items: 숨기기는 아래 목록과 일치하는 동영상, 재생목록 및 채널을 제거합니다. 흐리게는 직접 표시할 때까지 흐리게 보여 줍니다. 표시는 목록을 무시합니다.
     Hide Subscriptions Live: 이 설정은 "{settingsSection}"의 "{subsection}" 섹션에 있는 앱 전체 "{appWideSetting}" 설정으로 재정의됩니다
     Hide Videos, Playlists and Channels Containing Text: 단어, 단어 일부 또는 구문을 입력하면 원본 제목에 해당 텍스트가 포함된 모든 동영상, 재생목록 및 채널을 OpenTubeX 전체에서 숨깁니다. 대소문자를 구분하지 않습니다. 시청 기록, 내 재생목록 및 재생목록 안의 동영상은 제외됩니다.
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
-    Minimum Views in Search Results: 조회수가 이보다 적은 동영상을 검색 결과에서 숨기고 그만큼 결과를 더 불러옵니다. 조회수를 알 수 없는 동영상, 실시간 스트림, 예정된 최초 공개, 채널 및 재생목록은 계속 표시됩니다.
+    Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
   Subscription Settings:
-    Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 헤더를 탭 및 구독 그룹과 함께 화면 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨지고 위로 스크롤하면 다시 나타납니다. 비활성화하면 페이지 상단에 머물며 피드와 함께 스크롤되어 사라집니다."
+    Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
     Show in New Content Feed: "새 항목 탭과 홈의 지난 방문 이후 새 항목 섹션에는 선택한 콘텐츠 유형만 표시됩니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.
@@ -3289,18 +3290,19 @@ Tooltips:
     Show New Content Indicators: 이전에 가져올 때 없었던 구독 피드 항목 옆에 작은 점을 표시합니다.
     Show Scheduled Live Streams / Premieres First: 예정된 실시간 스트림과 최초 공개를 구독 피드 맨 위에 유지합니다. 비활성화하면 시작될 때까지 공지된 위치에 유지됩니다. 비활성화한 후 구독 피드를 한 번 새로 고쳐 기존 예정 항목의 공지 날짜를 가져오세요.
     Auto Refresh Interval: "앱이 열려 있는 동안 OpenTubeX에서 구독 피드를 자동으로 새로 고칠 간격입니다. Android에서는 0이 아닌 간격을 선택하면 앱이 닫혀 있을 때도 피드를 새로 고칩니다."
-    Refresh Subscriptions While App Is Closed: "선택한 설정으로 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남습니다. Android는 백그라운드 새로고침 시간을 결정합니다."
+    Refresh Subscriptions While App Is Closed: "백그라운드에서 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남고, Android에서는 시스템이 시점을 결정합니다."
     Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 시스템 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
     RSS Feeds Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 RSS 피드를 자동으로 새로 고치는 빈도입니다.
     Faster Subscription Refresh: "먼저 각 채널의 RSS 피드를 확인하고 새 업로드가 있는 채널의 동영상, Shorts, 라이브 스트림만 불러옵니다. 자동 새로 고침은 지난 10분 이내에 불러온 채널도 건너뜁니다. 새 업로드가 없는 채널은 조회수, 삭제된 동영상, 변경된 제목이 몇 시간마다만 업데이트되며, RSS 피드가 늦어지면 새 업로드가 늦게 표시될 수 있습니다. Invidious API에서는 사용할 수 없습니다."
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
-    Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
-    Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
+    Enable Twitch Page: "탐색 메뉴와 명령 팔레트에 Twitch 페이지를 추가하여 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있게 합니다."
+    Twitch Notify When Live: "팔로우한 Twitch 채널이 방송을 시작하면 알려 줍니다. 몇 분마다 확인하며, 백그라운드 새로 고침이 켜져 있으면 앱이 닫혀 있어도 확인합니다."
     Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
     Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
-    Index Subscribed Channels: 구독한 모든 채널의 동영상, Shorts, 실시간 스트림, 재생목록 및 게시물을 저장하여 채널 페이지를 오프라인으로 열고 명령 팔레트에서 동영상을 검색할 수 있게 합니다. OpenTubeX는 요청 사이에 쉬면서 한 번에 한 채널씩 처리한 다음, 하루에 한 번 각 채널에 새 항목이 있는지 확인합니다. 채널 페이지와 구독 새로 고침은 이 설정과 관계없이 불러온 내용을 저장합니다.
-    Notify About Inactive Channels: 구독한 채널과 팔로우 중인 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 각각이 마지막으로 게시한 시점은 채널 페이지를 마지막 업로드순으로 정렬하거나 활동별로 필터링하거나 RSS 피드 관리자에서 확인할 수 있습니다. OpenTubeX는 새로 고친 피드의 업로드와, 사용자가 연 채널 페이지 또는 백그라운드에서 저장된 채널 페이지의 업로드만 알 수 있습니다.
+    Save Channel Data: "OpenTubeX가 불러온 채널, 재생목록 및 피드를 저장하여 채널 페이지를 오프라인으로 열고 명령 팔레트에서 해당 동영상을 검색할 수 있게 합니다."
+    Index Subscribed Channels: "구독한 모든 채널의 동영상, 재생목록 및 게시물을 한 번에 한 채널씩 저장한 다음, 매일 각 채널에 새 항목이 있는지 확인합니다."
+    Notify About Inactive Channels: "구독한 채널과 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 채널 페이지에서 마지막 업로드순으로 정렬할 수 있습니다."
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
@@ -3325,8 +3327,8 @@ Tooltips:
     UseDeArrowThumbnails: 동영상 썸네일을 DeArrow의 썸네일로 바꿉니다.
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
   Twitch Account Settings:
-    Sync Follows: Twitch에서 팔로우한 채널은 여기서도 팔로우되며, Twitch에서 팔로우를 취소한 채널은 여기서도 팔로우가 취소됩니다. 여기서 Twitch 채널을 팔로우하거나 팔로우를 취소하면 Twitch에서도 똑같이 적용됩니다. 첫 동기화에서는 채널을 추가하기만 합니다.
-    Earn Channel Points: "라이브 방송을 시청하는 동안 OpenTubeX는 Twitch 웹사이트처럼 매분 시청 중임을 Twitch에 알려 채널 포인트를 얻고 시청 연속 기록을 유지할 수 있게 합니다. 보너스 포인트는 자동으로 받습니다. 시크릿 탭에서는 시청 내용을 알리지 않습니다."
+    Sync Follows: "여기와 Twitch에서 팔로우하는 채널을 양방향으로 동기화합니다. 첫 동기화에서는 채널을 추가하기만 합니다."
+    Earn Channel Points: "시크릿 탭을 제외하고 시청 중인 라이브 방송을 매분 Twitch에 알려 채널 포인트를 얻고, 연속 기록을 유지하고, 보너스를 받습니다."
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요
 Age Restricted:
@@ -3656,7 +3658,7 @@ App Icon:
 App Lock:
   Title: "앱 잠금"
   Enable: "화면 잠금 필요"
-  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱 목록에서도 앱 미리보기가 표시되지 않습니다."
+  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱의 미리보기도 숨깁니다."
   Lock After: "잠금 시간"
   Immediately: "즉시"
   1 Minute: "1분"

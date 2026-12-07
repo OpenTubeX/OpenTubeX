@@ -1454,7 +1454,7 @@ Settings:
     Clear Session Search Cache Confirmation: Ĉu viŝi la seancan serĉan kaŝmemoron?
     Session Search Cache Effect: Kaŝmemoritaj rezultpaĝoj estos forĵetitaj. La konservita serĉa historio ne estos ŝanĝita.
     HTTP Cache: "Reta kaŝmemoro"
-    HTTP Cache Description: Electron konservas retajn respondojn sur la disko, por ke ripetaj petoj povu ŝargiĝi sen reelŝuti la samajn datumojn. OpenTubeX rekreas ĉi tiun kaŝmemoron laŭbezone.
+    HTTP Cache Description: "Retaj respondoj konservitaj sur la disko, por ke ripetaj petoj ŝargiĝu pli rapide. OpenTubeX rekreas ilin laŭbezone."
     Managed By Electron: Administrata de Electron
     Clear HTTP Cache: "Viŝi retan kaŝmemoron"
     Clear HTTP Cache Confirmation: "Ĉu viŝi la retan kaŝmemoron?"
@@ -1496,7 +1496,7 @@ Settings:
     Playlists Description: Konservas nomojn, priskribojn kaj konservitajn videaĵojn de ludlistoj.
     Playlists Effect: Ĉiu ludlisto kaj ĝia listo de konservitaj videaĵoj estos definitive forigitaj. Elŝutitaj aŭdvidaj dosieroj restos.
     Settings And Sessions: Agordoj, langetaj seancoj kaj memorigoj
-    Settings And Sessions Description: Konservas preferojn de la aplikaĵo, restarigeblajn langetojn kaj memorigojn pri tujelsendoj. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ĉi tiujn dosierojn; ĉi tiu paĝo ne forigas ilin.
+    Settings And Sessions Description: "Preferoj de la aplikaĵo, restarigeblaj langetoj kaj memorigoj pri tujelsendoj. Malfermu la profilan dosierujon por ekzameni aŭ savkopii ilin."
     Cleanup Complete: Purigado de konservejo finiĝis
     Cleanup Failed: Purigado de konservejo malsukcesis
     Channel Index: Konservitaj kanaloj
@@ -1537,6 +1537,7 @@ Settings:
     Keep Removed Videos For: Konservi forigitajn videaĵojn dum
     Show Removed Videos: Montri forigitajn videaĵojn
     Check Older Videos: Kontroli pli malnovajn videaĵojn
+    Save Channel Data: "Konservi kanalajn datumojn"
     Index Subscribed Channels: Konservi abonatajn kanalojn fone
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
@@ -2835,12 +2836,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la komentaj agordoj."
-    Sync Subscriptions: "Kanaloj, kiujn vi abonas ĉe YouTube, aldoniĝas al “Ĉiuj kanaloj”, kaj kanaloj, kies abonon vi tie nuligas, foriĝas el ĉiuj profiloj. Aboni aŭ malaboni en “Ĉiuj kanaloj” ĉi tie faras la samon ĉe YouTube."
+    Sync Subscriptions: "Tenas sinkronigitaj ambaŭdirekte “Ĉiuj kanaloj” kaj viajn YouTube-abonojn. Malaboni ĉe YouTube forigas la kanalon el ĉiuj profiloj."
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
-    Add to YouTube Watch History: "Videaĵoj, kiujn vi ludas, aldoniĝas al via YouTube-spekthistorio, do la rekomendoj de YouTube lernas el ili. Nenio aldoniĝas dum la historio estas paŭzigita ĉe YouTube."
+    Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
     Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
-    Play With Account: "Kiam YouTube rifuzas ludi videaĵon sen ensaluto, ekzemple pro IP-blokado, kontrolo “mi ne estas roboto” aŭ aĝolimigo, OpenTubeX tuj petas ĝin denove per via konto, anstataŭ proponi reprovi per ĝi. Tiam YouTube ekscias, kiujn el tiuj videaĵoj vi ludas, eĉ kiam ili ne estas aldonataj al via spekta historio."
+    Play With Account: "Tuj reprovas per via konto videaĵojn, kiujn YouTube blokas sen ensaluto, ekzemple aĝolimigitajn. Tiam YouTube vidas, ke vi ludas ilin."
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
@@ -2883,7 +2884,7 @@ Tooltips:
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
-    Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
+    Content Language: "La lingvo, kiun YouTube uzas por tradukitaj titoloj kaj priskriboj, datoj kaj nombroj. Nur loka API."
     Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
     Platforms You Use: OpenTubeX proponas serĉadon, kanalpaĝojn kaj sekvadon nur por la markitaj platformoj. Kanaloj, kiujn vi sekvas ĉe la aliaj, restas konservitaj kaj revenas, kiam vi denove markas ilian platformon. YouTube ĉiam restas ŝaltita.
   Proxy Settings:
@@ -2905,7 +2906,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
-    Voice-over Translation: Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon. Defaŭlte malŝaltita.
+    Voice-over Translation: "Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon."
     Hold to Speed Up: Tenu premita la spacoklavon aŭ la maldekstran musbutonon super la ludilo por provizore multobligi la aktualan ludrapidon per la elektita valoro.
     Ambient Mode: Miksas la kolorojn de la videaĵo en la areon ĉirkaŭ la ludilo.
     Normalize Loudness: 'Mallaŭtigas videojn, kiuj estas pli laŭtaj ol la plimulto, por ke la laŭteco ne saltu inter videoj. Mallaŭtaj videoj konservas sian laŭtecon. Funkcias nur por videoj ŝargitaj per la Loka API.'
@@ -2950,12 +2951,12 @@ Tooltips:
     Daily Shorts Limit: Kalkulas la videaĵetojn, kiujn vi spektis en ĉi tiu aparato hodiaŭ.
     Take a Break Reminder: Paŭzigas la videaĵon post tiom da spektado. Paŭzo de 10 minutoj aŭ pli rekomencigas la kalkulon.
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
-    Shorten View Counts: Montras nombrojn de rigardoj, komentoj kaj ŝatoj de komentoj, kiujn YouTube jam rondigis, en mallongigita formo, ekz. 14K anstataŭ 14 000. Ĝustaj nombroj ĉiam estas montrataj plene.
+    Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14K anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
-    Minimum Views in Search Results: Kaŝas el la serĉrezultoj videojn kun malpli da spektoj kaj ŝargas pliajn rezultojn por kompensi. Videoj sen nombro de spektoj, rektaj elsendoj, venontaj premieroj, kanaloj kaj ludlistoj restas videblaj.
+    Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
   Subscription Settings:
-    Pin Header While Scrolling: "Tenas la kapon de la paĝo Abonoj, kun ĝiaj langetoj kaj abongrupoj, ĉe la supro de la ekrano dum vi rulumas. Ĉe telefonoj ĝi kaŝiĝas kiam vi rulumas malsupren kaj revenas kiam vi rulumas supren. Kiam malŝaltita, ĝi restas ĉe la supro de la paĝo kaj forrulumiĝas kun la fluo."
+    Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
@@ -2964,18 +2965,19 @@ Tooltips:
     Show New Content Indicators: Montras malgrandan punkton apud eroj de la abonfluo, kiuj ne ĉeestis dum la antaŭa venigo.
     Show Scheduled Live Streams / Premieres First: Tenas venontajn tujelsendojn kaj premierojn supre de la abonfluo. Kiam malŝaltita, ili restas ĉe sia anonca pozicio ĝis ili komenciĝas. Aktualigu la abonfluon unufoje post malŝalto por akiri anoncajn datojn de ekzistantaj planitaj eroj.
     Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas vian abonfluon dum la aplikaĵo estas malfermita. Ĉe Android, nenula intervalo ankaŭ aktualigas ĝin dum la aplikaĵo estas fermita.
-    Refresh Subscriptions While App Is Closed: Aktualigas fluojn laŭ viaj elektitaj agordoj. Ĉe labortablo, OpenTubeX restas en la taskopleto ĝis vi eliras. Android regas kiam fonaj aktualigoj ruliĝas.
+    Refresh Subscriptions While App Is Closed: "Aktualigas fluojn fone. Ĉe labortablo, OpenTubeX restas en la taskopleto ĝis vi eliras; ĉe Android, la sistemo decidas kiam."
     Notify About New Uploads: Montras sistemajn sciigojn en ĉi tiu aparato por kanaloj, kies sciigojn vi ŝaltis en iliaj abonaj agordoj. OpenTubeX kontrolas novan enhavon kiam abonoj aktualiĝas, do elektu intervalon de aŭtomata aktualigo. Por esti sciigita dum la aplikaĵo estas fermita, ankaŭ ŝaltu aktualigadon dum la aplikaĵo estas fermita.
     RSS Feeds Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas viajn RSS-fluojn dum la aplikaĵo estas malfermita.
     Faster Subscription Refresh: "Unue kontrolas la RSS-fluon de ĉiu kanalo kaj ŝargas videojn, Shorts kaj rektajn elsendojn nur de kanaloj kun novaj alŝutoj. Aŭtomataj aktualigoj ankaŭ preterlasas kanalojn ŝargitajn en la lastaj 10 minutoj. Por kanaloj sen novaj alŝutoj, spektokvantoj, forigitaj videoj kaj ŝanĝitaj titoloj ĝisdatiĝas nur ĉiujn kelkajn horojn, kaj novaj alŝutoj eble aperos poste, kiam la RSS-fluo malfruas. Ne disponebla kun la Invidious-API."
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
-    Enable Twitch Page: Ebligas al vi malfermi la Twitch-paĝon el la navigado kaj la komanda paletro. Tie vi povas foliumi popularajn kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch.
-    Twitch Notify When Live: Sciigas vin kiam unu el viaj sekvataj Twitch-kanaloj komencas elsendi. OpenTubeX kontrolas ĉiujn kelkajn minutojn dum ĝi estas malfermita, kaj ankaŭ dum ĝi estas fermita, se ĝi tiam aktualigas abonojn.
+    Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
+    Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn, kaj ankaŭ dum fermita, se fonaj aktualigoj estas ŝaltitaj."
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
-    Index Subscribed Channels: Konservas la videaĵojn, videaĵetojn, tujelsendojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, por ke iliaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en iliaj videaĵoj. OpenTubeX trairas po unu kanalo kun paŭzoj inter petoj, poste kontrolas ĉiun kanalon pri novaj eroj unufoje tage. Kanalpaĝoj kaj aktualigoj de abonoj ĉiuokaze konservas tion, kion ili ŝargas.
-    Notify About Inactive Channels: Sciigas vin kiam abonataj kanaloj kaj sekvataj fluoj publikigas nenion dum tiom longe. Por vidi kiam ĉiu laste publikigis, ordigu la paĝon Kanaloj laŭ la lasta alŝuto aŭ filtru ĝin laŭ aktiveco, aŭ malfermu la administrilon de RSS-fluoj. OpenTubeX scias nur pri alŝutoj en fluoj, kiujn ĝi aktualigis, kaj en kanalpaĝoj, kiujn vi malfermis aŭ kiuj estis konservitaj fone.
+    Save Channel Data: "Konservas la kanalojn, ludlistojn kaj fluojn, kiujn OpenTubeX ŝargas, por ke kanalaj paĝoj malfermiĝu senkonekte kaj la komanda paletro povu serĉi en iliaj videaĵoj."
+    Index Subscribed Channels: "Konservas la videaĵojn, ludlistojn kaj afiŝojn de ĉiu abonata kanalo, po unu kanalo, poste ĉiutage kontrolas ĉiun pri novaj eroj."
+    Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
@@ -2995,8 +2997,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
   Twitch Account Settings:
-    Sync Follows: Kanaloj, kiujn vi sekvas ĉe Twitch, estas sekvataj ankaŭ ĉi tie, kaj kanaloj, kiujn vi tie ĉesas sekvi, ne plu estas sekvataj ĉi tie. Sekvi aŭ ĉesi sekvi Twitch-kanalon ĉi tie faras la samon ĉe Twitch. La unua sinkronigo nur aldonas kanalojn.
-    Earn Channel Points: "Dum vi spektas rektan elsendon, OpenTubeX ĉiuminute sciigas al Twitch, ke vi spektas, kiel faras la retejo de Twitch, por ke vi gajnu kanalpoentojn kaj konservu viajn spektoseriojn. Bonusaj poentoj estas prenataj por vi. Inkognitaj langetoj ne raportas, kion vi spektas."
+    Sync Follows: "Tenas sinkronigitaj ambaŭdirekte la kanalojn, kiujn vi sekvas ĉi tie kaj ĉe Twitch. La unua sinkronigo nur aldonas kanalojn."
+    Earn Channel Points: "Ĉiuminute raportas al Twitch la rektan elsendon, kiun vi spektas, krom en inkognitaj langetoj, por gajni kanalpoentojn, konservi spektoseriojn kaj preni bonusojn."
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)
   Errors:
@@ -3250,7 +3252,7 @@ App Icon:
 App Lock:
   Title: "Aplika ŝloso"
   Enable: "Postuli ekranŝloson"
-  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, lastaj aplikaĵoj ankaŭ ne plu montras antaŭrigardon de la aplikaĵo."
+  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
   Lock After: "Ŝlosi post"
   Immediately: "Tuj"
   1 Minute: "1 minuto"

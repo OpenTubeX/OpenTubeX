@@ -1005,7 +1005,7 @@ let indexedPlaylistVideos = []
  * @param {boolean} complete
  */
 function savePlaylistToChannelIndex(videos, complete) {
-  if (isIncognitoTab.value || /^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
+  if (isIncognitoTab.value || !store.getters.getSaveChannelData || /^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
   clearTimeout(pendingPlaylistIndexSave?.timer)
   const args = [playlistId.value, channelId.value || null, videos, complete, videoCount.value]
   // Each save sends the whole list, so pages loaded back to back, such as for

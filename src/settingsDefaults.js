@@ -508,6 +508,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     userPlaylistSortOrder: 'date_added_descending',
     useRssFeeds: false,
     fastSubscriptionRefresh: false,
+    // Whether channel pages, playlists, and feed refreshes save what they load to the channel index
+    saveChannelData: false,
     indexSubscribedChannels: false,
     // Days without uploads after which channels and feeds count as inactive and get a notification, 0 for none
     inactiveChannelNotificationDays: 0,

@@ -1,6 +1,7 @@
 import { test, expect } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
+const SECOND_CHANNEL_ID = 'UCcccccccccccccccccccccc'
 const DAY = 24 * 60 * 60
 
 const video = (videoId, title, daysAgo) => ({
@@ -32,6 +33,7 @@ test.use({
       backendPreference: 'invidious',
       backendFallback: false,
       defaultInvidiousInstance: 'https://invidious.test',
+      saveChannelData: true,
       // Feed refreshes save subscribed channels on their own
       fetchSubscriptionsAutomatically: false
     },
@@ -40,7 +42,10 @@ test.use({
       name: 'All Channels',
       bgColor: '#000000',
       textColor: '#FFFFFF',
-      subscriptions: [{ id: CHANNEL_ID, name: 'Garden Channel', thumbnail: '' }]
+      subscriptions: [
+        { id: CHANNEL_ID, name: 'Garden Channel', thumbnail: '' },
+        { id: SECOND_CHANNEL_ID, name: 'Kitchen Channel', thumbnail: '' },
+      ]
     }]
   }
 })
@@ -50,6 +55,7 @@ async function mockChannel(page, state) {
   await page.route('https://invidious.test/api/v1/channels/**', route => {
     if (state.offline) return route.abort('internetdisconnected')
     const url = new URL(route.request().url())
+    const channelId = url.pathname.split('/')[4]
     const tab = url.pathname.split('/')[5]
     if (tab === 'search') {
       // Invidious ends its pages with an empty one
@@ -59,10 +65,11 @@ async function mockChannel(page, state) {
     }
     return route.fulfill({
       json: tab
-        ? { videos: VIDEOS, playlists: [], comments: [], continuation: null }
+        // Each channel's own uploads, which subscription feeds keep
+        ? { videos: VIDEOS.map(item => ({ ...item, authorId: channelId })), playlists: [], comments: [], continuation: null }
         : {
             author: 'Garden Channel',
-            authorId: url.pathname.split('/')[4],
+            authorId: channelId,
             authorThumbnails: [],
             authorBanners: [],
             description: 'Videos about gardening and baking',
@@ -137,23 +144,31 @@ test('a channel search that its route keeps shows saved results offline', async 
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
 })
 
-test('a channel opened in an incognito tab is not saved', async ({ page }) => {
+test('a channel opened in an incognito tab or while saving channel data is off is not saved', async ({ page }) => {
   await mockChannel(page, { offline: false })
-  // A subscribed channel, whose page also updates the subscription feeds
+  // Subscribed channels, whose pages also update the subscription feeds
   const incognitoId = CHANNEL_ID
+  const offId = SECOND_CHANNEL_ID
   const otherId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+  const titles = page.locator('.channelContent:visible #videoPanel').getByRole('heading', { level: 3 })
   const incognito = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}`,
     makeActive: true,
     isIncognito: true
   }), incognitoId)
   await expect(page.locator(`.tab[data-tab-id="${incognito.id}"] .incognitoIcon`)).toBeVisible()
-  await expect(page.locator('.channelContent:visible #videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
+  await expect(titles).toHaveText(VIDEOS.map(item => item.title))
 
-  // Another channel, opened after it in a regular tab, is saved after any write of the incognito tab
+  await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', false))
+  const off = await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), offId)
+  await expect(page.locator(`.tab[data-tab-id="${off.id}"]`)).toHaveClass(/\bactive\b/)
+  await expect(titles).toHaveText(VIDEOS.map(item => item.title))
+  await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', true))
+
+  // Another channel, opened after them in a regular tab with saving on, is saved after any write of theirs
   await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: true }), otherId)
   // The channel index's GET_CHANNELS and GET_CHANNEL actions, see DBActions in src/constants.js
-  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, otherId])
+  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, offId, otherId])
   await expect.poll(async () => (await savedChannels()).map(doc => doc.channelId)).toContain(otherId)
   await expect.poll(async () => {
     const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), otherId)
@@ -161,6 +176,8 @@ test('a channel opened in an incognito tab is not saved', async ({ page }) => {
   }).toBe(VIDEOS.length)
 
   expect((await savedChannels()).map(doc => doc.channelId)).toEqual([otherId])
-  const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), incognitoId)
-  expect(items).toEqual([])
+  for (const channelId of [incognitoId, offId]) {
+    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), channelId)
+    expect(items).toEqual([])
+  }
 })

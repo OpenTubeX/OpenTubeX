@@ -1332,7 +1332,7 @@ Settings:
     Clear Session Search Cache Confirmation: Kas tühjendada seansi otsinguvahemälu?
     Session Search Cache Effect: Vahemällu salvestatud tulemuste lehed eemaldatakse. Salvestatud otsinguajalugu ei muudeta.
     HTTP Cache: "Võrgu vahemälu"
-    HTTP Cache Description: Electron salvestab võrguvastused kettale, et korduvad päringud saaks laadida samu andmeid uuesti alla laadimata. OpenTubeX loob selle vahemälu vajaduse korral uuesti.
+    HTTP Cache Description: "Kettale salvestatud võrguvastused, et korduvad päringud laadiksid kiiremini. OpenTubeX loob need vajaduse korral uuesti."
     Managed By Electron: Electroni hallatav
     Clear HTTP Cache: "Tühjenda võrgu vahemälu"
     Clear HTTP Cache Confirmation: "Kas tühjendada võrgu vahemälu?"
@@ -1374,7 +1374,7 @@ Settings:
     Playlists Description: Salvestab esitusloendite nimed, kirjeldused ja salvestatud videod.
     Playlists Effect: Kõik esitusloendid ja nende salvestatud videote loendid kustutatakse jäädavalt. Allalaaditud meediafailid jäävad alles.
     Settings And Sessions: Seaded, vahekaartide seansid ja meeldetuletused
-    Settings And Sessions Description: Salvestab rakenduse eelistused, taastatavad vahekaardid ja otseülekannete meeldetuletused. Nende failide vaatamiseks või varundamiseks avage profiilikaust. Sellel lehel neid ei kustutata.
+    Settings And Sessions Description: "Rakenduse eelistused, taastatavad vahekaardid ja otseülekannete meeldetuletused. Nende vaatamiseks või varundamiseks ava profiilikaust."
     Cleanup Complete: Salvestusruumi puhastamine on lõpetatud
     Cleanup Failed: Salvestusruumi puhastamine nurjus
     Channel Index: Salvestatud kanalid
@@ -1415,6 +1415,7 @@ Settings:
     Keep Removed Videos For: Säilita eemaldatud videoid
     Show Removed Videos: Näita eemaldatud videoid
     Check Older Videos: Kontrolli vanemaid videoid
+    Save Channel Data: "Salvesta kanalite andmed"
     Index Subscribed Channels: Salvesta tellitud kanalid taustal
     Notify About Inactive Channels: Teavita kanalitest, millel pole üleslaadimisi
   Distraction Free Settings:
@@ -2702,12 +2703,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on kommentaaride seadetes sisse lülitatud."
-    Sync Subscriptions: "Kanalid, mille YouTube'is tellid, lisatakse jaotisesse „Kõik kanalid“ ja kanalid, mille tellimuse seal tühistad, eemaldatakse kõigist profiilidest. Kui tellid siin jaotises „Kõik kanalid“ kanali või tühistad tellimuse, juhtub sama ka YouTube'is."
+    Sync Subscriptions: "Hoiab jaotise „Kõik kanalid“ ja sinu YouTube'i tellimused mõlemas suunas sünkroonis. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest."
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
-    Add to YouTube Watch History: "Sinu esitatud videod lisatakse sinu YouTube'i vaatamiste ajalukku, nii et YouTube'i soovitused õpivad neist. Kui ajalugu on YouTube'is peatatud, ei lisata midagi."
+    Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
     Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
-    Play With Account: "Kui YouTube keeldub videot ilma sisselogimiseta esitamast, näiteks IP-blokeeringu, „ma ei ole robot“ kontrolli või vanusepiirangu tõttu, küsib OpenTubeX seda kohe uuesti sinu kontoga, selle asemel et pakkuda sellega uuesti proovimist. Siis saab YouTube teada, milliseid neist videotest sa esitad, isegi kui neid sinu vaatamisajalukku ei lisata."
+    Play With Account: "Laadib videod, mida YouTube ilma sisselogimiseta blokeerib, näiteks vanusepiiranguga videod, kohe uuesti sinu kontoga. Siis näeb YouTube, et sa neid esitad."
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
@@ -2750,7 +2751,7 @@ Tooltips:
     Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
-    Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
+    Content Language: "Keel, mida YouTube kasutab tõlgitud pealkirjade ja kirjelduste, kuupäevade ja arvude jaoks. Ainult kohalik API."
     Untranslated Languages: Valik „Keeled, mida loete“ säilitab YouTube'i tõlked muukeelsete videote pealkirjadele, kirjeldustele ja peatükkidele ning muukeelsete kanalite kirjeldustele. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Video keel võetakse selle helist, kui YouTube selle nimetab, muidu tuvastatakse see tekstist. Kanalite nimed säilitavad alati oma algse teksti.
     Platforms You Use: OpenTubeX pakub otsingut, kanalilehti ja jälgimist ainult märgitud platvormidel. Teistel jälgitavad kanalid jäävad salvestatuks ja tulevad tagasi, kui märgid nende platvormi uuesti. YouTube jääb alati sisse.
   Proxy Settings:
@@ -2773,7 +2774,7 @@ Tooltips:
     Autoplay Next Short: Kui see on lubatud, esitatakse ühe Shorts-video lõppedes voo järgmine. Viimane Shorts-video ning Shorts-video, mille kommentaarid või muu paneel on avatud, järgivad selle asemel sätet Korda Shorts-videoid.
     Enable Video Zoom: Kuvab pleieri seadete menüüs suumi juhtelemendi ning lubab selle kiirklahvid ja panoraamimise juhtelemendid.
     Enable Seek History: Jätab meelde, kust sa igas videos edasi hüppasid, kuni rakendus suletakse. Näitab kerimisajaloo loendit pleieri seadete menüüs ja lubab selle kiirklahvid.
-    Voice-over Translation: Tõlkepäringu tegemisel saadab video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele. Vaikimisi välja lülitatud.
+    Voice-over Translation: "Saadab tõlke küsimisel video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele."
     Hold to Speed Up: Praeguse esituskiiruse ajutiseks korrutamiseks valitud väärtusega hoia pleieri kohal all tühikuklahvi või hiire vasakut nuppu.
     Ambient Mode: Sulandab video värvid pleieri ümbrusega.
     Parallel Segment Loading: |
@@ -2817,12 +2818,12 @@ Tooltips:
     Daily Shorts Limit: "Loeb kokku Shorts-videod, mida oled täna selles seadmes vaadanud."
     Take a Break Reminder: "Peatab video pärast nii pikka vaatamist. Vähemalt 10-minutiline paus alustab loendust uuesti."
     Bedtime Reminder: "Peatab video ja tuletab sulle algus- ja lõpuaja vahel meelde, et vaatamine lõpetada."
-    Shorten View Counts: Kuvab YouTube'i juba ümardatud vaatamiste arvu, kommentaaride arvu ja kommentaaride meeldimiste arvu lühendatud kujul, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse alati täielikult.
+    Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
-    Minimum Views in Search Results: Peidab otsingutulemustest vähemate vaatamistega videod ja laadib nende asemele rohkem tulemusi. Vaatamiste arvuta videod, otseülekanded, eelseisvad esilinastused, kanalid ja esitusloendid jäävad nähtavaks.
+    Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
   Subscription Settings:
-    Pin Header While Scrolling: "Hoiab lehe Tellimused päise koos selle vahekaartide ja tellimuste rühmadega kerimise ajal ekraani ülaosas. Telefonides peitub see allapoole kerimisel ja ilmub uuesti ülespoole kerimisel. Kui see on välja lülitatud, jääb päis lehe ülaossa ja kerib koos vooga eemale."
+    Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
     Show in New Content Feed: "Vahekaart Uus ja avalehe jaotis Uus pärast viimast külastust näitavad ainult märgitud sisutüüpe."
     Fetch Feed on Startup: Kui see on lubatud, hangib OpenTubeX tellimuste voo automaatselt käivitumisel ja uue akna avamisel.
@@ -2831,18 +2832,19 @@ Tooltips:
     Show New Content Indicators: Kuvab väikese punkti nende tellimuste voo üksuste kõrval, mida eelmise hankimise ajal polnud.
     Show Scheduled Live Streams / Premieres First: Hoiab eelseisvad otseülekanded ja esilinastused tellimuste voo alguses. Kui see on välja lülitatud, jäävad need ülekande alguseni oma väljakuulutamise kohale. Olemasolevate ajastatud kirjete väljakuulutamise kuupäevade hankimiseks värskenda pärast väljalülitamist üks kord tellimuste voogu.
     Auto Refresh Interval: "Kui tihti OpenTubeX rakenduse töötamise ajal tellimuste voogu automaatselt värskendab. Androidis värskendab nullist erinev intervall voogu ka siis, kui rakendus on suletud."
-    Refresh Subscriptions While App Is Closed: "Värskendab vooge valitud seadistustega. Arvutis jääb OpenTubeX süsteemisalve kuni väljumiseni. Android määrab taustavärskenduste aja."
+    Refresh Subscriptions While App Is Closed: "Värskendab vooge taustal. Arvutis jääb OpenTubeX süsteemisalve kuni väljumiseni; Androidis otsustab aja süsteem."
     Notify About New Uploads: Kuvab selles seadmes süsteemiteavitusi kanalite kohta, mille teavitused oled nende tellimuse seadetes sisse lülitanud. OpenTubeX kontrollib uut sisu tellimuste värskendamisel, seega vali automaatse värskendamise intervall. Et saada teavitusi ka siis, kui rakendus on suletud, luba ka värskendamine suletud rakenduse korral.
     RSS Feeds Auto Refresh Interval: Kui sageli OpenTubeX sinu RSS-voogusid automaatselt värskendab, kui rakendus on avatud.
     Faster Subscription Refresh: "Kontrollib esmalt iga kanali RSS-voogu ja laadib videod, Shorts'id ja otseülekanded ainult uute üleslaadimistega kanalitest. Automaatsed värskendused jätavad vahele ka kanalid, mis laaditi viimase 10 minuti jooksul. Uute üleslaadimisteta kanalite puhul uuenevad vaatamiste arvud, eemaldatud videod ja muudetud pealkirjad vaid iga mõne tunni tagant ning uued üleslaadimised võivad ilmuda hiljem, kui RSS-voog jääb maha. Invidiouse API-ga pole saadaval."
     Show Collaborations From Other Channels: "Näitab ka videoid, mille tellitud kanalid tegid koos teise kanaliga, kes need üles laadis. YouTube näitab neid ainult kanali avalehe vahekaardil, seega kontrollib videote värskendus kõige rohkem mõnda kanalit ja uute ilmumine võib võtta päeva või kauem. Leitakse ainult seal näidatud uusimad koostööd, mõned kanalid ei näita ühtegi ja nende avaldamiskuupäevad on ligikaudsed. Pole Invidiouse API-ga saadaval."
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
-    Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
-    Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
+    Enable Twitch Page: "Lisab navigeerimisse ja käsupaletti Twitchi lehe, kus saad sirvida kategooriaid ja otsekanaleid ning otsida Twitchist."
+    Twitch Notify When Live: "Teavitab sind, kui jälgitav Twitchi kanal alustab otseülekannet. Kontrollib iga paari minuti järel ja suletuna ka siis, kui taustavärskendused on sisse lülitatud."
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
-    Index Subscribed Channels: Salvestab iga tellitud kanali videod, lühivideod, otseülekanded, esitusloendid ja postitused, et nende lehed avaneksid võrguühenduseta ja käsupalett saaks nende videotest otsida. OpenTubeX käib kanalid läbi ükshaaval, tehes päringute vahel pause, ja kontrollib seejärel kord päevas iga kanali uusi kirjeid. Kanalilehed ja tellimuste värskendused salvestavad laaditu igal juhul.
-    Notify About Inactive Channels: Teavitab sind, kui tellitud kanalid ja jälgitavad vood pole nii kaua midagi avaldanud. Et näha, millal igaüks neist viimati midagi avaldas, sorteeri Kanalite leht viimase üleslaadimise järgi või filtreeri seda tegevuse järgi või ava RSS-voogude haldur. OpenTubeX teab ainult üleslaadimistest voogudes, mida ta on värskendanud, ja kanalilehtedel, mille oled avanud või mis on taustal salvestatud.
+    Save Channel Data: "Salvestab kanalid, esitusloendid ja vood, mida OpenTubeX laadib, et kanalilehed avaneksid võrguühenduseta ja käsupalett saaks nende videotest otsida."
+    Index Subscribed Channels: "Salvestab iga tellitud kanali videod, esitusloendid ja postitused, üks kanal korraga, ning kontrollib seejärel iga päev iga kanali uusi kirjeid."
+    Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
@@ -2862,8 +2864,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
   Twitch Account Settings:
-    Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
-    Earn Channel Points: "Kui vaatad otseülekannet, teatab OpenTubeX Twitchile iga minut, et vaatad, nagu teeb Twitchi veebisait, nii et teenid kanalipunkte ja hoiad oma vaatamisseeriad alles. Boonuspunktid lunastatakse sinu eest. Inkognito vahekaardid ei teata, mida sa vaatad."
+    Sync Follows: "Hoiab siin ja Twitchis jälgitavad kanalid mõlemas suunas sünkroonis. Esimene sünkroonimine ainult lisab kanaleid."
+    Earn Channel Points: "Teatab Twitchile iga minut, millist otseülekannet vaatad, välja arvatud inkognito vahekaartidel, et teenida kanalipunkte, hoida seeriaid ja lunastada boonuseid."
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
@@ -3119,7 +3121,7 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas ei näita hiljutiste rakenduste vaade ka rakenduse eelvaadet."
+  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"

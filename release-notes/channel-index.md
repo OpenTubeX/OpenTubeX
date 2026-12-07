@@ -3,7 +3,7 @@ category: feature
 references: [2711, 2497]
 ---
 
-Channels you opened stay available offline. Channel search results can be sorted by date, playlists and posts can be searched, and a new setting saves all subscribed channels in the background.
+A new setting keeps the channels you open available offline and can also save all subscribed channels in the background. Channel search results can be sorted by date, and playlists and posts can be searched.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/fa5ec29f-0a50-401e-bf8e-c57afdca5b01">

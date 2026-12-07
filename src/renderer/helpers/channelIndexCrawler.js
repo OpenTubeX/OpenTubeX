@@ -298,7 +298,7 @@ async function indexChannel(channelId, api, wait) {
 }
 
 /**
- * Runs the indexer while the setting is on, see the top of this file.
+ * Runs the indexer while it and saving channel data are on, see the top of this file.
  * @param {import('vuex').Store} store
  * @returns {() => void} stops it
  */
@@ -335,7 +335,7 @@ export function startChannelIndexCrawler(store) {
     })
   }
 
-  const stopWatching = watch(() => store.getters.getIndexSubscribedChannels === true, (enabled) => {
+  const stopWatching = watch(() => store.getters.getSaveChannelData === true && store.getters.getIndexSubscribedChannels === true, (enabled) => {
     controller?.abort()
     controller = null
     if (!enabled) return

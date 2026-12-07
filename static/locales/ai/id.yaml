@@ -1404,7 +1404,7 @@ Settings:
     Clear Session Search Cache Confirmation: Bersihkan cache pencarian sesi?
     Session Search Cache Effect: Halaman hasil dalam cache akan dibuang. Riwayat pencarian tersimpan tidak akan diubah.
     HTTP Cache: "Cache jaringan"
-    HTTP Cache Description: Electron menyimpan respons jaringan di disk agar permintaan berulang dapat dimuat tanpa mengunduh data yang sama lagi. OpenTubeX membuat ulang cache ini sesuai kebutuhan.
+    HTTP Cache Description: "Respons jaringan yang disimpan di disk agar permintaan berulang dimuat lebih cepat. OpenTubeX membuatnya ulang sesuai kebutuhan."
     Managed By Electron: Dikelola oleh Electron
     Clear HTTP Cache: "Bersihkan cache jaringan"
     Clear HTTP Cache Confirmation: "Bersihkan cache jaringan?"
@@ -1446,7 +1446,7 @@ Settings:
     Playlists Description: Menyimpan nama daftar putar, deskripsi, dan video tersimpan.
     Playlists Effect: Setiap daftar putar dan daftar video tersimpannya akan dihapus permanen. Berkas media yang diunduh akan tetap ada.
     Settings And Sessions: Pengaturan, sesi tab, dan pengingat
-    Settings And Sessions Description: Menyimpan preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkan berkas ini. Halaman ini tidak menghapusnya.
+    Settings And Sessions Description: "Preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkannya."
     Cleanup Complete: Pembersihan penyimpanan selesai
     Cleanup Failed: Pembersihan penyimpanan gagal
     Channel Index: Kanal tersimpan
@@ -1487,6 +1487,7 @@ Settings:
     Keep Removed Videos For: Simpan Video yang Hilang Selama
     Show Removed Videos: Tampilkan Video yang Hilang
     Check Older Videos: Periksa Video Lama
+    Save Channel Data: "Simpan data kanal"
     Index Subscribed Channels: Simpan kanal langganan di latar belakang
     Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
@@ -2795,12 +2796,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan komentar."
-    Add to YouTube Watch History: "Video yang Anda putar ditambahkan ke riwayat tontonan YouTube Anda, sehingga rekomendasi YouTube belajar darinya. Tidak ada yang ditambahkan selama riwayat dijeda di YouTube."
+    Add to YouTube Watch History: "Menambahkan video yang Anda putar ke riwayat tontonan YouTube Anda, sehingga rekomendasi belajar darinya, kecuali riwayat dijeda di YouTube."
     YouTube Watch History: "Apakah YouTube menyimpan video yang Anda tonton dengan kanal ini, di semua perangkat. Menonaktifkan ini akan menjeda riwayat tontonan di YouTube."
     Rate Videos: "Menampilkan tombol suka dan tidak suka pada video dan postingan. Untuk menampilkan rating Anda, setiap video yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui video mana yang Anda buka, meskipun video tersebut tidak ditambahkan ke histori tontonan Anda. Rating postingan tidak dicari, jadi hanya rating yang Anda berikan di sini yang ditampilkan."
-    Sync Subscriptions: "Kanal yang Anda langgani di YouTube ditambahkan ke “Semua Kanal”, dan kanal yang langganannya Anda hentikan di sana dihapus dari setiap profil. Berlangganan atau berhenti berlangganan di “Semua Kanal” di sini juga melakukan hal yang sama di YouTube."
+    Sync Subscriptions: "Menyelaraskan “Semua Kanal” dan langganan YouTube Anda, ke dua arah. Berhenti berlangganan di YouTube menghapus kanal dari setiap profil."
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
-    Play With Account: "Saat YouTube menolak memutar video tanpa masuk, misalnya karena blokir IP, pemeriksaan “bukan robot”, atau batasan usia, OpenTubeX langsung memintanya lagi dengan akun Anda, alih-alih menawarkan untuk mencoba lagi dengan akun tersebut. YouTube kemudian mengetahui video mana saja yang Anda putar, bahkan saat video tersebut tidak ditambahkan ke riwayat tontonan Anda."
+    Play With Account: "Langsung memuat ulang dengan akun Anda video yang diblokir YouTube tanpa masuk, seperti video dengan batasan usia. YouTube kemudian melihat bahwa Anda memutarnya."
   General Settings:
     Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
@@ -2843,7 +2844,7 @@ Tooltips:
     Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
-    Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
+    Content Language: "Bahasa yang digunakan YouTube untuk judul dan deskripsi terjemahan, tanggal, dan jumlah. Hanya API lokal."
     Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
     Platforms You Use: OpenTubeX menyediakan pencarian, halaman kanal, dan fitur ikuti hanya untuk platform yang dicentang. Kanal yang Anda ikuti di platform lain tetap tersimpan dan kembali setelah Anda mencentang platformnya lagi. YouTube selalu tetap aktif.
   Proxy Settings:
@@ -2866,7 +2867,7 @@ Tooltips:
     Autoplay Next Short: Jika diaktifkan, Shorts berikutnya di feed diputar saat satu Shorts berakhir. Shorts terakhir, serta Shorts dengan komentar atau panel lain yang terbuka, mengikuti Putar Ulang Shorts sebagai gantinya.
     Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan mengaktifkan pintasan papan ketik serta kontrol gesernya.
     Enable Seek History: Mengingat posisi tempat Anda melompat di setiap video hingga aplikasi ditutup. Menampilkan daftar riwayat lompatan di menu pengaturan pemutar dan mengaktifkan pintasan keyboard-nya.
-    Voice-over Translation: Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan. Nonaktif secara bawaan.
+    Voice-over Translation: "Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan."
     Hold to Speed Up: Tahan tombol Spasi atau tombol kiri tetikus di atas pemutar untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
     Ambient Mode: Memadukan warna video dengan area di sekitar pemutar.
     Parallel Segment Loading: |
@@ -2910,12 +2911,12 @@ Tooltips:
     Daily Shorts Limit: "Menghitung Shorts yang Anda tonton hari ini di perangkat ini."
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
-    Shorten View Counts: Menampilkan jumlah penayangan, komentar dan suka komentar yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis selalu ditampilkan penuh.
+    Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
-    Minimum Views in Search Results: Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian dan memuat lebih banyak hasil sebagai gantinya. Video tanpa jumlah penayangan, siaran langsung, tayangan perdana mendatang, saluran, dan playlist tetap terlihat.
+    Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana, dan video tanpa jumlah penayangan tetap terlihat."
   Subscription Settings:
-    Pin Header While Scrolling: "Menjaga header halaman Langganan, beserta tab dan grup langganannya, tetap di bagian atas layar saat Anda menggulir. Di ponsel, header disembunyikan saat Anda menggulir ke bawah dan muncul kembali saat Anda menggulir ke atas. Jika dinonaktifkan, header tetap di bagian atas halaman dan ikut tergulir bersama feed."
+    Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
@@ -2924,18 +2925,19 @@ Tooltips:
     Show New Content Indicators: Menampilkan titik kecil di sebelah item umpan langganan yang belum ada saat pengambilan sebelumnya.
     Show Scheduled Live Streams / Premieres First: Mempertahankan siaran langsung dan premiere mendatang di bagian atas umpan langganan. Jika dinonaktifkan, item tetap pada posisi pengumuman hingga dimulai. Perbarui umpan langganan satu kali setelah menonaktifkannya untuk mengambil tanggal pengumuman entri terjadwal yang sudah ada.
     Auto Refresh Interval: "Frekuensi OpenTubeX memperbarui umpan langganan secara otomatis selama aplikasi terbuka. Di Android, interval bukan nol juga memperbarui feed saat aplikasi ditutup."
-    Refresh Subscriptions While App Is Closed: "Memperbarui feed sesuai setelan yang dipilih. Di desktop, OpenTubeX tetap di baki sistem sampai Anda keluar. Android menentukan waktu pembaruan latar belakang."
+    Refresh Subscriptions While App Is Closed: "Menyegarkan umpan di latar belakang. Di desktop, OpenTubeX tetap di baki sistem sampai Anda keluar; di Android, sistem yang menentukan waktunya."
     Notify About New Uploads: Menampilkan notifikasi sistem di perangkat ini untuk channel yang notifikasinya Anda aktifkan di pengaturan langganannya. OpenTubeX memeriksa konten baru saat langganan diperbarui, jadi pilih interval pembaruan otomatis. Agar tetap mendapat notifikasi saat aplikasi ditutup, aktifkan juga pembaruan saat aplikasi ditutup.
     RSS Feeds Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui umpan RSS Anda secara otomatis saat aplikasi terbuka.
     Faster Subscription Refresh: "Memeriksa umpan RSS setiap saluran terlebih dahulu dan hanya memuat video, Shorts, dan siaran langsung dari saluran yang memiliki unggahan baru. Penyegaran otomatis juga melewati saluran yang dimuat dalam 10 menit terakhir. Untuk saluran tanpa unggahan baru, jumlah penayangan, video yang dihapus, dan judul yang diubah hanya diperbarui setiap beberapa jam, dan unggahan baru mungkin muncul lebih lambat saat umpan RSS tertinggal. Tidak tersedia dengan API Invidious."
     Show Collaborations From Other Channels: "Juga menampilkan video yang dibuat oleh saluran yang Anda langgani bersama saluran lain yang mengunggahnya. YouTube hanya mencantumkannya di tab Beranda saluran, jadi penyegaran video memeriksa paling banyak beberapa saluran, dan yang baru bisa memerlukan waktu sehari atau lebih untuk muncul. Hanya kolaborasi terbaru yang ditampilkan di sana yang ditemukan, beberapa saluran tidak menampilkannya sama sekali, dan tanggal publikasinya merupakan perkiraan. Tidak tersedia dengan API Invidious."
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
-    Enable Twitch Page: Memungkinkan Anda membuka halaman Twitch dari navigasi dan palet perintah. Di sana Anda dapat menjelajahi kategori populer dan kanal langsung serta mencari di Twitch.
-    Twitch Notify When Live: Memberi tahu Anda saat salah satu kanal Twitch yang Anda ikuti mulai bersiaran. OpenTubeX memeriksa setiap beberapa menit saat terbuka, dan juga saat ditutup jika saat itu memperbarui langganan.
+    Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
+    Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit, dan juga saat aplikasi ditutup jika penyegaran latar belakang aktif."
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
-    Index Subscribed Channels: Menyimpan video, Shorts, siaran langsung, daftar putar, dan pos dari setiap kanal langganan, sehingga halamannya dapat dibuka secara luring dan palet perintah dapat mencari video-videonya. OpenTubeX memproses satu kanal dalam satu waktu dengan jeda di antara permintaan, lalu memeriksa item baru di setiap kanal sekali sehari. Halaman kanal dan penyegaran langganan tetap menyimpan apa yang dimuatnya.
-    Notify About Inactive Channels: Memberi tahu Anda saat kanal langganan dan umpan yang diikuti tidak menerbitkan apa pun selama itu. Untuk melihat kapan masing-masing terakhir menerbitkan, urutkan halaman Kanal berdasarkan unggahan terakhir atau filter berdasarkan aktivitas, atau buka pengelola umpan RSS. OpenTubeX hanya mengetahui unggahan di umpan yang disegarkannya dan di halaman kanal yang Anda buka atau yang disimpan di latar belakang.
+    Save Channel Data: "Menyimpan kanal, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video-videonya."
+    Index Subscribed Channels: "Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, satu kanal dalam satu waktu, lalu memeriksa item baru di setiap kanal setiap hari."
+    Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
@@ -2955,8 +2957,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
-    Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
-    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak melaporkan apa yang Anda tonton."
+    Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal."
+    Earn Channel Points: "Melaporkan siaran langsung yang Anda tonton ke Twitch setiap menit, kecuali di tab penyamaran, untuk mendapatkan poin kanal, mempertahankan rentetan, dan mengklaim bonus."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
@@ -3212,7 +3214,7 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, aplikasi terbaru juga tidak lagi menampilkan pratinjau aplikasi."
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"

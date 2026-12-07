@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Törli a munkamenet keresési gyorsítótárát?
     Session Search Cache Effect: A gyorsítótárazott találati oldalak törlődnek. A mentett keresési előzmények nem változnak.
     HTTP Cache: "Hálózati gyorsítótár"
-    HTTP Cache Description: Az Electron a hálózati válaszokat lemezen tárolja, így ismételt kéréskor nem kell újra letölteni ugyanazokat az adatokat. Az OpenTubeX szükség szerint újra létrehozza ezt a gyorsítótárat.
+    HTTP Cache Description: "Lemezen tárolt hálózati válaszok, hogy az ismételt kérések gyorsabban betöltődjenek. Az OpenTubeX szükség szerint újra létrehozza őket."
     Managed By Electron: Az Electron kezeli
     Clear HTTP Cache: "Hálózati gyorsítótár törlése"
     Clear HTTP Cache Confirmation: "Törli a hálózati gyorsítótárat?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: A lejátszási listák nevét, leírását és mentett videóit tárolja.
     Playlists Effect: Minden lejátszási lista és a bennük mentett videók listája véglegesen törlődik. A letöltött médiafájlok megmaradnak.
     Settings And Sessions: Beállítások, lapmunkamenetek és emlékeztetők
-    Settings And Sessions Description: Az alkalmazás beállításait, a visszaállítható lapokat és az élő közvetítések emlékeztetőit tárolja. A fájlok ellenőrzéséhez vagy biztonsági mentéséhez nyissa meg a profilmappát; ez az oldal nem törli őket.
+    Settings And Sessions Description: "Alkalmazásbeállítások, visszaállítható lapok és élő közvetítések emlékeztetői. Ellenőrzésükhöz vagy biztonsági mentésükhöz nyissa meg a profilmappát."
     Cleanup Complete: Tárhelytisztítás befejezve
     Cleanup Failed: A tárhelytisztítás sikertelen
     Channel Index: Mentett csatornák
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Eltávolított videók megőrzési ideje
     Show Removed Videos: Eltávolított videók megjelenítése
     Check Older Videos: Régebbi videók ellenőrzése
+    Save Channel Data: "Csatornaadatok mentése"
     Index Subscribed Channels: Feliratkozott csatornák mentése a háttérben
     Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
@@ -2769,12 +2770,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva a hozzászólások beállításaiban."
-    Add to YouTube Watch History: "A lejátszott videók bekerülnek a YouTube megtekintési előzményeibe, így a YouTube ajánlásai tanulhatnak belőlük. Amíg az előzmények szüneteltetve vannak a YouTube-on, semmi sem kerül be."
+    Add to YouTube Watch History: "Hozzáadja a lejátszott videókat a YouTube megtekintési előzményeihez, hogy az ajánlások tanuljanak belőlük, kivéve ha az előzmények szüneteltetve vannak a YouTube-on."
     YouTube Watch History: "Mentse-e a YouTube az ezzel a csatornával megnézett videókat minden eszközön. Ha kikapcsolja, a megtekintési előzmények szünetelnek a YouTube-on."
     Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."
-    Sync Subscriptions: "Azok a csatornák, amelyekre a YouTube-on feliratkozik, bekerülnek az „Összes csatorna” profilba, azok pedig, amelyekről ott leiratkozik, minden profilból törlődnek. Ha itt az „Összes csatorna” profilban feliratkozik vagy leiratkozik, az a YouTube-on is megtörténik."
+    Sync Subscriptions: "Mindkét irányban szinkronban tartja az „Összes csatorna” profilt és a YouTube-feliratkozásait. A YouTube-on való leiratkozás minden profilból eltávolítja a csatornát."
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
-    Play With Account: "Ha a YouTube bejelentkezés nélkül nem hajlandó lejátszani egy videót, például IP-tiltás, „nem vagyok robot” ellenőrzés vagy korhatár miatt, az OpenTubeX azonnal újra lekéri a fiókoddal ahelyett, hogy felajánlaná az újrapróbálkozást vele. A YouTube így megtudja, hogy ezek közül mely videókat játszod le, akkor is, ha nem kerülnek be a megtekintési előzményeidbe."
+    Play With Account: "A YouTube által bejelentkezés nélkül letiltott videókat, például a korhatárosakat, azonnal újra betölti a fiókoddal. A YouTube így látja, hogy lejátszod őket."
   General Settings:
     Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
@@ -2817,7 +2818,7 @@ Tooltips:
     Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
     Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
-    Content Language: Az a nyelv, amelyre a YouTube lefordítja a videók címét és leírását, ha van fordításuk, és amelyet a dátumokhoz és számokhoz használ. Csak a helyi API-ra vonatkozik.
+    Content Language: "A nyelv, amelyet a YouTube a lefordított címekhez és leírásokhoz, a dátumokhoz és a számokhoz használ. Csak helyi API."
     Untranslated Languages: A „Nyelvek, amelyeken olvas” beállítás megtartja a más nyelvű videók címeinek, leírásainak és fejezeteinek, valamint a csatornák leírásainak YouTube-os fordítását. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A videó nyelve a hangjából származik, ha a YouTube megadja, egyébként a szövegből ismeri fel az alkalmazás. A csatornanevek mindig megtartják eredeti szövegüket.
     Platforms You Use: Az OpenTubeX csak a bejelölt platformokhoz kínál keresést, csatornaoldalakat és követést. A többin követett csatornák mentve maradnak, és visszatérnek, amint újra bejelölöd a platformjukat. A YouTube mindig bekapcsolva marad.
   Proxy Settings:
@@ -2840,7 +2841,7 @@ Tooltips:
     Autoplay Next Short: Ha be van kapcsolva, egy Shorts végén a hírfolyam következő Shortsa indul el. Az utolsó Shorts, valamint az a Shorts, amelynél a hozzászólások vagy egy másik panel nyitva van, ehelyett a Shorts ismétlése beállítást követi.
     Enable Video Zoom: A nagyítási vezérlő megjelenítése a lejátszó beállítási menüjében, valamint a hozzá tartozó billentyűparancsok és pásztázási vezérlők engedélyezése.
     Enable Seek History: Az alkalmazás bezárásáig megjegyzi, honnan ugrott el az egyes videókban. Megjeleníti az ugrási előzmények listáját a lejátszó beállítások menüjében, és engedélyezi a hozzá tartozó billentyűparancsokat.
-    Voice-over Translation: Fordítás kérésekor elküldi a videó azonosítóját, hosszát és a kiválasztott nyelvet a Yandex nem hivatalos szinkronfordítási szolgáltatásának. Alapértelmezés szerint ki van kapcsolva.
+    Voice-over Translation: "Fordítás kérésekor elküldi a videó azonosítóját, hosszát és a kiválasztott nyelvet a Yandex nem hivatalos szinkronfordítási szolgáltatásának."
     Hold to Speed Up: Tartsa lenyomva a szóközbillentyűt vagy a bal egérgombot a lejátszó fölött az aktuális lejátszási sebesség ideiglenes megszorzásához a kiválasztott értékkel.
     Ambient Mode: A videó színeinek kiterjesztése a lejátszó körüli területre.
     Parallel Segment Loading: |
@@ -2884,12 +2885,12 @@ Tooltips:
     Daily Shorts Limit: "Azokat a Shorts-videókat számolja, amelyeket ma ezen az eszközön nézett meg."
     Take a Break Reminder: "Ennyi nézés után szünetelteti a videót. Egy legalább 10 perces szünet újraindítja a számlálást."
     Bedtime Reminder: "Szünetelteti a videót, és a kezdési és befejezési idő között emlékezteti, hogy hagyja abba a nézést."
-    Shorten View Counts: A YouTube által már kerekített megtekintés-, hozzászólás- és hozzászóláskedvelési számok rövidített megjelenítése, például 14 E a 14 000 helyett. A pontos számok mindig teljesen jelennek meg.
+    Shorten View Counts: "A YouTube által már kerekített számokat rövidítve jeleníti meg, például 14 E a 14 000 helyett. A pontos számok teljesen jelennek meg."
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
-    Minimum Views in Search Results: Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat, és pótlásukra további találatokat tölt be. A megtekintésszám nélküli videók, az élő közvetítések, a közelgő premierek, a csatornák és a lejátszási listák láthatók maradnak.
+    Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a premierek és a megtekintésszám nélküli videók láthatók maradnak."
   Subscription Settings:
-    Pin Header While Scrolling: "Görgetés közben a képernyő tetején tartja a Feliratkozások oldal fejlécét a lapjaival és feliratkozási csoportjaival együtt. Telefonokon lefelé görgetéskor elrejtőzik, felfelé görgetéskor pedig újra megjelenik. Kikapcsolva az oldal tetején marad, és a hírfolyammal együtt görgetődik el."
+    Pin Header While Scrolling: "Görgetés közben felül tartja a Feliratkozások oldal lapjait és csoportjait. Telefonokon lefelé görgetéskor elrejtőznek."
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
     Show in New Content Feed: "Az Új lap és a kezdőlap Új az utolsó látogatás óta szakasza csak a bejelölt tartalomtípusokat mutatja."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.
@@ -2898,18 +2899,19 @@ Tooltips:
     Show New Content Indicators: Egy kis pont megjelenítése azok mellett a feliratkozási hírfolyamelemek mellett, amelyek az előző lekéréskor még nem szerepeltek.
     Show Scheduled Live Streams / Premieres First: A közelgő élő közvetítések és premierek a feliratkozási hírfolyam tetején maradnak. Kikapcsolva a kezdésükig a bejelentésük helyén maradnak. Kikapcsolás után frissítse egyszer a feliratkozási hírfolyamot a meglévő ütemezett bejegyzések bejelentési dátumának lekéréséhez.
     Auto Refresh Interval: "Milyen gyakran frissítse automatikusan az OpenTubeX a feliratkozási hírfolyamot, amíg az alkalmazás nyitva van. Androidon a nullától eltérő időköz akkor is frissíti a hírfolyamot, amikor az alkalmazás be van zárva."
-    Refresh Subscriptions While App Is Closed: "A kiválasztott beállításokkal frissíti a hírcsatornákat. Számítógépen az OpenTubeX kilépésig a rendszertálcán marad. Androidon a rendszer határozza meg a háttérfrissítések idejét."
+    Refresh Subscriptions While App Is Closed: "Háttérben frissíti a hírcsatornákat. Számítógépen az OpenTubeX kilépésig a rendszertálcán marad; Androidon a rendszer dönti el, mikor."
     Notify About New Uploads: Rendszerértesítéseket jelenít meg ezen az eszközön azokról a csatornákról, amelyeknek a feliratkozási beállításaiban bekapcsolta az értesítéseket. Az OpenTubeX a feliratkozások frissítésekor keres új tartalmat, ezért válasszon automatikus frissítési időközt. Ha bezárt alkalmazásnál is értesítést szeretne kapni, kapcsolja be a bezárt alkalmazásnál történő frissítést is.
     RSS Feeds Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX az RSS-hírcsatornáidat, amíg az alkalmazás nyitva van.
     Faster Subscription Refresh: "Először minden csatorna RSS-hírcsatornáját ellenőrzi, és csak az új feltöltéssel rendelkező csatornák videóit, Shorts-videóit és élő közvetítéseit tölti be. Az automatikus frissítések az elmúlt 10 percben betöltött csatornákat is kihagyják. Az új feltöltés nélküli csatornáknál a megtekintések száma, az eltávolított videók és a módosított címek csak néhány óránként frissülnek, és az új feltöltések később jelenhetnek meg, ha az RSS-hírcsatorna lemarad. Az Invidious API-val nem érhető el."
     Show Collaborations From Other Channels: "Azokat a videókat is megjeleníti, amelyeket a feliratkozott csatornák egy másik, azokat feltöltő csatornával közösen készítettek. A YouTube ezeket csak a csatorna Kezdőlap lapján listázza, ezért egy videófrissítés legfeljebb néhány csatornát ellenőriz, és az újak megjelenése egy napig vagy tovább is tarthat. Csak az ott megjelenő legújabb közös videók találhatók meg, egyes csatornák egyet sem mutatnak, és a közzétételi dátumuk hozzávetőleges. Az Invidious API-val nem érhető el."
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
-    Enable Twitch Page: Lehetővé teszi, hogy megnyisd a Twitch-oldalt a navigációból és a parancspalettáról. Ott népszerű kategóriákat és élő csatornákat böngészhetsz, valamint kereshetsz a Twitchen.
-    Twitch Notify When Live: Értesít, amikor valamelyik követett Twitch-csatornád adást indít. Az OpenTubeX néhány percenként ellenőriz, amíg nyitva van, és akkor is, amikor be van zárva, ha ilyenkor frissíti a feliratkozásokat.
+    Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
+    Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
-    Index Subscribed Channels: Menti minden feliratkozott csatorna videóit, Shorts-videóit, élő közvetítéseit, lejátszási listáit és bejegyzéseit, hogy az oldalaik offline is megnyíljanak, és a parancspaletta kereshessen a videóikban. Az OpenTubeX egyszerre egy csatornát dolgoz fel, a kérések között szünetet tartva, majd naponta egyszer minden csatornát ellenőriz új elemekért. A csatornaoldalak és a feliratkozások frissítései mindenképp mentik, amit betöltenek.
-    Notify About Inactive Channels: Értesítést küld, ha a feliratkozott csatornák és a követett hírcsatornák ennyi ideig nem tesznek közzé semmit. Hogy lásd, mikor tett közzé utoljára valamit mindegyik, rendezd a Csatornák oldalt az utolsó feltöltés szerint, vagy szűrd aktivitás szerint, esetleg nyisd meg az RSS-hírcsatorna-kezelőt. Az OpenTubeX csak az általa frissített hírcsatornákban lévő feltöltésekről tud, valamint azokról a csatornaoldalakon, amelyeket megnyitottál, vagy amelyek a háttérben lettek mentve.
+    Save Channel Data: "Menti az OpenTubeX által betöltött csatornákat, lejátszási listákat és hírcsatornákat, hogy a csatornaoldalak offline is megnyíljanak, és a parancspaletta kereshessen a videóikban."
+    Index Subscribed Channels: "Egyenként menti minden feliratkozott csatorna videóit, lejátszási listáit és bejegyzéseit, majd naponta ellenőrzi mindegyiket új elemekért."
+    Notify About Inactive Channels: "Értesítést küld, ha a feliratkozott csatornák és hírcsatornák ennyi ideig nem tesznek közzé semmit. A Csatornák oldalon az utolsó feltöltés szerint rendezhetők."
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
@@ -2929,8 +2931,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
   Twitch Account Settings:
-    Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
-    Earn Channel Points: "Amíg élő közvetítést nézel, az OpenTubeX percenként jelzi a Twitchnek, hogy nézed, ahogy a Twitch weboldala is teszi, így csatornapontokat gyűjtesz, és megtartod a nézési sorozataidat. A bónuszpontokat helyetted váltja be. Az inkognitó lapok nem jelzik, mit nézel."
+    Sync Follows: "Mindkét irányban szinkronban tartja az itt és a Twitchen követett csatornáit. Az első szinkronizálás csak hozzáad csatornákat."
+    Earn Channel Points: "Percenként jelzi a Twitchnek, melyik élő közvetítést nézed, kivéve az inkognitó lapokon, hogy csatornapontokat gyűjts, megtartsd a sorozataidat és beváltsd a bónuszokat."
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
@@ -3186,7 +3188,7 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren a legutóbbi alkalmazások nézete sem mutat előnézetet az alkalmazásról."
+  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"

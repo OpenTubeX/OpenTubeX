@@ -1403,7 +1403,7 @@ Settings:
     Clear Session Search Cache Confirmation: Hreinsa leitarskyndiminni setunnar?
     Session Search Cache Effect: Vistuðum niðurstöðusíðum verður eytt. Vistuðum leitarferli verður ekki breytt.
     HTTP Cache: "Netskyndiminni"
-    HTTP Cache Description: Electron geymir netsvör á diski svo hægt sé að afgreiða endurteknar beiðnir án þess að sækja sömu gögn aftur. OpenTubeX endurgerir skyndiminnið eftir þörfum.
+    HTTP Cache Description: "Netsvör sem eru vistuð á diski svo endurteknar beiðnir hlaðist hraðar. OpenTubeX endurgerir þau eftir þörfum."
     Managed By Electron: Umsjón Electron
     Clear HTTP Cache: "Hreinsa netskyndiminni"
     Clear HTTP Cache Confirmation: "Hreinsa netskyndiminnið?"
@@ -1445,7 +1445,7 @@ Settings:
     Playlists Description: Geymir heiti spilunarlista, lýsingar og vistuð myndbönd.
     Playlists Effect: Öllum spilunarlistum og listum þeirra yfir vistuð myndbönd verður eytt varanlega. Niðurhalaðar miðlaskrár verða áfram til staðar.
     Settings And Sessions: Stillingar, flipasetur og áminningar
-    Settings And Sessions Description: Geymir kjörstillingar forritsins, flipa sem hægt er að endurheimta og áminningar um beinar útsendingar. Opnaðu möppu notandasniðsins til að skoða þessar skrár eða taka öryggisafrit af þeim. Ekki er hægt að eyða þeim á þessari síðu.
+    Settings And Sessions Description: "Kjörstillingar forritsins, flipar sem hægt er að endurheimta og áminningar um beinar útsendingar. Opnaðu möppu notandasniðsins til að skoða þau eða taka öryggisafrit af þeim."
     Cleanup Complete: Hreinsun geymslu lokið
     Cleanup Failed: Hreinsun geymslu mistókst
     Channel Index: Vistaðar rásir
@@ -1486,6 +1486,7 @@ Settings:
     Keep Removed Videos For: Geyma fjarlægð myndskeið í
     Show Removed Videos: Sýna fjarlægð myndskeið
     Check Older Videos: Athuga eldri myndskeið
+    Save Channel Data: "Vista gögn rása"
     Index Subscribed Channels: Vista rásir í áskrift í bakgrunni
     Notify About Inactive Channels: Tilkynna um rásir án upphleðslu
   Distraction Free Settings:
@@ -2784,12 +2785,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í stillingum athugasemda."
-    Add to YouTube Watch History: "Myndskeið sem þú spilar bætast við áhorfsferilinn þinn á YouTube, svo meðmæli YouTube læri af þeim. Engu er bætt við á meðan ferillinn er í bið á YouTube."
+    Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
     Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
-    Sync Subscriptions: "Rásum sem þú gerist áskrifandi að á YouTube er bætt við „Allar rásir“, og rásir sem þú segir upp áskrift að þar eru fjarlægðar úr öllum notkunarsniðum. Að gerast áskrifandi eða segja upp áskrift hér í „Allar rásir“ gerir það sama á YouTube."
+    Sync Subscriptions: "Samstillir „Allar rásir“ og YouTube-áskriftirnar þínar, í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
-    Play With Account: "Þegar YouTube neitar að spila myndskeið án innskráningar, til dæmis vegna útilokunar á IP-vistfangi, „ég er ekki vélmenni“-prófunar eða aldurstakmarkana, biður OpenTubeX strax aftur um það með reikningnum þínum í stað þess að bjóða upp á að reyna aftur með honum. YouTube fær þá að vita hvaða myndskeið af þessum þú spilar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn."
+    Play With Account: "Reynir strax aftur með reikningnum þínum við myndskeið sem YouTube lokar á án innskráningar, t.d. aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau."
   General Settings:
     Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
@@ -2832,7 +2833,7 @@ Tooltips:
     Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
-    Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
+    Content Language: "Tungumálið sem YouTube notar fyrir þýdda titla og lýsingar, dagsetningar og fjölda. Aðeins staðbundna API-ið."
     Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda, og á lýsingum rása, á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Tungumál myndbands er fengið úr hljóði þess þegar YouTube tilgreinir það, annars er það greint út frá textanum. Heiti rása halda alltaf upprunalegum texta sínum.
     Platforms You Use: OpenTubeX býður upp á leit, rásasíður og eftirfylgni aðeins fyrir valda verkvanga. Rásir sem þú fylgir á hinum haldast vistaðar og koma aftur þegar þú velur verkvang þeirra aftur. YouTube er alltaf virkt.
   Proxy Settings:
@@ -2855,7 +2856,7 @@ Tooltips:
     Autoplay Next Short: Þegar kveikt er á þessu spilast næsta Shorts-myndband í straumnum þegar eitt lýkur. Síðasta Shorts-myndbandið, og Shorts-myndband með athugasemdir eða annað spjald opið, fylgja í staðinn stillingunni Endurtaka Shorts-myndbönd.
     Enable Video Zoom: Sýnir aðdráttarstillingu í stillingavalmynd spilarans og virkjar flýtilykla og hliðrunarstjórnun fyrir hana.
     Enable Seek History: Man hvaðan þú stökkst í hverju myndbandi þar til forritinu er lokað. Sýnir stökkferilinn í stillingavalmynd spilarans og virkjar flýtilykla hans.
-    Voice-over Translation: Sendir auðkenni og lengd myndbandsins ásamt völdu tungumáli til óopinberrar talsetningarþjónustu Yandex þegar beðið er um þýðingu. Sjálfgefið er slökkt á þessu.
+    Voice-over Translation: "Sendir auðkenni myndskeiðsins, lengd þess og valið tungumál til óopinberrar talsetningarþjónustu Yandex þegar þú biður um þýðingu."
     Hold to Speed Up: Haltu bilstönginni eða vinstri músarhnappi niðri yfir spilaranum til að margfalda núverandi spilunarhraða tímabundið með völdu gildi.
     Ambient Mode: Blandar litum myndbandsins inn í svæðið umhverfis spilarann.
     Parallel Segment Loading: |
@@ -2899,12 +2900,12 @@ Tooltips:
     Daily Shorts Limit: "Telur Shorts-myndböndin sem þú hefur horft á í dag á þessu tæki."
     Take a Break Reminder: "Gerir hlé á myndbandinu eftir svona langt áhorf. Hlé í 10 mínútur eða lengur byrjar talninguna upp á nýtt."
     Bedtime Reminder: "Gerir hlé á myndbandinu og minnir þig á að hætta að horfa milli upphafs- og lokatíma."
-    Shorten View Counts: Sýnir fjölda áhorfa, athugasemda og fjölda þeirra sem líka við athugasemdir á styttu formi ef YouTube hefur þegar námundað tölurnar, t.d. 14 þ. í stað 14.000. Nákvæmur fjöldi er alltaf sýndur fullskrifaður.
+    Shorten View Counts: "Sýnir tölur sem YouTube hefur þegar námundað á styttu formi, t.d. 14 þ. í stað 14.000. Nákvæmar tölur eru sýndar fullskrifaðar."
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
-    Minimum Views in Search Results: Felur myndskeið með færri áhorfum úr leitarniðurstöðum og hleður inn fleiri niðurstöðum í staðinn. Myndskeið án áhorfsfjölda, beinar útsendingar, væntanlegar frumsýningar, rásir og spilunarlistar eru áfram sýnileg.
+    Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
   Subscription Settings:
-    Pin Header While Scrolling: "Heldur haus Áskriftasíðunnar, með flipum hennar og áskriftarhópum, efst á skjánum á meðan þú skrunar. Í símum hverfur hann þegar þú skrunar niður og birtist aftur þegar þú skrunar upp. Þegar slökkt er á þessu helst hann efst á síðunni og skrunast burt með straumnum."
+    Pin Header While Scrolling: "Heldur flipum og hópum Áskriftasíðunnar efst á meðan þú skrunar. Í símum hverfa þeir þegar þú skrunar niður."
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
     Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.
@@ -2913,18 +2914,19 @@ Tooltips:
     Show New Content Indicators: Sýnir lítinn punkt við færslur í áskriftarstreymi sem voru ekki til staðar þegar það var síðast sótt.
     Show Scheduled Live Streams / Premieres First: Heldur væntanlegum beinum útsendingum og frumsýningum efst í áskriftarstreymi. Ef slökkt er á þessu haldast þær á upprunalegum stað í röðinni þar til þær hefjast. Endurnýjaðu áskriftarstreymið einu sinni eftir að slökkt er á þessu til að sækja tilkynningardagsetningar fyrir fyrirliggjandi tímasettar færslur.
     Auto Refresh Interval: "Hversu oft OpenTubeX endurnýjar áskriftarstreymið sjálfkrafa meðan forritið er opið. Í Android endurnýjar bil sem er ekki núll einnig veituna þegar appið er lokað."
-    Refresh Subscriptions While App Is Closed: "Endurnýjar efnisveitur með völdum stillingum. Á tölvu helst OpenTubeX í kerfisbakkanum þar til þú hættir. Android stjórnar því hvenær bakgrunnsuppfærslur fara fram."
+    Refresh Subscriptions While App Is Closed: "Endurnýjar efnisveitur í bakgrunni. Á tölvu helst OpenTubeX í kerfisbakkanum þar til þú hættir; á Android ákveður kerfið hvenær."
     Notify About New Uploads: Birtir kerfistilkynningar á þessu tæki fyrir rásir sem þú hefur kveikt á tilkynningum fyrir í áskriftarstillingum þeirra. OpenTubeX athugar hvort nýtt efni sé komið þegar áskriftir eru uppfærðar, svo veldu bil milli sjálfvirkra uppfærslna. Til að fá tilkynningar þegar forritið er lokað skaltu einnig virkja uppfærslu þegar forritið er lokað.
     RSS Feeds Auto Refresh Interval: Hversu oft OpenTubeX uppfærir RSS-straumana þína sjálfvirkt á meðan forritið er opið.
     Faster Subscription Refresh: "Athugar fyrst RSS-straum hverrar rásar og hleður aðeins myndskeiðum, Shorts og beinum útsendingum frá rásum með nýjum upphleðslum. Sjálfvirkar uppfærslur sleppa einnig rásum sem hlaðið var á síðustu 10 mínútum. Fyrir rásir án nýrra upphleðslna uppfærast áhorfstölur, fjarlægð myndskeið og breyttir titlar aðeins á nokkurra klukkustunda fresti, og nýjar upphleðslur geta birst síðar þegar RSS-straumurinn er á eftir. Ekki í boði með Invidious API."
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
-    Enable Twitch Page: Gerir þér kleift að opna Twitch-síðuna úr leiðsögninni og skipanaspjaldinu. Þar geturðu skoðað vinsæla flokka og beinar útsendingar og leitað á Twitch.
-    Twitch Notify When Live: Lætur þig vita þegar ein af Twitch-rásunum sem þú fylgir hefur útsendingu. OpenTubeX athugar á nokkurra mínútna fresti á meðan það er opið, og líka á meðan það er lokað ef það uppfærir áskriftir þá.
+    Enable Twitch Page: "Bætir Twitch-síðu við leiðsögnina og skipanaspjaldið til að skoða flokka og rásir í beinni og leita á Twitch."
+    Twitch Notify When Live: "Lætur þig vita þegar Twitch-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti, og líka þegar forritið er lokað ef bakgrunnsuppfærslur eru virkar."
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.
-    Index Subscribed Channels: Vistar myndskeið, Shorts, beinar útsendingar, spilunarlista og færslur allra rása í áskrift, svo síður þeirra opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum þeirra. OpenTubeX fer í gegnum eina rás í einu með hléum á milli beiðna og athugar síðan hverja rás einu sinni á dag eftir nýjum atriðum. Rásasíður og uppfærslur áskrifta vista hvort sem er það sem þær hlaða.
-    Notify About Inactive Channels: Lætur þig vita þegar rásir í áskrift og straumar sem þú fylgist með birta ekkert í svona langan tíma. Til að sjá hvenær hver þeirra birti síðast skaltu raða Rásasíðunni eftir síðustu upphleðslu eða sía hana eftir virkni, eða opna RSS-straumastjórann. OpenTubeX veit aðeins um upphleðslur í straumum sem það hefur uppfært og á rásasíðum sem þú opnaðir eða sem voru vistaðar í bakgrunni.
+    Save Channel Data: "Vistar rásirnar, spilunarlistana og straumana sem OpenTubeX hleður inn, svo rásasíður opnist án nettengingar og skipanaspjaldið geti leitað í myndskeiðum þeirra."
+    Index Subscribed Channels: "Vistar myndskeið, spilunarlista og færslur allra rása í áskrift, eina rás í einu, og athugar síðan hverja þeirra daglega eftir nýjum atriðum."
+    Notify About Inactive Channels: "Lætur þig vita þegar rásir í áskrift og straumar birta ekkert í svona langan tíma. Hægt er að raða Rásasíðunni eftir síðustu upphleðslu."
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
@@ -2944,8 +2946,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
-    Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
-    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar tilkynna ekki hvað þú horfir á."
+    Sync Follows: "Samstillir rásirnar sem þú fylgir hér og á Twitch, í báðar áttir. Fyrsta samstillingin bætir aðeins við rásum."
+    Earn Channel Points: "Tilkynnir Twitch á hverri mínútu um beina streymið sem þú horfir á, nema í huliðsflipum, til að vinna inn rásarstig, halda áhorfsröðum og sækja bónusa."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -3201,7 +3203,7 @@ App Icon:
 App Lock:
   Title: "Forritalás"
   Enable: "Krefjast skjálássins"
-  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Í Android 13 og nýrri sýna nýleg forrit heldur ekki forskoðun á forritinu."
+  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Í Android 13 og nýrri er forskoðunin í nýlegum forritum líka falin."
   Lock After: "Læsa eftir"
   Immediately: "Strax"
   1 Minute: "1 mínúta"

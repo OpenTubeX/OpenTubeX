@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Xóa bộ nhớ đệm tìm kiếm của phiên?
     Session Search Cache Effect: Các trang kết quả trong bộ nhớ đệm sẽ bị xóa. Lịch sử tìm kiếm đã lưu sẽ không thay đổi.
     HTTP Cache: "Bộ nhớ đệm mạng"
-    HTTP Cache Description: Electron lưu phản hồi mạng trên ổ đĩa để các yêu cầu lặp lại có thể tải mà không phải tải xuống cùng dữ liệu lần nữa. OpenTubeX sẽ tạo lại bộ nhớ đệm này khi cần.
+    HTTP Cache Description: "Phản hồi mạng được lưu trên ổ đĩa để các yêu cầu lặp lại tải nhanh hơn. OpenTubeX sẽ tạo lại chúng khi cần."
     Managed By Electron: Do Electron quản lý
     Clear HTTP Cache: "Xóa bộ nhớ đệm mạng"
     Clear HTTP Cache Confirmation: "Xóa bộ nhớ đệm mạng?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: Lưu tên, mô tả và video trong danh sách phát.
     Playlists Effect: Mọi danh sách phát và danh sách video đã lưu trong đó sẽ bị xóa vĩnh viễn. Các tệp đa phương tiện đã tải vẫn được giữ lại.
     Settings And Sessions: Cài đặt, phiên thẻ và lời nhắc
-    Settings And Sessions Description: Lưu tùy chọn ứng dụng, các thẻ có thể khôi phục và lời nhắc luồng trực tiếp. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu các tệp này; trang này không xóa chúng.
+    Settings And Sessions Description: "Tùy chọn ứng dụng, các thẻ có thể khôi phục và lời nhắc luồng trực tiếp. Mở thư mục hồ sơ để kiểm tra hoặc sao lưu chúng."
     Cleanup Complete: Đã dọn dẹp bộ nhớ
     Cleanup Failed: Không thể dọn dẹp bộ nhớ
     Channel Index: Kênh đã lưu
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Giữ video đã bị gỡ trong
     Show Removed Videos: Hiện video đã bị gỡ
     Check Older Videos: Kiểm tra video cũ hơn
+    Save Channel Data: "Lưu dữ liệu kênh"
     Index Subscribed Channels: Lưu kênh đã đăng ký trong nền
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
@@ -2785,12 +2786,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt bình luận."
-    Sync Subscriptions: "Các kênh bạn đăng ký trên YouTube sẽ được thêm vào Tất cả kênh, còn các kênh bạn hủy đăng ký ở đó sẽ bị xóa khỏi mọi hồ sơ. Đăng ký hoặc hủy đăng ký trong Tất cả kênh tại đây cũng sẽ thực hiện tương tự trên YouTube."
+    Sync Subscriptions: "Đồng bộ hai chiều Tất cả kênh và các kênh đăng ký YouTube của bạn. Hủy đăng ký trên YouTube sẽ xóa kênh khỏi mọi hồ sơ."
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
-    Add to YouTube Watch History: "Video bạn phát sẽ được thêm vào lịch sử xem YouTube của bạn để đề xuất của YouTube học hỏi từ đó. Không có gì được thêm khi lịch sử đang bị tạm dừng trên YouTube."
+    Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
     Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
-    Play With Account: "Khi YouTube từ chối phát video nếu không đăng nhập, ví dụ do bị chặn IP, bước kiểm tra “không phải người máy” hoặc giới hạn độ tuổi, OpenTubeX sẽ yêu cầu lại video đó ngay bằng tài khoản của bạn, thay vì đề nghị thử lại bằng tài khoản đó. Khi đó, YouTube sẽ biết bạn phát những video nào trong số này, ngay cả khi chúng không được thêm vào lịch sử xem của bạn."
+    Play With Account: "Thử lại ngay bằng tài khoản của bạn các video YouTube chặn khi chưa đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng."
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
@@ -2833,7 +2834,7 @@ Tooltips:
     Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
-    Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
+    Content Language: "Ngôn ngữ YouTube dùng cho tiêu đề và mô tả đã dịch, ngày tháng và số đếm. Chỉ dành cho API cục bộ."
     Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
     Platforms You Use: OpenTubeX chỉ cung cấp tìm kiếm, trang kênh và theo dõi cho các nền tảng được chọn. Các kênh bạn theo dõi trên những nền tảng khác vẫn được lưu và sẽ quay lại khi bạn chọn lại nền tảng của chúng. YouTube luôn được bật.
   Proxy Settings:
@@ -2856,7 +2857,7 @@ Tooltips:
     Autoplay Next Short: Khi bật, video ngắn tiếp theo trong nguồn cấp sẽ phát khi một video kết thúc. Video ngắn cuối cùng, và video ngắn đang mở bình luận hoặc bảng khác, sẽ tuân theo tùy chọn Lặp lại video ngắn thay vào đó.
     Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và bật các phím tắt cùng điều khiển di chuyển khung hình.
     Enable Seek History: Ghi nhớ vị trí bạn đã tua đi trong mỗi video cho đến khi đóng ứng dụng. Hiển thị danh sách lịch sử tua trong menu cài đặt của trình phát và bật các phím tắt của tính năng này.
-    Voice-over Translation: Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch. Tính năng này mặc định tắt.
+    Voice-over Translation: "Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch."
     Hold to Speed Up: Giữ phím cách hoặc nút chuột trái trên trình phát để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.
     Ambient Mode: Hòa màu của video vào khu vực quanh trình phát.
     Parallel Segment Loading: |
@@ -2900,12 +2901,12 @@ Tooltips:
     Daily Shorts Limit: "Tính các Shorts bạn đã xem hôm nay trên thiết bị này."
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
-    Shorten View Counts: Hiện số lượt xem, bình luận và lượt thích bình luận theo dạng rút gọn mà YouTube đã làm tròn, ví dụ 14K thay vì 14.000. Số chính xác luôn được hiện đầy đủ.
+    Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14K thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
-    Minimum Views in Search Results: Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm và tải thêm kết quả để bù lại. Video không rõ số lượt xem, sự kiện phát trực tiếp, buổi công chiếu sắp tới, kênh và danh sách phát vẫn hiển thị.
+    Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, buổi công chiếu và video không rõ số lượt xem vẫn hiển thị."
   Subscription Settings:
-    Pin Header While Scrolling: "Giữ phần đầu của trang Đăng ký, cùng các thẻ và nhóm kênh đăng ký, ở đầu màn hình khi bạn cuộn. Trên điện thoại, phần này ẩn đi khi bạn cuộn xuống và hiện lại khi bạn cuộn lên. Khi tắt, phần này ở yên đầu trang và cuộn đi cùng nguồn cấp dữ liệu."
+    Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
     Show in New Content Feed: "Thẻ Mới và mục Mới kể từ lần truy cập trước trên Trang chủ chỉ hiển thị các loại nội dung đã chọn."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.
@@ -2914,18 +2915,19 @@ Tooltips:
     Show New Content Indicators: Hiện một chấm nhỏ bên cạnh các mục trong bảng tin đăng ký chưa có ở lần tải trước.
     Show Scheduled Live Streams / Premieres First: Giữ luồng trực tiếp và buổi công chiếu sắp tới ở đầu bảng tin đăng ký. Khi tắt, chúng vẫn ở vị trí thông báo cho đến khi bắt đầu. Hãy làm mới bảng tin đăng ký một lần sau khi tắt để lấy ngày thông báo cho các mục đã lên lịch hiện có.
     Auto Refresh Interval: "Tần suất OpenTubeX tự động làm mới bảng tin đăng ký khi ứng dụng đang mở. Trên Android, khoảng thời gian khác 0 cũng làm mới bảng tin khi ứng dụng đã đóng."
-    Refresh Subscriptions While App Is Closed: "Làm mới nguồn cấp theo cài đặt đã chọn. Trên máy tính, OpenTubeX ở trong khay hệ thống cho đến khi bạn thoát. Android quyết định thời điểm làm mới trong nền."
+    Refresh Subscriptions While App Is Closed: "Làm mới nguồn cấp trong nền. Trên máy tính, OpenTubeX ở trong khay hệ thống cho đến khi bạn thoát; trên Android, hệ thống quyết định thời điểm."
     Notify About New Uploads: Hiện thông báo hệ thống trên thiết bị này cho các kênh mà bạn đã bật thông báo trong cài đặt đăng ký của kênh. OpenTubeX kiểm tra nội dung mới khi làm mới đăng ký, vì vậy hãy chọn khoảng thời gian tự động làm mới. Để nhận thông báo khi ứng dụng đã đóng, hãy bật thêm tùy chọn làm mới khi ứng dụng đã đóng.
     RSS Feeds Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các nguồn cấp RSS của bạn khi ứng dụng đang mở.
     Faster Subscription Refresh: "Trước tiên kiểm tra nguồn cấp RSS của từng kênh và chỉ tải video, Shorts và sự kiện trực tiếp từ các kênh có nội dung tải lên mới. Làm mới tự động cũng bỏ qua các kênh đã tải trong 10 phút qua. Với các kênh không có nội dung mới, lượt xem, video đã xóa và tiêu đề đã thay đổi chỉ được cập nhật vài giờ một lần, và nội dung mới có thể xuất hiện muộn hơn khi nguồn cấp RSS bị chậm. Không khả dụng với API Invidious."
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
-    Enable Twitch Page: Cho phép bạn mở trang Twitch từ thanh điều hướng và bảng lệnh. Tại đó bạn có thể duyệt các danh mục phổ biến và kênh đang phát trực tiếp, đồng thời tìm kiếm trên Twitch.
-    Twitch Notify When Live: Thông báo cho bạn khi một trong các kênh Twitch bạn theo dõi bắt đầu phát. OpenTubeX kiểm tra vài phút một lần khi đang mở, và cả khi đã đóng nếu lúc đó ứng dụng làm mới mục đăng ký.
+    Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
+    Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
-    Index Subscribed Channels: Lưu video, video ngắn, luồng trực tiếp, danh sách phát và bài đăng của mọi kênh đã đăng ký để trang của chúng mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của chúng. OpenTubeX xử lý lần lượt từng kênh với các khoảng nghỉ giữa các yêu cầu, sau đó kiểm tra mục mới của mỗi kênh mỗi ngày một lần. Trang kênh và các lần làm mới kênh đăng ký vẫn luôn lưu những gì chúng tải.
-    Notify About Inactive Channels: Gửi thông báo khi các kênh đã đăng ký và nguồn cấp đang theo dõi không đăng gì trong khoảng thời gian này. Để xem lần đăng gần nhất của từng mục, hãy sắp xếp trang Kênh theo lần tải lên gần nhất hoặc lọc theo hoạt động, hoặc mở trình quản lý nguồn cấp RSS. OpenTubeX chỉ biết về nội dung tải lên trong các nguồn cấp mà nó đã làm mới và trên các trang kênh mà bạn đã mở hoặc đã được lưu trong nền.
+    Save Channel Data: "Lưu các kênh, danh sách phát và nguồn cấp mà OpenTubeX tải, để trang kênh mở được khi ngoại tuyến và bảng lệnh có thể tìm kiếm video của chúng."
+    Index Subscribed Channels: "Lưu video, danh sách phát và bài đăng của mọi kênh đã đăng ký, lần lượt từng kênh, rồi kiểm tra mục mới của mỗi kênh hằng ngày."
+    Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
@@ -2947,8 +2949,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
-    Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
-    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo cáo bạn đang xem gì."
+    Sync Follows: "Đồng bộ hai chiều các kênh bạn theo dõi ở đây và trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh."
+    Earn Channel Points: "Báo cho Twitch mỗi phút buổi phát trực tiếp bạn đang xem, trừ trong thẻ ẩn danh, để nhận điểm kênh, giữ chuỗi xem và nhận thưởng."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -3208,7 +3210,7 @@ App Icon:
 App Lock:
   Title: "Khóa ứng dụng"
   Enable: "Yêu cầu khóa màn hình"
-  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, danh sách ứng dụng gần đây cũng không còn hiển thị bản xem trước của ứng dụng."
+  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
   Lock After: "Khóa sau"
   Immediately: "Ngay lập tức"
   1 Minute: "1 phút"

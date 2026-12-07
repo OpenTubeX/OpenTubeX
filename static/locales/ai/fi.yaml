@@ -1401,7 +1401,7 @@ Settings:
     Clear Session Search Cache Confirmation: Tyhjennetäänkö istunnon hakuvälimuisti?
     Session Search Cache Effect: Välimuistissa olevat tulossivut poistetaan. Tallennettu hakuhistoria säilyy ennallaan.
     HTTP Cache: "Verkon välimuisti"
-    HTTP Cache Description: Electron tallentaa verkkovastaukset levylle, jotta toistuvat pyynnöt voidaan ladata lataamatta samoja tietoja uudelleen. OpenTubeX luo välimuistin tarvittaessa uudelleen.
+    HTTP Cache Description: "Levylle tallennetut verkkovastaukset, jotta toistuvat pyynnöt latautuvat nopeammin. OpenTubeX luo ne tarvittaessa uudelleen."
     Managed By Electron: Electronin hallinnoima
     Clear HTTP Cache: "Tyhjennä verkon välimuisti"
     Clear HTTP Cache Confirmation: "Tyhjennetäänkö verkon välimuisti?"
@@ -1443,7 +1443,7 @@ Settings:
     Playlists Description: Tallentaa soittolistojen nimet, kuvaukset ja tallennetut videot.
     Playlists Effect: Kaikki soittolistat ja niiden tallennettujen videoiden luettelot poistetaan pysyvästi. Ladatut mediatiedostot säilyvät.
     Settings And Sessions: Asetukset, välilehti-istunnot ja muistutukset
-    Settings And Sessions Description: Tallentaa sovellusasetukset, palautettavat välilehdet ja suorien lähetysten muistutukset. Voit tarkastella tai varmuuskopioida tiedostoja avaamalla profiilikansion. Niitä ei poisteta tältä sivulta.
+    Settings And Sessions Description: "Sovellusasetukset, palautettavat välilehdet ja suorien lähetysten muistutukset. Avaa profiilikansio tarkastellaksesi tai varmuuskopioidaksesi niitä."
     Cleanup Complete: Tallennustilan siivous valmistui
     Cleanup Failed: Tallennustilan siivous epäonnistui
     Channel Index: Tallennetut kanavat
@@ -1484,6 +1484,7 @@ Settings:
     Keep Removed Videos For: Säilytä kadonneet videot
     Show Removed Videos: Näytä kadonneet videot
     Check Older Videos: Tarkista vanhemmat videot
+    Save Channel Data: "Tallenna kanavien tiedot"
     Index Subscribed Channels: Tallenna tilatut kanavat taustalla
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
@@ -2777,12 +2778,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Täällä julkaisemiesi kommenttien vastauksia seurataan automaattisesti, kun vastausilmoitukset ovat käytössä kommenttiasetuksissa."
-    Add to YouTube Watch History: "Toistamasi videot lisätään YouTube-katseluhistoriaasi, jotta YouTuben suositukset oppivat niistä. Mitään ei lisätä, kun historia on keskeytetty YouTubessa."
+    Add to YouTube Watch History: "Lisää toistamasi videot YouTube-katseluhistoriaasi, jotta suositukset oppivat niistä, ellei historia ole keskeytetty YouTubessa."
     YouTube Watch History: "Tallentaako YouTube videot, joita katsot tällä kanavalla, kaikilla laitteilla. Tämän poistaminen käytöstä keskeyttää katseluhistorian YouTubessa."
     Rate Videos: "Näyttää videoissa ja julkaisuissa tykkää- ja en tykkää -painikkeet. Arviosi näyttämiseksi jokainen avaamasi video haetaan YouTubesta tililläsi, joten YouTube saa tietää, mitä videoita avaat, vaikka niitä ei lisättäisi katseluhistoriaasi. Julkaisujen arvioita ei haeta, joten vain täällä antamasi arviot näkyvät."
-    Sync Subscriptions: "YouTubessa tilaamasi kanavat lisätään profiiliin ”Kaikki kanavat”, ja kanavat, joiden tilauksen perut siellä, poistetaan kaikista profiileista. Kun tilaat kanavan tai perut tilauksen täällä profiilissa ”Kaikki kanavat”, sama tehdään myös YouTubessa."
+    Sync Subscriptions: "Pitää profiilin ”Kaikki kanavat” ja YouTube-tilauksesi synkronoituina molempiin suuntiin. Tilauksen peruminen YouTubessa poistaa kanavan kaikista profiileista."
     Sync Playlists: "YouTube-soittolistasi, ”Katso myöhemmin” ja ”Tykätyt videot” näkyvät kohdassa ”Omat soittolistat”, ja niihin täällä tekemäsi muutokset tehdään myös YouTubessa. Niitä ei synkronoida muille laitteillesi, eikä niitä sisällytetä, kun viet kaikki soittolistat tai varmuuskopioit tietosi. Kun poistat tämän käytöstä tai kirjaudut ulos, voit säilyttää ne tällä laitteella tavallisina soittolistoina. Ne säilyvät YouTubessa joka tapauksessa."
-    Play With Account: "Kun YouTube kieltäytyy toistamasta videota ilman kirjautumista, esimerkiksi IP-eston, ”en ole robotti” -tarkistuksen tai ikärajoituksen vuoksi, OpenTubeX pyytää sen heti uudelleen tililläsi sen sijaan, että tarjoaisi uutta yritystä sillä. YouTube saa silloin tietää, mitä näistä videoista toistat, vaikka niitä ei lisättäisi katseluhistoriaasi."
+    Play With Account: "Lataa heti uudelleen tililläsi videot, jotka YouTube estää ilman kirjautumista, kuten ikärajoitetut. YouTube näkee silloin, että toistat ne."
   General Settings:
     Translate Automatically: "Jokainen käännös on pyyntö YouTubelle. Automaattinen kääntäminen lähettää niitä paljon enemmän, mikä tekee todennäköisemmäksi, että YouTube rajoittaa yhteytesi pyyntöjä tilapäisesti."
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
@@ -2825,7 +2826,7 @@ Tooltips:
     Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
-    Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
+    Content Language: "Kieli, jota YouTube käyttää käännetyissä nimissä ja kuvauksissa, päivämäärissä ja määrissä. Vain paikallinen API."
     Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
     Platforms You Use: OpenTubeX tarjoaa haun, kanavasivut ja seuraamisen vain valituille alustoille. Muilla alustoilla seuraamasi kanavat pysyvät tallessa ja palaavat, kun valitset niiden alustan uudelleen. YouTube on aina käytössä.
   Proxy Settings:
@@ -2848,7 +2849,7 @@ Tooltips:
     Autoplay Next Short: Kun tämä on käytössä, syötteen seuraava Shorts-video toistetaan, kun edellinen päättyy. Viimeinen Shorts-video sekä Shorts-video, jonka kommentit tai muu paneeli on auki, noudattavat sen sijaan asetusta Toista Shorts-videot jatkuvasti.
     Enable Video Zoom: Näyttää zoomaussäätimen soittimen asetusvalikossa ja ottaa sen pikanäppäimet sekä panorointisäätimet käyttöön.
     Enable Seek History: Muistaa, mistä kohdasta siirryit kussakin videossa, kunnes sovellus suljetaan. Näyttää siirtymähistorian luettelon soittimen asetusvalikossa ja ottaa sen pikanäppäimet käyttöön.
-    Voice-over Translation: Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä. Oletusarvoisesti pois käytöstä.
+    Voice-over Translation: "Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä."
     Hold to Speed Up: Voit kertoa nykyisen toistonopeuden tilapäisesti valitulla arvolla pitämällä välilyöntiä tai hiiren ykköspainiketta painettuna soittimen päällä.
     Ambient Mode: Sulauttaa videon värit soitinta ympäröivään alueeseen.
     Parallel Segment Loading: |
@@ -2892,12 +2893,12 @@ Tooltips:
     Daily Shorts Limit: "Laskee Shorts-videot, jotka olet katsonut tänään tällä laitteella."
     Take a Break Reminder: "Keskeyttää videon, kun olet katsonut näin kauan. Vähintään 10 minuutin tauko aloittaa laskennan alusta."
     Bedtime Reminder: "Keskeyttää videon ja muistuttaa sinua lopettamaan katselun alku- ja loppuajan välillä."
-    Shorten View Counts: Näyttää katselu-, kommentti- ja kommenttien tykkäysmäärät YouTuben valmiiksi pyöristämässä lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään aina kokonaisina.
+    Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
-    Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot, joiden katselukertoja ei tiedetä, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
+    Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
   Subscription Settings:
-    Pin Header While Scrolling: "Pitää Tilaukset-sivun otsikkoalueen välilehtineen ja tilausryhmineen näytön yläreunassa vierittäessäsi. Puhelimissa se piiloutuu, kun vierität alas, ja palaa, kun vierität ylös. Kun asetus on pois päältä, se pysyy sivun yläreunassa ja vierii pois syötteen mukana."
+    Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Show in New Content Feed: "Uudet-välilehti ja aloitussivun Uutta edellisen käynnin jälkeen -osio näyttävät vain valitut sisältötyypit."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.
@@ -2906,18 +2907,19 @@ Tooltips:
     Show New Content Indicators: Näyttää pienen pisteen niiden tilausnäkymän kohteiden vieressä, joita ei ollut edellisellä hakukerralla.
     Show Scheduled Live Streams / Premieres First: Pitää tulevat suorat lähetykset ja ensi-illat tilausnäkymän alussa. Kun asetus on poistettu käytöstä, ne pysyvät ilmoitusajankohdan mukaisella paikallaan alkamiseensa asti. Päivitä tilausnäkymä kerran asetuksen poistamisen jälkeen, jotta olemassa olevien ajastettujen kohteiden ilmoituspäivät haetaan.
     Auto Refresh Interval: "Kuinka usein OpenTubeX päivittää tilausnäkymän automaattisesti sovelluksen ollessa avoinna. Androidissa nollasta poikkeava aikaväli päivittää syötteen myös sovelluksen ollessa suljettuna."
-    Refresh Subscriptions While App Is Closed: "Päivittää syötteet valitsemillasi asetuksilla. Tietokoneella OpenTubeX pysyy ilmoitusalueella lopettamiseen asti. Android päättää taustapäivitysten ajankohdan."
+    Refresh Subscriptions While App Is Closed: "Päivittää syötteet taustalla. Tietokoneella OpenTubeX pysyy ilmoitusalueella lopettamiseen asti; Androidissa järjestelmä päättää ajankohdan."
     Notify About New Uploads: Näyttää tällä laitteella järjestelmäilmoituksia kanavista, joiden ilmoitukset olet ottanut käyttöön niiden tilausasetuksissa. OpenTubeX tarkistaa uuden sisällön tilauksia päivitettäessä, joten valitse automaattisen päivityksen aikaväli. Jos haluat ilmoituksia myös sovelluksen ollessa suljettuna, ota käyttöön myös päivitys sovelluksen ollessa suljettuna.
     RSS Feeds Auto Refresh Interval: Kuinka usein OpenTubeX päivittää RSS-syötteesi automaattisesti, kun sovellus on auki.
     Faster Subscription Refresh: "Tarkistaa ensin jokaisen kanavan RSS-syötteen ja lataa videot, Shorts-videot ja suoratoistot vain kanavilta, joilla on uusia latauksia. Automaattiset päivitykset ohittavat myös kanavat, jotka on ladattu viimeisen 10 minuutin aikana. Kanavilla, joilla ei ole uusia latauksia, katselukerrat, poistetut videot ja muuttuneet otsikot päivittyvät vain muutaman tunnin välein, ja uudet lataukset voivat näkyä myöhemmin, kun RSS-syöte on jäljessä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
-    Enable Twitch Page: Voit avata Twitch-sivun navigoinnista ja komentopaletista. Siellä voit selata suosittuja luokkia ja suorassa lähetyksessä olevia kanavia sekä hakea Twitchistä.
-    Twitch Notify When Live: Ilmoittaa, kun jokin seuraamistasi Twitch-kanavista aloittaa lähetyksen. OpenTubeX tarkistaa muutaman minuutin välein ollessaan auki, ja myös ollessaan suljettuna, jos se silloin päivittää tilaukset.
+    Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
+    Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein, ja myös suljettuna, jos taustapäivitykset ovat käytössä."
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
-    Index Subscribed Channels: Tallentaa jokaisen tilatun kanavan videot, Shorts-videot, suorat lähetykset, soittolistat ja julkaisut, jotta niiden sivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea niiden videoista. OpenTubeX käy kanavat läpi yksi kerrallaan pitäen taukoja pyyntöjen välillä ja tarkistaa sen jälkeen jokaisen kanavan uudet kohteet kerran päivässä. Kanavasivut ja tilausten päivitykset tallentavat lataamansa sisällön joka tapauksessa.
-    Notify About Inactive Channels: Ilmoittaa, kun tilatut kanavat ja seuratut syötteet eivät julkaise mitään näin pitkään aikaan. Näet, milloin kukin on viimeksi julkaissut jotain, kun lajittelet Kanavat-sivun viimeisimmän latauksen mukaan tai suodatat sen aktiivisuuden mukaan tai avaat RSS-syötteiden hallinnan. OpenTubeX tietää vain lataukset syötteissä, jotka se on päivittänyt, ja kanavasivuilla, jotka olet avannut tai jotka on tallennettu taustalla.
+    Save Channel Data: "Tallentaa OpenTubeXin lataamat kanavat, soittolistat ja syötteet, jotta kanavasivut aukeavat ilman verkkoyhteyttä ja komentopaletti voi hakea niiden videoista."
+    Index Subscribed Channels: "Tallentaa jokaisen tilatun kanavan videot, soittolistat ja julkaisut kanava kerrallaan ja tarkistaa sen jälkeen jokaisen kanavan uudet kohteet päivittäin."
+    Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
@@ -2937,8 +2939,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
   Twitch Account Settings:
-    Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
-    Earn Channel Points: "Kun katsot suoratoistoa, OpenTubeX kertoo Twitchille joka minuutti, että katsot, kuten Twitchin verkkosivusto tekee, jotta ansaitset kanavapisteitä ja pidät katseluputkesi. Bonuspisteet lunastetaan puolestasi. Incognito-välilehdet eivät ilmoita, mitä katsot."
+    Sync Follows: "Pitää täällä ja Twitchissä seuraamasi kanavat synkronoituina molempiin suuntiin. Ensimmäinen synkronointi vain lisää kanavia."
+    Earn Channel Points: "Kertoo Twitchille joka minuutti, mitä suoratoistoa katsot, paitsi incognito-välilehdillä, jotta ansaitset kanavapisteitä, pidät katseluputket ja lunastat bonukset."
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
@@ -3199,7 +3201,7 @@ App Icon:
 App Lock:
   Title: "Sovelluslukitus"
   Enable: "Vaadi näytön lukitus"
-  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Android 13:ssa ja uudemmissa viimeisimpien sovellusten näkymä ei myöskään näytä sovelluksen esikatselua."
+  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Android 13:ssa ja uudemmissa piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
   Lock After: "Lukitse viiveellä"
   Immediately: "Heti"
   1 Minute: "1 minuutti"
