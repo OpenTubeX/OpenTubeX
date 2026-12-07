@@ -571,7 +571,7 @@ defineExpose({
   transition: opacity 200ms ease;
 }
 
-.newFeed :deep(.autoGrid[data-feed-emptying] > .feed-leave-active) {
+.newFeed :deep(.feed-leave-active[data-feed-leave-in-flow]) {
   position: static;
 }
 
