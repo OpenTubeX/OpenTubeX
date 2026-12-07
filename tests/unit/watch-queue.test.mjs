@@ -384,6 +384,8 @@ for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
       nextQueuedVideo: { videoId: 'saved', queueItemId: 1, route },
       tabRoute: { fullPath: '/watch/saved?downloadId=42' + timestamp },
       tabRouter: { resolve: () => ({ fullPath: '/watch/saved?downloadId=42' }), push() { assert.fail('duplicate must not navigate') } },
+      blockPlaybackForWellbeing: () => false,
+      getWellbeingPlaybackSeconds: () => null,
       $store: { commit: (name, id) => actions.push([name, id]) },
       t: key => key,
       $refs: { player: { setCurrentTime: time => actions.push(['seek', time]), play: () => actions.push(['play']) } },

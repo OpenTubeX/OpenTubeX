@@ -819,11 +819,11 @@ watch(() => store.getters.getWellbeingPauseRequest, request => {
  * counts in played time, so faster playback needs less.
  * @returns {number | null} null for live streams, which have no end
  */
-function getWellbeingPlaybackSeconds() {
+function getWellbeingPlaybackSeconds(position = getPlaybackPosition() ?? 0) {
   const media = getPositionMedia()
   const duration = getMediaDuration()
   if (source.value?.isLive || !media || !(duration > 0)) return null
-  return Math.max(0, duration - (getPlaybackPosition() ?? 0)) / Math.max(media.playbackRate || 1, 0.01)
+  return Math.max(0, duration - position) / Math.max(media.playbackRate || 1, 0.01)
 }
 
 function playbackRepeats() {
@@ -1505,13 +1505,22 @@ function markLiveNotificationsRead() {
 // Opening the stream shows it, even before it plays.
 watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
 
+/**
+ * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
+ * @param {number | null} [seconds] the time the playback needs, see `getWellbeingPlaybackSeconds`
+ * @returns {boolean} whether the limit blocked it
+ */
+function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, seconds)
+  // A reached limit lets media it allowed to finish resume after a pause.
+  if (!wellbeingBlock || (wellbeingBlock.seconds === undefined && wellbeingFinishing)) return false
+  player.value?.pause()
+  store.commit('showWellbeingPrompt', wellbeingBlock)
+  return true
+}
+
 function handlePlay() {
-  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, getWellbeingPlaybackSeconds())
-  if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && wellbeingFinishing)) {
-    player.value?.pause()
-    store.commit('showWellbeingPrompt', wellbeingBlock)
-    return
-  }
+  if (blockPlaybackForWellbeing()) return
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
   markLiveNotificationsRead()
@@ -1713,17 +1722,21 @@ function continueWithQueue() {
 
 /**
  * Plays the first queued item, a YouTube video or other media, and removes it from the queue.
- * @returns {boolean} whether there was one
+ * @returns {boolean} whether there was one, also when a limit blocks it
  */
 function playNextQueuedItem() {
   const item = nextQueuedItem.value
   if (!item?.videoId) return false
   // The queued item doesn't inherit the permission to finish the current one.
   wellbeingFinishing = false
-  store.commit('removeVideoFromWatchQueue', item.queueItemId)
   const location = item.route ?? watchRouteForVideo(store.getters, item)
   const fullPath = router.resolve(location).fullPath
-  if (withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)) {
+  const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
+  // Restarting playing media fires no play event to check the limit, and
+  // a limit that blocks playback keeps the queue for later.
+  if (restartsCurrentMedia && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return true
+  store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  if (restartsCurrentMedia) {
     seekTo(0)
     player.value?.play()
   } else {

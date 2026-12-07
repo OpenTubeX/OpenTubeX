@@ -6068,12 +6068,25 @@ export default defineComponent({
     /**
      * The time this playback still needs to reach its end, which the daily
      * limit counts in played time, so faster playback needs less.
+     * @param {number} [position] where playback continues, the current time by default
      * @returns {number | null} null for live streams, which have no end
      */
-    getWellbeingPlaybackSeconds() {
+    getWellbeingPlaybackSeconds(position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0) {
       if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(this.videoLengthSeconds > 0)) return null
-      const position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0
       return Math.max(0, this.videoLengthSeconds - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
+    },
+    /**
+     * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
+     * @param {number | null} [seconds] the time the playback needs, see `getWellbeingPlaybackSeconds`
+     * @returns {boolean} whether the limit blocked it
+     */
+    blockPlaybackForWellbeing(seconds = this.getWellbeingPlaybackSeconds()) {
+      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort, seconds)
+      // A reached limit lets a video it allowed to finish resume after a pause.
+      if (!wellbeingBlock || (wellbeingBlock.seconds === undefined && this.wellbeingFinishing)) return false
+      this.$refs.player?.pause()
+      this.$store.commit('showWellbeingPrompt', wellbeingBlock)
+      return true
     },
     handleVideoPlaying() {
       // First decoded playback frame is now active: release held late metadata
@@ -6088,12 +6101,7 @@ export default defineComponent({
         this.$refs.player?.pause()
         return
       }
-      const wellbeingBlock = this.$store.getters.getWellbeingPlaybackBlock(this.isShort, this.getWellbeingPlaybackSeconds())
-      if (wellbeingBlock && !(wellbeingBlock.seconds === undefined && this.wellbeingFinishing)) {
-        this.$refs.player?.pause()
-        this.$store.commit('showWellbeingPrompt', wellbeingBlock)
-        return
-      }
+      if (this.blockPlaybackForWellbeing()) return
       this.$store.commit('markWellbeingPlay', Date.now())
       this.dropQueuedCopyOfCurrentVideo()
       this.addToYouTubeWatchHistory()
@@ -6937,10 +6945,14 @@ export default defineComponent({
 
       // The queued video doesn't inherit the permission to finish the current one.
       this.wellbeingFinishing = false
-      this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
       const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
-      if (this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)) {
+      const restartsCurrentVideo = this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)
+      // Restarting a playing video fires no play event to check the limit, and
+      // a limit that blocks playback keeps the queue for later.
+      if (restartsCurrentVideo && this.blockPlaybackForWellbeing(this.getWellbeingPlaybackSeconds(0))) return true
+      this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
+      if (restartsCurrentVideo) {
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.
