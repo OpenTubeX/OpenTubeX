@@ -22,6 +22,7 @@ import store from '../store/index'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../composables/useRelativeTimeClock'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
+import { afterPageGestures } from '../helpers/pageGestures'
 import { updateVideoListAfterProcessing } from '../helpers/subscriptions'
 import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
@@ -178,9 +179,12 @@ watch(
     () => store.getters.getSubscriptionSeenVideos
   ],
   () => {
-    if (subscriptionCacheReady.value) {
-      loadVideosFromCacheForAllActiveProfileChannels()
-    }
+    // A refresh that ends during a tab swipe must not stall it
+    afterPageGestures(() => {
+      if (subscriptionCacheReady.value) {
+        loadVideosFromCacheForAllActiveProfileChannels()
+      }
+    })
   }
 )
 
@@ -275,7 +279,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      loadVideosFromCacheForAllActiveProfileChannels()
+      afterPageGestures(loadVideosFromCacheForAllActiveProfileChannels)
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionShortsLastRefreshTimestamp
     }
   } finally {

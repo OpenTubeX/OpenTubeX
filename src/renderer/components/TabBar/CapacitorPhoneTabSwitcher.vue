@@ -659,6 +659,7 @@ import { registerAndroidBackView } from '../../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { formatDeviceSessionLabel, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
 import { showToast } from '../../helpers/utils'
+import { getViewportHeight } from '../../helpers/viewport'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { getSyncedTabPreview, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
@@ -948,7 +949,7 @@ const organizerSwipe = {
     const page = document.querySelector('.app > .routerView')
     if (!page) return false
     prepareForTabOrganizer()
-    const state = { distance: 0, height: window.innerHeight, animation: null, ready: null, restoreScroll: null, committed: false }
+    const state = { distance: 0, height: getViewportHeight(), animation: null, ready: null, restoreScroll: null, committed: false }
     organizerTransition = state
     window.addEventListener('resize', organizerSwipe.resize)
     organizerGesture.value = !committed

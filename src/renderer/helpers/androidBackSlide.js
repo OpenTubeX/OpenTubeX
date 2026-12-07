@@ -1,7 +1,7 @@
 import { applyAnimationSpeed } from './animationSpeed'
 import { getFixedBackgroundContainment } from './fixedBackground'
 import { isReducedMotionEnabled } from './reducedMotion'
-import { holdWindowedLists } from './windowedList'
+import { holdPageGesture } from './pageGestures'
 
 /** How far toward the swipe edge the view behind starts, as a share of the width. */
 const PARALLAX = 0.25
@@ -48,7 +48,7 @@ export function getAndroidBackSlide(edge, width) {
  * @typedef {{
  *   target: AndroidBackSlideTarget, drag: number, slide: ReturnType<typeof getAndroidBackSlide>,
  *   layers: SlideLayer[], styles: { element: HTMLElement, name: string, value: string, priority: string }[],
- *   revealed: boolean, releaseWindowedLists: () => void
+ *   revealed: boolean, releasePageGesture: () => void
  * }} SlideState
  */
 
@@ -72,7 +72,7 @@ export function createAndroidBackSlidePreview({ getTarget, back, isAvailable }) 
     const current = state
     if (!current) return
     state = null
-    current.releaseWindowedLists()
+    current.releasePageGesture()
     current.layers.forEach(layer => layer.animation.cancel())
     // Later styles can override earlier ones on the same element, so undo them in reverse.
     for (const { element, name, value, priority } of current.styles.toReversed()) {
@@ -148,7 +148,7 @@ export function createAndroidBackSlidePreview({ getTarget, back, isAvailable }) 
 
       // Rows that the sliding views move out of the viewport keep their content.
       /** @type {SlideState} */
-      const current = { target, drag: 0, slide, layers: [], styles, revealed: false, releaseWindowedLists: holdWindowedLists() }
+      const current = { target, drag: 0, slide, layers: [], styles, revealed: false, releasePageGesture: holdPageGesture() }
       state = current
       addLayer(current, element, slide.current)
       target.reveal?.(true).then(rendered => {

@@ -875,7 +875,7 @@ import { initializeHapticFeedback, lightHaptic } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
-import { holdWindowedLists } from './helpers/windowedList'
+import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
@@ -926,13 +926,13 @@ const organizerSwipeActive = ref(false)
 const organizerPrewarming = ref(false)
 const pageSwipe = shallowRef(null)
 // The pages slide out of the viewport sideways, which must not evict their rows.
-let releasePageSwipeWindowedLists = null
+let releasePageSwipeGesture = null
 watch(() => pageSwipe.value !== null, swiping => {
   if (swiping) {
-    releasePageSwipeWindowedLists ??= holdWindowedLists()
+    releasePageSwipeGesture ??= holdPageGesture()
   } else {
-    releasePageSwipeWindowedLists?.()
-    releasePageSwipeWindowedLists = null
+    releasePageSwipeGesture?.()
+    releasePageSwipeGesture = null
   }
 }, { flush: 'sync' })
 let pageSwipePointer = null
@@ -2549,7 +2549,7 @@ onBeforeUnmount(() => {
     mobileLinkActionsLocked = false
   }
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
-  releasePageSwipeWindowedLists?.()
+  releasePageSwipeGesture?.()
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()

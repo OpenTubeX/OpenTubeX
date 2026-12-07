@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, watch } from 'vue'
+import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
 import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
 
 const source = (await readFile(new URL('../../src/renderer/composables/useSubscriptionChannelUpdates.js', import.meta.url), 'utf8'))
@@ -16,6 +16,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     getActiveProfile: { subscriptions: Array.from({ length: channelCount }, (_, index) => ({ id: `UC${index}` })) }
   })
   const visibility = reactive({ value: presented })
+  const pageGesture = ref(false)
   const callbacks = new Map()
   let updates = 0
   let now = 1_000_000
@@ -30,6 +31,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     getSubscriptionsForFeed,
     SUBSCRIPTION_REFRESH_CHANNEL_EVENT: 'channel',
     useTabContext: () => ({ isTabPresented: visibility }),
+    isPageGestureActive: pageGesture,
     onActivated() {},
     onDeactivated() {},
     onBeforeUnmount() {},
@@ -42,6 +44,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
   return {
     state,
     visibility,
+    pageGesture,
     scope,
     get updates() { return updates },
     async channel() { window.dispatchEvent(new CustomEvent('channel', { detail: { tab: feed } })); await nextTick() },
@@ -176,6 +179,30 @@ test('a completed feed publishes pending results while the next feed refreshes',
     app.state.getSubscriptionFeedRefreshInProgress = true
     await nextTick()
     assert.deepEqual(app.delays, [100])
+    await app.flush()
+    assert.equal(app.updates, 2)
+  } finally { app.scope.stop() }
+})
+
+test('a tab swipe holds back publications until it has settled, then publishes them', async () => {
+  const app = setup(40)
+  try {
+    await app.channel()
+    await app.flush()
+    app.advance(2000)
+    await app.channel()
+    assert.deepEqual(app.delays, [0])
+    // The swipe starts before the publication's timer runs
+    app.pageGesture.value = true
+    await nextTick()
+    await app.flush()
+    await app.channel()
+    assert.equal(app.updates, 1)
+    assert.deepEqual(app.delays, [])
+
+    app.pageGesture.value = false
+    await nextTick()
+    assert.deepEqual(app.delays, [500])
     await app.flush()
     assert.equal(app.updates, 2)
   } finally { app.scope.stop() }

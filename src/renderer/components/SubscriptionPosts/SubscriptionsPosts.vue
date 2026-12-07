@@ -38,6 +38,7 @@ import store from '../../store/index'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
+import { afterPageGestures } from '../../helpers/pageGestures'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../../helpers/utils'
 import { formatShortDateTime } from '../../helpers/dateFormat'
 import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
@@ -203,9 +204,12 @@ watch(
     () => store.getters.getSubscriptionSeenPosts
   ],
   () => {
-    if (subscriptionCacheReady.value) {
-      loadPostsFromCacheForAllActiveProfileChannels()
-    }
+    // A refresh that ends during a tab swipe must not stall it
+    afterPageGestures(() => {
+      if (subscriptionCacheReady.value) {
+        loadPostsFromCacheForAllActiveProfileChannels()
+      }
+    })
   }
 )
 
@@ -305,7 +309,7 @@ async function loadPostsForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedPosts !== null) {
-      loadPostsFromCacheForAllActiveProfileChannels()
+      afterPageGestures(loadPostsFromCacheForAllActiveProfileChannels)
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionPostsLastRefreshTimestamp
     }
   } finally {

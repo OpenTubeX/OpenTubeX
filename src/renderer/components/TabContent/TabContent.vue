@@ -98,6 +98,7 @@ import { registerAndroidBackPage } from '../../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { getFixedBackgroundContainment, getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { resumeWindowedListRemeasures } from '../../helpers/windowedList'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 
 const TAB_LOADER_SELECTOR = '[data-tab-loading-indicator]'
 const TAB_LOADER_LOADING_SOURCE = 'loader'
@@ -147,7 +148,7 @@ const isBackground = computed(() => !isPresented.value && !isSwipeFrom.value && 
  */
 function getSwipeViewportClip(scrollTop) {
   const top = Math.max(0, scrollTop - props.pageSwipe.containerTop)
-  return `inset(${top}px 0px calc(100% - ${top + window.innerHeight}px) 0px)`
+  return `inset(${top}px 0px calc(100% - ${top + getViewportHeight()}px) 0px)`
 }
 
 const pageSwipeStyle = computed(() => {
@@ -309,7 +310,7 @@ function cancelPrewarmIdle() {
   prewarmIdleId = null
 }
 const { settling: prewarmSettling, settle: settlePrewarm, stop: stopPrewarmSettle } = createHiddenContentSettle(() => {
-  lastSettledViewportWidth = window.innerWidth
+  lastSettledViewportWidth = getViewportWidth()
   prewarmDirty = false
 })
 function schedulePrewarmSettle() {
@@ -334,7 +335,7 @@ watch([isPresented, isPrewarmed, isBackground], ([presented, prewarmed, backgrou
     // Nothing observes a background tab's content, which can change meanwhile.
     prewarmDirty = true
   } else if (presented || wasPresented) {
-    lastSettledViewportWidth = window.innerWidth
+    lastSettledViewportWidth = getViewportWidth()
     prewarmDirty = false
   }
   if (!prewarmed) {
@@ -342,7 +343,7 @@ watch([isPresented, isPrewarmed, isBackground], ([presented, prewarmed, backgrou
     stopPrewarmSettle()
     return
   }
-  if (prewarmDirty || lastSettledViewportWidth !== window.innerWidth) schedulePrewarmSettle()
+  if (prewarmDirty || lastSettledViewportWidth !== getViewportWidth()) schedulePrewarmSettle()
 }, { immediate: true })
 
 const isBehindWatch = computed(() => isWatchRoute.value && !watchPreviewing.value)

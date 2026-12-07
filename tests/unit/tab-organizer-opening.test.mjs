@@ -37,6 +37,7 @@ function createOrganizer () {
     process: { env: { IS_CAPACITOR: true } },
     document: { visibilityState: 'visible', querySelectorAll: () => [], querySelector: () => ({}), addEventListener () {}, removeEventListener () {} },
     window: { innerHeight: 800, addEventListener () {}, removeEventListener () {} },
+    getViewportHeight: () => 800,
     getCapacitorTabPreviewRegion: () => ({ width: 400, top: 60, height: 740 }),
     open,
     props: { enabled: true },
