@@ -5223,7 +5223,12 @@ function getPlayerConfig(format, useAutoQuality = false) {
         autoQualityVideoIds = videoIds
       }, variants => props.format === 'dash' && !preferAutoQuality.value
         ? chooseStartVariant(variants, preferredVideoQuality.value)
-        : null)
+        : null, (retriedVariants) => {
+        // When the stream that just failed is offered again, Shaka keeps it
+        // selected without requesting its segments again
+        const activeId = player?.getVariantTracks().find(track => track.active)?.id
+        if (retriedVariants.some(variant => variant.id === activeId)) player.retryStreaming()
+      })
       return abrManager
     },
     // Used when Shaka still chooses the codecs, see supportsSmoothCodecSwitching

@@ -14,12 +14,19 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
    * @param {(videoIds: Set<number>) => void} onVariantsChosen
    * @param {(variants: shaka.extern.Variant[]) => shaka.extern.Variant | null} [chooseStartVariant]
    *   picks the variant that playback starts with, `null` leaves it to Shaka
+   * @param {(variants: shaka.extern.Variant[]) => void} [onDisabledVariantsRetried]
+   *   receives the disabled variants that are offered again
    */
-  constructor(preferredCodecs, preferredDecodingAttributes, onVariantsChosen, chooseStartVariant = () => null) {
+  constructor(
+    preferredCodecs, preferredDecodingAttributes, onVariantsChosen, chooseStartVariant = () => null,
+    onDisabledVariantsRetried = () => {}
+  ) {
     super()
 
     /** @private */
     this.chooseStartVariant_ = chooseStartVariant
+    /** @private */
+    this.onDisabledVariantsRetried_ = onDisabledVariantsRetried
     /**
      * The variants automatic quality chooses from
      * @private
@@ -41,7 +48,8 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
      */
     this.knownVariants_ = new Set()
     /**
-     * The variants Shaka last passed to `setVariants`
+     * The variants Shaka last passed to `setVariants`, and the disabled ones
+     * offered again since
      * @private
      * @type {{ variants: shaka.extern.Variant[], isLowLatency: boolean } | null}
      */
@@ -82,7 +90,6 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
    * @param {boolean} isLowLatency
    */
   setVariants(variants, isLowLatency) {
-    this.playableVariants_ = { variants, isLowLatency }
     for (const variant of variants) this.knownVariants_.add(variant)
     const restrictions = this.restrictions_
     const autoVariants = chooseAutoVariantsWithDisabled(
@@ -92,9 +99,12 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
     )
     // Shaka leaves disabled variants out of its tracks, which would hide the
     // active quality while one plays, so the variants offered again are enabled
-    for (const variant of autoVariants) {
-      if (variant.disabledUntilTime > 0) variant.disabledUntilTime = 0
-    }
+    const retriedVariants = autoVariants.filter(variant => variant.disabledUntilTime > 0)
+    for (const variant of retriedVariants) variant.disabledUntilTime = 0
+    // Once enabled, a configuration change would no longer find them in the
+    // variants Shaka passed
+    this.playableVariants_ = { variants: [...variants, ...retriedVariants], isLowLatency }
+    if (retriedVariants.length > 0) this.onDisabledVariantsRetried_(retriedVariants)
     this.onVariantsChosen_(new Set(autoVariants.map(variant => variant.video?.id)))
     this.autoVariants_ = autoVariants
     return super.setVariants(autoVariants, isLowLatency)
