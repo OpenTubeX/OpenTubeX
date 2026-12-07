@@ -193,10 +193,12 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   // again checks the channel soon. A write without a check time keeps the
   // stored collaborations instead.
   if (!include) collaborationsCheckedAt = null
+  // As the setting was when the write started
+  const save = indexed && rootGetters.getSaveChannelData
 
   try {
     if (await DBSubscriptionCacheHandlers.updateVideosByChannelId(channelId, videos, timestamp, collaborationsCheckedAt) === false) return false
-    if (indexed && rootGetters.getSaveChannelData) saveIndexedFeedEntries(channelId, 'videos', videos)
+    if (save) saveIndexedFeedEntries(channelId, 'videos', videos)
     // Including those another window stored meanwhile, as the datastore did
     if (collaborationsCheckedAt === undefined) videos = keepStoredSubscriptionCollaborations(videos, state.videoCache[channelId]?.videos)
     commit('updateVideoCacheByChannel', { channelId, entries: videos, timestamp, collaborationsCheckedAt })
@@ -313,9 +315,10 @@ const actions = {
 
   async updateSubscriptionShortsCacheByChannel({ commit, rootGetters }, { channelId, videos, timestamp = new Date() }) {
     videos = toCachedFeedEntries(videos)
+    const save = rootGetters.getSaveChannelData
     try {
       if (await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp) === false) return false
-      if (rootGetters.getSaveChannelData) saveIndexedFeedEntries(channelId, 'shorts', videos)
+      if (save) saveIndexedFeedEntries(channelId, 'shorts', videos)
       commit('updateShortsCacheByChannel', { channelId, entries: videos, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
@@ -340,10 +343,11 @@ const actions = {
       previousCache?.timestamp,
       rootGetters.getHistoryCacheById
     ))
+    const save = indexed && rootGetters.getSaveChannelData
 
     try {
       if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
-      if (indexed && rootGetters.getSaveChannelData) saveIndexedFeedEntries(channelId, 'live', videos)
+      if (save) saveIndexedFeedEntries(channelId, 'live', videos)
       commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
     } catch (errMessage) {
       console.error(errMessage)
@@ -358,10 +362,11 @@ const actions = {
       'postId',
       previousCache?.timestamp
     ))
+    const save = indexed && rootGetters.getSaveChannelData
 
     try {
       if (await DBSubscriptionCacheHandlers.updateCommunityPostsByChannelId(channelId, posts, timestamp) === false) return false
-      if (indexed && rootGetters.getSaveChannelData) saveIndexedFeedEntries(channelId, 'community', posts)
+      if (save) saveIndexedFeedEntries(channelId, 'community', posts)
       commit('updatePostsCacheByChannel', { channelId, entries: posts, timestamp })
     } catch (errMessage) {
       console.error(errMessage)

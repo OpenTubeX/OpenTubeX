@@ -261,10 +261,16 @@ function invidiousApi() {
  * @param {string} channelId
  * @param {object} api see `localApi`
  * @param {() => Promise<void>} wait
+ * @param {AbortSignal} signal
  */
-async function indexChannel(channelId, api, wait) {
+async function indexChannel(channelId, api, wait, signal) {
+  // Responses that arrive after the indexer stopped are dropped
+  const checkStopped = () => {
+    if (signal.aborted) throw new Stopped()
+  }
   const indexed = await loadIndexedChannel(channelId)
   const channel = await api.channel(channelId)
+  checkStopped()
   await saveIndexedChannel({ channelId, ...channel.details })
 
   let playlists = []
@@ -279,6 +285,7 @@ async function indexChannel(channelId, api, wait) {
       wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
       wait,
     })
+    checkStopped()
     // A failed write retries the channel sooner, see `nextChannelToIndex`
     if (!await saveIndexedTab(channelId, tab, items, { order: 'newest', complete })) throw new Error(`Unable to save the ${tab} tab`)
     if (tab === 'playlists') playlists = items
@@ -293,6 +300,7 @@ async function indexChannel(channelId, api, wait) {
     if (current && (listedCount === null || counts.listedCount === listedCount)) continue
     await wait()
     const videos = await api.playlist(playlist.playlistId, wait)
+    checkStopped()
     if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
   }
 }
@@ -323,12 +331,13 @@ export function startChannelIndexCrawler(store) {
         const api = process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend) ? localApi() : invidiousApi()
         let failed = false
         try {
-          await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal))
+          await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal)
         } catch (error) {
           if (error instanceof Stopped) throw error
           console.warn(`Unable to index channel ${channelId}`, error)
           failed = true
         }
+        if (signal.aborted) throw new Stopped()
         await setIndexedChannelCrawled(channelId, failed)
         await pause(CHANNEL_PAUSE_MS, signal)
       }
