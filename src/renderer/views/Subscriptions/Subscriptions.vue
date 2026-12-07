@@ -1894,7 +1894,7 @@ const HEADER_ROW_CHANGE_DURATION = 300
 /**
  * The layout positions of the header's items, relative to the header, and of
  * the panel below it, from the last layout of the header.
- * @type {{ width: number, tab: string, positions: Map<Element, { x: number, y: number }> } | null}
+ * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number }> } | null}
  */
 let headerLayoutSnapshot = null
 /** @type {Map<Element, Animation>} */
@@ -1977,9 +1977,9 @@ function startHeaderLayoutAnimation(element, keyframes, duration = HEADER_LAYOUT
 /**
  * Slides the header's items, and the panel below while the page is at its top,
  * from where they were to where a change of the header's content, such as Mark
- * all as seen leaving, moves them, and fades in new ones. Switching tabs swaps
- * the actions along with the panel instead of fading them in, and resizing the
- * window or changing the UI scale moves the items right away.
+ * all as seen leaving, moves them, and fades in new ones. Switching tabs, sub-tabs
+ * or views changes the header right away along with the panel, as does resizing
+ * the window or changing the UI scale.
  */
 function animateHeaderLayout() {
   const header = headerRef.value
@@ -1990,7 +1990,9 @@ function animateHeaderLayout() {
 
   const headerRect = header.getBoundingClientRect()
   const width = contentBoxWidth(header)
-  const previous = headerLayoutSnapshot !== null && Math.abs(headerLayoutSnapshot.width - width) < 0.5 && !isReducedMotionEnabled()
+  const view = [currentTab.value, currentTabView.value, currentNewFeedTab.value, currentPlatformFeedTab.value].join('/')
+  const previous = headerLayoutSnapshot !== null && headerLayoutSnapshot.view === view &&
+    Math.abs(headerLayoutSnapshot.width - width) < 0.5 && !isReducedMotionEnabled()
     ? headerLayoutSnapshot.positions
     : null
   const panel = header.parentElement?.querySelector(':scope > [role="tabpanel"]')
@@ -2012,12 +2014,11 @@ function animateHeaderLayout() {
   }
 
   if (previous !== null) {
-    const sameTab = headerLayoutSnapshot.tab === currentTab.value
     for (const [element, position] of positions) {
       const before = previous.get(element)
       if (before === undefined) {
         // The panel's content changes with it, which it animates itself
-        if (sameTab && element !== panel) startHeaderLayoutAnimation(element, [{ opacity: 0, easing: 'ease-out' }, { opacity: 1 }])
+        if (element !== panel) startHeaderLayoutAnimation(element, [{ opacity: 0, easing: 'ease-out' }, { opacity: 1 }])
         continue
       }
       // Scrolling keeps the panel's content in place while the header changes size
@@ -2036,7 +2037,7 @@ function animateHeaderLayout() {
     }
   }
 
-  headerLayoutSnapshot = { width, tab: currentTab.value, positions }
+  headerLayoutSnapshot = { width, view, positions }
 }
 
 function updateHeaderLayout() {
