@@ -1319,6 +1319,8 @@ function handleMediaLoaded() {
   restoreCompanionPosition()
   addToHistoryOnce()
   applyQueryTimestamp()
+  // Playback can start before a longer soundtrack's length makes it the timeline.
+  if (player.value?.isPaused() === false) blockPlaybackForWellbeing()
 }
 
 function getMediaDuration() {
