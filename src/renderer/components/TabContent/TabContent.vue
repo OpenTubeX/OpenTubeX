@@ -769,14 +769,6 @@ function cancelLoaderSettle() {
   }
 }
 
-/* TabBrowsingPage sets the width a page behind Watch keeps on the page itself.
-   Its descendants don't use it, and an inherited custom property would
-   restyle every one of them when it changes. */
-@property --browsing-page-width {
-  syntax: '*';
-  inherits: false;
-}
-
 .browsingBehindWatch {
   position: absolute;
   inset: 0;

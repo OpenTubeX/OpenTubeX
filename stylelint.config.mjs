@@ -1,6 +1,7 @@
 import logicalSpec from 'stylelint-use-logical-spec'
 import a11y from '@double-great/stylelint-a11y'
 import highPerformanceAnimation from 'stylelint-high-performance-animation'
+import noCostlyHas from './_scripts/stylelintNoCostlyHas.mjs'
 import noLayoutAnimation from './_scripts/stylelintNoLayoutAnimation.mjs'
 import oklchLightness from './_scripts/stylelintOklchLightness.mjs'
 
@@ -16,7 +17,7 @@ const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVER
 
 /** @type {import('stylelint').Config} */
 export default {
-  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness],
+  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness, noCostlyHas],
   extends: ['stylelint-config-standard', 'stylelint-config-sass-guidelines'],
   languageOptions: {
     syntax: {
@@ -28,6 +29,12 @@ export default {
     }
   },
   overrides: [
+    {
+      files: 'src/renderer/themes.css',
+      rules: {
+        'at-rule-disallowed-list': null
+      }
+    },
     {
       files: '**/*.scss',
       customSyntax: 'postcss-scss',
@@ -82,11 +89,29 @@ export default {
           : `Unexpected universal selector after a sibling combinator in "${selector}", which makes Chromium restyle siblings of removed elements across the app; name the sibling, or use :not(:first-child) or :nth-child(1 of ...)`
       }
     ],
-    // Chromium 119, the WebView our Android 8 tests use, can crash the renderer on these.
     'declaration-property-value-disallowed-list': [
-      { '/.*/': [/\bfrom\s+color-mix\(/] },
-      { message: 'Mix relative colors instead of taking a relative color of a color-mix(); Chromium 119 can crash on it' }
+      {
+        // Chromium 119, the WebView our Android 8 tests use, can crash the renderer on these.
+        '/.*/': [/\bfrom\s+color-mix\(/],
+        // A fixed background repaints the whole scroller on every scroll frame.
+        '/^background(-attachment)?$/': [/(?<![\w-])fixed(?![\w-])/]
+      },
+      {
+        message: (/** @type {string} */ property) => /^background/.test(property)
+          ? 'Unexpected fixed background, which repaints the whole scroller on every scroll frame; use FtFixedBackground or --fixed-background-host-attachment'
+          : 'Mix relative colors instead of taking a relative color of a color-mix(); Chromium 119 can crash on it'
+      }
     ],
+    // Loading a stylesheet with @property restyles the whole page, even when the
+    // property is already registered. Register properties in themes.css, which
+    // loads at startup.
+    'at-rule-disallowed-list': [
+      ['property'],
+      { message: 'Register custom properties in src/renderer/themes.css; loading a stylesheet with @property restyles the whole page' }
+    ],
+    // On :root, html, body or .app, ahead of a universal subject, or matching
+    // inline styles, a :has() restyles large parts of the page on unrelated changes.
+    'opentubex/no-costly-has': true,
     'a11y/no-outline-none': true,
     // Sizes and positions animate on the main thread, which lays out and renders
     // the page on every frame. Animate transform, opacity, clip-path or filter

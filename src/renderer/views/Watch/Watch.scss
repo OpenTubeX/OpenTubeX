@@ -1493,6 +1493,7 @@
    the rule: with it, a class change anywhere in the page, such as Shaka
    switching its options menu's views, restyles the route's descendants. */
 @supports not selector(:popover-open) {
+  /* stylelint-disable-next-line opentubex/no-costly-has */
   :global(.app.capacitorTabs > .routerView:has(.videoLayout.\:popover-open)) {
     position: relative;
     z-index: 1000;
