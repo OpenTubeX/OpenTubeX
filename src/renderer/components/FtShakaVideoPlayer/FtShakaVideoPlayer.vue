@@ -4258,7 +4258,7 @@ const unlimitedVideoQuality = computed(() => {
  * Whether the user picked a quality in the player since the network became metered.
  * The metered network limit leaves their choice alone until the network changes.
  */
-const meteredQualityLimitOverridden = ref(false)
+const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true)
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -13882,9 +13882,10 @@ onMounted(async () => {
     const quality = getActiveVariantQuality()
 
     // Keep reporting the preferred quality while the metered network limit lowers it,
-    // so that it comes back on an unmetered network and in channel settings
+    // so that it comes back on an unmetered network and in channel settings. Videos
+    // without a quality within the limit play their lowest one, above the limit.
     if (quality !== null && !(preferredVideoQuality.value < unlimitedVideoQuality.value &&
-      Number(quality) <= preferredVideoQuality.value)) {
+      Number(quality) < unlimitedVideoQuality.value)) {
       emit('video-quality-updated', quality)
     }
   })
@@ -14492,7 +14493,8 @@ let formatSwitchGeneration = 0
  *   audioBandwidth: number|undefined,
  *   label: string|undefined,
  *   previousQuality: number|undefined,
- *   dashQuality: number|undefined
+ *   dashQuality: number|undefined,
+ *   dashQualityLimit: number
  * } | null}
  */
 let pendingFormatSwitchState = null
@@ -14639,7 +14641,8 @@ watch(
           : undefined,
         dashQuality: oldFormat === 'dash' && activeVariant
           ? getDashQualityFromDimensions(activeVariant.width, activeVariant.height) ?? undefined
-          : undefined
+          : undefined,
+        dashQualityLimit: preferredVideoQuality.value
       }
 
       if (!pendingFormatSwitchState.wasPaused) {
@@ -14681,7 +14684,8 @@ watch(
       audioBandwidth,
       label,
       previousQuality,
-      dashQuality
+      dashQuality,
+      dashQualityLimit
     } = pendingFormatSwitchState
     // Where the switch resumes, while the media element has no position
     sourceStartTime = playbackPosition
@@ -14738,7 +14742,8 @@ watch(
           }
         } else {
           if (dimension) {
-            setDashQuality(dimension, audioBandwidth, label)
+            // A network change while the source loaded skipped applying its quality limit
+            setDashQuality(dashQualityLimit === preferredVideoQuality.value ? dimension : preferredVideoQuality.value, audioBandwidth, label)
           } else {
             let variants = player.getVariantTracks()
 
@@ -15219,7 +15224,11 @@ function getSabrReloadState() {
     captionTimingOffset,
     localCaptions: localCaptions.value,
     playbackRate: getCurrentPlaybackRate(),
-    videoQuality: getActiveVariantQuality(),
+    // The preferred quality, which the reloaded player limits again on metered networks
+    videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value
+      ? `${unlimitedVideoQuality.value}`
+      : getActiveVariantQuality(),
+    meteredQualityLimitOverridden: meteredQualityLimitOverridden.value,
     loopEnabled: video.value?.loop === true,
     abRepeat: {
       start: abRepeatStart.value,

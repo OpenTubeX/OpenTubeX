@@ -90,6 +90,7 @@ for (const pauseDuringLoad of [false, true]) {
       queuePlaybackRateRestore() {},
       playMedia: element => element?.play(),
       preferAutoQuality: { value: true },
+      preferredVideoQuality: { value: 1080 },
       restoreCaptionTranslation: null,
       restoreCaptionIndex: null,
       unloadForFormatSwitch: async () => {},
