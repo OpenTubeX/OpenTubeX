@@ -11,7 +11,11 @@
       :icon="['fas', 'check']"
       :message="t('Subscriptions.No New Content')"
     />
-    <template v-if="!clearingVisibleContent">
+    <TransitionGroup
+      v-if="!clearingVisibleContent"
+      name="new-feed-section"
+      :duration="getSectionDurations()"
+    >
       <section
         v-for="section in shownOtherSections"
         :key="section.id"
@@ -39,7 +43,7 @@
           />
         </FtAutoGrid>
       </section>
-    </template>
+    </TransitionGroup>
   </div>
   <SubscriptionsTabUi
     v-else
@@ -64,11 +68,20 @@
     @refresh="refreshNewContent"
   >
     <template #before-list="{ hasVisibleContent }">
-      <h3 v-if="showCombinedView && hasVisibleContent">
-        {{ $t('Global.Videos') }}
-      </h3>
+      <!-- Fades with the last video instead of pulling it up -->
+      <Transition
+        name="new-feed-section"
+        :duration="getSectionDurations()"
+      >
+        <h3 v-if="showCombinedView && hasVisibleContent">
+          {{ $t('Global.Videos') }}
+        </h3>
+      </Transition>
     </template>
-    <Transition name="new-feed-section">
+    <Transition
+      name="new-feed-section"
+      :duration="getSectionDurations()"
+    >
       <section
         v-if="showCombinedView && newShorts.length > 0"
         class="mediaSection"
@@ -85,7 +98,10 @@
         />
       </section>
     </Transition>
-    <Transition name="new-feed-section">
+    <Transition
+      name="new-feed-section"
+      :duration="getSectionDurations()"
+    >
       <section
         v-if="showCombinedView && newLive.length > 0"
         class="mediaSection"
@@ -101,7 +117,10 @@
         />
       </section>
     </Transition>
-    <Transition name="new-feed-section">
+    <Transition
+      name="new-feed-section"
+      :duration="getSectionDurations()"
+    >
       <section
         v-if="showCombinedView && newPosts.length > 0"
         class="postsSection"
@@ -122,7 +141,10 @@
       v-for="section in otherSections"
       :key="section.id"
     >
-      <Transition name="new-feed-section">
+      <Transition
+        name="new-feed-section"
+        :duration="getSectionDurations()"
+      >
         <section
           v-if="showCombinedView && section.items.length > 0"
           class="mediaSection"
@@ -188,7 +210,7 @@ import { getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from 
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../helpers/sharedNewSubscriptionFeed'
 import { afterPageGestures } from '../helpers/pageGestures'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../helpers/subscription-channels'
-import { applyAnimationSpeed } from '../helpers/animationSpeed'
+import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
 import { isExternalMediaWatched } from '../helpers/externalMediaHistory'
 import { getRssFeedItemKey, refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
@@ -260,6 +282,11 @@ async function markAllAsSeen(markSeen) {
   } finally {
     cancelRemovalAnimation()
   }
+}
+
+/** Vue would otherwise end a section's fade after its CSS duration, before a slowed fade finishes */
+function getSectionDurations() {
+  return { enter: 0, leave: isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed) }
 }
 
 const newFeedDataOverrides = {
@@ -544,8 +571,18 @@ defineExpose({
   transition: opacity 200ms ease;
 }
 
+.newFeed :deep(.autoGrid[data-feed-emptying] > .feed-leave-active) {
+  position: static;
+}
+
 .newFeed :deep(.feed-leave-to) {
   opacity: 0;
+}
+
+/* The empty message waits for the last entries to fade out, which it would
+   otherwise push down. */
+.newFeed:has(.feed-leave-active, .new-feed-section-leave-active) > :deep(.statusMessage) {
+  display: none;
 }
 
 .new-feed-section-leave-active {

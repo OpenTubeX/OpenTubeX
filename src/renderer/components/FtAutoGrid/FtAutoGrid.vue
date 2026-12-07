@@ -294,6 +294,14 @@ onBeforeUpdate(() => {
     !retainedKeys.has(element.getAttribute('data-feed-item-key')) &&
     !element.classList.contains('feed-leave-active')
   ))
+  // With no cards left to take their places, the leaving cards stay in flow,
+  // so the content around the grid waits for them instead of moving under them.
+  // Later updates during the fade find no new leaving cards and keep it.
+  if (props.itemKeys.length > 0) {
+    grid.removeAttribute('data-feed-emptying')
+  } else if (leaving.length > 0) {
+    grid.setAttribute('data-feed-emptying', '')
+  }
   if (leaving.length === 0) return
   leavingItemLayouts = measureLeavingItemLayouts(grid)
   pendingLeavingItems = leaving
