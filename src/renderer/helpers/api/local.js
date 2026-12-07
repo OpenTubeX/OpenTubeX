@@ -1914,12 +1914,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     const visionOsResult = await visionOsStreamsRequest
     const visionOsStreams = visionOsResult && getVisionOsStreamsData(visionOsResult)
     // The direct request already sent the reload context
-    let pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
-    if (pagePlayerResponse && !visionOsStreams && !direct) {
-      await ensurePlayerReady()
-      // Its streams are requested for the script loaded here instead
-      if (!pageStreamsFitPlayer(htmlExtracts.ytConfig, player)) pagePlayerResponse = null
-    }
+    const pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
     // The watch page already tells whether YouTube asks to sign in, and the
     // account's streams need no token
     const pageTriesAccount = !!pagePlayerResponse && !direct && shouldRequestAccountPlayer(pagePlayerResponse, useYouTubeAccount)
@@ -1929,6 +1924,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // Recheck load validity after script setup before occupying the token queue.
       await ensurePlayerReady()
     }
+    // A page made for another variant of the player script still says whether
+    // YouTube asks to sign in, but its streams are requested for this script.
+    const pageStreams = !!pagePlayerResponse && (!!visionOsStreams || !!direct || pageStreamsFitPlayer(htmlExtracts.ytConfig, player))
     const pageAccount = pageTriesAccount
       ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp)
       : null
@@ -1964,7 +1962,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
         }
       }
     }
-    const playerResponse = pagePlayerResponse
+    // The account's streams replace the page's
+    const playerResponse = pageStreams || pageAccount
       ? { data: pagePlayerResponse }
       : await htmlExtracts.session.actions.execute('/player', {
           videoId: id,
@@ -2174,7 +2173,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   /** @type {Promise<import('youtubei.js').Misc.Format[]> | null} */
   let legacyFormatsRequest = null
   /**
-   * Requests the WEB legacy formats for the player script loaded here.
+   * Requests the WEB legacy formats for the player script loaded here. The
+   * response's own preroll holds them back from when it arrives.
    * @param {string | undefined} poToken
    */
   const requestWebLegacyFormats = async (poToken) => {
@@ -2192,7 +2192,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       },
       serviceIntegrityDimensions: { poToken }
     })
-    return new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? []
+    return {
+      formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
+      adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
+    }
   }
   if (usesVisionOsStreams) {
     const visionOsInfo = new YT.VideoInfo([{ data: visionOsStreams }], htmlExtracts.session.actions, cpn)
@@ -2300,13 +2303,14 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       ? () => {
           if (legacyFormatsRequest) return legacyFormatsRequest
           legacyFormatsRequest = (async () => {
-            const prerollEnd = new Promise(resolve => setTimeout(resolve, webAdEndTimeUnixMs - Date.now()))
             const poToken = contentPoToken ?? await requestWebStreamsToken?.()
             await ensurePlayerReady()
             // The page's own formats need its variant of the player script
-            const formats = playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player)
-              ? webLegacyFormats
-              : await requestWebLegacyFormats(poToken)
+            const { formats, adEndTimeUnixMs: formatsAdEndTimeUnixMs } =
+              playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player)
+                ? { formats: webLegacyFormats, adEndTimeUnixMs: webAdEndTimeUnixMs }
+                : await requestWebLegacyFormats(poToken)
+            const prerollEnd = new Promise(resolve => setTimeout(resolve, formatsAdEndTimeUnixMs - Date.now()))
             await decipherFormats(formats, player)
             await prerollEnd
             if (poToken) {

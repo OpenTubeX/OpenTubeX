@@ -21,7 +21,7 @@ function functionSource(name) {
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
 const loadingSource = ['retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
-  'createVisionOsVideoInfo', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
+  'createVisionOsVideoInfo', 'pageStreamsFitPlayer', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
 const mergeLateWatchNext = compileFunction(
   `${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
@@ -35,7 +35,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [] } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -64,7 +64,13 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
       watchPageLoads.count++
       await watchPage
       if (ipBlockedWatchPage) throw Object.assign(new Error('blocked'), { isIpBlock: true })
-      return { session, playerResponse: embeddedPlayer ? playerResponse : undefined, nextResponse: embeddedNext ? {} : undefined }
+      return {
+        session,
+        // The page's player script, which can be a variant of the loaded one
+        ytConfig: pageSignatureTimestamp === undefined ? undefined : { STS: pageSignatureTimestamp },
+        playerResponse: embeddedPlayer ? playerResponse : undefined,
+        nextResponse: embeddedNext ? {} : undefined
+      }
     },
     isDirectPlayerEnabled: () => true,
     // The setting that plays every such video with the account is off
@@ -485,21 +491,24 @@ const accountResponse = {
   },
 }
 
-test('a bot-checked watch page plays the account streams without minting a token', async () => {
-  const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse })
-  const result = await load('testVideo01', { useYouTubeAccount: true })
-  assert.equal(result.info.playability_status.status, 'OK')
-  assert.equal(result.info.streaming_data.adaptive_formats[0].url, accountResponse.streamingData.adaptiveFormats[0].url)
-  assert.ok(!requests.includes('token'), 'The account streams need no token')
-  assert.ok(!requests.includes('/player'), 'The watch page already told that YouTube asks to sign in')
-  assert.equal(requests.filter(request => request === 'account').length, 1)
-  assert.equal(result.poToken, undefined)
-  // A SABR stream would need the WEB token
-  assert.equal(result.info.streaming_data.server_abr_streaming_url, undefined)
-  const captionUrl = new URL(result.info.captions.caption_tracks[0].base_url)
-  assert.equal(captionUrl.searchParams.get('c'), 'TVHTML5')
-  assert.equal(captionUrl.searchParams.has('pot'), false)
-})
+// A page made for another variant of the player script still tells that YouTube asks to sign in
+for (const pageSignatureTimestamp of [undefined, 2]) {
+  test(`a bot-checked watch page plays the account streams without minting a token ${JSON.stringify({ pageSignatureTimestamp })}`, async () => {
+    const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse, pageSignatureTimestamp })
+    const result = await load('testVideo01', { useYouTubeAccount: true })
+    assert.equal(result.info.playability_status.status, 'OK')
+    assert.equal(result.info.streaming_data.adaptive_formats[0].url, accountResponse.streamingData.adaptiveFormats[0].url)
+    assert.ok(!requests.includes('token'), 'The account streams need no token')
+    assert.ok(!requests.includes('/player'), 'The watch page already told that YouTube asks to sign in')
+    assert.equal(requests.filter(request => request === 'account').length, 1)
+    assert.equal(result.poToken, undefined)
+    // A SABR stream would need the WEB token
+    assert.equal(result.info.streaming_data.server_abr_streaming_url, undefined)
+    const captionUrl = new URL(result.info.captions.caption_tracks[0].base_url)
+    assert.equal(captionUrl.searchParams.get('c'), 'TVHTML5')
+    assert.equal(captionUrl.searchParams.has('pot'), false)
+  })
+}
 
 test('a bot-checked /player response keeps its token off the account streams', async () => {
   const player = { signature_timestamp: 1, decipher: async url => url, po_token: undefined }
