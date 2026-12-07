@@ -2113,7 +2113,7 @@ function handleSettingsAuxClick(event) {
     popupButton.click()
     return
   }
-  if (event.target.closest('[data-settings-escape-scope]')) {
+  if (event.target.closest('[data-settings-escape-scope], .dropdownLayer')) {
     event.target.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Escape',
       code: 'Escape',

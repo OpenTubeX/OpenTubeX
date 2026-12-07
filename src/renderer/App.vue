@@ -5027,6 +5027,7 @@ const MOUSE_NAVIGATION_LAYER_SELECTOR = [
   '.mobileLinkActionsBackdrop',
   // Popups that open outside the window they belong to, such as Settings
   '.selectDropdownPanel',
+  '.dropdownLayer',
   '.colorPickerPopover',
   '.contextMenu',
 ].join(',')

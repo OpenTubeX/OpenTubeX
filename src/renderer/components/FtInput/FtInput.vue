@@ -200,8 +200,10 @@
         v-overlay-scrollbars
         data-scrollbar-always-visible
         class="list"
+        data-settings-escape-scope
         @mouseenter="searchState.isPointerInList = true"
         @mouseleave="searchState.isPointerInList = false"
+        @keydown.esc.stop="searchState.showOptions = false"
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV
