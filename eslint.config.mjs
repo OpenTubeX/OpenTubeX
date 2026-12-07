@@ -504,6 +504,9 @@ export default defineConfig([
     languageOptions: {
       globals: {
         ...nodeOnlyGlobals,
+        ...Object.fromEntries(
+          Object.keys(globals.browser).filter(name => !(name in globals.serviceworker)).map(name => [name, 'off'])
+        ),
         ...globals.serviceworker,
       },
     },
