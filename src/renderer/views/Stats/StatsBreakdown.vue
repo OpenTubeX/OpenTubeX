@@ -145,7 +145,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -154,9 +154,9 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import store from '../../store'
-import { getPlatformChannelRoute } from '../../../platforms/index'
+import { getPlatform, getPlatformChannelRoute } from '../../../platforms/index'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { getCachedChannelInfo } from '../../helpers/channel-preferences'
+import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
 import { findFollowedChannel } from '../../helpers/platformFeed'
 import { getGroupIconProp } from '../../helpers/groups'
@@ -242,19 +242,27 @@ const historyAvatars = computed(() => {
   return avatars
 })
 
+// Shown channels without a local avatar, loaded once per session
+/** @type {Map<string, import('../../helpers/channel-preferences').ChannelInfo>} */
+const loadedChannels = reactive(new Map())
+
 /** @param {import('../../helpers/watchStatsChannels').ChannelWatchSummary} summary */
 function channelRow(summary) {
   const platformChannel = parseExternalMediaAuthorId(summary.id)
-  // Only what is already known about a channel: the list makes no requests.
   const known = platformChannel
     ? findFollowedChannel(platformChannel.platform, platformChannel.id)
     : getCachedChannelInfo(summary.id, store.getters.getSubscribedChannelsById)
-  const name = summary.name || known?.name || t('Stats.Unknown channel')
+  const loaded = loadedChannels.get(summary.id)
+  const name = summary.name || known?.name || loaded?.name || t('Stats.Unknown channel')
+  const thumbnail = thumbnailUrl((platformChannel ? known?.avatar : known?.thumbnail) ||
+    historyAvatars.value.get(summary.id) || loaded?.thumbnail)
   return {
     to: !channelLinks.value
       ? null
       : platformChannel ? getPlatformChannelRoute(platformChannel.platform, platformChannel.id) : `/channel/${summary.id}`,
-    thumbnail: thumbnailUrl((platformChannel ? known?.avatar : known?.thumbnail) || historyAvatars.value.get(summary.id)),
+    thumbnail,
+    // Platforms with heavy channel pages don't load them for a list, like their result lists.
+    loadAvatar: !thumbnail && !(platformChannel && getPlatform(platformChannel.platform)?.heavyChannels === true),
     name,
   }
 }
@@ -289,6 +297,33 @@ const rows = computed(() => {
 const shownRows = computed(() => showAll.value ? rows.value : rows.value.slice(0, COLLAPSED_ROWS))
 
 watch(shownView, () => { showAll.value = false })
+
+const missingAvatarIds = computed(() => showAvatars.value && shownView.value === 'channels'
+  ? shownRows.value.filter(row => row.loadAvatar).map(row => row.id)
+  : [])
+// Channels whose lookup ran without an avatar, so that other avatars arriving don't retry them
+const unavailableAvatarIds = new Set()
+let avatarGeneration = 0
+
+watch(() => missingAvatarIds.value.join('\n'), () => {
+  const generation = ++avatarGeneration
+  const backendOptions = { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }
+  for (const id of missingAvatarIds.value) {
+    if (unavailableAvatarIds.has(id)) continue
+    // A channel that is still shown keeps its queued lookup: the pending request is shared.
+    fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => generation === avatarGeneration })
+      .then(info => {
+        if (info?.thumbnail) {
+          loadedChannels.set(id, info)
+        } else if (missingAvatarIds.value.includes(id)) {
+          // Still shown, so the lookup ran instead of being dropped
+          unavailableAvatarIds.add(id)
+        }
+      })
+  }
+}, { immediate: true })
+
+onBeforeUnmount(() => { avatarGeneration++ })
 
 /**
  * @param {string} view
