@@ -1660,6 +1660,55 @@ test('Twitch livestream omits playback speed from player options', async ({ app,
   await expect.poll(() => player.locator('video').evaluate(video => video.playbackRate)).toBe(1)
 })
 
+for (const rememberHistory of [true, false]) {
+  test(`Twitch livestream renamed during its first history write ${rememberHistory ? 'saves the new title' : 'saves nothing more once Remember History is off'}`, async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const mediaUrl = 'https://www.twitch.tv/testchannel'
+    // yt-dlp puts the stream title into the description
+    await prepareTwitchYtDlp(app, page, mediaUrl, true, 'Stream title')
+    let releaseRename
+    const renameHeld = new Promise(resolve => { releaseRename = resolve })
+    await page.route('https://gql.twitch.tv/gql', async route => {
+      if (!route.request().postDataJSON().query.includes('viewersCount')) return route.fallback()
+      await renameHeld
+      return route.fulfill({ json: { data: { user: { stream: { title: 'Renamed stream', viewersCount: 1 } } } } })
+    })
+    // Holds the first history write until the rename has arrived
+    await app.electronApp.evaluate(({ ipcMain }, channel) => {
+      const handler = ipcMain._invokeHandlers.get(channel)
+      let releaseWrite
+      globalThis.e2eHeldHistoryWrite = { arrived: false, release: () => releaseWrite(), titlePatches: 0 }
+      const held = new Promise(resolve => { releaseWrite = resolve })
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, async (event, request) => {
+        if (request?.data?.metadata?.some(patch => 'title' in patch)) globalThis.e2eHeldHistoryWrite.titlePatches++
+        if (request?.data?.records?.length && !globalThis.e2eHeldHistoryWrite.arrived) {
+          globalThis.e2eHeldHistoryWrite.arrived = true
+          await held
+        }
+        return handler(event, request)
+      })
+    }, IpcChannels.DB_HISTORY)
+    await openLiveStream(page, mediaUrl)
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.e2eHeldHistoryWrite.arrived)).toBe(true)
+    if (!rememberHistory) await page.evaluate(() => window.$store.dispatch('updateRememberHistory', false))
+    releaseRename()
+    await expect(page.locator(`${activeTab} .externalMediaDetails h1`)).toHaveText('Renamed stream')
+    await app.electronApp.evaluate(() => globalThis.e2eHeldHistoryWrite.release())
+
+    const savedTitle = () => page.evaluate(id => window.$store.getters.getHistoryCacheById[id]?.title ?? null, new URL(mediaUrl).href)
+    if (rememberHistory) {
+      await expect.poll(savedTitle).toBe('Renamed stream')
+    } else {
+      // The held write saves the title from before the setting changed, and nothing follows it.
+      await expect.poll(savedTitle).toBe('Stream title')
+      // A patch would be sent as soon as the saved entry reaches the cache.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      expect(await app.electronApp.evaluate(() => globalThis.e2eHeldHistoryWrite.titlePatches)).toBe(0)
+    }
+  })
+}
+
 test('Twitch livestream seeks back through the recording of its broadcast and returns to live', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
