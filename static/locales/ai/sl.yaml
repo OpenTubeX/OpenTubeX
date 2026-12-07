@@ -1670,6 +1670,7 @@ Settings:
     Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
     Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
   Subscription Settings:
+    Pin Header While Scrolling: "Pripni glavo strani med drsenjem"
     Open Profile Manager: Odpri upravitelja profilov
     Refresh These Feeds Together: "Osveži te vire skupaj"
     Show in New Content Feed: "Prikaži v viru nove vsebine"
@@ -3393,6 +3394,7 @@ Tooltips:
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: Iz rezultatov iskanja skrije videoposnetke z manj ogledi in naloži več rezultatov kot nadomestilo. Videoposnetki brez števila ogledov, prenosi v živo, prihajajoče premiere, kanali in seznami predvajanja ostanejo vidni.
   Subscription Settings:
+    Pin Header While Scrolling: "Med drsenjem ohranja glavo strani Naročnine z njenimi zavihki in skupinami naročnin na vrhu zaslona. Na telefonih se skrije, ko drsite navzdol, in se znova prikaže, ko drsite navzgor. Ko je izklopljeno, ostane na vrhu strani in odrsi skupaj z virom."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
     Show in New Content Feed: "Zavihek Novo in razdelek Novo od zadnjega obiska na domači strani prikazujeta samo označene vrste vsebine."
     Fetch Feed on Startup: Ko je možnost omogočena, OpenTubeX samodejno pridobi vir naročnin ob zagonu in odprtju novega okna.

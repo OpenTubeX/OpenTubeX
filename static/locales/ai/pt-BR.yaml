@@ -1405,6 +1405,7 @@ Settings:
     Clear Channel Index Confirmation: Limpar os canais salvos?
     Channel Index Effect: As páginas dos canais não poderão mais ser abertas offline, e a paleta de comandos não encontrará os vídeos das suas inscrições até que sejam salvos novamente. Suas inscrições não serão alteradas.
   Subscription Settings:
+    Pin Header While Scrolling: "Fixar o cabeçalho da página ao rolar"
     Open Profile Manager: Abrir gerenciador de perfis
     Refresh These Feeds Together: "Atualizar estes feeds juntos"
     Show in New Content Feed: "Mostrar no feed de conteúdo novo"
@@ -2838,6 +2839,7 @@ Tooltips:
     Show Watch Dates: Mostra abaixo dos vídeos assistidos nas listas de vídeos quando você os assistiu pela última vez.
     Minimum Views in Search Results: Oculta dos resultados da pesquisa os vídeos com menos visualizações e carrega mais resultados para compensar. Vídeos sem contagem de visualizações, transmissões ao vivo, estreias futuras, canais e playlists continuam visíveis.
   Subscription Settings:
+    Pin Header While Scrolling: "Mantém o cabeçalho da página Inscrições, com suas abas e grupos de inscrições, no topo da tela enquanto você rola. Em celulares, ele se oculta quando você rola para baixo e reaparece quando você rola para cima. Quando desativado, ele fica no topo da página e rola junto com o feed."
     Refresh These Feeds Together: "Ao atualizar um dos feeds marcados, os outros feeds marcados são atualizados logo em seguida. As atualizações automáticas continuam seguindo o intervalo de cada feed."
     Show in New Content Feed: "A aba Novo e a seção Novo desde a última visita no Início mostram apenas os tipos de conteúdo marcados."
     Fetch Feed on Startup: Quando esta opção está ativada, o OpenTubeX obtém automaticamente o feed de inscrições ao iniciar e ao abrir uma nova janela.

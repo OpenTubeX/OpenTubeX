@@ -1550,6 +1550,7 @@ Settings:
       Notify When Live: Benachrichtigen, wenn gefolgte Twitch-Kanäle live gehen
       Auto Refresh Interval: Automatisches Aktualisierungsintervall für andere Plattformen
     Show New Content Indicators: Markierungen für neue Inhalte anzeigen
+    Pin Header While Scrolling: Seitenkopf beim Scrollen anheften
     Show Scheduled Live Streams / Premieres First: Geplante Livestreams / Premieren zuerst anzeigen
     Confirm Before Unsubscribing: Unbeabsichtigtes Deabonnieren verhindern
 
@@ -3619,6 +3620,7 @@ Tooltips:
     Show New Content Feed: Zeigt eine Registerkarte „Neu“ mit Abo-Feed-Einträgen an, die beim vorherigen Abruf noch nicht vorhanden waren.
     Enable RSS Feeds: Zeigt auf der Abo-Seite einen RSS-Tab mit den Einträgen von RSS- oder Atom-Feeds an, damit du Kanälen auf anderen Plattformen folgen kannst. Seine Einträge werden mit yt-dlp geöffnet.
     Show New Content Indicators: Zeigt einen kleinen Punkt neben Abo-Feed-Einträgen an, die beim vorherigen Abruf noch nicht vorhanden waren.
+    Pin Header While Scrolling: Hält den Seitenkopf der Abo-Seite mit seinen Registerkarten und Abo-Gruppen beim Scrollen oben auf dem Bildschirm. Auf Smartphones wird er beim Herunterscrollen ausgeblendet und beim Hochscrollen wieder eingeblendet. Wenn deaktiviert, bleibt er oben auf der Seite und scrollt mit dem Feed weg.
     Show Scheduled Live Streams / Premieres First: Zeigt bevorstehende Livestreams und Premieren oben im Abo-Feed an. Wenn deaktiviert, bleiben sie bis zum Start an der Position ihrer Ankündigung. Aktualisiere den Abo-Feed nach dem Deaktivieren einmal, um die Ankündigungszeitpunkte bestehender geplanter Einträge abzurufen.
     Auto Refresh Interval: "Wie oft OpenTubeX automatisch deine Abos aktualisiert während die Anwendung geöffnet ist. Unter Android wird der Feed bei einem Intervall ungleich null auch aktualisiert, während die App geschlossen ist."
     RSS Feeds Auto Refresh Interval: Wie oft OpenTubeX deine RSS-Feeds automatisch aktualisiert, während die App geöffnet ist.

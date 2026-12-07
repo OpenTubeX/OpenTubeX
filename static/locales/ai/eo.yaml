@@ -1505,6 +1505,7 @@ Settings:
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
   Subscription Settings:
+    Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
     Open Profile Manager: Malfermi profiloadministrilon
     Refresh These Feeds Together: "Refreŝigi ĉi tiujn fluojn kune"
     Show in New Content Feed: "Montri en la fluo de nova enhavo"
@@ -2951,6 +2952,7 @@ Tooltips:
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: Kaŝas el la serĉrezultoj videojn kun malpli da spektoj kaj ŝargas pliajn rezultojn por kompensi. Videoj sen nombro de spektoj, rektaj elsendoj, venontaj premieroj, kanaloj kaj ludlistoj restas videblaj.
   Subscription Settings:
+    Pin Header While Scrolling: "Tenas la kapon de la paĝo Abonoj, kun ĝiaj langetoj kaj abongrupoj, ĉe la supro de la ekrano dum vi rulumas. Ĉe telefonoj ĝi kaŝiĝas kiam vi rulumas malsupren kaj revenas kiam vi rulumas supren. Kiam malŝaltita, ĝi restas ĉe la supro de la paĝo kaj forrulumiĝas kun la fluo."
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.

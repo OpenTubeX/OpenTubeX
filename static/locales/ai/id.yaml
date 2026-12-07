@@ -1455,6 +1455,7 @@ Settings:
     Clear Channel Index Confirmation: Hapus kanal tersimpan?
     Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
   Subscription Settings:
+    Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"
     Open Profile Manager: Buka Pengelola Profil
     Refresh These Feeds Together: "Segarkan umpan ini bersamaan"
     Show in New Content Feed: "Tampilkan di feed konten baru"
@@ -2911,6 +2912,7 @@ Tooltips:
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian dan memuat lebih banyak hasil sebagai gantinya. Video tanpa jumlah penayangan, siaran langsung, tayangan perdana mendatang, saluran, dan playlist tetap terlihat.
   Subscription Settings:
+    Pin Header While Scrolling: "Menjaga header halaman Langganan, beserta tab dan grup langganannya, tetap di bagian atas layar saat Anda menggulir. Di ponsel, header disembunyikan saat Anda menggulir ke bawah dan muncul kembali saat Anda menggulir ke atas. Jika dinonaktifkan, header tetap di bagian atas halaman dan ikut tergulir bersama feed."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.

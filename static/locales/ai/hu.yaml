@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
   Subscription Settings:
+    Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
     Open Profile Manager: Profilkezelő megnyitása
     Refresh These Feeds Together: "Ezek a hírfolyamok együtt frissüljenek"
     Show in New Content Feed: "Megjelenítés az új tartalmak hírfolyamában"
@@ -2885,6 +2886,7 @@ Tooltips:
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat, és pótlásukra további találatokat tölt be. A megtekintésszám nélküli videók, az élő közvetítések, a közelgő premierek, a csatornák és a lejátszási listák láthatók maradnak.
   Subscription Settings:
+    Pin Header While Scrolling: "Görgetés közben a képernyő tetején tartja a Feliratkozások oldal fejlécét a lapjaival és feliratkozási csoportjaival együtt. Telefonokon lefelé görgetéskor elrejtőzik, felfelé görgetéskor pedig újra megjelenik. Kikapcsolva az oldal tetején marad, és a hírfolyammal együtt görgetődik el."
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
     Show in New Content Feed: "Az Új lap és a kezdőlap Új az utolsó látogatás óta szakasza csak a bejelölt tartalomtípusokat mutatja."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.

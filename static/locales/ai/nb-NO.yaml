@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Vil du tømme de lagrede kanalene?
     Channel Index Effect: Kanalsider kan ikke lenger åpnes uten nett, og kommandopaletten finner ikke videoene fra abonnementene dine før de er lagret på nytt. Abonnementene dine endres ikke.
   Subscription Settings:
+    Pin Header While Scrolling: "Fest sidetoppen ved rulling"
     Open Profile Manager: Åpne profilbehandler
     Refresh These Feeds Together: "Oppdater disse innholdsstrømmene samtidig"
     Show in New Content Feed: "Vis i strømmen med nytt innhold"
@@ -2889,6 +2890,7 @@ Tooltips:
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: Skjuler videoer med færre visninger fra søkeresultatene og laster inn flere resultater for å erstatte dem. Videoer uten visningstall, direktesendinger, kommende premierer, kanaler og spillelister forblir synlige.
   Subscription Settings:
+    Pin Header While Scrolling: "Holder toppen av Abonnementer-siden, med fanene og abonnementsgruppene, øverst på skjermen mens du ruller. På telefoner skjules den når du ruller ned, og kommer tilbake når du ruller opp. Når dette er slått av, blir den værende øverst på siden og ruller bort med strømmen."
     Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres de andre avkryssede rett etterpå. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
     Show in New Content Feed: "Fanen Nytt og delen Nytt siden forrige besøk på startsiden viser bare de avkryssede innholdstypene."
     Fetch Feed on Startup: Når dette er slått på, henter OpenTubeX automatisk abonnementsstrømmen ved oppstart og når et nytt vindu åpnes.

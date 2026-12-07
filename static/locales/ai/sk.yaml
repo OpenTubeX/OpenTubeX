@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
   Subscription Settings:
+    Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
     Open Profile Manager: Otvoriť správcu profilov
     Refresh These Feeds Together: "Obnovovať tieto kanály spoločne"
     Show in New Content Feed: "Zobraziť v kanáli nového obsahu"
@@ -2884,6 +2885,7 @@ Tooltips:
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí a načíta ďalšie výsledky, aby ich nahradila. Videá bez počtu zhliadnutí, živé prenosy, nadchádzajúce premiéry, kanály a playlisty zostanú viditeľné.
   Subscription Settings:
+    Pin Header While Scrolling: "Pri posúvaní drží hlavičku stránky Odbery s jej kartami a skupinami odberov v hornej časti obrazovky. Na telefónoch sa pri posúvaní nadol skryje a pri posúvaní nahor sa znova zobrazí. Keď je vypnuté, zostane v hornej časti stránky a posunie sa preč spolu s kanálom."
     Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, ostatné zaškrtnuté kanály sa obnovia hneď po ňom. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
     Show in New Content Feed: "Karta Nové a sekcia Nové od poslednej návštevy na domovskej stránke zobrazujú len začiarknuté typy obsahu."
     Fetch Feed on Startup: Po zapnutí OpenTubeX automaticky načíta kanál odberov pri spustení a otvorení nového okna.

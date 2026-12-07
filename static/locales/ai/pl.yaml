@@ -962,6 +962,7 @@ Settings:
     Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
   Subscription Settings:
+    Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
     Open Profile Manager: Otwórz menadżer profili
     Refresh These Feeds Together: "Odświeżaj te kanały razem"
     Show in New Content Feed: "Pokazuj w kanale nowych treści"
@@ -2088,6 +2089,7 @@ Tooltips:
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń i wczytuje więcej wyników w ich miejsce. Filmy bez liczby wyświetleń, transmisje na żywo, nadchodzące premiery, kanały i playlisty pozostają widoczne.
   Subscription Settings:
+    Pin Header While Scrolling: "Utrzymuje nagłówek strony Subskrypcje wraz z jego kartami i grupami subskrypcji u góry ekranu podczas przewijania. Na telefonach ukrywa się podczas przewijania w dół i pojawia się ponownie podczas przewijania w górę. Po wyłączeniu pozostaje na górze strony i przewija się razem z kanałem."
     Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, pozostałe zaznaczone kanały odświeżą się zaraz po nim. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
     Show in New Content Feed: "Karta Nowe i sekcja Nowe od ostatniej wizyty na stronie głównej pokazują tylko zaznaczone typy treści."
     Show Scheduled Live Streams / Premieres First: Umieszcza nadchodzące transmisje na żywo i premiery na górze kanału subskrypcji. Po wyłączeniu pozostają na pozycji zgodnej z datą ogłoszenia aż do rozpoczęcia. Po wyłączeniu odśwież kanał subskrypcji, aby pobrać daty ogłoszenia istniejących zaplanowanych pozycji.

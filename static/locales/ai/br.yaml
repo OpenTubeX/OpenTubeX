@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
     Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
   Subscription Settings:
+    Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"
     Open Profile Manager: Digeriñ merañ ar profiloù
     Refresh These Feeds Together: "Freskaat ar gwazhioù-mañ asambles"
     Show in New Content Feed: "Diskouez er gwazh danvez nevez"
@@ -2895,6 +2896,7 @@ Tooltips:
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask ha kargañ a ra muioc'h a zisoc'hoù en o lec'h. Ar videoioù hep niver gweladennoù, ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont, ar chadennoù hag al listennoù lenn a chom gwelus.
   Subscription Settings:
+    Pin Header While Scrolling: "Mirout a ra talbenn pajenn ar Koumanantoù, gant he ivinelloù hag he strolladoù koumanantoù, e krec'h ar skramm en ur ruilhal. War ar pellgomzerioù e vez kuzhet pa ruilhit war-draoñ hag e teu war-wel en-dro pa ruilhit war-laez. Pa vez diweredekaet e chom e krec'h ar bajenn hag e ruilh gant al lanv."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
     Show in New Content Feed: "An ivinell Nevez hag ar rann Nevez abaoe ar weladenn ziwezhañ war an degemer a ziskouez nemet ar seurtoù danvez merket."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."

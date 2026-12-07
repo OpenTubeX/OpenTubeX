@@ -1454,6 +1454,7 @@ Settings:
     Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
   Subscription Settings:
+    Pin Header While Scrolling: "Festa síðuhaus við skrun"
     Open Profile Manager: Opna umsýslu notkunarsniða
     Refresh These Feeds Together: "Uppfæra þessar veitur saman"
     Show in New Content Feed: "Sýna í straumi nýs efnis"
@@ -2900,6 +2901,7 @@ Tooltips:
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: Felur myndskeið með færri áhorfum úr leitarniðurstöðum og hleður inn fleiri niðurstöðum í staðinn. Myndskeið án áhorfsfjölda, beinar útsendingar, væntanlegar frumsýningar, rásir og spilunarlistar eru áfram sýnileg.
   Subscription Settings:
+    Pin Header While Scrolling: "Heldur haus Áskriftasíðunnar, með flipum hennar og áskriftarhópum, efst á skjánum á meðan þú skrunar. Í símum hverfur hann þegar þú skrunar niður og birtist aftur þegar þú skrunar upp. Þegar slökkt er á þessu helst hann efst á síðunni og skrunast burt með straumnum."
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
     Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.

@@ -1403,6 +1403,7 @@ Settings:
     Clear Channel Index Confirmation: Clear the saved channels?
     Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
   Subscription Settings:
+    Pin Header While Scrolling: "Pin page header while scrolling"
     Open Profile Manager: "Open profile manager"
     Refresh These Feeds Together: "Refresh these feeds together"
     Show in New Content Feed: "Show in new content feed"
@@ -2764,6 +2765,7 @@ Tooltips:
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos with an unknown view count, live streams, upcoming premieres, channels and playlists stay visible.
   Subscription Settings:
+    Pin Header While Scrolling: "Keeps the header of the Subscriptions page, with its tabs and subscription groups, at the top of the screen while you scroll. On phones, it hides when you scroll down and comes back when you scroll up. When disabled, it stays at the top of the page and scrolls away with the feed."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
     Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.

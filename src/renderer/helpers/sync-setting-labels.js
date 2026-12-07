@@ -249,6 +249,7 @@ export const SYNC_SETTING_LABELS = {
     'Playlists',
     'User Playlists.Pin to Navigation'
   ],
+  pinSubscriptionsHeader: 'Settings.Subscription Settings.Pin Header While Scrolling',
   platformFeedAutoRefreshInterval: 'Settings.Subscription Settings.Platforms.Auto Refresh Interval',
   platformFeedView: [
     'Subscriptions.Platforms.Tab',

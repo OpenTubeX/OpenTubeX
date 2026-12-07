@@ -1383,6 +1383,7 @@ Settings:
     Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
   Subscription Settings:
+    Pin Header While Scrolling: "Kinnita lehe päis kerimisel"
     Open Profile Manager: Ava profiilihaldur
     Refresh These Feeds Together: "Värskenda neid vooge koos"
     Show in New Content Feed: "Näita uue sisu voos"
@@ -2818,6 +2819,7 @@ Tooltips:
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: Peidab otsingutulemustest vähemate vaatamistega videod ja laadib nende asemele rohkem tulemusi. Vaatamiste arvuta videod, otseülekanded, eelseisvad esilinastused, kanalid ja esitusloendid jäävad nähtavaks.
   Subscription Settings:
+    Pin Header While Scrolling: "Hoiab lehe Tellimused päise koos selle vahekaartide ja tellimuste rühmadega kerimise ajal ekraani ülaosas. Telefonides peitub see allapoole kerimisel ja ilmub uuesti ülespoole kerimisel. Kui see on välja lülitatud, jääb päis lehe ülaossa ja kerib koos vooga eemale."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
     Show in New Content Feed: "Vahekaart Uus ja avalehe jaotis Uus pärast viimast külastust näitavad ainult märgitud sisutüüpe."
     Fetch Feed on Startup: Kui see on lubatud, hangib OpenTubeX tellimuste voo automaatselt käivitumisel ja uue akna avamisel.

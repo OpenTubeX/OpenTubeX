@@ -103,6 +103,7 @@
 :root.appTvLayout .trendingPage .pageHeader,
 :root.appTvLayout .popularPage .pageHeader {
   position: relative;
+  inset-block-start: auto;
   background: none;
   box-shadow: none;
   backdrop-filter: none;

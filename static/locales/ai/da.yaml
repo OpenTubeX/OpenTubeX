@@ -1476,6 +1476,7 @@ Settings:
     Clear Channel Index Confirmation: Ryd de gemte kanaler?
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
   Subscription Settings:
+    Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
     Open Profile Manager: Åbn profilhåndtering
     Refresh These Feeds Together: "Opdater disse feeds samtidig"
     Show in New Content Feed: "Vis i feedet med nyt indhold"
@@ -2974,6 +2975,7 @@ Tooltips:
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: Skjuler videoer med færre visninger fra søgeresultaterne og indlæser flere resultater for at erstatte dem. Videoer uden antal visninger, livestreams, kommende premierer, kanaler og playlister forbliver synlige.
   Subscription Settings:
+    Pin Header While Scrolling: "Holder sidehovedet på siden Abonnementer, med dets faner og abonnementsgrupper, øverst på skærmen, mens du ruller. På telefoner skjules det, når du ruller ned, og vises igen, når du ruller op. Når det er slået fra, bliver det øverst på siden og ruller væk med feedet."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
     Show in New Content Feed: "Fanen Nyt og sektionen Nyt siden sidste besøg på startsiden viser kun de markerede indholdstyper."
     Fetch Feed on Startup: Når funktionen er slået til, henter OpenTubeX automatisk dit abonnementsfeed ved opstart, og når et nyt vindue åbnes.

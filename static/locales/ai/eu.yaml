@@ -1452,6 +1452,7 @@ Settings:
     Clear Channel Index Confirmation: Gordetako kanalak garbitu?
     Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
   Subscription Settings:
+    Pin Header While Scrolling: "Ainguratu orriaren goiburua korritzean"
     Open Profile Manager: Ireki profil-kudeatzailea
     Refresh These Feeds Together: "Freskatu jario hauek batera"
     Show in New Content Feed: "Erakutsi eduki berrien jarioan"
@@ -2894,6 +2895,7 @@ Tooltips:
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik eta emaitza gehiago kargatzen ditu haiek ordezkatzeko. Ikustaldi-kopururik gabeko bideoak, zuzeneko emanaldiak, hurrengo estreinaldiak, kanalak eta erreprodukzio-zerrendak ikusgai geratzen dira.
   Subscription Settings:
+    Pin Header While Scrolling: "Harpidetzak orriaren goiburua, bere fitxa eta harpidetza-taldeekin, pantailaren goialdean mantentzen du korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen da eta gora korritzean berriro agertzen da. Desgaituta dagoenean, orriaren goialdean geratzen da eta jarioarekin batera korritzen da."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Show in New Content Feed: "Berria fitxak eta hasierako Azken bisitatik berria atalak markatutako eduki motak soilik erakusten dituzte."
     Fetch Feed on Startup: Gaituta dagoenean, OpenTubeX aplikazioak harpidetza-jarioa automatikoki eskuratuko du abioan eta leiho berri bat irekitzean.

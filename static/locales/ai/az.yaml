@@ -1464,6 +1464,7 @@ Settings:
     Clear Channel Index Confirmation: Saxlanılmış kanallar təmizlənsin?
     Channel Index Effect: Kanal səhifələri artıq oflayn açılmayacaq və əmr palitrası abunəliklərinizin videolarını yenidən saxlanılana qədər tapmayacaq. Abunəlikləriniz dəyişməyəcək.
   Subscription Settings:
+    Pin Header While Scrolling: "Sürüşdürərkən səhifə başlığını sabitlə"
     Open Profile Manager: Profil İdarəedicisini aç
     Refresh These Feeds Together: "Bu axınları birlikdə yenilə"
     Show in New Content Feed: "Yeni məzmun lentində göstər"
@@ -2906,6 +2907,7 @@ Tooltips:
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: Daha az baxışı olan videoları axtarış nəticələrindən gizlədir və onların yerini doldurmaq üçün daha çox nəticə yükləyir. Baxış sayı olmayan videolar, canlı yayımlar, gələcək premyeralar, kanallar və pleylistlər görünən qalır.
   Subscription Settings:
+    Pin Header While Scrolling: "Abunəliklər səhifəsinin başlığını nişanları və abunəlik qrupları ilə birlikdə sürüşdürərkən ekranın yuxarısında saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənir, yuxarı sürüşdürdükdə yenidən görünür. Deaktiv edildikdə səhifənin yuxarısında qalır və lentlə birlikdə sürüşüb gedir."
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
     Show in New Content Feed: "Yeni tabı və Ana səhifədəki Son ziyarətdən bəri yeni bölməsi yalnız işarələnmiş məzmun növlərini göstərir."
     Fetch Feed on Startup: Aktivləşdirildikdə OpenTubeX başlanğıcda və yeni pəncərə açıldıqda abunəlik axınınızı avtomatik alır.

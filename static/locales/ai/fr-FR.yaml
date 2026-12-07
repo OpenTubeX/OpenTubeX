@@ -1425,6 +1425,7 @@ Settings:
     Clear Channel Index Confirmation: Effacer les chaînes enregistrées ?
     Channel Index Effect: Les pages des chaînes ne pourront plus s’ouvrir hors ligne, et la palette de commandes ne trouvera plus les vidéos de vos abonnements tant qu’elles n’auront pas été enregistrées à nouveau. Vos abonnements ne seront pas modifiés.
   Subscription Settings:
+    Pin Header While Scrolling: "Épingler l’en-tête de la page pendant le défilement"
     Open Profile Manager: Ouvrir le gestionnaire de profils
     Refresh These Feeds Together: "Actualiser ces flux ensemble"
     Show in New Content Feed: "Afficher dans le flux des nouveautés"
@@ -2855,6 +2856,7 @@ Tooltips:
     Show Watch Dates: Affiche sous les vidéos visionnées des listes de vidéos la date à laquelle vous les avez regardées pour la dernière fois.
     Minimum Views in Search Results: Masque les vidéos ayant moins de vues dans les résultats de recherche et charge davantage de résultats pour compenser. Les vidéos sans nombre de vues, les diffusions en direct, les premières à venir, les chaînes et les playlists restent visibles.
   Subscription Settings:
+    Pin Header While Scrolling: "Garde l’en-tête de la page Abonnements, avec ses onglets et ses groupes d’abonnements, en haut de l’écran pendant le défilement. Sur les téléphones, il se masque quand vous faites défiler vers le bas et réapparaît quand vous faites défiler vers le haut. Lorsque cette option est désactivée, il reste en haut de la page et défile avec le flux."
     Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont actualisés juste après. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
     Show in New Content Feed: "L'onglet Nouveau et la section Nouveau depuis votre dernière visite de l'accueil n'affichent que les types de contenu cochés."
     Fetch Feed on Startup: Lorsque cette option est activée, OpenTubeX récupère automatiquement votre flux d’abonnements au démarrage et à l’ouverture d’une nouvelle fenêtre.

@@ -1538,6 +1538,7 @@ Settings:
     Clear Channel Index Confirmation: ¿Borrar los canales guardados?
     Channel Index Effect: Las páginas de los canales ya no se van a poder abrir sin conexión y la paleta de comandos no va a encontrar los videos de tus suscripciones hasta que se vuelvan a guardar. Tus suscripciones no van a cambiar.
   Subscription Settings:
+    Pin Header While Scrolling: "Fijar el encabezado de la página al desplazarse"
     Open Profile Manager: Abrir administrador de perfiles
     Refresh These Feeds Together: "Actualizar estas fuentes juntas"
     Show in New Content Feed: "Mostrar en el feed de contenido nuevo"
@@ -3354,6 +3355,7 @@ Tooltips:
     Show Watch Dates: Muestra debajo de los videos vistos en las listas de videos cuándo los viste por última vez.
     Minimum Views in Search Results: Oculta de los resultados de búsqueda los videos con menos visualizaciones y carga más resultados para compensarlo. Los videos sin recuento de visualizaciones, las transmisiones en vivo, los próximos estrenos, los canales y las listas de reproducción siguen visibles.
   Subscription Settings:
+    Pin Header While Scrolling: "Mantiene el encabezado de la página de Suscripciones, con sus pestañas y grupos de suscripciones, en la parte superior de la pantalla mientras te desplazás. En los teléfonos, se oculta al desplazarte hacia abajo y vuelve a aparecer al desplazarte hacia arriba. Si se desactiva, se queda en la parte superior de la página y se desplaza junto con el feed."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
     Show in New Content Feed: "La pestaña Nuevo y la sección Nuevo desde tu última visita en Inicio solo muestran los tipos de contenido marcados."
     Fetch Feeds from RSS: Cuando se activa, OpenTubeX utiliza RSS en lugar de su método predeterminado para obtener la fuente de suscripciones. RSS es más rápido y evita el bloqueo de IP, pero no proporciona cierta información, como la duración del video, el estado en directo o los mensajes

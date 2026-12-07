@@ -1463,6 +1463,7 @@ Settings:
     Clear Channel Index Confirmation: Queres borrar as canles gardadas?
     Channel Index Effect: As páxinas das canles xa non se poderán abrir sen conexión e a paleta de ordes non atopará os vídeos das túas subscricións ata que se volvan gardar. As túas subscricións non cambiarán.
   Subscription Settings:
+    Pin Header While Scrolling: "Fixar a cabeceira da páxina ao desprazarse"
     Open Profile Manager: Abrir o xestor de perfís
     Refresh These Feeds Together: "Actualizar estas fontes xuntas"
     Show in New Content Feed: "Mostrar no feed de contido novo"
@@ -2946,6 +2947,7 @@ Tooltips:
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
     Minimum Views in Search Results: Agocha dos resultados de busca os vídeos con menos visualizacións e carga máis resultados para compensalo. Os vídeos sen reconto de visualizacións, as emisións en directo, as estreas próximas, as canles e as listas de reprodución seguen visibles.
   Subscription Settings:
+    Pin Header While Scrolling: "Mantén a cabeceira da páxina de Subscricións, coas súas lapelas e grupos de subscricións, na parte superior da pantalla mentres te desprazas. Nos teléfonos, ocúltase ao desprazarte cara abaixo e volve aparecer ao desprazarte cara arriba. Cando está desactivado, queda na parte superior da páxina e desprázase co feed."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
     Show in New Content Feed: "A lapela Novo e a sección Novo desde a última visita do inicio só mostran os tipos de contido marcados."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.

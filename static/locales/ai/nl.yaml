@@ -1467,6 +1467,7 @@ Settings:
     Clear Channel Index Confirmation: Opgeslagen kanalen wissen?
     Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
   Subscription Settings:
+    Pin Header While Scrolling: "Paginakop vastzetten tijdens scrollen"
     Open Profile Manager: Profielbeheer openen
     Refresh These Feeds Together: "Deze feeds samen vernieuwen"
     Show in New Content Feed: "Tonen in de feed met nieuwe inhoud"
@@ -2952,6 +2953,7 @@ Tooltips:
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: Verbergt video's met minder weergaven in de zoekresultaten en laadt meer resultaten om dit aan te vullen. Video's zonder aantal weergaven, livestreams, aankomende premières, kanalen en afspeellijsten blijven zichtbaar.
   Subscription Settings:
+    Pin Header While Scrolling: "Houdt de kop van de pagina Abonnementen, met de tabbladen en abonnementsgroepen, bovenaan het scherm terwijl je scrolt. Op telefoons verdwijnt hij als je omlaag scrolt en komt hij terug als je omhoog scrolt. Als dit is uitgeschakeld, blijft hij bovenaan de pagina staan en scrolt hij met de feed mee weg."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
     Show in New Content Feed: "Het tabblad Nieuw en het onderdeel Nieuw sinds je laatste bezoek op de startpagina tonen alleen de aangevinkte soorten inhoud."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.
