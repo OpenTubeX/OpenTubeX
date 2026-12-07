@@ -220,6 +220,17 @@ You can also download the build artifacts from [GitHub Actions](https://github.c
 ## 🤝 Contributing
 Thank you to the people and projects that make OpenTubeX possible!
 
+<p align="center">
+  <a href="https://opentubex.org/contributors/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/contributors.svg" />
+      <img alt="People who contributed code, translations, or ideas and bug reports that were implemented in OpenTubeX. Open the list of contributors." src="https://opentubex-badges.withered-flower-f0f2.workers.dev/contributors-light.svg" width="740" />
+    </picture>
+  </a>
+</p>
+
+OpenTubeX also builds on the work of [FreeTube's contributors](https://github.com/FreeTubeApp/FreeTube/graphs/contributors).
+
 Pull requests are welcome. Read the [contribution guidelines](https://github.com/OpenTubeX/OpenTubeX/blob/development/CONTRIBUTING.md) before you open one.
 
 <a id="localization"></a>
