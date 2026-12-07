@@ -230,14 +230,14 @@ function declarationSource(start) {
 /** @param {(attempt: number) => Response} answer */
 function refusedCommentsFetch(answer) {
   const attempts = []
-  const { fetchRetryingRefusedComments, CommentsRefusedError } = compileFunction(
-    `const REFUSED_COMMENT_REQUEST_RETRIES = 4
+  const { fetchRetryingRefusedComments, CommentsRefusedError, retries } = compileFunction(
+    `${localSource.match(/^const REFUSED_COMMENT_REQUEST_RETRIES = .+$/m)[0]}
 ${declarationSource(/^export class CommentsRefusedError /m)}
 ${declarationSource(/^async function fetchRetryingRefusedComments\(/m)}
-return { fetchRetryingRefusedComments, CommentsRefusedError }`,
+return { fetchRetryingRefusedComments, CommentsRefusedError, retries: REFUSED_COMMENT_REQUEST_RETRIES }`,
     ['localApiFetch']
   )(async input => { attempts.push(input); return answer(attempts.length) })
-  return { fetch: fetchRetryingRefusedComments, CommentsRefusedError, attempts }
+  return { fetch: fetchRetryingRefusedComments, CommentsRefusedError, attempts, retries }
 }
 
 const NEXT_URL = 'https://www.youtube.com/youtubei/v1/next?prettyPrint=false'
@@ -245,12 +245,13 @@ const sorryPage = () => new Response('<html><title>Sorry...</title></html>', { s
 
 test('explains comment requests that YouTube keeps refusing with its unusual traffic page', async () => {
   const refused = refusedCommentsFetch(sorryPage)
+  assert.ok(refused.retries > 0)
   await assert.rejects(refused.fetch(NEXT_URL), refused.CommentsRefusedError)
-  assert.equal(refused.attempts.length, 5)
+  assert.equal(refused.attempts.length, refused.retries + 1)
 
-  const answered = refusedCommentsFetch(attempt => attempt < 3 ? sorryPage() : Response.json({}))
+  const answered = refusedCommentsFetch(attempt => attempt <= refused.retries ? sorryPage() : Response.json({}))
   assert.equal((await answered.fetch(NEXT_URL)).status, 200)
-  assert.equal(answered.attempts.length, 3)
+  assert.equal(answered.attempts.length, refused.retries + 1)
 
   // Innertube's own JSON errors reach youtubei.js, which reports them
   const innertubeError = refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
