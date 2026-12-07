@@ -566,7 +566,7 @@ Settings:
     Import Settings: Імпортувати налаштування
     Export Settings: Експортувати налаштування
     Settings Tooltip: Налаштування, які залежать від операційної системи або користувача, а також експериментальні налаштування не можна експортувати чи імпортувати (наприклад, проксі, зовнішній програвач, папка для знімків екрана...)
-    Playlists have been successfully imported: 1/{total} плейлист успішно імпортовано | {count}/{total} плейлистів успішно імпортовано
+    Playlists have been successfully imported: "{count}/{total} плейлист успішно імпортовано | {count}/{total} плейлисти успішно імпортовано | {count}/{total} плейлистів успішно імпортовано"
     All settings have been successfully imported: Усі налаштування успішно імпортовано
     All settings have been successfully exported: Усі налаштування успішно експортовано
     Setting object has insufficient data, skipping item: Об’єкт налаштування містить недостатньо даних, елемент пропущено
@@ -914,7 +914,7 @@ Video:
   Premiere: Прем’єра
   Reload Page: Перезавантажити сторінку
   Playlist:
-    Unavailable videos are hidden: 1 недоступне відео приховано | {count} недоступних відео приховано
+    Unavailable videos are hidden: "{count} недоступне відео приховано | {count} недоступні відео приховано | {count} недоступних відео приховано"
 Playlist:
   #& About
   View Full Playlist: 'Переглянути весь список відтворення'

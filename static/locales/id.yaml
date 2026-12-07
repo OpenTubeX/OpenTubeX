@@ -519,7 +519,7 @@ Settings:
     Setting object has insufficient data, skipping item: Objek pengaturan tidak memiliki data yang cukup, item dilewati
     Unknown setting key: 'Kunci pengaturan tidak dikenal: {key}'
     Non-transferable setting key: 'Kunci pengaturan yang tidak dapat ditransfer: {key}'
-    Playlists have been successfully imported: 1/{total} daftar putar telah berhasil diimpor | {angka} {total} daftar putar telah berhasil diimpor
+    Playlists have been successfully imported: 1/{total} daftar putar telah berhasil diimpor | {count}/{total} daftar putar telah berhasil diimpor
   Distraction Free Settings:
     Hide Comment Likes: Sembunyikan Jumlah Suka pada Komentar
     Hide Channel Subscribers: Sembunyikan Jumlah Pelanggan Kanal

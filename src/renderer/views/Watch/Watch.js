@@ -1446,7 +1446,7 @@ export default defineComponent({
     },
     /** Private videos load no metadata, so their info, description and actions would be empty. */
     isPrivateVideo: function () {
-      return this.nonRetryablePlaybackError === 'private'
+      return this.nonRetryablePlaybackError === 'private' && !this.localFilePlayback
     },
     commentsAvailable: function () {
       return areCommentsAvailable(this)
@@ -3794,6 +3794,11 @@ export default defineComponent({
         ? this.t('Video.Private')
         : this.t('Video.DRMProtected')
       this.skipUnavailablePlaylistVideo = type === 'private'
+      // A Metadata panel carried over from the previous Short would stay open empty
+      if (type === 'private' && this.shortsMetadataOpen) {
+        if (this.mobilePanel === 'metadata') this.closeShortsPhonePanel()
+        else this.shortsMetadataOpen = false
+      }
     },
 
     /**

@@ -534,7 +534,7 @@
               />
             </div>
             <div
-              v-else
+              v-else-if="!isPrivateVideo"
               class="shortsChannelRow"
             >
               <component
@@ -568,7 +568,7 @@
             </div>
           </template>
           <h1
-            v-if="!isLoading"
+            v-if="!isLoading && !isPrivateVideo"
             class="shortsExternalTitle"
           >
             <button
@@ -637,7 +637,7 @@
             <span class="shortsSkeletonSound ft-shimmer" />
           </template>
           <div
-            v-if="!isLoading"
+            v-if="!isLoading && !isPrivateVideo"
             class="shortsAction shortsComponentAction shortsMetadataAction"
             :class="{ active: shortsMetadataOpen }"
           >
@@ -695,7 +695,7 @@
             <span>{{ $t('Settings.SponsorBlock Settings.SponsorBlock Settings') }}</span>
           </div>
           <div
-            v-if="!isLoading && !hideSharingActions"
+            v-if="!isLoading && !isPrivateVideo && !hideSharingActions"
             class="shortsAction shortsComponentAction"
           >
             <FtShareButton
@@ -708,7 +708,7 @@
             <span>{{ $t('Share.Share Video') }}</span>
           </div>
           <div
-            v-if="!isLoading && showPlaylists && !isUpcoming"
+            v-if="!isLoading && !isPrivateVideo && showPlaylists && !isUpcoming"
             class="shortsAction shortsComponentAction"
           >
             <FtIconButton
@@ -725,7 +725,7 @@
             <span>{{ $t('User Playlists.Add to Playlist') }}</span>
           </div>
           <div
-            v-if="!isLoading && isQuickBookmarkEnabled"
+            v-if="!isLoading && !isPrivateVideo && isQuickBookmarkEnabled"
             class="shortsAction shortsComponentAction shortsQuickBookmark"
             :class="{ shortsQuickBookmarked: isCurrentVideoQuickBookmarked }"
           >
