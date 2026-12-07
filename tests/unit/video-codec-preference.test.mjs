@@ -167,3 +167,43 @@ test('Auto keeps the chosen codec at lower resolutions when Shaka disables its s
     variants.filter(variant => variant.allowedByApplication), variants, [], preferredVideoDecodingAttributes
   ).map(variant => variant.video.codecs + '@' + variant.video.height), ['vp9@480', 'vp9@1080', 'av01.0.13M.08@2160'])
 })
+
+test('Auto retries disabled streams within the ABR restrictions instead of exceeding them', () => {
+  const videos = [[256, 144, 100e3], [640, 360, 300e3], [1280, 720, 1e6]].map(([width, height, bandwidth], id) => (
+    { id, codecs: 'avc1.4D401F', width, height, frameRate: 30, bandwidth, hdr: 'SDR', roles: [] }
+  ))
+  // Two audio streams in the chosen language, and one the user switched away from
+  const audios = [{ id: 10, language: 'en' }, { id: 11, language: 'en' }, { id: 12, language: 'de' }]
+  const variants = audios.flatMap(audio => videos.map(video => ({
+    video,
+    audio,
+    bandwidth: video.bandwidth + 128e3,
+    decodingInfos: [{ supported: true, smooth: true, powerEfficient: true }],
+    allowedByApplication: true,
+    allowedByKeySystem: true,
+    disabledUntilTime: 0,
+  })))
+  // The quality limit on metered networks, 360p
+  const restrictions = Object.fromEntries(['Width', 'Height', 'Pixels', 'FrameRate', 'Bandwidth', 'ChannelsCount']
+    .flatMap(name => [[`min${name}`, 0], [`max${name}`, Infinity]]))
+  restrictions.maxPixels = 230400
+  const meetsRestrictions = variant =>
+    shaka.util.StreamUtils.meetsRestrictions(variant, restrictions, { width: Infinity, height: Infinity })
+  const choose = () => chooseAutoVariantsWithDisabled(
+    variants.filter(variant => variant.disabledUntilTime === 0 && variant.audio.language === 'en'),
+    variants, [], preferredVideoDecodingAttributes, meetsRestrictions
+  ).map(variant => `${variant.video.height}/${variant.audio.id}`)
+
+  // A failed request disables a video stream with every audio stream
+  const disable = height => variants.forEach(variant => {
+    if (variant.video.height === height) variant.disabledUntilTime = 1
+  })
+
+  disable(360)
+  assert.deepEqual(choose(), ['144/10', '720/10', '144/11', '720/11'])
+
+  // Nothing within the restrictions is left, so the cheapest disabled stream within them
+  // is offered again, with the audio of the chosen language
+  disable(144)
+  assert.deepEqual(choose(), ['720/10', '720/11', '144/10', '144/11'])
+})

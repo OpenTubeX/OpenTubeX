@@ -125,20 +125,43 @@ const FALLBACK_CODECS = ['avc1', 'vp09', 'vp9']
  * ones. Automatic quality then drops to another resolution of the same codec,
  * as with Shaka's own codec filtering. Only when every chosen stream is
  * disabled does it fall back to another codec, the cheapest to decode first.
+ *
+ * Failed requests and dropped frames disable one stream after another, and
+ * once none within the ABR restrictions is left, Shaka ignores them, so
+ * automatic quality would climb above the quality limit on metered networks.
+ * The cheapest disabled stream within the restrictions is offered again
+ * instead, the one Shaka's own fallback would choose without them.
  * @param {shaka.extern.Variant[]} playableVariants
  * @param {Iterable<shaka.extern.Variant>} knownVariants including disabled ones
  * @param {string[]} preferredCodecs
  * @param {string[]} preferredDecodingAttributes
+ * @param {(variant: shaka.extern.Variant) => boolean} [meetsRestrictions] the ABR restrictions
  * @returns {shaka.extern.Variant[]}
  */
-export function chooseAutoVariantsWithDisabled(playableVariants, knownVariants, preferredCodecs, preferredDecodingAttributes) {
+export function chooseAutoVariantsWithDisabled(
+  playableVariants, knownVariants, preferredCodecs, preferredDecodingAttributes, meetsRestrictions = () => true
+) {
   const playable = new Set(playableVariants)
   const candidates = [...knownVariants].filter(variant => playable.has(variant) ||
     (variant.disabledUntilTime > 0 && variant.allowedByApplication && variant.allowedByKeySystem))
   const chosenVideoIds = new Set(chooseAutoVariants(candidates, preferredCodecs, preferredDecodingAttributes)
     .map(variant => variant.video?.id))
   const chosen = playableVariants.filter(variant => !variant.video || chosenVideoIds.has(variant.video.id))
-  return chosen.some(variant => variant.video)
+  const autoVariants = chosen.some(variant => variant.video)
     ? chosen
     : chooseAutoVariants(playableVariants, [...preferredCodecs, ...FALLBACK_CODECS], preferredDecodingAttributes)
+
+  const videoVariants = autoVariants.filter(variant => variant.video)
+  if (videoVariants.length === 0 || videoVariants.some(meetsRestrictions)) {
+    return autoVariants
+  }
+  // Keep the audio of the playable variants, which follow the chosen language and role
+  const audioStreams = new Set(playableVariants.map(variant => variant.audio))
+  const disabledWithinRestrictions = candidates.filter(variant => !playable.has(variant) && variant.video &&
+    chosenVideoIds.has(variant.video.id) && audioStreams.has(variant.audio) && meetsRestrictions(variant))
+  if (disabledWithinRestrictions.length === 0) {
+    return autoVariants
+  }
+  const cheapest = disabledWithinRestrictions.reduce((best, variant) => variant.bandwidth < best.bandwidth ? variant : best)
+  return [...autoVariants, ...disabledWithinRestrictions.filter(variant => variant.video === cheapest.video)]
 }

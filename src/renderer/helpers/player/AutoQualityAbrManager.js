@@ -40,12 +40,40 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
      * @type {Set<shaka.extern.Variant>}
      */
     this.knownVariants_ = new Set()
+    /**
+     * The variants Shaka last passed to `setVariants`
+     * @private
+     * @type {{ variants: shaka.extern.Variant[], isLowLatency: boolean } | null}
+     */
+    this.playableVariants_ = null
+    /**
+     * @private
+     * @type {shaka.extern.Restrictions | null}
+     */
+    this.restrictions_ = null
   }
 
   /** @override */
   stop() {
     this.knownVariants_.clear()
+    this.playableVariants_ = null
     return super.stop()
+  }
+
+  /**
+   * Shaka passes new restrictions after it updated the variants, so the
+   * variants are chosen again for them.
+   * @override
+   * @param {shaka.extern.AbrConfiguration} config
+   */
+  configure(config) {
+    this.restrictions_ = config.restrictions
+    super.configure(config)
+    if (this.playableVariants_) {
+      const { variants, isLowLatency } = this.playableVariants_
+      // Leave out the variants Shaka disabled since
+      this.setVariants(variants.filter(variant => !(variant.disabledUntilTime > 0)), isLowLatency)
+    }
   }
 
   /**
@@ -54,10 +82,19 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
    * @param {boolean} isLowLatency
    */
   setVariants(variants, isLowLatency) {
+    this.playableVariants_ = { variants, isLowLatency }
     for (const variant of variants) this.knownVariants_.add(variant)
+    const restrictions = this.restrictions_
     const autoVariants = chooseAutoVariantsWithDisabled(
-      variants, this.knownVariants_, this.preferredCodecs_, this.preferredDecodingAttributes_
+      variants, this.knownVariants_, this.preferredCodecs_, this.preferredDecodingAttributes_,
+      variant => !restrictions ||
+        shaka.util.StreamUtils.meetsRestrictions(variant, restrictions, { width: Infinity, height: Infinity })
     )
+    // Shaka leaves disabled variants out of its tracks, which would hide the
+    // active quality while one plays, so the variants offered again are enabled
+    for (const variant of autoVariants) {
+      if (variant.disabledUntilTime > 0) variant.disabledUntilTime = 0
+    }
     this.onVariantsChosen_(new Set(autoVariants.map(variant => variant.video?.id)))
     this.autoVariants_ = autoVariants
     return super.setVariants(autoVariants, isLowLatency)
