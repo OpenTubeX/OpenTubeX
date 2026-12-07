@@ -2704,6 +2704,7 @@ Comments:
   Reply Count: '{replyCount} ответ | {replyCount} ответа | {replyCount} ответов'
   YouTube did not provide advertised replies: YouTube указал, что на этот комментарий есть ответы, но не предоставил их. Возможно, они удалены или скрыты, поэтому кнопка ответов убрана.
   YouTube did not return comments: "YouTube не вернул ни одного комментария. Повторите попытку позже."
+  YouTube refused comments: "YouTube отказался загружать комментарии с вашего IP-адреса, как это часто бывает с VPN, прокси и Tor. Повторите попытку позже или переключитесь на другой VPN или прокси."
   Pinned by you: Закреплено вами
   A reply is pinned: Ответ закреплён
   Filter loaded comments: Фильтровать загруженные комментарии

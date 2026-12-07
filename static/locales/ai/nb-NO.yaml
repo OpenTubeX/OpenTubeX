@@ -2741,6 +2741,7 @@ Comments:
   Reply Count: 1 svar | {replyCount} svar
   YouTube did not provide advertised replies: YouTube viste at denne kommentaren har svar, men leverte dem ikke. De kan ha blitt slettet eller skjult, så svarknappen ble fjernet.
   YouTube did not return comments: "YouTube returnerte ingen kommentarer. Prøv igjen senere."
+  YouTube refused comments: "YouTube nektet å laste inn kommentarer fra IP-adressen din, slik det ofte gjør for VPN-er, mellomtjenere og Tor. Prøv igjen senere, eller bytt til et annet VPN eller en annen mellomtjener."
   Pinned by you: Festet av deg
   A reply is pinned: Et svar er festet
   Filter loaded comments: Filtrer innlastede kommentarer

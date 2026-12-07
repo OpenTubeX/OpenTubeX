@@ -3043,6 +3043,7 @@ Comments:
   Comments are turned off: Kommentarar er slått av
   YouTube did not provide advertised replies: YouTube viste at denne kommentaren har svar, men gjorde dei ikkje tilgjengelege. Dei kan vere sletta eller gøymde, så svarknappen vart fjerna.
   YouTube did not return comments: "YouTube returnerte ingen kommentarar. Prøv igjen seinare."
+  YouTube refused comments: "YouTube nekta å lasta inn kommentarar frå IP-adressa di, slik det ofte gjer for VPN-ar, mellomtenarar og Tor. Prøv igjen seinare, eller byt til eit anna VPN eller ein annan mellomtenar."
   Pinned by you: Festa av deg
   A reply is pinned: Eit svar er festa
   Filter loaded comments: Filtrer innlastne kommentarar

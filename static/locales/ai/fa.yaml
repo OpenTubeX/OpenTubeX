@@ -2838,6 +2838,7 @@ Comments:
   Comments are turned off: دیدگاه‌ها غیرفعال‌اند
   YouTube did not provide advertised replies: YouTube نشان داد که این دیدگاه پاسخ دارد، اما پاسخ‌ها را ارائه نکرد. ممکن است حذف یا پنهان شده باشند؛ بنابراین دکمهٔ پاسخ برداشته شد.
   YouTube did not return comments: "YouTube هیچ نظری برنگرداند. بعداً دوباره تلاش کنید."
+  YouTube refused comments: "یوتیوب از بارگیری نظرها از نشانی IP شما خودداری کرد، همان‌طور که اغلب برای VPNها، پراکسی‌ها و Tor این کار را می‌کند. بعداً دوباره امتحان کنید یا به VPN یا پراکسی دیگری بروید."
   Pinned by you: سنجاق‌شده به‌دست شما
   A reply is pinned: یک پاسخ سنجاق شده است
   Filter loaded comments: پالایش دیدگاه‌های بارگیری‌شده

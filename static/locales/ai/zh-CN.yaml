@@ -2736,6 +2736,7 @@ Comments:
   Reply Count: '{replyCount} 条回复'
   YouTube did not provide advertised replies: YouTube 显示此评论有回复，但并未提供这些回复。它们可能已被删除或隐藏，因此回复按钮已移除。
   YouTube did not return comments: "YouTube 未返回任何评论。请稍后重试。"
+  YouTube refused comments: "YouTube 拒绝从你的 IP 地址加载评论，这在使用 VPN、代理和 Tor 时很常见。请稍后重试，或切换到其他 VPN 或代理。"
   Pinned by you: 已由你置顶
   A reply is pinned: 有一条回复已置顶
   Filter loaded comments: 筛选已加载的评论

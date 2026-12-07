@@ -2758,6 +2758,7 @@ Comments:
   Comments are turned off: Коментарите са изключени
   YouTube did not provide advertised replies: YouTube посочи, че този коментар има отговори, но не ги предостави. Възможно е да са изтрити или скрити, затова бутонът за отговор беше премахнат.
   YouTube did not return comments: "YouTube не върна коментари. Опитайте отново по-късно."
+  YouTube refused comments: "YouTube отказа да зареди коментарите от вашия IP адрес, както често прави при VPN, прокси сървъри и Tor. Опитайте отново по-късно или преминете към друг VPN или прокси сървър."
   Pinned by you: Закачено от вас
   A reply is pinned: Има закачен отговор
   Filter loaded comments: Филтриране на заредените коментари

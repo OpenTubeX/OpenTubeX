@@ -2739,6 +2739,7 @@ Comments:
   Reply Count: '{replyCount} відповідь | {replyCount} відповіді | {replyCount} відповідей'
   YouTube did not provide advertised replies: YouTube показав, що на цей коментар є відповіді, але не надав їх. Можливо, їх видалено або приховано, тому кнопку відповіді прибрано.
   YouTube did not return comments: "YouTube не повернув жодного коментаря. Спробуйте пізніше."
+  YouTube refused comments: "YouTube відмовився завантажувати коментарі з вашої IP-адреси, як це часто буває з VPN, проксі та Tor. Спробуйте пізніше або перейдіть на інший VPN чи проксі."
   Pinned by you: Закріплено вами
   A reply is pinned: Відповідь закріплено
   Filter loaded comments: Фільтрувати завантажені коментарі

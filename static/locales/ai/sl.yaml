@@ -3218,6 +3218,7 @@ Comments:
   Comments are turned off: Komentarji so izklopljeni
   YouTube did not provide advertised replies: YouTube je prikazal, da ima ta komentar odgovore, vendar jih ni posredoval. Morda so bili izbrisani ali skriti, zato je bil gumb za odgovore odstranjen.
   YouTube did not return comments: "YouTube ni vrnil nobenega komentarja. Poskusite znova pozneje."
+  YouTube refused comments: "YouTube je zavrnil nalaganje komentarjev z vašega naslova IP, kot to pogosto stori pri VPN-jih, posredniških strežnikih in omrežju Tor. Poskusite znova pozneje ali preklopite na drug VPN ali posredniški strežnik."
   Pinned by: Pripeto s strani kanala
   Pinned by you: Pripeli ste vi
   A reply is pinned: Odgovor je pripet

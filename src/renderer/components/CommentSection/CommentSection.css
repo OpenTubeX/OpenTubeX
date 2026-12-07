@@ -280,6 +280,11 @@
   white-space: normal;
 }
 
+.commentsRefused {
+  margin-block: 8px 0;
+  text-align: center;
+}
+
 .noCommentMsg {
   flex: 1 1 auto;
   margin: 0;

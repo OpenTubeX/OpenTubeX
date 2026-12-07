@@ -2774,6 +2774,7 @@ Comments:
   Comments are turned off: Mae sylwadau wedi'u diffodd
   YouTube did not provide advertised replies: Dangosodd YouTube fod ymatebion i'r sylw hwn, ond ni ddarparodd mohonynt. Efallai eu bod wedi'u dileu neu eu cuddio, felly tynnwyd y botwm ymateb.
   YouTube did not return comments: "Ni ddychwelodd YouTube unrhyw sylwadau. Rhowch gynnig arall arni yn nes ymlaen."
+  YouTube refused comments: "Gwrthododd YouTube lwytho sylwadau o'ch cyfeiriad IP, fel y mae'n aml yn ei wneud ar gyfer VPNs, dirprwyon a Tor. Rhowch gynnig arall arni yn nes ymlaen, neu newidiwch i VPN neu ddirprwy arall."
   Pinned by you: Wedi'i binio gennych
   A reply is pinned: Mae ymateb wedi'i binio
   Filter loaded comments: Hidlo sylwadau wedi'u llwytho

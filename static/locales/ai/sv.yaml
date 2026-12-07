@@ -2737,6 +2737,7 @@ Comments:
   Reply Count: 1 svar | {replyCount} svar
   YouTube did not provide advertised replies: YouTube angav att kommentaren har svar men tillhandahöll dem inte. De kan ha tagits bort eller dolts, så svarsknappen har tagits bort.
   YouTube did not return comments: "YouTube returnerade inga kommentarer. Försök igen senare."
+  YouTube refused comments: "YouTube vägrade läsa in kommentarer från din IP-adress, som det ofta gör för VPN-tjänster, proxyservrar och Tor. Försök igen senare eller byt till ett annat VPN eller en annan proxyserver."
   Pinned by you: Fäst av dig
   A reply is pinned: Ett svar är fäst
   Filter loaded comments: Filtrera inlästa kommentarer

@@ -3154,6 +3154,7 @@ Comments:
   Comments are turned off: Komentarai išjungti
   YouTube did not provide advertised replies: YouTube nurodė, kad šis komentaras turi atsakymų, bet jų nepateikė. Jie galėjo būti ištrinti arba paslėpti, todėl atsakymų mygtukas pašalintas.
   YouTube did not return comments: "YouTube negrąžino jokių komentarų. Bandykite dar kartą vėliau."
+  YouTube refused comments: "YouTube atsisakė įkelti komentarus iš jūsų IP adreso, kaip dažnai daro VPN, tarpinių serverių ir Tor atveju. Bandykite vėliau arba perjunkite į kitą VPN ar tarpinį serverį."
   Pinned by you: Prisegta jūsų
   A reply is pinned: Atsakymas prisegtas
   Filter loaded comments: Filtruoti įkeltus komentarus

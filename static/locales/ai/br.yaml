@@ -2747,6 +2747,7 @@ Comments:
   Reply Count: "{replyCount} respont | {replyCount} respont | {replyCount} respont | {replyCount} respont | {replyCount} respont"
   YouTube did not provide advertised replies: "YouTube en deus diskouezet ez eus respontoù d'an evezhiadenn-mañ, met n'en deus ket pourchaset anezho. Gallout a reont bezañ bet dilamet pe guzh, setu perak eo bet lamet ar bouton respont."
   YouTube did not return comments: "N'eus bet kaset evezhiadenn ebet gant YouTube. Klaskit en-dro diwezhatoc'h."
+  YouTube refused comments: "Nac'het eo bet gant YouTube kargañ an evezhiadennoù adalek ho chomlec'h IP, evel ma ra alies evit ar VPN, ar proksioù ha Tor. Klaskit en-dro diwezhatoc'h, pe tremenit d'ur VPN pe d'ur proksi all."
   Pinned by you: "Spilhennet ganeoc'h"
   A reply is pinned: "Spilhennet ez eus ur respont"
   Filter loaded comments: "Silañ an evezhiadennoù karget"

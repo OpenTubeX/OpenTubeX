@@ -3278,6 +3278,7 @@ Comments:
   Comments are turned off: Els comentaris estan desactivats
   YouTube did not provide advertised replies: YouTube indicava que aquest comentari tenia respostes, però no les ha proporcionat. És possible que s'hagin suprimit o ocultat, per tant s'ha tret el botó de resposta.
   YouTube did not return comments: "YouTube no ha retornat cap comentari. Torna-ho a provar més tard."
+  YouTube refused comments: "YouTube s'ha negat a carregar els comentaris des de la vostra adreça IP, com sovint fa amb VPN, servidors intermediaris i Tor. Torneu-ho a provar més tard o canvieu a una altra VPN o servidor intermediari."
   Load More Comments: Carrega més comentaris
   Pinned by: Fixat per
   Pinned by you: Fixat per vós

@@ -2752,6 +2752,7 @@ Comments:
   Reply Count: '{replyCount} svar | {replyCount} svör'
   YouTube did not provide advertised replies: YouTube sýndi að svör væru við þessa athugasemd en lét þau ekki fylgja. Þeim kann að hafa verið eytt eða þau falin og því var svarhnappurinn fjarlægður.
   YouTube did not return comments: "YouTube skilaði engum athugasemdum. Reyndu aftur síðar."
+  YouTube refused comments: "YouTube neitaði að hlaða inn athugasemdum frá IP-tölunni þinni, eins og það gerir oft fyrir VPN, milliþjóna og Tor. Reyndu aftur síðar eða skiptu yfir í annað VPN eða annan milliþjón."
   Pinned by you: Fest af þér
   A reply is pinned: Svar er fest
   Filter loaded comments: Sía sóttar athugasemdir
