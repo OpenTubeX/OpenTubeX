@@ -105,6 +105,24 @@ function isUniversal(compound) {
 }
 
 /**
+ * Whether the compound can match the page root, also through :is() or
+ * :where(), such as `.app`, `:root:not(.a)` or `:where(.app, .b)`.
+ * @param {string} compound
+ * @returns {boolean}
+ */
+function isPageRoot(compound) {
+  return simplesOf(compound).some(simple => {
+    if (PAGE_ROOT_SIMPLE.test(simple)) return true
+    const wrapper = /^:(is|where)\(/i.exec(simple)
+    if (!wrapper) return false
+    return splitTopLevel(simple.slice(wrapper[0].length, -1), ',').some(argument => {
+      const compounds = compoundsOf(argument)
+      return compounds.length > 0 && isPageRoot(compounds.at(-1))
+    })
+  })
+}
+
+/**
  * Inlines Vue's :deep(), :global() and :slotted() wrappers so the compounds
  * inside them count as the selector's own.
  * @param {string} selector
@@ -181,7 +199,7 @@ const rule = primary => (root, result) => {
     // A nested rule's subject can sit behind its parent's :has().
     for (const selector of resolvedSelectors(node)) {
       const compounds = compoundsOf(unwrapVue(selector))
-      if (compounds.some(compound => HAS.test(compound) && simplesOf(compound).some(simple => PAGE_ROOT_SIMPLE.test(simple)))) {
+      if (compounds.some(compound => HAS.test(compound) && isPageRoot(compound))) {
         report('rootAnchor', selector)
       }
       if (compounds.slice(0, -1).some(compound => HAS.test(compound)) && isUniversal(compounds.at(-1))) {
