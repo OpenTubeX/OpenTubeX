@@ -674,13 +674,24 @@ watch(userPlaylistsReady, () => {
   getPlaylistInfoWithDelay()
 })
 
-watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], ([count], [oldCount]) => {
+watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], () => {
   // The playlist was deleted, or the profile changed to one without it
   if (selectedUserPlaylist.value == null) return
   // Re-fetch from local store when current user playlist updated
   parseUserPlaylist(selectedUserPlaylist.value)
-  if (count !== oldCount && shuffleEnabled.value) shufflePlaylistItems()
+  // A new order when videos were added or removed, also when as many were added as removed
+  if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) shufflePlaylistItems()
 })
+
+/**
+ * @param {object[]} first
+ * @param {object[]} second
+ */
+function haveSamePlaylistItems(first, second) {
+  if (first.length !== second.length) return false
+  const keys = new Set(first.map(playlistItemKey))
+  return second.every(item => keys.has(playlistItemKey(item)))
+}
 
 watch([() => props.playlistId, sortOrder], ([id], [oldId]) => {
   // Re-sort when the playlist page changes the sort order. Switching playlists loads them separately.
@@ -701,7 +712,7 @@ watch(() => props.videoId, (newId, oldId) => {
 
     // Next and Previous step through the shuffled order, so keep it
     const steppedForward = newVideoIndex - 1 === oldVideoIndex
-    const steppedBack = oldVideoIndex !== -1 && newVideoIndex + 1 === oldVideoIndex
+    const steppedBack = newVideoIndex !== -1 && newVideoIndex + 1 === oldVideoIndex
     if (!steppedForward && !steppedBack) {
       // User clicked a different video than expected. Re-shuffle the list
       shufflePlaylistItems()

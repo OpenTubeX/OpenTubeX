@@ -1393,10 +1393,7 @@ async function restorePersistedDownloadQueue(event) {
       .filter(record => record.status === 'queued' &&
         !queuedDownloadWaiters.has(record.id) && !activeDownloads.has(record.id))
       .sort(compareQueuedDownloads)
-    for (const record of persisted) {
-      // The list shows them before their turn, so one may have been paused meanwhile
-      if (record.status === 'queued') await restartPersistedDownload(event, record)
-    }
+    for (const record of persisted) await restartPersistedDownload(event, record)
   })().catch(error => {
     persistedDownloadQueueRestorePromise = null
     throw error
@@ -1753,10 +1750,7 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 export async function handleYtDlpListDownloads(event) {
   if (!isTrustedSender(event)) return []
   await loadDownloadRecords()
-  // Restarting each queued download runs its whole setup, so the list doesn't
-  // wait for them. A download being restarted, which no control can reach,
-  // joins the list as a status update once its new download is queued.
-  restorePersistedDownloadQueue(event).catch(error => console.warn('Could not restore the download queue', error))
+  await restorePersistedDownloadQueue(event)
   const records = await Promise.all([...downloadRecords.values()].map(async record => {
     if (record.status !== 'completed') return record
 

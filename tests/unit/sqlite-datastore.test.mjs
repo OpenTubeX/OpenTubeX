@@ -637,7 +637,9 @@ test('indexed lookups find string and numeric IDs exactly like NeDB', async (t) 
   // Large selections match with a Set, with NeDB's results: members of arrays,
   // no string and number mixing, and the query's other fields too.
   const many = ['x', ...Array.from({ length: 40 }, (_, index) => `other-${index}`)]
-  assert.deepEqual((await store.findAsync({ videoId: { $in: many } })).map(doc => doc._id).sort(), ['5', 'z'])
+  await store.insertAsync({ _id: 'nested', videoId: [['x']] })
+  assert.deepEqual((await store.findAsync({ videoId: { $in: many } })).map(doc => doc._id).sort(), ['5', 'nested', 'z'])
+  await store.removeAsync({ _id: 'nested' })
   assert.deepEqual(await store.findAsync({ _id: { $in: [5, ...many] } }), [{ _id: 5, videoId: 'y' }])
   assert.equal(await store.countAsync({ _id: { $in: ['5', ...many] }, videoId: 'y' }), 0)
   assert.equal(await store.removeAsync({ _id: { $in: ['5', ...many] } }, { multi: true }), 1)

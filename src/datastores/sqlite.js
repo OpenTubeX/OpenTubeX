@@ -96,8 +96,9 @@ export function withSetMatching(query) {
   for (const field of selected.keys()) delete rewritten[field]
   rewritten.$where = function () {
     for (const [field, set] of selected) {
-      const value = this[field]
-      if (Array.isArray(value) ? !value.some(item => set.has(item)) : !set.has(value)) return false
+      // NeDB also matches members of nested arrays
+      const matches = value => Array.isArray(value) ? value.some(matches) : set.has(value)
+      if (!matches(this[field])) return false
     }
     return true
   }

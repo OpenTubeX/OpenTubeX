@@ -188,5 +188,16 @@ test('stepping back through a shuffled playlist keeps its order', async t => {
   playlist.props.videoId = 'A'
   playlist.props.playlistItemId = 'A'
   await nextTick()
-  assert.notEqual(playlist.randomizedPlaylistItems.value, order)
+  const chosenOrder = playlist.randomizedPlaylistItems.value
+  assert.notEqual(chosenOrder, order)
+  // So does leaving the playlist from its first entry, which is no step back
+  const first = chosenOrder[0]
+  playlist.props.videoId = first.videoId
+  playlist.props.playlistItemId = first.playlistItemId
+  await nextTick()
+  const firstOrder = playlist.randomizedPlaylistItems.value
+  playlist.props.videoId = 'outside'
+  playlist.props.playlistItemId = ''
+  await nextTick()
+  assert.notEqual(playlist.randomizedPlaylistItems.value, firstOrder)
 })
