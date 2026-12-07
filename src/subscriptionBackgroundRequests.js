@@ -42,8 +42,11 @@ function hasErrorAlert(data) {
   return data.alerts?.some(alert => alert.alertRenderer?.type === 'ERROR') === true
 }
 
-function channelUnavailableError() {
-  return Object.assign(new Error('Channel unavailable'), { channelUnavailable: true })
+/** Keeps YouTube's reason, such as a termination for violating its guidelines. */
+function channelUnavailableError(data) {
+  const text = data.alerts.find(alert => alert.alertRenderer?.type === 'ERROR').alertRenderer.text
+  const reason = text?.simpleText ?? text?.runs?.map(run => run.text).join('')
+  return Object.assign(new Error(reason || 'Channel unavailable'), { channelUnavailable: true })
 }
 
 function channelHasNoFeed(data, feedType, channelId) {
@@ -76,7 +79,7 @@ export function parseBackgroundSubscriptionResponse(format, text, feedType, chan
   if (format === 'local' || format === 'localPlaylist') {
     // A request for a missing tab can redirect to the channel's Videos or Home tab.
     if (format === 'local' && channelHasNoFeed(data, feedType, channelId)) return emptyFeed(feedType)
-    if (format === 'local' && hasErrorAlert(data)) throw channelUnavailableError()
+    if (format === 'local' && hasErrorAlert(data)) throw channelUnavailableError(data)
     const tabs = data.contents?.twoColumnBrowseResultsRenderer?.tabs ?? data.contents?.singleColumnBrowseResultsRenderer?.tabs
     const selected = Array.isArray(tabs) ? tabs.find(tab => tab.tabRenderer?.selected === true)?.tabRenderer : null
     const path = format === 'local' && OPTIONAL_TAB_PATHS[feedType]
@@ -159,7 +162,7 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
           const page = JSON.parse(await fetchText({ ...request, body: JSON.stringify(body) }, signal))
           signal.throwIfAborted()
           if (channelHasNoFeed(page, feedType, channelId)) return await normalize(emptyFeed(feedType))
-          if (hasErrorAlert(page)) throw channelUnavailableError()
+          if (hasErrorAlert(page)) throw channelUnavailableError(page)
         } catch (verificationError) {
           if (verificationError.channelUnavailable) throw verificationError
           // An unverified channel is still a failure; keep trying the configured sources.

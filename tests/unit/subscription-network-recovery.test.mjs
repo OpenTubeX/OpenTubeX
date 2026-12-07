@@ -180,6 +180,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getLocalChannel: async () => channelInfo,
     getLocalPlaylist: async () => { if (playlistError) throw playlistError; return { items: playlistItems } },
     parseLocalPlaylistVideos,
+    isLocalChannelRemovedError: () => false,
     isLocalPlaylistAlertError,
     parseLocalChannelShorts,
     parseInRequestLanguage,

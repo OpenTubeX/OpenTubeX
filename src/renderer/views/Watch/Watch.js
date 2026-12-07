@@ -4906,13 +4906,23 @@ export default defineComponent({
 
           if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
+          // youtubei.js rejects an ERROR status, such as for a removed video,
+          // without YouTube's reason. YouTube has no comments for these either.
+          const refusal = handledError.info?.status === 'ERROR' ? handledError.info : null
+          if (refusal) this.playabilityStatus = refusal.status
+
           this.isLoading = false
           this.updateTitle()
 
           if (!this.thumbnail) {
             this.thumbnail = this.getUnavailableVideoThumbnail()
           }
-          this.errorMessage = handledError.message || handledError.toString()
+          if (refusal?.reason) {
+            const subreason = getPlayabilitySubreason(refusal)
+            this.errorMessage = `[${refusal.status}] ${refusal.reason}${subreason ? `: ${subreason}` : ''}`
+          } else {
+            this.errorMessage = handledError.message || handledError.toString()
+          }
         }
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId)) {

@@ -32,6 +32,7 @@ import {
   getLocalChannelCollaborations,
   getLocalChannelVideos,
   getLocalPlaylist,
+  isLocalChannelRemovedError,
   isLocalPlaylistAlertError,
   localApiFetch,
   parseLocalChannelShorts,
@@ -107,7 +108,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -332,6 +333,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       cancelled: false,
       errors: new Map(),
       unavailableChannelIds: new Set(),
+      removedChannelIds: new Set(),
       newErrorChannelIds: new Set(),
       partial: channelIds !== null,
       controller,
@@ -607,9 +609,10 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
       // A retry that loaded replaces the first errors, also after a cancellation
       if (retrying && fetched && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
       if (!refresh.cancelled) {
-        if (!retrying && messages?.size) {
+        if (!retrying && messages?.size && !refresh.removedChannelIds.has(channel.id)) {
           // Errors such as HTTP 404 or 500 often go away on their own, so the
-          // channel only gets listed when it fails again after the others
+          // channel only gets listed when it fails again after the others.
+          // A channel that YouTube reports as removed is listed right away.
           deferred.set(channel.id, { channel, messages, unavailable: refresh.unavailableChannelIds.has(channel.id) })
           refresh.errors.delete(channel.id)
           refresh.unavailableChannelIds.delete(channel.id)
@@ -911,9 +914,11 @@ function showSubscriptionFallbackToast(options) {
  * @param {unknown} error
  * @param {string} title
  * @param {{ category: string, backend: string }} context
- * @param {boolean} [unavailable] the channel does not exist anymore or was terminated
+ * @param {boolean | 'removed'} [unavailable] the channel seems to be deleted or terminated,
+ * or `'removed'` when YouTube's or Invidious's API says so. Feeds also answer
+ * 404 during outages, so only an API's answer skips the retry.
  */
-function handleSubscriptionFetchError(channel, error, title, context, unavailable = isMissingChannelError(error)) {
+function handleSubscriptionFetchError(channel, error, title, context, unavailable = isMissingChannelError(error) && 'removed') {
   if (activeRefresh?.controller.signal.aborted) throw error
   if (activeRefresh?.networkRecovery && isRecoverableNetworkError(error)) {
     // Let the shared queue probe both enabled backends after backoff without
@@ -931,6 +936,7 @@ function handleSubscriptionFetchError(channel, error, title, context, unavailabl
     if (!activeRefresh.errors.has(channel.id)) activeRefresh.errors.set(channel.id, new Map())
     activeRefresh.errors.get(channel.id).set(message, details.message)
     if (unavailable) activeRefresh.unavailableChannelIds.add(channel.id)
+    if (unavailable === 'removed') activeRefresh.removedChannelIds.add(channel.id)
   } else {
     showApiErrorToast(title, message)
   }
@@ -1648,24 +1654,16 @@ export async function retrySubscriptionChannels(channels, t) {
 
 async function getChannelPostsLocal(channel, t) {
   try {
-    const posts = await getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal)
-
-    if (posts === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription posts',
-        backend: 'local API'
-      }, true)
-      return null
-    }
-
-    return posts
+    return await getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal)
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription posts',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
 
-    if (store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
+    if (!removed && store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
       showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       return await getChannelPostsInvidious(channel, t)
     }
@@ -1702,23 +1700,18 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   try {
     const result = await getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal)
 
-    if (result === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription videos',
-        backend: 'local API'
-      }, true)
-      return { videos: null }
-    }
-
     return {
       ...result,
       videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription videos',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
+    if (removed) return { videos: null }
 
     switch (failedAttempts) {
       case 0:
@@ -1901,7 +1894,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
           handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), t('Local API Error (Click to copy)'), {
             category: 'subscription Shorts',
             backend: 'local API'
-          }, true)
+          }, 'removed')
           return { videos: null }
         }
         if (!channelPage.has_shorts) return { videos: [] }
@@ -2095,23 +2088,18 @@ async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
   try {
     const result = await getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal)
 
-    if (result === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription live streams',
-        backend: 'local API'
-      }, true)
-      return { videos: null }
-    }
-
     return {
       ...result,
       videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription live streams',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
+    if (removed) return { videos: null }
 
     switch (failedAttempts) {
       case 0:
