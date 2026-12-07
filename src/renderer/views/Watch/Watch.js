@@ -3798,7 +3798,11 @@ export default defineComponent({
       if (type === 'private') {
         this.closeShortsPhonePanel()
         if (this.showTranscript) this.closeTranscript()
-        if (this.showSidebarSponsorBlock) this.closeSidebarSponsorBlock()
+        if (this.showSidebarSponsorBlock) {
+          this.closeSidebarSponsorBlock()
+          // The previous Short's player may already be gone and cannot report the close
+          this.showSidebarSponsorBlock = false
+        }
       }
     },
 
