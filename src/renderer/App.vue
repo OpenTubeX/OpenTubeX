@@ -5018,6 +5018,21 @@ async function openMobileContextLink(newTab) {
   handleExternalLink(href)
 }
 
+const MOUSE_NAVIGATION_LAYER_SELECTOR = [
+  'dialog[open]',
+  '.prompt',
+  '.commandPaletteBackdrop',
+  '.tabOrganizerBackdrop',
+  '.tutorialOverlay',
+  '.mobileLinkActionsBackdrop',
+  // Popups that open outside the window they belong to, such as Settings
+  '.selectDropdownPanel',
+  '.dropdownLayer',
+  '.ft-input-component .list',
+  '.colorPickerPopover',
+  '.contextMenu',
+].join(',')
+
 /**
  * @param {PointerEvent} event
  */
@@ -5043,8 +5058,23 @@ function handleAuxClick(event) {
   // double dispatch seen with mousedown/mouseup for these buttons.
   // The web build has no logical tabs and the browser's own history still
   // works there, so those buttons are left alone.
+  // The settings window handles the buttons itself, see handleSettingsAuxClick.
   if (process.env.IS_ELECTRON && (event.button === 3 || event.button === 4)) {
     event.preventDefault()
+
+    // Modal layers and popups cover the page, so moving its tab would go
+    // unseen. Back closes the layer under the pointer as Escape does instead.
+    if (event.target instanceof Element && event.target.closest(MOUSE_NAVIGATION_LAYER_SELECTOR)) {
+      if (event.button === 3) {
+        event.target.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }))
+      }
+      return
+    }
 
     const tabId = activeTabId.value
     if (tabId != null) {

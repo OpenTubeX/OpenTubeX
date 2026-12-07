@@ -1,4 +1,4 @@
-import { test, expect, sel, setWindowSize, clickSearchCancel } from '../../helpers/app.mjs'
+import { test, expect, sel, setWindowSize, clickSearchCancel, goTo, pressMouseSideButton } from '../../helpers/app.mjs'
 
 const searchHistory = [
   { _id: 'android tutorial', lastUpdatedAt: 2, searchSettings: { time: 'today' } },
@@ -24,6 +24,23 @@ for (const [iconPack, uiScale] of [['remix', 95]]) {
       await expect(input).toHaveValue('baking bread recipe')
       await input.press('Enter')
       await expect(page).toHaveURL(/#\/search\/baking%20bread%20recipe/)
+    })
+
+    test('closes the suggestions with the mouse Back button without moving the tab or picking the hovered one', async ({ page }) => {
+      await goTo(page, 'history')
+      await goTo(page, 'subscriptions')
+      const input = page.locator(sel.searchInput)
+      await input.fill('bak')
+      const list = page.locator('.topNav .options .list')
+      const suggestion = list.locator('li').first()
+      await suggestion.hover()
+      await pressMouseSideButton(page, suggestion, 'back')
+
+      await expect(list).toBeHidden()
+      await expect(page).toHaveURL(/#\/subscriptions/)
+      await expect(input).toBeFocused()
+      await input.press('Enter')
+      await expect(page).toHaveURL(/#\/search\/bak(\?|$)/)
     })
 
     test('clears the keyboard preview when accepting a different suggestion', async ({ page }) => {

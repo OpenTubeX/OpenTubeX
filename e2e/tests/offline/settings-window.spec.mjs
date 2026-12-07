@@ -5,6 +5,7 @@ import {
   expectOverlayScrollRange,
   goTo,
   goToSettingsSection,
+  pressMouseSideButton,
   recordAnimations,
   sel
 } from '../../helpers/app.mjs'
@@ -870,5 +871,44 @@ test.describe('settings', () => {
     await expect(playerSectionLink).toHaveClass(/active/)
 
     await expect.poll(() => settingsContent.evaluate(element => element.scrollTop)).toBe(scrollPosition)
+  })
+
+  test('steps back in Settings and modal layers with the mouse instead of moving the tab behind them', async ({ page }) => {
+    await goTo(page, 'history')
+    await goTo(page, 'subscriptions')
+    // The buttons still move the tab from its page.
+    await pressMouseSideButton(page, page.getByRole('main'), 'back')
+    await expect(page).toHaveURL(/#\/history/)
+
+    await page.keyboard.press('Control+k')
+    const commandPalette = page.locator('.commandPaletteBackdrop')
+    await expect(commandPalette).toBeVisible()
+    await pressMouseSideButton(page, commandPalette, 'forward')
+    await pressMouseSideButton(page, commandPalette, 'back')
+    await expect(commandPalette).toBeHidden()
+
+    await goToSettingsSection(page, 'theme')
+    const settingsWindow = page.locator('.settingsWindow')
+    // Dropdowns open outside the window, above it.
+    const appFont = page.getByRole('combobox', { name: 'App font' })
+    await appFont.click()
+    const fontOption = page.locator(`#${await appFont.getAttribute('aria-controls')}`).getByRole('option').first()
+    await expect(fontOption).toBeVisible()
+    await pressMouseSideButton(page, fontOption, 'forward')
+    await pressMouseSideButton(page, fontOption, 'back')
+    await expect(appFont).toHaveAttribute('aria-expanded', 'false')
+    await expect(settingsWindow).toBeVisible()
+
+    const shortcutsButton = page.getByRole('button', { name: 'Show Keyboard Shortcuts' })
+    await shortcutsButton.click()
+    await expect(page.locator('.shortcutColumns')).toBeVisible()
+    await pressMouseSideButton(page, settingsWindow, 'forward')
+    await pressMouseSideButton(page, settingsWindow, 'back')
+    await expect(page.locator('.shortcutColumns')).toBeHidden()
+    await expect(shortcutsButton).toBeVisible()
+
+    await pressMouseSideButton(page, settingsWindow, 'back')
+    await expect(settingsWindow).toBeHidden()
+    await expect(page).toHaveURL(/#\/history/)
   })
 })

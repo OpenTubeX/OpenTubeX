@@ -6,6 +6,7 @@
       class="colorFieldTrigger"
       :style="{ anchorName: open ? popoverAnchor : null }"
       :aria-label="label"
+      aria-haspopup="dialog"
       :aria-expanded="open"
       :title="`${label}: ${modelValue}`"
       @click="togglePicker"

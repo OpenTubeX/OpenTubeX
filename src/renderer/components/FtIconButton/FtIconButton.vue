@@ -21,6 +21,7 @@
       }"
       :aria-disabled="disabled"
       :aria-expanded="ariaExpanded ?? dropdownShown"
+      :data-dropdown-open="dropdownShown || null"
       :aria-pressed="ariaPressed"
       @pointerdown="handleIconPointerDown"
       @contextmenu.prevent="handleIconContextMenu"

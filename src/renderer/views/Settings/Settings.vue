@@ -9,6 +9,7 @@
     :data-android-back-nested="!isInDesktopView && showBackButton ? '' : null"
     tabindex="-1"
     @keydown.esc.capture="handleSettingsEscape"
+    @auxclick="handleSettingsAuxClick"
   >
     <header
       class="settingsWindowHeader"
@@ -2085,10 +2086,44 @@ function restoreSettingsWindow() {
 }
 
 function handleSettingsEscape(event) {
-  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope]')) return
+  // Popups in the window, such as icon button dropdowns, close themselves.
+  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer')) return
   event.preventDefault()
   event.stopPropagation()
   if (!isInDesktopView.value && showBackButton.value) goBack()
+  else closeSettings()
+}
+
+/**
+ * The mouse's side buttons act on the window under the pointer, not on the tab
+ * behind it: Back steps back like the header's Back button, or closes the
+ * window where it has none. Popups inside it close first. Sheets inside it are
+ * left to App, which closes them as Escape does.
+ * @param {MouseEvent} event
+ */
+function handleSettingsAuxClick(event) {
+  if (!USING_ELECTRON || (event.button !== 3 && event.button !== 4)) return
+  if (event.target.closest('dialog[open]')) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (event.button !== 3) return
+  // Over its button, a popup closes as a click on it closes it, and inside it,
+  // as Escape does. Expanded disclosures are not popups, so Back passes them.
+  const popupButton = event.target.closest('[aria-expanded="true"][aria-haspopup], [data-dropdown-open]')
+  if (popupButton) {
+    popupButton.click()
+    return
+  }
+  if (event.target.closest('[data-settings-escape-scope], .dropdownLayer')) {
+    event.target.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    }))
+    return
+  }
+  if (showBackButton.value) goBack()
   else closeSettings()
 }
 
