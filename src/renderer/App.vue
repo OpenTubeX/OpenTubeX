@@ -1341,6 +1341,8 @@ const displayedProgressBarPercentage = computed(() => {
 })
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
+// Landing pages that show nothing from the subscription feed cache
+const FEEDLESS_LANDING_PAGES = new Set(['/userplaylists', '/history', '/trending', '/popular', '/stats', '/twitch', '/notes'])
 
 /** @type {import('vue').ComputedRef<string>} */
 const defaultInvidiousInstance = computed(() => store.getters.getDefaultInvidiousInstance)
@@ -2306,21 +2308,27 @@ onMounted(async () => {
     // A switch during startup loads the data of the profile switched to now.
     store.dispatch('loadDataScope')
   })
+  // The page the app opens with. A tab at `/` opens the landing page.
+  const getInitialPath = () => {
+    const path = (usesLogicalTabs ? store.getters.getActiveTab?.route : route)?.path ?? ''
+    return path === '/' ? landingPage.value : path
+  }
   const subscriptionsReady = Promise.all([profilesReady, seenMarksReady, tabsReady]).then(() => {
     if (process.env.IS_ELECTRON) store.dispatch('setupProfileListenerToSyncWindows')
-    const activeRoute = usesLogicalTabs ? store.getters.getActiveTab?.route : route
-    const path = activeRoute?.path ?? ''
-    const canUseSnapshot = (path === '/subscriptions' || path === '/home' || path === '/') &&
-      (store.getters.getCurrentSubTab === 'new' ||
-        (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroup === null))
+    const path = getInitialPath()
+    // Pages without the subscription feed open with the startup snapshot, and
+    // feed pages when it holds what they show.
+    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
+      ((path === '/subscriptions' || path === '/home') &&
+        (store.getters.getCurrentSubTab === 'new' ||
+          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroup === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without
   // holding up the first paint.
   if (isAndroid) holdSyncServerUntil(settingsReady.then(() => handleRestoredAndroidAppData(store)))
   const initialRouteCheck = Promise.all([tabsReady, settingsReady]).then(() => {
-    const activeRoute = usesLogicalTabs ? store.getters.getActiveTab?.route : route
-    const path = activeRoute?.path ?? ''
+    const path = getInitialPath()
     // Other pages show before the history and playlists load. They read the
     // records of the videos they show through the videoId index meanwhile,
     // which Electron's datastores lack, and Electron reads both quickly.
@@ -2469,6 +2477,27 @@ onMounted(async () => {
     })
   }, { immediate: true })
 
+  // Syncs with other windows, the sync server, and accounts once the library is read.
+  const startLibraryServices = () => {
+    if (appUnmounted) return
+    if (process.env.IS_ELECTRON) {
+      store.dispatch('setupListenersToSyncWindows')
+    }
+    store.dispatch('initializeSyncServer').catch(error => {
+      console.error('Initial sync server sync failed', error)
+    })
+    if (supportsYouTubeAccount) {
+      import('./helpers/youtube-sync')
+        .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
+        .catch(error => console.error('Failed to start YouTube sync', error))
+    }
+    if (supportsYtDlp) {
+      import('./helpers/twitchFollowSync')
+        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
+        .catch(error => console.error('Failed to start Twitch sync', error))
+    }
+  }
+
   profilesReady.then(async (hasExistingProfiles) => {
     const hasExistingInstallation = tutorialState.hasExistingSettings === true || hasExistingProfiles === true
       ? true
@@ -2494,7 +2523,18 @@ onMounted(async () => {
         .onConfirmMultipleAction(handleConfirmMultipleTabsActionRequest)
     }
 
+    // Desktop reads the whole library before showing the app, so it starts the
+    // services that use it then, as other windows' changes wait for it.
+    const searchHistoryReady = process.env.IS_ELECTRON
+      ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
+      : null
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
+    if (process.env.IS_ELECTRON) {
+      // The preload holds back other windows' changes until the app listens,
+      // then passes on those that the reads above do not contain.
+      await searchHistoryReady
+      startLibraryServices()
+    }
 
     dataReady.value = true
     cacheNextStartupAppearance()
@@ -2518,26 +2558,11 @@ onMounted(async () => {
         subscriptionsReady.then(() => store.dispatch('ensureFullSubscriptionCacheLoaded')),
         dataScopeReady.then(() => store.dispatch('ensureHistoryLoaded')),
         dataScopeReady.then(() => store.dispatch('ensurePlaylistsLoaded')),
-        dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
+        searchHistoryReady ?? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
       ])
       fullLibraryReady.then(() => {
         if (appUnmounted) return
-        if (process.env.IS_ELECTRON) {
-          store.dispatch('setupListenersToSyncWindows')
-        }
-        store.dispatch('initializeSyncServer').catch(error => {
-          console.error('Initial sync server sync failed', error)
-        })
-        if (supportsYouTubeAccount) {
-          import('./helpers/youtube-sync')
-            .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
-            .catch(error => console.error('Failed to start YouTube sync', error))
-        }
-        if (supportsYtDlp) {
-          import('./helpers/twitchFollowSync')
-            .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
-            .catch(error => console.error('Failed to start Twitch sync', error))
-        }
+        if (!process.env.IS_ELECTRON) startLibraryServices()
         startSubscriptionAutoRefresh()
         startBackgroundMonitors()
       }).catch(error => console.error('Failed to load the library', error))
