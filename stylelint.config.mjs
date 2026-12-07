@@ -15,8 +15,8 @@ const UNIVERSAL_COMPOUND = String.raw`(?:\*|::?(?!is\(|where\(|has\(|deep\(|glob
 // when one is dismissed.
 const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVERSAL_COMPOUND}\s*[+~]\s*${UNIVERSAL_COMPOUND}(?=$|[\s>+~),])|[+~]\s*${UNIVERSAL_COMPOUND}\s*$|:deep\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*[+~]\s*${UNIVERSAL_COMPOUND}\s*\)\s*$`)
 
-// The fixed keyword outside parentheses, such as in `background: url(a.png) fixed`.
-const FIXED_ATTACHMENT = /^(?:[^()]|\((?:[^()]|\([^()]*\))*\))*?(?<![\w-])fixed(?![\w-])/i
+// The fixed keyword outside parentheses and strings, such as in `background: url(a.png) fixed`.
+const FIXED_ATTACHMENT = /^(?:[^()"']|"[^"]*"|'[^']*'|\((?:[^()"']|"[^"]*"|'[^']*'|\((?:[^()"']|"[^"]*"|'[^']*')*\))*\))*?(?<![\w-])fixed(?![\w-])/i
 
 /** @type {import('stylelint').Config} */
 export default {

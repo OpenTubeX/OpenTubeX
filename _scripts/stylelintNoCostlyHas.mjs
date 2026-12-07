@@ -209,22 +209,25 @@ function hasArguments(selector) {
 }
 
 /**
- * Replaces SCSS and CSS nesting with the full selectors of a rule.
+ * Replaces SCSS and CSS nesting with the full selectors of a rule, each with
+ * the parent selectors it was built from.
  * @param {import('postcss').Rule} rule
- * @returns {string[]}
+ * @returns {{ selector: string, parents: string[] }[]}
  */
 function resolvedSelectors(rule) {
   const own = splitTopLevel(rule.selector, ',').map(selector => selector.trim())
   let parent = rule.parent
   while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent
-  if (!parent || parent.type !== 'rule') return own
-  const parents = resolvedSelectors(/** @type {import('postcss').Rule} */ (parent))
-  // Sass replaces each & with each parent selector on its own.
-  return own.flatMap(inner => inner.includes('&')
-    ? inner.split('&').reduce((prefixes, part, index) => index === 0
-        ? [part]
-        : prefixes.flatMap(prefix => parents.map(outer => `${prefix}${outer}${part}`)), /** @type {string[]} */ ([]))
-    : parents.map(outer => `${outer} ${inner}`))
+  if (!parent || parent.type !== 'rule') return own.map(selector => ({ selector, parents: [] }))
+  const outers = resolvedSelectors(/** @type {import('postcss').Rule} */ (parent)).map(({ selector }) => selector)
+  return own.flatMap(inner => {
+    if (!inner.includes('&')) return outers.map(outer => ({ selector: `${outer} ${inner}`, parents: [outer] }))
+    // Sass replaces each & with each parent selector on its own.
+    const [first, ...rest] = inner.split('&')
+    return rest.reduce((built, part) => built.flatMap(({ selector, parents }) =>
+      outers.map(outer => ({ selector: `${selector}${outer}${part}`, parents: [...parents, outer] }))),
+    [{ selector: first, parents: /** @type {string[]} */ ([]) }])
+  })
 }
 
 /** @type {import('stylelint').Rule} */
@@ -249,16 +252,15 @@ const rule = primary => (root, result) => {
 
     // Resolve nesting, since a nested rule's subject can sit behind its
     // parent's :has(), and & can sit inside a :has(). Leave a root anchor or
-    // an inline style match that the parent rule already has to its report.
-    let parent = node.parent
-    while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent
-    const parentSelectors = parent?.type === 'rule' ? resolvedSelectors(/** @type {import('postcss').Rule} */ (parent)).map(unwrapVue) : []
+    // an inline style match that came with a parent selector to the parent's
+    // report.
     /** @param {string} selector */
     const matchesInlineStyle = selector => hasArguments(selector).some(argument => /\[\s*style\b/i.test(argument))
-    for (const resolved of resolvedSelectors(node)) {
+    for (const { selector: resolved, parents } of resolvedSelectors(node)) {
       const selector = unwrapVue(resolved)
-      if (matchesInlineStyle(selector) && !parentSelectors.some(matchesInlineStyle)) report('inlineStyle', resolved)
-      if (hasRootAnchor(selector) && !parentSelectors.some(hasRootAnchor)) report('rootAnchor', resolved)
+      const fromParents = parents.map(unwrapVue)
+      if (matchesInlineStyle(selector) && !fromParents.some(matchesInlineStyle)) report('inlineStyle', resolved)
+      if (hasRootAnchor(selector) && !fromParents.some(hasRootAnchor)) report('rootAnchor', resolved)
       if (hasUniversalSubject(selector)) report('universalSubject', resolved)
     }
   })
