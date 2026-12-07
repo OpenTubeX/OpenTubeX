@@ -53,6 +53,16 @@ test('player responses tell removed videos from blocked ones', () => {
   ]) {
     assert.equal(classifyPlayerAvailability({ playabilityStatus }, id), 'uncertain')
   }
+  // YouTube refuses to play videos to sessions without a PO token, but still describes them
+  const refused = { status: 'UNPLAYABLE', reason: 'The page needs to be reloaded.' }
+  assert.equal(classifyPlayerAvailability(playable({ playabilityStatus: refused, microformat: { playerMicroformatRenderer: {} } }), id), 'available')
+  assert.equal(classifyPlayerAvailability(playable({ playabilityStatus: refused, microformat: { playerMicroformatRenderer: { isUnlisted: true } } }), id), 'unlisted')
+  assert.equal(classifyPlayerAvailability({ playabilityStatus: refused }, id), 'uncertain')
+  // A region block stays uncertain even with the video's details
+  assert.equal(classifyPlayerAvailability(playable({
+    playabilityStatus: { status: 'UNPLAYABLE', reason: 'The uploader has not made this video available in your country' },
+    microformat: { playerMicroformatRenderer: {} }
+  }), id), 'uncertain')
   // Another video's response says nothing about this one
   assert.equal(classifyPlayerAvailability({ videoDetails: { videoId: 'b'.repeat(11) }, playabilityStatus: { status: 'OK' } }, id), 'uncertain')
 })

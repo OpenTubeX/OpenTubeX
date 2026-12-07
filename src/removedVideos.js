@@ -107,13 +107,27 @@ function classifyReason(reason) {
  * @returns {VideoAvailability}
  */
 export function classifyPlayerAvailability(response, videoId) {
-  const playability = response?.playabilityStatus
-  const status = playability?.status
-  if (response?.videoDetails?.videoId === videoId && (status === 'OK' || status === 'LIVE_STREAM_OFFLINE')) {
+  const reason = getPlayabilityReasonText(response?.playabilityStatus)
+  // Region blocks are errors too, with a bare "Video unavailable" among them.
+  if (describesVideo(response, videoId) && !REGION.test(reason)) {
     return response.microformat?.playerMicroformatRenderer?.isUnlisted === true ? 'unlisted' : 'available'
   }
-  // Region blocks are errors too, with a bare "Video unavailable" among them.
-  return classifyReason(getPlayabilityReasonText(playability)) ?? 'uncertain'
+  return classifyReason(reason) ?? 'uncertain'
+}
+
+/**
+ * Whether a player response describes the video, which YouTube only does for
+ * videos that exist and that it shows to the viewer. It still refuses to play
+ * many of them, such as to sessions without a PO token ("The page needs to be
+ * reloaded") or behind an age check, but sends their details and microformat.
+ * @param {any} response
+ * @param {string} videoId
+ * @returns {boolean}
+ */
+export function describesVideo(response, videoId) {
+  const status = response?.playabilityStatus?.status
+  return response?.videoDetails?.videoId === videoId &&
+    (status === 'OK' || status === 'LIVE_STREAM_OFFLINE' || !!response.microformat?.playerMicroformatRenderer)
 }
 
 /**

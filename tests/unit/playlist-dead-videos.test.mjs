@@ -12,6 +12,12 @@ test('only deleted, private, or terminated-account responses are treated as dead
   assert.equal(isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'This video has been deleted' } }, 'a'), true)
   assert.equal(isUnavailablePlayerResponse({ videoDetails: { videoId: 'a' }, playabilityStatus: { status: 'OK' } }, 'a'), false)
   assert.throws(() => isUnavailablePlayerResponse({ playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you are not a bot' } }, 'a'))
+  // YouTube refuses to play videos to sessions without a PO token, but still describes them
+  assert.equal(isUnavailablePlayerResponse({
+    videoDetails: { videoId: 'a' },
+    playabilityStatus: { status: 'UNPLAYABLE', reason: 'The page needs to be reloaded.' },
+    microformat: { playerMicroformatRenderer: {} }
+  }, 'a'), false)
   assert.equal(isUnavailableInvidiousResponse({ error: 'This video has been removed' }, 'a'), true)
   assert.throws(() => isUnavailableInvidiousResponse({ error: 'Rate limited' }, 'a'))
   assert.throws(() => isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'This video is not available in your country' } }, 'a'))

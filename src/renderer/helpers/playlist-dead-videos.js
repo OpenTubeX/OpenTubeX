@@ -1,9 +1,10 @@
-import { getPlayabilityReasonText } from '../../removedVideos.js'
+import { describesVideo, getPlayabilityReasonText } from '../../removedVideos.js'
 
 const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b|\baccount associated with this video has been terminated\b)/i
 
 export function isUnavailablePlayerResponse(response, videoId) {
-  if (response?.videoDetails?.videoId === videoId && response?.playabilityStatus?.status === 'OK') return false
+  // Region blocks and refusals to play the video don't make it dead
+  if (describesVideo(response, videoId)) return false
   const status = response?.playabilityStatus
   const reason = getPlayabilityReasonText(status)
   if (unavailableReason.test(reason)) return true
