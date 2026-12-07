@@ -16,13 +16,115 @@ const messages = stylelint.utils.ruleMessages(ruleName, {
 })
 
 const RELATIVE_COLOR = /\b(?:oklch|oklab)\(\s*from\s/gi
-// Unitless numbers that are not part of a name, a hex color, or a dimension.
-const NUMBER = /(?<![\w.#-])\d*\.?\d+(?![\w.%(])/g
-const SCALED = /^\s*\*\s*var\(\s*--oklch-l\s*\)/
-// A factor or divisor, as in `l * 0.8`, scales both lightness scales alike.
-const FACTOR_BEFORE = /[*/]\s*$/
-const FACTOR_AFTER = /^\s*[*/]/
-const L_KEYWORD = /(?<![\w-])l(?![\w-])/
+const TOKEN = /\s*(?:(?<number>(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(?<unit>%|[a-z]+)?|(?<name>-{0,2}[a-z_][\w-]*)(?<call>\()?|(?<symbol>[-+*/(),]))/giy
+
+/**
+ * Splits a lightness expression into tokens with their offsets.
+ * @param {string} text
+ */
+function tokenize(text) {
+  text = text.trimEnd()
+  const tokens = []
+  TOKEN.lastIndex = 0
+  let match
+  while (TOKEN.lastIndex < text.length && (match = TOKEN.exec(text))) {
+    const { number, unit, name, call, symbol } = match.groups
+    const index = match.index + match[0].length - match[0].trimStart().length
+    if (number !== undefined) tokens.push({ type: unit ? 'dimension' : 'number', text: number, index })
+    else if (name !== undefined) tokens.push({ type: call ? 'call' : 'name', text: name.toLowerCase(), index })
+    else tokens.push({ type: symbol, text: symbol, index })
+  }
+  return TOKEN.lastIndex >= text.length ? tokens : null
+}
+
+/**
+ * Finds numbers that are added to, subtracted from, or compared with `l`.
+ * Each part of the expression is on the lightness scale (`l`, or a number
+ * times var(--oklch-l)), a plain number, or unknown. A plain number in a sum
+ * or comparison with a lightness needs scaling; a factor or divisor of one
+ * does not, as it scales both lightness scales alike.
+ * @param {string} text
+ * @returns {{ text: string, index: number }[]}
+ */
+function unscaledNumbers(text) {
+  const tokens = tokenize(text)
+  if (!tokens) return []
+  const reported = []
+  let position = 0
+  const peek = () => tokens[position]
+  const take = type => peek()?.type === type ? tokens[position++] : null
+  const unknown = () => ({ kind: 'unknown', numbers: [] })
+
+  /** Combines the operands of a sum or comparison. */
+  const combine = operands => {
+    if (operands.some(operand => operand.kind === 'lightness')) {
+      // Scaling one number of a product scales all of it.
+      for (const operand of operands) if (operand.kind === 'number' && operand.numbers.length > 0) reported.push(operand.numbers[0])
+      return { kind: 'lightness', numbers: [] }
+    }
+    if (operands.some(operand => operand.kind === 'unknown')) return unknown()
+    return { kind: 'number', numbers: operands.flatMap(operand => operand.numbers) }
+  }
+
+  /** Skips a function call's arguments, returning their text. */
+  const skipCall = () => {
+    const start = position
+    for (let depth = 1; position < tokens.length; position++) {
+      const { type } = tokens[position]
+      if (type === '(' || type === 'call') depth++
+      else if (type === ')' && --depth === 0) break
+    }
+    return tokens.slice(start, position++).map(token => token.text).join('')
+  }
+
+  const factor = () => {
+    if (take('-') || take('+')) return factor()
+    const token = tokens[position++]
+    if (!token) return unknown()
+    if (token.type === 'number') return { kind: 'number', numbers: Number(token.text) === 0 ? [] : [token] }
+    if (token.type === 'name') return token.text === 'l' ? { kind: 'lightness', numbers: [] } : unknown()
+    if (token.type === '(') {
+      const inner = sum()
+      take(')')
+      return inner
+    }
+    if (token.type === 'call') {
+      if (token.text === 'var') return skipCall() === '--oklch-l' ? { kind: 'lightness', numbers: [] } : unknown()
+      if (!['calc', 'min', 'max', 'clamp'].includes(token.text)) {
+        skipCall()
+        return unknown()
+      }
+      const operands = [sum()]
+      while (take(',')) operands.push(sum())
+      take(')')
+      return combine(operands)
+    }
+    return unknown()
+  }
+
+  const product = () => {
+    let left = factor()
+    while (peek()?.type === '*' || peek()?.type === '/') {
+      const divide = tokens[position++].type === '/'
+      const right = factor()
+      if (left.kind === 'unknown' || right.kind === 'unknown') left = unknown()
+      else if (left.kind === 'number' && right.kind === 'number') left = { kind: 'number', numbers: [...left.numbers, ...right.numbers] }
+      // A lightness times or divided by a number stays a lightness.
+      else if (right.kind === 'number' || (!divide && left.kind === 'number')) left = { kind: 'lightness', numbers: [] }
+      else left = unknown()
+    }
+    return left
+  }
+
+  const sum = () => {
+    const operands = [product()]
+    while (take('+') || take('-')) operands.push(product())
+    return operands.length === 1 ? operands[0] : combine(operands)
+  }
+
+  sum()
+  return reported
+}
 
 /**
  * The top-level arguments of the function call that opens at `start`.
@@ -61,19 +163,16 @@ const rule = primary => (root, result) => {
     for (const match of decl.value.matchAll(RELATIVE_COLOR)) {
       // from, the origin color, then the lightness channel
       const lightness = argumentsAt(decl.value, decl.value.indexOf('(', match.index) + 1)[2]
-      if (!lightness || !L_KEYWORD.test(lightness.text)) continue
-      for (const number of lightness.text.matchAll(NUMBER)) {
-        const before = lightness.text.slice(0, number.index)
-        const after = lightness.text.slice(number.index + number[0].length)
-        if (Number(number[0]) === 0 || SCALED.test(after) || FACTOR_BEFORE.test(before) || FACTOR_AFTER.test(after)) continue
+      if (!lightness) continue
+      for (const number of unscaledNumbers(lightness.text)) {
         const index = valueIndex + lightness.index + number.index
         stylelint.utils.report({
           ruleName,
           result,
           node: decl,
-          message: messages.rejected(number[0]),
+          message: messages.rejected(number.text),
           index,
-          endIndex: index + number[0].length
+          endIndex: index + number.text.length
         })
       }
     }
