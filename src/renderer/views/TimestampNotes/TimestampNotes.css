@@ -35,6 +35,7 @@
 
 .notesFilters {
   --settings-control-margin: 0;
+  --input-bottom-spacing: 0;
 
   display: flex;
   flex-wrap: wrap;
@@ -212,16 +213,10 @@
 
   /* Times of different lengths keep the texts of all notes aligned. */
   grid-template-columns: subgrid;
-  align-items: start;
+  align-items: center;
   padding-block: 4px;
   padding-inline: 8px 0;
   border-block-start: 1px solid var(--scrollbar-color);
-}
-
-.note > .noteCheckbox,
-.noteTime,
-.noteActions {
-  align-self: center;
 }
 
 .noteTime {
@@ -263,6 +258,18 @@
 
 /* Narrow pages keep the selection actions as icons. */
 @container (inline-size < 760px) {
+  /* The search takes its own row, and the filters fill the rows below
+     instead of leaving a gap beside them. */
+  .notesSearch {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+
+  .notesFilters > .select {
+    flex-grow: 1;
+    min-inline-size: 0;
+  }
+
   .selectionActions .btn {
     --button-padding-inline: 8px;
 
