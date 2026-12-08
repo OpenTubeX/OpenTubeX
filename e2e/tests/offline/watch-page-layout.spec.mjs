@@ -176,6 +176,11 @@ test('touch scrolling chains from sidebar chapters to the page (30 chapters)', {
   )).toBeGreaterThan(100)
   await swipeVertically(session, chapters, -150)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(initialPageScroll + 50)
+  // Swipes the list cannot follow keep it in sync. Desyncing would show the
+  // sync button and add its room below the last chapter, which would keep the
+  // next swipe in the list.
+  const sync = panel.getByRole('button', { name: 'Sync to video time' })
+  await expect(sync).toHaveCount(0)
 
   await chapters.evaluate(element => {
     element.scrollIntoView({ block: 'center' })
@@ -185,6 +190,7 @@ test('touch scrolling chains from sidebar chapters to the page (30 chapters)', {
   expect(pageScrollAtTop).toBeGreaterThan(100)
   await swipeVertically(session, chapters, 150)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(pageScrollAtTop - 50)
+  await expect(sync).toHaveCount(0)
   await session.detach()
   await view.dispose()
 })
@@ -519,7 +525,7 @@ test('chapters stay centered through layout changes until manually scrolled', { 
   ))).toBeLessThan(2)
   // Revealing the list re-centers the current chapter one frame later. A wheel
   // in between, e.g. while a dock slides in, must win over that deferred frame.
-  await scroller.evaluate(element => new Promise(resolve => {
+  const scrolledTop = await scroller.evaluate(element => new Promise(resolve => {
     let hidden = false
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) {
@@ -532,7 +538,7 @@ test('chapters stay centered through layout changes until manually scrolled', { 
         channel.port1.onmessage = () => {
           element.dispatchEvent(new WheelEvent('wheel'))
           element.scrollTop = element.scrollHeight
-          resolve()
+          resolve(element.scrollTop)
         }
         channel.port2.postMessage(null)
       }
@@ -540,12 +546,14 @@ test('chapters stay centered through layout changes until manually scrolled', { 
     observer.observe(element)
     element.style.translate = '-100000px'
   }))
-  expect(await scroller.evaluate(async element => {
+  // The sync button's room below the last chapter extends the range, but the
+  // list stays where the wheel left it.
+  expect(await scroller.evaluate(async (element, scrolledTop) => {
     for (let frame = 0; frame < 10; frame++) {
       await new Promise(resolve => requestAnimationFrame(resolve))
     }
-    return Math.abs(element.scrollTop - (element.scrollHeight - element.clientHeight))
-  })).toBeLessThan(2)
+    return Math.abs(element.scrollTop - scrolledTop)
+  }, scrolledTop)).toBeLessThan(2)
   await scroller.locator('.chapterSeek').nth(32).click()
   await expect(scroller.locator('.chapter.current .chapterTitle')).toHaveText('Chapter 33')
   await scroller.evaluate(element => { element.style.maxBlockSize = '240px' })
@@ -558,6 +566,13 @@ test('chapters stay centered through layout changes until manually scrolled', { 
   // and offers a button to follow playback again.
   const sync = page.locator('.watchVideoChaptersPanel').getByRole('button', { name: 'Sync to video time' })
   await expect(sync).toBeVisible()
+  // The last chapter scrolls up past the button rather than ending beneath it.
+  await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(async () => {
+    const lastChapter = await scroller.locator('.chapter').last().boundingBox()
+    const button = await sync.boundingBox()
+    return lastChapter.y + lastChapter.height - button.y
+  }).toBeLessThanOrEqual(0)
   await view.evaluate(async view => {
     view.videoCurrentChapterIndex = 10
     await view.$nextTick()
@@ -647,12 +662,15 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   await expect.poll(() => chapters.evaluate(element => {
     const maximum = element.scrollHeight - element.clientHeight
     const viewport = element.getBoundingClientRect()
-    const content = element.querySelector('.chaptersContent').getBoundingClientRect()
+    const contentElement = element.querySelector('.chaptersContent')
+    const content = contentElement.getBoundingClientRect()
+    // The list is out of sync, so the content keeps room for the sync button below it.
+    const contentEnd = content.bottom + Number.parseFloat(getComputedStyle(contentElement).marginBlockEnd)
     const track = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-track').getBoundingClientRect()
     const thumb = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-handle').getBoundingClientRect()
     return Math.max(
       Math.max(0, -element.scrollTop, element.scrollTop - maximum),
-      Math.abs(content.bottom - viewport.bottom),
+      Math.abs(contentEnd - viewport.bottom),
       Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) * track.height,
       Math.abs(track.bottom - thumb.bottom)
     ) * devicePixelRatio

@@ -166,6 +166,8 @@
 .chaptersSync {
   display: flex;
   position: absolute;
+
+  /* SYNC_BUTTON_INSET in the component */
   inset-block-end: 12px;
   inset-inline: 0;
   align-items: center;
