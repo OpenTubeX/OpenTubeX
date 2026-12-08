@@ -4072,6 +4072,13 @@ Twitch Chat:
   Close Thread: '스레드 닫기'
   Thread Start Missing: '이 스레드는 채팅을 열기 전에 시작되었습니다.'
   Mention Suggestions: '멘션 제안'
+  Followers Only: "팔로워 전용 채팅"
+  Followers Only For: "팔로워 전용 채팅, 최소 팔로우 기간: {duration}"
+  Subscribers Only: "구독자 전용 채팅"
+  Verified Accounts Only: "인증된 계정만"
+  Emote Only: "이모트 전용 채팅"
+  Unique Messages: "고유한 메시지만"
+  Slow Mode: "슬로우 모드, 메시지 간격: {duration}"
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색

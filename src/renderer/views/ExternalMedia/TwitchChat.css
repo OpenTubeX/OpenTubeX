@@ -57,6 +57,28 @@
   overflow-wrap: anywhere;
 }
 
+.twitchChatModes {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.twitchChatModesIcon {
+  flex: none;
+}
+
+.twitchChatMode {
+  display: inline-block;
+}
+
+.twitchChatMode:not(:last-child)::after {
+  content: '·';
+  margin-inline: 0.4em;
+}
+
 .chatEmoteSettings {
   margin-block-start: 12px;
   padding-block-start: 10px;

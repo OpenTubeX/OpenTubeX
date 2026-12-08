@@ -3717,6 +3717,13 @@ Twitch Chat:
   Close Thread: 'Закрыць гутарку'
   Thread Start Missing: 'Гэтая гутарка пачалася да таго, як вы адкрылі чат.'
   Mention Suggestions: 'Прапановы згадак'
+  Followers Only: "Чат толькі для падпісчыкаў канала"
+  Followers Only For: "Чат толькі для падпісчыкаў канала, мінімальны час падпіскі: {duration}"
+  Subscribers Only: "Чат толькі для платных падпісчыкаў"
+  Verified Accounts Only: "Толькі пацверджаныя ўліковыя запісы"
+  Emote Only: "Чат толькі з эмоцыямі"
+  Unique Messages: "Толькі ўнікальныя паведамленні"
+  Slow Mode: "Павольны рэжым: {duration} паміж паведамленнямі"
 Emote Picker:
   Emotes: Эмоўты
   Search Emotes: Пошук эмоўтаў

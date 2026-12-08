@@ -3673,6 +3673,13 @@ Twitch Chat:
   Close Thread: 'Închide firul'
   Thread Start Missing: 'Acest fir a început înainte să deschizi chatul.'
   Mention Suggestions: 'Sugestii de mențiuni'
+  Followers Only: "Chat doar pentru urmăritori"
+  Followers Only For: "Chat doar pentru urmăritori, timp minim de urmărire: {duration}"
+  Subscribers Only: "Chat doar pentru abonați"
+  Verified Accounts Only: "Doar conturi verificate"
+  Emote Only: "Chat doar cu emoticoane"
+  Unique Messages: "Doar mesaje unice"
+  Slow Mode: "Mod lent: {duration} între mesaje"
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

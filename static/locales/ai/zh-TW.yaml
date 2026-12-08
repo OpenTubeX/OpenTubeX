@@ -3618,6 +3618,13 @@ Twitch Chat:
   Close Thread: '關閉討論串'
   Thread Start Missing: '此討論串在你開啟聊天室之前就已開始。'
   Mention Suggestions: '提及建議'
+  Followers Only: "僅限追隨者聊天"
+  Followers Only For: "僅限追隨者聊天，最短追隨時間：{duration}"
+  Subscribers Only: "僅限訂閱者聊天"
+  Verified Accounts Only: "僅限已驗證帳號"
+  Emote Only: "僅限表情符號聊天"
+  Unique Messages: "僅限不重複訊息"
+  Slow Mode: "慢速模式：訊息間隔 {duration}"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

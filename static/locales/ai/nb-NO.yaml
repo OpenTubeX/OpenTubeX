@@ -3619,6 +3619,13 @@ Twitch Chat:
   Close Thread: 'Lukk tråd'
   Thread Start Missing: 'Denne tråden startet før du åpnet chatten.'
   Mention Suggestions: 'Forslag til omtaler'
+  Followers Only: "Chat kun for følgere"
+  Followers Only For: "Chat kun for følgere, minste følgetid: {duration}"
+  Subscribers Only: "Chat kun for abonnenter"
+  Verified Accounts Only: "Kun bekreftede kontoer"
+  Emote Only: "Chat kun med emotes"
+  Unique Messages: "Kun unike meldinger"
+  Slow Mode: "Treg modus: {duration} mellom meldinger"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

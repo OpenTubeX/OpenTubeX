@@ -3631,6 +3631,13 @@ Twitch Chat:
   Close Thread: 'Tutup utas'
   Thread Start Missing: 'Utas ini dimulai sebelum Anda membuka obrolan.'
   Mention Suggestions: 'Saran sebutan'
+  Followers Only: "Obrolan khusus pengikut"
+  Followers Only For: "Obrolan khusus pengikut, waktu mengikuti minimal: {duration}"
+  Subscribers Only: "Obrolan khusus pelanggan"
+  Verified Accounts Only: "Hanya akun terverifikasi"
+  Emote Only: "Obrolan khusus emote"
+  Unique Messages: "Hanya pesan unik"
+  Slow Mode: "Mode lambat: {duration} antarpesan"
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

@@ -3678,6 +3678,13 @@ Twitch Chat:
   Close Thread: 'إغلاق سلسلة الردود'
   Thread Start Missing: 'بدأت سلسلة الردود هذه قبل أن تفتح الدردشة.'
   Mention Suggestions: 'اقتراحات الإشارة'
+  Followers Only: "دردشة للمتابعين فقط"
+  Followers Only For: "دردشة للمتابعين فقط، الحد الأدنى لمدة المتابعة: {duration}"
+  Subscribers Only: "دردشة للمشتركين فقط"
+  Verified Accounts Only: "الحسابات الموثّقة فقط"
+  Emote Only: "دردشة بالرموز التعبيرية فقط"
+  Unique Messages: "الرسائل الفريدة فقط"
+  Slow Mode: "الوضع البطيء، الفاصل بين الرسائل: {duration}"
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

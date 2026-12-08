@@ -3633,6 +3633,13 @@ Twitch Chat:
   Close Thread: 'Đóng chuỗi trả lời'
   Thread Start Missing: 'Chuỗi trả lời này bắt đầu trước khi bạn mở trò chuyện.'
   Mention Suggestions: 'Gợi ý nhắc đến'
+  Followers Only: "Trò chuyện chỉ dành cho người theo dõi"
+  Followers Only For: "Trò chuyện chỉ dành cho người theo dõi, thời gian theo dõi tối thiểu: {duration}"
+  Subscribers Only: "Trò chuyện chỉ dành cho người đăng ký"
+  Verified Accounts Only: "Chỉ tài khoản đã xác minh"
+  Emote Only: "Trò chuyện chỉ bằng biểu tượng cảm xúc"
+  Unique Messages: "Chỉ tin nhắn không trùng lặp"
+  Slow Mode: "Chế độ chậm: {duration} giữa các tin nhắn"
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

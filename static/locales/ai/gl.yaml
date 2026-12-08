@@ -3680,6 +3680,13 @@ Twitch Chat:
   Close Thread: 'Pechar o fío'
   Thread Start Missing: 'Este fío comezou antes de que abrises o chat.'
   Mention Suggestions: 'Suxestións de mencións'
+  Followers Only: "Chat só para seguidores"
+  Followers Only For: "Chat só para seguidores, tempo mínimo de seguimento: {duration}"
+  Subscribers Only: "Chat só para subscritores"
+  Verified Accounts Only: "Só contas verificadas"
+  Emote Only: "Chat só con emotes"
+  Unique Messages: "Só mensaxes únicas"
+  Slow Mode: "Modo lento: {duration} entre mensaxes"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

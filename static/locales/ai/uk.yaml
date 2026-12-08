@@ -3617,6 +3617,13 @@ Twitch Chat:
   Close Thread: 'Закрити гілку'
   Thread Start Missing: 'Ця гілка почалася до того, як ви відкрили чат.'
   Mention Suggestions: 'Пропозиції згадок'
+  Followers Only: "Чат лише для фоловерів"
+  Followers Only For: "Чат лише для фоловерів, мінімальний час стеження: {duration}"
+  Subscribers Only: "Чат лише для підписників"
+  Verified Accounts Only: "Лише підтверджені облікові записи"
+  Emote Only: "Чат лише з емоціями"
+  Unique Messages: "Лише унікальні повідомлення"
+  Slow Mode: "Повільний режим: {duration} між повідомленнями"
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Пошук емоутів

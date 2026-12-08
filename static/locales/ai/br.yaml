@@ -3626,6 +3626,13 @@ Twitch Chat:
   Close Thread: 'Serriñ an neudenn'
   Thread Start Missing: 'An neudenn-mañ a zo bet kroget a-raok ma vefe digoret ar flap ganeoc''h.'
   Mention Suggestions: 'Kinnigoù meneg'
+  Followers Only: "Flap evit an heulierien hepken"
+  Followers Only For: "Flap evit an heulierien hepken, amzer heuliañ izelañ: {duration}"
+  Subscribers Only: "Flap evit ar goumananterien hepken"
+  Verified Accounts Only: "Kontoù gwiriet hepken"
+  Emote Only: "Flap gant emotes hepken"
+  Unique Messages: "Kemennadennoù dibar hepken"
+  Slow Mode: "Mod gorrek: {duration} etre ar c’hemennadennoù"
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù

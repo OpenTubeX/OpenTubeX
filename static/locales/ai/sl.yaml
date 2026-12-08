@@ -4195,6 +4195,13 @@ Twitch Chat:
   Close Thread: 'Zapri nit'
   Thread Start Missing: 'Ta nit se je začela, preden ste odprli klepet.'
   Mention Suggestions: 'Predlogi omemb'
+  Followers Only: "Klepet samo za sledilce"
+  Followers Only For: "Klepet samo za sledilce, najkrajši čas sledenja: {duration}"
+  Subscribers Only: "Klepet samo za naročnike"
+  Verified Accounts Only: "Samo preverjeni računi"
+  Emote Only: "Klepet samo s čustvenčki"
+  Unique Messages: "Samo edinstvena sporočila"
+  Slow Mode: "Počasni način: {duration} med sporočili"
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

@@ -3713,6 +3713,13 @@ Twitch Chat:
   Close Thread: 'بستن رشته'
   Thread Start Missing: 'این رشته پیش از باز کردن گفتگو توسط شما شروع شده است.'
   Mention Suggestions: 'پیشنهادهای اشاره'
+  Followers Only: "گفتگو فقط برای دنبال‌کنندگان"
+  Followers Only For: "گفتگو فقط برای دنبال‌کنندگان، حداقل مدت دنبال کردن: {duration}"
+  Subscribers Only: "گفتگو فقط برای مشترکان"
+  Verified Accounts Only: "فقط حساب‌های تأییدشده"
+  Emote Only: "گفتگو فقط با شکلک"
+  Unique Messages: "فقط پیام‌های یکتا"
+  Slow Mode: "حالت کند، فاصلهٔ بین پیام‌ها: {duration}"
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

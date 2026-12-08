@@ -3624,6 +3624,13 @@ Twitch Chat:
   Close Thread: 'Sulje ketju'
   Thread Start Missing: 'Tämä ketju alkoi ennen kuin avasit chatin.'
   Mention Suggestions: 'Mainintaehdotukset'
+  Followers Only: "Chat vain seuraajille"
+  Followers Only For: "Chat vain seuraajille, vähimmäisseuraamisaika: {duration}"
+  Subscribers Only: "Chat vain tilaajille"
+  Verified Accounts Only: "Vain vahvistetut tilit"
+  Emote Only: "Chat vain hymiöillä"
+  Unique Messages: "Vain ainutlaatuiset viestit"
+  Slow Mode: "Hidas tila: {duration} viestien välillä"
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

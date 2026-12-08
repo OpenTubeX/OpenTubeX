@@ -2885,6 +2885,13 @@ Twitch Chat:
   Close Thread: 'Zamknij wątek'
   Thread Start Missing: 'Ten wątek zaczął się, zanim otworzono czat.'
   Mention Suggestions: 'Sugestie wzmianek'
+  Followers Only: "Czat tylko dla obserwujących"
+  Followers Only For: "Czat tylko dla obserwujących, minimalny czas obserwowania: {duration}"
+  Subscribers Only: "Czat tylko dla subskrybentów"
+  Verified Accounts Only: "Tylko zweryfikowane konta"
+  Emote Only: "Czat tylko z emotkami"
+  Unique Messages: "Tylko unikalne wiadomości"
+  Slow Mode: "Tryb powolny: {duration} między wiadomościami"
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

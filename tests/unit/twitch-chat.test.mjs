@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchRecentMessages, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -90,6 +90,26 @@ test('parses the confirmations and refusals of messages the account sends', () =
   )
   assert.equal(parseTwitchIrcCommand(':tmi.twitch.tv NOTICE * :Login authentication failed').channel, '*')
   assert.equal(parseTwitchIrcCommand('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :USERSTATE #example'), null)
+})
+
+test('parses the chat modes Twitch sends when joining, and the ones that change later', () => {
+  assert.deepEqual(
+    parseTwitchRoomState('@emote-only=0;followers-only=10;r9k=1;room-id=12345;slow=30;subs-only=0 :tmi.twitch.tv ROOMSTATE #example'),
+    { emoteOnly: false, subscribersOnly: false, uniqueMessages: true, followersOnlyMinutes: 10, slowSeconds: 30 }
+  )
+  assert.deepEqual(parseTwitchRoomState('@followers-only=-1;room-id=12345 :tmi.twitch.tv ROOMSTATE #example'), { followersOnlyMinutes: -1 })
+  assert.deepEqual(parseTwitchRoomState('@emote-only=1;room-id=12345 :tmi.twitch.tv ROOMSTATE #example'), { emoteOnly: true })
+  assert.deepEqual(parseTwitchRoomState('@slow=abc :tmi.twitch.tv ROOMSTATE #example'), { slowSeconds: 0 })
+  assert.equal(parseTwitchRoomState('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :ROOMSTATE #example'), null)
+})
+
+test('parses who is in the chat, and who joins and leaves it', () => {
+  assert.deepEqual(parseTwitchMembership(':viewer.tmi.twitch.tv 353 viewer = #example :Example helper  lurker'), { left: false, logins: ['example', 'helper', 'lurker'] })
+  assert.deepEqual(parseTwitchMembership(':helper!helper@helper.tmi.twitch.tv JOIN #example'), { left: false, logins: ['helper'] })
+  assert.deepEqual(parseTwitchMembership(':lurker!lurker@lurker.tmi.twitch.tv PART #example'), { left: true, logins: ['lurker'] })
+  // Messages that only read like them are chat.
+  assert.equal(parseTwitchMembership('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :lurker PART #example'), null)
+  assert.equal(parseTwitchMembership(':viewer.tmi.twitch.tv 366 viewer #example :End of /NAMES list'), null)
 })
 
 test('parses VOD comments and continuation cursor', () => {

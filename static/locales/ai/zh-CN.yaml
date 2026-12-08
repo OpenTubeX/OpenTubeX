@@ -3615,6 +3615,13 @@ Twitch Chat:
   Close Thread: '关闭对话串'
   Thread Start Missing: '此对话串在你打开聊天之前就已开始。'
   Mention Suggestions: '提及建议'
+  Followers Only: "仅限关注者聊天"
+  Followers Only For: "仅限关注者聊天，最短关注时长：{duration}"
+  Subscribers Only: "仅限订阅者聊天"
+  Verified Accounts Only: "仅限已验证账号"
+  Emote Only: "仅限表情聊天"
+  Unique Messages: "仅限不重复消息"
+  Slow Mode: "慢速模式：消息间隔 {duration}"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

@@ -278,6 +278,24 @@
       :style="{ anchorName: suggestions.length > 0 ? suggestionsAnchor : null }"
     >
       <p
+        v-if="account && chatModeLabels.length > 0"
+        class="twitchChatModes"
+      >
+        <FtIcon
+          class="twitchChatModesIcon"
+          :icon="['fas', 'shield-halved']"
+          aria-hidden="true"
+        />
+        <!-- Each mode wraps whole, unless it is wider than the chat -->
+        <span>
+          <span
+            v-for="label in chatModeLabels"
+            :key="label"
+            class="twitchChatMode"
+          >{{ label }}</span>
+        </span>
+      </p>
+      <p
         v-if="chatNotice"
         class="twitchChatNotice"
         role="status"
@@ -420,7 +438,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { fetchTwitchRecentMessages, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -441,6 +459,8 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
+  /** The streamer's display name, as they can be mentioned before they write */
+  channelName: { type: String, default: '' },
   fullscreenOverlay: { type: Boolean, default: false },
   currentTime: { type: [Number, Function], default: 0 },
   seekCount: { type: Number, default: 0 },
@@ -492,6 +512,44 @@ const MAX_MESSAGE_LENGTH = 500
 const account = computed(() => props.target.type === 'live' ? getTwitchAccount() : null)
 const joined = ref(false)
 const chatNotice = ref('')
+/** @type {import('vue').Ref<import('./twitchChat').TwitchChatModes & { verifiedOnly: boolean }>} */
+const chatModes = ref({ emoteOnly: false, subscribersOnly: false, uniqueMessages: false, followersOnlyMinutes: -1, slowSeconds: 0, verifiedOnly: false })
+// Like on Twitch, the modes show before writing runs into them.
+const chatModeLabels = computed(() => {
+  const modes = chatModes.value
+  const labels = []
+  if (modes.followersOnlyMinutes === 0) labels.push(t('Twitch Chat.Followers Only'))
+  else if (modes.followersOnlyMinutes > 0) labels.push(t('Twitch Chat.Followers Only For', { duration: formatModeDuration(modes.followersOnlyMinutes * 60) }))
+  if (modes.subscribersOnly) labels.push(t('Twitch Chat.Subscribers Only'))
+  if (modes.verifiedOnly) labels.push(t('Twitch Chat.Verified Accounts Only'))
+  if (modes.emoteOnly) labels.push(t('Twitch Chat.Emote Only'))
+  if (modes.uniqueMessages) labels.push(t('Twitch Chat.Unique Messages'))
+  if (modes.slowSeconds > 0) labels.push(t('Twitch Chat.Slow Mode', { duration: formatModeDuration(modes.slowSeconds) }))
+  return labels
+})
+const MODE_DURATION_UNITS = [['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3600], ['minute', 60], ['second', 1]]
+
+/**
+ * Twitch offers durations such as 30 seconds, 10 minutes, or 3 months.
+ * @param {number} seconds
+ */
+function formatModeDuration(seconds) {
+  const [unit, size] = MODE_DURATION_UNITS.find(([, size]) => seconds % size === 0)
+  return new Intl.NumberFormat(locale.value, { style: 'unit', unit, unitDisplay: 'long' }).format(seconds / size)
+}
+
+let verifiedOnlyGeneration = 0
+async function loadVerifiedOnly() {
+  const generation = ++verifiedOnlyGeneration
+  const signedIn = account.value
+  if (!signedIn) return
+  try {
+    const verifiedOnly = await withTwitchAccount(current => fetchTwitchVerifiedAccountsOnly(appFetch, current.accessToken, props.target.id), signedIn)
+    if (generation === verifiedOnlyGeneration && !stopped) chatModes.value = { ...chatModes.value, verifiedOnly }
+  } catch (error) {
+    if (generation === verifiedOnlyGeneration && !stopped) console.warn('Could not load the Twitch chat settings', error)
+  }
+}
 const composer = useTemplateRef('composer')
 const emotePickerId = useId()
 
@@ -1046,6 +1104,13 @@ const composerFocused = ref(false)
 const dismissedQueryStart = ref(-1)
 const activeSuggestion = ref(0)
 const MAX_SUGGESTIONS = 6
+/**
+ * Who Twitch says is in the chat, and who left it since they last wrote.
+ * Busy chats change them often, so only the version is reactive.
+ */
+let chatPresent = new Set()
+const chatLeft = new Set()
+const presenceVersion = ref(0)
 
 const mentionQuery = computed(() => {
   const before = draftText.value.slice(0, caret.value)
@@ -1060,12 +1125,21 @@ const suggestions = computed(() => {
   const query = mentionQuery.value?.query
   if (query === undefined || !composerFocused.value) return []
   const own = accountLogin.value
+  presenceVersion.value // eslint-disable-line no-unused-expressions
   /** @type {Map<string, { login: string, name: string, color: string }>} */
   const chatters = new Map()
-  // The latest chatters first
+  // The latest chatters first, unless they left
   for (let index = messages.value.length - 1; index >= 0; index--) {
     const { login, name, color } = messages.value[index]
-    if (login && login !== own && !chatters.has(login)) chatters.set(login, { login, name, color })
+    if (login && login !== own && !chatters.has(login) && !chatLeft.has(login)) chatters.set(login, { login, name, color })
+  }
+  // Then the streamer and the others in the chat, who may not have written yet
+  const streamer = props.target.id
+  if (streamer !== own && !chatters.has(streamer) && !chatLeft.has(streamer)) {
+    chatters.set(streamer, { login: streamer, name: props.channelName || streamer, color: '' })
+  }
+  for (const login of [...chatPresent].filter(login => login.includes(query) && !chatters.has(login)).sort()) {
+    if (login !== own) chatters.set(login, { login, name: login, color: '' })
   }
   const matches = [...chatters.values()].filter(({ login, name }) => login.includes(query) || name.toLowerCase().includes(query))
   const startsWith = ({ login, name }) => login.startsWith(query) || name.toLowerCase().startsWith(query)
@@ -1428,9 +1502,15 @@ function connect() {
   // It stays in the message box.
   queuedMessage = null
   confirmedIds = new Set()
+  // The new connection hears again who is in the chat. Those who left stay
+  // left until they join or write again, as their messages still show.
+  chatPresent = new Set()
+  presenceVersion.value++
+  // ROOMSTATE has no verified-accounts flag, so each connection asks for it.
+  loadVerifiedOnly()
   connection.addEventListener('open', () => {
     if (signedIn) {
-      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands\r\n')
+      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership\r\n')
       connection.send(`PASS oauth:${signedIn.accessToken}\r\n`)
       connection.send(`NICK ${signedIn.login}\r\n`)
     } else {
@@ -1441,6 +1521,7 @@ function connect() {
     errorMessage.value = ''
   })
   connection.addEventListener('message', event => {
+    let presenceChanged = false
     for (const line of event.data.split('\r\n')) {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
       const message = parseTwitchIrcMessage(line)
@@ -1448,9 +1529,36 @@ function connect() {
         const roomId = parseTwitchRoomId(line)
         if (roomId !== null) channelId.value = roomId
       }
-      if (message) queueLiveMessage(message)
-      else if (signedIn && socket === connection) handleChatCommand(parseTwitchIrcCommand(line), signedIn)
+      const roomState = message ? null : parseTwitchRoomState(line)
+      if (roomState !== null) {
+        if (socket === connection) chatModes.value = { ...chatModes.value, ...roomState }
+        continue
+      }
+      if (message) {
+        queueLiveMessage(message)
+        // Writing shows they are back.
+        presenceChanged = chatLeft.delete(message.login) || presenceChanged
+        continue
+      }
+      if (!signedIn || socket !== connection) continue
+      const membership = parseTwitchMembership(line)
+      if (membership === null) {
+        handleChatCommand(parseTwitchIrcCommand(line), signedIn)
+        continue
+      }
+      for (const login of membership.logins) {
+        if (membership.left) {
+          chatPresent.delete(login)
+          chatLeft.add(login)
+        } else {
+          chatPresent.add(login)
+          chatLeft.delete(login)
+        }
+      }
+      presenceChanged = true
     }
+    // Twitch sends who joins and leaves in batches, which update the suggestions once each.
+    if (presenceChanged && socket === connection) presenceVersion.value++
   })
   connection.addEventListener('close', () => {
     if (socket !== connection) return
