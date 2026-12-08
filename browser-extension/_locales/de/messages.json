@@ -1,11 +1,11 @@
 {
   "language": {
     "message": "de",
-    "description": "Language code of this translation, such as de or pt-BR. Screen readers use it to pick the voice."
+    "description": "Language code of this translation. Filled in automatically from the locale's folder name, don't translate."
   },
   "direction": {
     "message": "ltr",
-    "description": "Writing direction of this translation: ltr for left to right, rtl for right to left, such as Arabic or Hebrew."
+    "description": "Writing direction of this translation. Filled in automatically from the locale's folder name, don't translate."
   },
   "extensionName": {
     "message": "OpenTubeX Lokale API",
