@@ -1,5 +1,8 @@
 <template>
-  <div class="chaptersList">
+  <div
+    class="chaptersList"
+    :class="{ desynced: !followCurrentChapter }"
+  >
     <div
       ref="chaptersWrapper"
       v-observe-visibility="observeVisibilityOptions"
@@ -7,9 +10,10 @@
       class="chaptersWrapper"
       :class="{ compact }"
       role="list"
-      @wheel.passive="stopFollowing"
+      @wheel.passive="stopFollowing()"
       @pointerdown="handlePointerDown"
-      @touchmove.passive="stopFollowing"
+      @touchstart.passive="handleTouchStart"
+      @touchmove.passive="handleTouchMove"
       @keydown="handleKeydown"
       @keydown.arrow-up.stop.prevent="navigateChapters('up')"
       @keydown.arrow-down.stop.prevent="navigateChapters('down')"
@@ -94,7 +98,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
 
@@ -147,17 +151,61 @@ const SCROLL_RANGE_TOLERANCE = 1
 
 function canScroll() {
   const container = chaptersWrapper.value
-  return !!container && container.scrollHeight - container.clientHeight > SCROLL_RANGE_TOLERANCE
+  if (!container || !chaptersContent.value) return false
+  // The room left below the last chapter for the sync button is not a range
+  // worth syncing.
+  const syncSpace = followCurrentChapter.value
+    ? 0
+    : Number.parseFloat(getComputedStyle(chaptersContent.value, '::after').blockSize) || 0
+  return container.scrollHeight - container.clientHeight - syncSpace > SCROLL_RANGE_TOLERANCE
+}
+
+/**
+ * Whether the list can scroll further down (positive) or up (negative).
+ *
+ * @param {number} direction
+ */
+function canScrollToward(direction) {
+  const container = chaptersWrapper.value
+  if (!container || direction === 0) return false
+  return direction < 0
+    ? container.scrollTop > SCROLL_RANGE_TOLERANCE
+    : container.scrollHeight - container.clientHeight - container.scrollTop > SCROLL_RANGE_TOLERANCE
 }
 
 function stopFollowing() {
-  if (canScroll()) followCurrentChapter.value = false
+  if (followCurrentChapter.value && canScroll()) followCurrentChapter.value = false
+}
+
+// A swipe the list cannot scroll toward chains to the page, so it must not add
+// the sync button's room to the list's range and keep the swipe in the list.
+// Like the browser, which picks the scroller a swipe moves from its first
+// movement, only that movement decides; the list has barely moved by then.
+// Wheels skip this check: they can scroll before their passive listeners run,
+// and the list contains them anyway unless the primary pointer is coarse.
+let touchStartY = null
+
+/** @param {TouchEvent} event */
+function handleTouchStart(event) {
+  touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null
+}
+
+/** @param {TouchEvent} event */
+function handleTouchMove(event) {
+  if (touchStartY === null || event.touches.length !== 1) return
+  // A finger moving up scrolls the list down.
+  const direction = touchStartY - event.touches[0].clientY
+  if (direction === 0) return
+  touchStartY = null
+  if (followCurrentChapter.value && canScrollToward(direction)) followCurrentChapter.value = false
 }
 
 /** @param {MouseEvent} event */
-function syncToCurrentChapter(event) {
+async function syncToCurrentChapter(event) {
   const hadFocus = event.currentTarget === document.activeElement
   followCurrentChapter.value = true
+  // Measure without the sync button's room below the last chapter.
+  await nextTick()
   scrollToCurrentChapter()
   // The button goes away, so keep focus in the list rather than losing it to
   // the page. The smooth scroll above brings the chapter into view.
