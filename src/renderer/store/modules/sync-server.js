@@ -522,9 +522,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       commit('setSyncServerStatus', 'error')
       throw error
     }
+    await whenSyncServerSnapshotLoaded()
     // A profile switch that started meanwhile loads its data before this syncs it.
   } while (dataScopeLoading())
-  await whenSyncServerSnapshotLoaded()
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
   const settings = rootState.settings
   // Signed out meanwhile, such as restored app data signing out of sync

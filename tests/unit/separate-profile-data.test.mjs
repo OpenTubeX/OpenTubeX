@@ -302,7 +302,9 @@ test('a profile switch whose read fails shows none of the previous profile’s d
   const context = {
     getters: { getActiveDataScope: 'separate' },
     rootGetters: { getRecommendationEpoch: null, getEnableWatchStats: true },
-    commit: name => {
+    commit: (name, value) => {
+      if (name === 'setHistoryDeferred') shown.historyUnread = value
+      if (name === 'setPlaylistsDeferred') shown.playlistsUnread = value
       if (name === 'setHistoryCacheSorted') shown.history = []
       if (name === 'clearWatchStats') shown.watchStats = []
       if (name === 'setSyncedWatchStats') shown.syncedWatchStats = []
@@ -322,7 +324,9 @@ test('a profile switch whose read fails shows none of the previous profile’s d
   try {
     setDataScope(null)
     await actions.loadDataScope(context)
-    assert.deepEqual(shown, { history: [], watchStats: ['separate'], syncedWatchStats: [] })
+    // Until a read succeeds, writes and syncs read the history and playlists
+    // again instead of taking the cleared lists for the profile's data.
+    assert.deepEqual(shown, { history: [], watchStats: ['separate'], syncedWatchStats: [], historyUnread: true, playlistsUnread: true })
     failHistory = false
     reads.length = 0
     await actions.loadDataScope(context)
@@ -331,7 +335,7 @@ test('a profile switch whose read fails shows none of the previous profile’s d
     await actions.loadDataScope(context)
     assert.deepEqual(reads, [], 'a complete load is not repeated')
     // None of the previous profile's data shows while a switch loads.
-    const cleared = { history: [], watchStats: [], syncedWatchStats: [] }
+    const cleared = { history: [], watchStats: [], syncedWatchStats: [], historyUnread: true, playlistsUnread: true }
     assert.deepEqual(shownWhileLoading, [cleared, cleared])
   } finally {
     setDataScope(null)
