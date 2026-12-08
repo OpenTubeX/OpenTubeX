@@ -3685,6 +3685,13 @@ Twitch Chat:
   Close Thread: 'Thread sluiten'
   Thread Start Missing: 'Deze thread begon voordat je de chat opende.'
   Mention Suggestions: 'Vermeldingssuggesties'
+  Followers Only: "Chat alleen voor volgers"
+  Followers Only For: "Chat alleen voor wie minstens {duration} volgt"
+  Subscribers Only: "Chat alleen voor abonnees"
+  Verified Accounts Only: "Alleen geverifieerde accounts"
+  Emote Only: "Chat alleen met emotes"
+  Unique Messages: "Alleen unieke berichten"
+  Slow Mode: "Langzame modus: één bericht per {duration}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken

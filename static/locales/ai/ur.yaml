@@ -3683,6 +3683,13 @@ Twitch Chat:
   Close Thread: 'تھریڈ بند کریں'
   Thread Start Missing: 'یہ تھریڈ آپ کے چیٹ کھولنے سے پہلے شروع ہوا تھا۔'
   Mention Suggestions: 'ذکر کی تجاویز'
+  Followers Only: "صرف فالوورز کے لیے چیٹ"
+  Followers Only For: "صرف کم از کم {duration} سے فالو کرنے والوں کے لیے چیٹ"
+  Subscribers Only: "صرف سبسکرائبرز کے لیے چیٹ"
+  Verified Accounts Only: "صرف تصدیق شدہ اکاؤنٹس"
+  Emote Only: "صرف ایموٹس والی چیٹ"
+  Unique Messages: "صرف منفرد پیغامات"
+  Slow Mode: "سست موڈ: ہر {duration} میں ایک پیغام"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

@@ -278,6 +278,24 @@
       :style="{ anchorName: suggestions.length > 0 ? suggestionsAnchor : null }"
     >
       <p
+        v-if="account && chatModeLabels.length > 0"
+        class="twitchChatModes"
+      >
+        <FtIcon
+          class="twitchChatModesIcon"
+          :icon="['fas', 'shield-halved']"
+          aria-hidden="true"
+        />
+        <!-- Each mode wraps whole, unless it is wider than the chat -->
+        <span>
+          <span
+            v-for="label in chatModeLabels"
+            :key="label"
+            class="twitchChatMode"
+          >{{ label }}</span>
+        </span>
+      </p>
+      <p
         v-if="chatNotice"
         class="twitchChatNotice"
         role="status"
@@ -420,7 +438,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { fetchTwitchRecentMessages, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -494,6 +512,44 @@ const MAX_MESSAGE_LENGTH = 500
 const account = computed(() => props.target.type === 'live' ? getTwitchAccount() : null)
 const joined = ref(false)
 const chatNotice = ref('')
+/** @type {import('vue').Ref<import('./twitchChat').TwitchChatModes & { verifiedOnly: boolean }>} */
+const chatModes = ref({ emoteOnly: false, subscribersOnly: false, uniqueMessages: false, followersOnlyMinutes: -1, slowSeconds: 0, verifiedOnly: false })
+// Like on Twitch, the modes show before writing runs into them.
+const chatModeLabels = computed(() => {
+  const modes = chatModes.value
+  const labels = []
+  if (modes.followersOnlyMinutes === 0) labels.push(t('Twitch Chat.Followers Only'))
+  else if (modes.followersOnlyMinutes > 0) labels.push(t('Twitch Chat.Followers Only For', { duration: formatModeDuration(modes.followersOnlyMinutes * 60) }))
+  if (modes.subscribersOnly) labels.push(t('Twitch Chat.Subscribers Only'))
+  if (modes.verifiedOnly) labels.push(t('Twitch Chat.Verified Accounts Only'))
+  if (modes.emoteOnly) labels.push(t('Twitch Chat.Emote Only'))
+  if (modes.uniqueMessages) labels.push(t('Twitch Chat.Unique Messages'))
+  if (modes.slowSeconds > 0) labels.push(t('Twitch Chat.Slow Mode', { duration: formatModeDuration(modes.slowSeconds) }))
+  return labels
+})
+const MODE_DURATION_UNITS = [['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3600], ['minute', 60], ['second', 1]]
+
+/**
+ * Twitch offers durations such as 30 seconds, 10 minutes, or 3 months.
+ * @param {number} seconds
+ */
+function formatModeDuration(seconds) {
+  const [unit, size] = MODE_DURATION_UNITS.find(([, size]) => seconds % size === 0)
+  return new Intl.NumberFormat(locale.value, { style: 'unit', unit, unitDisplay: 'long' }).format(seconds / size)
+}
+
+let verifiedOnlyGeneration = 0
+async function loadVerifiedOnly() {
+  const generation = ++verifiedOnlyGeneration
+  const signedIn = account.value
+  if (!signedIn) return
+  try {
+    const verifiedOnly = await withTwitchAccount(current => fetchTwitchVerifiedAccountsOnly(appFetch, current.accessToken, props.target.id), signedIn)
+    if (generation === verifiedOnlyGeneration && !stopped) chatModes.value = { ...chatModes.value, verifiedOnly }
+  } catch (error) {
+    if (generation === verifiedOnlyGeneration && !stopped) console.warn('Could not load the Twitch chat settings', error)
+  }
+}
 const composer = useTemplateRef('composer')
 const emotePickerId = useId()
 
@@ -1471,6 +1527,11 @@ function connect() {
         const roomId = parseTwitchRoomId(line)
         if (roomId !== null) channelId.value = roomId
       }
+      const roomState = message ? null : parseTwitchRoomState(line)
+      if (roomState !== null) {
+        if (socket === connection) chatModes.value = { ...chatModes.value, ...roomState }
+        continue
+      }
       if (message) {
         queueLiveMessage(message)
         // Writing shows they are back.
@@ -1708,12 +1769,14 @@ watch(() => account.value?.accessToken ?? null, () => {
   reconnect()
   loadRewards()
   loadRecentMessages()
+  loadVerifiedOnly()
 })
 document.addEventListener('visibilitychange', handleVisibilityChange)
 if (props.target.type === 'live') {
   connect()
   loadRewards()
   loadRecentMessages()
+  loadVerifiedOnly()
 } else {
   fetchReplay()
 }

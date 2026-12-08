@@ -3622,6 +3622,13 @@ Twitch Chat:
   Close Thread: 'Itxi haria'
   Thread Start Missing: 'Hari hau txata ireki aurretik hasi zen.'
   Mention Suggestions: 'Aipamen-iradokizunak'
+  Followers Only: "Jarraitzaileentzako txata soilik"
+  Followers Only For: "Gutxienez {duration} jarraitzen dutenentzako txata soilik"
+  Subscribers Only: "Harpidedunentzako txata soilik"
+  Verified Accounts Only: "Egiaztatutako kontuak soilik"
+  Emote Only: "Emoteekin soilik txateatzeko"
+  Unique Messages: "Mezu bakarrak soilik"
+  Slow Mode: "Modu motela: mezu bat {duration} behin"
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

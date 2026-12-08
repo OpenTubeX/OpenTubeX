@@ -3621,6 +3621,13 @@ Twitch Chat:
   Close Thread: 'Mövzunu bağla'
   Thread Start Missing: 'Bu mövzu siz söhbəti açmazdan əvvəl başlayıb.'
   Mention Suggestions: 'Qeyd təklifləri'
+  Followers Only: "Yalnız izləyicilər üçün çat"
+  Followers Only For: "Yalnız ən azı {duration} izləyənlər üçün çat"
+  Subscribers Only: "Yalnız abunəçilər üçün çat"
+  Verified Accounts Only: "Yalnız təsdiqlənmiş hesablar"
+  Emote Only: "Yalnız emote çatı"
+  Unique Messages: "Yalnız unikal mesajlar"
+  Slow Mode: "Yavaş rejim: hər {duration} bir mesaj"
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

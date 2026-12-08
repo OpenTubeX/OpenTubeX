@@ -3612,6 +3612,13 @@ Twitch Chat:
   Close Thread: 'Zavřít vlákno'
   Thread Start Missing: 'Toto vlákno začalo dříve, než jste otevřeli chat.'
   Mention Suggestions: 'Návrhy zmínek'
+  Followers Only: "Chat jen pro sledující"
+  Followers Only For: "Chat jen pro ty, kdo sledují alespoň {duration}"
+  Subscribers Only: "Chat jen pro odběratele"
+  Verified Accounts Only: "Jen ověřené účty"
+  Emote Only: "Chat jen s emotikony"
+  Unique Messages: "Jen jedinečné zprávy"
+  Slow Mode: "Pomalý režim: jedna zpráva každých {duration}"
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

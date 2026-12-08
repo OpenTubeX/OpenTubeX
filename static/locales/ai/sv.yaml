@@ -3612,6 +3612,13 @@ Twitch Chat:
   Close Thread: 'Stäng tråd'
   Thread Start Missing: 'Den här tråden började innan du öppnade chatten.'
   Mention Suggestions: 'Förslag på omnämnanden'
+  Followers Only: "Chatt endast för följare"
+  Followers Only For: "Chatt endast för följare som har följt i minst {duration}"
+  Subscribers Only: "Chatt endast för prenumeranter"
+  Verified Accounts Only: "Endast verifierade konton"
+  Emote Only: "Chatt endast med emotes"
+  Unique Messages: "Endast unika meddelanden"
+  Slow Mode: "Långsamt läge: ett meddelande var {duration}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

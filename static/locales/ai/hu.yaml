@@ -3613,6 +3613,13 @@ Twitch Chat:
   Close Thread: 'Szál bezárása'
   Thread Start Missing: 'Ez a szál azelőtt kezdődött, hogy megnyitottad a csevegést.'
   Mention Suggestions: 'Említési javaslatok'
+  Followers Only: "Csak követőknek szóló chat"
+  Followers Only For: "Csak legalább {duration} óta követőknek szóló chat"
+  Subscribers Only: "Csak feliratkozóknak szóló chat"
+  Verified Accounts Only: "Csak ellenőrzött fiókok"
+  Emote Only: "Csak hangulatjeles chat"
+  Unique Messages: "Csak egyedi üzenetek"
+  Slow Mode: "Lassú mód: egy üzenet {duration} alatt"
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

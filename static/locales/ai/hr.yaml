@@ -3653,6 +3653,13 @@ Twitch Chat:
   Close Thread: 'Zatvori nit'
   Thread Start Missing: 'Ova je nit započela prije nego što ste otvorili chat.'
   Mention Suggestions: 'Prijedlozi spominjanja'
+  Followers Only: "Chat samo za pratitelje"
+  Followers Only For: "Chat samo za one koji prate barem {duration}"
+  Subscribers Only: "Chat samo za pretplatnike"
+  Verified Accounts Only: "Samo potvrđeni računi"
+  Emote Only: "Chat samo s emotikonima"
+  Unique Messages: "Samo jedinstvene poruke"
+  Slow Mode: "Spori način: jedna poruka svakih {duration}"
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Pretraži emotikone

@@ -4813,6 +4813,13 @@ Twitch Chat:
   Close Thread: "Thread schließen"
   Thread Start Missing: "Dieser Thread hat begonnen, bevor du den Chat geöffnet hast."
   Mention Suggestions: "Erwähnungsvorschläge"
+  Followers Only: "Chat nur für Follower"
+  Followers Only For: "Chat nur für Follower, die seit mindestens {duration} folgen"
+  Subscribers Only: "Chat nur für Abonnenten"
+  Verified Accounts Only: "Nur verifizierte Konten"
+  Emote Only: "Chat nur mit Emotes"
+  Unique Messages: "Nur einzigartige Nachrichten"
+  Slow Mode: "Slow-Modus: eine Nachricht alle {duration}"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

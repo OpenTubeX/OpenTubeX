@@ -3676,6 +3676,13 @@ Twitch Chat:
   Close Thread: 'סגירת השרשור'
   Thread Start Missing: 'השרשור הזה התחיל לפני שפתחת את הצ׳אט.'
   Mention Suggestions: 'הצעות לאזכורים'
+  Followers Only: "צ׳אט לעוקבים בלבד"
+  Followers Only For: "צ׳אט לעוקבים בלבד, אחרי מעקב של {duration} לפחות"
+  Subscribers Only: "צ׳אט למנויים בלבד"
+  Verified Accounts Only: "חשבונות מאומתים בלבד"
+  Emote Only: "צ׳אט באימוטים בלבד"
+  Unique Messages: "הודעות ייחודיות בלבד"
+  Slow Mode: "מצב איטי: הודעה אחת בכל {duration}"
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

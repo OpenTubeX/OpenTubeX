@@ -3701,6 +3701,13 @@ Twitch Chat:
   Close Thread: 'Затвори нит'
   Thread Start Missing: 'Ова нит је почела пре него што сте отворили ћаскање.'
   Mention Suggestions: 'Предлози помињања'
+  Followers Only: "Ћаскање само за пратиоце"
+  Followers Only For: "Ћаскање само за оне који прате најмање {duration}"
+  Subscribers Only: "Ћаскање само за претплатнике"
+  Verified Accounts Only: "Само потврђени налози"
+  Emote Only: "Ћаскање само са емотиконима"
+  Unique Messages: "Само јединствене поруке"
+  Slow Mode: "Спори режим: једна порука сваких {duration}"
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

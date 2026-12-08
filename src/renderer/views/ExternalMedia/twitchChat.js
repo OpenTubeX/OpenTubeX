@@ -48,6 +48,56 @@ export function parseTwitchMembership(line) {
 }
 
 /**
+ * @typedef {object} TwitchChatModes
+ * @property {boolean} emoteOnly
+ * @property {boolean} subscribersOnly
+ * @property {boolean} uniqueMessages
+ * @property {number} followersOnlyMinutes how long viewers must have followed to write, -1 when anyone can
+ * @property {number} slowSeconds how long viewers wait between messages, 0 when they don't
+ */
+
+/**
+ * The chat's modes, which limit who can write and what. Twitch sends all of
+ * them when joining the chat, and later only the ones that changed.
+ * @param {string} line
+ * @returns {Partial<TwitchChatModes> | null}
+ */
+export function parseTwitchRoomState(line) {
+  const match = /^@([^ ]+) :[^ ]+ ROOMSTATE #[^ ]+$/.exec(line)
+  if (!match) return null
+  const tags = parseTags(match[1])
+  /** @type {Partial<TwitchChatModes>} */
+  const modes = {}
+  if ('emote-only' in tags) modes.emoteOnly = tags['emote-only'] === '1'
+  if ('subs-only' in tags) modes.subscribersOnly = tags['subs-only'] === '1'
+  if ('r9k' in tags) modes.uniqueMessages = tags.r9k === '1'
+  if ('followers-only' in tags) modes.followersOnlyMinutes = parseCount(tags['followers-only'], -1)
+  if ('slow' in tags) modes.slowSeconds = parseCount(tags.slow, 0)
+  return modes
+}
+
+/**
+ * @param {string} value
+ * @param {number} fallback
+ */
+function parseCount(value, fallback) {
+  return /^-?\d{1,9}$/.test(value) ? Math.max(Number(value), fallback) : fallback
+}
+
+/**
+ * Whether only accounts with a verified email or phone number can write in a
+ * channel's chat, which, unlike its other modes, Twitch's chat doesn't tell.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} accessToken
+ * @param {string} login the channel's
+ * @param {AbortSignal} [signal]
+ */
+export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, login, signal) {
+  const body = await postGql(fetcher, accessToken, 'query($login: String!) { user(login: $login) { chatSettings { requireVerifiedAccount } } }', { login }, signal)
+  return body?.data?.user?.chatSettings?.requireVerifiedAccount === true
+}
+
+/**
  * IRC message tags, whose values can contain `=`.
  * @param {string | undefined} raw
  * @returns {Record<string, string>}

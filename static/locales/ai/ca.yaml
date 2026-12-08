@@ -4259,6 +4259,13 @@ Twitch Chat:
   Close Thread: 'Tanca el fil'
   Thread Start Missing: 'Aquest fil va començar abans que obrissis el xat.'
   Mention Suggestions: 'Suggeriments de mencions'
+  Followers Only: "Xat només per a seguidors"
+  Followers Only For: "Xat només per a seguidors des de fa almenys {duration}"
+  Subscribers Only: "Xat només per a subscriptors"
+  Verified Accounts Only: "Només comptes verificats"
+  Emote Only: "Xat només amb emotes"
+  Unique Messages: "Només missatges únics"
+  Slow Mode: "Mode lent: un missatge cada {duration}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

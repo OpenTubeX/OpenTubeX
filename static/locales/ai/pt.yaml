@@ -3612,6 +3612,13 @@ Twitch Chat:
   Close Thread: 'Fechar conversa'
   Thread Start Missing: 'Esta conversa começou antes de abrir o chat.'
   Mention Suggestions: 'Sugestões de menções'
+  Followers Only: "Chat só para seguidores"
+  Followers Only For: "Chat só para quem segue há pelo menos {duration}"
+  Subscribers Only: "Chat só para subscritores"
+  Verified Accounts Only: "Apenas contas verificadas"
+  Emote Only: "Chat só com emotes"
+  Unique Messages: "Apenas mensagens únicas"
+  Slow Mode: "Modo lento: uma mensagem a cada {duration}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Pesquisar emotes

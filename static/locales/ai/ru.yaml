@@ -3596,6 +3596,13 @@ Twitch Chat:
   Close Thread: 'Закрыть ветку'
   Thread Start Missing: 'Эта ветка началась до того, как вы открыли чат.'
   Mention Suggestions: 'Варианты упоминаний'
+  Followers Only: "Чат только для фолловеров"
+  Followers Only For: "Чат только для тех, кто следит за каналом не меньше {duration}"
+  Subscribers Only: "Чат только для подписчиков"
+  Verified Accounts Only: "Только подтверждённые аккаунты"
+  Emote Only: "Чат только со смайликами"
+  Unique Messages: "Только уникальные сообщения"
+  Slow Mode: "Медленный режим: одно сообщение раз в {duration}"
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов

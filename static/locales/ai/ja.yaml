@@ -3612,6 +3612,13 @@ Twitch Chat:
   Close Thread: 'スレッドを閉じる'
   Thread Start Missing: 'このスレッドはチャットを開く前に始まりました。'
   Mention Suggestions: 'メンションの候補'
+  Followers Only: "フォロワー限定チャット"
+  Followers Only For: "フォローから{duration}以上のフォロワー限定チャット"
+  Subscribers Only: "サブスクライバー限定チャット"
+  Verified Accounts Only: "認証済みアカウントのみ"
+  Emote Only: "エモート限定チャット"
+  Unique Messages: "重複メッセージ不可"
+  Slow Mode: "スローモード: {duration}ごとに1メッセージ"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

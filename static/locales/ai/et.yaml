@@ -3536,6 +3536,13 @@ Twitch Chat:
   Close Thread: 'Sulge lõim'
   Thread Start Missing: 'See lõim algas enne, kui vestluse avasid.'
   Mention Suggestions: 'Mainimisettepanekud'
+  Followers Only: "Vestlus ainult jälgijatele"
+  Followers Only For: "Vestlus ainult neile, kes on jälginud vähemalt {duration}"
+  Subscribers Only: "Vestlus ainult tellijatele"
+  Verified Accounts Only: "Ainult kinnitatud kontod"
+  Emote Only: "Vestlus ainult emotikonidega"
+  Unique Messages: "Ainult unikaalsed sõnumid"
+  Slow Mode: "Aeglane režiim: üks sõnum iga {duration} järel"
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone
