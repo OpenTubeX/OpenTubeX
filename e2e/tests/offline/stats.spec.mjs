@@ -65,12 +65,12 @@ test.describe('watch stats', () => {
 
   test('resetting statistics clears all recorded time', async ({ page }) => {
     await goTo(page, 'stats')
-    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' })).toContainText('1 hr 30 min')
+    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('1 hr 30 min')
 
     await page.locator('.resetStatsButton').click()
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
 
-    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' })).toContainText('0 min')
+    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('0 min')
   })
 })
 
@@ -112,7 +112,7 @@ test.describe('historical watch time migration', () => {
     // The estimate is marked as such and contributes to the totals:
     // 600 seconds of saved playback progress become 10 minutes.
     await expect(page.locator('.estimateNote')).toBeVisible()
-    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' })).toContainText('10 min')
+    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('10 min')
     await expect(page.locator('.adjustEstimateButton')).toBeVisible()
     await page.emulateMedia({ colorScheme: 'dark' })
     await setWindowSize(app, page, { width: 375, height: 850 })
@@ -366,7 +366,7 @@ test.describe('synced watch stats', () => {
     await goTo(page, 'stats')
     const picker = page.getByRole('group', { name: 'Devices' })
     const total = page.locator('.summaryCard').filter({ hasText: 'Total watch time' })
-    await expect(total).toContainText('2 hr')
+    await expect(total.locator('strong')).toHaveText('2 hr')
     await picker.getByRole('button', { name: 'Pixel (old)', exact: true }).click()
     await page.getByRole('button', { name: 'Replace old device', exact: true }).click()
     let dialog = page.getByRole('dialog', { name: 'Replace old device' })
@@ -406,12 +406,12 @@ test.describe('synced watch stats', () => {
     releaseUpload()
     await expect(dialog).toBeHidden()
     await expect(picker.getByRole('button')).toHaveCount(2)
-    await expect(total).toContainText('1 hr 30 min')
+    await expect(total.locator('strong')).toHaveText('1 hr 30 min')
     expect(devices).toHaveLength(1)
     expect(devices[0].replacedDevices[0].deviceId).toBe(phone)
     await page.evaluate(() => window.$store.dispatch('syncWithSyncServer'))
     await picker.getByRole('button', { name: 'All devices' }).click()
-    await expect(total).toContainText('1 hr 30 min')
+    await expect(total.locator('strong')).toHaveText('1 hr 30 min')
     await picker.getByRole('button', { name: 'Pixel', exact: true }).click()
     await page.locator('.resetStatsButton').click()
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
@@ -429,7 +429,7 @@ test.describe('synced watch stats', () => {
       await store.dispatch('clearWatchStats')
       await store.dispatch('recordWatchTime', { date: '2026-10-08', seconds: 60 })
     })
-    await expect(total).toContainText('1 min')
+    await expect(total.locator('strong')).toHaveText('1 min')
     failUpload = true
     await page.evaluate(async ({ key, salt, laptop }) => {
       const store = window.$store
@@ -450,11 +450,11 @@ test.describe('synced watch stats', () => {
     await page.evaluate(() => window.$store.dispatch('syncWithSyncServer'))
     expect(await page.evaluate(() => window.$store
       .getters.getSyncServerWatchStatsReset.pending)).toBeUndefined()
-    await expect(total).toContainText('1 min')
+    await expect(total.locator('strong')).toHaveText('1 min')
     expect(devices).toHaveLength(1)
     expect(devices[0].reset.baselines[phone]).toEqual({ [today]: 1800, [yesterday]: 1800 })
     await page.evaluate(() => window.$store.dispatch('syncWithSyncServer'))
-    await expect(total).toContainText('1 min')
+    await expect(total.locator('strong')).toHaveText('1 min')
   })
 
   test('switches between devices and keeps another device after a local reset', async ({ app, page }) => {
@@ -510,7 +510,7 @@ test.describe('synced watch stats', () => {
     await goTo(page, 'stats')
 
     const total = page.locator('.summaryCard').filter({ hasText: 'Total watch time' })
-    await expect(total).toContainText('1 hr 30 min')
+    await expect(total.locator('strong')).toHaveText('1 hr 30 min')
 
     const selector = page.getByRole('group', { name: 'Devices' })
     await expect(selector.locator('.deviceSegmentIcon')).toHaveCount(3)
@@ -533,7 +533,7 @@ test.describe('synced watch stats', () => {
       }, name)).toBe(true)
     }
     await selector.getByRole('button', { name: 'Phone' }).click()
-    await expect(total).toContainText('30 min')
+    await expect(total.locator('strong')).toHaveText('30 min')
     await selectedSegmentIsAligned('Phone')
     // The breakdown follows the device of the statistics
     await expect(page.locator('.breakdownRow')).toHaveText([/Phone Channel/])
@@ -541,7 +541,7 @@ test.describe('synced watch stats', () => {
     await expect(selector).toBeVisible()
     await selectedSegmentIsAligned('Phone')
     await selector.getByRole('button', { name: 'Laptop' }).click()
-    await expect(total).toContainText('1 hr')
+    await expect(total.locator('strong')).toHaveText('1 hr')
     await selectedSegmentIsAligned('Laptop')
     await expect(page.locator('.breakdownRow')).toHaveCount(0)
     await page.locator('.resetStatsButton').click()
@@ -552,7 +552,7 @@ test.describe('synced watch stats', () => {
     await page.locator('.resetStatsButton').click()
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
     await selector.getByRole('button', { name: 'All devices' }).click()
-    await expect(total).toContainText('30 min')
+    await expect(total.locator('strong')).toHaveText('30 min')
     await selectedSegmentIsAligned('All devices')
     await page.evaluate(() => window.$store.commit('setHasHistoricalWatchTimeEstimate', true))
     await selector.getByRole('button', { name: 'Laptop' }).click()
@@ -613,7 +613,7 @@ test.describe('synced watch stats', () => {
     await page.reload()
     await waitForAppReady(page)
     await goTo(page, 'stats')
-    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' })).toContainText('30 min')
+    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('30 min')
     await expect(page.getByRole('group', { name: 'Devices' })).toBeVisible()
     await app.electronApp.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 480, height: 800 })
@@ -644,7 +644,7 @@ test.describe('synced watch stats', () => {
     await goTo(page, 'stats')
     await expect(page.getByRole('group', { name: 'Devices' })).toBeHidden()
 
-    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' })).toContainText('0 min')
+    await expect(page.locator('.summaryCard').filter({ hasText: 'Total watch time' }).locator('strong')).toHaveText('0 min')
     await page.context().setOffline(true)
     await page.reload()
     await waitForAppReady(page)

@@ -149,9 +149,9 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
       await page.locator('.resetStatsButton').click()
       await page.getByRole('button', { name: 'Reset', exact: true }).click()
       const total = page.locator('.summaryCard').filter({ hasText: 'Total watch time' })
-      await expect(total).toContainText('0 min')
+      await expect(total.locator('strong')).toHaveText('0 min')
       await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('syncWithSyncServer'))
-      await expect(total).toContainText('0 min')
+      await expect(total.locator('strong')).toHaveText('0 min')
       const cleared = await decryptSyncDocument(payload, key, syncCollectionContext('watchStats'))
       assert.deepEqual(cleared[0].days, {})
       assert.deepEqual(cleared[0].reset.baselines[oldId], oldDays)
@@ -160,7 +160,7 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
         await store.dispatch('recordWatchTime', { date: '2026-10-08', seconds: 60 })
         await store.dispatch('syncWithSyncServer')
       })
-      await expect(total).toContainText('1 min')
+      await expect(total.locator('strong')).toHaveText('1 min')
     }
 
     await page.evaluate(() => {
