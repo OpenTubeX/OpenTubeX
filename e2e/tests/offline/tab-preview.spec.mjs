@@ -78,7 +78,7 @@ test.describe('tab previews', () => {
     expect(visibilities.interactive.every(visibility => visibility === 'visible')).toBe(true)
   })
 
-  test('does not save the next tab as the preview of the tab switched away from', async ({ app, page }) => {
+  test('does not save another tab as the preview of a tab switched away from and back to', async ({ app, page }) => {
     const nextTab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
     await expect(page.locator(sel.tabs)).toHaveCount(2)
     const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
@@ -88,16 +88,20 @@ test.describe('tab previews', () => {
     }, activeTabId)
     expect(previousPreview).toMatch(/^data:image\/jpeg;base64,/)
 
-    // Hold the screenshot until the next tab shows, and the renderer's report
-    // that it shows the next tab until the screenshot is taken.
+    // Take the screenshot while the next tab shows and return it once the
+    // first tab shows again. Hold the renderer's reports of the shown tab, so
+    // the main process still considers the first tab presented throughout.
     await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
       const contents = BrowserWindow.getAllWindows()[0].webContents
-      const capture = { started: false, release: null, original: contents.capturePage, heldReports: [] }
+      const capture = { started: false, taken: false, take: null, release: null, original: contents.capturePage, heldReports: [] }
       globalThis.__heldPreviewCapture = capture
       contents.capturePage = async (...args) => {
         capture.started = true
+        await new Promise(resolve => { capture.take = resolve })
+        const image = await capture.original.apply(contents, args)
+        capture.taken = true
         await new Promise(resolve => { capture.release = resolve })
-        return capture.original.apply(contents, args)
+        return image
       }
       capture.listeners = ipcMain.listeners('tabs-presented')
       ipcMain.removeAllListeners('tabs-presented')
@@ -108,14 +112,19 @@ test.describe('tab previews', () => {
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.started)).toBe(true)
       await page.evaluate(id => window.$store.dispatch('activateTab', id), nextTab.id)
       await expect(page.locator(`.tabContent[data-tab-id="${nextTab.id}"]`)).toHaveAttribute('aria-hidden', 'false')
+      await app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.take())
+      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.taken)).toBe(true)
+      await page.evaluate(id => window.$store.dispatch('activateTab', id), activeTabId)
+      await expect(page.locator(`.tabContent[data-tab-id="${activeTabId}"]`)).toHaveAttribute('aria-hidden', 'false')
       await app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.release())
       const heldPreview = await page.evaluate(() => window.__heldPreview)
-      expect(heldPreview === previousPreview, 'returns the preview taken before the switch').toBe(true)
+      expect(heldPreview === previousPreview, 'returns the preview taken before the switches').toBe(true)
     } finally {
       await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
         const capture = globalThis.__heldPreviewCapture
         const contents = BrowserWindow.getAllWindows()[0].webContents
         contents.capturePage = capture.original
+        capture.take?.()
         capture.release?.()
         ipcMain.removeAllListeners('tabs-presented')
         for (const listener of capture.listeners) ipcMain.on('tabs-presented', listener)
@@ -124,7 +133,7 @@ test.describe('tab previews', () => {
       })
     }
     const cachedPreview = await page.evaluate(async id => (await window.ftElectron.tabs.getCachedPreviews([id]))[id], activeTabId)
-    expect(cachedPreview === previousPreview, 'keeps the preview taken before the switch').toBe(true)
+    expect(cachedPreview === previousPreview, 'keeps the preview taken before the switches').toBe(true)
   })
 
   test('keeps previews when re-enabled during an active transition', async ({ page }) => {

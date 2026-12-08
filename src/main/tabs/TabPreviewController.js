@@ -378,6 +378,11 @@ export class TabPreviewController {
         return await this._getCachedDataUrl(tab)
       }
 
+      // A switch away and back, such as A→B→A, makes the tab shown again, but
+      // the screenshot may have caught the other tab in between.
+      const selectionRevision = this.manager.selectionRevision
+      const showsTabSinceStart = () => this._showsTab(tab) && selectionRevision === this.manager.selectionRevision
+
       try {
         const captureStarted = await this._setCaptureMode(true)
         if (!captureStarted) {
@@ -388,7 +393,7 @@ export class TabPreviewController {
         // process stays unblocked and another tab may have been activated. If so,
         // the renderer is now painting a different tab, so capturing here would
         // save the wrong content as this tab's preview. Bail out with the cache.
-        if (!this.previewsEnabled || !this._showsTab(tab) || captureRevision !== this._captureRevision) {
+        if (!this.previewsEnabled || !showsTabSinceStart() || captureRevision !== this._captureRevision) {
           return await this._getCachedDataUrl(tab)
         }
         const previewFilter = this.previewFilter
@@ -398,7 +403,7 @@ export class TabPreviewController {
         // or one whose filter changed while it was taken.
         if (
           !this.previewsEnabled ||
-          !this._showsTab(tab) ||
+          !showsTabSinceStart() ||
           captureRevision !== this._captureRevision ||
           previewFilter !== this.previewFilter
         ) {
@@ -409,7 +414,7 @@ export class TabPreviewController {
         }
 
         const contentBounds = await this._getContentBounds()
-        if (!this.previewsEnabled || !this._showsTab(tab) || captureRevision !== this._captureRevision) {
+        if (!this.previewsEnabled || !showsTabSinceStart() || captureRevision !== this._captureRevision) {
           return await this._getCachedDataUrl(tab)
         }
         const contentImage = contentBounds == null ? image : cropTabPreviewToContent(image, contentBounds)
