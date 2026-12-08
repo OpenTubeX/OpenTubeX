@@ -266,8 +266,10 @@ test.describe('phone UI', () => {
     await comments.getByRole('button', { name: 'Filter loaded comments', exact: true }).click()
     const list = page.getByRole('dialog', { name: 'Comment filters', exact: true }).locator('.commentFilterSheet')
     await expect(list).toBeVisible()
-    // Shrink the visible viewport the sheet fits itself into, as the keyboard or split screen does
-    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '200px'))
+    // Shrink the visible viewport the sheet fits itself into, as the keyboard or split screen does.
+    // Leave room for the last filter below the header, whose touch targets keep their size at
+    // fractional UI scales.
+    await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '210px'))
     await expect(list.locator('.os-scrollbar-vertical')).toHaveCount(1)
     await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
     await list.evaluate(element => { element.scrollTop = element.scrollHeight })
