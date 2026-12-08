@@ -403,10 +403,10 @@
         :video-count="videoCount"
         :title="title"
         :thumbnail="downloadThumbnail"
-        :videos="videos"
-        :more-videos-available="!isUserPlaylist && moreVideoDataAvailable"
-        :videos-loading="downloadVideosLoading"
-        @select-videos="emit('download-video-selection', true)"
+        :videos="listsSeason ? showDownloadVideos : videos"
+        :more-videos-available="listsSeason ? moreShowDownloadVideosAvailable : !isUserPlaylist && moreVideoDataAvailable"
+        :videos-loading="listsSeason ? showDownloadVideosLoading : downloadVideosLoading"
+        @select-videos="selectDownloadVideos"
         @close="showDownloadPrompt = false"
       />
     </div>
@@ -479,6 +479,7 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadMenuItem, downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
 import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
+import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
 import { useTabContext } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -600,6 +601,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // The page lists one season of a show, so the show's own videos and total time are not loaded
+  listsSeason: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
@@ -645,6 +651,8 @@ if (props.videoCount > 0) {
 }
 
 const durationFormatted = computed(() => {
+  if (props.listsSeason) return ''
+
   let formatted = formatDurationAsTimestamp(props.totalPlaylistDuration)
 
   if (props.moreVideoDataAvailable && !isUserPlaylist.value) {
@@ -1035,9 +1043,28 @@ watch(showRemoveVideosOnWatchPrompt, handlePromptToggle)
 watch(showRemoveDuplicateVideosPrompt, handlePromptToggle)
 watch(showPreloadPlaylistPrompt, handlePromptToggle)
 watch(showExportPrompt, handlePromptToggle)
+// The prompt downloads the whole show, so its video selection lists every season
+const {
+  videos: showDownloadVideos,
+  moreVideosAvailable: moreShowDownloadVideosAvailable,
+  videosLoading: showDownloadVideosLoading,
+  loadFirstPage: loadFirstShowDownloadVideosPage,
+  loadRemainingPages: loadRemainingShowDownloadVideos,
+  reset: resetShowDownloadVideos
+} = usePlaylistDownloadVideos()
+
+function selectDownloadVideos() {
+  if (props.listsSeason) loadRemainingShowDownloadVideos()
+  else emit('download-video-selection', true)
+}
+
 watch(showDownloadPrompt, (shown) => {
   handlePromptToggle(shown)
-  if (!shown) emit('download-video-selection', false)
+  if (shown && props.listsSeason) loadFirstShowDownloadVideosPage(props.id)
+  if (!shown) {
+    emit('download-video-selection', false)
+    resetShowDownloadVideos()
+  }
 })
 watch(enableDownloads, (enabled) => {
   if (!enabled) showDownloadPrompt.value = false

@@ -64,6 +64,7 @@
         :preload-requires-confirmation="playlistPreloadRequiresConfirmation"
         :preload-complete="playlistPreloadComplete"
         :download-videos-loading="loadingPagesForDownload"
+        :lists-season="listedSeason !== ''"
         :search-video-mode-allowed="shownVideoCount > 1 || playlistInVideoSearchMode"
         :search-query-text="searchQueryTextRequested"
         :theme="pageLayout === 'list' ? 'base' : 'top-bar'"
@@ -2088,13 +2089,19 @@ onBeforeUnmount(() => {
 // from the watch page can reuse it without a refetch.
 function cachePlaylistForWatchTransition(to) {
   if (!isLoading.value && to.path.startsWith('/watch') && to.query.playlistId === playlistId.value) {
+    // Watch pages play the whole show, also in new tabs and when they keep playing
+    // while another season is chosen, so they load it themselves.
+    if (listedSeason.value !== '') {
+      store.commit('setCachedPlaylist', { tabId: playlistCacheTabId, value: null })
+      return
+    }
+
     store.commit('setCachedPlaylist', {
       tabId: playlistCacheTabId,
       value: {
         id: playlistId.value,
         title: playlistTitle.value,
-        // A season's episode count is only known once all of them are loaded
-        totalVideoCount: listedSeason.value === '' ? videoCount.value : fetchedLocalPlaylistItemCount,
+        totalVideoCount: videoCount.value,
         channelName: channelName.value,
         channelId: channelId.value,
         // In load order, as the watch page sorts them itself and an uploads

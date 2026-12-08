@@ -1,5 +1,6 @@
 import { test, expect, sel, abortUnmockedRequest, chooseSelectOption, goTo } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 const playlistId = 'PLshowseasons'
 const showPageParams = 'kgYCQAE='
@@ -91,14 +92,15 @@ test.use({
   },
 })
 
-test('lists the episodes of the season a show link names or that is chosen, also for saved shows', async ({ page }) => {
+test('lists the episodes of the season a show link names or that is chosen, also for saved shows', async ({ app, page }) => {
   /** @type {(string | undefined)[]} */
   const requestedParams = []
   await page.route(/^https?:\/\//, abortUnmockedRequest)
+  await mockPlayableWatchPage(app, page)
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   await page.route('https://www.youtube.com/youtubei/v1/browse**', route => {
     const { browseId, params } = route.request().postDataJSON() ?? {}
-    if (browseId !== `VL${playlistId}`) return route.abort()
+    if (browseId !== `VL${playlistId}`) return route.fallback()
 
     requestedParams.push(params)
     const season = Object.keys(seasonParams).find(key => seasonParams[key] === params)
@@ -133,4 +135,10 @@ test('lists the episodes of the season a show link names or that is chosen, also
   await page.getByRole('link', { name: 'Test show' }).first().click()
   await expect(titles).toHaveText(allEpisodes)
   await expect(seasonSelect).toHaveValue('')
+
+  // Episodes play in the whole show, as they do when opened in a new tab
+  await chooseSelectOption(seasonSelect, '2')
+  await expect(titles).toHaveText(episodes[2])
+  await titles.first().click()
+  await expect(page.locator('.watchVideoPlaylist .playlistItem')).toHaveCount(allEpisodes.length)
 })
