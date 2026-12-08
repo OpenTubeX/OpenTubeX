@@ -60,6 +60,7 @@
             ref="resultsRef"
             v-overlay-scrollbars
             class="commandPaletteResults"
+            @scroll.passive="scheduleWindowUpdate"
           >
             <div
               :id="listId"
@@ -70,6 +71,11 @@
               :aria-busy="searchPending"
             >
               <template v-if="displayedCommands.length > 0">
+                <div
+                  ref="spacerBeforeRef"
+                  :style="{ blockSize: `${renderStart * rowExtent}px` }"
+                  aria-hidden="true"
+                />
                 <div
                   v-for="group in groupedCommands"
                   :key="group.name"
@@ -139,10 +145,8 @@
                   </div>
                 </div>
                 <div
-                  v-if="renderedCount < displayedCommands.length"
-                  ref="moreResultsRef"
-                  :key="`more:${renderedCount}`"
-                  class="commandPaletteMoreResults"
+                  ref="spacerAfterRef"
+                  :style="{ blockSize: `${(displayedCommands.length - renderEnd) * rowExtent}px` }"
                   aria-hidden="true"
                 />
               </template>
@@ -185,14 +189,14 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { filterCommandPaletteCommands, highlightCommandText } from '../../helpers/commandPalette'
 import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../helpers/commandPaletteVideos'
 import { findIndexedVideos } from '../../helpers/channelIndex'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { getLocalizedShortcut } from '../../helpers/utils'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
 import store from '../../store/index'
@@ -227,7 +231,8 @@ const inputRef = useTemplateRef('inputRef')
 const closeButtonRef = useTemplateRef('closeButtonRef')
 const resultsRef = useTemplateRef('resultsRef')
 const resultsContentRef = useTemplateRef('resultsContentRef')
-const moreResultsRef = useTemplateRef('moreResultsRef')
+const spacerBeforeRef = useTemplateRef('spacerBeforeRef')
+const spacerAfterRef = useTemplateRef('spacerAfterRef')
 const failedIconUrls = ref(new Set())
 let lastActiveElement = null
 let resultsResizeObserver = null
@@ -321,27 +326,75 @@ function groupCommands(commands) {
 const displayedCommands = computed(() => (
   groupCommands(filteredCommands.value).flatMap(group => group.commands)
 ))
-// A query of a letter or two matches hundreds of commands. Rendering them all
-// at once would stall typing, so more render as the list scrolls to its end.
-const RESULT_PAGE_SIZE = 50
-const renderLimit = ref(RESULT_PAGE_SIZE)
-const renderedCount = computed(() => Math.min(
-  displayedCommands.value.length,
-  // The selected option always renders, as keys can move it to the end
-  Math.max(renderLimit.value, selectedIndex.value + 1)
-))
-const groupedCommands = computed(() => groupCommands(displayedCommands.value.slice(0, renderedCount.value)))
-watchEffect((onCleanup) => {
-  const sentinel = moreResultsRef.value
+// A query of a letter or two matches hundreds of commands, and settings,
+// playlists, and downloads can make thousands. Only a window of them renders,
+// between spacers that keep the scroll range, and it follows the scroll
+// position and the selection.
+const RESULT_WINDOW = 100
+// How close the viewport may come to the window's end before it moves
+const RESULT_OVERSCAN_PX = 200
+const windowStart = ref(0)
+// The average height of a rendered result, group headings included
+const rowExtent = ref(52)
+const renderStart = computed(() => Math.max(0, Math.min(windowStart.value, displayedCommands.value.length - RESULT_WINDOW)))
+const renderEnd = computed(() => Math.min(displayedCommands.value.length, renderStart.value + RESULT_WINDOW))
+const groupedCommands = computed(() => groupCommands(displayedCommands.value.slice(renderStart.value, renderEnd.value)))
+let windowFrame = 0
+function scheduleWindowUpdate() {
+  if (windowFrame === 0) windowFrame = requestAnimationFrame(updateWindow)
+}
+function updateWindow() {
+  windowFrame = 0
   const results = resultsRef.value
-  if (!sentinel || !results || typeof IntersectionObserver !== 'function') return
-  // Within the scrolling list, so the margin renders more before they show
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some(entry => entry.isIntersecting)) renderLimit.value = renderedCount.value + RESULT_PAGE_SIZE
-  }, { root: results, rootMargin: '200px' })
-  observer.observe(sentinel)
-  onCleanup(() => observer.disconnect())
-})
+  const before = spacerBeforeRef.value
+  const after = spacerAfterRef.value
+  if (!results || !before || !after) return
+  const commands = displayedCommands.value
+  const start = renderStart.value
+  const end = renderEnd.value
+  const viewport = results.getBoundingClientRect()
+  const top = before.getBoundingClientRect().bottom
+  const bottom = after.getBoundingClientRect().top
+  if ((start === 0 || top <= viewport.top - RESULT_OVERSCAN_PX) &&
+    (end === commands.length || bottom >= viewport.bottom + RESULT_OVERSCAN_PX)) return
+  // Keep the result at the top of the viewport where it is, or for a jump into
+  // a spacer, where the spacer estimated it.
+  let anchorIndex
+  let anchorTop
+  if (viewport.top < top) {
+    anchorIndex = Math.max(0, start - Math.ceil((top - viewport.top) / rowExtent.value))
+    anchorTop = top - (start - anchorIndex) * rowExtent.value
+  } else if (viewport.top >= bottom) {
+    anchorIndex = Math.min(commands.length - 1, end + Math.floor((viewport.top - bottom) / rowExtent.value))
+    anchorTop = bottom + (anchorIndex - end) * rowExtent.value
+  } else {
+    const options = [...results.querySelectorAll('[role="option"]')]
+    const position = options.findIndex(element => element.getBoundingClientRect().bottom > viewport.top)
+    if (position === -1) return
+    anchorIndex = start + position
+    anchorTop = options[position].getBoundingClientRect().top
+  }
+  const rowsInView = Math.ceil(viewport.height / rowExtent.value)
+  const nextStart = Math.max(0, Math.min(
+    commands.length - RESULT_WINDOW,
+    anchorIndex - Math.floor((RESULT_WINDOW - rowsInView) / 2)
+  ))
+  if (nextStart === start) return
+  if (end > start) rowExtent.value = (bottom - top) / (end - start)
+  windowStart.value = nextStart
+  const anchor = commands[anchorIndex]
+  // Estimates can be off, and a list scrolled to its end, such as by dragging
+  // the scrollbar there, stays at its end.
+  const atEnd = results.scrollTop >= results.scrollHeight - results.clientHeight - 1
+  nextTick(() => {
+    const element = document.getElementById(optionId(anchor))
+    if (atEnd && resultsRef.value) {
+      scrollOverlayToEnd(resultsRef.value, resultsContentRef.value)
+    } else if (element && resultsRef.value) {
+      restoreOverlayScrollTop(resultsRef.value, resultsRef.value.scrollTop + element.getBoundingClientRect().top - anchorTop, resultsContentRef.value)
+    }
+  })
+}
 const highlightedLabels = computed(() => {
   const labels = new Map()
   for (const group of groupedCommands.value) {
@@ -354,7 +407,12 @@ const highlightedLabels = computed(() => {
   return labels
 })
 const selectedCommand = computed(() => displayedCommands.value[selectedIndex.value] ?? null)
-const activeOptionId = computed(() => selectedCommand.value ? optionId(selectedCommand.value) : undefined)
+// Scrolling can move the window away from the selection
+const activeOptionId = computed(() => (
+  selectedCommand.value && selectedIndex.value >= renderStart.value && selectedIndex.value < renderEnd.value
+    ? optionId(selectedCommand.value)
+    : undefined
+))
 const resultStatus = computed(() => t(
   'CommandPalette.Result Count',
   { count: displayedCommands.value.length },
@@ -369,7 +427,10 @@ onMounted(() => {
   nextTick(() => inputRef.value?.focus())
 
   if (typeof ResizeObserver === 'function') {
-    resultsResizeObserver = new ResizeObserver(clampResultsScroll)
+    resultsResizeObserver = new ResizeObserver(() => {
+      clampResultsScroll()
+      scheduleWindowUpdate()
+    })
     if (resultsRef.value) resultsResizeObserver.observe(resultsRef.value)
     if (resultsContentRef.value) resultsResizeObserver.observe(resultsContentRef.value)
   }
@@ -378,6 +439,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribeVideos()
   resultsResizeObserver?.disconnect()
+  cancelAnimationFrame(windowFrame)
   store.commit('removeOpenPrompt', promptId)
   unlockBodyScroll()
   nextTick(() => {
@@ -392,14 +454,19 @@ watch([query, displayedCommands], async ([search, commands], [previousSearch, pr
   const preservedIndex = search === previousSearch && previousCommand && !previousCommand.localVideo
     ? commands.findIndex(command => command.id === previousCommand.id)
     : -1
-  if (search !== previousSearch) renderLimit.value = RESULT_PAGE_SIZE
+  if (search !== previousSearch) windowStart.value = 0
   selectedIndex.value = Math.max(0, preservedIndex)
   await nextTick()
   if (preservedIndex < 0 && resultsRef.value) restoreOverlayScrollTop(resultsRef.value, 0)
   clampResultsScroll()
 })
 
-watch(selectedIndex, scrollSelectionIntoView)
+watch(selectedIndex, (index) => {
+  // The keys can move the selection anywhere, such as to the end
+  if (index < renderStart.value) windowStart.value = index
+  else if (index >= renderEnd.value) windowStart.value = index - RESULT_WINDOW + 1
+  scrollSelectionIntoView()
+})
 
 function optionId(command) {
   return `${listId}-${command.id.replaceAll(/[^a-zA-Z0-9_-]/g, '-')}`

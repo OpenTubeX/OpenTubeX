@@ -118,6 +118,9 @@
 .commandPaletteResults {
   flex: 1 1 auto;
   min-block-size: 0;
+
+  /* The result window keeps its own anchor as it moves, see updateWindow. */
+  overflow-anchor: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -374,8 +377,4 @@ kbd {
   .commandPaletteFooter {
     display: none;
   }
-}
-
-.commandPaletteMoreResults {
-  block-size: 1px;
 }
