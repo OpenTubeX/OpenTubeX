@@ -636,3 +636,75 @@ test.describe('compact scaled Home page', () => {
     }
   })
 })
+
+test.describe('signed-in YouTube recommendations', () => {
+  test.use({
+    seed: {
+      settings: {
+        listType: 'list',
+        homeSections: [{ id: 'youtubeRecommendations', visible: true }],
+        youTubeAccount: {
+          credentials: {
+            access_token: 'test-access-token',
+            refresh_token: 'test-refresh-token',
+            // Far enough ahead that the sign-in is never refreshed.
+            expiry_date: '2999-01-01T00:00:00.000Z',
+            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
+          },
+          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
+          pageId: null,
+          channelId: 'UCtestchannel000000000000',
+          signInId: 'test-sign-in'
+        }
+      }
+    }
+  })
+
+  test('cards scrolled far away leave their shell and come back', async ({ app, page }) => {
+    const tiles = Array.from({ length: 40 }, (_, index) => {
+      const videoId = `ytrec${String(index).padStart(6, '0')}`
+      const text = simpleText => ({ lineItemRenderer: { text: { simpleText } } })
+      return {
+        tileRenderer: {
+          contentId: videoId,
+          contentType: 'TILE_CONTENT_TYPE_VIDEO',
+          header: { tileHeaderRenderer: { thumbnailOverlays: [{ thumbnailOverlayTimeStatusRenderer: { text: { simpleText: '10:00' }, style: 'DEFAULT' } }] } },
+          metadata: {
+            tileMetadataRenderer: {
+              title: { simpleText: `Account recommendation ${index + 1}` },
+              lines: [
+                { lineRenderer: { items: [text('Recommended Channel')] } },
+                { lineRenderer: { items: [text('1K views'), text('1 day ago')] } },
+              ]
+            }
+          },
+          onSelectCommand: { watchEndpoint: { videoId } }
+        }
+      }
+    })
+    await page.route('https://i.ytimg.com/**', route => route.fulfill({ contentType: 'image/svg+xml', body: Buffer.from(HOME_THUMBNAIL_DATA_URL.split(',')[1], 'base64') }))
+    const sectionListRenderer = { contents: [{ shelfRenderer: { content: { horizontalListRenderer: { items: tiles } } } }] }
+    await page.route(/\/youtubei\/v1\/browse/, (route, request) => {
+      if (request.headers().authorization !== 'Bearer test-access-token') return route.fallback()
+      return route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({ contents: { tvBrowseRenderer: { content: { tvSurfaceContentRenderer: { content: { sectionListRenderer } } } } } })
+      })
+    })
+    await setWindowSize(app, page, { width: 900, height: 600 })
+    await goTo(page, 'home')
+
+    const entries = page.locator('[data-home-section="youtubeRecommendations"] .youtubeRecommendationEntry')
+    await expect(entries).toHaveCount(40)
+    const firstTitle = entries.first().locator('a.title')
+    await expect(firstTitle).toHaveText('Account recommendation 1')
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(firstTitle).toHaveCount(0)
+    await expect(entries.first()).toHaveClass(/windowedListShell/)
+    await expect(entries.last().locator('a.title')).toHaveText('Account recommendation 40')
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(firstTitle).toHaveText('Account recommendation 1')
+  })
+})

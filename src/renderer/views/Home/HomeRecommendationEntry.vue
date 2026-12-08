@@ -21,7 +21,7 @@ import { observeRecommendationImpressions } from './recommendationImpressions'
 // A recommendation card. Like the rows of other feeds, cards far from the
 // viewport keep only an empty shell with their measured size, marked as a lazy
 // tile so keyboard navigation scrolls to it and focuses it once it mounts. Cards start
-// rendered, as Home mounts the feed in batches already.
+// rendered, as Home mounts the feeds in batches or pages already.
 const props = defineProps({
   // Changes to the video or the layout rebuild the card, whose size can change.
   data: {
@@ -31,6 +31,11 @@ const props = defineProps({
   layout: {
     type: String,
     required: true
+  },
+  // Local recommendations learn from the cards that were seen.
+  impressions: {
+    type: Boolean,
+    default: false
   },
 })
 
@@ -42,7 +47,9 @@ const shellHeight = ref(0)
 
 let stopImpressions = null
 onMounted(() => {
-  stopImpressions = observeRecommendationImpressions(shell.value, entry => emit('impression', entry))
+  if (props.impressions) {
+    stopImpressions = observeRecommendationImpressions(shell.value, entry => emit('impression', entry))
+  }
 })
 onBeforeUnmount(() => stopImpressions?.())
 

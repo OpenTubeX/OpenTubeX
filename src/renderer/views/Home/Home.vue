@@ -272,6 +272,7 @@
               :key="video.videoId"
               :data="video"
               :layout="recommendationListType"
+              impressions
               class="recommendationEntry"
               @impression="recordRecommendationImpression(video, true, $event)"
             >

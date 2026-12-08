@@ -28,17 +28,23 @@
         :grid="listType !== 'list'"
         :item-count="videos.length"
       >
-        <FtBlockedItem
+        <HomeRecommendationEntry
           v-for="video in videos"
           :key="video.videoId"
-          :blocked="isBlurred(video)"
-          :reveal-key="video.videoId"
+          :data="video"
+          :layout="listType"
+          class="youtubeRecommendationEntry"
         >
-          <FtListVideo
-            :data="video"
-            appearance="result"
-          />
-        </FtBlockedItem>
+          <FtBlockedItem
+            :blocked="isBlurred(video)"
+            :reveal-key="video.videoId"
+          >
+            <FtListVideo
+              :data="video"
+              appearance="result"
+            />
+          </FtBlockedItem>
+        </HomeRecommendationEntry>
       </FtAutoGrid>
       <FtLoader
         v-if="loading"
@@ -66,6 +72,7 @@ import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
+import HomeRecommendationEntry from './HomeRecommendationEntry.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -158,6 +165,12 @@ watch(() => getYouTubeChannelKey(store.getters.getYouTubeAccount), () => {
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+/* One cell, so the card fills the row's height as it did without the shell. */
+.youtubeRecommendationEntry {
+  display: grid;
+  min-inline-size: 0;
 }
 
 .youtubeRecommendationLoadMore {
