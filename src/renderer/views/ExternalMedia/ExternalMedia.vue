@@ -1417,7 +1417,27 @@ function getMediaDuration() {
  * @param {number} watchProgress
  * @param {boolean} [isWatched]
  */
-function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+function addToHistory(watchProgress, isWatched) {
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+    const id = historyId.value
+    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+      () => id === historyId.value ? writeHistory(watchProgress, isWatched) : false,
+      error => {
+        console.error('Failed to read the history entry', error)
+        return false
+      }
+    ))
+  }
+  return writeHistory(watchProgress, isWatched)
+}
+
+/**
+ * @param {number} watchProgress
+ * @param {boolean} [isWatched]
+ */
+function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN

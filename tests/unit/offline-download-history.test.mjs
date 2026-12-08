@@ -4,7 +4,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const { addToHistory } = runInNewContext(`({
+const { writeHistory } = runInNewContext(`({
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
 })`, { trackAppExitWrite: write => write })
 
@@ -23,7 +23,7 @@ test('offline download playback preserves existing history metadata while updati
     timeWatched: 1,
   }
   let saved
-  addToHistory.call({
+  writeHistory.call({
     historyEntry,
     localFilePlayback: true,
     videoId: 'downloaded1',
@@ -50,7 +50,7 @@ test('offline download playback preserves existing history metadata while updati
 
 test('download playback with resolved online metadata refreshes history', () => {
   let saved
-  addToHistory.call({
+  writeHistory.call({
     historyEntry: { title: 'Old title', author: 'Old channel' },
     localFilePlayback: true,
     videoId: 'downloaded1',
@@ -74,7 +74,7 @@ test('download playback with resolved online metadata refreshes history', () => 
 
 test('failed metadata loading preserves a previously known publication date', () => {
   let saved
-  addToHistory.call({
+  writeHistory.call({
     historyEntry: { published: 1234, title: 'Saved title' },
     localFilePlayback: false,
     videoId: 'video000001',

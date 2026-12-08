@@ -2555,7 +2555,7 @@ onMounted(async () => {
       if (process.env.IS_ELECTRON) startSubscriptionAutoRefresh()
       // Start the deferred reads first: until they finish, writes to the
       // history and playlists wait for them, and sync and refreshes don't start.
-      const fullLibraryReady = Promise.all([
+      const fullLibraryReady = Promise.allSettled([
         initialLibraryReady,
         subscriptionsReady.then(() => store.dispatch('ensureFullSubscriptionCacheLoaded')),
         dataScopeReady.then(() => store.dispatch('ensureHistoryLoaded')),
@@ -2564,7 +2564,10 @@ onMounted(async () => {
       ])
       // Start the services even when a read failed: syncs, refreshes, and
       // writes read what is still missing again and stop while it is.
-      fullLibraryReady.catch(error => console.error('Failed to load the library', error)).then(() => {
+      fullLibraryReady.then(results => {
+        for (const result of results) {
+          if (result.status === 'rejected') console.error('Failed to load the library', result.reason)
+        }
         if (appUnmounted) return
         if (!process.env.IS_ELECTRON) startLibraryServices()
         startSubscriptionAutoRefresh()

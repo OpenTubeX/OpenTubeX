@@ -7,7 +7,7 @@ import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite }
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const { _saveWatchProgress, addToHistory } = runInNewContext(`({
+const { _saveWatchProgress, addToHistory, writeHistory } = runInNewContext(`({
   ${source.slice(source.indexOf('    _saveWatchProgress('), source.indexOf('    fetchVideoDislikes:'))}
   ${source.slice(source.indexOf('    addToHistory:'), source.indexOf('    keepHistoryEntryAlive('))}
 })`, { isHistoryEntryWatched, trackAppExitWrite: write => write })
@@ -174,6 +174,8 @@ function fixture(existing = true) {
     channelId: 'channel',
     videoLengthSeconds: 52991,
     addToHistory,
+    writeHistory,
+    $store: { state: { history: { historyDeferred: false } } },
     updateHistory: payload => Object.assign(history, payload),
     updateWatchProgress: payload => Object.assign(history, payload),
   }
@@ -252,6 +254,8 @@ test('late /next metadata replaces the /player metadata once the pending history
   const view = {
     refreshHistoryMetadata,
     addToHistory,
+    writeHistory,
+    $store: { state: { history: { historyDeferred: false } } },
     isCurrentVideoLoad: () => true,
     get historyEntry() { return history.get(this.videoId) },
     get historyEntryExists() { return history.has(this.videoId) },
@@ -324,4 +328,45 @@ test('quitting waits for every running history write, also of a page that closed
   await quitting
   assert.equal(quit, true)
   removeAppExitTask(task)
+})
+
+test('a save while the startup history read failed keeps the stored record once it can be read', async () => {
+  const stored = { videoId: 'aaaaaaaaaaa', isWatched: true, watchProgress: 30, lastViewedPlaylistId: 'playlist' }
+  const history = new Map()
+  const writes = []
+  let readFails = true
+  const view = {
+    addToHistory,
+    writeHistory,
+    $store: {
+      state: { history: { historyDeferred: true } },
+      dispatch: async (type, [videoId]) => {
+        assert.equal(type, 'ensureHistoryEntries')
+        if (readFails) throw new Error('read failed')
+        history.set(videoId, { ...stored })
+      },
+    },
+    get historyEntry() { return history.get(this.videoId) },
+    updateHistory: async record => { writes.push(record) },
+    videoId: 'aaaaaaaaaaa',
+    videoTitle: 'Title',
+    videoLengthSeconds: 60,
+    channelId: 'channel',
+  }
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    // A record built without the stored one would reset its watched mark and playlist
+    assert.equal(await view.addToHistory(40), false)
+  } finally {
+    console.error = originalError
+  }
+  assert.deepEqual(writes, [])
+
+  readFails = false
+  await view.addToHistory(45)
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0].isWatched, true)
+  assert.equal(writes[0].lastViewedPlaylistId, 'playlist')
+  assert.equal(writes[0].watchProgress, 45)
 })

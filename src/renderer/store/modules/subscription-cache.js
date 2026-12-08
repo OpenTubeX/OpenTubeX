@@ -301,9 +301,14 @@ function hasMissingUnseenOverride(snapshotRecords, rootGetters) {
   return (unseenVideoIds != null && unseenVideoIds.size > 0) || (unseenPostIds != null && unseenPostIds.size > 0)
 }
 
+/** Whether the store shows the startup snapshot, or no cache after a failed read. */
+function lacksFullCache(state) {
+  return state.subscriptionCachePartial || !state.subscriptionCacheReady
+}
+
 const actions = {
   async ensureFullSubscriptionCacheLoaded({ dispatch, state }) {
-    if (!state.subscriptionCachePartial && state.subscriptionCacheReady) return
+    if (!lacksFullCache(state)) return
     fullSubscriptionCacheLoadPromise ??= dispatch('grabAllSubscriptions', { useStartupSnapshot: false }).finally(() => {
       fullSubscriptionCacheLoadPromise = null
     })
@@ -447,7 +452,11 @@ const actions = {
     const save = context.rootGetters.getSaveChannelData
     return queueVideoCacheWrite(channelId, async () => {
       // The startup snapshot holds only the newest uploads, which this write would keep alone
-      if (context.state.subscriptionCachePartial) await context.dispatch('ensureFullSubscriptionCacheLoaded')
+      if (lacksFullCache(context.state)) {
+        await context.dispatch('ensureFullSubscriptionCacheLoaded')
+        // Merging into no cached uploads would drop the stored ones.
+        if (!context.state.subscriptionCacheReady) throw new Error('The subscription cache could not be loaded')
+      }
       const cacheEntry = context.state.videoCache[channelId]
       if (!Array.isArray(cacheEntry?.videos) || context.rootGetters.getIncludeSubscriptionCollaborations !== true) return null
       const checkedAt = Date.now()

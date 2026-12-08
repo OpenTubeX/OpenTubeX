@@ -5778,7 +5778,24 @@ export default defineComponent({
       }
     },
 
-    addToHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+    addToHistory: function (watchProgress, isWatched) {
+      // A record built while the startup history read is unfinished or failed
+      // would replace the stored one's details, so it is read first.
+      if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
+        const videoId = this.videoId
+        this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
+          () => videoId === this.videoId ? this.writeHistory(watchProgress, isWatched) : false,
+          error => {
+            console.error('Failed to read the history entry', error)
+            return false
+          }
+        ))
+        return this.latestHistoryWrite
+      }
+      return this.writeHistory(watchProgress, isWatched)
+    },
+
+    writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
       const now = Date.now()
       // Local playback can start before channel metadata is available.
       const metadata = this.localFilePlayback && (this.downloadedPlaybackWithoutMetadata || !this.channelId) && this.historyEntry
