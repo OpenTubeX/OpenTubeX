@@ -381,6 +381,7 @@ Subscriptions:
   Empty Channels: Your subscribed channels currently do not have any videos.
   Empty Posts: Your subscribed channels currently do not have any posts.
   Cache Load Error: Your saved subscription feeds could not be loaded.
+  Refresh Cancel Failed: The refresh could not be canceled. Try again.
   Load More Videos: Load More Videos
   Load More Posts: Load More Posts
   Subscriptions Tabs: Subscriptions Tabs
@@ -3169,6 +3170,7 @@ Video:
   Video has been marked as watched: Video has been marked as watched
   Video has been unmarked as watched: Video has been unmarked as watched
   Video has been removed from your history: Video has been removed from your history
+  History could not be updated: Your history could not be updated.
   Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Save Watched Progress: Save Watched Progress
   Watched Progress Saved: Watched Progress Saved

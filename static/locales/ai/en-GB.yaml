@@ -212,6 +212,7 @@ Home Page:
   All sections hidden: All sections are hidden
   All sections hidden description: Customise Home to show a section again.
 Subscriptions:
+  Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
     Toast: "Some subscribed channels could not be refreshed. Click to view them."
@@ -2001,6 +2002,7 @@ Channel:
       Most Videos: Most Videos
       Fewest Videos: Fewest Videos
 Video:
+  History could not be updated: "Your history could not be updated."
   Stream Uptime: Uptime
   RegionRestricted: 'This video is not available in your country.'
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'

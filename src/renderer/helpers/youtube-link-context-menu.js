@@ -163,7 +163,7 @@ async function loadVideo(videoId, refreshLive = false, forHistory = false) {
 
 /** @param {(key: string) => string} t */
 function showHistoryUpdateFailed(t) {
-  console.error('The history could not be updated')
+  showToast({ message: t('Video.History could not be updated'), icon: ['fas', 'circle-exclamation'] })
 }
 
 /**

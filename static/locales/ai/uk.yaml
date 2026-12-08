@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Усі розділи приховано
   All sections hidden description: Налаштуйте головну, щоб знову показати розділ.
 Subscriptions:
+  Refresh Cancel Failed: "Не вдалося скасувати оновлення. Спробуйте ще раз."
   Channel Errors:
     Summary: "Не вдалося оновити {count} канал. | Не вдалося оновити {count} канали. | Не вдалося оновити {count} каналів."
     Toast: "Не вдалося оновити деякі канали з підписок. Натисніть, щоб їх переглянути."
@@ -2129,6 +2130,7 @@ Channel:
       Most Videos: Найбільше відео
       Fewest Videos: Найменше відео
 Video:
+  History could not be updated: "Не вдалося оновити історію."
   Stream Uptime: Час трансляції
   RegionRestricted: 'Це відео недоступне у вашій країні.'
   RegionRestrictedAvailableIn: 'Це відео недоступне у вашій країні. Воно доступне лише в таких країнах: {countries}.'

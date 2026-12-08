@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: 所有區塊均已隱藏
   All sections hidden description: 自訂首頁以重新顯示區塊。
 Subscriptions:
+  Refresh Cancel Failed: "無法取消重新整理。請再試一次。"
   Channel Errors:
     Summary: "{count} 個頻道無法重新整理。"
     Toast: "部分已訂閱頻道無法重新整理。點擊以檢視。"
@@ -2127,6 +2128,7 @@ Channel:
       Most Videos: 影片最多
       Fewest Videos: 影片最少
 Video:
+  History could not be updated: "無法更新您的觀看紀錄。"
   Stream Uptime: 直播時長
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
