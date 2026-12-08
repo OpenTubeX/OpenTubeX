@@ -290,6 +290,18 @@ export function createShortsFeedNavigation({
     }
   }
 
+  /**
+   * Moves surfaces that a render added or replaced during a swipe, such as the
+   * player replacing the loading skeleton, to the swipe's position.
+   */
+  function followSwipe() {
+    if (!state.pointer?.dragging || animations.length > 0 || offsetFrame) return
+    offsetFrame = requestAnimationFrame(() => {
+      offsetFrame = 0
+      if (state.pointer?.dragging && animations.length === 0) moveSurfaces(offset)
+    })
+  }
+
   /** @param {PointerEvent} event */
   function handlePointerUp(event) {
     const pointer = state.pointer
@@ -420,6 +432,7 @@ export function createShortsFeedNavigation({
     navigate,
     finishTransition,
     resetSwipe,
+    followSwipe,
     resumeScrollTracking,
     addListeners,
     removeListeners,

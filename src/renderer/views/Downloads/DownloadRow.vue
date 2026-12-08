@@ -18,6 +18,7 @@
     @pointerup="finishThumbnailSwipe"
     @pointercancel="abortThumbnailSwipe"
     @lostpointercapture.self="abortThumbnailSwipe"
+    @focusin="windowed && revealWindowedNeighbors($el)"
   >
     <div
       v-if="contentShown && thumbnailSwipe"
@@ -382,6 +383,7 @@ import { ytDlp } from '../../helpers/ytDlp'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
@@ -552,10 +554,13 @@ const shellHeight = ref(0)
 if (windowed) {
   const root = useTemplateRef('root')
   let windowItem = null
+  let stopNeighborFocus = null
   // The page scrolls in the settings window's own scroller.
   watch(root, element => {
     windowItem?.dispose()
     windowItem = null
+    stopNeighborFocus?.()
+    stopNeighborFocus = null
     if (!element) return
     windowItem = observeNestedWindowedListItem(element, {
       mount: () => { contentShown.value = true },
@@ -563,14 +568,18 @@ if (windowed) {
       isMounted: () => contentShown.value,
       // The details prompt and swipes keep their row.
       isProtected: () => showDetails.value || thumbnailSwipe.value != null ||
-        element.contains(document.activeElement) ||
+        element.contains(document.activeElement) || isNextToFocus(element) ||
         !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
     })
+    stopNeighborFocus = onWindowedNeighborFocus(element, () => { contentShown.value = true })
   }, { flush: 'post' })
   // Availability and size changes change the height of a row that keeps only its old one.
   watch(() => props.download, () => windowItem?.refresh(), { flush: 'post' })
   watch([() => store.getters.getFontSize, () => store.getters.getAppFont], () => windowItem?.remeasure(), { flush: 'post' })
-  onBeforeUnmount(() => windowItem?.dispose())
+  onBeforeUnmount(() => {
+    windowItem?.dispose()
+    stopNeighborFocus?.()
+  })
 }
 
 const inProgress = computed(() => ['preparing', 'downloading', 'processing'].includes(props.download.status))

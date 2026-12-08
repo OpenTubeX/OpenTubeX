@@ -51,8 +51,9 @@
   animation: ft-buffer-spinner-dash 1.4s ease-in-out infinite;
 }
 
-:root[data-app-hidden] :deep(.shaka-spinner) > svg,
-:root[data-app-hidden] :deep(.shaka-spinner) circle {
+/* Global, since scoping would put the scope attribute on the root element. */
+:global(:root[data-app-hidden] .shaka-spinner > svg),
+:global(:root[data-app-hidden] .shaka-spinner circle) {
   animation-play-state: paused;
 }
 

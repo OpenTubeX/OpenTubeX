@@ -81,6 +81,12 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     })
     this.eventManager.listen(this.player, 'unloading', () => this.hideSeekPreview())
     this.eventManager.listen(window, 'resize', () => this.clearLayoutCache())
+    // Bounds are relative to the viewport, so a scroll, such as with the wheel
+    // during a drag, moves them. Measure again on the next read.
+    this.eventManager.listen(document, 'scroll', () => {
+      this.barRect = null
+      this.stripRect = null
+    }, { capture: true, passive: true })
     // Mouse and touch changes prevent the native input, so only keys move the bar natively.
     this.eventManager.listen(this.bar, 'input', () => {
       if (this.video.duration) this.keyboardSeekTime = this.getValue()

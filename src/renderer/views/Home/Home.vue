@@ -951,7 +951,9 @@ function newSubscriptionEntryRoute({ category, entry }) {
 }
 
 function watchProgressPercent(video) {
-  const progress = Number(video.watchProgress)
+  // The shelf holds raw records, so read the progress through the reactive
+  // cache to follow progress saves without selecting the shelf again.
+  const progress = Number(store.state.history.historyCacheById[video.videoId]?.watchProgress ?? video.watchProgress)
   const duration = Number(video.lengthSeconds)
   if (!Number.isFinite(progress) || !Number.isFinite(duration) || duration <= 0) {
     return '0%'

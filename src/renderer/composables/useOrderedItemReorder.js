@@ -77,10 +77,11 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
       gap: rects.length > 1 ? rects[1].start - rects[0].start - rects[0].size : 0,
       order: ids,
       applied: [],
+      lastScrollTime: null,
       reducedMotion: isReducedMotionEnabled(),
     }
     handle.setPointerCapture(event.pointerId)
-    scroller?.addEventListener('scroll', updatePosition)
+    scroller?.addEventListener('scroll', scheduleFrame)
     window.addEventListener('resize', stopDragging)
     window.addEventListener('blur', stopDragging)
     document.addEventListener('keydown', cancelFromKeyboard, true)
@@ -102,11 +103,13 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     if (!draggedItemId.value && Math.hypot(event.clientX - session.startX, event.clientY - session.startY) < 4) return
     event.preventDefault()
     draggedItemId.value = session.ids[session.sourceIndex]
-    updatePosition()
-    if (scrollFrame === null && session.scroller) {
-      session.lastScrollTime = performance.now()
-      scrollFrame = requestAnimationFrame(scrollNearEdge)
-    }
+    scheduleFrame()
+  }
+
+  // Pointer moves and scrolls only record what changed. One frame reads the
+  // layout and then writes the offsets, instead of reading after each write.
+  function scheduleFrame() {
+    if (scrollFrame === null && session) scrollFrame = requestAnimationFrame(dragFrame)
   }
 
   function updatePosition() {
@@ -138,27 +141,37 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     applyOffsets(computeReorderOffsets(rects, order, gap, draggedIds, offset))
   }
 
-  function scrollNearEdge(time) {
+  function dragFrame(time) {
     scrollFrame = null
-    if (!session || settling.value) return
+    if (!session || settling.value || !draggedItemId.value) return
     const { scroller, currentX, currentY } = session
-    const bounds = scroller.getBoundingClientRect()
-    const edge = Math.min(40, bounds.height / 3)
-    const speed = currentX < bounds.left || currentX > bounds.right
-      ? 0
-      : currentY < bounds.top + edge
-        ? -Math.min(1, (bounds.top + edge - currentY) / edge)
-        : Math.max(0, Math.min(1, (currentY - bounds.bottom + edge) / edge))
-    if (speed === 0) return
-    scroller.scrollBy({ top: speed * 600 * Math.min(time - session.lastScrollTime, 32) / 1000, behavior: 'instant' })
-    session.lastScrollTime = time
+    let speed = 0
+    if (scroller) {
+      const bounds = scroller.getBoundingClientRect()
+      const edge = Math.min(40, bounds.height / 3)
+      speed = currentX < bounds.left || currentX > bounds.right
+        ? 0
+        : currentY < bounds.top + edge
+          ? -Math.min(1, (bounds.top + edge - currentY) / edge)
+          : Math.max(0, Math.min(1, (currentY - bounds.bottom + edge) / edge))
+    }
+    if (speed === 0) {
+      session.lastScrollTime = null
+    } else {
+      const elapsed = session.lastScrollTime === null ? 16 : Math.min(time - session.lastScrollTime, 32)
+      scroller.scrollBy({ top: speed * 600 * elapsed / 1000, behavior: 'instant' })
+      session.lastScrollTime = time
+    }
     updatePosition()
-    scrollFrame = requestAnimationFrame(scrollNearEdge)
+    // Keep scrolling while the pointer rests near an edge.
+    if (speed !== 0) scrollFrame = requestAnimationFrame(dragFrame)
   }
 
   async function endPointerDrag(event) {
     if (!session || event.pointerId !== session.pointerId || settling.value) return
     movePointerDrag(event)
+    // Apply the last position now, as the pending frame is cancelled below.
+    updatePosition()
     if (!draggedItemId.value) {
       stopDragging()
       return
@@ -203,7 +216,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     cancelAnimationFrame(scrollFrame)
     scrollFrame = null
     active.observer.disconnect()
-    active.scroller?.removeEventListener('scroll', updatePosition)
+    active.scroller?.removeEventListener('scroll', scheduleFrame)
     window.removeEventListener('resize', stopDragging)
     window.removeEventListener('blur', stopDragging)
     document.removeEventListener('keydown', cancelFromKeyboard, true)

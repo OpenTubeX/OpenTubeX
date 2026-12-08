@@ -156,8 +156,8 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   /** Layout positions relative to the list, without any translation applied to the cards. */
   function measure() {
     const { list, items } = session
-    const origin = contentOrigin(list)
-    session.origin = origin
+    session.origin = null
+    const origin = getOrigin()
     const slots = items.map(element => {
       const bounds = element.getBoundingClientRect()
       const [x, y] = currentTranslation(element)
@@ -200,18 +200,29 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (scrollFrame === null) scrollFrame = requestAnimationFrame(autoScroll)
   }
 
-  // The list only moves on screen when something scrolls, or when its cards
-  // resize, which measures it again. Measuring it on every move would also
-  // recalculate the styles the previous move changed.
+  // Measuring the list on every move would also recalculate the styles the
+  // previous move changed, so keep its position for the rest of the frame.
+  // Scrolls and layout changes around the list, such as a section appearing
+  // above it, can move it, so measure it again in the next frame.
+  function getOrigin() {
+    if (session.origin == null) {
+      session.origin = contentOrigin(session.list)
+      const active = session
+      requestAnimationFrame(() => { active.origin = null })
+    }
+    return session.origin
+  }
+
   function onScroll() {
     if (!session?.started || session.dropping) return
-    session.origin = contentOrigin(session.list)
+    session.origin = null
     update()
   }
 
   function update() {
     if (!session?.started || session.dropping) return
-    const { origin, slots, sourceIndex, bounds } = session
+    const { slots, sourceIndex, bounds } = session
+    const origin = getOrigin()
     const source = slots[sourceIndex]
     const left = clamp(session.x - origin.left - session.grabX, bounds.left, bounds.right - source.width)
     const top = clamp(session.y - origin.top - session.grabY, bounds.top, bounds.bottom - source.height)

@@ -792,6 +792,8 @@ function handleSubscription(profile) {
     if (store.getters.getUnsubscriptionPopupStatus) {
       if (isProfileDropdownOpen.value && profileSheet.value) {
         handOffProfileSheet(() => { showUnsubscribePopupForProfile.value = profile })
+        // The handoff closes the sheet right away, which must not reopen it below.
+        return
       } else {
         showUnsubscribePopupForProfile.value = profile
       }

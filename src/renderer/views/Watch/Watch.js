@@ -2086,6 +2086,8 @@ export default defineComponent({
     this.onMountedDependOnLocalStateLoading()
   },
   updated: function () {
+    // A player that replaced the skeleton mid-swipe starts at the Short's place.
+    this.shortsNavigation?.followSwipe()
     requestAnimationFrame(() => this.clampShortsErrorScroll())
     const rail = this.$refs.shortsActionRail
     if (!rail?.scrollTop) return

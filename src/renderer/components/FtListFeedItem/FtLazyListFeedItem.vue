@@ -37,6 +37,8 @@ import {
   rememberListItemHeight,
   WINDOWED_LIST_OVERSCAN_PX
 } from '../../helpers/windowedList.js'
+import { getViewportHeight } from '../../helpers/viewport'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 
 defineOptions({ inheritAttrs: false })
 
@@ -100,22 +102,26 @@ if (windowed) {
           // KeepAlive can report an old intersection as a feed tab reattaches.
           const bounds = element.getBoundingClientRect()
           nearViewport = bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX &&
-            bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX
+            bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX
         }
         // Menus, the download prompt and swipes keep their row.
-        return nearViewport || element.contains(document.activeElement) ||
+        return nearViewport || element.contains(document.activeElement) || isNextToFocus(element) ||
           !!element.querySelector('[aria-expanded="true"], [role="dialog"], .videoSwipeActive')
       },
       suspended: isSuspended(),
     })
     windowItemObserved.value = true
   }
+  let stopNeighborFocus = null
   watch(shell, element => {
     windowItem?.dispose()
     windowItem = null
     windowItemObserved.value = false
+    stopNeighborFocus?.()
+    stopNeighborFocus = element ? onWindowedNeighborFocus(element, () => { visible.value = true }) : null
     if (element && (!deferWindowing || visible.value)) startWindowing(element)
   }, { flush: 'post' })
+  onBeforeUnmount(() => stopNeighborFocus?.())
   if (deferWindowing) {
     watch(visible, isVisible => {
       if (isVisible && shell.value && !windowItem) startWindowing(shell.value)
@@ -141,6 +147,7 @@ function onFirstVisible() {
 const REVEALED_REMOTE_NEIGHBORS = 8
 
 function revealNeighbors() {
+  revealWindowedNeighbors(shell.value)
   let previous = shell.value?.previousElementSibling
   let next = shell.value?.nextElementSibling
   const count = store.getters.getTelevision ? REVEALED_REMOTE_NEIGHBORS : 1
