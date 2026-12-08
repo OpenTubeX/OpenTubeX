@@ -871,32 +871,21 @@ function selectPlaylistMetadata(local, remote, previous, features) {
   return merged
 }
 
+/**
+ * Whether both lists hold the same IDs in the same order.
+ * @param {string[] | undefined} first
+ * @param {string[]} second
+ */
+function isSameIdList(first, second) {
+  return first?.length === second.length && first.every((id, index) => id === second[index])
+}
+
 /** Whether the IDs both lists hold appear in the same order in each. */
 function isSameRelativeOrder(first, second) {
   const firstIds = new Set(first)
   const secondIds = new Set(second)
   const shared = first.filter(id => secondIds.has(id))
   return second.filter(id => firstIds.has(id)).every((id, index) => id === shared[index])
-}
-
-/**
- * The remote videos older versions appended after the last video a version
- * that syncs the order put in the playlist, which its `ordered` mark names.
- * If an older version removed that video, these are the videos at the end
- * that this device has not seen. Without a mark, or with `true`, which marks
- * a playlist that was empty, every video counts.
- * @param {string[]} remoteIds
- * @param {string | true | undefined} remoteOrder
- * @param {Set<string>} knownIds
- */
-function appendedVideoIds(remoteIds, remoteOrder, knownIds) {
-  if (typeof remoteOrder !== 'string') return new Set(remoteIds)
-  let start = remoteIds.indexOf(remoteOrder) + 1
-  if (start === 0) {
-    start = remoteIds.length
-    while (start > 0 && !knownIds.has(remoteIds[start - 1])) start--
-  }
-  return new Set(remoteIds.slice(start))
 }
 
 /**
@@ -910,15 +899,17 @@ function appendedVideoIds(remoteIds, remoteOrder, knownIds) {
  * @param {string[]} localIds
  * @param {string[]} remoteIds
  * @param {string[] | null} previousIds The order of the last sync, if it synced the order
- * @param {{ remoteOrdered: boolean, appendedIds: Set<string>, addToTop: boolean }} options
+ * @param {{ remoteOrder: string[] | undefined, addToTop: boolean }} options `remoteOrder` is the remote
+ * playlist's `ordered` mark, which lists the videos a version that syncs the order put in it
  */
-function mergeVideoOrder(localIds, remoteIds, previousIds, { remoteOrdered, appendedIds, addToTop }) {
-  // Older versions append at the end, so their videos stay at the end of the remote order.
-  const appended = addToTop ? remoteIds.filter(id => !appendedIds.has(id)).length : remoteIds.length
-  const remoteWins = remoteOrdered && (!previousIds || isSameRelativeOrder(localIds, previousIds))
-  const [winner, other, otherAppended] = remoteWins
-    ? [[...remoteIds.slice(appended), ...remoteIds.slice(0, appended)], localIds, localIds.length]
-    : [localIds, remoteIds, appended]
+function mergeVideoOrder(localIds, remoteIds, previousIds, { remoteOrder, addToTop }) {
+  // Older versions append the videos they add, also to playlists that add videos to the top.
+  const ordered = new Set(remoteOrder)
+  const toTop = id => addToTop && !ordered.has(id)
+  const remoteWins = remoteOrder !== undefined && (!previousIds || isSameRelativeOrder(localIds, previousIds))
+  const [winner, other, otherToTop] = remoteWins
+    ? [[...remoteIds.filter(toTop), ...remoteIds.filter(id => !toTop(id))], localIds, () => false]
+    : [localIds, remoteIds, toTop]
   const winnerIds = new Set(winner)
   const lastShared = other.findLastIndex(id => winnerIds.has(id))
   const top = []
@@ -927,7 +918,7 @@ function mergeVideoOrder(localIds, remoteIds, previousIds, { remoteOrdered, appe
   let anchor = null
   other.forEach((id, index) => {
     if (winnerIds.has(id)) anchor = id
-    else if (index > lastShared) (index >= otherAppended ? top : bottom).push(id)
+    else if (index > lastShared) (otherToTop(id) ? top : bottom).push(id)
     else if (anchor === null) top.push(id)
     else if (following.has(anchor)) following.get(anchor).push(id)
     else following.set(anchor, [id])
@@ -1142,7 +1133,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         metadata: playlistBaselineMetadata(playlistMetadataFromRemote({ ...remote.playlist, id }, features)),
         // The downloaded order is the one the conflicting upload merged against.
         videos: Array.from(new Set([...remote.videos.map(video => video.id), ...(previous[id]?.videos ?? [])])),
-        ...(features.videoOrder && remote.ordered !== undefined ? { ordered: true } : {}),
+        ...(features.videoOrder && Array.isArray(remote.ordered) ? { ordered: true } : {}),
       }
     }
     return baseline
@@ -1303,16 +1294,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         localIds,
         remote.videos.map(video => video.id).filter(videoId => mergedVideoIds.has(videoId)),
         previous[id]?.ordered === true && !restoredPlaylist ? previous[id].videos : null,
-        {
-          remoteOrdered: remote.ordered !== undefined,
-          // Before removals, which may include the marked video
-          appendedIds: appendedVideoIds(
-            remote.videos.map(video => video.id),
-            remote.ordered,
-            new Set([...localVideosById.keys(), ...previous[id]?.videos ?? []])
-          ),
-          addToTop: local?.addVideosToTop === true,
-        }
+        { remoteOrder: remote.ordered, addToTop: local?.addVideosToTop === true }
       )
       // The server order after the writes above, which append new videos and keep the rest in place
       const remoteVideoIds = new Set(remote.videos.map(video => video.id))
@@ -1320,7 +1302,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         ...remote.videos.map(video => video.id).filter(videoId => mergedVideoIds.has(videoId)),
         ...remoteVideosToAdd.map(video => video.id).filter(videoId => !remoteVideoIds.has(videoId)),
       ]
-      if (remote.ordered !== (videoIds.at(-1) ?? true) || writtenOrder.length !== videoIds.length || writtenOrder.some((videoId, index) => videoId !== videoIds[index])) {
+      if (!isSameIdList(remote.ordered, videoIds) || !isSameIdList(writtenOrder, videoIds)) {
         await client.reorderPlaylistVideos(remoteId, videoIds)
       }
       const localOrder = mergedVideos.map(video => video.videoId).filter(videoId => mergedVideoIds.has(videoId))

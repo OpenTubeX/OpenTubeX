@@ -313,12 +313,23 @@ test('released clients keep a synced video order, and devices upgrading from the
   const releasedVideos = released.state.playlists.playlists[0].videos
   releasedVideos.splice(releasedVideos.findIndex(video => video.videoId === 'b'), 1, orderedVideo('g'))
   releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
-  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  upgradedSnapshot = await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
   assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'a'])
+
+  // A video another upgraded device placed keeps its place after a released client removes the last video.
+  const another = createStore()
+  const anotherSnapshot = await context.syncPlaylists(adapter, another)
+  another.state.playlists.playlists[0].videos.splice(4, 0, orderedVideo('x'))
+  await context.syncPlaylists(adapter, another, anotherSnapshot)
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  released.state.playlists.playlists[0].videos = released.state.playlists.playlists[0].videos.filter(video => video.videoId !== 'a')
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'x'])
 
   // The released device's first sync after updating takes the synced order.
   await context.syncPlaylists(adapter, released, releasedSnapshot)
-  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'a'])
+  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'x'])
 })
 
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {

@@ -351,8 +351,7 @@ export class EncryptedSyncAdapter {
    * Puts the playlist's videos in the given order and marks it as one a device
    * chose. Before, the order only reflected when each device added its videos.
    * Older versions keep the mark and the order when they add or remove videos,
-   * and append the videos they add, so the mark names the last ordered video,
-   * or is `true` when there is none.
+   * and append the videos they add, so the mark lists the ordered videos.
    * @param {string} id
    * @param {string[]} videoIds
    */
@@ -362,7 +361,7 @@ export class EncryptedSyncAdapter {
       const videos = entry.videos.toSorted((first, second) => {
         return (positions.get(first.id) ?? videoIds.length) - (positions.get(second.id) ?? videoIds.length)
       })
-      return { ...entry, videos, ordered: videos.findLast(video => positions.has(video.id))?.id ?? true }
+      return { ...entry, videos, ordered: videos.map(video => video.id).filter(videoId => positions.has(videoId)) }
     })
   }
 
