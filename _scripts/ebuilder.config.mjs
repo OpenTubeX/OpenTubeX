@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import packageDetails from '../package.json' with { type: 'json' }
 import { removeLinuxGroupOtherWrite } from './linuxFileModes.mjs'
+import { linuxPackageScripts } from './linuxPackageScripts.mjs'
 import { patchLinuxMprisName } from './patchLinuxMprisName.mjs'
 import { prepareWindowsInstallerTranslations } from './windowsInstallerTranslations.mjs'
 
@@ -72,6 +73,8 @@ export default {
   // https://github.com/jordansissel/fpm/issues/1503
   // https://github.com/jgraph/drawio-desktop/issues/259
   rpm: {
+    // build.mjs writes these with prepareLinuxPackageScripts
+    afterInstall: linuxPackageScripts.rpmAfterInstall,
     depends: [
       'gtk3',
       'libnotify',
@@ -90,6 +93,9 @@ export default {
   },
   deb: {
     packageCategory: 'video',
+    // build.mjs writes these with prepareLinuxPackageScripts
+    afterInstall: linuxPackageScripts.debAfterInstall,
+    afterRemove: linuxPackageScripts.debAfterRemove,
     depends: [
       'libgtk-3-0',
       'libnotify4',

@@ -5,6 +5,8 @@ import { prepareMacosNative } from './macosNative.mjs'
 import { prepareWindowsInterposer } from './windowsInterposer.mjs'
 import { withWindowsPortable } from './windowsPortable.mjs'
 import { prepareCastSender } from './castSender.mjs'
+import { prepareLinuxPackageScripts } from './linuxPackageScripts.mjs'
+import packageDetails from '../package.json' with { type: 'json' }
 
 const args = process.argv
 const targetArch = args[2] ?? process.arch
@@ -39,6 +41,7 @@ if (platform === 'darwin') {
     }
   ]
 } else if (platform === 'linux') {
+  await prepareLinuxPackageScripts(packageDetails.version)
   buildRequests = [{
     targets: Platform.LINUX.createTarget(['deb', 'zip', '7z', 'rpm', 'AppImage', 'pacman'], arch),
     config
