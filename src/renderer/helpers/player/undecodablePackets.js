@@ -27,6 +27,15 @@ const MAX_RESTARTS = 5
  */
 
 /**
+ * Whether the decoder rejected a packet, which decoding it again can't fix.
+ * @param {{ code: number, message: string } | null} error the media element's error
+ * @returns {boolean}
+ */
+export function isRejectedPacketError(error) {
+  return error?.code === MEDIA_ERR_DECODE && REJECTED_PACKET.test(error.message)
+}
+
+/**
  * Chooses where to restart playback after the decoder rejected a packet,
  * which the media element can't recover from by itself.
  * @param {{ code: number, message: string } | null} error the media element's error
