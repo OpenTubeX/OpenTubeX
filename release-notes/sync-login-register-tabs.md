@@ -2,7 +2,7 @@
 category: improvement
 ---
 
-Sync settings now split logging in and registering into separate tabs, so registering no longer shows a passphrase field and single sign-on accounts get a recovery phrase too.
+Sync settings now split logging in and registering into separate tabs, so registering no longer shows a passphrase field. Registering through single sign-on on a server with encrypted sync now creates a recovery phrase too.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/47cf0d7f-46d4-4a37-bf83-71e990721fa6">

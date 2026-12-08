@@ -120,7 +120,7 @@
         {{ t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
       </p>
       <p
-        v-else-if="!connected && authMode === 'register' && privacyMayBeSupported"
+        v-else-if="!connected && authMode === 'register' && serverPrivacySupported === true"
         class="privacyHint"
       >
         {{ t('Settings.Sync Settings.Register Recovery Phrase Hint') }}
@@ -1013,7 +1013,16 @@ async function switchAuthMode(event) {
 
 /** New accounts get a recovery phrase, or the custom passphrase chosen in its dialog. */
 function needsRegistrationPassphrase() {
-  return serverPrivacySupported.value === true && registrationPassphrase === ''
+  if (serverPrivacySupported.value !== true) return false
+  if (registrationPassphrase === '') return true
+  try {
+    // The password may have changed since the passphrase was chosen.
+    assertValidPrivacyPassphrase(registrationPassphrase, password.value)
+    return false
+  } catch {
+    registrationPassphrase = ''
+    return true
+  }
 }
 
 async function authenticate(mode) {
