@@ -2585,6 +2585,9 @@ Playlist:
   Sort By:
     Default: Implicit
   Playlist Title Unavailable: Titlul listei de redare nu este disponibil
+  Season: Sezon
+  All Seasons: Toate sezoanele
+  Season Load Failed: Acest sezon nu a putut fi încărcat.
 Change Format:
   yt-dlp Error Template: "yt-dlp nu a putut furniza fluxurile: {error}"
   Local Video File: Fișier video local

@@ -2535,6 +2535,9 @@ Playlist:
   Sort By:
     Default: Varsayılan
   Playlist Title Unavailable: Oynatma listesi başlığı kullanılamıyor
+  Season: Sezon
+  All Seasons: Tüm sezonlar
+  Season Load Failed: Bu sezon yüklenemedi.
 Change Format:
   yt-dlp Error Template: "yt-dlp akışları sağlayamadı: {error}"
   Local Video File: Yerel video dosyası

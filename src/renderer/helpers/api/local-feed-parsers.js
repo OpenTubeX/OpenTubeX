@@ -121,6 +121,33 @@ export function getLocalMusicChartPlaylistId(charts) {
 }
 
 /**
+ * @typedef {object} ShowSeason
+ * @property {string} season the number YouTube's show links name the season by
+ * @property {string} title
+ * @property {string} params the browse parameters that list the season's episodes
+ */
+
+/**
+ * The seasons a show playlist's show page lists. Playlists that aren't shows list
+ * "All episodes" and similar entries there instead, which name no season.
+ * @param {import('youtubei.js').Helpers.Memo | undefined} memo
+ * @returns {ShowSeason[]}
+ */
+export function parseLocalShowSeasons(memo) {
+  const items = memo?.getType(YTNodes.PlaylistShowMetadata)[0]?.collection?.sub_menu_items ?? []
+  return items.flatMap(item => {
+    const url = item.endpoint?.metadata?.url
+    const params = item.endpoint?.payload?.params
+    if (typeof url !== 'string' || typeof params !== 'string') return []
+
+    const season = new URL(url, 'https://www.youtube.com').searchParams.get('season')
+    if (!season) return []
+
+    return [{ season, title: item.title || season, params: decodeURIComponent(params) }]
+  })
+}
+
+/**
  * Matches Invidious, where `authorVerified` also covers official artist channels.
  * @param {import('youtubei.js').Misc.Author | undefined} author
  */

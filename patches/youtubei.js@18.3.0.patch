@@ -234,6 +234,44 @@ index 4caa06faf68c1a2c4a3a3421901a274177674650..085496a5085b8dd13ed032b83bd8d42a
          // XXX: linkAlternatives?
      }
  }
+diff --git a/dist/src/parser/classes/PlaylistShowMetadata.d.ts b/dist/src/parser/classes/PlaylistShowMetadata.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..88ccbf80d8c4b7d927b4a5887c0e91e9f8b3477a
+--- /dev/null
++++ b/dist/src/parser/classes/PlaylistShowMetadata.d.ts
+@@ -0,0 +1,11 @@
++import { YTNode } from '../helpers.js';
++import { type RawNode } from '../index.js';
++import SortFilterSubMenu from './SortFilterSubMenu.js';
++import Text from './misc/Text.js';
++
++export default class PlaylistShowMetadata extends YTNode {
++    static type: string;
++    collection: SortFilterSubMenu | null;
++    description: Text;
++    constructor(data: RawNode);
++}
+diff --git a/dist/src/parser/classes/PlaylistShowMetadata.js b/dist/src/parser/classes/PlaylistShowMetadata.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2ed5801ef3fdfb00c1cd3fea5b3d53803e4299d
+--- /dev/null
++++ b/dist/src/parser/classes/PlaylistShowMetadata.js
+@@ -0,0 +1,15 @@
++import { YTNode } from '../helpers.js';
++import { Parser } from '../index.js';
++import SortFilterSubMenu from './SortFilterSubMenu.js';
++import Text from './misc/Text.js';
++
++export default class PlaylistShowMetadata extends YTNode {
++    static type = 'PlaylistShowMetadata';
++    collection;
++    description;
++    constructor(data) {
++        super();
++        this.collection = Parser.parseItem(data.collection, SortFilterSubMenu);
++        this.description = new Text(data.description);
++    }
++}
 diff --git a/dist/src/parser/classes/Quiz.d.ts b/dist/src/parser/classes/Quiz.d.ts
 index b21ec73fd4308fb6bcefb457a41f969a4b71209b..5028a9670865874aa1e7bf2ae16d88e2faa195e8 100644
 --- a/dist/src/parser/classes/Quiz.d.ts
@@ -600,7 +638,7 @@ index 4f5594b0df155a5d5275643f135e3cad684a95d7..7474b77b685b1e4ccacd80d4ab5b68e3
      toString() {
          return this.text;
 diff --git a/dist/src/parser/nodes.d.ts b/dist/src/parser/nodes.d.ts
-index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..73c2ea7e51645a43d0e4c3350bdd12ea31d4cc71 100644
+index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b081b4f2118 100644
 --- a/dist/src/parser/nodes.d.ts
 +++ b/dist/src/parser/nodes.d.ts
 @@ -29,6 +29,7 @@ export { default as BackstageImage } from './classes/BackstageImage.js';
@@ -627,7 +665,15 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..73c2ea7e51645a43d0e4c3350bdd12ea
  export { default as ContentMetadataView } from './classes/ContentMetadataView.js';
  export { default as ContentPreviewImageView } from './classes/ContentPreviewImageView.js';
  export { default as ContinuationItem } from './classes/ContinuationItem.js';
-@@ -458,6 +461,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
+@@ -401,6 +404,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
+ export { default as PlaylistPanel } from './classes/PlaylistPanel.js';
+ export { default as PlaylistPanelVideo } from './classes/PlaylistPanelVideo.js';
+ export { default as PlaylistPanelVideoWrapper } from './classes/PlaylistPanelVideoWrapper.js';
++export { default as PlaylistShowMetadata } from './classes/PlaylistShowMetadata.js';
+ export { default as PlaylistSidebar } from './classes/PlaylistSidebar.js';
+ export { default as PlaylistSidebarPrimaryInfo } from './classes/PlaylistSidebarPrimaryInfo.js';
+ export { default as PlaylistSidebarSecondaryInfo } from './classes/PlaylistSidebarSecondaryInfo.js';
+@@ -458,6 +462,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
  export { default as ShareTarget } from './classes/ShareTarget.js';
  export { default as SheetView } from './classes/SheetView.js';
  export { default as Shelf } from './classes/Shelf.js';
@@ -639,7 +685,7 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..73c2ea7e51645a43d0e4c3350bdd12ea
  export { default as ShowCustomThumbnail } from './classes/ShowCustomThumbnail.js';
  export { default as ShowingResultsFor } from './classes/ShowingResultsFor.js';
 diff --git a/dist/src/parser/nodes.js b/dist/src/parser/nodes.js
-index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..a03e82028fdfcada5093e79cdfe5297a7e3ca06f 100644
+index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e30670830c3d 100644
 --- a/dist/src/parser/nodes.js
 +++ b/dist/src/parser/nodes.js
 @@ -31,6 +31,7 @@ export { default as BackstageImage } from './classes/BackstageImage.js';
@@ -666,7 +712,15 @@ index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..a03e82028fdfcada5093e79cdfe5297a
  export { default as ContentMetadataView } from './classes/ContentMetadataView.js';
  export { default as ContentPreviewImageView } from './classes/ContentPreviewImageView.js';
  export { default as ContinuationItem } from './classes/ContinuationItem.js';
-@@ -460,6 +463,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
+@@ -403,6 +406,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
+ export { default as PlaylistPanel } from './classes/PlaylistPanel.js';
+ export { default as PlaylistPanelVideo } from './classes/PlaylistPanelVideo.js';
+ export { default as PlaylistPanelVideoWrapper } from './classes/PlaylistPanelVideoWrapper.js';
++export { default as PlaylistShowMetadata } from './classes/PlaylistShowMetadata.js';
+ export { default as PlaylistSidebar } from './classes/PlaylistSidebar.js';
+ export { default as PlaylistSidebarPrimaryInfo } from './classes/PlaylistSidebarPrimaryInfo.js';
+ export { default as PlaylistSidebarSecondaryInfo } from './classes/PlaylistSidebarSecondaryInfo.js';
+@@ -460,6 +464,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
  export { default as ShareTarget } from './classes/ShareTarget.js';
  export { default as SheetView } from './classes/SheetView.js';
  export { default as Shelf } from './classes/Shelf.js';

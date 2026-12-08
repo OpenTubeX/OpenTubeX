@@ -2632,6 +2632,9 @@ Playlist:
   Sort By:
     Default: پیش‌فرض
   Playlist Title Unavailable: عنوان فهرست پخش در دسترس نیست
+  Season: فصل
+  All Seasons: همه فصل‌ها
+  Season Load Failed: این فصل بارگیری نشد.
 Change Format:
   yt-dlp Error Template: "yt-dlp نتوانست جریان‌ها را فراهم کند: {error}"
   Local Video File: فایل ویدیویی محلی

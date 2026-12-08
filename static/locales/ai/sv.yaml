@@ -2536,6 +2536,9 @@ Playlist:
   Sort By:
     Default: Standard
   Playlist Title Unavailable: Spellistans titel är inte tillgänglig
+  Season: Säsong
+  All Seasons: Alla säsonger
+  Season Load Failed: Den här säsongen kunde inte läsas in.
 Change Format:
   yt-dlp Error Template: "yt-dlp kunde inte tillhandahålla strömmarna: {error}"
   Local Video File: Lokal videofil

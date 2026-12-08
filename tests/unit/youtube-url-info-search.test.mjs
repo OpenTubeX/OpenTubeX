@@ -108,6 +108,21 @@ test('watch URLs without a video ID open their playlist instead of a channel', a
   assert.equal((await getYoutubeUrlInfo(context, 'https://www.youtube.com/watch')).urlType, 'unknown')
 })
 
+test('show URLs open their playlist as a show, at the season they name', async () => {
+  const context = createContext({}, 'tab-1')
+
+  assert.deepEqual(structuredClone(await getYoutubeUrlInfo(context, 'https://www.youtube.com/show/VLPLaaaaaaaaaa?sbp=QAE%253D')), {
+    urlType: 'playlist',
+    playlistId: 'PLaaaaaaaaaa',
+    query: { show: '1' },
+  })
+  assert.deepEqual(structuredClone(await getYoutubeUrlInfo(context, 'https://www.youtube.com/show/VLPLaaaaaaaaaa?season=3&sbp=CgEzGgBAAQ%253D%253D')), {
+    urlType: 'playlist',
+    playlistId: 'PLaaaaaaaaaa',
+    query: { show: '1', season: '3' },
+  })
+})
+
 test('paths without a channel prefix are channels only on YouTube', async () => {
   const context = createContext({}, 'tab-1')
 

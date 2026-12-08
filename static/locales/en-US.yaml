@@ -3610,6 +3610,9 @@ Playlist:
   Playlist Preload Partial: 'Preloaded {preloaded} of {requested} videos. {failed} could not be preloaded.'
   Playlist Preload Pagination Failed: The full playlist could not be loaded, so preloading was canceled.
   Sort Loading Progress: 'Loading videos to sort: {loaded} of {total}'
+  Season: Season
+  All Seasons: All seasons
+  Season Load Failed: This season could not be loaded.
   Last Updated On: Last Updated On
   Unavailable videos are hidden: Unavailable videos are hidden
   Sort By:

@@ -2535,6 +2535,9 @@ Playlist:
   Sort By:
     Default: Výchozí
   Playlist Title Unavailable: Název playlistu není dostupný
+  Season: Sezóna
+  All Seasons: Všechny sezóny
+  Season Load Failed: Tuto sezónu se nepodařilo načíst.
 Change Format:
   yt-dlp Error Template: "yt-dlp nemohl poskytnout streamy: {error}"
   Local Video File: Místní soubor videa

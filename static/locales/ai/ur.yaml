@@ -2669,6 +2669,9 @@ Playlist:
   Sort By:
     Default: ڈیفالٹ
   Playlist Title Unavailable: پلے لسٹ کا عنوان دستیاب نہیں
+  Season: سیزن
+  All Seasons: تمام سیزن
+  Season Load Failed: یہ سیزن لوڈ نہیں ہو سکا۔
 Change Format:
   yt-dlp Error Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا: {error}'
   Local Video File: لوکل ویڈیو فائل

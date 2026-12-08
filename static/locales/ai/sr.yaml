@@ -2614,6 +2614,9 @@ Playlist:
   Sort By:
     Default: Подразумевано
   Playlist Title Unavailable: Наслов плејлисте није доступан
+  Season: Сезона
+  All Seasons: Све сезоне
+  Season Load Failed: Ову сезону није могуће учитати.
 Change Format:
   yt-dlp Error Template: "yt-dlp није могао да обезбеди стримове: {error}"
   Local Video File: Локална видео-датотека

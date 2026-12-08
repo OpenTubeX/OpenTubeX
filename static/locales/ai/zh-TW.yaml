@@ -2538,6 +2538,9 @@ Playlist:
   Sort By:
     Default: 預設
   Playlist Title Unavailable: 無法取得播放清單標題
+  Season: 季
+  All Seasons: 所有季
+  Season Load Failed: 無法載入這一季。
 Change Format:
   yt-dlp Error Template: "yt-dlp 無法提供串流：{error}"
   Local Video File: 本機影片檔案

@@ -2572,6 +2572,9 @@ Playlist:
   Sort By:
     Default: Rhagosodedig
   Playlist Title Unavailable: Nid yw teitl y rhestr chwarae ar gael
+  Season: Tymor
+  All Seasons: Pob tymor
+  Season Load Failed: Nid oedd modd llwytho'r tymor hwn.
 Change Format:
   yt-dlp Error Template: "Ni allai yt-dlp ddarparu’r ffrydiau: {error}"
   Local Video File: Ffeil fideo leol

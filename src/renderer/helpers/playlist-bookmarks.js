@@ -38,6 +38,7 @@ export function createPlaylistBookmark({
   uploaderAvatar = null,
   uploaderVerified = false,
   updatedAt = null,
+  isShow = false,
   savedAt = Date.now(),
 }) {
   const bookmark = {
@@ -57,16 +58,19 @@ export function createPlaylistBookmark({
     savedAt,
   }
   if (Number.isFinite(updatedAt)) bookmark.updatedAt = updatedAt
+  if (isShow) bookmark.isShow = true
   return bookmark
 }
 
 /**
  * Applies freshly loaded playlist metadata to a saved playlist.
- * `updatedAt` is when the channel last changed the playlist. It stays local,
- * as sync only sends the `playlist` and `uploader` metadata.
+ * `updatedAt` is when the channel last changed the playlist, and `isShow` marks
+ * shows, which reopen with their seasons. Both stay local, as sync only sends
+ * the `playlist` and `uploader` metadata. Only links to shows say a playlist is
+ * one, so other links leave the mark.
  * @param {any} bookmark
  * @param {{ title: string, description: string, thumbnailUrl: string | null, videoCount: number,
- *   uploaderId: string, uploaderName: string, uploaderAvatar: string | null, updatedAt: number | null }} metadata
+ *   uploaderId: string, uploaderName: string, uploaderAvatar: string | null, updatedAt: number | null, isShow?: boolean }} metadata
  * @returns {any} the same bookmark when nothing changed
  */
 export function updatePlaylistBookmarkMetadata(bookmark, metadata) {
@@ -87,6 +91,7 @@ export function updatePlaylistBookmarkMetadata(bookmark, metadata) {
     },
   }
   if (Number.isFinite(metadata.updatedAt)) updated.updatedAt = metadata.updatedAt
+  if (metadata.isShow) updated.isShow = true
   return JSON.stringify(updated) === JSON.stringify(bookmark) ? bookmark : updated
 }
 
@@ -148,6 +153,7 @@ export function playlistBookmarkToListData(bookmark) {
     // Sort saved playlists by the channel's last change once it is known
     lastUpdatedAt: Number.isFinite(bookmark.updatedAt) ? bookmark.updatedAt : savedAt,
     videos: [],
+    ...(bookmark.isShow === true ? { isShow: true } : {}),
   }
 }
 

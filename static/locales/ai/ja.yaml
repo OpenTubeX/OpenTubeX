@@ -2535,6 +2535,9 @@ Playlist:
   Sort By:
     Default: デフォルト
   Playlist Title Unavailable: 再生リストのタイトルを取得できません
+  Season: シーズン
+  All Seasons: すべてのシーズン
+  Season Load Failed: このシーズンを読み込めませんでした。
 Change Format:
   yt-dlp Error Template: "yt-dlpでストリームを取得できませんでした: {error}"
   Local Video File: ローカル動画ファイル

@@ -2602,6 +2602,9 @@ Playlist:
   Sort By:
     Default: Standaard
   Playlist Title Unavailable: Afspeellijsttitel niet beschikbaar
+  Season: Seizoen
+  All Seasons: Alle seizoenen
+  Season Load Failed: Dit seizoen kan niet worden geladen.
 Change Format:
   yt-dlp Error Template: "yt-dlp kon de streams niet leveren: {error}"
   Local Video File: Lokaal videobestand

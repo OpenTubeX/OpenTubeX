@@ -704,9 +704,14 @@ const actions = {
 
       case 'show': {
         const match = url.pathname.match(showPattern)
+        // The playlist page lists a show's seasons, and opens the season a link names
+        const query = { show: '1' }
+        const season = url.searchParams.get('season')
+        if (season) query.season = season
         return {
           urlType: 'playlist',
-          playlistId: match.groups.playlistId
+          playlistId: match.groups.playlistId,
+          query
         }
       }
 

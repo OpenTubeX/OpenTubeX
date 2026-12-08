@@ -2535,6 +2535,9 @@ Playlist:
   Sort By:
     Default: 默认
   Playlist Title Unavailable: 播放列表标题不可用
+  Season: 季
+  All Seasons: 所有季
+  Season Load Failed: 无法加载这一季。
 Change Format:
   yt-dlp Error Template: "yt-dlp 无法提供流：{error}"
   Local Video File: 本地视频文件

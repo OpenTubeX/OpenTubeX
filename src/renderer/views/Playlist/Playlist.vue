@@ -64,6 +64,7 @@
         :preload-requires-confirmation="playlistPreloadRequiresConfirmation"
         :preload-complete="playlistPreloadComplete"
         :download-videos-loading="loadingPagesForDownload"
+        :lists-season="listedSeason !== ''"
         :search-video-mode-allowed="shownVideoCount > 1 || playlistInVideoSearchMode"
         :search-query-text="searchQueryTextRequested"
         :theme="pageLayout === 'list' ? 'base' : 'top-bar'"
@@ -103,38 +104,71 @@
           />
         </button>
       </FtFlexBox>
-      <template
-        v-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
+      <div
+        v-if="seasonSelectShown || ((availablePlaylistItems.length > 0 || moreVideoDataAvailable) && (isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)))"
+        class="sortRow"
       >
+        <FtSelect
+          class="sortSelect"
+          :value="sortOrder"
+          :select-names="sortBySelectNames"
+          :select-values="sortBySelectValues"
+          :placeholder="t('Global.Sort By')"
+          :icon="sortOrderIcon"
+          @change="updatePlaylistSortOrder"
+        />
+        <FtSelect
+          v-if="seasonSelectShown"
+          class="seasonSelect"
+          :value="selectedSeason"
+          :select-names="seasonSelectNames"
+          :select-values="seasonSelectValues"
+          :placeholder="t('Playlist.Season')"
+          :icon="['fas', 'tv']"
+          @change="updateSelectedSeason"
+        />
         <div
-          v-if="isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)"
-          class="sortRow"
+          v-if="loadingPagesForSort"
+          class="sortLoadingStatus"
+          role="progressbar"
+          :aria-valuenow="sortLoadingProgress?.loaded"
+          :aria-valuemax="sortLoadingProgress?.total"
+          :aria-valuetext="sortLoadingProgress?.text"
         >
-          <FtSelect
-            class="sortSelect"
-            :value="sortOrder"
-            :select-names="sortBySelectNames"
-            :select-values="sortBySelectValues"
-            :placeholder="t('Global.Sort By')"
-            :icon="sortOrderIcon"
-            @change="updatePlaylistSortOrder"
+          <FtLoader
+            inline
+            size="18px"
+            :tab-loading-indicator="false"
           />
-          <div
-            v-if="loadingPagesForSort"
-            class="sortLoadingStatus"
-            role="progressbar"
-            :aria-valuenow="sortLoadingProgress.loaded"
-            :aria-valuemax="sortLoadingProgress.total"
-            :aria-valuetext="sortLoadingProgress.text"
-          >
-            <FtLoader
-              inline
-              size="18px"
-              :tab-loading-indicator="false"
-            />
-            <span aria-hidden="true">{{ sortLoadingProgress.text }}</span>
-          </div>
+          <span
+            v-if="sortLoadingProgress"
+            aria-hidden="true"
+          >{{ sortLoadingProgress.text }}</span>
         </div>
+      </div>
+      <div
+        v-if="seasonLoading"
+        class="loadNextPageWrapper"
+      >
+        <FtLoader />
+      </div>
+      <FtStatusMessage
+        v-else-if="seasonError"
+        compact
+        class="paginationErrorState"
+        :message="seasonError"
+      >
+        <FtButton
+          :label="t('User Playlists.SinglePlaylistView.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          variant="filled"
+          theme="primary"
+          @click="listSelectedSeason"
+        />
+      </FtStatusMessage>
+      <template
+        v-else-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
+      >
         <template v-if="visiblePlaylistItems.length > 0">
           <FtElementList
             v-if="playlistViewType !== 'list'"
@@ -183,7 +217,7 @@
               :playlist-id="playlistId"
               :playlist-type="infoSource"
               :playlist-sort-order="isUserPlaylistRequested || isSortOrderCustom ? '' : sortOrder"
-              :playlist-index="playlistItemPositions.get(isUserPlaylistRequested ? (item.playlistItemId ?? item) : (item.index ?? item)) ?? index"
+              :playlist-index="listedSeason ? null : (playlistItemPositions.get(isUserPlaylistRequested ? (item.playlistItemId ?? item) : (item.index ?? item)) ?? index)"
               :playlist-item-id="item.playlistItemId"
               appearance="result"
               :always-show-add-to-playlist-button="true"
@@ -284,6 +318,7 @@ import { parseViewCountText } from '../../helpers/feed-metadata'
 import {
   extractLocalCacheablePlaylistContinuation,
   getLocalPlaylist,
+  getLocalShowSeason,
   getLocalPlaylistChannelName,
   getLocalPlaylistContinuation,
   getOriginalChannelName,
@@ -396,6 +431,14 @@ const tempShownPlaylistItems = ref(null)
 const userPlaylistVisibleLimit = ref(100)
 /** @type {import('vue').ShallowRef<import('youtubei.js').YT.Playlist | null>} */
 const continuationData = shallowRef(null)
+/** @type {import('vue').ShallowRef<import('../../helpers/api/local-feed-parsers').ShowSeason[]>} */
+const showSeasons = shallowRef([])
+// The season whose episodes the list shows, or '' for the whole playlist
+const listedSeason = ref('')
+const seasonLoading = ref(false)
+const seasonError = ref('')
+// Whether the seasons of the shown playlist were requested, which only shows have
+let showSeasonsRequested = false
 /** @type {import('vue').Ref<number | null>} */
 const nextInvidiousPlaylistPage = ref(null)
 const isLoadingMore = ref(false)
@@ -607,6 +650,25 @@ const searchQueryTextPresent = computed(() => {
 
 const isUserPlaylistRequested = computed(() => route.query.playlistType === 'user')
 
+// Shows are playlists whose episodes YouTube also lists by season
+const isShowRequested = computed(() => route.query.show === '1')
+
+/** @type {import('vue').ComputedRef<string>} */
+const requestedSeason = computed(() => typeof route.query.season === 'string' ? route.query.season : '')
+
+function findRequestedSeason() {
+  return showSeasons.value.find(season => season.season === requestedSeason.value)
+}
+
+const selectedSeason = computed(() => findRequestedSeason()?.season ?? '')
+
+// A show with one season would list the same episodes either way
+const seasonSelectShown = computed(() => showSeasons.value.length > 1)
+
+const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season => season.season)])
+
+const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
+
 const playlistPreloadHasUnknownVideos = computed(() =>
   !isUserPlaylistRequested.value && (
     infoSource.value === 'invidious'
@@ -650,6 +712,7 @@ function refreshPlaylistBookmarkMetadata() {
     uploaderName: channelName.value || playlistTitle.value,
     uploaderAvatar: channelThumbnail.value,
     updatedAt: remotePlaylistUpdatedAt(),
+    isShow: isShowRequested.value,
   }
 
   // The original owner name can arrive while an earlier save is still running.
@@ -684,6 +747,7 @@ async function togglePlaylistBookmark() {
           uploaderName: channelName.value || playlistTitle.value,
           uploaderAvatar: channelThumbnail.value,
           updatedAt: remotePlaylistUpdatedAt(),
+          isShow: isShowRequested.value,
         }))
 
     if (!saved) {
@@ -871,6 +935,9 @@ const loadingPagesForSort = computed(() =>
 )
 
 const sortLoadingProgress = computed(() => {
+  // A season's episode count is only known once all of them are loaded
+  if (listedSeason.value !== '') return null
+
   const loadedVideos = playlistItems.value.length
   // Like the playlist's video count, the raw local entry count includes hidden entries.
   // It changes together with the loaded videos, which makes this update.
@@ -1032,6 +1099,11 @@ function resetState() {
   showUnavailableVideosAlert.value = false
   playlistItems.value = []
   continuationData.value = null
+  showSeasons.value = []
+  showSeasonsRequested = false
+  listedSeason.value = ''
+  seasonLoading.value = false
+  seasonError.value = ''
   nextInvidiousPlaylistPage.value = null
   isLoadingMore.value = false
   nextPageError.value = ''
@@ -1093,13 +1165,29 @@ async function getPlaylistLocal() {
   const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
 
   try {
-    const result = await getLocalPlaylist(requestedPlaylistId)
+    // Without its seasons, a show is still a playlist
+    showSeasonsRequested = isShowRequested.value
+    const showRequest = showSeasonsRequested
+      ? getLocalShowSeason(requestedPlaylistId).catch((error) => {
+          console.error(error)
+          return null
+        })
+      : null
+    const [result, show] = await Promise.all([getLocalPlaylist(requestedPlaylistId), showRequest])
     if (!requestIsCurrent()) return
+
+    showSeasons.value = show?.seasons ?? []
+    // A later link to the show tries again
+    if (show == null) showSeasonsRequested = false
+    const season = findRequestedSeason()
+    const listResult = season ? (await getLocalShowSeason(requestedPlaylistId, season.params)).playlist : result
+    if (!requestIsCurrent()) return
+    listedSeason.value = season?.season ?? ''
 
     const channelName_ = getLocalPlaylistChannelName(result.info)
 
-    const playlistItems_ = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, 0))
-    fetchedLocalPlaylistItemCount = result.items.length
+    const playlistItems_ = parseListedLocalPlaylistPage(listResult, 0)
+    fetchedLocalPlaylistItemCount = listResult.items.length
 
     playlistTitle.value = result.info.title
     playlistDescription.value = result.info.description ?? ''
@@ -1137,26 +1225,19 @@ async function getPlaylistLocal() {
     }
 
     playlistItems.value = playlistItems_
-    indexedPlaylistVideos = parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items))
-    savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
+    indexedPlaylistVideos = []
+    indexListedLocalPlaylistPage(listResult)
 
     await refreshPlaylistBookmarkMetadata()
     if (!requestIsCurrent()) return
 
-    let shouldGetNextPage = false
-    if (result.has_continuation) {
-      continuationData.value = result
-      shouldGetNextPage = playlistItems.value.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value
-    }
-    // Fill the first page when unplayable entries were filtered out. The raw
-    // item count bounds automatic continuation loading to the playlist size.
-    if (shouldGetNextPage) {
-      getNextPageLocal()
-    }
+    continueListedLocalPlaylist(listResult)
 
     updatePageTitle()
 
     isLoading.value = false
+    // The route can have named another season, or the playlist as a show, in the meantime
+    reconcileListedSeason()
   } catch (err) {
     if (!requestIsCurrent()) return
 
@@ -1176,6 +1257,105 @@ async function getPlaylistLocal() {
       playlistError.value = t("User Playlists.SinglePlaylistView['This playlist could not be loaded.']")
       playlistErrorRetryable.value = true
     }
+  }
+}
+
+/**
+ * A page of the playlist or of the listed season. A season's episodes have no
+ * position in the playlist, so the watch page finds them by their video.
+ * @param {import('youtubei.js').YT.Playlist} result
+ * @param {number} offset the number of entries before this page
+ */
+function parseListedLocalPlaylistPage(result, offset) {
+  return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, listedSeason.value === '' ? offset : null))
+}
+
+/**
+ * Saves the playlist's videos to the channel index, which a season's would replace.
+ * @param {import('youtubei.js').YT.Playlist} result
+ */
+function indexListedLocalPlaylistPage(result) {
+  if (listedSeason.value !== '') return
+
+  indexedPlaylistVideos = indexedPlaylistVideos.concat(parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
+  savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
+}
+
+/**
+ * Keeps the first page's continuation, and fills that page when unplayable entries were
+ * filtered out. The raw item count bounds automatic continuation loading to the playlist size.
+ * @param {import('youtubei.js').YT.Playlist} result
+ */
+function continueListedLocalPlaylist(result) {
+  if (!result.has_continuation) return
+
+  continuationData.value = result
+  if (playlistItems.value.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value) {
+    getNextPageLocal()
+  }
+}
+
+/**
+ * Lists the episodes of the season the route names, or the whole playlist.
+ */
+async function listSelectedSeason() {
+  const season = findRequestedSeason()
+  const requestGeneration = ++playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  releasePlaylistPreloadUi()
+  flushPlaylistIndexSave()
+  listedSeason.value = season?.season ?? ''
+  playlistItems.value = []
+  continuationData.value = null
+  fetchedLocalPlaylistItemCount = 0
+  indexedPlaylistVideos = []
+  playlistIndexSaved = false
+  isLoadingMore.value = false
+  nextPageError.value = ''
+  seasonError.value = ''
+  seasonLoading.value = true
+
+  try {
+    const result = season
+      ? (await getLocalShowSeason(requestedPlaylistId, season.params)).playlist
+      : await getLocalPlaylist(requestedPlaylistId)
+    if (!requestIsCurrent()) return
+
+    playlistItems.value = parseListedLocalPlaylistPage(result, 0)
+    fetchedLocalPlaylistItemCount = result.items.length
+    indexListedLocalPlaylistPage(result)
+    continueListedLocalPlaylist(result)
+  } catch (error) {
+    if (!requestIsCurrent()) return
+
+    console.error(error)
+    seasonError.value = season
+      ? t('Playlist.Season Load Failed')
+      : t("User Playlists.SinglePlaylistView['This playlist could not be loaded.']")
+  } finally {
+    if (requestIsCurrent()) seasonLoading.value = false
+  }
+}
+
+/**
+ * @param {string} season
+ */
+async function updateSelectedSeason(season) {
+  const routeQuery = { ...route.query }
+  delete routeQuery.season
+  if (season !== '') routeQuery.season = season
+
+  try {
+    // Like the search, choosing a season keeps the scroll position
+    await router.replace({
+      path: `/playlist/${playlistId.value}`,
+      query: routeQuery,
+      state: { preserveScroll: true },
+    })
+  } catch (failure) {
+    if (!isNavigationFailure(failure, NavigationFailureType.duplicated)) throw failure
   }
 }
 
@@ -1296,6 +1476,37 @@ watch(playlistId, () => {
   getPlaylistInfoDebounce()
 })
 
+/**
+ * Lists the season the route names, after loading the seasons when a link
+ * opened the shown playlist again as a show.
+ */
+async function reconcileListedSeason() {
+  if (!isOwnRoute() || isLoading.value || playlistError.value || infoSource.value !== 'local') return
+
+  if (isShowRequested.value && !showSeasonsRequested) {
+    showSeasonsRequested = true
+    const requestGeneration = playlistRequestGeneration
+    const requestedPlaylistId = playlistId.value
+    try {
+      const { seasons } = await getLocalShowSeason(requestedPlaylistId)
+      if (requestGeneration !== playlistRequestGeneration || requestedPlaylistId !== playlistId.value) return
+      showSeasons.value = seasons
+      // A saved playlist opened as a show reopens as one
+      refreshPlaylistBookmarkMetadata().catch(error => console.error(error))
+    } catch (error) {
+      console.error(error)
+      // Without its seasons, a show is still a playlist; a later link to it tries again
+      if (requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value) showSeasonsRequested = false
+      return
+    }
+  }
+
+  if (selectedSeason.value !== listedSeason.value || seasonError.value) listSelectedSeason()
+}
+
+// Choosing a season, or going back to the previous one, lists its episodes
+watch([requestedSeason, isShowRequested], reconcileListedSeason)
+
 watch(userPlaylistsReady, () => {
   // Fetch from local store when playlist data ready
   if (!isUserPlaylistRequested.value) { return }
@@ -1399,11 +1610,10 @@ async function getNextPageLocal() {
         if (!requestIsCurrent()) return
 
         if (result) {
-          const parsedVideos = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, fetchedLocalPlaylistItemCount))
+          const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
           fetchedLocalPlaylistItemCount += result.items.length
           playlistItems.value = playlistItems.value.concat(parsedVideos)
-          indexedPlaylistVideos = indexedPlaylistVideos.concat(parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
-          savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
+          indexListedLocalPlaylistPage(result)
 
           if (result.has_continuation) {
             continuationData.value = result
@@ -1910,6 +2120,13 @@ onBeforeUnmount(() => {
 // from the watch page can reuse it without a refetch.
 function cachePlaylistForWatchTransition(to) {
   if (!isLoading.value && to.path.startsWith('/watch') && to.query.playlistId === playlistId.value) {
+    // Watch pages play the whole show, also in new tabs and when they keep playing
+    // while another season is chosen, so they load it themselves.
+    if (listedSeason.value !== '') {
+      store.commit('setCachedPlaylist', { tabId: playlistCacheTabId, value: null })
+      return
+    }
+
     store.commit('setCachedPlaylist', {
       tabId: playlistCacheTabId,
       value: {

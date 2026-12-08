@@ -2834,6 +2834,9 @@ Playlist:
   Add Playlist to Queue: "Legg til spelelista i køen"
   Playlist Added to Queue: "Spelelista er lagd til i køen"
   Playlist Title Unavailable: Spelelistetittelen er ikkje tilgjengeleg
+  Season: Sesong
+  All Seasons: Alle sesongar
+  Season Load Failed: Denne sesongen kunne ikkje lastast inn.
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikkje hente straumane: {error}"
   Local Video File: Lokal videofil

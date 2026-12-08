@@ -2603,6 +2603,9 @@ Playlist:
   Sort By:
     Default: இயல்புநிலை
   Playlist Title Unavailable: பிளேலிச்ட் தலைப்பு கிடைக்கவில்லை
+  Season: பருவம்
+  All Seasons: அனைத்து பருவங்களும்
+  Season Load Failed: இந்தப் பருவத்தை ஏற்ற முடியவில்லை.
 Change Format:
   yt-dlp Error Template: "yt-dlp ஸ்ட்ரீம்களை வழங்க முடியவில்லை: {error}"
   Local Video File: உள்ளகக் காணொளிக் கோப்பு

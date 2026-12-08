@@ -2551,6 +2551,9 @@ Playlist:
   Sort By:
     Default: Default
   Playlist Title Unavailable: Judul daftar putar tidak tersedia
+  Season: Musim
+  All Seasons: Semua musim
+  Season Load Failed: Musim ini tidak dapat dimuat.
 Change Format:
   yt-dlp Error Template: "yt-dlp tidak dapat menyediakan stream: {error}"
   Local Video File: Berkas video lokal

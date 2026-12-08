@@ -490,6 +490,10 @@ const playlistPageLinkTo = computed(() => {
   if (!isUserPlaylist.value && typeof playlistThumbnail === 'string' && playlistThumbnail !== '') {
     query.playlistThumbnail = playlistThumbnail
   }
+  // The playlist page lists a show's seasons
+  if (!isUserPlaylist.value && props.data.isShow === true) {
+    query.show = '1'
+  }
 
   return {
     path: `/playlist/${playlistMetadata.value.playlistId}`,

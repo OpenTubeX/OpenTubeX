@@ -3005,6 +3005,9 @@ Playlist:
   Add Playlist to Queue: "Dodaj seznam predvajanja v čakalno vrsto"
   Playlist Added to Queue: "Seznam predvajanja je dodan v čakalno vrsto"
   Playlist Title Unavailable: Naslov seznama predvajanja ni na voljo
+  Season: Sezona
+  All Seasons: Vse sezone
+  Season Load Failed: Te sezone ni bilo mogoče naložiti.
 Change Format:
   yt-dlp Error Template: "yt-dlp ni mogel zagotoviti tokov: {error}"
   Local Video File: Lokalna videodatoteka

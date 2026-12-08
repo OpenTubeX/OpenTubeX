@@ -2468,6 +2468,9 @@ Playlist:
   Sort By:
     Default: Vaikimisi
   Playlist Title Unavailable: Esitusloendi pealkiri pole saadaval
+  Season: Hooaeg
+  All Seasons: Kõik hooajad
+  Season Load Failed: Seda hooaega ei õnnestunud laadida.
 Change Format:
   yt-dlp Error Template: "yt-dlp ei saanud vooge hankida: {error}"
   Local Video File: Kohalik videofail

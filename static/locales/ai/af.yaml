@@ -2810,6 +2810,9 @@ Playlist:
   Sort By:
     Default: Verstek
   Playlist Title Unavailable: Afspeellystitel nie beskikbaar nie
+  Season: Seisoen
+  All Seasons: Alle seisoene
+  Season Load Failed: Hierdie seisoen kon nie gelaai word nie.
 Change Format:
   yt-dlp Error Template: 'yt-dlp kon nie die strome verskaf nie: {error}'
   Local Video File: Plaaslike videolêer
