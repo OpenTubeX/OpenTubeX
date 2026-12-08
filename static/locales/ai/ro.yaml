@@ -1681,6 +1681,7 @@ Settings:
     Import: "Importă"
     Export: "Exportă"
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
+    Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, importă fișierul în Abonamente › Fluxuri RSS.
   Sync Settings:
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
     Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'

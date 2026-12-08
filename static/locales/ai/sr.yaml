@@ -1710,6 +1710,7 @@ Settings:
     Import: "Увези"
     Export: "Извези"
     Import backup formats: "Подржани формати: OpenTubeX (.zip), NewPipe резервна копија (.zip)"
+    Feeds Skipped: Подкасти и други фидови су прескочени. Да бисте их пратили, увезите датотеку у одељку Праћења › RSS фидови.
   Sync Settings:
     Unsupported Sync Data: 'Неподржани или неважећи шифровани подаци синхронизације'
     Incorrect Privacy Passphrase: 'Нетачна тајна фраза за приватност или оштећени подаци синхронизације'

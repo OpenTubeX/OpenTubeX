@@ -1828,6 +1828,7 @@ Settings:
     Import: "Importer"
     Export: "Eksporter"
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
+    Feeds Skipped: Podkastar og andre straumar vart hoppa over. Importer fila under Abonnement › RSS-straumar for å følgje dei.
   Sync Settings:
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'

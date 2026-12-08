@@ -1672,6 +1672,7 @@ Settings:
     Import: "Flytja inn"
     Export: "Flytja út"
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
+    Feeds Skipped: Hlaðvörpum og öðrum straumum var sleppt. Til að fylgjast með þeim skaltu flytja skrána inn undir Áskriftir › RSS-straumar.
   Sync Settings:
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
     Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'

@@ -1889,6 +1889,7 @@ Settings:
     Import: "Voer in"
     Export: "Voer uit"
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
+    Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, voer die lêer onder Intekeninge › RSS-voere in.
   Sync Settings:
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
     Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'

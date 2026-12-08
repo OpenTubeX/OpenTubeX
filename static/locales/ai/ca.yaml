@@ -2003,6 +2003,7 @@ Settings:
     Import: "Importa"
     Export: "Exporta"
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
+    Feeds Skipped: S'han omès els pòdcasts i altres canals. Per seguir-los, importa el fitxer a Subscripcions › Canals RSS.
   Sync Settings:
     Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
     Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'

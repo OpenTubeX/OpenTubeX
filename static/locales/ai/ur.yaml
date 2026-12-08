@@ -1758,6 +1758,7 @@ Settings:
     Import: "درآمد کریں"
     Export: "برآمد کریں"
     Import backup formats: "معاون فارمیٹس: OpenTubeX (.zip)، NewPipe بیک اپ (.zip)"
+    Feeds Skipped: پوڈکاسٹس اور دیگر فیڈز چھوڑ دی گئیں۔ انہیں فالو کرنے کے لیے فائل کو سبسکرپشنز › RSS فیڈز میں درآمد کریں۔
   Sync Settings:
     Unsupported Sync Data: 'غیر معاون یا غلط خفیہ کردہ ہم آہنگی ڈیٹا'
     Incorrect Privacy Passphrase: 'رازداری کا پاس فریز غلط ہے یا ہم آہنگی کا ڈیٹا خراب ہے'

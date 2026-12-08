@@ -1724,6 +1724,7 @@ Settings:
     Import: "وارد کردن"
     Export: "صادر کردن"
     Import backup formats: "قالب‌های پشتیبانی‌شده: OpenTubeX (.zip)، پشتیبان NewPipe (.zip)"
+    Feeds Skipped: پادکست‌ها و خوراک‌های دیگر نادیده گرفته شدند. برای دنبال کردن آن‌ها، پرونده را در «دنبال کرده ها › خوراک‌های RSS» درون‌ریزی کنید.
   Sync Settings:
     Unsupported Sync Data: 'داده‌های همگام‌سازی رمزنگاری‌شدهٔ پشتیبانی‌نشده یا نامعتبر'
     Incorrect Privacy Passphrase: 'عبارت عبور حریم خصوصی نادرست است یا داده‌های همگام‌سازی خراب شده‌اند'

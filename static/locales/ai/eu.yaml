@@ -1668,6 +1668,7 @@ Settings:
     Import: "Inportatu"
     Export: "Esportatu"
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
+    Feeds Skipped: Podcastak eta beste jario batzuk saltatu egin dira. Haiei jarraitzeko, inportatu fitxategia Harpidetzak › RSS jarioak atalean.
   Sync Settings:
     Unsupported Sync Data: 'Onartzen ez diren edo baliogabeak diren sinkronizazio-datu enkriptatuak'
     Incorrect Privacy Passphrase: 'Pribatutasun-pasaesaldi okerra edo sinkronizazio-datu hondatuak'

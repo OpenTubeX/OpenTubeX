@@ -628,6 +628,9 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   }
 }
 
+/** Extensions that mobile pickers cannot match, so they let the user select any file */
+const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.opml', '.srt', '.vtt'])
+
 /**
  * @param {string} fileTypeDescription
  * @param {{[key: string]: string | string[]}} acceptedTypes
@@ -683,11 +686,11 @@ export async function pickFilesWithPicker(
       const fileInput = document.createElement('input')
       fileInput.type = 'file'
       fileInput.multiple = multiple
-      // WebKit's native picker cannot identify our line-delimited JSON .db files, and Android 8 has
-      // no MIME types for subtitle files, so its picker would only offer cloud storage for them.
-      // Let them select any file; importers still validate the filename and contents.
-      fileInput.accept = (process.env.IS_IOS && extensions.includes('.db')) ||
-        (process.env.IS_CAPACITOR && extensions.some(extension => extension === '.srt' || extension === '.vtt'))
+      // WebKit's native picker cannot identify our line-delimited JSON .db files, and Android has
+      // no MIME types for .db and .opml files, such as AntennaPod's OPML exports, or, on Android 8,
+      // for subtitle files, so its picker greys them out. Let them select any file; importers still
+      // validate the filename and contents.
+      fileInput.accept = process.env.IS_CAPACITOR && extensions.some(extension => UNTYPED_PICKER_EXTENSIONS.has(extension))
         ? ''
         : extensions.join(',')
       fileInput.onchange = () => {

@@ -1599,6 +1599,7 @@ Settings:
     Import: "Impordi"
     Export: "Ekspordi"
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
+    Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks impordi fail jaotises Tellimused › RSS-vood.
   Sync Settings:
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'

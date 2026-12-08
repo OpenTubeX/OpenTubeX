@@ -1712,6 +1712,7 @@ Settings:
     Import: "Importér"
     Export: "Eksportér"
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
+    Feeds Skipped: Podcasts og andre feeds blev sprunget over. Importér filen under Abonnementer › RSS-feeds for at følge dem.
   Sync Settings:
     Unsupported Sync Data: 'Ikke-understøttede eller ugyldige krypterede synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Forkert adgangssætning til beskyttelse af personlige oplysninger eller beskadigede synkroniseringsdata'

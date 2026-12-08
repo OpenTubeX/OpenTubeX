@@ -1668,6 +1668,7 @@ Settings:
     Import: "İçe aktar"
     Export: "Dışa aktar"
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
+    Feeds Skipped: Podcast'ler ve diğer akışlar atlandı. Onları takip etmek için dosyayı Abonelikler › RSS Akışları bölümünde içe aktarın.
   Sync Settings:
     Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
     Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'

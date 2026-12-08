@@ -1669,6 +1669,7 @@ Settings:
     Import: "Impor"
     Export: "Ekspor"
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
+    Feeds Skipped: Podcast dan umpan lainnya dilewati. Untuk mengikutinya, impor file di Langganan › Umpan RSS.
   Sync Settings:
     Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
     Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'
