@@ -3634,7 +3634,7 @@ Twitch Chat:
   Unique Messages: "Mezu bakarrak soilik"
   Slow Mode: "Modu motela, mezuen arteko tartea: {duration}"
   Shared Chat: "Txat partekatua"
-  Sent In: "{name}(r)en txatean bidalia"
+  Sent In: "{name} kanalaren txatean bidalia"
   Message Deleted: "Moderatzaile batek ezabatutako mezua"
   Chat Cleared: "Moderatzaile batek txata garbitu du."
 Emote Picker:

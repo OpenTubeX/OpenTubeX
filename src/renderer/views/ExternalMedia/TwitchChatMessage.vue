@@ -20,7 +20,10 @@
         aria-hidden="true"
       />
       <span class="chatReplyParentName">{{ t('Twitch Chat.Replying To', { name: `@${item.message.reply.name}` }) }}</span>
-      <bdi class="chatReplyParentText">{{ item.message.reply.text }}</bdi>
+      <bdi
+        class="chatReplyParentText"
+        :class="{ deleted: item.message.reply.deleted }"
+      >{{ item.message.reply.deleted ? t('Twitch Chat.Message Deleted') : item.message.reply.text }}</bdi>
     </component>
     <p class="chatContent">
       <span

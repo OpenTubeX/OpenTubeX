@@ -576,8 +576,8 @@ const MAX_LIVE_CHAT_COMMENTS = 150
 const MAX_LIVE_CHAT_READBACK_COMMENTS = 500
 
 /**
- * Replay messages that were fetched but that the player hasn't reached yet.
- * @type {{ offsetMs: number, comment: any }[]}
+ * Replay messages, and their removals, that were fetched but that the player hasn't reached yet.
+ * @type {{ offsetMs: number, comment?: any, removal?: import('./liveChatRemoval.js').LiveChatRemoval }[]}
  */
 let pendingReplayComments = []
 /** @type {number|null} */
@@ -1003,7 +1003,9 @@ function handleChatAction(action, offsetMs, batch) {
   // Most actions add messages, so they are checked first.
   if (!action.is(YTNodes.AddChatItemAction)) {
     const removal = getLiveChatRemoval(action)
-    if (removal !== null) removeComments(removal, batch)
+    // Replays remove messages when the player reaches the removal, like they add them.
+    if (removal !== null && offsetMs !== undefined) pendingReplayComments.push({ offsetMs, removal })
+    else if (removal !== null) removeComments(removal, batch)
     return
   }
 
@@ -1053,6 +1055,7 @@ function removeComments(removal, batch) {
   }
   pendingLiveComments = pendingLiveComments.flatMap(comment => update(comment) ?? [])
   pendingReplayComments = pendingReplayComments.flatMap(entry => {
+    if (entry.removal) return [entry]
     const next = update(entry.comment)
     return next === null ? [] : [next === entry.comment ? entry : { ...entry, comment: next }]
   })
@@ -1115,9 +1118,18 @@ watch([liveChatFilter, () => props.offline], applyChatFilter)
 function releaseReplayComments() {
   const currentTime = typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime
   const due = takeDueReplayComments(pendingReplayComments, currentTime)
-  if (due.length > 0) {
-    deliverComments(due.map(({ comment }) => comment))
+  // Removals apply in order, to the messages shown before them.
+  let batch = []
+  for (const entry of due) {
+    if (!entry.removal) {
+      batch.push(entry.comment)
+      continue
+    }
+    deliverComments(batch)
+    batch = []
+    removeComments(entry.removal)
   }
+  deliverComments(batch)
 }
 
 watch([() => typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime, () => props.seekRequest, () => props.offline], ([currentTime, seekRequest], [, previousSeekRequest]) => {

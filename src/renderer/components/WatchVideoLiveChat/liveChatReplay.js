@@ -16,9 +16,10 @@ export function parseReplayOffsetMs(videoOffsetTimeMsec) {
 /**
  * Removes the buffered messages that the player has reached from `pending`
  * and returns them, oldest first.
- * @param {{ offsetMs: number, comment: any }[]} pending buffered messages, oldest first
+ * @template {{ offsetMs: number }} T
+ * @param {T[]} pending buffered messages, oldest first
  * @param {number} currentSeconds the current player position
- * @returns {{ offsetMs: number, comment: any }[]}
+ * @returns {T[]}
  */
 export function takeDueReplayComments(pending, currentSeconds) {
   const currentOffsetMs = currentSeconds * 1000

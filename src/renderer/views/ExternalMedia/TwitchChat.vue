@@ -878,6 +878,11 @@ watch([() => emoteProviders.value.join(), partnerIds], async () => {
     partnerEmotes.value = new Map()
     return
   }
+  // Like the channel's own, a service turned off stops showing its emotes while the others load.
+  const keep = emote => providers.includes(emote.provider)
+  if ([...partnerEmotes.value.values()].some(map => [...map.values()].some(emote => !keep(emote)))) {
+    partnerEmotes.value = new Map([...partnerEmotes.value].map(([id, map]) => [id, new Map([...map].filter(([, emote]) => keep(emote)))]))
+  }
   const maps = await Promise.all(ids.map(id => loadEmoteMap(appFetch, providers, id)))
   if (generation === partnerEmoteGeneration && !stopped) partnerEmotes.value = new Map(ids.map((id, index) => [id, maps[index]]))
 })
@@ -918,6 +923,7 @@ const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
 /** Twitch message IDs, which replies name, unlike the IDs made up for messages without one */
 const REPLYABLE_ID = /^[\w-]{1,64}$/
 
+const NO_ASSETS = new Map()
 let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, rendered: new WeakMap() }
 
 /**
@@ -950,8 +956,9 @@ function getMessageRenderer() {
     // Messages sent in another channel that shares the chat show its emotes and badges, and its avatar.
     const room = message.sourceRoomId !== undefined && message.sourceRoomId !== ownRoom ? message.sourceRoomId : null
     const source = room === null ? null : shared.get(room) ?? null
-    const messageEmotes = (room !== null && otherEmotes.get(room)) || thirdParty
-    const messageBadges = (room !== null && otherBadges.get(room)) || badges
+    // Until the other channel's emotes and badges load, its messages show none of this channel's.
+    const messageEmotes = room === null ? thirdParty : otherEmotes.get(room) ?? NO_ASSETS
+    const messageBadges = room === null ? badges : otherBadges.get(room) ?? NO_ASSETS
     // The account's own messages find their emotes by name, once the account's emotes load.
     const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
     const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, messageEmotes, dark)
@@ -1217,6 +1224,7 @@ const threadView = computed(() => {
       login: answer.reply.login,
       name: answer.reply.name,
       text: answer.reply.text,
+      ...(answer.reply.deleted ? { deleted: true } : {}),
       color: '',
       // Twitch doesn't tell when it was sent.
       timestamp: null,
@@ -1686,6 +1694,8 @@ function removeMessages(removal) {
   if (removal.type === 'all') {
     messages.value = []
     pendingLiveMessages = []
+    // The recent messages on their way are from before the clear.
+    recentMessagesGeneration++
     threadMessages.clear()
     openThreadId.value = null
     replyTarget.value = null
@@ -1695,7 +1705,12 @@ function removeMessages(removal) {
   const removed = removal.type === 'message'
     ? message => message.id === removal.id
     : message => message.login === removal.login
-  const mark = message => message.deleted || !removed(message) ? message : { ...message, deleted: true }
+  // The replies to a removed message leave out what it said, too.
+  const mark = message => {
+    let next = message.deleted || !removed(message) ? message : { ...message, deleted: true }
+    if (message.reply && !message.reply.deleted && removed(message.reply)) next = { ...next, reply: { ...message.reply, deleted: true } }
+    return next
+  }
   const marked = messages.value.map(mark)
   if (marked.some((message, index) => message !== messages.value[index])) messages.value = marked
   pendingLiveMessages = pendingLiveMessages.map(mark)
