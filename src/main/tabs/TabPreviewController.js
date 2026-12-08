@@ -108,6 +108,16 @@ export class TabPreviewController {
     }
   }
 
+  /**
+   * Whether the window shows this tab and keeps showing it. The renderer shows
+   * a newly activated tab before it reports the tab as presented, so a capture
+   * that finishes in between would save the new tab's page as this tab's.
+   * @param {TabInfo} tab
+   */
+  _showsTab(tab) {
+    return tab.id === this.manager.presentedTabId && tab.id === this.manager.activeTabId
+  }
+
   /** @param {string} tabId */
   forget(tabId) {
     this._memoryCachedTabIds.delete(tabId)
@@ -119,13 +129,13 @@ export class TabPreviewController {
    */
   scheduleRefresh(tab, delay = TAB_PREVIEW_REFRESH_DELAY_MS) {
     this.clearRefresh(tab)
-    if (!this.previewsEnabled || this._capturePaused || this.manager.presentedTabId !== tab.id) {
+    if (!this.previewsEnabled || this._capturePaused || !this._showsTab(tab)) {
       return
     }
 
     tab.previewCaptureTimeoutId = setTimeout(() => {
       tab.previewCaptureTimeoutId = null
-      if (this.manager.presentedTabId !== tab.id) {
+      if (!this._showsTab(tab)) {
         return
       }
       if (this.manager._getTabLoadingState(tab)) {
@@ -190,7 +200,7 @@ export class TabPreviewController {
     }
 
     if (
-      tab.id === this.manager.presentedTabId &&
+      this._showsTab(tab) &&
       !this.manager.browserWindow.webContents.isDestroyed() &&
       !this.manager._getTabLoadingState(tab)
     ) {
@@ -314,7 +324,7 @@ export class TabPreviewController {
     }
 
     if (
-      tab.id !== this.manager.presentedTabId ||
+      !this._showsTab(tab) ||
       this.manager.browserWindow.webContents.isDestroyed() ||
       this.manager._getTabLoadingState(tab)
     ) {
@@ -361,7 +371,7 @@ export class TabPreviewController {
         !this.previewsEnabled ||
         this._capturePaused ||
         captureRevision !== this._captureRevision ||
-        tab.id !== this.manager.presentedTabId ||
+        !this._showsTab(tab) ||
         this.manager.browserWindow.webContents.isDestroyed() ||
         this.manager._getTabLoadingState(tab)
       ) {
@@ -378,7 +388,7 @@ export class TabPreviewController {
         // process stays unblocked and another tab may have been activated. If so,
         // the renderer is now painting a different tab, so capturing here would
         // save the wrong content as this tab's preview. Bail out with the cache.
-        if (!this.previewsEnabled || tab.id !== this.manager.presentedTabId || captureRevision !== this._captureRevision) {
+        if (!this.previewsEnabled || !this._showsTab(tab) || captureRevision !== this._captureRevision) {
           return await this._getCachedDataUrl(tab)
         }
         const previewFilter = this.previewFilter
@@ -388,7 +398,7 @@ export class TabPreviewController {
         // or one whose filter changed while it was taken.
         if (
           !this.previewsEnabled ||
-          tab.id !== this.manager.presentedTabId ||
+          !this._showsTab(tab) ||
           captureRevision !== this._captureRevision ||
           previewFilter !== this.previewFilter
         ) {
@@ -399,7 +409,7 @@ export class TabPreviewController {
         }
 
         const contentBounds = await this._getContentBounds()
-        if (!this.previewsEnabled || tab.id !== this.manager.presentedTabId || captureRevision !== this._captureRevision) {
+        if (!this.previewsEnabled || !this._showsTab(tab) || captureRevision !== this._captureRevision) {
           return await this._getCachedDataUrl(tab)
         }
         const contentImage = contentBounds == null ? image : cropTabPreviewToContent(image, contentBounds)

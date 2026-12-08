@@ -21,6 +21,7 @@
         :aria-pressed="isSelected"
         role="button"
         tabindex="-1"
+        @pointerdown="handlePointerDown"
         @click="handleClick"
         @mousedown.middle.prevent
         @auxclick.prevent="handleAuxClick"
@@ -212,7 +213,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['activate', 'close', 'middleClick'])
+const emit = defineEmits(['activate', 'press', 'close', 'middleClick'])
 
 const failedAvatarUrl = ref(null)
 
@@ -325,6 +326,20 @@ function stopActivationKeys(event) {
 
 function handleAvatarError() {
   failedAvatarUrl.value = usableTabAvatarUrl.value
+}
+
+/**
+ * Like browsers, mouse presses switch tabs right away instead of waiting for
+ * the release, which kept every switch a press slower than Ctrl+1..9. Touch
+ * and pen keep switching on click, so a scroll or drag never switches.
+ * @param {PointerEvent} event
+ */
+function handlePointerDown(event) {
+  if (
+    event.pointerType !== 'mouse' || event.button !== 0 ||
+    event.shiftKey || event.ctrlKey || event.metaKey || event.altKey
+  ) return
+  emit('press', event, props.tab.id)
 }
 
 function handleClick(event) {

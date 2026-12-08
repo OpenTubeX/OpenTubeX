@@ -185,6 +185,25 @@ test.describe('desktop tab switching at 125%', () => {
   })
 })
 
+test.describe('switching tabs with the mouse', () => {
+  test.use({ seed: { settings: { tabBarPosition: 'left', fetchSubscriptionsAutomatically: false } } })
+
+  test('switches on the press instead of waiting for the release', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const other = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
+    // Hovering waits for the tab to finish opening.
+    await page.locator(`.tab[data-tab-id="${other.id}"]`).hover()
+    await page.mouse.down()
+    try {
+      // Waiting for the click made every switch a press slower than Ctrl+1..9.
+      await expect(page.locator(`.tabContent[data-tab-id="${other.id}"]`)).toHaveAttribute('aria-hidden', 'false')
+    } finally {
+      await page.mouse.up()
+    }
+    await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', other.id)
+  })
+})
+
 test.describe('switching back to a large page', () => {
   test.use({ seed: { settings: { reducedMotion: 'on', showTabPreviews: false, fetchSubscriptionsAutomatically: false } } })
 

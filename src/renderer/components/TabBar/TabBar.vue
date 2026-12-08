@@ -66,6 +66,7 @@
                 :is-selected="selectedTabIds.has(item.id)"
                 :close-label="t('Close Tab')"
                 @activate="handleActivate"
+                @press="handlePress"
                 @close="closeTab"
                 @middle-click="handleMiddleClick"
               />
@@ -1246,6 +1247,17 @@ function handleActivate(event, tabId) {
   clearTabSelection()
   selectionAnchorId = tabId
   store.dispatch('activateTab', tabId)
+}
+
+/**
+ * Activates a tab when the mouse button goes down. A press on one of several
+ * selected tabs waits for the click, so dragging them keeps the selection.
+ * @param {PointerEvent} event
+ * @param {string} tabId
+ */
+function handlePress(event, tabId) {
+  if (selectedTabIds.value.size > 1 && selectedTabIds.value.has(tabId)) return
+  handleActivate(event, tabId)
 }
 
 function clearTabSelection() {

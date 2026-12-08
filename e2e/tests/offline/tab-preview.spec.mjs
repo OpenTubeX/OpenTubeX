@@ -78,6 +78,55 @@ test.describe('tab previews', () => {
     expect(visibilities.interactive.every(visibility => visibility === 'visible')).toBe(true)
   })
 
+  test('does not save the next tab as the preview of the tab switched away from', async ({ app, page }) => {
+    const nextTab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
+    const previousPreview = await page.evaluate(async id => {
+      await window.ftElectron.tabs.capturePreview(id)
+      return (await window.ftElectron.tabs.getCachedPreviews([id]))[id]
+    }, activeTabId)
+    expect(previousPreview).toMatch(/^data:image\/jpeg;base64,/)
+
+    // Hold the screenshot until the next tab shows, and the renderer's report
+    // that it shows the next tab until the screenshot is taken.
+    await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
+      const contents = BrowserWindow.getAllWindows()[0].webContents
+      const capture = { started: false, release: null, original: contents.capturePage, heldReports: [] }
+      globalThis.__heldPreviewCapture = capture
+      contents.capturePage = async (...args) => {
+        capture.started = true
+        await new Promise(resolve => { capture.release = resolve })
+        return capture.original.apply(contents, args)
+      }
+      capture.listeners = ipcMain.listeners('tabs-presented')
+      ipcMain.removeAllListeners('tabs-presented')
+      ipcMain.on('tabs-presented', (...report) => capture.heldReports.push(report))
+    })
+    try {
+      await page.evaluate(id => { window.__heldPreview = window.ftElectron.tabs.capturePreview(id) }, activeTabId)
+      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.started)).toBe(true)
+      await page.evaluate(id => window.$store.dispatch('activateTab', id), nextTab.id)
+      await expect(page.locator(`.tabContent[data-tab-id="${nextTab.id}"]`)).toHaveAttribute('aria-hidden', 'false')
+      await app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.release())
+      const heldPreview = await page.evaluate(() => window.__heldPreview)
+      expect(heldPreview === previousPreview, 'returns the preview taken before the switch').toBe(true)
+    } finally {
+      await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
+        const capture = globalThis.__heldPreviewCapture
+        const contents = BrowserWindow.getAllWindows()[0].webContents
+        contents.capturePage = capture.original
+        capture.release?.()
+        ipcMain.removeAllListeners('tabs-presented')
+        for (const listener of capture.listeners) ipcMain.on('tabs-presented', listener)
+        for (const report of capture.heldReports) for (const listener of capture.listeners) listener(...report)
+        delete globalThis.__heldPreviewCapture
+      })
+    }
+    const cachedPreview = await page.evaluate(async id => (await window.ftElectron.tabs.getCachedPreviews([id]))[id], activeTabId)
+    expect(cachedPreview === previousPreview, 'keeps the preview taken before the switch').toBe(true)
+  })
+
   test('keeps previews when re-enabled during an active transition', async ({ page }) => {
     await hoverTabForPreview(page, 0)
     const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
