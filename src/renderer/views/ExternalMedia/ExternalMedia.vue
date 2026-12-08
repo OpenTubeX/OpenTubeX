@@ -537,6 +537,7 @@
               :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
               class="watchVideoSideBar phoneLiveChat"
               :target="twitchChatTarget"
+              :channel-name="creatorName"
               :current-time="getCurrentTime"
               :seek-count="seekCount"
               :seeking="seeking"

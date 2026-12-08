@@ -420,7 +420,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { fetchTwitchRecentMessages, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -441,6 +441,8 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
+  /** The streamer's display name, as they can be mentioned before they write */
+  channelName: { type: String, default: '' },
   fullscreenOverlay: { type: Boolean, default: false },
   currentTime: { type: [Number, Function], default: 0 },
   seekCount: { type: Number, default: 0 },
@@ -1046,6 +1048,13 @@ const composerFocused = ref(false)
 const dismissedQueryStart = ref(-1)
 const activeSuggestion = ref(0)
 const MAX_SUGGESTIONS = 6
+/**
+ * Who Twitch says is in the chat, and who left it since they last wrote.
+ * Busy chats change them often, so only the version is reactive.
+ */
+let chatPresent = new Set()
+let chatLeft = new Set()
+const presenceVersion = ref(0)
 
 const mentionQuery = computed(() => {
   const before = draftText.value.slice(0, caret.value)
@@ -1060,12 +1069,21 @@ const suggestions = computed(() => {
   const query = mentionQuery.value?.query
   if (query === undefined || !composerFocused.value) return []
   const own = accountLogin.value
+  presenceVersion.value // eslint-disable-line no-unused-expressions
   /** @type {Map<string, { login: string, name: string, color: string }>} */
   const chatters = new Map()
-  // The latest chatters first
+  // The latest chatters first, unless they left
   for (let index = messages.value.length - 1; index >= 0; index--) {
     const { login, name, color } = messages.value[index]
-    if (login && login !== own && !chatters.has(login)) chatters.set(login, { login, name, color })
+    if (login && login !== own && !chatters.has(login) && !chatLeft.has(login)) chatters.set(login, { login, name, color })
+  }
+  // Then the streamer and the others in the chat, who may not have written yet
+  const streamer = props.target.id
+  if (streamer !== own && !chatters.has(streamer) && !chatLeft.has(streamer)) {
+    chatters.set(streamer, { login: streamer, name: props.channelName || streamer, color: '' })
+  }
+  for (const login of [...chatPresent].filter(login => login.includes(query) && !chatters.has(login)).sort()) {
+    if (login !== own) chatters.set(login, { login, name: login, color: '' })
   }
   const matches = [...chatters.values()].filter(({ login, name }) => login.includes(query) || name.toLowerCase().includes(query))
   const startsWith = ({ login, name }) => login.startsWith(query) || name.toLowerCase().startsWith(query)
@@ -1428,9 +1446,13 @@ function connect() {
   // It stays in the message box.
   queuedMessage = null
   confirmedIds = new Set()
+  // The new connection hears again who is in the chat.
+  chatPresent = new Set()
+  chatLeft = new Set()
+  presenceVersion.value++
   connection.addEventListener('open', () => {
     if (signedIn) {
-      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands\r\n')
+      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership\r\n')
       connection.send(`PASS oauth:${signedIn.accessToken}\r\n`)
       connection.send(`NICK ${signedIn.login}\r\n`)
     } else {
@@ -1441,6 +1463,7 @@ function connect() {
     errorMessage.value = ''
   })
   connection.addEventListener('message', event => {
+    let presenceChanged = false
     for (const line of event.data.split('\r\n')) {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
       const message = parseTwitchIrcMessage(line)
@@ -1448,9 +1471,31 @@ function connect() {
         const roomId = parseTwitchRoomId(line)
         if (roomId !== null) channelId.value = roomId
       }
-      if (message) queueLiveMessage(message)
-      else if (signedIn && socket === connection) handleChatCommand(parseTwitchIrcCommand(line), signedIn)
+      if (message) {
+        queueLiveMessage(message)
+        // Writing shows they are back.
+        presenceChanged = chatLeft.delete(message.login) || presenceChanged
+        continue
+      }
+      if (!signedIn || socket !== connection) continue
+      const membership = parseTwitchMembership(line)
+      if (membership === null) {
+        handleChatCommand(parseTwitchIrcCommand(line), signedIn)
+        continue
+      }
+      for (const login of membership.logins) {
+        if (membership.left) {
+          chatPresent.delete(login)
+          chatLeft.add(login)
+        } else {
+          chatPresent.add(login)
+          chatLeft.delete(login)
+        }
+      }
+      presenceChanged = true
     }
+    // Twitch sends who joins and leaves in batches, which update the suggestions once each.
+    if (presenceChanged && socket === connection) presenceVersion.value++
   })
   connection.addEventListener('close', () => {
     if (socket !== connection) return

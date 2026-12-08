@@ -35,6 +35,19 @@ export function parseTwitchIrcCommand(line) {
 }
 
 /**
+ * Who is in the chat, which Twitch tells channels with fewer than 1,000
+ * chatters: the names when joining it (353), then who joins and leaves.
+ * @param {string} line
+ * @returns {{ left: boolean, logins: string[] } | null}
+ */
+export function parseTwitchMembership(line) {
+  const names = /^:[^ ]+ 353 [^ ]+ [=*@] #[^ ]+ :(.*)$/.exec(line)
+  if (names) return { left: false, logins: names[1].toLowerCase().split(' ').filter(Boolean) }
+  const change = /^:(\w+)![^ ]+ (JOIN|PART) #[^ ]+$/.exec(line)
+  return change ? { left: change[2] === 'PART', logins: [change[1].toLowerCase()] } : null
+}
+
+/**
  * IRC message tags, whose values can contain `=`.
  * @param {string | undefined} raw
  * @returns {Record<string, string>}

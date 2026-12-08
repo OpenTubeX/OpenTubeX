@@ -4251,7 +4251,7 @@ test.describe('with a Twitch account', () => {
     const chat = page.locator(`${activeTab} .twitchChat`)
     const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
     await expect(composer).toBeEnabled()
-    expect(ircLines.slice(0, 4)).toEqual(['CAP REQ :twitch.tv/tags twitch.tv/commands', `PASS oauth:${ACCESS_TOKEN}`, 'NICK exampleviewer', 'JOIN #example'])
+    expect(ircLines.slice(0, 4)).toEqual(['CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership', `PASS oauth:${ACCESS_TOKEN}`, 'NICK exampleviewer', 'JOIN #example'])
 
     await composer.fill('Hello chat')
     await composer.press('Enter')
@@ -4328,8 +4328,11 @@ test.describe('with a Twitch account', () => {
       ws.onMessage(message => {
         for (const line of String(message).split('\r\n').filter(Boolean)) {
           ircLines.push(line)
-          if (line.startsWith('JOIN ')) ws.send(userState(null))
-          else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
+          if (line.startsWith('JOIN ')) {
+            ws.send(userState(null))
+            // Who is in the chat, including someone who hasn't written yet
+            ws.send(':exampleviewer.tmi.twitch.tv 353 exampleviewer = #example :exampleviewer quiet\r\n')
+          } else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
         }
       })
     })
@@ -4392,6 +4395,15 @@ test.describe('with a Twitch account', () => {
     // The account's mention stands out, and the reply leaves out the mention of whom it answers.
     await expect(messages.and(page.locator('.mention'))).toHaveText(/chess, right @exampleviewer\?/)
 
+    // Typing @ suggests the latest chatters, then the streamer and the others in
+    // the chat, without those who left.
+    socket.send(':lurker!lurker@lurker.tmi.twitch.tv PART #example\r\n')
+    const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
+    await composer.pressSequentially('@')
+    await expect(suggestions.getByRole('option')).toHaveText(['Helper', 'Starter', 'Earlybird', 'example', 'quiet'])
+    await composer.press('Backspace')
+    await expect(suggestions).toHaveCount(0)
+
     const start = messages.nth(1)
     await start.hover()
     await start.getByRole('button', { name: 'Reply to Starter' }).click()
@@ -4400,7 +4412,6 @@ test.describe('with a Twitch account', () => {
     await expect(replyBar).toContainText('Replying to @Starter')
     // Enter picks the chatter instead of sending.
     await composer.pressSequentially('Sure @HE')
-    const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
     await expect(suggestions.getByRole('option')).toHaveText(['Helper'])
     await composer.press('Enter')
     await expectComposerText(composer, 'Sure @Helper ')
