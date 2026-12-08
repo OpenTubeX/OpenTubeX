@@ -21,6 +21,7 @@ export function base64ToBytes(value) {
   if (typeof value !== 'string') throw new Error()
   // Like atob, accepts unpadded input; callers needing canonical input check it.
   // @ts-ignore Uint8Array.fromBase64 is newer than the TypeScript library.
+  // eslint-disable-next-line es-x/no-uint8array-frombase64 -- feature-detected below
   const fromBase64 = Uint8Array.fromBase64
   if (typeof fromBase64 === 'function') {
     try {

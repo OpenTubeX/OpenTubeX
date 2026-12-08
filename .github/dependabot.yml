@@ -71,6 +71,7 @@ updates:
       - dependency-name: "dbus-native"
       - dependency-name: "eld"
       - dependency-name: "entities"
+      - dependency-name: "eslint-plugin-es-x"
       - dependency-name: "events"
       - dependency-name: "fflate"
       - dependency-name: "font-list"

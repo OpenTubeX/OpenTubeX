@@ -168,12 +168,12 @@
   line-height: inherit;
   block-size: 1lh;
 
-  /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
-  color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
+  /* Follows the text's lightness, so the icon stays readable on light and
+     dark cards. Older WebViews lack relative colors and follow the body's. */
+  color: var(--notice-icon-color);
 
-  // Older WebViews lack relative colors and take the body's text color instead.
-  @supports not (color: rgb(from red r g b)) {
-    color: var(--notice-icon-color);
+  @supports (color: rgb(from red r g b)) {
+    color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
   }
 }
 

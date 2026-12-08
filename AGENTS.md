@@ -131,6 +131,15 @@ Build features fast from the start. Most past performance fixes were in recently
 - Before handoff, measure anything with animations, gestures, growing lists, or work that scales with the library: count layouts, restyled elements, renders, or DOM mutations with a large data set and `E2E_CPU_THROTTLE=4`, and check gestures on an Android emulator. Report the numbers, and don't claim a speedup you didn't measure. Add or extend a `*-performance.spec.mjs` when the change meets the test bar.
 - After fixing a performance problem, fix the same pattern in sibling code.
 
+## WebView support
+
+The renderer also runs in Android WebViews from Chrome 111 (`MIN_CHROME_VERSION` in `_scripts/minimizers.js`), such as TV boxes that the Play Store does not update. The build lowers syntax and most CSS, not newer built-ins, selectors in code, or values that come from custom properties. ESLint and Stylelint flag the common cases.
+
+- Give newer JavaScript APIs feature detection or a polyfill in `src/renderer/helpers/polyfills.js`. Don't pass `:dir()` or other newer selectors to `matches()`, `closest()` or `querySelector()`.
+- Declare relative colors (`rgb(from …)`) as theme tokens in `themes.css`, which `relativeColorPolyfill.js` resolves, and use the token as the fallback for a component's own relative color in `@supports (color: rgb(from red r g b))`.
+- Give each rule that names `:popover-open` a rule of its own, and the popover polyfill's `.\:popover-open` class another. Put a supported declaration before `subgrid` and `cap` units.
+- Check new CSS and APIs in Chromium 111, which `bunx playwright@1.31.2 install chromium` downloads, against the web build (`pnpm run pack:web`).
+
 ## Dependencies and data formats
 
 - The npm `allow` list in `.github/dependabot.yml` must contain exactly the direct dependencies in `package.json` that are absent from the latest `package.json` on FreeTube's `development` branch; FreeTube manages shared ones. Fetch FreeTube's `development` and resync the list whenever dependencies or the Dependabot configuration change.
