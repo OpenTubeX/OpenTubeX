@@ -1053,12 +1053,9 @@ function removeComments(removal, batch) {
       else list[index] = next
     }
   }
+  // Replays apply removals once the player reaches them, which leaves the
+  // replay messages that are still to come.
   pendingLiveComments = pendingLiveComments.flatMap(comment => update(comment) ?? [])
-  pendingReplayComments = pendingReplayComments.flatMap(entry => {
-    if (entry.removal) return [entry]
-    const next = update(entry.comment)
-    return next === null ? [] : [next === entry.comment ? entry : { ...entry, comment: next }]
-  })
   // A removed Super Chat leaves the ticker too.
   for (const comment of superChatComments.filter(comment => removesLiveChatComment(removal, comment))) {
     removeFromSuperChat(comment)
