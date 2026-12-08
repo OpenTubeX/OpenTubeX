@@ -6,6 +6,7 @@ import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Install a current debug APK and hold the emulator's lab lock. Forward its
 // WebView socket to ANDROID_CDP_URL and set ANDROID_SERIAL to its ADB serial.
+// Needs ffmpeg to decode the device's screenshots.
 test('Always show scrollbars keeps the native page scrollbar when enabled while it is about to fade', {
   skip: !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL,
 }, async () => {
@@ -33,31 +34,28 @@ test('Always show scrollbars keeps the native page scrollbar when enabled while 
 
     const nativeScrollbarPixels = () => {
       // CDP screenshots omit Android's native scrollbar, so capture the device.
-      const png = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p']).toString('base64')
-      return page.evaluate(async png => {
-        const bitmap = await createImageBitmap(new Blob([
-          Uint8Array.from(atob(png), character => character.charCodeAt(0)),
-        ], { type: 'image/png' }))
-        const canvas = document.createElement('canvas')
-        canvas.width = bitmap.width
-        canvas.height = bitmap.height
-        const context = canvas.getContext('2d')
-        context.drawImage(bitmap, 0, 0)
-        bitmap.close()
-        const pixels = context.getImageData(canvas.width - 3, Math.round(canvas.height * 0.08),
-          1, Math.round(canvas.height * 0.84)).data
-        let gray = 0
-        for (let i = 0; i < pixels.length; i += 4) {
-          if (pixels[i] > 40 && pixels[i] < 230 && Math.abs(pixels[i] - pixels[i + 1]) < 3 &&
-            Math.abs(pixels[i] - pixels[i + 2]) < 3) gray++
-        }
-        return gray
-      }, png)
+      // Decoding it here keeps that work out of the WebView being measured.
+      const png = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 })
+      // The PNG header's IHDR chunk starts with the width and height.
+      const width = png.readUInt32BE(16)
+      const height = png.readUInt32BE(20)
+      const pixels = execFileSync('ffmpeg', ['-v', 'error', '-f', 'png_pipe', '-i', '-',
+        '-vf', `crop=1:${Math.round(height * 0.84)}:${width - 3}:${Math.round(height * 0.08)}`,
+        '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { input: png })
+      let gray = 0
+      for (let i = 0; i < pixels.length; i += 3) {
+        if (pixels[i] > 40 && pixels[i] < 230 && Math.abs(pixels[i] - pixels[i + 1]) < 3 &&
+          Math.abs(pixels[i] - pixels[i + 2]) < 3) gray++
+      }
+      return gray
     }
 
     await setAlwaysShowScrollbars(false)
     await page.evaluate(() => scrollTo(0, 0))
-    await expect.poll(nativeScrollbarPixels, { message: 'The scrollbar fades while fading is enabled' }).toBe(0)
+    // The fade takes about half a second, but on the first test after a CI
+    // emulator boots, the app has taken 5 s to draw a single frame, and the
+    // screen shows the last frame drawn.
+    await expect.poll(nativeScrollbarPixels, { message: 'The scrollbar fades while fading is enabled', timeout: 20000 }).toBe(0)
 
     // Scrolling schedules a fade. Enabling the setting before it starts used
     // to let that fade hide the scrollbar until the setting changed again.
