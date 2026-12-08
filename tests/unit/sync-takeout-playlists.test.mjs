@@ -300,12 +300,25 @@ test('released clients keep a synced video order, and devices upgrading from the
   upgraded.state.playlists.playlists[0].addVideosToTop = true
   released.state.playlists.playlists[0].videos.push(orderedVideo('e'))
   releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
-  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  upgradedSnapshot = await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
   assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['e', 'c', 'a', 'b', 'd'])
+
+  // That also holds when this device removes the last video it ordered, or a released client does.
+  released.state.playlists.playlists[0].videos.push(orderedVideo('f'))
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  upgraded.state.playlists.playlists[0].videos.pop()
+  upgradedSnapshot = await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['f', 'e', 'c', 'a', 'b'])
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  const releasedVideos = released.state.playlists.playlists[0].videos
+  releasedVideos.splice(releasedVideos.findIndex(video => video.videoId === 'b'), 1, orderedVideo('g'))
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'a'])
 
   // The released device's first sync after updating takes the synced order.
   await context.syncPlaylists(adapter, released, releasedSnapshot)
-  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['e', 'c', 'a', 'b', 'd'])
+  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['g', 'f', 'e', 'c', 'a'])
 })
 
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {
