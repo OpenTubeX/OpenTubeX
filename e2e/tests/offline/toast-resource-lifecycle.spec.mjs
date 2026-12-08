@@ -1,58 +1,90 @@
 import { test, expect } from '../../helpers/app.mjs'
 
 for (const dismissal of ['dismissed', 'expired']) {
-  test(`${dismissal} notifications release document listeners and toast elements`, { tag: '@performance' }, async ({ page }) => {
+  test(`${dismissal} notifications release document listeners and toast elements`, { tag: '@performance' }, async ({ page }, testInfo) => {
     await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
     const session = await page.context().newCDPSession(page)
-    const listenerCount = async () => {
+    const visibilityListeners = async () => {
       const { result } = await session.send('Runtime.evaluate', {
-        expression: '(getEventListeners(document).visibilitychange || []).length',
+        expression: '(getEventListeners(document).visibilitychange || []).map(({ listener }) => String(listener).slice(0, 300))',
         includeCommandLineAPI: true,
         returnByValue: true,
       })
       return result.value
     }
     try {
-      const baseline = await listenerCount()
-      await page.evaluate(() => { window.__dismissedToasts = []; window.__dismissedToastStates = [] })
-      for (let index = 0; index < 20; index++) {
-        await page.evaluate(({ index, dismissal }) => window.ftElectron.showToastOnAllTabs(`Resource audit ${index}`, dismissal === 'expired' ? 1500 : 30000), { index, dismissal })
-        const toast = page.locator('[data-sonner-toast]')
-        await expect(toast).toHaveCount(1)
-        await toast.evaluate(element => {
-          window.__dismissedToasts.push(new WeakRef(element))
-          const findState = vnode => {
-            if (vnode?.component?.subTree?.el === element && vnode.component.props.toast?.componentProps) {
-              return vnode.component.props.toast.componentProps.toast
-            }
-            if (vnode?.component?.subTree) {
-              const state = findState(vnode.component.subTree)
+      const baselineListeners = await visibilityListeners()
+      // Records each notification as it renders: one that expires can leave
+      // again before the test gets to look it up on a loaded machine.
+      await page.evaluate(() => {
+        window.__dismissedToasts = []
+        window.__dismissedToastStates = []
+        window.__toastsWithoutState = 0
+        const findState = (vnode, element) => {
+          if (vnode?.component?.subTree?.el === element && vnode.component.props.toast?.componentProps) {
+            return vnode.component.props.toast.componentProps.toast
+          }
+          if (vnode?.component?.subTree) {
+            const state = findState(vnode.component.subTree, element)
+            if (state) return state
+          }
+          if (Array.isArray(vnode?.children)) {
+            for (const child of vnode.children) {
+              const state = findState(child, element)
               if (state) return state
             }
-            if (Array.isArray(vnode?.children)) {
-              for (const child of vnode.children) {
-                const state = findState(child)
-                if (state) return state
-              }
+          }
+        }
+        new MutationObserver(records => {
+          for (const node of records.flatMap(record => [...record.addedNodes])) {
+            if (!(node instanceof Element)) continue
+            for (const element of [node, ...node.querySelectorAll('[data-sonner-toast]')]) {
+              if (!element.matches('[data-sonner-toast]')) continue
+              window.__dismissedToasts.push(new WeakRef(element))
+              const state = findState(document.querySelector('#app').__vue_app__._container._vnode, element)
+              if (state) window.__dismissedToastStates.push(new WeakRef(state))
+              else window.__toastsWithoutState++
             }
           }
-          const root = document.querySelector('#app').__vue_app__._container._vnode
-          window.__dismissedToastStates.push(new WeakRef(findState(root)))
-        })
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+      for (let index = 0; index < 20; index++) {
+        await page.evaluate(({ index, dismissal }) => window.ftElectron.showToastOnAllTabs(`Resource audit ${index}`, dismissal === 'expired' ? 1500 : 30000), { index, dismissal })
+        await expect.poll(() => page.evaluate(() => window.__dismissedToasts.length), 'Rendered notifications').toBe(index + 1)
+        const toast = page.locator('[data-sonner-toast]')
         if (dismissal === 'dismissed') {
           await toast.focus()
           await page.keyboard.press('Escape')
         }
         await expect(toast).toHaveCount(0)
       }
+      expect(await page.evaluate(() => window.__toastsWithoutState), 'Notifications without a found state').toBe(0)
       // Sonner's lazy toastsByPosition computed caches the last nonempty group
       // until another notification renders. Earlier notification state must collect.
-      await expect.poll(async () => {
-        for (let index = 0; index < 3; index++) await session.send('HeapProfiler.collectGarbage')
-        const retained = await page.evaluate(() => window.__dismissedToasts.filter(ref => ref.deref()).length)
-        const retainedStates = await page.evaluate(() => window.__dismissedToastStates.filter(ref => ref.deref()).length)
-        return { retained, statesCollected: retainedStates <= 1, listeners: await listenerCount() }
-      }).toEqual({ retained: 0, statesCollected: true, listeners: baseline })
+      let listeners = baselineListeners
+      try {
+        await expect.poll(async () => {
+          for (let index = 0; index < 3; index++) await session.send('HeapProfiler.collectGarbage')
+          const retained = await page.evaluate(() => window.__dismissedToasts.filter(ref => ref.deref()).length)
+          const retainedStates = await page.evaluate(() => window.__dismissedToastStates.filter(ref => ref.deref()).length)
+          listeners = await visibilityListeners()
+          return { retained, statesCollected: retainedStates <= 1, listeners: listeners.length }
+        }).toEqual({ retained: 0, statesCollected: true, listeners: baselineListeners.length })
+      } catch (error) {
+        // Names the listeners added or removed since the baseline.
+        const removed = [...baselineListeners]
+        const added = listeners.filter(listener => {
+          const index = removed.indexOf(listener)
+          if (index === -1) return true
+          removed.splice(index, 1)
+          return false
+        })
+        await testInfo.attach('visibilitychange listeners', {
+          body: JSON.stringify({ added, removed, baseline: baselineListeners }, null, 2),
+          contentType: 'text/plain'
+        })
+        throw error
+      }
     } finally {
       await session.detach()
     }
