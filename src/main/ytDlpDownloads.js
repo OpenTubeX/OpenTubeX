@@ -375,7 +375,7 @@ async function drainDownloadQueue() {
   const automaticWaitingFor = await getAutomaticDownloadWaitingFor()
 
   let waiting = false
-  for (const id of queuedDownloadWaiters.keys()) {
+  for (const id of [...queuedDownloadWaiters.keys(), ...startingDownloadIds]) {
     const record = downloadRecords.get(id)
     if (record?.status !== 'queued') continue
     const waitingFor = record.automatic === true ? automaticWaitingFor : null
@@ -388,13 +388,15 @@ async function drainDownloadQueue() {
   watchPowerSource(waiting)
 
   while (runningDownloadCount < queueSettings.concurrency) {
-    const next = [...queuedDownloadWaiters.keys()]
+    const next = [...queuedDownloadWaiters.keys(), ...startingDownloadIds]
       .map(id => downloadRecords.get(id))
       .filter(record => record?.status === 'queued' && !record.waitingFor && (
         !downloadQueuePaused || individuallyResumedDownloadIds.has(record.id)
       ))
       .sort(compareQueuedDownloads)[0]
-    if (!next) return
+    // A download ahead in the queue that is still starting goes first, so
+    // later ones wait until it registers its waiter.
+    if (!next || !queuedDownloadWaiters.has(next.id)) return
 
     const resolve = queuedDownloadWaiters.get(next.id)
     // A playlist also takes the other free slots for parallel processes.
@@ -1392,7 +1394,9 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
       record
     )
   } finally {
-    startingDownloadIds.delete(record.id)
+    if (startingDownloadIds.delete(record.id)) {
+      requestDownloadQueueDrain().catch(error => console.warn('Could not schedule downloads', error))
+    }
   }
   if (result && 'id' in result) return result
   // Cancelled or removed while the restart set up
@@ -1416,6 +1420,29 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
   return result
 }
 
+/**
+ * Restarts the records one at a time, each time the one first in the queue,
+ * as the user can reorder them meanwhile.
+ * @param {import('electron').IpcMainInvokeEvent | null} event
+ * @param {YtDlpDownloadStatus[]} records already in `startingDownloadIds`
+ * @param {'paused'} [statusBeforeResume]
+ */
+async function restartPersistedDownloadsInOrder(event, records, statusBeforeResume) {
+  const remaining = new Set(records)
+  try {
+    while (remaining.size > 0) {
+      const record = [...remaining].sort(compareQueuedDownloads)[0]
+      remaining.delete(record)
+      await restartPersistedDownload(event, record, statusBeforeResume)
+    }
+  } finally {
+    for (const record of remaining) startingDownloadIds.delete(record.id)
+    if (remaining.size > 0) {
+      requestDownloadQueueDrain().catch(error => console.warn('Could not schedule downloads', error))
+    }
+  }
+}
+
 async function restorePersistedDownloadQueue(event) {
   persistedDownloadQueueRestorePromise ??= (async () => {
     await loadDownloadRecords()
@@ -1427,16 +1454,12 @@ async function restorePersistedDownloadQueue(event) {
     // while they wait for their turn.
     for (const record of persisted) startingDownloadIds.add(record.id)
     try {
-      try {
-        const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
-        await removeStaleTemporaryDownloadFolders(downloadFolder)
-      } catch (error) {
-        console.warn('Could not remove left over temporary download folders', error)
-      }
-      for (const record of persisted) await restartPersistedDownload(event, record)
-    } finally {
-      for (const record of persisted) startingDownloadIds.delete(record.id)
+      const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
+      await removeStaleTemporaryDownloadFolders(downloadFolder)
+    } catch (error) {
+      console.warn('Could not remove left over temporary download folders', error)
     }
+    await restartPersistedDownloadsInOrder(event, persisted)
   })().catch(error => {
     persistedDownloadQueueRestorePromise = null
     throw error
@@ -1694,11 +1717,7 @@ export async function handleYtDlpQueueAction(event, action) {
         persistedPaused.push(record)
       }
     }
-    try {
-      for (const record of persistedPaused) await restartPersistedDownload(event, record, 'paused')
-    } finally {
-      for (const record of persistedPaused) startingDownloadIds.delete(record.id)
-    }
+    await restartPersistedDownloadsInOrder(event, persistedPaused, 'paused')
   } else if (action === 'retry-all') {
     const failed = [...downloadRecords.values()].filter(record => record.status === 'failed')
     for (const record of failed) {
@@ -1848,9 +1867,14 @@ export async function handleYtDlpListDownloads(event) {
       })))
     }
   }))
-  // Downloads removed while their files were checked would come back, as the
-  // renderer applies the list after their removal events.
-  return records.filter(record => downloadRecords.get(record.id) !== undefined)
+  // The renderer applies the list after the events sent while files were
+  // checked. Downloads removed meanwhile would come back, and a queued one
+  // restarted meanwhile has a newer record under the same id.
+  return records.flatMap(record => {
+    const current = downloadRecords.get(record.id)
+    if (current === undefined) return []
+    return record.status === 'completed' && current.status === 'completed' ? [record] : [current]
+  })
 }
 
 /**
