@@ -158,8 +158,9 @@
   min-inline-size: 0;
 }
 
-/* Out of the row and the accessibility tree, but still measured. */
-.tabsContent > .tab.overflowedTab {
+/* Out of the row and the accessibility tree, but still measured. Outweighs
+   FtTabs' tab layout, whose styles can load after these. */
+.tabs .tabsContent > .tab.overflowedTab {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
