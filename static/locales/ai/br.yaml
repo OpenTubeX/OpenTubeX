@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Aozadur TV
     Toggle Playback With Tab Icon: Lenn hag ehanañ gant arlun an ivinell
+    Switch Tabs on Mouse Release: "Cheñch ivinell pa vez laosket bouton al logodenn"
     Show New Tab Button Next to Tabs: Diskouez an afell ivinell nevez e-kichen an ivinelloù
     Theme and Colors: "Tem ha livioù"
     Font Size: "Ment an nodrezh"
@@ -2932,6 +2933,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
+    Switch Tabs on Mouse Release: "Ur c'hlik war un ivinell a gas ac'hanoc'h di pa laoskit bouton al logodenn e-lec'h pa bouezit warnañ, evel-se ne gas ket ac'hanoc'h di pa riklit un ivinell evit he dilec'hiañ."
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
     Visible Search Suggestions: "Termeniñ a ra pet enmont eus ar roll-istor klask ha pet kinnig a ziskouez ar varrenn glask a-raok ma ranker dibunañ he roll. Ne ya morse ar roll en tu all da draoñ ar prenestr."
     Tab Width: Reiñ ar memes ledander da bep ivinell er varrenn ivinelloù a-blaen. Emgefreek a azasa pep ivinell diouzh he zitl.

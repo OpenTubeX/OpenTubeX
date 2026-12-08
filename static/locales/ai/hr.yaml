@@ -775,6 +775,7 @@ Settings:
   Theme Settings:
     TV Layout: Raspored za TV
     Toggle Playback With Tab Icon: Reproduciraj i pauziraj ikonom kartice
+    Switch Tabs on Mouse Release: "Mijenjaj kartice pri otpuštanju tipke miša"
     Show New Tab Button Next to Tabs: Prikaži gumb nove kartice pokraj kartica
     Theme and Colors: "Tema i boje"
     Font Size: Veličina fonta
@@ -2959,6 +2960,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
+    Switch Tabs on Mouse Release: "Klik na karticu prebacuje na nju kada otpustite tipku miša umjesto kada je pritisnete, pa povlačenje kartice radi premještanja ne prebacuje na nju."
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
     Visible Search Suggestions: "Određuje koliko unosa povijesti pretraživanja i prijedloga traka za pretraživanje prikazuje prije nego što se njezin popis počne pomicati. Popis se nikada ne proteže ispod donjeg ruba prozora."
     Tab Width: Daje svim karticama na vodoravnoj traci kartica jednaku širinu. Automatski prilagođava širinu svake kartice njezinu naslovu.

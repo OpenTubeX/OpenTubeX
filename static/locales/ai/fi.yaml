@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-asettelu
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
+    Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
     Theme and Colors: "Teema ja värit"
     Font Size: Fonttikoko
@@ -2930,6 +2931,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
+    Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
     Visible Search Suggestions: "Määrittää, montako hakuhistorian merkintää ja ehdotusta hakupalkki näyttää ennen kuin sen luetteloa täytyy vierittää. Luettelo ei koskaan ulotu ikkunan alareunan yli."
     Tab Width: Tekee vaakasuuntaisen välilehtipalkin kaikista välilehdistä yhtä leveitä. Automaattinen sovittaa kunkin välilehden leveyden sen nimeen.

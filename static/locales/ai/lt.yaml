@@ -892,6 +892,7 @@ Settings:
   Theme Settings:
     TV Layout: TV išdėstymas
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
+    Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
     Theme and Colors: "Tema ir spalvos"
     Font Size: Šrifto dydis
@@ -3351,6 +3352,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
+    Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
     Visible Search Suggestions: "Nustato, kiek paieškos istorijos įrašų ir pasiūlymų paieškos juosta rodo, kol jos sąrašą reikia slinkti. Sąrašas niekada nesiekia toliau už lango apačią."
     Tab Width: Visoms horizontaliosios kortelių juostos kortelėms nustato vienodą plotį. Automatiškai pritaiko kiekvienos kortelės plotį prie jos pavadinimo.

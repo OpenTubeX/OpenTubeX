@@ -1130,6 +1130,7 @@ Settings:
     Loaded Tab Icons With Failures: '{loaded} Tab-Symbole geladen; {failed} konnten nicht geladen werden'
     Show Tab Previews: Tab-Vorschauen anzeigen
     Toggle Playback With Tab Icon: Mit dem Tab-Symbol abspielen und pausieren
+    Switch Tabs on Mouse Release: "Tabs beim Loslassen der Maustaste wechseln"
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
@@ -3778,6 +3779,7 @@ Tooltips:
     Visible Search Suggestions: Legt fest, wie viele Einträge aus dem Suchverlauf und Suchvorschläge die Suchleiste anzeigt, bevor ihre Liste scrollt. Die Liste reicht nie über den unteren Fensterrand hinaus.
     Tab Width: Gibt jedem Tab in der horizontalen Tableiste dieselbe Breite. Automatisch passt jeden Tab an seinen Titel an.
     Toggle Playback With Tab Icon: Ein Klick auf das Symbol eines Tabs mit laufendem oder pausiertem Video pausiert es oder setzt es fort, ohne zu diesem Tab zu wechseln.
+    Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.

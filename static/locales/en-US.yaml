@@ -1316,6 +1316,7 @@ Settings:
     Loaded Tab Icons With Failures: Loaded {loaded} tab icons; {failed} could not be loaded
     Show Tab Previews: "Show tab previews"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
+    Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
@@ -4148,6 +4149,7 @@ Tooltips:
     Visible Search Suggestions: Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window.
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
+    Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.

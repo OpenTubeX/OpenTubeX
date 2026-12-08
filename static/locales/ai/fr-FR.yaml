@@ -745,6 +745,7 @@ Settings:
   Theme Settings:
     TV Layout: Disposition TV
     Toggle Playback With Tab Icon: Lire et mettre en pause avec l’icône de l’onglet
+    Switch Tabs on Mouse Release: "Changer d’onglet au relâchement du bouton de la souris"
     Show New Tab Button Next to Tabs: Afficher le bouton Nouvel onglet à côté des onglets
     Theme and Colors: "Thème et couleurs"
     Font Size: Taille de la police
@@ -2892,6 +2893,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Affiche de grandes rangées de vidéos que vous parcourez avec une télécommande, ouvre les pages depuis une barre latérale et lit les vidéos en plein écran. Android TV et Google TV démarrent avec cette option activée.
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
+    Switch Tabs on Mouse Release: "Cliquer sur un onglet y bascule lorsque vous relâchez le bouton de la souris plutôt que lorsque vous l’enfoncez, de sorte que faire glisser un onglet pour le déplacer n’y bascule pas."
     Only Show Important Notifications: Masque les notifications de l’application qui se contentent de confirmer une action ou de signaler un état, y compris celles qui proposent Annuler. Les erreurs, les avertissements, les rappels que vous avez configurés et les notifications qui demandent une décision, comme les invitations à mettre à jour, continuent de s’afficher. La progression des opérations en arrière-plan, comme l’actualisation des abonnements, s’affiche dans la barre de progression globale plutôt que dans une notification. Les notifications du système ne sont pas concernées.
     Visible Search Suggestions: "Définit le nombre d’entrées de l’historique de recherche et de suggestions affichées par la barre de recherche avant que sa liste ne défile. La liste ne dépasse jamais le bas de la fenêtre."
     Tab Width: Attribue la même largeur à tous les onglets de la barre horizontale. Automatique adapte la taille de chaque onglet à son titre.

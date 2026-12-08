@@ -382,6 +382,20 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          :title="$t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
+          :description="$t('Tooltips.Theme Settings.Switch Tabs on Mouse Release')"
+          :icon="['fas', 'arrow-pointer']"
+        >
+          <FtToggleSwitch
+            :label="$t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
+            hide-label
+            :default-value="store.getters.getSwitchTabsOnMouseRelease"
+            setting-key="switchTabsOnMouseRelease"
+            :disabled="!store.getters.getTabsEnabled"
+            @change="store.dispatch('updateSwitchTabsOnMouseRelease', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
           :icon="['fas', 'circle-half-stroke']"
         >

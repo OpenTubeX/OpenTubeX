@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Tata letak TV
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
+    Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
     Theme and Colors: "Tema dan warna"
     Font Size: Ukuran Font
@@ -2937,6 +2938,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
+    Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
     Tab Width: Memberi setiap tab pada bilah tab horizontal lebar yang sama. Otomatis menyesuaikan lebar setiap tab dengan judulnya.

@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Bố cục TV
     Toggle Playback With Tab Icon: Phát và tạm dừng bằng biểu tượng thẻ
+    Switch Tabs on Mouse Release: "Chuyển thẻ khi nhả nút chuột"
     Show New Tab Button Next to Tabs: Hiện nút thẻ mới bên cạnh các thẻ
     Theme and Colors: "Chủ đề và màu sắc"
     Font Size: Cỡ chữ
@@ -2938,6 +2939,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
+    Switch Tabs on Mouse Release: "Nhấp vào một thẻ sẽ chuyển sang thẻ đó khi bạn nhả nút chuột thay vì khi bạn nhấn, nên việc kéo một thẻ để di chuyển sẽ không chuyển sang thẻ đó."
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.
     Visible Search Suggestions: "Đặt số mục lịch sử tìm kiếm và gợi ý mà thanh tìm kiếm hiển thị trước khi danh sách của nó phải cuộn. Danh sách không bao giờ vượt quá cạnh dưới của cửa sổ."
     Tab Width: Đặt cùng chiều rộng cho mọi thẻ trên thanh thẻ ngang. Tự động điều chỉnh mỗi thẻ theo tiêu đề của nó.

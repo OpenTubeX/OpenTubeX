@@ -777,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: Deseño para TV
     Toggle Playback With Tab Icon: Reproducir e pausar coa icona da lapela
+    Switch Tabs on Mouse Release: "Cambiar de lapela ao soltar o botón do rato"
     Show New Tab Button Next to Tabs: Amosar o botón de nova lapela xunto ás lapelas
     Theme and Colors: "Tema e cores"
     Font Size: Tamaño do tipo de letra
@@ -2983,6 +2984,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorres co mando a distancia, abre páxinas dende unha barra lateral e reproduce os vídeos en toda a pantalla. Android TV e Google TV comezan con esta opción activada.
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
+    Switch Tabs on Mouse Release: "Ao premer nunha lapela, cámbiase a ela cando soltas o botón do rato en lugar de cando o premes, así que arrastrar unha lapela para movela non cambia a ela."
     Only Show Important Notifications: Oculta as notificacións da aplicación que só confirman unha acción ou informan dun estado, incluídas as que ofrecen Desfacer. Os erros, os avisos, os recordatorios que configuraches e as notificacións que piden unha decisión, como as solicitudes de actualización, seguen aparecendo. O progreso das operacións en segundo plano, como a actualización das subscricións, móstrase na barra de progreso global en lugar dunha notificación. As notificacións do sistema non se ven afectadas.
     Visible Search Suggestions: "Define cantas entradas do historial de busca e suxestións mostra a barra de busca antes de que a súa lista se desprace. A lista nunca se estende máis alá da parte inferior da xanela."
     Tab Width: Dálles a todas as lapelas da barra horizontal a mesma largura. Automático axusta cada lapela ao seu título.

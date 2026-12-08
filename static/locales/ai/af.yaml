@@ -952,6 +952,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-uitleg
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
+    Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
     Theme and Colors: "Tema en kleure"
     Font Size: Lettergrootte
@@ -3196,6 +3197,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
+    Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
     Thumbnail Size: "Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Playlist Thumbnail Size: "Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."

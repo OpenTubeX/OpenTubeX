@@ -790,6 +790,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-oppsett
     Toggle Playback With Tab Icon: Spel av og set på pause med faneikonet
+    Switch Tabs on Mouse Release: "Byt fane når museknappen vert sleppt"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved sida av fanene
     Theme and Colors: "Tema og fargar"
     Font Size: Skriftstorleik
@@ -3237,6 +3238,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
+    Switch Tabs on Mouse Release: "Eit klikk på ei fane byter til ho når du slepper museknappen i staden for når du trykkjer han ned, så å dra ei fane for å flytte ho byter ikkje til ho."
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.
     Visible Search Suggestions: "Set kor mange oppføringar frå søkjeloggen og forslag søkjefeltet viser før lista må rullast. Lista går aldri forbi nedkanten av vindauget."
     Tab Width: Gjev alle fanene i den vassrette fanelinja same breidd. Automatisk tilpassar breidda på kvar fane til tittelen.

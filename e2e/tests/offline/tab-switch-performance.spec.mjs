@@ -185,6 +185,40 @@ test.describe('desktop tab switching at 125%', () => {
   })
 })
 
+test.describe('switching tabs with the mouse', () => {
+  test.use({ seed: { settings: { tabBarPosition: 'left', fetchSubscriptionsAutomatically: false } } })
+
+  test('switches on the press instead of waiting for the release, unless set to switch on release', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const other = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
+    // Hovering waits for the tab to finish opening.
+    await page.locator(`.tab[data-tab-id="${other.id}"]`).hover()
+    await page.mouse.down()
+    try {
+      // Waiting for the click made every switch a press slower than Ctrl+1..9.
+      await expect(page.locator(`.tabContent[data-tab-id="${other.id}"]`)).toHaveAttribute('aria-hidden', 'false')
+    } finally {
+      await page.mouse.up()
+    }
+    await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', other.id)
+
+    // The opt-in setting switches on release, so a drag never switches tabs.
+    await page.evaluate(() => window.$store.dispatch('updateSwitchTabsOnMouseRelease', true))
+    const first = page.locator(sel.tabs).first()
+    const firstId = await first.getAttribute('data-tab-id')
+    await first.hover()
+    await page.mouse.down()
+    try {
+      // The main process handles messages in order, so a switch sent on the
+      // press would have arrived before this request.
+      expect((await page.evaluate(() => window.ftElectron.tabs.getState())).activeTabId).toBe(other.id)
+    } finally {
+      await page.mouse.up()
+    }
+    await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', firstId)
+  })
+})
+
 test.describe('switching back to a large page', () => {
   test.use({ seed: { settings: { reducedMotion: 'on', showTabPreviews: false, fetchSubscriptionsAutomatically: false } } })
 
