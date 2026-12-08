@@ -2052,6 +2052,7 @@ Settings:
     IP block recovery script failed: 'Falló el script de recuperación tras un bloqueo de IP (código de salida: {exitCode})'
     IP block recovery script finished: Ha terminado el script de recuperación tras un bloqueo de IP
     Reloading video after IP block recovery: Recargando el video tras recuperarse del bloqueo de IP
+    IP block recovery script finished, reloading video: Ha terminado el script de recuperación tras un bloqueo de IP, recargando el video
     Failed to select IP block recovery script: No se pudo seleccionar el script de recuperación tras un bloqueo de IP
   SponsorBlock Settings:
     Excluded Channels:

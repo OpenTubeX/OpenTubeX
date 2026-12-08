@@ -2095,6 +2095,7 @@ Settings:
     IP block recovery script failed: 'Herstelskrip vir IP-blokkering het misluk (uittreekode: {exitCode})'
     IP block recovery script finished: Herstelskrip vir IP-blokkering voltooi
     Reloading video after IP block recovery: Herlaai video na herstel van IP-blokkering
+    IP block recovery script finished, reloading video: Herstelskrip vir IP-blokkering voltooi, video word herlaai
     Failed to select IP block recovery script: Kon nie herstelskrip vir IP-blokkering kies nie
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktiveer SponsorBlock-indienings

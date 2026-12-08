@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'Script di ripristino dal blocco IP non riuscito (codice di uscita: {exitCode})'
     IP block recovery script finished: Script di ripristino dal blocco IP completato
     Reloading video after IP block recovery: Ricaricamento del video dopo il ripristino dal blocco IP
+    IP block recovery script finished, reloading video: Script di ripristino dal blocco IP completato, ricaricamento del video
     Failed to select IP block recovery script: Impossibile selezionare lo script di ripristino dal blocco IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Abilita invio a SponsorBlock

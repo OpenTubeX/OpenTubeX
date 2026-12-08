@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'Az IP-tiltás helyreállító parancsfájlja hibával leállt (kilépési kód: {exitCode})'
     IP block recovery script finished: Az IP-tiltás helyreállító parancsfájlja befejeződött
     Reloading video after IP block recovery: Videó újratöltése az IP-tiltás helyreállítása után
+    IP block recovery script finished, reloading video: Az IP-tiltás helyreállító parancsfájlja befejeződött, a videó újratöltése folyamatban
     Failed to select IP block recovery script: Nem sikerült kiválasztani az IP-tiltás helyreállító parancsfájlját
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock-beküldések engedélyezése

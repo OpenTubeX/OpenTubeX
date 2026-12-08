@@ -1887,6 +1887,7 @@ Settings:
     IP block recovery script failed: 'Scriptul de recuperare după blocarea IP-ului a eșuat (cod de ieșire: {exitCode})'
     IP block recovery script finished: Scriptul de recuperare după blocarea IP-ului s-a încheiat
     Reloading video after IP block recovery: Se reîncarcă videoclipul după recuperarea în urma blocării IP-ului
+    IP block recovery script finished, reloading video: Scriptul de recuperare după blocarea IP-ului s-a încheiat, se reîncarcă videoclipul
     Failed to select IP block recovery script: Scriptul de recuperare după blocarea IP-ului nu a putut fi selectat
   SponsorBlock Settings:
     Excluded Channels:

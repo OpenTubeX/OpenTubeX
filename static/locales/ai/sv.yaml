@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'Skriptet för återställning efter IP-blockering misslyckades (slutkod: {exitCode})'
     IP block recovery script finished: Skriptet för återställning efter IP-blockering är klart
     Reloading video after IP block recovery: Läser in videon igen efter återställning från IP-blockering
+    IP block recovery script finished, reloading video: Skriptet för återställning efter IP-blockering är klart, läser in videon igen
     Failed to select IP block recovery script: Det gick inte att välja skript för återställning efter IP-blockering
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktivera inskickning till SponsorBlock

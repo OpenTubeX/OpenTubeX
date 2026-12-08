@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'IP 封鎖復原指令碼執行失敗（結束代碼：{exitCode}）'
     IP block recovery script finished: IP 封鎖復原指令碼執行完畢
     Reloading video after IP block recovery: IP 封鎖復原後正在重新載入影片
+    IP block recovery script finished, reloading video: IP 封鎖復原指令碼執行完畢，正在重新載入影片
     Failed to select IP block recovery script: 無法選取 IP 封鎖復原指令碼
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 啟用 SponsorBlock 提交功能

@@ -1321,6 +1321,8 @@ Settings:
     Use Custom Passphrase: "Użyj zamiast tego własnego hasła dostępu"
     Choose a Custom Passphrase: "Wybierz własne hasło dostępu"
     Use Generated Phrase: "Użyj zamiast tego wygenerowanej frazy"
+  Proxy Settings:
+    IP block recovery script finished, reloading video: Zakończono wykonywanie skryptu omijania blokady IP, przeładowywanie wideo
   SponsorBlock Settings:
     Reveal Generated User ID: Pokaż wygenerowany identyfikator użytkownika
     Custom Color: Własny kolor

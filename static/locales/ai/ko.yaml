@@ -2116,6 +2116,7 @@ Settings:
     IP block recovery script failed: 'IP 차단 복구 스크립트 실패 (종료 코드: {exitCode})'
     IP block recovery script finished: IP 차단 복구 스크립트 완료
     Reloading video after IP block recovery: IP 차단 복구 후 동영상 다시 불러오는 중
+    IP block recovery script finished, reloading video: IP 차단 복구 스크립트 완료, 동영상 다시 불러오는 중
     Failed to select IP block recovery script: IP 차단 복구 스크립트를 선택하지 못했습니다
   SponsorBlock Settings:
     Excluded Channels:

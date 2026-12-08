@@ -1884,6 +1884,7 @@ Settings:
     IP block recovery script failed: 'IP blokundan bərpa skripti uğursuz oldu (çıxış kodu: {exitCode})'
     IP block recovery script finished: IP blokundan bərpa skripti tamamlandı
     Reloading video after IP block recovery: IP blokundan bərpadan sonra video yenidən yüklənir
+    IP block recovery script finished, reloading video: IP blokundan bərpa skripti tamamlandı, video yenidən yüklənir
     Failed to select IP block recovery script: IP blokundan bərpa skriptini seçmək alınmadı
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock göndərişlərini aktivləşdir

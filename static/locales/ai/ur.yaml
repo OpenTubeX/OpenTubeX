@@ -1962,6 +1962,7 @@ Settings:
     IP block recovery script failed: 'IP بلاک سے بحالی کا اسکرپٹ ناکام ہو گیا (ایگزٹ کوڈ: {exitCode})'
     IP block recovery script finished: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا
     Reloading video after IP block recovery: IP بلاک سے بحالی کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے
+    IP block recovery script finished, reloading video: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا، ویڈیو دوبارہ لوڈ ہو رہی ہے
     Failed to select IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ منتخب نہیں ہو سکا
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock میں جمع کرانا فعال کریں

@@ -1877,6 +1877,7 @@ Settings:
     IP block recovery script failed: 'Tập lệnh khôi phục khi bị chặn IP đã lỗi (mã thoát: {exitCode})'
     IP block recovery script finished: Tập lệnh khôi phục khi bị chặn IP đã chạy xong
     Reloading video after IP block recovery: Đang tải lại video sau khi khôi phục từ lỗi chặn IP
+    IP block recovery script finished, reloading video: Tập lệnh khôi phục khi bị chặn IP đã chạy xong, đang tải lại video
     Failed to select IP block recovery script: Không thể chọn tập lệnh khôi phục khi bị chặn IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Bật gửi dữ liệu lên SponsorBlock

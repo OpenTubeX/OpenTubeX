@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'IP blokeoa berreskuratzeko scriptak huts egin du (irteera-kodea: {exitCode})'
     IP block recovery script finished: IP blokeoa berreskuratzeko scripta amaitu da
     Reloading video after IP block recovery: Bideoa berriro kargatzen IP blokeoa berreskuratu ondoren
+    IP block recovery script finished, reloading video: IP blokeoa berreskuratzeko scripta amaitu da, bideoa berriro kargatzen
     Failed to select IP block recovery script: Ezin izan da IP blokeoa berreskuratzeko scripta hautatu
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Gaitu SponsorBlock-era bidaltzea

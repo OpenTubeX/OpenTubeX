@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'IP engeli kurtarma betiği başarısız oldu (çıkış kodu: {exitCode})'
     IP block recovery script finished: IP engeli kurtarma betiği tamamlandı
     Reloading video after IP block recovery: IP engeli kurtarıldıktan sonra video yeniden yükleniyor
+    IP block recovery script finished, reloading video: IP engeli kurtarma betiği tamamlandı, video yeniden yükleniyor
     Failed to select IP block recovery script: IP engeli kurtarma betiği seçilemedi
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock Gönderimini Etkinleştir

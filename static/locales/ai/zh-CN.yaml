@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'IP 封锁恢复脚本运行失败（退出代码：{exitCode}）'
     IP block recovery script finished: IP 封锁恢复脚本运行完毕
     Reloading video after IP block recovery: IP 封锁恢复后正在重新加载视频
+    IP block recovery script finished, reloading video: IP 封锁恢复脚本运行完毕，正在重新加载视频
     Failed to select IP block recovery script: 无法选择 IP 封锁恢复脚本
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 启用 SponsorBlock 提交功能

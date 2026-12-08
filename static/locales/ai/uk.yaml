@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'Не вдалося виконати сценарій відновлення після блокування IP-адреси (код виходу: {exitCode})'
     IP block recovery script finished: Сценарій відновлення після блокування IP-адреси виконано
     Reloading video after IP block recovery: Повторне завантаження відео після зняття блокування IP-адреси
+    IP block recovery script finished, reloading video: Сценарій відновлення після блокування IP-адреси виконано, відео завантажується повторно
     Failed to select IP block recovery script: Не вдалося вибрати сценарій відновлення після блокування IP-адреси
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Увімкнути надсилання даних до SponsorBlock

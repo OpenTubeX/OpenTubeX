@@ -1,6 +1,6 @@
 // @ts-check
 import { IpcChannels } from '../constants'
-import { onTrusted, sendToAppWindows } from './ipc'
+import { onTrusted, sendToOtherAppWindows } from './ipc'
 
 /**
  * @param {unknown} icon
@@ -10,9 +10,9 @@ function isValidIcon(icon) {
   return icon == null || (Array.isArray(icon) && icon.length === 2 && icon.every(part => typeof part === 'string'))
 }
 
-/** Shows a toast from one window in every OpenTubeX window. */
+/** Shows a toast from one window in every OpenTubeX window, or in all the others. */
 export function setupToastIpc() {
-  onTrusted(IpcChannels.SHOW_TOAST, (_event, message, time, icon, buttonAction) => {
+  onTrusted(IpcChannels.SHOW_TOAST, (event, message, time, icon, buttonAction, otherWindowsOnly) => {
     if (
       typeof message !== 'string' ||
       (time !== null && typeof time !== 'number') ||
@@ -22,6 +22,7 @@ export function setupToastIpc() {
       return
     }
 
-    sendToAppWindows(IpcChannels.SHOW_TOAST, message, time, icon ?? null, buttonAction ?? null)
+    const sender = otherWindowsOnly === true ? event.sender : null
+    sendToOtherAppWindows(sender, IpcChannels.SHOW_TOAST, message, time, icon ?? null, buttonAction ?? null)
   })
 }

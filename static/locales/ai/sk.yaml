@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'Skript na obnovenie po zablokovaní IP adresy zlyhal (návratový kód: {exitCode})'
     IP block recovery script finished: Skript na obnovenie po zablokovaní IP adresy bol dokončený
     Reloading video after IP block recovery: Video sa po obnovení zo zablokovania IP adresy znova načítava
+    IP block recovery script finished, reloading video: Skript na obnovenie po zablokovaní IP adresy bol dokončený, video sa znova načítava
     Failed to select IP block recovery script: Skript na obnovenie po zablokovaní IP adresy sa nepodarilo vybrať
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Zapnúť odosielanie do SponsorBlock

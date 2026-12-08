@@ -1266,6 +1266,16 @@ export default {
     ipcRenderer.send(IpcChannels.SHOW_TOAST, message, time, icon, buttonAction)
   },
 
+  /**
+   * Like `showToastOnAllTabs`, but skips this window, which shows its own message.
+   * @param {string} message
+   * @param {number | null} time
+   * @param {[string, string] | null} icon
+   */
+  showToastOnOtherWindows: (message, time, icon = null) => {
+    ipcRenderer.send(IpcChannels.SHOW_TOAST, message, time, icon, null, true)
+  },
+
   liveReminder: {
     list: () => ipcRenderer.invoke(IpcChannels.LIVE_REMINDER_LIST),
 

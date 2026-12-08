@@ -1803,6 +1803,7 @@ Settings:
     IP block recovery script failed: 'IP-blokeeringust taastamise skript nurjus (väljumiskood: {exitCode})'
     IP block recovery script finished: IP-blokeeringust taastamise skript lõpetas töö
     Reloading video after IP block recovery: Video uuesti laadimine pärast IP-blokeeringust taastamist
+    IP block recovery script finished, reloading video: IP-blokeeringust taastamise skript lõpetas töö, video laaditakse uuesti
     Failed to select IP block recovery script: IP-blokeeringust taastamise skripti valimine nurjus
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Luba SponsorBlocki andmete esitamine

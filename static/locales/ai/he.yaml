@@ -1900,6 +1900,7 @@ Settings:
     IP block recovery script failed: 'סקריפט ההתאוששות מחסימת IP נכשל (קוד יציאה: {exitCode})'
     IP block recovery script finished: סקריפט ההתאוששות מחסימת IP הסתיים
     Reloading video after IP block recovery: הסרטון נטען מחדש לאחר התאוששות מחסימת IP
+    IP block recovery script finished, reloading video: סקריפט ההתאוששות מחסימת IP הסתיים, הסרטון נטען מחדש
     Failed to select IP block recovery script: בחירת סקריפט ההתאוששות מחסימת IP נכשלה
   SponsorBlock Settings:
     Excluded Channels:

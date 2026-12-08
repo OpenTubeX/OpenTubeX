@@ -1872,6 +1872,7 @@ Settings:
     IP block recovery script failed: 'IPブロック復旧スクリプトに失敗しました（終了コード: {exitCode}）'
     IP block recovery script finished: IPブロック復旧スクリプトが完了しました
     Reloading video after IP block recovery: IPブロックの復旧後に動画を再読み込み中
+    IP block recovery script finished, reloading video: IPブロック復旧スクリプトが完了しました。動画を再読み込み中
     Failed to select IP block recovery script: IPブロック復旧スクリプトを選択できませんでした
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlockへの送信を有効化

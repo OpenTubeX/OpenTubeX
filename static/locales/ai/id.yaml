@@ -1873,6 +1873,7 @@ Settings:
     IP block recovery script failed: 'Skrip pemulihan blokir IP gagal (kode keluar: {exitCode})'
     IP block recovery script finished: Skrip pemulihan blokir IP selesai
     Reloading video after IP block recovery: Memuat ulang video setelah pemulihan blokir IP
+    IP block recovery script finished, reloading video: Skrip pemulihan blokir IP selesai, memuat ulang video
     Failed to select IP block recovery script: Gagal memilih skrip pemulihan blokir IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktifkan Pengiriman SponsorBlock

@@ -1845,6 +1845,7 @@ Settings:
     IP block recovery script failed: 'Échec du script de récupération après blocage d’IP (code de sortie : {exitCode})'
     IP block recovery script finished: Script de récupération après blocage d’IP terminé
     Reloading video after IP block recovery: Rechargement de la vidéo après la récupération du blocage d’IP
+    IP block recovery script finished, reloading video: Script de récupération après blocage d’IP terminé, rechargement de la vidéo
     Failed to select IP block recovery script: Échec de la sélection du script de récupération après blocage d’IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Activer l’envoi à SponsorBlock

@@ -1873,6 +1873,7 @@ Settings:
     IP block recovery script failed: "C'hwitet eo ar skript adtapout goude ur stankadur IP (kod ermaeziañ: {exitCode})"
     IP block recovery script finished: "Echu eo ar skript adtapout goude ur stankadur IP"
     Reloading video after IP block recovery: "Oc'h adkargañ ar video goude an adtapout diwar ur stankadur IP"
+    IP block recovery script finished, reloading video: Echu eo ar skript adtapout goude ur stankadur IP, oc'h adkargañ ar video
     Failed to select IP block recovery script: "N'eus ket bet gallet dibab ar skript adtapout goude ur stankadur IP"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: "Gweredekaat ar c'hasadennoù da SponsorBlock"

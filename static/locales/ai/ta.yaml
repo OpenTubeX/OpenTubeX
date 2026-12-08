@@ -1906,6 +1906,7 @@ Settings:
     IP block recovery script failed: 'IP தடுப்பு மீட்பு நிரலாக்கம் தோல்வியடைந்தது (வெளியேற்றக் குறியீடு: {exitCode})'
     IP block recovery script finished: IP தடுப்பு மீட்பு நிரலாக்கம் முடிந்தது
     Reloading video after IP block recovery: IP தடுப்பு மீட்புக்குப் பிறகு காணொளி மீண்டும் ஏற்றப்படுகிறது
+    IP block recovery script finished, reloading video: IP தடுப்பு மீட்பு நிரலாக்கம் முடிந்தது, காணொளி மீண்டும் ஏற்றப்படுகிறது
     Failed to select IP block recovery script: IP தடுப்பு மீட்பு நிரலாக்கத்தைத் தேர்ந்தெடுக்க முடியவில்லை
   SponsorBlock Settings:
     Excluded Channels:
