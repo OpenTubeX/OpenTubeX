@@ -523,8 +523,10 @@
 
 /* Every control reserves the marker gutter while highlighting is on, including
    controls that cannot be reset. Otherwise those controls sit further towards
-   the edge than their resettable neighbours. The low-specificity :where keeps
-   the colored marker rule below in control when a setting has changed. */
+   the edge than their resettable neighbours. Search fields filter lists
+   rather than hold a setting, so they span their list instead. The
+   low-specificity :where keeps the colored marker rule below in control when
+   a setting has changed. */
 .highlightChangedSettings {
   --settings-marker-gutter: 12px;
 }
@@ -532,7 +534,7 @@
 .highlightChangedSettings :deep(:where(
   .switch-ctn,
   .select,
-  .ft-input-component,
+  .ft-input-component:not(:has(.ft-input[type='search'])),
   .pure-material-slider,
   .pure-checkbox,
   .inputTags
