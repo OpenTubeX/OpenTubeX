@@ -32,6 +32,11 @@ test('tells titles in unreadable languages from ones in readable languages', asy
   assert.equal(await isTextInUnreadableLanguage('Ich habe meinen Server neu aufgesetzt', readable), false)
   // eld scores German and Danish equally here
   assert.equal(await isTextInUnreadableLanguage('Der beste Linux Desktop?', readable), false)
+  // Without its hashtags, eld takes this title for Catalan
+  assert.equal(await isTextInUnreadableLanguage('Veganes Brot Rezept 🍞 #brot #veganismus #backen #rezepte', readable), false)
+  assert.equal(await isTextInUnreadableLanguage('Ricetta del pane vegano #pane #ricette', readable), true)
+  // Hashtags in another script would outweigh the title
+  assert.equal(await isTextInUnreadableLanguage('Hello everyone #распаковкановогоноутбука', readable), false)
   assert.equal(await isTextInUnreadableLanguage('https://example.com', readable), false)
 })
 
