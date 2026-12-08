@@ -2718,6 +2718,7 @@ Tab Organizer:
   Expand Group: Laajenna ryhmä
   Collapse Group: Supista ryhmä
   Expand Group Label: Laajenna {name}, {count} välilehti | Laajenna {name}, {count} välilehteä
+  Collapse Group Label: Supista {name}, {count} välilehti | Supista {name}, {count} välilehteä
   Rename Group: Nimeä {name} uudelleen
   Change Group Color: Vaihda ryhmän {name} väri
   Move To Window: Siirrä ikkunaan

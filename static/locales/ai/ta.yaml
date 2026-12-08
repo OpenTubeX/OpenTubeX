@@ -2777,6 +2777,7 @@ Tab Organizer:
   Expand Group: குழுவை விரி
   Collapse Group: குழுவைச் சுருக்கு
   Expand Group Label: '{name} குழுவை விரி, {count} தாவல் | {name} குழுவை விரி, {count} தாவல்கள்'
+  Collapse Group Label: '{name} குழுவைச் சுருக்கு, {count} தாவல் | {name} குழுவைச் சுருக்கு, {count} தாவல்கள்'
   Rename Group: '{name} குழுவின் பெயரை மாற்று'
   Change Group Color: '{name} குழுவின் நிறத்தை மாற்று'
   Move To Window: சாளரத்திற்கு நகர்த்து

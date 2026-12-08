@@ -94,7 +94,7 @@
   inline-size: 50%;
 }
 
-.collapsedTabGroup {
+.tabGroupHeader {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -117,30 +117,30 @@
   -webkit-app-region: no-drag;
 }
 
-.collapsedTabGroup:hover {
+.tabGroupHeader:hover {
   background-color: color-mix(in srgb, var(--tab-group-color) 24%, var(--card-bg-color));
 }
 
-.collapsedTabGroup:focus-visible {
+.tabGroupHeader:focus-visible {
   outline: 2px solid var(--accent-color, var(--primary-text-color));
   outline-offset: -2px;
 }
 
-.collapsedTabGroup.active {
+.tabGroupHeader.active {
   border-color: color-mix(in srgb, var(--tab-group-color) 55%, var(--border-color));
   background-color: color-mix(in srgb, var(--tab-group-color) 28%, var(--card-bg-color));
 }
 
-.collapsedTabGroup.noTransition {
+.tabGroupHeader.noTransition {
   transition: none;
 }
 
-.collapsedTabGroup.bottom {
+.tabGroupHeader.bottom {
   border-block-end: 1px solid transparent;
   border-radius: var(--shape-corner-large);
 }
 
-.collapsedTabGroup.vertical {
+.tabGroupHeader.vertical {
   flex-basis: var(--vertical-tab-height, 30px);
   block-size: var(--vertical-tab-height, 30px);
   inline-size: calc(100% - 1px);
@@ -150,17 +150,17 @@
   border-radius: var(--shape-corner-large);
 }
 
-.collapsedTabGroup.bottom.active,
-.collapsedTabGroup.vertical.active {
+.tabGroupHeader.bottom.active,
+.tabGroupHeader.vertical.active {
   border-color: color-mix(in srgb, var(--tab-group-color) 55%, var(--border-color));
 }
 
-.collapsedTabGroup svg {
+.tabGroupHeader svg {
   flex: 0 0 auto;
   font-size: 12px;
 }
 
-.collapsedTabGroupName {
+.tabGroupName {
   color: var(--primary-text-color);
   font-size: 12px;
   line-height: 16px;
@@ -170,17 +170,35 @@
   white-space: nowrap;
 }
 
-/* Match unloaded tabs when every tab in the collapsed group is unloaded. */
-.collapsedTabGroup.unloaded > * {
+/* Before the tabs of an expanded group, the header only needs to fit its name. */
+.tabGroupHeader:not(.collapsed, .vertical) {
+  min-inline-size: 0;
+}
+
+.tabGroupHeader.dragging {
+  z-index: 10;
+  cursor: grabbing;
+  transition: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+  will-change: transform;
+}
+
+.tabGroupHeader.settling {
+  z-index: 10;
+  will-change: transform;
+}
+
+/* Match unloaded tabs when every tab in the group is unloaded. */
+.tabGroupHeader.unloaded > * {
   opacity: 0.72;
 }
 
-.collapsedTabGroup.unloaded .collapsedTabGroupName {
+.tabGroupHeader.unloaded .tabGroupName {
   color: var(--secondary-text-color);
 }
 
-.collapsedTabGroup.unloaded:hover > *,
-.collapsedTabGroup.unloaded.active > * {
+.tabGroupHeader.unloaded:hover > *,
+.tabGroupHeader.unloaded.active > * {
   opacity: 1;
 }
 

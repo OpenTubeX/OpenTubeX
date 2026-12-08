@@ -2720,6 +2720,7 @@ Tab Organizer:
   Expand Group: "Astenn ar strollad"
   Collapse Group: "Bihanaat ar strollad"
   Expand Group Label: "Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell"
+  Collapse Group Label: "Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell"
   Rename Group: "Adenvel {name}"
   Change Group Color: "Kemmañ liv {name}"
   Move To Window: "Dilec'hiañ d'ur prenestr"

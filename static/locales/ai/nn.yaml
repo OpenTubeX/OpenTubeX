@@ -3010,6 +3010,7 @@ Tab Organizer:
   Expand Group: Utvid gruppa
   Collapse Group: Fald saman gruppa
   Expand Group Label: Utvid {name}, {count} fane | Utvid {name}, {count} faner
+  Collapse Group Label: Fald saman {name}, {count} fane | Fald saman {name}, {count} faner
   Rename Group: Gje {name} nytt namn
   Change Group Color: Endra fargen på {name}
   Move To Window: Flytt til vindauge

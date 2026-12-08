@@ -2725,6 +2725,7 @@ Tab Organizer:
   Expand Group: Mở rộng nhóm
   Collapse Group: Thu gọn nhóm
   Expand Group Label: Mở rộng {name}, {count} thẻ
+  Collapse Group Label: Thu gọn {name}, {count} thẻ
   Rename Group: Đổi tên {name}
   Change Group Color: Đổi màu cho {name}
   Move To Window: Chuyển sang cửa sổ

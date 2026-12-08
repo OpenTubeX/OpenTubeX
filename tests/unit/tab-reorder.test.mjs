@@ -3,8 +3,11 @@ import test from 'node:test'
 
 import {
   buildCurrentShiftedTabIds,
+  buildDragUnits,
   buildShiftedTabIds,
-  getDraggedTabIds
+  getDraggedTabIds,
+  getDropGroupId,
+  getDropSlot
 } from '../../src/renderer/components/TabBar/tabReorder.js'
 import { reconcilePendingTabOrder } from '../../src/renderer/tabs/pendingTabOrder.js'
 
@@ -106,4 +109,46 @@ test('accepts the authoritative order when a pending reorder is rejected', () =>
 
   assert.equal(result.tabs, authoritativeTabs)
   assert.equal(result.pendingTabOrder, null)
+})
+
+const groupItems = [
+  { id: 'loose', type: 'tab', tab: { groupId: null }, groupItemId: null },
+  { id: 'group:research', type: 'group', group: { id: 'research', isCollapsed: false }, groupItemId: null },
+  { id: 'first', type: 'tab', tab: { groupId: 'research' }, groupItemId: 'group:research' },
+  { id: 'last', type: 'tab', tab: { groupId: 'research' }, groupItemId: 'group:research' },
+  { id: 'group:music', type: 'group', group: { id: 'music', isCollapsed: true }, groupItemId: null },
+  { id: 'after', type: 'tab', tab: { groupId: null }, groupItemId: null }
+]
+
+test('moves a dragged group header with its tabs past whole groups', () => {
+  const units = buildDragUnits(groupItems, ['group:research'])
+  assert.deepEqual(units.map(unit => unit.itemIds), [
+    ['loose'], ['group:research', 'first', 'last'], ['group:music'], ['after']
+  ])
+  // A dragged tab passes the items of a group one at a time
+  assert.equal(buildDragUnits(groupItems, ['after']).length, groupItems.length)
+})
+
+test('joins the group a tab is dropped into and settles its end by how far the tab is held', () => {
+  const units = buildDragUnits(groupItems, ['loose'])
+  const unitById = new Map(units.map(unit => [unit.id, unit]))
+  const order = ids => ids.map(id => unitById.get(id))
+  const dragged = new Set(['loose'])
+
+  const betweenTabs = getDropSlot(order(['group:research', 'first', 'loose', 'last', 'group:music', 'after']), dragged, 'loose')
+  assert.equal(getDropGroupId(betweenTabs, null, 50, 10), 'research')
+  const beforeHeader = getDropSlot(order(['loose', 'group:research', 'first', 'last', 'group:music', 'after']), dragged, 'loose')
+  assert.equal(getDropGroupId(beforeHeader, null, -50, 10), null)
+  // Collapsed groups take no tabs
+  const afterCollapsed = getDropSlot(order(['group:research', 'first', 'last', 'group:music', 'loose', 'after']), dragged, 'loose')
+  assert.equal(getDropGroupId(afterCollapsed, null, -50, 10), null)
+
+  const atGroupEnd = getDropSlot(order(['group:research', 'first', 'last', 'loose', 'group:music', 'after']), dragged, 'loose')
+  assert.deepEqual(atGroupEnd, { groupId: 'research', atGroupEnd: true })
+  // A tab from outside joins once held back before its resting position
+  assert.equal(getDropGroupId(atGroupEnd, null, 0, 10), null)
+  assert.equal(getDropGroupId(atGroupEnd, null, -11, 10), 'research')
+  // A tab from inside leaves once pulled past it
+  assert.equal(getDropGroupId(atGroupEnd, 'research', 10, 10), 'research')
+  assert.equal(getDropGroupId(atGroupEnd, 'research', 11, 10), null)
 })

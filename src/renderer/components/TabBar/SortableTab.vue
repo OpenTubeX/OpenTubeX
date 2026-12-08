@@ -39,12 +39,6 @@
             class="pinIcon"
             aria-hidden="true"
           />
-          <FtIcon
-            v-if="group"
-            :icon="['fas', group.icon || 'layer-group']"
-            class="groupBadge"
-            aria-hidden="true"
-          />
           <span
             v-if="showLoadingDot"
             class="tabLoadingDot"
@@ -231,6 +225,7 @@ const tabClasses = computed(() => ({
   playing: props.tab.isPlaying,
   pinned: props.tab.isPinned,
   colored: tabColor.value != null,
+  grouped: props.group != null,
   selected: props.isSelected,
   dragging: props.isDragging,
   settling: props.isSettling,
@@ -495,10 +490,32 @@ watch(tabAvatarUrl, (avatarUrl) => {
   opacity: 1;
 }
 
-.groupBadge {
-  color: var(--tab-group-color);
-  flex: 0 0 auto;
-  font-size: 10px;
+/* The group header carries the group's icon and name; its tabs show its
+   color in a line along their edge. The tab bar sets data-drop-group on
+   dragged tabs to show the group they join where they are dropped. A
+   background draws the line without adding a box to paint for every tab. */
+.tab:is(.grouped, [data-drop-group='in']) {
+  background-image: linear-gradient(var(--drop-group-color, var(--tab-group-color)) 0 0);
+  background-position: center bottom 2px;
+  background-size: calc(100% - 20px) 2px;
+  background-repeat: no-repeat;
+}
+
+.tab.bottom:is(.grouped, [data-drop-group='in']) {
+  background-position: center top 2px;
+}
+
+.tab.vertical:is(.grouped, [data-drop-group='in']) {
+  background-position: left 3px center;
+  background-size: 2px calc(100% - 14px);
+}
+
+.tab.vertical:is(.grouped, [data-drop-group='in']):dir(rtl) {
+  background-position: right 3px center;
+}
+
+.tab[data-drop-group='out'] {
+  background-image: none;
 }
 
 .tabIconContainer {

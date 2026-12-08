@@ -2642,6 +2642,7 @@ Tab Organizer:
   Expand Group: Laienda rühm
   Collapse Group: Ahenda rühm
   Expand Group Label: Laienda {name}, {count} vahekaart | Laienda {name}, {count} vahekaarti
+  Collapse Group Label: Ahenda {name}, {count} vahekaart | Ahenda {name}, {count} vahekaarti
   Rename Group: Nimeta {name} ümber
   Change Group Color: Muuda rühma {name} värvi
   Move To Window: Teisalda aknasse

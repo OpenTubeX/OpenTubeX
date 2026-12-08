@@ -533,7 +533,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         makeActive,
         lazyLoad,
         ...(incognito && { isIncognito: true }),
-        inheritColorFromOpener: true,
+        inheritFromOpener: true,
         openerTabId: getTabNavigationService().getPresentedTabId(),
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })

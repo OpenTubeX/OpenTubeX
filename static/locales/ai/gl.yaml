@@ -2770,6 +2770,7 @@ Tab Organizer:
   Expand Group: Expandir o grupo
   Collapse Group: Contraer o grupo
   Expand Group Label: Expandir {name}, {count} lapela | Expandir {name}, {count} lapelas
+  Collapse Group Label: Contraer {name}, {count} lapela | Contraer {name}, {count} lapelas
   Rename Group: Cambiar o nome de {name}
   Change Group Color: Cambiar a cor de {name}
   Move To Window: Mover á xanela

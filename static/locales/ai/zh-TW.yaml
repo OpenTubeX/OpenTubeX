@@ -2712,6 +2712,7 @@ Tab Organizer:
   Expand Group: 展開群組
   Collapse Group: 收合群組
   Expand Group Label: 展開 {name}，共 {count} 個分頁
+  Collapse Group Label: 收合 {name}，共 {count} 個分頁
   Rename Group: 重新命名 {name}
   Change Group Color: 變更 {name} 的顏色
   Move To Window: 移至視窗

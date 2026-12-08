@@ -13,6 +13,7 @@ import { TabPreviewController } from './TabPreviewController.js'
 import { TabRendererBridge } from './TabRendererBridge.js'
 import {
   buildReorderedTabMap,
+  getContiguousGroupOrder,
   getGroupedTabInsertIndex,
   resetTabPlacementOpeners,
   restoreTabPlacementOpeners
@@ -731,6 +732,7 @@ export class TabManager {
     }
 
     this._insertTabEntry(id, tabInfo, preferredIndex)
+    this._normalizeTabGroups()
     if (tabInfo.mountDeferred) this._startupMountQueue.add(id)
 
     if (makeActive) {
@@ -853,15 +855,14 @@ export class TabManager {
     const opener = this.tabs.get(openerTabId)
     // Links opened from an incognito tab stay incognito
     const incognito = opener?.isIncognito === true && { isIncognito: true }
-    if (Object.hasOwn(options, 'color')) {
-      return { ...options, openerTabId, ...incognito }
-    }
-
-    const openerColor = TabManager.normalizeTabColor(opener?.color)
+    const openerColor = Object.hasOwn(options, 'color') ? null : TabManager.normalizeTabColor(opener?.color)
+    // Links opened from a grouped tab join its group, as in browsers
+    const openerGroupId = Object.hasOwn(options, 'groupId') ? null : opener?.groupId ?? null
     return {
       ...options,
       openerTabId,
       ...(openerColor != null && { color: openerColor }),
+      ...(openerGroupId != null && { groupId: openerGroupId }),
       ...incognito
     }
   }
@@ -1521,6 +1522,8 @@ export class TabManager {
     }
 
     tab.isPinned = nextPinned
+    // Like in browsers, pinned tabs leave their group
+    if (nextPinned) tab.groupId = null
     const entries = Array.from(this.tabs.entries()).filter(([id]) => id !== tabId)
     const pinnedCount = entries.filter(([, candidate]) => candidate.isPinned).length
     entries.splice(pinnedCount, 0, [tabId, tab])
@@ -1623,19 +1626,75 @@ export class TabManager {
       : null
     if (groupId != null && nextGroupId == null) return 0
 
-    let changed = 0
-    for (const tabId of new Set(tabIds)) {
-      const tab = this.tabs.get(tabId)
-      if (tab && tab.groupId !== nextGroupId) {
-        tab.groupId = nextGroupId
-        changed += 1
-      }
-    }
-    if (changed > 0) {
+    const changedTabIds = this._assignTabsToGroup(tabIds, nextGroupId)
+    if (changedTabIds.length > 0) {
+      if (nextGroupId != null) this._moveTabsToGroupEnd(changedTabIds, nextGroupId)
+      this._normalizeTabGroups()
       this._broadcastStateUpdate()
       this._scheduleSessionSave()
     }
-    return changed
+    return changedTabIds.length
+  }
+
+  /**
+   * @param {string[]} tabIds
+   * @param {string | null} groupId
+   * @returns {string[]} the tabs whose group changed
+   */
+  _assignTabsToGroup(tabIds, groupId) {
+    const changedTabIds = []
+    for (const tabId of new Set(tabIds)) {
+      const tab = this.tabs.get(tabId)
+      if (!tab || tab.groupId === groupId) continue
+      tab.groupId = groupId
+      // Like in browsers, grouped tabs are never pinned
+      if (groupId != null) tab.isPinned = false
+      changedTabIds.push(tabId)
+    }
+    return changedTabIds
+  }
+
+  /**
+   * Move tabs that joined a group after its other tabs. A new group stays
+   * where the first of them was, after any pinned tabs.
+   * @param {string[]} tabIds
+   * @param {string} groupId
+   */
+  _moveTabsToGroupEnd(tabIds, groupId) {
+    const joinedTabIds = new Set(tabIds)
+    const entries = Array.from(this.tabs.entries())
+    const joiningEntries = entries.filter(([tabId]) => joinedTabIds.has(tabId))
+    const remainingEntries = entries.filter(([tabId]) => !joinedTabIds.has(tabId))
+    const lastGroupTabIndex = remainingEntries.findLastIndex(([, tab]) => tab.groupId === groupId)
+    const insertIndex = lastGroupTabIndex === -1
+      ? Math.max(
+          entries.findIndex(([tabId]) => joinedTabIds.has(tabId)),
+          remainingEntries.filter(([, tab]) => tab.isPinned).length
+        )
+      : lastGroupTabIndex + 1
+    remainingEntries.splice(insertIndex, 0, ...joiningEntries)
+    this.tabs = new Map(remainingEntries)
+  }
+
+  /**
+   * Keep each group's tabs next to each other, and pinned tabs out of groups.
+   * @returns {boolean} whether any tab changed
+   */
+  _normalizeTabGroups() {
+    if (this.tabGroups.size === 0) return false
+
+    let changed = false
+    for (const tab of this.tabs.values()) {
+      if (tab.isPinned && tab.groupId != null) {
+        tab.groupId = null
+        changed = true
+      }
+    }
+    const order = getContiguousGroupOrder(this.tabs)
+    if (order == null) return changed
+
+    this.tabs = new Map(order.map(tabId => [tabId, this.tabs.get(tabId)]))
+    return true
   }
 
   /**
@@ -1935,8 +1994,13 @@ export class TabManager {
     }
 
     entries.splice(targetIndex, 0, entry)
+    // A tab moved away from the rest of its group leaves it
+    if (tab.groupId != null && ![entries[targetIndex - 1], entries[targetIndex + 1]].some(neighbor => neighbor?.[1].groupId === tab.groupId)) {
+      tab.groupId = null
+    }
     this.tabs = new Map(entries)
-    if (entries.some(([id], index) => id !== currentTabIds[index])) {
+    this._normalizeTabGroups()
+    if (Array.from(this.tabs.keys()).some((id, index) => id !== currentTabIds[index])) {
       resetTabPlacementOpeners(this.tabs)
     }
     this._broadcastStateUpdate()
@@ -1947,16 +2011,30 @@ export class TabManager {
    * Apply a complete tab order in one state update.
    * @param {string[]} tabIds
    * @param {string | null} requestId
+   * @param {{tabIds: string[], groupId: string | null} | null} [groupChange]
+   * the group that unpinned tabs dropped into or out of a group now belong to
    */
-  reorderTabs(tabIds, requestId) {
+  reorderTabs(tabIds, requestId, groupChange = null) {
     this.lastReorderRequestId = requestId
     const reorderedTabs = buildReorderedTabMap(this.tabs, tabIds)
-    if (reorderedTabs == null || reorderedTabs === this.tabs) {
+    if (reorderedTabs == null) {
       this._broadcastStateUpdate()
       return
     }
 
+    const regroupedTabIds = groupChange != null && (groupChange.groupId == null || this.tabGroups.has(groupChange.groupId))
+      ? this._assignTabsToGroup(
+          groupChange.tabIds.filter(tabId => this.tabs.get(tabId)?.isPinned === false),
+          groupChange.groupId
+        )
+      : []
+    const reordered = reorderedTabs !== this.tabs
     this.tabs = reorderedTabs
+    if (!this._normalizeTabGroups() && !reordered && regroupedTabIds.length === 0) {
+      this._broadcastStateUpdate()
+      return
+    }
+
     resetTabPlacementOpeners(this.tabs)
     this._broadcastStateUpdate()
     this._scheduleSessionSave()
@@ -2107,6 +2185,7 @@ export class TabManager {
     const activeTabIndex = Array.from(this.tabs.keys()).indexOf(this.activeTabId)
     const preferredIndex = activeTabIndex === -1 ? this.tabs.size : activeTabIndex + 1
     this._insertTabEntry(tabInfo.id, tabInfo, preferredIndex)
+    this._normalizeTabGroups()
     this._broadcastStateUpdate()
     return tabInfo
   }
@@ -2705,6 +2784,7 @@ export class TabManager {
           .sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true))
         this.tabs = new Map(orderedTabs.map(tab => [tab.id, tab]))
       }
+      this._normalizeTabGroups()
 
       for (const tab of removedTabs) {
         this.previews.clearRefresh(tab)

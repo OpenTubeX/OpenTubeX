@@ -91,3 +91,35 @@ export function restoreTabPlacementOpeners(tabs, savedTabs) {
       : null
   }
 }
+
+/**
+ * Order tabs so each group's tabs follow one another from where the group's
+ * first tab is. Tabs between them move after the group.
+ * @param {Map<string, {groupId?: string | null}>} tabs
+ * @returns {string[] | null} the new order, or null when it already holds
+ */
+export function getContiguousGroupOrder(tabs) {
+  /** @type {Map<string, string[]>} */
+  const tabIdsByGroup = new Map()
+  for (const [tabId, tab] of tabs) {
+    if (tab.groupId == null) continue
+    const groupTabIds = tabIdsByGroup.get(tab.groupId)
+    if (groupTabIds) groupTabIds.push(tabId)
+    else tabIdsByGroup.set(tab.groupId, [tabId])
+  }
+  if (tabIdsByGroup.size === 0) return null
+
+  const order = []
+  for (const [tabId, tab] of tabs) {
+    if (tab.groupId == null) {
+      order.push(tabId)
+    } else if (tabIdsByGroup.get(tab.groupId)[0] === tabId) {
+      order.push(...tabIdsByGroup.get(tab.groupId))
+    }
+  }
+  let index = 0
+  for (const tabId of tabs.keys()) {
+    if (order[index++] !== tabId) return order
+  }
+  return null
+}

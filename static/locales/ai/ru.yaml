@@ -2677,6 +2677,7 @@ Tab Organizer:
   Expand Group: Развернуть группу
   Collapse Group: Свернуть группу
   Expand Group Label: Развернуть {name}, {count} вкладка | Развернуть {name}, {count} вкладки | Развернуть {name}, {count} вкладок
+  Collapse Group Label: Свернуть {name}, {count} вкладка | Свернуть {name}, {count} вкладки | Свернуть {name}, {count} вкладок
   Rename Group: Переименовать {name}
   Change Group Color: Изменить цвет группы {name}
   Move To Window: Переместить в окно

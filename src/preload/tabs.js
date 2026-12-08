@@ -59,7 +59,7 @@ export const tabs = {
    * @param {string} [options.route] - Hash route (e.g., '/watch/xyz')
    * @param {object} [options.query] - Query params for the route
    * @param {boolean} [options.makeActive=true] - Whether to activate the tab
-   * @param {boolean} [options.inheritColorFromOpener=false] - Whether to inherit the opener tab color
+   * @param {boolean} [options.inheritFromOpener=false] - Whether to inherit the opener tab's color and group
    * @param {string} [options.openerTabId] - Tab whose ordered placement group this tab belongs to
    * @param {boolean} [options.preloadInBackground=false] - Whether to attach an inactive tab while it loads
    * @returns {Promise<{id: string, url: string, title: string}|null>}
@@ -125,9 +125,11 @@ export const tabs = {
    * Apply a complete tab order atomically.
    * @param {string[]} tabIds
    * @param {string | null} [requestId]
+   * @param {{tabIds: string[], groupId: string | null} | null} [groupChange] -
+   * the group that tabs dropped into or out of a group now belong to
    */
-  reorder: (tabIds, requestId = null) => {
-    ipcRenderer.send(IpcChannels.TABS_REORDER, tabIds, requestId)
+  reorder: (tabIds, requestId = null, groupChange = null) => {
+    ipcRenderer.send(IpcChannels.TABS_REORDER, tabIds, requestId, groupChange)
   },
 
   /**

@@ -2767,6 +2767,7 @@ Tab Organizer:
   Expand Group: הרחבת הקבוצה
   Collapse Group: כיווץ הקבוצה
   Expand Group Label: הרחבת {name}, {count} כרטיסייה | הרחבת {name}, {count} כרטיסיות | הרחבת {name}, {count} כרטיסיות
+  Collapse Group Label: כיווץ {name}, {count} כרטיסייה | כיווץ {name}, {count} כרטיסיות | כיווץ {name}, {count} כרטיסיות
   Rename Group: שינוי השם של {name}
   Change Group Color: שינוי הצבע של {name}
   Move To Window: העברה לחלון

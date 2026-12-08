@@ -2714,6 +2714,7 @@ Tab Organizer:
   Expand Group: Utvid gruppe
   Collapse Group: Skjul gruppe
   Expand Group Label: Utvid {name}, {count} fane | Utvid {name}, {count} faner
+  Collapse Group Label: Skjul {name}, {count} fane | Skjul {name}, {count} faner
   Rename Group: Gi {name} nytt navn
   Change Group Color: Endre fargen for {name}
   Move To Window: Flytt til vindu

@@ -94,7 +94,7 @@ export async function setupTabsIPC(options = {}) {
     if (!manager) return null
 
     const {
-      inheritColorFromOpener = false,
+      inheritFromOpener = false,
       openerTabId,
       // Never let a renderer choose the internal tab id; it is always generated.
       id,
@@ -108,7 +108,7 @@ export async function setupTabsIPC(options = {}) {
     const resolvedOpenerTabId = typeof openerTabId === 'string'
       ? openerTabId
       : manager.presentedTabId ?? manager.activeTabId
-    const tab = inheritColorFromOpener === true
+    const tab = inheritFromOpener === true
       ? await manager.createTabWithPreferenceFromOpener(tabOptions, resolvedOpenerTabId)
       : await manager.createTabWithPreference({ ...tabOptions, openerTabId: resolvedOpenerTabId })
 
@@ -213,15 +213,21 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_REORDER, (event, tabIds, requestId) => {
+  ipcMain.on(IpcChannels.TABS_REORDER, (event, tabIds, requestId, groupChange = null) => {
     const manager = getManager(event)
     const normalizedTabIds = Array.isArray(tabIds) ? Array.from(tabIds) : null
+    const groupTabIds = Array.isArray(groupChange?.tabIds) ? Array.from(groupChange.tabIds) : null
+    const normalizedGroupChange = groupTabIds?.every(tabId => typeof tabId === 'string') &&
+      (groupChange.groupId === null || typeof groupChange.groupId === 'string')
+      ? { tabIds: groupTabIds, groupId: groupChange.groupId }
+      : null
     if (
       manager &&
       normalizedTabIds?.every(tabId => typeof tabId === 'string') &&
-      (requestId === null || typeof requestId === 'string')
+      (requestId === null || typeof requestId === 'string') &&
+      (groupChange == null || normalizedGroupChange != null)
     ) {
-      manager.reorderTabs(normalizedTabIds, requestId)
+      manager.reorderTabs(normalizedTabIds, requestId, normalizedGroupChange)
     }
   })
 

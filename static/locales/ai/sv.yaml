@@ -2710,6 +2710,7 @@ Tab Organizer:
   Expand Group: Fäll ut grupp
   Collapse Group: Fäll ihop grupp
   Expand Group Label: Fäll ut {name}, {count} flik | Fäll ut {name}, {count} flikar
+  Collapse Group Label: Fäll ihop {name}, {count} flik | Fäll ihop {name}, {count} flikar
   Rename Group: Byt namn på {name}
   Change Group Color: Ändra färg för {name}
   Move To Window: Flytta till fönster

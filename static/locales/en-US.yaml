@@ -3836,6 +3836,7 @@ Tab Organizer:
   Expand Group: Expand group
   Collapse Group: Collapse group
   Expand Group Label: 'Expand {name}, {count} tab | Expand {name}, {count} tabs'
+  Collapse Group Label: 'Collapse {name}, {count} tab | Collapse {name}, {count} tabs'
   Rename Group: Rename {name}
   Change Group Color: Change color for {name}
   Move To Window: Move to Window

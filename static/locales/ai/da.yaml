@@ -2794,6 +2794,7 @@ Tab Organizer:
   Expand Group: Fold gruppe ud
   Collapse Group: Fold gruppe sammen
   Expand Group Label: Fold {name} ud, {count} fane | Fold {name} ud, {count} faner
+  Collapse Group Label: Fold {name} sammen, {count} fane | Fold {name} sammen, {count} faner
   Rename Group: Omdøb {name}
   Change Group Color: Skift farve for {name}
   Move To Window: Flyt til vindue

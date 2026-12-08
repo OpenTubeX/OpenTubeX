@@ -2681,6 +2681,7 @@ Tab Organizer:
   Expand Group: Développer le groupe
   Collapse Group: Réduire le groupe
   Expand Group Label: Développer {name}, {count} onglet | Développer {name}, {count} onglets | Développer {name}, {count} onglets
+  Collapse Group Label: Réduire {name}, {count} onglet | Réduire {name}, {count} onglets | Réduire {name}, {count} onglets
   Rename Group: Renommer {name}
   Change Group Color: Modifier la couleur de {name}
   Move To Window: Déplacer vers une fenêtre

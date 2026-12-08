@@ -3184,6 +3184,7 @@ Tab Organizer:
   Expand Group: Razširi skupino
   Collapse Group: Strni skupino
   Expand Group Label: Razširi {name}, {count} zavihek | Razširi {name}, {count} zavihka | Razširi {name}, {count} zavihke | Razširi {name}, {count} zavihkov
+  Collapse Group Label: Strni {name}, {count} zavihek | Strni {name}, {count} zavihka | Strni {name}, {count} zavihke | Strni {name}, {count} zavihkov
   Rename Group: Preimenuj {name}
   Change Group Color: Spremeni barvo skupine {name}
   Move To Window: Premakni v okno

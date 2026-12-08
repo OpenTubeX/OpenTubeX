@@ -2789,6 +2789,7 @@ Tab Organizer:
   Expand Group: Прошири групу
   Collapse Group: Скупи групу
   Expand Group Label: Прошири {name}, {count} картица | Прошири {name}, {count} картице | Прошири {name}, {count} картица
+  Collapse Group Label: Скупи {name}, {count} картица | Скупи {name}, {count} картице | Скупи {name}, {count} картица
   Rename Group: Преименуј {name}
   Change Group Color: Промени боју за {name}
   Move To Window: Премести у прозор

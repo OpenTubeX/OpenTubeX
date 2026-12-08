@@ -2730,6 +2730,7 @@ Tab Organizer:
   Expand Group: Разгъване на групата
   Collapse Group: Свиване на групата
   Expand Group Label: Разгъване на {name}, {count} раздел | Разгъване на {name}, {count} раздела
+  Collapse Group Label: Свиване на {name}, {count} раздел | Свиване на {name}, {count} раздела
   Rename Group: Преименуване на {name}
   Change Group Color: Промяна на цвета на {name}
   Move To Window: Преместване в прозорец

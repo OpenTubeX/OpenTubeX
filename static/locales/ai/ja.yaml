@@ -2709,6 +2709,7 @@ Tab Organizer:
   Expand Group: グループを展開
   Collapse Group: グループを折りたたむ
   Expand Group Label: '{name}を展開、{count}個のタブ'
+  Collapse Group Label: '{name}を折りたたむ、{count}個のタブ'
   Rename Group: '{name}の名前を変更'
   Change Group Color: '{name}の色を変更'
   Move To Window: ウィンドウに移動

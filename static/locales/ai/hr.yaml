@@ -2746,6 +2746,7 @@ Tab Organizer:
   Expand Group: Proširi grupu
   Collapse Group: Sažmi grupu
   Expand Group Label: Proširi {name}, {count} kartica | Proširi {name}, {count} kartice | Proširi {name}, {count} kartica
+  Collapse Group Label: Sažmi {name}, {count} kartica | Sažmi {name}, {count} kartice | Sažmi {name}, {count} kartica
   Rename Group: Preimenuj {name}
   Change Group Color: Promijeni boju grupe {name}
   Move To Window: Premjesti u prozor

@@ -2761,6 +2761,7 @@ Tab Organizer:
   Expand Group: قم بتوسيع المجموعة
   Collapse Group: طي المجموعة
   Expand Group Label: 'توسيع {name}، لا توجد علامات تبويب ({count}) | توسيع {name}، علامة تبويب واحدة ({count}) | توسيع {name}، علامتا تبويب ({count}) | توسيع {name}، {count} علامات تبويب | توسيع {name}، {count} علامة تبويب | توسيع {name}، {count} علامة تبويب'
+  Collapse Group Label: 'طي {name}، لا توجد علامات تبويب ({count}) | طي {name}، علامة تبويب واحدة ({count}) | طي {name}، علامتا تبويب ({count}) | طي {name}، {count} علامات تبويب | طي {name}، {count} علامة تبويب | طي {name}، {count} علامة تبويب'
   Rename Group: إعادة تسمية {name}
   Change Group Color: تغيير اللون لـ {name}
   Move To Window: الانتقال إلى النافذة

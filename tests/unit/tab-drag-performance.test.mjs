@@ -13,14 +13,18 @@ const source = component.slice(
 )
 const scrollHandler = component.match(/function handleScroll\(\) \{[\s\S]*?\n\}/)[0]
 
-function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0 } = {}) {
+function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0, groupSize = 0 } = {}) {
   const frames = new Map()
   let frameId = 0
   const timers = new Map()
   let timerId = 0
   const calls = { orders: 0, offsets: 0, updates: 0, transforms: 0 }
   let now = 0
-  const tabs = ref(Array.from({ length: count }, (_, index) => ({ id: `tab-${index}`, isPinned: index < pinnedCount })))
+  // The first groupSize tabs form an expanded group, which dragged tabs can leave
+  const tabs = ref(Array.from({ length: count }, (_, index) => {
+    const groupId = index < groupSize ? 'group' : null
+    return { id: `tab-${index}`, isPinned: index < pinnedCount, type: 'tab', groupId, tab: { groupId }, groupItemId: groupId && 'group:group' }
+  }))
 
   class TabElement {
     constructor(index) {
@@ -133,7 +137,12 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
 })
 
 test('reuses tab order and neighbor offsets until the dragged tab crosses a slot', () => {
-  const harness = createDragHarness()
+  for (const groupSize of [0, 5]) {
+    assertSlotWorkReused(createDragHarness({ groupSize }))
+  }
+})
+
+function assertSlotWorkReused(harness) {
   harness.move(160)
   harness.flushFrame()
   const baseline = { ...harness.calls }
@@ -148,7 +157,7 @@ test('reuses tab order and neighbor offsets until the dragged tab crosses a slot
   harness.flushFrame()
   assert.equal(harness.calls.orders, baseline.orders + 1)
   assert.equal(harness.calls.offsets, baseline.offsets + 1)
-})
+}
 
 test('releasing before the frame commits the latest drag position in both layouts', () => {
   for (const vertical of [false, true]) {
