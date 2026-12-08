@@ -164,7 +164,8 @@ test('Stop reaches the renderer after a start position check already on its way'
   let answerPosition
   setup.delay('GetPositionInfo', new Promise(resolve => { answerPosition = resolve }))
   await setup.cast.start(payload)
-  while (!actions(setup.calls).includes('GetPositionInfo')) await setImmediate()
+  for (let i = 0; i < 100 && !actions(setup.calls).includes('GetPositionInfo'); i++) await setImmediate()
+  assert.ok(actions(setup.calls).includes('GetPositionInfo'), `no position check started: ${actions(setup.calls)}`)
   const stopping = setup.cast.stop('cast-1')
   await setImmediate()
   assert.deepEqual(actions(setup.calls), ['SetAVTransportURI', 'Play', 'Seek', 'GetPositionInfo'])
