@@ -2,6 +2,8 @@
 .capacitorTabActionsBackdrop.mode-phone {
   position: absolute;
   z-index: 3;
+  inset: 0;
+  block-size: auto;
 }
 
 /* FtBottomSheet renders the sheet itself. */

@@ -458,6 +458,8 @@ test.describe('editing subscription groups', () => {
 
     // Like the app's other bottom sheets, it closes when dragged down by its handle.
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
+    // Measure the handle where the entrance animation leaves it.
+    await sheet.locator('.bottomSheet').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
     const handle = await sheet.locator('.bottomSheetHandle').boundingBox()
     const session = await page.context().newCDPSession(page)
     try {
