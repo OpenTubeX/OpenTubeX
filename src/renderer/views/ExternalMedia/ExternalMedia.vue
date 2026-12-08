@@ -637,7 +637,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -1417,7 +1417,33 @@ function getMediaDuration() {
  * @param {number} watchProgress
  * @param {boolean} [isWatched]
  */
-function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+function addToHistory(watchProgress, isWatched) {
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+    const id = historyId.value
+    // A retry of the same media meanwhile clears what this record is built from.
+    const generation = loadGeneration
+    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+      // Saving history may have been turned off meanwhile.
+      () => id === historyId.value && generation === loadGeneration && savesHistory.value
+        ? writeHistory(watchProgress, isWatched)
+        : false,
+      error => {
+        console.error('Failed to read the history entry', error)
+        return false
+      }
+    ))
+  }
+  return writeHistory(watchProgress, isWatched)
+}
+
+/**
+ * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+ * @param {boolean} [isWatched]
+ */
+function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+  if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
@@ -1477,7 +1503,8 @@ function addToHistoryOnce(chosenSeconds) {
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
     !isHistoryEntryWatched(historyEntry.value)
-  const write = addToHistory(chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  // The saved progress is read once the entry is, as startup may not have read it yet.
+  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
@@ -1500,7 +1527,7 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
   if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
-  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? (historyEntry.value?.watchProgress ?? 0) : seconds
+  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds
   const mark = addToHistory(watchProgress, true)
   watchedMarkPending = mark
   // Media loaded since then has its own watched write.
@@ -2022,7 +2049,17 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   }
 
   try {
+    // Startup may not have read the history with the saved position yet. The
+    // media still plays without it, from the link's time or the start.
+    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value]).catch(error => {
+      console.error('Failed to read the saved position', error)
+    })
+    // Podcast episodes take their title and cover from the cached feed.
+    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+      console.error('Failed to read the cached feeds', error)
+    })
     const result = await getExternalYtDlpPlaybackSource(url, useCookies)
+    await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
       releaseTwitchVodRegistration(result.source)
       return

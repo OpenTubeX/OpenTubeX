@@ -127,6 +127,29 @@ final class LibraryDatabase implements AutoCloseable {
     private static final String DATE_KEY = "\"$$date\"";
     private static final byte[] NULL = "null".getBytes(StandardCharsets.UTF_8);
 
+    synchronized JSONObject inspect() throws JSONException {
+        open();
+        long version = userVersion();
+        JSONArray schemaEntries = run(
+            "SELECT type, name FROM sqlite_master WHERE (type = 'table' AND name = 'meta') OR (type = 'index' AND name LIKE 'docs_%')",
+            null
+        );
+        boolean hasMeta = false;
+        for (int index = 0; index < schemaEntries.length(); index++) {
+            JSONArray entry = schemaEntries.getJSONArray(index);
+            if ("table".equals(entry.optString(0)) && "meta".equals(entry.optString(1))) {
+                hasMeta = true;
+                break;
+            }
+        }
+        JSONArray meta = hasMeta ? run("SELECT key, value FROM meta", null) : new JSONArray();
+        JSONObject info = new JSONObject();
+        info.put("userVersion", version);
+        info.put("schemaEntries", schemaEntries);
+        info.put("meta", meta);
+        return info;
+    }
+
     /**
      * Streams one statement's rows as a JSON array of row arrays. Text in
      * {@code documentColumn} is a stored document's JSON and is copied as that
@@ -136,6 +159,21 @@ final class LibraryDatabase implements AutoCloseable {
      * because only parsing their text restores the dates.
      */
     synchronized void query(String sql, JSONArray params, int documentColumn, OutputStream output) throws JSONException, IOException {
+        query(sql, params, documentColumn, -1, output);
+    }
+
+    /**
+     * Streams one statement's rows as a JSON array of row arrays. Text in
+     * {@code documentColumn} is a stored document's JSON and is copied as that
+     * JSON rather than as a string, so neither side escapes or parses it twice.
+     * Only objects and arrays are copied: a member that is a string would arrive
+     * as that string instead of its JSON. Documents with NeDB dates stay strings,
+     * because only parsing their text restores the dates. When {@code dateColumn}
+     * is non-negative, SQLite evaluated {@code instr(data, '"$$date"') > 0} in
+     * native C into that column, avoiding Java string allocation and scanning,
+     * and that helper column is omitted from the JSON row output.
+     */
+    synchronized void query(String sql, JSONArray params, int documentColumn, int dateColumn, OutputStream output) throws JSONException, IOException {
         open();
         SQLiteStatement statement = prepare(sql, params);
         try {
@@ -145,16 +183,21 @@ final class LibraryDatabase implements AutoCloseable {
             while (statement.step()) {
                 if (!firstRow) output.write(',');
                 firstRow = false;
+                boolean rowHasDate = dateColumn >= 0 && dateColumn < columns && statement.getLong(dateColumn) != 0;
                 output.write('[');
+                boolean firstColumn = true;
                 for (int column = 0; column < columns; column++) {
-                    if (column > 0) output.write(',');
+                    if (column == dateColumn) continue;
+                    if (!firstColumn) output.write(',');
+                    firstColumn = false;
                     switch (statement.getColumnType(column)) {
                         case TYPE_INTEGER: writeAscii(output, Long.toString(statement.getLong(column))); break;
                         case TYPE_FLOAT: writeDouble(output, statement.getDouble(column)); break;
                         case TYPE_TEXT: {
                             // The stored UTF-8 bytes, without decoding them into a Java string.
                             byte[] text = statement.getBlob(column);
-                            if (column == documentColumn && isContainer(text) && !hasDate(text)) {
+                            boolean containsDate = dateColumn >= 0 ? rowHasDate : hasDate(text);
+                            if (column == documentColumn && isContainer(text) && !containsDate) {
                                 output.write(text);
                             } else {
                                 writeString(output, new String(text, StandardCharsets.UTF_8));
@@ -180,11 +223,15 @@ final class LibraryDatabase implements AutoCloseable {
     }
 
     /**
-     * Whether the document has a NeDB date. Reading the UTF-8 bytes as Latin-1
-     * keeps the search in the runtime's native string code; the key is ASCII.
+     * Whether the document has a NeDB date. ISO-8859-1 copies bytes 1:1 into a
+     * compact String without UTF-8 decoding, and String.indexOf uses ART's
+     * native SIMD intrinsic instead of an interpreted Java byte loop. Because
+     * the key is pure ASCII and UTF-8 multibyte sequences never contain ASCII
+     * bytes, a byte-level match is identical to a UTF-8 match.
      */
     private static boolean hasDate(byte[] text) {
-        return new String(text, StandardCharsets.ISO_8859_1).contains(DATE_KEY);
+        return text.length >= DATE_KEY.length() &&
+            new String(text, StandardCharsets.ISO_8859_1).indexOf(DATE_KEY) >= 0;
     }
 
     private static void writeAscii(OutputStream output, String text) throws IOException {

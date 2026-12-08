@@ -81,7 +81,7 @@
           <span class="pinnedSearchLabel">{{ pinnedSearchText || t('Search / Go to URL') }}</span>
         </button>
         <div
-          v-if="!hideSearchBar"
+          v-if="!hideSearchBar && (!phoneLayout || showSearchContainer)"
           v-show="showSearchContainer"
           ref="searchContainer"
           class="searchContainer"
@@ -305,7 +305,7 @@ import FtInput from '../FtInput/FtInput.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.vue'
-import CapacitorPhoneTabSwitcher from '../TabBar/CapacitorPhoneTabSwitcher.vue'
+import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -320,7 +320,7 @@ import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
-import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
@@ -908,6 +908,12 @@ watch(searchFilterTabId, (tabId, previousTabId) => {
  * @typedef {{ linkType: 'video', videoId: string } | { linkType: 'channel', channelId: string, url: string }} SearchHistoryLink
  */
 
+/** Loads the platform route matchers only when a search is an external media URL. */
+async function getExternalSearchDestination(queryText) {
+  const { getExternalUrlRoute } = await import('../../helpers/externalMediaUrl')
+  return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+}
+
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
@@ -918,7 +924,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
   if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-    return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+    return getExternalSearchDestination(queryText)
   }
 
   const result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -980,7 +986,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     case 'invalid_url':
     default: {
       if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-        return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+        return getExternalSearchDestination(queryText)
       }
       return getTextSearchDestination(queryText, selectedSearchSettings)
     }
@@ -1092,10 +1098,10 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   if (!isMiddleClick) {
     if (phoneLayout.value) {
-      searchInput.value.blur()
+      searchInput.value?.blur()
       showSearchContainer.value = false
     } else {
-      searchInput.value.blur()
+      searchInput.value?.blur()
     }
   }
 
@@ -1599,7 +1605,8 @@ function handleKeyboardShortcuts(event) {
 }
 
 onMounted(() => {
-  measureHeader()
+  // The observer's initial report measures the header once layout completes,
+  // avoiding a forced synchronous layout while the app shell is still mounting.
   for (const element of [header.value, navigationActions.value, headerActions.value]) {
     headerResizeObserver.observe(element)
   }

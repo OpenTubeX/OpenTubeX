@@ -490,6 +490,10 @@ const actions = {
         commit('setHistoryCacheById', {})
         commit('setAllPlaylists', [])
         commit('setPlaylistsReady', false)
+        // Until their reads succeed, writes and syncs read them again instead
+        // of treating the missing records as deleted.
+        commit('setHistoryDeferred', true)
+        commit('setPlaylistsDeferred', true)
         commit('setSearchHistoryEntries', [])
         commit('setSubscriptionSeenVideos', '[]')
         commit('setSubscriptionSeenPosts', '[]')

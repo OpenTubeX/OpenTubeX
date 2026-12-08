@@ -1,6 +1,6 @@
 // @ts-check
 import { markRaw, shallowReactive } from 'vue'
-import { applySeenMarkChanges, isSeenMarksState, mergeSeenMarks } from '../../seenMarks.js'
+import { applySeenMarkChanges, indexRetainedSeenMarks, isSeenMarksState, isUnseenMark } from '../../seenMarks.js'
 
 /**
  * Seen marks as the store keeps them. Merges change `byId` in place, so only
@@ -12,9 +12,15 @@ import { applySeenMarkChanges, isSeenMarksState, mergeSeenMarks } from '../../se
  */
 export function seenMarksState(kind, value) {
   if (isSeenMarksState(value)) return value
+  const byId = indexRetainedSeenMarks(kind, value)
+  let unseenCount = 0
+  for (const entry of byId.values()) {
+    if (isUnseenMark(entry)) unseenCount++
+  }
   return markRaw({
-    byId: shallowReactive(new Map(mergeSeenMarks(kind, value, []).map(entry => [entry[kind.idKey], entry]))),
+    byId: shallowReactive(byId),
     dropped: new Map(),
+    unseenCount,
   })
 }
 
@@ -26,5 +32,11 @@ export function seenMarksState(kind, value) {
  * @returns {import('../../seenMarks.js').SeenMarksState}
  */
 export function withSeenMarkChanges(kind, marks, changes) {
-  return applySeenMarkChanges(kind, marks.byId, changes, marks.dropped) ? markRaw({ byId: marks.byId, dropped: marks.dropped }) : marks
+  const stats = typeof marks.unseenCount === 'number' ? { unseenCount: marks.unseenCount } : null
+  if (!applySeenMarkChanges(kind, marks.byId, changes, marks.dropped, stats)) return marks
+  return markRaw({
+    byId: marks.byId,
+    dropped: marks.dropped,
+    ...(stats ? { unseenCount: stats.unseenCount } : {}),
+  })
 }

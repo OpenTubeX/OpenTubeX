@@ -277,16 +277,17 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getThemeClassification, hasFixedThemeColors } from '../../../../appearanceSettings'
 import { customThemeIdFromValue, isCustomThemeValue } from '../../../../customTheme'
-import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES } from '../../../../materialTheme.js'
+import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
-import { androidDynamicColors, getSystemAccentColor } from '../../../helpers/dynamicColors.js'
+import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
 import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
 
 const { t, tm } = useI18n()
+registerMaterialTheme({ materialColorScheme, materialSeedPalette })
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
 

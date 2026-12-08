@@ -373,6 +373,8 @@ const getters = {
   }
 }
 
+let regionDataRequest = 0
+
 const actions = {
   // Takes a function that saves the themes and resolves to the saved list.
   updateCustomThemes: (context, save) => trackSettingWrite(CUSTOM_THEMES_SYNC_KEY, () => commitCustomThemesEdit(context, save)),
@@ -581,12 +583,15 @@ const actions = {
   },
 
   async getRegionData ({ commit }, locale) {
+    const request = ++regionDataRequest
     const localePathExists = process.env.GEOLOCATION_NAMES.includes(locale)
 
     const url = createStaticDataURL(`/static/geolocations/${localePathExists ? locale : 'en-US'}.json`)
 
     const countries = await (await fetch(url)).json()
 
+    // A later locale change requested other names meanwhile
+    if (request !== regionDataRequest) return
     commit('setRegionNames', countries.names)
     commit('setRegionValues', countries.codes)
   },

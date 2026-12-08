@@ -77,6 +77,9 @@ import {
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
+// Kept in sync with ./subscriptionRefreshEvents.js so components listening for
+// refresh events do not pull this module's API graph into the startup bundle.
+// Unit tests evaluate this file without its imports, so it cannot import it.
 export const SUBSCRIPTION_REFRESH_CHANNEL_EVENT = 'opentubex-subscription-refresh-channel'
 export const SUBSCRIPTION_REFRESH_CANCELLED_EVENT = 'opentubex-subscription-refresh-cancelled'
 export const SUBSCRIPTION_REFRESH_COMPLETED_EVENT = 'opentubex-subscription-refresh-completed'
@@ -314,6 +317,16 @@ async function withSubscriptionRefreshLock(tab, profileId, refresh, options) {
 
   setRendererRefreshReserved(true)
   try {
+    // Startup shows a trimmed feed cache and part of the history until it
+    // reads the rest after the first paint. New entries are recognized against both.
+    const cancelCountBeforeLoad = cancelCount
+    await Promise.all([
+      store.dispatch('ensureFullSubscriptionCacheLoaded'),
+      store.dispatch('ensureHistoryLoaded'),
+      store.dispatch('ensureSubscriptionSeenMarksLoaded'),
+    ])
+    // A cancel while the reads ran has no refresh to stop yet.
+    if (cancelCount !== cancelCountBeforeLoad) return null
     return await runWithSubscriptionRefreshLock(tab, profileId, refresh, options)
   } finally {
     setRendererRefreshReserved(false)

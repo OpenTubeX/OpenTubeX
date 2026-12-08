@@ -74,4 +74,44 @@ test('restored sync settings sign out and leave the old installation its device 
     commit: (mutation, value) => calls.push([mutation, value]),
   }), /Could not sign restored app data out of sync/)
   assert.deepEqual(calls, ['disconnectSyncServer', ['setSyncServerToken', '']])
+
+  // So does one whose sign-out failed before it reached the token
+  calls.length = 0
+  await assert.rejects(forgetRestoredSyncServerDevice({
+    rootState: { settings },
+    dispatch: async action => {
+      calls.push(action)
+      throw new Error('stopping automatic sync failed')
+    },
+    commit: (mutation, value) => calls.push([mutation, value]),
+  }), /stopping automatic sync failed/)
+  assert.deepEqual(calls, ['disconnectSyncServer', ['setSyncServerToken', '']])
+})
+
+test('live sync waits for the restored-data sign-out before it uses the token', async () => {
+  const source = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
+  const start = source.indexOf('  async startSyncServerLive(')
+  const actionSource = source.slice(start, source.indexOf('\n  },\n', start) + 5)
+  let releaseHold
+  const hold = new Promise(resolve => { releaseHold = resolve })
+  const tokens = []
+  const { startSyncServerLive } = vm.runInNewContext(`let liveGeneration = 0\nlet liveClient = null;\n({${actionSource}})`, {
+    whenSyncServerUnheld: () => hold,
+    isSyncServerOffline: () => false,
+    isAppHidden: () => false,
+    process: { env: {} },
+    SyncServerClient: class { constructor(_url, token) { tokens.push(token) } },
+  })
+  const settings = {
+    syncServerEnabled: true,
+    syncServerAutoSync: true,
+    syncServerToken: 'restored-token',
+    syncServerPrivacyKey: 'key',
+  }
+  const started = startSyncServerLive({ commit() {}, dispatch: async () => {}, rootState: { settings } })
+  // The startup check signs the restored data out of sync meanwhile
+  settings.syncServerToken = ''
+  releaseHold()
+  await started
+  assert.deepEqual(tokens, [])
 })

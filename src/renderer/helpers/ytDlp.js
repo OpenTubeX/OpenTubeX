@@ -1,5 +1,4 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../../historyRepair'
-import { registerPlugin } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCacheSettings'
 import store from '../store/index'
@@ -16,6 +15,7 @@ import { chooseAndroidDirectory } from './androidStorage'
 import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
+import { registerPluginOnce as registerPlugin } from './capacitorPlugins'
 
 const native = process.env.IS_CAPACITOR ? registerPlugin('YtDlp') : null
 

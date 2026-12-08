@@ -150,6 +150,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       },
       onDismissed: () => () => {},
     },
+    liveReminder: { onUpdated: () => () => {} },
     recordNotification: () => {},
     removeOverNotifications: () => {},
     getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
@@ -223,6 +224,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
     readSavedSettingEditTimes: async () => ({}),
     whenSyncServerSnapshotLoaded: async () => {},
+    whenSyncServerUnheld: async () => {},
     settingWritesSettled: () => null,
     ...profileSettings,
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
@@ -3190,11 +3192,15 @@ for (const rememberHistory of [false, true]) {
         preparingVideoLoadGeneration: null,
         localFilePlayback: true,
         rememberHistory,
-        addToHistory(value) { savedPositions.push(value); this.historyEntry.watchProgress = value },
+        addToHistory(value) {
+          if (typeof value === 'function') value = value()
+          savedPositions.push(value)
+          this.historyEntry.watchProgress = value
+        },
         handlePlaylistPersisting() {},
         updateLocalPlaylistLastPlayedAtSometimes() {},
         showSecondaryContent() {},
-        $store: { getters: { getAutoplayVideos: true } },
+        $store: { getters: { getAutoplayVideos: true }, state: { history: { historyDeferred: false } } },
         consumeTimestamp: () => consumeTimestamp.call(watch),
         tabRouter: { async replace(route) { watch.tabRoute = route } },
       })
@@ -3413,4 +3419,15 @@ test('the renderer syncing while the Android app is closed leaves live reminders
   assert.equal(requests.some(url => url.endsWith('/encrypted_sync/liveReminders')), false)
   // Android leaves out notifications that another device dismissed.
   assert.equal(requests.some(url => url.endsWith('/encrypted_sync/notificationDismissals')), true)
+})
+
+test('signing in during the session starts the reconnect and background sync listeners once', async () => {
+  // Startup skips the sync module while sync is not set up, so it installs no listeners.
+  const f = fixture({ syncServerAutoSync: false }, { browser: true })
+  assert.equal(f.periodicTasks.length, 0)
+  await f.actions.startSyncServerAutoSync(f.context)
+  await f.actions.startSyncServerAutoSync(f.context)
+  assert.equal(f.periodicTasks.length, 1)
+  f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'offline' }))
+  assert.ok(f.dispatched.some(([action]) => action === 'stopSyncServerLive'), 'going offline stops live sync')
 })

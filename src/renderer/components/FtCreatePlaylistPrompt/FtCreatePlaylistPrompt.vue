@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -82,6 +82,9 @@ import {
   isRejectedByYouTube,
   YOUTUBE_REJECTED_PLAYLIST_CHARACTERS
 } from '../../helpers/youtube-sync'
+
+// Startup reads the playlists after the first paint, so the list may still be empty.
+store.dispatch('ensurePlaylistsLoaded').catch(console.error)
 
 const { t } = useI18n()
 
@@ -134,26 +137,51 @@ function handlePlaylistNameInput(input) {
   playlistName.value = trimmed === '' ? input : trimmed
 }
 
+let promptClosed = false
+onUnmounted(() => { promptClosed = true })
+
 async function createNewPlaylist() {
   // It is still possible to attempt to create via pressing enter
   if (playlistPersistenceDisabled.value || creating.value) { return }
 
+  creating.value = true
+  // Another prompt can replace the store's payload while playlists load.
+  const payload = store.getters.getNewPlaylistVideoObject
+  // The name is checked against every playlist, which startup reads after the first paint.
+  try {
+    await store.dispatch('ensurePlaylistsLoaded')
+  } catch (error) {
+    console.error(error)
+    creating.value = false
+    showToast({
+      message: t('User Playlists.CreatePlaylistPrompt.Toast["There was an issue with creating the playlist."]'),
+      icon: ['fas', 'circle-exclamation'],
+    })
+    return
+  }
+  // Closing the prompt meanwhile cancels the creation.
+  if (promptClosed) return
+  // The prompt stays open to choose another name.
+  if (playlistPersistenceDisabled.value) {
+    creating.value = false
+    return
+  }
+
   // Copy any videos handed over by the opener (e.g. the add to playlist dropdown),
   // as they get processed in place and must not be reactive store state
-  const initialVideos = (store.getters.getNewPlaylistVideoObject.videos ?? [])
+  const initialVideos = (payload.videos ?? [])
     .map((video) => ({ ...video }))
 
   const playlistObject = {
     playlistName: playlistName.value,
     protected: false,
-    description: store.getters.getNewPlaylistVideoObject.description || '',
+    description: payload.description || '',
     videos: initialVideos,
   }
 
-  const sourcePlaylistId = store.getters.getNewPlaylistVideoObject.sourcePlaylistId
+  const sourcePlaylistId = payload.sourcePlaylistId
   if (sourcePlaylistId) playlistObject.sourcePlaylistId = sourcePlaylistId
 
-  creating.value = true
   try {
     const saved = youTubeAvailable && createOnYouTube.value
       ? await createYouTubePlaylistWithVideos(playlistObject)

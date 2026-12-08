@@ -4,7 +4,7 @@ import {
   withDataScope,
 } from '../../../datastores/handlers/index'
 import { MAIN_PROFILE_ID } from '../../../constants'
-import { toRaw } from 'vue'
+import { reactive, toRaw } from 'vue'
 import { ensureSubscriptionFeedEntryState, ensureUpcomingSubscriptionFeedPublished, getUpcomingPremiereTimestamp, keepCachedSubscriptionCollaborations } from '../../helpers/subscription-entries'
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../helpers/subscription-seen-videos'
 import { feedEntryInScope, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
@@ -33,6 +33,7 @@ const state = {
   subscriptionVideosFeedVersion: 0,
 
   subscriptionCacheReady: false,
+  subscriptionCachePartial: false,
   subscriptionCacheLoadFailed: false,
   subscriptionFeedRefreshInProgress: false,
   subscriptionFeedRefreshTab: null,
@@ -51,6 +52,7 @@ const state = {
 
 const getters = {
   getSubscriptionCacheReady: (state) => state.subscriptionCacheReady,
+  getSubscriptionCachePartial: (state) => state.subscriptionCachePartial,
   getSubscriptionCacheLoadFailed: (state) => state.subscriptionCacheLoadFailed,
   getSubscriptionFeedRefreshInProgress: (state) => state.subscriptionFeedRefreshInProgress,
   getSubscriptionFeedRefreshTab: (state) => state.subscriptionFeedRefreshTab,
@@ -207,10 +209,131 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
   }
 }
 
+let fullSubscriptionCacheLoadPromise = null
+let snapshotSaveTimer = null
+// Clearing the cache holds snapshot saves, which would restore the cleared feeds.
+let snapshotSavesHeld = 0
+
+function scheduleStartupSnapshotSave(state) {
+  if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+  clearTimeout(snapshotSaveTimer)
+  snapshotSaveTimer = setTimeout(() => {
+    snapshotSaveTimer = null
+    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    const records = []
+    const ids = new Set([
+      ...Object.keys(toRaw(state.videoCache)),
+      ...Object.keys(toRaw(state.shortsCache)),
+      ...Object.keys(toRaw(state.liveCache)),
+      ...Object.keys(toRaw(state.postsCache)),
+    ])
+    const rawVideos = toRaw(state.videoCache)
+    const rawShorts = toRaw(state.shortsCache)
+    const rawLive = toRaw(state.liveCache)
+    const rawPosts = toRaw(state.postsCache)
+    for (const id of ids) {
+      const record = { _id: id }
+      const v = toRaw(rawVideos[id])
+      if (v && Array.isArray(v.videos)) {
+        record.videos = toRaw(v.videos)
+        record.videosTimestamp = v.timestamp
+        if (typeof v.collaborationsCheckedAt === 'number') record.collaborationsCheckedAt = v.collaborationsCheckedAt
+      }
+      const s = toRaw(rawShorts[id])
+      if (s && Array.isArray(s.videos)) {
+        record.shorts = toRaw(s.videos)
+        record.shortsTimestamp = s.timestamp
+      }
+      const l = toRaw(rawLive[id])
+      if (l && Array.isArray(l.videos)) {
+        record.liveStreams = toRaw(l.videos)
+        record.liveStreamsTimestamp = l.timestamp
+      }
+      const p = toRaw(rawPosts[id])
+      if (p && Array.isArray(p.posts)) {
+        record.communityPosts = toRaw(p.posts)
+        record.communityPostsTimestamp = p.timestamp
+      }
+      records.push(record)
+    }
+    DBSubscriptionCacheHandlers.saveStartupSnapshot(records).catch(error => {
+      console.error('Failed to save subscription startup snapshot:', error)
+    })
+  }, 1500)
+}
+
+function hasMissingUnseenOverride(snapshotRecords, rootGetters) {
+  const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+  const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+  const seenVideos = seenVideosState?.unseenCount === 0 ? null : seenVideosState?.byId
+  const seenPosts = seenPostsState?.unseenCount === 0 ? null : seenPostsState?.byId
+  let unseenVideoIds = null
+  if (seenVideos && seenVideos.size > 0) {
+    for (const [id, entry] of seenVideos) {
+      if (entry.unseenAt >= entry.seenAt) {
+        unseenVideoIds ??= new Set()
+        unseenVideoIds.add(id)
+      }
+    }
+  }
+  let unseenPostIds = null
+  if (seenPosts && seenPosts.size > 0) {
+    for (const [id, entry] of seenPosts) {
+      if (entry.unseenAt >= entry.seenAt) {
+        unseenPostIds ??= new Set()
+        unseenPostIds.add(id)
+      }
+    }
+  }
+  if (!unseenVideoIds && !unseenPostIds) return false
+  for (let i = 0; i < snapshotRecords.length; i++) {
+    const rec = snapshotRecords[i]
+    if (unseenVideoIds) {
+      for (const field of ['videos', 'shorts', 'liveStreams']) {
+        const list = rec[field]
+        if (!Array.isArray(list)) continue
+        for (let j = 0; j < list.length; j++) unseenVideoIds.delete(list[j].videoId)
+      }
+    }
+    if (unseenPostIds && Array.isArray(rec.communityPosts)) {
+      for (let j = 0; j < rec.communityPosts.length; j++) unseenPostIds.delete(rec.communityPosts[j].postId)
+    }
+    if ((!unseenVideoIds || unseenVideoIds.size === 0) && (!unseenPostIds || unseenPostIds.size === 0)) return false
+  }
+  return (unseenVideoIds != null && unseenVideoIds.size > 0) || (unseenPostIds != null && unseenPostIds.size > 0)
+}
+
+/** Whether the store shows the startup snapshot, or no cache after a failed read. */
+function lacksFullCache(state) {
+  return state.subscriptionCachePartial || !state.subscriptionCacheReady
+}
+
 const actions = {
-  async grabAllSubscriptions({ commit, dispatch, state, rootState, rootGetters }) {
+  async ensureFullSubscriptionCacheLoaded({ dispatch, state }) {
+    if (!lacksFullCache(state)) return
+    fullSubscriptionCacheLoadPromise ??= dispatch('grabAllSubscriptions', { useStartupSnapshot: false }).finally(() => {
+      fullSubscriptionCacheLoadPromise = null
+    })
+    await fullSubscriptionCacheLoadPromise
+    // Writes would replace the stored feeds with the trimmed startup snapshot.
+    // The next call reads the cache again.
+    if (state.subscriptionCachePartial) throw new Error('The subscription cache could not be loaded')
+  },
+
+  async grabAllSubscriptions({ commit, dispatch, state, rootState, rootGetters }, { useStartupSnapshot = false } = {}) {
     try {
-      const payload = await DBSubscriptionCacheHandlers.find()
+      let payload = null
+      let fromSnapshot = false
+      if (useStartupSnapshot && typeof DBSubscriptionCacheHandlers.findStartupSnapshot === 'function') {
+        const snapshot = await DBSubscriptionCacheHandlers.findStartupSnapshot()
+        if (Array.isArray(snapshot) && !hasMissingUnseenOverride(snapshot, rootGetters)) {
+          payload = snapshot
+          fromSnapshot = true
+        }
+      }
+      if (payload === null) {
+        payload = await DBSubscriptionCacheHandlers.find()
+      }
 
       const videos = {}
       const liveStreams = {}
@@ -221,7 +344,8 @@ const actions = {
       // Separate profiles' feeds stay cached while another profile is active.
       let subscribedChannelIdSet = new Set(rootGetters.getAllRootSubscriptions.map(channel => channel.id))
       // Without loaded profiles every channel looks unsubscribed, so keep the data.
-      let canRemoveUnsubscribed = rootState.profiles.profilesLoaded
+      // Partial startup snapshots defer unsubscribed cleanup to the full load.
+      let canRemoveUnsubscribed = !fromSnapshot && rootState.profiles.profilesLoaded
       if (canRemoveUnsubscribed && payload.some(entry => !subscribedChannelIdSet.has(entry._id))) {
         // Another window may have changed the subscriptions and cached a feed
         // before this window received the profile change. The cache read above
@@ -233,10 +357,19 @@ const actions = {
           subscribedChannelIdSet = new Set(storedChannelIds)
         }
       }
-      const withFeedState = entries => entries.map(entry => ({
-        ...entry,
-        isNewInSubscriptionFeed: entry.isNewInSubscriptionFeed === true
-      }))
+      const withFeedState = entries => {
+        let needsCopy = false
+        for (let i = 0; i < entries.length; i++) {
+          if (typeof entries[i].isNewInSubscriptionFeed !== 'boolean') {
+            needsCopy = true
+            break
+          }
+        }
+        if (!needsCopy) return entries
+        return entries.map(entry => typeof entry.isNewInSubscriptionFeed === 'boolean'
+          ? entry
+          : { ...entry, isNewInSubscriptionFeed: false })
+      }
 
       for (const dataEntry of payload) {
         const channelId = dataEntry._id
@@ -278,19 +411,38 @@ const actions = {
         dispatch('clearSubscriptionsCacheForManyChannels', toBeRemovedChannelIds)
       }
       commit('setCaches', { videos, liveStreams, shorts, communityPosts })
+      commit('setSubscriptionCachePartial', fromSnapshot)
       commit('setSubscriptionCacheReady', true)
       commit('setSubscriptionCacheLoadFailed', false)
+      if (!fromSnapshot && typeof DBSubscriptionCacheHandlers.saveStartupSnapshot === 'function') {
+        // Persist a compact snapshot in the background when the full cache loaded
+        // without one (first run or after a write invalidated the previous snapshot).
+        const snapshotRecords = toBeRemovedChannelIds.length > 0
+          ? payload.filter(entry => subscribedChannelIdSet.has(entry._id))
+          : payload
+        setTimeout(() => {
+          DBSubscriptionCacheHandlers.saveStartupSnapshot(snapshotRecords, { readFrom: payload }).catch(error => {
+            console.error('Failed to save subscription startup snapshot:', error)
+          })
+        }, 0)
+      }
     } catch (errMessage) {
       console.error(errMessage)
-      // A failed reload keeps the loaded cache. Without one, the feeds offer a retry.
-      if (!state.subscriptionCacheReady) commit('setSubscriptionCacheLoadFailed', true)
+      // A failed reload keeps the loaded cache. Without one, or with only the
+      // startup snapshot, the feeds offer a retry and keep showing the snapshot.
+      if (!state?.subscriptionCacheReady || state.subscriptionCachePartial) commit('setSubscriptionCacheLoadFailed', true)
     }
   },
 
   updateSubscriptionVideosCacheByChannel(context, { indexed = true, ...payload }) {
     // As the setting was when the write was requested, not when its turn comes
     const save = indexed && context.rootGetters.getSaveChannelData
-    return queueVideoCacheWrite(payload.channelId, () => writeVideoCache(context, { ...payload, save }))
+    return queueVideoCacheWrite(payload.channelId, async () => {
+      if (context.state.subscriptionCachePartial) await context.dispatch('ensureFullSubscriptionCacheLoaded')
+      const result = await writeVideoCache(context, { ...payload, save })
+      scheduleStartupSnapshotSave(context.state)
+      return result
+    })
   },
 
   /**
@@ -302,6 +454,12 @@ const actions = {
   updateSubscriptionCollaborationsByChannel(context, { channelId, collaborations }) {
     const save = context.rootGetters.getSaveChannelData
     return queueVideoCacheWrite(channelId, async () => {
+      // The startup snapshot holds only the newest uploads, which this write would keep alone
+      if (lacksFullCache(context.state)) {
+        await context.dispatch('ensureFullSubscriptionCacheLoaded')
+        // Merging into no cached uploads would drop the stored ones.
+        if (!context.state.subscriptionCacheReady) throw new Error('The subscription cache could not be loaded')
+      }
       const cacheEntry = context.state.videoCache[channelId]
       if (!Array.isArray(cacheEntry?.videos) || context.rootGetters.getIncludeSubscriptionCollaborations !== true) return null
       const checkedAt = Date.now()
@@ -312,32 +470,38 @@ const actions = {
       )
       // The uploads' timestamp tells when they need their next full fetch
       await writeVideoCache(context, { channelId, videos, collaborationsFetched: true, collaborationsCheckedAt: checkedAt, timestamp: cacheEntry.timestamp, save })
+      scheduleStartupSnapshotSave(context.state)
       return context.state.videoCache[channelId]?.collaborationsCheckedAt === checkedAt ? videos : null
     })
   },
 
-  async updateSubscriptionShortsCacheByChannel({ commit, rootGetters }, { channelId, videos, timestamp = new Date() }) {
+  async updateSubscriptionShortsCacheByChannel({ commit, dispatch, state, rootGetters }, { channelId, videos, timestamp = new Date() }) {
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     videos = toCachedFeedEntries(videos)
     const save = rootGetters.getSaveChannelData
     try {
       if (await DBSubscriptionCacheHandlers.updateShortsByChannelId(channelId, videos, timestamp) === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'shorts', videos)
       commit('updateShortsCacheByChannel', { channelId, entries: videos, timestamp })
+      scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async updateSubscriptionShortsCacheWithChannelPageShorts({ commit }, { channelId, videos }) {
+  async updateSubscriptionShortsCacheWithChannelPageShorts({ commit, dispatch, state }, { channelId, videos }) {
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     try {
       await DBSubscriptionCacheHandlers.updateShortsWithChannelPageShortsByChannelId(channelId, videos)
       commit('updateShortsCacheWithChannelPageShorts', { channelId, entries: videos })
+      scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async updateSubscriptionLiveCacheByChannel({ commit, state, rootGetters }, { channelId, videos, timestamp = new Date(), indexed = true }) {
+  async updateSubscriptionLiveCacheByChannel({ commit, dispatch, state, rootGetters }, { channelId, videos, timestamp = new Date(), indexed = true }) {
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const previousCache = state.liveCache[channelId]
     videos = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
       videos,
@@ -352,12 +516,14 @@ const actions = {
       if (await DBSubscriptionCacheHandlers.updateLiveStreamsByChannelId(channelId, videos, timestamp) === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'live', videos)
       commit('updateLiveCacheByChannel', { channelId, entries: videos, timestamp })
+      scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async updateSubscriptionPostsCacheByChannel({ commit, state, rootGetters }, { channelId, posts, timestamp = new Date(), indexed = true }) {
+  async updateSubscriptionPostsCacheByChannel({ commit, dispatch, state, rootGetters }, { channelId, posts, timestamp = new Date(), indexed = true }) {
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const previousCache = state.postsCache[channelId]
     posts = toCachedFeedEntries(ensureSubscriptionFeedEntryState(
       posts,
@@ -371,6 +537,7 @@ const actions = {
       if (await DBSubscriptionCacheHandlers.updateCommunityPostsByChannelId(channelId, posts, timestamp) === false) return false
       if (save) saveIndexedFeedEntries(channelId, 'community', posts)
       commit('updatePostsCacheByChannel', { channelId, entries: posts, timestamp })
+      scheduleStartupSnapshotSave(state)
     } catch (errMessage) {
       console.error(errMessage)
     }
@@ -383,23 +550,27 @@ const actions = {
     channelIdsByTab = {},
     entriesByTab
   }) {
-    // Separate profiles mark entries seen in their own feeds.
+    // Separate profiles mark entries seen in their own feeds. Read the profile
+    // before waiting for the cache, as a profile switch can complete meanwhile.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const cacheConfigs = {
       videos: {
-        cache: applySubscriptionSeenVideosToCache(state.videoCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.videoCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       shorts: {
-        cache: applySubscriptionSeenVideosToCache(state.shortsCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.shortsCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       live: {
-        cache: applySubscriptionSeenVideosToCache(state.liveCache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenVideosToCache(state.liveCache, seenVideosState, scope),
         entriesKey: 'videos'
       },
       posts: {
-        cache: applySubscriptionSeenPostsToCache(state.postsCache, rootGetters?.getSubscriptionSeenPosts, rootGetters?.getActiveDataScope ?? null),
+        cache: applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope),
         entriesKey: 'posts'
       }
     }
@@ -457,6 +628,7 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    scheduleStartupSnapshotSave(state)
     markFeedNotificationsRead({ videoIds: seenVideos.map(video => video.videoId), postIds: seenPosts.map(post => post.postId) })
     if (seenVideos.length > 0) {
       await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
@@ -467,7 +639,10 @@ const actions = {
   },
 
   async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, videoId) {
+    // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const cacheConfigs = [
       {
         cache: state.videoCache,
@@ -488,7 +663,7 @@ const actions = {
     for (const { cache, tab } of cacheConfigs) {
       for (const [channelId, cacheEntry] of Object.entries(toRaw(cache))) {
         if (!cacheEntry?.videos?.some(video => video.videoId === videoId)) continue
-        const effectiveCache = applySubscriptionSeenVideosToCache(cache, rootGetters?.getSubscriptionSeenVideos, rootGetters?.getActiveDataScope ?? null)
+        const effectiveCache = applySubscriptionSeenVideosToCache(cache, seenVideosState, scope)
         const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
         if (entry?.isNewInSubscriptionFeed !== true) {
           continue
@@ -507,11 +682,16 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    scheduleStartupSnapshotSave(state)
     markFeedNotificationsRead({ videoIds: [videoId] })
     await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
   },
 
-  async markSubscriptionVideoAsUnseen({ dispatch, state }, videoId) {
+  async markSubscriptionVideoAsUnseen({ dispatch, state, rootGetters }, videoId) {
+    // The mark belongs to the profile shown when it was made.
+    const scope = rootGetters?.getActiveDataScope ?? null
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    if ((rootGetters?.getActiveDataScope ?? null) !== scope) return
     const video = [state.videoCache, state.shortsCache, state.liveCache]
       .flatMap(cache => Object.values(cache))
       .flatMap(entry => entry?.videos ?? [])
@@ -524,9 +704,12 @@ const actions = {
   },
 
   async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, postId) {
+    // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
+    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const marks = []
-    const cache = applySubscriptionSeenPostsToCache(state.postsCache, rootGetters?.getSubscriptionSeenPosts, rootGetters?.getActiveDataScope ?? null)
+    const cache = applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope)
     for (const [channelId, cacheEntry] of Object.entries(cache)) {
       const entry = cacheEntry?.posts?.find(post => post.postId === postId)
       if (entry?.isNewInSubscriptionFeed !== true) {
@@ -543,16 +726,18 @@ const actions = {
       return
     }
     commit('markSubscriptionEntriesAsSeenInCache', marks)
+    scheduleStartupSnapshotSave(state)
     markFeedNotificationsRead({ postIds: [postId] })
     await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] })).catch(error => console.error(error))
   },
 
-  async clearSubscriptionsCacheForManyChannels({ commit }, channelIds) {
+  async clearSubscriptionsCacheForManyChannels({ commit, state }, channelIds) {
     try {
       // Forget first: a failure keeps the cache rows, so the cleanup is retried.
       await forgetAndroidSubscriptionRefreshFingerprints(channelIds)
       await DBSubscriptionCacheHandlers.deleteMultipleChannels(channelIds)
       commit('clearCachesForManyChannels', channelIds)
+      scheduleStartupSnapshotSave(state)
       return true
     } catch (errMessage) {
       console.error(errMessage)
@@ -561,6 +746,11 @@ const actions = {
   },
 
   async clearSubscriptionsCache({ commit }) {
+    if (snapshotSaveTimer !== null) {
+      clearTimeout(snapshotSaveTimer)
+      snapshotSaveTimer = null
+    }
+    snapshotSavesHeld++
     try {
       await forgetAndroidSubscriptionRefreshFingerprints()
       await DBSubscriptionCacheHandlers.deleteAll()
@@ -569,6 +759,8 @@ const actions = {
     } catch (errMessage) {
       console.error(errMessage)
       return false
+    } finally {
+      snapshotSavesHeld--
     }
   },
 }
@@ -589,13 +781,20 @@ const mutations = {
       const cacheEntry = cache[channelId]
       if (!cacheEntry) continue
       const key = tab === 'posts' ? 'posts' : 'videos'
-      const entries = cacheEntry[key] ?? []
-      // Existing feed panels retain entry references. Update those objects so
-      // their indicators and menus change along with the New feed.
+      const entries = toRaw(cacheEntry[key]) ?? []
+      // Existing feed panels retain entry references wrapped in reactive().
+      // Update them through reactive() so rendered cards update live, then
+      // replace the raw array reference so channel/feed computeds invalidate.
+      let changed = false
       preserveSubscriptionSeenEntries(entries, marked, tab === 'posts' ? 'postId' : 'videoId')
         .forEach((entry, index) => {
-          if (entry !== entries[index]) Object.assign(entries[index], entry)
+          if (entry !== entries[index]) {
+            const target = typeof reactive === 'function' ? reactive(entries[index]) : entries[index]
+            Object.assign(target, entry)
+            changed = true
+          }
         })
+      if (changed) cacheEntry[key] = entries.slice()
     }
   },
 
@@ -620,10 +819,12 @@ const mutations = {
     const cachedObject = state.shortsCache[channelId]
 
     if (cachedObject?.videos?.length > 0) {
-      cachedObject.videos.forEach(cachedVideo => {
-        const channelVideo = entries.find(short => cachedVideo.videoId === short.videoId)
+      let changed = false
+      cachedObject.videos.forEach(rawVideo => {
+        const channelVideo = entries.find(short => rawVideo.videoId === short.videoId)
 
         if (channelVideo) {
+          const cachedVideo = typeof reactive === 'function' ? reactive(rawVideo) : rawVideo
           // authorId probably never changes, so we don't need to update that
 
           cachedVideo.title = channelVideo.title
@@ -638,8 +839,12 @@ const mutations = {
           if (channelVideo.viewCount > cachedVideo.viewCount) {
             cachedVideo.viewCount = channelVideo.viewCount
           }
+          changed = true
         }
       })
+      // Feed cards hold the raw entries of the raw array, so publish a new one
+      // as markSubscriptionEntriesAsSeenInCache does.
+      if (changed) cachedObject.videos = toRaw(cachedObject.videos).slice()
     }
   },
   updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {
@@ -685,6 +890,9 @@ const mutations = {
 
   setSubscriptionCacheReady(state, payload) {
     state.subscriptionCacheReady = payload
+  },
+  setSubscriptionCachePartial(state, payload) {
+    state.subscriptionCachePartial = payload
   },
   setSubscriptionCacheLoadFailed(state, payload) {
     state.subscriptionCacheLoadFailed = payload

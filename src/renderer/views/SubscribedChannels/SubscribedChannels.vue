@@ -309,7 +309,8 @@ import {
   followChannelByUrl,
   getFollowedChannels,
   PlatformChannelInputError,
-  platformFeed
+  platformFeed,
+  platformFeedCacheLoaded
 } from '../../helpers/platformFeed'
 import { enabledPlatforms } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
@@ -558,7 +559,11 @@ async function reloadLastUploads() {
   lastUploadsStale = false
   lastUploadsLoadedAt = performance.now()
   const request = ++lastUploadsRequest
-  const youtube = await loadYouTubeLastUploads(lastUploadChannelIds.value)
+  const [youtube] = await Promise.all([
+    loadYouTubeLastUploads(lastUploadChannelIds.value),
+    // Startup reads the cached items of other platforms only when needed
+    platformFeedCacheLoaded.then(() => {}, () => {}),
+  ])
   if (request === lastUploadsRequest) lastUploads.value = new Map([...youtube, ...getPlatformLastUploads()])
 }
 

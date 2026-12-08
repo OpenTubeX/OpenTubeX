@@ -347,6 +347,10 @@ export default defineComponent({
       /** @type {import('../../components/FtShakaVideoPlayer/opentubex/dockedPanels').DockedPanel[]} */
       startNextVideoWithDockedPanels: [],
       isLoading: true,
+      // The video whose history record is still being read, see `loadHistoryEntry`
+      historyEntryPendingId: null,
+      /** The playlist to save with the video's history entry once a record write succeeds */
+      pendingLastViewedPlaylist: null,
       // Whether the current video started loading while nobody could see it
       loadingInBackground: false,
       waitingForBackgroundPlaybackTurn: false,
@@ -1635,7 +1639,9 @@ export default defineComponent({
      * only be created once the streams it is supposed to play are known.
      */
     playerStreamsPending() {
-      return this.isLoading || this.ytDlpStreamsPending || (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
+      // The history record has the position playback resumes from
+      return this.isLoading || this.historyEntryPendingId !== null || this.ytDlpStreamsPending ||
+        (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
     },
     // A hidden tab waiting for its turn isn't starting playback yet. A reload
     // starts before its loading state, while it replaces the previous player.
@@ -1753,7 +1759,8 @@ export default defineComponent({
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
-    videoId() {
+    videoId(videoId) {
+      this.loadHistoryEntry(videoId)
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
       this.showDownloadPrompt = false
@@ -3020,6 +3027,8 @@ export default defineComponent({
         : undefined
       this.pendingSabrReloadContext = null
       if (requestedVideoId !== this.videoId) {
+        // A playlist kept for a history write that failed belongs to the playback this replaces.
+        this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
       if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
@@ -5732,7 +5741,7 @@ export default defineComponent({
         this.shortsPlaybackCompleted = true
         const watchProgress = this.watchedProgressSavingEnabled
           ? this.videoLengthSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         this.addToHistory(watchProgress, true)
       }
@@ -5741,6 +5750,22 @@ export default defineComponent({
       this.$store.commit('setCurrentWatchTimestamp', {
         tabId: this.tabId,
         value: currentSeconds
+      })
+    },
+
+    /**
+     * Startup reads the history after the first paint. Reads the video's
+     * record before then, as its saved position and details are kept.
+     * @param {string} videoId
+     */
+    loadHistoryEntry(videoId) {
+      if (!this.$store.state.history.historyDeferred || !videoId) {
+        this.historyEntryPendingId = null
+        return
+      }
+      this.historyEntryPendingId = videoId
+      this.$store.dispatch('ensureHistoryEntries', [videoId]).catch(console.error).finally(() => {
+        if (this.historyEntryPendingId === videoId) this.historyEntryPendingId = null
       })
     },
 
@@ -5757,7 +5782,30 @@ export default defineComponent({
       }
     },
 
-    addToHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+    addToHistory: function (watchProgress, isWatched) {
+      // A record built while the startup history read is unfinished or failed
+      // would replace the stored one's details, so it is read first.
+      if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
+        const videoId = this.videoId
+        this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
+          // History may have been turned off meanwhile.
+          () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
+          error => {
+            console.error('Failed to read the history entry', error)
+            return false
+          }
+        ))
+        return this.latestHistoryWrite
+      }
+      return this.writeHistory(watchProgress, isWatched)
+    },
+
+    /**
+     * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+     * @param {boolean} [isWatched]
+     */
+    writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+      if (typeof watchProgress === 'function') watchProgress = watchProgress()
       const now = Date.now()
       // Local playback can start before channel metadata is available.
       const metadata = this.localFilePlayback && (this.downloadedPlaybackWithoutMetadata || !this.channelId) && this.historyEntry
@@ -5784,7 +5832,19 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
+      // The playlist this write saves once it succeeds, even when another video
+      // starts meanwhile. A failed write keeps it for the next one, as saved on
+      // its own it would be replaced by the record.
+      const playlist = this.pendingLastViewedPlaylist?.videoId === videoData.videoId
+        ? this.pendingLastViewedPlaylist
+        : null
+      const write = Promise.resolve(this.updateHistory(videoData))
+      write.then(saved => {
+        if (saved === false || !playlist) return
+        if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
+        this.updateLastViewedPlaylist(playlist)
+      }, () => {})
+      this.latestHistoryWrite = trackAppExitWrite(write)
       return this.latestHistoryWrite
     },
 
@@ -5815,14 +5875,19 @@ export default defineComponent({
         // With progress saving off, a seek or timestamp link only sets where playback continues.
         // Otherwise, the chosen position also keeps this write from overtaking the progress
         // saved right after it, such as when leaving.
-        const write = this.addToHistory(this.watchedProgressSavingEnabled
-          ? this.historyChosenSeconds ?? this.timestamp ?? this.historyEntry?.watchProgress ?? 0
-          : (this.historyEntry?.watchProgress ?? 0), marksWatched || undefined)
+        // The saved progress is read once the entry is, as startup may not have read it yet.
+        const chosen = this.watchedProgressSavingEnabled ? this.historyChosenSeconds ?? this.timestamp : null
+        // While startup reads the history, the record write waits for it, so the
+        // playlist is saved after a record write succeeds instead of before it.
+        const writeWaits = this.$store.state.history.historyDeferred
+        // This playback's playlist replaces one an earlier playback kept.
+        this.pendingLastViewedPlaylist = writeWaits ? this.lastViewedPlaylistUpdate() : null
+        const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
         if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
         // Otherwise the value is not saved for first time watched videos
-        this.handlePlaylistPersisting()
+        if (!writeWaits) this.handlePlaylistPersisting()
       }
 
       this.updateLocalPlaylistLastPlayedAtSometimes()
@@ -5850,11 +5915,10 @@ export default defineComponent({
         return
       }
 
-      const watchProgress = this.watchedProgressSavingEnabled
+      // The saved progress is read once the entry is, as startup may not have read it yet.
+      this.addToHistory(this.watchedProgressSavingEnabled
         ? currentSeconds
-        : (this.historyEntry?.watchProgress ?? 0)
-
-      this.addToHistory(watchProgress)
+        : () => this.historyEntry?.watchProgress ?? 0)
     },
 
     // Auto mode also keeps the position when the app closes without a pause or page exit
@@ -5908,7 +5972,7 @@ export default defineComponent({
       )) {
         const watchProgress = this.watchedProgressSavingEnabled
           ? currentSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         const videoId = this.videoId
         this.watchedMarkPendingVideoIds.add(videoId)
@@ -6305,17 +6369,23 @@ export default defineComponent({
     },
 
     handlePlaylistPersisting: function () {
-      // Only save playlist ID if enabled, and it's not special video types
-      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return }
-      if (this.isUpcoming || this.isLive) { return }
+      const playlist = this.lastViewedPlaylistUpdate()
+      if (playlist) this.updateLastViewedPlaylist(playlist)
+    },
 
-      this.updateLastViewedPlaylist({
+    /** The playlist to save with this video's history entry, or null when none is saved */
+    lastViewedPlaylistUpdate: function () {
+      // Only save playlist ID if enabled, and it's not special video types
+      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
+      if (this.isUpcoming || this.isLive) { return null }
+
+      return {
         videoId: this.videoId,
         // Whether there is a playlist ID or not, save it
         lastViewedPlaylistId: this.playlistId,
         lastViewedPlaylistType: this.playlistType,
         lastViewedPlaylistItemId: this.playlistItemId,
-      })
+      }
     },
 
     /**

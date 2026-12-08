@@ -4,8 +4,8 @@ import store from '../store/index'
 
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
 import { getVideoThumbnailUrl } from '../helpers/utils'
-import { isPlatformEnabled } from '../helpers/enabledPlatforms'
-import { getPlatformChannelRoute } from '../../platforms/index'
+import { isPlatformEnabled } from '../helpers/platformEnabled'
+import { getPlatformChannelRoute } from '../../platforms/routes'
 
 /**
  * The playlists and channels that the user pinned to the navigation.

@@ -9,7 +9,12 @@ import { diffFeedCacheDocuments } from '../../feedCache'
  * removed ones, or `null` once the cache was cleared
  */
 
-/** @type {Set<{ prefix: string, onChange: RemoteChangeListener }>} */
+/**
+ * Mirrors join once their window loads them, as the changes of other windows
+ * apply to a loaded state only. A save compares that state with all stored
+ * documents and would remove the ones a partly applied state lacks.
+ * @type {Set<{ prefix: string, onChange: RemoteChangeListener }>}
+ */
 const mirrors = new Set()
 
 /**
@@ -88,20 +93,26 @@ function readStoredDocuments() {
  * @param {RemoteChangeListener} onChange
  */
 export function createFeedCacheMirror(prefix, onChange) {
-  mirrors.add({ prefix, onChange })
+  const mirror = { prefix, onChange }
   /** @type {(() => Map<string, FeedCacheDocument>) | null} */
   let pendingBuild = null
   /** @type {Promise<boolean>} */
   let pendingWrite = Promise.resolve(true)
 
+  /** @type {Promise<Map<string, FeedCacheDocument>> | null} */
+  let loadedPromise = null
   return {
     /** @type {Promise<Map<string, FeedCacheDocument>>} the stored documents, by key */
-    loaded: readStoredDocuments().catch((error) => {
-      console.error('Failed to load the feed cache', error)
-      return /** @type {Map<string, FeedCacheDocument>} */ (new Map())
-    }).then(documents => new Map(
-      [...documents].filter(([id]) => id.startsWith(prefix)).map(([id, doc]) => [id.slice(prefix.length), doc])
-    )),
+    get loaded() {
+      mirrors.add(mirror)
+      loadedPromise ??= readStoredDocuments().catch((error) => {
+        console.error('Failed to load the feed cache', error)
+        return /** @type {Map<string, FeedCacheDocument>} */ (new Map())
+      }).then(documents => new Map(
+        [...documents].filter(([id]) => id.startsWith(prefix)).map(([id, doc]) => [id.slice(prefix.length), doc])
+      ))
+      return loadedPromise
+    },
 
     /**
      * Saves the documents that `build` returns, by key. Saves that are made

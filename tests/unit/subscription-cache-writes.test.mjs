@@ -286,6 +286,8 @@ test('a collaboration check is stored with its time, survives uploads writes fro
   vm.runInContext(moduleSource, context)
   const { actions, mutations, state } = context.cacheModule
   state.videoCache.channel = { videos: [upload], timestamp: new Date(1000) }
+  // Cached entries exist only once the cache loaded
+  state.subscriptionCacheReady = true
   const rootGetters = { getHistoryCacheById: {}, getIncludeSubscriptionCollaborations: true }
   const actionContext = { state, rootGetters, commit: (type, payload) => mutations[type](state, payload) }
 
@@ -637,6 +639,7 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
         if (failure) throw failure
         return [{ _id: 'channel', videos: [{ videoId: 'video' }], videosTimestamp: new Date(1000) }]
       },
+      findStartupSnapshot: async () => [{ _id: 'channel', videos: [{ videoId: 'newest' }], videosTimestamp: new Date(1000) }],
     },
   })
   vm.runInContext(moduleSource, context)
@@ -666,6 +669,18 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
   assert.equal(state.subscriptionCacheReady, true)
   assert.equal(state.subscriptionCacheLoadFailed, false)
   assert.equal(state.videoCache.channel.videos[0].videoId, 'video')
+
+  // A failed full read after the startup snapshot offers the retry and keeps showing the snapshot
+  await actions.grabAllSubscriptions(actionContext, { useStartupSnapshot: true })
+  assert.equal(state.subscriptionCachePartial, true)
+  await actions.grabAllSubscriptions(actionContext)
+  assert.equal(state.subscriptionCacheLoadFailed, true)
+  assert.equal(state.videoCache.channel.videos[0].videoId, 'newest')
+  failure = null
+  await actions.grabAllSubscriptions(actionContext)
+  assert.equal(state.subscriptionCachePartial, false)
+  assert.equal(state.subscriptionCacheLoadFailed, false)
+  assert.equal(state.videoCache.channel.videos[0].videoId, 'video')
 })
 
 test('a channel page write in a separate profile keeps the shared feed state of a video only that profile watched', async () => {
@@ -692,3 +707,44 @@ test('a channel page write in a separate profile keeps the shared feed state of 
   assert.deepEqual([feedState.isNewInFeedScope(cached, null), feedState.isNewInFeedScope(cached, 'separate')], [true, false])
   assert.ok(!('subscriptionFeedScope' in written[0][0]))
 })
+
+for (const [name, partialCache] of [
+  ['leaves the startup snapshot', true],
+  ['leaves no cache after the startup read failed too', false],
+]) {
+  test(`a collaboration check stores nothing while a failed full cache read ${name}`, async () => {
+    const writes = []
+    const context = vm.createContext({
+      saveIndexedFeedEntries() {},
+      console: { ...console, error() {} },
+      toRaw,
+      ...feedState,
+      ensureSubscriptionFeedEntryState,
+      keepCachedSubscriptionCollaborations,
+      mergeSubscriptionCollaborations,
+      DBSubscriptionCacheHandlers: {
+        async updateVideosByChannelId(...args) { writes.push(args) },
+      },
+    })
+    vm.runInContext(moduleSource, context)
+    const { actions, mutations, state } = context.cacheModule
+    // The snapshot holds only the channel's newest upload of many.
+    if (partialCache) {
+      state.videoCache.channel = { videos: [{ videoId: 'newest', isNewInSubscriptionFeed: false }], timestamp: new Date(1000) }
+    }
+    state.subscriptionCacheReady = partialCache
+    state.subscriptionCachePartial = partialCache
+    const rootGetters = { getHistoryCacheById: {}, getIncludeSubscriptionCollaborations: true }
+    const actionContext = { state, rootGetters, commit: (type, payload) => mutations[type](state, payload) }
+    // The full read fails and leaves the snapshot.
+    actionContext.dispatch = (type, payload) => type === 'grabAllSubscriptions'
+      ? Promise.resolve()
+      : actions[type](actionContext, payload)
+
+    await assert.rejects(actions.updateSubscriptionCollaborationsByChannel(actionContext, {
+      channelId: 'channel',
+      collaborations: [{ videoId: 'collaboration', isCollaboration: true }],
+    }))
+    assert.deepEqual(writes, [])
+  })
+}

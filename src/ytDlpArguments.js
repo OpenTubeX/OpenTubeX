@@ -1,5 +1,8 @@
 /** Build the same yt-dlp options for desktop, Android, and iOS. */
 import { peerTubeYtDlpUrl } from './platforms/peertube.js'
+import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
+
+export { isYtDlpMediaUrl }
 
 export const ID_REGEX = /^[\w-]{11}$/
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
@@ -9,15 +12,6 @@ const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const VIDEO_CODECS = ['h264', 'h265', 'vp9', 'av1']
 const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'flac']
 export const SUBTITLE_FORMATS = ['srt', 'vtt', 'ass', 'lrc']
-export function isYtDlpMediaUrl(value) {
-  if (typeof value !== 'string' || value.length > 8192 || /\s/.test(value)) return false
-  try {
-    const url = new URL(value)
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
-  } catch {
-    return false
-  }
-}
 /**
  * yt-dlp writes to pipes in the system's code page, which on Windows is usually
  * not UTF-8, and drops the characters that code page lacks. Forcing UTF-8 keeps

@@ -19,7 +19,7 @@ import tabs from './modules/tabs'
 import watchStats from './modules/watch-stats'
 import wellbeing, { shareWellbeingAcrossWindows } from './modules/wellbeing'
 import watchQueue, { persistWatchQueue } from './modules/watch-queue'
-import syncServer from './modules/sync-server'
+import syncServer from './modules/sync-server-shell'
 import { getProfileSyncSignature } from '../helpers/profile-sync'
 import {
   SYNC_ACTION_REASONS,
@@ -37,10 +37,22 @@ function syncOnLocalChanges(store) {
   const revisions = new Map()
   const actionRevisions = new WeakMap()
   const remoteActions = new WeakSet()
-  let profileValue = getProfileSyncSignature(store.state.profiles?.profileList ?? [])
-  const settingValues = new Map(Object.keys(store.state.settings).map(key => {
-    return [key, JSON.stringify(sharedSettingValue(store.state.settings, key))]
-  }))
+  // Tracked lazily: serializing all settings and subscriptions at startup is
+  // wasted work when sync is off or before the first local edit runs.
+  let trackingInitialized = false
+  let profileValue = null
+  const settingValues = new Map()
+  const ensureTracking = state => {
+    if (trackingInitialized) return
+    trackingInitialized = true
+    profileValue = getProfileSyncSignature(state.profiles?.profileList ?? [])
+    for (const key of Object.keys(state.settings)) {
+      if (isSettingSyncable(key)) {
+        settingValues.set(key, JSON.stringify(sharedSettingValue(state.settings, key)))
+      }
+    }
+  }
+  const canSync = state => state.settings?.syncServerEnabled === true
 
   // Saves during playback change the history, but sync on their own schedule.
   const revisionReason = reason => reason === 'playbackHistory' ? 'history' : reason
@@ -49,6 +61,10 @@ function syncOnLocalChanges(store) {
   }
 
   store.subscribe((mutation, state) => {
+    if (!trackingInitialized) {
+      if (!canSync(state)) return
+      ensureTracking(state)
+    }
     const reason = SYNC_MUTATION_REASONS.get(mutation.type)
     if (reason === 'profiles' || reason === 'profilesOrSubscriptions' || mutation.type === 'setProfileList') {
       const value = getProfileSyncSignature(state.profiles?.profileList ?? [])
@@ -76,10 +92,15 @@ function syncOnLocalChanges(store) {
       const reason = isSettingSyncable(setting)
         ? 'settings'
         : SYNC_ACTION_REASONS.get(action.type)
-      if (reason) actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
+      if (reason) {
+        // Tracking the values starts with sync. Recording the revision without
+        // it still schedules an edit that commits after sync is turned on.
+        if (!trackingInitialized && canSync(store.state)) ensureTracking(store.state)
+        actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
+      }
     },
     after: action => {
-      if (remoteActions.has(action)) return
+      if (remoteActions.has(action) || !actionRevisions.has(action)) return
       const setting = action.type.startsWith('update')
         ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
         : ''

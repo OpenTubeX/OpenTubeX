@@ -1500,7 +1500,7 @@ const router = useRouter()
 /**
  * @param {'delete' | 'cancel' | null} option
  */
-function handleDeletePlaylistPromptAnswer(option) {
+async function handleDeletePlaylistPromptAnswer(option) {
   showDeletePlaylistPrompt.value = false
   if (option !== 'delete') { return }
 
@@ -1510,12 +1510,21 @@ function handleDeletePlaylistPromptAnswer(option) {
       icon: ['fas', 'circle-exclamation'],
     })
   } else {
-    store.dispatch('removePlaylist', props.id)
+    // Leave the page first, which would otherwise report the playlist as
+    // missing once it is removed.
     router.push(
       {
         path: '/userplaylists'
       }
     )
+    // A failed history cleanup or deletion keeps the playlist.
+    if (await store.dispatch('removePlaylist', props.id) === false) {
+      showToast({
+        message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
+        icon: ['fas', 'circle-exclamation'],
+      })
+      return
+    }
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["Playlist {playlistName} has been deleted."]', {
         playlistName: props.title

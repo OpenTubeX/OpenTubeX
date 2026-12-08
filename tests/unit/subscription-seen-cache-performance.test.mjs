@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
 import test from 'node:test'
-import { computed, reactive, ref, toRaw } from 'vue'
+import { computed, markRaw, reactive, ref, toRaw } from 'vue'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
 import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
@@ -147,4 +149,81 @@ test('applying a merge to the store marks reads only the changed video and its c
   }
   assert.equal(markReads, 0, 'applying one mark must not read the other saved marks')
   assert.ok(idReads <= 40, `applying one mark read ${idReads} video IDs`)
+})
+
+test('quiet channels skip scanning seen marks when unseenCount is 0 and react when an unseen override arrives', () => {
+  let idReads = 0
+  const cache = reactive({
+    quiet: {
+      videos: markRaw(Array.from({ length: 30 }, (_, index) => ({
+        get videoId() { idReads++; return `q-${index}` },
+        isNewInSubscriptionFeed: false,
+      })))
+    }
+  })
+  const marks = ref(seenMarksState(SEEN_VIDEO_MARKS, JSON.stringify([{ videoId: 'q-0', seenAt: 1000 }])))
+  assert.equal(marks.value.unseenCount, 0)
+  const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks.value))
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, false)
+  assert.equal(idReads, 0, 'quiet channel with no unseen overrides skips reading video IDs')
+
+  marks.value = withSeenMarkChanges(SEEN_VIDEO_MARKS, marks.value, {
+    upserts: [{ videoId: 'q-0', seenAt: 1000, unseenAt: 2000 }],
+    removals: [],
+  })
+  assert.equal(marks.value.unseenCount, 1)
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, true)
+
+  marks.value = withSeenMarkChanges(SEEN_VIDEO_MARKS, marks.value, {
+    upserts: [{ videoId: 'q-0', seenAt: 3000, unseenAt: 2000 }],
+    removals: [],
+  })
+  assert.equal(marks.value.unseenCount, 0)
+  assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, false)
+})
+
+test('syncs and refreshes wait for seen marks whose startup read failed', async () => {
+  const settingsSource = readFileSync(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
+  const slice = (start, end) => settingsSource.slice(settingsSource.indexOf(start), settingsSource.indexOf(end))
+  let reads = 0
+  let failRead = true
+  const committed = {}
+  const context = vm.createContext({
+    getDataScope: () => null,
+    SCOPED_SEEN_MARK_SETTINGS: ['subscriptionSeenVideos'],
+    defaultMutationId: setting => `set${setting}`,
+    seenMarksSettingId: setting => setting,
+    DBSettingHandlers: {
+      async findSeenMarks() {
+        reads++
+        if (failRead) throw new Error('read failed')
+        return [{ _id: 'subscriptionSeenVideos', value: '[["video",{"seenAt":1}]]' }]
+      },
+    },
+  })
+  const actions = vm.runInContext(`${settingsSource.match(/^let seenMarksReadScope$/m)[0]}
+({
+${slice('  async grabSubscriptionSeenMarks(', '  async mergeRssFeedSeenItems(')}
+})`, context)
+  const store = {
+    commit: (type, value) => { committed[type] = value },
+    dispatch: type => actions[type](store),
+  }
+
+  // A sync would otherwise save the unread marks as empty.
+  await assert.rejects(store.dispatch('grabSubscriptionSeenMarks'))
+  await assert.rejects(actions.ensureSubscriptionSeenMarksLoaded(store))
+  assert.equal(committed.setsubscriptionSeenVideos, undefined)
+
+  failRead = false
+  await actions.ensureSubscriptionSeenMarksLoaded(store)
+  assert.equal(committed.setsubscriptionSeenVideos, '[["video",{"seenAt":1}]]')
+  const readsAfterLoad = reads
+  await actions.ensureSubscriptionSeenMarksLoaded(store)
+  assert.equal(reads, readsAfterLoad, 'loaded marks are not read again')
+
+  // A profile reload clears the marks and reads them again, which fails
+  failRead = true
+  await assert.rejects(store.dispatch('grabSubscriptionSeenMarks'))
+  await assert.rejects(actions.ensureSubscriptionSeenMarksLoaded(store), 'marks cleared by a failed reload are read again')
 })

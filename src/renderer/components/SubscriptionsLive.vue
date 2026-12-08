@@ -34,8 +34,7 @@ import { afterPageGestures } from '../helpers/pageGestures'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
 import { formatShortDateTime } from '../helpers/dateFormat'
-import { updateVideoListAfterProcessing } from '../helpers/subscriptions'
-import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
+import { updateVideoListAfterProcessing } from '../helpers/subscriptionFilters'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
 
 const { locale, t } = useI18n()
@@ -252,6 +251,12 @@ if (!subscriptionCacheReady.value) {
   })
 }
 
+// Startup shows a trimmed cache first. Show the whole cache once it replaces that.
+watch(() => store.getters.getSubscriptionCachePartial, (partial, wasPartial) => {
+  if (partial || !wasPartial || remoteRefreshRunning || !subscriptionCacheReady.value) return
+  loadVideosFromCacheForAllActiveProfileChannels()
+})
+
 onMounted(() => {
   loadVideosFromRemoteFirstPerWindowSometimes()
 })
@@ -336,6 +341,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
+    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
     refreshedVideos = await refreshSubscriptionFeed('live', {
       t,
       automatic

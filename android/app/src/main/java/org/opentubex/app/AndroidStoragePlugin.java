@@ -34,13 +34,13 @@ public class AndroidStoragePlugin extends Plugin {
     // Saves thumbnails off the plugin thread, in order
     private final ExecutorService thumbnails = Executors.newSingleThreadExecutor();
 
-    @Override
-    public void load() {
-        records = new AndroidRecordStore(getContext());
+    private synchronized AndroidRecordStore records() {
+        if (records == null) records = new AndroidRecordStore(getContext());
+        return records;
     }
 
     @Override
-    protected void handleOnDestroy() {
+    protected synchronized void handleOnDestroy() {
         if (records != null) records.close();
     }
 
@@ -77,8 +77,9 @@ public class AndroidStoragePlugin extends Plugin {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
         try {
-            JSObject result = new JSObject().put("initialized", records.initialized(filename));
-            if (!call.getBoolean("metadataOnly", false)) result.put("contents", records.read(filename));
+            AndroidRecordStore store = records();
+            JSObject result = new JSObject().put("initialized", store.initialized(filename));
+            if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
             call.resolve(result);
         } catch (Exception error) {
             call.reject("Unable to read app records", error);
@@ -96,7 +97,7 @@ public class AndroidStoragePlugin extends Plugin {
         String contents = call.getString("contents");
         if (filename == null || contents == null) { call.reject("Missing app records"); return; }
         try {
-            records.write(filename, contents, importing);
+            records().write(filename, contents, importing);
             call.resolve();
         } catch (Exception error) {
             call.reject("Unable to save app records", error);
@@ -108,7 +109,7 @@ public class AndroidStoragePlugin extends Plugin {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
         try {
-            records.clear(filename);
+            records().clear(filename);
             call.resolve();
         } catch (Exception error) {
             call.reject("Unable to clear app records", error);

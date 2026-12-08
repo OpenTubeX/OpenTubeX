@@ -1,17 +1,12 @@
-import { shallowRef } from 'vue'
-
 import store from '../store/index'
+import { channelUnsubscribeConfirmation } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
 import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, showToast } from './utils'
 import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
 
-/**
- * The unsubscribe confirmation that App shows for channel menus.
- * @type {import('vue').ShallowRef<{ channelName: string, resolve: (confirmed: boolean) => void } | null>}
- */
-export const channelUnsubscribeConfirmation = shallowRef(null)
+export { channelUnsubscribeConfirmation }
 
 /** @param {string} channelName */
 function confirmUnsubscription(channelName) {

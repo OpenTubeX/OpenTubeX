@@ -191,11 +191,24 @@ export function ytDlpPreloadCountFromSwitch(enabled, count) {
   return Number.isInteger(count) && count >= 0 ? count : 2
 }
 
-/** Apply the stored setting migrations shared by manual and scheduled backups. */
-export async function migrateStoredSettings(datastore) {
-  const save = (key, value) => datastore.updateAsync({ _id: key }, { _id: key, value }, { upsert: true })
+/**
+ * Apply the stored setting migrations shared by manual and scheduled backups.
+ * @param {any} datastore
+ * @param {Array<{ _id: string, value?: unknown }>} [prefetchedDocs]
+ * @returns {Promise<boolean>} whether any setting was written or removed
+ */
+export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
+  let mutated = false
+  const save = (key, value) => {
+    mutated = true
+    return datastore.updateAsync({ _id: key }, { _id: key, value }, { upsert: true })
+  }
+  const remove = key => {
+    mutated = true
+    return datastore.removeAsync({ _id: key })
+  }
   // Read every legacy key in one query: each lookup is a native round trip on mobile.
-  const stored = new Map((await datastore.findAsync({
+  const docs = prefetchedDocs ?? await datastore.findAsync({
     _id: {
       $in: [
         'currentLocale', 'externalPlayerCustomArgs', 'defaultTheatreMode', 'saveWatchedProgress',
@@ -214,7 +227,8 @@ export async function migrateStoredSettings(datastore) {
         ...Object.entries(SWITCH_LISTS).flatMap(([listKey, switches]) => [listKey, ...Object.keys(switches)]),
       ]
     }
-  })).map(setting => [setting._id, setting]))
+  })
+  const stored = new Map(docs.map(setting => [setting._id, setting]))
   const currentLocale = stored.get('currentLocale')
 
   // In FreeTube 0.21.3 and earlier the locales 'en-GB', 'es-AR' and 'nb-NO' had underscores instead of a hyphens
@@ -250,7 +264,7 @@ export async function migrateStoredSettings(datastore) {
       await save('defaultViewingMode', 'theatre')
     }
 
-    await datastore.removeAsync({ _id: 'defaultTheatreMode' })
+    await remove('defaultTheatreMode')
   }
 
   const saveWatchedProgress = stored.get('saveWatchedProgress')
@@ -260,7 +274,7 @@ export async function migrateStoredSettings(datastore) {
       await save('watchedProgressSavingMode', 'never')
     }
 
-    await datastore.removeAsync({ _id: 'saveWatchedProgress' })
+    await remove('saveWatchedProgress')
   }
 
   // In FreeTube 0.24.0, the "Screenshot Mode" setting only had two options that were represented as a toggle named "Ask path"
@@ -269,7 +283,7 @@ export async function migrateStoredSettings(datastore) {
 
   if (screenshotAskPath) {
     await save('screenshotMode', screenshotAskPath.value ? 'prompt_folder' : 'default_folder')
-    await datastore.removeAsync({ _id: 'screenshotAskPath' })
+    await remove('screenshotAskPath')
   }
 
   // Saved channel settings no longer have their own Enable switches. Automatic saving
@@ -281,7 +295,7 @@ export async function migrateStoredSettings(datastore) {
     if (remember.value !== true && stored.get(autoUpdateKey)?.value === true) {
       await save(autoUpdateKey, false)
     }
-    await datastore.removeAsync({ _id: rememberKey })
+    await remove(rememberKey)
   }
 
   // Hide Video Description became the Video Descriptions select, collapsed by default.
@@ -290,7 +304,7 @@ export async function migrateStoredSettings(datastore) {
     if (hideVideoDescription.value === true && !stored.has('videoDescriptionMode')) {
       await save('videoDescriptionMode', 'hide')
     }
-    await datastore.removeAsync({ _id: 'hideVideoDescription' })
+    await remove('hideVideoDescription')
   }
   // Limit Titles to Two Lines became the Title Lines select, two lines by default.
   const limitTitlesToTwoLines = stored.get('limitTitlesToTwoLines')
@@ -298,7 +312,7 @@ export async function migrateStoredSettings(datastore) {
     if (!stored.has('titleLineLimit')) {
       await save('titleLineLimit', titleLineLimitFromSwitch(limitTitlesToTwoLines.value))
     }
-    await datastore.removeAsync({ _id: 'limitTitlesToTwoLines' })
+    await remove('limitTitlesToTwoLines')
   }
   // Hold to Double Playback Speed became the Hold to Speed Up multiplier.
   const holdToDoublePlaybackSpeed = stored.get('holdToDoublePlaybackSpeed')
@@ -306,7 +320,7 @@ export async function migrateStoredSettings(datastore) {
     if (holdToDoublePlaybackSpeed.value === false && !stored.has('holdPlaybackRateMultiplier')) {
       await save('holdPlaybackRateMultiplier', 0)
     }
-    await datastore.removeAsync({ _id: 'holdToDoublePlaybackSpeed' })
+    await remove('holdToDoublePlaybackSpeed')
   }
   // The Data Saver Thumbnails switch became a select that can also follow metered networks.
   const thumbnailDataSaver = stored.get('thumbnailDataSaver')
@@ -314,7 +328,7 @@ export async function migrateStoredSettings(datastore) {
     if (thumbnailDataSaver.value === true && !stored.has('thumbnailDataSaverMode')) {
       await save('thumbnailDataSaverMode', 'always')
     }
-    await datastore.removeAsync({ _id: 'thumbnailDataSaver' })
+    await remove('thumbnailDataSaver')
   }
   // Compact Tab Labels became the Navigation Bar Labels select, which can also
   // show only the current page's label.
@@ -323,7 +337,7 @@ export async function migrateStoredSettings(datastore) {
     if (compactNavigationLabels.value === true && !stored.has('navigationBarLabels')) {
       await save('navigationBarLabels', 'none')
     }
-    await datastore.removeAsync({ _id: 'compactNavigationLabels' })
+    await remove('compactNavigationLabels')
   }
   // The When Scrolling Down select, and the mini player switch before it,
   // became the Keep the Player Visible switch.
@@ -334,8 +348,8 @@ export async function migrateStoredSettings(datastore) {
     if (!stored.has('keepPlayerVisibleOnScroll')) {
       await save('keepPlayerVisibleOnScroll', keepPlayerVisibleOnScrollFromLegacy(legacyScrollPlayer.value))
     }
-    await datastore.removeAsync({ _id: 'scrollPlayerMode' })
-    await datastore.removeAsync({ _id: 'scrollMiniPlayerEnabled' })
+    await remove('scrollPlayerMode')
+    await remove('scrollMiniPlayerEnabled')
   }
   // The navigation list replaced the switches that hid Home, Most Popular and Trending.
   const navigationSwitches = FORMER_NAVIGATION_SWITCHES.filter(key => stored.has(key))
@@ -345,7 +359,7 @@ export async function migrateStoredSettings(datastore) {
         [...FORMER_NAVIGATION_SWITCHES, 'hidePlaylists'].map(key => [key, stored.get(key)?.value])
       )))
     }
-    for (const key of navigationSwitches) await datastore.removeAsync({ _id: key })
+    for (const key of navigationSwitches) await remove(key)
   }
   // The Blocked Items select replaced Enable Block Lists and Blur Blocked Items.
   const enableBlockLists = stored.get('enableBlockLists')
@@ -355,7 +369,7 @@ export async function migrateStoredSettings(datastore) {
       await save('blockedItemsMode', blockedItemsModeFromSwitches(enableBlockLists?.value, blurBlockedItems?.value))
     }
     for (const key of ['enableBlockLists', 'blurBlockedItems']) {
-      if (stored.has(key)) await datastore.removeAsync({ _id: key })
+      if (stored.has(key)) await remove(key)
     }
   }
   // Tab Width and Upcoming Videos to Preload turn off at 0 instead of with
@@ -368,7 +382,7 @@ export async function migrateStoredSettings(datastore) {
     if (!formerSwitch) continue
     const value = fromSwitch(formerSwitch.value, stored.get(valueKey)?.value)
     if (value !== (stored.get(valueKey)?.value ?? 0)) await save(valueKey, value)
-    await datastore.removeAsync({ _id: switchKey })
+    await remove(switchKey)
   }
   // The Use Cookies For select replaced the switches for each use.
   if (FORMER_COOKIE_SWITCHES.some(key => stored.has(key))) {
@@ -380,7 +394,7 @@ export async function migrateStoredSettings(datastore) {
       }))
     }
     for (const key of FORMER_COOKIE_SWITCHES) {
-      if (stored.has(key)) await datastore.removeAsync({ _id: key })
+      if (stored.has(key)) await remove(key)
     }
   }
   // Lists of choices replaced a switch for each choice.
@@ -390,15 +404,15 @@ export async function migrateStoredSettings(datastore) {
     if (!stored.has(listKey)) {
       await save(listKey, listFromSwitches(listKey, key => stored.get(key)?.value))
     }
-    for (const key of formerSwitches) await datastore.removeAsync({ _id: key })
+    for (const key of formerSwitches) await remove(key)
   }
   for (const key of REMOVED_SETTINGS) {
-    if (stored.has(key)) await datastore.removeAsync({ _id: key })
+    if (stored.has(key)) await remove(key)
   }
   // Keep Playing When Navigating Away now also decides whether switching tabs
   // shows the mini player.
   if (stored.has('scrollMiniPlayerOnAllTabs')) {
-    await datastore.removeAsync({ _id: 'scrollMiniPlayerOnAllTabs' })
+    await remove('scrollMiniPlayerOnAllTabs')
   }
   // Older versions saved an Invidious instance's credentials in its URL, which
   // exports and sync include. They are a secret setting now, which
@@ -438,6 +452,7 @@ export async function migrateStoredSettings(datastore) {
   }
 
   if (isFormerDefaultQuickSettings(stored.get('quickSettings')?.value)) {
-    await datastore.removeAsync({ _id: 'quickSettings' })
+    await remove('quickSettings')
   }
+  return mutated
 }

@@ -23,8 +23,7 @@ import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../composables/useRelativeTimeClock'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { afterPageGestures } from '../helpers/pageGestures'
-import { updateVideoListAfterProcessing } from '../helpers/subscriptions'
-import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
+import { updateVideoListAfterProcessing } from '../helpers/subscriptionFilters'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
 import { formatShortDateTime } from '../helpers/dateFormat'
@@ -200,6 +199,12 @@ if (!subscriptionCacheReady.value) {
   })
 }
 
+// Startup shows a trimmed cache first. Show the whole cache once it replaces that.
+watch(() => store.getters.getSubscriptionCachePartial, (partial, wasPartial) => {
+  if (partial || !wasPartial || remoteRefreshRunning || !subscriptionCacheReady.value) return
+  loadVideosFromCacheForAllActiveProfileChannels()
+})
+
 onMounted(() => {
   loadVideosFromRemoteFirstPerWindowSometimes()
 })
@@ -274,6 +279,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
+    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
     refreshedVideos = await refreshSubscriptionFeed('shorts', {
       t,
       automatic

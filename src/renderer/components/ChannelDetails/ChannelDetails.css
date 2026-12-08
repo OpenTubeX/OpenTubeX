@@ -109,7 +109,8 @@
   margin-block: 0;
 }
 
-.channelSearch {
+/* Outweighs FtInput's own size, whose styles can load after these */
+.infoTabs .channelSearch {
   max-inline-size: 250px;
   inline-size: 220px;
   margin-inline-start: auto;
@@ -157,8 +158,9 @@
   min-inline-size: 0;
 }
 
-/* Out of the row and the accessibility tree, but still measured. */
-.tabsContent > .tab.overflowedTab {
+/* Out of the row and the accessibility tree, but still measured. Outweighs
+   FtTabs' tab layout, whose styles can load after these. */
+.tabs .tabsContent > .tab.overflowedTab {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -185,9 +187,11 @@
   border-block-end: 3px solid transparent;
 }
 
-.channelTabIcon {
+/* The width the tab layout reserves for each icon, see updateTabsLayout */
+.tab .channelTabIcon {
   flex: none;
   font-size: 16px;
+  inline-size: 1.25em;
 }
 
 .hideTabIcons .channelTabIcon {
@@ -262,7 +266,7 @@
     gap: var(--channel-header-gap);
   }
 
-  .channelSearch {
+  .infoTabs .channelSearch {
     flex-basis: 100%;
     order: -1;
     inline-size: 100%;

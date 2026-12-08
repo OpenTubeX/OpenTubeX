@@ -25,6 +25,35 @@ let selectionSequence = 0
 
 export const currentIconPack = computed(() => iconPack.value)
 
+const STARTUP_ICON_PACK_KEY = 'opentubex-startup-icon-pack'
+
+/**
+ * Remembers the active icon pack so the next launch can start loading its
+ * bundle before the settings datastore finishes reading.
+ * @param {IconPackId} pack
+ */
+export function rememberStartupIconPack(pack) {
+  if (!isIconPack(pack)) return
+  try {
+    localStorage.setItem(STARTUP_ICON_PACK_KEY, pack)
+  } catch {
+    // Startup still works when WebView storage is unavailable.
+  }
+}
+
+/**
+ * Starts loading the remembered (or default) icon pack in the background so it
+ * overlaps with initial datastore reads.
+ */
+export function preloadStartupIconPack() {
+  let pack = 'material'
+  try {
+    const saved = localStorage.getItem(STARTUP_ICON_PACK_KEY)
+    if (isIconPack(saved)) pack = saved
+  } catch {}
+  registerMappedIcons(pack).catch(() => {})
+}
+
 /**
  * @param {IconPackId} pack
  * @returns {Promise<'applied' | 'superseded' | 'failed'>} whether the pack
@@ -47,6 +76,7 @@ export async function loadIconPack(pack) {
   }
   if (sequence !== selectionSequence) return 'superseded'
   iconPack.value = pack
+  rememberStartupIconPack(pack)
   return 'applied'
 }
 

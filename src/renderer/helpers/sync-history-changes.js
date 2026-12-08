@@ -2,6 +2,8 @@
 
 // Mutations that change only fields history sync does not carry.
 const UNSYNCED_MUTATIONS = new Set([
+  'setHistoryDeferred',
+  'mergeHistoryEntriesById',
   'updateRecordLastViewedPlaylistIdInHistoryCache',
   'unsetRecordsLastViewedPlaylistIdInHistoryCache',
   'unsetRecordsLastViewedPlaylistIdsInHistoryCache',
@@ -14,6 +16,10 @@ const UNSYNCED_MUTATIONS = new Set([
  */
 function changedVideoIds(type, payload) {
   switch (type) {
+    case 'setHistoryDeferred':
+      return []
+    case 'mergeHistoryEntriesById':
+      return payload.map(record => record.videoId)
     case 'upsertToHistoryCache':
       return [payload.videoId]
     case 'updateRecordWatchProgressInHistoryCache':

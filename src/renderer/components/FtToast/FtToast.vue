@@ -81,11 +81,13 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast as sonner } from 'vue-sonner'
+// Only the positioning and stacking rules are used, FtToast supplies the design
+import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
-import { showToast, ToastEventBus } from '../../helpers/utils'
+import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
 import store from '../../store'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtToastItem from './FtToastItem.vue'
@@ -104,7 +106,6 @@ const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
 let persistentHolderResizeObserver = null
 
-let removeShowToastListener = null
 const { t } = useI18n()
 
 /**
@@ -467,6 +468,9 @@ function open(event) {
   }
 
   let { message, time, action, abortSignal, image, avatar, icon, buttons, buttonAction, verticalButtons, dismissible, dismissOnAction } = event.detail
+  // A toast queued until this component loaded can have ended meanwhile, and
+  // its signal fires no abort event anymore.
+  if (abortSignal?.aborted) return
   if (buttonAction === 'open-sync-settings') {
     buttons = [{
       label: t('Settings.Sync Settings.Sync Settings'),
@@ -641,17 +645,13 @@ onMounted(() => {
   trackFrontToast()
 
   ToastEventBus.addEventListener('toast-open', open)
+  markToastListenerReady()
   removeFullscreenListener = onFullscreenLayerChange(updateFullscreenTarget)
   updateFullscreenTarget()
-
-  if (process.env.IS_ELECTRON) {
-    removeShowToastListener = window.ftElectron.handleShowToast((message, time, icon, buttonAction) => {
-      showToast({ message, time, icon, buttonAction })
-    })
-  }
 })
 
 onBeforeUnmount(() => {
+  resetToastListenerReady()
   ToastEventBus.removeEventListener('toast-open', open)
   removeFullscreenListener?.()
   stopProgressToastPointerTracking()
@@ -661,7 +661,6 @@ onBeforeUnmount(() => {
   connectionEvents.removeEventListener('change', updateConnectionState)
   frontToastResizeObserver?.disconnect()
   toastListObserver?.disconnect()
-  removeShowToastListener?.()
   messageIntervals.forEach(clearInterval)
   messageIntervals.clear()
   abortListeners.forEach(remove => remove())

@@ -465,8 +465,11 @@ function getThumbnailSwipeAction(direction) {
     })
   }
   if (!['history', 'markAsFullySeen'].includes(actionId) || videos.length === 0) return null
+  // A file's own duration, kept apart from the history's, which can change before the swipe runs
+  const fileDurations = new Map()
   const entries = videos.map(video => {
     const file = props.download.files.find(file => file.videoId === video.videoId)
+    if (file.duration != null) fileDurations.set(video.videoId, file.duration)
     const history = store.getters.getHistoryCacheById[video.videoId]
     const entry = { ...video, ...history, lengthSeconds: file.duration ?? history?.lengthSeconds }
     delete entry.route
@@ -480,19 +483,40 @@ function getThumbnailSwipeAction(direction) {
     icon: ['fas', watched ? 'eye-slash' : fully ? 'flag-checkered' : 'eye'],
     undo: watched,
     run: async () => {
-      for (const video of entries) {
-        if (watched && store.getters.getWatchedPercentageThreshold === 0) {
-          await store.dispatch('removeFromHistory', video.videoId)
-        } else {
-          await store.dispatch('updateHistory', {
-            ...video,
-            isWatched: !watched,
-            type: 'video',
-            watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
-            timeWatched: video.timeWatched ?? Date.now(),
-          })
-        }
+      // Startup may not have read the history yet, and the records keep their details
+      try {
+        await store.dispatch('ensureHistoryEntries', entries.map(video => video.videoId))
+      } catch (error) {
+        // Records built without the stored ones would replace their details.
+        console.error(error)
+        return
       }
+      // The videos are independent, so one failed save leaves the others to go on.
+      const failed = []
+      for (const listed of entries) {
+        const history = store.getters.getHistoryCacheById[listed.videoId]
+        const video = { ...listed, ...history, lengthSeconds: fileDurations.get(listed.videoId) ?? history?.lengthSeconds }
+        // The history read may lack the duration the swipe was offered with.
+        if (!watched && fully && !(Number.isFinite(video.lengthSeconds) && video.lengthSeconds > 0)) {
+          failed.push(listed.videoId)
+          continue
+        }
+        const saved = watched && store.getters.getWatchedPercentageThreshold === 0
+          ? await store.dispatch('removeFromHistory', video.videoId)
+          : await store.dispatch('updateHistory', {
+              record: {
+                ...video,
+                isWatched: !watched,
+                type: 'video',
+                watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
+                timeWatched: video.timeWatched ?? Date.now(),
+              },
+              // Marking it fully watched sets the progress even when it already equals the length
+              explicitFields: !watched && fully ? ['watchProgress'] : [],
+            })
+        if (saved === false) failed.push(listed.videoId)
+      }
+      if (failed.length > 0) console.error('The history could not be updated for', failed)
     },
   }
 }

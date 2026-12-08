@@ -1,4 +1,4 @@
-import { getPlatform, getPlatformChannelKey } from '../../platforms/index.js'
+import { getPlatformChannelKey, isKnownPlatform } from '../../platforms/routes.js'
 import { isHistoryEntryWatched } from '../../history.js'
 
 // Before media from other sites had history records, it saved only where it was left.
@@ -58,7 +58,7 @@ export function unwatchExternalMediaMarkedUnseen(store, url, unseenAt) {
  * @param {string | null | undefined} id
  */
 export function getExternalMediaAuthorId(platform, id) {
-  return platform && id && getPlatform(platform) ? getPlatformChannelKey({ platform, id }) : ''
+  return platform && id && isKnownPlatform(platform) ? getPlatformChannelKey({ platform, id }) : ''
 }
 
 /**
@@ -70,7 +70,7 @@ export function parseExternalMediaAuthorId(authorId) {
   const separator = authorId.indexOf(':')
   const platform = authorId.slice(0, separator)
   const id = authorId.slice(separator + 1)
-  return separator > 0 && id && getPlatform(platform) ? { platform, id } : null
+  return separator > 0 && id && isKnownPlatform(platform) ? { platform, id } : null
 }
 
 function hostname(url) {

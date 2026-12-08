@@ -1,4 +1,4 @@
-import { MATERIAL_SYSTEM_SEED } from './materialTheme.js'
+import { MATERIAL_SYSTEM_SEED } from './materialThemeConstants.js'
 
 /** Persisted IDs of the Tally themes, which use the website's Signal design palette. */
 export const SIGNAL_THEME_VALUES = ['openTubeXLight', 'openTubeXDark']

@@ -109,7 +109,7 @@ import {
 
 import store from '../../store/index'
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 
 const props = defineProps({

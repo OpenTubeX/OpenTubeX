@@ -2,7 +2,7 @@ import { createDefaultSettings, resolveDefaultLandingPage } from '../../../setti
 import { startsOnTelevision } from '../../helpers/television'
 import { getTransferableSettings, NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
 import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
-import { normalizeMaterialSeedColor } from '../../../materialTheme.js'
+import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
 import i18n, { loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
 import { resolveSystemLocale } from '../../../systemLocale.js'
@@ -18,6 +18,7 @@ import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { getSystemLocale, showToast } from '../../helpers/utils'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { setReducedMotionPreference } from '../../helpers/reducedMotion'
+import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 import { applyCapacitorNotificationMode } from '../../helpers/liveReminders'
 import { setAnimationSpeed } from '../../helpers/animationSpeed'
 import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtubeCaptionLanguages'
@@ -279,15 +280,24 @@ const sideEffectHandlers = {
     setAlwaysUseGoogleVideoBackupServer(value === true)
   },
 
-  useAiSlopList: ({ dispatch }, value) => {
+  useAiSlopList: ({ dispatch, getters }, value) => {
     // The list only matches local API results and the web build hides the setting,
     // so a value synced from another platform must not download anything there
     if (!process.env.SUPPORTS_LOCAL_API) {
       return
     }
 
-    // Not awaited so that downloading the list doesn't delay startup
-    dispatch(value ? 'loadAiSlopList' : 'clearAiSlopList')
+    if (!value) {
+      dispatch('clearAiSlopList')
+      return
+    }
+
+    // Defer parsing the cached list from localStorage until the startup splash
+    // has revealed the app; cards reactively apply it once loaded.
+    // Side effects run before the setting is committed, so read it after that.
+    whenStartupSplashHidden(() => queueMicrotask(() => {
+      if (getters.getUseAiSlopList) dispatch('loadAiSlopList')
+    }))
   },
 
   useAITranslationCompletions: (_store, value) => {
@@ -391,7 +401,9 @@ const sideEffectHandlers = {
     if (!isLatest()) return
     i18n.global.locale.value = targetLocale
     rememberStartupLocale(targetLocale)
-    await dispatch('getRegionData', targetLocale)
+    // Region names are only needed in Settings and Trending pickers, so load
+    // them without blocking startup readiness.
+    dispatch('getRegionData', targetLocale).catch(console.error)
   }),
 
   defaultInvidiousInstance: ({ commit, rootState }, value) => {
@@ -403,7 +415,9 @@ const sideEffectHandlers = {
 
   enableWatchStats: ({ dispatch }, value) => {
     if (value) {
-      dispatch('grabWatchStats')
+      whenStartupSplashHidden(() => {
+        dispatch('grabWatchStats')
+      })
     }
   },
 
@@ -1131,6 +1145,8 @@ let syncServerSnapshotRevision = 0
 let syncServerSnapshotLoad = null
 /** @type {((value: string) => void) | null} */
 let commitLoadedSyncServerSnapshot = null
+/** The data scope whose seen marks the store holds, once they were read */
+let seenMarksReadScope
 
 /**
  * Resolves once the store holds the saved sync server snapshot, loading it
@@ -1376,10 +1392,34 @@ const customActions = {
    */
   async grabSubscriptionSeenMarks({ commit }) {
     const scope = getDataScope()
+    // Each read replaces the marks, which a profile load clears right before it.
+    // They count as read again only once this read commits them.
+    seenMarksReadScope = undefined
+    if (scope === null && typeof DBSettingHandlers.findSeenMarks === 'function') {
+      const entries = await DBSettingHandlers.findSeenMarks()
+      if (scope !== getDataScope()) return true
+      const byId = new Map(entries.map(entry => [entry._id, entry.value]))
+      for (const setting of SCOPED_SEEN_MARK_SETTINGS) {
+        commit(defaultMutationId(setting), byId.get(setting) ?? '[]')
+      }
+      seenMarksReadScope = scope
+      return true
+    }
     const values = await Promise.all(SCOPED_SEEN_MARK_SETTINGS.map(setting => DBSettingHandlers.findValue(seenMarksSettingId(setting, scope))))
     if (scope !== getDataScope()) return true
     SCOPED_SEEN_MARK_SETTINGS.forEach((setting, index) => commit(defaultMutationId(setting), values[index] ?? '[]'))
+    seenMarksReadScope = scope
     return true
+  },
+
+  /**
+   * Reads the seen marks again when their startup read failed. Syncs and feed
+   * refreshes wait for this, as they would otherwise save the marks as empty.
+   */
+  async ensureSubscriptionSeenMarksLoaded({ dispatch }) {
+    if (seenMarksReadScope === getDataScope()) return
+    await dispatch('grabSubscriptionSeenMarks')
+    if (seenMarksReadScope !== getDataScope()) throw new Error('The seen marks could not be loaded')
   },
   async mergeRssFeedSeenItems({ dispatch }, update) {
     const changes = await DBSettingHandlers.mergeSeenRssItems(update)
@@ -1824,16 +1864,23 @@ const customActions = {
     }
   },
 
-  grabUserSettings: async ({ commit, dispatch, state }) => {
+  grabUserSettings: async ({ commit, dispatch, state }, { deferSeenMarks = false } = {}) => {
     try {
-      // Leaves out the sync server snapshot, which the sync loads when it needs it.
-      const userSettings = await DBSettingHandlers.find()
+      // Leaves out the sync server snapshot (and optionally large seen-mark
+      // blobs on startup, which load in parallel with subscriptions).
+      const withoutSeenMarks = deferSeenMarks && typeof DBSettingHandlers.findStartupSettings === 'function'
+      const userSettings = withoutSeenMarks
+        ? await DBSettingHandlers.findStartupSettings()
+        : await DBSettingHandlers.find()
+      // The full read includes the shared seen marks.
+      if (!withoutSeenMarks && getDataScope() === null) seenMarksReadScope = null
       commitLoadedSyncServerSnapshot = value => commit('setSyncServerSnapshot', value)
       let landingPageToInitialize = null
 
       const mutationIds = Object.keys(mutations)
+      const settingsById = new Map(userSettings.map(entry => [entry._id, entry]))
 
-      const alreadyTriggeredSideEffects = []
+      const alreadyTriggeredSideEffects = new Set()
       const sideEffectPromises = []
 
       // The icons load alongside the other settings' side effects. A pack that
@@ -1858,7 +1905,7 @@ const customActions = {
       // side effects run once, with its values. Until the profiles load,
       // `applyActiveProfileSettings` keeps them.
       const profileSettings = collectProfileSettings(userSettings)
-      const defaultProfile = userSettings.find(entry => entry._id === 'defaultProfile')?.value
+      const defaultProfile = settingsById.get('defaultProfile')?.value
       const startupProfile = canHaveOwnSettings(defaultProfile) && Object.hasOwn(profileSettings, defaultProfile)
         ? defaultProfile
         : null
@@ -1885,12 +1932,13 @@ const customActions = {
               dispatch(defaultSideEffectsTriggerId(_id), value)
             )
           }
-          alreadyTriggeredSideEffects.push(_id)
+          alreadyTriggeredSideEffects.add(_id)
         }
 
         // A separate profile shows its own seen marks, see `grabSubscriptionSeenMarks`.
-        if (mutationIds.includes(defaultMutationId(_id)) && shownSeenMarksSetting(_id, getDataScope()) !== null) {
-          commit(defaultMutationId(_id), resolvedValue)
+        const mutationId = defaultMutationId(_id)
+        if (mutationIds.includes(mutationId) && shownSeenMarksSetting(_id, getDataScope()) !== null) {
+          commit(mutationId, resolvedValue)
         }
       }
 
@@ -2122,7 +2170,7 @@ const customActions = {
       reportProfileSettings(state)
 
       for (const _id of settingsWithSideEffects) {
-        if (!alreadyTriggeredSideEffects.includes(_id)) {
+        if (!alreadyTriggeredSideEffects.has(_id)) {
           if (_id === 'iconPack') {
             applyIconPack(state[_id], Object.hasOwn(startupProfileSettings, 'iconPack') ? startupProfile : null)
           } else {

@@ -1,7 +1,7 @@
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, reactive, watch } from 'vue'
 
 import { isPageGestureActive } from '../helpers/pageGestures'
-import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../helpers/subscriptions'
+import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../helpers/subscriptionRefreshEvents'
 import { useTabContext } from '../tabs/TabContext'
 import store from '../store/index'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'

@@ -28,16 +28,31 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     static final String SABR_CONNECTION_FAILED_HEADER = "X-OpenTubeX-Connection-Failed";
     private final SabrRequestRegistry sabrRequests;
     private final ExternalStreamRequestRegistry externalStreams;
-    private final okhttp3.OkHttpClient externalStreamClient;
+    private final android.content.Context appContext;
+    private volatile okhttp3.OkHttpClient externalStreamClient;
 
     public OpenTubeXWebViewClient(Bridge bridge) {
         super(bridge);
         sabrRequests = SabrRequestRegistry.shared();
         externalStreams = ExternalStreamRequestRegistry.shared();
-        okhttp3.OkHttpClient.Builder externalStreamBuilder = ExternalStreamRedirects.client().newBuilder();
-        // Lite builds omit the Rumble HTTP helper along with yt-dlp.
-        if (BuildConfig.BUNDLES_YT_DLP) externalStreamBuilder.addInterceptor(new RumbleManifestTransport(bridge.getContext()));
-        externalStreamClient = externalStreamBuilder.build();
+        appContext = bridge.getContext().getApplicationContext();
+    }
+
+    private okhttp3.OkHttpClient externalStreamClient() {
+        okhttp3.OkHttpClient client = externalStreamClient;
+        if (client == null) {
+            synchronized (this) {
+                client = externalStreamClient;
+                if (client == null) {
+                    okhttp3.OkHttpClient.Builder externalStreamBuilder = ExternalStreamRedirects.client().newBuilder();
+                    // Lite builds omit the Rumble HTTP helper along with yt-dlp.
+                    if (BuildConfig.BUNDLES_YT_DLP) externalStreamBuilder.addInterceptor(new RumbleManifestTransport(appContext));
+                    client = externalStreamBuilder.build();
+                    externalStreamClient = client;
+                }
+            }
+        }
+        return client;
     }
 
     @Override
@@ -109,7 +124,7 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
         }
 
         try {
-            Response response = ExternalStreamRedirects.fetchForWebView(builder.build(), externalStreamClient);
+            Response response = ExternalStreamRedirects.fetchForWebView(builder.build(), externalStreamClient());
             return mediaResponse(webRequest, response);
         } catch (IOException error) {
             return errorResponse(502, "Bad Gateway");

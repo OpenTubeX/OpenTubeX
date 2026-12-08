@@ -2,7 +2,6 @@ import './helpers/polyfills'
 import './helpers/oklchLightnessScale'
 import './helpers/popoverPolyfill'
 import './i18n/startupLocales'
-import { ytDlp } from './helpers/ytDlp'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { createApp } from 'vue'
 import { installNetworkFetch } from './helpers/networkRecovery'
@@ -10,30 +9,26 @@ import i18n from './i18n/index'
 import router, { preloadResolvedRoute } from './router/index'
 import store from './store/index'
 import { settingWritesSettled } from './store/modules/settings'
-import { DBSubscriptionCacheHandlers } from '../datastores/handlers/index'
+import { DBProfileHandlers, DBSettingHandlers, DBSubscriptionCacheHandlers } from '../datastores/handlers/index'
 import App from './App.vue'
 import { initializeTabNavigationService } from './tabs/TabNavigationService'
-import { showToast } from './helpers/utils'
 import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
-import { releaseAutomaticDownloadSchedule } from './helpers/automaticDownloads'
-import { recordNotification, removeDownloadNotifications, withThumbnail } from './helpers/notificationHistory'
-import { getDownloadTarget } from '../notificationHistory'
-import { initializeAndroidDynamicColors } from './helpers/dynamicColors'
+import { whenStartupSplashHidden } from './helpers/startupSplash'
 import { observeAndroidNetworkMetered } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import { setNetworkMetered } from './helpers/player/meteredNetworkQuality'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
-// Only the positioning and stacking rules are used, FtToast supplies the design
-import 'vue-sonner/style.css'
 import './helpers/anchoredPosition.css'
 import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'
 
 import { FtIcon, FtIconLayers } from './icons/iconComponents'
+import { preloadStartupIconPack } from './icons/iconPackState'
+import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
 
 installNetworkFetch({
   checkInternet: true,
@@ -87,42 +82,62 @@ async function showStorageScreen(props) {
 }
 
 function startApp() {
-  // Read the initial state before a restored Watch page picks its starting quality,
-  // but don't let a missing answer prevent the application from mounting.
-  let networkMeteredTimeout
-  const networkMeteredReady = Promise.race([
-    observeAndroidNetworkMetered(setNetworkMetered).catch(error => {
-      console.error('Failed to observe metered networks:', error)
-    }),
-    new Promise(resolve => { networkMeteredTimeout = setTimeout(resolve, 1500) }),
-  ]).finally(() => clearTimeout(networkMeteredTimeout))
-
-  // Resolve native colors before App applies its first theme and system-bar style.
-  const dynamicColorsReady = process.env.IS_CAPACITOR
-    ? initializeAndroidDynamicColors().catch(error => {
-        console.error('Failed to load initial Android dynamic colors:', error)
-      })
-    : Promise.resolve()
-
-  // On Android, start opening the native SQLite datastores right away in parallel
-  // with router, dynamic colors, and network state instead of waiting for them.
+  // On Android, open the native SQLite datastores FIRST so inspectAll and the
+  // initial settings/profiles/seenMarks queries lead Capacitor's bridge queue.
   const androidDatastoresReady = process.env.IS_CAPACITOR && !process.env.IS_IOS
-    ? import('../datastores/index').then(({ history, waitForDatastores }) => {
-        // The whole history is the largest read before the app shows. Start it
-        // with the settings rather than after them, which tell whose history
-        // to show. Without a separate default profile, it is this one.
-        history.prefetchAll()
-        return waitForDatastores()
+    ? import('../datastores/index').then(({ waitForDatastores }) => {
+        return waitForDatastores().then(async () => {
+          DBSettingHandlers.prefetchStartupSettings?.()
+          DBProfileHandlers.prefetchAll?.()
+          DBSettingHandlers.prefetchSeenMarks?.()
+          // Let SqliteDatastore._exclusive dispatch the prefetched native queries
+          // across the bridge before app.mount() blocks the main thread.
+          await Promise.resolve()
+          await Promise.resolve()
+        })
       })
     : null
   // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
   androidDatastoresReady?.catch(() => {})
   // The subscription cache is the other large read before the app shows. It
-  // needs neither the settings nor the profiles, and IndexedDB reads it while
-  // the native datastores read theirs.
-  if (process.env.IS_CAPACITOR) DBSubscriptionCacheHandlers.prefetchAll()
+  // needs neither the settings nor the profiles, and IndexedDB reads the compact
+  // startup snapshot while the native datastores read theirs.
+  if (process.env.IS_CAPACITOR) {
+    if (typeof DBSubscriptionCacheHandlers.prefetchStartupSnapshot === 'function') {
+      DBSubscriptionCacheHandlers.prefetchStartupSnapshot()
+    } else {
+      DBSubscriptionCacheHandlers.prefetchAll()
+    }
+  }
 
-  Promise.all([router.isReady(), dynamicColorsReady, networkMeteredReady]).then(async () => {
+  // Start loading the remembered icon pack and initial route chunk immediately
+  // so they overlap with datastore opens instead of waiting for settings/tabs.
+  preloadStartupIconPack()
+  if (process.env.IS_CAPACITOR) {
+    try {
+      const savedSession = JSON.parse(localStorage.getItem('opentubex-capacitor-tabs'))
+      const activeTab = savedSession?.tabs?.find(tab => tab.id === savedSession.activeTabId) ?? savedSession?.tabs?.[0]
+      const initialFullPath = activeTab?.route?.fullPath
+      if (typeof initialFullPath === 'string' && initialFullPath.startsWith('/')) {
+        preloadResolvedRoute(router.resolve(initialFullPath)).catch(() => {})
+      }
+    } catch {}
+  }
+
+  // A restored Watch page picks its starting quality once its video loaded,
+  // which takes longer than this answer. Ask after the startup datastore reads,
+  // which lead the native bridge's queue.
+  const observeNetworkMetered = () => {
+    observeAndroidNetworkMetered(setNetworkMetered).catch(error => {
+      console.error('Failed to observe metered networks:', error)
+    })
+  }
+  if (androidDatastoresReady) androidDatastoresReady.then(observeNetworkMetered, observeNetworkMetered)
+  else observeNetworkMetered()
+
+  Promise.all([
+    router.isReady(),
+  ]).then(async () => {
     // The web app's library lives in browser storage, which can be unavailable
     // (plain http:// addresses) or held by another tab.
     if (process.env.IS_CAPACITOR ? !process.env.IS_IOS : !process.env.IS_ELECTRON) {
@@ -191,45 +206,15 @@ if (process.env.IS_ELECTRON) {
 }
 
 if (supportsYtDlp && !isAndroidBackgroundRenderer) {
-  const removedDownloadIds = new Set()
-
-  ytDlp.handleYtDlpDownloadStatus((download) => {
-    store.commit('upsertYtDlpDownload', download)
-    releaseAutomaticDownloadSchedule(download)
-
-    if ((download.status === 'completed' || download.status === 'failed') && download.automatic !== true) {
-      const completed = download.status === 'completed'
-      const message = completed
-        ? i18n.global.t('Downloads.Download Complete Template', { title: download.title })
-        : download.errorMessage === 'ENOENT'
-          ? i18n.global.t('Downloads.yt-dlp Not Found')
-          : i18n.global.t('Downloads.Download Failed Template', { title: download.title })
-      showToast({ message, icon: completed ? ['fas', 'download'] : ['fas', 'circle-exclamation'] })
-      // The desktop app's main process keeps these in the bell, once for every tab.
-      if (process.env.IS_CAPACITOR) {
-        recordNotification({
-          ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
-          title: completed ? i18n.global.t('Downloads.Download Complete') : i18n.global.t('Downloads.Download Failed'),
-          body: message,
-          ...(typeof download.videoId === 'string' && download.videoId ? withThumbnail(download.videoId) : {})
-        })
-      }
-    }
-  })
-
-  ytDlp.handleYtDlpDownloadsRemoved((ids) => {
-    // Their entries lead nowhere now, and a retried download has a new ID.
-    removeDownloadNotifications(ids)
-    for (const id of ids) {
-      removedDownloadIds.add(id)
-      store.commit('removeYtDlpDownload', id)
-    }
-  })
-
-  ytDlp.ytDlpListDownloads().then(downloads => {
-    for (const download of downloads) {
-      if (!removedDownloadIds.has(download.id)) store.commit('upsertYtDlpDownload', download)
-    }
-    store.commit('setYtDlpDownloadsLoaded')
-  }).catch(error => console.warn('Could not load download history', error))
+  const loadDownloads = () => {
+    import('./startup/ytDlpDownloads')
+      .then(({ startYtDlpDownloads }) => startYtDlpDownloads(store, i18n))
+      .catch(error => console.warn('Could not load download history', error))
+  }
+  bufferYtDlpDownloadEvents()
+  if (process.env.IS_CAPACITOR) {
+    whenStartupSplashHidden(loadDownloads)
+  } else {
+    loadDownloads()
+  }
 }

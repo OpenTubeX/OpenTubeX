@@ -364,3 +364,30 @@ test('a failed search does not load more pages of the previous one', async () =>
   await new Promise(setImmediate)
   assert.equal(search.requests.length, requestCount)
 })
+
+const regionDataCounter = utilsSource.match(/^let regionDataRequest = 0$/m)[0]
+const regionDataStart = utilsSource.indexOf('  async getRegionData (')
+const regionDataAction = utilsSource.slice(regionDataStart, utilsSource.indexOf('\n  },\n', regionDataStart) + 4)
+
+test('region names from an earlier locale never replace those of a later one', async () => {
+  const responses = new Map()
+  const context = vm.createContext({
+    process: { env: { GEOLOCATION_NAMES: ['de-DE', 'en-US'] } },
+    createStaticDataURL: path => path,
+    // Each locale's request finishes when the test resolves it.
+    fetch: url => new Promise(resolve => responses.set(url, countries => resolve({ json: async () => countries }))),
+  })
+  const { getRegionData } = vm.runInContext(`${regionDataCounter};\n({\n${regionDataAction}\n})`, context)
+  const state = {}
+  const commit = (type, value) => { state[type] = value }
+
+  const earlier = getRegionData({ commit }, 'de-DE')
+  const later = getRegionData({ commit }, 'en-US')
+  responses.get('/static/geolocations/en-US.json')({ names: ['Germany'], codes: ['DE'] })
+  await later
+  responses.get('/static/geolocations/de-DE.json')({ names: ['Deutschland'], codes: ['XX'] })
+  await earlier
+
+  assert.deepEqual(state.setRegionNames, ['Germany'])
+  assert.deepEqual(state.setRegionValues, ['DE'])
+})

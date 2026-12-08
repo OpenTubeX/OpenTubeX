@@ -171,11 +171,15 @@ public class MainActivity extends BridgeActivity {
                 }
             );
         }
-        try {
-            AppIconPlugin.updateTaskIcon(this);
-        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException error) {
-            android.util.Log.e("AppIcon", "Unable to restore recent apps icon", error);
-        }
+        // Defer recent-apps icon update and notification channel creation off
+        // the critical onCreate path so WebView receives the first frame sooner.
+        getWindow().getDecorView().post(() -> {
+            try {
+                AppIconPlugin.updateTaskIcon(this);
+            } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException error) {
+                android.util.Log.e("AppIcon", "Unable to restore recent apps icon", error);
+            }
+        });
         // Honor viewport widths larger than the device for UI scales below 100%.
         getBridge().getWebView().getSettings().setUseWideViewPort(true);
         // UI scale owns the page viewport; the custom player handles video pinch zoom.
@@ -188,7 +192,8 @@ public class MainActivity extends BridgeActivity {
         // exposing native plugins to untrusted subframes.
         getBridge().getWebView().removeJavascriptInterface("androidBridge");
         getBridge().setWebViewClient(new OpenTubeXWebViewClient(getBridge()));
-        OpenTubeXNotificationChannels.createAll(this);
+        final android.content.Context appContext = getApplicationContext();
+        new Thread(() -> OpenTubeXNotificationChannels.createAll(appContext), "otx-notif-channels").start();
         inputManager = (InputManager) getSystemService(INPUT_SERVICE);
         inputManager.registerInputDeviceListener(inputDeviceListener, null);
         appLock = new AppLock(this);

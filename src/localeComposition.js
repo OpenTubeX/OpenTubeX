@@ -60,7 +60,9 @@ function fillMissingMessages(target, source) {
         delete target[key]
       }
     } else if (!hasTranslationValue(targetValue)) {
-      target[key] = structuredClone(sourceValue)
+      target[key] = typeof sourceValue === 'object' && sourceValue !== null
+        ? structuredClone(sourceValue)
+        : sourceValue
     }
   }
 }

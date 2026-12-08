@@ -198,6 +198,9 @@ import {
   getVideoThumbnailUrl
 } from '../../helpers/utils'
 
+// Startup reads the playlists after the first paint, so the list may still be empty.
+store.dispatch('ensurePlaylistsLoaded').catch(console.error)
+
 const { locale, t } = useI18n()
 
 // Phones keep the playlist options in the scrolling content and preview fewer videos, so the fixed header leaves room for the playlists

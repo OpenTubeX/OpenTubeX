@@ -15,9 +15,19 @@
          Android bridge as an inline script right after a literal <head>, ahead
          of this tag, so keep <head> without attributes. -->
     <meta http-equiv="Content-Security-Policy"
-          content="object-src 'none'; base-uri 'self'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'<% if (process.env.NODE_ENV === 'development') { %> 'unsafe-eval'<% } %>; worker-src 'self' blob:" />
+          content="object-src 'none'; base-uri 'self'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'<% if (process.env.IS_CAPACITOR && typeof startupSplash !== 'undefined') { %> 'sha256-<%= startupSplash.scriptHash %>'<% } %><% if (process.env.NODE_ENV === 'development') { %> 'unsafe-eval'<% } %>; worker-src 'self' blob:" />
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <% if (process.env.IS_CAPACITOR) { %>
+    <!-- Preload the entry bundle and stylesheet before the inline boot script
+         blocks parsing to read localStorage. -->
+    <% for (const css of htmlWebpackPlugin.files.css) { %>
+    <link rel="preload" as="style" href="<%= css %>" />
+    <% } %>
+    <% for (const js of htmlWebpackPlugin.files.js) { %>
+    <link rel="preload" as="script" href="<%= js %>" />
+    <% } %>
+    <% } %>
     <% if (!process.env.IS_ELECTRON && !process.env.IS_CAPACITOR) { %>
     <link rel="manifest" href="static/manifest.json" />
     <!-- Keeps the server's address from other services, like SponsorBlock -->
@@ -28,12 +38,19 @@
          self-hosted server passes to Invidious. In Electron, Chromium's video
          picture-in-picture window shows it instead of a globe. -->
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <% } else { %>
+    <!-- Avoids a wasted 404 request for /favicon.ico on startup. -->
+    <link rel="icon" href="data:," />
     <% } %>
     <title></title>
     <% if (typeof startupSplash !== 'undefined') { %>
     <style><%= startupSplash.styles %></style>
     <!-- Before the injected stylesheet, which a later script would wait for -->
+    <% if (process.env.IS_CAPACITOR) { %>
+    <script><%= startupSplash.script %></script>
+    <% } else { %>
     <script src="boot.js"></script>
+    <% } %>
     <% } %>
   </head>
 

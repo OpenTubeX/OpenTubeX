@@ -49,8 +49,10 @@
         :youtube-style-shorts="youtubeStyleShorts"
       />
       <slot />
+      <!-- While the feed shows the startup snapshot, more entries can still be
+      in the full cache, which loading more reads -->
       <FtAutoLoadNextPageWrapper
-        v-if="activeVideoList.length > 0 && filteredVideoList.length > dataLimit"
+        v-if="(activeVideoList.length > 0 && filteredVideoList.length > dataLimit) || subscriptionCachePartial"
         @load-next-page="increaseLimit"
       >
         <FtFlexBox>
@@ -68,7 +70,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, toRaw } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
@@ -78,7 +80,6 @@ import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
-import SubscriptionChannelErrors from '../SubscriptionChannelErrors/SubscriptionChannelErrors.vue'
 
 import store from '../../store/index'
 
@@ -87,12 +88,14 @@ import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectSco
 import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEntryVersion'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos
 } from '../../helpers/subscription-channels'
 import { useTabContext } from '../../tabs/TabContext'
+
+const SubscriptionChannelErrors = defineAsyncComponent(() => import('../SubscriptionChannelErrors/SubscriptionChannelErrors.vue'))
 
 const { tabId } = useTabContext()
 const isElectron = process.env.IS_ELECTRON
@@ -364,7 +367,12 @@ const hasNewContent = computed(() => {
   })
 })
 
+const subscriptionCachePartial = computed(() => store.getters.getSubscriptionCachePartial)
+
 function increaseLimit() {
+  if (subscriptionCachePartial.value) {
+    store.dispatch('ensureFullSubscriptionCacheLoaded').catch(console.error)
+  }
   dataLimit.value += props.initialDataLimit
   sessionStorage.setItem(subscriptionLimitStorageKey, dataLimit.value.toFixed(0))
 }

@@ -290,7 +290,7 @@ import FtShareButton from '../FtShareButton/FtShareButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTranslationButton from '../FtTranslationButton/FtTranslationButton.vue'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'

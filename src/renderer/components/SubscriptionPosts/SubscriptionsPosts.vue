@@ -225,6 +225,12 @@ if (!subscriptionCacheReady.value) {
   })
 }
 
+// Startup shows a trimmed cache first. Show the whole cache once it replaces that.
+watch(() => store.getters.getSubscriptionCachePartial, (partial, wasPartial) => {
+  if (partial || !wasPartial || remoteRefreshRunning || !subscriptionCacheReady.value) return
+  loadPostsFromCacheForAllActiveProfileChannels()
+})
+
 if (!useRssFeeds.value) {
   onMounted(() => {
     loadPostsFromRemoteFirstPerWindowSometimes()

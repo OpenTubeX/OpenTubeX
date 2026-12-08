@@ -40,6 +40,43 @@ function fakeIndexedDB() {
             get: key => track(() => structuredClone(store.get(key))),
             getAll: () => track(() => [...store.values()].map(value => structuredClone(value))),
             put: (value, key) => track(() => store.set(key ?? value._id, structuredClone(value))),
+            delete: keyOrRange => track(() => {
+              if (keyOrRange && typeof keyOrRange === 'object' && 'lower' in keyOrRange) {
+                for (const key of [...store.keys()]) {
+                  if (key >= keyOrRange.lower && key <= keyOrRange.upper) store.delete(key)
+                }
+              } else {
+                store.delete(keyOrRange)
+              }
+            }),
+            clear: () => track(() => store.clear()),
+            openCursor: range => {
+              const keys = [...store.keys()]
+                .filter(key => !range || (key >= range.lower && key <= range.upper))
+                .sort()
+              let index = 0
+              const req = {}
+              const advance = () => {
+                pending++
+                queueMicrotask(() => {
+                  const key = keys[index++]
+                  if (key === undefined) {
+                    req.result = null
+                  } else {
+                    req.result = {
+                      key,
+                      value: structuredClone(store.get(key)),
+                      delete: () => store.delete(key),
+                      continue: () => advance(),
+                    }
+                  }
+                  req.onsuccess?.()
+                  if (--pending === 0) setTimeout(() => { if (pending === 0) tx.oncomplete?.() })
+                })
+              }
+              advance()
+              return req
+            },
           }
         },
       }
@@ -108,4 +145,91 @@ test('a prefetched read is used once, and never after a write that started after
   const [record] = await cache.find()
   assert.deepEqual(record.videos.map(entry => entry.isNewInSubscriptionFeed), [false], 'the write discards the prefetch')
   delete globalThis.indexedDB
+})
+
+test('startupSnapshot stays valid across incremental writes, deletions, and compaction', async () => {
+  const { indexedDB } = fakeIndexedDB()
+  globalThis.indexedDB = indexedDB
+  const previousKeyRange = globalThis.IDBKeyRange
+  globalThis.IDBKeyRange = { bound: (lower, upper) => ({ lower, upper }) }
+  try {
+    const video = (videoId, published, isNew = false) => ({ videoId, published, isNewInSubscriptionFeed: isNew })
+    const cache = createBrowserSubscriptionCache(async () => [
+      { _id: 'ch1', videos: [video('v1', 100, true)], videosTimestamp: new Date(100) },
+      { _id: 'ch2', videos: [video('v2', 200, true)], videosTimestamp: new Date(200) },
+    ])
+    const initial = await cache.find()
+    await cache.saveStartupSnapshot(initial, { readFrom: initial })
+
+    // Mid-refresh update, seen mark, and channel removal overlay the base snapshot via deltas.
+    await cache.updateVideosByChannelId('ch1', [video('v3', 300, true), video('v1', 100, true)], new Date(300))
+    await cache.markEntriesAsSeen('ch2', 'videos', [{ videoId: 'v2', isNewInSubscriptionFeed: false }])
+    await cache.updateVideosByChannelId('ch3', [video('v4', 400, true)], new Date(400))
+    await cache.deleteMultipleChannels(['ch3'])
+
+    const overlaid = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(Object.keys(overlaid).sort(), ['ch1', 'ch2'])
+    assert.deepEqual(overlaid.ch1.videos.map(v => v.videoId), ['v3', 'v1'])
+    assert.deepEqual(overlaid.ch2.videos.map(v => v.isNewInSubscriptionFeed), [false])
+
+    // Compaction after an older full read must keep deltas written after that
+    // read, even when another full read finished meanwhile.
+    const fullBeforeWrite = await cache.find()
+    await cache.updateVideosByChannelId('ch1', [video('v5', 500, true), video('v3', 300, true)], new Date(500))
+    await cache.find()
+    await cache.saveStartupSnapshot(fullBeforeWrite, { readFrom: fullBeforeWrite })
+
+    const compacted = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(compacted.ch1.videos.map(v => v.videoId), ['v5', 'v3'])
+
+    // Saving the store's state while a write is still running keeps that write's delta.
+    const stateBeforeWrite = await cache.find()
+    const running = cache.updateVideosByChannelId('ch2', [video('v6', 600, true), video('v2', 200, false)], new Date(600))
+    for (let i = 0; i < 5; i++) await null
+    await Promise.all([running, cache.saveStartupSnapshot(stateBeforeWrite)])
+    const afterRunning = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(afterRunning.ch2.videos.map(v => v.videoId), ['v6', 'v2'])
+
+    // Another instance's newer write, such as the background sync's, survives
+    // a save of records read before it, and only a later read drops its delta.
+    const other = createBrowserSubscriptionCache(async () => [])
+    const readBeforeOther = await cache.find()
+    await new Promise(resolve => setTimeout(resolve, 2))
+    await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))
+    await cache.saveStartupSnapshot(readBeforeOther, { readFrom: readBeforeOther })
+    const withOther = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(withOther.ch1.videos.map(v => v.videoId), ['v7', 'v5'])
+    await new Promise(resolve => setTimeout(resolve, 2))
+    const readAfterOther = await cache.find()
+    await cache.saveStartupSnapshot(readAfterOther, { readFrom: readAfterOther })
+    const deltas = (await other.findStartupSnapshot()).find(r => r._id === 'ch1')
+    assert.deepEqual(deltas.videos.map(v => v.videoId), ['v7', 'v5'])
+
+    // A save of the store's state keeps deltas, as another window's change can
+    // be in this window's delta of the same channel but not in its state.
+    await other.updateVideosByChannelId('ch2', [video('v8', 800, true), video('v6', 600, true)], new Date(800))
+    await cache.updateShortsByChannelId('ch2', [video('s1', 800)], new Date(800))
+    await cache.saveStartupSnapshot([{ _id: 'ch1', videos: [video('v7', 700, true)] }, { _id: 'ch2', videos: [video('v6', 600, true)] }])
+    const keptOverState = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(keptOverState.ch2.videos.map(v => v.videoId), ['v8', 'v6'])
+
+    // deleteAll clears channels and resets the startup snapshot to empty.
+    const readBeforeClear = await cache.find()
+    await other.deleteAll()
+    assert.deepEqual(await cache.findStartupSnapshot(), [])
+    // Saves of records read before the clear, from this or the clearing
+    // window, can't bring the cleared channels back.
+    await cache.saveStartupSnapshot(readBeforeClear, { readFrom: readBeforeClear })
+    await cache.saveStartupSnapshot(readBeforeClear)
+    assert.deepEqual(await cache.findStartupSnapshot(), [])
+    // Those of a read after the clear are saved.
+    await cache.updateVideosByChannelId('ch9', [video('v9', 900, true)], new Date(900))
+    const readAfterClear = await cache.find()
+    await cache.saveStartupSnapshot(readAfterClear, { readFrom: readAfterClear })
+    assert.deepEqual((await cache.findStartupSnapshot()).map(r => r._id), ['ch9'])
+  } finally {
+    delete globalThis.indexedDB
+    if (previousKeyRange === undefined) delete globalThis.IDBKeyRange
+    else globalThis.IDBKeyRange = previousKeyRange
+  }
 })

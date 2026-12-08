@@ -30,8 +30,17 @@
 
 /**
  * The marks the store keeps, see `seenMarksState`.
- * @typedef {{ byId: Map<string, any>, dropped?: Map<string, any> }} SeenMarksState
+ * @typedef {{ byId: Map<string, any>, dropped?: Map<string, any>, unseenCount?: number }} SeenMarksState
  */
+
+/**
+ * Whether a seen mark reverses an entry back to unseen.
+ * @param {SeenMarkEntry | null | undefined} entry
+ */
+export function isUnseenMark(entry) {
+  return entry != null && typeof entry.unseenAt === 'number' && typeof entry.seenAt === 'number' &&
+    entry.unseenAt >= entry.seenAt
+}
 
 /**
  * @param {unknown} value
@@ -106,6 +115,24 @@ function retainSeenMarks(kind, entries, keep) {
   return entries.filter(keep)
     .sort((a, b) => kind.latest(b) - kind.latest(a) || byId(a, b))
     .slice(0, kind.max)
+}
+
+/**
+ * Builds the retained seen-marks Map in a single pass without sorting by ID,
+ * avoiding O(N log N) string comparisons when hydrating thousands of saved
+ * marks at startup.
+ * @template {SeenMarkEntry} T
+ * @param {SeenMarkKind<T>} kind
+ * @param {unknown} value see {@link entriesOf}
+ * @returns {Map<string, T>}
+ */
+export function indexRetainedSeenMarks(kind, value) {
+  const byId = indexSeenMarks(kind, value)
+  if (byId.size <= kind.max) return byId
+  const retained = retainSeenMarks(kind, [...byId.values()], () => true)
+  const limited = new Map()
+  for (const entry of retained) limited.set(/** @type {string} */ (entry[kind.idKey]), entry)
+  return limited
 }
 
 /**
@@ -190,9 +217,10 @@ export function hasSeenMarkChanges(changes) {
  * @param {SeenMarkChanges<unknown> | null | undefined} changes
  * @param {Map<string, T>} [dropped] the latest removal of each absent mark,
  *   so a delayed change that adds the same mark does not bring it back
+ * @param {{ unseenCount: number } | null} [stats] optional counter of unseen-override marks updated in place
  * @returns {boolean} whether the marks changed
  */
-export function applySeenMarkChanges(kind, byId, changes, dropped) {
+export function applySeenMarkChanges(kind, byId, changes, dropped, stats = null) {
   let changed = false
   const isNoNewer = (entry, removed) => (entry.seenAt ?? 0) <= (removed.seenAt ?? 0) && (entry.unseenAt ?? 0) <= (removed.unseenAt ?? 0)
   for (const removed of parseSeenMarks(kind, changes?.removals)) {
@@ -200,6 +228,7 @@ export function applySeenMarkChanges(kind, byId, changes, dropped) {
     const current = byId.get(id)
     if (current && isNoNewer(current, removed)) {
       byId.delete(id)
+      if (stats && isUnseenMark(current)) stats.unseenCount--
       changed = true
     }
     if (dropped && !byId.has(id)) {
@@ -224,6 +253,11 @@ export function applySeenMarkChanges(kind, byId, changes, dropped) {
     const merged = kind.merge(previous, entry)
     if (!previous || !isSameMark(previous, merged)) {
       byId.set(id, merged)
+      if (stats) {
+        const wasUnseen = isUnseenMark(previous)
+        const nowUnseen = isUnseenMark(merged)
+        if (wasUnseen !== nowUnseen) stats.unseenCount += nowUnseen ? 1 : -1
+      }
       changed = true
     }
   }

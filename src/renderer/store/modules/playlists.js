@@ -35,6 +35,30 @@ function generateRandomPlaylistId() {
  * Bulk adds go through `addVideos`, which intentionally still allows duplicates.
  */
 const pendingVideoAdds = new Map()
+let playlistsLoadPromise = null
+let playlistsLoadScope
+
+/**
+ * Waits until startup's deferred playlist load replaced the state, see
+ * `ensurePlaylistsLoaded`, so the load can't replace a write's commit with
+ * playlists read before it, and writes see the existing playlists.
+ * @param {{ dispatch: Function, state: { playlistsDeferred: boolean } }} context
+ */
+async function whenPlaylistsWritable({ dispatch, state }) {
+  if (state.playlistsDeferred) await dispatch('ensurePlaylistsLoaded')
+}
+
+/**
+ * Removes the history's references to playlists or their videos before they
+ * are deleted, and stops the deletion when that fails, as the history would
+ * keep opening the deleted playlist.
+ * @param {Function} dispatch
+ * @param {'unsetLastViewedPlaylists' | 'unsetLastViewedPlaylistForVideos'} action
+ * @param {any} payload
+ */
+async function clearLastViewedPlaylist(dispatch, action, payload) {
+  if (await dispatch(action, payload) !== true) throw new Error('Could not remove the playlist from the history')
+}
 
 function generateRandomPlaylistName() {
   return `Playlist ${new Date().toISOString()}-${Math.floor(Math.random() * 10000)}`
@@ -157,6 +181,8 @@ const state = {
   // This is necessary to let components to know when to start data loading
   // which depends on playlist data being ready
   playlistsReady: false,
+  // Startup loads the playlists after the first paint unless its page needs them
+  playlistsDeferred: false,
   playlists: [],
   /** @type {import('../../helpers/playlist-video-counts').PlaylistVideoCounts} */
   playlistVideoCounts: new Map(),
@@ -217,14 +243,45 @@ const getters = {
   }
 }
 
+/** Adds a playlist, see the `addPlaylist` action, which first waits for the deferred load */
+async function addPlaylistNow({ state, commit, getters, dispatch }, payload) {
+  processNewPlayist(payload)
+
+  try {
+    const scope = getDataScope()
+    await DBPlaylistHandlers.create([payload])
+    // Saved in a profile whose playlists are no longer shown
+    if (scope !== getDataScope()) return true
+
+    const noQuickBookmarkSet = !getters.getActiveQuickBookmarkTargetPlaylistId || !state.playlists.some((playlist) => playlist._id === getters.getActiveQuickBookmarkTargetPlaylistId)
+    commit('addPlaylist', payload)
+    if (noQuickBookmarkSet) {
+      // Settings persist asynchronously; wait so a playlist added right after
+      // this one sees the new target instead of replacing it. The playlist is
+      // already saved, so a failed settings write must not report it as lost.
+      try {
+        await dispatch('updateActiveQuickBookmarkTarget', payload._id)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    return true
+  } catch (errMessage) {
+    console.error(errMessage)
+    return false
+  }
+}
+
 const actions = {
-  async repairPlaylistMetadata({ commit }, payload) {
+  async repairPlaylistMetadata({ commit, dispatch, state }, payload) {
+    await whenPlaylistsWritable({ dispatch, state })
     const result = await DBPlaylistHandlers.repairMetadata(payload)
     for (const update of result.updates) commit('applyPlaylistMetadataRepairs', update)
     return { repaired: result.repaired, failed: result.failed }
   },
 
-  async importPlaylist({ commit }, playlist) {
+  async importPlaylist({ commit, dispatch, state }, playlist) {
+    await whenPlaylistsWritable({ dispatch, state })
     processNewPlayist(playlist)
     await DBPlaylistHandlers.upsert(playlist)
     commit('upsertPlaylistToList', playlist)
@@ -246,40 +303,19 @@ const actions = {
     }
   },
 
-  async addPlaylist({ state, commit, getters, dispatch }, payload) {
-    processNewPlayist(payload)
-
-    try {
-      const scope = getDataScope()
-      await DBPlaylistHandlers.create([payload])
-      // Saved in a profile whose playlists are no longer shown
-      if (scope !== getDataScope()) return true
-
-      const noQuickBookmarkSet = !getters.getActiveQuickBookmarkTargetPlaylistId || !state.playlists.some((playlist) => playlist._id === getters.getActiveQuickBookmarkTargetPlaylistId)
-      commit('addPlaylist', payload)
-      if (noQuickBookmarkSet) {
-        // Settings persist asynchronously; wait so a playlist added right after
-        // this one sees the new target instead of replacing it. The playlist is
-        // already saved, so a failed settings write must not report it as lost.
-        try {
-          await dispatch('updateActiveQuickBookmarkTarget', payload._id)
-        } catch (error) {
-          console.error(error)
-        }
-      }
-      return true
-    } catch (errMessage) {
-      console.error(errMessage)
-      return false
-    }
+  async addPlaylist(context, payload) {
+    await whenPlaylistsWritable(context)
+    return addPlaylistNow(context, payload)
   },
 
   async addPlaylists({ state, commit, getters, dispatch }, payload) {
     payload.forEach(processNewPlayist)
 
+    // Read the scope before waiting, which ends any `withDataScope` call.
+    const scope = getDataScope()
     try {
-      const scope = getDataScope()
-      await DBPlaylistHandlers.create(payload)
+      await whenPlaylistsWritable({ dispatch, state })
+      await withDataScope(scope, () => DBPlaylistHandlers.create(payload))
       // Saved in a profile whose playlists are no longer shown
       if (scope !== getDataScope()) return true
 
@@ -297,7 +333,8 @@ const actions = {
     }
   },
 
-  async updatePlaylist({ commit, state }, playlist) {
+  async updatePlaylist({ commit, dispatch, state }, playlist) {
+    await whenPlaylistsWritable({ dispatch, state })
     const current = state.playlists.find(item => item._id === playlist._id)
     const previousDetails = current?.youTube ? { playlistName: current.playlistName, description: current.description ?? '' } : null
     // Sync merges these per playlist by their edit time
@@ -340,8 +377,12 @@ const actions = {
    * @returns {Promise<boolean>} whether every playlist was saved
    */
   // Restores into the data scope active when it is dispatched, see `withDataScope`.
-  async mergePlaylistBackup({ commit, rootGetters }, playlists) {
+  async mergePlaylistBackup({ commit, dispatch, rootGetters, state }, playlists) {
+    // Read the scope before waiting, which ends the caller's `withDataScope`.
     const scope = getDataScope()
+    // Only the shown playlists wait for their deferred read. Another profile's
+    // are merged in its datastore directly.
+    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {
@@ -360,7 +401,8 @@ const actions = {
     }
   },
 
-  async updatePlaylistFromSync({ state, commit }, { playlist, previous, keepLastUpdatedAt = false }) {
+  async updatePlaylistFromSync({ state, commit, dispatch }, { playlist, previous, keepLastUpdatedAt = false }) {
+    await whenPlaylistsWritable({ dispatch, state })
     if (!keepLastUpdatedAt) playlist.lastUpdatedAt = Date.now()
     const saved = await DBPlaylistHandlers.upsertIfUnchanged(playlist, previous)
     if (!saved) return false
@@ -375,7 +417,8 @@ const actions = {
    * another window meanwhile are kept as they are.
    * @returns {Promise<boolean>} whether the playlist still existed
    */
-  async reorderPlaylistVideos({ commit, state }, { _id, playlistItemIds }) {
+  async reorderPlaylistVideos({ commit, dispatch, state }, { _id, playlistItemIds }) {
+    await whenPlaylistsWritable({ dispatch, state })
     const previous = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))?.videos
     const lastUpdatedAt = Date.now()
     const videos = await DBPlaylistHandlers.reorderVideos(_id, lastUpdatedAt, playlistItemIds)
@@ -386,7 +429,8 @@ const actions = {
     return true
   },
 
-  async updatePlaylistLastPlayedAt({ commit }, playlist) {
+  async updatePlaylistLastPlayedAt({ commit, dispatch, state }, playlist) {
+    await whenPlaylistsWritable({ dispatch, state })
     // This action does NOT update `lastUpdatedAt` on purpose
     // Only `lastPlayedAt` should be updated
     playlist.lastPlayedAt = Date.now()
@@ -398,7 +442,8 @@ const actions = {
     }
   },
 
-  async updatePlaylistSortOrder({ commit, state }, { _id, sortOrder }) {
+  async updatePlaylistSortOrder({ commit, dispatch, state }, { _id, sortOrder }) {
+    await whenPlaylistsWritable({ dispatch, state })
     // Sorting is a view preference, so it leaves `lastUpdatedAt` alone
     try {
       // Another window may have deleted the playlist, which must stay deleted
@@ -412,7 +457,7 @@ const actions = {
     }
   },
 
-  addVideo({ commit }, payload) {
+  addVideo({ commit, dispatch, state }, payload) {
     const { _id, videoData } = payload
     const pendingKey = `${_id}:${videoData.videoId}`
 
@@ -425,6 +470,7 @@ const actions = {
 
     const promise = (async () => {
       try {
+        await whenPlaylistsWritable({ dispatch, state })
         processToBeAddedPlaylistVideo(videoData)
         removeUndesiredVideoAttributes(videoData)
 
@@ -458,10 +504,11 @@ const actions = {
     return promise
   },
 
-  async addVideos({ commit }, payload) {
+  async addVideos({ commit, dispatch, state }, payload) {
     // Assumes videos are added NOT from export
     // Since this action will ensure uniqueness of `playlistItemId` of added video entries
     try {
+      await whenPlaylistsWritable({ dispatch, state })
       const { _id, videos, deduplicate = false } = payload
 
       const currentTime = Date.now()
@@ -496,138 +543,157 @@ const actions = {
     }
   },
 
-  async grabAllPlaylists({ commit, dispatch, getters, state }) {
-    try {
-      // Writes stay in this scope, and a switch to another profile's data
-      // meanwhile leaves the state to that profile's load.
-      const scope = getDataScope()
-      const inScope = operation => withDataScope(scope, operation)
-      const payload = (await DBPlaylistHandlers.find(true)).filter((e) => e != null)
-      if (scope !== getDataScope()) return
-      commit('setScopedQuickBookmarkTarget', scope === null ? null : readScopedQuickBookmarkTarget(scope))
-      commit('setPlaylistsScope', scope)
-      if (payload.length === 0) {
-        // Another profile's playlists may be shown until now.
-        commit('setAllPlaylists', [])
-        // Not using `addPlaylists` to ensure required attributes with dynamic values added.
-        // Create them in order and wait, so the first default becomes the quick
-        // bookmark target and the playlists exist before `playlistsReady` is set.
-        for (const playlist of state.defaultPlaylists) {
-          if (scope !== getDataScope()) return
-          // Deep copy so `addPlaylist` doesn't mutate the defaults template in state
-          await inScope(() => dispatch('addPlaylist', deepCopy(playlist)))
-        }
-      } else {
-        const dateNow = Date.now()
-        const currentTime = Date.now()
+  /**
+   * Reads all playlists. A load already running may have read them before a
+   * write its caller waits for, so this one reads them again after it.
+   */
+  async grabAllPlaylists(context) {
+    const { commit, dispatch, getters, state } = context
+    const scope = getDataScope()
+    const previous = playlistsLoadPromise
+    const load = (async () => {
+      await previous?.catch(() => {})
+      try {
+        // Writes stay in this scope, and a switch to another profile's data
+        // meanwhile leaves the state to that profile's load.
+        const inScope = operation => withDataScope(scope, operation)
+        const payload = (await DBPlaylistHandlers.find(true)).filter((e) => e != null)
+        if (scope !== getDataScope()) return
+        commit('setScopedQuickBookmarkTarget', scope === null ? null : readScopedQuickBookmarkTarget(scope))
+        commit('setPlaylistsScope', scope)
+        if (payload.length === 0) {
+          // Another profile's playlists may be shown until now.
+          commit('setAllPlaylists', [])
+          // Not using `addPlaylists` to ensure required attributes with dynamic values added.
+          // Create them in order and wait, so the first default becomes the quick
+          // bookmark target and the playlists exist before `playlistsReady` is set.
+          for (const playlist of state.defaultPlaylists) {
+            if (scope !== getDataScope()) return
+            // Deep copy so `addPlaylist` doesn't mutate the defaults template in state.
+            // The action would wait for this load.
+            await inScope(() => addPlaylistNow(context, deepCopy(playlist)))
+          }
+        } else {
+          const dateNow = Date.now()
+          const currentTime = Date.now()
 
-        const repairs = []
-        payload.forEach((playlist) => {
-          let anythingUpdated = false
-          // Assign generated playlist ID in case DB data corrupted
-          if (playlist._id == null) {
-            // {Time now in unix time}-{0-9999}
-            playlist._id = generateRandomPlaylistId()
-            anythingUpdated = true
-          }
-          // Ensure all videos has `playlistName` property
-          if (playlist.playlistName == null) {
-            // Time now in unix time, in ms
-            playlist.playlistName = generateRandomPlaylistName()
-            anythingUpdated = true
-          }
-          // Assign current time as created time in case DB data corrupted
-          if (playlist.createdAt == null) {
-            // Time now in unix time, in ms
-            playlist.createdAt = dateNow
-            anythingUpdated = true
-          }
-          // Assign current time as last updated time in case DB data corrupted
-          if (playlist.lastUpdatedAt == null) {
-            // Time now in unix time, in ms
-            playlist.lastUpdatedAt = dateNow
-            anythingUpdated = true
-          }
-          // Older versions could recreate a deleted playlist without videos
-          if (!Array.isArray(playlist.videos)) {
-            playlist.videos = []
-            anythingUpdated = true
-          }
-          playlist.videos.forEach((v) => {
-            // Ensure all videos has `timeAdded` property
-            if (v.timeAdded == null) {
-              v.timeAdded = currentTime
+          const repairs = []
+          payload.forEach((playlist) => {
+            let anythingUpdated = false
+            // Assign generated playlist ID in case DB data corrupted
+            if (playlist._id == null) {
+              // {Time now in unix time}-{0-9999}
+              playlist._id = generateRandomPlaylistId()
               anythingUpdated = true
             }
-
-            // Ensure all videos has `playlistItemId` property
-            if (v.playlistItemId == null) {
-              v.playlistItemId = generateRandomUniqueId()
+            // Ensure all videos has `playlistName` property
+            if (playlist.playlistName == null) {
+              // Time now in unix time, in ms
+              playlist.playlistName = generateRandomPlaylistName()
               anythingUpdated = true
             }
-
-            // For backward compatibility
-            if (v.type == null) {
-              v.type = 'video'
+            // Assign current time as created time in case DB data corrupted
+            if (playlist.createdAt == null) {
+              // Time now in unix time, in ms
+              playlist.createdAt = dateNow
               anythingUpdated = true
             }
-
-            // Undesired attributes, even with `null` values
-            [
-              'description',
-            ].forEach(attrName => {
-              if (typeof v[attrName] !== 'undefined') {
-                delete v[attrName]
+            // Assign current time as last updated time in case DB data corrupted
+            if (playlist.lastUpdatedAt == null) {
+              // Time now in unix time, in ms
+              playlist.lastUpdatedAt = dateNow
+              anythingUpdated = true
+            }
+            // Older versions could recreate a deleted playlist without videos
+            if (!Array.isArray(playlist.videos)) {
+              playlist.videos = []
+              anythingUpdated = true
+            }
+            playlist.videos.forEach((v) => {
+              // Ensure all videos has `timeAdded` property
+              if (v.timeAdded == null) {
+                v.timeAdded = currentTime
                 anythingUpdated = true
               }
-            })
-          })
-          // Save updated playlist object
-          if (anythingUpdated) {
-            repairs.push(inScope(() => DBPlaylistHandlers.update(playlist)))
-          }
-        })
-        // A failed repair write must be logged, not left as an unhandled rejection.
-        for (const result of await Promise.allSettled(repairs)) {
-          if (result.status === 'rejected') console.error(result.reason)
-        }
 
-        // Names are editable and non-unique. Only the stable ID identifies a
-        // built-in playlist; replacing a namesake can delete user data.
-        for (const defaultPlaylist of state.defaultPlaylists) {
-          const playlist = payload.find((entry) => entry._id === defaultPlaylist._id)
-          if (playlist != null && playlist.protected !== defaultPlaylist.protected) {
-            playlist.protected = defaultPlaylist.protected
-            try {
-              await inScope(() => DBPlaylistHandlers.update(playlist))
-            } catch (errMessage) {
-              console.error(errMessage)
+              // Ensure all videos has `playlistItemId` property
+              if (v.playlistItemId == null) {
+                v.playlistItemId = generateRandomUniqueId()
+                anythingUpdated = true
+              }
+
+              // For backward compatibility
+              if (v.type == null) {
+                v.type = 'video'
+                anythingUpdated = true
+              }
+
+              // Undesired attributes, even with `null` values
+              [
+                'description',
+              ].forEach(attrName => {
+                if (typeof v[attrName] !== 'undefined') {
+                  delete v[attrName]
+                  anythingUpdated = true
+                }
+              })
+            })
+            // Save updated playlist object
+            if (anythingUpdated) {
+              repairs.push(inScope(() => DBPlaylistHandlers.update(playlist)))
+            }
+          })
+          // A failed repair write must be logged, not left as an unhandled rejection.
+          for (const result of await Promise.allSettled(repairs)) {
+            if (result.status === 'rejected') console.error(result.reason)
+          }
+
+          // Names are editable and non-unique. Only the stable ID identifies a
+          // built-in playlist; replacing a namesake can delete user data.
+          for (const defaultPlaylist of state.defaultPlaylists) {
+            const playlist = payload.find((entry) => entry._id === defaultPlaylist._id)
+            if (playlist != null && playlist.protected !== defaultPlaylist.protected) {
+              playlist.protected = defaultPlaylist.protected
+              try {
+                await inScope(() => DBPlaylistHandlers.update(playlist))
+              } catch (errMessage) {
+                console.error(errMessage)
+              }
             }
           }
-        }
 
+          if (scope !== getDataScope()) return
+
+          // if no quick bookmark is set, try to find another playlist
+          const noQuickBookmarkSet = !getters.getActiveQuickBookmarkTargetPlaylistId || !payload.some((playlist) => playlist._id === getters.getActiveQuickBookmarkTargetPlaylistId)
+          if (noQuickBookmarkSet && payload.length > 0) {
+            const chosenPlaylist = findEmptyOrLatestPlayedPlaylist(payload)
+            dispatch('updateActiveQuickBookmarkTarget', chosenPlaylist._id)
+          }
+
+          commit('setAllPlaylists', payload)
+        }
+        // The last default playlist can finish saving after a profile switch.
         if (scope !== getDataScope()) return
-
-        // if no quick bookmark is set, try to find another playlist
-        const noQuickBookmarkSet = !getters.getActiveQuickBookmarkTargetPlaylistId || !payload.some((playlist) => playlist._id === getters.getActiveQuickBookmarkTargetPlaylistId)
-        if (noQuickBookmarkSet && payload.length > 0) {
-          const chosenPlaylist = findEmptyOrLatestPlayedPlaylist(payload)
-          dispatch('updateActiveQuickBookmarkTarget', chosenPlaylist._id)
-        }
-
-        commit('setAllPlaylists', payload)
+        commit('setPlaylistsReady', true)
+        commit('setPlaylistsDeferred', false)
+      } catch (errMessage) {
+        console.error(errMessage)
+        return false
+      } finally {
+        if (playlistsLoadPromise === load) playlistsLoadPromise = null
       }
-      commit('setPlaylistsReady', true)
-    } catch (errMessage) {
-      console.error(errMessage)
-      return false
-    }
+    })()
+    playlistsLoadScope = scope
+    playlistsLoadPromise = load
+    return load
   },
 
-  async removeAllPlaylists({ commit, dispatch, getters }) {
+  async removeAllPlaylists({ commit, dispatch, getters, state }) {
     try {
+      await whenPlaylistsWritable({ dispatch, state })
       const playlistIds = getters.getAllPlaylists.map(playlist => playlist._id)
-      await dispatch('unsetLastViewedPlaylists', playlistIds)
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', playlistIds)
 
       await DBPlaylistHandlers.deleteAll()
       commit('removeAllPlaylists')
@@ -652,9 +718,10 @@ const actions = {
     }
   },
 
-  async removeAllVideos({ commit, dispatch }, _id) {
+  async removeAllVideos({ commit, dispatch, state }, _id) {
     try {
-      await dispatch('unsetLastViewedPlaylists', [_id])
+      await whenPlaylistsWritable({ dispatch, state })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', [_id])
 
       await DBPlaylistHandlers.deleteAllVideosByPlaylistId(_id)
       commit('removeAllVideos', _id)
@@ -665,21 +732,25 @@ const actions = {
 
   async removePlaylist({ commit, dispatch, state }, playlistId) {
     try {
+      await whenPlaylistsWritable({ dispatch, state })
       const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === playlistId))
-      await dispatch('unsetLastViewedPlaylists', [playlistId])
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', [playlistId])
 
       await DBPlaylistHandlers.delete(playlistId)
       commit('removePlaylist', playlistId)
       if (snapshot) reportYouTubePlaylistChange({ type: 'delete', playlist: snapshot })
       await dispatch('unpinPlaylists', [playlistId])
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 
-  async removePlaylists({ commit, dispatch }, playlistIds) {
+  async removePlaylists({ commit, dispatch, state }, playlistIds) {
     try {
-      await dispatch('unsetLastViewedPlaylists', playlistIds)
+      await whenPlaylistsWritable({ dispatch, state })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylists', playlistIds)
 
       await DBPlaylistHandlers.deleteMultiple(playlistIds)
       commit('removePlaylists', playlistIds)
@@ -691,10 +762,11 @@ const actions = {
 
   async removeVideo({ commit, dispatch, state }, payload) {
     try {
+      await whenPlaylistsWritable({ dispatch, state })
       const { _id, videoId, playlistItemId } = payload
       const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
 
-      await dispatch('unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
 
       const lastUpdatedAt = Date.now()
 
@@ -717,10 +789,11 @@ const actions = {
   },
 
   async removeVideos({ commit, dispatch, state }, payload) {
+    await whenPlaylistsWritable({ dispatch, state })
     const { _id, playlistItemIds, videoIds } = payload
     const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
 
-    await dispatch('unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
+    await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
     const lastUpdatedAt = Date.now()
 
@@ -734,6 +807,17 @@ const actions = {
       const videos = snapshot.videos.filter(video => removedIds.has(video.playlistItemId))
       if (videos.length > 0) reportYouTubePlaylistChange({ type: 'remove', playlist: snapshot, videos })
     }
+  },
+
+  /**
+   * Loads the playlists when startup deferred them. Every write waits for this.
+   */
+  async ensurePlaylistsLoaded({ dispatch, state }) {
+    if (!state.playlistsDeferred) return
+    await (playlistsLoadPromise && playlistsLoadScope === getDataScope() ? playlistsLoadPromise : dispatch('grabAllPlaylists'))
+    // Writes and syncs would treat the unread playlists as missing or deleted.
+    // The next call reads them again.
+    if (state.playlistsDeferred) throw new Error('The playlists could not be loaded')
   },
 }
 
@@ -881,6 +965,10 @@ const mutations = {
 
   setPlaylistsReady(state, payload) {
     state.playlistsReady = payload
+  },
+
+  setPlaylistsDeferred(state, deferred) {
+    state.playlistsDeferred = deferred
   },
 
   setPlaylistsScope(state, scope) {

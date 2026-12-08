@@ -721,6 +721,18 @@ test('a prefetched full read is used once, and never after a write', async (t) =
   assert.deepEqual(await earlier, [{ _id: 'b', n: 2 }])
   assert.equal((await store.findAsync({})).length, 2)
   assert.equal(reads.length, 6, 'the prefetch is left for the read after it')
+
+  // A failed prefetch leaves the read to query again instead of failing it.
+  let failNext = true
+  store.driver.execute = (statements, transaction) => {
+    if (failNext && statements.some(([sql]) => sql === 'SELECT id, data, has_children FROM docs')) {
+      failNext = false
+      return Promise.reject(new Error('busy'))
+    }
+    return execute(statements, transaction)
+  }
+  store.prefetchAll()
+  assert.deepEqual(await store.findAsync({}).sort({ _id: 1 }), [{ _id: 'a', n: 3 }, { _id: 'b', n: 2 }])
 })
 
 test('a prefetched large read is parsed only by the read that uses it', async (t) => {
@@ -809,4 +821,65 @@ test('only the rebuildable subscription cache skips the disk sync of each commit
     t.after(() => driver.close())
     assert.equal((await driver.execute([['PRAGMA synchronous']]))[0][0][0], synchronous, name)
   }
+})
+
+test('concurrent read-only queries overlap while writes wait for active reads and block later reads', async (t) => {
+  const store = memory(t)
+  await store.insertAsync([{ _id: 'a', v: 1 }, { _id: 'b', v: 2 }])
+  const baseExecute = store.driver.execute
+  let inFlightReads = 0
+  let maxConcurrentReads = 0
+  const events = []
+  const firstReadStarted = Promise.withResolvers()
+  const firstReadRelease = Promise.withResolvers()
+  store.driver.execute = async (statements, transaction) => {
+    const sql = statements[0]?.[0] ?? ''
+    if (sql.startsWith('SELECT') && !transaction) {
+      inFlightReads++
+      maxConcurrentReads = Math.max(maxConcurrentReads, inFlightReads)
+      events.push(`read-start:${inFlightReads}`)
+      if (events.length === 1) {
+        firstReadStarted.resolve()
+        await firstReadRelease.promise
+      }
+      try {
+        return await baseExecute(statements, transaction)
+      } finally {
+        inFlightReads--
+        events.push('read-end')
+      }
+    }
+    events.push('write')
+    return baseExecute(statements, transaction)
+  }
+
+  const r1 = store.findAsync({ _id: 'a' }).execAsync()
+  await firstReadStarted.promise
+  const r2 = store.findAsync({ _id: 'b' }).execAsync()
+  const w = store.updateAsync({ _id: 'a' }, { $set: { v: 10 } })
+  const r3 = store.findAsync({ _id: 'a' }).execAsync()
+  assert.deepEqual(await r2, [{ _id: 'b', v: 2 }], 'second read completes while first read is still in flight')
+  assert.equal(maxConcurrentReads, 2)
+  assert.equal(events.includes('write'), false, 'write waits for active concurrent reads')
+
+  firstReadRelease.resolve()
+  assert.deepEqual(await r1, [{ _id: 'a', v: 1 }])
+  await w
+  assert.deepEqual(await r3, [{ _id: 'a', v: 10 }], 'read queued after write sees committed value')
+})
+
+test('removeOlderCopiesAsync uses cached inspection metadata before entering the exclusive lock', async (t) => {
+  const base = createNodeSqliteDriver(':memory:')
+  t.after(() => base.close())
+  const store = new SqliteDatastore({ driver: base })
+  await store.insertAsync({ _id: 's', value: 1 })
+  await store.removeOlderCopiesAsync(byIds, [JSON.stringify(['s'])])
+  let queries = 0
+  const execute = store.driver.execute
+  store.driver.execute = (statements, transaction) => {
+    queries++
+    return execute(statements, transaction)
+  }
+  await store.removeOlderCopiesAsync(byIds, [JSON.stringify(['s'])])
+  assert.equal(queries, 0, 'cached olderCopiesCleaned skips SQLite meta lookup')
 })

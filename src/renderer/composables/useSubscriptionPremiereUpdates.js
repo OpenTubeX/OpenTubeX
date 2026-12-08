@@ -1,7 +1,6 @@
 import { onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'vue'
 
 import { isAppHidden } from '../helpers/appVisibility'
-import { refreshSubscriptionPremieres } from '../helpers/subscriptions'
 import { useTabContext } from '../tabs/TabContext'
 
 const POLL_INTERVAL_MS = 60_000
@@ -30,6 +29,7 @@ export function useSubscriptionPremiereUpdates() {
       timer = null
       lastRefreshAt = Date.now()
       try {
+        const { refreshSubscriptionPremieres } = await import('../helpers/subscriptions')
         await refreshSubscriptionPremieres(isCurrent)
       } finally {
         if (isCurrent()) schedule()

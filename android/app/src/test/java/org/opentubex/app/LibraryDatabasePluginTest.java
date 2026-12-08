@@ -18,7 +18,7 @@ public class LibraryDatabasePluginTest {
 
         RecordingCall(String method) {
             super(null, "LibraryDatabase", "callback", method, new JSObject()
-                .put("name", "history").put("statements", new JSArray()).put("sql", "SELECT 1"));
+                .put("name", "history").put("names", new JSArray().put("history")).put("statements", new JSArray()).put("sql", "SELECT 1"));
         }
 
         @Override public void reject(String msg, String code, Exception error, JSObject data) {
@@ -37,11 +37,13 @@ public class LibraryDatabasePluginTest {
         plugin.handleOnDestroy();
         RecordingCall execute = new RecordingCall("execute");
         RecordingCall query = new RecordingCall("query");
+        RecordingCall inspectAll = new RecordingCall("inspectAll");
         RecordingCall drop = new RecordingCall("drop");
         plugin.execute(execute);
         plugin.query(query);
+        plugin.inspectAll(inspectAll);
         plugin.drop(drop);
-        for (RecordingCall call : new RecordingCall[] { execute, query, drop }) {
+        for (RecordingCall call : new RecordingCall[] { execute, query, inspectAll, drop }) {
             assertTrue(call.getMethodName(), call.rejected.await(5, TimeUnit.SECONDS));
             assertEquals("Library database closed", call.message.get());
         }

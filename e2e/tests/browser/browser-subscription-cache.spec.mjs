@@ -97,7 +97,7 @@ test('refresh writes scale with one channel instead of the entire subscription c
     const original = IDBObjectStore.prototype.put
     const sizes = []
     IDBObjectStore.prototype.put = function (value, ...args) {
-      sizes.push(JSON.stringify(value).length)
+      sizes.push({ store: this.name, size: JSON.stringify(value).length })
       return original.call(this, value, ...args)
     }
     const started = performance.now()
@@ -111,8 +111,11 @@ test('refresh writes scale with one channel instead of the entire subscription c
     return { sizes, elapsedMs: performance.now() - started, count: (await cache.find()).length }
   })
   expect(result.count).toBe(938)
-  expect(result.sizes).toHaveLength(8)
-  expect(Math.max(...result.sizes)).toBeLessThan(20_000)
+  // Each update writes its channel and that channel's startup snapshot delta.
+  expect(result.sizes.filter(({ store }) => store === 'channels')).toHaveLength(8)
+  expect(result.sizes.filter(({ store }) => store === 'metadata')).toHaveLength(8)
+  expect(result.sizes).toHaveLength(16)
+  expect(Math.max(...result.sizes.map(({ size }) => size))).toBeLessThan(20_000)
 })
 
 test('imports cached feeds once and keeps clear operations cleared after reopening', async ({ page }) => {

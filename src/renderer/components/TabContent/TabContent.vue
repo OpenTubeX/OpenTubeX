@@ -57,7 +57,7 @@
       </template>
     </template>
     <TabWatchContent
-      v-if="initialized"
+      v-if="initialized && watchContentMounted"
       ref="watchContent"
       :key="tab.refreshKey || 0"
       :tab-id="tab.id"
@@ -71,6 +71,7 @@
 <script setup>
 import {
   computed,
+  defineAsyncComponent,
   nextTick,
   onBeforeUnmount,
   onErrorCaptured,
@@ -83,8 +84,8 @@ import {
 } from 'vue'
 import { routerKey } from 'vue-router'
 import TabBrowsingPage from './TabBrowsingPage.vue'
-import TabWatchContent from './TabWatchContent.vue'
 import CapacitorTabPreview from '../TabBar/CapacitorTabPreview.vue'
+import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 
 import store from '../../store/index'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
@@ -135,6 +136,9 @@ const isCapacitor = process.env.IS_CAPACITOR
 const navigation = getTabNavigationService()
 const tabContentRef = useTemplateRef('tabContentRef')
 const watchContent = useTemplateRef('watchContent')
+const loadTabWatchContent = () => import('./TabWatchContent.vue')
+const TabWatchContent = defineAsyncComponent(loadTabWatchContent)
+const watchContentMounted = ref(false)
 const isPresented = computed(() => store.getters.getPresentedTabId === props.tab.id)
 const isSwipeFrom = computed(() => props.pageSwipe?.fromId === props.tab.id)
 const isSwipeTarget = computed(() => props.pageSwipe?.toId === props.tab.id)
@@ -435,8 +439,48 @@ watch([initialized, isPresented, isWatchRoute], ([mounted, presented, watchRoute
   }
 }, { immediate: true })
 
+watch([initialized, isWatchRoute], ([mounted, watchRoute]) => {
+  if (!mounted) {
+    watchContentMounted.value = false
+  } else if (watchRoute) {
+    watchContentMounted.value = true
+  }
+}, { immediate: true })
+whenStartupSplashHidden(() => {
+  if (initialized.value) watchContentMounted.value = true
+})
+
 provide(tabIdKey, props.tab.id)
-provide(playInBackgroundKey, location => watchContent.value?.playInBackground(location))
+/** Settles the getWatchContent calls still waiting for the watch content */
+const pendingWatchContent = new Set()
+let watchContentUnmounted = false
+
+/** Mounts the lazy watch content if needed and resolves once its ref is set, or with null once the tab unmounts. */
+async function getWatchContent() {
+  if (watchContent.value || !initialized.value) return watchContent.value
+  watchContentMounted.value = true
+  await loadTabWatchContent()
+  if (watchContentUnmounted) return null
+  // The tab may have unloaded while the component loaded.
+  if (watchContent.value || !initialized.value) return watchContent.value
+  return new Promise(resolve => {
+    const finish = content => {
+      stop()
+      pendingWatchContent.delete(finish)
+      resolve(content)
+    }
+    const stop = watch([watchContent, initialized], ([content, mounted]) => {
+      if (!content && mounted) return
+      finish(content)
+    }, { flush: 'post' })
+    pendingWatchContent.add(finish)
+  })
+}
+
+provide(playInBackgroundKey, async location => {
+  const content = await getWatchContent()
+  return content?.playInBackground(location)
+})
 provide(tabLifecycleKey, tabLifecycleService)
 provide('tabId', props.tab.id)
 provide(routerKey, navigation.createRouterFacade(props.tab.id))
@@ -651,6 +695,9 @@ onErrorCaptured((error) => {
 })
 
 onBeforeUnmount(() => {
+  // The watch content's ref is never set once the tab unmounts.
+  watchContentUnmounted = true
+  for (const finish of [...pendingWatchContent]) finish(null)
   lifecycleRevision += 1
   cancelPrewarmIdle()
   stopPrewarmSettle()

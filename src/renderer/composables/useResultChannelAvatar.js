@@ -2,8 +2,8 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 
 import store from '../store/index'
 
-import { youtubeImageUrlToInvidious } from '../helpers/api/invidious'
-import { getLocalVideoChannels } from '../helpers/api/local'
+import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
+import { getLocalVideoChannels } from '../helpers/api/lazyVideoLookups'
 import { fetchChannelInfo, getCachedChannelInfo, runChannelRequest } from '../helpers/channel-preferences'
 import { getResultAuthorThumbnailUrl } from '../helpers/result-channel-avatar'
 import { isCollaborativeVideoAuthor } from '../helpers/video-collaborators'

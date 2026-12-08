@@ -193,3 +193,114 @@ test('history sorting puts progress-only records without a watch time last', asy
   store.commit('applyHistorySyncChanges', { insertions: [newer], updates: [], deletions: [] })
   assert.deepEqual(order(), ['newer', 'older', 'progress-only'])
 })
+
+test('writes during the deferred history load keep the stored record and survive the load', async () => {
+  const stored = new Map([['watched', { ...video('watched', 50), isWatched: true, lastViewedPlaylistId: 'playlist' }]])
+  let finishRead
+  const writes = []
+  const store = fixture({
+    findByVideoIds: async ids => ids.filter(id => stored.has(id)).map(id => structuredClone(stored.get(id))),
+    // Reads the records as they were when the read started
+    find: () => {
+      const snapshot = [...stored.values()].map(record => structuredClone(record))
+      return new Promise(resolve => { finishRead = () => resolve(snapshot) })
+    },
+    updateSubscriptionState: async ({ records }) => {
+      writes.push(records)
+      for (const record of records) stored.set(record.videoId, structuredClone(record))
+      return { records, seenVideos: null }
+    },
+  })
+  store.commit('setHistoryDeferred', true)
+  const load = store.dispatch('ensureHistoryLoaded')
+
+  // A page builds its record from the stored one before the full history arrives.
+  await store.dispatch('ensureHistoryEntries', ['watched'])
+  const entry = store.getters.getHistoryCacheById.watched
+  assert.equal(entry.watchProgress, 50)
+  const write = store.dispatch('updateHistory', { ...entry, watchProgress: 70 })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(writes, [], 'writes wait for the load, which would replace their commit')
+
+  finishRead()
+  await Promise.all([load, write])
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0][0].lastViewedPlaylistId, 'playlist')
+  assert.equal(writes[0][0].isWatched, true)
+  const shown = store.getters.getHistoryCacheById.watched
+  assert.equal(shown.watchProgress, 70)
+  assert.deepEqual(toRaw(store.state.history.historyCacheSorted).map(record => record.watchProgress), [70])
+  assert.equal(store.state.history.historyDeferred, false)
+})
+
+test('a failed deferred history read stops writes until a later read succeeds', async () => {
+  let failRead = true
+  const writes = []
+  const store = fixture({
+    find: async () => {
+      if (failRead) throw new Error('read failed')
+      return [video('stored', 40)]
+    },
+    updateWatchProgress: async (videoId, watchProgress) => { writes.push([videoId, watchProgress]) },
+  })
+  store.commit('setHistoryDeferred', true)
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    // Syncs and writes would otherwise treat the unread records as deleted.
+    await assert.rejects(store.dispatch('ensureHistoryLoaded'))
+    await store.dispatch('updateWatchProgress', { videoId: 'stored', watchProgress: 60 })
+  } finally {
+    console.error = originalError
+  }
+  assert.deepEqual(writes, [])
+  assert.equal(store.state.history.historyDeferred, true)
+
+  failRead = false
+  assert.equal(await store.dispatch('ensureHistoryLoaded'), true)
+  await store.dispatch('updateWatchProgress', { videoId: 'stored', watchProgress: 60 })
+  assert.deepEqual(writes, [['stored', 60]])
+  assert.equal(store.getters.getHistoryCacheById.stored.watchProgress, 60)
+})
+
+test('a watched mark built before the deferred history load keeps progress another window saved meanwhile', async () => {
+  const stored = new Map([['a', video('a', 15)], ['b', video('b', 15)], ['c', video('c', 100)]])
+  let finishRead
+  const writes = new Map()
+  const store = fixture({
+    findByVideoIds: async ids => ids.filter(id => stored.has(id)).map(id => structuredClone(stored.get(id))),
+    find: () => new Promise(resolve => {
+      finishRead = () => resolve([...stored.values()].map(record => structuredClone(record)))
+    }),
+    updateSubscriptionState: async ({ records }) => {
+      for (const record of records) {
+        writes.set(record.videoId, record)
+        stored.set(record.videoId, structuredClone(record))
+      }
+      return { records, seenVideos: null }
+    },
+  })
+  store.commit('setHistoryDeferred', true)
+  await store.dispatch('ensureHistoryEntries', ['a', 'b', 'c'])
+  const { a, b, c } = store.getters.getHistoryCacheById
+  const marked = store.dispatch('updateHistory', { ...a, isWatched: true })
+  const fullyWatched = store.dispatch('updateHistory', { ...b, isWatched: true, watchProgress: 100 })
+  // Already at its length when the mark was built
+  const fullyWatchedAgain = store.dispatch('updateHistory', {
+    record: { ...c, isWatched: true, watchProgress: 100 },
+    explicitFields: ['watchProgress'],
+  })
+  // Another window saves progress before the full read takes its snapshot
+  for (const id of ['a', 'b', 'c']) stored.set(id, { ...stored.get(id), watchProgress: 70 })
+  store.dispatch('ensureHistoryLoaded')
+  await new Promise(resolve => setImmediate(resolve))
+  finishRead()
+  assert.equal(await marked, true)
+  assert.equal(await fullyWatched, true)
+  assert.equal(await fullyWatchedAgain, true)
+
+  assert.equal(writes.get('a').isWatched, true)
+  assert.equal(writes.get('a').watchProgress, 70, 'the mark keeps the saved progress')
+  assert.equal(writes.get('b').watchProgress, 100, 'marking fully watched still sets the progress')
+  assert.equal(writes.get('c').watchProgress, 100, 'marking fully watched sets the progress it already had')
+})

@@ -13,6 +13,7 @@ import { openInExternalPlayer } from './utils'
  * @returns {Promise<boolean>} whether the player started
  */
 export async function openExternalMediaInExternalPlayer(video, incognito) {
+  await store.dispatch('ensureHistoryEntries', [video.videoId])
   const history = store.getters.getHistoryCacheById[video.videoId]
   const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const live = video.isLive === true

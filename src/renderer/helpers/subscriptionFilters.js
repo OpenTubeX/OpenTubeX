@@ -128,10 +128,11 @@ export function updateVideoListAfterProcessing(videos, now = Date.now()) {
 
   const showScheduledLiveStreamsFirst = store.getters.getShowScheduledLiveStreamsFirst
 
-  videoList.sort((a, b) => {
-    return getSubscriptionVideoSortTimestamp(b, showScheduledLiveStreamsFirst, now) -
-      getSubscriptionVideoSortTimestamp(a, showScheduledLiveStreamsFirst, now)
-  })
+  const keyed = videoList.map(video => ({
+    video,
+    ts: getSubscriptionVideoSortTimestamp(video, showScheduledLiveStreamsFirst, now),
+  }))
+  keyed.sort((a, b) => b.ts - a.ts)
 
-  return videoList
+  return keyed.map(item => item.video)
 }

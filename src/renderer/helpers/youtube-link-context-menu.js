@@ -1,6 +1,5 @@
-import { shallowRef } from 'vue'
-
 import store from '../store/index'
+import { videoLinkDownloadPrompt } from './contextMenuPrompts'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { getPlatformChannelRoute } from '../../platforms/index'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
@@ -29,11 +28,7 @@ const CHANNEL_TABS = new Map([
   ['channels', 'about'], ['about', 'about'], ['community', 'community']
 ])
 
-/**
- * The download prompt that App shows for video link menus.
- * @type {import('vue').ShallowRef<{ videoId: string, title: string, thumbnail: string | null } | null>}
- */
-export const videoLinkDownloadPrompt = shallowRef(null)
+export { videoLinkDownloadPrompt }
 
 /**
  * The app's address for a link that the app opens itself when clicked: a
@@ -145,8 +140,17 @@ export function getVideoLinkDetails(link) {
  * history has them already, otherwise they load like for shared links.
  * @param {string} videoId
  * @param {boolean} [refreshLive] Whether a history entry saved while the video was live or upcoming loads its current state, keeping its progress
+ * @param {boolean} [forHistory] Whether the details replace the history record, which then must have been read
  */
-async function loadVideo(videoId, refreshLive = false) {
+async function loadVideo(videoId, refreshLive = false, forHistory = false) {
+  // Startup may not have read the history yet
+  try {
+    await store.dispatch('ensureHistoryEntries', [videoId])
+  } catch (error) {
+    // A record built without the stored one would replace its details.
+    if (forHistory) throw error
+    console.error(error)
+  }
   const entry = store.getters.getHistoryCacheById[videoId]
   if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
   // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
@@ -157,6 +161,11 @@ async function loadVideo(videoId, refreshLive = false) {
   return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
 }
 
+/** @param {(key: string) => string} t */
+function showHistoryUpdateFailed(t) {
+  console.error('The history could not be updated')
+}
+
 /**
  * Runs an action with the video's details, or reports that they didn't load.
  * An action whose details load after a profile switch is dropped, so that it
@@ -165,12 +174,13 @@ async function loadVideo(videoId, refreshLive = false) {
  * @param {(key: string) => string} t
  * @param {(video: object) => unknown} action
  * @param {boolean} [refreshLive] See `loadVideo`
+ * @param {boolean} [forHistory] See `loadVideo`
  */
-async function withVideo(videoId, t, action, refreshLive = false) {
+async function withVideo(videoId, t, action, refreshLive = false, forHistory = false) {
   const scope = getDataScope()
   let video
   try {
-    video = await loadVideo(videoId, refreshLive)
+    video = await loadVideo(videoId, refreshLive, forHistory)
   } catch (error) {
     console.error('Unable to load video information for a link', error)
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
@@ -259,12 +269,17 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, 
       icon: ['fas', 'eye-slash'],
       run: async () => {
         // Like video cards, which keep the progress when it counts as watched by itself
+        let saved
         if (store.getters.getWatchedPercentageThreshold === 0) {
-          await store.dispatch('removeFromHistory', videoId)
+          saved = await store.dispatch('removeFromHistory', videoId)
         } else {
           // Progress saved since the menu opened stays
           const latestEntry = store.getters.getHistoryCacheById[videoId] ?? historyEntry
-          await store.dispatch('updateHistory', { ...latestEntry, isWatched: false })
+          saved = await store.dispatch('updateHistory', { ...latestEntry, isWatched: false })
+        }
+        if (saved === false) {
+          showHistoryUpdateFailed(t)
+          return
         }
         showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
       }
@@ -281,7 +296,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, 
           showToast({ message: t('Video.Live videos cannot be marked as watched'), image: thumbnail, icon: ['fas', 'circle-exclamation'] })
           return
         }
-        await store.dispatch('updateHistory', {
+        const saved = await store.dispatch('updateHistory', {
           ...video,
           videoId,
           watchProgress: video.watchProgress ?? 0,
@@ -292,8 +307,12 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, 
           isUpcoming: false,
           type: 'video'
         })
+        if (saved === false) {
+          showHistoryUpdateFailed(t)
+          return
+        }
         showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
-      }, true)
+      }, true, true)
     })
   }
   if (historyEntry) {
@@ -301,7 +320,10 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, 
       label: t('Video.Remove From History'),
       icon: ['fas', 'trash'],
       run: async () => {
-        await store.dispatch('removeFromHistory', videoId)
+        if (await store.dispatch('removeFromHistory', videoId) === false) {
+          showHistoryUpdateFailed(t)
+          return
+        }
         showToast({ message: t('Video.Video has been removed from your history'), image: thumbnail, icon: ['fas', 'trash'] })
       }
     })
