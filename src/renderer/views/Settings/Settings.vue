@@ -423,7 +423,7 @@
             ref="settingsSubpageContentRef"
             v-overlay-scrollbars
             class="settingsSubpageScroll"
-            :class="{ settingsSubpageFlush: subpageFlush }"
+            :class="{ settingsSubpageFlush: subpageFlush, highlightChangedSettings }"
           />
         </template>
       </SettingsView>

@@ -880,7 +880,7 @@ async function createYouTubeSession() {
 }
 
 .managedSoftwareControls .externalSoftwareSelect:has(.changedSettingIndicator),
-.settingsContent.highlightChangedSettings .managedSoftwareControls .externalSoftwareSelect {
+.highlightChangedSettings .managedSoftwareControls .externalSoftwareSelect {
   /* Center the field while accounting for the marker's 3px border and 9px padding. */
   margin-inline-start: calc(var(--select-indicator-space) - 12px);
 }

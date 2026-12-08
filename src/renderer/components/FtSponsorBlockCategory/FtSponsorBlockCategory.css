@@ -14,11 +14,21 @@
   letter-spacing: -0.01em;
   min-block-size: 2lh;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
+/* A select's icons sit after its field, so it reserves as much room before
+   it, minus the changed-setting marker gutter, keeping the field centered
+   under the title. When space runs out, that reserve gives way before the
+   field narrows past its minimum. */
 .sponsorBlockCategory :deep(.select) {
   box-sizing: border-box;
-  inline-size: 100%;
+  inline-size: auto;
+  margin-inline-start: clamp(
+    0px,
+    100% - var(--settings-stacked-field-min, 200px) - var(--select-indicator-space) - var(--settings-marker-gutter, 0px),
+    var(--select-indicator-space) - var(--settings-marker-gutter, 0px)
+  );
 }
 
 .sponsorBlockCategory :deep(.select-text) {
