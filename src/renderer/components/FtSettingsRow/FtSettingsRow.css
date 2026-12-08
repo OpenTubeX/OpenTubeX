@@ -31,9 +31,11 @@
   }
 }
 
+/* Centered on the text and control, so it stays level with a one-line title
+   however tall the control is, and sits in the middle of longer text. */
 .settingsRowIcon {
   align-items: center;
-  align-self: start;
+  align-self: center;
   background-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 18%, transparent);
   block-size: 40px;
   border-radius: var(--shape-corner-medium);
