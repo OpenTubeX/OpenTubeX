@@ -52,6 +52,12 @@
   flex: 1;
   min-block-size: 0;
   margin: 0;
+
+  /* Keeps the card's field at the height the panel has without the software
+     keyboard, so its gradients don't shift when the keyboard shortens the sheet. */
+  --panel-field-height: inherit;
+
+  background-size: 100% max(100%, var(--panel-field-height, 100%));
 }
 
 .fillPanel :deep(.chaptersWrapper),

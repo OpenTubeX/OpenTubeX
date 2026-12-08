@@ -37,10 +37,12 @@
   }
 }
 
+/* Reaches behind the software keyboard like the window's field (body::before). */
 .fixedBackgroundLayer::before {
   content: '';
   position: fixed;
   inset: var(--fixed-background-inset, 0);
+  margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
   background-color: inherit;
   background-image: inherit;
 }

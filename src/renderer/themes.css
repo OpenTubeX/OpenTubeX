@@ -27,6 +27,14 @@
   inherits: false;
 }
 
+/* FtPhonePanel writes this to a filled panel whenever its sheet settles at a
+   new height. Only the panel's card inherits it explicitly; inherited, each
+   write would restyle the whole list in the panel. */
+@property --panel-field-height {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
@@ -2669,12 +2677,15 @@ html[lang='ur'] [data-prefix='fas'][data-icon='circle-question'] {
 
 /*************** MAIN APP STYLING RULES ***************/
 
-/* The window's field, in a fixed layer like FtFixedBackground. */
+/* The window's field, in a fixed layer like FtFixedBackground. It reaches
+   behind the Android software keyboard, which shrinks the page, so it keeps
+   its size instead of compressing its gradients when the keyboard opens. */
 body::before {
   content: '';
   display: var(--fixed-background-display, none);
   position: fixed;
   inset: 0;
+  margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
   z-index: -1;
   pointer-events: none;
   background-image: var(--bg-image);

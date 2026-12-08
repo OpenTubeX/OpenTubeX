@@ -43,18 +43,18 @@ test('skips unchanged root writes and restores externally overridden viewport pr
     },
   }
   const dispose = setupPhoneViewport(window, { documentElement: { style } })
-  assert.equal(writes, 2)
+  assert.equal(writes, 3)
 
   // Unchanged scroll/resize events do not touch the root style again.
   visualViewport.dispatchEvent(new Event('scroll'))
   window.dispatchEvent(new Event('resize'))
-  assert.equal(writes, 2)
+  assert.equal(writes, 3)
 
   // External changes to the property are restored on the next resize.
   values.set('--phone-viewport-height', '240px')
   window.dispatchEvent(new Event('resize'))
   assert.equal(values.get('--phone-viewport-height'), '781px')
-  assert.equal(writes, 3)
+  assert.equal(writes, 4)
   dispose()
 })
 

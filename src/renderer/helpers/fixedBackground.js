@@ -72,6 +72,8 @@ export function getFixedBackgroundContainment(element) {
  * @param {number} top
  */
 export function getWindowFieldPlacement(left, top) {
-  const { clientWidth, clientHeight } = document.documentElement
-  return { size: `${clientWidth}px ${clientHeight}px`, position: `${-left}px ${-top}px` }
+  const { clientWidth, clientHeight, style } = document.documentElement
+  // The field reaches behind the software keyboard (phoneViewport.js).
+  const height = clientHeight + (Number.parseFloat(style.getPropertyValue('--page-keyboard-height')) || 0)
+  return { size: `${clientWidth}px ${height}px`, position: `${-left}px ${-top}px` }
 }
