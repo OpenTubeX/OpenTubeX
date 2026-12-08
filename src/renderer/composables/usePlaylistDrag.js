@@ -1,5 +1,6 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { handleDragAndDrop } from '../helpers/dragAndDrop'
+import { getViewportHeight, getViewportWidth } from '../helpers/viewport'
 
 const ROW_SELECTOR = '[data-playlist-drag-item]'
 const HANDLE_SELECTOR = '.grabBar:not(.grabBarDisabled), .videoIndexArea'
@@ -53,6 +54,12 @@ export function usePlaylistDrag(emit) {
   }
 
   function updateTarget(flush = false) {
+    // Wait for row transitions, but retry the latest target even when the
+    // finger stops moving. Pointer release always honors the final destination.
+    // Waiting before hit testing also keeps it from laying out the list again
+    // right after the last move reordered it.
+    const time = performance.now()
+    if (!flush && time - lastMoveTime < 100) return true
     const row = document.elementFromPoint(session.x, session.y)?.closest(ROW_SELECTOR)
     if (!row || row.parentElement !== session.list) return
     const video = { videoId: row.dataset.videoId, playlistItemId: row.dataset.playlistItemId }
@@ -60,11 +67,7 @@ export function usePlaylistDrag(emit) {
       session.lastTarget = null
       return
     }
-    // Wait for row transitions, but retry the latest target even when the
-    // finger stops moving. Pointer release always honors the final destination.
-    const time = performance.now()
     if (row === session.lastTarget) return false
-    if (!flush && time - lastMoveTime < 100) return true
     session.lastTarget = row
     lastMoveTime = time
     nativeDrag.moveDraggedVideo(video, session.video)
@@ -83,7 +86,7 @@ export function usePlaylistDrag(emit) {
     scrollFrame = null
     if (!session) return
     const viewport = session.scroller === document.scrollingElement
-      ? { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth }
+      ? { top: 0, bottom: getViewportHeight(), left: 0, right: getViewportWidth() }
       : session.scroller.getBoundingClientRect()
     if (session.x < viewport.left || session.x > viewport.right) return
     const edge = 48

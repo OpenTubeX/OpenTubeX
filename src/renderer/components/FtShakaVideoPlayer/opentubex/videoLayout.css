@@ -106,6 +106,13 @@
   transition: none;
 }
 
+/* Fullscreen swipes move these with translate and scale (App.css). Keep them
+   promoted while a swipe is possible, since promoting them only when a swipe
+   starts flickers on Android. */
+:global(.app.capacitorTabs .ftVideoPlayer.mobileFullscreenSwipeEnabled:not(.shortsPlayer) > :is(.player, .countdownPoster, .musicAudioSurface)) {
+  will-change: translate, scale;
+}
+
 .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) > .player {
   position: absolute !important;
   inset: 0 !important;

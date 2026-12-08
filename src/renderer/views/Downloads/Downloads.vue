@@ -155,11 +155,17 @@
       >
         {{ t('Downloads.No Matching Downloads') }}
       </p>
+      <!-- Progress updates of running downloads re-render the page, which
+           skips these rows unless their own download changed. Rows far from
+           the viewport keep only their height. -->
       <DownloadRow
-        v-for="download in visibleFinishedDownloads"
+        v-for="(download, index) in visibleFinishedDownloads"
         :key="download.id"
+        v-memo="[download, retryingDownloadIds.includes(download.id)]"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
+        windowed
+        :first-screen="index < FIRST_SCREEN_ROWS"
         @clear="clearDownload(download.id)"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
@@ -270,6 +276,10 @@ import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 
+// More finished rows than fit in a tall window mount with the page; later
+// ones mount as they come near the viewport.
+const FIRST_SCREEN_ROWS = 20
+
 const { t } = useI18n()
 const router = useRouter()
 const pendingRemoval = ref(null)
@@ -286,7 +296,13 @@ const dateFilter = ref('')
 const sortOrder = ref('date-desc')
 const dateValues = ['', 'week', 'month', 'year']
 const sortValues = ['date-desc', 'date-asc', 'size-desc', 'size-asc']
-const downloads = computed(() => Object.values(store.getters.getYtDlpDownloads).sort((a, b) => b.id - a.id))
+// Only adding or removing downloads changes the keys, so the newest first order
+// is sorted once for them. Progress updates replace a download under its key.
+const downloadKeys = computed(() => Object.keys(store.getters.getYtDlpDownloads).sort((a, b) => Number(b) - Number(a)))
+const downloads = computed(() => {
+  const records = store.getters.getYtDlpDownloads
+  return downloadKeys.value.map(key => records[key])
+})
 const activeDownloads = computed(() => downloads.value.filter(download => (
   ['preparing', 'downloading', 'processing', 'pausing'].includes(download.status) ||
   (download.status === 'paused' && download.started === true)

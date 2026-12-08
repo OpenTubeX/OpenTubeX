@@ -48,6 +48,7 @@ const SQL = {
   insertChild: 'INSERT INTO children (parent, pos, data) VALUES (?, ?, ?)',
   removeChild: 'DELETE FROM children WHERE parent = ? AND pos = ?',
   removeChildren: 'DELETE FROM children WHERE parent = ?',
+  updateChild: 'UPDATE children SET data = ? WHERE parent = ? AND pos = ?',
   count: 'SELECT count(*) FROM docs',
   removeAll: 'DELETE FROM docs',
   removeAllChildren: 'DELETE FROM children',
@@ -751,6 +752,62 @@ export class SqliteDatastore {
         [keyOf(id), JSON.stringify(values)]
       )
       return rows.map(([data]) => deserialize(data))
+    }, 'read')
+  }
+
+  /**
+   * Replaces the members of `childField` in the document `id` whose `field`
+   * has one of `values` with what `patch` returns for them, in one write that
+   * no other can come between. The other members are neither read nor written.
+   * @param {unknown} id
+   * @param {string} field
+   * @param {unknown[]} values
+   * @param {(member: object) => object | null} patch the replacement, or null to keep the member
+   * @returns {Promise<number>} how many members it replaced
+   */
+  patchMembersAsync(id, field, values, patch) {
+    return this._exclusive(async () => {
+      if (!FIELD_NAME.test(field)) throw new Error(`Unsupported member field: ${field}`)
+      const key = keyOf(id)
+      const rows = await this._query(
+        `SELECT pos, data FROM children WHERE parent = ? AND json_extract(data, '$.${field}') IN (SELECT value FROM json_each(?)) ORDER BY pos`,
+        [key, JSON.stringify(values)]
+      )
+      const statements = []
+      for (const [pos, data] of rows) {
+        const replacement = patch(deserialize(data))
+        if (!replacement) continue
+        model.checkObject(replacement)
+        statements.push([SQL.updateChild, [model.serialize(replacement), key, pos]])
+      }
+      await this._execute(statements, true)
+      return statements.length
+    })
+  }
+
+  /**
+   * The values at `paths` of the documents whose fields equal the strings in
+   * `query`, read in SQLite, so large documents are not parsed whole. Unlike
+   * NeDB, the query does not match members of array values.
+   * @param {Record<string, string>} query
+   * @param {string[]} paths dotted field paths, such as `item.isUpcoming`
+   * @returns {Promise<unknown[][]>} one array of values per document, in the
+   *   order of `paths`, with null for missing ones
+   */
+  findFieldsAsync(query, paths) {
+    return this._exclusive(async () => {
+      const fields = Object.keys(query)
+      if (!fields.every(field => FIELD_NAME.test(field) && typeof query[field] === 'string')) throw new Error('Unsupported field query')
+      if (paths.length === 0 || !paths.every(path => path.split('.').every(part => FIELD_NAME.test(part)))) throw new Error('Unsupported field paths')
+      if (this.dropped) return []
+      const where = fields.map(field => `json_extract(data, '$.${field}') = ?`).join(' AND ')
+      // With more than one path, json_extract returns a JSON array, which keeps booleans apart from numbers
+      const selected = (paths.length === 1 ? [paths[0], paths[0]] : paths).map(path => `'$.${path}'`).join(', ')
+      const rows = await this._query(
+        `SELECT json_extract(data, ${selected}) FROM docs${where ? ` WHERE ${where}` : ''}`,
+        fields.map(field => query[field])
+      )
+      return rows.map(([values]) => /** @type {unknown[]} */ (deserialize(values)).slice(0, paths.length))
     }, 'read')
   }
 

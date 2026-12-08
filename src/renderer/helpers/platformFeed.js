@@ -11,6 +11,7 @@ import {
   setPeriodicBackgroundTask
 } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
+import { afterPageGestures } from './pageGestures'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
 import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
@@ -657,6 +658,8 @@ export async function refreshPlatformFeed() {
       }, limits)
     }))
     await platformFeedCacheLoaded
+    // Publishing the items during a tab swipe would make it stutter
+    await new Promise(resolve => afterPageGestures(resolve))
     if (controller.signal.aborted) return
 
     refreshedHere = true

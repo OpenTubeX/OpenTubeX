@@ -2184,7 +2184,12 @@ onMounted(() => {
   // The observer's first report measures the header once the page is laid
   // out. Measuring now would lay out the page while it mounts.
   if (typeof ResizeObserver === 'function') {
-    headerResizeObserver = new ResizeObserver(() => {
+    headerResizeObserver = new ResizeObserver(entries => {
+      // Hiding the page, such as behind Watch or in a background tab, reports
+      // every element at 0×0. Fitting the header to that would only undo its
+      // layout until it shows again, which reports its real size.
+      if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
+        headerRef.value?.checkVisibility?.() !== true) return
       updateHeaderLayout()
       // Once the header takes its new layout
       nextTick(animateHeaderLayout)

@@ -1,5 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { isAppHidden } from '../../../helpers/appVisibility'
+
 const SLEEP_TIMER_STORAGE_KEY_PREFIX = 'OpenTubeX/sleepTimer'
 const SLEEP_TIMER_UPDATE_INTERVAL_MS = 1000
 const CHAPTER_END_MARGIN_SECONDS = 0.05
@@ -52,7 +54,35 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   let expirationTimeoutId = null
   let chapterTimeoutId = null
   let remainingIntervalId = null
-  let lastRemainingUpdateAt = null
+  /** When a running duration timer expires, or null while it is paused. */
+  let endsAt = null
+
+  // Only the remaining time shown in the menu needs the ticks, so they stop
+  // while the app is hidden. The expiration has its own timeout.
+  function updateRemainingTicker() {
+    const tick = endsAt !== null && !isAppHidden()
+    // Catches up when shown again. This can expire the timer.
+    if (tick) updateRemainingTime()
+    if (tick && endsAt !== null && remainingIntervalId === null) {
+      remainingIntervalId = setInterval(updateRemainingTime, SLEEP_TIMER_UPDATE_INTERVAL_MS)
+    } else if (!tick && remainingIntervalId !== null) {
+      clearInterval(remainingIntervalId)
+      remainingIntervalId = null
+    }
+  }
+
+  // A reload pauses the countdown, like it did when the remaining time was
+  // stored every second.
+  function storeRemainingTime() {
+    if (endsAt === null) return
+    updateRemainingTime()
+    if (mode.value !== 'duration') return
+    sessionStorage.setItem(storageKey, JSON.stringify({
+      mode: mode.value,
+      durationMinutes: durationMinutes.value,
+      remainingMs: remainingMs.value,
+    }))
+  }
 
   function clearScheduledUpdates() {
     if (expirationTimeoutId !== null) {
@@ -70,7 +100,11 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       chapterTimeoutId = null
     }
 
-    lastRemainingUpdateAt = null
+    if (endsAt !== null) {
+      endsAt = null
+      document.removeEventListener('visibilitychange', updateRemainingTicker)
+      window.removeEventListener('pagehide', storeRemainingTime)
+    }
   }
 
   function clearStoredTimer() {
@@ -98,26 +132,24 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   }
 
   function updateRemainingTime() {
-    if (mode.value !== 'duration' || lastRemainingUpdateAt === null) {
+    if (mode.value !== 'duration' || endsAt === null) {
       return
     }
 
-    const now = Date.now()
-    remainingMs.value = Math.max(0, remainingMs.value - (now - lastRemainingUpdateAt))
-    lastRemainingUpdateAt = now
+    remainingMs.value = Math.max(0, endsAt - Date.now())
 
     if (remainingMs.value === 0) {
       expireDurationTimer()
-    } else {
-      storeDurationTimer()
     }
   }
 
+  // A running timer stores its deadline once, rather than its remaining time
+  // on every tick.
   function storeDurationTimer() {
     sessionStorage.setItem(storageKey, JSON.stringify({
       mode: mode.value,
       durationMinutes: durationMinutes.value,
-      remainingMs: remainingMs.value,
+      ...(endsAt === null ? { remainingMs: remainingMs.value } : { endsAt }),
     }))
   }
 
@@ -127,13 +159,16 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       return
     }
 
-    if (mode.value !== 'duration' || lastRemainingUpdateAt !== null) {
+    if (mode.value !== 'duration' || endsAt !== null) {
       return
     }
 
-    lastRemainingUpdateAt = Date.now()
+    endsAt = Date.now() + remainingMs.value
     expirationTimeoutId = setTimeout(expireDurationTimer, remainingMs.value)
-    remainingIntervalId = setInterval(updateRemainingTime, SLEEP_TIMER_UPDATE_INTERVAL_MS)
+    storeDurationTimer()
+    document.addEventListener('visibilitychange', updateRemainingTicker)
+    window.addEventListener('pagehide', storeRemainingTime)
+    updateRemainingTicker()
   }
 
   function pauseCountdown() {

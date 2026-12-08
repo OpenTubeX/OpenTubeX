@@ -27,6 +27,7 @@ function settingsWindow(isCapacitor, width) {
     computed,
     ref,
     window,
+    getViewportWidth: () => window.innerWidth,
     IS_CAPACITOR: isCapacitor,
     store: { getters: { getTvLayout: false } },
     SETTINGS_DESKTOP_WIDTH_THRESHOLD: 760,

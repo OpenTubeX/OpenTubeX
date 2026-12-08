@@ -18,12 +18,21 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
   let frameId = 0
   const timers = new Map()
   let timerId = 0
-  const calls = { orders: 0, offsets: 0, updates: 0 }
+  const calls = { orders: 0, offsets: 0, updates: 0, transforms: 0 }
   let now = 0
   const tabs = ref(Array.from({ length: count }, (_, index) => ({ id: `tab-${index}`, isPinned: index < pinnedCount })))
 
   class TabElement {
-    constructor(index) { this.index = index; this.dataset = { reorderId: `tab-${index}` } }
+    constructor(index) {
+      this.index = index
+      this.dataset = { reorderId: `tab-${index}` }
+      const writes = calls
+      this.style = {
+        get transform() { return this.value ?? '' },
+        set transform(value) { writes.transforms++; this.value = value }
+      }
+    }
+
     closest(selector) { return selector.includes('tabBarReorderItem') ? this : null }
     getBoundingClientRect() {
       // Right-to-left tabs start at the right edge of the 1000 px list, which scrolls toward negative offsets.
@@ -86,13 +95,14 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     preventDefault() {}
   })
   api.handleTabContainerPointerDown(event(50.25, elements[sourceIndex]))
-  calls.orders = calls.offsets = calls.updates = 0
+  calls.orders = calls.offsets = calls.updates = calls.transforms = 0
 
   return {
     api,
     calls,
     frames,
     container,
+    elements,
     move: position => api.handleDragPointerMove(event(position)),
     flushFrame(elapsed = 16) {
       now += elapsed
@@ -110,15 +120,16 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
     harness.container.scrollLeft = index / 2
     harness.api.handleScroll()
   }
-  assert.equal(harness.calls.updates, 0, 'input handlers defer visual work until the frame')
+  assert.equal(harness.calls.transforms, 0, 'input handlers defer visual work until the frame')
   assert.equal(harness.frames.size, 1)
   harness.flushFrame()
-  assert.equal(harness.calls.updates, 1)
-  assert.equal(harness.api.tabOffsets.value['tab-0'], 83.25, 'uses the latest pointer and scroll positions')
+  assert.equal(harness.calls.transforms, 1)
+  assert.equal(harness.elements[0].style.transform, 'translate3d(83.25px, 0, 0)', 'uses the latest pointer and scroll positions')
+  assert.equal(harness.calls.updates, 0, 'moving within a slot does not render the strip')
   harness.move(109)
   harness.api.handleScroll()
   harness.flushFrame()
-  assert.equal(harness.calls.updates, 1, 'unchanged input does not trigger another visual update')
+  assert.equal(harness.calls.transforms, 1, 'unchanged input does not trigger another visual update')
 })
 
 test('reuses tab order and neighbor offsets until the dragged tab crosses a slot', () => {
@@ -132,6 +143,7 @@ test('reuses tab order and neighbor offsets until the dragged tab crosses a slot
   }
   assert.equal(harness.calls.orders, baseline.orders, 'does not rebuild an unchanged order')
   assert.equal(harness.calls.offsets, baseline.offsets, 'does not recalculate unchanged neighbor offsets')
+  assert.equal(harness.calls.updates, baseline.updates, 'does not render the strip for unchanged neighbor offsets')
   harness.move(260)
   harness.flushFrame()
   assert.equal(harness.calls.orders, baseline.orders + 1)

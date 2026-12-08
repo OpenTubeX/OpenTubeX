@@ -114,12 +114,7 @@
           :title="$t('Comments.Subscribed')"
           :aria-label="$t('Comments.Subscribed')"
         />
-        <span class="commentDate">
-          {{ formatCommentTime(reply) }}
-          <template v-if="reply.isEdited">
-            {{ $t("Comments.Edited") }}
-          </template>
-        </span>
+        <CommentDate :comment="reply" />
         <button
           type="button"
           class="commentPinButton"
@@ -334,10 +329,10 @@ import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import CommentAccountActions from './CommentAccountActions.vue'
 import CommentComposer from './CommentComposer.vue'
+import CommentDate from './CommentDate.vue'
 import { youTubeCommentsKey } from './youTubeComments'
 import { useCommentWatching } from './commentWatching'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { formatViewCount, getRelativeTimeFromDate } from '../../helpers/utils'
+import { formatViewCount } from '../../helpers/utils'
 import { getCommentReplyCount } from '../../helpers/comment-replies'
 
 // Narrow comment sections stop indenting replies below this depth.
@@ -437,15 +432,6 @@ const props = defineProps({
     required: true
   }
 })
-
-const relativeTimeNow = useRelativeTimeClock()
-
-function formatCommentTime(comment) {
-  return comment.published
-    // A comment posted since the clock last ticked would read "in a few seconds".
-    ? getRelativeTimeFromDate(comment.published, false, true, Math.max(relativeTimeNow.value, comment.published))
-    : comment.time
-}
 
 // The reply list keys by ID, so a saved edit can hand this component a new reply object.
 const reply = computed(() => props.node.reply)

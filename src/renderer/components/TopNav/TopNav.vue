@@ -326,6 +326,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
+import { getViewportWidth } from '../../helpers/viewport'
 
 const { t } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -351,7 +352,7 @@ defineExpose({
 })
 const navigationActions = useTemplateRef('navigationActions')
 const headerActions = useTemplateRef('headerActions')
-const headerMetrics = shallowRef({ width: window.innerWidth, navigation: 0, actions: 0, logoText: 0, shortcutSpace: window.innerWidth })
+const headerMetrics = shallowRef({ width: getViewportWidth(), navigation: 0, actions: 0, logoText: 0, shortcutSpace: getViewportWidth() })
 const compactLogo = computed(() => !hideSearchBar.value && headerMetrics.value.width < 440 + 2 * Math.max(
   headerMetrics.value.navigation + headerMetrics.value.logoText,
   headerMetrics.value.actions

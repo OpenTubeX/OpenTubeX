@@ -16,6 +16,7 @@ class FakeElement {
 
   get firstElementChild() { return this.children[0] }
   setAttribute(name, value) { this.attributes[name] = value }
+  hasAttribute(name) { return name in this.attributes }
   removeAttribute(name) { delete this.attributes[name] }
   append(...children) {
     for (const child of children) {
@@ -35,6 +36,9 @@ class FakeElement {
 
 globalThis.document = { createElement: () => new FakeElement() }
 
+// The marker and the frames move with a translation from the strip's start.
+const x = element => parseFloat(/translateX\((.+)px\)/.exec(element.style.transform)[1])
+
 const COLUMNS = 10
 const tile = (index, extra = {}) => ({
   uris: ['https://example.test/sprite.jpg#xywh=0,0,160,90'],
@@ -52,6 +56,7 @@ function fixture(getThumbnails = async (_, time) => tile(Math.floor(time))) {
   const seekBar = {
     container: new FakeElement(),
     bar: { min: '0', max: '30', getBoundingClientRect: () => ({ width: 700 }) },
+    getBarRect() { return this.bar.getBoundingClientRect() },
     controls: { getVideoContainer: () => videoContainer },
     player: { getImageTracks: () => [{}], getThumbnails },
   }
@@ -67,11 +72,11 @@ test('frames scroll so the storyboard tile for the time sits under the marker', 
   // Seven frames span the bar: each second is 100px wide and 56.25px high.
   assert.equal(seekBar.container.style.getPropertyValue('--ft-seek-filmstrip-height'), '56.25px')
   const markerX = 6 + 10.5 / 30 * 688
-  assert.equal(filmstrip.marker.style.left, `${markerX}px`)
+  assert.equal(x(filmstrip.marker), markerX)
 
-  const lefts = frames().map(frame => parseFloat(frame.style.left))
+  const lefts = frames().map(x)
   assert.deepEqual(lefts.toSorted((a, b) => a - b), [8, 9, 10, 11, 12, 13, 14, 15].map(second => markerX + (second - 10.5) * 100))
-  const current = frames().find(frame => parseFloat(frame.style.left) <= markerX && markerX < parseFloat(frame.style.left) + 100)
+  const current = frames().find(frame => x(frame) <= markerX && markerX < x(frame) + 100)
   const image = current.firstElementChild
   assert.equal(image.style.backgroundImage, 'url("https://example.test/sprite.jpg")')
   assert.equal(image.style.backgroundPosition, '0px -90px')
@@ -80,7 +85,7 @@ test('frames scroll so the storyboard tile for the time sits under the marker', 
 
   await filmstrip.show(1)
   const startMarkerX = 6 + 1 / 30 * 688
-  assert.deepEqual(frames().map(frame => parseFloat(frame.style.left)).toSorted((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7].map(second => startMarkerX + (second - 1) * 100), 'Frames before the start are dropped')
+  assert.deepEqual(frames().map(x).toSorted((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7].map(second => startMarkerX + (second - 1) * 100), 'Frames before the start are dropped')
   filmstrip.hide()
   assert.equal(seekBar.container.classList.contains('ft-seek-filmstrip-active'), false)
 })
@@ -95,7 +100,7 @@ test('late thumbnails cannot replace a newer preview', async () => {
   delay = 0
   const newer = filmstrip.show(20)
   await Promise.all([older, newer])
-  assert.equal(parseFloat(filmstrip.marker.style.left), 6 + 20 / 30 * 688)
+  assert.equal(x(filmstrip.marker), 6 + 20 / 30 * 688)
   assert.ok(frames().some(frame => frame.firstElementChild.style.backgroundPosition === '0px -180px'), 'The 20 second tile is shown')
   assert.ok(!frames().some(frame => frame.firstElementChild.style.backgroundPosition === '-500px 0px'), 'The 5 second tile is not')
 })
@@ -106,7 +111,7 @@ test('the end of the video keeps the last storyboard frame', async () => {
   await filmstrip.show(30)
   assert.equal(seekBar.container.classList.contains('ft-seek-filmstrip-active'), true)
   const markerX = 6 + 688
-  const last = frames().find(frame => parseFloat(frame.style.left) <= markerX && markerX <= parseFloat(frame.style.left) + 100)
+  const last = frames().find(frame => x(frame) <= markerX && markerX <= x(frame) + 100)
   assert.equal(last.firstElementChild.style.backgroundPosition, '-1440px -180px')
 })
 

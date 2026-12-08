@@ -61,6 +61,8 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
+import { holdPageGesture } from '../../helpers/pageGestures'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -402,7 +404,7 @@ export default defineComponent({
       shortsLinkedVideo: null,
       /** @type {ReturnType<typeof createShortsFeedNavigation> | null} */
       shortsNavigation: null,
-      shortsViewportHeight: window.innerHeight,
+      shortsViewportHeight: getViewportHeight(),
       shortsPlaybackCompleted: false,
       shortsCompletionBlockedBySeek: false,
       shortsPlaybackAfterSeekSeconds: 0,
@@ -627,7 +629,6 @@ export default defineComponent({
        * @type {{ route: object, queuedPath: string } | null}
        */
       playlistAfterQueue: null,
-      playNextCountDownIntervalId: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -799,7 +800,7 @@ export default defineComponent({
       const id = this.$store.getters.getLocalPlaybackDownloadIds.get(this.videoId)
       return id === undefined ? null : { id, filePath: null }
     },
-    localPlaybackDownloads: function () {
+    localPlaybackDownloads: function (_vm, previous) {
       const downloads = Object.values(this.$store.getters.getYtDlpDownloads)
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
         .filter(download => download.files?.some(file => (
@@ -808,7 +809,7 @@ export default defineComponent({
         .toSorted((a, b) => b.id - a.id)
       const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
 
-      return ['video', 'audio'].flatMap(mode => {
+      const result = ['video', 'audio'].flatMap(mode => {
         const download = downloads.find(download => (
           download.id === activeDownloadId && download.mode === mode
         )) ?? downloads.find(download => download.mode === mode)
@@ -816,6 +817,14 @@ export default defineComponent({
           ? []
           : [{ id: download.id, mode, active: download.id === activeDownloadId }]
       })
+      // Progress updates of any download re-run this several times per
+      // second. Keep the previous array while its content stays the same, so
+      // that they neither render the page nor pass a new prop to the video info.
+      const unchanged = previous?.length === result.length && previous.every((download, index) => (
+        download.id === result[index].id && download.mode === result[index].mode &&
+        download.active === result[index].active
+      ))
+      return unchanged ? previous : result
     },
     offlineDownloadSuggestions: function () {
       const seen = new Set([this.videoId])
@@ -2014,6 +2023,7 @@ export default defineComponent({
       ) ?? '',
       getViewport: () => this.$refs.shortsSwipeViewport,
       openShort: this.openSubscriptionShort,
+      holdGesture: holdPageGesture,
     })
     this.videoId = this.tabRoute.params.id
     this.takePlayedQueueVideo()
@@ -2076,6 +2086,8 @@ export default defineComponent({
     this.onMountedDependOnLocalStateLoading()
   },
   updated: function () {
+    // A player that replaced the skeleton mid-swipe starts at the Short's place.
+    this.shortsNavigation?.followSwipe()
     requestAnimationFrame(() => this.clampShortsErrorScroll())
     const rail = this.$refs.shortsActionRail
     if (!rail?.scrollTop) return
@@ -2514,7 +2526,7 @@ export default defineComponent({
     },
     updateShortsViewportHeight() {
       this.shortsNavigation.resetSwipe()
-      this.shortsViewportHeight = window.innerHeight
+      this.shortsViewportHeight = getViewportHeight()
       requestAnimationFrame(() => this.clampShortsErrorScroll())
       if (this.shortsAuxPanelOpen) {
         this.clampShortsAuxPanelScroll()
@@ -4729,7 +4741,7 @@ export default defineComponent({
           if (result.storyboards?.type === 'PlayerStoryboardSpec' && !lateWatchNext) {
             /** @type {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData[]} */
             let source = result.storyboards.boards
-            if (window.innerWidth < 500) {
+            if (getViewportWidth() < 500) {
               source = source.filter((board) => board.thumbnail_height <= 90)
             }
 
@@ -6948,9 +6960,8 @@ export default defineComponent({
 
       const nextVideoInterval = this.defaultInterval
       // The video can end again during the countdown, as after seeking back.
-      // A second countdown would leave the first one's timers running.
+      // A second countdown would leave the first one's timer running.
       clearTimeout(this.playNextTimeout)
-      clearInterval(this.playNextCountDownIntervalId)
       this.playNextTimeout = setTimeout(() => {
         // Bedtime or the daily limit can begin during the countdown.
         const getters = this.$store.getters
@@ -6985,19 +6996,12 @@ export default defineComponent({
           }
         }
 
-        const countdownEndsAt = Date.now() + (nextVideoInterval * 1000)
+        // The player counts down to the end itself, so this page and the
+        // player's template don't render again every second.
         this.autoplayCountdown = {
-          remainingSeconds: nextVideoInterval,
+          endsAt: Date.now() + (nextVideoInterval * 1000),
           video: autoplayVideo
         }
-        this.playNextCountDownIntervalId = setInterval(() => {
-          const remainingSeconds = Math.max(1, Math.ceil((countdownEndsAt - Date.now()) / 1000))
-          if (this.autoplayCountdown?.remainingSeconds === remainingSeconds) return
-          this.autoplayCountdown = {
-            ...this.autoplayCountdown,
-            remainingSeconds
-          }
-        }, 250)
       }
       return true
     },
@@ -7174,9 +7178,7 @@ export default defineComponent({
     abortAutoplayCountdown: function (hideToast = false) {
       this.waitingForPlaylistContinuation = false
       clearTimeout(this.playNextTimeout)
-      clearInterval(this.playNextCountDownIntervalId)
       this.playNextTimeout = null
-      this.playNextCountDownIntervalId = null
       this.autoplayCountdown = null
 
       if (!hideToast) {

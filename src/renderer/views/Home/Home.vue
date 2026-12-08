@@ -267,16 +267,13 @@
             :grid="recommendationListType !== 'list'"
             :item-count="recommendations.length"
           >
-            <div
+            <HomeRecommendationEntry
               v-for="video in mountedRecommendations"
               :key="video.videoId"
-              v-observe-visibility="{
-                callback: (visible, entry) => recordRecommendationImpression(video, visible, entry),
-                intersection: { threshold: 0.6 },
-                throttle: 1000,
-                throttleOptions: { leading: false },
-              }"
+              :data="video"
+              :layout="recommendationListType"
               class="recommendationEntry"
+              @impression="recordRecommendationImpression(video, true, $event)"
             >
               <FtListVideo
                 :data="video"
@@ -304,7 +301,7 @@
                   />
                 </div>
               </div>
-            </div>
+            </HomeRecommendationEntry>
           </FtAutoGrid>
           <FtLoader
             v-if="recommendationsLoading && recommendations.length > 0"
@@ -617,7 +614,6 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -638,6 +634,7 @@ import HomeSectionHeading from './HomeSectionHeading.vue'
 import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
 import HomeYouTubeRecommendationOptions from './HomeYouTubeRecommendationOptions.vue'
 import HomeRecommendationOptions from './HomeRecommendationOptions.vue'
+import HomeRecommendationEntry from './HomeRecommendationEntry.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -954,7 +951,9 @@ function newSubscriptionEntryRoute({ category, entry }) {
 }
 
 function watchProgressPercent(video) {
-  const progress = Number(video.watchProgress)
+  // The shelf holds raw records, so read the progress through the reactive
+  // cache to follow progress saves without selecting the shelf again.
+  const progress = Number(store.state.history.historyCacheById[video.videoId]?.watchProgress ?? video.watchProgress)
   const duration = Number(video.lengthSeconds)
   if (!Number.isFinite(progress) || !Number.isFinite(duration) || duration <= 0) {
     return '0%'

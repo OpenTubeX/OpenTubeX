@@ -52,9 +52,17 @@ export function useVideoZoom({
   const selectedVideoZoom = computed(() => {
     return sanitizeVideoZoom(store.getters.getTabVideoZoom(mediaTabId))
   })
+  // The zoom a pinch started at, until it ends. The pinch's own moves update
+  // only videoZoomPinchText, and write the video's transform and the fill
+  // edges directly (writeVideoZoomGestureFrame), so that they don't render the
+  // player's template again on every pointer move.
   const videoZoomGestureZoom = ref(null)
-  const videoFillZoomProximity = ref(0)
-  const videoFillZoomSnapReady = ref(false)
+  /** The zoom level that the OSD shows during a pinch. */
+  const videoZoomPinchText = ref('')
+  /** @type {{ zoom: number, offset: { x: number, y: number }, fillProximity: number, fillSnapReady: boolean } | null} */
+  let videoZoomGestureFrame = null
+  /** @type {number | null} */
+  let videoZoomGestureFrameRequest = null
 
   const videoZoomPossible = computed(() => {
     // Audio only playback has no video surface to crop and the shorts player
@@ -125,31 +133,81 @@ export function useVideoZoom({
   /** Whether the next transform applies without animating */
   const videoTransformJumping = ref(false)
 
-  const videoZoomStyle = computed(() => {
-    // Part of the binding, which Vue drops as a whole once it is empty.
-    const transition = videoTransformJumping.value ? { transition: 'none' } : undefined
-
-    if (renderedRotation.value === 0 && rotationFit.value === 1 && !videoZoomPannable.value) return transition
+  /**
+   * @param {number} zoom
+   * @param {{ x: number, y: number }} zoomOffset
+   * @returns {string | null} the video's transform, or null when it has none
+   */
+  function getVideoTransform(zoom, zoomOffset) {
+    const pannable = zoom !== DEFAULT_VIDEO_ZOOM
+    if (renderedRotation.value === 0 && rotationFit.value === 1 && !pannable) return null
 
     // Every transform starts with the same functions, so that a turn interpolates its angle
     // instead of the matrix, whose interpolation picks its own direction.
     const transforms = [`rotate(${renderedRotation.value}deg)`, `scale(${rotationFit.value})`]
 
-    if (videoZoomPannable.value) {
+    if (pannable) {
       // The translation is applied in the video's own coordinate system, which
       // the scale then magnifies, so the offset that reaches the edge of the
       // crop shrinks as the zoom grows.
-      const limit = 50 * (videoZoom.value - 1) / videoZoom.value
+      const limit = 50 * (zoom - 1) / zoom
       // The offset is in screen space, but the rotation turns the video's own
       // axes, and a mirrored video applies its `rotate` around the y axis
       // after this transform, which flips x.
-      const offset = toVideoCoordinates(videoZoomOffset, rotation.value, mirrored.value)
-      transforms.push(`scale(${videoZoom.value}) translate(${offset.x * limit}%, ${offset.y * limit}%)`)
+      const offset = toVideoCoordinates(zoomOffset, rotation.value, mirrored.value)
+      transforms.push(`scale(${zoom}) translate(${offset.x * limit}%, ${offset.y * limit}%)`)
     }
 
+    return transforms.join(' ')
+  }
+
+  const videoZoomStyle = computed(() => {
+    // Part of the binding, which Vue drops as a whole once it is empty.
+    const transition = videoTransformJumping.value ? { transition: 'none' } : undefined
+
+    const transform = getVideoTransform(videoZoom.value, videoZoomOffset)
+    // An empty object instead of none keeps Vue from removing the whole style
+    // attribute, which holds properties that are set directly as well.
+    if (transform === null) return transition ?? {}
+
     // For the layouts that replace this transform but keep the rotation.
-    return { ...transition, transform: transforms.join(' '), '--video-rotation': `${rotation.value}deg` }
+    return { ...transition, transform, '--video-rotation': `${rotation.value}deg` }
   })
+
+  /**
+   * Shows a pinch's or pan's current zoom and framing on the next frame,
+   * without changing the reactive state that the template reads.
+   * @param {{ zoom: number, offset: { x: number, y: number }, fillProximity?: number, fillSnapReady?: boolean }} frame
+   */
+  function scheduleVideoZoomGestureFrame({ zoom, offset, fillProximity = 0, fillSnapReady = false }) {
+    videoZoomGestureFrame = { zoom, offset: { ...offset }, fillProximity, fillSnapReady }
+    videoZoomGestureFrameRequest ??= requestAnimationFrame(writeVideoZoomGestureFrame)
+  }
+
+  function writeVideoZoomGestureFrame() {
+    videoZoomGestureFrameRequest = null
+    const frame = videoZoomGestureFrame
+    if (!frame) return
+    if (video.value) video.value.style.transform = getVideoTransform(frame.zoom, frame.offset) ?? ''
+    const edges = container.value?.querySelector(':scope > .videoFillZoomEdges')
+    if (edges instanceof HTMLElement) {
+      edges.style.opacity = String(frame.fillProximity)
+      edges.classList.toggle('videoFillZoomSnapReady', frame.fillSnapReady)
+    }
+  }
+
+  /**
+   * Ends the direct writes of a pinch or pan, once its result is in the
+   * reactive state, and shows that state's transform.
+   */
+  function finishVideoZoomGestureFrames() {
+    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
+    videoZoomGestureFrameRequest = null
+    if (!videoZoomGestureFrame) return
+    videoZoomGestureFrame = null
+    // Vue only sets the transform again if the binding changed.
+    if (video.value) video.value.style.transform = videoZoomStyle.value.transform ?? ''
+  }
 
   // Turning the video animates. A resize that changes how a turned video fits jumps
   // instead, because the animation would lag behind the resize.
@@ -231,7 +289,7 @@ export function useVideoZoom({
 
   // #region video zoom panning
 
-  /** @type {{ pointerId: number, x: number, y: number, offsetX: number, offsetY: number } | null} */
+  /** @type {{ pointerId: number, x: number, y: number, offsetX: number, offsetY: number, maxX: number, maxY: number, offset: { x: number, y: number } } | null} */
   let videoZoomPanStart = null
   let videoZoomPointerInside = false
   let videoZoomSuppressClick = false
@@ -363,8 +421,7 @@ export function useVideoZoom({
           )
         : null,
     }
-    videoFillZoomProximity.value = 0
-    videoFillZoomSnapReady.value = false
+    videoZoomPinchText.value = formatVideoZoom(geometry.zoom)
     videoZoomPinching.value = true
     return true
   }
@@ -417,12 +474,22 @@ export function useVideoZoom({
     event.preventDefault()
     event.stopPropagation()
 
+    const videoElement = video.value
+    if (!videoElement) return
+    // `offsetWidth`/`offsetHeight` are the layout size, which the zoom
+    // transform does not change, so this is the overflow the crop hides. A
+    // quarter turn swaps the sides of the layout box on screen.
+    const width = (quarterTurned.value ? videoElement.offsetHeight : videoElement.offsetWidth) * rotationFit.value
+    const height = (quarterTurned.value ? videoElement.offsetWidth : videoElement.offsetHeight) * rotationFit.value
     videoZoomPanStart = {
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       offsetX: videoZoomOffset.x,
       offsetY: videoZoomOffset.y,
+      maxX: width * (videoZoom.value - 1) / 2,
+      maxY: height * (videoZoom.value - 1) / 2,
+      offset: { x: videoZoomOffset.x, y: videoZoomOffset.y },
     }
     videoZoomPanning.value = true
     // Chromium still fires the click that follows a prevented pointerdown.
@@ -480,17 +547,19 @@ export function useVideoZoom({
         size: videoZoomPinchStart.size,
         maximumZoom: Math.max(VIDEO_ZOOM_LEVELS.at(-1), videoZoomPinchStart.fillZoom ?? 0),
       })
-      videoZoomGestureZoom.value = resolved.zoom
-      videoZoomOffset.x = resolved.offset.x
-      videoZoomOffset.y = resolved.offset.y
       videoZoomPinchStart.currentFocal = focal
       const movingTowardFill = videoZoomPinchStart.fillZoom !== null &&
         Math.abs(resolved.zoom - videoZoomPinchStart.zoom) >= 0.01 &&
         Math.abs(resolved.zoom - videoZoomPinchStart.fillZoom) <
           Math.abs(videoZoomPinchStart.zoom - videoZoomPinchStart.fillZoom)
       const fill = getVideoFillZoomProximity(resolved.zoom, videoZoomPinchStart.fillZoom)
-      videoFillZoomProximity.value = movingTowardFill ? fill.proximity : 0
-      videoFillZoomSnapReady.value = movingTowardFill && fill.snap
+      scheduleVideoZoomGestureFrame({
+        zoom: resolved.zoom,
+        offset: resolved.offset,
+        fillProximity: movingTowardFill ? fill.proximity : 0,
+        fillSnapReady: movingTowardFill && fill.snap,
+      })
+      videoZoomPinchText.value = formatVideoZoom(resolved.zoom)
       event.preventDefault()
       event.stopPropagation()
       return true
@@ -513,30 +582,19 @@ export function useVideoZoom({
     event.preventDefault()
     event.stopPropagation()
 
-    const videoElement = video.value
-    if (!videoElement) {
-      return
-    }
-
-    // `offsetWidth`/`offsetHeight` are the layout size, which the zoom
-    // transform does not change, so this is the overflow the crop hides. A
-    // quarter turn swaps the sides of the layout box on screen.
-    const width = (quarterTurned.value ? videoElement.offsetHeight : videoElement.offsetWidth) * rotationFit.value
-    const height = (quarterTurned.value ? videoElement.offsetWidth : videoElement.offsetHeight) * rotationFit.value
-    const maxX = width * (videoZoom.value - 1) / 2
-    const maxY = height * (videoZoom.value - 1) / 2
-
+    const { maxX, maxY, offset } = videoZoomPanStart
     if (maxX > 0) {
-      videoZoomOffset.x = clampVideoZoomOffset(
+      offset.x = clampVideoZoomOffset(
         videoZoomPanStart.offsetX + (event.clientX - videoZoomPanStart.x) / maxX
       )
     }
 
     if (maxY > 0) {
-      videoZoomOffset.y = clampVideoZoomOffset(
+      offset.y = clampVideoZoomOffset(
         videoZoomPanStart.offsetY + (event.clientY - videoZoomPanStart.y) / maxY
       )
     }
+    scheduleVideoZoomGestureFrame({ zoom: videoZoom.value, offset })
   }
 
   /** @param {PointerEvent} event */
@@ -559,8 +617,7 @@ export function useVideoZoom({
     videoZoomOffset.y = videoZoomPinchStart.offset.y
     videoZoomGestureZoom.value = null
     videoZoomPinching.value = false
-    videoFillZoomProximity.value = 0
-    videoFillZoomSnapReady.value = false
+    finishVideoZoomGestureFrames()
   }
 
   function endVideoZoomPinchPointer(event, cancelled = false) {
@@ -591,12 +648,17 @@ export function useVideoZoom({
       videoZoomPinchStart.videoId !== props.videoId ||
       videoZoomPinchStart.fullscreen !== isNativeFullscreenActive()
     if (stale) invalidateVideoZoomPinch()
-    const gestureZoom = videoZoomGestureZoom.value ?? videoZoomPinchStart.zoom
+    const frame = videoZoomGestureFrame
+    const gestureZoom = frame?.zoom ?? videoZoomGestureZoom.value ?? videoZoomPinchStart.zoom
     const fillZoom = videoZoomPinchStart.fillZoom
-    const finalZoom = !cancelled && videoFillZoomSnapReady.value && fillZoom !== null
+    const finalZoom = !cancelled && frame?.fillSnapReady && fillZoom !== null
       ? fillZoom
       : gestureZoom
     if (!stale) {
+      if (frame) {
+        videoZoomOffset.x = frame.offset.x
+        videoZoomOffset.y = frame.offset.y
+      }
       if (finalZoom === fillZoom && !cancelled) recenterVideoZoom()
       updateVideoZoom(finalZoom)
       if (!cancelled) showValueChange(formatVideoZoom(finalZoom), 'magnifying-glass', { revealControls: false })
@@ -604,8 +666,7 @@ export function useVideoZoom({
     videoZoomGestureZoom.value = null
     videoZoomPinchStart = null
     videoZoomPinching.value = false
-    videoFillZoomProximity.value = 0
-    videoFillZoomSnapReady.value = false
+    finishVideoZoomGestureFrames()
     videoZoomTouchPointers.clear()
     releaseVideoZoomClickSuppression()
     return true
@@ -633,8 +694,11 @@ export function useVideoZoom({
       container.value.releasePointerCapture(event.pointerId)
     }
 
+    videoZoomOffset.x = videoZoomPanStart.offset.x
+    videoZoomOffset.y = videoZoomPanStart.offset.y
     videoZoomPanStart = null
     videoZoomPanning.value = false
+    finishVideoZoomGestureFrames()
     videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
 
     return true
@@ -671,8 +735,9 @@ export function useVideoZoom({
     videoZoomPinchStart = null
     videoZoomPendingPinch = null
     videoZoomGestureZoom.value = null
-    videoFillZoomProximity.value = 0
-    videoFillZoomSnapReady.value = false
+    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
+    videoZoomGestureFrameRequest = null
+    videoZoomGestureFrame = null
     clearTimeout(videoZoomSuppressClickTimer)
   })
 
@@ -691,12 +756,10 @@ export function useVideoZoom({
     startVideoZoomGesture,
     suppressVideoZoomClick,
     updateVideoZoom,
-    videoFillZoomProximity,
-    videoFillZoomSnapReady,
     videoZoom,
-    videoZoomGestureZoom,
     videoZoomPanReady,
     videoZoomPanning,
+    videoZoomPinchText,
     videoZoomPinching,
     videoZoomPossible,
     videoZoomStyle,

@@ -18,8 +18,37 @@ export function startYtDlpDownloads(store, i18n) {
 
   const removedDownloadIds = new Set()
 
+  // Every running download reports its progress twice per second, each at its
+  // own time. Progress waits briefly, so the reports of several downloads
+  // update the lists built from all downloads together instead of one by one.
+  // Other changes, such as a download finishing, show at once.
+  const DOWNLOAD_PROGRESS_BATCH_MS = 200
+  /** @type {Map<number, object>} */
+  const pendingDownloadProgress = new Map()
+  let downloadProgressTimer = null
+
+  function flushDownloadProgress() {
+    clearTimeout(downloadProgressTimer)
+    downloadProgressTimer = null
+    const downloads = store.getters.getYtDlpDownloads
+    for (const download of pendingDownloadProgress.values()) {
+      // A refresh can have stored a newer status meanwhile.
+      if (downloads[download.id]?.status === download.status) store.commit('upsertYtDlpDownload', download)
+    }
+    pendingDownloadProgress.clear()
+  }
+
   const handleStatus = (download) => {
-    store.commit('upsertYtDlpDownload', download)
+    const previous = pendingDownloadProgress.get(download.id) ?? store.getters.getYtDlpDownloads[download.id]
+    // Only running downloads report progress. Queue moves and other changes
+    // keep their status too, but show at once.
+    if (download.status === 'downloading' && previous?.status === 'downloading' && previous.files?.length === download.files?.length) {
+      pendingDownloadProgress.set(download.id, download)
+      downloadProgressTimer ??= setTimeout(flushDownloadProgress, DOWNLOAD_PROGRESS_BATCH_MS)
+    } else {
+      pendingDownloadProgress.delete(download.id)
+      store.commit('upsertYtDlpDownload', download)
+    }
     releaseAutomaticDownloadSchedule(download)
 
     if ((download.status === 'completed' || download.status === 'failed') && download.automatic !== true) {
@@ -47,6 +76,7 @@ export function startYtDlpDownloads(store, i18n) {
     removeDownloadNotifications(ids)
     for (const id of ids) {
       removedDownloadIds.add(id)
+      pendingDownloadProgress.delete(id)
       store.commit('removeYtDlpDownload', id)
     }
   }

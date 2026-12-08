@@ -252,8 +252,26 @@ export function getChannelIndexStats() {
   return DBChannelIndexHandlers.getStats()
 }
 
-export function clearChannelIndex() {
-  return DBChannelIndexHandlers.deleteAll()
+const CLEARED_CHANNEL = 'opentubex-channel-index-cleared'
+
+export async function clearChannelIndex() {
+  await DBChannelIndexHandlers.deleteAll()
+  if (typeof BroadcastChannel === 'undefined') return
+  const channel = new BroadcastChannel(CLEARED_CHANNEL)
+  channel.postMessage(null)
+  channel.close()
+}
+
+/**
+ * Calls `handler` when the channel index is cleared, in any window.
+ * @param {() => void} handler
+ * @returns {() => void} stops it
+ */
+export function onChannelIndexCleared(handler) {
+  if (typeof BroadcastChannel === 'undefined') return () => {}
+  const channel = new BroadcastChannel(CLEARED_CHANNEL)
+  channel.onmessage = () => handler()
+  return () => channel.close()
 }
 
 const INDEXED_CHANNELS = 'opentubex-channel-index'

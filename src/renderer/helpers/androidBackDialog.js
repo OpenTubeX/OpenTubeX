@@ -65,17 +65,20 @@ export function createAndroidBackDialogPreview(element, back, isAvailable, getKe
       // Chromium rasterizes the content again at every new scale. Changing
       // the hint repaints the target, so keep one that it already has.
       const transformed = targets
-        .filter(([target, keyframes]) => keyframes.some(frame => 'transform' in frame) &&
-          !getComputedStyle(target).willChange.split(',').some(hint => hint.trim() === 'transform'))
-        .map(([target]) => target)
+        .filter(([target, keyframes]) => keyframes.some(frame => 'transform' in frame))
+        .map(([target]) => ({ target, willChange: getComputedStyle(target).willChange }))
+        .filter(({ willChange }) => !willChange.split(',').some(hint => hint.trim() === 'transform'))
       styles = [
         saveStyle(element, 'transition'),
         saveStyle(element, 'animation'),
-        ...transformed.map(target => saveStyle(target, 'will-change'))
+        ...transformed.map(({ target }) => saveStyle(target, 'will-change'))
       ]
       // Progress must follow the gesture without a competing CSS transition.
       element.style.setProperty('transition', 'none', 'important')
-      for (const target of transformed) target.style.setProperty('will-change', 'transform', 'important')
+      // Keep other hints, such as the overlay scrollbars' scroll-position.
+      for (const { target, willChange } of transformed) {
+        target.style.setProperty('will-change', willChange === 'auto' ? 'transform' : `${willChange}, transform`, 'important')
+      }
       animations = targets.map(([target, keyframes, pseudoElement]) => {
         const animation = applyAnimationSpeed(target.animate(keyframes, { duration: 180, fill: 'both', pseudoElement }))
         animation.pause()

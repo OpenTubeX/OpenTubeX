@@ -134,11 +134,13 @@ export function createAndroidBackSlidePreview({ getTarget, back, isAvailable }) 
       setStyle(element, 'transition', 'none')
       // Without this hint, Chromium paints the view again on every move.
       // Changing the hint repaints the view, so keep one that it already has.
-      if (!getComputedStyle(element).willChange.split(',').some(hint => hint.trim() === 'transform')) {
+      const { willChange } = getComputedStyle(element)
+      if (!willChange.split(',').some(hint => hint.trim() === 'transform')) {
         // The hint would also move the view's card fields, see
         // getFixedBackgroundContainment. Measure them before it changes styles.
         const fields = getFixedBackgroundContainment(element)
-        setStyle(element, 'will-change', 'transform')
+        // Keep other hints, such as the overlay scrollbars' scroll-position.
+        setStyle(element, 'will-change', willChange === 'auto' ? 'transform' : `${willChange}, transform`)
         for (const field of fields) setStyle(field.element, field.name, field.value)
       }
       if (!target.covered) setStyle(element, 'box-shadow', slide.shadow)

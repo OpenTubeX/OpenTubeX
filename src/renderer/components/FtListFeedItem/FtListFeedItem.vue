@@ -313,6 +313,7 @@ import { queueSwipeAction } from '../../helpers/videoSwipeActions'
 import {
   copyToClipboard,
   formatDurationAsTimestamp,
+  formatNumber,
   formatViewCount,
   getRelativeTimeFromDate,
   openExternalLink,
@@ -527,8 +528,8 @@ const mutedDuration = computed(() => {
   const seconds = props.data.mutedSeconds
   if (!(seconds > 0)) return ''
   return seconds < 3600
-    ? new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(Math.ceil(seconds / 60))
-    : new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', unitDisplay: 'short', maximumFractionDigits: 1 }).format(seconds / 3600)
+    ? formatNumber(Math.ceil(seconds / 60), { style: 'unit', unit: 'minute', unitDisplay: 'short' })
+    : formatNumber(seconds / 3600, { style: 'unit', unit: 'hour', unitDisplay: 'short', maximumFractionDigits: 1 })
 })
 const mutedText = computed(() => mutedDuration.value ? t('Video.Muted Duration', { duration: mutedDuration.value }) : '')
 

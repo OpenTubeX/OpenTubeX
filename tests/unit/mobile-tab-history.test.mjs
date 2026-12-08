@@ -35,8 +35,6 @@ for (const [name, historyLength, presented, selecting, visible] of [
         drag: {},
         swipe: {},
         dragSettling: false,
-        suppressDragTransition: false,
-        tabCardStyle: () => ({}),
         tabAriaLabel: () => 'Tab',
         tabTitle: () => 'Tab',
         t: key => key,

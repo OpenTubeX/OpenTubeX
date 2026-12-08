@@ -2030,12 +2030,39 @@ test.describe('with a feed of many items', () => {
     await page.locator('[data-rss-feeds-tab]').click()
 
     const panel = page.locator('#subscriptionsPanel')
-    const titles = panel.locator('.ft-list-item .h3Title')
+    // Rows far from the viewport keep only their windowed shells.
+    const rows = panel.locator('[data-feed-item-key]')
     const loadMore = panel.getByRole('button', { name: 'Load more items' })
-    await expect(titles).toHaveCount(100)
+    await expect(rows).toHaveCount(100)
     await loadMore.click()
-    await expect(titles).toHaveCount(120)
-    await expect(titles.last()).toHaveText('Episode 120')
+    await expect(rows).toHaveCount(120)
+    await rows.last().scrollIntoViewIfNeeded()
+    await expect(rows.last().locator('.h3Title')).toHaveText('Episode 120')
     await expect(loadMore).toHaveCount(0)
+  })
+
+  test('Tab reaches the next item after focus stays in an item scrolled far away', async ({ page }) => {
+    await mockFeeds(page)
+    const items = Array.from({ length: 100 }, (_, index) => `<item>
+      <title>Episode ${index + 1}</title>
+      <link>https://rss.example.test/episodes/${index + 1}</link>
+      <pubDate>${new Date(now - index * 3600000).toUTCString()}</pubDate>
+    </item>`).join('')
+    await page.route(RSS_URL, route => route.fulfill({
+      contentType: 'application/rss+xml',
+      body: `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Long feed</title>${items}</channel></rss>`
+    }))
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+
+    const rows = page.locator('#subscriptionsPanel [data-feed-item-key]')
+    await expect(rows).toHaveCount(100)
+    // The last control of the first item, so Tab leaves it next.
+    await rows.first().evaluate(row => [...row.querySelectorAll('a[href], button:not([disabled])')].at(-1).focus())
+    // Focus stays in the first item while the page scrolls far away from it.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(rows.last().locator('.h3Title')).toHaveText('Episode 100')
+    await page.keyboard.press('Tab')
+    await expect.poll(() => rows.nth(1).evaluate(row => row.contains(document.activeElement))).toBe(true)
   })
 })

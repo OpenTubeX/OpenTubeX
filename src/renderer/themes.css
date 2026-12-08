@@ -123,6 +123,17 @@
   inherits: false;
 }
 
+/* The tab switcher writes these on a card for every frame of a closing swipe. */
+@property --tab-swipe-transform {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --tab-swipe-opacity {
+  syntax: '*';
+  inherits: false;
+}
+
 /* TabBrowsingPage sets the width a page behind Watch keeps on the page itself.
    Its descendants don't use it, and an inherited custom property would
    restyle every one of them when it changes. */
@@ -2826,7 +2837,7 @@ a:any-link {
 }
 
 .ft-shimmer:not([data-shimmer-visible])::before,
-:root[data-shimmer-hidden] .ft-shimmer::before {
+:root[data-app-hidden] .ft-shimmer::before {
   animation-play-state: paused;
 }
 

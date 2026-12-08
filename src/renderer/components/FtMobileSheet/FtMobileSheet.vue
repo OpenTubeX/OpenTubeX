@@ -87,6 +87,8 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onActivated, onBeforeUnmount, onDeactivated, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { getViewportHeight } from '../../helpers/viewport'
+import { holdPageGesture } from '../../helpers/pageGestures'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { motionTiming } from '../../helpers/motionTiming'
@@ -346,7 +348,7 @@ function measurePlayer(event) {
   }
   if (!docked.value || !props.open || suspended.value) return
   if (props.fullscreen) {
-    sheetTop.value = window.innerHeight * 0.3
+    sheetTop.value = getViewportHeight() * 0.3
     return
   }
   const player = getInlinePlayer?.() ?? getPlayer?.()
@@ -509,6 +511,12 @@ function resolveTop(element, top) {
   return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42
 }
 let motionLayoutTop = 0
+// Background work waits while a drag moves the sheet and until it settles.
+let releasePageGesture = null
+function releaseDragGesture() {
+  releasePageGesture?.()
+  releasePageGesture = null
+}
 function holdLayout(top, pixels) {
   motionTop.value = top
   motionLayoutTop = pixels
@@ -535,6 +543,7 @@ function moveDrag(event) {
     drag.minTop = resolveTop(element, 'max(var(--app-safe-area-inset-top, 0px), 0px)')
     if (motionTop.value === null) holdLayout(restingTop.value, drag.restingTop)
     drag.active = true
+    releasePageGesture ??= holdPageGesture()
     updatePlayerCover()
     suppressDragClick = true
     // Keep taps targeted at the control; capture only after a vertical drag.
@@ -555,6 +564,10 @@ function endDrag(event) {
   const close = !collapse && (distance > 80 || (distance > 20 && distance / (performance.now() - start) > 0.6))
   if (close) {
     emit('close')
+    // Closing releases the gesture after its animation, see resetMotion.
+    nextTick(() => {
+      if (!closing && props.enabled && props.open) releaseDragGesture()
+    })
     return
   }
   const element = dialog.value
@@ -586,6 +599,7 @@ function cancelDrag(event) {
 }
 // Returns a moved sheet to its resting layout without a transform.
 function resetMotion() {
+  releaseDragGesture()
   motionTop.value = null
   if (dialog.value) dialog.value.style.transform = ''
   updatePlayerCover()
@@ -659,6 +673,7 @@ onBeforeUnmount(() => {
     dialog.value.close()
   }
   release()
+  releaseDragGesture()
 })
 </script>
 

@@ -503,15 +503,23 @@ const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 
 const noPlaylistItemsPendingDeletion = computed(() => toBeDeletedPlaylistItemIds.value.length === 0)
 
-const shownPlaylistItems = computed(() => {
-  if (tempShownPlaylistItems.value != null) { return tempShownPlaylistItems.value }
-  if (noPlaylistItemsPendingDeletion.value) {
-    return playlistItems.value
-  }
+const pendingDeletionIds = computed(() => new Set(toBeDeletedPlaylistItemIds.value))
 
-  const toBeDeletedPlaylistItemIds_ = toBeDeletedPlaylistItemIds.value
-  return playlistItems.value.filter((v) => !toBeDeletedPlaylistItemIds_.includes(v.playlistItemId))
-})
+/**
+ * Leaves out the videos whose removal can still be undone.
+ * @param {object[]} items
+ */
+function withoutPendingDeletions(items) {
+  if (tempShownPlaylistItems.value != null || noPlaylistItemsPendingDeletion.value) return items
+  const ids = pendingDeletionIds.value
+  return items.filter((v) => !ids.has(v.playlistItemId))
+}
+
+// Including the videos whose removal is pending, so the sorted list does not
+// sort again for each removal and its undo.
+const shownPlaylistItemsWithPendingDeletions = computed(() => tempShownPlaylistItems.value ?? playlistItems.value)
+
+const shownPlaylistItems = computed(() => withoutPendingDeletions(shownPlaylistItemsWithPendingDeletions.value))
 
 const hasPublishedDates = computed(() =>
   shownPlaylistItems.value.some(video => typeof video.published === 'number' && !isNaN(video.published) && video.published !== 0)
@@ -826,19 +834,21 @@ const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Cust
 /** The list as last shown, kept while a sort order waits for the remaining pages */
 let lastSortedPlaylistItems = []
 
+const sortedPlaylistItemsWithPendingDeletions = computed(() => {
+  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
+    return shownPlaylistItemsWithPendingDeletions.value
+  }
+  const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItemsWithPendingDeletions.value
+  return isUserPlaylistRequested.value
+    ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
+    : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
+})
+
 // Sorting the loaded pages after each one would reorder the list on every page,
 // so until the last one is in, the list stays as it was and sorts once.
 const sortedPlaylistItems = computed(() => {
   if (loadingPagesForSort.value) return lastSortedPlaylistItems
-  let items
-  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
-    items = shownPlaylistItems.value
-  } else {
-    const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItems.value
-    items = isUserPlaylistRequested.value
-      ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
-      : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
-  }
+  const items = withoutPendingDeletions(sortedPlaylistItemsWithPendingDeletions.value)
   lastSortedPlaylistItems = items
   return items
 })
@@ -1333,7 +1343,7 @@ const historyCacheById = computed(() => store.getters.getHistoryCacheById)
 function getPlaylistItemsWithDuration() {
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const { items, anyVideoMissingDuration } = fillMissingPlaylistVideoDurations(
-    shownPlaylistItems.value,
+    shownPlaylistItemsWithPendingDeletions.value,
     toRaw(historyCacheById.value)
   )
 

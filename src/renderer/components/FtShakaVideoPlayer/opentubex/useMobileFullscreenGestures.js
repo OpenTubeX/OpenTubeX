@@ -17,6 +17,8 @@ const MOBILE_RESTORE_TAP_SLOP = 28
 const MOBILE_DISMISS_TAP_SLOP = 16
 // Matches the spring that returns a cancelled swipe in App.css.
 const MOBILE_FULLSCREEN_SWIPE_SETTLE_MS = 400
+// The surfaces that App.css moves with the swipe offset and scale.
+const MOBILE_FULLSCREEN_SWIPE_SURFACES = ':scope > :is(.player, .countdownPoster, .musicAudioSurface)'
 
 // Upward swipes grow the video toward fullscreen and downward swipes shrink it.
 function getMobileFullscreenSwipeScale(offset) {
@@ -45,6 +47,8 @@ export function useMobileFullscreenGestures({
   onTwoFingerDoubleTap = () => false,
   getSwipeAction = () => 'disabled',
   getAnimationSpeedMultiplier = () => 1,
+  // Marks a page gesture as running until the returned function is called (helpers/pageGestures.js).
+  holdPageGesture = () => () => {},
   adjustments,
   miniPlayerDrag,
   setFullscreenMetadata,
@@ -54,26 +58,82 @@ export function useMobileFullscreenGestures({
 }) {
   const mobileFullscreenSwiping = ref(false)
   const mobileFullscreenSwipeSettling = ref(false)
-  const mobileFullscreenSwipeOffset = ref(0)
+  // The offsets change on every pointer move. They are written to the moving
+  // elements directly, see writeMobileSwipeStyles, so that the player's
+  // template doesn't render again and the custom properties don't restyle
+  // the player's whole control tree.
+  let mobileFullscreenSwipeOffset = 0
   /** @type {import('vue').Ref<{ time: number } | null>} */
   const mobileSeekPreview = ref(null)
-  /** @type {import('vue').Ref<number | null>} */
-  const mobileMiniPlayerDismissOffset = ref(null)
+  // For templates, which only show or hide parts while seeking.
+  const mobileSeekPreviewActive = computed(() => mobileSeekPreview.value !== null)
+  /** @type {number | null} */
+  let mobileMiniPlayerDismissOffset = null
   const mobileMiniPlayerDismissSettling = ref(false)
-  const mobileFullscreenSwipeStyle = computed(() => {
-    if (mobileMiniPlayerDismissOffset.value !== null) {
+  let mobileSwipeStyleFramePending = false
+  /** @type {(() => void) | null} */
+  let releaseMobileSwipePageGesture = null
+
+  /**
+   * The custom properties that move the mini-player bar during a dismissal, or
+   * the video during a fullscreen swipe.
+   * @returns {Record<string, string> | undefined}
+   */
+  function getMobileSwipeStyle() {
+    if (mobileMiniPlayerDismissOffset !== null) {
       return {
-        '--mobile-mini-dismiss-offset': `${mobileMiniPlayerDismissOffset.value}px`,
+        '--mobile-mini-dismiss-offset': `${mobileMiniPlayerDismissOffset}px`,
         '--mobile-mini-dismiss-duration': mobileMiniPlayerDismissSettling.value ? '140ms' : '0ms',
       }
     }
     if (!mobileFullscreenSwiping.value && !mobileFullscreenSwipeSettling.value) return undefined
-    const offset = mobileFullscreenSwipeOffset.value
     return {
-      '--mobile-fullscreen-swipe-offset': `${offset}px`,
-      '--mobile-fullscreen-swipe-scale': String(getMobileFullscreenSwipeScale(offset)),
+      '--mobile-fullscreen-swipe-offset': `${mobileFullscreenSwipeOffset}px`,
+      '--mobile-fullscreen-swipe-scale': String(getMobileFullscreenSwipeScale(mobileFullscreenSwipeOffset)),
     }
-  })
+  }
+
+  /**
+   * Applies the swipe and dismissal offsets now. Pointer moves batch them per
+   * frame instead, see scheduleMobileSwipeStyles. A swipe or dismissal holds
+   * off page work until the element is back at rest.
+   */
+  function writeMobileSwipeStyles() {
+    mobileSwipeStyleFramePending = false
+    const style = getMobileSwipeStyle()
+    if (!style) {
+      releaseMobileSwipePageGesture?.()
+      releaseMobileSwipePageGesture = null
+    }
+    const container = getContainer()
+    if (!container) return
+    // The dismissal moves the bar itself, with properties that don't inherit
+    // (themes.css). A swipe moves the video and the surfaces in its place,
+    // which have few descendants to inherit its properties.
+    const targets = [[container, ['--mobile-mini-dismiss-offset', '--mobile-mini-dismiss-duration']]]
+    for (const surface of container.querySelectorAll(MOBILE_FULLSCREEN_SWIPE_SURFACES)) {
+      targets.push([surface, ['--mobile-fullscreen-swipe-offset', '--mobile-fullscreen-swipe-scale']])
+    }
+    for (const [element, properties] of targets) {
+      for (const property of properties) {
+        const value = style?.[property]
+        if (value === undefined) {
+          element.style.removeProperty(property)
+        } else {
+          element.style.setProperty(property, value)
+        }
+      }
+    }
+  }
+
+  function scheduleMobileSwipeStyles() {
+    releaseMobileSwipePageGesture ??= holdPageGesture()
+    if (mobileSwipeStyleFramePending) return
+    mobileSwipeStyleFramePending = true
+    requestAnimationFrame(() => {
+      if (mobileSwipeStyleFramePending) writeMobileSwipeStyles()
+    })
+  }
   /** @type {number | null} */
   let mobileMiniPlayerDismissTimer = null
   let mobileMiniPlayerDismissSequence = 0
@@ -249,7 +309,7 @@ export function useMobileFullscreenGestures({
       // At most two minutes per player width keeps long videos controllable.
       const seconds = Math.round(deltaX / mobileFullscreenGesture.width * Math.min(120, end - start))
       const time = Math.max(start, Math.min(end, startTime + seconds))
-      mobileSeekPreview.value = { time }
+      if (mobileSeekPreview.value?.time !== time) mobileSeekPreview.value = { time }
       event.preventDefault()
       event.stopPropagation()
       return true
@@ -262,7 +322,8 @@ export function useMobileFullscreenGestures({
         getContainer()?.setPointerCapture(event.pointerId)
       }
       mobileFullscreenGesture.distance = Math.max(0, deltaY)
-      mobileMiniPlayerDismissOffset.value = mobileFullscreenGesture.distance
+      mobileMiniPlayerDismissOffset = mobileFullscreenGesture.distance
+      scheduleMobileSwipeStyles()
       event.preventDefault()
       event.stopPropagation()
       return true
@@ -340,7 +401,8 @@ export function useMobileFullscreenGestures({
     const overshoot = Math.max(0, distance - MOBILE_SWIPE_COMMIT_DISTANCE)
     const offset = Math.min(distance, MOBILE_SWIPE_COMMIT_DISTANCE) +
       MOBILE_FULLSCREEN_SWIPE_OVERSHOOT * overshoot / (MOBILE_FULLSCREEN_SWIPE_OVERSHOOT + overshoot)
-    mobileFullscreenSwipeOffset.value = (mobileFullscreenGesture.fullscreen ? 1 : -1) * offset
+    mobileFullscreenSwipeOffset = (mobileFullscreenGesture.fullscreen ? 1 : -1) * offset
+    scheduleMobileSwipeStyles()
     event.preventDefault()
     event.stopPropagation()
     return true
@@ -505,6 +567,7 @@ export function useMobileFullscreenGestures({
     mobileFullscreenSwiping.value = false
     mobileFullscreenSwipeSettling.value = true
     mobileFullscreenSwipeHandoff = false
+    writeMobileSwipeStyles()
     if (!shouldToggle) {
       springBackMobileFullscreenSwipe()
       return
@@ -538,13 +601,15 @@ export function useMobileFullscreenGestures({
 
   function springBackMobileFullscreenSwipe() {
     mobileFullscreenSwipeHandoff = false
-    mobileFullscreenSwipeOffset.value = 0
+    mobileFullscreenSwipeOffset = 0
+    writeMobileSwipeStyles()
     const settleDuration = document.documentElement.dataset.reducedMotion === 'reduce'
       ? 0
       : MOBILE_FULLSCREEN_SWIPE_SETTLE_MS / getAnimationSpeedMultiplier()
     mobileFullscreenSettleTimer = window.setTimeout(() => {
       mobileFullscreenSettleTimer = null
       mobileFullscreenSwipeSettling.value = false
+      writeMobileSwipeStyles()
     }, settleDuration)
   }
 
@@ -554,14 +619,15 @@ export function useMobileFullscreenGestures({
    * @returns {{ offset: number, scale: number } | null} the handed-off preview, if any
    */
   function releaseMobileFullscreenSwipe(force = false) {
-    const offset = mobileFullscreenSwipeOffset.value
+    const offset = mobileFullscreenSwipeOffset
     const preview = mobileFullscreenSwipeHandoff ? { offset, scale: getMobileFullscreenSwipeScale(offset) } : null
     if (!force && !preview) return null
     mobileFullscreenSwipeHandoff = false
     clearTimeout(mobileFullscreenSettleTimer)
     mobileFullscreenSettleTimer = null
     mobileFullscreenSwipeSettling.value = false
-    mobileFullscreenSwipeOffset.value = 0
+    mobileFullscreenSwipeOffset = 0
+    writeMobileSwipeStyles()
     return preview
   }
 
@@ -569,8 +635,9 @@ export function useMobileFullscreenGestures({
     mobileMiniPlayerDismissSequence++
     clearTimeout(mobileMiniPlayerDismissTimer)
     mobileMiniPlayerDismissTimer = null
-    mobileMiniPlayerDismissOffset.value = null
+    mobileMiniPlayerDismissOffset = null
     mobileMiniPlayerDismissSettling.value = false
+    writeMobileSwipeStyles()
   }
 
   function dismissMobileMiniPlayer() {
@@ -583,13 +650,15 @@ export function useMobileFullscreenGestures({
   function settleMobileMiniPlayerDismiss(commit, height) {
     const sequence = ++mobileMiniPlayerDismissSequence
     mobileMiniPlayerDismissSettling.value = true
-    mobileMiniPlayerDismissOffset.value = commit ? height + 96 : 0
+    mobileMiniPlayerDismissOffset = commit ? height + 96 : 0
+    releaseMobileSwipePageGesture ??= holdPageGesture()
+    writeMobileSwipeStyles()
     const duration = miniPlayerDrag.dismissDuration?.() ??
       (document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 140)
     nextTick(() => {
       if (sequence !== mobileMiniPlayerDismissSequence) return
-      // Start the timeout after Vue applies the transform and the browser
-      // starts its transition, including a close-button dismissal from rest.
+      // Start the timeout after the browser starts the transform's
+      // transition, including a close-button dismissal from rest.
       getContainer()?.getBoundingClientRect()
       mobileMiniPlayerDismissTimer = window.setTimeout(() => {
         clearMobileMiniPlayerDismiss()
@@ -938,6 +1007,9 @@ export function useMobileFullscreenGestures({
     adjustments?.cancel()
     clearTimeout(mobileFullscreenSettleTimer)
     clearTimeout(mobileSurfaceTapTimer)
+    mobileSwipeStyleFramePending = false
+    releaseMobileSwipePageGesture?.()
+    releaseMobileSwipePageGesture = null
     mobileFullscreenGesture = null
     mobileSeekPreview.value = null
     mobilePlayerSuppressClickUntil = 0
@@ -962,11 +1034,12 @@ export function useMobileFullscreenGestures({
     handleStoppedPlayerTouchEnd,
     invalidateMobileTwoFingerTap,
     isMobileTwoFingerTapCandidate,
+    getMobileSwipeStyle,
     mobileFullscreenSwipeSettling,
-    mobileFullscreenSwipeStyle,
     mobileFullscreenSwiping,
     mobileMiniPlayerDismissSettling,
     mobileSeekPreview,
+    mobileSeekPreviewActive,
     moveMobileFullscreenGesture,
     releaseMobileFullscreenSwipe,
     startMobileFullscreenGesture,

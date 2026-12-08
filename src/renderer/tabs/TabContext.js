@@ -9,6 +9,9 @@ import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 export const tabIdKey = Symbol('logical-tab-id')
 export const tabPresentedKey = Symbol('logical-tab-presented')
 export const tabLifecycleKey = Symbol('logical-tab-lifecycle')
+// Whether the tab can be seen: presented, or being swiped to or from. Unlike
+// tabPresentedKey, it stays true for pages a gesture reveals, such as the one behind Watch.
+export const tabForegroundKey = Symbol('logical-tab-foreground')
 // Whether the browsing page is kept hidden behind Watch. The window scrolls
 // with Watch there, so the page's lists hold their cards until it shows.
 export const browsingSuspendedKey = Symbol('browsing-suspended')

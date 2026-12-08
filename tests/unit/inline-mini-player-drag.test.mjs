@@ -149,6 +149,7 @@ function fixture({ reducedMotion = false, available = true, phonePanel = false, 
       return createSpring(...args)
     },
     createVelocityTracker,
+    holdPageGesture: () => () => {},
     getAnimationSpeedMultiplier: () => 1,
     store: { getters: { getAnimationSpeed: 1 } },
     watchNavigation: {

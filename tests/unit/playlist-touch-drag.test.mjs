@@ -39,7 +39,8 @@ function createDrag() {
     performance: { now: () => time },
     getComputedStyle: () => ({ overflowY: 'visible' }),
     document: { elementFromPoint: () => target, scrollingElement: { scrollBy() {} } },
-    window: { innerWidth: 800, innerHeight: 1000 },
+    getViewportWidth: () => 800,
+    getViewportHeight: () => 1000,
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId },
     cancelAnimationFrame(id) { frames.delete(id) }
   })

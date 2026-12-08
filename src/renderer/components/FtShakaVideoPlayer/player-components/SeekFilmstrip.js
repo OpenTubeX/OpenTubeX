@@ -19,6 +19,8 @@ export class SeekFilmstrip {
     this.element.setAttribute('aria-hidden', 'true')
     this.marker = document.createElement('div')
     this.marker.className = 'ft-seek-filmstrip-marker'
+    // The marker and the frames move with transforms, which leave the strip's layout alone.
+    this.marker.style.left = '0px'
     this.hint = document.createElement('div')
     this.hint.className = 'ft-seek-filmstrip-hint'
     this.hintLabel = document.createElement('span')
@@ -29,6 +31,15 @@ export class SeekFilmstrip {
     /** @type {Map<number, Promise<object | null>>} */
     this.frames = new Map()
     this.generation = 0
+    /**
+     * The player's height while the strip is shown, which the seek bar forgets
+     * on resizes. Reading it on every move would lay out the page after the
+     * previous move's writes.
+     * @type {number | null}
+     */
+    this.playerHeight = null
+    /** @type {string | null} */
+    this.height = null
   }
 
   /**
@@ -49,9 +60,10 @@ export class SeekFilmstrip {
       return
     }
 
-    const width = bar.getBoundingClientRect().width
+    const width = this.seekBar.getBarRect().width
     const aspectRatio = current.width && current.height ? current.width / current.height : 16 / 9
-    const playerHeight = controls.getVideoContainer().getBoundingClientRect().height
+    this.playerHeight ??= controls.getVideoContainer().getBoundingClientRect().height
+    const playerHeight = this.playerHeight
     const height = Math.min(Math.max(width / FRAMES_PER_BAR, MIN_FRAME_WIDTH) / aspectRatio, playerHeight * MAX_PLAYER_HEIGHT_FRACTION)
     const frameWidth = height * aspectRatio
     markerX ??= THUMB_SIZE / 2 + (max > min ? (time - min) / (max - min) : 0) * (width - THUMB_SIZE)
@@ -71,22 +83,31 @@ export class SeekFilmstrip {
       .filter(frame => frame.left + frame.width > 0 && frame.left < width)
     this.pixelsPerSecond = pixelsPerSecond
 
-    container.style.setProperty('--ft-seek-filmstrip-height', `${height}px`)
-    container.classList.add('ft-seek-filmstrip-active')
+    // The strip's height is inherited by the seek bar's subtree, so set it only when it changes.
+    if (this.height !== `${height}px`) {
+      this.height = `${height}px`
+      container.style.setProperty('--ft-seek-filmstrip-height', this.height)
+      // The strip's bounds change with it.
+      this.seekBar.stripRect = null
+    }
+    if (!container.classList.contains('ft-seek-filmstrip-active')) container.classList.add('ft-seek-filmstrip-active')
     // For the player's overlays that make way for the strip (`controlBar.css`, `fullscreen.css`).
-    controls.getVideoContainer().setAttribute('data-seek-filmstrip-active', '')
-    this.marker.style.left = `${markerX}px`
+    const videoContainer = controls.getVideoContainer()
+    if (!videoContainer.hasAttribute('data-seek-filmstrip-active')) videoContainer.setAttribute('data-seek-filmstrip-active', '')
+    this.marker.style.transform = `translateX(${markerX}px)`
     const elements = [...this.element.querySelectorAll('.ft-seek-filmstrip-frame')]
     frames.forEach((frame, index) => {
       let element = elements[index]
       if (!element) {
         element = document.createElement('div')
         element.className = 'ft-seek-filmstrip-frame'
+        element.style.left = '0px'
         element.append(document.createElement('div'))
         this.marker.before(element)
       }
-      element.style.left = `${frame.left}px`
-      element.style.width = `${frame.width}px`
+      element.style.transform = `translateX(${frame.left}px)`
+      const frameWidth = `${frame.width}px`
+      if (element.style.width !== frameWidth) element.style.width = frameWidth
       setFrameImage(element.firstElementChild, frame.thumbnail, frame.width, height)
     })
     for (const element of elements.slice(frames.length)) element.remove()
@@ -95,6 +116,7 @@ export class SeekFilmstrip {
   hide() {
     this.generation++
     this.frames.clear()
+    this.playerHeight = null
     this.pixelsPerSecond = 0
     this.seekBar.container.classList.remove('ft-seek-filmstrip-active')
     this.seekBar.controls.getVideoContainer().removeAttribute('data-seek-filmstrip-active')
@@ -158,12 +180,22 @@ function isUsableFrame(thumbnail) {
 }
 
 /**
+ * What each frame element shows, so that moving the strip skips frames that
+ * still show the same image at the same size.
+ * @type {WeakMap<Element, { thumbnail: object | null, width: number, height: number }>}
+ */
+const frameImages = new WeakMap()
+
+/**
  * @param {HTMLElement} element
  * @param {object | null} thumbnail
  * @param {number} width
  * @param {number} height
  */
 function setFrameImage(element, thumbnail, width, height) {
+  const shown = frameImages.get(element)
+  if (shown?.thumbnail === thumbnail && shown.width === width && shown.height === height) return
+  frameImages.set(element, { thumbnail, width, height })
   const url = thumbnail?.uris[0].split('#xywh=')[0]
   element.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : ''
   if (thumbnail?.width && thumbnail.height) {

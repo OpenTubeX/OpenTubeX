@@ -87,6 +87,8 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     window,
     HTMLElement: class {},
     innerHeight: 800,
+    getViewportHeight: () => 800,
+    holdPageGesture: () => () => {},
     isAppHidden: () => !!document.hidden,
     isReducedMotionEnabled: () => reducedMotion,
     process: { env: { IS_CAPACITOR: true } },

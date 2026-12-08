@@ -180,6 +180,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       return () => clearTimeout(timeout)
     },
     holdAndroidBackgroundWork: () => () => {},
+    afterPageGestures: callback => callback(),
     setPeriodicBackgroundTask: () => {},
     onPeriodicBackgroundTask: task => { periodicTasks.push(task) },
     onAndroidWindowBlur: () => {},

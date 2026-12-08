@@ -1,5 +1,6 @@
 <template>
   <FtMobileSheet
+    ref="sheet"
     :enabled="phoneLayout"
     :open="sheetOpen"
     :title="title"
@@ -22,7 +23,7 @@
           type="button"
           class="moreAction"
           :aria-pressed="action.active ?? null"
-          @click="choose(action.value)"
+          @click="choose(action)"
         >
           <FtIcon
             :icon="action.icon"
@@ -51,7 +52,8 @@ import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
 defineProps({
   title: { type: String, required: true },
-  // Objects with value, label, icon and an optional active state
+  // Objects with value, label, icon, an optional active state, and whether
+  // choosing it opens a sheet or dialog
   actions: { type: Array, required: true }
 })
 
@@ -60,6 +62,7 @@ const emit = defineEmits(['select'])
 const phoneLayout = usePhoneLayout()
 const closeIconDropdown = inject('closeIconDropdown', () => {})
 const sheetOpen = ref(true)
+const sheet = useTemplateRef('sheet')
 let chosen = null
 
 const list = useTemplateRef('list')
@@ -76,13 +79,21 @@ onMounted(() => {
 
 onBeforeUnmount(() => listResizeObserver.disconnect())
 
-/** @param {string} value */
-function choose(value) {
+/** @param {{ value: string, opensOverlay?: boolean }} action */
+function choose({ value, opensOverlay }) {
   if (phoneLayout.value) {
-    // Act once the sheet has closed, so that a sheet the action opens does not
-    // compete with this one
-    chosen = value
     sheetOpen.value = false
+    if (opensOverlay && sheet.value) {
+      // Hand off to the sheet or dialog the action opens right away instead of
+      // waiting for this sheet's exit animation, which it would compete with
+      sheet.value.handoff(() => {
+        closeIconDropdown()
+        emit('select', value)
+      })
+    } else {
+      // Let the sheet slide out before acting
+      chosen = value
+    }
   } else {
     closeIconDropdown()
     emit('select', value)
@@ -101,6 +112,7 @@ function close() {
 function finish() {
   closeIconDropdown()
   if (chosen !== null) emit('select', chosen)
+  chosen = null
 }
 </script>
 

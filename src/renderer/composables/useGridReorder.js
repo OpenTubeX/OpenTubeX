@@ -2,6 +2,7 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 
 import { lightHaptic } from '../helpers/mobileHaptics.js'
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
+import { getViewportHeight } from '../helpers/viewport'
 
 export { droppedIndex } from '../../orderedItems'
 
@@ -109,7 +110,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
       suppressReleaseClick(session.pointerId)
     }
     measure()
-    const origin = contentOrigin(list)
+    const { origin } = session
     const source = session.slots[sourceIndex]
     // Keep the card's grab point under the pointer.
     session.grabX = session.startX - origin.left - source.left
@@ -126,7 +127,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     items.forEach(element => session.observer.observe(element))
     session.mutationObserver = new MutationObserver(addItems)
     session.mutationObserver.observe(list, { childList: true })
-    document.addEventListener('scroll', update, { capture: true, passive: true })
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     document.addEventListener('keydown', cancelFromKeyboard, true)
     list.classList.add('reorderActive')
     item.classList.add('reorderDragged')
@@ -155,7 +156,8 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   /** Layout positions relative to the list, without any translation applied to the cards. */
   function measure() {
     const { list, items } = session
-    const origin = contentOrigin(list)
+    session.origin = null
+    const origin = getOrigin()
     const slots = items.map(element => {
       const bounds = element.getBoundingClientRect()
       const [x, y] = currentTranslation(element)
@@ -198,11 +200,30 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (scrollFrame === null) scrollFrame = requestAnimationFrame(autoScroll)
   }
 
+  // Measuring the list on every move would also recalculate the styles the
+  // previous move changed, so keep its position for the rest of the frame.
+  // Scrolls and layout changes around the list, such as a section appearing
+  // above it, can move it, so measure it again in the next frame.
+  function getOrigin() {
+    if (session.origin == null) {
+      session.origin = contentOrigin(session.list)
+      const active = session
+      requestAnimationFrame(() => { active.origin = null })
+    }
+    return session.origin
+  }
+
+  function onScroll() {
+    if (!session?.started || session.dropping) return
+    session.origin = null
+    update()
+  }
+
   function update() {
     if (!session?.started || session.dropping) return
-    const { list, slots, sourceIndex, bounds } = session
+    const { slots, sourceIndex, bounds } = session
+    const origin = getOrigin()
     const source = slots[sourceIndex]
-    const origin = contentOrigin(list)
     const left = clamp(session.x - origin.left - session.grabX, bounds.left, bounds.right - source.width)
     const top = clamp(session.y - origin.top - session.grabY, bounds.top, bounds.bottom - source.height)
 
@@ -259,7 +280,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (!session?.started || session.dropping) return
     const { scroller, y } = session
     const view = scroller === document.scrollingElement
-      ? { top: 0, bottom: window.innerHeight }
+      ? { top: 0, bottom: getViewportHeight() }
       : scroller.getBoundingClientRect()
     const edge = Math.min(SCROLL_EDGE, (view.bottom - view.top) / 4)
     const speed = y < view.top + edge
@@ -365,7 +386,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (!active.started) return
     active.observer.disconnect()
     active.mutationObserver.disconnect()
-    document.removeEventListener('scroll', update, { capture: true })
+    document.removeEventListener('scroll', onScroll, { capture: true })
     document.removeEventListener('keydown', cancelFromKeyboard, true)
     active.list.classList.remove('reorderActive', 'reorderGrid')
     active.item.classList.remove('reorderDragged', 'reorderDropping')

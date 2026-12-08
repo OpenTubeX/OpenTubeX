@@ -482,7 +482,7 @@
     <FtToast v-if="toastMounted" />
     <FtProgressBar
       v-if="showProgressBar"
-      :progress="displayedProgressBarPercentage"
+      :progress="getDisplayedProgressBarPercentage"
     />
     <div
       v-if="findbarVisible"
@@ -666,7 +666,7 @@ import { managedToolErrorMessage } from './helpers/managedToolErrors'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
 import { hasConfiguredRestrictedPlaybackAuthentication } from './helpers/restricted-playback'
-import { setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
+import { isAppHidden, setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { createAppShortcuts, getAppShortcutPath } from './helpers/appShortcuts'
 import { getHomeWidgetPage } from './helpers/homeWidgetData'
@@ -1203,11 +1203,10 @@ useRootClass('appTvLayout', tvLayout)
 const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled && !tvLayout.value)
 tabletTabStripQuery.addEventListener('change', handleTabletTabStripChange)
 
+// Always an object, since patching to no style would remove the attribute
+// along with the tab bar width written below.
 const appStyle = computed(() => {
   const style = {}
-  if (useVerticalTabBar.value) {
-    style['--vertical-tab-bar-width'] = `${store.getters.getVerticalTabBarWidth}px`
-  }
   if (showTabletTabStrip.value) style['--top-tab-bar-height'] = '48px'
   if (windowControlsInsets.value) {
     style['--title-bar-inset-left'] = `${windowControlsInsets.value.left}px`
@@ -1215,7 +1214,7 @@ const appStyle = computed(() => {
     style['--title-bar-controls-height'] = '32px'
   }
 
-  return Object.keys(style).length > 0 ? style : undefined
+  return style
 })
 
 function handleTabletTabStripChange(event) {
@@ -1339,6 +1338,11 @@ const displayedProgressBarPercentage = computed(() => {
   const percentages = progressPercentages.value
   return percentages.reduce((sum, percentage) => sum + percentage, 0) / Math.max(percentages.length, 1)
 })
+// A subscription refresh updates the progress for every channel. Passing a
+// getter keeps those updates from rendering the whole app template again.
+function getDisplayedProgressBarPercentage() {
+  return displayedProgressBarPercentage.value
+}
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
 /** Pages that show the history, which startup reads before them. */
@@ -1358,10 +1362,18 @@ const historyRetentionDays = computed(() => store.getters.getHistoryRetentionDay
 const searchHistoryRetentionDays = computed(() => store.getters.getSearchHistoryRetentionDays)
 
 const dataReady = ref(false)
+const appRoot = useTemplateRef('appRoot')
 // Page-wide and teleported styles read the layout from <html>.
-watch(useTemplateRef('appRoot'), (app, _previous, onCleanup) => {
+watch(appRoot, (app, _previous, onCleanup) => {
   if (app) onCleanup(mirrorAppState(app))
 }, { flush: 'sync' })
+// Resizing the vertical tab bar changes its width on every frame. Writing it
+// directly keeps that from rendering the whole app template again.
+watch([appRoot, useVerticalTabBar, () => store.getters.getVerticalTabBarWidth], ([app, vertical, width]) => {
+  if (!app) return
+  if (vertical) app.style.setProperty('--vertical-tab-bar-width', `${width}px`)
+  else app.style.removeProperty('--vertical-tab-bar-width')
+}, { flush: 'sync', immediate: true })
 useTitleBarOverlay(() => [dataReady.value, tabBarPosition.value])
 const tutorialStep = computed(() => store.getters.getTutorialStep)
 const showTutorial = computed(() => tutorialStep.value !== null)
@@ -1704,8 +1716,9 @@ function scheduleIdleStartupWork() {
     }
     if (process.env.SUPPORTS_LOCAL_API) {
       stopPlayerScriptRefresh ??= startPlayerScriptRefresh({
+        // Android can keep the page visible for a background refresh.
         shouldRefresh: () => store.getters.getBackendPreference === 'local' && getConnectionState() !== 'offline' &&
-          !document.hidden,
+          !isAppHidden(),
         refresh: () => import('./helpers/api/local').then(({ prepareLocalPlayerScript }) => prepareLocalPlayerScript())
       })
     }

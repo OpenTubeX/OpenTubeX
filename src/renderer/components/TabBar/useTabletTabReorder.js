@@ -10,8 +10,6 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
   const heldTabId = ref(null)
   const dragging = ref(false)
   const settling = ref(false)
-  const offsets = ref({})
-  const suppressTransitions = ref(false)
   const suppressClick = ref(false)
   const holding = computed(() => heldTabId.value !== null)
   let session = null
@@ -25,17 +23,34 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     clearTimeout(dropTimer)
     cancelAnimationFrame(scrollFrame)
     holdTimer = dropTimer = scrollFrame = null
-    const hadOffsets = Object.keys(offsets.value).length > 0
-    if (hadOffsets) suppressTransitions.value = true
+    const moved = session?.applied?.size > 0 ? session.elements : null
     session = null
     heldTabId.value = null
     dragging.value = settling.value = false
-    offsets.value = {}
-    if (hadOffsets) {
+    if (moved) {
+      // Drop the offsets without animating back to where the tabs were.
+      for (const element of moved.values()) {
+        element.style.transition = 'none'
+        element.style.removeProperty('translate')
+      }
       nextTick(() => {
         clampScroll()
-        requestAnimationFrame(() => { suppressTransitions.value = false })
+        requestAnimationFrame(() => {
+          for (const element of moved.values()) element.style.removeProperty('transition')
+        })
       })
+    }
+  }
+
+  // Offsets change on every move, so they are written to the tabs directly
+  // instead of rendering the strip again.
+  function applyOffsets(offsets) {
+    const { elements, applied, direction } = session
+    for (const [id, element] of elements) {
+      const offset = offsets[id] ?? 0
+      if ((applied.get(id) ?? 0) === offset) continue
+      applied.set(id, offset)
+      element.style.translate = `${offset * direction}px`
     }
   }
 
@@ -62,13 +77,17 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
       const content = element.querySelector('.capacitorTabletTabs')
       const direction = getComputedStyle(element).direction === 'rtl' ? -1 : 1
       const pinned = new Map(tabs.value.map(tab => [tab.id, tab.isPinned === true]))
+      const elements = new Map()
       const rects = Array.from(content.children).map(tab => {
         const rect = tab.getBoundingClientRect()
         const id = tab.querySelector('[data-tab-id]').dataset.tabId
+        elements.set(id, tab)
         return { id, start: direction === 1 ? rect.left : -rect.right, size: rect.width, isPinned: pinned.get(id) }
       })
       Object.assign(session, {
         rects,
+        elements,
+        applied: new Map(),
         direction,
         sourceIndex: rects.findIndex(rect => rect.id === tabId),
         scrollStart: element.scrollLeft,
@@ -94,7 +113,7 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     const shift = getTabIndexShift(rects, draggedIds, sourceIndex, source.start + source.size / 2 + delta, first, last)
     session.targetIndex = sourceIndex + shift
     session.order = buildShiftedTabIds(rects.map(rect => rect.id), [session.tabId], shift)
-    offsets.value = computeReorderOffsets(rects, session.order, gap, draggedIds, delta)
+    applyOffsets(computeReorderOffsets(rects, session.order, gap, draggedIds, delta))
   }
 
   function autoScroll() {
@@ -145,7 +164,12 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     }
     dragging.value = false
     settling.value = true
-    offsets.value = computeReorderOffsets(session.rects, session.order, session.gap)
+    const active = session
+    // Move the dropped tab once its dragging class, which turns off its
+    // transition, is gone.
+    nextTick(() => {
+      if (session === active) applyOffsets(computeReorderOffsets(active.rects, active.order, active.gap))
+    })
     dropTimer = setTimeout(() => {
       const { tabId, sourceIndex, targetIndex } = session
       reset()
@@ -164,11 +188,6 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     openActions(tabId)
   }
 
-  function style(tabId) {
-    const offset = offsets.value[tabId]
-    return offset === undefined ? undefined : { transform: `translateX(${offset * session.direction}px)` }
-  }
-
   watch(() => tabs.value.map(tab => `${tab.id}:${tab.isPinned}`).join(','), cancel)
   onBeforeUnmount(() => {
     reset()
@@ -180,7 +199,6 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     holding,
     dragging,
     settling,
-    suppressTransitions,
     suppressClick,
     start,
     move,
@@ -188,6 +206,5 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     cancel,
     preventHoldScroll,
     contextMenu,
-    style,
   }
 }

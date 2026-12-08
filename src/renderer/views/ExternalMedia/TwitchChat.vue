@@ -435,6 +435,7 @@ import TwitchChatComposer from './TwitchChatComposer.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
+import { isAppHidden } from '../../helpers/appVisibility'
 import { tabPresentedKey } from '../../tabs/TabContext'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -476,10 +477,13 @@ function closeSettingsMenu(event) {
 }
 const showScrollToBottom = ref(false)
 const scrollport = useTemplateRef('scrollport')
-const visibleMessages = computed(() => {
+// Replays recompute this every second of playback, which mostly shows the
+// same messages, so the list keeps its array until they change.
+const visibleMessages = computed(previous => {
   if (props.target.type === 'live') return messages.value
-  if (props.seeking) return []
-  return messages.value.filter(message => message.offset <= replaySecond.value).slice(-500)
+  if (props.seeking) return previous?.length === 0 ? previous : []
+  const next = messages.value.filter(message => message.offset <= replaySecond.value).slice(-500)
+  return previous?.length === next.length && next.every((message, index) => message === previous[index]) ? previous : next
 })
 
 let socket = null
@@ -505,7 +509,11 @@ const rewardsLabel = computed(() => channelRewards.value
       points: formatNumber(channelRewards.value.balance)
     })
   : t('Twitch Account.Channel Points'))
+// A background tab or app skips refreshes and catches up once it shows again.
+let rewardsRefreshSkipped = false
 function refreshRewards() {
+  rewardsRefreshSkipped = isAppHidden() || isTabPresented?.value === false
+  if (rewardsRefreshSkipped) return
   loadRewards()
   if (twitchEmotesFailed.value) loadTwitchEmotes(false)
 }
@@ -1218,7 +1226,7 @@ let liveMessageTimer = null
 let lastLiveFlushAt = 0
 
 function isChatHidden() {
-  return scrollport.value !== null && (!isRendered(scrollport.value) || document.hidden)
+  return scrollport.value !== null && (!isRendered(scrollport.value) || isAppHidden())
 }
 
 function flushPendingLiveMessages() {
@@ -1252,9 +1260,10 @@ function scheduleLiveMessageFlush(immediate = false) {
 }
 
 function handleVisibilityChange() {
-  if (!document.hidden && pendingLiveMessages.length > 0) {
+  if (!isAppHidden() && pendingLiveMessages.length > 0) {
     scheduleLiveMessageFlush()
   }
+  if (rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
 }
 
 function queueLiveMessage(message) {
@@ -1619,7 +1628,7 @@ watch(scrollport, (viewport, _previous, onCleanup) => {
   const content = viewport.querySelector('.liveChatCommentList')
   let resizeTimer = null
   const viewportObserver = new ResizeObserver(() => {
-    if (pendingLiveMessages.length > 0 && isRendered(viewport) && !document.hidden) {
+    if (pendingLiveMessages.length > 0 && isRendered(viewport) && !isAppHidden()) {
       scheduleLiveMessageFlush()
     }
     if (resizeTimer !== null) clearTimeout(resizeTimer)
@@ -1644,6 +1653,7 @@ if (isTabPresented !== null) {
     if (presented && pendingLiveMessages.length > 0) {
       scheduleLiveMessageFlush(true)
     }
+    if (presented && rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
   }, { flush: 'post' })
 }
 watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetReplay() })

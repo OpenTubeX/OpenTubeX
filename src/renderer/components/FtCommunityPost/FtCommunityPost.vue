@@ -277,7 +277,6 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import autolinker from 'autolinker'
 import { computed, inject, onActivated, onMounted, provide, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -310,8 +309,9 @@ import { isRoundedNumber } from '../../helpers/viewCounts'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { useTextTranslation } from '../../composables/useTextTranslation'
-import { getDescriptionText, linkifyDescription } from '../../helpers/descriptionLinks'
+import { linkifyDescription } from '../../helpers/descriptionLinks'
 import { escapeHTML } from '../../helpers/feed-metadata'
+import { getPostText } from './postText'
 import { loadSwiperModules } from './swiperLoader'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 
@@ -462,7 +462,7 @@ let commentCount = null
 parseCommunityData()
 
 // Autolinker shortens link labels, so the source comes from the unlinked text.
-const postTextSource = getDescriptionText(props.data.postText ?? '')
+const postTextSource = getPostText(props.data.postText).source
 const {
   available: translationAvailable,
   loading: translationLoading,
@@ -504,7 +504,7 @@ const publishedText = computed(() => {
 })
 
 function parseCommunityData() {
-  postText = autolinker.link(props.data.postText)
+  postText = getPostText(props.data.postText).linked
   postContent = props.data.postContent
   postId = props.data.postId
   voteCount = props.data.voteCount

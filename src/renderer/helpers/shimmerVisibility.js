@@ -60,8 +60,9 @@ export function initializeShimmerVisibility() {
   scan(root)
   mutations.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
 
+  // Also pauses infinite spinners, which have no visibility tracking of their own.
   function updateWindowVisibility() {
-    document.documentElement.toggleAttribute('data-shimmer-hidden', windowHidden || isAppHidden())
+    document.documentElement.toggleAttribute('data-app-hidden', windowHidden || isAppHidden())
   }
   document.addEventListener('visibilitychange', updateWindowVisibility)
   // Electron keeps background throttling disabled for playback and can skip
@@ -79,6 +80,6 @@ export function initializeShimmerVisibility() {
     removeWindowListener?.()
     for (const element of observed) element.removeAttribute('data-shimmer-visible')
     observed.clear()
-    document.documentElement.removeAttribute('data-shimmer-hidden')
+    document.documentElement.removeAttribute('data-app-hidden')
   }
 }

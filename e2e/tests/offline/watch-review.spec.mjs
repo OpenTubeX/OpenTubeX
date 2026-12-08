@@ -65,7 +65,7 @@ test('disconnecting preserves cached end-screen recommendations and cancels thei
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => {
     vm.recommendedVideos = [{ videoId: 'recommended1', title: 'Online recommendation' }]
-    vm.autoplayCountdown = { remainingSeconds: 10, video: vm.recommendedVideos[0] }
+    vm.autoplayCountdown = { endsAt: Date.now() + 10_000, video: vm.recommendedVideos[0] }
   })
   await expect.poll(() => watch.evaluate(vm => vm.endScreenRecommendations.length)).toBe(1)
   await page.evaluate(() => {

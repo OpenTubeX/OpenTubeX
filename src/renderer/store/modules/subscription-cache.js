@@ -25,6 +25,42 @@ function toDate(timestamp) {
   return timestamp instanceof Date ? timestamp : new Date(timestamp)
 }
 
+const VIDEO_CACHE_TABS = [['videoCache', 'videos'], ['shortsCache', 'shorts'], ['liveCache', 'live']]
+// Mutations that add or remove cached videos, shorts or streams
+const VIDEO_LIST_MUTATIONS = new Set([
+  'updateVideoCacheByChannel', 'updateShortsCacheByChannel', 'updateLiveCacheByChannel',
+  'clearCaches', 'clearCachesForManyChannels', 'setCaches',
+])
+/**
+ * The channels whose cached videos, shorts and streams list each video, so
+ * opening a video does not search every channel's lists. Built on first use
+ * and dropped when the lists change.
+ * @type {{ caches: object[], channels: Map<string, { cacheKey: string, tab: string, channelId: string }[]> } | null}
+ */
+let videoChannelsIndex = null
+
+/**
+ * @param {typeof state} state
+ * @param {string} videoId
+ */
+function findVideoChannels(state, videoId) {
+  const caches = VIDEO_CACHE_TABS.map(([cacheKey]) => toRaw(state[cacheKey]))
+  if (!videoChannelsIndex || videoChannelsIndex.caches.some((cache, index) => cache !== caches[index])) {
+    const channels = new Map()
+    VIDEO_CACHE_TABS.forEach(([cacheKey, tab], index) => {
+      for (const [channelId, cacheEntry] of Object.entries(caches[index])) {
+        for (const video of toRaw(cacheEntry?.videos) ?? []) {
+          const listed = channels.get(video.videoId)
+          if (!listed) channels.set(video.videoId, [{ cacheKey, tab, channelId }])
+          else if (!listed.some(other => other.tab === tab && other.channelId === channelId)) listed.push({ cacheKey, tab, channelId })
+        }
+      }
+    })
+    videoChannelsIndex = { caches, channels }
+  }
+  return videoChannelsIndex.channels.get(videoId) ?? []
+}
+
 const state = {
   videoCache: {},
   liveCache: {},
@@ -643,36 +679,18 @@ const actions = {
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenVideosState = rootGetters?.getSubscriptionSeenVideos
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
-    const cacheConfigs = [
-      {
-        cache: state.videoCache,
-        tab: 'videos'
-      },
-      {
-        cache: state.shortsCache,
-        tab: 'shorts'
-      },
-      {
-        cache: state.liveCache,
-        tab: 'live'
-      }
-    ]
-
     const marks = []
     const seenVideos = []
-    for (const { cache, tab } of cacheConfigs) {
-      for (const [channelId, cacheEntry] of Object.entries(toRaw(cache))) {
-        if (!cacheEntry?.videos?.some(video => video.videoId === videoId)) continue
-        const effectiveCache = applySubscriptionSeenVideosToCache(cache, seenVideosState, scope)
-        const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
-        if (entry?.isNewInSubscriptionFeed !== true) {
-          continue
-        }
-
-        const seenEntries = [seenFeedEntryMark({ videoId, isMembersOnly: entry.isMembersOnly === true }, scope)]
-        marks.push({ tab, channelId, entries: seenEntries })
-        seenVideos.push({ videoId, isMembersOnly: seenEntries[0].isMembersOnly })
+    for (const { cacheKey, tab, channelId } of findVideoChannels(state, videoId)) {
+      const effectiveCache = applySubscriptionSeenVideosToCache(state[cacheKey], seenVideosState, scope)
+      const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
+      if (entry?.isNewInSubscriptionFeed !== true) {
+        continue
       }
+
+      const seenEntries = [seenFeedEntryMark({ videoId, isMembersOnly: entry.isMembersOnly === true }, scope)]
+      marks.push({ tab, channelId, entries: seenEntries })
+      seenVideos.push({ videoId, isMembersOnly: seenEntries[0].isMembersOnly })
     }
     if (marks.length === 0) return
     try {
@@ -692,10 +710,8 @@ const actions = {
     const scope = rootGetters?.getActiveDataScope ?? null
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     if ((rootGetters?.getActiveDataScope ?? null) !== scope) return
-    const video = [state.videoCache, state.shortsCache, state.liveCache]
-      .flatMap(cache => Object.values(cache))
-      .flatMap(entry => entry?.videos ?? [])
-      .find(video => video.videoId === videoId)
+    const listed = findVideoChannels(state, videoId)[0]
+    const video = listed && toRaw(toRaw(state[listed.cacheKey])[listed.channelId]?.videos)?.find(video => video.videoId === videoId)
     if (!video) return
 
     await dispatch('updateSubscriptionHistory', {
@@ -939,5 +955,10 @@ export default {
   state,
   getters,
   actions,
-  mutations
+  mutations: Object.fromEntries(Object.entries(mutations).map(([name, mutation]) => [name, VIDEO_LIST_MUTATIONS.has(name)
+    ? (state, payload) => {
+        videoChannelsIndex = null
+        mutation(state, payload)
+      }
+    : mutation])),
 }

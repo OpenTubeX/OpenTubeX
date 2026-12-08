@@ -271,370 +271,16 @@
             ? $t('Comments.Timed comments appear as the video plays', { time: nextTimedCommentTime })
             : $t('Comments.Next timed comment at', { time: nextTimedCommentTime }) }}
         </p>
-        <div
-          v-for="({ comment, index, replyNodes }) in visibleCommentEntries"
-          :id="index === null ? `comment-pinned-${comment.id}` : 'comment' + index"
-          :key="comment.id"
-          v-filtered-comment-thread-line="hasActiveCommentFilters"
-          class="comment commentThread"
-          :class="{
-            commentThreadExpanded: shouldShowCommentReplies(comment, replyNodes),
-            commentThreadCollapsed: shouldShowCommentReplyToggle(comment, replyNodes),
-            highlightedComment: comment.id === highlightedCommentId
-          }"
-        >
-          <button
-            v-if="index !== null && !hasActiveCommentFilters && (shouldShowCommentReplies(comment, replyNodes) || shouldShowCommentReplyToggle(comment, replyNodes))"
-            type="button"
-            class="commentThreadLineToggle"
-            :aria-label="commentReplyAccessibleLabel(comment)"
-            :aria-expanded="!!comment.showReplies"
-            :disabled="isReplyLoading(comment.id)"
-            @click="toggleCommentReplies(index)"
-            @keydown.space.stop
-            @keyup.space.stop
-          />
-          <p
-            v-if="comment.id === highlightedCommentId"
-            class="highlightedCommentBadge"
-          >
-            {{ $t('Comments.Highlighted comment') }}
-          </p>
-          <component
-            :is="enableChannelLinks ? 'router-link' : 'div'"
-            :to="`/channel/${comment.authorLink}`"
-            :data-tab-title="comment.author"
-            :aria-label="enableChannelLinks ? comment.author : null"
-            tabindex="-1"
-          >
-            <!-- Hide comment photo only if it isn't the video uploader -->
-            <div
-              v-if="!comment.authorThumb || (hideCommentPhotos && !comment.isOwner)"
-              class="commentThumbnailHidden"
-              dir="auto"
-            >
-              {{ comment.author.substring(1, 2) }}
-            </div>
-            <FtRetryImage
-              v-else
-              :fallback-icon="['fas', 'circle-user']"
-              :src="comment.authorThumb"
-              class="commentThumbnail"
-            />
-          </component>
-          <p
-            v-if="comment.isPinned"
-            class="commentPinned"
-          >
-            <FtIcon
-              :icon="['fas', 'thumbtack']"
-            />
-            {{ $t("Comments.Pinned by") }} <bdi>{{ channelName }}</bdi>
-          </p>
-          <p
-            v-if="commentTreeHasPersonalPin(comment)"
-            class="commentPinned commentPersonalPin"
-          >
-            <FtIcon
-              :icon="['fas', 'thumbtack']"
-              aria-hidden="true"
-            />
-            <template v-if="isCommentPersonallyPinned(comment.id)">
-              {{ $t('Comments.Pinned by you') }}
-            </template>
-            <template v-else>
-              {{ $t('Comments.A reply is pinned') }}
-            </template>
-          </p>
-          <p
-            class="commentAuthorWrapper"
-          >
-            <component
-              :is="enableChannelLinks ? 'router-link' : 'span'"
-              class="commentAuthor"
-              dir="auto"
-              :class="{
-                commentOwner: comment.isOwner
-              }"
-              :to="`/channel/${comment.authorLink}`"
-              :data-tab-title="comment.author"
-            >
-              <template
-                v-for="(segment, segmentIndex) in getCommentAuthorSearchSegments(comment.author)"
-                :key="segmentIndex"
-              >
-                <mark v-if="segment.highlighted">{{ segment.text }}</mark>
-                <template v-else>
-                  {{ segment.text }}
-                </template>
-              </template>
-            </component>
-            <FtVerifiedBadge
-              :verified="comment.authorVerified"
-              :artist="comment.authorVerifiedArtist"
-            />
-            <FtRetryImage
-              v-if="comment.isMember && typeof comment.memberIconUrl === 'string'"
-              :fallback-icon="['fas', 'user-check']"
-              :src="comment.memberIconUrl"
-              :title="$t('Comments.Member')"
-              :aria-label="$t('Comments.Member')"
-              class="commentMemberIcon"
-              alt=""
-            />
-            <FtIcon
-              v-if="isSubscribedToChannel(comment.authorId)"
-              :icon="['fas', 'user-check']"
-              class="commentSubscribedIcon"
-              role="img"
-              :title="$t('Comments.Subscribed')"
-              :aria-label="$t('Comments.Subscribed')"
-            />
-            <span class="commentDate">
-              {{ formatCommentTime(comment) }}
-              <template v-if="comment.isEdited">
-                {{ $t("Comments.Edited") }}
-              </template>
-            </span>
-            <button
-              type="button"
-              class="commentPinButton"
-              :class="{ active: isCommentPersonallyPinned(comment.id) }"
-              :title="personalPinActionLabel(comment)"
-              :aria-label="personalPinActionLabel(comment)"
-              :aria-pressed="isCommentPersonallyPinned(comment.id)"
-              @click="togglePersonalCommentPin(comment.id, comment)"
-            >
-              <FtIcon
-                :icon="['fas', isCommentPersonallyPinned(comment.id) ? 'thumbtack-slash' : 'thumbtack']"
-              />
-            </button>
-            <button
-              v-if="canWatchComments && comment.authorId"
-              type="button"
-              class="commentWatchButton"
-              :class="{ active: isCommentWatched(comment) }"
-              :title="watchLabel(comment)"
-              :aria-label="watchLabel(comment)"
-              :aria-pressed="isCommentWatched(comment)"
-              @click="toggleCommentWatch(comment)"
-            >
-              <FtIcon
-                :icon="['fas', isCommentWatched(comment) ? 'bell' : 'bell-outline']"
-              />
-            </button>
-            <button
-              type="button"
-              class="commentCopyLink"
-              :title="$t('Video.Copy YouTube Link')"
-              :aria-label="$t('Video.Copy YouTube Link')"
-              @click="copyCommentYoutubeLink(comment.id)"
-            >
-              <FtIcon
-                :icon="['fas', 'link']"
-              />
-            </button>
-          </p>
-          <CommentComposer
-            v-if="canUseYouTubeComments && youTubeEditing === comment.id"
-            class="editComposer"
-            :edit-comment="comment"
-            @done="youTubeComments.closeEdit(comment.id)"
-          />
-          <FtTimestampCatcher
-            v-else
-            class="commentText"
-            :input-html="translationEnabled && comment.showTranslated && comment.translatedLanguage === translationLanguage
-              ? comment.translatedText
-              : comment.text"
-            :highlight="normalizedCommentSearchQuery"
-            @timestamp-event="onTimestamp"
-          />
-          <CommentTranslationButton
-            v-if="translationEnabled && comment.translationText"
-            :comment="comment"
-            :loading="loadingTranslationIds.has(comment.id)"
-            :target-language="translationLanguage"
-            :target-language-name="translationLanguageName"
-            :ignored-languages="commentTranslationIgnoredLanguages"
-            :automatic="autoTranslateComments"
-            @translate-comment="toggleCommentTranslation"
-            @translate-comment-automatically="translateCommentAutomatically"
-            @translation-unavailable="restoreCommentTranslation"
-          />
-          <CommentImageAttachment
-            v-if="comment.imageAttachment"
-            :attachment="comment.imageAttachment"
-          />
-          <p class="commentLikeCount">
-            <CommentAccountActions
-              v-if="canUseYouTubeComments"
-              :comment="comment"
-              :hide-count="hideCommentLikes"
-              :shorten-view-counts="shortenViewCounts"
-            />
-            <template
-              v-else-if="!hideCommentLikes"
-            >
-              <FtIcon
-                :icon="['fas', 'thumbs-up']"
-              />
-              {{ formatCommentLikeCount(comment.likes) }}
-            </template>
-            <span
-              v-if="comment.isHearted"
-              class="commentHeartBadge"
-              role="img"
-              :title="$t('Comments.Hearted')"
-              :aria-label="$t('Comments.Hearted')"
-            >
-              <FtRetryImage
-                :fallback-icon="['fas', 'circle-user']"
-                :src="channelThumbnail"
-                class="commentHeartBadgeImg"
-                alt=""
-              />
-              <FtIcon
-                :icon="['fas', 'heart-filled']"
-                class="commentHeartBadgeWhite"
-              />
-              <FtIcon
-                :icon="['fas', 'heart-filled']"
-                class="commentHeartBadgeRed"
-              />
-            </span>
-          </p>
-          <CommentComposer
-            v-if="canUseYouTubeComments && youTubeReplyingTo === comment.id"
-            class="replyComposer"
-            :parent-id="comment.id"
-            @done="youTubeComments.closeReply(comment.id)"
-          />
-          <div
-            v-if="index !== null && shouldShowCommentReplyToggle(comment, replyNodes)"
-            class="commentReplyContinuation commentReplyRootToggle"
-          >
-            <button
-              type="button"
-              class="commentReplyContinuationButton"
-              aria-expanded="false"
-              :aria-label="commentReplyAccessibleLabel(comment)"
-              :disabled="isReplyLoading(comment.id)"
-              @click="toggleCommentReplies(index)"
-            >
-              <FtLoader
-                v-if="isReplyLoading(comment.id)"
-                inline
-                size="18px"
-                :label="$t('Comments.Getting comment replies, please wait')"
-                :tab-loading-indicator="false"
-              />
-              <template v-else>
-                <span class="commentReplyToggleLabel">
-                  <FtRetryImage
-                    v-if="comment.hasOwnerReplied && channelThumbnail"
-                    :fallback-icon="['fas', 'circle-user']"
-                    :src="channelThumbnail"
-                    class="commentReplyOwnerThumbnail"
-                    aria-hidden="true"
-                  />
-                  <span
-                    v-if="comment.hasOwnerReplied && channelThumbnail"
-                    class="commentReplyOwnerSeparator"
-                    aria-hidden="true"
-                  >•</span>
-                  <span class="commentReplyToggleText">{{ toggleCommentRepliesLinkText(comment) }}</span>
-                </span>
-                <FtIcon
-                  :icon="['fas', 'angle-down']"
-                  aria-hidden="true"
-                />
-              </template>
-            </button>
-          </div>
-          <div
-            v-if="shouldShowCommentReplies(comment, replyNodes)"
-            class="commentReplies"
-          >
-            <CommentReply
-              v-for="node in replyNodes"
-              :key="node.reply.id"
-              :node="node"
-              root-level
-              :enable-channel-links="enableChannelLinks"
-              :hide-comment-likes="hideCommentLikes"
-              :hide-comment-photos="hideCommentPhotos"
-              :subscribed-channel-ids="subscribedChannelIds"
-              :channel-thumbnail="channelThumbnail"
-              :loading-reply-ids="loadingReplyIds"
-              :loading-translation-ids="loadingTranslationIds"
-              :translation-enabled="translationEnabled"
-              :translation-language="translationLanguage"
-              :translation-language-name="translationLanguageName"
-              :comment-translation-ignored-languages="commentTranslationIgnoredLanguages"
-              :auto-translate="autoTranslateComments"
-              :highlighted-comment-id="highlightedCommentId"
-              :highlight="normalizedCommentSearchQuery"
-              :personal-pinned-comment-ids="personalPinnedCommentIds"
-              :filtering="hasActiveCommentFilters"
-              :shorten-view-counts="shortenViewCounts"
-              :parent-toggle-label="commentReplyAccessibleLabel(comment)"
-              :can-toggle-parent="index !== null && !hasActiveCommentFilters && !isReplyLoading(comment.id)"
-              @toggle-parent="toggleCommentReplies(index)"
-              @replies-toggled="clampCommentsScrollAfterRender"
-              @copy-youtube-link="copyCommentYoutubeLink"
-              @get-more-replies="getCommentReplies(index, $event)"
-              @toggle-personal-pin="togglePersonalCommentPin($event, comment)"
-              @timestamp-event="onTimestamp"
-              @translate-comment="toggleCommentTranslation"
-              @translate-comment-automatically="translateCommentAutomatically"
-              @translation-unavailable="restoreCommentTranslation"
-            />
-            <div
-              v-if="index !== null && shouldShowCommentReplyContinuation(comment, replyNodes)"
-              class="commentReplyContinuation"
-            >
-              <button
-                type="button"
-                class="commentReplyContinuationButton"
-                :disabled="isReplyLoading(comment.id)"
-                @click="getCommentReplies(index)"
-              >
-                <FtLoader
-                  v-if="isReplyLoading(comment.id)"
-                  inline
-                  size="18px"
-                  :label="$t('Comments.Getting comment replies, please wait')"
-                  :tab-loading-indicator="false"
-                />
-                <template v-else>
-                  <span>{{ $t("Comments.Show More Replies") }}</span>
-                  <FtIcon
-                    :icon="['fas', 'angle-down']"
-                    aria-hidden="true"
-                  />
-                </template>
-              </button>
-            </div>
-            <div
-              v-if="index !== null && !hasActiveCommentFilters && comment.numReplies > 0"
-              class="commentReplyContinuation"
-            >
-              <button
-                type="button"
-                class="commentReplyContinuationButton"
-                aria-expanded="true"
-                @click="toggleCommentReplies(index)"
-              >
-                <span>{{ toggleCommentRepliesLinkText(comment) }}</span>
-                <FtIcon
-                  :icon="['fas', 'angle-up']"
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-          </div>
-        </div>
+        <CommentThread
+          v-for="entry in visibleCommentEntries"
+          :key="entry.comment.id"
+          :comment="entry.comment"
+          :index="entry.index"
+          :reply-nodes="entry.replyNodes"
+          :highlighted="entry.comment.id === highlightedCommentId"
+          :replying="youTubeReplyingTo === entry.comment.id"
+          :editing="youTubeEditing === entry.comment.id"
+        />
         <p
           v-if="visibleCommentEntries.length === 0 && (hasActiveCommentFilters || !isTimedSort)"
           class="noCommentFilterResults"
@@ -738,34 +384,26 @@ import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
-import CommentAccountActions from './CommentAccountActions.vue'
 import CommentComposer from './CommentComposer.vue'
 import CommentFilterMenu from './CommentFilterMenu.vue'
-import CommentReply from './CommentReply.vue'
-import CommentTranslationButton from './CommentTranslationButton.vue'
+import CommentThread from './CommentThread.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
-import FtRetryImage from '../FtRetryImage.vue'
-import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
-import FtTimestampCatcher from '../FtTimestampCatcher.vue'
-import CommentImageAttachment from './CommentImageAttachment.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { getSelectedYouTubeProfile, getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { createPostedComment, getEditedCommentFields, getRootCommentId, youTubeCommentsKey } from './youTubeComments'
+import { commentThreadKey } from './commentThreads'
 import { useCommentWatching } from './commentWatching'
 import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
-import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, getRelativeTimeFromDate, showApiErrorToast, showToast } from '../../helpers/utils'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
+import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast, showToast } from '../../helpers/utils'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
 import { queueAutomaticTranslation } from '../../helpers/comment-translations'
 import {
-  getCommentReplyAccessibleLabel,
-  getCommentReplyCount,
   getReplyContinuationToken,
   getReplyLoadState,
   isEmptyReplyContinuation,
@@ -809,19 +447,7 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 // threads ahead of time, so they would show up blank while scrolling in.
 const commentsScrollInPanel = computed(() => !!(props.fullscreenOverlay || phonePanelHeader?.value))
 const { locale, t } = useI18n()
-const relativeTimeNow = useRelativeTimeClock()
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
-
-function formatCommentLikeCount(likeCount) {
-  return formatViewCount(likeCount, shortenViewCounts.value)
-}
-
-function formatCommentTime(comment) {
-  return comment.published
-    // A comment posted since the clock last ticked would read "in a few seconds".
-    ? getRelativeTimeFromDate(comment.published, false, true, Math.max(relativeTimeNow.value, comment.published))
-    : comment.time
-}
 
 const props = defineProps({
   id: {
@@ -882,15 +508,22 @@ const props = defineProps({
 
 const isLoading = ref(false)
 const isLoadingMoreComments = ref(false)
-const loadingReplyIds = ref(new Set())
-const loadingTranslationIds = ref(new Set())
+// Changed in place, so each thread only renders again for its own comments.
+const loadingReplyIds = reactive(new Set())
+const loadingTranslationIds = reactive(new Set())
 const showComments = ref(false)
 const areCommentsDisabled = ref(false)
 const nextPageToken = shallowRef(null)
 
-// Has to be ref not shallowRef, as the replies are stored in a property on the comments
-// we need to react to new replies and showReplies being toggled
-const commentData = ref([])
+// Each loaded thread is reactive on its own, for its replies and their state,
+// so a change to one thread only renders that thread. The list itself is
+// replaced, never changed in place.
+const commentData = shallowRef([])
+
+/** @param {Comment[]} comments */
+function setCommentData(comments) {
+  commentData.value = comments.map(comment => reactive(comment))
+}
 const commentCount = ref(props.initialCommentCount)
 
 // Comments deleted or edited here, for comment lists that were loading meanwhile.
@@ -936,7 +569,7 @@ const youTubeComments = {
     if (parentId === null) {
       // A reload while posting can have loaded it already.
       if (commentData.value.some(entry => entry.id === comment.id)) return
-      commentData.value.unshift(comment)
+      setCommentData([comment, ...commentData.value])
       if (commentCount.value !== null) commentCount.value++
       return
     }
@@ -986,7 +619,7 @@ const youTubeComments = {
 }
 provide(youTubeCommentsKey, youTubeComments)
 
-const { canWatchComments, isCommentWatched, watchLabel, toggleCommentWatch } = useCommentWatching(youTubeComments)
+const { canWatchComments } = useCommentWatching(youTubeComments)
 // Loads which comments are watched, for the bells.
 watch(canWatchComments, enabled => {
   if (enabled) getWatchedComments().catch(error => console.error('Failed to load the watched comments', error))
@@ -1345,61 +978,6 @@ const normalizedCommentSearchQuery = computed(() => {
   return appliedCommentSearchQuery.value.trim().toLocaleLowerCase()
 })
 
-const filteredCommentThreadLineObservers = new WeakMap()
-
-function updateFilteredCommentThreadLine(element, filtering) {
-  if (!filtering) {
-    element.style.removeProperty('--filtered-comment-thread-line-inset-block-end')
-    return
-  }
-
-  const connectors = element.querySelectorAll(
-    ':scope > .commentReplies > .commentReplyBranchRoot > .commentReplyConnector'
-  )
-  const lastConnector = connectors.item(connectors.length - 1)
-  if (!lastConnector) {
-    element.style.removeProperty('--filtered-comment-thread-line-inset-block-end')
-    return
-  }
-
-  const inset = element.getBoundingClientRect().bottom - lastConnector.getBoundingClientRect().top
-  element.style.setProperty('--filtered-comment-thread-line-inset-block-end', `${inset}px`)
-}
-
-function observeFilteredCommentThreadLine(element, filtering) {
-  const state = filteredCommentThreadLineObservers.get(element)
-  if (!state) return
-
-  if (!filtering) {
-    state.observer?.disconnect()
-    state.observer = null
-    updateFilteredCommentThreadLine(element, false)
-    return
-  }
-
-  if (!state.observer) {
-    state.observer = new ResizeObserver(() => {
-      updateFilteredCommentThreadLine(element, true)
-    })
-    state.observer.observe(element)
-  }
-  updateFilteredCommentThreadLine(element, true)
-}
-
-const vFilteredCommentThreadLine = {
-  mounted(element, binding) {
-    filteredCommentThreadLineObservers.set(element, { observer: null })
-    observeFilteredCommentThreadLine(element, binding.value)
-  },
-  updated(element, binding) {
-    observeFilteredCommentThreadLine(element, binding.value)
-  },
-  unmounted(element) {
-    filteredCommentThreadLineObservers.get(element)?.observer?.disconnect()
-    filteredCommentThreadLineObservers.delete(element)
-  }
-}
-
 const hasActiveCommentFilters = computed(() => {
   return normalizedCommentSearchQuery.value !== '' ||
     creatorCommentsOnly.value ||
@@ -1528,28 +1106,45 @@ function getTimedCommentOrder(comment) {
   return comment.timedSeconds ?? Number.MAX_SAFE_INTEGER
 }
 
-const visibleCommentEntries = computed(() => {
+// Each thread keeps its entry while its position and shown replies stay the
+// same, and the list stays the same array while its entries do, so threads
+// that did not change skip rendering.
+/** @type {WeakMap<object, { comment: Comment, index: number | null, replyNodes: object[] }>} */
+let commentEntryCache = new WeakMap()
+
+const visibleCommentEntries = computed((previous) => {
   const timedCutoff = timedCommentCutoff.value
-  const entries = commentEntries.value
+  const entryCache = new WeakMap()
+  let entries = commentEntries.value
     .filter(({ comment }) => !(comment.timedSeconds > timedCutoff))
-    .map(({ comment, index }) => ({
-      comment,
-      index,
-      replyNodes: getVisibleReplyNodes(comment)
-    }))
+    .map(({ comment, index }) => {
+      const key = toRaw(comment)
+      const replyNodes = getVisibleReplyNodes(comment)
+      const cached = commentEntryCache.get(key)
+      const entry = cached?.comment === comment && cached.index === index && cached.replyNodes === replyNodes
+        ? cached
+        : { comment, index, replyNodes }
+      entryCache.set(key, entry)
+      return entry
+    })
     .filter(({ comment, replyNodes }) => {
       return !hasActiveCommentFilters.value ||
         commentMatchesActiveFilters(comment) ||
         replyNodes.length > 0
     })
-  if (personalPinnedCommentIds.value.size === 0 && !isTimedSort.value) return entries
-  // Each check walks the loaded replies, so check each thread once instead of in every comparison
-  const pinned = new Set(entries.filter(({ comment }) => commentTreeHasPersonalPin(comment)).map(({ comment }) => comment))
-  return entries.sort(({ comment: first }, { comment: second }) => {
-    return Number(pinned.has(second)) - Number(pinned.has(first)) ||
-      // Timed comments show the latest moment first, as the video reaches them.
-      (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
-  })
+  commentEntryCache = entryCache
+  if (personalPinnedCommentIds.value.size !== 0 || isTimedSort.value) {
+    // Each check walks the loaded replies, so check each thread once instead of in every comparison
+    const pinned = new Set(entries.filter(({ comment }) => commentTreeHasPersonalPin(comment)).map(({ comment }) => comment))
+    entries = entries.sort(({ comment: first }, { comment: second }) => {
+      return Number(pinned.has(second)) - Number(pinned.has(first)) ||
+        // Timed comments show the latest moment first, as the video reaches them.
+        (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
+    })
+  }
+  return previous?.length === entries.length && previous.every((entry, index) => entry === entries[index])
+    ? previous
+    : entries
 })
 
 function countLoadedComments(comment) {
@@ -1572,62 +1167,6 @@ const matchingCommentCount = computed(() => {
 
   return commentEntries.value.reduce((count, { comment }) => count + countMatchingComments(comment), 0)
 })
-
-function shouldLoadFilteredCreatorReplies(comment, replyNodes) {
-  return creatorCommentsOnly.value &&
-    comment.hasOwnerReplied &&
-    replyNodes.length === 0
-}
-
-function shouldShowCommentReplyToggle(comment, replyNodes) {
-  if (comment.numReplies <= 0 || comment.showReplies) {
-    return false
-  }
-
-  return !hasActiveCommentFilters.value || shouldLoadFilteredCreatorReplies(comment, replyNodes)
-}
-
-function shouldShowCommentReplyContinuation(comment, replyNodes) {
-  const canLoadMore = isReplyLoading(comment.id) || comment.hasReplyToken
-  return canLoadMore && (
-    !hasActiveCommentFilters.value || shouldLoadFilteredCreatorReplies(comment, replyNodes)
-  )
-}
-
-function shouldShowCommentReplies(comment, replyNodes) {
-  return (replyNodes.length > 0 && (comment.showReplies || hasActiveCommentFilters.value)) ||
-    (comment.showReplies && shouldShowCommentReplyContinuation(comment, replyNodes))
-}
-
-function getCommentAuthorSearchSegments(author) {
-  const query = normalizedCommentSearchQuery.value
-  if (query === '') {
-    return [{ text: author, highlighted: false }]
-  }
-
-  const normalizedAuthor = author.toLocaleLowerCase()
-  const segments = []
-  let start = 0
-  let matchIndex = normalizedAuthor.indexOf(query)
-
-  while (matchIndex !== -1) {
-    if (matchIndex > start) {
-      segments.push({ text: author.slice(start, matchIndex), highlighted: false })
-    }
-    segments.push({
-      text: author.slice(matchIndex, matchIndex + query.length),
-      highlighted: true
-    })
-    start = matchIndex + query.length
-    matchIndex = normalizedAuthor.indexOf(query, start)
-  }
-
-  if (start < author.length) {
-    segments.push({ text: author.slice(start), highlighted: false })
-  }
-
-  return segments
-}
 
 const canUseCommentTools = computed(() => {
   return commentEntries.value.length > 0 && showComments.value && !isLoading.value
@@ -1679,14 +1218,6 @@ function closeCommentSearch() {
 
 function isCommentPersonallyPinned(commentId) {
   return personalPinnedCommentIds.value.has(commentId)
-}
-
-function personalPinActionLabel(comment) {
-  if (isCommentPersonallyPinned(comment.id)) {
-    return t('Comments.Unpin comment by author', { author: comment.author })
-  }
-
-  return t('Comments.Pin comment by author', { author: comment.author })
 }
 
 function togglePersonalCommentPin(commentId, rootComment) {
@@ -1971,7 +1502,7 @@ function translateCommentAutomatically(comment, isOffered) {
 
   queueAutomaticTranslation(isWanted, async () => {
     // Tried again once the comment's other request finishes
-    if (loadingTranslationIds.value.has(comment.id)) {
+    if (loadingTranslationIds.has(comment.id)) {
       waitingAutomaticTranslations.set(comment.id, { comment, isOffered })
       return
     }
@@ -1994,7 +1525,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
   }
 
   const targetLanguage = translationLanguage.value
-  if (!targetLanguage || loadingTranslationIds.value.has(comment.id)) {
+  if (!targetLanguage || loadingTranslationIds.has(comment.id)) {
     return
   }
 
@@ -2003,7 +1534,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
     return
   }
 
-  loadingTranslationIds.value = new Set(loadingTranslationIds.value).add(comment.id)
+  loadingTranslationIds.add(comment.id)
 
   const source = comment.translationText
   const request = Symbol('translation request')
@@ -2019,9 +1550,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
     console.error(error)
     if (!automatically) showApiErrorToast(t('Comments.Comment translation failed'), error)
   } finally {
-    const nextLoadingTranslationIds = new Set(loadingTranslationIds.value)
-    nextLoadingTranslationIds.delete(comment.id)
-    loadingTranslationIds.value = nextLoadingTranslationIds
+    loadingTranslationIds.delete(comment.id)
 
     // The comment may have been replaced meanwhile, so this retries the one that waited
     const waiting = waitingAutomaticTranslations.get(comment.id)
@@ -2110,7 +1639,7 @@ watch(() => props.commentsDisabled, (disabled) => {
   commentsRefused.value = false
   isLoading.value = false
   isLoadingMoreComments.value = false
-  loadingReplyIds.value = new Set()
+  loadingReplyIds.clear()
   showComments.value = false
   commentData.value = []
   nextPageToken.value = null
@@ -2129,7 +1658,7 @@ watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
     commentsRefused.value = false
     isLoading.value = false
     isLoadingMoreComments.value = false
-    loadingReplyIds.value = new Set()
+    loadingReplyIds.clear()
     showComments.value = false
     commentData.value = []
     nextPageToken.value = null
@@ -2302,7 +1831,7 @@ function discardLoadedComments() {
   commentListGeneration++
   moreCommentsLoadFailed.value = false
   isLoadingMoreComments.value = false
-  loadingReplyIds.value = new Set()
+  loadingReplyIds.clear()
   commentData.value = []
   nextPageToken.value = null
   resetCommentsScroll()
@@ -2442,12 +1971,38 @@ const subscribedChannelIds = computed(() => {
   }, new Set())
 })
 
-/**
- * @param {string} channelId
- */
-function isSubscribedToChannel(channelId) {
-  return subscribedChannelIds.value.has(channelId)
-}
+provide(commentThreadKey, {
+  channelName: computed(() => props.channelName),
+  channelThumbnail: computed(() => props.channelThumbnail),
+  enableChannelLinks,
+  hideCommentPhotos,
+  hideCommentLikes,
+  shortenViewCounts,
+  subscribedChannelIds,
+  personalPinnedCommentIds,
+  loadingReplyIds,
+  loadingTranslationIds,
+  translationEnabled,
+  translationLanguage,
+  translationLanguageName,
+  commentTranslationIgnoredLanguages,
+  autoTranslateComments,
+  highlightedCommentId: computed(() => props.highlightedCommentId),
+  searchQuery: normalizedCommentSearchQuery,
+  filtering: hasActiveCommentFilters,
+  creatorCommentsOnly,
+  canUseYouTubeComments,
+  commentTreeHasPersonalPin,
+  togglePersonalCommentPin,
+  toggleCommentReplies,
+  getCommentReplies,
+  copyCommentYoutubeLink,
+  onTimestamp,
+  toggleCommentTranslation,
+  translateCommentAutomatically,
+  restoreCommentTranslation,
+  clampScroll: clampCommentsScrollAfterRender
+})
 
 /**
  * @param {string} commentId
@@ -2519,25 +2074,6 @@ function getMoreComments() {
 }
 
 /** @typedef {import('../../helpers/api/local').LocalComment | import('../../helpers/api/invidious').InvidiousComment} Comment */
-/**
- * @param {Comment} comment
- */
-function toggleCommentRepliesLinkText(comment) {
-  const replyCount = getCommentReplyCount(comment)
-
-  if (comment.showReplies) {
-    return t('Comments.Hide {replyCount} replies', { replyCount }, replyCount)
-  }
-
-  return t('Comments.Reply Count', { replyCount }, replyCount)
-}
-
-/**
- * @param {Comment} comment
- */
-function commentReplyAccessibleLabel(comment) {
-  return getCommentReplyAccessibleLabel(comment, t, props.channelName)
-}
 
 /**
  * @param {number} index
@@ -2560,13 +2096,13 @@ const replyLoads = new Map()
  */
 async function getCommentReplies(index, commentId = null) {
   const replyId = commentId ?? commentData.value[index].id
-  if (loadingReplyIds.value.has(replyId)) {
+  if (loadingReplyIds.has(replyId)) {
     // Callers that check what loaded, such as the search for a highlighted reply, wait for the load in progress.
     await replyLoads.get(replyId)
     return
   }
 
-  loadingReplyIds.value = new Set(loadingReplyIds.value).add(replyId)
+  loadingReplyIds.add(replyId)
   const load = loadCommentReplies(index, commentId, replyId)
   replyLoads.set(replyId, load)
   try {
@@ -2601,15 +2137,9 @@ async function loadCommentReplies(index, commentId, replyId) {
     }
   } finally {
     if (targetGeneration === commentListGeneration) {
-      const nextLoadingReplyIds = new Set(loadingReplyIds.value)
-      nextLoadingReplyIds.delete(replyId)
-      loadingReplyIds.value = nextLoadingReplyIds
+      loadingReplyIds.delete(replyId)
     }
   }
-}
-
-function isReplyLoading(commentId) {
-  return loadingReplyIds.value.has(commentId)
 }
 
 const TIMED_COMMENT_REPLIES = Symbol('timed comment replies')
@@ -2836,9 +2366,9 @@ async function getCommentDataLocal(more = false) {
       .filter(Boolean)))
 
     if (more) {
-      commentData.value = commentData.value.concat(withLocalCommentChanges(parsedComments))
+      setCommentData(commentData.value.concat(withLocalCommentChanges(parsedComments)))
     } else {
-      commentData.value = withPostedComments(withLocalCommentChanges(parsedComments))
+      setCommentData(withPostedComments(withLocalCommentChanges(parsedComments)))
     }
 
     nextPageToken.value = comments.has_continuation ? comments : null
@@ -2911,7 +2441,7 @@ async function getTimedCommentDataLocal() {
       }
     }
 
-    commentData.value = withPostedComments(withLocalCommentChanges(comments))
+    setCommentData(withPostedComments(withLocalCommentChanges(comments)))
     nextPageToken.value = null
     isLoading.value = false
     showComments.value = true
@@ -3141,7 +2671,7 @@ async function getCommentDataInvidious() {
     })
     comments = prioritizeHighlightedComment(comments)
 
-    commentData.value = commentData.value.concat(withLocalCommentChanges(comments))
+    setCommentData(commentData.value.concat(withLocalCommentChanges(comments)))
     nextPageToken.value = response.continuation
     isLoading.value = false
     showComments.value = true
@@ -3277,7 +2807,7 @@ function getPostCommentsInvidious() {
       return comment
     })
 
-    commentData.value = commentData.value.concat(withLocalCommentChanges(comments))
+    setCommentData(commentData.value.concat(withLocalCommentChanges(comments)))
     nextPageToken.value = response?.continuation ?? continuation
     isLoading.value = false
     showComments.value = true

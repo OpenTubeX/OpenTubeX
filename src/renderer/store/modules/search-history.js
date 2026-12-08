@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT } from '../../../constants'
 import { DBSearchHistoryHandlers, getDataScope } from '../../../datastores/handlers/index'
 import { getRetentionCutoff } from '../../../history'
@@ -132,13 +133,16 @@ const mutations = {
 
   upsertSearchHistoryEntryToList(state, updatedSearchHistoryEntry) {
     updatedSearchHistoryEntry = normalizeSearchHistoryEntry(updatedSearchHistoryEntry)
-    state.searchHistoryEntries = state.searchHistoryEntries.filter((p) => {
+    // Edit a raw copy and publish it once, instead of wrapping and shifting
+    // every entry through the reactive proxy
+    const entries = toRaw(state.searchHistoryEntries).filter((p) => {
       return p._id !== updatedSearchHistoryEntry._id
     })
 
     // A link save that waited for its title can finish after newer searches.
-    const index = state.searchHistoryEntries.findIndex(entry => entry.lastUpdatedAt <= updatedSearchHistoryEntry.lastUpdatedAt)
-    state.searchHistoryEntries.splice(index === -1 ? state.searchHistoryEntries.length : index, 0, updatedSearchHistoryEntry)
+    const index = entries.findIndex(entry => entry.lastUpdatedAt <= updatedSearchHistoryEntry.lastUpdatedAt)
+    entries.splice(index === -1 ? entries.length : index, 0, updatedSearchHistoryEntry)
+    state.searchHistoryEntries = entries
   },
 
   removeSearchHistoryEntryFromList(state, _id) {

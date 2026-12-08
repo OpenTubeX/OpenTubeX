@@ -57,9 +57,11 @@
       :item-count="shownItems.length"
       :item-keys="itemKeys"
     >
-      <FtListFeedItem
+      <FtLazyListFeedItem
         v-for="(item, index) in shownItems"
         :key="itemKeys[index]"
+        :item-key="itemKeys[index]"
+        :first-screen="index < getFirstScreenItemCount()"
         :data="item"
         :layout="layout"
         :avatar="feedAvatars.get(item.feedUrl)"
@@ -92,12 +94,13 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtIcon from '../FtIcon/FtIcon.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
-import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
+import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
+import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../../composables/useFollowedRssFeedItems'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
@@ -169,6 +172,7 @@ watch(isBannerShown, shown => {
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 
 const lastRefreshTimestamp = computed(() => rssFeedsLastRefresh.value === null
   ? ''

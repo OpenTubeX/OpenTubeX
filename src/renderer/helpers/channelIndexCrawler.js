@@ -8,6 +8,7 @@ import {
   saveIndexedChannel,
   saveIndexedPlaylist,
   saveIndexedTab,
+  onChannelIndexCleared,
   setIndexedChannelCrawled,
 } from './channelIndex'
 import {
@@ -33,6 +34,7 @@ import {
   parseLocalSubscriberCount,
 } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
+import { isPageGestureActive } from './pageGestures'
 
 /**
  * Indexes the subscribed channels in the background when the user turns it
@@ -58,7 +60,26 @@ const TABS = ['videos', 'shorts', 'live', 'playlists', 'community']
 class Stopped extends Error {}
 
 /**
- * Waits `ms` while the app is online.
+ * Resolves once no page gesture runs.
+ * @param {AbortSignal} signal
+ */
+function untilGesturesEnd(signal) {
+  return new Promise((resolve, reject) => {
+    const stopWatching = watch(isPageGestureActive, check)
+    signal.addEventListener('abort', check, { once: true })
+    check()
+    function check() {
+      if (!signal.aborted && isPageGestureActive.value) return
+      stopWatching()
+      signal.removeEventListener('abort', check)
+      if (signal.aborted) reject(new Stopped())
+      else resolve()
+    }
+  })
+}
+
+/**
+ * Waits `ms`, then while the app is offline or a page gesture runs.
  * @param {number} ms
  * @param {AbortSignal} signal
  */
@@ -77,7 +98,12 @@ async function pause(ms, signal) {
       else resolve()
     }
   })
-  while (!navigator.onLine) {
+  for (;;) {
+    if (isPageGestureActive.value) {
+      await untilGesturesEnd(signal)
+      continue
+    }
+    if (navigator.onLine) return
     await new Promise((resolve, reject) => {
       const done = () => {
         window.removeEventListener('online', done)
@@ -318,28 +344,49 @@ export function startChannelIndexCrawler(store) {
   async function run(signal) {
     await navigator.locks.request(LOCK_NAME, { signal }, async () => {
       await pause(START_DELAY_MS, signal)
-      while (!signal.aborted) {
-        const channelIds = [...new Set(store.getters.getAllRootSubscriptions.map(channel => channel.id))]
-          .filter(channelId => CHANNEL_ID.test(channelId))
-        const states = new Map((await getIndexedChannels(channelIds)).map(doc => [doc.channelId, doc]))
-        const { channelId, waitMs } = nextChannelToIndex(channelIds, states, Date.now())
-        if (channelId === null) {
-          await pause(waitMs, signal)
-          continue
+      // When each channel was indexed. Only this indexer records that, so the
+      // states stay current without reading every channel's again for each one.
+      /** @type {Map<string, { crawledAt?: number, crawlFailed?: boolean }>} */
+      let states = new Map()
+      const read = new Set()
+      const stopWatchingClears = onChannelIndexCleared(() => {
+        states = new Map()
+        read.clear()
+      })
+      try {
+        while (!signal.aborted) {
+          const channelIds = [...new Set(store.getters.getAllRootSubscriptions.map(channel => channel.id))]
+            .filter(channelId => CHANNEL_ID.test(channelId))
+          const unread = channelIds.filter(channelId => !read.has(channelId))
+          if (unread.length > 0) {
+            for (const doc of await getIndexedChannels(unread)) states.set(doc.channelId, doc)
+            for (const channelId of unread) read.add(channelId)
+          }
+          const { channelId, waitMs } = nextChannelToIndex(channelIds, states, Date.now())
+          if (channelId === null) {
+            await pause(waitMs, signal)
+            // Read them again, such as after another indexer changed them
+            states = new Map()
+            read.clear()
+            continue
+          }
+          const backend = store.getters.getBackendPreference
+          const api = process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend) ? localApi() : invidiousApi()
+          let failed = false
+          try {
+            await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal)
+          } catch (error) {
+            if (error instanceof Stopped) throw error
+            console.warn(`Unable to index channel ${channelId}`, error)
+            failed = true
+          }
+          if (signal.aborted) throw new Stopped()
+          await setIndexedChannelCrawled(channelId, failed)
+          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: failed })
+          await pause(CHANNEL_PAUSE_MS, signal)
         }
-        const backend = store.getters.getBackendPreference
-        const api = process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend) ? localApi() : invidiousApi()
-        let failed = false
-        try {
-          await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal)
-        } catch (error) {
-          if (error instanceof Stopped) throw error
-          console.warn(`Unable to index channel ${channelId}`, error)
-          failed = true
-        }
-        if (signal.aborted) throw new Stopped()
-        await setIndexedChannelCrawled(channelId, failed)
-        await pause(CHANNEL_PAUSE_MS, signal)
+      } finally {
+        stopWatchingClears()
       }
     })
   }

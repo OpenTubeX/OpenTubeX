@@ -21,37 +21,43 @@ globalThis.document = {
 }
 const frames = []
 globalThis.requestAnimationFrame = callback => frames.push(callback)
+globalThis.cancelAnimationFrame = () => {}
 
 const { createShortsFeedNavigation } = await import('../../src/renderer/views/Watch/shortsFeedNavigation.js')
 
 /** A viewport whose Short and swipe preview animate */
 function viewportFixture() {
   const animations = []
-  const surface = className => ({
-    classList: { contains: name => name === className },
-    animate(keyframes) {
-      let finish
-      const animation = {
-        keyframes,
-        cancelled: false,
-        finished: new Promise((resolve, reject) => { finish = { resolve, reject } }),
-        updatePlaybackRate() {},
-        cancel() {
-          this.cancelled = true
-          finish.reject(new Error('cancelled'))
-        },
-        finish: () => finish.resolve(),
-      }
-      animation.finished.catch(() => {})
-      animations.push(animation)
-      return animation
-    },
-  })
+  const surfaces = [surface('videoPlayer'), surface('shortsSwipePreview')]
+  function surface(className) {
+    return {
+      style: { translate: '' },
+      classList: { contains: name => name === className },
+      animate(keyframes) {
+        let finish
+        const animation = {
+          keyframes,
+          cancelled: false,
+          finished: new Promise((resolve, reject) => { finish = { resolve, reject } }),
+          updatePlaybackRate() {},
+          cancel() {
+            this.cancelled = true
+            finish.reject(new Error('cancelled'))
+          },
+          finish: () => finish.resolve(),
+        }
+        animation.finished.catch(() => {})
+        animations.push(animation)
+        return animation
+      },
+    }
+  }
   return {
     animations,
+    surfaces,
     getBoundingClientRect: () => ({ height: 600 }),
     querySelectorAll(selector) {
-      return selector === '[role="menu"]' ? this.menus : [surface('videoPlayer'), surface('shortsSwipePreview')]
+      return selector === '[role="menu"]' ? this.menus : surfaces
     },
     expandedPlayer: null,
     menus: [],
@@ -61,6 +67,7 @@ function viewportFixture() {
 
 function fixture({ index = 1, active = true, presented = true, tabSelected = true } = {}) {
   const opened = []
+  const gestures = { held: 0 }
   const viewport = viewportFixture()
   const options = {
     active,
@@ -80,8 +87,16 @@ function fixture({ index = 1, active = true, presented = true, tabSelected = tru
     getThumbnailUrl: short => `${short.videoId}.jpg`,
     getViewport: () => viewport,
     openShort: short => opened.push(short.videoId),
+    holdGesture: () => {
+      gestures.held++
+      let held = true
+      return () => {
+        if (held) gestures.held--
+        held = false
+      }
+    },
   })
-  return { navigation, opened, options, viewport }
+  return { navigation, opened, options, viewport, gestures }
 }
 
 function keydown(key, overrides = {}) {
@@ -115,6 +130,7 @@ function pointer(type, clientY, overrides = {}) {
 test.beforeEach(t => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
   window.scrollY = 0
+  frames.length = 0
 })
 
 test('opens the neighboring Short with a transition preview and briefly ignores repeats', t => {
@@ -300,27 +316,35 @@ test('restored scroll positions after activating the tab do not navigate', t => 
 })
 
 test('a touch swipe follows the finger, previews the neighbor and settles into it', async () => {
-  const { navigation, opened, viewport } = fixture()
+  const { navigation, opened, viewport, gestures } = fixture()
   navigation.handlePointerDown(pointer('pointerdown', 400))
   assert.equal(navigation.state.height, 600)
   navigation.handlePointerMove(pointer('pointermove', 395))
   assert.equal(navigation.state.pointer.dragging, false, 'small movements do not start a swipe')
   navigation.handlePointerMove(pointer('pointermove', 320))
   assert.equal(navigation.state.pointer.dragging, true)
+  assert.equal(gestures.held, 1, 'holds off background work while the swipe runs')
   assert.equal(navigation.state.preview, 'next.jpg')
-  assert.equal(navigation.state.offset, -80)
+  assert.equal(navigation.offset, -80)
+  navigation.handlePointerMove(pointer('pointermove', 310))
+  assert.equal(frames.length, 1, 'moves the surfaces once per frame')
+  frames.shift()()
+  assert.deepEqual(viewport.surfaces.map(surface => surface.style.translate), ['0 -90px', '0 510px'],
+    'the Short follows the finger and the preview follows below it')
 
   navigation.handlePointerUp(pointer('pointerup', 320))
   assert.equal(navigation.state.settling, true)
-  assert.equal(navigation.state.offset, -600)
+  assert.equal(navigation.offset, -600)
   await nextTick()
   assert.equal(viewport.animations.length, 2)
-  assert.deepEqual(viewport.animations[1].keyframes.at(-1), { transform: 'translateY(0px)' },
+  assert.deepEqual(viewport.animations[1].keyframes.at(-1), { translate: '0 0px' },
     'the preview slides into place')
   viewport.animations.forEach(animation => animation.finish())
   await new Promise(resolve => setImmediate(resolve))
 
   assert.deepEqual(opened, ['next'])
+  assert.deepEqual(viewport.surfaces.map(surface => surface.style.translate), ['', ''])
+  assert.equal(gestures.held, 0)
   assert.equal(navigation.state.settling, false)
   assert.equal(navigation.state.preview, '')
   assert.equal(navigation.state.transitionDirection, 0)
@@ -338,7 +362,7 @@ test('short, horizontal and cancelled swipes return without navigating', async (
   await nextTick()
   viewport.animations.forEach(animation => animation.finish())
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(navigation.state.offset, 0)
+  assert.equal(navigation.offset, 0)
 
   navigation.handlePointerDown(pointer('pointerdown', 400))
   navigation.handlePointerMove(pointer('pointermove', 395, { clientX: 140 }))

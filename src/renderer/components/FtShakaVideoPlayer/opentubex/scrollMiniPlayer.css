@@ -176,6 +176,11 @@
   transform: translateY(var(--mobile-mini-dismiss-offset, 0));
   /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
   transition: height var(--mobile-mini-expand-duration, 0ms) ease, top var(--mobile-mini-expand-duration, 0ms) ease, transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+
+  /* A downward swipe can dismiss the bar at any time. Promoting it only when the
+     swipe starts flickers on Android, and its transform already makes it a
+     containing block and stacking context. */
+  will-change: transform;
 }
 
 :global(.app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {

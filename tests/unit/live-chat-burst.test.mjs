@@ -36,6 +36,7 @@ function setup(count = 150) {
     liveEdgeScrollFrame: null,
     performance: { now: () => now },
     document: { hidden: false },
+    isAppHidden: () => false,
     isRendered: () => true,
     requestAnimationFrame: callback => frames.push(callback),
     cancelAnimationFrame: () => {},

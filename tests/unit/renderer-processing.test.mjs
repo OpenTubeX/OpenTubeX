@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib'
 import { reactive, toRaw } from 'vue'
 import { createStore } from 'vuex'
 import { compareHistoryRecordsNewestFirst, migrateLegacyHistoryRecord } from '../../src/history.js'
+import { getContinueWatchingCandidates } from '../../src/renderer/helpers/homeSections.js'
 import { Utils, YT } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
@@ -46,7 +47,7 @@ function syncContext(runBackgroundJob) {
 function historyStore(DBHistoryHandlers) {
   const history = vm.compileFunction(historySource
     .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace('export default ', 'return '), ['DBHistoryHandlers', 'compareHistoryRecordsNewestFirst', 'migrateLegacyHistoryRecord', 'toRaw', 'getDataScope'])(DBHistoryHandlers, compareHistoryRecordsNewestFirst, migrateLegacyHistoryRecord, toRaw, () => null)
+    .replace('export default ', 'return '), ['DBHistoryHandlers', 'compareHistoryRecordsNewestFirst', 'getContinueWatchingCandidates', 'migrateLegacyHistoryRecord', 'toRaw', 'getDataScope'])(DBHistoryHandlers, compareHistoryRecordsNewestFirst, getContinueWatchingCandidates, migrateLegacyHistoryRecord, toRaw, () => null)
   const store = createStore({ modules: { history } })
   store.subscribe(mutation => historyChanges.record(mutation))
   return store

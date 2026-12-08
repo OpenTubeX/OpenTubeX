@@ -3,6 +3,8 @@ import { applyAnimationSpeed } from './animationSpeed'
 import { getFixedBackgroundInset } from './fixedBackground'
 import { isReducedMotionEnabled } from './reducedMotion'
 import { isRendered } from './rendered'
+import { getViewportWidth } from './viewport'
+import { holdWindowedLists } from './windowedList'
 
 // Shared by the watch and external media pages, which use the same layout
 // (scss-partials/_watch-layout.scss).
@@ -29,7 +31,7 @@ const TEXT_EXTENT_NODES = 8
 const COUNTER_SCALE_DEPTH = 3
 
 export function isTheatreLayoutAvailable() {
-  return window.innerWidth > RESPONSIVE_THEATRE_MODE_MAX_WIDTH
+  return getViewportWidth() > RESPONSIVE_THEATRE_MODE_MAX_WIDTH
 }
 
 /**
@@ -50,8 +52,12 @@ export function createWatchLayoutAnimator() {
   let positionedLayout = null
   /** @type {Map<HTMLElement, string>} The clipped cards and their own overflow. */
   const clippedCards = new Map()
+  /** @type {(() => void) | null} */
+  let releaseWindowedLists = null
 
   function cleanUp() {
+    releaseWindowedLists?.()
+    releaseWindowedLists = null
     document.removeEventListener('scroll', placeFixedBackgrounds, { capture: true })
     insetElements.forEach(element => element.style.removeProperty('--fixed-background-inset'))
     insetElements.clear()
@@ -141,8 +147,15 @@ export function createWatchLayoutAnimator() {
     applyChange?.()
     if (reducedMotion) { return }
 
+    // The areas move and clip windowed lists, such as the sidebar's playlist
+    // and queue, which keep their rows until the animation ends.
+    const releaseLists = holdWindowedLists()
+    releaseWindowedLists = releaseLists
     await nextTick()
-    if (!layout?.isConnected) { return }
+    if (!layout?.isConnected) {
+      releaseLists()
+      return
+    }
 
     // The areas start where they were drawn, and the scaled player can reach
     // past the page, which would flash a horizontal scrollbar.

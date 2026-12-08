@@ -52,6 +52,8 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     setSavedScrollMiniPlayerRect() {},
     getViewportInsets: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
     getViewportWidth: () => window.innerWidth,
+    getWindowInnerWidth: () => window.innerWidth,
+    getViewportHeight: () => window.innerHeight,
     MARGIN: 16,
     clampScrollMiniPlayerRect: value => ({ ...value }),
     pickScrollMiniVerticalAnchor: () => null,

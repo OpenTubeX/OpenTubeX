@@ -186,6 +186,11 @@ export function useFullscreenDocks({
   let resizingFullscreenDockWeightBefore = 0
   let resizingFullscreenDockTotalWeight = 0
   let resizingFullscreenDockBounds = null
+  // The weights while a divider is dragged. The drag sets the docks' insets
+  // directly and commits the weights once it ends, so that it renders neither
+  // the player's template nor reads layout on every frame.
+  /** @type {Record<string, number> | null} */
+  let draggedFullscreenDockWeights = null
   // Each drag follows the pointer that started it, so a second touch cannot move or end it.
   let fullscreenDockGesturePointerId = null
 
@@ -209,13 +214,24 @@ export function useFullscreenDocks({
 
   function fullscreenDockStyle(dock) {
     if (isPortraitLayout()) return null
+    // A divider drag sets the insets itself (applyDraggedFullscreenDockInsets).
+    // An empty style instead of none keeps Vue from removing the style attribute.
+    if (fullscreenDockResizing.value) return {}
+    return getFullscreenDockInsets(dock, fullscreenDockWeights)
+  }
+
+  /**
+   * @param {string} dock
+   * @param {Record<string, number>} weights
+   */
+  function getFullscreenDockInsets(dock, weights) {
     const openDocks = getFullscreenOpenDocks(dock)
     const index = openDocks.indexOf(dock)
-    const totalWeight = openDocks.reduce((total, name) => total + fullscreenDockWeights[name], 0)
+    const totalWeight = openDocks.reduce((total, name) => total + weights[name], 0)
     const weightBefore = openDocks
       .slice(0, index)
-      .reduce((total, name) => total + fullscreenDockWeights[name], 0)
-    const weightAfter = totalWeight - weightBefore - fullscreenDockWeights[dock]
+      .reduce((total, name) => total + weights[name], 0)
+    const weightAfter = totalWeight - weightBefore - weights[dock]
 
     return {
       insetBlockStart: index === 0
@@ -403,7 +419,13 @@ export function useFullscreenDocks({
     }
   }
 
-  function setFullscreenDockBoundary(dock, firstWeight) {
+  /**
+   * @param {string} dock
+   * @param {number} firstWeight
+   * @param {Record<string, number>} [weights] the weights to change
+   * @param {number} [layoutHeight] the column's height, if already measured
+   */
+  function setFullscreenDockBoundary(dock, firstWeight, weights = fullscreenDockWeights, layoutHeight = getFullscreenDockBounds().height) {
     const openDocks = getFullscreenOpenDocks()
     const index = openDocks.indexOf(dock)
     const nextDock = openDocks[index + 1]
@@ -411,13 +433,12 @@ export function useFullscreenDocks({
       return
     }
 
-    const pairWeight = fullscreenDockWeights[dock] + fullscreenDockWeights[nextDock]
-    const totalWeight = openDocks.reduce((total, name) => total + fullscreenDockWeights[name], 0)
+    const pairWeight = weights[dock] + weights[nextDock]
+    const totalWeight = openDocks.reduce((total, name) => total + weights[name], 0)
     // Only enforce the comfortable minimum when every open dock can have
     // it. Dense stacks keep the full header plus a small content sliver so
     // dividers stay useful without clipping the header.
     const panelChrome = FULLSCREEN_DOCK_OUTER_INSET + FULLSCREEN_DOCK_GAP / 2
-    const layoutHeight = getFullscreenDockBounds().height
     const preferredMinimumFits = openDocks.length === 2 && layoutHeight >=
       openDocks.length * FULLSCREEN_DOCK_PREFERRED_MIN_HEIGHT +
       FULLSCREEN_DOCK_OUTER_INSET * 2 +
@@ -431,8 +452,8 @@ export function useFullscreenDocks({
       minimumShare / layoutHeight * totalWeight
     )
     const clampedWeight = Math.min(pairWeight - minimumWeight, Math.max(minimumWeight, firstWeight))
-    fullscreenDockWeights[dock] = clampedWeight
-    fullscreenDockWeights[nextDock] = pairWeight - clampedWeight
+    weights[dock] = clampedWeight
+    weights[nextDock] = pairWeight - clampedWeight
     fullscreenDockCollapsedState[dock] = null
     fullscreenDockCollapsedState[nextDock] = null
   }
@@ -454,6 +475,9 @@ export function useFullscreenDocks({
     resizingFullscreenDockTotalWeight = openDocks
       .reduce((total, name) => total + fullscreenDockWeights[name], 0)
     resizingFullscreenDockBounds = getFullscreenDockBounds()
+    draggedFullscreenDockWeights = { ...fullscreenDockWeights }
+    // Hold the current insets once the player stops binding them.
+    nextTick(applyDraggedFullscreenDockInsets)
     window.addEventListener('pointermove', handleFullscreenDockResizePointerMove)
     window.addEventListener('pointerup', stopFullscreenDockResize)
     window.addEventListener('pointercancel', stopFullscreenDockResize)
@@ -465,14 +489,31 @@ export function useFullscreenDocks({
   /** @type {number | null} */
   let pendingDockResizeClientY = null
 
+  function applyDraggedFullscreenDockInsets() {
+    if (!fullscreenDockResizing.value || !draggedFullscreenDockWeights) return
+    for (const dock of getFullscreenOpenDocks()) {
+      const element = getFullscreenDockElement(dock)
+      if (!(element instanceof HTMLElement)) continue
+      const { insetBlockStart, insetBlockEnd } = getFullscreenDockInsets(dock, draggedFullscreenDockWeights)
+      element.style.insetBlockStart = insetBlockStart
+      element.style.insetBlockEnd = insetBlockEnd
+    }
+  }
+
   function flushFullscreenDockResize() {
     dockResizeFrame = null
-    if (pendingDockResizeClientY === null || !resizingFullscreenDock || !resizingFullscreenDockBounds || !container.value) return
+    if (pendingDockResizeClientY === null || !resizingFullscreenDock || !resizingFullscreenDockBounds || !draggedFullscreenDockWeights || !container.value) return
     const clientY = pendingDockResizeClientY
     pendingDockResizeClientY = null
     const pointerWeight = (clientY - resizingFullscreenDockBounds.top) /
       resizingFullscreenDockBounds.height * resizingFullscreenDockTotalWeight
-    setFullscreenDockBoundary(resizingFullscreenDock, pointerWeight - resizingFullscreenDockWeightBefore)
+    setFullscreenDockBoundary(
+      resizingFullscreenDock,
+      pointerWeight - resizingFullscreenDockWeightBefore,
+      draggedFullscreenDockWeights,
+      resizingFullscreenDockBounds.height
+    )
+    applyDraggedFullscreenDockInsets()
   }
 
   function handleFullscreenDockResizePointerMove(event) {
@@ -488,6 +529,10 @@ export function useFullscreenDocks({
       flushFullscreenDockResize()
     }
     fullscreenDockGesturePointerId = null
+    // Commit the drag. The player binds the same insets again when it renders,
+    // before the next frame.
+    if (draggedFullscreenDockWeights) Object.assign(fullscreenDockWeights, draggedFullscreenDockWeights)
+    draggedFullscreenDockWeights = null
     fullscreenDockResizing.value = false
     resizingFullscreenDock = null
     resizingFullscreenDockBounds = null

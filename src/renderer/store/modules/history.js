@@ -25,10 +25,11 @@ const PLAYBACK_MUTATIONS = new Set([
   'unsetRecordsLastViewedPlaylistIdInHistoryCache',
   'unsetRecordsLastViewedPlaylistIdsInHistoryCache',
 ])
+// Progress saves change the shelf only when they add or remove their record,
+// see updateRecordWatchProgressInHistoryCache.
 const CONTINUE_WATCHING_MUTATIONS = new Set([
   'setHistoryCacheSorted',
   'upsertToHistoryCache',
-  'updateRecordWatchProgressInHistoryCache',
   'removeFromHistoryCacheById',
   'removeMultipleFromHistoryCache',
   'applyHistorySyncChanges',
@@ -38,6 +39,8 @@ const state = {
   historyEntriesRevision: 0,
   continueWatchingRevision: 0,
   historyDeferred: false,
+  // Changes when the progress of a Continue watching record changes
+  continueWatchingProgressRevision: 0,
   historyCacheSorted: [],
 
   // Vuex doesn't support Maps, so we have to use an object here instead
@@ -513,7 +516,13 @@ const mutations = {
 
     // Don't set, if the item was removed from the watch history, as we don't have any video details
     if (record) {
+      const wasCandidate = getContinueWatchingCandidates([toRaw(record)]).length > 0
       record.watchProgress = watchProgress
+      // Selecting the shelf scans the whole history, so only redo it when
+      // this record joins or leaves it. The shelf holds the record itself.
+      const isCandidate = getContinueWatchingCandidates([toRaw(record)]).length > 0
+      if (wasCandidate !== isCandidate) state.continueWatchingRevision++
+      else if (isCandidate) state.continueWatchingProgressRevision++
     }
   },
 
@@ -587,15 +596,49 @@ const mutations = {
     const upserts = [...insertions, ...updates]
     const deletedIds = new Set(deletions)
     const upsertsById = new Map(upserts.map(record => [record.videoId, record]))
-    const retained = toRaw(state.historyCacheSorted)
-      .filter(record => !deletedIds.has(record.videoId))
-      .map(record => upsertsById.get(record.videoId) ?? record)
-    const retainedIds = new Set(retained.map(record => record.videoId))
+    // Records whose watch time is unchanged keep their place, which also keeps
+    // the order of equal times. Only the others are placed by their watch
+    // time, instead of sorting the whole history again.
+    const kept = []
+    const placed = []
+    const replacedIds = new Set()
+    let sorted = true
+    for (const record of toRaw(state.historyCacheSorted)) {
+      if (deletedIds.has(record.videoId)) continue
+      const upsert = upsertsById.get(record.videoId)
+      let next = record
+      if (upsert !== undefined) {
+        replacedIds.add(record.videoId)
+        if (compareHistoryRecordsNewestFirst(record, upsert) !== 0) {
+          placed.push(upsert)
+          continue
+        }
+        next = upsert
+      }
+      if (sorted && kept.length > 0 && compareHistoryRecordsNewestFirst(kept[kept.length - 1], next) > 0) sorted = false
+      kept.push(next)
+    }
+    for (const record of upsertsById.values()) {
+      if (!replacedIds.has(record.videoId)) placed.push(record)
+    }
 
-    // Replace existing entries in place so stable sorting preserves timestamp ties.
-    state.historyCacheSorted = retained
-      .concat(upserts.filter(record => !retainedIds.has(record.videoId)))
-      .sort(compareHistoryRecordsNewestFirst)
+    if (!sorted) {
+      // Such as a record without a watch time that a playback save put first
+      state.historyCacheSorted = kept.concat(placed).sort(compareHistoryRecordsNewestFirst)
+    } else if (placed.length === 0) {
+      state.historyCacheSorted = kept
+    } else {
+      placed.sort(compareHistoryRecordsNewestFirst)
+      // Merge the two sorted lists, with placed records after kept ones of the same time
+      const merged = []
+      let next = 0
+      for (const record of kept) {
+        while (next < placed.length && compareHistoryRecordsNewestFirst(placed[next], record) < 0) merged.push(placed[next++])
+        merged.push(record)
+      }
+      while (next < placed.length) merged.push(placed[next++])
+      state.historyCacheSorted = merged
+    }
 
     for (const videoId of deletions) {
       delete state.historyCacheById[videoId]

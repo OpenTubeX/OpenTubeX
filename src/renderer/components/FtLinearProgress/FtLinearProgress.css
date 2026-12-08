@@ -102,6 +102,11 @@
   animation: linear-progress-indeterminate 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
+:root[data-app-hidden] .linearProgressWave,
+:root[data-app-hidden] .indeterminate .linearProgressActive {
+  animation-play-state: paused;
+}
+
 .indeterminate .linearProgressActive::before,
 .indeterminate .linearProgressActive::after {
   position: absolute;

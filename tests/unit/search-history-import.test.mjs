@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { createStore } from 'vuex'
+import { toRaw } from 'vue'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import {
   getSearchHistoryEntryQuery,
@@ -91,7 +92,7 @@ const storeSource = (await readFile(new URL('../../src/renderer/store/modules/se
 test('a delayed link save stays in date order, and one the datastore drops after a clear stays out of the list', async () => {
   const DBSearchHistoryHandlers = { upsert: async entry => entry.query === 'dropped' ? null : entry }
   const dependencies = {
-    MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT: 10, DBSearchHistoryHandlers, getRetentionCutoff: () => null, getSearchHistoryEntryQuery, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, searchHistoryEntryMatches, sortSearchHistoryByLastUpdatedAt,
+    toRaw, MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT: 10, DBSearchHistoryHandlers, getRetentionCutoff: () => null, getSearchHistoryEntryQuery, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, searchHistoryEntryMatches, sortSearchHistoryByLastUpdatedAt,
   }
   const searchHistory = vm.compileFunction(storeSource, Object.keys(dependencies))(...Object.values(dependencies))
   const store = createStore({ modules: { searchHistory } })

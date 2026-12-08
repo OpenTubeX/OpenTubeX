@@ -465,6 +465,7 @@ import {
   takeDueReplayComments
 } from './liveChatReplay.js'
 import { isRendered } from '../../helpers/rendered'
+import { isAppHidden } from '../../helpers/appVisibility'
 import { tabPresentedKey } from '../../tabs/TabContext'
 
 const autolinker = new Autolinker()
@@ -853,7 +854,7 @@ watch(commentsRef, (element, _previous, onCleanup) => {
     }
   }
   const viewportResizeObserver = new ResizeObserver(() => {
-    if (pendingLiveComments.length > 0 && isRendered(element) && !document.hidden) {
+    if (pendingLiveComments.length > 0 && isRendered(element) && !isAppHidden()) {
       scheduleLiveCommentFlush()
     }
     if (viewportResizeTimer !== null) {
@@ -1218,11 +1219,11 @@ function clearPendingLiveComments() {
 }
 
 function isChatHidden() {
-  return commentsRef.value !== null && (!isRendered(commentsRef.value) || document.hidden)
+  return commentsRef.value !== null && (!isRendered(commentsRef.value) || isAppHidden())
 }
 
 function handleVisibilityChange() {
-  if (!document.hidden && pendingLiveComments.length > 0) {
+  if (!isAppHidden() && pendingLiveComments.length > 0) {
     scheduleLiveCommentFlush()
   }
 }

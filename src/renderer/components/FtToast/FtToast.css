@@ -658,6 +658,12 @@
   cursor: grabbing;
 }
 
+/* Phones redraw the blur whenever the page or video behind the toast moves,
+   and it barely shows through the toast's 92% opaque background. */
+:root.appCapacitorTabs :is(.toast-holder, .progress-toast-holder) .toast {
+  backdrop-filter: none;
+}
+
 /* Collapsed stack: the two newest toasts keep the places they would have when
    the stack is fanned out, so both can be read at a glance, and everything older
    is layered underneath them. The whole stack fans out while the pointer is over

@@ -65,6 +65,7 @@
     <!-- Phones show the options in a bottom sheet; elsewhere the sheet is only a wrapper. -->
     <FtMobileSheet
       v-if="isProfileDropdownOpen"
+      ref="profileSheetRef"
       :enabled="profileSheet"
       :open="profileSheetOpen"
       :title="subscriptionOptionsTitle"
@@ -263,6 +264,7 @@ import {
   parseSubscriptionDailyVideoLimit
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { getGroupIconProp } from '../../helpers/groups'
 
 const { locale, t } = useI18n()
@@ -391,13 +393,10 @@ const subscriptionGroups = computed(() => store.getters.getSubscriptionGroupList
 const isGroupListEnabled = computed(() => !props.hideProfileDropdownToggle)
 
 const groupEditorOpen = ref(false)
-let pendingGroupEditor = false
 
 function openGroupEditor() {
   if (profileSheet.value) {
-    // The modal sheet would cover the editor, so it opens once the sheet has closed.
-    pendingGroupEditor = true
-    profileSheetOpen.value = false
+    handOffProfileSheet(() => { groupEditorOpen.value = true })
     return
   }
   closeProfileDropdown()
@@ -451,15 +450,33 @@ const isProfileDropdownPositioned = ref(false)
 const profileDropdownOpensAbove = ref(false)
 /** @type {import('vue').ShallowRef<Profile | null>} */
 const showUnsubscribePopupForProfile = shallowRef(null)
-/** @type {Profile | null} */
-let pendingUnsubscribeProfile = null
+const profileSheetRef = useTemplateRef('profileSheetRef')
+/** What had focus when the sheet opened, which it would return focus to */
+let profileSheetTrigger = null
 
 function finishProfileSheet() {
   isProfileDropdownOpen.value = false
-  showUnsubscribePopupForProfile.value = pendingUnsubscribeProfile ?? showUnsubscribePopupForProfile.value
-  pendingUnsubscribeProfile = null
-  groupEditorOpen.value = groupEditorOpen.value || pendingGroupEditor
-  pendingGroupEditor = false
+}
+
+/**
+ * Closes the modal sheet, which would cover the dialog, without waiting for
+ * its exit animation, and opens the dialog.
+ * @param {() => void} openDialog
+ */
+function handOffProfileSheet(openDialog) {
+  profileSheetOpen.value = false
+  const open = () => {
+    // So that closing the dialog returns focus there, like closing the sheet
+    if (profileSheetTrigger?.isConnected) profileSheetTrigger.focus({ preventScroll: true })
+    profileSheetTrigger = null
+    openDialog()
+  }
+  if (profileSheetRef.value) {
+    profileSheetRef.value.handoff(open)
+  } else {
+    open()
+    finishProfileSheet()
+  }
 }
 
 let scrollAreaResizeObserver = null
@@ -637,7 +654,7 @@ function positionProfileDropdown() {
     dropdownWidth
   )
   const below = triggerRect.bottom + gap
-  const spaceBelow = window.innerHeight - viewportMargin - below
+  const spaceBelow = getViewportHeight() - viewportMargin - below
   const spaceAbove = triggerRect.top - gap - viewportMargin
   const fitsBelow = naturalHeight <= spaceBelow
   // When neither side fits, open on the roomier one and shrink to it instead of covering the trigger.
@@ -646,13 +663,13 @@ function positionProfileDropdown() {
   const limitsHeight = naturalHeight > availableHeight
   const dropdownHeight = limitsHeight ? availableHeight : naturalHeight
   const above = triggerRect.top - dropdownHeight - gap
-  const maximumTop = Math.max(viewportMargin, window.innerHeight - dropdownHeight - viewportMargin)
+  const maximumTop = Math.max(viewportMargin, getViewportHeight() - dropdownHeight - viewportMargin)
   const preferredTop = opensAbove ? above : below
 
   const position = getAnchoredPosition(
     profileDropdownAnchor, triggerRect, snapToDevicePixels(horizontalPosition.left), snapToDevicePixels(preferredTop), {
       minLeft: viewportMargin,
-      maxLeft: Math.max(viewportMargin, window.innerWidth - dropdownWidth - viewportMargin),
+      maxLeft: Math.max(viewportMargin, getViewportWidth() - dropdownWidth - viewportMargin),
       minTop: viewportMargin,
       maxTop: maximumTop
     }, { above: opensAbove, gap, bottomMargin: viewportMargin }
@@ -668,7 +685,7 @@ function prepareProfileDropdownPosition() {
   if (trigger === null) return
 
   const viewportMargin = 8
-  const dropdownWidth = Math.min(340, window.innerWidth - 2 * viewportMargin)
+  const dropdownWidth = Math.min(340, getViewportWidth() - 2 * viewportMargin)
   const triggerRect = trigger.getBoundingClientRect()
   const horizontalPosition = getProfileDropdownHorizontalPosition(
     trigger,
@@ -677,7 +694,7 @@ function prepareProfileDropdownPosition() {
   )
 
   profileDropdownStyle.value = {
-    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(horizontalPosition.left, window.innerWidth - dropdownWidth - viewportMargin)))}px`,
+    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(horizontalPosition.left, getViewportWidth() - dropdownWidth - viewportMargin)))}px`,
     top: `${snapToDevicePixels(Math.max(viewportMargin, triggerRect.bottom + 4))}px`
   }
   profileDropdownAnchoredLeftEdge.value = horizontalPosition.anchoredLeftEdge
@@ -774,9 +791,9 @@ function handleSubscription(profile) {
   if (isProfileSubscribed(profile)) {
     if (store.getters.getUnsubscriptionPopupStatus) {
       if (isProfileDropdownOpen.value && profileSheet.value) {
-        // The modal sheet would cover the confirmation, so it asks once the sheet has closed.
-        pendingUnsubscribeProfile = profile
-        profileSheetOpen.value = false
+        handOffProfileSheet(() => { showUnsubscribePopupForProfile.value = profile })
+        // The handoff closes the sheet right away, which must not reopen it below.
+        return
       } else {
         showUnsubscribePopupForProfile.value = profile
       }
@@ -807,6 +824,7 @@ function toggleProfileDropdown() {
     subscribedProfileIdsAtOpen.value = new Set(profileList.value.filter(isProfileSubscribed).map(profile => profile._id))
     profileSheet.value = phoneLayout.value
     profileSheetOpen.value = true
+    profileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     profileDropdownTarget.value = subscribeButton.value?.closest(':fullscreen') ?? document.body
     prepareProfileDropdownPosition()
     isProfileDropdownOpen.value = true

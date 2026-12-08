@@ -31,6 +31,9 @@ function createTimer(t, stored = null) {
     clearTimeout,
     setInterval,
     clearInterval,
+    isAppHidden: () => false,
+    document: { addEventListener() {}, removeEventListener() {} },
+    window: { addEventListener() {}, removeEventListener() {} },
   })
   const timer = scope.run(() => create({
     getVideoId: () => videoId.value,
@@ -101,6 +104,7 @@ test('accepts durations between the presets in five minute steps', t => {
   player.timer.startDuration(125)
   assert.equal(player.timer.mode.value, null)
 
+  player.video.paused = true
   player.timer.startDuration(90)
   assert.deepEqual(JSON.parse(player.entries.get('OpenTubeX/sleepTimer')), {
     mode: 'duration',

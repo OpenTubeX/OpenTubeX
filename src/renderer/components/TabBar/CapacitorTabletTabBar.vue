@@ -28,9 +28,7 @@
             holding: heldTabId === tab.id,
             dragging: heldTabId === tab.id && dragging,
             settling: heldTabId === tab.id && settling,
-            noTransition: suppressTransitions,
           }"
-          :style="dragStyle(tab.id)"
           @pointerdown="!selecting && startDrag($event, tab.id)"
           @pointermove="moveDrag"
           @pointerup="finishDrag"
@@ -305,9 +303,9 @@ const {
 })
 
 const {
-  heldTabId, holding, dragging, settling, suppressTransitions, suppressClick,
+  heldTabId, holding, dragging, settling, suppressClick,
   start: startDrag, move: moveDrag, finish: finishDrag, cancel: cancelDrag,
-  preventHoldScroll, contextMenu: handleContextMenu, style: dragStyle,
+  preventHoldScroll, contextMenu: handleContextMenu,
 } = useTabletTabReorder({
   tabs,
   viewport: tabsViewportRef,
