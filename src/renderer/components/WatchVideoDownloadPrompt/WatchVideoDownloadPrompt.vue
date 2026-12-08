@@ -517,7 +517,7 @@ useScrollClamp(useTemplateRef('progressScroller'), useTemplateRef('progressConte
 useScrollClamp(useTemplateRef('videoSelectionScroller'), useTemplateRef('videoSelectionContent'))
 const downloadLabel = computed(() => props.isPlaylist
   ? t('Downloads.Download Playlist')
-  : t('Downloads.Download Video'))
+  : t('Downloads.Download'))
 
 const BASE_OPTIONS = Object.freeze(baseDownloadOptions(locale.value))
 const customTemplates = computed(() => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))

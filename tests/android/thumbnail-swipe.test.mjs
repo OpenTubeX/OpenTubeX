@@ -65,7 +65,7 @@ test('Android thumbnail swipes use video actions and preserve mobile navigation'
     await verifySwipeDownloadAvailability(page)
     await left.click()
     await expect(page.getByRole('option', { name: 'Share Link', exact: true })).toBeVisible()
-    await expect(page.getByRole('option', { name: 'Download Video', exact: true })).toBeVisible()
+    await expect(page.getByRole('option', { name: 'Download', exact: true })).toBeVisible()
     await page.getByRole('option', { name: 'Mark As Watched', exact: true }).click()
     await right.click()
     await page.getByRole('option', { name: 'Disabled', exact: true }).click()

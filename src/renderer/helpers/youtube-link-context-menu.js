@@ -331,7 +331,7 @@ export function getVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   }
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({
-      label: t('Downloads.Download Video'),
+      label: t('Downloads.Download'),
       target: () => ({ videoId, title: displayTitle, thumbnail }),
       customize: () => { videoLinkDownloadPrompt.value = { videoId, title: displayTitle, thumbnail } },
       t,

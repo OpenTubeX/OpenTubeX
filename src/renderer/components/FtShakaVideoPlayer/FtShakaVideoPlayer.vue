@@ -696,8 +696,8 @@
               v-else-if="action === 'download'"
               type="button"
               class="fullscreenAction fullscreenDownloadAction"
-              :aria-label="$t('Downloads.Download Video')"
-              :title="$t('Downloads.Download Video')"
+              :aria-label="$t('Downloads.Download')"
+              :title="$t('Downloads.Download')"
               @click="openDownload"
             >
               <FtIcon :icon="['fas', 'download']" />

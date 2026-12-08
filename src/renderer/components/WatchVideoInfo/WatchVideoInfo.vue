@@ -347,8 +347,8 @@
             v-if="!offline && supportsYtDlp && enableDownloads && !isUpcoming"
             ref="downloadButton"
             class="downloadButton"
-            :title="t('Downloads.Download Video')"
-            :aria-label="t('Downloads.Download Video')"
+            :title="t('Downloads.Download')"
+            :aria-label="t('Downloads.Download')"
             aria-haspopup="menu"
             :icon="['fas', 'download']"
             theme="secondary"
@@ -786,7 +786,7 @@ const downloadMenuItems = computed(() => downloadTemplateMenuItems({
 }))
 
 function openDownloadMenu() {
-  openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download Video'))
+  openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
 }
 
 onBeforeUnmount(() => {

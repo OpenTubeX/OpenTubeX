@@ -72,7 +72,7 @@ test('download progress animates without changing layout width', { tag: '@scale'
   const video = page.locator('.ft-list-video').first()
   await video.hover()
   await video.locator('.title').click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Download Video', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
   const prompt = page.locator('.activeDownloadCard')
   const promptProgress = prompt.locator('.downloadProgressBar')
   const promptWidths = await layoutWidths(promptProgress)

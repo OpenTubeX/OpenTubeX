@@ -55,7 +55,7 @@ test('offline format picker keeps local sources and restores network actions on 
     window.dispatchEvent(new Event('online'))
   })
   await expect(page.locator('.formatOption')).toHaveCount(2)
-  await expect(info.getByRole('button', { name: 'Download Video', exact: true })).toHaveCount(1)
+  await expect(info.getByRole('button', { name: 'Download', exact: true })).toHaveCount(1)
   await expect(page.locator('.phoneCommentsButton')).toHaveCount(1)
 })
 

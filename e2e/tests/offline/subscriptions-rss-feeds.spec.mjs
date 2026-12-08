@@ -835,7 +835,7 @@ test.describe('with followed feeds', () => {
     await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', true))
     await older.hover()
     await older.getByRole('button', { name: 'More Options' }).click()
-    await menu.getByRole('menuitem', { name: 'Download Video' }).click()
+    await menu.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await expect(page.getByRole('dialog', { name: 'Older VOD' })).toBeVisible()
   })
 })
