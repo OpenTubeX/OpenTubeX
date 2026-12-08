@@ -1696,7 +1696,7 @@ Settings:
     Import: "Importeren"
     Export: "Exporteren"
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
-    Feeds Skipped: Podcasts en andere feeds zijn overgeslagen. Importeer het bestand onder Abonnementen › RSS-feeds om ze te volgen.
+    Feeds Skipped: Podcasts en andere feeds zijn overgeslagen. Schakel RSS-feeds in onder Abonnementen › RSS-feeds en importeer het bestand daar om ze te volgen.
   Sync Settings:
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
     Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'

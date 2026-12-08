@@ -1621,7 +1621,7 @@ Settings:
     Import: "Importar"
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
-    Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para segui-los, importe o arquivo em Inscrições › Feeds RSS.
+    Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para segui-los, ative os feeds RSS em Inscrições › Feeds RSS e depois importe o arquivo lá.
   Sync Settings:
     Unsupported Sync Data: 'Dados de sincronização criptografados não compatíveis ou inválidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização corrompidos'

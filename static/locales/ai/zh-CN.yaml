@@ -1668,7 +1668,7 @@ Settings:
     Import: "导入"
     Export: "导出"
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
-    Feeds Skipped: 已跳过播客和其他订阅源。如需关注它们，请在“订阅 › RSS 订阅源”中导入此文件。
+    Feeds Skipped: 已跳过播客和其他订阅源。如需关注它们，请在“订阅 › RSS 订阅源”中开启 RSS 订阅源，然后在那里导入此文件。
   Sync Settings:
     Unsupported Sync Data: '不支持或无效的加密同步数据'
     Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'

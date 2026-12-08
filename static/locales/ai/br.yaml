@@ -1669,7 +1669,7 @@ Settings:
     Import: "Enporzhiañ"
     Export: "Ezporzhiañ"
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
-    Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, enporzhiit ar restr e Koumanantoù › Gwazhioù RSS.
+    Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, gweredekait ar gwazhioù RSS e Koumanantoù › Gwazhioù RSS, ha goude enporzhiit ar restr eno.
   Sync Settings:
     Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
     Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'

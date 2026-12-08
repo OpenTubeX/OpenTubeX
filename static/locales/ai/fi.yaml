@@ -1670,7 +1670,7 @@ Settings:
     Import: "Tuo"
     Export: "Vie"
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
-    Feeds Skipped: Podcastit ja muut syötteet ohitettiin. Seuraa niitä tuomalla tiedosto kohdassa Tilaukset › RSS-syötteet.
+    Feeds Skipped: Podcastit ja muut syötteet ohitettiin. Seuraa niitä ottamalla RSS-syötteet käyttöön kohdassa Tilaukset › RSS-syötteet ja tuomalla tiedosto siellä.
   Sync Settings:
     Unsupported Sync Data: 'Ei-tuettuja tai virheellisiä salattuja synkronointitietoja'
     Incorrect Privacy Passphrase: 'Väärä tietosuojan tunnuslause tai vioittuneet synkronointitiedot'

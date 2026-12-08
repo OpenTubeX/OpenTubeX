@@ -1668,7 +1668,7 @@ Settings:
     Import: "Importovať"
     Export: "Exportovať"
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
-    Feeds Skipped: Podcasty a ďalšie kanály sa preskočili. Ak ich chcete sledovať, importujte súbor v sekcii Odbery › RSS kanály.
+    Feeds Skipped: Podcasty a ďalšie kanály sa preskočili. Ak ich chcete sledovať, zapnite RSS kanály v sekcii Odbery › RSS kanály a potom tam importujte súbor.
   Sync Settings:
     Unsupported Sync Data: 'Nepodporované alebo neplatné šifrované synchronizačné údaje'
     Incorrect Privacy Passphrase: 'Nesprávna prístupová fráza na ochranu súkromia alebo poškodené synchronizačné údaje'

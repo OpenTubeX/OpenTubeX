@@ -283,6 +283,7 @@ import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../hel
 import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
+import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
@@ -953,6 +954,11 @@ async function importSubscriptions() {
       await importNewPipeBackupSubscriptions(file)
       return
     }
+    // Mobile pickers let users select any file
+    if (!['.csv', '.db', '.opml', '.xml', '.json'].some(extension => filename.endsWith(extension))) {
+      showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
+      return
+    }
     const content = await file.text()
     if (filename.endsWith('.csv')) {
       await importYouTubeSubscriptions(filename, content)
@@ -990,9 +996,6 @@ async function importSubscriptions() {
             icon: ['fas', 'circle-exclamation'],
           })
       }
-    } else {
-      // Mobile pickers let users select any file
-      showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
     }
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
@@ -1234,14 +1237,18 @@ function importYouTubeSubscriptions(filename, content) {
  */
 function importOpmlYouTubeSubscriptions(data) {
   const feeds = parseOpmlFeeds(data)
-  const subscriptions = feeds.flatMap(({ xmlUrl, title, folders }) => {
+  const subscriptions = []
+  let otherFeedCount = 0
+  for (const { xmlUrl, title, folders } of feeds) {
     const id = getOpmlYouTubeChannelId(xmlUrl)
-    return id === null ? [] : [{ id, name: title, thumbnail: null, groups: folders }]
-  })
+    if (id !== null) {
+      subscriptions.push({ id, name: title, thumbnail: null, groups: folders })
+    } else if (normalizeHttpUrl(xmlUrl) !== null) {
+      otherFeedCount++
+    }
+  }
   // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
-  const feedsSkipped = supportsYtDlp && subscriptions.length < feeds.length
-    ? t('Settings.Data Settings.Feeds Skipped')
-    : null
+  const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
   if (subscriptions.length === 0) {
     showToast({ message: feedsSkipped ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
     return
@@ -1289,6 +1296,8 @@ async function addSubscriptionsToPrimaryProfile(subscriptions, note = null) {
   showToast({
     message: note === null ? imported : `${imported} ${note}`,
     icon: ['fas', 'subscriptions'],
+    // Users who only see important notifications still learn what was skipped
+    important: note !== null,
   })
 }
 
@@ -1552,6 +1561,11 @@ async function importWatchHistory() {
       await importNewPipeWatchHistory(file)
       return
     }
+    // Mobile pickers let users select any file
+    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
+      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
+      return
+    }
     const content = await file.text()
     if (filename.endsWith('.db')) {
       const records = parseImportedLineDelimitedJson(content)
@@ -1573,9 +1587,6 @@ async function importWatchHistory() {
       } else {
         showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
       }
-    } else {
-      // Mobile pickers let users select any file
-      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
     }
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
@@ -2346,6 +2357,11 @@ async function importSearchHistory() {
       if (entries !== null) await importExternalSearchHistory(entries)
       return
     }
+    // Mobile pickers let users select any file
+    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
+      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
+      return
+    }
     const content = await file.text()
     if (filename.endsWith('.db')) {
       const records = parseImportedLineDelimitedJson(content)
@@ -2362,9 +2378,6 @@ async function importSearchHistory() {
       } else {
         await importYouTubeSearchHistory(data)
       }
-    } else {
-      // Mobile pickers let users select any file
-      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
     }
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
