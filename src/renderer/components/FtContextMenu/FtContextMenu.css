@@ -407,6 +407,16 @@
   background-color: color-mix(in srgb, var(--menu-selected-tint) 20%, transparent);
 }
 
+/* Older WebViews lack relative colors and take the body's, which
+   relativeColorPolyfill.js resolves. */
+@supports not (color: rgb(from red r g b)) {
+  .menuItem[aria-checked='true'] {
+    --menu-selected-tint: var(--menu-selected-tint-color);
+
+    color: var(--menu-selected-text-color);
+  }
+}
+
 .menuItem[aria-checked='true']:not(:disabled):is(:hover, :focus-visible, :active) {
   background-color: color-mix(in srgb, var(--menu-selected-tint) 28%, transparent);
 }

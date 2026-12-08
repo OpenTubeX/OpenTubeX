@@ -103,6 +103,13 @@
   background-color: color-mix(in srgb, rgb(from var(--card-bg-color) r g b / 100%) 96%, rgb(from var(--bg-color) r g b / 100%));
 }
 
+/* Older WebViews lack relative colors and keep the theme colors' alpha. */
+@supports not (color: rgb(from red r g b)) {
+  .ftVideoPlayer.classicPlayerControls :deep(.fullscreenDropdownLayer .iconDropdown) {
+    background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
+  }
+}
+
 /* Shaka creates this unused ad control alongside the playback time display. */
 :deep(.shaka-ad-info) {
   display: none !important;

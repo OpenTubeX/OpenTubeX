@@ -134,6 +134,9 @@
   margin-inline-end: 6px;
   border-radius: 50%;
   background-color: #f22;
+
+  /* WebViews before Chrome 118 lack cap units. */
+  vertical-align: calc(0.35em - 4px);
   vertical-align: calc(0.5cap - 4px);
 }
 

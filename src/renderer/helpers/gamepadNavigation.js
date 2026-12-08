@@ -1450,7 +1450,8 @@ function isTvLayout() {
  * @returns {'left' | 'right'}
  */
 function getLineEndDirection(element) {
-  return element.matches(':dir(rtl)') ? 'left' : 'right'
+  // Not :dir(rtl), which WebViews before Chrome 120 reject.
+  return getComputedStyle(element).direction === 'rtl' ? 'left' : 'right'
 }
 
 /** @param {CSSStyleDeclaration} style */

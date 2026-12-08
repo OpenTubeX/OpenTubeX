@@ -108,7 +108,7 @@
 
 .videoOptions :deep(.downloadButton) {
   --download-tint: 24%;
-  --button-container: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) var(--download-tint), var(--card-bg-color));
+  --button-container: color-mix(in srgb, var(--button-tint) var(--download-tint), var(--card-bg-color));
 
   min-block-size: 40px;
   margin: 0;

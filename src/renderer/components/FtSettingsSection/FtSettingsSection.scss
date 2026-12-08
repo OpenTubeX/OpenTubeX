@@ -170,6 +170,11 @@
 
   /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
   color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
+
+  // Older WebViews lack relative colors and take the body's text color instead.
+  @supports not (color: rgb(from red r g b)) {
+    color: var(--notice-icon-color);
+  }
 }
 
 /* A nested card that ends the section keeps the same 20px from its bottom

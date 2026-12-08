@@ -1,4 +1,5 @@
 // @ts-check
+import { resolveRelativeColors, supportsRelativeColors } from './relativeColorPolyfill.js'
 
 /** @type {Set<HTMLElement>} */
 const leavingBackdrops = new Set()
@@ -50,7 +51,8 @@ export function getModalBackdropStyle(backdrop) {
   const dim = getDimLayerStyle(backdrop)
   if (!dim) return { backgroundColor, backdropFilter }
   const alpha = dim.display === 'none' ? 0 : getColorAlpha(dim.backgroundColor) * Number(dim.opacity)
-  return { backgroundColor: `rgb(from ${dim.backgroundColor} r g b / ${alpha})`, backdropFilter }
+  const color = `rgb(from ${dim.backgroundColor} r g b / ${alpha})`
+  return { backgroundColor: supportsRelativeColors ? color : resolveRelativeColors(color) ?? dim.backgroundColor, backdropFilter }
 }
 
 /**

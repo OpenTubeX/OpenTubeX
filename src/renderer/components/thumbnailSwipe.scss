@@ -73,6 +73,11 @@
 // Like other destructive actions, it shows in red.
 .thumbnailSwipeUndo {
   color: var(--destructive-icon-color, color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg)));
+
+  // Older WebViews lack relative colors and take the body's text color instead.
+  @supports not (color: rgb(from red r g b)) {
+    color: var(--destructive-icon-color, var(--destructive-tinted-icon-color));
+  }
 }
 
 // Custom themes show the destructive color they chose.

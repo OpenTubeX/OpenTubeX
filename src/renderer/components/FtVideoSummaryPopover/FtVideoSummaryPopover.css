@@ -37,7 +37,9 @@
   will-change: transform;
 }
 
-.videoSummaryPopover:is(:popover-open, .\:popover-open) {
+/* WebViews before Chrome 114 drop a whole rule that names :popover-open, even
+   inside :is(), so the popover polyfill's class gets a rule of its own. */
+.videoSummaryPopover:popover-open {
   opacity: 1;
   transform: none;
   transition:
@@ -45,6 +47,11 @@
     transform var(--motion-fast-spatial),
     display var(--motion-fast-effects) allow-discrete,
     overlay var(--motion-fast-effects) allow-discrete;
+}
+
+.videoSummaryPopover.\:popover-open {
+  opacity: 1;
+  transform: none;
 }
 
 .videoSummaryPopover[data-placement='left'] {
@@ -56,7 +63,7 @@
 }
 
 @starting-style {
-  .videoSummaryPopover:is(:popover-open, .\:popover-open) {
+  .videoSummaryPopover:popover-open {
     opacity: 0;
     transform: scale(0.9);
   }

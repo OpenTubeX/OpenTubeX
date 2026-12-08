@@ -1,5 +1,5 @@
 // The build's browser targets (see _scripts/minimizers.js) include engines
-// without these: Android WebViews before Chrome 120 that the Play Store does
+// without these: Android WebViews before Chrome 126 that the Play Store does
 // not update, such as Huawei's.
 // Import this before any other module.
 
@@ -33,6 +33,16 @@ if (typeof Promise.withResolvers !== 'function') {
       reject = rej
     })
     return { promise, resolve, reject }
+  }
+}
+
+if (typeof URL.parse !== 'function') {
+  URL.parse = function parse(url, base) {
+    try {
+      return new URL(url, base)
+    } catch {
+      return null
+    }
   }
 }
 

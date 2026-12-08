@@ -6,6 +6,7 @@
   --button-on-base: var(--text-with-main-color);
   --button-hover: var(--primary-color-hover);
   --button-active: var(--primary-color-active);
+  --button-tint: oklch(from var(--button-base) var(--tint-lightness) c h);
   --button-container: var(--button-base);
   --button-foreground: var(--button-on-base);
   --button-border: transparent;
@@ -66,7 +67,7 @@
 
 .btn.variant-tonal,
 .btn.variant-filled[aria-pressed='false'] {
-  --button-container: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 16%, var(--card-bg-color));
+  --button-container: color-mix(in srgb, var(--button-tint) 16%, var(--card-bg-color));
   --button-foreground: var(--primary-text-color);
 }
 
@@ -106,7 +107,7 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 }
 
 .btn.selected {
-  --button-container: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 24%, var(--card-bg-color));
+  --button-container: color-mix(in srgb, var(--button-tint) 24%, var(--card-bg-color));
   --button-foreground: var(--primary-text-color);
 }
 
@@ -143,7 +144,7 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 
 /* Like other selected states, soften the tint instead of adding a text-colored layer. */
 .btn.selected:not(:disabled):is(:hover, :focus-visible, :active) {
-  background-color: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 20%, var(--card-bg-color));
+  background-color: color-mix(in srgb, var(--button-tint) 20%, var(--card-bg-color));
 }
 
 /* Filled buttons use their color's hover and pressed shades, which keep the
@@ -160,6 +161,44 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):active,
 .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):active {
   background-color: rgb(from var(--button-active) r g b / 100%);
+}
+
+/* WebViews before Chrome 119 lack relative colors. The themes' tints, which
+   relativeColorPolyfill.js resolves there, stand in for the buttons' own, and
+   hover fills keep their alpha. The polyfill resolves the tint of a custom
+   color on the button itself, which marks it with data-relative-colors. */
+@supports not (color: rgb(from red r g b)) {
+  .btn:not([data-relative-colors]) {
+    --button-tint: var(--primary-tint);
+  }
+
+  .btn.secondary {
+    --button-tint: var(--accent-tint);
+  }
+
+  .btn.destructive {
+    --button-tint: var(--destructive-tint);
+  }
+
+  /* stylelint-disable-next-line selector-no-qualifying-type */
+  body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false']), .selected) {
+    --button-foreground: var(--destructive-label-color);
+  }
+
+  /* stylelint-disable-next-line selector-no-qualifying-type */
+  body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false']), .selected) > .ft-icon {
+    color: var(--destructive-icon-color, var(--destructive-tinted-icon-color));
+  }
+
+  .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):is(:hover, :focus-visible, :active),
+  .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):is(:hover, :focus-visible, :active) {
+    background-color: var(--button-hover);
+  }
+
+  .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):active,
+  .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):active {
+    background-color: var(--button-active);
+  }
 }
 
 .btn:disabled {

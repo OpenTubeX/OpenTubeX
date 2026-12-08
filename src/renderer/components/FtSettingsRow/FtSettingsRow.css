@@ -3,15 +3,21 @@
    The rows of a list share its columns, so their controls line up and take
    the width of the widest one, up to a limit. */
 :global(.settingsRows) {
+  --settings-rows-columns: 40px minmax(0, 1fr) fit-content(min(45%, 420px));
+
   column-gap: 16px;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) fit-content(min(45%, 420px));
+  grid-template-columns: var(--settings-rows-columns);
 }
 
 .settingsRow {
   column-gap: 16px;
   display: grid;
   grid-column: 1 / -1;
+
+  /* WebViews before Chrome 117 lack subgrid. Their rows repeat the list's
+     columns, sized by each row's own control. */
+  grid-template-columns: var(--settings-rows-columns);
   grid-template-columns: subgrid;
   padding-block: calc(12px * var(--ui-density, 1));
 }
@@ -36,7 +42,7 @@
 .settingsRowIcon {
   align-items: center;
   align-self: center;
-  background-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 18%, transparent);
+  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
   block-size: 40px;
   border-radius: var(--shape-corner-medium);
   color: var(--primary-text-color);
@@ -269,7 +275,7 @@
    Material settings lists. */
 @container settings-content (inline-size <= 560px) {
   :global(.settingsRows) {
-    grid-template-columns: 40px minmax(0, 1fr);
+    --settings-rows-columns: 40px minmax(0, 1fr);
   }
 
   /* Each switch row sizes its own control column, so icons appearing beside

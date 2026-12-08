@@ -5,6 +5,7 @@
     class="btn ripple"
     :class="[buttonTheme, `variant-${buttonVariant}`, `shape-${shape}`, `size-${size}`, { selected }]"
     :aria-pressed="selected ?? $attrs['aria-pressed']"
+    :data-relative-colors="buttonTheme === '' ? '--button-tint' : undefined"
     :style="{
       '--button-base': buttonTheme === '' ? backgroundColor : undefined,
       '--button-on-base': buttonTheme === '' ? textColor : undefined
