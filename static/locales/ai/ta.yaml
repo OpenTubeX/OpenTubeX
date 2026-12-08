@@ -3678,12 +3678,12 @@ Twitch Chat:
   Thread Start Missing: 'நீங்கள் அரட்டையைத் திறப்பதற்கு முன்பே இந்த இழை தொடங்கியது.'
   Mention Suggestions: 'குறிப்பிடல் பரிந்துரைகள்'
   Followers Only: "பின்தொடர்பவர்களுக்கு மட்டும் அரட்டை"
-  Followers Only For: "குறைந்தது {duration} பின்தொடர்பவர்களுக்கு மட்டும் அரட்டை"
+  Followers Only For: "பின்தொடர்பவர்களுக்கு மட்டும் அரட்டை, குறைந்தபட்ச பின்தொடர்வு காலம்: {duration}"
   Subscribers Only: "சந்தாதாரர்களுக்கு மட்டும் அரட்டை"
   Verified Accounts Only: "சரிபார்க்கப்பட்ட கணக்குகள் மட்டும்"
   Emote Only: "எமோட்கள் மட்டும் அரட்டை"
   Unique Messages: "தனித்துவமான செய்திகள் மட்டும்"
-  Slow Mode: "மெதுவான பயன்முறை: ஒவ்வொரு {duration} ஒரு செய்தி"
+  Slow Mode: "மெதுவான பயன்முறை, செய்திகளுக்கு இடையேயான இடைவெளி: {duration}"
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு

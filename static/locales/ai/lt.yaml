@@ -4116,12 +4116,12 @@ Twitch Chat:
   Thread Start Missing: 'Ši gija prasidėjo prieš jums atidarant pokalbį.'
   Mention Suggestions: 'Paminėjimų pasiūlymai'
   Followers Only: "Pokalbis tik sekėjams"
-  Followers Only For: "Pokalbis tik sekantiems bent {duration}"
+  Followers Only For: "Pokalbis tik sekėjams, mažiausia sekimo trukmė: {duration}"
   Subscribers Only: "Pokalbis tik prenumeratoriams"
   Verified Accounts Only: "Tik patvirtintos paskyros"
   Emote Only: "Pokalbis tik su jaustukais"
   Unique Messages: "Tik unikalūs pranešimai"
-  Slow Mode: "Lėtas režimas: viena žinutė kas {duration}"
+  Slow Mode: "Lėtas režimas: {duration} tarp žinučių"
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

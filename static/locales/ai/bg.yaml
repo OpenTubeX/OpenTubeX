@@ -3636,12 +3636,12 @@ Twitch Chat:
   Thread Start Missing: 'Тази нишка е започнала, преди да отворите чата.'
   Mention Suggestions: 'Предложения за споменаване'
   Followers Only: "Чат само за последователи"
-  Followers Only For: "Чат само за последователи от поне {duration}"
+  Followers Only For: "Чат само за последователи, минимално време на следване: {duration}"
   Subscribers Only: "Чат само за абонати"
   Verified Accounts Only: "Само потвърдени акаунти"
   Emote Only: "Чат само с емотикони"
   Unique Messages: "Само уникални съобщения"
-  Slow Mode: "Бавен режим: едно съобщение на всеки {duration}"
+  Slow Mode: "Бавен режим: {duration} между съобщенията"
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути

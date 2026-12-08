@@ -3824,12 +3824,12 @@ Twitch Chat:
   Thread Start Missing: 'Hierdie draad het begin voordat jy die klets oopgemaak het.'
   Mention Suggestions: 'Noemvoorstelle'
   Followers Only: "Klets slegs vir volgers"
-  Followers Only For: "Klets slegs vir volgers wat al minstens {duration} volg"
+  Followers Only For: "Klets slegs vir volgers, minimum volgtyd: {duration}"
   Subscribers Only: "Klets slegs vir intekenaars"
   Verified Accounts Only: "Slegs geverifieerde rekeninge"
   Emote Only: "Klets slegs met emotes"
   Unique Messages: "Slegs unieke boodskappe"
-  Slow Mode: "Stadige modus: een boodskap elke {duration}"
+  Slow Mode: "Stadige modus: {duration} tussen boodskappe"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

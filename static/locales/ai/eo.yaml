@@ -3612,12 +3612,12 @@ Twitch Chat:
   Thread Start Missing: 'Ĉi tiu fadeno komenciĝis antaŭ ol vi malfermis la babilejon.'
   Mention Suggestions: 'Proponoj de mencioj'
   Followers Only: "Babilejo nur por sekvantoj"
-  Followers Only For: "Babilejo nur por sekvantoj de almenaŭ {duration}"
+  Followers Only For: "Babilejo nur por sekvantoj, minimuma sekvotempo: {duration}"
   Subscribers Only: "Babilejo nur por abonantoj"
   Verified Accounts Only: "Nur kontrolitaj kontoj"
   Emote Only: "Babilejo nur kun emoĝioj"
   Unique Messages: "Nur unikaj mesaĝoj"
-  Slow Mode: "Malrapida reĝimo: unu mesaĝo ĉiun {duration}"
+  Slow Mode: "Malrapida reĝimo: {duration} inter mesaĝoj"
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

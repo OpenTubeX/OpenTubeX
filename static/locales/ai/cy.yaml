@@ -3652,12 +3652,12 @@ Twitch Chat:
   Thread Start Missing: 'Dechreuodd yr edefyn hwn cyn i chi agor y sgwrs.'
   Mention Suggestions: 'Awgrymiadau crybwyll'
   Followers Only: "Sgwrs i ddilynwyr yn unig"
-  Followers Only For: "Sgwrs i ddilynwyr yn unig, ar ôl dilyn am o leiaf {duration}"
+  Followers Only For: "Sgwrs i ddilynwyr yn unig, isafswm amser dilyn: {duration}"
   Subscribers Only: "Sgwrs i danysgrifwyr yn unig"
   Verified Accounts Only: "Cyfrifon wedi’u dilysu yn unig"
   Emote Only: "Sgwrs emotes yn unig"
   Unique Messages: "Negeseuon unigryw yn unig"
-  Slow Mode: "Modd araf: un neges bob {duration}"
+  Slow Mode: "Modd araf: {duration} rhwng negeseuon"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

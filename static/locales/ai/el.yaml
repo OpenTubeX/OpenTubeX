@@ -3628,12 +3628,12 @@ Twitch Chat:
   Thread Start Missing: 'Αυτό το νήμα ξεκίνησε πριν ανοίξετε τη συνομιλία.'
   Mention Suggestions: 'Προτάσεις αναφορών'
   Followers Only: "Συνομιλία μόνο για ακολούθους"
-  Followers Only For: "Συνομιλία μόνο για όσους ακολουθούν τουλάχιστον {duration}"
+  Followers Only For: "Συνομιλία μόνο για ακολούθους, ελάχιστος χρόνος παρακολούθησης: {duration}"
   Subscribers Only: "Συνομιλία μόνο για συνδρομητές"
   Verified Accounts Only: "Μόνο επαληθευμένοι λογαριασμοί"
   Emote Only: "Συνομιλία μόνο με emotes"
   Unique Messages: "Μόνο μοναδικά μηνύματα"
-  Slow Mode: "Αργή λειτουργία: ένα μήνυμα κάθε {duration}"
+  Slow Mode: "Αργή λειτουργία: {duration} μεταξύ μηνυμάτων"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes

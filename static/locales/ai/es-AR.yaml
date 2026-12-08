@@ -4177,12 +4177,12 @@ Twitch Chat:
   Thread Start Missing: 'Este hilo empezó antes de que abrieras el chat.'
   Mention Suggestions: 'Sugerencias de menciones'
   Followers Only: "Chat solo para seguidores"
-  Followers Only For: "Chat solo para quienes siguen hace al menos {duration}"
+  Followers Only For: "Chat solo para seguidores, tiempo mínimo de seguimiento: {duration}"
   Subscribers Only: "Chat solo para suscriptores"
   Verified Accounts Only: "Solo cuentas verificadas"
   Emote Only: "Chat solo con emotes"
   Unique Messages: "Solo mensajes únicos"
-  Slow Mode: "Modo lento: un mensaje cada {duration}"
+  Slow Mode: "Modo lento: {duration} entre mensajes"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

@@ -3613,12 +3613,12 @@ Twitch Chat:
   Thread Start Missing: 'Bu konu, sohbeti açmanızdan önce başladı.'
   Mention Suggestions: 'Bahsetme önerileri'
   Followers Only: "Yalnızca takipçilere açık sohbet"
-  Followers Only For: "Yalnızca en az {duration} takip edenlere açık sohbet"
+  Followers Only For: "Yalnızca takipçilere açık sohbet, en az takip süresi: {duration}"
   Subscribers Only: "Yalnızca abonelere açık sohbet"
   Verified Accounts Only: "Yalnızca doğrulanmış hesaplar"
   Emote Only: "Yalnızca ifadeli sohbet"
   Unique Messages: "Yalnızca benzersiz mesajlar"
-  Slow Mode: "Yavaş mod: her {duration} bir mesaj"
+  Slow Mode: "Yavaş mod, mesajlar arası süre: {duration}"
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

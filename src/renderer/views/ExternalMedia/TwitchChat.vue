@@ -1506,6 +1506,8 @@ function connect() {
   // left until they join or write again, as their messages still show.
   chatPresent = new Set()
   presenceVersion.value++
+  // ROOMSTATE has no verified-accounts flag, so each connection asks for it.
+  loadVerifiedOnly()
   connection.addEventListener('open', () => {
     if (signedIn) {
       connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership\r\n')
@@ -1769,14 +1771,12 @@ watch(() => account.value?.accessToken ?? null, () => {
   reconnect()
   loadRewards()
   loadRecentMessages()
-  loadVerifiedOnly()
 })
 document.addEventListener('visibilitychange', handleVisibilityChange)
 if (props.target.type === 'live') {
   connect()
   loadRewards()
   loadRecentMessages()
-  loadVerifiedOnly()
 } else {
   fetchReplay()
 }

@@ -3629,12 +3629,12 @@ Twitch Chat:
   Thread Start Missing: 'Þessi þráður hófst áður en þú opnaðir spjallið.'
   Mention Suggestions: 'Tillögur að tilvísunum'
   Followers Only: "Spjall aðeins fyrir fylgjendur"
-  Followers Only For: "Spjall aðeins fyrir þá sem hafa fylgt í minnst {duration}"
+  Followers Only For: "Spjall aðeins fyrir fylgjendur, lágmarkstími sem fylgjandi: {duration}"
   Subscribers Only: "Spjall aðeins fyrir áskrifendur"
   Verified Accounts Only: "Aðeins staðfestir aðgangar"
   Emote Only: "Spjall aðeins með tjáningartáknum"
   Unique Messages: "Aðeins einstök skilaboð"
-  Slow Mode: "Hægur hamur: ein skilaboð á {duration} fresti"
+  Slow Mode: "Hægur hamur: {duration} á milli skilaboða"
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

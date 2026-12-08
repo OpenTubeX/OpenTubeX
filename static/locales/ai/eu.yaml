@@ -3623,12 +3623,12 @@ Twitch Chat:
   Thread Start Missing: 'Hari hau txata ireki aurretik hasi zen.'
   Mention Suggestions: 'Aipamen-iradokizunak'
   Followers Only: "Jarraitzaileentzako txata soilik"
-  Followers Only For: "Gutxienez {duration} jarraitzen dutenentzako txata soilik"
+  Followers Only For: "Jarraitzaileentzako txata soilik, gutxieneko jarraitze-denbora: {duration}"
   Subscribers Only: "Harpidedunentzako txata soilik"
   Verified Accounts Only: "Egiaztatutako kontuak soilik"
   Emote Only: "Emoteekin soilik txateatzeko"
   Unique Messages: "Mezu bakarrak soilik"
-  Slow Mode: "Modu motela: mezu bat {duration} behin"
+  Slow Mode: "Modu motela, mezuen arteko tartea: {duration}"
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak
