@@ -185,6 +185,10 @@ test('renders a window of broad matches that follows the scroll position and the
   await expect(page.locator(`#${last}`)).toBeInViewport()
   await expect(options).toHaveCount(100)
   await expectValidResultsScroll(page)
+  // The first result is still selected, but scrolled away
+  await input.press('Home')
+  await expect(page.locator(`#${first}`)).toBeInViewport()
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
 
   // A new query starts again from its first options
   await input.fill('a')

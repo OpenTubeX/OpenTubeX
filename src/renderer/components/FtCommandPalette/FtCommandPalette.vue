@@ -461,12 +461,15 @@ watch([query, displayedCommands], async ([search, commands], [previousSearch, pr
   clampResultsScroll()
 })
 
-watch(selectedIndex, (index) => {
-  // The keys can move the selection anywhere, such as to the end
+// The keys can move the selection anywhere, such as to the end, and scrolling
+// can move the window away from it
+function revealSelection() {
+  const index = selectedIndex.value
   if (index < renderStart.value) windowStart.value = index
   else if (index >= renderEnd.value) windowStart.value = index - RESULT_WINDOW + 1
   scrollSelectionIntoView()
-})
+}
+watch(selectedIndex, revealSelection)
 
 function optionId(command) {
   return `${listId}-${command.id.replaceAll(/[^a-zA-Z0-9_-]/g, '-')}`
@@ -495,7 +498,10 @@ function moveSelection(direction) {
 }
 
 function selectBoundary(index) {
-  if (displayedCommands.value.length > 0) selectedIndex.value = index
+  if (displayedCommands.value.length === 0) return
+  // Already selected, it can still be scrolled away
+  if (selectedIndex.value === index) revealSelection()
+  else selectedIndex.value = index
 }
 
 function selectCommand(command) {
