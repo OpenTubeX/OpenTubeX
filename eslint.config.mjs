@@ -13,6 +13,7 @@ import stylistic from '@stylistic/eslint-plugin'
 import eslintPluginImportX from 'eslint-plugin-import-x'
 import eslintPluginN from 'eslint-plugin-n'
 import eslintPluginPromise from 'eslint-plugin-promise'
+import eslintPluginEsX from 'eslint-plugin-es-x'
 
 import activeLocales from './static/locales/activeLocales.json' with { type: 'json' }
 
@@ -497,6 +498,36 @@ export default defineConfig([
         // Rspack replaces process.env.* and process.platform at build time
         process: 'readonly',
       },
+    },
+  },
+  {
+    // The renderer also runs in Android WebViews from MIN_CHROME_VERSION in
+    // _scripts/minimizers.js (Chrome 111). The bundler lowers syntax, not
+    // built-ins, so newer ones need feature detection or a polyfill in
+    // src/renderer/helpers/polyfills.js.
+    name: 'webview-built-ins',
+    files: ['src/renderer/**/*.{js,vue}'],
+    plugins: { 'es-x': eslintPluginEsX },
+    rules: {
+      ...eslintPluginEsX.configs['flat/no-new-in-es2024'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2025'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2026'].rules,
+      // Chrome 111 has these.
+      'es-x/no-atomics-waitasync': 'off',
+      'es-x/no-resizable-and-growable-arraybuffers': 'off',
+      'es-x/no-string-prototype-iswellformed': 'off',
+      'es-x/no-string-prototype-towellformed': 'off',
+      // polyfills.js adds it.
+      'es-x/no-promise-withresolvers': 'off',
+      // The bundler resolves module syntax.
+      'es-x/no-dynamic-import-options': 'off',
+      'es-x/no-import-attributes': 'off',
+      'es-x/no-json-modules': 'off',
+      'es-x/no-trailing-dynamic-import-commas': 'off',
+      'no-restricted-syntax': ['error', {
+        selector: String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
+        message: 'WebViews before Chrome 120 reject :dir() in selectors; read the dir attribute instead.',
+      }],
     },
   },
   {

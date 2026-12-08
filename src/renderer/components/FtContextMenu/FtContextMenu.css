@@ -395,25 +395,23 @@
    reaches 4.5:1 on every theme surface and main color. light-dark() follows
    the theme. */
 .menuItem[aria-checked='true'] {
-  --menu-selected-tint: light-dark(
-    rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
-    rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
-  );
+  /* Older WebViews lack relative colors and take the body's, which
+     relativeColorPolyfill.js resolves. */
+  --menu-selected-tint: var(--menu-selected-tint-color);
 
-  color: light-dark(
-    rgb(from oklch(from var(--primary-color) min(l, 0.36 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
-    rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) min(c, 0.1) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
-  );
+  color: var(--menu-selected-text-color);
   background-color: color-mix(in srgb, var(--menu-selected-tint) 20%, transparent);
-}
 
-/* Older WebViews lack relative colors and take the body's, which
-   relativeColorPolyfill.js resolves. */
-@supports not (color: rgb(from red r g b)) {
-  .menuItem[aria-checked='true'] {
-    --menu-selected-tint: var(--menu-selected-tint-color);
+  @supports (color: rgb(from red r g b)) {
+    --menu-selected-tint: light-dark(
+      rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+    );
 
-    color: var(--menu-selected-text-color);
+    color: light-dark(
+      rgb(from oklch(from var(--primary-color) min(l, 0.36 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) min(c, 0.1) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+    );
   }
 }
 

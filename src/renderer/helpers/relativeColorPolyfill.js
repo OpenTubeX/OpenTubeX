@@ -10,8 +10,9 @@
 // results in a stylesheet of its own. Styles must declare relative colors in
 // custom properties on those elements, or give an element a
 // data-relative-colors attribute that names the custom properties to evaluate
-// on it, and otherwise give @supports fallbacks. Import this before the app
-// mounts.
+// on it, and otherwise give @supports fallbacks, which the
+// opentubex/relative-color-fallback Stylelint rule checks. Import this before
+// the app mounts.
 
 // Code that only shares the theme helpers, such as tests, runs without CSS.
 export const supportsRelativeColors = typeof CSS === 'undefined' || CSS.supports('color', 'rgb(from red r g b)')

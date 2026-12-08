@@ -4,6 +4,7 @@ import highPerformanceAnimation from 'stylelint-high-performance-animation'
 import noCostlyHas from './_scripts/stylelintNoCostlyHas.mjs'
 import noLayoutAnimation from './_scripts/stylelintNoLayoutAnimation.mjs'
 import oklchLightness from './_scripts/stylelintOklchLightness.mjs'
+import webViewFallbacks from './_scripts/stylelintWebViewFallbacks.mjs'
 
 const GLOBAL_PREFIX_SELECTOR = /:global\((?:[^()]|\([^()]*\))*\)\s*[^\s,]/
 // A compound of only `*`, pseudo-elements and pseudo-classes other than :is(), :where() and the like,
@@ -20,7 +21,7 @@ const FIXED_ATTACHMENT = /^(?:[^()"']|"[^"]*"|'[^']*'|\((?:[^()"']|"[^"]*"|'[^']
 
 /** @type {import('stylelint').Config} */
 export default {
-  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness, noCostlyHas],
+  plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation, oklchLightness, noCostlyHas, ...webViewFallbacks],
   extends: ['stylelint-config-standard', 'stylelint-config-sass-guidelines'],
   languageOptions: {
     syntax: {
@@ -127,6 +128,11 @@ export default {
     // Logical shorthands, flex and grid tracks, and transitions in variables,
     // which the rule above misses.
     'opentubex/oklch-lightness-scale': true,
+    // Android WebViews from Chrome 111 drop these without a fallback, see
+    // _scripts/stylelintWebViewFallbacks.mjs.
+    'opentubex/relative-color-fallback': true,
+    'opentubex/popover-open-alone': true,
+    'opentubex/preceding-fallback': true,
     'opentubex/no-layout-animation-properties': [true, {
       ignoreProperties: ['display', 'visibility', 'content-visibility', 'overlay']
     }],
