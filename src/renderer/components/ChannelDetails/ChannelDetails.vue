@@ -389,7 +389,9 @@ function updateTabsLayout() {
     const style = getComputedStyle(tab)
     const label = tab.querySelector('.tabLabel').getBoundingClientRect().width
     const width = label + px(style.paddingInlineStart) + px(style.paddingInlineEnd)
-    const icon = px(getComputedStyle(tab.querySelector('.channelTabIcon')).inlineSize) + px(style.columnGap)
+    // The glyph is a 1em square, which it fills only once its icon data loads
+    // and not at all while the icons are hidden.
+    const icon = px(getComputedStyle(tab.querySelector('.channelTabIcon')).fontSize) + px(style.columnGap)
     return { id: tab.dataset.tab, label, width, withIcon: width + icon }
   })
   const rowWidth = (items, key = 'width') => items.reduce((sum, tab) => sum + tab[key], 0) + Math.max(0, items.length - 1) * gap
