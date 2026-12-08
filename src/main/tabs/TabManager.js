@@ -81,6 +81,7 @@ const TAB_LOADING_SOURCE_RENDERER = 'renderer'
  * @property {string} title
  * @property {string | null} avatarDataUrl
  * @property {string | null} avatarFileName
+ * @property {string | null} avatarSourceUrl the remote image the avatar was made from
  * @property {number} lastActiveAt
  * @property {boolean} isPlaying
  * @property {boolean} isPinned
@@ -322,6 +323,7 @@ export class TabManager {
       stagedTab.title = detached.title
       stagedTab.avatarDataUrl = detached.avatarDataUrl
       stagedTab.avatarFileName = detached.avatarFileName
+      stagedTab.avatarSourceUrl = detached.avatarSourceUrl
       stagedTab.color = detached.color
       stagedTab.previewDataUrl = detached.previewDataUrl
       stagedTab.previewCapturedAt = detached.previewCapturedAt
@@ -540,10 +542,11 @@ export class TabManager {
    * @param {TabInfo} tab
    * @param {unknown} avatarBytes
    * @param {string} routePath
+   * @param {unknown} sourceUrl
    * @returns {Promise<boolean>}
    */
-  applyTabAvatar(tab, avatarBytes, routePath) {
-    return this.previews.applyAvatar(tab, avatarBytes, routePath)
+  applyTabAvatar(tab, avatarBytes, routePath, sourceUrl) {
+    return this.previews.applyAvatar(tab, avatarBytes, routePath, sourceUrl)
   }
 
   /**
@@ -624,6 +627,7 @@ export class TabManager {
       title,
       avatarDataUrl = null,
       avatarFileName = null,
+      avatarSourceUrl = null,
       isPinned = false,
       color = null,
       previewDataUrl = null,
@@ -664,6 +668,7 @@ export class TabManager {
       : null
     const restoredPreviewFileName = normalizeTabPreviewFileName(previewFileName)
     const restoredAvatarFileName = normalizeTabPreviewFileName(avatarFileName)
+    const restoredAvatarDataUrl = isTabPreviewDataUrl(avatarDataUrl) ? avatarDataUrl : null
     const restoredPreviewCapturedAt = (restoredPreviewDataUrl != null || restoredPreviewFileName != null) && Number.isFinite(previewCapturedAt)
       ? previewCapturedAt
       : 0
@@ -676,8 +681,9 @@ export class TabManager {
       route: location.route,
       // Saved sessions and other devices can hold the route as the title
       title: title && title !== location.route.fullPath ? title : formatDefaultTabTitle(location.url),
-      avatarDataUrl: isTabPreviewDataUrl(avatarDataUrl) ? avatarDataUrl : null,
+      avatarDataUrl: restoredAvatarDataUrl,
       avatarFileName: restoredAvatarFileName,
+      avatarSourceUrl: restoredAvatarDataUrl == null ? null : this.previews.rememberAvatar(avatarSourceUrl, restoredAvatarDataUrl),
       lastActiveAt: Date.now(),
       isPlaying: false,
       isPinned: Boolean(isPinned),
@@ -1455,6 +1461,7 @@ export class TabManager {
       url: tab.url,
       title: tab.title,
       avatarDataUrl: tab.avatarDataUrl,
+      avatarSourceUrl: tab.avatarSourceUrl,
       isPinned: tab.isPinned,
       color: tab.color,
       groupId: tab.groupId,
@@ -1974,6 +1981,7 @@ export class TabManager {
       title: tab.title,
       avatarDataUrl: tab.avatarDataUrl,
       avatarFileName: tab.avatarFileName,
+      avatarSourceUrl: tab.avatarSourceUrl,
       isPinned: tab.isPinned,
       color: tab.color,
       groupId: tab.groupId,
@@ -2066,6 +2074,7 @@ export class TabManager {
       title: snapshot.title,
       avatarDataUrl: isTabPreviewDataUrl(snapshot.avatarDataUrl) ? snapshot.avatarDataUrl : null,
       avatarFileName: normalizeTabPreviewFileName(snapshot.avatarFileName),
+      avatarSourceUrl: isTabPreviewDataUrl(snapshot.avatarDataUrl) ? this.previews.rememberAvatar(snapshot.avatarSourceUrl, snapshot.avatarDataUrl) : null,
       lastActiveAt: Date.now(),
       isPlaying: false,
       isPinned: snapshot.isPinned === true,
@@ -2140,6 +2149,7 @@ export class TabManager {
       const avatarFileName = tab.avatarFileName
       tab.avatarDataUrl = null
       tab.avatarFileName = null
+      tab.avatarSourceUrl = null
       this.previews.releaseAvatarFile(avatarFileName).catch(error => {
         console.error('Failed to delete stale tab avatar:', error)
       })
@@ -2516,6 +2526,7 @@ export class TabManager {
         const avatarFileName = normalizeTabPreviewFileName(tab.avatarFileName)
         if (avatarFileName != null) {
           tabData.avatarFileName = avatarFileName
+          if (tab.avatarSourceUrl != null) tabData.avatarSourceUrl = tab.avatarSourceUrl
         }
 
         if (tab.persistNavigationHistory && tab.navigationHistory != null) {
@@ -2623,6 +2634,7 @@ export class TabManager {
             tab.previewFileName = null
             tab.avatarDataUrl = null
             tab.avatarFileName = null
+            tab.avatarSourceUrl = null
             const navigationHistory = restoreNavigationHistory
               ? sanitizeNavigationHistory(tabData.history, tabData.historyIndex)
               : null
@@ -2783,7 +2795,7 @@ export class TabManager {
   }
 
   /**
-   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
+   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
    * @param {{ loadInactiveTabs?: boolean, restoreTabLoadState?: boolean, loadLandingPage?: boolean }} [options]
    * @returns {Promise<boolean>}
    */
@@ -2845,6 +2857,7 @@ export class TabManager {
             title: hasSavedTitle ? savedTitle : undefined,
             avatarDataUrl,
             avatarFileName: avatarDataUrl == null ? null : avatarFileName,
+            avatarSourceUrl: tabData.avatarSourceUrl,
             isPinned: tabData.isPinned === true,
             color: tabData.color,
             groupId: tabData.groupId,

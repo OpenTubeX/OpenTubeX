@@ -8,6 +8,7 @@ import { createStore } from 'vuex'
 import { reconcilePendingTabOrder } from '../../src/renderer/tabs/pendingTabOrder.js'
 import { cloneRoute, normalizeRoute } from '../../src/renderer/tabs/routes.js'
 import { tabLifecycleService } from '../../src/renderer/tabs/TabLifecycleService.js'
+import { getRouteDerivedTitle } from '../../src/internalRoutes.js'
 
 const storeSource = readFileSync(new URL('../../src/renderer/store/modules/tabs.js', import.meta.url), 'utf8')
   .replace(/^import .*\n/gm, '')
@@ -67,6 +68,7 @@ function setup(viewTransitions = {}) {
     nextTick,
     START_LOCATION,
     translateWindowTitle: title => title,
+    getRouteDerivedTitle,
     runPendingViewTransition: run => run(),
     cancelPendingViewTransition: () => {},
     hasPendingViewTransition: () => false,
@@ -168,6 +170,28 @@ for (const mode of ['push', 'replace']) {
     assert.equal(changed.history.length, 2)
   })
 }
+
+test('a known title shows from the start of a navigation, and loading placeholders keep it', async t => {
+  const { store, navigation, tab } = setup()
+  const titles = []
+  const original = navigation.setTitle.bind(navigation)
+  navigation.setTitle = (tabId, title, options) => {
+    titles.push(title)
+    return original(tabId, title, options)
+  }
+  await navigation.push('tab', { path: '/channel/UC-other', state: { tabTitle: 'Another channel' } })
+  assert.deepEqual(titles, ['Another channel', 'Another channel'], 'the route never shows as the title')
+
+  const page = mountBrowsingTitle(t, store, navigation, '/channel/UC-other')
+  page.setTitle('Twitch', { placeholder: true })
+  assert.equal(tab().contentTitle, 'Another channel')
+
+  await navigation.push('tab', '/channel/UC-third')
+  Object.assign(page.route, navigation.resolve('/channel/UC-third'))
+  await nextTick()
+  page.setTitle('Twitch', { placeholder: true })
+  assert.equal(tab().contentTitle, 'Twitch', 'a page without a known title shows the placeholder')
+})
 
 test('a click made while a navigation waits for its morph destination opens without a morph', async () => {
   let requestId = 1

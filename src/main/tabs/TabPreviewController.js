@@ -19,6 +19,13 @@ const TAB_PREVIEW_CAPTURE_CLASS = 'opentubex-tab-preview-capturing'
 const MAX_TAB_AVATAR_DOWNLOAD_BYTES = 2 * 1024 * 1024
 const MAX_TAB_AVATAR_SOURCE_PIXELS = 4096 * 4096
 const TAB_AVATAR_SIZE = 64
+// Recently made avatars by the image they came from, about 3 KB each. Pages
+// report their avatar on every load, and tabs of one channel share it, so most
+// reports reuse one of these instead of downloading and decoding it again.
+const RECENT_AVATAR_LIMIT = 200
+const MAX_TAB_AVATAR_SOURCE_URL_LENGTH = 4096
+/** @type {Map<string, string>} source URL to avatar data URL, oldest first */
+const recentAvatars = new Map()
 // Previews saved to disk are kept in memory only for the recently shown tabs.
 // Each is a base64 JPEG of up to about a megapixel, and every tab had one.
 const MEMORY_CACHED_PREVIEW_LIMIT = 16
@@ -48,6 +55,16 @@ function getImageSize(buffer) {
     }
   }
   return null
+}
+
+/**
+ * @param {unknown} url
+ * @returns {string | null}
+ */
+function normalizeAvatarSourceUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//.test(url) && url.length <= MAX_TAB_AVATAR_SOURCE_URL_LENGTH
+    ? url
+    : null
 }
 
 /** @typedef {import('./TabManager.js').TabManager} TabManager */
@@ -509,15 +526,44 @@ export class TabPreviewController {
   }
 
   /**
+   * Remembers an avatar a tab already has, so other tabs can reuse it.
+   * @param {unknown} sourceUrl
+   * @param {string} dataUrl
+   * @returns {string | null} the source URL to keep with the avatar
+   */
+  rememberAvatar(sourceUrl, dataUrl) {
+    const source = normalizeAvatarSourceUrl(sourceUrl)
+    if (source == null || !this.avatarsEnabled) return null
+    recentAvatars.delete(source)
+    recentAvatars.set(source, dataUrl)
+    if (recentAvatars.size > RECENT_AVATAR_LIMIT) {
+      recentAvatars.delete(recentAvatars.keys().next().value)
+    }
+    return source
+  }
+
+  /**
+   * Sets a tab's avatar. Without bytes, it reuses the avatar made from the same
+   * source and returns false when there is none, so the caller can download it.
    * @param {TabInfo} tab
    * @param {unknown} avatarBytes
    * @param {string} routePath
+   * @param {unknown} [sourceUrl] the remote image the bytes came from
    * @returns {Promise<boolean>}
    */
-  async applyAvatar(tab, avatarBytes, routePath) {
+  async applyAvatar(tab, avatarBytes, routePath, sourceUrl) {
     const matchesRoute = () => getTabAvatarPath(tab.route.path) === getTabAvatarPath(routePath) || tab.route.fullPath === routePath
     if (!this.avatarsEnabled || !matchesRoute()) {
       return false
+    }
+
+    const source = normalizeAvatarSourceUrl(sourceUrl)
+    if (avatarBytes == null) {
+      if (source == null) return false
+      if (tab.avatarSourceUrl === source && tab.avatarDataUrl != null) return true
+      const dataUrl = recentAvatars.get(source)
+      if (dataUrl == null) return false
+      return await this._setAvatar(tab, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'), source, matchesRoute)
     }
 
     try {
@@ -548,7 +594,22 @@ export class TabPreviewController {
         })
       }
 
-      const buffer = image.toJPEG(TAB_PREVIEW_JPEG_QUALITY)
+      return await this._setAvatar(tab, image.toJPEG(TAB_PREVIEW_JPEG_QUALITY), source, matchesRoute)
+    } catch (error) {
+      console.error('Failed to cache tab avatar:', error)
+      return false
+    }
+  }
+
+  /**
+   * @param {TabInfo} tab
+   * @param {Buffer} buffer the encoded avatar
+   * @param {string | null} source
+   * @param {() => boolean} matchesRoute
+   * @returns {Promise<boolean>}
+   */
+  async _setAvatar(tab, buffer, source, matchesRoute) {
+    try {
       if (
         !this.avatarsEnabled ||
         !this.manager.tabs.has(tab.id) ||
@@ -574,6 +635,7 @@ export class TabPreviewController {
         return false
       }
       tab.avatarDataUrl = tabPreviewBufferToDataUrl(buffer)
+      tab.avatarSourceUrl = this.rememberAvatar(source, tab.avatarDataUrl)
       this.manager._broadcastStateUpdate()
       this.manager._scheduleSessionSave()
       return true
@@ -592,11 +654,13 @@ export class TabPreviewController {
 
     this.avatarsEnabled = enabled
     if (enabled) return
+    recentAvatars.clear()
 
     // Every tab has to let go of its avatar before the first file is released,
     // or a name shared by two tabs would still look referenced and survive.
     const fileNames = Array.from(this.manager.tabs.values(), tab => {
       tab.avatarDataUrl = null
+      tab.avatarSourceUrl = null
       const fileName = tab.avatarFileName
       tab.avatarFileName = null
       return fileName

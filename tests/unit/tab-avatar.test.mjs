@@ -64,3 +64,43 @@ test('cancels an avatar response as soon as its streamed bytes exceed the limit'
   assert.equal(await fetchTabAvatarBytes('https://example.com/avatar.jpg'), null)
   assert.equal(canceled, true)
 })
+
+test('reuses an avatar main already has and shares concurrent downloads of one image', async () => {
+  const { cacheTabAvatar } = await import('../../src/renderer/helpers/tabAvatar.js')
+  let downloads = 0
+  globalThis.fetch = async () => {
+    downloads++
+    await new Promise(setImmediate)
+    return new Response(Uint8Array.of(1), { headers: { 'content-type': 'image/png' } })
+  }
+  const known = new Set(['https://example.com/known.png'])
+  const updates = []
+  globalThis.window = {
+    ftElectron: {
+      tabs: {
+        updateAvatar: async (bytes, tabId, routeKey, sourceUrl) => {
+          updates.push({ bytes: bytes != null, tabId, sourceUrl })
+          return bytes != null || known.has(sourceUrl)
+        }
+      }
+    }
+  }
+
+  try {
+    assert.equal(await cacheTabAvatar('tab-1', '/channel/a', 'https://example.com/known.png'), true)
+    assert.equal(downloads, 0)
+
+    const results = await Promise.all([
+      cacheTabAvatar('tab-1', '/watch/a', '//example.com/new.png'),
+      cacheTabAvatar('tab-2', '/watch/b', 'https://example.com/new.png')
+    ])
+    assert.deepEqual(results, [true, true])
+    assert.equal(downloads, 1)
+    assert.deepEqual(updates.filter(update => update.bytes).map(update => update.sourceUrl), [
+      'https://example.com/new.png',
+      'https://example.com/new.png'
+    ])
+  } finally {
+    delete globalThis.window
+  }
+})

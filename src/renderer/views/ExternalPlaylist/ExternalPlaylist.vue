@@ -159,7 +159,7 @@ async function loadPlaylist() {
     isLoading.value = false
     return
   }
-  setTabTitle(platform.value.name)
+  setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   try {
     const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null)

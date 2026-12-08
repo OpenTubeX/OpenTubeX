@@ -514,6 +514,7 @@ function runApp() {
             return manager?.createTabWithPreferenceFromOpener(
               {
                 url: parameters.linkURL,
+                title: parameters.linkTitle || undefined,
                 makeActive,
                 isIncognito,
                 preloadInBackground: !makeActive && parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
@@ -534,6 +535,7 @@ function runApp() {
           click: () => {
             return TabManager.getFromWebContents(webContents)?.createTabWithPreference({
               url: parameters.linkURL,
+              title: parameters.linkTitle || undefined,
               makeActive: true,
               isIncognito: true
             }).catch(error => {
@@ -549,6 +551,7 @@ function runApp() {
             createWindow({
               replaceMainWindow: false,
               windowStartupUrl: parameters.linkURL,
+              windowStartupTitle: parameters.linkTitle || null,
               incognito: isContextMenuTabIncognito(webContents)
             })
           }
@@ -2088,6 +2091,7 @@ function runApp() {
     {
       replaceMainWindow = true,
       windowStartupUrl = null,
+      windowStartupTitle = null,
       searchQueryText = null,
       incognito = false,
       sessionData = null,
@@ -2506,7 +2510,7 @@ function runApp() {
       if (!sessionRestored) {
         // Create initial tab
         if (windowStartupUrl != null) {
-          tabManager.createTab({ url: windowStartupUrl, makeActive: true, isIncognito: incognito })
+          tabManager.createTab({ url: windowStartupUrl, title: windowStartupTitle ?? undefined, makeActive: true, isIncognito: incognito })
         } else {
           await tabManager.createTabWithPreference({ makeActive: true, ...(incognito && { isIncognito: true }) })
         }
@@ -2901,7 +2905,7 @@ function runApp() {
     reopenClosedWindow()
   })
 
-  onTrusted(IpcChannels.CREATE_NEW_WINDOW, (event, path, query, searchQueryText, incognito) => {
+  onTrusted(IpcChannels.CREATE_NEW_WINDOW, (event, path, query, searchQueryText, incognito, title) => {
     if (
       typeof path !== 'string' ||
       (query != null && typeof query !== 'object') ||
@@ -2934,6 +2938,7 @@ function runApp() {
     createWindow({
       replaceMainWindow: false,
       windowStartupUrl,
+      windowStartupTitle: typeof title === 'string' && title.trim() !== '' ? title.trim().slice(0, 1000) : null,
       searchQueryText,
       incognito: incognito === true || TabManager.getFromWebContents(event.sender)?.isPresentingIncognito() === true
     })

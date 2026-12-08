@@ -329,7 +329,7 @@ async function loadCategory() {
     itemsLoading.value = false
     return
   }
-  if (!sameCategory) setTabTitle(platform.value.name)
+  if (!sameCategory) setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   try {
     const fetch = getPlatformFetch(platform.value.id)

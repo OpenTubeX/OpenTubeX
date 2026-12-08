@@ -56,3 +56,37 @@ export async function fetchTabAvatarBytes(avatarUrl) {
   }
   return bytes.buffer
 }
+
+/** @type {Map<string, Promise<ArrayBuffer | null>>} downloads in progress by URL */
+const pendingDownloads = new Map()
+
+/**
+ * Downloads that pages and the tab bar start for the same image share one request.
+ * @param {string} avatarUrl
+ * @returns {Promise<ArrayBuffer | null>}
+ */
+function downloadTabAvatar(avatarUrl) {
+  let download = pendingDownloads.get(avatarUrl)
+  if (!download) {
+    download = fetchTabAvatarBytes(avatarUrl).finally(() => pendingDownloads.delete(avatarUrl))
+    pendingDownloads.set(avatarUrl, download)
+  }
+  return download
+}
+
+/**
+ * Gives a tab the avatar from `avatarUrl`. Main reuses the avatar when this or
+ * another tab already made it from the same image, and only otherwise is it downloaded.
+ * @param {string} tabId
+ * @param {string} routeKey the route the avatar belongs to
+ * @param {string} avatarUrl
+ * @param {() => boolean} [isCurrent] whether the avatar still belongs to the tab after the download
+ * @returns {Promise<boolean>} whether the tab has the avatar
+ */
+export async function cacheTabAvatar(tabId, routeKey, avatarUrl, isCurrent = () => true) {
+  const url = avatarUrl.startsWith('//') ? `https:${avatarUrl}` : avatarUrl
+  if (await window.ftElectron.tabs.updateAvatar(null, tabId, routeKey, url)) return true
+  const avatarBytes = await downloadTabAvatar(url)
+  if (avatarBytes == null || !isCurrent()) return false
+  return await window.ftElectron.tabs.updateAvatar(avatarBytes, tabId, routeKey, url)
+}

@@ -26,19 +26,18 @@ for (const [backend, failFirst] of [['local', false], ['invidious', false], ['lo
       getLocalVideoAvatarUrl: info => info.avatar,
       invidiousGetVideoInformation: async () => ({ authorThumbnails: [{ url: 'https://images.test/avatar.png' }] }),
       youtubeImageUrlToInvidious: url => url,
-      fetchTabAvatarBytes: async () => {
+      cacheTabAvatar: async () => {
         const requestNumber = ++started
         active++
         maximumActive = Math.max(maximumActive, active)
         try {
           if (!releaseAll) await new Promise(resolve => releases.push(resolve))
           if (failFirst && requestNumber === 1) throw new Error('Avatar download failed')
-          return new ArrayBuffer(1)
+          return true
         } finally {
           active--
         }
-      },
-      window: { ftElectron: { tabs: { updateAvatar: async () => true } } }
+      }
     })
     vm.runInContext(source, context)
     const tabs = Array.from({ length: 6 }, (_, index) => ({ id: `tab-${index}`, route: { path: `/watch/video-${index}` } }))

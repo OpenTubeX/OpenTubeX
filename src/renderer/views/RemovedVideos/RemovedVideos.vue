@@ -73,6 +73,8 @@
           <RouterLink
             class="removedVideoThumbnail"
             :to="`/watch/${video.videoId}`"
+            :data-tab-title="video.title || null"
+            :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
             tabindex="-1"
             aria-hidden="true"
           >
@@ -99,6 +101,8 @@
             <RouterLink
               class="removedVideoTitle"
               :to="`/watch/${video.videoId}`"
+              :data-tab-title="video.title || null"
+              :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
               dir="auto"
             >
               {{ video.title || video.videoId }}
@@ -107,6 +111,7 @@
               v-if="video.channelId"
               class="removedVideoChannel"
               :to="`/channel/${video.channelId}`"
+              :data-tab-title="video.channelName || null"
             >
               <FtChannelAvatar
                 v-if="showChannelAvatars"

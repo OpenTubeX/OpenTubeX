@@ -367,6 +367,8 @@
             class="channelName"
             dir="auto"
             :to="`/channel/${channelId}`"
+            :data-tab-title="channelName"
+            :data-tab-avatar="channelThumbnails[0] || null"
             @auxclick="handleChannelLinkClick"
           >
             <FtChannelAvatarStack
@@ -2467,6 +2469,7 @@ function handleChannelLinkClick(event) {
   openInternalPath({
     path: `/channel/${channelId.value}`,
     title: channelName.value,
+    avatar: getTabAvatar(),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: false,

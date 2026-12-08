@@ -1133,16 +1133,20 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings)
   const lazyLoad = isUnloadedBackgroundTabClick(event)
+  const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
   if (link && store.getters.getRememberSearchHistory) {
-    const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
     // Outside Electron, a new tab can be another browser tab, whose page cannot report its title here.
     const loadsHere = !doCreateNewWindow && !lazyLoad && (!doCreateNewTab || !!process.env.IS_ELECTRON)
     saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere).catch(error => {
       console.error('Unable to save the link to the search history', error)
     })
   }
+  // A link shown with its title, in the preview or the search history, opens a tab with that title
+  const linkTitle = selectedSearchHistoryEntry?.linkType != null ? selectedSearchHistoryEntry.title : preview?.title
   openInternalPath({
     ...destination,
+    title: getNonBlankTitle(linkTitle),
+    avatar: preview && !preview.videoId ? preview.avatar ?? null : null,
     doCreateNewWindow,
     doCreateNewTab,
     makeActive,

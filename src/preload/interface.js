@@ -509,9 +509,10 @@ export default {
    * @param {Record<string, string> | null | undefined} query
    * @param {string | null | undefined} searchQueryText
    * @param {boolean} [incognito] whether the window starts with an incognito tab
+   * @param {string} [title] the title of the page, which its tab shows until the page loads
    */
-  openInNewWindow: (path, query, searchQueryText, incognito = false) => {
-    ipcRenderer.send(IpcChannels.CREATE_NEW_WINDOW, path, query, searchQueryText, incognito === true)
+  openInNewWindow: (path, query, searchQueryText, incognito = false, title = undefined) => {
+    ipcRenderer.send(IpcChannels.CREATE_NEW_WINDOW, path, query, searchQueryText, incognito === true, title)
   },
 
   /**

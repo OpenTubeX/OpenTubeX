@@ -45,6 +45,7 @@
           class="tvNavItem"
           :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
           :aria-label="playlist.playlistName"
+          :data-tab-title="playlist.playlistName"
         >
           <FtRetryImage
             v-if="pinnedPlaylistThumbnail(playlist) != null"
@@ -73,6 +74,7 @@
           class="tvNavItem"
           :to="channel.route"
           :aria-label="channel.name"
+          :data-tab-title="channel.name"
         >
           <FtRetryImage
             v-if="channel.thumbnail != null"

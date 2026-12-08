@@ -183,7 +183,7 @@ import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constan
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
-import { fetchTabAvatarBytes } from '../../helpers/tabAvatar'
+import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -295,7 +295,8 @@ const vertical = computed(() => isVerticalTabBarPosition(tabBarPosition.value))
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
 const newTabButtonNextToTabs = computed(() => store.getters.getNewTabButtonNextToTabs)
-const migratingAvatarTabIds = new Set()
+/** @type {Map<string, string>} the remote avatar last cached for each tab */
+const cachingAvatarUrls = new Map()
 const attemptedAutomaticAvatarRoutes = new Map()
 
 watch(showTabPreviews, enabled => {
@@ -315,12 +316,16 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 
   if (!enabled) {
     attemptedAutomaticAvatarRoutes.clear()
+    cachingAvatarUrls.clear()
     return
   }
 
   const currentTabIds = new Set(currentTabs.map(tab => tab.id))
   for (const tabId of attemptedAutomaticAvatarRoutes.keys()) {
     if (!currentTabIds.has(tabId)) attemptedAutomaticAvatarRoutes.delete(tabId)
+  }
+  for (const tabId of cachingAvatarUrls.keys()) {
+    if (!currentTabIds.has(tabId)) cachingAvatarUrls.delete(tabId)
   }
 
   // Try each unloaded tab route once, including tabs opened after startup.
@@ -343,29 +348,25 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 
   for (const tab of currentTabs) {
     const avatarUrl = getTabAvatarUrl(tab)
-    if (!avatarUrl?.startsWith('http') || migratingAvatarTabIds.has(tab.id)) continue
+    // Each remote avatar is tried once per tab, as this runs on every tab update
+    if (!avatarUrl?.startsWith('http') || cachingAvatarUrls.get(tab.id) === avatarUrl) continue
 
-    migratingAvatarTabIds.add(tab.id)
-    migrateTabAvatar(tab, avatarUrl)
+    cachingAvatarUrls.set(tab.id, avatarUrl)
+    cacheRemoteTabAvatar(tab, avatarUrl)
   }
 }, { immediate: true })
 
-async function migrateTabAvatar(tab, avatarUrl) {
+async function cacheRemoteTabAvatar(tab, avatarUrl) {
   try {
-    const avatarBytes = await fetchTabAvatarBytes(avatarUrl)
-    // The page may have saved its own avatar in the meantime, which takes precedence.
-    if (avatarBytes == null || store.getters.getTabById(tab.id)?.avatarUrl) return
-
     // Media pages share one path, so only the same media may take the avatar.
     const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
-    const migrated = await window.ftElectron.tabs.updateAvatar(avatarBytes, tab.id, routeKey)
-    if (migrated) {
+    // The page may have saved its own avatar in the meantime, which takes precedence.
+    const cached = await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
+    if (cached) {
       removeLegacyTabAvatar(tab.route)
     }
   } catch (error) {
-    console.error('Failed to migrate tab avatar:', error)
-  } finally {
-    migratingAvatarTabIds.delete(tab.id)
+    console.error('Failed to cache tab avatar:', error)
   }
 }
 

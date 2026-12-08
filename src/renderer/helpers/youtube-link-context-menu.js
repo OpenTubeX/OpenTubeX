@@ -94,6 +94,7 @@ function getAppLinkRoute(href) {
  * @typedef VideoLink
  * @property {string} videoId
  * @property {string} title the video's title, or an empty string if the link doesn't show it
+ * @property {string | null} [avatar] the creator avatar the link shows, for the tab it opens
  * @property {Record<string, string>} query the Watch page's query, e.g. a timestamp or playlist
  */
 
@@ -132,7 +133,7 @@ export function getVideoLinkDetails(link) {
     (link.hasAttribute('data-link-icon') ? link.textContent?.trim() : '') ||
     getCachedOembedTitle(videoId) ||
     ''
-  return { videoId, title, query }
+  return { videoId, title, query, avatar: link.dataset.tabAvatar || null }
 }
 
 /**
@@ -197,13 +198,13 @@ async function withVideo(videoId, t, action, refreshLive = false, forHistory = f
  * @param {{ morphFrom?: Element | null }} [options] the link, which morphs into new tabs
  * @returns {object[]}
  */
-export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, { morphFrom = null } = {}) {
+export function getVideoLinkMenuItems({ videoId, title, query, avatar = null }, { t, locale }, { morphFrom = null } = {}) {
   const path = `/watch/${videoId}`
   const playlistId = query.playlistId ?? ''
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
   const thumbnail = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference, invidiousUrl, store.getters.getThumbnailPreference)
   const displayTitle = title || videoId
-  const open = options => openInternalPath({ path, query, title: title || undefined, ...options })
+  const open = options => openInternalPath({ path, query, title: title || undefined, avatar, ...options })
 
   const items = []
   if (store.getters.getTabsEnabled) {

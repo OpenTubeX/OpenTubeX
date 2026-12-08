@@ -2,6 +2,7 @@ import { computed, nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 
 import { translateWindowTitle } from '../helpers/strings'
+import { getRouteDerivedTitle } from '../../internalRoutes.js'
 import { isAppHidden } from '../helpers/appVisibility'
 import {
   cancelPendingViewTransition,
@@ -373,10 +374,11 @@ export class TabNavigationService {
     const previousTitle = tab.contentTitle || tab.title || ''
     if (resetsTitle) {
       // Clear the previous page's title as soon as navigation starts. Dynamic
-      // pages replace this route placeholder once their content has loaded.
+      // pages replace the route placeholder once their content has loaded, and
+      // links that know the destination's title show it right away.
       // historyIndex still points at the outgoing entry here, so don't let the
       // placeholder overwrite that entry's title.
-      this.setTitle(tabId, routeTitle(to), { skipHistoryEntry: true })
+      this.setTitle(tabId, initialTitle || routeTitle(to), { skipHistoryEntry: true })
     }
 
     this.saveScroll(tabId)
@@ -930,7 +932,7 @@ function hasStaticTitle(route) {
 function routeTitle(route) {
   return hasStaticTitle(route)
     ? translateWindowTitle(route.meta.title) ?? route.meta.title
-    : route.fullPath
+    : getRouteDerivedTitle(route.path) ?? route.fullPath
 }
 
 function isUnresolvedWatchEntry(tab, route) {

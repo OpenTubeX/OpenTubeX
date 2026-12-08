@@ -407,11 +407,11 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.handle(IpcChannels.TABS_UPDATE_AVATAR, async (event, avatarBytes, tabId, routePath) => {
+  ipcMain.handle(IpcChannels.TABS_UPDATE_AVATAR, async (event, avatarBytes, tabId, routePath, sourceUrl) => {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     if (manager && tab && typeof routePath === 'string') {
-      return await manager.applyTabAvatar(tab, avatarBytes, routePath)
+      return await manager.applyTabAvatar(tab, avatarBytes, routePath, sourceUrl)
     }
     return false
   })

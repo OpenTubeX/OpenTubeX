@@ -5,8 +5,8 @@ import { getExternalMediaUrl } from './tabPageIcon.js'
 const OPENED_TAB_AVATAR_LIMIT = 200
 
 /**
- * Creator avatars of videos and media opened from list items that already
- * showed them, so their tabs show them before the pages load their own.
+ * Avatars of channels, and creator avatars of videos and media, opened from
+ * links that already showed them, so their tabs show them before the pages load their own.
  * @type {Map<string, string>}
  */
 const avatars = shallowReactive(new Map())
@@ -19,6 +19,8 @@ const avatars = shallowReactive(new Map())
 function getKey(path, mediaUrl) {
   const videoId = path?.match(/^\/watch\/([^/]+)/)?.[1]
   if (videoId) return `video:${videoId}`
+  const channelId = path?.match(/^\/channel\/([^/]+)/)?.[1]
+  if (channelId) return `channel:${channelId}`
   if (path === '/external-media' && mediaUrl) return `media:${mediaUrl}`
   return null
 }
@@ -56,4 +58,30 @@ export function getOpenedTabAvatar(tab) {
   const path = tab?.route?.path
   const key = getKey(path, path === '/external-media' ? getExternalMediaUrl(tab)?.href : null)
   return key ? avatars.get(key) ?? null : null
+}
+
+/**
+ * The remote avatar of a channel, video or media tab that is known without a
+ * request: loaded by a page this session, of a subscribed channel, or shown by
+ * the link that opened the tab.
+ * @param {object} getters the store's getters
+ * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
+ * @param {(url: string) => string} [normalizeSubscriptionImage] adapts a saved
+ *   YouTube image URL to the current backend
+ * @returns {string | null}
+ */
+export function getKnownTabAvatarUrl(getters, tab, normalizeSubscriptionImage = url => url) {
+  const path = tab?.route?.path ?? ''
+  const channelId = path.match(/^\/channel\/([^/]+)/)?.[1]
+  if (channelId) {
+    const subscribed = getters.getSubscribedChannelsById?.get(channelId)?.thumbnail
+    return getters.getChannelThumbnail(channelId) ??
+      (subscribed ? normalizeSubscriptionImage(subscribed.startsWith('//') ? `https:${subscribed}` : subscribed) : null) ??
+      getOpenedTabAvatar(tab)
+  }
+
+  const videoId = path.match(/^\/watch\/([^/]+)/)?.[1]
+  if (videoId) return getters.getVideoAvatar(videoId) ?? getOpenedTabAvatar(tab)
+
+  return getOpenedTabAvatar(tab)
 }

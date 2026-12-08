@@ -783,6 +783,7 @@ import {
 import { classifyRequestFailure } from './helpers/api/requestDiagnostics'
 import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
 import { getPlatformChannelRoute } from '../platforms/routes'
+import { getLinkTabAvatar, getLinkTabTitle } from './helpers/linkTabDetails'
 import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
@@ -5120,7 +5121,7 @@ function handleInternalLinkShortcut(event, link) {
     path: destination.path,
     query: destination.query,
     title: link.dataset.tabTitle || undefined,
-    avatar: link.dataset.tabAvatar || null,
+    avatar: getLinkTabAvatar(link),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: isCtrlOrCmdClick,
@@ -5301,6 +5302,9 @@ async function openMobileContextLink(newTab) {
   if (!link) return
 
   const href = link.href
+  // The channel name the sheet found for a link that doesn't name its page
+  const channelName = mobileContextActions.value?.title
+  const title = getLinkTabTitle(link) ?? channelName ?? undefined
   closeMobileLinkActions()
   const internalPrefix = `${window.location.href.split('#')[0]}#`
   if (href.startsWith(internalPrefix)) {
@@ -5308,8 +5312,9 @@ async function openMobileContextLink(newTab) {
     await openInternalPath({
       path: destination.path,
       query: destination.query,
-      title: link.dataset.tabTitle || undefined,
-      avatar: link.dataset.tabAvatar || null,
+      // A channel the sheet couldn't name is named by its ID
+      title: title === destination.params.id ? undefined : title,
+      avatar: getLinkTabAvatar(link),
       doCreateNewTab: newTab,
       makeActive: true
     })
@@ -5317,7 +5322,7 @@ async function openMobileContextLink(newTab) {
   }
 
   if (/^https?:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\//.test(href)) {
-    await handleYoutubeLink(href, { doCreateNewTab: newTab })
+    await handleYoutubeLink(href, { doCreateNewTab: newTab, title })
     return
   }
 
@@ -5325,6 +5330,7 @@ async function openMobileContextLink(newTab) {
   if (platformChannel) {
     await openInternalPath({
       ...getPlatformChannelRoute(platformChannel.platform, platformChannel.id),
+      title,
       doCreateNewTab: newTab,
       makeActive: true
     })
@@ -5448,14 +5454,12 @@ async function handleLinkClick(event, link) {
   const lazyLoad = isUnloadedBackgroundTabClick(event)
 
   if (isYoutubeLink) {
-    // Channel mentions in descriptions and comments show the channel's handle or name.
-    const linkText = link.textContent.trim()
     handleYoutubeLink(href, {
       doCreateNewWindow,
       doCreateNewTab,
       isMiddleClick,
       lazyLoad,
-      channelTitle: linkText.startsWith('@') ? linkText : undefined,
+      title: getLinkTabTitle(link) ?? undefined,
       morphFrom: link
     })
   } else {
@@ -5471,6 +5475,7 @@ async function handleLinkClick(event, link) {
       } else {
         openInternalPath({
           ...route,
+          title: getLinkTabTitle(link) ?? undefined,
           doCreateNewWindow,
           doCreateNewTab,
           makeActive: !isMiddleClick,
@@ -5501,7 +5506,7 @@ async function handleYoutubeLink(href, {
   doCreateNewTab = false,
   isMiddleClick = false,
   lazyLoad = false,
-  channelTitle = undefined,
+  title = undefined,
   tabId = null,
   morphFrom = null
 } = {}) {
@@ -5544,6 +5549,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/watch/${videoId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5557,6 +5563,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/playlist/${playlistId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5595,6 +5602,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/post/${postId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5607,7 +5615,7 @@ async function handleYoutubeLink(href, {
 
       openPath({
         path: `/channel/${channelId}/${subPath}`,
-        title: channelTitle,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive,

@@ -23,6 +23,8 @@ import {
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
 
+// Page titles are short; this only bounds what a renderer can hand to new tabs
+const MAX_LINK_TITLE_LENGTH = 1000
 const sharedContextMenuLabelKeys = {
   Blue: 'Settings.Theme Settings.Main Color Theme.Blue',
   'Close Tab': 'Close Tab',
@@ -845,6 +847,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       pageURL: typeof rawParameters.pageURL === 'string' ? rawParameters.pageURL : '',
       linkURL: typeof rawParameters.linkURL === 'string' ? rawParameters.linkURL : '',
       linkText: typeof rawParameters.linkText === 'string' ? rawParameters.linkText : '',
+      linkTitle: typeof rawParameters.linkTitle === 'string' ? rawParameters.linkTitle.trim().slice(0, MAX_LINK_TITLE_LENGTH) : '',
       srcURL: typeof rawParameters.srcURL === 'string' ? rawParameters.srcURL : '',
       mediaType: ['image', 'video'].includes(rawParameters.mediaType) ? rawParameters.mediaType : 'none',
       selectionText: typeof rawParameters.selectionText === 'string' ? rawParameters.selectionText : '',
