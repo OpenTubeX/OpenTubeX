@@ -440,7 +440,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 
@@ -469,7 +469,7 @@ import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
 import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelHistoryRepair } from '../../helpers/historyRepair'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { ctrlFHandler, debounce, getIconForSortPreference, showToast } from '../../helpers/utils'
-import { useTabContext } from '../../tabs/TabContext'
+import { tabForegroundKey, useTabContext } from '../../tabs/TabContext'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -650,10 +650,18 @@ const channelPickerOpened = ref(false)
 // Scanning every record through the reactive proxy made each mounted History
 // tab track the whole library and rebuild these options on any history write.
 // Read the raw records and invalidate them when entries change, not on progress saves.
-const rawHistory = computed(() => ({
-  revision: store.state.history.historyEntriesRevision,
-  records: toRaw(store.getters.getHistoryCacheSorted),
-}))
+// Pages of background tabs stay mounted. They keep the records they showed,
+// and filter them again once shown, only if the history changed meanwhile.
+// The page behind Watch stays current, since a gesture can reveal it.
+const tabForeground = inject(tabForegroundKey, null)
+let shownHistory = null
+const rawHistory = computed(() => {
+  if (shownHistory && tabForeground?.value === false) return shownHistory
+  const revision = store.state.history.historyEntriesRevision
+  const records = toRaw(store.getters.getHistoryCacheSorted)
+  if (shownHistory?.revision !== revision || shownHistory.records !== records) shownHistory = { revision, records }
+  return shownHistory
+})
 const channels = computed(() => {
   if (!channelPickerOpened.value && !channel.value) return []
   const options = getHistoryChannels(rawHistory.value.records, locale.value)

@@ -6,12 +6,15 @@ import Datastore from '@seald-io/nedb'
 import { computed, reactive } from 'vue'
 import { applyPlaylistRepairUpdate, needsPlaylistRepair, playlistRepairPatch, playlistRepairRecords } from '../../src/playlistRepair.js'
 import { repairHistory } from '../../src/historyRepair.js'
+import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
+import { SqliteDatastore } from '../../src/datastores/sqlite.js'
+import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 
 const video = { videoId: 'abcdefghijk', title: 'Imported title', author: '', authorId: '', published: 0, lengthSeconds: 0, playlistItemId: 'first', timeAdded: 10 }
 const metadata = { videoId: video.videoId, title: 'Fetched title', author: 'Channel', authorId: 'UCchannel', published: 100, lengthSeconds: 120, isLive: false, isUpcoming: false, description: 'Details' }
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-async function fixture() {
-  const db = { playlists: new Datastore({ inMemoryOnly: true }) }
+async function fixture(playlists = new Datastore({ inMemoryOnly: true })) {
+  const db = { playlists }
   const Playlists = vm.runInNewContext(source.slice(source.indexOf('class Playlists {'), source.indexOf('\nclass SearchHistory {')) + '\nPlaylists', { db, playlistRepairPatch, console, PlaylistVideoAddResult: {} })
   await db.playlists.insertAsync({ _id: 'selected', playlistName: 'Takeout', description: 'Keep', protected: true, lastPlayedAt: 50, createdAt: 1, lastUpdatedAt: 2, videos: [video, { ...video, playlistItemId: 'duplicate', author: 'Existing channel' }] })
   await db.playlists.insertAsync({ _id: 'unselected', videos: [video] })
@@ -64,6 +67,26 @@ test('repairs every occurrence only in selected playlists and preserves playlist
   assert.deepEqual(saved.videos.map(v => v.author), ['Channel', 'Existing channel'])
   assert.ok(saved.videos.every(v => v.timeAdded === 10 && v.authorId === 'UCchannel' && v.title === 'Imported title'))
   assert.deepEqual(await db.playlists.findOneAsync({ _id: 'unselected' }), unselected)
+})
+
+test('on SQLite, repairs rewrite only the matching entries of the selected playlists', async t => {
+  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS.playlists })
+  t.after(() => store.driver.close())
+  const { db, Playlists } = await fixture(store)
+  const other = { videoId: 'otherVideo1', title: 'Other', author: '', authorId: '', playlistItemId: 'other' }
+  await db.playlists.updateAsync({ _id: 'selected' }, { $push: { videos: other } })
+  const unselected = await db.playlists.findOneAsync({ _id: 'unselected' })
+  const updates = []
+  const result = await Playlists.repairMetadata({ playlistIds: ['selected', 'missing'], metadata: [metadata] }, update => updates.push(update))
+  assert.deepEqual([result.repaired, result.failed], [1, 0])
+  assert.deepEqual(updates.map(update => [update._id, [...update.changes].map(change => change.playlistItemId)]), [['selected', ['first', 'duplicate']]])
+  const saved = await db.playlists.findOneAsync({ _id: 'selected' })
+  assert.deepEqual([saved.playlistName, saved.lastUpdatedAt], ['Takeout', 2])
+  assert.deepEqual(saved.videos.map(v => [v.playlistItemId, v.author, v.authorId]), [
+    ['first', 'Channel', 'UCchannel'], ['duplicate', 'Existing channel', 'UCchannel'], ['other', '', ''],
+  ])
+  assert.deepEqual(await db.playlists.findOneAsync({ _id: 'unselected' }), unselected)
+  assert.equal(await db.playlists.findOneAsync({ _id: 'missing' }), null)
 })
 
 test('re-reads after concurrent removal and does not resurrect a removed entry', async () => {

@@ -148,8 +148,9 @@ const multiVideoPresenceCountInPlaylist = computed(() => {
   if (toBeAddedToPlaylistVideoList.value.length < 2) { return 0 }
 
   // Count of to be added videos already present in this playlist
+  const presentIds = new Set(props.playlist.videos.map(video => video.videoId))
   return toBeAddedToPlaylistVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
-    return props.playlist.videos.some((pv) => pv.videoId === toBeAddedToVideo.videoId)
+    return presentIds.has(toBeAddedToVideo.videoId)
       ? accumulator + 1
       : accumulator
   }, 0)

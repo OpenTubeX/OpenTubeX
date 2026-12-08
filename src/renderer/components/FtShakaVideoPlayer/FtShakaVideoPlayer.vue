@@ -137,7 +137,6 @@
         { '--inline-player-aspect-ratio': audioPlayerMode ? 16 / 9 : (annotationVideoAspectRatio ?? 16 / 9) },
         scrollMiniPlayerActive ? scrollMiniPlayerStyle : undefined,
         scrollMiniPlayerDragStyle,
-        mobileFullscreenSwipeStyle,
         { '--mobile-fullscreen-actions-block-size': `${fullscreenActionsBlockSize}px` },
         {
           '--sponsorblock-notice-inline-size': `${sponsorBlockNoticeSize.inline}px`,
@@ -486,22 +485,25 @@
             >
               <ft-icon :icon="['fas', shortsMuted ? 'volume-xmark' : 'volume-high']" />
             </button>
-            <div
-              class="shaka-range-container shortsVolumeSlider"
-              :style="{ '--shorts-volume': `${scrollMiniVolumePercent}%` }"
-            >
-              <input
-                type="range"
-                class="shaka-range-element"
-                min="0"
-                max="100"
-                step="any"
-                :value="scrollMiniVolumePercent"
-                :aria-label="$t('Settings.Channel Settings.Volume')"
-                @input.stop="updateScrollMiniVolume"
-                @click.stop
+            <!-- The volume updates without rendering the player again. -->
+            <LiveRegion>
+              <div
+                class="shaka-range-container shortsVolumeSlider"
+                :style="{ '--shorts-volume': `${scrollMiniVolumePercent}%` }"
               >
-            </div>
+                <input
+                  type="range"
+                  class="shaka-range-element"
+                  min="0"
+                  max="100"
+                  step="any"
+                  :value="scrollMiniVolumePercent"
+                  :aria-label="$t('Settings.Channel Settings.Volume')"
+                  @input.stop="updateScrollMiniVolume"
+                  @click.stop
+                >
+              </div>
+            </LiveRegion>
           </div>
         </div>
         <div class="shortsTopControlsGroup">
@@ -585,7 +587,7 @@
               class="autoplayCountdownHeading"
               aria-live="polite"
             >
-              <LiveText :text="() => $t('Video.Player.Up next in {seconds}', { seconds: autoplayCountdown.remainingSeconds })" />
+              <LiveText :text="() => $t('Video.Player.Up next in {seconds}', { seconds: autoplayCountdownSeconds })" />
             </p>
             <div class="autoplayThumbnailWrapper">
               <FtRetryImage
@@ -1236,51 +1238,54 @@
           />
         </aside>
       </FtMobileSheet>
-      <div
-        v-if="showStats"
-        class="stats"
-      >
-        <span>{{ $t('Video.Player.Stats.Video ID', { videoId }) }}</span>
-        <br>
-        <span>{{ $t('Video.Player.Stats.Media Formats', { formats: format }) }}</span>
-        <br>
-        <span>{{ $t('Video.Player.Stats.Bitrate', { bitrate: stats.bitrate }) }}</span>
-        <br>
-        <span>{{ $t('Video.Player.Stats.Volume', { volumePercentage: stats.volume }) }}</span>
-        <br>
-        <template
-          v-if="format !== 'legacy'"
+      <!-- Stats update with playback, without rendering the player again. -->
+      <LiveRegion>
+        <div
+          v-if="showStats"
+          class="stats"
         >
-          <span>{{ $t('Video.Player.Stats.Bandwidth', { bandwidth: stats.bandwidth }) }}</span>
+          <span>{{ $t('Video.Player.Stats.Video ID', { videoId }) }}</span>
           <br>
-        </template>
-        <span>{{ $t('Video.Player.Stats.Buffered', { bufferedPercentage: stats.buffered }) }}</span>
-        <br>
-        <span
-          v-if="format === 'audio'"
-        >{{ $t('Video.Player.Stats.CodecAudio', stats.codecs) }}</span>
-        <span
-          v-else-if="stats.codecs.audioItag && stats.codecs.videoItag"
-        >{{ $t('Video.Player.Stats.CodecsVideoAudio', stats.codecs) }}</span>
-        <span
-          v-else
-        >{{ $t('Video.Player.Stats.CodecsVideoAudioNoItags', stats.codecs) }}</span>
-        <br>
-        <span>{{ $t('Video.Player.Stats.Player Dimensions', playerDimensions) }}</span>
-        <br>
-        <template
-          v-if="format !== 'audio'"
-        >
-          <span>{{ $t('Video.Player.Stats.Resolution', stats.resolution) }}</span>
+          <span>{{ $t('Video.Player.Stats.Media Formats', { formats: format }) }}</span>
           <br>
-          <span>{{ $t('Video.Player.Stats.Dropped Frames / Total Frames', stats.frames) }}</span>
-        </template>
-      </div>
+          <span>{{ $t('Video.Player.Stats.Bitrate', { bitrate: stats.bitrate }) }}</span>
+          <br>
+          <span>{{ $t('Video.Player.Stats.Volume', { volumePercentage: stats.volume }) }}</span>
+          <br>
+          <template
+            v-if="format !== 'legacy'"
+          >
+            <span>{{ $t('Video.Player.Stats.Bandwidth', { bandwidth: stats.bandwidth }) }}</span>
+            <br>
+          </template>
+          <span>{{ $t('Video.Player.Stats.Buffered', { bufferedPercentage: stats.buffered }) }}</span>
+          <br>
+          <span
+            v-if="format === 'audio'"
+          >{{ $t('Video.Player.Stats.CodecAudio', stats.codecs) }}</span>
+          <span
+            v-else-if="stats.codecs.audioItag && stats.codecs.videoItag"
+          >{{ $t('Video.Player.Stats.CodecsVideoAudio', stats.codecs) }}</span>
+          <span
+            v-else
+          >{{ $t('Video.Player.Stats.CodecsVideoAudioNoItags', stats.codecs) }}</span>
+          <br>
+          <span>{{ $t('Video.Player.Stats.Player Dimensions', playerDimensions) }}</span>
+          <br>
+          <template
+            v-if="format !== 'audio'"
+          >
+            <span>{{ $t('Video.Player.Stats.Resolution', stats.resolution) }}</span>
+            <br>
+            <span>{{ $t('Video.Player.Stats.Dropped Frames / Total Frames', stats.frames) }}</span>
+          </template>
+        </div>
+      </LiveRegion>
+      <!-- A pinch sets the opacity and videoFillZoomSnapReady as it moves (useVideoZoom.js). -->
       <div
-        v-if="videoZoomPinching && videoFillZoomProximity > 0"
+        v-if="videoZoomPinching"
         class="videoFillZoomEdges"
-        :class="{ videoFillZoomSnapReady }"
-        :style="{ opacity: videoFillZoomProximity }"
+        style="opacity: 0;"
         aria-hidden="true"
       >
         <span class="videoFillZoomEdge videoFillZoomEdgeTop" />
@@ -1288,55 +1293,58 @@
         <span class="videoFillZoomEdge videoFillZoomEdgeBottom" />
         <span class="videoFillZoomEdge videoFillZoomEdgeLeft" />
       </div>
-      <Transition
-        name="valueChangePopup"
-        @enter="finishTransition"
-        @leave="finishTransition"
-      >
-        <div
-          v-if="!mobileSeekPreview && (videoZoomPinching || showTemporaryPlaybackRateIndicator || showValueChangePopup)"
-          class="valueChangePopup"
-          :class="{
-            'invert-content-order': valueChangeOsd.invertContentOrder,
-            hasValueChangeLevel: valueChangeOsd.level !== null
-          }"
+      <!-- Drags, pinches and wheel steps update the OSD without rendering the player again. -->
+      <LiveRegion>
+        <Transition
+          name="valueChangePopup"
+          @enter="finishTransition"
+          @leave="finishTransition"
         >
-          <span
-            v-if="valueChangeOsd.icons.length > 0"
-            :key="valueChangeIconsKey"
-            class="valueChangeIcons"
+          <div
+            v-if="!mobileSeekPreviewActive && (videoZoomPinching || showTemporaryPlaybackRateIndicator || showValueChangePopup)"
+            class="valueChangePopup"
+            :class="{
+              'invert-content-order': valueChangeOsd.invertContentOrder,
+              hasValueChangeLevel: valueChangeOsd.level !== null
+            }"
           >
-            <template
-              v-for="icon in valueChangeOsd.icons"
-              :key="typeof icon === 'string' ? icon : icon.path"
+            <span
+              v-if="valueChangeOsd.icons.length > 0"
+              :key="valueChangeIconsKey"
+              class="valueChangeIcons"
             >
-              <svg
-                v-if="typeof icon === 'object'"
-                class="valueChangeCustomIcon"
-                :viewBox="icon.viewBox"
-                aria-hidden="true"
-                focusable="false"
+              <template
+                v-for="icon in valueChangeOsd.icons"
+                :key="typeof icon === 'string' ? icon : icon.path"
               >
-                <path :d="icon.path" />
-              </svg>
-              <ft-icon
-                v-else
-                :icon="['fas', icon]"
-              />
-            </template>
-          </span>
-          <span
-            v-if="valueChangeOsd.level !== null"
-            class="valueChangeLevel"
-            :style="{ '--value-change-level': valueChangeOsd.level }"
-            aria-hidden="true"
-          >
-            <span class="valueChangeLevelActive" />
-            <span class="valueChangeLevelTrack" />
-          </span>
-          <span class="valueChangeText">{{ valueChangeOsd.text }}</span>
-        </div>
-      </Transition>
+                <svg
+                  v-if="typeof icon === 'object'"
+                  class="valueChangeCustomIcon"
+                  :viewBox="icon.viewBox"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path :d="icon.path" />
+                </svg>
+                <ft-icon
+                  v-else
+                  :icon="['fas', icon]"
+                />
+              </template>
+            </span>
+            <span
+              v-if="valueChangeOsd.level !== null"
+              class="valueChangeLevel"
+              :style="{ '--value-change-level': valueChangeOsd.level }"
+              aria-hidden="true"
+            >
+              <span class="valueChangeLevelActive" />
+              <span class="valueChangeLevelTrack" />
+            </span>
+            <span class="valueChangeText">{{ valueChangeOsd.text }}</span>
+          </div>
+        </Transition>
+      </LiveRegion>
       <div
         v-if="showOfflineMessage"
         class="offlineWrapper"
@@ -2104,49 +2112,52 @@
             aria-hidden="true"
           />
         </button>
-        <div
-          v-if="!scrollMiniPlayerStashed"
-          class="scrollMiniVolume"
-          :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
-          @mouseenter="handleScrollMiniVolumeMouseEnter"
-          @mouseleave="handleScrollMiniVolumeMouseLeave"
-          @focusin="handleScrollMiniVolumeMouseEnter"
-          @focusout="handleScrollMiniVolumeMouseLeave"
-        >
-          <button
-            type="button"
-            :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-            class="scrollMiniVolumeIcon"
-            :title="$t('KeyboardShortcutPrompt.Mute')"
-            :aria-label="$t('KeyboardShortcutPrompt.Mute')"
-            :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
-            @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
-            @pointerdown.stop
-            @mousedown.stop.prevent
-          >
-            <ft-icon
-              :icon="scrollMiniVolumeIcon"
-              aria-hidden="true"
-            />
-          </button>
+        <!-- The volume updates without rendering the player again. -->
+        <LiveRegion>
           <div
-            ref="scrollMiniVolumeTrack"
-            class="shaka-range-container scrollMiniVolumeTrack"
+            v-if="!scrollMiniPlayerStashed"
+            class="scrollMiniVolume"
+            :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
+            @mouseenter="handleScrollMiniVolumeMouseEnter"
+            @mouseleave="handleScrollMiniVolumeMouseLeave"
+            @focusin="handleScrollMiniVolumeMouseEnter"
+            @focusout="handleScrollMiniVolumeMouseLeave"
           >
-            <input
-              type="range"
+            <button
+              type="button"
               :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-              class="shaka-range-element scrollMiniVolumeBar"
-              min="0"
-              max="100"
-              step="any"
-              :value="scrollMiniVolumePercent"
-              :aria-label="$t('Settings.Channel Settings.Volume')"
-              @input.stop="updateScrollMiniVolume"
-              @pointerdown.stop="handleScrollMiniVolumePointerDown"
+              class="scrollMiniVolumeIcon"
+              :title="$t('KeyboardShortcutPrompt.Mute')"
+              :aria-label="$t('KeyboardShortcutPrompt.Mute')"
+              :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
+              @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
+              @pointerdown.stop
+              @mousedown.stop.prevent
             >
+              <ft-icon
+                :icon="scrollMiniVolumeIcon"
+                aria-hidden="true"
+              />
+            </button>
+            <div
+              ref="scrollMiniVolumeTrack"
+              class="shaka-range-container scrollMiniVolumeTrack"
+            >
+              <input
+                type="range"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="shaka-range-element scrollMiniVolumeBar"
+                min="0"
+                max="100"
+                step="any"
+                :value="scrollMiniVolumePercent"
+                :aria-label="$t('Settings.Channel Settings.Volume')"
+                @input.stop="updateScrollMiniVolume"
+                @pointerdown.stop="handleScrollMiniVolumePointerDown"
+              >
+            </div>
           </div>
-        </div>
+        </LiveRegion>
         <div
           v-if="!scrollMiniPlayerStashed && !mobileMiniBar"
           class="scrollMiniProgress"
@@ -2313,6 +2324,7 @@ import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemoved
 import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
 import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
 import LightsOffOverlay from './LightsOffOverlay.vue'
+import LiveRegion from './opentubex/LiveRegion'
 import LiveText from './opentubex/LiveText'
 import { BooleanSettingButton } from './player-components/BooleanSettingButton'
 import { KeyboardShortcuts, PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../constants'
@@ -2507,6 +2519,8 @@ import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistD
 import WatchVideoChapters from '../WatchVideoChapters/WatchVideoChapters.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { useRootClass } from '../../helpers/rootClasses'
+import { getViewportWidth } from '../../helpers/viewport'
+import { holdPageGesture } from '../../helpers/pageGestures'
 import { encodeJxl } from '../../helpers/jxl-encoder'
 
 const props = defineProps({
@@ -2718,7 +2732,8 @@ const props = defineProps({
     default: null
   },
   // `{ currentTime, duration }` of media that ends on another timeline than the video's,
-  // such as a video looping over a longer soundtrack
+  // such as a video looping over a longer soundtrack. Pass an object whose
+  // properties read reactive state, so that playback doesn't replace the prop.
   upNextTimeline: {
     type: Object,
     default: null
@@ -3105,6 +3120,23 @@ function startPaidPromotionTimer() {
 }
 
 const autoplayNextVideo = computed(() => props.autoplayCountdown?.video ?? null)
+
+// The whole seconds until the countdown's video plays. Only the countdown's
+// heading reads it, which renders on its own (LiveText).
+const autoplayCountdownSeconds = ref(0)
+/** @type {number | null} */
+let autoplayCountdownTimer = null
+watch(() => props.autoplayCountdown?.endsAt, (endsAt) => {
+  clearInterval(autoplayCountdownTimer)
+  autoplayCountdownTimer = null
+  if (endsAt == null) return
+  const tick = () => {
+    autoplayCountdownSeconds.value = Math.max(1, Math.ceil((endsAt - Date.now()) / 1000))
+  }
+  tick()
+  autoplayCountdownTimer = setInterval(tick, 250)
+}, { immediate: true })
+onBeforeUnmount(() => clearInterval(autoplayCountdownTimer))
 const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId))
 
 function getRecommendationThumbnail(videoId) {
@@ -5403,12 +5435,10 @@ const {
   startVideoZoomGesture,
   suppressVideoZoomClick,
   updateVideoZoom,
-  videoFillZoomProximity,
-  videoFillZoomSnapReady,
   videoZoom,
-  videoZoomGestureZoom,
   videoZoomPanReady,
   videoZoomPanning,
+  videoZoomPinchText,
   videoZoomPinching,
   videoZoomPossible,
   videoZoomStyle,
@@ -6431,10 +6461,10 @@ const {
   invalidateMobileTwoFingerTap,
   isMobileTwoFingerTapCandidate,
   mobileFullscreenSwipeSettling,
-  mobileFullscreenSwipeStyle,
   mobileFullscreenSwiping,
   mobileMiniPlayerDismissSettling,
   mobileSeekPreview,
+  mobileSeekPreviewActive,
   moveMobileFullscreenGesture,
   releaseMobileFullscreenSwipe,
   startMobileFullscreenGesture,
@@ -6484,6 +6514,7 @@ const {
     ? store.getters[side === 'left' ? 'getMobileLeftSwipeAction' : 'getMobileRightSwipeAction']
     : 'disabled',
   getAnimationSpeedMultiplier: () => getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
+  holdPageGesture,
   adjustments: mobileAdjustments,
   miniPlayerDrag: {
     canDismiss: () => mobileMiniBarCanDismiss.value && !mobileMiniBarControlsDisabled.value,
@@ -6762,7 +6793,7 @@ function showChapterPreview(seekBarContainer, hoverTime, offsetX, seekBarRect = 
     Math.min(
       maxFromSeekBar,
       maxFromPlayer,
-      window.innerWidth - 24
+      getViewportWidth() - 24
     ),
     0
   )
@@ -15464,7 +15495,7 @@ let accumulatedSeekOrigin = 0
 // Gestures with live feedback take over the OSD while they run.
 const valueChangeOsd = computed(() => {
   if (videoZoomPinching.value) {
-    return { icons: ['magnifying-glass'], text: formatVideoZoom(videoZoomGestureZoom.value), level: null, invertContentOrder: false }
+    return { icons: ['magnifying-glass'], text: videoZoomPinchText.value, level: null, invertContentOrder: false }
   }
   if (showTemporaryPlaybackRateIndicator.value) {
     return { icons: ['forward'], text: temporaryPlaybackRateIndicatorMessage.value, level: null, invertContentOrder: true }

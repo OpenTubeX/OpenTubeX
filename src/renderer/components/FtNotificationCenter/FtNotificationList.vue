@@ -67,7 +67,7 @@
             >{{ entry.body }}</span>
             <time
               :datetime="new Date(entry.createdAt).toISOString()"
-              :title="new Date(entry.createdAt).toLocaleString(locale)"
+              :title="dateTimeFormat.format(entry.createdAt)"
             >{{ getRelativeTimeFromDate(entry.createdAt, true, true, now) }}</time>
           </span>
         </component>
@@ -133,6 +133,10 @@ defineProps({
 })
 const emit = defineEmits(['open', 'opened-in-tab', 'mark-read', 'remove'])
 const { locale, t } = useI18n()
+// The options of Date.prototype.toLocaleString, created once for all rows.
+const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
+  year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'
+}))
 // Entries keep the thumbnails they were shown with; current settings still apply.
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
@@ -160,7 +164,7 @@ const FLICK_WINDOW = 100
 /**
  * Touch and pen swipes dismiss a notification sideways, like the system's do. Vertical
  * movement keeps scrolling the list.
- * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean } | null}
+ * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean, width: number } | null}
  */
 let swipe = null
 /**
@@ -181,7 +185,7 @@ function startSwipe(entry, event) {
   // entry was removed elsewhere during it.
   // Some Android input reports no pointer type, so only the mouse is left out.
   if (event.pointerType === 'mouse' || !event.isPrimary) return
-  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false }
+  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false, width: 0 }
 }
 
 /** @param {PointerEvent} event */
@@ -197,19 +201,21 @@ function moveSwipe(event) {
     }
     if (Math.abs(offset) < 10) return
     swipe.locked = true
+    // Read before any write, as reading it after each move would force a layout.
+    swipe.width = row.offsetWidth
     row.setPointerCapture(event.pointerId)
     row.dataset.swipe = 'dragging'
   }
   swipe.samples = swipe.samples.filter(sample => event.timeStamp - sample.time <= FLICK_WINDOW)
   swipe.samples.push({ time: event.timeStamp, offset })
   row.style.translate = `${offset}px 0`
-  row.style.opacity = String(Math.max(0.2, 1 - Math.abs(offset) / row.offsetWidth))
+  row.style.opacity = String(Math.max(0.2, 1 - Math.abs(offset) / swipe.width))
 }
 
 /** @param {PointerEvent} event */
 function finishSwipe(event) {
   if (swipe?.id !== event.pointerId) return
-  const { entry, locked, samples } = swipe
+  const { entry, locked, samples, width } = swipe
   const offset = event.clientX - swipe.x
   swipe = null
   if (!locked) return
@@ -220,7 +226,7 @@ function finishSwipe(event) {
   const start = samples.find(sample => event.timeStamp - sample.time <= FLICK_WINDOW)
   const velocity = start ? (offset - start.offset) / Math.max(1, event.timeStamp - start.time) : 0
   const flicked = Math.abs(offset) > 24 && Math.abs(velocity) > 0.3 && Math.sign(velocity) === Math.sign(offset)
-  if (Math.abs(offset) > row.offsetWidth * 0.35 || flicked) {
+  if (Math.abs(offset) > width * 0.35 || flicked) {
     // The row leaves from where the finger released it, in the swiped direction.
     row.style.setProperty('--dismiss-direction', String(Math.sign(offset)))
     delete row.dataset.swipe

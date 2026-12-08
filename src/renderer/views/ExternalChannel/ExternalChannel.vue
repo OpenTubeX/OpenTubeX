@@ -167,7 +167,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { computed, ref, shallowReactive, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -234,7 +234,9 @@ const errorMessage = computed(() => {
 
 const currentTab = ref('videos')
 /** @type {Record<string, { results: import('../../../platforms/types').PlatformResult[], continuation: string | null, loading: boolean, error: boolean, cause: unknown, loaded: boolean }>} */
-const pages = reactive({})
+// Shallow, as results only change as a whole. Deeply reactive results would
+// wrap every item in a proxy and copy each page through them.
+const pages = shallowReactive({})
 const page = computed(() => pages[currentTab.value] ?? { results: [], continuation: null, loading: true, error: false, cause: null, loaded: false })
 
 let loadGeneration = 0
@@ -266,7 +268,7 @@ async function loadChannel() {
   channelLoad = recent ?? startChannelLoad()
   if (recent) {
     for (const [key, cached] of Object.entries(recent.pages)) {
-      pages[key] = { ...cached, loading: false, error: false, cause: null, loaded: true }
+      pages[key] = shallowReactive({ ...cached, loading: false, error: false, cause: null, loaded: true })
     }
     showChannel(recent.channel, tab, pageRoute)
     isLoading.value = false
@@ -311,7 +313,7 @@ function showChannel(shown, tab, pageRoute) {
  */
 function rememberLoadedPages() {
   const loaded = Object.entries(pages).flatMap(([tab, { results, continuation, loaded }]) =>
-    loaded ? [[tab, { results: toRaw(results), continuation }]] : [])
+    loaded ? [[tab, { results, continuation }]] : [])
   rememberChannel(channelKey.platform, channelKey.id, channel.value, Object.fromEntries(loaded), channelLoad)
 }
 
@@ -322,8 +324,8 @@ function rememberLoadedPages() {
  */
 async function loadPage(tab, more = false, firstPage = undefined) {
   const generation = loadGeneration
-  pages[tab] ??= { results: [], continuation: null, loading: false, error: false, cause: null, loaded: false }
-  // The reactive copy, which renders the changes
+  pages[tab] ??= shallowReactive({ results: [], continuation: null, loading: false, error: false, cause: null, loaded: false })
+  // The tab's reactive state, which renders the changes
   const current = pages[tab]
   if (current.loading || (current.loaded && !more)) return
   current.loading = true

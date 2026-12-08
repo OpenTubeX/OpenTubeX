@@ -92,7 +92,7 @@ import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { tabLifecycleService } from '../../tabs/TabLifecycleService'
 import { tabRuntimeRegistry } from '../../tabs/TabRuntimeRegistry'
-import { playInBackgroundKey, tabIdKey, tabLifecycleKey } from '../../tabs/TabContext'
+import { playInBackgroundKey, tabForegroundKey, tabIdKey, tabLifecycleKey } from '../../tabs/TabContext'
 import { getPreviousBrowsingRoute, isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { showTabPage } from '../../tabs/tabPages'
 import { registerAndroidBackPage } from '../../helpers/androidBackGesture'
@@ -379,6 +379,10 @@ function changesPageBehindWatch(record) {
 }
 /** @param {MutationRecord[]} [records] none for a resize */
 function settleChangedHiddenContent(records) {
+  // A new page behind Watch replaces the observed one.
+  if (!observesAllHiddenContent && records?.some(record => record.target === observedHiddenContentRoot)) {
+    observeHiddenContent()
+  }
   if (isPrewarmed.value) {
     prewarmDirty = true
     schedulePrewarmSettle()
@@ -401,6 +405,20 @@ function keepFocusOutOfHiddenContent(event) {
 }
 let hiddenContentObserver = null
 let observedHiddenContentRoot = null
+let observesAllHiddenContent = false
+function observeHiddenContent() {
+  const root = observedHiddenContentRoot
+  hiddenContentObserver.disconnect()
+  if (observesAllHiddenContent) {
+    hiddenContentObserver.observe(root, { childList: true, characterData: true, subtree: true })
+    return
+  }
+  // Watch changes as it plays, so only observe the page behind it, and the
+  // tab's children for when an async route component replaces that page.
+  hiddenContentObserver.observe(root, { childList: true })
+  const page = root.querySelector(':scope > .browsingBehindWatch')
+  if (page) hiddenContentObserver.observe(page, { childList: true, characterData: true, subtree: true })
+}
 function stopObservingHiddenContent() {
   hiddenContentObserver?.disconnect()
   window.removeEventListener('resize', settleResizedHiddenContent)
@@ -408,14 +426,17 @@ function stopObservingHiddenContent() {
   observedHiddenContentRoot = null
 }
 const observesHiddenContent = computed(() => HIDES_WITH_CONTENT_VISIBILITY && (isPrewarmed.value || isBehindWatch.value))
-watch([observesHiddenContent, tabContentRef], ([observes, root]) => {
+// The current page key moves the page behind Watch to another retained page.
+watch([observesHiddenContent, isPrewarmed, currentPageKey, tabContentRef], ([observes, prewarmed, , root]) => {
   stopObservingHiddenContent()
   if (!observes || !root) return
   hiddenContentObserver ??= new MutationObserver(settleChangedHiddenContent)
-  hiddenContentObserver.observe(root, { childList: true, characterData: true, subtree: true })
+  observedHiddenContentRoot = root
+  // Prewarmed tabs settle on any change, including Watch's.
+  observesAllHiddenContent = prewarmed
+  observeHiddenContent()
   window.addEventListener('resize', settleResizedHiddenContent)
   root.addEventListener('focusin', keepFocusOutOfHiddenContent)
-  observedHiddenContentRoot = root
 }, { flush: 'post', immediate: true })
 
 // Background tabs, settled neighbors, retained pages and the page behind
@@ -482,6 +503,7 @@ provide(playInBackgroundKey, async location => {
   return content?.playInBackground(location)
 })
 provide(tabLifecycleKey, tabLifecycleService)
+provide(tabForegroundKey, computed(() => !isBackground.value))
 provide('tabId', props.tab.id)
 provide(routerKey, navigation.createRouterFacade(props.tab.id))
 

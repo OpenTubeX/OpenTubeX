@@ -27,7 +27,8 @@ function createHarness({ items = ['a', 'b', 'c'], visible = items, saved = true 
     matches: () => true,
     getAttribute: () => id,
     getBoundingClientRect: () => ({ top: index * 48, height: 40, width: 200 }),
-    getAnimations: () => []
+    getAnimations: () => [],
+    style: { removeProperty() {} }
   }))
   const list = { children: rows, parentElement: scroller }
   const handles = rows.map(row => ({

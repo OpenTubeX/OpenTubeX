@@ -44,6 +44,8 @@ const EVENT_SYNC_DELAYS = {
  * @param {() => Promise<boolean>} options.isLiveConnected Whether a live connection reports remote changes
  * @param {() => unknown} options.startLive
  * @param {() => unknown} options.stopLive
+ * @param {(callback: () => void) => void} [options.afterIdle] Runs the callback once timed
+ *   syncs may start, which the store delays until page gestures end, as merged data changes the pages
  */
 export function createSyncScheduler({
   getSettings,
@@ -56,6 +58,7 @@ export function createSyncScheduler({
   isLiveConnected,
   startLive,
   stopLive,
+  afterIdle = callback => callback(),
 }) {
   /** @type {Promise<unknown> | null} */
   let activeSyncPromise = null
@@ -172,6 +175,8 @@ export function createSyncScheduler({
           (syncState.syncServerLiveRemindersPending &&
             isSyncReasonEnabled(settings, 'liveReminders'))
         if (!connected || retryPending) {
+          await new Promise(resolve => afterIdle(() => resolve(undefined)))
+          if (signal.aborted) return
           await requestSync({ skipIfRecent: !retryPending, automatic: true })
         }
       } catch (error) {
@@ -247,7 +252,8 @@ export function createSyncScheduler({
       },
     }
     eventSyncTimers.set(reason, pending)
-    pending.timer = setTimeout(pending.run, Math.max(0, Math.min(delay, firstChangeAt + maxWait - Date.now())))
+    // `flush` runs it at once, without waiting for gestures, when the app may be leaving
+    pending.timer = setTimeout(() => afterIdle(pending.run), Math.max(0, Math.min(delay, firstChangeAt + maxWait - Date.now())))
   }
 
   /**

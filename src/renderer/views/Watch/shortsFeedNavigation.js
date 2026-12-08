@@ -28,6 +28,8 @@ function hasOpenMenu(viewport) {
  * @param {(short: { videoId: string }) => string} options.getThumbnailUrl
  * @param {() => HTMLElement} options.getViewport The element that swipes move
  * @param {(short: { videoId: string }) => void} options.openShort Opens a neighboring Short
+ * @param {() => () => void} options.holdGesture Marks a swipe as a running page
+ *   gesture until its settling animation ends, see holdPageGesture()
  */
 export function createShortsFeedNavigation({
   isActive,
@@ -39,6 +41,7 @@ export function createShortsFeedNavigation({
   getThumbnailUrl,
   getViewport,
   openShort,
+  holdGesture,
 }) {
   /** Rendered by the watch page */
   const state = reactive({
@@ -47,7 +50,6 @@ export function createShortsFeedNavigation({
     /** An expanded player that the swipe moves instead of the page's viewport */
     /** @type {Element | null} */
     presentationTarget: null,
-    offset: 0,
     height: 0,
     direction: 0,
     /** Thumbnail of the Short a swipe reveals */
@@ -59,6 +61,17 @@ export function createShortsFeedNavigation({
   })
   /** @type {Animation[]} */
   let animations = []
+  /**
+   * How far the swipe moved the Short. The surfaces follow it imperatively,
+   * once per frame, so a swipe neither renders the watch page nor restyles the
+   * player's subtree on each pointer event.
+   */
+  let offset = 0
+  let offsetFrame = 0
+  /** @type {Set<HTMLElement>} */
+  const movedSurfaces = new Set()
+  /** @type {(() => void) | null} */
+  let releasePageGesture = null
   let suppressClick = false
   let lockedUntil = 0
   let lastWindowScrollY = window.scrollY
@@ -231,6 +244,7 @@ export function createShortsFeedNavigation({
         return
       }
       pointer.dragging = true
+      releasePageGesture ??= holdGesture()
       const surface = /** @type {Element} */ (event.currentTarget)
       surface.setPointerCapture(event.pointerId)
     }
@@ -243,9 +257,37 @@ export function createShortsFeedNavigation({
       state.direction = direction
       state.preview = target ? getThumbnailUrl(target) : ''
     }
-    state.offset = target
+    offset = target
       ? Math.max(-state.height, Math.min(state.height, distance))
       : distance / (1 + Math.abs(distance) / 60)
+    // A new swipe preview renders before the frame, so it starts in place.
+    offsetFrame ||= requestAnimationFrame(() => {
+      offsetFrame = 0
+      moveSurfaces(offset)
+    })
+  }
+
+  /**
+   * The Short and the swipe preview, or the contents of an expanded player
+   * that the swipe moves instead.
+   * @returns {HTMLElement[]}
+   */
+  function getSurfaces() {
+    const presentationTarget = state.presentationTarget
+    return /** @type {HTMLElement[]} */ (presentationTarget
+      ? [...presentationTarget.children]
+      : [...getViewport().querySelectorAll(':scope > .videoPlayer, :scope > .shortsSwipePreview')])
+  }
+
+  /** @param {Element} element */
+  const surfaceOffset = element => element.classList.contains('shortsSwipePreview') ? state.direction * state.height : 0
+
+  /** @param {number} position */
+  function moveSurfaces(position) {
+    for (const element of getSurfaces()) {
+      element.style.translate = `0 ${position + surfaceOffset(element)}px`
+      movedSurfaces.add(element)
+    }
   }
 
   /** @param {PointerEvent} event */
@@ -283,31 +325,28 @@ export function createShortsFeedNavigation({
 
   /** @param {boolean} navigateAfterwards */
   async function settleSwipe(navigateAfterwards) {
-    const presentationTarget = state.presentationTarget
-    const viewport = presentationTarget ?? getViewport()
     const direction = state.direction
-    const from = state.offset
+    const from = offset
     const to = navigateAfterwards ? -direction * state.height : 0
     const reducedMotion = isReducedMotionEnabled()
     state.settling = true
-    state.offset = to
+    offset = to
+    cancelAnimationFrame(offsetFrame)
+    offsetFrame = 0
     /** @type {Animation[]} */
     const settling = []
     animations = settling
+    // The last pointer event can reveal a new preview.
     await nextTick()
     if (animations !== settling) return
-    const surfaces = state.presentationTarget
-      ? [...viewport.children]
-      : [...viewport.querySelectorAll(':scope > .videoPlayer, :scope > .shortsSwipePreview')]
-    settling.push(...surfaces.map(element => {
-      const previewOffset = element.classList.contains('shortsSwipePreview') ? direction * state.height : 0
-      // Keep the expanded container stationary, including the browser's fullscreen top layer.
-      const translateContents = state.presentationTarget && !previewOffset
-      return applyAnimationSpeed(element.animate([
-        translateContents ? { translate: `0 ${from}px` } : { transform: `translateY(${from + previewOffset}px)` },
-        translateContents ? { translate: `0 ${to}px` } : { transform: `translateY(${to + previewOffset}px)` }
-      ], { duration: reducedMotion ? 0 : 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' }))
-    }))
+    // The surfaces keep the end position until the swipe resets.
+    moveSurfaces(to)
+    // An expanded player's contents move, keeping its container stationary,
+    // including the browser's fullscreen top layer.
+    settling.push(...getSurfaces().map(element => applyAnimationSpeed(element.animate([
+      { translate: `0 ${from + surfaceOffset(element)}px` },
+      { translate: `0 ${to + surfaceOffset(element)}px` }
+    ], { duration: reducedMotion ? 0 : 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' }))))
     try {
       await Promise.all(settling.map(animation => animation.finished))
     } catch {
@@ -325,9 +364,15 @@ export function createShortsFeedNavigation({
   function resetSwipe() {
     animations.forEach(animation => animation.cancel())
     animations = []
+    cancelAnimationFrame(offsetFrame)
+    offsetFrame = 0
+    movedSurfaces.forEach(element => { element.style.translate = '' })
+    movedSurfaces.clear()
+    releasePageGesture?.()
+    releasePageGesture = null
     state.presentationTarget = null
     state.pointer = null
-    state.offset = 0
+    offset = 0
     state.direction = 0
     state.preview = ''
     state.settling = false
@@ -384,6 +429,10 @@ export function createShortsFeedNavigation({
     handlePointerUp,
     handlePointerCancel,
     handleClick,
+    /** How far the current swipe moved the Short */
+    get offset() {
+      return offset
+    },
     /** Navigation waits until this time, so one gesture moves one Short */
     get lockedUntil() {
       return lockedUntil

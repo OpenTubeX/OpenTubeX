@@ -216,8 +216,7 @@
 }
 
 .capacitorPhoneTabRow[data-tab-swiping],
-.capacitorPhoneTabRow.dragging,
-.capacitorPhoneTabRow.noTransition {
+.capacitorPhoneTabRow.dragging {
   transition: none;
 }
 

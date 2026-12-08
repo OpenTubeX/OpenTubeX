@@ -33,10 +33,11 @@
           :item-count="section.items.length"
           :item-keys="section.keys"
         >
-          <FtListFeedItem
+          <FtLazyListFeedItem
             v-for="(item, index) in section.items"
             :key="section.keys[index]"
-            :data-feed-item-key="section.keys[index]"
+            :item-key="section.keys[index]"
+            :first-screen="index < getFirstScreenItemCount()"
             :data="item"
             :layout="feedItemLayout"
             :avatar="section.avatar(item)"
@@ -158,10 +159,11 @@
             :item-count="section.items.length"
             :item-keys="section.keys"
           >
-            <FtListFeedItem
+            <FtLazyListFeedItem
               v-for="(item, index) in section.items"
               :key="section.keys[index]"
-              :data-feed-item-key="section.keys[index]"
+              :item-key="section.keys[index]"
+              :first-screen="index < getFirstScreenItemCount()"
               :data="item"
               :layout="feedItemLayout"
               :avatar="section.avatar(item)"
@@ -195,13 +197,14 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
-import FtListFeedItem from './FtListFeedItem/FtListFeedItem.vue'
+import FtLazyListFeedItem from './FtListFeedItem/FtLazyListFeedItem.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
 import { useListType } from '../composables/useListType'
+import { useFeedFirstScreenItemCount } from './FtListFeedItem/feedFirstScreen'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
@@ -437,6 +440,7 @@ onActivated(refreshPlatformFeedIfNeeded)
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
 const feedItemLayout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => feedItemLayout.value)
 /** Items from other platforms, after the subscription feeds */
 const otherSections = computed(() => [
   {

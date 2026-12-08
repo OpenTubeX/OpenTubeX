@@ -186,9 +186,9 @@ import {
 import { settingsSearchNavigationKey } from '../../../helpers/settingsSearch'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
-import { getRelativeTimeFromDate, getLocalizedShortcut } from '../../../helpers/utils'
+import { formatNumber, getRelativeTimeFromDate, getLocalizedShortcut } from '../../../helpers/utils'
 import { getKeyboardShortcutLabelMappings } from '../../../helpers/keyboardShortcutLabels'
-import { formatDateTime } from '../../../helpers/dateFormat'
+import { formatDate, formatDateTime } from '../../../helpers/dateFormat'
 
 const navigation = inject(settingsSearchNavigationKey, null)
 const relativeTimeNow = useRelativeTimeClock()
@@ -283,9 +283,18 @@ const feedTypeLabels = {
   videos: 'Global.Videos', shorts: 'Global.Shorts', live: 'Global.Live', posts: 'Global.Posts',
 }
 
+/** @type {Map<string, Intl.DisplayNames>} */
+const displayNamesCache = new Map()
+
 function displayIntlName(value, type) {
   try {
-    return new Intl.DisplayNames(locale.value, { type }).of(value) || value
+    const key = `${locale.value}|${type}`
+    let displayNames = displayNamesCache.get(key)
+    if (!displayNames) {
+      displayNames = new Intl.DisplayNames(locale.value, { type })
+      displayNamesCache.set(key, displayNames)
+    }
+    return displayNames.of(value) || value
   } catch {
     return value
   }
@@ -337,8 +346,7 @@ function displayActivityValue(entry) {
   }
   if (typeof entry.value === 'string') {
     if (entry.key === 'statsWeekStartsOn' && /^[0-6]$/.test(entry.value)) {
-      return new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' })
-        .format(new Date(Date.UTC(2023, 0, Number(entry.value) + 1)))
+      return formatDate(new Date(Date.UTC(2023, 0, Number(entry.value) + 1)), locale.value, undefined, { weekday: 'long', timeZone: 'UTC' })
     }
     if (['subscriptionFeedAutoRefreshInterval', 'subscriptionShortsAutoRefreshInterval',
       'subscriptionLiveAutoRefreshInterval', 'subscriptionPostsAutoRefreshInterval',
@@ -346,8 +354,7 @@ function displayActivityValue(entry) {
       if (entry.value === '0') return t('Settings.General Settings.Avoid translation.Disabled')
       const minutes = Number(entry.value) / 60000
       if ([30, 60, 120, 240, 360, 480].includes(minutes)) {
-        return new Intl.NumberFormat(locale.value, { style: 'unit', unit: minutes === 30 ? 'minute' : 'hour', unitDisplay: 'short' })
-          .format(minutes === 30 ? minutes : minutes / 60)
+        return formatNumber(minutes === 30 ? minutes : minutes / 60, { style: 'unit', unit: minutes === 30 ? 'minute' : 'hour', unitDisplay: 'short' })
       }
     }
     if (entry.key === 'screenshotFormat') return { png: 'PNG', jpeg: 'JPEG', webp: 'WebP', jxl: 'JPEG XL' }[entry.value] || entry.value

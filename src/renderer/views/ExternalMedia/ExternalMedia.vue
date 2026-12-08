@@ -687,8 +687,18 @@ const companionAudio = useTemplateRef('companionAudio')
 const companionAudioNeeded = ref(false)
 // Coub media loops both tracks without ending, so nothing plays next.
 const companionLoopsEndlessly = ref(false)
-// A video looping over a longer soundtrack ends with the soundtrack.
-const soundtrackTimeline = ref(null)
+// A video looping over a longer soundtrack ends with the soundtrack. The player
+// reads its position through getters, so that each timeupdate updates only what
+// depends on it, instead of passing a new object that renders this page and the
+// whole player again.
+const soundtrackActive = ref(false)
+const soundtrackTime = ref(0)
+const soundtrackDuration = ref(Number.NaN)
+const soundtrackTimelineSource = {
+  get currentTime() { return soundtrackTime.value },
+  get duration() { return soundtrackDuration.value },
+}
+const soundtrackTimeline = computed(() => soundtrackActive.value ? soundtrackTimelineSource : null)
 const videoLayout = useTemplateRef('videoLayout')
 const phoneLayout = usePhoneLayout()
 provide('phonePanelPlayer', () => player.value?.$refs.container)
@@ -1586,9 +1596,10 @@ function updateCompanionLoop() {
 
 function updateSoundtrackTimeline() {
   const audio = companionAudio.value
-  soundtrackTimeline.value = audio && getPositionMedia() === audio
-    ? { currentTime: audio.currentTime, duration: audio.duration }
-    : null
+  soundtrackActive.value = Boolean(audio) && getPositionMedia() === audio
+  if (!soundtrackActive.value) return
+  soundtrackTime.value = audio.currentTime
+  soundtrackDuration.value = audio.duration
 }
 
 function setCompanionFormat(format) {

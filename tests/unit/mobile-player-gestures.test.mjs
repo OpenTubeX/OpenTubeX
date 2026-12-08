@@ -26,6 +26,8 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
   const dragStartTimes = []
   const captures = new Set()
   const container = Object.assign(new EventTarget(), {
+    style: { setProperty() {}, removeProperty() {} },
+    querySelectorAll: () => [],
     getBoundingClientRect: () => ({ left: 10, width, height }),
     setPointerCapture: id => captures.add(id),
     hasPointerCapture: id => captures.has(id),
@@ -247,12 +249,12 @@ for (const outcome of ['released', 'new touch', 'cancel', 'not toggled']) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     g.startMobileFullscreenGesture(event(210, 150))
     g.moveMobileFullscreenGesture(event(210, 50))
-    const preview = { ...g.mobileFullscreenSwipeStyle.value }
+    const preview = { ...g.getMobileSwipeStyle() }
     g.finishMobileFullscreenGesture(event(210, 50))
     assert.deepEqual(calls, ['fullscreen'], 'Toggle without returning the preview first')
     await nextTick()
     if (outcome !== 'not toggled') {
-      assert.deepEqual(g.mobileFullscreenSwipeStyle.value, preview, 'Keep the preview until released')
+      assert.deepEqual(g.getMobileSwipeStyle(), preview, 'Keep the preview until released')
     }
     if (outcome === 'released') {
       const { offset, scale } = g.releaseMobileFullscreenSwipe()
@@ -266,11 +268,11 @@ for (const outcome of ['released', 'new touch', 'cancel', 'not toggled']) {
     if (outcome === 'cancel') g.cancelMobileFullscreenGesture()
     await nextTick()
     if (outcome === 'not toggled') {
-      assert.equal(g.mobileFullscreenSwipeStyle.value?.['--mobile-fullscreen-swipe-offset'], '0px', 'Spring back when fullscreen did not change')
+      assert.equal(g.getMobileSwipeStyle()?.['--mobile-fullscreen-swipe-offset'], '0px', 'Spring back when fullscreen did not change')
       assert.equal(g.releaseMobileFullscreenSwipe(), null, 'A returning preview is not handed off')
       t.mock.timers.tick(0)
     }
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -511,14 +513,14 @@ for (const distance of [24, 64]) {
     const target = new ElementStub('.mobileMiniBarReturn')
     g.startMobileFullscreenGesture(event(210, 400, { target }))
     assert.equal(g.moveMobileFullscreenGesture(event(212, 400 + distance, { target })), true)
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-offset'], `${distance}px`)
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], `${distance}px`)
     assert.equal(g.finishMobileFullscreenGesture(event(212, 400 + distance, { target })), true)
     assert.equal(captures.size, 0)
     assert.equal(g.handleMobilePlayerSurfaceClick(event(212, 400 + distance, { target })), true)
     await nextTick()
     t.mock.timers.tick(0)
     assert.deepEqual(calls, distance >= 64 ? ['dismiss'] : [])
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -542,7 +544,7 @@ for (const reason of ['reversed', 'second finger', 'unavailable']) {
     t.mock.timers.tick(0)
     assert.deepEqual(calls, [])
     assert.equal(captures.size, 0)
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -553,14 +555,14 @@ for (const unmounted of [false, true]) {
     g.startMobileFullscreenGesture(event(210, 400))
     g.moveMobileFullscreenGesture(event(210, 500))
     g.finishMobileFullscreenGesture(event(210, 500))
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-duration'], '140ms')
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-duration'], '140ms')
     await nextTick()
     t.mock.timers.tick(139)
     assert.deepEqual(calls, [])
     if (unmounted) unmount()
     t.mock.timers.tick(1)
     assert.deepEqual(calls, unmounted ? ['cancel'] : ['dismiss'])
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -575,7 +577,7 @@ test('a video-change cancellation stops a committed dismissal before replacement
   g.cancelMobileFullscreenGesture()
   t.mock.timers.tick(70)
   assert.deepEqual(calls, [])
-  assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+  assert.equal(g.getMobileSwipeStyle(), undefined)
 })
 
 for (const selector of ['.mobileMiniBarDismiss', '.mobileMiniBarPlayback']) {
@@ -706,7 +708,7 @@ for (const reducedMotion of [false]) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     g.dismissMobileMiniPlayer()
     assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-offset'], '296.5px')
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
     g.dismissMobileMiniPlayer()
     t.mock.timers.tick(140)
     assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')

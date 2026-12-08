@@ -17,16 +17,26 @@ import { isReducedMotionEnabled } from '../helpers/reducedMotion'
  */
 export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, updateItems, announceMoved }) {
   const draggedItemId = ref(null)
-  const offsets = ref({})
   const settling = ref(false)
   let session = null
   let scrollFrame = null
+
+  // Offsets change on every move. Writing them to the rows directly keeps the
+  // list's template, which can hold a long queue, from rendering again.
+  function applyOffsets(offsets) {
+    const { rows, ids, applied } = session
+    rows.forEach((row, index) => {
+      const offset = offsets[ids[index]] ?? 0
+      if ((applied[index] ?? 0) === offset) return
+      applied[index] = offset
+      row.style.transform = `translateY(${offset}px)`
+    })
+  }
 
   function rowStyle(id) {
     if (!session || !session.ids.includes(id)) return undefined
     const dragged = draggedItemId.value === id
     return {
-      transform: `translateY(${offsets.value[id] ?? 0}px)`,
       transition: session.reducedMotion || (dragged && !settling.value) ? 'none' : 'transform 160ms ease',
       zIndex: dragged ? 2 : 1,
       position: 'relative',
@@ -66,6 +76,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
       scrollStart: scroller?.scrollTop ?? 0,
       gap: rects.length > 1 ? rects[1].start - rects[0].start - rects[0].size : 0,
       order: ids,
+      applied: [],
       reducedMotion: isReducedMotionEnabled(),
     }
     handle.setPointerCapture(event.pointerId)
@@ -124,7 +135,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     const order = ids.filter(id => id !== draggedItemId.value)
     order.splice(targetIndex, 0, draggedItemId.value)
     session.order = order
-    offsets.value = computeReorderOffsets(rects, order, gap, draggedIds, offset)
+    applyOffsets(computeReorderOffsets(rects, order, gap, draggedIds, offset))
   }
 
   function scrollNearEdge(time) {
@@ -157,8 +168,10 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     settling.value = true
     cancelAnimationFrame(scrollFrame)
     scrollFrame = null
-    offsets.value = computeReorderOffsets(active.rects, active.order, active.gap)
+    // Let the dragged row's transition apply before it moves to its slot.
     await nextTick()
+    if (session !== active) return
+    applyOffsets(computeReorderOffsets(active.rects, active.order, active.gap))
     // Wait for the actual transitions, including the user's animation speed.
     await Promise.allSettled(active.rows.flatMap(row => row.getAnimations().map(animation => animation.finished)))
     if (session !== active) return
@@ -194,8 +207,12 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     window.removeEventListener('resize', stopDragging)
     window.removeEventListener('blur', stopDragging)
     document.removeEventListener('keydown', cancelFromKeyboard, true)
-    // Clear transitions together with transforms to avoid animating back after commit.
-    offsets.value = {}
+    // Clear transitions together with offsets to avoid animating back after commit.
+    active.rows.forEach((row, index) => {
+      if (active.applied[index] === undefined) return
+      row.style.removeProperty('transition')
+      row.style.removeProperty('transform')
+    })
     draggedItemId.value = null
     settling.value = false
     if (active.handle.hasPointerCapture(active.pointerId)) active.handle.releasePointerCapture(active.pointerId)

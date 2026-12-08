@@ -732,6 +732,10 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   animation: sync-rotation 2s linear infinite;
 }
 
+:root[data-app-hidden] .syncIndicator :deep(.ft-icon__glyph) {
+  animation-play-state: paused;
+}
+
 @keyframes sync-rotation {
   to { transform: rotate(360deg); }
 }

@@ -20,6 +20,8 @@ export const DATASTORE_OPTIONS = {
   },
   playlists: { childField: 'videos' },
   'watch-stats': { indexes: ['date'] },
+  // Each search looks up the saved one with the same query
+  'search-history': { indexes: ['query'] },
   // `type` finds the removed videos of the subscriptions among the revisions
   'video-metadata-cache': { indexes: ['videoId', 'type'] },
   // Channel pages read a channel's documents; counts and the palette read by kind

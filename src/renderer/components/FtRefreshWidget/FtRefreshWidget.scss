@@ -243,3 +243,7 @@
     }
   }
 }
+
+:root[data-app-hidden] .nextAutoRefreshCountdown.finalMinute .countdownHourglass {
+  animation-play-state: paused;
+}

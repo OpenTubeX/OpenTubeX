@@ -68,7 +68,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     getAuthorVerification,
     isOriginalLocalText,
     getPlayabilitySubreason,
-    window: { innerWidth: options.windowWidth ?? 1000 },
+    getViewportWidth: () => options.windowWidth ?? 1000,
     formatNumber: String,
     formatSubscriberCount: String,
     showApiErrorToast() {},

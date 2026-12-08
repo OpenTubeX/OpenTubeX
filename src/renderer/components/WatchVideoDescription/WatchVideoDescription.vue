@@ -533,7 +533,10 @@ let remeasureFrame = 0
 function onDescriptionResize(entries) {
   const cardEntry = entries.find(entry => entry.target === descriptionCard.value?.$el)
   const inlineSize = cardEntry?.contentBoxSize[0]?.inlineSize
-  if (inlineSize !== undefined && inlineSize !== cardInlineSize) {
+  // A hidden card, such as in a closed panel, reports 0×0. Its text has not
+  // rewrapped, so it keeps its measurement until it shows again.
+  const hidden = cardEntry !== undefined && cardEntry.contentRect.width === 0 && cardEntry.contentRect.height === 0
+  if (inlineSize !== undefined && !hidden && inlineSize !== cardInlineSize) {
     cardInlineSize = inlineSize
     cancelAnimationFrame(remeasureFrame)
     remeasureFrame = requestAnimationFrame(() => {

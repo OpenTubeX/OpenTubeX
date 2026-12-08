@@ -15,7 +15,7 @@ function sourceBetween(start, end) {
   return component.slice(startIndex, endIndex)
 }
 const declarations = sourceBetween('const TAB_HOLD_DELAY', 'const {\n  selecting,')
-const handlers = sourceBetween('function tabCardStyle', 'function focusActiveTab')
+const handlers = sourceBetween('function applyDragOffsets', 'function focusActiveTab')
 const rowClassMatch = component.match(/class="capacitorPhoneTabRow"\s+:class="(\{[^]*?\})"/)
 assert.ok(rowClassMatch, 'Gesture fixture tab row class binding is missing')
 const rowClasses = rowClassMatch[1]
@@ -47,7 +47,7 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
     startTabGesture, moveTabGesture, finishTabGesture, cancelTabGesture, resetTabSwipe,
     pendingSwipeCloses,
     settledCloses: () => swipeCloseQueue,
-    renderRows: () => tabs.value.map(tab => [(${rowClasses}), tabCardStyle(tab.id)])
+    renderRows: () => tabs.value.map(tab => (${rowClasses}))
   })`, {
     reactive,
     ref,
@@ -229,6 +229,8 @@ test('unmount finishes accepted closes once and cancels an unfinished gesture', 
 
 test('long-press reorder coalesces pointer bursts into one layout per frame', async () => {
   const f = fixture()
+  let renders = 0
+  const stop = watchEffect(() => { f.api.renderRows(); renders++ })
   f.start()
   await f.tick(400)
   f.frame()
@@ -236,14 +238,26 @@ test('long-press reorder coalesces pointer bursts into one layout per frame', as
   for (let i = 0; i < 50; i++) f.move(10 + i)
   assert.equal(f.layouts, 0, 'Pointer handlers only record the newest position')
   assert.equal(f.frames.size, 1)
+  await nextTick()
+  const before = renders
   f.frame()
   assert.equal(f.layouts, 1)
+  assert.equal(f.rows[0].style.transform, 'translate3d(59px, 0px, 0)', 'The frame moves the dragged card directly')
+  for (let i = 0; i < 10; i++) {
+    f.move(60 + i)
+    f.frame()
+  }
+  await nextTick()
+  stop()
+  assert.equal(renders, before, 'Reorder frames must not render the 100-card list')
+  const layouts = f.layouts
   f.move(80)
   assert.equal(f.frames.size, 1)
   f.api.cancelTabGesture()
   assert.equal(f.frames.size, 0, 'Cancellation discards the pending reorder frame')
+  assert.equal(f.rows[0].style.transform, undefined, 'Cancellation drops the offsets')
   f.frame()
-  assert.equal(f.layouts, 1, 'Cancelled frames do not update the grid')
+  assert.equal(f.layouts, layouts, 'Cancelled frames do not update the grid')
 })
 
 test('swipe bursts paint only the latest fractional position in one frame', () => {

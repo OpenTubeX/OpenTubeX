@@ -121,7 +121,7 @@
           :key="segment.uuid"
           class="sponsorBlockSegment"
           :class="{
-            passed: isSegmentPassed(segment),
+            passed: passedUuids.has(segment.uuid),
             selected: selectedUuid === segment.uuid
           }"
         >
@@ -298,7 +298,7 @@
 </template>
 
 <script setup>
-import { inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SponsorBlockSegmentEditor from './SponsorBlockSegmentEditor.vue'
 import { isSponsorBlockFullVideoSegment } from '../../helpers/player/sponsorBlockFullVideo'
@@ -415,15 +415,17 @@ function toggleSegmentEditing(uuid) {
   editingUuid.value = editingUuid.value === uuid ? null : uuid
 }
 
-function isSegmentPassed(segment) {
-  if (isSponsorBlockFullVideoSegment(segment)) {
-    return false
-  }
-
-  const endTime = segment.actionType === 'poi' ? segment.startTime : segment.endTime
+// The playback position changes every second. The set only changes when it
+// crosses the end of a segment, so the list does not render on every update.
+const passedUuids = computed((previous) => {
   const currentTime = typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime
-  return Number.isFinite(endTime) && currentTime >= endTime
-}
+  const passed = new Set(props.segments.filter(segment => {
+    if (isSponsorBlockFullVideoSegment(segment)) return false
+    const endTime = segment.actionType === 'poi' ? segment.startTime : segment.endTime
+    return Number.isFinite(endTime) && currentTime >= endTime
+  }).map(segment => segment.uuid))
+  return previous?.size === passed.size && [...passed].every(uuid => previous.has(uuid)) ? previous : passed
+})
 </script>
 
 <style scoped>

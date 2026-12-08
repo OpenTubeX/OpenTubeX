@@ -81,6 +81,7 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
     createAndroidBackSlidePreview: () => null,
     applyAnimationSpeed: animation => animation,
     isReducedMotionEnabled: () => false,
+    holdPageGesture: () => () => {},
     registerAndroidBackSheet: (_element, preview) => { previews.push(preview); return () => {} },
     getComputedStyle: () => ({ transform: 'none' }),
     getModalBackdropStyle: () => ({ backgroundColor: 'rgb(0 0 0 / 48%)', backdropFilter: 'none' }),

@@ -6,6 +6,8 @@ const AMBIENT_FRAME_BLEND_ALPHA = 0.14
 const AMBIENT_FRAME_SETTLE_TICKS = 16
 const AMBIENT_FRAME_WIDTH = 80
 const AMBIENT_FRAME_HEIGHT = 45
+// The blurred glow reaches past its canvas.
+const AMBIENT_VISIBILITY_MARGIN = '64px'
 
 /**
  * Renders low-resolution video frames for the ambient glow behind the player.
@@ -32,6 +34,16 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
   let hasAmbientFrame = false
   let hasLoggedRenderError = false
   let framePending = false
+  /** @type {IntersectionObserver | null} */
+  let visibilityObserver = null
+  /** The canvases that are on screen, once the observer has reported them. */
+  const visibleCanvases = new Set()
+  let visibilityKnown = false
+
+  // A player scrolled off the page, or hidden in a background tab, draws no glow.
+  function isOffScreen() {
+    return visibilityKnown && visibleCanvases.size === 0
+  }
 
   function drawAmbientFrame() {
     if (framePending) return
@@ -44,12 +56,13 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
 
     const videoTimeChanged = videoElement?.currentTime !== lastVideoTime
 
-    if (!enabled.value || isAppHidden() || !canvas || !videoElement ||
+    if (!enabled.value || isAppHidden() || isOffScreen() || !canvas || !videoElement ||
       videoElement.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
       (!videoTimeChanged && blendTicksRemaining === 0)) {
       // Nothing left to draw and no new frames coming: 'play' restarts the timer.
-      // While the app is hidden, showing it again restarts the timer.
-      if (isAppHidden() || (playbackListenersAttached && videoElement?.paused && blendTicksRemaining === 0)) {
+      // While the app is hidden or the glow is off screen, showing it again
+      // restarts the timer.
+      if (isAppHidden() || isOffScreen() || (playbackListenersAttached && videoElement?.paused && blendTicksRemaining === 0)) {
         pauseAmbientTicking()
       }
 
@@ -119,7 +132,7 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
   }
 
   function resumeAmbientTicking() {
-    if (frameInterval !== null || !enabled.value || isAppHidden()) {
+    if (frameInterval !== null || !enabled.value || isAppHidden() || isOffScreen()) {
       return
     }
 
@@ -190,6 +203,27 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
       }
     }
 
+    visibilityObserver = new IntersectionObserver(entries => {
+      const wasOffScreen = isOffScreen()
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          visibleCanvases.add(entry.target)
+        } else {
+          visibleCanvases.delete(entry.target)
+        }
+      }
+      visibilityKnown = true
+      if (!isOffScreen()) {
+        // Start from the current frame instead of blending in the one from
+        // before the player left the screen
+        if (wasOffScreen) hasAmbientFrame = false
+        resumeAmbientTicking()
+      }
+    }, { rootMargin: AMBIENT_VISIBILITY_MARGIN })
+    for (const observed of [canvas, ambientLayoutCanvas.value, ambientFullscreenCanvas.value]) {
+      if (observed) visibilityObserver.observe(observed)
+    }
+
     if (enabled.value) {
       startAmbientFrames()
     }
@@ -203,6 +237,9 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
 
   onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
+    visibilityObserver?.disconnect()
+    visibilityObserver = null
+    visibleCanvases.clear()
     stopAmbientFrames()
   })
 

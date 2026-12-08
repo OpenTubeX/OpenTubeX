@@ -34,7 +34,7 @@ async function fixture(subscriptions, secondSubscriptions = []) {
     handlersSource.slice(handlersSource.indexOf('class Profiles {'), handlersSource.indexOf('class Playlists {')) + '\nProfiles',
     { ...globals, db, loadProfilesDatastore: async () => {} }
   )
-  const context = vm.createContext({ ...globals, DBProfileHandlers })
+  const context = vm.createContext({ ...globals, DBProfileHandlers, toRaw })
   vm.runInContext(withoutImports(profilesSource).replace('export default {', 'globalThis.profileModule = {'), context)
   const { state, actions, mutations } = context.profileModule
   const commit = (type, payload) => mutations[type](state, payload)

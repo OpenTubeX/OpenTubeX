@@ -49,6 +49,14 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
      * @private @type {number | null}
      */
     this.keyboardSeekTime = null
+    /**
+     * The bar's and the filmstrip's bounds during a drag or preview. Reading
+     * them on every move would lay out the page after the previous move's writes.
+     * @private @type {DOMRect | null}
+     */
+    this.barRect = null
+    /** @private @type {DOMRect | null} */
+    this.stripRect = null
 
     // Shaka 5.3 seeks by a second per wheel tick over the bar and cancels the
     // scroll. Let the wheel scroll the page as it did before.
@@ -72,6 +80,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       }
     })
     this.eventManager.listen(this.player, 'unloading', () => this.hideSeekPreview())
+    this.eventManager.listen(window, 'resize', () => this.clearLayoutCache())
     // Mouse and touch changes prevent the native input, so only keys move the bar natively.
     this.eventManager.listen(this.bar, 'input', () => {
       if (this.video.duration) this.keyboardSeekTime = this.getValue()
@@ -127,7 +136,36 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     updateSponsorBlockSeekBarState(this.container)
   }
 
+  /**
+   * The bar's bounds, measured once per drag or preview.
+   * @returns {DOMRect}
+   */
+  getBarRect() {
+    this.barRect ??= this.bar.getBoundingClientRect()
+    return this.barRect
+  }
+
+  /**
+   * The filmstrip's bounds, measured once it has rendered.
+   * @private
+   * @returns {DOMRect}
+   */
+  getStripRect() {
+    if (this.stripRect) return this.stripRect
+    const rect = this.filmstrip.element.getBoundingClientRect()
+    if (rect.height > 0) this.stripRect = rect
+    return rect
+  }
+
+  /** @private */
+  clearLayoutCache() {
+    this.barRect = null
+    this.stripRect = null
+    this.filmstrip.playerHeight = null
+  }
+
   onChangeStart(fromTouchEvent) {
+    this.clearLayoutCache()
     this.cancelTime = this.video.currentTime
     super.onChangeStart(fromTouchEvent)
     this.dragStartValue = this.getValue()
@@ -147,7 +185,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     // A tap only seeks; dragging the thumb shows the filmstrip.
     if (this.dragStartValue !== null && !this.filmstripShown && store.getters.getShowSeekBarFilmstrip) {
       const range = Number(this.bar.max) - Number(this.bar.min)
-      const distance = Math.abs(this.getValue() - this.dragStartValue) / range * this.bar.getBoundingClientRect().width
+      const distance = Math.abs(this.getValue() - this.dragStartValue) / range * this.getBarRect().width
       this.filmstripShown = distance >= DRAG_THRESHOLD
     }
     if (this.filmstripShown) {
@@ -157,11 +195,11 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     this.controls.dispatchEvent(new shaka.util.FakeEvent('seekbarvaluechange', { time: this.getValue(), chapterX: this.precise?.markerX }))
     if (this.precise) {
       // Keep the time, now with any labels the event added, above the fixed marker.
+      // Like Shaka, center and clamp it with a transform, whose percentages are
+      // its own width, so that this doesn't measure the label Shaka just changed.
       const preview = this.container.querySelector('.shaka-player-ui-thumbnail-container')
-      const width = preview.clientWidth
-      preview.style.left = `${Math.min(this.bar.offsetWidth - width, Math.max(0, this.precise.markerX - width / 2))}px`
-      // Shaka centers and clamps the preview with a transform instead, so drop it while we position it
-      preview.style.transform = ''
+      preview.style.left = '0px'
+      preview.style.transform = `translateX(clamp(0px, calc(${this.precise.markerX}px - 50%), calc(${this.getBarRect().width}px - 100%)))`
     }
     this.lastDragValue = this.getValue()
   }
@@ -178,7 +216,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
         ? i18n.global.t('Video.Player.Precise seeking, drag down to exit')
         : i18n.global.t('Video.Player.Pull up for precise seeking')
       // Fills from the strip's bottom, where precise seeking ends, to its middle, where it starts.
-      const strip = this.filmstrip.element.getBoundingClientRect()
+      const strip = this.getStripRect()
       const progress = this.pointer ? (strip.bottom - this.pointer.y) / (strip.height / 2) : 0
       hint.style.setProperty('--ft-seek-precise-progress', String(Math.min(1, Math.max(0, progress))))
       if (switched && !isReducedMotionEnabled()) {
@@ -199,7 +237,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
    */
   applyPreciseSeek() {
     if (!this.filmstripShown || this.dragStartValue === null || !this.pointer) return
-    const strip = this.filmstrip.element.getBoundingClientRect()
+    const strip = this.getStripRect()
     // Dragging back below the strip returns to Shaka's value from the pointer's x position.
     // Starting higher up than that leaves room to move without toggling back and forth.
     if (this.precise && this.pointer.y >= strip.bottom) {
@@ -213,7 +251,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       // Start where the previous move left the thumb: Shaka has already mapped this
       // move's x onto the bar, and the strip may still be rendering an older time.
       const time = this.lastDragValue
-      const markerX = this.getThumbClientX(time) - this.bar.getBoundingClientRect().left
+      const markerX = this.getThumbClientX(time) - this.getBarRect().left
       this.precise = { x: this.pointer.x, time, markerX, secondsPerPixel: 1 / pixelsPerSecond }
     }
     const time = this.precise.time + (this.pointer.x - this.precise.x) * this.precise.secondsPerPixel
@@ -226,7 +264,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
    */
   isPreciseFiner() {
     const range = Number(this.bar.max) - Number(this.bar.min)
-    const barPixelsPerSecond = (this.bar.getBoundingClientRect().width - THUMB_SIZE) / range
+    const barPixelsPerSecond = (this.getBarRect().width - THUMB_SIZE) / range
     return this.filmstrip.pixelsPerSecond >= barPixelsPerSecond * PRECISE_MIN_ZOOM
   }
 
@@ -240,6 +278,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     super.onChangeEnd()
     this.dragStartValue = null
     this.hideSeekPreview()
+    this.clearLayoutCache()
     if (this.stopKeepingControlsShown()) {
       // Shaka hides the time when the pointer leaves the bar, which the drag may already have done.
       if (!this.container.matches(':hover')) this.hidePreviewTime()
@@ -300,7 +339,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
    * @param {number} time
    */
   getThumbClientX(time) {
-    const rect = this.bar.getBoundingClientRect()
+    const rect = this.getBarRect()
     const min = Number(this.bar.min)
     const max = Number(this.bar.max)
     const fraction = max > min ? (time - min) / (max - min) : 0
@@ -320,6 +359,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
   hideSeekPreview() {
     this.exitPreciseSeek()
     this.pointer = null
+    this.clearLayoutCache()
     if (!this.filmstripShown) return
     this.filmstripShown = false
     this.container.classList.remove('ft-seek-filmstrip-pullable', 'ft-seek-filmstrip-precise')

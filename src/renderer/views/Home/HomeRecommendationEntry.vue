@@ -1,0 +1,87 @@
+<template>
+  <div
+    ref="shell"
+    :class="{ windowedListShell: !visible }"
+    :style="!visible && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
+  >
+    <slot v-if="visible" />
+  </div>
+</template>
+
+<script setup>
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+
+import store from '../../store/index'
+import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
+import { observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
+import { observeRecommendationImpressions } from './recommendationImpressions'
+
+// A recommendation card. Like the rows of other feeds, cards far from the
+// viewport keep only an empty shell with their measured size. Cards start
+// rendered, as Home mounts the feed in batches already.
+const props = defineProps({
+  // Changes to the video or the layout rebuild the card, whose size can change.
+  data: {
+    type: Object,
+    required: true
+  },
+  layout: {
+    type: String,
+    required: true
+  },
+})
+
+const emit = defineEmits(['impression'])
+
+const shell = useTemplateRef('shell')
+const visible = ref(true)
+const shellHeight = ref(0)
+
+let stopImpressions = null
+onMounted(() => {
+  stopImpressions = observeRecommendationImpressions(shell.value, entry => emit('impression', entry))
+})
+onBeforeUnmount(() => stopImpressions?.())
+
+const windowed = process.env.IS_CAPACITOR || process.env.IS_ELECTRON
+if (windowed) {
+  let windowItem = null
+  const isSuspended = useBrowsingSuspension({
+    suspend: () => windowItem?.suspend(),
+    resume: () => windowItem?.resume()
+  })
+  watch(shell, element => {
+    windowItem?.dispose()
+    windowItem = null
+    if (!element) return
+    windowItem = observeWindowedListItem(element, {
+      mount: () => { visible.value = true },
+      unmount: height => { shellHeight.value = height; visible.value = false },
+      isMounted: () => visible.value,
+      isProtected: () => {
+        if (!element.isConnected) return true
+        // KeepAlive can report an old intersection as Home reattaches.
+        const bounds = element.getBoundingClientRect()
+        return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX) ||
+          element.contains(document.activeElement) ||
+          !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
+      },
+      suspended: isSuspended(),
+    })
+  }, { flush: 'post' })
+  watch(() => [props.data, props.layout], () => windowItem?.refresh(), { flush: 'post' })
+  // Title line limits, text settings and the recommendation details change
+  // card heights without a resize that remeasures shells.
+  watch(
+    [
+      () => store.getters.getTitleLineLimit,
+      () => store.getters.getFontSize,
+      () => store.getters.getAppFont,
+      () => store.getters.getHideRecommendationDetails
+    ],
+    () => windowItem?.remeasure(),
+    { flush: 'post' }
+  )
+  onBeforeUnmount(() => windowItem?.dispose())
+}
+</script>

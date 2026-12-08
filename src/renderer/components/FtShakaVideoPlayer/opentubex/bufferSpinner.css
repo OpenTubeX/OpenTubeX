@@ -51,6 +51,11 @@
   animation: ft-buffer-spinner-dash 1.4s ease-in-out infinite;
 }
 
+:root[data-app-hidden] :deep(.shaka-spinner) > svg,
+:root[data-app-hidden] :deep(.shaka-spinner) circle {
+  animation-play-state: paused;
+}
+
 /*
   The center play button sits above the spinner and would hide it, so a
   player that is still loading looked paused and ready. Like YouTube, the

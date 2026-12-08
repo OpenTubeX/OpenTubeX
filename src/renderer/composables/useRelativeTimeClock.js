@@ -1,72 +1,122 @@
-import { onActivated, onBeforeUnmount, onDeactivated, onMounted, readonly, ref } from 'vue'
+import { effectScope, inject, onActivated, onBeforeUnmount, onDeactivated, onMounted, readonly, ref, watch } from 'vue'
 
 import { isAppHidden } from '../helpers/appVisibility'
+import { tabForegroundKey } from '../tabs/TabContext'
 
 const RELATIVE_TIME_CLOCK_INTERVAL_MS = 30000
 
-const now = ref(Date.now())
-let subscriberCount = 0
-let running = false
+/**
+ * @typedef {object} Clock
+ * @property {import('vue').Ref<number>} now
+ * @property {Readonly<import('vue').Ref<number>>} readonlyNow
+ * @property {import('vue').Ref<boolean> | null} presented
+ * @property {number} subscribers
+ * @property {import('vue').EffectScope | null} scope
+ */
+
+/** @param {import('vue').Ref<boolean> | null} presented @returns {Clock} */
+function createClock(presented) {
+  const now = ref(Date.now())
+  return { now, readonlyNow: readonly(now), presented, subscribers: 0, scope: null }
+}
+
+// Pages outside a tab are always shown.
+const defaultClock = createClock(null)
+/** @type {WeakMap<import('vue').Ref<boolean>, Clock>} */
+const tabClocks = new WeakMap()
+/** @type {Set<Clock>} Clocks with subscribers in a foreground tab */
+const activeClocks = new Set()
 /** @type {ReturnType<typeof setInterval> | null} */
 let ticker = null
 
-function updateNow() {
-  now.value = Date.now()
+function tick() {
+  const now = Date.now()
+  for (const clock of activeClocks) clock.now.value = now
 }
 
 // Nobody sees the timestamps while the app is hidden, so the clock only
 // catches up when it is shown again.
 function updateTicker() {
-  const tick = running && !isAppHidden()
-  if (tick) updateNow()
-  if (tick === (ticker !== null)) return
-  if (tick) {
-    ticker = setInterval(updateNow, RELATIVE_TIME_CLOCK_INTERVAL_MS)
+  const run = activeClocks.size > 0 && !isAppHidden()
+  if (run) tick()
+  if (run === (ticker !== null)) return
+  if (run) {
+    ticker = setInterval(tick, RELATIVE_TIME_CLOCK_INTERVAL_MS)
   } else {
     clearInterval(ticker)
     ticker = null
   }
 }
 
-function startClock() {
-  if (running) return
+/** @param {Clock} clock */
+function updateClock(clock) {
+  const active = clock.subscribers > 0 && clock.presented?.value !== false
+  if (active === activeClocks.has(clock)) return
 
-  running = true
-  updateTicker()
-  document.addEventListener('visibilitychange', updateTicker)
+  if (active) {
+    activeClocks.add(clock)
+    if (activeClocks.size === 1) {
+      document.addEventListener('visibilitychange', updateTicker)
+      updateTicker()
+    } else if (ticker !== null) {
+      // A tab kept in the background catches up when it is shown again.
+      clock.now.value = Date.now()
+    }
+  } else {
+    activeClocks.delete(clock)
+    if (activeClocks.size === 0) {
+      document.removeEventListener('visibilitychange', updateTicker)
+      updateTicker()
+    }
+  }
 }
 
-function stopClock() {
-  if (!running) return
-
-  running = false
-  updateTicker()
-  document.removeEventListener('visibilitychange', updateTicker)
+/** @param {import('vue').Ref<boolean> | null} presented @returns {Clock} */
+function getClock(presented) {
+  if (!presented) return defaultClock
+  let clock = tabClocks.get(presented)
+  if (!clock) {
+    clock = createClock(presented)
+    tabClocks.set(presented, clock)
+  }
+  return clock
 }
 
 /**
  * Returns a shared clock for relative timestamps. A single timer updates every
- * mounted consumer together.
+ * mounted consumer together. Consumers in a tab kept in the background, behind
+ * `content-visibility: hidden`, neither keep the timer running nor re-render on
+ * its ticks.
  *
  * @returns {Readonly<import('vue').Ref<number>>}
  */
 export function useRelativeTimeClock() {
+  const clock = getClock(inject(tabForegroundKey, null))
   let active = false
 
   function activate() {
     if (active) return
 
     active = true
-    subscriberCount += 1
-    startClock()
+    clock.subscribers += 1
+    if (clock.subscribers === 1 && clock.presented) {
+      // Detached, as the clock outlives the component that mounted first.
+      clock.scope = effectScope(true)
+      clock.scope.run(() => watch(clock.presented, () => updateClock(clock)))
+    }
+    updateClock(clock)
   }
 
   function deactivate() {
     if (!active) return
 
     active = false
-    subscriberCount -= 1
-    if (subscriberCount === 0) stopClock()
+    clock.subscribers -= 1
+    if (clock.subscribers === 0) {
+      clock.scope?.stop()
+      clock.scope = null
+    }
+    updateClock(clock)
   }
 
   onMounted(activate)
@@ -74,5 +124,5 @@ export function useRelativeTimeClock() {
   onDeactivated(deactivate)
   onBeforeUnmount(deactivate)
 
-  return readonly(now)
+  return clock.readonlyNow
 }

@@ -1,15 +1,18 @@
 <template>
   <div
+    ref="root"
     class="videoSwipeFrame"
     :class="{
       thumbnailSwipeEnabled,
       videoSwipeActive: thumbnailSwipe,
       videoSwipeDragging: thumbnailSwipe && !thumbnailSwipe.settling,
+      downloadRowShell: !contentShown && !shellHeight,
+      compactRowShell: COMPACT && !contentShown && !shellHeight,
     }"
-    :style="{
+    :style="contentShown ? {
       '--video-swipe-offset': `${thumbnailSwipe?.offset ?? 0}px`,
       '--video-swipe-progress': thumbnailSwipe?.progress ?? 0,
-    }"
+    } : shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
     @pointerdown="startThumbnailSwipe"
     @pointermove="moveThumbnailSwipe"
     @pointerup="finishThumbnailSwipe"
@@ -17,7 +20,7 @@
     @lostpointercapture.self="abortThumbnailSwipe"
   >
     <div
-      v-if="thumbnailSwipe"
+      v-if="contentShown && thumbnailSwipe"
       :key="thumbnailSwipe.direction"
       class="thumbnailSwipeFeedback"
       :class="{
@@ -31,6 +34,7 @@
       <FtIcon :icon="thumbnailSwipe.action.icon" />
     </div>
     <article
+      v-if="contentShown"
       class="downloadRow"
       :class="{ compact: COMPACT }"
     >
@@ -377,6 +381,7 @@ import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { observeNestedWindowedListItem } from '../../helpers/windowedList'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
@@ -405,7 +410,11 @@ const props = defineProps({
   retrying: { type: Boolean, default: false },
   queuePosition: { type: Number, default: 0 },
   canMoveEarlier: { type: Boolean, default: false },
-  canMoveLater: { type: Boolean, default: false }
+  canMoveLater: { type: Boolean, default: false },
+  /** Far from the viewport, the row keeps only its height, for long lists */
+  windowed: { type: Boolean, default: false },
+  /** Whether a windowed row can be on screen right away, so it renders with the list */
+  firstScreen: { type: Boolean, default: true }
 })
 const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'queue', 'queue-next', 'remove', 'resume', 'retry', 'share', 'stop'])
 const IS_IOS = !!process.env.IS_IOS
@@ -536,6 +545,33 @@ const {
   },
 })
 watch([() => props.download.id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
+
+const windowed = props.windowed && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+const contentShown = ref(!windowed || props.firstScreen)
+const shellHeight = ref(0)
+if (windowed) {
+  const root = useTemplateRef('root')
+  let windowItem = null
+  // The page scrolls in the settings window's own scroller.
+  watch(root, element => {
+    windowItem?.dispose()
+    windowItem = null
+    if (!element) return
+    windowItem = observeNestedWindowedListItem(element, {
+      mount: () => { contentShown.value = true },
+      unmount: height => { shellHeight.value = height; contentShown.value = false },
+      isMounted: () => contentShown.value,
+      // The details prompt and swipes keep their row.
+      isProtected: () => showDetails.value || thumbnailSwipe.value != null ||
+        element.contains(document.activeElement) ||
+        !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+    })
+  }, { flush: 'post' })
+  // Availability and size changes change the height of a row that keeps only its old one.
+  watch(() => props.download, () => windowItem?.refresh(), { flush: 'post' })
+  watch([() => store.getters.getFontSize, () => store.getters.getAppFont], () => windowItem?.remeasure(), { flush: 'post' })
+  onBeforeUnmount(() => windowItem?.dispose())
+}
 
 const inProgress = computed(() => ['preparing', 'downloading', 'processing'].includes(props.download.status))
 const progressPercentage = computed(() => (

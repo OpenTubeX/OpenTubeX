@@ -222,9 +222,7 @@
                     holding: drag.tabId === tab.id && drag.ready,
                     dragging: drag.tabId === tab.id && drag.moved && !dragSettling,
                     settling: drag.tabId === tab.id && dragSettling,
-                    noTransition: suppressDragTransition
                   }"
-                  :style="tabCardStyle(tab.id)"
                   @pointerdown="startTabGesture($event, tab.id)"
                   @pointermove="moveTabGesture"
                   @pointerup="finishTabGesture"
@@ -814,9 +812,13 @@ let dragRects = []
 let dragScrollStart = 0
 let dragMaximumScrollTop = 0
 let dragLayout = null
-const dragOffsets = ref({})
+// The drag moves cards on every frame, so their offsets are written to them
+// directly instead of rendering the whole grid again.
+/** @type {Map<string, HTMLElement>} */
+let dragRows = new Map()
+/** @type {Map<string, string>} */
+const dragTransforms = new Map()
 const dragSettling = ref(false)
-const suppressDragTransition = ref(false)
 let contentResizeObserver = null
 const viewScrollTop = { open: 0, synced: 0, history: 0, closed: 0 }
 // Pointer samples are transient: updating them must not render the entire grid.
@@ -1086,7 +1088,7 @@ async function closeSwitcherToPage() {
   organizerTransition = state
   setClosingToPage(true)
   // Only these move cards; measure without waiting for a render otherwise.
-  const needsLayoutFlush = selecting.value || actionTab.value !== null || Object.keys(dragOffsets.value).length > 0
+  const needsLayoutFlush = selecting.value || actionTab.value !== null || dragTransforms.size > 0
   reopenHold.cancel()
   clearSelection()
   closeTabActions()
@@ -1352,16 +1354,23 @@ async function handleDeleteSessionPrompt(option) {
   }
 }
 
-function tabCardStyle(tabId) {
-  const offset = dragOffsets.value[tabId]
-  if (offset) return { transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }
-  return undefined
+/** @param {Record<string, { x: number, y: number }>} offsets */
+function applyDragOffsets(offsets) {
+  for (const [id, offset] of Object.entries(offsets)) {
+    const row = dragRows.get(id)
+    const transform = `translate3d(${offset.x}px, ${offset.y}px, 0)`
+    if (!row || dragTransforms.get(id) === transform) continue
+    dragTransforms.set(id, transform)
+    row.style.transform = transform
+  }
 }
 
 function holdTab(tabId, target, pointerId) {
+  dragRows = new Map()
   dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
     const rect = row.getBoundingClientRect()
     const id = row.querySelector('[data-tab-id]').dataset.tabId
+    dragRows.set(id, row)
     return {
       id,
       left: rect.left,
@@ -1465,7 +1474,12 @@ function finishTabGesture(event) {
       const tabId = drag.tabId
       const targetIndex = dragLayout.targetIndex
       dragSettling.value = true
-      dragOffsets.value = { ...dragOffsets.value, [tabId]: dragLayout.dropOffset }
+      const { dropOffset } = dragLayout
+      // Move it once the settling class has replaced the dragging class's
+      // transition.
+      nextTick(() => {
+        if (dragSettling.value && drag.tabId === tabId) applyDragOffsets({ [tabId]: dropOffset })
+      })
       const duration = isReducedMotionEnabled() ? 0 : 160
       dropTimer = window.setTimeout(() => {
         dropTimer = null
@@ -1532,7 +1546,7 @@ function updateTabDrag() {
     drag.currentX - drag.startX,
     drag.currentY - drag.startY + scrollDelta
   )
-  dragOffsets.value = dragLayout.offsets
+  applyDragOffsets(dragLayout.offsets)
 }
 
 function startDragAutoScroll() {
@@ -1563,13 +1577,23 @@ function stopDragAutoScroll() {
 }
 
 function resetTabDrag() {
-  const hadOffsets = Object.keys(dragOffsets.value).length > 0
-  if (hadOffsets) suppressDragTransition.value = true
+  const hadOffsets = dragTransforms.size > 0
+  /** @type {HTMLElement[]} */
+  const movedRows = []
+  for (const id of dragTransforms.keys()) {
+    const row = dragRows.get(id)
+    if (!row) continue
+    // Drop the offsets without animating back to where the cards were.
+    row.style.transition = 'none'
+    row.style.removeProperty('transform')
+    movedRows.push(row)
+  }
+  dragTransforms.clear()
+  dragRows = new Map()
   stopDragAutoScroll()
   window.clearTimeout(dropTimer)
   dropTimer = null
   dragSettling.value = false
-  dragOffsets.value = {}
   dragRects = []
   dragLayout = null
   dragDirty = false
@@ -1587,7 +1611,7 @@ function resetTabDrag() {
         clampOverlayScrollTop(openTabsScrollRef.value, openTabsContentRef.value)
       }
       requestAnimationFrame(() => {
-        suppressDragTransition.value = false
+        for (const row of movedRows) row.style.removeProperty('transition')
       })
     })
   }

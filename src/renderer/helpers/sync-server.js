@@ -1543,8 +1543,9 @@ async function mergeProfiles(client, store, previous, options) {
         await client.removeSubscriptionGroupChannel(remoteId, channelId)
       }
     }
+    const remoteChannelIdSet = new Set(remoteChannelIds)
     for (const channelId of mergedChannelIds) {
-      if (!remoteChannelIds.includes(channelId)) {
+      if (!remoteChannelIdSet.has(channelId)) {
         await client.addSubscriptionGroupChannel(remoteId, channelId)
       }
     }

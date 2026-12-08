@@ -74,11 +74,10 @@
   transition:
     background-color var(--motion-fast-effects),
     border-color var(--motion-fast-effects),
-    transform 160ms ease;
+    translate 160ms ease;
 }
 
-.capacitorTabletTab.dragging,
-.capacitorTabletTab.noTransition {
+.capacitorTabletTab.dragging {
   transition: none;
 }
 

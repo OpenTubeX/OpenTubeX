@@ -11,8 +11,10 @@
       v-for="(result, index) in results"
       :key="keys[index]"
     >
-      <FtListFeedItem
+      <FtLazyListFeedItem
         v-if="result.kind === 'item'"
+        :item-key="keys[index]"
+        :first-screen="index < getFirstScreenItemCount()"
         :data="result.item"
         :layout="layout"
         :avatar="channel && (!result.item.channelId || result.item.channelId === channel.id) ? channel.avatar ?? null : null"
@@ -41,12 +43,13 @@
 import { computed } from 'vue'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
-import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
+import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtListPlatformCategory from '../FtListPlatformCategory/FtListPlatformCategory.vue'
 import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChannel.vue'
 import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
 
 import { useListType } from '../../composables/useListType'
+import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 
 const props = defineProps({
   /** Animate the items the list mounts with, for lists that remount per tab or page */
@@ -78,6 +81,7 @@ const props = defineProps({
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
 // Pages can repeat an item that moved between their requests
 const keys = computed(() => props.results.map((result, index) => {

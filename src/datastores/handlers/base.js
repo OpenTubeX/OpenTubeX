@@ -1179,7 +1179,9 @@ class Profiles {
   }
 
   static removeChannelFromProfiles(channelIds, profileIds) {
-    const update = { $pull: { subscriptions: { id: { $in: channelIds } } } }
+    // $in would compare each removed channel with each subscription
+    const removedIds = new Set(channelIds)
+    const update = { $pull: { subscriptions: { $where() { return removedIds.has(this.id) } } } }
     if (profileIds.length === 1) {
       return db.profiles.updateAsync({ _id: profileIds[0] }, update)
     } else {
@@ -1400,6 +1402,12 @@ class Playlists {
     const failed = new Set()
     const byId = new Map(metadata.map(info => [info.videoId, info]))
     const selectedIds = [...new Set(playlistIds)]
+    if (typeof this.db.playlists.patchMembersAsync === 'function') {
+      for (const _id of selectedIds) await this._repairMembers(_id, byId, { updates, repaired, failed }, onUpdate)
+      for (const id of failed) repaired.delete(id)
+      return { updates, repaired: repaired.size, failed: failed.size }
+    }
+    // NeDB, used by unit tests, rewrites the whole list
     const targets = await this.db.playlists.findAsync({
       _id: { $in: selectedIds },
       videos: { $elemMatch: { videoId: { $in: [...byId.keys()] } } }
@@ -1460,6 +1468,53 @@ class Playlists {
     // could not be saved, even when its other occurrences were repaired.
     for (const id of failed) repaired.delete(id)
     return { updates, repaired: repaired.size, failed: failed.size }
+  }
+
+  /**
+   * Repairs the entries of a playlist's videos with `byId`, reading and
+   * rewriting only those entries. Nothing else writes in between, so edits
+   * made in another window are neither overwritten nor undone.
+   * @param {string} _id
+   * @param {Map<string, object>} byId
+   * @param {{ updates: object[], repaired: Set<string>, failed: Set<string> }} result
+   * @param {(update: object) => void} onUpdate
+   */
+  static async _repairMembers(_id, byId, { updates, repaired, failed }, onUpdate) {
+    const changes = []
+    try {
+      await this.db.playlists.patchMembersAsync(_id, 'videoId', [...byId.keys()], video => {
+        const patch = playlistRepairPatch(video, byId.get(video.videoId))
+        if (!patch) return null
+        const fields = { ...patch }
+        delete fields.videoId
+        const previous = Object.fromEntries(Object.keys(fields).map(key => [key, video[key]]))
+        changes.push({ videoId: video.videoId, playlistItemId: video.playlistItemId, fields, previous })
+        return { ...video, ...fields }
+      })
+    } catch (error) {
+      console.error(error)
+      // Count only the videos this playlist could change. If even reading them
+      // fails, any of the videos may be in the playlist.
+      let pendingIds = changes.map(change => change.videoId)
+      if (pendingIds.length === 0) {
+        try {
+          const members = await this.db.playlists.findMembersAsync(_id, 'videoId', [...byId.keys()])
+          pendingIds = members
+            .filter(video => playlistRepairPatch(video, byId.get(video.videoId)))
+            .map(video => video.videoId)
+        } catch {
+          pendingIds = [...byId.keys()]
+        }
+      }
+      for (const videoId of pendingIds) failed.add(videoId)
+      return
+    }
+    if (changes.length === 0) return
+    // Return conditional metadata changes, never a full playlist snapshot
+    const update = { _id, changes }
+    updates.push(update)
+    onUpdate(update)
+    for (const { videoId } of changes) repaired.add(videoId)
   }
 
   /**
@@ -1712,13 +1767,14 @@ class SearchHistory {
     const removedAt = Math.max(this.clearedAt, this.removedAt.get(searchHistoryEntry.query) ?? -Infinity)
     if (searchHistoryEntry.lastUpdatedAt < removedAt) return null
 
-    const matchingCandidates = await this.db.searchHistory.findAsync({
-      $or: [
-        { _id: searchHistoryEntry._id },
-        { _id: searchHistoryEntry.query },
-        { query: searchHistoryEntry.query },
-      ],
-    })
+    // Separate queries, as SQLite looks up neither part of an $or by index
+    const ids = [...new Set([searchHistoryEntry._id, searchHistoryEntry.query])].filter(id => id != null)
+    const [byId, byQuery] = await Promise.all([
+      ids.length > 0 ? this.db.searchHistory.findAsync({ _id: { $in: ids } }) : [],
+      searchHistoryEntry.query != null ? this.db.searchHistory.findAsync({ query: searchHistoryEntry.query }) : [],
+    ])
+    const candidateIds = new Set()
+    const matchingCandidates = [...byId, ...byQuery].filter(candidate => !candidateIds.has(candidate._id) && candidateIds.add(candidate._id))
     const resolvedEntry = resolveSearchHistoryEntry(searchHistoryEntry, matchingCandidates)
 
     await this.db.searchHistory.updateAsync({ _id: resolvedEntry._id }, resolvedEntry, { upsert: true })
@@ -2068,6 +2124,27 @@ class ChannelIndex {
   }
 
   /**
+   * What saving a tab needs of each stored item of it, without the item's
+   * payload, which can be large and which a tab can hold thousands of
+   * @param {string} channelId
+   * @param {string} tab
+   * @returns {Promise<{ _id: string, itemId: string, rank: number | null, savedAt: number, published: number | null, author: string | null, item: { isUpcoming: boolean, isMembersOnly: boolean } }[]>}
+   */
+  static async _storedTabItems(channelId, tab) {
+    const query = { channelId, kind: 'item', tab }
+    // NeDB, used by unit tests, reads whole documents
+    if (typeof db.channelIndex.findFieldsAsync !== 'function') {
+      return (await db.channelIndex.findAsync(query)).map(({ _id, itemId, rank, savedAt, published, author, item }) => ({
+        _id, itemId, rank, savedAt, published, author, item: { isUpcoming: item?.isUpcoming === true, isMembersOnly: item?.isMembersOnly === true },
+      }))
+    }
+    const rows = await db.channelIndex.findFieldsAsync(query, ['_id', 'itemId', 'rank', 'savedAt', 'published', 'author', 'item.isUpcoming', 'item.isMembersOnly'])
+    return rows.map(([_id, itemId, rank, savedAt, published, author, isUpcoming, isMembersOnly]) => ({
+      _id, itemId, rank, savedAt, published, author, item: { isUpcoming: isUpcoming === true, isMembersOnly: isMembersOnly === true },
+    }))
+  }
+
+  /**
    * Saves a newest-first list of a channel tab's items.
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
@@ -2080,7 +2157,7 @@ class ChannelIndex {
       for (const [id, { startedAt }] of this.batches) {
         if (Date.now() - startedAt > 60 * 60 * 1000) this.batches.delete(id)
       }
-      const stored = await db.channelIndex.findAsync({ channelId, kind: 'item', tab })
+      const stored = await this._storedTabItems(channelId, tab)
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
       const entries = new Map()
       for (const item of items) {
@@ -2146,7 +2223,10 @@ class ChannelIndex {
       const removedIds = new Set(removed)
       const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
       // Renumbered ranks of the items the list leaves as they are
-      const renumbered = kept.flatMap(doc => storedRanks.get(doc.itemId) === doc.rank ? [] : [{ ...doc, rank: storedRanks.get(doc.itemId) }])
+      const renumberedIds = kept.flatMap(doc => storedRanks.get(doc.itemId) === doc.rank ? [] : [doc._id])
+      const renumbered = renumberedIds.length === 0
+        ? []
+        : (await db.channelIndex.findAsync({ _id: { $in: renumberedIds } })).map(doc => ({ ...doc, rank: storedRanks.get(doc.itemId) }))
 
       // A list from the top that shares no item with the stored ones leaves a gap below it
       const leavesGap = anchor === 'top' && stored.length > 0 && !ids.some(itemId => storedById.has(itemId))

@@ -65,7 +65,7 @@
 // Waits along with a paused shimmer, for the sweeps it still has left.
 // The Shorts skeleton's own sweep keeps running out of view, and some of its
 // shimmering controls are never shown, so it only pauses with the window.
-:root[data-shimmer-hidden] .videoPlayerPlaceholderLoader,
+:root[data-app-hidden] .videoPlayerPlaceholderLoader,
 .ft-shimmer:not([data-shimmer-visible]) > .videoPlayerPlaceholderLoader {
   animation-play-state: paused;
 }
@@ -474,15 +474,9 @@
 
     .shortsSwipeActive {
       overflow: clip;
-
-      &:where(:not(.shortsSwipeExpanded)) > .videoPlayer {
-        transform: translateY(var(--shorts-swipe-offset));
-        will-change: transform;
-      }
     }
 
     .shortsSwipeActive.shortsSwipeExpanded :deep(.ftVideoPlayer:is(.fullWindow, :fullscreen) > :not(.shortsSwipePreview)) {
-      translate: 0 var(--shorts-swipe-offset);
       will-change: translate;
     }
 
@@ -523,6 +517,14 @@
       touch-action: pan-x pinch-zoom;
     }
 
+    // Swipes move the Short with `translate` (see shortsFeedNavigation.js).
+    // Promoting it when a swipe starts flickers on Android, so it stays
+    // promoted, except while it contains a fixed player, which promotion
+    // would position against the Short instead of the viewport.
+    .videoArea .shortsSwipeViewport > .videoPlayer:not(:has(> .ftVideoPlayer:is(.fullWindow, .scrollMiniPlayer, .scrollMiniPlayerAnimating, [data-mobile-mini-morph], [data-inline-mini-drag]))) {
+      will-change: translate;
+    }
+
     // The error message scrolls on its own, which would let the browser claim vertical swipes.
     // Its scroll timeline is only active while the message overflows. Longhands only: with the
     // `animation` shorthand, the CSS minifier folds the timeline into it, which Chromium rejects.
@@ -549,8 +551,7 @@
       inset: 0;
       overflow: hidden;
       pointer-events: none;
-      transform: translateY(var(--shorts-swipe-preview-offset));
-      will-change: transform;
+      will-change: translate;
       background-color: var(--side-nav-hover-color);
 
       img {
@@ -1464,6 +1465,33 @@
 
   .resizablePlaylist {
     block-size: auto;
+  }
+
+  // The playlist skeleton stands in for the playlist while the next video
+  // loads. Hiding the playlist with content-visibility keeps its style and
+  // layout, so showing it again does not rebuild the whole panel, and like
+  // display: none keeps its content from being focused or read by assistive
+  // technology. In the sidebar it leaves the flow; docks and sheets keep it
+  // in place, where nothing follows it.
+  // The phone sheet is teleported out of .videoLayout, so match it from the root.
+  @supports (content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body)) {
+    @at-root .watchVideoPlaylist.watchViewLoadingHidden {
+      visibility: hidden;
+      content-visibility: hidden;
+
+      &:not(.fullscreenPlaylist, .phonePlaylist) {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+      }
+    }
+  }
+
+  // WebKit builds could keep showing content hidden this way, see TabContent.vue.
+  @supports not ((content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body))) {
+    @at-root .watchVideoPlaylist.watchViewLoadingHidden {
+      display: none;
+    }
   }
 
   .watchVideoRecommendations,

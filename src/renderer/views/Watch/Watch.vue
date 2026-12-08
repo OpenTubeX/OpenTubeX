@@ -41,10 +41,6 @@
             shortsSwipeActive: shortsNavigation.state.pointer?.dragging || shortsNavigation.state.settling,
             shortsSwipeExpanded: shortsNavigation.state.presentationTarget !== null
           }"
-          :style="{
-            '--shorts-swipe-offset': `${shortsNavigation.state.offset}px`,
-            '--shorts-swipe-preview-offset': `${shortsNavigation.state.offset + shortsNavigation.state.direction * shortsNavigation.state.height}px`
-          }"
         >
           <div
             v-if="isLoading && customShortsPlayerActive"
@@ -1349,7 +1345,6 @@
         >
           <watch-video-playlist
             v-if="watchingPlaylist"
-            v-show="!isLoading"
             ref="watchVideoPlaylist"
             :watch-view-loading="isLoading"
             :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
@@ -1363,7 +1358,7 @@
             :fullscreen-overlay="fullscreenPlaylistOpen"
             :phone-panel="(phonePanelsEnabled && !fullscreenPlaylistOpen) || shortsPhonePanelsEnabled"
             class="watchVideoSideBar watchVideoPlaylist resizablePlaylist"
-            :class="{ theatrePlaylist: useTheatreMode }"
+            :class="{ theatrePlaylist: useTheatreMode, watchViewLoadingHidden: isLoading }"
             @close="closeFullscreenPlaylist"
             @pause-player="pausePlayer"
             @restart-current-video="restartCurrentVideo"

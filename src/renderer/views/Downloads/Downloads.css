@@ -129,6 +129,16 @@
   border-start-end-radius: var(--shape-corner-large-increased);
 }
 
+/* A long list's rows that have not rendered yet, at least as tall as their
+   thumbnail and padding. Rendered and measured rows keep their own height. */
+.downloadRowShell {
+  min-block-size: calc(144px * 9 / 16 + 32px);
+}
+
+.compactRowShell {
+  min-block-size: calc(96px * 9 / 16 + 24px);
+}
+
 .downloadMain {
   flex: 1 1 auto;
   gap: 16px;

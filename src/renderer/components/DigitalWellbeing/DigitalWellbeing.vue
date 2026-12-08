@@ -37,12 +37,34 @@ import {
 } from '../../helpers/digitalWellbeing'
 
 const CLOCK_INTERVAL_MS = 15_000
+// Without a limit or bedtime, the clock only starts the next day. Rechecking
+// now and then also follows changes to the system clock or time zone.
+const IDLE_CLOCK_INTERVAL_MS = 15 * 60_000
 
 const { locale, t } = useI18n()
 
 const now = ref(Date.now())
-const clock = setInterval(() => { now.value = Date.now() }, CLOCK_INTERVAL_MS)
-onBeforeUnmount(() => clearInterval(clock))
+// Limits and bedtime act on playback in the background too, so the clock
+// keeps running while the app is hidden.
+const clockNeeded = computed(() => store.getters.getDailyWatchTimeLimit > 0 || store.getters.getDailyShortsLimit > 0 ||
+  store.getters.getBedtimeReminder || store.getters.getGrayscaleMode === 'bedtime' ||
+  store.getters.getStopAutoplayAtBedtimeAndLimit)
+let clock = null
+function tick() {
+  clearTimeout(clock)
+  now.value = Date.now()
+  let delay = CLOCK_INTERVAL_MS
+  if (!clockNeeded.value) {
+    const midnight = new Date(now.value)
+    midnight.setHours(24, 0, 0, 0)
+    delay = Math.min(IDLE_CLOCK_INTERVAL_MS, midnight.getTime() - now.value + 1000)
+  }
+  clock = setTimeout(tick, delay)
+}
+// Synchronously, so the limit watchers below see the current time when a
+// setting turns the clock on.
+watch(clockNeeded, tick, { flush: 'sync', immediate: true })
+onBeforeUnmount(() => clearTimeout(clock))
 
 // The prompt teleports into .app, which is still being inserted while this mounts.
 const mounted = ref(false)

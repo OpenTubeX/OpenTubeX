@@ -49,12 +49,12 @@
             class="timeout-indicator-track"
             aria-hidden="true"
           >
-            <FtEmbeddedProgress
+            <ProgressToastIndicator
               class="timeout-indicator progress-indicator"
+              :toast-key="progressToast.key"
               :corner-radius="toastProgressRadius"
               :end-arc-fraction="0.5"
               :line-width="toastProgressLineWidth"
-              :progress="progressToast.percentage"
               :start-arc-fraction="0.5"
             />
           </div>
@@ -78,7 +78,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
+import { computed, h, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast as sonner } from 'vue-sonner'
 // Only the positioning and stacking rules are used, FtToast supplies the design
@@ -306,13 +306,12 @@ const subscriptionRefreshMessage = computed(() => {
  * the others follow in the order they started, so the toasts already on screen
  * stay put when another operation starts.
  */
-const progressToasts = computed(() => {
+const progressToasts = computed(previous => {
   const toasts = store.getters.getProgressOperations.map(operation => ({
     key: operation.id,
     testId: 'progress-toast',
     icon: operation.icon ?? ['fas', 'arrows-rotate'],
-    message: operation.message || t('Settings.Theme Settings.Operation in Progress'),
-    percentage: operation.percentage ?? 0
+    message: operation.message || t('Settings.Theme Settings.Operation in Progress')
   }))
 
   if (store.getters.getSubscriptionFeedRefreshInProgress) {
@@ -320,13 +319,36 @@ const progressToasts = computed(() => {
       key: 'subscription-refresh',
       testId: 'subscription-refresh-toast',
       icon: subscriptionRefreshIcon.value,
-      message: subscriptionRefreshMessage.value,
-      percentage: store.getters.getSubscriptionFeedRefreshProgress
+      message: subscriptionRefreshMessage.value
     })
   }
 
-  return toasts
+  // Progress updates keep the toasts, so they don't render the stack again.
+  const unchanged = previous?.length === toasts.length && toasts.every((toast, index) => {
+    const old = previous[index]
+    return old.key === toast.key && old.message === toast.message && String(old.icon) === String(toast.icon)
+  })
+  return unchanged ? previous : toasts
 })
+/** @type {import('vue').ComputedRef<Map<string | number, number>>} */
+const progressToastPercentages = computed(() => {
+  const percentages = new Map(store.getters.getProgressOperations.map(operation => [operation.id, operation.percentage ?? 0]))
+  if (store.getters.getSubscriptionFeedRefreshInProgress) {
+    percentages.set('subscription-refresh', store.getters.getSubscriptionFeedRefreshProgress)
+  }
+  return percentages
+})
+/**
+ * Reads its toast's percentage itself, so a progress update, such as one per
+ * channel of a subscription refresh, renders only the indicators.
+ * @param {{ toastKey: string | number }} props
+ * @param {{ attrs: Record<string, unknown> }} context
+ */
+function ProgressToastIndicator(props, { attrs }) {
+  return h(FtEmbeddedProgress, { ...attrs, progress: progressToastPercentages.value.get(props.toastKey) ?? 0 })
+}
+ProgressToastIndicator.props = ['toastKey']
+ProgressToastIndicator.inheritAttrs = false
 const showProgressToast = computed(() => {
   // The toast holder is teleported into the fullscreen element, so a progress
   // toast would sit on top of the fullscreen player. Hide it until fullscreen

@@ -2030,12 +2030,14 @@ test.describe('with a feed of many items', () => {
     await page.locator('[data-rss-feeds-tab]').click()
 
     const panel = page.locator('#subscriptionsPanel')
-    const titles = panel.locator('.ft-list-item .h3Title')
+    // Rows far from the viewport keep only their windowed shells.
+    const rows = panel.locator('[data-feed-item-key]')
     const loadMore = panel.getByRole('button', { name: 'Load more items' })
-    await expect(titles).toHaveCount(100)
+    await expect(rows).toHaveCount(100)
     await loadMore.click()
-    await expect(titles).toHaveCount(120)
-    await expect(titles.last()).toHaveText('Episode 120')
+    await expect(rows).toHaveCount(120)
+    await rows.last().scrollIntoViewIfNeeded()
+    await expect(rows.last().locator('.h3Title')).toHaveText('Episode 120')
     await expect(loadMore).toHaveCount(0)
   })
 })

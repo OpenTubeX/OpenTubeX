@@ -239,13 +239,18 @@ const tabClasses = computed(() => ({
 }))
 
 const tabStyle = computed(() => {
-  const translation = props.vertical ? `0, ${props.offset}px` : `${props.offset}px, 0`
-  const transform = props.offset !== 0 ? `translate3d(${translation}, 0)` : ''
   /** @type {Record<string, string | undefined>} */
   const style = {
-    transform: transform || undefined,
     '--tab-accent-color': tabColor.value || undefined,
     '--tab-group-color': groupColor.value || 'var(--secondary-text-color)'
+  }
+  // The tab bar moves dragged tabs directly on every frame, so leave their
+  // transform alone until the drag ends.
+  if (!props.isDragging && props.offset !== 0) {
+    const translation = props.vertical ? `0, ${props.offset}px` : `${props.offset}px, 0`
+    style.transform = `translate3d(${translation}, 0)`
+  } else if (!props.isDragging) {
+    style.transform = undefined
   }
 
   return style

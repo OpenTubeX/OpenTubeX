@@ -100,7 +100,7 @@ function inToolbar(key) {
 
 const overflowMenuOptions = computed(() => Object.entries(props.actions)
   .filter(([key]) => overflowedActions.value.has(key))
-  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active })))
+  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, opensOverlay: action.opensOverlay })))
 
 /**
  * Width of an action group on one line, including its divider.

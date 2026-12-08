@@ -270,6 +270,10 @@ const customIconStyle = computed(() => iconifyWrapperStyle.value)
   animation: ft-icon-spin 2s linear infinite;
 }
 
+:root[data-app-hidden] .ft-icon--spin .ft-icon__glyph {
+  animation-play-state: paused;
+}
+
 @keyframes ft-icon-spin {
   from {
     rotate: 0deg;

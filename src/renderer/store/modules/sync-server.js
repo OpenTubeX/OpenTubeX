@@ -3,6 +3,7 @@ import { SyncLiveConnectionState, SyncCollectionCache, createSyncActivity, valid
 import i18n from '../../i18n/index'
 import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/utils'
 import { isAppHidden } from '../../helpers/appVisibility.js'
+import { afterPageGestures } from '../../helpers/pageGestures'
 import {
   holdAndroidBackgroundWork,
   isAndroidBackgroundRenderer,
@@ -162,8 +163,17 @@ function getScheduler(context) {
     isLiveConnected: () => liveConnection.isConnected(),
     startLive: () => context.dispatch('startSyncServerLive'),
     stopLive: () => context.dispatch('stopSyncServerLive'),
+    afterIdle: afterPageGestures,
   })
   return scheduler
+}
+
+/**
+ * Merging synced data changes the pages, which would make a running tab swipe
+ * stutter. Syncs that start on their own wait for it, as only their start moves.
+ */
+function whenPageGesturesEnd() {
+  return new Promise(resolve => afterPageGestures(resolve))
 }
 
 function isSyncServerOffline() {
@@ -1613,6 +1623,8 @@ const actions = {
     const listen = async () => {
       if (generation !== liveGeneration) return
       await watchSyncChanges(client, async () => {
+        if (generation !== liveGeneration) return
+        await whenPageGesturesEnd()
         if (generation !== liveGeneration) return
         await dispatch('syncWithSyncServer', { automatic: true, remoteOnly: true })
         if (generation !== liveGeneration) return

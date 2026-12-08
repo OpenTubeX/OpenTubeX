@@ -547,7 +547,11 @@ watch(syncStatsVisible, async visible => {
   if (!visible || typeof ResizeObserver !== 'function') return
   await nextTick()
   if (!deviceSegments.value || !deviceSegmentTrack.value) return
-  deviceSegmentsResizeObserver = new ResizeObserver(updateDeviceSegmentLayout)
+  deviceSegmentsResizeObserver = new ResizeObserver(entries => {
+    // A hidden page reports both at 0×0, which would collapse the indicator.
+    if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0)) return
+    updateDeviceSegmentLayout()
+  })
   deviceSegmentsResizeObserver.observe(deviceSegments.value)
   deviceSegmentsResizeObserver.observe(deviceSegmentTrack.value)
 }, { immediate: true, flush: 'post' })

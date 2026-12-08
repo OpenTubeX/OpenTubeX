@@ -13,6 +13,9 @@ import {
 } from '../../../helpers/crossTabMiniPlayer'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
+import { holdPageGesture } from '../../../helpers/pageGestures'
+// The window's size as of its last resize, which reads no layout.
+import { getViewportHeight, getViewportWidth as getWindowInnerWidth } from '../../../helpers/viewport'
 import { watchNavigationKey } from '../../../tabs/TabContext'
 import { getPreviousBrowsingRoute } from '../../../tabs/playerDockDestination'
 import { registerAndroidBackPlayer } from '../../../helpers/androidBackGesture'
@@ -181,7 +184,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     const right = Math.max(0, insets.right - MARGIN)
     return {
       left,
-      top: window.innerHeight - height - Math.max(0, insets.bottom - MARGIN),
+      top: getViewportHeight() - height - Math.max(0, insets.bottom - MARGIN),
       width: Math.max(0, getViewportWidth() - left - right),
       height,
       dock: 'left',
@@ -235,6 +238,9 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
    * } | null}
    */
   let scrollMiniPointerSession = null
+  // Drags and resizes of the mini player hold off page work.
+  /** @type {(() => void) | null} */
+  let releaseScrollMiniPageGesture = null
   /** @type {number | null} */
   let scrollMiniDragFrame = null
   let scrollMiniDragAspectRatioChanged = false
@@ -266,6 +272,9 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     (scrollMiniPlayerActive.value && (scrollMiniPlayerDetached.value || Boolean(watchNavigation?.detached.value))))
   let inlineDrag = null
   let inlineDragFrame = null
+  // A drag between the inline and the mini player, and its settling, hold off page work.
+  /** @type {(() => void) | null} */
+  let releaseInlineDragPageGesture = null
   let scrollRestoreDrag = false
   let scrollMiniInlineHold = false
   /** @type {DOMRect | null} */
@@ -366,6 +375,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     element.style.willChange = 'transform'
     element.setAttribute('data-inline-mini-drag', '')
     if (usesMobileMiniBar() && !restoring) renderInlineDragProgress(0)
+    releaseInlineDragPageGesture ??= holdPageGesture()
     return true
   }
 
@@ -455,6 +465,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
 
   function cancelScrollMiniPlayerDrag() {
     scrollRestoreDrag = false
+    releaseInlineDragPageGesture?.()
+    releaseInlineDragPageGesture = null
     if (inlineDragFrame !== null) cancelAnimationFrame(inlineDragFrame)
     inlineDragFrame = null
     inlineDrag?.resolveSettle?.()
@@ -1130,7 +1142,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
       scrollMiniPlayerStashedSide.value = savedRect.stashedSide
       scrollMiniPlayerRestoreRect = scrollMiniPlayerRect.value
       scrollMiniPlayerRect.value = getStashedScrollMiniPlayerRect(
-        scrollMiniPlayerRestoreRect, savedRect.stashedSide, window.innerWidth, getViewportInsets()
+        scrollMiniPlayerRestoreRect, savedRect.stashedSide, getWindowInnerWidth(), getViewportInsets()
       )
     }
   }
@@ -1247,7 +1259,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     // The rendered height, since a wider than 16:9 player can fit when the estimate doesn't.
     const height = container.value?.offsetHeight ?? 0
     scrollPinnedPlayerFits.value = height >= SCROLL_MINI_MIN_INLINE_LAYOUT_HEIGHT &&
-      height <= window.innerHeight * PINNED_PLAYER_MAX_VIEWPORT_RATIO
+      height <= getViewportHeight() * PINNED_PLAYER_MAX_VIEWPORT_RATIO
   }
 
   /**
@@ -1261,7 +1273,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     if (!element || scrollMiniPlayerActive.value || inlineDrag || usesMobileMiniBar() ||
       fullWindowEnabled.value || isNativeFullscreenActive() || isReducedMotionEnabled()) return
     const rect = element.getBoundingClientRect()
-    if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) dockOrigin = rect
+    if (rect.width > 0 && rect.bottom > 0 && rect.top < getViewportHeight()) dockOrigin = rect
   }
 
   // Dock a player whose view was hidden, morphing from its remembered place.
@@ -1338,7 +1350,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
       scrollMiniPlayerRect.value = getStashedScrollMiniPlayerRect(
         restoreRect,
         stashedSide,
-        window.innerWidth,
+        getWindowInnerWidth(),
         insets
       )
       updateScrollMiniPlayer()
@@ -1551,6 +1563,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
       scrollMiniResizeFrame = null
     }
     scrollMiniPointerSession = null
+    releaseScrollMiniPageGesture?.()
+    releaseScrollMiniPageGesture = null
     if (scrollMiniDragAspectRatioChanged) {
       scrollMiniDragAspectRatioChanged = false
       updateScrollMiniVideoAspectRatio()
@@ -1685,7 +1699,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
         ? getScrollMiniPlayerStashSide(
             scrollMiniPointerSession.startRect,
             event.clientX - scrollMiniPointerSession.startX,
-            window.innerWidth,
+            getWindowInnerWidth(),
             insets
           )
         : null
@@ -1700,7 +1714,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
           scrollMiniPlayerRect.value = getStashedScrollMiniPlayerRect(
             currentRect,
             stashSide,
-            window.innerWidth,
+            getWindowInnerWidth(),
             insets
           )
         })
@@ -1812,6 +1826,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     }
 
     captureScrollMiniPointer(event)
+    releaseScrollMiniPageGesture ??= holdPageGesture()
     document.body.classList.add('scroll-mini-player-grabbing')
     window.addEventListener('pointermove', handleScrollMiniPointerMoveWindow)
     window.addEventListener('pointerup', handleScrollMiniPointerUpWindow)
@@ -1837,6 +1852,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     }
 
     captureScrollMiniPointer(event)
+    releaseScrollMiniPageGesture ??= holdPageGesture()
     document.body.classList.add('scroll-mini-player-grabbing')
     window.addEventListener('pointermove', handleScrollMiniPointerMoveWindow)
     window.addEventListener('pointerup', handleScrollMiniPointerUpWindow)

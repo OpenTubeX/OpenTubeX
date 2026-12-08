@@ -277,12 +277,10 @@ function collapsedGroupLabel(item) {
 }
 
 function collapsedGroupStyle(item) {
-  const offset = tabOffsets.value[item.id] || 0
-  const translation = vertical.value ? `0, ${offset}px` : `${offset}px, 0`
-  return {
-    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)',
-    transform: offset !== 0 ? `translate3d(${translation}, 0)` : undefined
-  }
+  const style = { '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)' }
+  // The drag moves dragged items directly, see updateActiveDragPosition.
+  if (!draggingTabIds.value.has(item.id)) style.transform = getReorderTransform(tabOffsets.value[item.id] || 0) || undefined
+  return style
 }
 
 function expandTabGroup(groupId) {
@@ -481,6 +479,8 @@ const suppressTransitions = ref(false)
  * @property {number} minOffset
  * @property {number} maxOffset
  * @property {Record<string, number>} neighborOffsets
+ * @property {boolean} neighborsRendered
+ * @property {HTMLElement[]} draggedElements
  * @property {number | null} renderedOffset
  * @property {boolean} started
  * @property {boolean} moved
@@ -496,6 +496,15 @@ let dragAutoScrollFrameId = null
 let settleTimeoutId = null
 /** @type {{tabIds: string[], indexShift: number, isPinned: boolean} | null} */
 let pendingSettleReorder = null
+
+/**
+ * @param {number} offset
+ * @returns {string}
+ */
+function getReorderTransform(offset) {
+  if (offset === 0) return ''
+  return `translate3d(${vertical.value ? `0, ${offset}px` : `${offset}px, 0`}, 0)`
+}
 
 /**
  * @param {PointerEvent | MouseEvent} event
@@ -627,6 +636,8 @@ function handleTabContainerPointerDown(event) {
     maxOffset: rects[groupEndIndex].start + rects[groupEndIndex].size -
       lastDraggedRect.start - lastDraggedRect.size,
     neighborOffsets: {},
+    neighborsRendered: true,
+    draggedElements: tabEls.filter(el => draggedTabIdSet.has(el.dataset.reorderId)),
     renderedOffset: null,
     started: false,
     moved: false,
@@ -844,14 +855,21 @@ function updateActiveDragPosition(updateVisuals = true) {
       gap,
       draggedTabIdSet
     )
-    dragSession.renderedOffset = null
+    dragSession.neighborsRendered = false
   }
-  if (updateVisuals && dragSession.renderedOffset !== draggedOffset) {
+  if (!updateVisuals) return
+  if (!dragSession.neighborsRendered) {
     const offsets = { ...dragSession.neighborOffsets }
-    for (const tabId of dragSession.tabIds) {
-      offsets[tabId] = draggedOffset
-    }
+    for (const tabId of dragSession.tabIds) delete offsets[tabId]
     tabOffsets.value = offsets
+    dragSession.neighborsRendered = true
+  }
+  // The dragged items move on every frame. Moving them directly keeps the
+  // strip from rendering again each time; their styles leave out the
+  // transform while they are dragged.
+  if (dragSession.renderedOffset !== draggedOffset) {
+    const transform = getReorderTransform(draggedOffset)
+    for (const element of dragSession.draggedElements) element.style.transform = transform
     dragSession.renderedOffset = draggedOffset
   }
 }

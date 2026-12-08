@@ -303,4 +303,44 @@ test('a watched mark built before the deferred history load keeps progress anoth
   assert.equal(writes.get('a').watchProgress, 70, 'the mark keeps the saved progress')
   assert.equal(writes.get('b').watchProgress, 100, 'marking fully watched still sets the progress')
   assert.equal(writes.get('c').watchProgress, 100, 'marking fully watched sets the progress it already had')
+
+test('sync changes replace records in place and place only those with a new watch time', () => {
+  const store = fixture()
+  const entries = [{ ...video('a'), timeWatched: 5 }, { ...video('b'), timeWatched: 4 }, { ...video('tie'), timeWatched: 4 }, { ...video('c'), timeWatched: 2 }]
+  store.commit('setHistoryCacheSorted', entries)
+  store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
+  const order = () => toRaw(store.state.history.historyCacheSorted).map(record => record.videoId)
+
+  // A metadata change keeps the place among records watched at the same time
+  const renamed = { ...entries[1], title: 'Renamed' }
+  store.commit('applyHistorySyncChanges', { insertions: [], updates: [renamed], deletions: [] })
+  assert.deepEqual(order(), ['a', 'b', 'tie', 'c'])
+  assert.equal(toRaw(store.state.history.historyCacheSorted)[1], renamed)
+
+  // Watched again, older, new and deleted records
+  store.commit('applyHistorySyncChanges', {
+    insertions: [{ ...video('new'), timeWatched: 3 }, { ...video('newest'), timeWatched: 9 }],
+    updates: [{ ...entries[3], timeWatched: 6 }, { ...entries[0], timeWatched: 1 }],
+    deletions: ['tie'],
+  })
+  assert.deepEqual(order(), ['newest', 'c', 'b', 'new', 'a'])
+  assert.equal(store.state.history.historyCacheById.tie, undefined)
+  assert.equal(store.state.history.historyCacheById.c.timeWatched, 6)
+})
+
+test('progress saves that keep a record on the Home shelf leave its selection cached', () => {
+  const store = fixture()
+  const entries = [video('partial'), video('other')]
+  store.commit('setHistoryCacheSorted', entries)
+  store.commit('setHistoryCacheById', Object.fromEntries(entries.map(entry => [entry.videoId, entry])))
+  const shelf = store.getters.getContinueWatchingHistory()
+  const { continueWatchingRevision, continueWatchingProgressRevision } = store.state.history
+  store.commit('updateRecordWatchProgressInHistoryCache', { videoId: 'partial', watchProgress: 20 })
+  assert.equal(store.state.history.continueWatchingRevision, continueWatchingRevision)
+  assert.equal(store.state.history.continueWatchingProgressRevision, continueWatchingProgressRevision + 1)
+  assert.equal(store.getters.getContinueWatchingHistory(), shelf)
+  assert.equal(shelf[0].watchProgress, 20)
+  // Finishing the video takes it off the shelf
+  store.commit('updateRecordWatchProgressInHistoryCache', { videoId: 'partial', watchProgress: 100 })
+  assert.deepEqual(store.getters.getContinueWatchingHistory().map(entry => entry.videoId), ['other'])
 })

@@ -71,4 +71,10 @@ function openPaidPromotionHelp() {
   margin-inline-start: 2px;
   font-size: 14px;
 }
+
+/* Phones redraw the blur for every video frame behind the badge, and it
+   barely shows through its 92% opaque background. */
+:root.appCapacitorTabs .paidPromotionBadge {
+  backdrop-filter: none;
+}
 </style>

@@ -584,13 +584,14 @@ const mutations = {
   },
 
   removeChannelFromProfiles(state, { channelIds, profileIds }) {
+    const removedIds = new Set(channelIds)
     for (const id of profileIds) {
       const profile = state.profileList.find(profile => profile._id === id)
       if (!profile) { continue }
 
       // use filter instead of splice in case the subscription appears multiple times
       // https://github.com/FreeTubeApp/FreeTube/pull/3468#discussion_r1179290877
-      profile.subscriptions = profile.subscriptions.filter(channel => !channelIds.includes(channel.id))
+      profile.subscriptions = toRaw(profile.subscriptions).filter(channel => !removedIds.has(channel.id))
     }
   },
 

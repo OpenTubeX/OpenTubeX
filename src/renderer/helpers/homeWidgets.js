@@ -33,6 +33,8 @@ export function syncHomeWidgets(store, watch) {
     syncWidget(watch, 'setContinueWatching', () => {
       // Revision 0 means history has not loaded yet; keep the last cached list.
       if (store.state.history.continueWatchingRevision === 0) return null
+      // The shelf keeps its records while only their progress changes
+      store.state.history.continueWatchingProgressRevision // eslint-disable-line no-unused-expressions
       return {
         videos: createContinueWatchingWidgetVideos(getters.getContinueWatchingHistory(), videoThumbnail),
         authorization: authorization(),

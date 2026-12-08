@@ -6,10 +6,13 @@ export function attachTouchRange(input) {
   const previousTouchAction = input.style.touchAction
   input.style.touchAction = 'pan-y'
 
-  function update(event) {
-    const rect = input.getBoundingClientRect()
-    const rtl = getComputedStyle(input).direction === 'rtl'
-    const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+  function measure() {
+    const { left, width } = input.getBoundingClientRect()
+    return { left, width, rtl: getComputedStyle(input).direction === 'rtl' }
+  }
+  /** @param {PointerEvent} event @param {{ left: number, width: number, rtl: boolean }} geometry */
+  function update(event, { left, width, rtl }) {
+    const fraction = Math.max(0, Math.min(1, (event.clientX - left) / width))
     const min = input.min === '' ? 0 : Number(input.min)
     const max = input.max === '' ? 100 : Number(input.max)
     const previous = input.value
@@ -34,15 +37,18 @@ export function attachTouchRange(input) {
       if (dy > 8 && dy >= dx) { gesture = null; return }
       if (dx < 8 || dx <= dy) return
       gesture.dragging = true
+      // Each change can update the page, so measuring on every move would lay
+      // it out again each time.
+      gesture.geometry = measure()
     }
-    update(event)
+    update(event, gesture.geometry)
   }
   function up(event) {
     if (touchPointerId !== event.pointerId) return
     touchPointerId = null
     if (gesture?.id !== event.pointerId) return
     const value = gesture.value
-    update(event)
+    update(event, gesture.geometry ?? measure())
     gesture = null
     input.focus({ preventScroll: true })
     if (input.value !== value) input.dispatchEvent(new Event('change', { bubbles: true }))

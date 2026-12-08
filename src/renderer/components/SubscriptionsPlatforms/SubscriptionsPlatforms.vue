@@ -53,9 +53,11 @@
         :item-count="section.items.length"
         :item-keys="section.keys"
       >
-        <FtListFeedItem
+        <FtLazyListFeedItem
           v-for="(item, index) in section.items"
           :key="section.keys[index]"
+          :item-key="section.keys[index]"
+          :first-screen="index < getFirstScreenItemCount()"
           :data="item"
           :layout="layout"
           :avatar="avatars.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))"
@@ -74,12 +76,13 @@ import { FtIcon } from '@opentubex/icons'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
-import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
+import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
+import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
@@ -174,6 +177,7 @@ watch(isBannerShown, shown => {
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 
 const lastRefreshTimestamp = computed(() => platformFeedLastRefresh.value === null
   ? ''
