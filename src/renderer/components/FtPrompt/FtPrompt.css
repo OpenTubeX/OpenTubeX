@@ -42,6 +42,14 @@
   --prompt-padding-inline: 16px;
 
   animation: prompt-card-enter var(--motion-default-spatial);
+
+  /* Stays on the layer it scales in on. Once a scale animation ends, Chromium
+     paints the card at its fractional position instead of the whole pixel it
+     had while scaling, so the content would snap a pixel aside as it settles.
+     On Android, this also keeps the end of the animation from painting the card
+     into the backdrop's layer, which WebView can show before those tiles are
+     rastered: the dim and the card vanish and the page flashes through. */
+  will-change: transform;
   overflow-y: auto;
   max-block-size: 95%;
   padding-inline: var(--prompt-padding-inline);
@@ -288,14 +296,7 @@
   margin-inline: auto;
 }
 
-/* Keep the card on its own compositor layer on Android while it is open.
-   Otherwise the end of the enter animation paints it into the backdrop's layer,
-   and Android WebView can show a frame before those tiles are rastered: the dim
-   and the card vanish and the page flashes through. */
+/* Keep the dim on its own compositor layer on Android too, see the card. */
 :root.appCapacitorTabs .prompt::before {
   will-change: opacity;
-}
-
-:root.appCapacitorTabs .promptCard {
-  will-change: transform;
 }

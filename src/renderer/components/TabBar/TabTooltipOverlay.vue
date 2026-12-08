@@ -232,6 +232,9 @@ function updateTooltipPosition() {
   pointer-events: none;
   -webkit-app-region: no-drag;
   transition: translate var(--motion-fast-effects);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: transform;
 }
 
 .tabTooltip.withPreview {

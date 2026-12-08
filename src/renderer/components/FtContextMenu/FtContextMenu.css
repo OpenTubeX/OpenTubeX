@@ -62,6 +62,10 @@
   animation:
     context-menu-expand var(--motion-fast-spatial),
     context-menu-fade-in var(--motion-fast-effects);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card, so its edges
+     don't snap a pixel aside of the items once it has expanded. */
+  will-change: transform;
 }
 
 .contextMenu > * {
@@ -314,6 +318,10 @@
   transform: translateX(var(--submenu-translate, -4px)) scale(0.98);
   transform-origin: top left;
   transition: opacity var(--motion-fast-effects), transform var(--motion-fast-spatial), visibility 0s linear 150ms;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. Fly-outs don't
+     nest, so it is not the containing block of another fixed one. */
+  will-change: transform;
 }
 
 .submenu::before {

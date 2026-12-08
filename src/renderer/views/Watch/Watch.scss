@@ -266,6 +266,9 @@
         box-shadow: inset 0 1px rgb(255 255 255 / 14%), inset 0 0 0 1px rgb(255 255 255 / 6%);
         text-align: center;
         animation: player-error-enter var(--motion-default-spatial) backwards;
+
+        // Stays on the layer it scales in on, see FtPrompt's card.
+        will-change: scale;
       }
 
       .errorIconShape {
@@ -281,6 +284,7 @@
         color: #ffdad6;
         font-size: calc(var(--error-shape-size) * 0.42);
         animation: player-error-icon-enter var(--motion-slow-spatial) backwards;
+        will-change: scale, rotate;
 
         &::before {
           content: '';
