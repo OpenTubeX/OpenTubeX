@@ -149,42 +149,42 @@ test('repeated seek shortcuts accumulate the OSD and held ones seek on release',
 
   for (const seconds of [5, 10]) {
     await page.keyboard.press('ArrowRight')
-    await expect(text).toHaveText(`+${seconds}s`)
+    await expect(text).toHaveText(`${seconds}s`)
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(seconds, 3)
   }
 
   // Under load, capturing the screenshot first could outlast the OSD's accumulation.
   await page.keyboard.press('ArrowLeft')
-  await expect(text).toHaveText('+5s')
+  await expect(text).toHaveText('5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 3)
   await attachScreenshot('accumulated seek OSD')
   await expect(popup).toBeHidden()
 
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('+5s')
+  await expect(text).toHaveText('5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
 
   await page.keyboard.press('0')
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('+5s')
+  await expect(text).toHaveText('5s')
 
   const seekBar = page.locator(`${activeTab} .shaka-seek-bar`)
   await seekBar.click({ position: { x: 0, y: 1 } })
   await seekBar.evaluate(element => element.blur())
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(0, 3)
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('+5s')
+  await expect(text).toHaveText('5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 3)
   await expect(popup).toBeHidden()
 
   // A held key seeks on its first press, then only previews its repeats until it is released.
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   await page.keyboard.down('ArrowRight')
-  await expect(text).toHaveText('+5s')
+  await expect(text).toHaveText('5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
   await page.keyboard.down('ArrowRight')
   await page.keyboard.down('ArrowRight')
-  await expect(text).toHaveText('+15s')
+  await expect(text).toHaveText('15s')
   await expect(player).toHaveAttribute('data-seek-only-controls')
   // Releasing another key meanwhile does not end the held seek.
   await page.keyboard.press('Control')

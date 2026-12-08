@@ -56,9 +56,8 @@
   }
 }
 
-/* Material 3 Expressive OSD: a pill on a translucent scrim, with bold,
-   shadowed text, the icon in a filled badge and, for levels
-   such as the volume, a linear indicator. */
+/* Material 3 Expressive OSD: a pill on a dark, blurred surface, the icon in a
+   filled badge and, for levels such as the volume, a linear indicator. */
 .valueChangePopup {
   position: absolute;
   top: clamp(16px, 5%, 32px);
@@ -75,9 +74,11 @@
   padding-inline: 6px 20px;
   border-radius: var(--shape-corner-full);
   color: #fff;
-  background-color: rgb(0 0 0 / 60%);
+  background-color: rgb(24 24 27 / 78%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
+  backdrop-filter: blur(16px) saturate(1.4);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   translate: -50% 0;
@@ -85,6 +86,18 @@
 
   /* Stays on the layer it scales in on, see FtPrompt's card. */
   will-change: scale;
+}
+
+/* Phones use a lighter scrim without a blur, with bold, shadowed text. */
+:global(.capacitorTabs .ftVideoPlayer .valueChangePopup) {
+  background-color: rgb(0 0 0 / 60%);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-weight: 700;
+}
+
+:global(.capacitorTabs .ftVideoPlayer .valueChangeText) {
+  text-shadow: 0 0 2px rgb(0 0 0 / 80%), 0 1px 6px rgb(0 0 0 / 50%);
 }
 
 .valueChangePopup.invert-content-order {
@@ -152,7 +165,6 @@
 
 .valueChangeText {
   min-width: 0;
-  text-shadow: 0 0 2px rgb(0 0 0 / 80%), 0 1px 6px rgb(0 0 0 / 50%);
   overflow-wrap: anywhere;
 }
 
