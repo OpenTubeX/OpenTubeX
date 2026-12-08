@@ -2669,12 +2669,15 @@ html[lang='ur'] [data-prefix='fas'][data-icon='circle-question'] {
 
 /*************** MAIN APP STYLING RULES ***************/
 
-/* The window's field, in a fixed layer like FtFixedBackground. */
+/* The window's field, in a fixed layer like FtFixedBackground. It reaches
+   behind the Android software keyboard, which shrinks the page, so it keeps
+   its size instead of compressing its gradients when the keyboard opens. */
 body::before {
   content: '';
   display: var(--fixed-background-display, none);
   position: fixed;
   inset: 0;
+  margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
   z-index: -1;
   pointer-events: none;
   background-image: var(--bg-image);

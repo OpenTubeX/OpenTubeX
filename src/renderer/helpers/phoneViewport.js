@@ -17,6 +17,8 @@ const KEYBOARD_CLOSE_TIMEOUT = 1000
 export function setupPhoneViewport(window, document, nativeResize = false) {
   let width = window.innerWidth
   let height = window.innerHeight
+  // The page's height without the software keyboard
+  let keyboardlessHeight = window.innerHeight
   let closeTimeout = null
 
   function updateSoftwareKeyboard() {
@@ -36,7 +38,9 @@ export function setupPhoneViewport(window, document, nativeResize = false) {
     clearTimeout(closeTimeout)
     if (!softwareKeyboardOpen.value) return
     closeTimeout = setTimeout(() => {
-      if (!document.activeElement?.matches('input, textarea, [contenteditable]')) softwareKeyboardOpen.value = false
+      if (document.activeElement?.matches('input, textarea, [contenteditable]')) return
+      softwareKeyboardOpen.value = false
+      update()
     }, KEYBOARD_CLOSE_TIMEOUT)
   }
 
@@ -45,15 +49,20 @@ export function setupPhoneViewport(window, document, nativeResize = false) {
     // subtract the IME again while those two resize events catch up.
     const viewport = nativeResize ? null : window.visualViewport
     if (nativeResize) updateSoftwareKeyboard()
+    if (!softwareKeyboardOpen.value) keyboardlessHeight = window.innerHeight
+    const viewportHeight = viewport?.height ?? window.innerHeight
     const { style } = document.documentElement
-    const nextHeight = `${viewport?.height ?? window.innerHeight}px`
-    const nextTop = `${viewport?.offsetTop ?? 0}px`
-    if (style.getPropertyValue?.('--phone-viewport-height') !== nextHeight) {
-      style.setProperty('--phone-viewport-height', nextHeight)
+    const setProperty = (name, value) => {
+      if (style.getPropertyValue?.(name) !== value) style.setProperty(name, value)
     }
-    if (style.getPropertyValue?.('--phone-viewport-top') !== nextTop) {
-      style.setProperty('--phone-viewport-top', nextTop)
-    }
+    setProperty('--phone-viewport-height', `${viewportHeight}px`)
+    setProperty('--phone-viewport-top', `${viewport?.offsetTop ?? 0}px`)
+    // How much the software keyboard takes from --phone-viewport-height, and
+    // from the page itself, which only Android shrinks for it. Fields sized to
+    // the viewport or a sheet add it back, so they keep their look instead of
+    // compressing their gradients when the keyboard opens.
+    setProperty('--phone-keyboard-height', `${Math.max(0, keyboardlessHeight - viewportHeight)}px`)
+    setProperty('--page-keyboard-height', `${Math.max(0, keyboardlessHeight - window.innerHeight)}px`)
   }
   update()
   window.visualViewport?.addEventListener('resize', update)

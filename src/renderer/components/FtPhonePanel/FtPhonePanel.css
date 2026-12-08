@@ -52,6 +52,10 @@
   flex: 1;
   min-block-size: 0;
   margin: 0;
+
+  /* The software keyboard shortens the sheet. Keep the card's field at the
+     sheet's full height, so its gradients don't shift when it opens. */
+  background-size: 100% calc(100% + var(--phone-keyboard-height, 0px));
 }
 
 .fillPanel :deep(.chaptersWrapper),
