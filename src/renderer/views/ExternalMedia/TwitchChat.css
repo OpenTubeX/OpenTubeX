@@ -6,6 +6,10 @@
   flex-direction: column;
   min-block-size: 0;
   min-inline-size: 0;
+
+  /* The chat keeps its height, so the page's scroll position must not follow
+     messages that move when the message box grows. */
+  overflow-anchor: none;
 }
 
 .twitchChatInner {
@@ -61,17 +65,12 @@
 
 .twitchChatComposerRow {
   display: flex;
-  align-items: end;
+  align-items: center;
   gap: 4px;
 }
 
 .twitchChatComposerRow > .twitchComposer {
   flex: 1 1 auto;
-}
-
-/* Beside the message box's last line, like its own buttons */
-.twitchChatComposerRow > .liveChatActionButton {
-  margin-block-end: calc((var(--form-control-height) - 1em - 20px) / 2);
 }
 
 .twitchEmotePickerButton {

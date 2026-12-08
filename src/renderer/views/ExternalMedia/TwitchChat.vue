@@ -325,7 +325,6 @@
       >
         <TwitchChatComposer
           ref="composer"
-          :icon="['fas', replyTarget ? 'reply' : 'message']"
           :label="t('Twitch Account.Send a Message', { name: account.name })"
           :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
           :send-label="t('Twitch Account.Send')"

@@ -1,10 +1,10 @@
-/* Shaped like the app's rounded fields, see FtInput. The icon and the send
-   button stay beside the last line, where the user types. */
+/* Shaped like the app's rounded fields, see FtInput. The send button stays
+   centered as the box grows. */
 .twitchComposer {
   --composer-line-height: 24px;
 
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   min-inline-size: 0;
   border-radius: var(--shape-corner-extra-large);
   background-color: var(--search-bar-color);
@@ -28,16 +28,6 @@
   }
 }
 
-.twitchComposerIcon {
-  flex: none;
-  inline-size: 14px;
-  block-size: 14px;
-  margin-block-end: calc((var(--form-control-height) - 14px) / 2);
-  margin-inline-start: 16px;
-  font-size: 14px;
-  color: var(--secondary-text-color);
-}
-
 /* Like on Twitch, the message box grows with a long message, for a few
    lines, then scrolls. */
 .twitchComposerScroller {
@@ -52,7 +42,7 @@
 .twitchComposerPlaceholder {
   box-sizing: border-box;
   padding-block: calc((var(--form-control-height) - var(--composer-line-height)) / 2);
-  padding-inline: 6px 3px;
+  padding-inline: 16px 3px;
   font-size: 16px;
   line-height: var(--composer-line-height);
 }
@@ -81,8 +71,7 @@
 }
 
 .disabled .twitchComposerEditor,
-.disabled .twitchComposerPlaceholder,
-.disabled .twitchComposerIcon {
+.disabled .twitchComposerPlaceholder {
   opacity: 0.38;
 }
 
@@ -111,7 +100,6 @@
   justify-content: center;
   inline-size: 36px;
   block-size: 36px;
-  margin-block-end: calc((var(--form-control-height) - 36px) / 2);
   margin-inline: 0 3px;
   padding: 0;
   border: 0;
