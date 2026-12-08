@@ -131,6 +131,14 @@
   inherits: false;
 }
 
+/* The live chat's top fade, driven by its own scroll timeline. Stays 0 while
+   the chat sits at the top or does not overflow. */
+@property --live-chat-top-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
 /* The tab switcher writes these on a card for every frame of a closing swipe. */
 @property --tab-swipe-transform {
   syntax: '*';
