@@ -53,6 +53,21 @@ export function parseDlnaPosition(description) {
   return parseDlnaPositionInfo(description)?.position ?? null
 }
 
+/**
+ * Sends one cast's AVTransport actions one at a time, so a Stop cannot reach
+ * the renderer before a background position check or Seek that started earlier.
+ * @param {(action: string, fields: object) => Promise<string | undefined>} send
+ * @returns {(action: string, fields: object) => Promise<string | undefined>}
+ */
+export function serializeDlnaActions(send) {
+  let previous = Promise.resolve()
+  return (action, fields) => {
+    const result = previous.then(() => send(action, fields))
+    previous = result.catch(() => {})
+    return result
+  }
+}
+
 // A renderer that reached the start position may report it slightly rounded.
 const START_TOLERANCE_SECONDS = 5
 const MAX_START_SEEKS = 3

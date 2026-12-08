@@ -3,7 +3,7 @@ import { isIP } from 'node:net'
 import { randomBytes } from 'node:crypto'
 import { createMediaServer } from './dlnaMediaServer.js'
 import { createMuxedMediaServer } from './dlnaMux.js'
-import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart } from '../dlnaProtocol.js'
+import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart, serializeDlnaActions } from '../dlnaProtocol.js'
 
 export { createMediaServer } from './dlnaMediaServer.js'
 export { parseDlnaDevice } from '../dlnaProtocol.js'
@@ -15,7 +15,7 @@ const MAX_RESPONSE_BYTES = 256_000
 /** @type {Map<string, { id: string, name: string, address: string, controlUrl: string, serviceType: string }>} */
 const discoveredDevices = new Map()
 
-/** @type {{ ownerId: number, castId: string, device: object, server: import('node:http').Server } | null} */
+/** @type {{ ownerId: number, castId: string, control: ReturnType<typeof serializeDlnaActions>, server: import('node:http').Server } | null} */
 let activeCast = null
 let startingCast = false
 // A cast started before the old one's Stop arrives would be stopped by it.
@@ -156,6 +156,7 @@ export async function startDlnaCast(ownerId, payload, getHeaders = () => ({}), m
   const token = randomBytes(24).toString('hex')
   let server
   let didSetUri = false
+  const control = serializeDlnaActions((action, fields) => sendAvTransport(device, action, fields))
   try {
     const localAddress = await chooseLocalAddress(device.address)
     server = payload.audioUrl
@@ -176,23 +177,23 @@ export async function startDlnaCast(ownerId, payload, getHeaders = () => ({}), m
     })
     const mediaAddress = `http://${localAddress}:${server.address().port}/${token}/video.mp4`
     const metadata = createDlnaMetadata(payload.title, mediaAddress, Boolean(payload.audioUrl))
-    await sendAvTransport(device, 'SetAVTransportURI', {
+    await control('SetAVTransportURI', {
       InstanceID: 0,
       CurrentURI: mediaAddress,
       CurrentURIMetaData: metadata
     })
     didSetUri = true
-    await sendAvTransport(device, 'Play', { InstanceID: 0, Speed: 1 })
+    await control('Play', { InstanceID: 0, Speed: 1 })
     const castId = randomBytes(16).toString('hex')
-    activeCast = { ownerId, castId, device, server }
+    activeCast = { ownerId, castId, control, server }
     if (!payload.audioUrl && Number.isFinite(payload.startSeconds) && payload.startSeconds > 0) {
-      await seekDlnaStart((action, fields) => sendAvTransport(device, action, fields), payload.startSeconds,
+      await seekDlnaStart(control, payload.startSeconds,
         () => activeCast?.castId === castId, seekOptions)
     }
     return { castId, deviceName: device.name }
   } catch (error) {
     if (didSetUri) {
-      try { await sendAvTransport(device, 'Stop', { InstanceID: 0 }) } catch { /* Preserve the startup error. */ }
+      try { await control('Stop', { InstanceID: 0 }) } catch { /* Preserve the startup error. */ }
     }
     if (server) {
       server.closeAllConnections()
@@ -214,7 +215,7 @@ export async function stopDlnaCast(ownerId, castId) {
   cast.server.close()
   cast.server.closeAllConnections()
   try {
-    await sendAvTransport(cast.device, 'Stop', { InstanceID: 0 })
+    await cast.control('Stop', { InstanceID: 0 })
   } catch { /* The renderer may already have disconnected. */ } finally {
     stoppingCast = false
   }
@@ -232,6 +233,6 @@ export function hasDlnaCastFailed(ownerId, castId) {
 export async function getDlnaCastPosition(ownerId, castId) {
   if (activeCast?.ownerId !== ownerId || activeCast.castId !== castId) return null
   try {
-    return parseDlnaPosition(await sendAvTransport(activeCast.device, 'GetPositionInfo', { InstanceID: 0 }))
+    return parseDlnaPosition(await activeCast.control('GetPositionInfo', { InstanceID: 0 }))
   } catch { return null }
 }

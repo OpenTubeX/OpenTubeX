@@ -13,11 +13,11 @@ const description = `<root><device><deviceType>urn:schemas-upnp-org:device:Media
 <controlURL>/control</controlURL></service></serviceList></device></root>`
 const payload = { deviceId: location, mediaUrl: 'https://media.example/video.mp4', title: 'A & B', startSeconds: 65.8 }
 
-function fixture(screenWake) {
+function fixture(screenWake, seekOptions = { timeoutMs: 0 }) {
   const calls = []
   let failure
   let streamFailed = false
-  let finishStop
+  const delays = {}
   const native = {
     async discover() {
       return {
@@ -31,7 +31,8 @@ function fixture(screenWake) {
     async request(request) {
       calls.push(request)
       if (request.method === 'GET') return { status: 200, body: description }
-      if (request.headers.SOAPACTION.includes('#Stop') && finishStop) await finishStop
+      const action = request.headers.SOAPACTION.split('#')[1].slice(0, -1)
+      if (delays[action]) await delays[action]
       return { status: request.headers.SOAPACTION.includes(`#${failure}"`) ? 500 : 200, body: '' }
     },
     async startMediaServer(options) {
@@ -43,12 +44,12 @@ function fixture(screenWake) {
   }
   return {
     // Tests that need the background start-position check pass their own deadline.
-    cast: createMobileDlnaCast(native, screenWake, { timeoutMs: 0 }),
+    cast: createMobileDlnaCast(native, screenWake, seekOptions),
     calls,
     native,
     fail(action) { failure = action },
     failStream() { streamFailed = true },
-    delayStop(promise) { finishStop = promise }
+    delay(action, promise) { delays[action] = promise }
   }
 }
 
@@ -157,6 +158,21 @@ test('mobile cast uses the native relay, escaped metadata, start position and st
   assert.deepEqual(calls.at(-1), { stop: { castId: 'cast-1' } })
 })
 
+test('Stop reaches the renderer after a start position check already on its way', async () => {
+  const setup = fixture(undefined, { intervalMs: 0 })
+  await setup.cast.discover()
+  let answerPosition
+  setup.delay('GetPositionInfo', new Promise(resolve => { answerPosition = resolve }))
+  await setup.cast.start(payload)
+  while (!actions(setup.calls).includes('GetPositionInfo')) await setImmediate()
+  const stopping = setup.cast.stop('cast-1')
+  await setImmediate()
+  assert.deepEqual(actions(setup.calls), ['SetAVTransportURI', 'Play', 'Seek', 'GetPositionInfo'])
+  answerPosition()
+  assert.equal(await stopping, true)
+  assert.deepEqual(actions(setup.calls), ['SetAVTransportURI', 'Play', 'Seek', 'GetPositionInfo', 'Stop'])
+})
+
 test('failed Play stops the device and closes the native media relay before retrying', async () => {
   const setup = fixture()
   await setup.cast.discover()
@@ -195,7 +211,7 @@ test('a pending startup or stop cannot overlap another cast', async () => {
   assert.match((await setup.cast.start(payload)).error, /already casting/)
   await starting
   let release
-  setup.delayStop(new Promise(resolve => { release = resolve }))
+  setup.delay('Stop', new Promise(resolve => { release = resolve }))
   const stopping = setup.cast.stop('cast-1')
   assert.match((await setup.cast.start(payload)).error, /already casting/)
   release()

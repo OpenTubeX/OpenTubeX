@@ -3,7 +3,7 @@ import { onBeforeUnmount, watch } from 'vue'
 import { isDlnaSourceUrl } from './dlnaSource.js'
 import { playbackScreenWake } from '../playbackScreenWake.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
-import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart } from '../../../dlnaProtocol.js'
+import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart, serializeDlnaActions } from '../../../dlnaProtocol.js'
 
 function scopedAuthorization(payload) {
   const authorization = payload.authorization
@@ -80,6 +80,7 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
       let didSetUri = false
       let source = payload
       let usedFallback = false
+      const control = serializeDlnaActions((action, fields) => send(device, action, fields))
       const startRelay = source => {
         const authorization = scopedAuthorization(source)
         return native.startMediaServer({
@@ -97,21 +98,21 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
           usedFallback = true
         }
         const metadata = createDlnaMetadata(payload.title, relay.mediaUrl, Boolean(source.audioUrl))
-        await send(device, 'SetAVTransportURI', {
+        await control('SetAVTransportURI', {
           InstanceID: 0, CurrentURI: relay.mediaUrl, CurrentURIMetaData: metadata
         })
         didSetUri = true
-        await send(device, 'Play', { InstanceID: 0, Speed: 1 })
-        activeCast = { device, castId: relay.castId, releaseWake: screenWake?.acquire() }
+        await control('Play', { InstanceID: 0, Speed: 1 })
+        activeCast = { control, castId: relay.castId, releaseWake: screenWake?.acquire() }
         if (!source.audioUrl && Number.isFinite(payload.startSeconds) && payload.startSeconds > 0) {
           const castId = relay.castId
-          await seekDlnaStart((action, fields) => send(device, action, fields), payload.startSeconds,
+          await seekDlnaStart(control, payload.startSeconds,
             () => activeCast?.castId === castId, seekOptions)
         }
         return { castId: relay.castId, deviceName: device.name, ...(usedFallback ? { usedFallback: true } : {}) }
       } catch (error) {
         if (didSetUri) {
-          try { await send(device, 'Stop', { InstanceID: 0 }) } catch { /* Preserve the start error. */ }
+          try { await control('Stop', { InstanceID: 0 }) } catch { /* Preserve the start error. */ }
         }
         if (relay) await native.stopMediaServer({ castId: relay.castId }).catch(console.error)
         return { error: error.message }
@@ -132,7 +133,7 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
       const base = Number.isFinite(status.baseSeconds) && status.baseSeconds >= 0 ? status.baseSeconds : requestedStart
       let position = null
       try {
-        position = parseDlnaPosition(await send(activeCast.device, 'GetPositionInfo', { InstanceID: 0 }))
+        position = parseDlnaPosition(await activeCast.control('GetPositionInfo', { InstanceID: 0 }))
       } catch { /* Some renderers do not report their playback position. */ }
       await cast.stop(castId)
       return cast.start({
@@ -157,7 +158,7 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
       activeCast = null
       stopping = true
       try {
-        try { await send(cast.device, 'Stop', { InstanceID: 0 }) } catch { /* Device may be offline. */ }
+        try { await cast.control('Stop', { InstanceID: 0 }) } catch { /* Device may be offline. */ }
         await native.stopMediaServer({ castId })
         return true
       } finally {
