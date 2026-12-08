@@ -2337,11 +2337,10 @@ class ChannelIndex {
    * @param {string[]} channelIds
    */
   static async findVideos(channelIds) {
-    const docs = await db.channelIndex.findAsync({ channelId: { $in: channelIds } })
     const videos = []
     const listed = new Map()
-    for (const doc of docs) {
-      if (doc.kind !== 'item' || !CHANNEL_INDEX_VIDEO_TABS.includes(doc.tab)) continue
+    for (const doc of await this._videoItems(channelIds)) {
+      if (!CHANNEL_INDEX_VIDEO_TABS.includes(doc.tab)) continue
       let ids = listed.get(doc.channelId)
       if (!ids) listed.set(doc.channelId, ids = new Set())
       if (ids.has(doc.itemId)) continue
@@ -2349,10 +2348,11 @@ class ChannelIndex {
       videos.push({ channelId: doc.channelId, videoId: doc.itemId, title: doc.title, author: doc.author, isShort: doc.isShort, published: doc.published, ...channelIndexLiveState(doc.item ?? {}) })
     }
     // Only channels whose video tabs hold every video have unlisted ones
-    const complete = new Set(docs.filter(doc => doc.kind === 'channel' && hasCompleteChannelIndexVideos(doc)).map(doc => doc.channelId))
+    const channels = await db.channelIndex.findAsync({ channelId: { $in: channelIds }, kind: 'channel' })
+    const complete = channels.filter(hasCompleteChannelIndexVideos).map(doc => doc.channelId)
     const playlistsByChannel = new Map()
-    for (const doc of docs) {
-      if (doc.kind !== 'playlist' || !complete.has(doc.channelId)) continue
+    const playlists = complete.length === 0 ? [] : await db.channelIndex.findAsync({ channelId: { $in: complete }, kind: 'playlist' })
+    for (const doc of playlists) {
       if (!playlistsByChannel.has(doc.channelId)) playlistsByChannel.set(doc.channelId, [])
       playlistsByChannel.get(doc.channelId).push(doc)
     }
@@ -2362,6 +2362,21 @@ class ChannelIndex {
       }
     }
     return videos
+  }
+
+  /**
+   * What searching needs of the saved items of channels, without their
+   * payloads, which large libraries hold hundreds of thousands of
+   * @param {string[]} channelIds
+   */
+  static async _videoItems(channelIds) {
+    const query = { channelId: { $in: channelIds }, kind: 'item' }
+    // NeDB, used by unit tests, reads whole documents
+    if (typeof db.channelIndex.findFieldsAsync !== 'function') return db.channelIndex.findAsync(query)
+    const rows = await db.channelIndex.findFieldsAsync(query, ['channelId', 'tab', 'itemId', 'title', 'author', 'isShort', 'published', 'item.isLive', 'item.liveNow', 'item.isUpcoming', 'item.premiereTimestamp'])
+    return rows.map(([channelId, tab, itemId, title, author, isShort, published, isLive, liveNow, isUpcoming, premiereTimestamp]) => ({
+      channelId, tab, itemId, title, author, isShort, published, item: { isLive, liveNow, isUpcoming, premiereTimestamp },
+    }))
   }
 
   static async getStats() {

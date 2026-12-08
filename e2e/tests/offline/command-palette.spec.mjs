@@ -151,6 +151,29 @@ test('clamps the results scroll position after filtering to a shorter list', asy
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
 })
 
+test('renders broad matches as the results scroll to their end, and the keys reach the last one @scale', async ({ page }) => {
+  await page.keyboard.press('Control+k')
+  const input = page.getByRole('combobox', { name: 'Search commands' })
+  const options = page.getByRole('option')
+  const resultCount = async () => Number((await page.locator('.commandPalette [aria-live="polite"]').textContent()).match(/\d+/)[0])
+
+  await input.fill('e')
+  expect(await resultCount()).toBeGreaterThan(100)
+  await expect(options).toHaveCount(50)
+  await scrollResultsToBottom(page)
+  await expect(options).toHaveCount(100)
+  await expectValidResultsScroll(page)
+
+  // A new query starts again from its first options
+  await input.fill('a')
+  await expect(options).toHaveCount(50)
+  await input.press('End')
+  await expect(options).toHaveCount(await resultCount())
+  await expect(options.last()).toHaveAttribute('aria-selected', 'true')
+  await expect(options.last()).toBeInViewport()
+  await expectValidResultsScroll(page)
+})
+
 test('uses arrow keys and opens a specific settings section', async ({ page }) => {
   await page.keyboard.press('Control+k')
   const input = page.getByRole('combobox', { name: 'Search commands' })

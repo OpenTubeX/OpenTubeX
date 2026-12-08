@@ -375,3 +375,7 @@ kbd {
     display: none;
   }
 }
+
+.commandPaletteMoreResults {
+  block-size: 1px;
+}

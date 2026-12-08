@@ -12,13 +12,13 @@ const source = compileScript(descriptor, { id: 'palette-search-lifecycle-test' }
   .replace(/^import .* from .*\n/gm, '')
   .replace('export default', 'const component =')
 
-function setup(searchVideos = palette.filterCommandPaletteCommandsAsync) {
+function setup(searchVideos = videos.searchLocalVideosAsync) {
   let searchWatcher
   const component = runInNewContext(`${source}; component`, {
     ...Vue,
     ...palette,
     ...videos,
-    filterCommandPaletteCommandsAsync: searchVideos,
+    searchLocalVideosAsync: searchVideos,
     findIndexedVideos: async () => [],
     FtRetryImage: {},
     FtIcon: {},
@@ -42,14 +42,16 @@ function setup(searchVideos = palette.filterCommandPaletteCommandsAsync) {
     unlockBodyScroll() {},
     useFullscreenTeleportTarget: () => '.app',
   })
-  const sources = { history: [], playlists: [], downloads: {}, queue: [] }
-  const state = component.setup({ commands: [], videoSources: sources }, { expose() {}, emit() {} })
+  const props = Vue.shallowReactive({ commands: [], videoSources: { history: [], playlists: [], downloads: {}, queue: [], sources: { history: 'History' }, group: 'Local videos' } })
+  const state = component.setup(props, { expose() {}, emit() {} })
   return {
     state,
-    sources,
+    setSources(sources) {
+      props.videoSources = { ...props.videoSources, ...sources }
+    },
     search(query) {
       let cleanup
-      const result = searchWatcher([query, sources, 'en-US'], [], callback => { cleanup = callback })
+      const result = searchWatcher([query, state.libraryVideos.value, state.savedVideos.value, 'en-US'], [], callback => { cleanup = callback })
       return { result, cancel: () => cleanup() }
     },
   }
@@ -58,17 +60,14 @@ function setup(searchVideos = palette.filterCommandPaletteCommandsAsync) {
 test('a failed local-video scan clears loading and a later search still works', async () => {
   const f = setup()
   // A damaged playlist record makes the real local-video iterator reject.
-  f.sources.playlists = [{ videos: null }]
+  f.setSources({ playlists: [{ videos: null }] })
   const failed = f.search('north')
   assert.equal(f.state.searchPending.value, true)
   await assert.rejects(failed.result, /iterable/)
   assert.equal(f.state.searchPending.value, false)
   assert.equal(f.state.videoMatches.value.length, 0)
 
-  f.sources.playlists = []
-  f.sources.history = [{ videoId: 'north', title: 'North journey' }]
-  f.sources.sources = { history: 'History' }
-  f.sources.group = 'Local videos'
+  f.setSources({ playlists: [], history: [{ videoId: 'north', title: 'North journey' }] })
   await f.search('north').result
   assert.equal(f.state.searchPending.value, false)
   assert.equal(f.state.videoMatches.value[0].label, 'North journey')

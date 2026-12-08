@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { hasDownloadSearchChanged, iterateLocalVideoCommands } from '../../src/renderer/helpers/commandPaletteVideos.js'
-import { filterCommandPaletteCommands, filterCommandPaletteCommandsAsync } from '../../src/renderer/helpers/commandPalette.js'
+import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, searchLocalVideos, searchLocalVideosAsync } from '../../src/renderer/helpers/commandPaletteVideos.js'
+import { filterCommandPaletteCommands } from '../../src/renderer/helpers/commandPalette.js'
+
+const context = overrides => ({
+  history: [],
+  playlists: [],
+  downloads: {},
+  queue: [],
+  group: 'Local videos',
+  sources: { history: 'History', playlists: 'Playlists', downloads: 'Downloads', queue: 'Queue' },
+  ...overrides,
+})
 
 function registry(overrides = {}) {
   const navigations = []
   const removedItems = []
   const playedDownloads = []
-  const commands = Array.from(iterateLocalVideoCommands({
+  const index = createLibraryVideoIndex({
     history: [],
     playlists: [],
     downloads: {},
@@ -20,17 +30,20 @@ function registry(overrides = {}) {
     playQueuedVideo: route => navigations.push(route),
     removeQueuedVideo: id => removedItems.push(id),
     ...overrides,
-  }))
-  return { commands, navigations, removedItems, playedDownloads }
+  })
+  const search = query => searchLocalVideos([index], query, 'en-US')
+  // Every video matches the group
+  return { commands: search('local videos'), search, navigations, removedItems, playedDownloads }
 }
 
 test('finds stored video titles, authors, IDs, and sources with fuzzy matching', () => {
-  const { commands } = registry({
+  const { commands, search } = registry({
     history: [{ videoId: 'local123456', title: 'Résumé of a journey', author: 'North Channel' }],
   })
   for (const query of ['resume journey', 'nrth chanel', 'local123456', 'journey history']) {
-    assert.equal(filterCommandPaletteCommands(commands, query, 'en-US').length, 1, query)
+    assert.equal(search(query).length, 1, query)
   }
+  assert.deepEqual(search('unrelated'), [])
   assert.equal(commands[0].detail, 'History · North Channel')
   assert.equal(commands[0].searchOnly, true)
 })
@@ -118,11 +131,10 @@ test('searches available download files and delegates playback of the selected f
 
 test('normalized-empty streaming queries never read library metadata', async () => {
   let reads = 0
-  function * commands() {
-    reads++
-    yield { label: 'Journey', group: 'Local videos', localVideo: true }
-  }
-  assert.deepEqual(await filterCommandPaletteCommandsAsync(commands(), '\u0301', 'en-US', () => false), [])
+  const index = createLibraryVideoIndex(context({
+    history: [{ videoId: 'local123456', get title() { reads++; return 'Journey' } }],
+  }))
+  assert.deepEqual(await searchLocalVideosAsync([index], '\u0301', 'en-US', () => false), [])
   assert.equal(reads, 0)
 })
 
@@ -221,54 +233,86 @@ test('skips entries without video IDs and falls back to the ID when the title is
 })
 
 test('limits broad local video matches after ranking the entire library, preserving actions', () => {
-  const { commands } = registry({
+  const { search } = registry({
     history: Array.from({ length: 100 }, (_, index) => ({
       videoId: `video${index}`, title: index === 99 ? 'Journey' : `Journey ${index}`,
     })),
   })
   const action = { id: 'action', label: 'Journey', group: 'Navigation' }
-  const matches = filterCommandPaletteCommands([...commands, action], 'journey', 'en-US')
+  const videos = search('journey')
+  assert.equal(videos.length, 50)
+  // The palette ranks them again among its commands
+  const matches = filterCommandPaletteCommands([...videos, action], 'journey', 'en-US')
   assert.equal(matches.length, 51)
   assert.equal(matches[0], action)
   assert.equal(matches[1].label, 'Journey')
-  assert.equal(filterCommandPaletteCommands(commands, 'video98', 'en-US')[0].label, 'Journey 98')
+  assert.deepEqual(matches.slice(1), videos)
+  assert.equal(search('video98')[0].label, 'Journey 98')
+})
+
+test('saved subscription videos rank after library videos that match as well', () => {
+  const videoContext = context({
+    history: [{ videoId: 'watched', title: 'Mountain journey' }],
+    subscriptionGroup: 'Subscriptions',
+    sources: { history: 'History', unlisted: 'Unlisted' },
+    playLibraryVideo: () => {},
+  })
+  const indexes = [
+    createLibraryVideoIndex(videoContext),
+    createSubscriptionVideoIndex(videoContext, [
+      { videoId: 'listed', title: 'Mountain journey' },
+      { videoId: 'unlisted', title: 'Mountain journey', unlisted: true },
+    ]),
+  ]
+  assert.deepEqual(searchLocalVideos(indexes, 'mountain journey', 'en-US').map(({ group, detail }) => `${group}: ${detail}`), [
+    'Local videos: History', 'Subscriptions: ', 'Subscriptions: Unlisted',
+  ])
 })
 
 test('cooperative search preserves ranking and allows a newer query to cancel old work', async () => {
-  const { commands } = registry({
-    history: Array.from({ length: 2000 }, (_, index) => ({
-      videoId: `video${index}`, title: `Journey through the mountains ${index}`, author: 'North Channel',
-    })),
+  const history = Array.from({ length: 2000 }, (_, index) => ({
+    videoId: `video${index}`, title: `Journey through the mountains ${index}`, author: 'North Channel',
+  }))
+  // Ensure the scan crosses its first batch boundary even on a fast host
+  Object.defineProperty(history[0], 'title', {
+    get() {
+      const end = performance.now() + 10
+      while (performance.now() < end) { /* simulate costly metadata */ }
+      return 'Journey through the mountains 0'
+    },
   })
+  const { search } = registry({ history })
   let yieldedToInput = false
-  const pending = filterCommandPaletteCommandsAsync(commands, 'jorney nrth', 'en-US')
+  const pending = searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney nrth', 'en-US')
   setTimeout(() => { yieldedToInput = true }, 0)
-  assert.deepEqual(await pending, filterCommandPaletteCommands(commands, 'jorney nrth', 'en-US'))
+  const labels = commands => commands.map(command => command.label)
+  assert.deepEqual(labels(await pending), labels(search('jorney nrth')))
   assert.equal(yieldedToInput, true)
   let cancellationChecks = 0
-  assert.equal(await filterCommandPaletteCommandsAsync(commands, 'jorney', 'en-US', () => ++cancellationChecks > 2), null)
+  assert.equal(await searchLocalVideosAsync([createLibraryVideoIndex(context({ history }))], 'jorney', 'en-US', () => ++cancellationChecks > 2), null)
 })
 
-test('cancelled streaming searches stop reading metadata before scanning the library', async () => {
+test('searches read each video once, keeping what cancelled ones read for the next keystrokes', async () => {
   let titleReads = 0
-  const context = {
-    history: Array.from({ length: 10000 }, (_, index) => ({
-      videoId: `video${index}`,
-      get title() { titleReads++; return 'Mountain journey' },
+  const index = createLibraryVideoIndex(context({
+    history: Array.from({ length: 10000 }, (_, position) => ({
+      videoId: `video${position}`,
+      get title() { titleReads++; return position === 9999 ? 'Mountain journey' : 'Valley walk' },
     })),
-    playlists: [],
-    downloads: {},
-    queue: [],
-    group: 'Local videos',
-    sources: { history: 'History' },
-    navigate() {},
-    removeQueuedVideo() {},
-  }
-  const commands = iterateLocalVideoCommands(context)
+  }))
   assert.equal(titleReads, 0)
   let cancellationChecks = 0
-  assert.equal(await filterCommandPaletteCommandsAsync(commands, 'mountain', 'en-US', () => ++cancellationChecks > 3), null)
-  assert.ok(titleReads > 0 && titleReads < 10)
+  assert.equal(await searchLocalVideosAsync([index], 'mountain', 'en-US', () => ++cancellationChecks > 3), null)
+  const partialReads = titleReads
+  assert.ok(partialReads > 0 && partialReads < 1000)
+  // Besides indexing, the command of each match reads its title
+  assert.equal((await searchLocalVideosAsync([index], 'mountain', 'en-US')).length, 1)
+  assert.equal(titleReads, 10001)
+  assert.equal(searchLocalVideos([index], 'mountain journey', 'en-US').length, 1)
+  assert.equal(titleReads, 10002)
+  // Titles are normalized for one language
+  assert.equal(searchLocalVideos([index], 'mountain', 'tr').length, 1)
+  assert.equal(titleReads, 20003)
 })
 
 test('download byte-count updates do not invalidate search, but file metadata changes do', () => {

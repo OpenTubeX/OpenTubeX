@@ -138,6 +138,13 @@
                     <kbd v-if="showShortcuts && command.shortcut">{{ getLocalizedShortcut(command.shortcut) }}</kbd>
                   </div>
                 </div>
+                <div
+                  v-if="renderedCount < displayedCommands.length"
+                  ref="moreResultsRef"
+                  :key="`more:${renderedCount}`"
+                  class="commandPaletteMoreResults"
+                  aria-hidden="true"
+                />
               </template>
               <p
                 v-else-if="!searchPending"
@@ -178,11 +185,11 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { filterCommandPaletteCommands, filterCommandPaletteCommandsAsync, highlightCommandText } from '../../helpers/commandPalette'
-import { hasDownloadSearchChanged, isLocalVideoMutation, iterateLocalVideoCommands } from '../../helpers/commandPaletteVideos'
+import { filterCommandPaletteCommands, highlightCommandText } from '../../helpers/commandPalette'
+import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../helpers/commandPaletteVideos'
 import { findIndexedVideos } from '../../helpers/channelIndex'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -220,6 +227,7 @@ const inputRef = useTemplateRef('inputRef')
 const closeButtonRef = useTemplateRef('closeButtonRef')
 const resultsRef = useTemplateRef('resultsRef')
 const resultsContentRef = useTemplateRef('resultsContentRef')
+const moreResultsRef = useTemplateRef('moreResultsRef')
 const failedIconUrls = ref(new Set())
 let lastActiveElement = null
 let resultsResizeObserver = null
@@ -253,7 +261,26 @@ const unsubscribeVideos = store.subscribe(mutation => {
   if (isLocalVideoMutation(mutation.type)) videoRevision.value++
 })
 
-watch([query, () => props.videoSources, locale, videoRevision, subscriptionVideos], async ([search, sources, language, , savedVideos], previous, onCleanup) => {
+// Searches fill these as they go and keep them for the next keystrokes. Store
+// mutations provide invalidation; the scan needs no per-record Vue dependency
+// tracking. Unwrap the collections without copying the library.
+const libraryVideos = computed(() => {
+  // Store mutations change the library in place
+  // eslint-disable-next-line no-unused-expressions
+  videoRevision.value
+  const sources = props.videoSources
+  return createLibraryVideoIndex({
+    ...sources,
+    history: toRaw(sources.history),
+    playlists: toRaw(sources.playlists),
+    downloads: toRaw(sources.downloads),
+    queue: toRaw(sources.queue),
+  })
+})
+// Apart from the library, so the arrival of these doesn't restart the library's indexing
+const savedVideos = computed(() => createSubscriptionVideoIndex(props.videoSources, subscriptionVideos.value))
+
+watch([query, libraryVideos, savedVideos, locale], async ([search, library, saved, language], previous, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
   videoMatches.value = []
@@ -261,19 +288,7 @@ watch([query, () => props.videoSources, locale, videoRevision, subscriptionVideo
   if (search.trim() === '') return
   searchPending.value = true
   try {
-    // Store mutations provide invalidation; the scan needs no per-record Vue
-    // dependency tracking. Unwrap the collections without copying the library.
-    const rawSources = {
-      ...sources,
-      history: toRaw(sources.history),
-      playlists: toRaw(sources.playlists),
-      downloads: toRaw(sources.downloads),
-      queue: toRaw(sources.queue),
-      subscriptionVideos: savedVideos,
-    }
-    const matches = await filterCommandPaletteCommandsAsync(
-      iterateLocalVideoCommands(rawSources), search, language, () => cancelled
-    )
+    const matches = await searchLocalVideosAsync([library, saved], search, language, () => cancelled)
     if (!cancelled) videoMatches.value = matches
   } finally {
     if (!cancelled) searchPending.value = false
@@ -291,9 +306,9 @@ const filteredCommands = computed(() => {
     : matches
 })
 
-const groupedCommands = computed(() => {
+function groupCommands(commands) {
   const groups = []
-  for (const command of filteredCommands.value) {
+  for (const command of commands) {
     let group = groups.find(candidate => candidate.name === command.group)
     if (!group) {
       group = { name: command.group, commands: [] }
@@ -302,15 +317,38 @@ const groupedCommands = computed(() => {
     group.commands.push(command)
   }
   return groups
-})
+}
 const displayedCommands = computed(() => (
-  groupedCommands.value.flatMap(group => group.commands)
+  groupCommands(filteredCommands.value).flatMap(group => group.commands)
 ))
+// A query of a letter or two matches hundreds of commands. Rendering them all
+// at once would stall typing, so more render as the list scrolls to its end.
+const RESULT_PAGE_SIZE = 50
+const renderLimit = ref(RESULT_PAGE_SIZE)
+const renderedCount = computed(() => Math.min(
+  displayedCommands.value.length,
+  // The selected option always renders, as keys can move it to the end
+  Math.max(renderLimit.value, selectedIndex.value + 1)
+))
+const groupedCommands = computed(() => groupCommands(displayedCommands.value.slice(0, renderedCount.value)))
+watchEffect((onCleanup) => {
+  const sentinel = moreResultsRef.value
+  const results = resultsRef.value
+  if (!sentinel || !results || typeof IntersectionObserver !== 'function') return
+  // Within the scrolling list, so the margin renders more before they show
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some(entry => entry.isIntersecting)) renderLimit.value = renderedCount.value + RESULT_PAGE_SIZE
+  }, { root: results, rootMargin: '200px' })
+  observer.observe(sentinel)
+  onCleanup(() => observer.disconnect())
+})
 const highlightedLabels = computed(() => {
   const labels = new Map()
-  for (const command of displayedCommands.value) {
-    if (!labels.has(command.label)) {
-      labels.set(command.label, highlightCommandText(command.label, query.value, locale.value))
+  for (const group of groupedCommands.value) {
+    for (const command of group.commands) {
+      if (!labels.has(command.label)) {
+        labels.set(command.label, highlightCommandText(command.label, query.value, locale.value))
+      }
     }
   }
   return labels
@@ -354,6 +392,7 @@ watch([query, displayedCommands], async ([search, commands], [previousSearch, pr
   const preservedIndex = search === previousSearch && previousCommand && !previousCommand.localVideo
     ? commands.findIndex(command => command.id === previousCommand.id)
     : -1
+  if (search !== previousSearch) renderLimit.value = RESULT_PAGE_SIZE
   selectedIndex.value = Math.max(0, preservedIndex)
   await nextTick()
   if (preservedIndex < 0 && resultsRef.value) restoreOverlayScrollTop(resultsRef.value, 0)
