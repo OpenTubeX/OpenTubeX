@@ -401,20 +401,6 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
 
-  /* The top fade grows over the first scrolled pixels, so it only appears
-     once messages pass under the top edge. Without overflow the timeline is
-     inactive and the property keeps its 0 initial value. Longhands only:
-     the CSS minifier folds the timeline into the `animation` shorthand, which
-     Chromium rejects. The animation moves nothing, so Reduced Motion's global
-     `animation: none` must not stop it. */
-  /* stylelint-disable declaration-no-important */
-  animation-name: live-chat-top-fade !important;
-  animation-timing-function: linear !important;
-  animation-fill-mode: both !important;
-  animation-timeline: scroll(self block) !important;
-  animation-range: 0 var(--live-chat-fade-size) !important;
-  /* stylelint-enable declaration-no-important */
-
   /* Viewport fade for messages, plus a solid strip so the scrollbar stays sharp. */
   mask-image:
     linear-gradient(
@@ -433,14 +419,8 @@
   mask-composite: add;
 }
 
-@keyframes live-chat-top-fade {
-  from {
-    --live-chat-top-fade: 0;
-  }
-
-  to {
-    --live-chat-top-fade: var(--live-chat-fade-size);
-  }
+.liveChatComments.liveChatFadeTop {
+  --live-chat-top-fade: var(--live-chat-fade-size);
 }
 
 .liveChatComments:dir(rtl) {

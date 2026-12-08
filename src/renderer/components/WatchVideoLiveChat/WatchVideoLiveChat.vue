@@ -284,7 +284,7 @@
           ref="commentsRef"
           v-overlay-scrollbars
           class="liveChatComments"
-          :class="{ atLiveEdge: !showScrollToBottom }"
+          :class="{ atLiveEdge: !showScrollToBottom, liveChatFadeTop }"
           :style="{ blockSize: chatHeight }"
           tabindex="0"
           @pointerdown="handleLiveChatPointerDown"
@@ -615,6 +615,8 @@ const chatFailed = ref(false)
 const errorMessage = ref('')
 const showSuperChat = ref(false)
 const showScrollToBottom = ref(false)
+// Fade the top edge only once messages have scrolled under it.
+const liveChatFadeTop = ref(false)
 const settingsMenuOpen = ref(false)
 
 /**
@@ -1571,6 +1573,7 @@ function onScroll() {
     return
   }
 
+  liveChatFadeTop.value = liveChatComments.scrollTop > 1
   const isAtBottom = liveChatComments.scrollHeight - liveChatComments.scrollTop - liveChatComments.clientHeight <= 1
 
   if (isAtBottom) {

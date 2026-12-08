@@ -131,8 +131,8 @@
   inherits: false;
 }
 
-/* The live chat's top fade, driven by its own scroll timeline. Stays 0 while
-   the chat sits at the top or does not overflow. */
+/* The live chat's top fade, set on the scroller once messages scroll under its
+   top edge. Its messages don't read it. */
 @property --live-chat-top-fade {
   syntax: '<length>';
   inherits: false;
