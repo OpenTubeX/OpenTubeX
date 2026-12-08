@@ -1392,6 +1392,9 @@ const customActions = {
    */
   async grabSubscriptionSeenMarks({ commit }) {
     const scope = getDataScope()
+    // Each read replaces the marks, which a profile load clears right before it.
+    // They count as read again only once this read commits them.
+    seenMarksReadScope = undefined
     if (scope === null && typeof DBSettingHandlers.findSeenMarks === 'function') {
       const entries = await DBSettingHandlers.findSeenMarks()
       if (scope !== getDataScope()) return true

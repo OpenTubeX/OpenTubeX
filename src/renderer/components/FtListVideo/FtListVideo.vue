@@ -2890,6 +2890,8 @@ async function markAsWatched(fullySeen = false) {
     showHistoryUpdateFailed()
     return
   }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been marked as watched'),
@@ -2899,10 +2901,11 @@ async function markAsWatched(fullySeen = false) {
 }
 
 async function unmarkAsWatched() {
+  const videoId = id.value
   let saved
   try {
     saved = watchedPercentageThreshold.value === 0
-      ? await store.dispatch('removeFromHistory', id.value)
+      ? await store.dispatch('removeFromHistory', videoId)
       : await store.dispatch('updateHistory', {
           ...historyEntry.value,
           isWatched: false,
@@ -2915,6 +2918,8 @@ async function unmarkAsWatched() {
     showHistoryUpdateFailed()
     return
   }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been unmarked as watched'),
@@ -2924,10 +2929,13 @@ async function unmarkAsWatched() {
 }
 
 async function removeFromHistory() {
-  if (await store.dispatch('removeFromHistory', id.value) === false) {
+  const videoId = id.value
+  if (await store.dispatch('removeFromHistory', videoId) === false) {
     showHistoryUpdateFailed()
     return
   }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been removed from your history'),

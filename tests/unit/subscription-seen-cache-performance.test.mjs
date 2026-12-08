@@ -221,4 +221,9 @@ ${slice('  async grabSubscriptionSeenMarks(', '  async mergeRssFeedSeenItems(')}
   const readsAfterLoad = reads
   await actions.ensureSubscriptionSeenMarksLoaded(store)
   assert.equal(reads, readsAfterLoad, 'loaded marks are not read again')
+
+  // A profile reload clears the marks and reads them again, which fails
+  failRead = true
+  await assert.rejects(store.dispatch('grabSubscriptionSeenMarks'))
+  await assert.rejects(actions.ensureSubscriptionSeenMarksLoaded(store), 'marks cleared by a failed reload are read again')
 })
