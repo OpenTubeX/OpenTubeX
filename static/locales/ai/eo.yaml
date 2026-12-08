@@ -1765,7 +1765,6 @@ Settings:
     Enable Sync: Ŝalti sinkronigon
     Privacy Passphrase: Privateca pasfrazo
     Privacy Passphrase Hint: Uzu pasfrazon apartan de via konta pasvorto. Ĝi neniam forlasas ĉi tiun aparaton kaj estas bezonata en ĉiu aparato; perdi ĝin igas ĉifritajn sinkronigajn datumojn nerestaŭreblaj.
-    Generate Recovery Phrase: Generi restaŭran frazon
     Save Your Recovery Phrase: Konservu vian restaŭran frazon
     Recovery Phrase Warning: Notu ĉi tiujn 12 vortojn laŭorde kaj konservu ilin en sekura loko. Ili estas via privateca pasfrazo. Enigu ilin en aparatoj, kiujn vi ne povas parigi; sen ili neniu povas restaŭri viajn ĉifritajn sinkronigajn datumojn.
     Confirm Your Recovery Phrase: Konfirmu vian restaŭran frazon
@@ -1774,8 +1773,8 @@ Settings:
     Recovery Phrase Mismatch: Ĉi tiuj vortoj ne kongruas kun via restaŭra frazo. Kontrolu, kion vi notis.
     Copy Recovery Phrase: Kopii frazon
     Recovery Phrase Copied: Restaŭra frazo kopiita
-    Use Recovery Phrase: Uzi frazon
-    Privacy Passphrase Login Hint: "Por ensaluti, enigu vian restaŭran frazon aŭ propran pasfrazon. Ĝi neniam forlasas ĉi tiun aparaton. Registriĝo kreas novan restaŭran frazon por vi."
+    Privacy Passphrase Login Hint: "Por ensaluti, enigu vian restaŭran frazon aŭ propran pasfrazon. Ĝi neniam forlasas ĉi tiun aparaton."
+    Register Recovery Phrase Hint: "Registriĝo kreas restaŭran frazon, kiu ĉifras viajn sinkronigajn datumojn. Konservu ĝin por ensaluti en aparatoj, kiujn vi ne povas parigi."
     Use Custom Passphrase: "Uzi propran pasfrazon anstataŭe"
     Choose a Custom Passphrase: "Elektu propran pasfrazon"
     Use Generated Phrase: "Uzi la generitan frazon anstataŭe"
@@ -1917,6 +1916,8 @@ Settings:
     Server Update Required: Ĝisdatigu ĉi tiun servilon por subteni ĉifritan tujan sinkronigon.
     Log In with Provider: 'Ensaluti per {provider}'
     Log In with Single Sign-On: 'Ensaluti per unuopa ensaluto'
+    Register with Provider: "Registriĝi per {provider}"
+    Register with Single Sign-On: "Registriĝi per unuopa ensaluto"
     Continue in Browser: 'Daŭrigu en via retumilo. OpenTubeX daŭrigos kiam vi finos.'
     Connected with Single Sign-On: 'Konektita per unuopa ensaluto'
     Delete Single Sign-On Account Hint: 'Via retumilo malfermiĝos, por ke vi konfirmu la forigon ĉe via ensaluta provizanto.'

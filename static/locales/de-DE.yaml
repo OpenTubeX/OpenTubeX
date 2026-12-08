@@ -2361,10 +2361,10 @@ Settings:
     Privacy Passphrase Hint: >-
       Verwende eine andere Passphrase als dein Kontopasswort. Sie verlässt dieses Gerät nie und wird auf jedem Gerät
       benötigt. Bei Verlust können verschlüsselte Synchronisierungsdaten nicht wiederhergestellt werden.
-    Privacy Passphrase Login Hint: >-
-      Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie. Bei der
-      Registrierung wird eine neue Wiederherstellungsphrase für dich erstellt.
-    Generate Recovery Phrase: Wiederherstellungsphrase erstellen
+    Privacy Passphrase Login Hint: Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie.
+    Register Recovery Phrase Hint: >-
+      Bei der Registrierung wird eine Wiederherstellungsphrase erstellt, die deine Synchronisierungsdaten verschlüsselt. Sichere sie,
+      um dich auf Geräten anzumelden, die du nicht koppeln kannst.
     Save Your Recovery Phrase: Wiederherstellungsphrase sichern
     Recovery Phrase Warning: >-
       Schreib dir diese 12 Wörter in der richtigen Reihenfolge auf und bewahre sie sicher auf. Sie sind deine
@@ -2376,7 +2376,6 @@ Settings:
     Recovery Phrase Mismatch: Diese Wörter stimmen nicht mit deiner Wiederherstellungsphrase überein. Prüfe, was du aufgeschrieben hast.
     Copy Recovery Phrase: Phrase kopieren
     Recovery Phrase Copied: Wiederherstellungsphrase kopiert
-    Use Recovery Phrase: Phrase verwenden
     Use Custom Passphrase: Stattdessen eigene Passphrase verwenden
     Choose a Custom Passphrase: Eigene Passphrase festlegen
     Use Generated Phrase: Stattdessen erstellte Phrase verwenden
@@ -2397,6 +2396,8 @@ Settings:
     Register: Registrieren
     Log In with Provider: 'Mit {provider} anmelden'
     Log In with Single Sign-On: Mit Single Sign-On anmelden
+    Register with Provider: 'Mit {provider} registrieren'
+    Register with Single Sign-On: Mit Single Sign-On registrieren
     Continue in Browser: Fahre in deinem Browser fort. OpenTubeX macht weiter, sobald du fertig bist.
     Pair Another Device: Weiteres Gerät koppeln
     Pair With Existing Device: Mit vorhandenem Gerät koppeln

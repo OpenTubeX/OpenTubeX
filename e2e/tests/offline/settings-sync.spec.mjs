@@ -88,7 +88,7 @@ test.describe('settings', () => {
     await expect(syncSection.locator('.error')).toHaveCount(0)
   })
 
-  test('registers with the recovery phrase it shows, offering a typed passphrase only as a custom one', async ({ app, page }) => {
+  test('registers with the recovery phrase it shows, offering a custom passphrase instead', async ({ app, page }) => {
     const serverUrl = 'https://phrase.example'
     let registrations = 0
     await page.route(`${serverUrl}/**`, async (route) => {
@@ -118,15 +118,17 @@ test.describe('settings', () => {
     await syncSection.getByLabel('Username').fill('phrase-user')
     await syncSection.getByLabel('Password', { exact: true }).fill('phrase-password')
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeDisabled()
-    // A passphrase typed into the form waits in the dialog's custom passphrase step.
-    await syncSection.getByLabel(/Privacy passphrase/).fill('too short')
+    // New accounts get their passphrase from the dialog, not the login form.
+    await syncSection.getByRole('tab', { name: 'Register' }).click()
+    await expect(syncSection.getByLabel(/Privacy passphrase/)).toBeHidden()
+    await expect(syncSection.getByRole('button', { name: 'Log in' })).toHaveCount(0)
     await syncSection.getByRole('button', { name: 'Register' }).click()
 
     const saveDialog = page.getByRole('dialog', { name: 'Save your recovery phrase' })
     await saveDialog.getByRole('button', { name: 'Use custom passphrase instead' }).click()
     const customDialog = page.getByRole('dialog', { name: 'Choose a custom passphrase' })
-    await expect(customDialog.getByLabel(/Privacy passphrase/)).toHaveValue('too short')
     await expect(customDialog.getByLabel(/Privacy passphrase/)).toBeFocused()
+    await customDialog.getByLabel(/Privacy passphrase/).fill('too short')
     await customDialog.getByRole('button', { name: 'Register' }).click()
     await expect(customDialog.getByRole('alert')).toHaveText(/at least 12 characters/)
     expect(registrations).toBe(0)
@@ -229,15 +231,13 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByLabel('Sync server URL').fill(serverUrl)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     const pairButton = syncSection.getByRole('button', { name: 'Pair with an existing device' })
     const loginButton = syncSection.getByRole('button', { name: 'Log in' })
-    const registerButton = syncSection.getByRole('button', { name: 'Register' })
     await expect(pairButton).toBeEnabled()
     await expect(loginButton).toBeDisabled()
-    await expect(registerButton).toBeDisabled()
 
     await pairButton.click()
     const dialog = page.getByRole('dialog', { name: 'Pair with an existing device' })
@@ -343,7 +343,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByLabel('Sync server URL').fill(PAIRING_SERVER_URL)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     await disableCamera(page)
@@ -811,7 +811,7 @@ test.describe('sync settings', () => {
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishSyncRequest()
 
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
@@ -862,7 +862,7 @@ test.describe('sync settings', () => {
 
     await otherSyncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await firstSyncSection.getByText('Enable sync', { exact: true }).click()
+    await firstSyncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishSyncRequest()
 
     await expect(firstSyncSection.getByLabel('Enable sync')).not.toBeChecked()
@@ -902,7 +902,7 @@ test.describe('sync settings', () => {
     await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
     await syncSection.getByRole('button', { name: 'Log in' }).click()
     await authenticationRequested
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishAuthentication()
 
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
@@ -949,7 +949,7 @@ test.describe('sync settings', () => {
     await expect(passwordToggle).toHaveAccessibleName('Show password')
     await expect(passwordToggle).toBeDisabled()
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeDisabled()
-    await expect(syncSection.getByRole('button', { name: 'Register' })).toBeDisabled()
+    await expect(syncSection.getByRole('tab', { name: 'Register' })).toBeDisabled()
 
     finishAuthentication()
     await expect(syncSection.locator('.error')).toHaveText('Invalid credentials')
@@ -1186,6 +1186,35 @@ test.describe('OIDC sync login', () => {
       await openLink(app, `opentubex://oidc?token=${oidcToken()}`)
       await page.waitForTimeout(500)
       await expect(section.getByText('Connected with single sign-on')).toHaveCount(0)
+    })
+
+    test('registers through the OIDC provider with the passphrase chosen for the new account', async ({ app, page }) => {
+      const externalLinks = await recordExternalLinks(app)
+      const server = await routeOidcServer(page)
+      const section = await goToSettingsSection(page, 'sync')
+
+      await section.getByRole('tab', { name: 'Register' }).click()
+      await section.getByRole('button', { name: 'Register with Authelia' }).click()
+      await page.getByRole('dialog', { name: 'Save your recovery phrase' })
+        .getByRole('button', { name: 'Use custom passphrase instead' }).click()
+      const customDialog = page.getByRole('dialog', { name: 'Choose a custom passphrase' })
+      await customDialog.getByLabel(/Privacy passphrase/).fill('oidc-privacy-passphrase')
+      await customDialog.getByRole('button', { name: 'Register with Authelia' }).click()
+
+      await expect.poll(externalLinks).toHaveLength(1)
+      server.deviceId = new URL((await externalLinks())[0]).searchParams.get('device_id')
+      await openLink(app, `opentubex://oidc?token=${oidcToken()}`)
+
+      await expect(section.getByText('Connected with single sign-on')).toBeVisible()
+      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
+      const key = pbkdf2Sync(
+        'oidc-privacy-passphrase',
+        Buffer.from(settings.syncServerPrivacySalt, 'base64'),
+        600_000,
+        32,
+        'sha256'
+      )
+      expect(settings.syncServerPrivacyKey).toBe(key.toString('base64'))
     })
 
     test('offers no login on servers that cannot tell which device started it', async ({ page }) => {

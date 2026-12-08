@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: Slå på synkronisering
     Privacy Passphrase: Passordfrase for personvern
     Privacy Passphrase Hint: Bruk en annen passordfrase enn kontopassordet. Den forlater aldri denne enheten og må brukes på alle enheter. Hvis du mister den, kan ikke de krypterte synkroniseringsdataene gjenopprettes.
-    Generate Recovery Phrase: Generer gjenopprettingsfrase
     Save Your Recovery Phrase: Lagre gjenopprettingsfrasen
     Recovery Phrase Warning: Skriv ned disse 12 ordene i rekkefølge, og oppbevar dem på et trygt sted. De er passordfrasen din for personvern. Skriv dem inn på enheter du ikke kan koble sammen; uten dem kan ingen gjenopprette de krypterte synkroniseringsdataene dine.
     Confirm Your Recovery Phrase: Bekreft gjenopprettingsfrasen
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Disse ordene stemmer ikke med gjenopprettingsfrasen. Sjekk det du skrev ned.
     Copy Recovery Phrase: Kopier frase
     Recovery Phrase Copied: Gjenopprettingsfrasen er kopiert
-    Use Recovery Phrase: Bruk frase
-    Privacy Passphrase Login Hint: "For å logge inn skriver du inn gjenopprettingsfrasen eller din egen passordfrase. Den forlater aldri denne enheten. Når du registrerer deg, lages det en ny gjenopprettingsfrase for deg."
+    Privacy Passphrase Login Hint: "For å logge inn skriver du inn gjenopprettingsfrasen eller din egen passordfrase. Den forlater aldri denne enheten."
+    Register Recovery Phrase Hint: "Når du registrerer deg, lages det en gjenopprettingsfrase som krypterer synkroniseringsdataene dine. Lagre den for å logge inn på enheter du ikke kan koble til."
     Use Custom Passphrase: "Bruk en egen passordfrase i stedet"
     Choose a Custom Passphrase: "Velg en egen passordfrase"
     Use Generated Phrase: "Bruk den genererte frasen i stedet"
@@ -1864,6 +1863,8 @@ Settings:
     Server Update Required: "Oppdater denne serveren for å støtte kryptert synkronisering i sanntid."
     Log In with Provider: 'Logg inn med {provider}'
     Log In with Single Sign-On: 'Logg inn med enkel pålogging'
+    Register with Provider: "Registrer med {provider}"
+    Register with Single Sign-On: "Registrer med enkel pålogging"
     Continue in Browser: 'Fortsett i nettleseren. OpenTubeX fortsetter når du er ferdig.'
     Connected with Single Sign-On: 'Tilkoblet med enkel pålogging'
     Delete Single Sign-On Account Hint: 'Nettleseren åpnes slik at du kan bekrefte slettingen hos påloggingstjenesten din.'

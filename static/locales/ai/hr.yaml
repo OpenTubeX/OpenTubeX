@@ -1751,7 +1751,6 @@ Settings:
     Enable Sync: Omogući sinkronizaciju
     Privacy Passphrase: Pristupna fraza za privatnost
     Privacy Passphrase Hint: Upotrijebite pristupnu frazu koja se razlikuje od lozinke računa. Ona nikada ne napušta ovaj uređaj i potrebna je na svakom uređaju. Ako je izgubite, šifrirani podaci sinkronizacije neće se moći oporaviti.
-    Generate Recovery Phrase: Generiraj frazu za oporavak
     Save Your Recovery Phrase: Spremite svoju frazu za oporavak
     Recovery Phrase Warning: Zapišite ovih 12 riječi redom i čuvajte ih na sigurnom mjestu. One su vaša pristupna fraza za privatnost. Unesite ih na uređajima koje ne možete upariti; bez njih nitko ne može oporaviti vaše šifrirane podatke sinkronizacije.
     Confirm Your Recovery Phrase: Potvrdite frazu za oporavak
@@ -1760,8 +1759,8 @@ Settings:
     Recovery Phrase Mismatch: Ove riječi ne odgovaraju vašoj frazi za oporavak. Provjerite što ste zapisali.
     Copy Recovery Phrase: Kopiraj frazu
     Recovery Phrase Copied: Fraza za oporavak kopirana
-    Use Recovery Phrase: Koristi frazu
-    Privacy Passphrase Login Hint: "Za prijavu unesite frazu za oporavak ili vlastitu pristupnu frazu. Nikad ne napušta ovaj uređaj. Registracijom se za vas stvara nova fraza za oporavak."
+    Privacy Passphrase Login Hint: "Za prijavu unesite frazu za oporavak ili vlastitu pristupnu frazu. Nikad ne napušta ovaj uređaj."
+    Register Recovery Phrase Hint: "Registracijom se stvara fraza za oporavak koja šifrira vaše podatke sinkronizacije. Spremite je za prijavu na uređajima koje ne možete upariti."
     Use Custom Passphrase: "Umjesto toga koristi vlastitu pristupnu frazu"
     Choose a Custom Passphrase: "Odaberite vlastitu pristupnu frazu"
     Use Generated Phrase: "Umjesto toga koristi generiranu frazu"
@@ -1873,6 +1872,8 @@ Settings:
     Server Update Required: "Ažurirajte ovaj poslužitelj za podršku šifriranoj sinkronizaciji u stvarnom vremenu."
     Log In with Provider: 'Prijava putem {provider}'
     Log In with Single Sign-On: 'Prijava jedinstvenom prijavom'
+    Register with Provider: "Registriraj se putem {provider}"
+    Register with Single Sign-On: "Registriraj se jedinstvenom prijavom"
     Continue in Browser: 'Nastavite u pregledniku. OpenTubeX nastavlja kada završite.'
     Connected with Single Sign-On: 'Povezano jedinstvenom prijavom'
     Delete Single Sign-On Account Hint: 'Otvorit će se preglednik kako biste brisanje potvrdili kod svog pružatelja prijave.'

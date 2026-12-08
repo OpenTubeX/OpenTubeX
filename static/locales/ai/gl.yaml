@@ -1766,7 +1766,6 @@ Settings:
     Enable Sync: Activar a sincronización
     Privacy Passphrase: Frase secreta de privacidade
     Privacy Passphrase Hint: Usa unha frase secreta distinta do contrasinal da conta. Nunca sae deste dispositivo e cómpre introducila en todos os dispositivos; se a perdes, non poderás recuperar os datos de sincronización cifrados.
-    Generate Recovery Phrase: Xerar frase de recuperación
     Save Your Recovery Phrase: Garda a túa frase de recuperación
     Recovery Phrase Warning: Anota estas 12 palabras en orde e gárdaas nun lugar seguro. Son a túa frase secreta de privacidade. Introdúceas nos dispositivos que non poidas vincular; sen elas, ninguén pode recuperar os teus datos de sincronización cifrados.
     Confirm Your Recovery Phrase: Confirma a túa frase de recuperación
@@ -1775,8 +1774,8 @@ Settings:
     Recovery Phrase Mismatch: Estas palabras non coinciden coa túa frase de recuperación. Revisa o que anotaches.
     Copy Recovery Phrase: Copiar frase
     Recovery Phrase Copied: Copiouse a frase de recuperación
-    Use Recovery Phrase: Usar frase
-    Privacy Passphrase Login Hint: "Para iniciar sesión, introduce a túa frase de recuperación ou a túa propia frase secreta. Nunca sae deste dispositivo. Ao rexistrarte, créase unha frase de recuperación nova."
+    Privacy Passphrase Login Hint: "Para iniciar sesión, introduce a túa frase de recuperación ou a túa propia frase secreta. Nunca sae deste dispositivo."
+    Register Recovery Phrase Hint: "Ao rexistrarte, créase unha frase de recuperación que cifra os teus datos de sincronización. Gárdaa para iniciar sesión en dispositivos que non podes emparellar."
     Use Custom Passphrase: "Usar unha frase secreta propia"
     Choose a Custom Passphrase: "Escolle unha frase secreta propia"
     Use Generated Phrase: "Usar a frase xerada"
@@ -1888,6 +1887,8 @@ Settings:
     Server Update Required: "Actualiza este servidor para admitir a sincronización cifrada en tempo real."
     Log In with Provider: 'Iniciar sesión con {provider}'
     Log In with Single Sign-On: 'Iniciar sesión co inicio de sesión único'
+    Register with Provider: "Rexistrarse con {provider}"
+    Register with Single Sign-On: "Rexistrarse co inicio de sesión único"
     Continue in Browser: 'Continúa no navegador. OpenTubeX continuará cando remates.'
     Connected with Single Sign-On: 'Conectado co inicio de sesión único'
     Delete Single Sign-On Account Hint: 'Abrirase o navegador para que confirmes a eliminación co teu provedor de inicio de sesión.'

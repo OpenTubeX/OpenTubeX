@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: 同期を有効化
     Privacy Passphrase: プライバシーパスフレーズ
     Privacy Passphrase Hint: アカウントのパスワードとは別のパスフレーズを使用してください。このデバイスの外へ送信されず、すべてのデバイスで必要です。紛失すると暗号化された同期データを復元できません。
-    Generate Recovery Phrase: リカバリーフレーズを生成
     Save Your Recovery Phrase: リカバリーフレーズを保存してください
     Recovery Phrase Warning: この 12 個の単語を順番どおりに書き留め、安全な場所に保管してください。これがプライバシーパスフレーズです。ペアリングできないデバイスではこれを入力します。これがないと、暗号化された同期データは誰にも復元できません。
     Confirm Your Recovery Phrase: リカバリーフレーズを確認
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: 入力した単語がリカバリーフレーズと一致しません。書き留めた内容を確認してください。
     Copy Recovery Phrase: フレーズをコピー
     Recovery Phrase Copied: リカバリーフレーズをコピーしました
-    Use Recovery Phrase: フレーズを使用
-    Privacy Passphrase Login Hint: "ログインするには、リカバリーフレーズまたは独自のパスフレーズを入力してください。このデバイスの外に送信されることはありません。登録すると、新しいリカバリーフレーズが作成されます。"
+    Privacy Passphrase Login Hint: "ログインするには、リカバリーフレーズまたは独自のパスフレーズを入力してください。このデバイスの外に送信されることはありません。"
+    Register Recovery Phrase Hint: "登録すると、同期データを暗号化するリカバリーフレーズが作成されます。ペアリングできないデバイスでログインするために保存してください。"
     Use Custom Passphrase: "代わりに独自のパスフレーズを使用"
     Choose a Custom Passphrase: "独自のパスフレーズを選択"
     Use Generated Phrase: "代わりに生成されたフレーズを使用"
@@ -1864,6 +1863,8 @@ Settings:
     Server Update Required: "暗号化されたリアルタイム同期に対応するため、このサーバーを更新してください。"
     Log In with Provider: '{provider} でログイン'
     Log In with Single Sign-On: 'シングルサインオンでログイン'
+    Register with Provider: "{provider} で登録"
+    Register with Single Sign-On: "シングルサインオンで登録"
     Continue in Browser: 'ブラウザーで続行してください。完了すると OpenTubeX が再開します。'
     Connected with Single Sign-On: 'シングルサインオンで接続済み'
     Delete Single Sign-On Account Hint: 'ブラウザーが開き、ログインプロバイダーで削除を確認できます。'

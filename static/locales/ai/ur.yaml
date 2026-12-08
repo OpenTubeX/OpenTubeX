@@ -1802,7 +1802,6 @@ Settings:
     Enable Sync: سنک فعال کریں
     Privacy Passphrase: رازداری کا پاس فریز
     Privacy Passphrase Hint: اپنے اکاؤنٹ کے پاس ورڈ سے الگ پاس فریز استعمال کریں۔ یہ کبھی اس ڈیوائس سے باہر نہیں جاتا اور ہر ڈیوائس پر ضروری ہے؛ اسے کھو دینے سے انکرپٹڈ سنک ڈیٹا ناقابل بازیافت ہو جاتا ہے۔
-    Generate Recovery Phrase: بحالی فقرہ بنائیں
     Save Your Recovery Phrase: اپنا بحالی فقرہ محفوظ کریں
     Recovery Phrase Warning: یہ 12 الفاظ ترتیب سے لکھ لیں اور کسی محفوظ جگہ رکھیں۔ یہی آپ کا رازداری کا پاس فریز ہے۔ جن ڈیوائسز کو آپ جوڑ نہیں سکتے، ان پر یہ درج کریں؛ ان کے بغیر کوئی بھی آپ کا خفیہ کردہ سنک ڈیٹا بحال نہیں کر سکتا۔
     Confirm Your Recovery Phrase: اپنے بحالی فقرے کی تصدیق کریں
@@ -1811,8 +1810,8 @@ Settings:
     Recovery Phrase Mismatch: یہ الفاظ آپ کے بحالی فقرے سے میل نہیں کھاتے۔ جو آپ نے لکھا تھا اسے چیک کریں۔
     Copy Recovery Phrase: فقرہ کاپی کریں
     Recovery Phrase Copied: بحالی فقرہ کاپی ہو گیا
-    Use Recovery Phrase: فقرہ استعمال کریں
-    Privacy Passphrase Login Hint: "لاگ ان کرنے کے لیے اپنا بحالی فقرہ یا اپنا پاس فریز درج کریں۔ یہ کبھی اس آلے سے باہر نہیں جاتا۔ رجسٹر کرنے پر آپ کے لیے نیا بحالی فقرہ بنایا جاتا ہے۔"
+    Privacy Passphrase Login Hint: "لاگ ان کرنے کے لیے اپنا بحالی فقرہ یا اپنا پاس فریز درج کریں۔ یہ کبھی اس آلے سے باہر نہیں جاتا۔"
+    Register Recovery Phrase Hint: "رجسٹر کرنے پر ایک بحالی فقرہ بنتا ہے جو آپ کا سنک ڈیٹا انکرپٹ کرتا ہے۔ جن آلات کو آپ جوڑ نہیں سکتے ان پر لاگ ان کرنے کے لیے اسے محفوظ کریں۔"
     Use Custom Passphrase: "اس کے بجائے اپنا پاس فریز استعمال کریں"
     Choose a Custom Passphrase: "اپنا پاس فریز منتخب کریں"
     Use Generated Phrase: "اس کے بجائے بنایا گیا فقرہ استعمال کریں"
@@ -1954,6 +1953,8 @@ Settings:
     Server Update Required: انکرپٹڈ لائیو سنک کو سپورٹ کرنے کے لیے یہ سرور اپ ڈیٹ کریں۔
     Log In with Provider: '{provider} کے ساتھ لاگ ان کریں'
     Log In with Single Sign-On: 'سنگل سائن آن کے ساتھ لاگ ان کریں'
+    Register with Provider: "{provider} کے ساتھ رجسٹر کریں"
+    Register with Single Sign-On: "سنگل سائن آن کے ساتھ رجسٹر کریں"
     Continue in Browser: 'اپنے براؤزر میں جاری رکھیں۔ مکمل ہونے پر OpenTubeX دوبارہ شروع ہو جائے گا۔'
     Connected with Single Sign-On: 'سنگل سائن آن کے ساتھ منسلک'
     Delete Single Sign-On Account Hint: 'آپ کا براؤزر کھلے گا تاکہ آپ اپنے سائن ان فراہم کنندہ کے ساتھ حذف کی تصدیق کر سکیں۔'

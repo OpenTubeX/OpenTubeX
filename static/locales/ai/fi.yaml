@@ -1744,7 +1744,6 @@ Settings:
     Enable Sync: Ota synkronointi käyttöön
     Privacy Passphrase: Tietosuojan tunnuslause
     Privacy Passphrase Hint: Käytä eri tunnuslausetta kuin tilisi salasanaa. Tunnuslause ei koskaan poistu tältä laitteelta, ja sitä tarvitaan kaikilla laitteilla. Jos kadotat sen, salattuja synkronointitietoja ei voi palauttaa.
-    Generate Recovery Phrase: Luo palautuslause
     Save Your Recovery Phrase: Tallenna palautuslauseesi
     Recovery Phrase Warning: Kirjoita nämä 12 sanaa muistiin oikeassa järjestyksessä ja säilytä ne turvallisessa paikassa. Ne ovat tietosuojan tunnuslauseesi. Syötä ne laitteilla, joita et voi parittaa; ilman niitä kukaan ei voi palauttaa salattuja synkronointitietojasi.
     Confirm Your Recovery Phrase: Vahvista palautuslauseesi
@@ -1753,8 +1752,8 @@ Settings:
     Recovery Phrase Mismatch: Nämä sanat eivät vastaa palautuslausettasi. Tarkista, mitä kirjoitit muistiin.
     Copy Recovery Phrase: Kopioi lause
     Recovery Phrase Copied: Palautuslause kopioitu
-    Use Recovery Phrase: Käytä lausetta
-    Privacy Passphrase Login Hint: "Kirjaudu sisään antamalla palautuslause tai oma tunnuslause. Se ei koskaan poistu tältä laitteelta. Rekisteröityessä sinulle luodaan uusi palautuslause."
+    Privacy Passphrase Login Hint: "Kirjaudu sisään antamalla palautuslause tai oma tunnuslause. Se ei koskaan poistu tältä laitteelta."
+    Register Recovery Phrase Hint: "Rekisteröityessä luodaan palautuslause, joka salaa synkronointitietosi. Tallenna se, jotta voit kirjautua laitteilla, joita et voi muodostaa pariksi."
     Use Custom Passphrase: "Käytä sen sijaan omaa tunnuslausetta"
     Choose a Custom Passphrase: "Valitse oma tunnuslause"
     Use Generated Phrase: "Käytä sen sijaan luotua lausetta"
@@ -1866,6 +1865,8 @@ Settings:
     Server Update Required: "Päivitä tämä palvelin tukemaan salattua reaaliaikaista synkronointia."
     Log In with Provider: 'Kirjaudu palvelulla {provider}'
     Log In with Single Sign-On: 'Kirjaudu kertakirjautumisella'
+    Register with Provider: "Rekisteröidy palvelulla {provider}"
+    Register with Single Sign-On: "Rekisteröidy kertakirjautumisella"
     Continue in Browser: 'Jatka selaimessa. OpenTubeX jatkaa, kun olet valmis.'
     Connected with Single Sign-On: 'Yhdistetty kertakirjautumisella'
     Delete Single Sign-On Account Hint: 'Selain avautuu, jotta voit vahvistaa poiston kirjautumispalvelussasi.'

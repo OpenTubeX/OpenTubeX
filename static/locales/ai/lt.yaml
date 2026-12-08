@@ -1996,7 +1996,6 @@ Settings:
     Enable Sync: Įjungti sinchronizavimą
     Privacy Passphrase: Privatumo slaptafrazė
     Privacy Passphrase Hint: Naudokite kitą slaptafrazę nei paskyros slaptažodis. Ji niekada neperduodama iš šio įrenginio ir reikalinga kiekviename įrenginyje; ją praradus, užšifruotų sinchronizavimo duomenų atkurti nepavyks.
-    Generate Recovery Phrase: Sugeneruoti atkūrimo frazę
     Save Your Recovery Phrase: Išsaugokite atkūrimo frazę
     Recovery Phrase Warning: Užsirašykite šiuos 12 žodžių eilės tvarka ir laikykite saugioje vietoje. Tai jūsų privatumo slaptafrazė. Įveskite ją įrenginiuose, kurių negalite susieti; be jos niekas negalės atkurti jūsų šifruotų sinchronizavimo duomenų.
     Confirm Your Recovery Phrase: Patvirtinkite atkūrimo frazę
@@ -2005,8 +2004,8 @@ Settings:
     Recovery Phrase Mismatch: Šie žodžiai neatitinka jūsų atkūrimo frazės. Patikrinkite, ką užsirašėte.
     Copy Recovery Phrase: Kopijuoti frazę
     Recovery Phrase Copied: Atkūrimo frazė nukopijuota
-    Use Recovery Phrase: Naudoti frazę
-    Privacy Passphrase Login Hint: "Norėdami prisijungti, įveskite atkūrimo frazę arba savo slaptafrazę. Ji niekada nepalieka šio įrenginio. Registruojantis jums sukuriama nauja atkūrimo frazė."
+    Privacy Passphrase Login Hint: "Norėdami prisijungti, įveskite atkūrimo frazę arba savo slaptafrazę. Ji niekada nepalieka šio įrenginio."
+    Register Recovery Phrase Hint: "Registruojantis sukuriama atkūrimo frazė, kuri šifruoja jūsų sinchronizavimo duomenis. Išsaugokite ją, kad galėtumėte prisijungti įrenginiuose, kurių negalite susieti."
     Use Custom Passphrase: "Naudoti savo slaptafrazę"
     Choose a Custom Passphrase: "Pasirinkite savo slaptafrazę"
     Use Generated Phrase: "Naudoti sugeneruotą frazę"
@@ -2118,6 +2117,8 @@ Settings:
     Server Update Required: "Atnaujinkite šį serverį, kad jis palaikytų šifruotą sinchronizavimą realiuoju laiku."
     Log In with Provider: 'Prisijungti per {provider}'
     Log In with Single Sign-On: 'Prisijungti vieningu prisijungimu'
+    Register with Provider: "Registruotis per {provider}"
+    Register with Single Sign-On: "Registruotis vieningu prisijungimu"
     Continue in Browser: 'Tęskite naršyklėje. OpenTubeX tęs, kai baigsite.'
     Connected with Single Sign-On: 'Prisijungta vieningu prisijungimu'
     Delete Single Sign-On Account Hint: 'Atsidarys naršyklė, kad galėtumėte patvirtinti ištrynimą savo prisijungimo teikėjo svetainėje.'

@@ -1743,7 +1743,6 @@ Settings:
     Enable Sync: Aktifkan Sinkronisasi
     Privacy Passphrase: Frasa sandi privasi
     Privacy Passphrase Hint: Gunakan frasa sandi yang berbeda dari kata sandi akun. Frasa ini tidak pernah meninggalkan perangkat dan diperlukan di setiap perangkat. Jika hilang, data sinkronisasi terenkripsi tidak dapat dipulihkan.
-    Generate Recovery Phrase: Buat frasa pemulihan
     Save Your Recovery Phrase: Simpan frasa pemulihan Anda
     Recovery Phrase Warning: Tuliskan 12 kata ini secara berurutan dan simpan di tempat yang aman. Kata-kata ini adalah frasa sandi privasi Anda. Masukkan di perangkat yang tidak dapat Anda pasangkan; tanpanya, tidak ada yang dapat memulihkan data sinkronisasi terenkripsi Anda.
     Confirm Your Recovery Phrase: Konfirmasi frasa pemulihan Anda
@@ -1752,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: Kata-kata ini tidak cocok dengan frasa pemulihan Anda. Periksa apa yang Anda tulis.
     Copy Recovery Phrase: Salin frasa
     Recovery Phrase Copied: Frasa pemulihan disalin
-    Use Recovery Phrase: Gunakan frasa
-    Privacy Passphrase Login Hint: "Untuk masuk, masukkan frasa pemulihan atau frasa sandi kustom Anda. Frasa ini tidak pernah meninggalkan perangkat ini. Pendaftaran membuat frasa pemulihan baru untuk Anda."
+    Privacy Passphrase Login Hint: "Untuk masuk, masukkan frasa pemulihan atau frasa sandi kustom Anda. Frasa ini tidak pernah meninggalkan perangkat ini."
+    Register Recovery Phrase Hint: "Pendaftaran membuat frasa pemulihan yang mengenkripsi data sinkronisasi Anda. Simpan frasa ini untuk masuk di perangkat yang tidak dapat Anda pasangkan."
     Use Custom Passphrase: "Gunakan frasa sandi kustom"
     Choose a Custom Passphrase: "Pilih frasa sandi kustom"
     Use Generated Phrase: "Gunakan frasa yang dibuat"
@@ -1865,6 +1864,8 @@ Settings:
     Server Update Required: "Perbarui server ini untuk mendukung sinkronisasi langsung terenkripsi."
     Log In with Provider: 'Masuk dengan {provider}'
     Log In with Single Sign-On: 'Masuk dengan sistem masuk tunggal'
+    Register with Provider: "Daftar dengan {provider}"
+    Register with Single Sign-On: "Daftar dengan sistem masuk tunggal"
     Continue in Browser: 'Lanjutkan di peramban Anda. OpenTubeX akan melanjutkan setelah Anda selesai.'
     Connected with Single Sign-On: 'Terhubung dengan sistem masuk tunggal'
     Delete Single Sign-On Account Hint: 'Peramban Anda akan terbuka agar Anda dapat mengonfirmasi penghapusan dengan penyedia masuk Anda.'

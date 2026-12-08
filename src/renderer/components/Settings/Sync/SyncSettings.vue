@@ -7,18 +7,54 @@
     <p class="description">
       {{ t('Settings.Sync Settings.Description') }}
     </p>
-    <FtFlexBox class="toggles">
-      <FtToggleSwitch
-        :label="t('Settings.Sync Settings.Enable Sync')"
-        :default-value="syncEnabled"
-        compact
-        :is-changed="syncEnabled"
-        @change="setSyncEnabled"
-        @reset="setSyncEnabled(false)"
-      />
-    </FtFlexBox>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Sync Settings.Enable Sync')"
+        :icon="['fas', 'arrows-rotate']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Sync Settings.Enable Sync')"
+          hide-label
+          :default-value="syncEnabled"
+          :is-changed="syncEnabled"
+          @change="setSyncEnabled"
+          @reset="setSyncEnabled(false)"
+        />
+      </FtSettingsRow>
+    </div>
     <template v-if="syncEnabled">
-      <FtFlexBox class="fields">
+      <FtTabs
+        v-if="!connected"
+        class="authTabs"
+        variant="segmented"
+      >
+        <button
+          v-for="mode in authModes"
+          :id="`${authFormId}-${mode.id}`"
+          :key="mode.id"
+          type="button"
+          class="authTab"
+          role="tab"
+          :aria-controls="authFormId"
+          :aria-selected="authMode === mode.id"
+          :tabindex="authMode === mode.id ? 0 : -1"
+          :disabled="authenticating || oidcPending === 'login'"
+          @click="authMode = mode.id"
+          @keydown.left.right.home.end.prevent="switchAuthMode"
+        >
+          <FtIcon
+            :icon="mode.icon"
+            aria-hidden="true"
+          />
+          {{ mode.label }}
+        </button>
+      </FtTabs>
+      <FtFlexBox
+        :id="connected ? undefined : authFormId"
+        class="fields"
+        :role="connected ? undefined : 'tabpanel'"
+        :aria-labelledby="connected ? undefined : `${authFormId}-${authMode}`"
+      >
         <FtInput
           :icon="['fas', 'link']"
           :label="t('Settings.Sync Settings.Server URL')"
@@ -53,7 +89,7 @@
           input-type="password"
           show-label
           @input="password = $event"
-          @keydown.enter="authenticate('login')"
+          @keydown.enter="authenticate(authMode)"
         />
         <FtInput
           v-if="showPrivacyPassphrase"
@@ -83,17 +119,12 @@
       >
         {{ t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
       </p>
-      <FtButtonGroup
-        v-if="showPrivacyPassphrase"
-        class="recoveryPhraseActions"
+      <p
+        v-else-if="!connected && authMode === 'register' && serverPrivacySupported === true"
+        class="privacyHint"
       >
-        <FtButton
-          :label="t('Settings.Sync Settings.Generate Recovery Phrase')"
-          :icon="['fas', 'list-ol']"
-          :disabled="serverCredentialsDisabled"
-          @click="openRecoveryPhrasePrompt(null)"
-        />
-      </FtButtonGroup>
+        {{ t('Settings.Sync Settings.Register Recovery Phrase Hint') }}
+      </p>
       <p
         v-if="!connected && serverCheckStatus === 'checking'"
         class="serverCheckStatus"
@@ -177,112 +208,52 @@
             @click="syncNow"
           />
         </div>
-        <FtFlexBox class="toggles syncOptions">
-          <FtToggleSwitch
-            class="autoSync"
-            :label="t('Settings.Sync Settings.Sync Automatically')"
-            :default-value="autoSync"
-            compact
-            performance-impact-key="syncServerAutoSync"
-            :is-changed="!autoSync"
-            @change="setAutoSync"
-            @reset="setAutoSync(true)"
-          />
-          <FtToggleSwitch
-            :label="t('Subscriptions.Subscriptions')"
-            :default-value="syncSubscriptionsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncSubscriptionsEnabled"
-            @change="setCollectionSync('Subscriptions', 'subscriptions', $event)"
-            @reset="setCollectionSync('Subscriptions', 'subscriptions', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Playlists')"
-            :default-value="syncPlaylistsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncPlaylistsEnabled"
-            @change="setCollectionSync('Playlists', 'playlists', $event)"
-            @reset="setCollectionSync('Playlists', 'playlists', true)"
-          />
-          <FtToggleSwitch
-            :label="t('History.History')"
-            :default-value="syncHistoryEnabled"
-            :disabled="busy || historySupported === false"
-            compact
-            :is-changed="!syncHistoryEnabled"
-            @change="setCollectionSync('History', 'history', $event)"
-            @reset="setCollectionSync('History', 'history', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Sync Settings.Watch stats')"
-            :default-value="syncWatchStatsEnabled"
-            :disabled="busy || watchStatsSupported !== true"
-            compact
-            :is-changed="!syncWatchStatsEnabled"
-            @change="setCollectionSync('WatchStats', 'watchStats', $event)"
-            @reset="setCollectionSync('WatchStats', 'watchStats', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Home Page.Upcoming reminders')"
-            :default-value="syncLiveRemindersEnabled"
-            :disabled="busy || !liveRemindersSupported"
-            compact
-            :is-changed="!syncLiveRemindersEnabled"
-            @change="setCollectionSync('LiveReminders', 'liveReminders', $event)"
-            @reset="setCollectionSync('LiveReminders', 'liveReminders', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Notification Center.Notifications')"
-            :default-value="syncNotificationsEnabled"
-            :disabled="busy || !notificationDismissalsSupported"
-            compact
-            :is-changed="!syncNotificationsEnabled"
-            @change="setCollectionSync('Notifications', 'notificationDismissals', $event)"
-            @reset="setCollectionSync('Notifications', 'notificationDismissals', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Sync Settings.Profiles')"
-            :default-value="syncProfilesEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncProfilesEnabled"
-            @change="setCollectionSync('Profiles', 'profiles', $event)"
-            @reset="setCollectionSync('Profiles', 'profiles', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Settings.Sync Settings.Open Tabs')"
-            :default-value="syncSessionsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncSessionsEnabled"
-            @change="setCollectionSync('Sessions', 'sessions', $event)"
-            @reset="setCollectionSync('Sessions', 'sessions', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported && syncSessionsEnabled"
-            :label="t('Settings.Sync Settings.Use Shared Tabs')"
-            :default-value="sharedTabsEnabled || showSharedTabsPrompt"
-            :disabled="busy"
-            compact
-            :is-changed="sharedTabsEnabled"
-            @change="setSharedTabs"
-            @reset="setSharedTabs(false)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Settings')"
-            :default-value="syncSettingsEnabled"
-            :disabled="busy || settingsSupported === false"
-            compact
-            :is-changed="!syncSettingsEnabled"
-            @change="setCollectionSync('Settings', 'settings', $event)"
-            @reset="setCollectionSync('Settings', 'settings', true)"
-          />
-        </FtFlexBox>
+        <div class="settingsRows">
+          <FtSettingsRow
+            :title="t('Settings.Sync Settings.Sync Automatically')"
+            :icon="['fas', 'clock']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Sync Settings.Sync Automatically')"
+              hide-label
+              :default-value="autoSync"
+              performance-impact-key="syncServerAutoSync"
+              :is-changed="!autoSync"
+              @change="setAutoSync"
+              @reset="setAutoSync(true)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            v-for="collection in syncCollections"
+            :key="collection.id"
+            :title="collection.label"
+            :icon="collection.icon"
+          >
+            <FtToggleSwitch
+              :label="collection.label"
+              hide-label
+              :default-value="collection.enabled"
+              :disabled="busy || collection.unsupported"
+              :is-changed="!collection.enabled"
+              @change="setCollectionSync(collection.id, collection.reason, $event)"
+              @reset="setCollectionSync(collection.id, collection.reason, true)"
+            />
+            <template
+              v-if="collection.id === 'Sessions' && collection.enabled"
+              #details
+            >
+              <FtToggleSwitch
+                :label="t('Settings.Sync Settings.Use Shared Tabs')"
+                :default-value="sharedTabsEnabled || showSharedTabsPrompt"
+                :disabled="busy"
+                compact
+                :is-changed="sharedTabsEnabled"
+                @change="setSharedTabs"
+                @reset="setSharedTabs(false)"
+              />
+            </template>
+          </FtSettingsRow>
+        </div>
         <p
           v-if="lastSyncLabel"
           class="lastSync"
@@ -358,34 +329,37 @@
         v-else-if="!busy"
         class="actions"
       >
-        <SyncPairing
-          :connected="connected"
-          :supported="pairingSupported"
-          :disabled="pairingActionDisabled"
-          :server-url="serverUrl"
-          :username="username"
-          :device-id="currentDeviceId"
-          @paired="pairingCompleted"
-        />
+        <template v-if="authMode === 'login'">
+          <SyncPairing
+            :connected="connected"
+            :supported="pairingSupported"
+            :disabled="pairingActionDisabled"
+            :server-url="serverUrl"
+            :username="username"
+            :device-id="currentDeviceId"
+            @paired="pairingCompleted"
+          />
+          <FtButton
+            :label="t('Settings.Sync Settings.Log In')"
+            :icon="['fas', 'right-to-bracket']"
+            background-color="var(--primary-color)"
+            text-color="var(--text-with-main-color)"
+            :disabled="loginDisabled"
+            @click="authenticate('login')"
+          />
+        </template>
         <FtButton
-          :label="t('Settings.Sync Settings.Log In')"
-          :icon="['fas', 'right-to-bracket']"
-          background-color="var(--primary-color)"
-          text-color="var(--text-with-main-color)"
-          :disabled="loginDisabled"
-          @click="authenticate('login')"
-        />
-        <FtButton
+          v-else
           :label="t('Settings.Sync Settings.Register')"
           :icon="['fas', 'user-plus']"
+          background-color="var(--primary-color)"
+          text-color="var(--text-with-main-color)"
           :disabled="authenticationActionsDisabled"
           @click="authenticate('register')"
         />
         <FtButton
           v-if="oidcLogin && oidcPending !== 'login'"
-          :label="oidcLogin.name
-            ? t('Settings.Sync Settings.Log In with Provider', { provider: oidcLogin.name })
-            : t('Settings.Sync Settings.Log In with Single Sign-On')"
+          :label="oidcLabel"
           :icon="['fas', 'arrow-up-right-from-square']"
           :disabled="oidcLoginDisabled"
           @click="loginWithOidc"
@@ -431,7 +405,6 @@
               @click="copyRecoveryPhrase"
             />
             <FtButton
-              v-if="recoveryPhrasePrompt.mode === 'register'"
               :label="t('Settings.Sync Settings.Use Custom Passphrase')"
               :icon="['fas', 'key']"
               @click="showCustomPassphrase"
@@ -481,7 +454,7 @@
               @click="recoveryPhrasePrompt.step = 'save'"
             />
             <FtButton
-              :label="t('Settings.Sync Settings.Register')"
+              :label="recoveryPhrasePromptAction"
               :icon="['fas', 'user-plus']"
               background-color="var(--primary-color)"
               text-color="var(--text-with-main-color)"
@@ -520,10 +493,8 @@
               @click="recoveryPhrasePrompt.step = 'save'"
             />
             <FtButton
-              :label="recoveryPhrasePrompt.mode === 'register'
-                ? t('Settings.Sync Settings.Register')
-                : t('Settings.Sync Settings.Use Recovery Phrase')"
-              :icon="['fas', recoveryPhrasePrompt.mode === 'register' ? 'user-plus' : 'check']"
+              :label="recoveryPhrasePromptAction"
+              :icon="['fas', 'user-plus']"
               background-color="var(--primary-color)"
               text-color="var(--text-with-main-color)"
               :disabled="recoveryPhrasePrompt.answers.some(answer => answer.trim() === '')"
@@ -729,16 +700,19 @@
 
 <script setup>
 import { syncProgressLabel as getSyncProgressLabel } from '../../../helpers/syncProgressLabel'
-import { computed, inject, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
 import FtButtonGroup from '../../FtButtonGroup/FtButtonGroup.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtIcon from '../../FtIcon/FtIcon.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtTabs from '../../FtTabs/FtTabs.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import SyncPairing from './SyncPairing.vue'
 import SyncAccountManagement from './SyncAccountManagement.vue'
@@ -778,7 +752,15 @@ const syncServerInstances = [
   'https://sync.libretube.dev'
 ]
 
+const authModes = computed(() => [
+  { id: 'login', label: t('Settings.Sync Settings.Log In'), icon: ['fas', 'right-to-bracket'] },
+  { id: 'register', label: t('Settings.Sync Settings.Register'), icon: ['fas', 'user-plus'] },
+])
+const authFormId = useId()
+
 const serverUrl = ref(store.getters.getSyncServerUrl)
+/** @type {import('vue').Ref<'login' | 'register'>} */
+const authMode = ref('login')
 const username = ref(editableUsername())
 const password = ref('')
 const privacyPassphrase = ref('')
@@ -843,8 +825,12 @@ const accountCredentialsReady = computed(() => (
 const pairingActionDisabled = computed(() => (
   serverCredentialsDisabled.value
 ))
+// Keeps the privacy hints while the server is checked, so they don't flicker.
+const privacyMayBeSupported = computed(() => (
+  serverPrivacySupported.value !== false && serverCheckStatus.value !== 'error'
+))
 const showPrivacyPassphrase = computed(() => (
-  !connected.value && serverPrivacySupported.value !== false && serverCheckStatus.value !== 'error'
+  !connected.value && authMode.value === 'login' && privacyMayBeSupported.value
 ))
 const privacyPassphraseMissing = computed(() => (
   serverPrivacySupported.value === true && privacyPassphrase.value === ''
@@ -857,7 +843,22 @@ const loginDisabled = computed(() => (
   authenticationActionsDisabled.value || privacyPassphraseMissing.value
 ))
 const oidcLoginDisabled = computed(() => (
-  serverCredentialsDisabled.value || privacyPassphraseMissing.value
+  serverCredentialsDisabled.value || (authMode.value === 'login' && privacyPassphraseMissing.value)
+))
+// The server creates the account on its first single sign-on.
+const oidcLabel = computed(() => {
+  const provider = oidcLogin.value?.name
+  if (authMode.value === 'register') {
+    return provider
+      ? t('Settings.Sync Settings.Register with Provider', { provider })
+      : t('Settings.Sync Settings.Register with Single Sign-On')
+  }
+  return provider
+    ? t('Settings.Sync Settings.Log In with Provider', { provider })
+    : t('Settings.Sync Settings.Log In with Single Sign-On')
+})
+const recoveryPhrasePromptAction = computed(() => (
+  recoveryPhrasePrompt.value?.mode === 'oidc' ? oidcLabel.value : t('Settings.Sync Settings.Register')
 ))
 const status = computed(() => store.getters.getSyncServerStatus)
 const busy = computed(() => status.value === 'syncing')
@@ -903,6 +904,18 @@ const settingsSupported = computed(() => privacyMode.value === 'enhanced')
 const sessionsSupported = computed(() => (
   (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && privacyMode.value === 'enhanced'
 ))
+// `id` names the store action, `reason` the sync it schedules when turned on.
+const syncCollections = computed(() => [
+  { id: 'Subscriptions', reason: 'subscriptions', label: t('Subscriptions.Subscriptions'), icon: ['fas', 'subscriptions'], enabled: syncSubscriptionsEnabled.value },
+  { id: 'Playlists', reason: 'playlists', label: t('Playlists'), icon: ['far', 'bookmark'], enabled: syncPlaylistsEnabled.value },
+  { id: 'History', reason: 'history', label: t('History.History'), icon: ['fas', 'clock-rotate-left'], enabled: syncHistoryEnabled.value, unsupported: historySupported.value === false },
+  { id: 'WatchStats', reason: 'watchStats', label: t('Settings.Sync Settings.Watch stats'), icon: ['fas', 'chart-line'], enabled: syncWatchStatsEnabled.value, unsupported: watchStatsSupported.value !== true },
+  sessionsSupported.value && { id: 'LiveReminders', reason: 'liveReminders', label: t('Home Page.Upcoming reminders'), icon: ['fas', 'calendar-days'], enabled: syncLiveRemindersEnabled.value, unsupported: !liveRemindersSupported.value },
+  sessionsSupported.value && { id: 'Notifications', reason: 'notificationDismissals', label: t('Notification Center.Notifications'), icon: ['fas', 'bell-outline'], enabled: syncNotificationsEnabled.value, unsupported: !notificationDismissalsSupported.value },
+  { id: 'Profiles', reason: 'profiles', label: t('Settings.Sync Settings.Profiles'), icon: ['fas', 'circle-user'], enabled: syncProfilesEnabled.value },
+  sessionsSupported.value && { id: 'Sessions', reason: 'sessions', label: t('Settings.Sync Settings.Open Tabs'), icon: ['fas', 'horizontal-tabs'], enabled: syncSessionsEnabled.value },
+  { id: 'Settings', reason: 'settings', label: t('Settings.Settings'), icon: ['fas', 'gear'], enabled: syncSettingsEnabled.value, unsupported: settingsSupported.value === false },
+].filter(Boolean))
 const lastSyncLabel = computed(() => {
   const timestamp = store.getters.getSyncServerLastSyncAt
   if (!timestamp) return ''
@@ -989,15 +1002,33 @@ async function saveServerUrl() {
   }
 }
 
+async function switchAuthMode(event) {
+  authMode.value = {
+    Home: 'login',
+    End: 'register',
+  }[event.key] ?? (authMode.value === 'login' ? 'register' : 'login')
+  await nextTick()
+  document.getElementById(`${authFormId}-${authMode.value}`)?.focus()
+}
+
+/** New accounts get a recovery phrase, or the custom passphrase chosen in its dialog. */
+function needsRegistrationPassphrase() {
+  if (serverPrivacySupported.value !== true) return false
+  if (registrationPassphrase === '') return true
+  try {
+    // The password may have changed since the passphrase was chosen.
+    assertValidPrivacyPassphrase(registrationPassphrase, password.value)
+    return false
+  } catch {
+    registrationPassphrase = ''
+    return true
+  }
+}
+
 async function authenticate(mode) {
   if (busy.value || (mode === 'login' ? loginDisabled : authenticationActionsDisabled).value) return
-  // New accounts get a recovery phrase unless the dialog's advanced section chose a custom one.
-  if (privacyPassphraseMissing.value || (
-    mode === 'register' &&
-    serverPrivacySupported.value === true &&
-    privacyPassphrase.value !== confirmedPassphrase
-  )) {
-    openRecoveryPhrasePrompt(mode)
+  if (mode === 'register' && needsRegistrationPassphrase()) {
+    openRecoveryPhrasePrompt('register')
     return
   }
   localError.value = ''
@@ -1009,7 +1040,7 @@ async function authenticate(mode) {
       serverUrl: serverUrl.value,
       username: username.value,
       password: password.value,
-      privacyPassphrase: privacyPassphrase.value,
+      privacyPassphrase: mode === 'register' ? registrationPassphrase : privacyPassphrase.value,
       deviceId: identity.id,
       deviceName: identity.name,
       deviceSystemInfo: identity.systemInfo,
@@ -1024,13 +1055,18 @@ async function authenticate(mode) {
 
 async function loginWithOidc() {
   if (busy.value || oidcLoginDisabled.value) return
+  const registering = authMode.value === 'register'
+  if (registering && needsRegistrationPassphrase()) {
+    openRecoveryPhrasePrompt('oidc')
+    return
+  }
   localError.value = ''
   authenticating.value = true
   try {
     const identity = await ensureDeviceIdentity()
     await store.dispatch('loginSyncServerWithOidc', {
       serverUrl: serverUrl.value,
-      privacyPassphrase: privacyPassphrase.value,
+      privacyPassphrase: registering ? registrationPassphrase : privacyPassphrase.value,
       deviceId: identity.id,
       deviceName: identity.name,
       deviceSystemInfo: identity.systemInfo,
@@ -1045,12 +1081,14 @@ async function loginWithOidc() {
 
 const RECOVERY_PHRASE_CHECKED_WORDS = 3
 // The passphrase last confirmed in the recovery phrase dialog, so retrying a
-// failed registration doesn't ask again.
-let confirmedPassphrase = ''
+// failed registration doesn't ask again. Another account gets its own.
+let registrationPassphrase = ''
+watch([serverUrl, username], () => {
+  registrationPassphrase = ''
+})
 
+/** @param {'register' | 'oidc'} mode */
 function openRecoveryPhrasePrompt(mode) {
-  // A passphrase typed into the form before registering waits in the custom passphrase step.
-  const customPassphrase = mode === 'register' ? privacyPassphrase.value : ''
   recoveryPhrasePrompt.value = {
     mode,
     words: generateRecoveryPhrase().split(' '),
@@ -1059,9 +1097,18 @@ function openRecoveryPhrasePrompt(mode) {
     positions: [],
     answers: [],
     mismatch: false,
-    customPassphrase,
+    customPassphrase: '',
     customPassphraseError: '',
   }
+}
+
+/** @param {string} passphrase */
+function registerWithPassphrase(passphrase) {
+  const { mode } = recoveryPhrasePrompt.value
+  recoveryPhrasePrompt.value = null
+  registrationPassphrase = passphrase
+  if (mode === 'oidc') loginWithOidc()
+  else authenticate('register')
 }
 
 async function showCustomPassphrase() {
@@ -1079,10 +1126,7 @@ function useCustomPassphrase() {
     prompt.customPassphraseError = localizeSyncErrorMessage(error.message, t)
     return
   }
-  recoveryPhrasePrompt.value = null
-  confirmedPassphrase = prompt.customPassphrase
-  privacyPassphrase.value = prompt.customPassphrase
-  authenticate(prompt.mode)
+  registerWithPassphrase(prompt.customPassphrase)
 }
 
 function copyRecoveryPhrase() {
@@ -1116,17 +1160,21 @@ function confirmRecoveryPhrase() {
     prompt.mismatch = true
     return
   }
-  recoveryPhrasePrompt.value = null
-  confirmedPassphrase = prompt.words.join(' ')
-  privacyPassphrase.value = confirmedPassphrase
-  if (prompt.mode) authenticate(prompt.mode)
+  registerWithPassphrase(prompt.words.join(' '))
 }
 
-function authenticated() {
+function clearCredentials() {
   serverUrl.value = store.getters.getSyncServerUrl
   username.value = editableUsername()
   password.value = ''
   privacyPassphrase.value = ''
+  registrationPassphrase = ''
+  // Disconnecting later leads back to logging in.
+  authMode.value = 'login'
+}
+
+function authenticated() {
+  clearCredentials()
   showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
 }
 
@@ -1171,10 +1219,7 @@ async function syncNow() {
 }
 
 function pairingCompleted(result) {
-  serverUrl.value = store.getters.getSyncServerUrl
-  username.value = editableUsername()
-  password.value = ''
-  privacyPassphrase.value = ''
+  clearCredentials()
   const message = result === 'approved'
     ? t('Settings.Sync Settings.Pairing Approved')
     : t('Settings.Sync Settings.Pairing Completed')

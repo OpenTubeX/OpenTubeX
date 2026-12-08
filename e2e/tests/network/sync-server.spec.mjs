@@ -20,15 +20,21 @@ async function getSyncCapabilities() {
 }
 
 /**
- * Registering opens the recovery phrase dialog, whose custom passphrase
- * step holds the passphrase typed into the form.
+ * Registers from the Register tab. With enhanced privacy, registering opens the
+ * recovery phrase dialog, whose custom passphrase step takes the passphrase.
  * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} section
+ * @param {string} [passphrase]
  */
-async function registerWithCustomPassphrase(page) {
+async function register(page, section, passphrase) {
+  await section.getByRole('tab', { name: 'Register' }).click()
+  await section.getByRole('button', { name: 'Register' }).click()
+  if (!passphrase) return
   await page.getByRole('dialog', { name: 'Save your recovery phrase' })
     .getByRole('button', { name: 'Use custom passphrase instead' }).click()
-  await page.getByRole('dialog', { name: 'Choose a custom passphrase' })
-    .getByRole('button', { name: 'Register' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Choose a custom passphrase' })
+  await dialog.getByLabel(/Privacy passphrase/).fill(passphrase)
+  await dialog.getByRole('button', { name: 'Register' }).click()
 }
 
 function rateLimitClient(testInfo) {
@@ -144,11 +150,7 @@ test.describe('OpenTubeX sync server', () => {
     await serverUrlInput.fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    if (enhancedPrivacy) {
-      await syncSection.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-    }
-    await syncSection.getByRole('button', { name: 'Register' }).click()
-    if (enhancedPrivacy) await registerWithCustomPassphrase(page)
+    await register(page, syncSection, enhancedPrivacy ? 'local-test-privacy-passphrase' : undefined)
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     if (enhancedPrivacy) {
@@ -515,9 +517,7 @@ test.describe('OpenTubeX sync server', () => {
     await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill(password)
-    await syncSection.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-    await syncSection.getByRole('button', { name: 'Register' }).click()
-    await registerWithCustomPassphrase(page)
+    await register(page, syncSection, 'local-test-privacy-passphrase')
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
 
     const currentCard = syncSection.locator('.sessionCard', { hasText: 'Current device' })
@@ -577,9 +577,7 @@ test.describe('OpenTubeX sync server', () => {
     await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await syncSection.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-    await syncSection.getByRole('button', { name: 'Register' }).click()
-    await registerWithCustomPassphrase(page)
+    await register(page, syncSection, 'local-test-privacy-passphrase')
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect.poll(async () => {
@@ -812,7 +810,7 @@ test.describe('OpenTubeX sync server', () => {
     await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await syncSection.getByRole('button', { name: 'Register' }).click()
+    await register(page, syncSection)
 
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
@@ -874,9 +872,12 @@ test.describe('OpenTubeX sync server', () => {
       await section.getByLabel('Sync server URL').fill(syncServerUrl)
       await section.getByLabel('Username').fill(username)
       await section.getByLabel('Password', { exact: true }).fill(password)
-      await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-      await section.getByRole('button', { name: mode === 'register' ? 'Register' : /^Log in$/i }).click()
-      if (mode === 'register') await registerWithCustomPassphrase(clientPage)
+      if (mode === 'register') {
+        await register(clientPage, section, 'local-test-privacy-passphrase')
+      } else {
+        await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
+        await section.getByRole('button', { name: /^Log in$/i }).click()
+      }
       await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
       await expect(section.getByText(/Last synced:/)).toBeVisible()
       await expect(section.locator('.syncProgress')).toBeHidden()
@@ -1003,9 +1004,12 @@ test.describe('OpenTubeX sync server', () => {
       await section.getByLabel('Sync server URL').fill(syncServerUrl)
       await section.getByLabel('Username').fill(username)
       await section.getByLabel('Password', { exact: true }).fill(password)
-      await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-      await section.getByRole('button', { name: mode === 'register' ? 'Register' : /^Log in$/i }).click()
-      if (mode === 'register') await registerWithCustomPassphrase(clientPage)
+      if (mode === 'register') {
+        await register(clientPage, section, 'local-test-privacy-passphrase')
+      } else {
+        await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
+        await section.getByRole('button', { name: /^Log in$/i }).click()
+      }
       await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
       await expect(section.getByText(/Last synced:/)).toBeVisible()
       await expect(section.locator('.syncProgress')).toBeHidden()
@@ -1140,7 +1144,7 @@ test.describe('OpenTubeX sync server', () => {
     await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await syncSection.getByRole('button', { name: 'Register' }).click()
+    await register(page, syncSection)
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect(syncSection.locator('.syncProgress')).toBeHidden()
     const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
@@ -1221,9 +1225,13 @@ test.describe('OpenTubeX sync server', () => {
         await section.getByLabel('Sync server URL').fill(syncServerUrl)
         await section.getByLabel('Username').fill(username)
         await section.getByLabel('Password', { exact: true }).fill(password)
-        if (privacy === 'enhanced') await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-        await section.getByRole('button', { name: mode === 'register' ? 'Register' : /^Log in$/i }).click()
-        if (mode === 'register' && privacy === 'enhanced') await registerWithCustomPassphrase(clientPage)
+        const passphrase = privacy === 'enhanced' ? 'local-test-privacy-passphrase' : undefined
+        if (mode === 'register') {
+          await register(clientPage, section, passphrase)
+        } else {
+          if (passphrase) await section.getByLabel(/Privacy passphrase/).fill(passphrase)
+          await section.getByRole('button', { name: /^Log in$/i }).click()
+        }
         await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
         await expect(section.getByText(/Last synced:/)).toBeVisible()
         await expect(section.locator('.syncProgress')).toBeHidden()
@@ -1400,7 +1408,7 @@ test.describe('OpenTubeX sync server', () => {
       await syncSection.getByLabel('Sync server URL').fill(syncServerUrl)
       await syncSection.getByLabel('Username').fill(username)
       await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-      await syncSection.getByRole('button', { name: 'Register' }).click()
+      await register(page, syncSection)
       await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
 
       await syncSection.getByRole('button', { name: 'Sync now' }).click()
@@ -1463,9 +1471,12 @@ test.describe('OpenTubeX sync server', () => {
         await section.getByLabel('Sync server URL').fill(syncServerUrl)
         await section.getByLabel('Username').fill(username)
         await section.getByLabel('Password', { exact: true }).fill(password)
-        await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-        await section.getByRole('button', { name: mode === 'register' ? 'Register' : /^Log in$/i }).click()
-        if (mode === 'register') await registerWithCustomPassphrase(clientPage)
+        if (mode === 'register') {
+          await register(clientPage, section, 'local-test-privacy-passphrase')
+        } else {
+          await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
+          await section.getByRole('button', { name: /^Log in$/i }).click()
+        }
         await expect(section.getByText(`Connected as ${username}`)).toBeVisible()
         await expect(section.getByText(/Last synced:/)).toBeVisible()
         await expect(section.locator('.syncProgress')).toBeHidden()
@@ -1565,7 +1576,9 @@ test.describe('OpenTubeX sync server', () => {
     await expect(syncSection.getByLabel('Username')).toBeDisabled()
     await expect(syncSection.getByLabel('Password', { exact: true })).toBeDisabled()
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeDisabled()
+    await syncSection.getByRole('tab', { name: 'Register' }).click()
     await expect(syncSection.getByRole('button', { name: 'Register' })).toBeDisabled()
+    await syncSection.getByRole('tab', { name: 'Log in' }).click()
 
     await serverUrlInput.fill(`${syncServerUrl}/`)
     await serverUrlInput.press('Tab')
@@ -1578,7 +1591,7 @@ test.describe('OpenTubeX sync server', () => {
     await expect(syncSection.getByText(/does not support enhanced privacy/)).toBeVisible()
     await syncSection.getByLabel('Username').fill(username)
     await syncSection.getByLabel('Password', { exact: true }).fill('local-test-password')
-    await syncSection.getByRole('button', { name: 'Register' }).click()
+    await register(page, syncSection)
 
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByLabel('Settings')).toBeVisible()
@@ -1623,9 +1636,7 @@ test.describe('OpenTubeX sync server', () => {
       await section.getByLabel('Sync server URL').fill(syncServerUrl)
       await section.getByLabel('Username').fill(`opentubex-large-${randomUUID()}`)
       await section.getByLabel('Password', { exact: true }).fill(password)
-      await section.getByLabel(/Privacy passphrase/).fill('local-test-privacy-passphrase')
-      await section.getByRole('button', { name: 'Register' }).click()
-      await registerWithCustomPassphrase(page)
+      await register(page, section, 'local-test-privacy-passphrase')
       await expect(section.getByText(/Last synced:/)).toBeVisible()
       await expect(section.locator('.syncProgress')).toBeHidden()
 

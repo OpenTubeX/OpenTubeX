@@ -1715,7 +1715,6 @@ Settings:
     Enable Sync: Activer la synchronisation
     Privacy Passphrase: Phrase secrète de confidentialité
     Privacy Passphrase Hint: Utilisez une phrase secrète différente du mot de passe de votre compte. Elle ne quitte jamais cet appareil et doit être saisie sur chaque appareil ; si vous la perdez, les données synchronisées et chiffrées seront irrécupérables.
-    Generate Recovery Phrase: Générer une phrase de récupération
     Save Your Recovery Phrase: Enregistrez votre phrase de récupération
     Recovery Phrase Warning: Notez ces 12 mots dans l'ordre et conservez-les en lieu sûr. Ils constituent votre phrase secrète de confidentialité. Saisissez-les sur les appareils que vous ne pouvez pas associer ; sans eux, personne ne peut récupérer vos données de synchronisation chiffrées.
     Confirm Your Recovery Phrase: Confirmez votre phrase de récupération
@@ -1724,8 +1723,8 @@ Settings:
     Recovery Phrase Mismatch: Ces mots ne correspondent pas à votre phrase de récupération. Vérifiez ce que vous avez noté.
     Copy Recovery Phrase: Copier la phrase
     Recovery Phrase Copied: Phrase de récupération copiée
-    Use Recovery Phrase: Utiliser la phrase
-    Privacy Passphrase Login Hint: "Pour vous connecter, saisissez votre phrase de récupération ou votre propre phrase secrète. Elle ne quitte jamais cet appareil. L’inscription crée une nouvelle phrase de récupération pour vous."
+    Privacy Passphrase Login Hint: "Pour vous connecter, saisissez votre phrase de récupération ou votre propre phrase secrète. Elle ne quitte jamais cet appareil."
+    Register Recovery Phrase Hint: "L’inscription crée une phrase de récupération qui chiffre vos données de synchronisation. Conservez-la pour vous connecter sur les appareils que vous ne pouvez pas associer."
     Use Custom Passphrase: "Utiliser plutôt une phrase secrète personnalisée"
     Choose a Custom Passphrase: "Choisir une phrase secrète personnalisée"
     Use Generated Phrase: "Utiliser plutôt la phrase générée"
@@ -1837,6 +1836,8 @@ Settings:
     Server Update Required: "Mettez à jour ce serveur pour prendre en charge la synchronisation chiffrée en temps réel."
     Log In with Provider: 'Se connecter avec {provider}'
     Log In with Single Sign-On: 'Se connecter avec l’authentification unique'
+    Register with Provider: "S’inscrire avec {provider}"
+    Register with Single Sign-On: "S’inscrire avec l’authentification unique"
     Continue in Browser: 'Poursuivez dans votre navigateur. OpenTubeX reprendra une fois que vous aurez terminé.'
     Connected with Single Sign-On: 'Connecté avec l’authentification unique'
     Delete Single Sign-On Account Hint: 'Votre navigateur s’ouvre pour que vous confirmiez la suppression auprès de votre fournisseur d’identité.'

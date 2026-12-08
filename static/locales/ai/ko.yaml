@@ -1983,7 +1983,6 @@ Settings:
     Enable Sync: 동기화 활성화
     Privacy Passphrase: 개인 정보 암호문
     Privacy Passphrase Hint: 계정 비밀번호와 다른 암호문을 사용하세요. 암호문은 이 기기를 벗어나지 않으며 모든 기기에 필요합니다. 잃어버리면 암호화된 동기화 데이터를 복구할 수 없습니다.
-    Generate Recovery Phrase: 복구 문구 생성
     Save Your Recovery Phrase: 복구 문구를 저장하세요
     Recovery Phrase Warning: 이 12개의 단어를 순서대로 적어 안전한 곳에 보관하세요. 이 단어들이 개인 정보 암호문입니다. 페어링할 수 없는 기기에서 이 단어들을 입력하세요. 이 단어들이 없으면 누구도 암호화된 동기화 데이터를 복구할 수 없습니다.
     Confirm Your Recovery Phrase: 복구 문구 확인
@@ -1992,8 +1991,8 @@ Settings:
     Recovery Phrase Mismatch: 입력한 단어가 복구 문구와 일치하지 않습니다. 적어 둔 내용을 확인하세요.
     Copy Recovery Phrase: 문구 복사
     Recovery Phrase Copied: 복구 문구를 복사했습니다
-    Use Recovery Phrase: 문구 사용
-    Privacy Passphrase Login Hint: "로그인하려면 복구 문구 또는 직접 정한 암호문을 입력하세요. 이 기기를 벗어나지 않습니다. 가입하면 새 복구 문구가 만들어집니다."
+    Privacy Passphrase Login Hint: "로그인하려면 복구 문구 또는 직접 정한 암호문을 입력하세요. 이 기기를 벗어나지 않습니다."
+    Register Recovery Phrase Hint: "가입하면 동기화 데이터를 암호화하는 복구 문구가 만들어집니다. 페어링할 수 없는 기기에서 로그인하려면 저장해 두세요."
     Use Custom Passphrase: "대신 직접 정한 암호문 사용"
     Choose a Custom Passphrase: "직접 암호문 정하기"
     Use Generated Phrase: "대신 생성된 문구 사용"
@@ -2105,6 +2104,8 @@ Settings:
     Server Update Required: "암호화된 실시간 동기화를 지원하도록 이 서버를 업데이트하세요."
     Log In with Provider: '{provider}(으)로 로그인'
     Log In with Single Sign-On: '통합 인증으로 로그인'
+    Register with Provider: "{provider}(으)로 가입"
+    Register with Single Sign-On: "통합 인증으로 가입"
     Continue in Browser: '브라우저에서 계속하세요. 완료되면 OpenTubeX가 이어서 진행합니다.'
     Connected with Single Sign-On: '통합 인증으로 연결됨'
     Delete Single Sign-On Account Hint: '브라우저가 열리면 로그인 제공자에서 삭제를 확인할 수 있습니다.'

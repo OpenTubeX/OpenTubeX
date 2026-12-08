@@ -1766,7 +1766,6 @@ Settings:
     Enable Sync: تمكين المزامنة
     Privacy Passphrase: عبارة مرور الخصوصية
     Privacy Passphrase Hint: استخدم عبارة مرور منفصلة عن كلمة مرور حسابك. لا يغادر هذا الجهاز أبدًا وهو مطلوب في كل جهاز؛ وفقدانها يجعل بيانات المزامنة المشفرة غير قابلة للاسترداد.
-    Generate Recovery Phrase: إنشاء عبارة استرداد
     Save Your Recovery Phrase: احفظ عبارة الاسترداد
     Recovery Phrase Warning: اكتب هذه الكلمات الـ12 بالترتيب واحتفظ بها في مكان آمن. إنها عبارة مرور الخصوصية الخاصة بك. أدخلها على الأجهزة التي لا يمكنك إقرانها؛ وبدونها لا يمكن لأحد استرداد بيانات المزامنة المشفرة.
     Confirm Your Recovery Phrase: تأكيد عبارة الاسترداد
@@ -1775,8 +1774,8 @@ Settings:
     Recovery Phrase Mismatch: هذه الكلمات لا تطابق عبارة الاسترداد. تحقق مما كتبته.
     Copy Recovery Phrase: نسخ العبارة
     Recovery Phrase Copied: تم نسخ عبارة الاسترداد
-    Use Recovery Phrase: استخدام العبارة
-    Privacy Passphrase Login Hint: "لتسجيل الدخول، أدخل عبارة الاسترداد أو عبارة المرور المخصصة. لا تغادر هذا الجهاز أبدًا. يُنشئ إنشاء الحساب عبارة استرداد جديدة لك."
+    Privacy Passphrase Login Hint: "لتسجيل الدخول، أدخل عبارة الاسترداد أو عبارة المرور المخصصة. لا تغادر هذا الجهاز أبدًا."
+    Register Recovery Phrase Hint: "ينشئ إنشاء الحساب عبارة استرداد تشفّر بيانات المزامنة. احفظها لتسجيل الدخول على الأجهزة التي لا يمكنك إقرانها."
     Use Custom Passphrase: "استخدام عبارة مرور مخصصة بدلًا من ذلك"
     Choose a Custom Passphrase: "اختر عبارة مرور مخصصة"
     Use Generated Phrase: "استخدام العبارة المُنشأة بدلًا من ذلك"
@@ -1888,6 +1887,8 @@ Settings:
     Server Update Required: "حدّث هذا الخادم لدعم المزامنة المباشرة المشفّرة."
     Log In with Provider: 'تسجيل الدخول باستخدام {provider}'
     Log In with Single Sign-On: 'تسجيل الدخول الموحّد'
+    Register with Provider: "إنشاء حساب باستخدام {provider}"
+    Register with Single Sign-On: "إنشاء حساب بتسجيل الدخول الموحّد"
     Continue in Browser: 'تابع في متصفحك. سيستأنف OpenTubeX عند الانتهاء.'
     Connected with Single Sign-On: 'متصل عبر تسجيل الدخول الموحّد'
     Delete Single Sign-On Account Hint: 'سيفتح متصفحك لتتمكن من تأكيد الحذف لدى مزوّد تسجيل الدخول.'
