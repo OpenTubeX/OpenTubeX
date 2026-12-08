@@ -502,8 +502,8 @@ const dropGroupPreview = ref(null)
  * @property {Map<string, string[]>} itemIdsByUnitId
  * @property {string | null | undefined} sourceGroupId the group of a dragged
  * unpinned tab, undefined when the drag cannot change groups
- * @property {string | null | undefined} dropGroupId the group the dragged
- * tab joins
+ * @property {-1 | 0 | 1 | undefined} dropBand whether the dragged tab is held
+ * back from, at or pulled past its resting position in its slot
  * @property {Map<string, string | null>} dropGroupIds the groups all dragged
  * tabs join
  * @property {Map<string, {groupId: string | null, atGroupEnd: boolean}>} dropSlots
@@ -699,7 +699,7 @@ function handleTabContainerPointerDown(event) {
     itemIdsByUnitId: new Map(tabsList.map(unit => [unit.id, unit.itemIds])),
     // Only unpinned tabs join or leave groups
     sourceGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
-    dropGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
+    dropBand: undefined,
     dropGroupIds: new Map(),
     dropSlots: getDropSlots(tabsList, draggedTabIdSet),
     dropSlotsChanged: false,
@@ -1001,24 +1001,24 @@ function updateDropGroup(delta) {
   if (!dragSession || dragSession.sourceGroupId === undefined) return
 
   const { rects, sourceIndex, dropSlots, restingOffset, direction, unitById } = dragSession
-  const sourceSlot = dropSlots.get(rects[sourceIndex].id)
-  const dropGroupId = getDropGroupId(
-    sourceSlot,
-    dragSession.sourceGroupId,
-    (delta - restingOffset) * direction,
-    rects[sourceIndex].size / 3
-  )
-  if (dropGroupId === dragSession.dropGroupId && !dragSession.dropSlotsChanged) return
+  const pastRestingPosition = (delta - restingOffset) * direction
+  const threshold = rects[sourceIndex].size / 3
+  // Groups at a group's end change only when the dragged tab crosses a threshold
+  const band = pastRestingPosition > threshold ? 1 : pastRestingPosition < -threshold ? -1 : 0
+  if (band === dragSession.dropBand && !dragSession.dropSlotsChanged) return
 
   dragSession.dropSlotsChanged = false
-  dragSession.dropGroupId = dropGroupId
-  // Selected tabs dropped next to the dragged one follow it. Others keep their
-  // group at a group's end, as nothing holds them back there.
+  dragSession.dropBand = band
+  // Selected tabs dropped next to the dragged one are held where it is. Each
+  // keeps or changes its own group by that, and other runs keep their group at
+  // a group's end, as nothing holds them there.
+  const sourceSlot = dropSlots.get(rects[sourceIndex].id)
   const shownGroupIds = dragSession.dropGroupIds
   const dropGroupIds = new Map()
   for (const unitId of dragSession.unitIds) {
     const slot = dropSlots.get(unitId)
-    dropGroupIds.set(unitId, slot === sourceSlot ? dropGroupId : getDropGroupId(slot, unitById.get(unitId).groupId, 0, 1))
+    const held = slot === sourceSlot ? pastRestingPosition : 0
+    dropGroupIds.set(unitId, getDropGroupId(slot, unitById.get(unitId).groupId, held, threshold))
   }
   dragSession.dropGroupIds = dropGroupIds
   for (const element of dragSession.draggedElements) {

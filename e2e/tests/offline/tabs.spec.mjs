@@ -1937,6 +1937,31 @@ test.describe('tab bar', () => {
       { id: setup.leadingId, groupId: otherGroupId }
     ])
 
+    // Selected tabs dropped together keep their own groups when the dragged one
+    // is pulled out of its group and back
+    await page.evaluate(ids => window.$store.dispatch('setTabSelection', ids), [setup.trailingId, setup.secondId])
+    await expectTabStripSettled(page)
+    await page.evaluate(async ({ id, by }) => {
+      const source = document.querySelector(`.tab[data-tab-id="${id}"]`)
+      const rect = source.getBoundingClientRect()
+      const y = rect.top + rect.height / 2
+      const x = rect.left + rect.width / 2
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      source.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y }))
+      for (const clientX of [x + by, x + 6]) {
+        window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, clientX, clientY: y }))
+        await frame()
+      }
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    }, { id: setup.trailingId, by: width / 2 })
+    await expect(page.locator('.tab.settling')).toHaveCount(0)
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: otherGroupId }
+    ])
+
     // Pinned tabs leave their group
     await page.evaluate(id => window.ftElectron.tabs.setPinned(id, true), setup.trailingId)
     await expect.poll(state).toEqual([
