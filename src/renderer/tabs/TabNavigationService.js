@@ -4,6 +4,7 @@ import { START_LOCATION } from 'vue-router'
 import { translateWindowTitle } from '../helpers/strings'
 import { getRouteDerivedTitle } from '../../internalRoutes.js'
 import { isAppHidden } from '../helpers/appVisibility'
+import { getClickedLink, getLinkTabAvatar, getLinkTabTitle } from '../helpers/linkTabDetails'
 import {
   cancelPendingViewTransition,
   getViewTransitionRequestId,
@@ -13,6 +14,7 @@ import {
   takePendingViewTransition
 } from '../helpers/viewTransitions'
 import { cloneRoute, normalizeRoute } from './routes'
+import { rememberOpenedTabAvatar } from './openedTabAvatars'
 import { tabLifecycleService } from './TabLifecycleService'
 import { tabMediaCoordinator } from './TabMediaCoordinator'
 import { tabRuntimeRegistry } from './TabRuntimeRegistry'
@@ -518,7 +520,7 @@ export class TabNavigationService {
     const facade = Object.create(this.router)
     Object.defineProperties(facade, {
       currentRoute: { value: this.router.currentRoute },
-      push: { value: location => this.pushPresented(location) },
+      push: { value: location => this.pushPresented(this.withClickedLinkDetails(location, this.router.currentRoute.value)) },
       replace: {
         value: location => {
           const tabId = this.store.getters.getPresentedTabId ?? this.store.getters.getActiveTabId
@@ -546,7 +548,7 @@ export class TabNavigationService {
 
     Object.defineProperties(facade, {
       currentRoute: { value: currentRoute },
-      push: { value: location => this.push(tabId, location) },
+      push: { value: location => this.push(tabId, this.withClickedLinkDetails(location, currentRoute.value)) },
       replace: { value: location => this.replace(tabId, location) },
       go: { value: offset => this.go(tabId, offset) },
       back: { value: () => this.back(tabId) },
@@ -557,6 +559,28 @@ export class TabNavigationService {
     })
 
     return facade
+  }
+
+  /**
+   * RouterLinks navigate from their click without the title and avatar their
+   * link shows, so the page would show its route until it loads. Adds them
+   * when the navigation comes from the clicked link.
+   * @param {import('vue-router').RouteLocationRaw} location
+   * @param {import('vue-router').RouteLocationNormalized} [currentRoute]
+   */
+  withClickedLinkDetails(location, currentRoute) {
+    const link = getClickedLink()
+    if (!link || typeof location?.state?.tabTitle === 'string') return location
+
+    const to = this.resolve(location, currentRoute)
+    if (this.resolve(link.getAttribute('href').slice(1)).fullPath !== to.fullPath) return location
+
+    rememberOpenedTabAvatar(to.path, to.query, getLinkTabAvatar(link))
+    const title = getLinkTabTitle(link)?.trim()
+    // Pages with a fixed title show it, in the current language
+    if (!title || hasStaticTitle(to)) return location
+    const target = typeof location === 'string' ? { path: to.path, query: to.query, hash: to.hash } : location
+    return { ...target, state: { ...target.state, tabTitle: title } }
   }
 
   registerRouterHook(registry, tabId, hook) {

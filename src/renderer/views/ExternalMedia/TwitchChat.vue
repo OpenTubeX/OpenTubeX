@@ -908,7 +908,7 @@ watch([showBadges, partnerIds], async () => {
 const sharedChatEntries = computed(() => (sharedChat.value ?? []).map(channel => ({
   channel,
   ...(isPlatformEnabled('twitch')
-    ? { tag: 'router-link', attributes: { to: getPlatformChannelRoute('twitch', channel.id) } }
+    ? { tag: 'router-link', attributes: { to: getPlatformChannelRoute('twitch', channel.id), 'data-tab-title': channel.name || null } }
     : { tag: 'a', attributes: { href: getTwitchChannelUrl(channel.login), target: '_blank', rel: 'noopener noreferrer' } })
 })))
 

@@ -1173,7 +1173,9 @@ function playlistItemRoute(item) {
         ? { playlistSortOrder: remotePlaylistSortOrder.value }
         : {}),
       ...(downloadId ? { downloadId } : {})
-    }
+    },
+    // The tab shows the video's title until its page loads
+    ...(item.title ? { state: { tabTitle: item.title } } : {})
   }
 }
 

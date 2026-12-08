@@ -783,7 +783,7 @@ import {
 import { classifyRequestFailure } from './helpers/api/requestDiagnostics'
 import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
 import { getPlatformChannelRoute } from '../platforms/routes'
-import { getLinkTabAvatar, getLinkTabTitle } from './helpers/linkTabDetails'
+import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/linkTabDetails'
 import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
@@ -1658,6 +1658,7 @@ let removeLibraryNoticesListener = null
 let removeOpenUrlListener = null
 let stopTitlingUnloadedTabs = null
 let removeRoutePreloadIntent = null
+let removeClickedLinkTracking = null
 let removeVideoPrefetchIntent = null
 let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
@@ -2221,6 +2222,7 @@ onMounted(async () => {
   // video, channel, playlist or hashtag in it.
   document.addEventListener('click', handleClick)
   document.addEventListener('auxclick', handleAuxClick)
+  if (usesLogicalTabs) removeClickedLinkTracking = trackClickedLinks()
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
     preload: path => {
@@ -2826,6 +2828,7 @@ onBeforeUnmount(() => {
   removeOpenUrlListener?.()
   stopTitlingUnloadedTabs?.()
   removeRoutePreloadIntent?.()
+  removeClickedLinkTracking?.()
   removeVideoPrefetchIntent?.()
   stopPlayerScriptRefresh?.()
   removeFocusClearance?.()
@@ -5120,7 +5123,7 @@ function handleInternalLinkShortcut(event, link) {
   openInternalPath({
     path: destination.path,
     query: destination.query,
-    title: link.dataset.tabTitle || undefined,
+    title: getLinkTabTitle(link) ?? undefined,
     avatar: getLinkTabAvatar(link),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,

@@ -29,3 +29,36 @@ export function getLinkTabTitle(link) {
   const text = link.textContent?.trim() ?? ''
   return text && (link.dataset.linkIcon === 'youtube' || text.startsWith('@')) ? text : null
 }
+
+/** @type {HTMLAnchorElement | null} the link of the click being dispatched */
+let clickedLink = null
+
+/**
+ * Remembers the link of each click while the click is dispatched, as
+ * RouterLinks navigate from their click handler, without the link's details.
+ * @returns {() => void} stops tracking
+ */
+export function trackClickedLinks() {
+  /** @param {MouseEvent} event */
+  const track = (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (!(link instanceof HTMLAnchorElement)) return
+    clickedLink = link
+    setTimeout(() => {
+      if (clickedLink === link) clickedLink = null
+    })
+  }
+  document.addEventListener('click', track, { capture: true })
+  return () => {
+    document.removeEventListener('click', track, { capture: true })
+    clickedLink = null
+  }
+}
+
+/**
+ * The internal link whose click is being dispatched.
+ * @returns {HTMLAnchorElement | null}
+ */
+export function getClickedLink() {
+  return clickedLink?.getAttribute('href')?.startsWith('#/') ? clickedLink : null
+}
