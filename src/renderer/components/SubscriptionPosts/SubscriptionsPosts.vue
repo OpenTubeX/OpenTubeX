@@ -1,29 +1,32 @@
 <template>
-  <FtStatusMessage
-    v-if="useRssFeeds"
-    tone="neutral"
-    :icon="['fas', 'rss']"
-    :message="t('Subscriptions.Posts.RSS Message', {
-      rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
-      hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts')
-    })"
-  />
-  <FtStatusMessage
-    v-if="postsUnavailable"
-    tone="neutral"
-    :icon="['fas', 'server']"
-    :message="t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
-  />
-  <SubscriptionsTabUi
-    ref="tabUi"
-    :is-loading="isLoading"
-    :video-list="postList"
-    :attempted-fetch="attemptedFetch"
-    refresh-tab="posts"
-    :is-community="true"
-    :initial-data-limit="20"
-    @refresh="loadPostsForSubscriptionsFromRemote"
-  />
+  <!-- One root takes the panel attributes that the page passes -->
+  <div>
+    <FtStatusMessage
+      v-if="useRssFeeds"
+      tone="neutral"
+      :icon="['fas', 'rss']"
+      :message="t('Subscriptions.Posts.RSS Message', {
+        rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
+        hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts')
+      })"
+    />
+    <FtStatusMessage
+      v-if="postsUnavailable"
+      tone="neutral"
+      :icon="['fas', 'server']"
+      :message="t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
+    />
+    <SubscriptionsTabUi
+      ref="tabUi"
+      :is-loading="isLoading"
+      :video-list="postList"
+      :attempted-fetch="attemptedFetch"
+      refresh-tab="posts"
+      :is-community="true"
+      :initial-data-limit="20"
+      @refresh="loadPostsForSubscriptionsFromRemote"
+    />
+  </div>
 </template>
 
 <script setup>
@@ -113,6 +116,12 @@ const postCacheForAllActiveProfileChannelsPresent = computed(() => {
 })
 
 const lastPostsRefreshTimestamp = computed(() => {
+  // A feed without channels has nothing that could be updated, even though
+  // refreshing it completes
+  if (activeSubscriptionList.value.length === 0) {
+    return ''
+  }
+
   // Cache is not ready when data is just loaded from remote
   if (lastRemoteRefreshSuccessTimestamp.value) {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too

@@ -438,6 +438,14 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
  */
 function completeSubscriptionRefresh(tab, profileId) {
   if (activeRefresh?.partial) return
+  dispatchSubscriptionRefreshCompleted(tab, profileId)
+}
+
+/**
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
+ * @param {string} profileId
+ */
+function dispatchSubscriptionRefreshCompleted(tab, profileId) {
   const timestamp = Date.now()
   window.dispatchEvent(new CustomEvent(SUBSCRIPTION_REFRESH_COMPLETED_EVENT, {
     detail: { tab, profileId, timestamp }
@@ -455,6 +463,41 @@ function setSubscriptionRefreshProgress(percentage) {
       refreshId: activeRefresh?.refreshId
     }
   }))
+}
+
+/**
+ * The channels that a feed refresh fetches: the feed's subscriptions, and the
+ * channels whose uploads notify or download automatically.
+ * @param {{ subscriptions: { id: string }[] }} profile
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
+ * @param {string[] | null} channelIds only these channels, or all when null
+ */
+function getRefreshedSubscriptionChannels(profile, feed, channelIds) {
+  const subscriptions = getSubscriptionsForFeed(profile.subscriptions, feed)
+  // Posts are never downloaded
+  const channels = feed === 'posts' ? subscriptions : includeAutomaticDownloadChannels(subscriptions, feed)
+  return onlyRequestedChannels(includeNotificationChannels(channels, feed), channelIds)
+}
+
+/**
+ * Refreshes a feed of the profile active now. Without channels to fetch, such
+ * as without subscriptions, the refresh only completes instead of starting,
+ * which would show its progress and, on Android, its notification for nothing.
+ * @template T
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
+ * @param {{ t: (key: string, named?: Record<string, unknown>, plural?: number) => string, channelIds?: string[] | null, automatic?: boolean }} options
+ * @param {(activeProfile: any, channels: { id: string }[]) => Promise<T>} refresh
+ * @returns {Promise<T | [] | null>}
+ */
+function refreshSubscriptionFeedChannels(tab, options, refresh) {
+  return withYouTubeSubscriptionChanges(options, async activeProfile => {
+    const channels = getRefreshedSubscriptionChannels(activeProfile, tab, options.channelIds ?? null)
+    if (channels.length === 0) {
+      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(tab, activeProfile._id)
+      return []
+    }
+    return withSubscriptionRefreshLock(tab, activeProfile._id, () => refresh(activeProfile, channels), options)
+  })
 }
 
 /**
@@ -1200,22 +1243,15 @@ async function enrichScrapedUpcomingPublicationDates(channelId, videos) {
  * }} options
  */
 export function refreshSubscriptionVideosFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'videos',
-    activeProfile._id,
-    () => refreshSubscriptionVideosFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('videos', options, (activeProfile, channels) =>
+    refreshSubscriptionVideosFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionVideosFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'videos')
-  const requestedChannels = onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'videos'), 'videos'), channelIds)
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
     requestedChannels,
     'videos',
@@ -1322,23 +1358,17 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionShortsFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'shorts',
-    activeProfile._id,
-    () => refreshSubscriptionShortsFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('shorts', options, (activeProfile, channels) =>
+    refreshSubscriptionShortsFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionShortsFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'shorts')
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'shorts'), 'shorts'), channelIds),
+    requestedChannels,
     'shorts',
     automatic,
     t
@@ -1424,23 +1454,17 @@ async function refreshSubscriptionShortsFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionLiveFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'live',
-    activeProfile._id,
-    () => refreshSubscriptionLiveFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('live', options, (activeProfile, channels) =>
+    refreshSubscriptionLiveFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionLiveFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'live')
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'live'), 'live'), channelIds),
+    requestedChannels,
     'live',
     automatic,
     t
@@ -1537,22 +1561,17 @@ async function refreshSubscriptionLiveFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionPostsFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'posts',
-    activeProfile._id,
-    () => refreshSubscriptionPostsFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('posts', options, (activeProfile, channels) =>
+    refreshSubscriptionPostsFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionPostsFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(getSubscriptionsForFeed(activeProfile.subscriptions, 'posts'), 'posts'), channelIds),
+    requestedChannels,
     'posts',
     automatic,
     t

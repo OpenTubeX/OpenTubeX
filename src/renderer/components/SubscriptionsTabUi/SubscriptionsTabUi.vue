@@ -91,7 +91,8 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   applySubscriptionVideoLimit,
-  filterMembersOnlySubscriptionVideos
+  filterMembersOnlySubscriptionVideos,
+  getSubscriptionsForFeed
 } from '../../helpers/subscription-channels'
 import { useTabContext } from '../../tabs/TabContext'
 
@@ -247,8 +248,21 @@ const displayIsLoading = computed(() => {
   return props.isLoading || isRelevantGlobalRefresh
 })
 
+/**
+ * No channel can fill the feed, such as without subscriptions or when no
+ * channel shows this feed type, so it shows why at once instead of a
+ * placeholder while the refresh finds nothing
+ */
+const hasNoChannels = computed(() => {
+  if (props.hasOtherRefreshSources) return false
+  if (props.refreshTab !== null) {
+    return getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, props.refreshTab).length === 0
+  }
+  return !activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value
+})
+
 const showsLoadingPlaceholder = computed(() => {
-  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0
+  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
 })
 
 /** Why the feed is empty */
@@ -274,7 +288,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value : store.getters.getSubscriptionCacheReady)
+    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
   ))
 })
 

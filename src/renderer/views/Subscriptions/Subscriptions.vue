@@ -469,11 +469,28 @@ import {
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 
-const SubscriptionsLive = defineAsyncComponent(() => import('../../components/SubscriptionsLive.vue'))
-const SubscriptionsShorts = defineAsyncComponent(() => import('../../components/SubscriptionsShorts.vue'))
-const SubscriptionsPosts = defineAsyncComponent(() => import('../../components/SubscriptionPosts/SubscriptionsPosts.vue'))
-const SubscriptionsFeeds = defineAsyncComponent(() => import('../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'))
-const SubscriptionsPlatforms = defineAsyncComponent(() => import('../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue'))
+/** The code of the feeds that load it when they first show, by tab */
+const TAB_COMPONENT_LOADERS = {
+  live: () => import('../../components/SubscriptionsLive.vue'),
+  shorts: () => import('../../components/SubscriptionsShorts.vue'),
+  community: () => import('../../components/SubscriptionPosts/SubscriptionsPosts.vue'),
+  feeds: () => import('../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'),
+  platforms: () => import('../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue')
+}
+
+const SubscriptionsLive = defineAsyncComponent(TAB_COMPONENT_LOADERS.live)
+const SubscriptionsShorts = defineAsyncComponent(TAB_COMPONENT_LOADERS.shorts)
+const SubscriptionsPosts = defineAsyncComponent(TAB_COMPONENT_LOADERS.community)
+const SubscriptionsFeeds = defineAsyncComponent(TAB_COMPONENT_LOADERS.feeds)
+const SubscriptionsPlatforms = defineAsyncComponent(TAB_COMPONENT_LOADERS.platforms)
+
+const ASYNC_TAB_COMPONENTS = {
+  live: SubscriptionsLive,
+  shorts: SubscriptionsShorts,
+  community: SubscriptionsPosts,
+  feeds: SubscriptionsFeeds,
+  platforms: SubscriptionsPlatforms
+}
 
 const isElectron = process.env.IS_ELECTRON
 const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
@@ -859,9 +876,30 @@ function nextAnimationFrame() {
 let isMounted = false
 let removeFeedReloadRequestListener = null
 let removeFeedMarkSeenRequestListener = null
+/** @type {number | null} */
+let tabPreloadId = null
+
+/**
+ * Loads the code of the visible feeds while the page is idle. Switching to a
+ * feed then shows it right away, instead of an empty panel until its code
+ * loads, after which an empty feed's message would enter again.
+ */
+function preloadVisibleTabs() {
+  tabPreloadId = null
+  for (const tab of visibleTabs.value) {
+    // The async component keeps a failed load and would show nothing with it,
+    // so it only takes the code once loaded, which then renders without waiting
+    TAB_COMPONENT_LOADERS[tab]?.()
+      .then(() => ASYNC_TAB_COMPONENTS[tab].__asyncLoader())
+      .catch(console.error)
+  }
+}
 
 onMounted(() => {
   isMounted = true
+  tabPreloadId = typeof window.requestIdleCallback === 'function'
+    ? window.requestIdleCallback(preloadVisibleTabs, { timeout: 2000 })
+    : window.setTimeout(preloadVisibleTabs, 1000)
   document.addEventListener('keydown', handlePanelTabNavigation)
   resetHeaderScrollVisibility()
   window.addEventListener('scroll', updateHeaderScrollVisibility, { passive: true })
@@ -875,6 +913,13 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   isMounted = false
+  if (tabPreloadId !== null) {
+    if (typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(tabPreloadId)
+    } else {
+      window.clearTimeout(tabPreloadId)
+    }
+  }
   resetFeedTabHold()
   tabChangeSequence++
   document.removeEventListener('keydown', handlePanelTabNavigation)
