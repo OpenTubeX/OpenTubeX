@@ -3027,6 +3027,8 @@ export default defineComponent({
         : undefined
       this.pendingSabrReloadContext = null
       if (requestedVideoId !== this.videoId) {
+        // A playlist kept for a history write that failed belongs to the playback this replaces.
+        this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
       if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
@@ -5786,7 +5788,8 @@ export default defineComponent({
       if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
         const videoId = this.videoId
         this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
-          () => videoId === this.videoId ? this.writeHistory(watchProgress, isWatched) : false,
+          // History may have been turned off meanwhile.
+          () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
           error => {
             console.error('Failed to read the history entry', error)
             return false
@@ -5874,10 +5877,8 @@ export default defineComponent({
         // While startup reads the history, the record write waits for it, so the
         // playlist is saved after a record write succeeds instead of before it.
         const writeWaits = this.$store.state.history.historyDeferred
-        if (writeWaits) {
-          const playlist = this.lastViewedPlaylistUpdate()
-          if (playlist) this.pendingLastViewedPlaylist = playlist
-        }
+        // This playback's playlist replaces one an earlier playback kept.
+        this.pendingLastViewedPlaylist = writeWaits ? this.lastViewedPlaylistUpdate() : null
         const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
         if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 

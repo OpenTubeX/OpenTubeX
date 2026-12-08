@@ -349,6 +349,7 @@ test('a save while the startup history read failed keeps the stored record once 
     get historyEntry() { return history.get(this.videoId) },
     updateHistory: async record => { writes.push(record) },
     videoId: 'aaaaaaaaaaa',
+    rememberHistory: true,
     videoTitle: 'Title',
     videoLengthSeconds: 60,
     channelId: 'channel',

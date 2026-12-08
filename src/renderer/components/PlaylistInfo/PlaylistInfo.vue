@@ -1510,6 +1510,13 @@ async function handleDeletePlaylistPromptAnswer(option) {
       icon: ['fas', 'circle-exclamation'],
     })
   } else {
+    // Leave the page first, which would otherwise report the playlist as
+    // missing once it is removed.
+    router.push(
+      {
+        path: '/userplaylists'
+      }
+    )
     // A failed history cleanup or deletion keeps the playlist.
     if (await store.dispatch('removePlaylist', props.id) === false) {
       showToast({
@@ -1518,11 +1525,6 @@ async function handleDeletePlaylistPromptAnswer(option) {
       })
       return
     }
-    router.push(
-      {
-        path: '/userplaylists'
-      }
-    )
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["Playlist {playlistName} has been deleted."]', {
         playlistName: props.title

@@ -1475,7 +1475,11 @@ let mobileContextReturnFocus = null
 function setMobileContextTriggerExpanded(trigger, expanded) {
   if (trigger?.matches('[aria-expanded], [aria-haspopup]')) trigger.setAttribute('aria-expanded', String(expanded))
 }
+/** Counts link menu requests, so one that loaded after another menu opened is dropped */
+let mobileLinkContextRequest = 0
 async function openMobileContextActions(menu) {
+  // A link menu still loading would replace this one.
+  mobileLinkContextRequest++
   if (!mobileContextActions.value) {
     mobileContextTrigger = menu.trigger ?? null
     setMobileContextTriggerExpanded(mobileContextTrigger, true)
@@ -5128,7 +5132,6 @@ function handleClick(event) {
 }
 
 /** Ends a link menu request whose helpers are still loading, see `handleMobileLinkContextMenu` */
-let mobileLinkContextRequest = 0
 
 async function handleMobileLinkContextMenu(event) {
   if (event.target instanceof Element && event.target.closest('.ft-list-video') && !event.target.closest('.channelName')) return
