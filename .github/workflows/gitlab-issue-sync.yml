@@ -12,10 +12,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gitlab-issue-sync
-  cancel-in-progress: false
-
 jobs:
   sync:
     if: >-
@@ -28,6 +24,12 @@ jobs:
       github.event.issue.user.login == 'github-actions[bot]') &&
       startsWith(github.event.issue.body, '<!-- opentubex-sync:issue:') &&
       github.actor != 'opentubex-gitlab-sync[bot]'))
+    # On the job, so skipped runs (comments on other issues and PRs) cannot
+    # replace a waiting sync. Each sync covers every report, so only the
+    # newest waiting run is needed.
+    concurrency:
+      group: gitlab-issue-sync
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
