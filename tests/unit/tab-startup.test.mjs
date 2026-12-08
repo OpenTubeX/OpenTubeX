@@ -432,12 +432,13 @@ test('tab groups keep their tabs together and unpinned', async t => {
   assert.equal(groupOf('tab-2'), group.id)
   assert.equal(groupOf(link.id), null)
 
-  // Tabs moved to an edge and pinned tabs leave the group
+  // Tabs moved to an edge leave the group, even next to another of its tabs
+  manager.moveTab('tab-0', 10)
   manager.moveTab('tab-2', 0)
-  manager.moveTab('tab-1', 0)
-  assert.deepEqual(ids(), ['tab-1', 'tab-2', 'tab-0', 'tab-3', 'tab-4', link.id])
-  assert.equal(groupOf('tab-1'), null)
+  assert.deepEqual(ids(), ['tab-2', 'tab-1', 'tab-3', 'tab-4', link.id, 'tab-0'])
   assert.equal(groupOf('tab-2'), null)
+  assert.equal(groupOf('tab-1'), group.id)
+  // Pinned tabs leave the group
   manager.setTabPinned('tab-3', true)
   assert.equal(groupOf('tab-3'), null)
   assert.equal(groupOf('tab-4'), group.id)
