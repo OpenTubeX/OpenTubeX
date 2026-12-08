@@ -15,7 +15,11 @@
     along with FreeTube.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-.loadingIndicator {
+/* Without specificity, so the layouts that place the indicator always override
+   its size and spacing. Lazily loaded chunks carry their own copy of these
+   styles, and an equally specific override would lose to a copy loaded after
+   it. */
+:where(.loadingIndicator) {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -25,17 +29,17 @@
   margin: 0;
 }
 
-.fullscreen {
+:where(.loadingIndicator.fullscreen) {
   block-size: 85vb;
 }
 
 /* 64px tall in total, the space pagination reserves for it. */
-.compact {
+:where(.loadingIndicator.compact) {
   block-size: auto;
   padding-block: 12px;
 }
 
-.inline {
+:where(.loadingIndicator.inline) {
   display: inline-flex;
   inline-size: auto;
   block-size: auto;

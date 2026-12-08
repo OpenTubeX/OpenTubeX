@@ -1,13 +1,20 @@
-.pure-material-slider {
+/* Without specificity, so the layouts that place the slider always override
+   its size and spacing. Lazily loaded chunks carry their own copy of these
+   styles, and an equally specific override would lose to a copy loaded after
+   it. */
+:where(.pure-material-slider) {
   display: flex;
-  flex-direction: column;
   inline-size: 380px;
-  color: var(--primary-text-color);
-  font-size: 16px;
-  line-height: 1.5;
   padding: 5px;
   margin-block: var(--settings-control-margin, 12px);
   margin-inline: 8px;
+}
+
+.pure-material-slider {
+  flex-direction: column;
+  color: var(--primary-text-color);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* The current value is part of the label, so the text width changes while the
@@ -269,7 +276,7 @@
 }
 
 @media only screen and (width <= 680px) {
-  .pure-material-slider {
+  :where(.pure-material-slider) {
     inline-size: 100%;
   }
 }

@@ -1,9 +1,16 @@
-.newContentDot {
-  background-color: var(--primary-color);
+/* Without specificity, so the layouts that place the dot always override its
+   size and spacing. Lazily loaded chunks carry their own copy of these
+   styles, and an equally specific override would lose to a copy loaded after
+   it. */
+:where(.newContentDot) {
   block-size: 0.4em;
-  border-radius: 50%;
   display: inline-block;
   inline-size: 0.4em;
   margin-inline-end: 0.35em;
   vertical-align: 0.12em;
+}
+
+.newContentDot {
+  background-color: var(--primary-color);
+  border-radius: 50%;
 }
