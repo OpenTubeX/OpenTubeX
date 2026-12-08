@@ -1114,8 +1114,11 @@ async function loginWithOidc() {
 
 const RECOVERY_PHRASE_CHECKED_WORDS = 3
 // The passphrase last confirmed in the recovery phrase dialog, so retrying a
-// failed registration doesn't ask again.
+// failed registration doesn't ask again. Another account gets its own.
 let registrationPassphrase = ''
+watch([serverUrl, username], () => {
+  registrationPassphrase = ''
+})
 
 /** @param {'register' | 'oidc'} mode */
 function openRecoveryPhrasePrompt(mode) {
