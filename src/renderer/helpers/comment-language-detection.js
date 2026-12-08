@@ -15,16 +15,32 @@ const CJK_CHARACTERS = String.raw`\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{
  * after a URL and which URLs usually percent-encode.
  */
 export const URL_PATTERN_SOURCE = String.raw`\b(?:https?:\/\/|www\.)[^\s${CJK_CHARACTERS}]*[^\s.,;:!?'")\]${CJK_CHARACTERS}]`
-// URLs, domains without a scheme, `@handles` and `#hashtags`, which are mostly
-// Latin and would outweigh short text in other scripts.
+// URLs, domains without a scheme and `@handles`
 const IGNORED_FOR_DETECTION_PATTERN = new RegExp([
   String.raw`(?:^|\s)@\S+`,
   URL_PATTERN_SOURCE,
   String.raw`(?<![\p{L}\p{N}_@.])(?:[\p{L}\p{N}-]+\.)+[a-z]{2,}\b(?:\/[^\s${CJK_CHARACTERS}]*)?`,
-  String.raw`(?<![\p{L}\p{N}_])#[\p{L}\p{N}_]+`,
 ].join('|'), 'gu')
+const HASHTAG_PATTERN = /(?<![\p{L}\p{N}_])#([\p{L}\p{N}_]+)/gu
 const LATIN_WORD_PATTERN = /[\p{scx=Latin}\p{M}\p{N}_'’-]*\p{scx=Latin}[\p{scx=Latin}\p{M}\p{N}_'’-]*/gu
 const NON_LATIN_LETTER_PATTERN = /[^\P{L}\p{scx=Latin}]/gu
+const HAS_NON_LATIN_LETTER_PATTERN = new RegExp(NON_LATIN_LETTER_PATTERN.source, 'u')
+
+/**
+ * The words of text to detect its language from. Hashtags often hold most of
+ * the words of a short Latin title, without which eld can take German for
+ * Catalan, but they are mostly Latin and would outweigh short text in other scripts.
+ * @param {string} text
+ * @returns {string}
+ */
+function getDetectedText(text) {
+  const withoutLinks = text.replaceAll(IGNORED_FOR_DETECTION_PATTERN, ' ')
+  const withoutHashtags = withoutLinks.replaceAll(HASHTAG_PATTERN, ' ')
+  return HAS_NON_LATIN_LETTER_PATTERN.test(withoutHashtags)
+    ? withoutHashtags
+    : withoutLinks.replaceAll(HASHTAG_PATTERN, ' $1 ')
+}
+
 // About a short sentence in Korean, so that a single foreign word in an
 // English comment doesn't offer a translation.
 const MIN_NON_LATIN_LETTERS = 12
@@ -73,7 +89,7 @@ export function normalizeCommentTranslationLanguageCode(language) {
  * @returns {boolean}
  */
 export function detectUnreadableText(detector, text, readableLanguages) {
-  const detectedText = text.replaceAll(IGNORED_FOR_DETECTION_PATTERN, ' ')
+  const detectedText = getDetectedText(text)
   if (!detectedText.trim()) return false
 
   const result = detector.detect(detectedText)
@@ -125,7 +141,7 @@ export function detectCommentTranslationAvailability(
     return scores[result.language] - (scores[normalizedTarget] ?? 0) >= MIN_LANGUAGE_SCORE_MARGIN
   }
 
-  const detectedText = text.replaceAll(IGNORED_FOR_DETECTION_PATTERN, ' ')
+  const detectedText = getDetectedText(text)
   if (offersTranslation(detectedText)) {
     return true
   }
