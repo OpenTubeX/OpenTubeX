@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../src/renderer/helpers/sync-server-privacy.js'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on a locked emulator with its WebView forwarded.
@@ -21,6 +22,8 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
   let payload
   let pairing
   const pairingRequests = []
+  // Native requests with their times, for a failure's message.
+  const nativeRequests = []
   try {
     await page.locator('.profileTrigger').waitFor()
     saved = await page.evaluate(async () => {
@@ -41,6 +44,7 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
     await page.exposeBinding('__statsRepairNativeRequest', async (_source, options) => {
       const pathname = new URL(options.url).pathname
       const method = options.method ?? 'GET'
+      nativeRequests.push(`${Date.now()} ${method} ${pathname}`)
       let data
       if (pathname === '/health') data = { capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1, watch_stats: 1 } }
       else if (pathname === '/v1/encrypted_sync') data = { collections: [{ collection: 'watchStats', revision }], legacy_data: false }
@@ -174,8 +178,26 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
     for (let attempt = 0; attempt < 2; attempt++) {
       await sync.getByRole('button', { name: 'Pair with an existing device' }).click()
       const receiver = page.getByRole('dialog', { name: 'Pair with an existing device' })
+      const createdAt = Date.now()
       await receiver.getByRole('button', { name: 'Create pairing code' }).click()
-      await expect(receiver.locator('.pairingQr')).toBeVisible()
+      try {
+        await expect(receiver.locator('.pairingQr')).toBeVisible()
+      } catch (error) {
+        // Shows whether pairing failed, is still creating the code, or never
+        // started, and how long its native requests took.
+        await rethrowWithAndroidState(error, page, 'sync-device-stats', ({ attempt, createdAt, nativeRequests }) => ({
+          attempt,
+          createdAt,
+          now: Date.now(),
+          nativeRequests: nativeRequests.slice(-12),
+          visibility: document.visibilityState,
+          dialogs: [...document.querySelectorAll('[role="dialog"]')].map(dialog => ({
+            label: dialog.getAttribute('aria-label') ?? dialog.querySelector('h2, h3')?.textContent?.trim(),
+            text: dialog.innerText.slice(0, 600),
+          })),
+          focused: document.activeElement?.outerHTML.slice(0, 200) ?? null,
+        }), { attempt, createdAt, nativeRequests })
+      }
       assert.equal(pairingRequests[attempt].recipient_device_id, currentId)
       await receiver.press('Escape')
       await expect(receiver).toBeHidden()
