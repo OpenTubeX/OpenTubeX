@@ -2524,8 +2524,8 @@ Settings:
     Enable Sync: "Enable sync"
     Privacy Passphrase: Privacy passphrase
     Privacy Passphrase Hint: Use a separate passphrase from your account password. It never leaves this device and is required on every device; losing it makes encrypted sync data unrecoverable.
-    Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device. Registering creates a new recovery phrase for you.
-    Generate Recovery Phrase: Generate recovery phrase
+    Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device.
+    Register Recovery Phrase Hint: Registering creates a recovery phrase that encrypts your sync data. Save it to log in on devices you can't pair.
     Save Your Recovery Phrase: Save your recovery phrase
     Recovery Phrase Warning: Write down these 12 words in order and keep them somewhere safe. They are your privacy passphrase. Enter them on devices you can't pair; without them, nobody can recover your encrypted sync data.
     Confirm Your Recovery Phrase: Confirm your recovery phrase
@@ -2534,7 +2534,6 @@ Settings:
     Recovery Phrase Mismatch: These words don't match your recovery phrase. Check what you wrote down.
     Copy Recovery Phrase: Copy phrase
     Recovery Phrase Copied: Recovery phrase copied
-    Use Recovery Phrase: Use phrase
     Use Custom Passphrase: Use custom passphrase instead
     Choose a Custom Passphrase: Choose a custom passphrase
     Use Generated Phrase: Use generated phrase instead
@@ -2550,6 +2549,8 @@ Settings:
     Register: Register
     Log In with Provider: 'Log in with {provider}'
     Log In with Single Sign-On: Log in with single sign-on
+    Register with Provider: 'Register with {provider}'
+    Register with Single Sign-On: Register with single sign-on
     Continue in Browser: Continue in your browser. OpenTubeX resumes when you are done.
     Pair Another Device: Pair another device
     Pair With Existing Device: Pair with an existing device

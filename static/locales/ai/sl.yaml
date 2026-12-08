@@ -2016,7 +2016,6 @@ Settings:
     Enable Sync: Omogoči sinhronizacijo
     Privacy Passphrase: Šifrirno geslo za zasebnost
     Privacy Passphrase Hint: Uporabite drugo šifrirno geslo kot za svoj račun. To geslo nikoli ne zapusti naprave in je potrebno v vsaki napravi. Če ga izgubite, šifriranih sinhroniziranih podatkov ne bo mogoče obnoviti.
-    Generate Recovery Phrase: Ustvari obnovitveno frazo
     Save Your Recovery Phrase: Shranite obnovitveno frazo
     Recovery Phrase Warning: Zapišite teh 12 besed po vrsti in jih shranite na varnem mestu. So vaše šifrirno geslo za zasebnost. Vnesite jih v naprave, ki jih ne morete seznaniti; brez njih nihče ne more obnoviti vaših šifriranih podatkov sinhronizacije.
     Confirm Your Recovery Phrase: Potrdite obnovitveno frazo
@@ -2025,8 +2024,8 @@ Settings:
     Recovery Phrase Mismatch: Te besede se ne ujemajo z obnovitveno frazo. Preverite, kaj ste zapisali.
     Copy Recovery Phrase: Kopiraj frazo
     Recovery Phrase Copied: Obnovitvena fraza je kopirana
-    Use Recovery Phrase: Uporabi frazo
-    Privacy Passphrase Login Hint: "Za prijavo vnesite obnovitveno frazo ali lastno šifrirno geslo. Nikoli ne zapusti te naprave. Ob registraciji se za vas ustvari nova obnovitvena fraza."
+    Privacy Passphrase Login Hint: "Za prijavo vnesite obnovitveno frazo ali lastno šifrirno geslo. Nikoli ne zapusti te naprave."
+    Register Recovery Phrase Hint: "Ob registraciji se ustvari obnovitvena fraza, ki šifrira vaše podatke za sinhronizacijo. Shranite jo za prijavo v napravah, ki jih ne morete seznaniti."
     Use Custom Passphrase: "Namesto tega uporabi lastno šifrirno geslo"
     Choose a Custom Passphrase: "Izberite lastno šifrirno geslo"
     Use Generated Phrase: "Namesto tega uporabi ustvarjeno frazo"
@@ -2137,6 +2136,8 @@ Settings:
     Server Update Required: "Posodobite ta strežnik, da bo podpiral šifrirano sinhronizacijo v živo."
     Log In with Provider: 'Prijava s {provider}'
     Log In with Single Sign-On: 'Prijava z enotno prijavo'
+    Register with Provider: "Registracija s {provider}"
+    Register with Single Sign-On: "Registracija z enotno prijavo"
     Continue in Browser: 'Nadaljujte v brskalniku. OpenTubeX bo nadaljeval, ko končate.'
     Connected with Single Sign-On: 'Povezano z enotno prijavo'
     Delete Single Sign-On Account Hint: 'Odprl se bo brskalnik, da izbris potrdite pri svojem ponudniku prijave.'

@@ -1741,7 +1741,6 @@ Settings:
     Enable Sync: Szinkronizálás engedélyezése
     Privacy Passphrase: Adatvédelmi jelmondat
     Privacy Passphrase Hint: A fiók jelszavától eltérő jelmondatot használjon. Ez soha nem hagyja el az eszközt, és minden eszközön szükséges; elvesztése esetén a titkosított szinkronizálási adatok nem állíthatók vissza.
-    Generate Recovery Phrase: Helyreállítási kifejezés létrehozása
     Save Your Recovery Phrase: Mentse el a helyreállítási kifejezést
     Recovery Phrase Warning: Írja le ezt a 12 szót a megadott sorrendben, és tárolja biztonságos helyen. Ez az adatvédelmi jelmondata. Adja meg azokon az eszközökön, amelyeket nem tud párosítani; nélküle senki sem tudja helyreállítani a titkosított szinkronizálási adatait.
     Confirm Your Recovery Phrase: Helyreállítási kifejezés megerősítése
@@ -1750,8 +1749,8 @@ Settings:
     Recovery Phrase Mismatch: Ezek a szavak nem egyeznek a helyreállítási kifejezéssel. Ellenőrizze, mit írt le.
     Copy Recovery Phrase: Kifejezés másolása
     Recovery Phrase Copied: Helyreállítási kifejezés másolva
-    Use Recovery Phrase: Kifejezés használata
-    Privacy Passphrase Login Hint: "A bejelentkezéshez add meg a helyreállítási kifejezést vagy a saját jelmondatodat. Soha nem hagyja el ezt az eszközt. Regisztrációkor új helyreállítási kifejezés készül számodra."
+    Privacy Passphrase Login Hint: "A bejelentkezéshez add meg a helyreállítási kifejezést vagy a saját jelmondatodat. Soha nem hagyja el ezt az eszközt."
+    Register Recovery Phrase Hint: "Regisztrációkor helyreállítási kifejezés készül, amely titkosítja a szinkronizált adatokat. Mentse el, hogy bejelentkezhessen azokon az eszközökön, amelyeket nem tud párosítani."
     Use Custom Passphrase: "Saját jelmondat használata helyette"
     Choose a Custom Passphrase: "Saját jelmondat választása"
     Use Generated Phrase: "Létrehozott kifejezés használata helyette"
@@ -1863,6 +1862,8 @@ Settings:
     Server Update Required: "Frissítse ezt a kiszolgálót a titkosított, valós idejű szinkronizálás támogatásához."
     Log In with Provider: 'Bejelentkezés ezzel: {provider}'
     Log In with Single Sign-On: 'Bejelentkezés egyszeri bejelentkezéssel'
+    Register with Provider: "Regisztráció ezzel: {provider}"
+    Register with Single Sign-On: "Regisztráció egyszeri bejelentkezéssel"
     Continue in Browser: 'Folytasd a böngészőben. Az OpenTubeX folytatja, amikor végeztél.'
     Connected with Single Sign-On: 'Egyszeri bejelentkezéssel csatlakoztatva'
     Delete Single Sign-On Account Hint: 'Megnyílik a böngésző, hogy a bejelentkezési szolgáltatódnál megerősíthesd a törlést.'

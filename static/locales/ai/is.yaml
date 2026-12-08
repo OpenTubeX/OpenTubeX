@@ -1745,7 +1745,6 @@ Settings:
     Enable Sync: Virkja samstilling
     Privacy Passphrase: Persónuverndarleyndasetning
     Privacy Passphrase Hint: Notaðu aðra leynisetningu en aðgangsorð reikningsins. Hún fer aldrei úr þessu tæki og þarf að slá hana inn í öllum tækjum. Ef hún glatast er ekki hægt að endurheimta dulkóðuð samstillingargögn.
-    Generate Recovery Phrase: Búa til endurheimtarsetningu
     Save Your Recovery Phrase: Vistaðu endurheimtarsetninguna
     Recovery Phrase Warning: Skrifaðu þessi 12 orð niður í réttri röð og geymdu þau á öruggum stað. Þau eru persónuverndarleyndasetningin þín. Sláðu þau inn á tækjum sem þú getur ekki parað; án þeirra getur enginn endurheimt dulrituð samstillingargögn þín.
     Confirm Your Recovery Phrase: Staðfestu endurheimtarsetninguna
@@ -1754,8 +1753,8 @@ Settings:
     Recovery Phrase Mismatch: Þessi orð passa ekki við endurheimtarsetninguna. Athugaðu það sem þú skrifaðir niður.
     Copy Recovery Phrase: Afrita setningu
     Recovery Phrase Copied: Endurheimtarsetning afrituð
-    Use Recovery Phrase: Nota setningu
-    Privacy Passphrase Login Hint: "Til að skrá þig inn skaltu slá inn endurheimtarsetninguna eða þína eigin leyndasetningu. Hún fer aldrei af þessu tæki. Við nýskráningu er búin til ný endurheimtarsetning fyrir þig."
+    Privacy Passphrase Login Hint: "Til að skrá þig inn skaltu slá inn endurheimtarsetninguna eða þína eigin leyndasetningu. Hún fer aldrei af þessu tæki."
+    Register Recovery Phrase Hint: "Við nýskráningu er búin til endurheimtarsetning sem dulkóðar samstillingargögnin þín. Vistaðu hana til að skrá þig inn á tækjum sem þú getur ekki parað."
     Use Custom Passphrase: "Nota eigin leyndasetningu í staðinn"
     Choose a Custom Passphrase: "Veldu eigin leyndasetningu"
     Use Generated Phrase: "Nota myndaða setningu í staðinn"
@@ -1867,6 +1866,8 @@ Settings:
     Server Update Required: "Uppfærðu þennan þjón til að styðja dulkóðaða samstillingu í rauntíma."
     Log In with Provider: 'Skrá inn með {provider}'
     Log In with Single Sign-On: 'Skrá inn með einskráningu'
+    Register with Provider: "Nýskrá með {provider}"
+    Register with Single Sign-On: "Nýskrá með einskráningu"
     Continue in Browser: 'Haltu áfram í vafranum. OpenTubeX heldur áfram þegar þú ert búin(n).'
     Connected with Single Sign-On: 'Tengt með einskráningu'
     Delete Single Sign-On Account Hint: 'Vafrinn opnast svo þú getir staðfest eyðinguna hjá innskráningarveitunni þinni.'

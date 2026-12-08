@@ -1755,7 +1755,6 @@ Settings:
     Enable Sync: Activează sincronizarea
     Privacy Passphrase: Frază secretă pentru confidențialitate
     Privacy Passphrase Hint: Folosiți o frază secretă diferită de parola contului. Aceasta nu părăsește niciodată dispozitivul și este necesară pe fiecare dispozitiv; dacă o pierdeți, datele de sincronizare criptate nu mai pot fi recuperate.
-    Generate Recovery Phrase: Generează o frază de recuperare
     Save Your Recovery Phrase: Salvează fraza de recuperare
     Recovery Phrase Warning: Notează aceste 12 cuvinte în ordine și păstrează-le într-un loc sigur. Ele sunt fraza ta secretă pentru confidențialitate. Introdu-le pe dispozitivele pe care nu le poți asocia; fără ele, nimeni nu îți poate recupera datele de sincronizare criptate.
     Confirm Your Recovery Phrase: Confirmă fraza de recuperare
@@ -1764,8 +1763,8 @@ Settings:
     Recovery Phrase Mismatch: Aceste cuvinte nu se potrivesc cu fraza de recuperare. Verifică ce ai notat.
     Copy Recovery Phrase: Copiază fraza
     Recovery Phrase Copied: Fraza de recuperare a fost copiată
-    Use Recovery Phrase: Folosește fraza
-    Privacy Passphrase Login Hint: "Pentru autentificare, introdu fraza de recuperare sau propria frază secretă. Nu părăsește niciodată acest dispozitiv. La înregistrare se creează o nouă frază de recuperare pentru tine."
+    Privacy Passphrase Login Hint: "Pentru autentificare, introdu fraza de recuperare sau propria frază secretă. Nu părăsește niciodată acest dispozitiv."
+    Register Recovery Phrase Hint: "La înregistrare se creează o frază de recuperare care criptează datele de sincronizare. Salveaz-o ca să te conectezi pe dispozitivele pe care nu le poți asocia."
     Use Custom Passphrase: "Folosește în schimb o frază secretă proprie"
     Choose a Custom Passphrase: "Alege o frază secretă proprie"
     Use Generated Phrase: "Folosește în schimb fraza generată"
@@ -1876,6 +1875,8 @@ Settings:
     Server Update Required: "Actualizați acest server pentru a accepta sincronizarea criptată în timp real."
     Log In with Provider: 'Conectează-te cu {provider}'
     Log In with Single Sign-On: 'Conectează-te cu autentificare unică'
+    Register with Provider: "Înregistrează-te cu {provider}"
+    Register with Single Sign-On: "Înregistrează-te cu autentificare unică"
     Continue in Browser: 'Continuă în browser. OpenTubeX va continua după ce termini.'
     Connected with Single Sign-On: 'Conectat cu autentificare unică'
     Delete Single Sign-On Account Hint: 'Browserul se deschide ca să poți confirma ștergerea la furnizorul tău de autentificare.'

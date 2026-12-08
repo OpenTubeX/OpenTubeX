@@ -1747,7 +1747,6 @@ Settings:
     Enable Sync: Bật đồng bộ
     Privacy Passphrase: Cụm mật khẩu riêng tư
     Privacy Passphrase Hint: Dùng cụm mật khẩu khác với mật khẩu tài khoản. Cụm này không bao giờ rời khỏi thiết bị và cần có trên mọi thiết bị; nếu mất, bạn không thể khôi phục dữ liệu đồng bộ đã mã hóa.
-    Generate Recovery Phrase: Tạo cụm từ khôi phục
     Save Your Recovery Phrase: Lưu cụm từ khôi phục của bạn
     Recovery Phrase Warning: Hãy ghi lại 12 từ này theo đúng thứ tự và cất giữ ở nơi an toàn. Đây là cụm mật khẩu riêng tư của bạn. Nhập chúng trên các thiết bị bạn không thể ghép nối; nếu không có chúng, không ai có thể khôi phục dữ liệu đồng bộ đã mã hóa của bạn.
     Confirm Your Recovery Phrase: Xác nhận cụm từ khôi phục
@@ -1756,8 +1755,8 @@ Settings:
     Recovery Phrase Mismatch: Các từ này không khớp với cụm từ khôi phục của bạn. Hãy kiểm tra những gì bạn đã ghi lại.
     Copy Recovery Phrase: Sao chép cụm từ
     Recovery Phrase Copied: Đã sao chép cụm từ khôi phục
-    Use Recovery Phrase: Dùng cụm từ
-    Privacy Passphrase Login Hint: "Để đăng nhập, hãy nhập cụm từ khôi phục hoặc cụm mật khẩu riêng của bạn. Nó không bao giờ rời khỏi thiết bị này. Khi đăng ký, một cụm từ khôi phục mới sẽ được tạo cho bạn."
+    Privacy Passphrase Login Hint: "Để đăng nhập, hãy nhập cụm từ khôi phục hoặc cụm mật khẩu riêng của bạn. Nó không bao giờ rời khỏi thiết bị này."
+    Register Recovery Phrase Hint: "Khi đăng ký, một cụm từ khôi phục sẽ được tạo để mã hóa dữ liệu đồng bộ của bạn. Hãy lưu lại để đăng nhập trên các thiết bị bạn không thể ghép nối."
     Use Custom Passphrase: "Dùng cụm mật khẩu riêng thay thế"
     Choose a Custom Passphrase: "Chọn cụm mật khẩu riêng"
     Use Generated Phrase: "Dùng cụm từ đã tạo thay thế"
@@ -1868,6 +1867,8 @@ Settings:
     Server Update Required: "Cập nhật máy chủ này để hỗ trợ đồng bộ theo thời gian thực được mã hóa."
     Log In with Provider: 'Đăng nhập bằng {provider}'
     Log In with Single Sign-On: 'Đăng nhập một lần (SSO)'
+    Register with Provider: "Đăng ký bằng {provider}"
+    Register with Single Sign-On: "Đăng ký bằng đăng nhập một lần (SSO)"
     Continue in Browser: 'Tiếp tục trong trình duyệt. OpenTubeX sẽ tiếp tục khi bạn hoàn tất.'
     Connected with Single Sign-On: 'Đã kết nối bằng đăng nhập một lần'
     Delete Single Sign-On Account Hint: 'Trình duyệt sẽ mở để bạn xác nhận việc xóa với nhà cung cấp đăng nhập.'

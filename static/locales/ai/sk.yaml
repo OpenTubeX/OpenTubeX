@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: Zapnúť synchronizáciu
     Privacy Passphrase: Prístupová fráza na ochranu súkromia
     Privacy Passphrase Hint: Použite inú prístupovú frázu než heslo účtu. Táto fráza nikdy neopustí zariadenie a vyžaduje sa na každom zariadení. Ak ju stratíte, zašifrované synchronizované údaje nebude možné obnoviť.
-    Generate Recovery Phrase: Vygenerovať frázu na obnovenie
     Save Your Recovery Phrase: Uložte si frázu na obnovenie
     Recovery Phrase Warning: Zapíšte si týchto 12 slov v poradí a uložte ich na bezpečné miesto. Sú vašou prístupovou frázou na ochranu súkromia. Zadajte ich na zariadeniach, ktoré nemôžete spárovať; bez nich nikto nedokáže obnoviť vaše šifrované synchronizované údaje.
     Confirm Your Recovery Phrase: Potvrďte frázu na obnovenie
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Tieto slová nezodpovedajú vašej fráze na obnovenie. Skontrolujte, čo ste si zapísali.
     Copy Recovery Phrase: Kopírovať frázu
     Recovery Phrase Copied: Fráza na obnovenie bola skopírovaná
-    Use Recovery Phrase: Použiť frázu
-    Privacy Passphrase Login Hint: "Na prihlásenie zadajte frázu na obnovenie alebo vlastnú prístupovú frázu. Nikdy neopustí toto zariadenie. Pri registrácii sa vám vytvorí nová fráza na obnovenie."
+    Privacy Passphrase Login Hint: "Na prihlásenie zadajte frázu na obnovenie alebo vlastnú prístupovú frázu. Nikdy neopustí toto zariadenie."
+    Register Recovery Phrase Hint: "Registrácia vytvorí frázu na obnovenie, ktorá šifruje vaše synchronizované údaje. Uložte si ju, aby ste sa mohli prihlásiť na zariadeniach, ktoré nemôžete spárovať."
     Use Custom Passphrase: "Použiť namiesto toho vlastnú prístupovú frázu"
     Choose a Custom Passphrase: "Zvoľte si vlastnú prístupovú frázu"
     Use Generated Phrase: "Použiť namiesto toho vygenerovanú frázu"
@@ -1863,6 +1862,8 @@ Settings:
     Server Update Required: "Aktualizujte tento server, aby podporoval šifrovanú synchronizáciu v reálnom čase."
     Log In with Provider: 'Prihlásiť sa cez {provider}'
     Log In with Single Sign-On: 'Prihlásiť sa jednotným prihlásením'
+    Register with Provider: "Zaregistrovať sa cez {provider}"
+    Register with Single Sign-On: "Zaregistrovať sa jednotným prihlásením"
     Continue in Browser: 'Pokračujte v prehliadači. OpenTubeX bude pokračovať, keď skončíte.'
     Connected with Single Sign-On: 'Pripojené jednotným prihlásením'
     Delete Single Sign-On Account Hint: 'Otvorí sa prehliadač, aby ste mohli odstránenie potvrdiť u svojho poskytovateľa prihlásenia.'

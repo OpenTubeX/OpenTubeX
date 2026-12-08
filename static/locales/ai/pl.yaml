@@ -1304,10 +1304,11 @@ Settings:
     Keep Deleted Items: "Zachowaj elementy"
     Log In with Provider: 'Zaloguj się przez {provider}'
     Log In with Single Sign-On: 'Zaloguj się przez logowanie jednokrotne'
+    Register with Provider: "Zarejestruj się przez {provider}"
+    Register with Single Sign-On: "Zarejestruj się przez logowanie jednokrotne"
     Continue in Browser: 'Kontynuuj w przeglądarce. OpenTubeX wznowi działanie, gdy skończysz.'
     Connected with Single Sign-On: 'Połączono przez logowanie jednokrotne'
     Delete Single Sign-On Account Hint: 'Otworzy się przeglądarka, aby potwierdzić usunięcie u dostawcy logowania.'
-    Generate Recovery Phrase: Wygeneruj frazę odzyskiwania
     Save Your Recovery Phrase: Zapisz frazę odzyskiwania
     Recovery Phrase Warning: Zapisz te 12 słów w podanej kolejności i przechowuj je w bezpiecznym miejscu. Są one Twoim hasłem dostępu. Wpisz je na urządzeniach, których nie możesz sparować; bez nich nikt nie odzyska Twoich zaszyfrowanych danych synchronizacji.
     Confirm Your Recovery Phrase: Potwierdź frazę odzyskiwania
@@ -1316,8 +1317,8 @@ Settings:
     Recovery Phrase Mismatch: Te słowa nie pasują do frazy odzyskiwania. Sprawdź, co zostało zapisane.
     Copy Recovery Phrase: Kopiuj frazę
     Recovery Phrase Copied: Skopiowano frazę odzyskiwania
-    Use Recovery Phrase: Użyj frazy
-    Privacy Passphrase Login Hint: "Aby się zalogować, wpisz frazę odzyskiwania lub własne hasło dostępu. Nigdy nie opuszcza tego urządzenia. Podczas rejestracji zostanie utworzona nowa fraza odzyskiwania."
+    Privacy Passphrase Login Hint: "Aby się zalogować, wpisz frazę odzyskiwania lub własne hasło dostępu. Nigdy nie opuszcza tego urządzenia."
+    Register Recovery Phrase Hint: "Podczas rejestracji tworzona jest fraza odzyskiwania, która szyfruje dane synchronizacji. Zapisz ją, aby logować się na urządzeniach, których nie możesz sparować."
     Use Custom Passphrase: "Użyj zamiast tego własnego hasła dostępu"
     Choose a Custom Passphrase: "Wybierz własne hasło dostępu"
     Use Generated Phrase: "Użyj zamiast tego wygenerowanej frazy"

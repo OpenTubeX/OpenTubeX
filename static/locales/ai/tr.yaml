@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: Eşitlemeyi Etkinleştir
     Privacy Passphrase: Gizlilik parolası
     Privacy Passphrase Hint: Hesap parolanızdan farklı bir parola kullanın. Bu parola cihazdan ayrılmaz ve her cihazda gereklidir. Kaybederseniz şifrelenmiş eşitleme verileri kurtarılamaz.
-    Generate Recovery Phrase: Kurtarma ifadesi oluştur
     Save Your Recovery Phrase: Kurtarma ifadenizi kaydedin
     Recovery Phrase Warning: Bu 12 kelimeyi sırasıyla yazın ve güvenli bir yerde saklayın. Bunlar gizlilik parolanızdır. Eşleştiremediğiniz cihazlarda bunları girin; bunlar olmadan hiç kimse şifrelenmiş eşitleme verilerinizi kurtaramaz.
     Confirm Your Recovery Phrase: Kurtarma ifadenizi onaylayın
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Bu kelimeler kurtarma ifadenizle eşleşmiyor. Yazdıklarınızı kontrol edin.
     Copy Recovery Phrase: İfadeyi kopyala
     Recovery Phrase Copied: Kurtarma ifadesi kopyalandı
-    Use Recovery Phrase: İfadeyi kullan
-    Privacy Passphrase Login Hint: "Oturum açmak için kurtarma ifadenizi veya kendi parolanızı girin. Bu cihazdan asla ayrılmaz. Kaydolduğunuzda sizin için yeni bir kurtarma ifadesi oluşturulur."
+    Privacy Passphrase Login Hint: "Oturum açmak için kurtarma ifadenizi veya kendi parolanızı girin. Bu cihazdan asla ayrılmaz."
+    Register Recovery Phrase Hint: "Kaydolduğunuzda eşitleme verilerinizi şifreleyen bir kurtarma ifadesi oluşturulur. Eşleştiremediğiniz cihazlarda giriş yapmak için bunu kaydedin."
     Use Custom Passphrase: "Bunun yerine kendi parolamı kullan"
     Choose a Custom Passphrase: "Kendi parolanızı seçin"
     Use Generated Phrase: "Bunun yerine oluşturulan ifadeyi kullan"
@@ -1863,6 +1862,8 @@ Settings:
     Server Update Required: "Şifreli canlı eşitlemeyi desteklemek için bu sunucuyu güncelleyin."
     Log In with Provider: '{provider} ile giriş yap'
     Log In with Single Sign-On: 'Çoklu oturum açma ile giriş yap'
+    Register with Provider: "{provider} ile kaydol"
+    Register with Single Sign-On: "Çoklu oturum açma ile kaydol"
     Continue in Browser: 'Tarayıcınızda devam edin. İşiniz bittiğinde OpenTubeX devam eder.'
     Connected with Single Sign-On: 'Çoklu oturum açma ile bağlandı'
     Delete Single Sign-On Account Hint: 'Silme işlemini giriş sağlayıcınızda onaylayabilmeniz için tarayıcınız açılır.'

@@ -1741,7 +1741,6 @@ Settings:
     Enable Sync: Gaitu sinkronizazioa
     Privacy Passphrase: Pribatutasun-pasaesaldia
     Privacy Passphrase Hint: Erabili kontuaren pasahitzaz bestelako pasaesaldi bat. Ez da inoiz gailu honetatik ateratzen eta gailu guztietan behar da; galtzen baduzu, ezin izango dituzu berreskuratu sinkronizatutako datu zifratuak.
-    Generate Recovery Phrase: Sortu berreskuratze-esaldia
     Save Your Recovery Phrase: Gorde zure berreskuratze-esaldia
     Recovery Phrase Warning: Idatzi 12 hitz hauek ordenan eta gorde leku seguru batean. Zure pribatutasun-pasaesaldia dira. Sartu itzazu parekatu ezin dituzun gailuetan; haiek gabe, inork ezin ditu berreskuratu zure sinkronizazio-datu zifratuak.
     Confirm Your Recovery Phrase: Berretsi zure berreskuratze-esaldia
@@ -1750,8 +1749,8 @@ Settings:
     Recovery Phrase Mismatch: Hitz hauek ez datoz bat zure berreskuratze-esaldiarekin. Egiaztatu idatzi duzuna.
     Copy Recovery Phrase: Kopiatu esaldia
     Recovery Phrase Copied: Berreskuratze-esaldia kopiatu da
-    Use Recovery Phrase: Erabili esaldia
-    Privacy Passphrase Login Hint: "Saioa hasteko, idatzi berreskuratze-esaldia edo zure pasaesaldia. Ez da inoiz gailu honetatik ateratzen. Erregistratzean, berreskuratze-esaldi berri bat sortzen da zuretzat."
+    Privacy Passphrase Login Hint: "Saioa hasteko, idatzi berreskuratze-esaldia edo zure pasaesaldia. Ez da inoiz gailu honetatik ateratzen."
+    Register Recovery Phrase Hint: "Erregistratzean, sinkronizazio-datuak zifratzen dituen berreskuratze-esaldi bat sortzen da. Gorde ezazu parekatu ezin dituzun gailuetan saioa hasteko."
     Use Custom Passphrase: "Erabili zure pasaesaldia horren ordez"
     Choose a Custom Passphrase: "Aukeratu zure pasaesaldia"
     Use Generated Phrase: "Erabili sortutako esaldia horren ordez"
@@ -1863,6 +1862,8 @@ Settings:
     Server Update Required: "Eguneratu zerbitzari hau zifratutako zuzeneko sinkronizazioa onartzeko."
     Log In with Provider: 'Hasi saioa {provider} erabiliz'
     Log In with Single Sign-On: 'Hasi saioa saio-hasiera bakarrarekin'
+    Register with Provider: "Erregistratu {provider} erabiliz"
+    Register with Single Sign-On: "Erregistratu saio-hasiera bakarrarekin"
     Continue in Browser: 'Jarraitu nabigatzailean. OpenTubeX-ek jarraituko du amaitzen duzunean.'
     Connected with Single Sign-On: 'Saio-hasiera bakarrarekin konektatuta'
     Delete Single Sign-On Account Hint: 'Nabigatzailea irekiko da, ezabatzea zure saio-hornitzailearekin berresteko.'

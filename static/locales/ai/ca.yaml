@@ -2076,7 +2076,6 @@ Settings:
     Enable Sync: Activa la sincronització
     Privacy Passphrase: Frase de contrasenya de privadesa
     Privacy Passphrase Hint: Utilitzeu una frase de contrasenya diferent de la contrasenya del compte. No surt mai d'aquest dispositiu i és necessària a tots els dispositius; si la perdeu, no podreu recuperar les dades de sincronització xifrades.
-    Generate Recovery Phrase: Genera una frase de recuperació
     Save Your Recovery Phrase: Desa la frase de recuperació
     Recovery Phrase Warning: Anota aquestes 12 paraules en ordre i guarda-les en un lloc segur. Són la teva frase de contrasenya de privadesa. Introdueix-les als dispositius que no puguis vincular; sense elles, ningú no pot recuperar les teves dades de sincronització xifrades.
     Confirm Your Recovery Phrase: Confirma la frase de recuperació
@@ -2085,8 +2084,8 @@ Settings:
     Recovery Phrase Mismatch: Aquestes paraules no coincideixen amb la frase de recuperació. Comprova el que vas anotar.
     Copy Recovery Phrase: Copia la frase
     Recovery Phrase Copied: S'ha copiat la frase de recuperació
-    Use Recovery Phrase: Utilitza la frase
-    Privacy Passphrase Login Hint: "Per iniciar la sessió, introduïu la frase de recuperació o la vostra frase de contrasenya. Mai no surt d'aquest dispositiu. En registrar-vos, es crea una frase de recuperació nova."
+    Privacy Passphrase Login Hint: "Per iniciar la sessió, introduïu la frase de recuperació o la vostra frase de contrasenya. Mai no surt d'aquest dispositiu."
+    Register Recovery Phrase Hint: "En registrar-vos, es crea una frase de recuperació que xifra les dades de sincronització. Deseu-la per iniciar la sessió en dispositius que no podeu vincular."
     Use Custom Passphrase: "Utilitza una frase de contrasenya pròpia"
     Choose a Custom Passphrase: "Trieu una frase de contrasenya pròpia"
     Use Generated Phrase: "Utilitza la frase generada"
@@ -2198,6 +2197,8 @@ Settings:
     Server Update Required: "Actualitza aquest servidor perquè admeti la sincronització en directe xifrada."
     Log In with Provider: 'Inicia la sessió amb {provider}'
     Log In with Single Sign-On: 'Inicia la sessió amb inici de sessió únic'
+    Register with Provider: "Registra't amb {provider}"
+    Register with Single Sign-On: "Registra't amb inici de sessió únic"
     Continue in Browser: 'Continueu al navegador. OpenTubeX continuarà quan acabeu.'
     Connected with Single Sign-On: 'Connectat amb inici de sessió únic'
     Delete Single Sign-On Account Hint: 'S''obrirà el navegador perquè pugueu confirmar la supressió amb el vostre proveïdor d''inici de sessió.'

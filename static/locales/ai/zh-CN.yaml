@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: 启用同步
     Privacy Passphrase: 隐私口令
     Privacy Passphrase Hint: 请使用与账号密码不同的口令。该口令不会离开此设备，但每台设备上都需要输入；如果丢失，将无法恢复加密的同步数据。
-    Generate Recovery Phrase: 生成恢复短语
     Save Your Recovery Phrase: 请保存恢复短语
     Recovery Phrase Warning: 请按顺序记下这 12 个单词，并妥善保管。它们就是你的隐私口令。在无法配对的设备上输入它们；没有它们，任何人都无法恢复你的加密同步数据。
     Confirm Your Recovery Phrase: 确认恢复短语
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: 这些单词与你的恢复短语不匹配。请检查你记下的内容。
     Copy Recovery Phrase: 复制短语
     Recovery Phrase Copied: 已复制恢复短语
-    Use Recovery Phrase: 使用短语
-    Privacy Passphrase Login Hint: "要登录，请输入你的恢复短语或自定义口令。它永远不会离开此设备。注册时会为你创建新的恢复短语。"
+    Privacy Passphrase Login Hint: "要登录，请输入你的恢复短语或自定义口令。它永远不会离开此设备。"
+    Register Recovery Phrase Hint: "注册时会创建一个恢复短语，用于加密你的同步数据。请保存它，以便在无法配对的设备上登录。"
     Use Custom Passphrase: "改用自定义口令"
     Choose a Custom Passphrase: "选择自定义口令"
     Use Generated Phrase: "改用生成的短语"
@@ -1863,6 +1862,8 @@ Settings:
     Server Update Required: "请更新此服务器以支持加密实时同步。"
     Log In with Provider: '使用 {provider} 登录'
     Log In with Single Sign-On: '使用单点登录'
+    Register with Provider: "使用 {provider} 注册"
+    Register with Single Sign-On: "使用单点登录注册"
     Continue in Browser: '请在浏览器中继续。完成后 OpenTubeX 将继续。'
     Connected with Single Sign-On: '已通过单点登录连接'
     Delete Single Sign-On Account Hint: '浏览器将打开，以便你在登录提供方处确认删除。'

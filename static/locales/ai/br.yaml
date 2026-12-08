@@ -1742,7 +1742,6 @@ Settings:
     Enable Sync: "Gweredekaat ar goubredañ"
     Privacy Passphrase: "Lavarenn-dremen brevezded"
     Privacy Passphrase Hint: "Implijit ul lavarenn-dremen disheñvel diouzh ger-tremen ho kont. Ne guita morse an trevnad-mañ ha rekis eo war bep trevnad; ma kollit anezhi ne c'hallo ket ar roadennoù goubredañ sifret bezañ adtapet."
-    Generate Recovery Phrase: Krouiñ ul lavarenn-adtapout
     Save Your Recovery Phrase: Enrollit ho lavarenn-adtapout
     Recovery Phrase Warning: Skrivit an 12 ger-mañ en urzh ha mirit anezho en ul lec'h diogel. Ho lavarenn-dremen brevezded int. Enankit anezho war an trevnadoù na c'hallit ket parañ; hepto ne c'hall den ebet adtapout ho roadennoù goubredañ enrineget.
     Confirm Your Recovery Phrase: Kadarnaat ho lavarenn-adtapout
@@ -1751,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Ne glot ket ar gerioù-mañ gant ho lavarenn-adtapout. Gwiriit ar pezh ho peus skrivet.
     Copy Recovery Phrase: Eilañ al lavarenn
     Recovery Phrase Copied: Lavarenn-adtapout eilet
-    Use Recovery Phrase: Implijout al lavarenn
-    Privacy Passphrase Login Hint: "Evit kennaskañ, skrivit ho lavarenn-adtapout pe ho lavarenn-dremen deoc'h. Ne guitaio biken an trevnad-mañ. En ur en em enskrivañ e vo krouet ul lavarenn-adtapout nevez evidoc'h."
+    Privacy Passphrase Login Hint: "Evit kennaskañ, skrivit ho lavarenn-adtapout pe ho lavarenn-dremen deoc'h. Ne guitaio biken an trevnad-mañ."
+    Register Recovery Phrase Hint: "En ur en em enskrivañ e vez krouet ul lavarenn-adtapout a enrinega ho roadennoù goubredañ. Enrollit anezhi evit kevreañ war an trevnadoù na c'hellit ket koublañ."
     Use Custom Passphrase: "Implijout ul lavarenn-dremen personel kentoc'h"
     Choose a Custom Passphrase: "Dibabit ul lavarenn-dremen personel"
     Use Generated Phrase: "Implijout al lavarenn krouet kentoc'h"
@@ -1864,6 +1863,8 @@ Settings:
     Server Update Required: "Hizivait ar servijer-mañ evit ma vo skoret ar c’henamzeriañ sifret en amzer wir."
     Log In with Provider: 'Kevreañ gant {provider}'
     Log In with Single Sign-On: 'Kevreañ gant an anaouadur unel'
+    Register with Provider: "En em enskrivañ gant {provider}"
+    Register with Single Sign-On: "En em enskrivañ gant an anaouadur unel"
     Continue in Browser: 'Kendalc''hit en ho merdeer. OpenTubeX a gendalc''ho pa vo echu ganeoc''h.'
     Connected with Single Sign-On: 'Kevreet gant an anaouadur unel'
     Delete Single Sign-On Account Hint: 'Digoret e vo ho merdeer evit ma kadarnafec''h an dilemel gant ho pourchaser kevreañ.'

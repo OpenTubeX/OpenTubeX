@@ -1746,7 +1746,6 @@ Settings:
     Enable Sync: Galluogi cysoni
     Privacy Passphrase: Cyfrinymadrodd preifatrwydd
     Privacy Passphrase Hint: Defnyddiwch gyfrinymadrodd ar wahân i gyfrinair eich cyfrif. Nid yw byth yn gadael y ddyfais hon ac mae ei angen ar bob dyfais; os collwch ef, ni ellir adfer y data cysoni wedi'u hamgryptio.
-    Generate Recovery Phrase: Cynhyrchu ymadrodd adfer
     Save Your Recovery Phrase: Cadwch eich ymadrodd adfer
     Recovery Phrase Warning: Ysgrifennwch y 12 gair hyn yn eu trefn a'u cadw yn rhywle diogel. Dyma eich cyfrinymadrodd preifatrwydd. Rhowch nhw ar ddyfeisiau na allwch eu paru; hebddyn nhw, ni all neb adfer eich data cysoni wedi'i amgryptio.
     Confirm Your Recovery Phrase: Cadarnhewch eich ymadrodd adfer
@@ -1755,8 +1754,8 @@ Settings:
     Recovery Phrase Mismatch: Nid yw'r geiriau hyn yn cyfateb i'ch ymadrodd adfer. Gwiriwch yr hyn a ysgrifennoch.
     Copy Recovery Phrase: Copïo'r ymadrodd
     Recovery Phrase Copied: Copïwyd yr ymadrodd adfer
-    Use Recovery Phrase: Defnyddio'r ymadrodd
-    Privacy Passphrase Login Hint: "I fewngofnodi, rhowch eich ymadrodd adfer neu'ch cyfrinymadrodd eich hun. Nid yw byth yn gadael y ddyfais hon. Mae cofrestru yn creu ymadrodd adfer newydd i chi."
+    Privacy Passphrase Login Hint: "I fewngofnodi, rhowch eich ymadrodd adfer neu'ch cyfrinymadrodd eich hun. Nid yw byth yn gadael y ddyfais hon."
+    Register Recovery Phrase Hint: "Mae cofrestru yn creu ymadrodd adfer sy'n amgryptio eich data cysoni. Cadwch ef i fewngofnodi ar ddyfeisiau na allwch eu paru."
     Use Custom Passphrase: "Defnyddio cyfrinymadrodd eich hun yn lle hynny"
     Choose a Custom Passphrase: "Dewis cyfrinymadrodd eich hun"
     Use Generated Phrase: "Defnyddio'r ymadrodd a gynhyrchwyd yn lle hynny"
@@ -1868,6 +1867,8 @@ Settings:
     Server Update Required: "Diweddarwch y gweinydd hwn i gefnogi cysoni byw wedi’i amgryptio."
     Log In with Provider: 'Mewngofnodi gyda {provider}'
     Log In with Single Sign-On: 'Mewngofnodi gydag un mewngofnod'
+    Register with Provider: "Cofrestru gyda {provider}"
+    Register with Single Sign-On: "Cofrestru gydag un mewngofnod"
     Continue in Browser: 'Parhewch yn eich porwr. Bydd OpenTubeX yn ailddechrau pan fyddwch wedi gorffen.'
     Connected with Single Sign-On: 'Wedi cysylltu gydag un mewngofnod'
     Delete Single Sign-On Account Hint: 'Bydd eich porwr yn agor er mwyn i chi gadarnhau''r dileu gyda''ch darparwr mewngofnodi.'

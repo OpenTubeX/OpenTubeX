@@ -134,6 +134,16 @@
   overflow-wrap: anywhere;
 }
 
+/* The card pads its direct children, which would inset the segments from their outline. */
+.authTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: min(100% - 40px, 32rem);
+  margin-block: 0.25rem 0.75rem;
+  margin-inline: auto;
+  padding: 0;
+}
+
 .fields {
   align-items: center;
   flex-direction: column;
@@ -165,8 +175,7 @@
   inline-size: min(100%, 32rem);
 }
 
-.actions,
-.recoveryPhraseActions {
+.actions {
   justify-content: center;
 }
 

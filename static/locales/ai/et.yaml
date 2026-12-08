@@ -1672,7 +1672,6 @@ Settings:
     Enable Sync: Luba sünkroonimine
     Privacy Passphrase: Privaatsuse salafraas
     Privacy Passphrase Hint: Kasutage konto paroolist erinevat salafraasi. Seda ei edastata sellest seadmest välja ja seda on vaja igas seadmes. Selle kaotamisel ei saa krüptitud sünkroonimisandmeid taastada.
-    Generate Recovery Phrase: Loo taastefraas
     Save Your Recovery Phrase: Salvesta oma taastefraas
     Recovery Phrase Warning: Kirjuta need 12 sõna õiges järjekorras üles ja hoia neid turvalises kohas. Need on sinu privaatsuse salafraas. Sisesta need seadmetes, mida sa ei saa siduda; ilma nendeta ei saa keegi sinu krüpteeritud sünkroonimisandmeid taastada.
     Confirm Your Recovery Phrase: Kinnita oma taastefraas
@@ -1681,8 +1680,8 @@ Settings:
     Recovery Phrase Mismatch: Need sõnad ei vasta sinu taastefraasile. Kontrolli, mida üles kirjutasid.
     Copy Recovery Phrase: Kopeeri fraas
     Recovery Phrase Copied: Taastefraas kopeeriti
-    Use Recovery Phrase: Kasuta fraasi
-    Privacy Passphrase Login Hint: "Sisselogimiseks sisesta oma taastefraas või enda valitud salafraas. See ei lahku kunagi sellest seadmest. Registreerumisel luuakse sulle uus taastefraas."
+    Privacy Passphrase Login Hint: "Sisselogimiseks sisesta oma taastefraas või enda valitud salafraas. See ei lahku kunagi sellest seadmest."
+    Register Recovery Phrase Hint: "Registreerumisel luuakse taastefraas, mis krüpteerib sinu sünkroonimisandmed. Salvesta see, et logida sisse seadmetes, mida sa ei saa siduda."
     Use Custom Passphrase: "Kasuta selle asemel enda salafraasi"
     Choose a Custom Passphrase: "Vali enda salafraas"
     Use Generated Phrase: "Kasuta selle asemel loodud fraasi"
@@ -1794,6 +1793,8 @@ Settings:
     Server Update Required: "Uuenda seda serverit, et toetada krüptitud reaalajas sünkroonimist."
     Log In with Provider: 'Logi sisse teenusega {provider}'
     Log In with Single Sign-On: 'Logi sisse ühekordse sisselogimisega'
+    Register with Provider: "Registreeru teenusega {provider}"
+    Register with Single Sign-On: "Registreeru ühekordse sisselogimisega"
     Continue in Browser: 'Jätka brauseris. OpenTubeX jätkab, kui oled valmis.'
     Connected with Single Sign-On: 'Ühendatud ühekordse sisselogimisega'
     Delete Single Sign-On Account Hint: 'Brauser avaneb, et saaksid kustutamise oma sisselogimisteenuse pakkuja juures kinnitada.'

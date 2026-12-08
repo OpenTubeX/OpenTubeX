@@ -1723,7 +1723,6 @@ Settings:
     Enable Sync: Sinxronizasiyanı aktivləşdir
     Privacy Passphrase: Məxfilik parol ifadəsi
     Privacy Passphrase Hint: Hesab parolunuzdan fərqli parol ifadəsi istifadə edin. O, bu cihazdan kənara çıxmır və hər cihazda tələb olunur; onu itirsəniz, şifrələnmiş sinxronizasiya məlumatlarını bərpa etmək mümkün olmayacaq.
-    Generate Recovery Phrase: Bərpa ifadəsi yarat
     Save Your Recovery Phrase: Bərpa ifadənizi saxlayın
     Recovery Phrase Warning: Bu 12 sözü ardıcıllıqla yazın və təhlükəsiz yerdə saxlayın. Onlar sizin məxfilik parol ifadənizdir. Qoşalaşdıra bilmədiyiniz cihazlarda onları daxil edin; onlarsız heç kim şifrələnmiş sinxronizasiya məlumatlarınızı bərpa edə bilməz.
     Confirm Your Recovery Phrase: Bərpa ifadənizi təsdiqləyin
@@ -1732,8 +1731,8 @@ Settings:
     Recovery Phrase Mismatch: Bu sözlər bərpa ifadənizə uyğun gəlmir. Yazdıqlarınızı yoxlayın.
     Copy Recovery Phrase: İfadəni kopyala
     Recovery Phrase Copied: Bərpa ifadəsi kopyalandı
-    Use Recovery Phrase: İfadəni istifadə et
-    Privacy Passphrase Login Hint: "Daxil olmaq üçün bərpa ifadənizi və ya öz parol ifadənizi daxil edin. O, heç vaxt bu cihazı tərk etmir. Qeydiyyat sizin üçün yeni bərpa ifadəsi yaradır."
+    Privacy Passphrase Login Hint: "Daxil olmaq üçün bərpa ifadənizi və ya öz parol ifadənizi daxil edin. O, heç vaxt bu cihazı tərk etmir."
+    Register Recovery Phrase Hint: "Qeydiyyat sinxronizasiya məlumatlarınızı şifrələyən bərpa ifadəsi yaradır. Cütləşdirə bilmədiyiniz cihazlarda daxil olmaq üçün onu saxlayın."
     Use Custom Passphrase: "Bunun əvəzinə öz parol ifadəmi istifadə et"
     Choose a Custom Passphrase: "Öz parol ifadənizi seçin"
     Use Generated Phrase: "Bunun əvəzinə yaradılmış ifadəni istifadə et"
@@ -1875,6 +1874,8 @@ Settings:
     Server Update Required: "Şifrələnmiş canlı sinxronizasiyanı dəstəkləmək üçün bu serveri yeniləyin."
     Log In with Provider: '{provider} ilə daxil ol'
     Log In with Single Sign-On: 'Vahid girişlə daxil ol'
+    Register with Provider: "{provider} ilə qeydiyyatdan keç"
+    Register with Single Sign-On: "Vahid girişlə qeydiyyatdan keç"
     Continue in Browser: 'Brauzerinizdə davam edin. Bitirdikdən sonra OpenTubeX davam edəcək.'
     Connected with Single Sign-On: 'Vahid girişlə qoşulub'
     Delete Single Sign-On Account Hint: 'Brauzeriniz açılacaq ki, silinməni giriş provayderinizdə təsdiqləyəsiniz.'

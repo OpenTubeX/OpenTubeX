@@ -1769,7 +1769,6 @@ Settings:
     Enable Sync: הפעלת סנכרון
     Privacy Passphrase: ביטוי סיסמה לפרטיות
     Privacy Passphrase Hint: השתמשו בביטוי סיסמה שונה מסיסמת החשבון. הוא לעולם אינו יוצא מהמכשיר הזה ונדרש בכל מכשיר. אם תאבדו אותו, לא יהיה ניתן לשחזר את נתוני הסנכרון המוצפנים.
-    Generate Recovery Phrase: יצירת ביטוי שחזור
     Save Your Recovery Phrase: שמרו את ביטוי השחזור
     Recovery Phrase Warning: רשמו את 12 המילים האלה לפי הסדר ושמרו אותן במקום בטוח. הן ביטוי הסיסמה לפרטיות שלכם. הזינו אותן במכשירים שאי אפשר לצמד; בלעדיהן אף אחד לא יוכל לשחזר את נתוני הסנכרון המוצפנים שלכם.
     Confirm Your Recovery Phrase: אישור ביטוי השחזור
@@ -1778,8 +1777,8 @@ Settings:
     Recovery Phrase Mismatch: המילים האלה לא תואמות את ביטוי השחזור. בדקו את מה שרשמתם.
     Copy Recovery Phrase: העתקת הביטוי
     Recovery Phrase Copied: ביטוי השחזור הועתק
-    Use Recovery Phrase: שימוש בביטוי
-    Privacy Passphrase Login Hint: "כדי להיכנס, יש להזין את ביטוי השחזור או ביטוי סיסמה משלך. הוא אף פעם לא יוצא מהמכשיר הזה. ההרשמה יוצרת עבורך ביטוי שחזור חדש."
+    Privacy Passphrase Login Hint: "כדי להיכנס, יש להזין את ביטוי השחזור או ביטוי סיסמה משלך. הוא אף פעם לא יוצא מהמכשיר הזה."
+    Register Recovery Phrase Hint: "ההרשמה יוצרת ביטוי שחזור שמצפין את נתוני הסנכרון שלך. יש לשמור אותו כדי להתחבר במכשירים שאי אפשר לצמד."
     Use Custom Passphrase: "שימוש בביטוי סיסמה משלך במקום"
     Choose a Custom Passphrase: "בחירת ביטוי סיסמה משלך"
     Use Generated Phrase: "שימוש בביטוי שנוצר במקום"
@@ -1891,6 +1890,8 @@ Settings:
     Server Update Required: "יש לעדכן שרת זה כדי לתמוך בסנכרון מוצפן בזמן אמת."
     Log In with Provider: 'התחברות עם {provider}'
     Log In with Single Sign-On: 'התחברות עם כניסה אחידה'
+    Register with Provider: "הרשמה עם {provider}"
+    Register with Single Sign-On: "הרשמה עם כניסה אחידה"
     Continue in Browser: 'יש להמשיך בדפדפן. OpenTubeX ימשיך כשתסיימו.'
     Connected with Single Sign-On: 'מחובר עם כניסה אחידה'
     Delete Single Sign-On Account Hint: 'הדפדפן ייפתח כדי שתוכלו לאשר את המחיקה אצל ספק ההתחברות שלכם.'
