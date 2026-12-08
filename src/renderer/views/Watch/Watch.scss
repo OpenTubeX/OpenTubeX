@@ -520,8 +520,10 @@
     // Swipes move the Short with `translate` (see shortsFeedNavigation.js).
     // Promoting it when a swipe starts flickers on Android, so it stays
     // promoted, except while it contains a fixed player, which promotion
-    // would position against the Short instead of the viewport.
-    .videoArea .shortsSwipeViewport > .videoPlayer:not(:has(> .ftVideoPlayer:is(.fullWindow, .scrollMiniPlayer, .scrollMiniPlayerAnimating, [data-mobile-mini-morph], [data-inline-mini-drag]))) {
+    // would position against the Short instead of the viewport, and while
+    // the phone options sit beside it, which promotion would stack below the
+    // action rail. Neither can be swiped.
+    .videoArea .shortsSwipeViewport > .videoPlayer:not(:has(> .ftVideoPlayer:is(.fullWindow, .scrollMiniPlayer, .scrollMiniPlayerAnimating, [data-mobile-mini-morph], [data-inline-mini-drag])), :has(.phonePlayerOptions[open])) {
       will-change: translate;
     }
 
