@@ -8,11 +8,11 @@
     "description": "Writing direction of this translation. Filled in automatically from the locale's folder name, don't translate."
   },
   "extensionDescription": {
-    "message": "Ɛma OpentubeX app no de local API di dwuma fa Youtube mu.",
+    "message": "Ɛma OpenTubeX app no de local API di dwuma fa Youtube mu.",
     "description": "Short description in the browser and the add-on stores. At most 132 characters."
   },
   "optionsIntro": {
-    "message": "Extension yi tumi yɛ adwuma wɔ opentube.org so. Fa wo OpentubeX address ka ho ma w'atumi de local API no adi dwuma"
+    "message": "Extension yi tumi yɛ adwuma wɔ opentubex.org so. Fa wo OpenTubeX address ka ho ma w'atumi de local API no adi dwuma"
   },
   "optionsScopeNote": {
     "message": "Browser no ntumi nsi extension no ano  wɔ port biako so anaasɛ wonnyaw subdomains. Address biara a wode bɛka ho no, ɛsan nso sesa YouTube abisade a ɛwɔ wɛb app afoforo a ɛwɔ saa server no port afoforo so ne ne subdomains te sɛ app.tube.example.com.",
