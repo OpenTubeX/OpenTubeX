@@ -345,6 +345,26 @@ export class EncryptedSyncAdapter {
     }))
   }
 
+  async supportsPlaylistVideoOrder() { return true }
+
+  /**
+   * Puts the playlist's videos in the given order and marks it as one a device
+   * chose. Before, the order only reflected when each device added its videos.
+   * Older versions keep the mark and the order when they add or remove videos,
+   * and append the videos they add, so the mark lists the ordered videos.
+   * @param {string} id
+   * @param {string[]} videoIds
+   */
+  async reorderPlaylistVideos(id, videoIds) {
+    const positions = new Map(videoIds.map((videoId, index) => [videoId, index]))
+    this.#updateEntry('playlists', entry => entry.playlist.id === id, entry => {
+      const videos = entry.videos.toSorted((first, second) => {
+        return (positions.get(first.id) ?? videoIds.length) - (positions.get(second.id) ?? videoIds.length)
+      })
+      return { ...entry, videos, ordered: videos.map(video => video.id).filter(videoId => positions.has(videoId)) }
+    })
+  }
+
   /** The merge only reads this value, so it is not copied. */
   async getWatchHistory() { return this.document.history }
   async getWatchStats() { return structuredClone(this.document.watchStats) }
