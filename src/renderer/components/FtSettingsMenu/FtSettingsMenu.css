@@ -84,10 +84,6 @@
   background: var(--selected-container-hover-color);
 }
 
-.settingsMenu.filtered .titleItem {
-  flex-grow: 0;
-}
-
 .titleContent,
 .iconAndTitleText {
   min-inline-size: 0;

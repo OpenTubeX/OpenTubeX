@@ -2,7 +2,6 @@
   <menu
     ref="menuElement"
     class="settingsMenu"
-    :class="{ filtered }"
   >
     <li
       v-for="(settingsSection, index) in settingsSections"
@@ -35,23 +34,12 @@
         </div>
       </button>
     </li>
-    <li
-      v-if="settingsSections.length === 0 && emptyMessage"
-    >
-      <FtStatusMessage
-        compact
-        tone="neutral"
-        :icon="['fas', 'magnifying-glass']"
-        :message="emptyMessage"
-      />
-    </li>
   </menu>
 </template>
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { computed, useTemplateRef, watch } from 'vue'
-import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../store/index'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
@@ -65,14 +53,6 @@ defineProps({
   activeSection: {
     type: String,
     default: null
-  },
-  emptyMessage: {
-    type: String,
-    default: ''
-  },
-  filtered: {
-    type: Boolean,
-    default: false
   }
 })
 
