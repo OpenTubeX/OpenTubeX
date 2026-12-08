@@ -2,7 +2,7 @@
   <component
     :is="card ? FtCard : 'div'"
     class="statusMessage"
-    :class="[`tone-${tone}`, { compact, small, statusMessageCard: card, replacesSameMessage }]"
+    :class="[`tone-${tone}`, { compact, small, statusMessageCard: card, skipsEntrance }]"
   >
     <span
       class="statusMessageShape"
@@ -39,7 +39,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { Comment, computed, onBeforeUnmount, useSlots } from 'vue'
+import { Comment, computed, onBeforeUnmount, onDeactivated, onMounted, ref, useSlots } from 'vue'
 
 import FtCard from '../ft-card/ft-card.vue'
 
@@ -92,10 +92,23 @@ const props = defineProps({
 const content = () => JSON.stringify([props.message, props.description, props.icon, props.tone, props.card, props.compact, props.small])
 
 /**
- * Takes the place of the same message without a frame in between, such as when
- * tabs switch between two empty feeds that each show it, so it doesn't enter again.
+ * Doesn't enter again when it takes the place of the same message without a
+ * frame in between, such as when tabs switch between two empty feeds that each
+ * show it, or when its page returns from KeepAlive, whose reinserted elements
+ * would restart their animations.
  */
-const replacesSameMessage = replacesRemovedMessage(content())
+const skipsEntrance = ref(replacesRemovedMessage(content()))
+
+// KeepAlive keeps the previous page and only lets the message know after the
+// render, when the next page's message has been set up already
+onMounted(() => {
+  if (replacesRemovedMessage(content())) skipsEntrance.value = true
+})
+
+onDeactivated(() => {
+  skipsEntrance.value = true
+  rememberRemovedMessage(content())
+})
 
 onBeforeUnmount(() => rememberRemovedMessage(content()))
 

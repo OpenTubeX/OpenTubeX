@@ -247,8 +247,17 @@ const displayIsLoading = computed(() => {
   return props.isLoading || isRelevantGlobalRefresh
 })
 
+/**
+ * No channel can fill the feed, such as without subscriptions, so it shows why
+ * at once instead of a placeholder while the refresh finds nothing
+ */
+const hasNoChannels = computed(() => {
+  return !props.hasOtherRefreshSources &&
+    (!activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value)
+})
+
 const showsLoadingPlaceholder = computed(() => {
-  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0
+  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
 })
 
 /** Why the feed is empty */
@@ -274,7 +283,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value : store.getters.getSubscriptionCacheReady)
+    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
   ))
 })
 

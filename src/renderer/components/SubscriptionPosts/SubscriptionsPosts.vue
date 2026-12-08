@@ -113,6 +113,12 @@ const postCacheForAllActiveProfileChannelsPresent = computed(() => {
 })
 
 const lastPostsRefreshTimestamp = computed(() => {
+  // A feed without channels has nothing that could be updated, even though
+  // refreshing it completes
+  if (activeSubscriptionList.value.length === 0) {
+    return ''
+  }
+
   // Cache is not ready when data is just loaded from remote
   if (lastRemoteRefreshSuccessTimestamp.value) {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too

@@ -79,8 +79,8 @@
 }
 
 /* Outranks the card's fade and its text's rise */
-.statusMessage.replacesSameMessage,
-.statusMessage.replacesSameMessage :is(.statusMessageShape, .statusMessageBody) {
+.statusMessage.skipsEntrance,
+.statusMessage.skipsEntrance :is(.statusMessageShape, .statusMessageBody) {
   animation: none;
 }
 
