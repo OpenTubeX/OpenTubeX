@@ -116,3 +116,21 @@ test('unloading and reloading a tab keeps its back and forward history', () => {
     assert.equal(tab.historyIndex, 1, loadState)
   }
 })
+
+test('tabs dropped into a group stay there until main acknowledges the drop, through later reorders', () => {
+  const store = createTabStore()
+  store.commit('setTabsState', snapshot(3))
+  store.commit('reorderTabsOptimistically', { tabIds: ['tab-1', 'tab-0', 'tab-2'], requestId: 'join', groupChanges: { 'tab-1': 'group' } })
+  store.commit('reorderTabsOptimistically', { tabIds: ['tab-1', 'tab-2', 'tab-0'], requestId: 'move', groupChanges: null })
+  // Main acknowledges the first reorder, but the snapshot predates the second
+  const ungrouped = { ...snapshot(3), tabs: snapshot(3).tabs.map(tab => ({ ...tab, groupId: null })) }
+  store.commit('setTabsState', { ...ungrouped, reorderRequestId: 'join' })
+  assert.deepEqual(store.state.tabs.map(tab => [tab.id, tab.groupId ?? null]), [['tab-1', 'group'], ['tab-2', null], ['tab-0', null]])
+  store.commit('setTabsState', {
+    ...snapshot(3),
+    tabs: ['tab-1', 'tab-2', 'tab-0'].map(id => ({ ...snapshot(3).tabs.find(tab => tab.id === id), groupId: id === 'tab-1' ? 'group' : null })),
+    reorderRequestId: 'move'
+  })
+  assert.equal(store.state.pendingTabGroupChanges, null)
+  assert.equal(store.state.tabs[0].groupId, 'group')
+})

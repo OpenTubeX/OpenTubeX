@@ -407,6 +407,71 @@ test('group icons are validated, updated and restored from session metadata', t 
   assert.equal(manager.tabGroups.get(group.id).icon, 'layer-group')
 })
 
+test('tab groups keep their tabs together and unpinned', async t => {
+  const manager = createManager(t)
+  await manager.restoreFromData(session(5), { restoreTabLoadState: true })
+  const ids = () => [...manager.tabs.keys()]
+  const groupOf = tabId => manager.tabs.get(tabId).groupId
+  const group = manager.createTabGroup({ name: 'Research' })
+
+  // Tabs joining a group gather at its end, and grouped tabs are never pinned
+  manager.setTabPinned('tab-4', true)
+  manager.setTabsGroup(['tab-1', 'tab-3'], group.id)
+  manager.setTabsGroup(['tab-4'], group.id)
+  assert.deepEqual(ids(), ['tab-0', 'tab-1', 'tab-3', 'tab-4', 'tab-2'])
+  assert.equal(manager.tabs.get('tab-4').isPinned, false)
+
+  // Links from a grouped tab join its group
+  const link = await manager.createTabWithPreferenceFromOpener({ route: '/home', makeActive: false, openPosition: 'end' }, 'tab-1')
+  assert.equal(link.groupId, group.id)
+  assert.deepEqual(ids(), ['tab-0', 'tab-1', 'tab-3', 'tab-4', link.id, 'tab-2'])
+
+  // Dropping tabs into or out of a group regroups only unpinned tabs
+  manager.reorderTabs(['tab-0', 'tab-1', 'tab-2', 'tab-3', 'tab-4', link.id], null, new Map([['tab-2', group.id], [link.id, null]]))
+  assert.deepEqual(ids(), ['tab-0', 'tab-1', 'tab-2', 'tab-3', 'tab-4', link.id])
+  assert.equal(groupOf('tab-2'), group.id)
+  assert.equal(groupOf(link.id), null)
+
+  // Tabs moved to an edge and pinned tabs leave the group
+  manager.moveTab('tab-2', 0)
+  manager.moveTab('tab-1', 0)
+  assert.deepEqual(ids(), ['tab-1', 'tab-2', 'tab-0', 'tab-3', 'tab-4', link.id])
+  assert.equal(groupOf('tab-1'), null)
+  assert.equal(groupOf('tab-2'), null)
+  manager.setTabPinned('tab-3', true)
+  assert.equal(groupOf('tab-3'), null)
+  assert.equal(groupOf('tab-4'), group.id)
+
+  // Saved sessions with scattered or pinned group tabs are gathered once
+  const scattered = createManager(t, undefined, 2)
+  await scattered.restoreFromData({
+    ...session(4),
+    groups: [{ id: 'saved', name: 'Saved' }],
+    tabs: session(4).tabs.map((tab, index) => ({ ...tab, groupId: index % 2 === 0 ? 'saved' : null, isPinned: index === 0 }))
+  })
+  assert.deepEqual([...scattered.tabs.keys()], ['tab-0', 'tab-1', 'tab-2', 'tab-3'])
+  assert.deepEqual([...scattered.tabs.values()].map(tab => tab.groupId), [null, null, 'saved', null])
+})
+
+test('a transferred tab joins its group without moving other tabs until the transfer commits', async t => {
+  const source = createManager(t, undefined, 1)
+  const target = createManager(t, undefined, 2)
+  await source.restoreFromData(session(2), { restoreTabLoadState: true })
+  await target.restoreFromData({ ...session(2), tabs: session(2).tabs.map(tab => ({ ...tab, id: `target-${tab.id}` })), activeTabId: 'target-tab-0' })
+  const group = source.createTabGroup({ name: 'Research' })
+  source.setTabsGroup(['tab-0', 'tab-1'], group.id)
+  target.adoptTransferredTab(source.createTransferSnapshot('tab-0')).isTransferStaged = false
+  target.moveTab('target-tab-1', 1)
+  target.setTabsGroup(['tab-0'], group.id)
+  const order = [...target.tabs.keys()]
+  assert.deepEqual(order, ['target-tab-0', 'target-tab-1', 'tab-0'])
+
+  target.adoptTransferredTab(source.createTransferSnapshot('tab-1'))
+  assert.deepEqual([...target.tabs.keys()], [...order, 'tab-1'])
+  target.removeStagedTransferredTab('tab-1')
+  assert.deepEqual([...target.tabs.keys()], order)
+})
+
 test('closing tabs returns through activation history instead of tab order', async t => {
   TabManager.setTabCloseFocus('lastActiveTab')
   const manager = createManager(t)

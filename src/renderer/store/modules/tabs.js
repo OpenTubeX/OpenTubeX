@@ -239,7 +239,10 @@ const mutations = {
 
     state.pendingTabOrder = [...tabIds]
     state.pendingTabOrderRequestId = requestId
-    state.pendingTabGroupChanges = groupChanges
+    // Earlier group changes stay until main acknowledges this newer order
+    state.pendingTabGroupChanges = groupChanges == null
+      ? state.pendingTabGroupChanges
+      : { ...state.pendingTabGroupChanges, ...groupChanges }
     state.tabs = applyTabGroupChanges(tabIds.map(tabId => tabsById.get(tabId)), groupChanges)
   },
 

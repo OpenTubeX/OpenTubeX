@@ -2181,8 +2181,16 @@ export class TabManager {
       isTransferStaged: true
     }
 
-    const activeTabIndex = Array.from(this.tabs.keys()).indexOf(this.activeTabId)
-    const preferredIndex = activeTabIndex === -1 ? this.tabs.size : activeTabIndex + 1
+    const tabIds = Array.from(this.tabs.keys())
+    const activeTabIndex = tabIds.indexOf(this.activeTabId)
+    // A tab joining its group here goes after the group's tabs, so no other tab
+    // moves and removing it after a failed transfer restores the order.
+    const lastGroupTabIndex = tabInfo.groupId != null && !tabInfo.isPinned
+      ? tabIds.findLastIndex(tabId => this.tabs.get(tabId).groupId === tabInfo.groupId)
+      : -1
+    const preferredIndex = lastGroupTabIndex !== -1
+      ? lastGroupTabIndex + 1
+      : activeTabIndex === -1 ? this.tabs.size : activeTabIndex + 1
     this._insertTabEntry(tabInfo.id, tabInfo, preferredIndex)
     this._normalizeTabGroups()
     this._broadcastStateUpdate()
