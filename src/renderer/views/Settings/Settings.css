@@ -525,18 +525,17 @@
    controls that cannot be reset. Otherwise those controls sit further towards
    the edge than their resettable neighbours. The low-specificity :where keeps
    the colored marker rule below in control when a setting has changed. */
-.settingsContent.highlightChangedSettings {
+.highlightChangedSettings {
   --settings-marker-gutter: 12px;
 }
 
-.settingsContent.highlightChangedSettings :deep(:where(
+.highlightChangedSettings :deep(:where(
   .switch-ctn,
   .select,
   .ft-input-component,
   .pure-material-slider,
   .pure-checkbox,
-  .inputTags,
-  .sponsorBlockCategory
+  .inputTags
 )) {
   --select-outline-inline-start: 9px;
 
@@ -545,7 +544,7 @@
 }
 
 /* Reserve the marker gutter for labels that still use absolute positioning. */
-.settingsContent.highlightChangedSettings :deep(.select-label) {
+.highlightChangedSettings :deep(.select-label) {
   inset-inline-start: 25px;
 }
 
@@ -554,8 +553,7 @@
 :deep(.ft-input-component:has(.changedSettingIndicator)),
 :deep(.pure-material-slider:has(.changedSettingIndicator)),
 :deep(.pure-checkbox:has(.changedSettingIndicator)),
-:deep(.inputTags:has(.changedSettingIndicator)),
-:deep(.sponsorBlockCategory:has(.changedSettingIndicator)) {
+:deep(.inputTags:has(.changedSettingIndicator)) {
   --select-outline-inline-start: 9px;
 
   border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));
@@ -564,16 +562,16 @@
 
 /* The transparent input over a switch's track is placed from the padding
    edge, so it moves past the gutter with the track. */
-.settingsContent.highlightChangedSettings :deep(.switch-ctn:not(.trailing) > .switch-input),
+.highlightChangedSettings :deep(.switch-ctn:not(.trailing) > .switch-input),
 :deep(.switch-ctn:not(.trailing):has(.changedSettingIndicator) > .switch-input) {
   inset-inline-start: 15px;
 }
 
 /* Keep tag and password fields centered when reserving the marker gutter. */
-.settingsContent.highlightChangedSettings :deep(.ft-input-tags-component .ft-input-component),
-.settingsContent.highlightChangedSettings :deep(.passwordForm .ft-input-component),
-.settingsContent.highlightChangedSettings :deep(.ft-flex-box:not(.restrictedPlaybackBrowserProfile) > .ft-input-component:only-child),
-.settingsContent.highlightChangedSettings :deep(.centeredSettingsInput),
+.highlightChangedSettings :deep(.ft-input-tags-component .ft-input-component),
+.highlightChangedSettings :deep(.passwordForm .ft-input-component),
+.highlightChangedSettings :deep(.ft-flex-box:not(.restrictedPlaybackBrowserProfile) > .ft-input-component:only-child),
+.highlightChangedSettings :deep(.centeredSettingsInput),
 :deep(.ft-input-tags-component .ft-input-component:has(.changedSettingIndicator)),
 :deep(.passwordForm .ft-input-component:has(.changedSettingIndicator)),
 :deep(.ft-flex-box:not(.restrictedPlaybackBrowserProfile) > .ft-input-component:only-child:has(.changedSettingIndicator)),
