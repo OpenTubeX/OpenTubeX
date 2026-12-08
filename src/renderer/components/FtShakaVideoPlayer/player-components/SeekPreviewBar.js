@@ -87,6 +87,8 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       this.barRect = null
       this.stripRect = null
     }, { capture: true, passive: true })
+    // The popularity graph, which can arrive during a drag, moves the filmstrip.
+    this.eventManager.listen(this.container, 'ft-seek-bar-layout-change', () => this.clearLayoutCache())
     // Mouse and touch changes prevent the native input, so only keys move the bar natively.
     this.eventManager.listen(this.bar, 'input', () => {
       if (this.video.duration) this.keyboardSeekTime = this.getValue()

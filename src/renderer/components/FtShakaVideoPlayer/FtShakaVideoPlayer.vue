@@ -7003,6 +7003,16 @@ function setupSeekBarTooltip() {
 function refreshPopularityGraph() {
   const seekBarContainer = container.value?.querySelector('.shaka-seek-bar-container')
   if (!seekBarContainer) return
+  try {
+    addPopularityGraph(seekBarContainer)
+  } finally {
+    // The graph moves the seek preview, which measures it again.
+    seekBarContainer.dispatchEvent(new Event('ft-seek-bar-layout-change'))
+  }
+}
+
+/** @param {HTMLElement} seekBarContainer */
+function addPopularityGraph(seekBarContainer) {
   seekBarContainer.querySelector('.ft-popularity-graph')?.remove()
   seekBarContainer.classList.remove('ft-has-popularity')
   const thumbnailTime = seekBarContainer.querySelector('.shaka-player-ui-thumbnail-time')
