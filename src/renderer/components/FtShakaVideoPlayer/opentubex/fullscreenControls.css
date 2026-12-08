@@ -165,3 +165,17 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Seeking with a gesture or a held key shows only the seek bar and the time,
+   which shows the seek's target. This follows the fullscreen rules that show
+   the controls. */
+.ftVideoPlayer[data-seek-only-controls] :is(
+  :deep(.shaka-controls-button-panel > :not(.ft-time-display-group)),
+  :deep(.shaka-big-buttons-container),
+  :deep(.shaka-top-controls),
+  :deep(.playerFullscreenTitleOverlay),
+  .fullscreenActions
+) {
+  opacity: 0;
+  pointer-events: none;
+}

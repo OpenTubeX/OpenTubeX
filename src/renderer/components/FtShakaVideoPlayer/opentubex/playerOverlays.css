@@ -56,8 +56,9 @@
   }
 }
 
-/* Material 3 Expressive OSD: a pill on a dark, blurred surface, the icon in a
-   filled badge and, for levels such as the volume, a linear indicator. */
+/* Material 3 Expressive OSD: a pill on a translucent scrim, with bold,
+   shadowed text, the icon in a filled badge and, for levels
+   such as the volume, a linear indicator. */
 .valueChangePopup {
   position: absolute;
   top: clamp(16px, 5%, 32px);
@@ -74,11 +75,9 @@
   padding-inline: 6px 20px;
   border-radius: var(--shape-corner-full);
   color: #fff;
-  background-color: rgb(24 24 27 / 78%);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
-  backdrop-filter: blur(16px) saturate(1.4);
+  background-color: rgb(0 0 0 / 60%);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   translate: -50% 0;
@@ -150,6 +149,7 @@
 
 .valueChangeText {
   min-width: 0;
+  text-shadow: 0 0 2px rgb(0 0 0 / 80%), 0 1px 6px rgb(0 0 0 / 50%);
   overflow-wrap: anywhere;
 }
 
@@ -207,59 +207,32 @@
   text-align: end;
 }
 
-/* Double-tap seek feedback: a floating panel on the tapped side whose inner
-   edge is a half ellipse, springing out from the screen edge while shown,
-   with the icon in a filled badge like the OSD and the time below it. The
-   panel is a pseudo-element, so the container keeps its full tap area. */
+/* Double-tap seek feedback: the signed time shift on the tapped side, in a
+   small pill like the OSD instead of a panel and an icon over the video. */
 :deep(.shaka-fast-forward-container),
 :deep(.shaka-rewind-container) {
-  isolation: isolate;
-  flex-direction: column-reverse;
-  gap: 8px;
   background-color: transparent;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
   transition: opacity var(--motion-fast-effects);
 }
 
-:deep(:is(.shaka-fast-forward-container, .shaka-rewind-container)::before) {
-  position: absolute;
-  z-index: -1;
-  inset: 8px;
-  background-color: rgb(0 0 0 / 45%);
-  content: '';
-  pointer-events: none;
-  scale: 0.9;
-  transition: scale var(--motion-fast-spatial);
-}
-
-/* The mobile gesture code and Shaka show the feedback with an inline opacity. */
-:deep(:is(.shaka-fast-forward-container, .shaka-rewind-container)[style*='opacity: 1']::before) {
-  scale: 1;
-}
-
-:deep(.shaka-rewind-container::before) {
-  border-radius: var(--shape-corner-extra-large) 50% 50% var(--shape-corner-extra-large) / var(--shape-corner-extra-large) 50% 50% var(--shape-corner-extra-large);
-  transform-origin: left center;
-}
-
-:deep(.shaka-fast-forward-container::before) {
-  border-radius: 50% var(--shape-corner-extra-large) var(--shape-corner-extra-large) 50% / 50% var(--shape-corner-extra-large) var(--shape-corner-extra-large) 50%;
-  transform-origin: right center;
+:deep(:is(.shaka-fast-forward-container, .shaka-rewind-container) > span) {
+  padding: 8px 18px;
+  border-radius: var(--shape-corner-full);
+  background-color: rgb(0 0 0 / 50%);
+  line-height: 1.25;
+  text-shadow: 0 0 2px rgb(0 0 0 / 60%);
 }
 
 :deep(.shaka-forward-rewind-container-icon) {
-  box-sizing: content-box;
-  width: 28px;
-  height: 28px;
-  padding: 12px;
-  border-radius: var(--shape-corner-full);
-  color: var(--text-with-main-color);
+  display: none;
+}
 
-  /* Shaka sets an inline transparent background on its icons. */
-  background-color: var(--primary-color) !important;
+/* Shaka and the mobile gestures write rewinds with a minus sign, but forward seeks without a sign. */
+:deep(.shaka-fast-forward-container > span::before) {
+  content: '+';
 }
 
 .countdownPoster {

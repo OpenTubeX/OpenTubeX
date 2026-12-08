@@ -85,6 +85,7 @@ function absoluteSeekFixture(props) {
     emit() {},
     canSeek: () => seekingAllowed,
     accumulatedSeekSeconds: 5,
+    pendingSeek: { value: null },
     video: { value: { currentTime: 10, duration: 30, paused: true, autoplay: false, pause() {}, play() { state.playCalls++; return Promise.resolve() }, fastSeek(time) { this.currentTime = time } } },
     mediaTabId: 'live-test',
     mediaSessionSource: 'player-live-test',
@@ -236,6 +237,18 @@ test('retains a queued seek when a timeline pointer interaction is canceled', ()
   setCurrentTime(15)
   handleSeekBarInput({ type: 'pointerdown', target: { matches: () => true } })
   assert.equal(state.pendingMetadataSeek, 15)
+})
+
+test('a held seek shortcut on the focused seek bar keeps its pending target until the bar is used', () => {
+  const { state, handleSeekBarInput } = absoluteSeekFixture({ isLive: false })
+  state.pendingSeek.value = { time: 25, live: false }
+  handleSeekBarInput({ type: 'keydown', target: { matches: () => true } })
+  assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
+  // The D-pad moving on from the bar, without scrubbing it, keeps the seek too.
+  handleSeekBarInput({ type: 'blur', target: { matches: () => true } })
+  assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
+  handleSeekBarInput({ type: 'pointerdown', target: { matches: () => true } })
+  assert.equal(state.pendingSeek.value, null)
 })
 
 test('records a first timeline input while buffering without an earlier chapter seek', () => {

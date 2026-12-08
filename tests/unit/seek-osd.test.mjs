@@ -15,6 +15,12 @@ function fixture(t, { time = 50, live = false } = {}) {
     hasLoaded: { value: true },
     videoLayoutReady: { value: true },
     pendingMetadataSeek: null,
+    pendingSeek: { value: null },
+    endSeekTarget: null,
+    heldSeekKey: null,
+    mobileMiniBarSeekDisabled: { value: false },
+    HTMLInputElement: class {},
+    updateMobileMiniBarProgress() {},
     video: { value: { readyState: 4, get currentTime() { return time }, set currentTime(value) { time = value; writes.push(value) } } },
     player: { seekRange: () => ({ start: 0, end: 100 }), goToLive: () => { time = 100; writes.push(time) } },
     isLive: { value: live },
@@ -31,7 +37,7 @@ function fixture(t, { time = 50, live = false } = {}) {
     setTimeout,
     clearTimeout,
   }
-  const names = ['seekBySeconds', 'rememberSeekPosition', 'showValueChange']
+  const names = ['seekBySeconds', 'applySeek', 'commitPendingSeek', 'formatSeekOffset', 'rememberSeekPosition', 'showValueChange', 'handleMobileMiniBarSeekInput']
   const functions = names.map(name => {
     const match = source.match(new RegExp(`^function ${name}\\([^]*?\\n}`, 'm'))
     assert.ok(match, `missing ${name}`)
@@ -47,9 +53,8 @@ test('repeated 5s seeks happen immediately and accumulate in the OSD', t => {
   for (let press = 1; press <= 3; press++) {
     seekBySeconds(step, false, true)
     assert.equal(writes.at(-1), 50 + press * step)
-    assert.equal(state.valueChangeMessage.value, `${press * 5}s`)
-    assert.equal(state.valueChangeIcons.value[0], step > 0 ? 'arrow-right' : 'arrow-left')
-    assert.equal(state.invertValueChangeContentOrder.value, step > 0)
+    assert.equal(state.valueChangeMessage.value, `+${press * 5}s`)
+    assert.equal(state.valueChangeIcons.value.length, 0)
   }
   assert.equal(writes.length, 3)
 })
@@ -60,9 +65,53 @@ for (const live of [false, true]) {
     seekBySeconds(5, false, true)
     assert.equal(writes.at(-1), 100)
     // The OSD shows how far the position moved, not the requested seconds.
-    assert.equal(state.valueChangeMessage.value, '2s')
+    assert.equal(state.valueChangeMessage.value, '+2s')
     seekBySeconds(-200, false, true)
     assert.equal(writes.at(-1), 0)
-    assert.equal(state.valueChangeMessage.value, '98s')
+    assert.equal(state.valueChangeMessage.value, '-98s')
   })
 }
+
+test('held seeks only preview their target and seek once when committed', t => {
+  const { state, writes, seekBySeconds, commitPendingSeek } = fixture(t)
+  seekBySeconds(5, false, true)
+  assert.deepEqual(writes, [55])
+  for (const total of [10, 15, 20]) {
+    seekBySeconds(5, false, true, true, true)
+    assert.equal(state.valueChangeMessage.value, `+${total}s`)
+  }
+  assert.deepEqual(writes, [55])
+  assert.equal(state.pendingSeek.value.time, 70)
+  commitPendingSeek()
+  assert.deepEqual(writes, [55, 70])
+  assert.equal(state.pendingSeek.value, null)
+  commitPendingSeek()
+  assert.deepEqual(writes, [55, 70])
+})
+
+test('an immediate seek continues from a pending target', t => {
+  const { writes, seekBySeconds, commitPendingSeek } = fixture(t)
+  seekBySeconds(-5, false, true, true, true)
+  seekBySeconds(-5, false, true)
+  assert.deepEqual(writes, [40])
+  commitPendingSeek()
+  assert.deepEqual(writes, [40])
+})
+
+test('a held seek past a live stream\'s end goes to the live edge', t => {
+  const { state, writes, seekBySeconds, commitPendingSeek } = fixture(t, { time: 90, live: true })
+  seekBySeconds(30, false, true, true, true)
+  assert.equal(state.valueChangeMessage.value, '+10s')
+  assert.deepEqual(writes, [])
+  commitPendingSeek()
+  assert.deepEqual(writes, [100])
+})
+
+test('the mini player\'s seek slider seeks to its position, not from a pending target', t => {
+  const { state, writes, seekBySeconds, handleMobileMiniBarSeekInput } = fixture(t)
+  seekBySeconds(10, false, true, true, true)
+  const target = Object.assign(new state.HTMLInputElement(), { valueAsNumber: 30 })
+  handleMobileMiniBarSeekInput({ target })
+  assert.deepEqual(writes, [30])
+  assert.equal(state.pendingSeek.value, null)
+})

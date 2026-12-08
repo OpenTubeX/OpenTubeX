@@ -169,7 +169,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
       for (const action of ACTION_ORDER) {
         if (!pressedActions.has(action)) {
-          heldActions.delete(action)
+          // A held direction can wait for its release, such as a seek.
+          if (heldActions.delete(action) && DIRECTION_ACTIONS.has(action)) dispatchGamepadAction('release', false, action)
           continue
         }
 
@@ -181,7 +182,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
             DIRECTION_ACTIONS.has(action) ? timestamp + GAMEPAD_REPEAT_DELAY : Number.POSITIVE_INFINITY
           )
         } else if (timestamp >= nextRepeat) {
-          runAction(action)
+          runAction(action, true)
           heldActions.set(action, timestamp + GAMEPAD_REPEAT_INTERVAL)
         }
       }
@@ -229,13 +230,16 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     stickScroll.target?.scrollBy({ top: Math.sign(axis) * tilt * tilt * GAMEPAD_SCROLL_SPEED * elapsed / 1000, behavior: 'instant' })
   }
 
-  /** @param {string} action */
-  function runAction(action) {
+  /**
+   * @param {string} action
+   * @param {boolean} [repeat] Whether a held button repeats the action
+   */
+  function runAction(action, repeat = false) {
     gamepadInputLast = true
     if (DIRECTION_ACTIONS.has(action)) {
       onNavigate()
       // A focus that scrolled away, such as an inline video, moves to what shows instead.
-      if (isFocusScrolledAway() || !dispatchGamepadAction(action)) {
+      if (isFocusScrolledAway() || !dispatchGamepadAction(action, repeat)) {
         moveGamepadFocus(action)
       }
     } else if (action === 'primary') {
@@ -287,20 +291,23 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
  * Lets the focused element handle a gamepad action first. Only a focus that
  * shows counts: the player also focuses its video for its shortcuts after
  * clicks. An active slider takes left, right and A itself, but up and down
- * still leave it, such as from the seek bar to the video.
- * @param {string} action
+ * still leave it, such as from the seek bar to the video, and a release still
+ * ends a held seek.
+ * @param {string} action The action, or release once a held direction is let go
+ * @param {boolean} [repeat] Whether a held button repeats the action
+ * @param {string} [released] The direction that a release lets go of
  * @returns {boolean} whether the element handled it
  */
-function dispatchGamepadAction(action) {
+function dispatchGamepadAction(action, repeat = false, released = undefined) {
   const focused = document.activeElement
   if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') ||
-    (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && action !== 'up' && action !== 'down')) {
+    (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && !['up', 'down', 'release'].includes(action))) {
     return false
   }
   return !focused.dispatchEvent(new CustomEvent(GAMEPAD_ACTION_EVENT, {
     bubbles: true,
     cancelable: true,
-    detail: { action },
+    detail: { action, repeat, released },
   }))
 }
 
