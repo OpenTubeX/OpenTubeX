@@ -7,6 +7,7 @@
 import stylelint from 'stylelint'
 
 const RELATIVE_COLOR = /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/gi
+const HAS_RELATIVE_COLOR = new RegExp(RELATIVE_COLOR.source, 'i')
 // The functions relativeColorPolyfill.js evaluates.
 const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 // The native pseudo-class, not the popover polyfill's escaped class.
@@ -14,16 +15,84 @@ const POPOVER_OPEN = /(?<!\\):popover-open\b/
 const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?![\w-])/i
 
 /**
+ * The @supports block around a node that requires relative colors, such as
+ * @supports (color: rgb(from red r g b)), but not one that a condition joined
+ * with `or` can enable without them.
  * @param {import('postcss').Node} node
- * @param {RegExp} condition
+ * @returns {import('postcss').AtRule | null}
  */
-function isInsideSupports(node, condition) {
+function relativeColorSupports(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule' && parent.name === 'supports' && !/^\s*not\b/i.test(parent.params) && condition.test(parent.params)) {
-      return true
+    if (parent.type === 'atrule' && parent.name === 'supports' && !/^\s*not\b/i.test(parent.params) &&
+      !/\bor\b/i.test(parent.params) && /\bfrom\b/i.test(parent.params)) {
+      return /** @type {import('postcss').AtRule} */ (parent)
     }
   }
-  return false
+  return null
+}
+
+/**
+ * Whether a declaration of the same property without a relative color comes
+ * first: in the rule around a nested @supports, or in a rule with the same
+ * selector outside one.
+ * @param {import('postcss').Declaration} decl
+ * @param {import('postcss').AtRule} supports
+ */
+function hasFallback(decl, supports) {
+  const isFallback = (/** @type {import('postcss').ChildNode} */ node) =>
+    node.type === 'decl' && node.prop === decl.prop && !HAS_RELATIVE_COLOR.test(node.value)
+  if (supports.parent?.type === 'rule') {
+    return /** @type {import('postcss').Rule} */ (supports.parent).nodes
+      .slice(0, supports.parent.index(supports))
+      .some(isFallback)
+  }
+  const selector = closestRule(decl)?.selector
+  let found = false
+  decl.root().walkRules(rule => {
+    if (found || rule.selector !== selector || relativeColorSupports(rule.nodes[0] ?? rule)) return
+    found = rule.nodes.some(isFallback)
+  })
+  return found
+}
+
+/**
+ * Splits a selector list at its top-level commas, outside strings and
+ * parentheses.
+ * @param {string} selector
+ */
+function splitSelectorList(selector) {
+  const parts = []
+  let depth = 0
+  let quote = ''
+  let start = 0
+  for (let index = 0; index < selector.length; index++) {
+    const character = selector[index]
+    if (character === '\\') {
+      index++
+    } else if (quote) {
+      if (character === quote) quote = ''
+    } else if (character === '"' || character === "'") {
+      quote = character
+    } else if (character === '(') {
+      depth++
+    } else if (character === ')') {
+      depth = Math.max(0, depth - 1)
+    } else if (character === ',' && depth === 0) {
+      parts.push(selector.slice(start, index))
+      start = index + 1
+    }
+  }
+  parts.push(selector.slice(start))
+  return parts.map(part => part.trim())
+}
+
+/**
+ * Whether every selector of a rule targets an element marked with
+ * data-relative-colors itself, not its descendants.
+ * @param {string} selector
+ */
+function targetsMarkedElements(selector) {
+  return splitSelectorList(selector).every(part => /\[data-relative-colors\][^\s>+~]*$/.test(part))
 }
 
 /** @param {import('postcss').Node} node */
@@ -36,7 +105,8 @@ function closestRule(node) {
 const relativeColorName = 'opentubex/relative-color-fallback'
 const relativeColorMessages = stylelint.utils.ruleMessages(relativeColorName, {
   rejected: 'WebViews before Chrome 119 lack relative colors. Declare it as a theme token in themes.css, which relativeColorPolyfill.js resolves, and use that as a fallback, with the relative color in @supports (color: rgb(from red r g b)).',
-  unpolyfilled: 'relativeColorPolyfill.js only resolves relative rgb() and oklch() colors. Use one of them, or put this one in @supports (color: rgb(from red r g b)) after a fallback.'
+  unpolyfilled: 'relativeColorPolyfill.js only resolves relative rgb() and oklch() colors. Use one of them, or put this one in @supports (color: rgb(from red r g b)) after a fallback.',
+  noFallback: prop => `Declare ${prop} without a relative color before this @supports block, as WebViews before Chrome 119 skip it.`
 })
 
 /** @type {import('stylelint').Rule} */
@@ -46,9 +116,16 @@ const relativeColorRule = primary => (root, result) => {
 
   root.walkDecls(decl => {
     const functions = [...decl.value.matchAll(RELATIVE_COLOR)].map(match => match[1])
-    if (functions.length === 0 || isInsideSupports(decl, /\bfrom\b/i)) return
+    if (functions.length === 0) return
+    const supports = relativeColorSupports(decl)
+    if (supports) {
+      if (!hasFallback(decl, supports)) {
+        stylelint.utils.report({ ruleName: relativeColorName, result, node: decl, message: relativeColorMessages.noFallback(decl.prop), word: decl.value })
+      }
+      return
+    }
     // Theme tokens, and the custom properties that elements name for the polyfill.
-    if (decl.prop.startsWith('--') && (isThemes || closestRule(decl)?.selector.includes('[data-relative-colors]'))) {
+    if (decl.prop.startsWith('--') && (isThemes || targetsMarkedElements(closestRule(decl)?.selector ?? ''))) {
       if (functions.every(name => POLYFILLED_FUNCTION.test(name))) return
       stylelint.utils.report({ ruleName: relativeColorName, result, node: decl, message: relativeColorMessages.unpolyfilled, word: decl.value })
       return
@@ -73,13 +150,18 @@ function listsPopoverOpenWithOthers(selector) {
   /** @type {{ start: number, commas: boolean }[]} */
   const lists = [{ start: 0, commas: false }]
   const ranges = []
+  let quote = ''
   for (let index = 0; index < selector.length; index++) {
     const character = selector[index]
     if (character === '\\') {
       index++
+    } else if (quote) {
+      if (character === quote) quote = ''
+    } else if (character === '"' || character === "'") {
+      quote = character
     } else if (character === '(') {
       lists.push({ start: index + 1, commas: false })
-    } else if (character === ')') {
+    } else if (character === ')' && lists.length > 1) {
       const list = lists.pop()
       if (list?.commas) ranges.push(selector.slice(list.start, index))
     } else if (character === ',') {
@@ -112,9 +194,10 @@ const precedingFallbackRule = primary => (root, result) => {
   if (!stylelint.utils.validateOptions(result, precedingFallbackName, { actual: primary, possible: [true] })) return
   root.walkDecls(decl => {
     if (decl.prop.startsWith('--') || !NEEDS_PRECEDING_FALLBACK.test(decl.value)) return
-    let previous = decl.prev()
-    while (previous && !(previous.type === 'decl' && previous.prop === decl.prop)) previous = previous.prev()
-    if (previous && !NEEDS_PRECEDING_FALLBACK.test(previous.value)) return
+    // Earlier values may need a fallback themselves, such as rcap after cap.
+    for (let previous = decl.prev(); previous; previous = previous.prev()) {
+      if (previous.type === 'decl' && previous.prop === decl.prop && !NEEDS_PRECEDING_FALLBACK.test(previous.value)) return
+    }
     stylelint.utils.report({ ruleName: precedingFallbackName, result, node: decl, message: precedingFallbackMessages.rejected(decl.prop), word: decl.value })
   })
 }

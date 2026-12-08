@@ -524,10 +524,13 @@ export default defineConfig([
       'es-x/no-import-attributes': 'off',
       'es-x/no-json-modules': 'off',
       'es-x/no-trailing-dynamic-import-commas': 'off',
-      'no-restricted-syntax': ['error', {
-        selector: String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
+      'no-restricted-syntax': ['error', ...[
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > TemplateLiteral > TemplateElement[value.raw=/:dir\(/]`,
+      ].map(selector => ({
+        selector,
         message: 'WebViews before Chrome 120 reject :dir() in selectors; read the dir attribute instead.',
-      }],
+      }))],
     },
   },
   {
