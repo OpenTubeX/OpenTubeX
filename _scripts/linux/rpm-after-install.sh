@@ -8,7 +8,7 @@
 if [ "$1" = 1 ]; then
   if [ -d /etc/zypp/repos.d ]; then
     if [ ! -e /etc/zypp/repos.d/@REPOSITORY_ID@.repo ] &&
-      ! grep -qsiE '^[[:space:]]*baseurl[[:space:]]*=.*opentubex' /etc/zypp/repos.d/*.repo; then
+      ! grep -qsiE '^[[:space:]]*(baseurl|metalink|mirrorlist)[[:space:]]*=.*opentubex' /etc/zypp/repos.d/*.repo; then
       cat > /etc/zypp/repos.d/@REPOSITORY_ID@.repo <<'OPENTUBEX_REPOSITORY' || true
 [@REPOSITORY_ID@]
 name=@REPOSITORY_NAME@
@@ -23,7 +23,7 @@ OPENTUBEX_REPOSITORY
     fi
   elif [ -d /etc/yum.repos.d ]; then
     if [ ! -e /etc/yum.repos.d/@REPOSITORY_ID@.repo ] &&
-      ! grep -qsiE '^[[:space:]]*baseurl[[:space:]]*=.*opentubex' /etc/yum.repos.d/*.repo; then
+      ! grep -qsiE '^[[:space:]]*(baseurl|metalink|mirrorlist)[[:space:]]*=.*opentubex' /etc/yum.repos.d/*.repo; then
       cat > /etc/yum.repos.d/@REPOSITORY_ID@.repo <<'OPENTUBEX_REPOSITORY' || true
 [@REPOSITORY_ID@]
 name=@REPOSITORY_NAME@
