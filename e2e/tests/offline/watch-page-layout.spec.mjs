@@ -662,12 +662,15 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   await expect.poll(() => chapters.evaluate(element => {
     const maximum = element.scrollHeight - element.clientHeight
     const viewport = element.getBoundingClientRect()
-    const content = element.querySelector('.chaptersContent').getBoundingClientRect()
+    const contentElement = element.querySelector('.chaptersContent')
+    const content = contentElement.getBoundingClientRect()
+    // The list is out of sync, so the content keeps room for the sync button below it.
+    const contentEnd = content.bottom + Number.parseFloat(getComputedStyle(contentElement).marginBlockEnd)
     const track = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-track').getBoundingClientRect()
     const thumb = element.querySelector(':scope > .os-scrollbar-vertical .os-scrollbar-handle').getBoundingClientRect()
     return Math.max(
       Math.max(0, -element.scrollTop, element.scrollTop - maximum),
-      Math.abs(content.bottom - viewport.bottom),
+      Math.abs(contentEnd - viewport.bottom),
       Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) * track.height,
       Math.abs(track.bottom - thumb.bottom)
     ) * devicePixelRatio

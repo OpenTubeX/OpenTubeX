@@ -162,18 +162,12 @@
   }
 }
 
-/* Lets the last chapter scroll up past the sync button: its 40px and 12px
-   on either side, which still clears a label wrapped onto two lines. */
-.chaptersList.desynced .chaptersContent::after {
-  flex: none;
-  block-size: 64px;
-  content: '';
-}
-
 /* Brings a list scrolled by hand back to the current chapter. */
 .chaptersSync {
   display: flex;
   position: absolute;
+
+  /* SYNC_BUTTON_INSET in the component */
   inset-block-end: 12px;
   inset-inline: 0;
   align-items: center;

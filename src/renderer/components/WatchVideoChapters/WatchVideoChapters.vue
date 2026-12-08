@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="chaptersList"
-    :class="{ desynced: !followCurrentChapter }"
-  >
+  <div class="chaptersList">
     <div
       ref="chaptersWrapper"
       v-observe-visibility="observeVisibilityOptions"
@@ -21,6 +18,7 @@
       <div
         ref="chaptersContent"
         class="chaptersContent"
+        :style="syncSpace ? { marginBlockEnd: `${syncSpace}px` } : null"
         role="presentation"
       >
         <div
@@ -81,6 +79,7 @@
     <Transition name="chaptersSync">
       <button
         v-if="!followCurrentChapter"
+        :ref="observeSyncButton"
         class="chaptersSync"
         type="button"
         @click="syncToCurrentChapter"
@@ -151,14 +150,36 @@ const SCROLL_RANGE_TOLERANCE = 1
 
 function canScroll() {
   const container = chaptersWrapper.value
-  if (!container || !chaptersContent.value) return false
   // The room left below the last chapter for the sync button is not a range
   // worth syncing.
-  const syncSpace = followCurrentChapter.value
-    ? 0
-    : Number.parseFloat(getComputedStyle(chaptersContent.value, '::after').blockSize) || 0
-  return container.scrollHeight - container.clientHeight - syncSpace > SCROLL_RANGE_TOLERANCE
+  return !!container && container.scrollHeight - container.clientHeight - syncSpace.value > SCROLL_RANGE_TOLERANCE
 }
+
+/** The sync button's inset from the list's bottom, also kept above it. */
+const SYNC_BUTTON_INSET = 12
+const syncButtonBlockSize = ref(0)
+const syncButtonObserver = new ResizeObserver(([entry]) => {
+  syncButtonBlockSize.value = entry.borderBoxSize[0].blockSize
+})
+
+let observedSyncButton = null
+
+/** @param {HTMLElement | null} button */
+function observeSyncButton(button) {
+  // Function refs run on every render, not only when the button changes.
+  if (button === observedSyncButton) return
+  observedSyncButton = button
+  syncButtonObserver.disconnect()
+  if (button) syncButtonObserver.observe(button)
+}
+
+// Lets the last chapter scroll up past the sync button. The button's height
+// follows the Font Size setting and wrapped translations, so measure it.
+const syncSpace = computed(() => {
+  if (followCurrentChapter.value) return 0
+  // Its minimum height, until the first measurement.
+  return (syncButtonBlockSize.value || 40) + SYNC_BUTTON_INSET * 2
+})
 
 /**
  * Whether the list can scroll further down (positive) or up (negative).
@@ -257,6 +278,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   resizeObserver.disconnect()
+  syncButtonObserver.disconnect()
   if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
 })
 const currentIndex = ref(props.currentChapterIndex)
