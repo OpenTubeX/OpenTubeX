@@ -1552,6 +1552,11 @@ function queueLiveMessage(message) {
 }
 
 let recentMessagesGeneration = 0
+/**
+ * The messages moderators removed while the recent messages load
+ * @type {import('./twitchChat').TwitchChatRemoval[] | null}
+ */
+let removalsWhileLoadingRecent = null
 /** The recent messages, which can still arrive live once they show */
 let recentMessageIds = new Set()
 
@@ -1560,9 +1565,12 @@ async function loadRecentMessages() {
   const generation = ++recentMessagesGeneration
   const signedIn = account.value
   if (!signedIn) return
+  const removals = []
+  removalsWhileLoadingRecent = removals
   try {
-    const recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
+    let recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
     if (generation !== recentMessagesGeneration || stopped) return
+    for (const removal of removals) recent = recent.map(getRemovalMark(removal))
     recentMessageIds = new Set(recent.map(message => message.id))
     // The chat may have received some of them already, so they merge in time order.
     // A shared chat's recent messages are the originals, which the live copies name.
@@ -1575,6 +1583,8 @@ async function loadRecentMessages() {
     for (const message of earlier) trackThread(message)
   } catch (error) {
     if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
+  } finally {
+    if (removalsWhileLoadingRecent === removals) removalsWhileLoadingRecent = null
   }
 }
 
@@ -1690,6 +1700,22 @@ function settlePendingMessage() {
  * removes all of its messages.
  * @param {import('./twitchChat').TwitchChatRemoval} removal
  */
+/**
+ * @param {import('./twitchChat').TwitchChatRemoval & { type: 'message' | 'user' }} removal
+ * @returns {(message: any) => any} the message, or a copy that says what was removed
+ */
+function getRemovalMark(removal) {
+  const removed = removal.type === 'message'
+    ? message => message.id === removal.id
+    : message => message.login === removal.login
+  // The replies to a removed message leave out what it said, too.
+  return message => {
+    let next = message.deleted || !removed(message) ? message : { ...message, deleted: true }
+    if (message.reply && !message.reply.deleted && removed(message.reply)) next = { ...next, reply: { ...message.reply, deleted: true } }
+    return next
+  }
+}
+
 function removeMessages(removal) {
   if (removal.type === 'all') {
     messages.value = []
@@ -1702,15 +1728,9 @@ function removeMessages(removal) {
     chatCleared.value = true
     return
   }
-  const removed = removal.type === 'message'
-    ? message => message.id === removal.id
-    : message => message.login === removal.login
-  // The replies to a removed message leave out what it said, too.
-  const mark = message => {
-    let next = message.deleted || !removed(message) ? message : { ...message, deleted: true }
-    if (message.reply && !message.reply.deleted && removed(message.reply)) next = { ...next, reply: { ...message.reply, deleted: true } }
-    return next
-  }
+  // The recent messages on their way can include the removed ones.
+  removalsWhileLoadingRecent?.push(removal)
+  const mark = getRemovalMark(removal)
   const marked = messages.value.map(mark)
   if (marked.some((message, index) => message !== messages.value[index])) messages.value = marked
   pendingLiveMessages = pendingLiveMessages.map(mark)
