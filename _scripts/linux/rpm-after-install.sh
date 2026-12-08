@@ -1,4 +1,5 @@
-
+# shellcheck shell=sh
+# Appended to electron-builder's default package script by linuxPackageScripts.mjs.
 # A package installed from a downloaded file adds the signed OpenTubeX RPM
 # repository, so DNF or Zypper updates it like a package installed from the
 # repository. Only new installations add it, and only when no repository with

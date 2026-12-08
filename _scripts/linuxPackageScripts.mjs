@@ -60,6 +60,6 @@ export async function prepareLinuxPackageScripts (version, directory = projectDi
     if (/\$\{[a-zA-Z]+\}/.test(script)) {
       throw new Error(`${addition} must not use \${name} expansions, electron-builder reads them as macros`)
     }
-    await writeFile(path.join(directory, output), `${(await defaultTemplate(template)).trimEnd()}\n${script}`)
+    await writeFile(path.join(directory, output), `${(await defaultTemplate(template)).trimEnd()}\n\n${script}`)
   }
 }

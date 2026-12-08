@@ -1,4 +1,5 @@
-
+# shellcheck shell=sh
+# Appended to electron-builder's default package script by linuxPackageScripts.mjs.
 # A package installed from a downloaded file adds the signed OpenTubeX APT
 # repository, so APT updates it like a package installed from the repository.
 # Only new installations add it: an existing installation without it was set up
