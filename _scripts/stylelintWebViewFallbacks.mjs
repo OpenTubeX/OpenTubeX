@@ -8,6 +8,9 @@ import stylelint from 'stylelint'
 
 const RELATIVE_COLOR = /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/gi
 const HAS_RELATIVE_COLOR = new RegExp(RELATIVE_COLOR.source, 'i')
+// A support test of color with a relative color, such as
+// (color: rgb(from red r g b)) or (color: light-dark(rgb(from …), red)).
+const RELATIVE_COLOR_TEST = /\(\s*color\s*:\s*(?:light-dark\(\s*)?(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/i
 // The functions relativeColorPolyfill.js evaluates.
 const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 // The native pseudo-class, not the popover polyfill's escaped class.
@@ -24,7 +27,7 @@ const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?
 function relativeColorSupports(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (parent.type === 'atrule' && parent.name === 'supports' && !/\b(?:not|or)\b/i.test(parent.params) &&
-      /\bcolor\s*:/i.test(parent.params) && HAS_RELATIVE_COLOR.test(parent.params)) {
+      RELATIVE_COLOR_TEST.test(parent.params)) {
       return /** @type {import('postcss').AtRule} */ (parent)
     }
   }
