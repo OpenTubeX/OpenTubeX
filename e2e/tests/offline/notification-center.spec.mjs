@@ -494,7 +494,7 @@ test.describe('with notification sync turned off', () => {
     // Its name also holds the reset button while it differs from the default.
     const toggle = section.getByRole('checkbox', { name: /^Notifications/ })
     await expect(toggle).toBeEnabled()
-    await toggle.locator('..').getByText('Notifications', { exact: true }).click()
+    await toggle.press('Space')
     await expect(toggle).toBeChecked()
     // Live sync downloads only on changes, so nothing else would sync them.
     await expect.poll(() => downloads.length).toBeGreaterThan(0)
