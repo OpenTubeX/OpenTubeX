@@ -452,7 +452,9 @@ test.describe('editing subscription groups', () => {
     await expect.poll(async () => (await storedGroups(page)).find(group => group.id === 'music').channelIds)
       .toContain(BETA)
 
-    await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+    // Bottom sheets have no close button; tapping outside closes them.
+    await expect(sheet.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0)
+    await sheet.locator('[data-bottom-sheet-backdrop]').click({ position: { x: 10, y: 10 } })
     await expect(sheet).toHaveCount(0)
     await expect(page.locator('.profileDropdown')).toHaveCount(0)
 
