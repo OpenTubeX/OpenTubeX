@@ -32,13 +32,15 @@ function relativeColorSupports(node) {
 }
 
 /**
- * The at-rules around a node, such as `media (width > 680px)`.
+ * The at-rules and nesting rules around a node, such as
+ * `media (width > 680px)` and `.parent`.
  * @param {import('postcss').Node | undefined} node
  */
-function conditions(node) {
+function context(node) {
   const names = []
   for (let parent = node?.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule') names.push(`${parent.name} ${parent.params}`)
+    if (parent.type === 'atrule') names.push(`@${parent.name} ${parent.params}`)
+    else if (parent.type === 'rule') names.push(/** @type {import('postcss').Rule} */ (parent).selector)
   }
   return names.join('|')
 }
@@ -46,25 +48,27 @@ function conditions(node) {
 /**
  * Whether a declaration of the same property without a relative color comes
  * first, under the same conditions: in the rule around a nested @supports, or
- * in an earlier rule with the same selector beside the @supports block.
+ * in an earlier rule with the same selector beside the @supports block, in
+ * the same at-rules and nesting rules.
  * @param {import('postcss').Declaration} decl
  * @param {import('postcss').AtRule} supports
  */
 function hasFallback(decl, supports) {
   const isFallback = (/** @type {import('postcss').ChildNode} */ node) =>
     node.type === 'decl' && node.prop === decl.prop && !HAS_RELATIVE_COLOR.test(node.value)
-  if (supports.parent?.type === 'rule') {
+  // A declaration directly in a nested @supports applies to the rule around it.
+  if (decl.parent === supports && supports.parent?.type === 'rule') {
     return /** @type {import('postcss').Rule} */ (supports.parent).nodes
       .slice(0, supports.parent.index(supports))
       .some(isFallback)
   }
   const selector = closestRule(decl)?.selector
-  const supportsConditions = conditions(supports)
+  const supportsContext = context(supports)
   const supportsStart = supports.source?.start?.offset ?? Infinity
   let found = false
   decl.root().walkRules(rule => {
     if (found || rule.selector !== selector || (rule.source?.start?.offset ?? Infinity) >= supportsStart) return
-    if (conditions(rule) !== supportsConditions) return
+    if (context(rule) !== supportsContext) return
     found = rule.nodes.some(isFallback)
   })
   return found
