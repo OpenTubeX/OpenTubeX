@@ -31,7 +31,9 @@ test('fullscreen hides the status bar again after closing the notification shade
         EnableMobileFullscreenSwipe: true,
         RotateFullscreenToLandscape: true,
         EnterFullscreenOnDisplayRotate: false,
-        PlayingInterfaceHideDelay: 5,
+        // The test hides the controls itself. The longest delay keeps them
+        // shown while a busy emulator opens and closes the shade.
+        PlayingInterfaceHideDelay: 10,
         MobileLeftSwipeAction: 'disabled',
         MobileRightSwipeAction: 'disabled',
       }
@@ -84,6 +86,31 @@ test('fullscreen hides the status bar again after closing the notification shade
       assert.ok(state, 'Read the real native status bar visibility')
       return state
     }
+    const focusedWindow = () => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]
+    // SystemUI handles swipes and shade commands on its main thread, which a
+    // busy emulator delays by seconds. A swipe's fling, or an expansion that
+    // waits for layout, can then open the shade again after a later collapse,
+    // so each step waits until the shade has settled. Images without this dump
+    // only wait for the window focus.
+    const shadeSettled = expanded => {
+      const dump = adb('dumpsys', 'activity', 'service', 'com.android.systemui/.SystemUIService', 'NotificationPanelViewController')
+      const field = name => dump.match(new RegExp(`\\s${name}=(\\S+)`))?.[1]
+      const fraction = field('mExpandedFraction')
+      if (fraction === undefined) return true
+      const idle = ['isTracking\\(\\)', 'mIsExpandingOrCollapsing', 'mInstantExpanding', 'mIsFlinging', 'isClosing\\(\\)']
+        .every(name => field(name) !== 'true')
+      return idle && (expanded === undefined || Number(fraction) === (expanded ? 1 : 0))
+    }
+    const expandShade = async () => {
+      adb('cmd', 'statusbar', 'expand-notifications')
+      await expect.poll(focusedWindow, { timeout: 30000 }).toMatch(/NotificationShade|StatusBar/)
+      await expect.poll(() => shadeSettled(true), { timeout: 30000, message: 'The notification shade settles open' }).toBe(true)
+    }
+    const collapseShade = async () => {
+      adb('cmd', 'statusbar', 'collapse')
+      await expect.poll(focusedWindow, { timeout: 30000 }).toContain('org.opentubex.app.dev')
+      await expect.poll(() => shadeSettled(false), { timeout: 30000, message: 'The notification shade settles closed' }).toBe(true)
+    }
     await session.send('Runtime.evaluate', {
       expression: "document.querySelector('.ftVideoPlayer').ui.getControls().toggleFullScreen()",
       awaitPromise: true,
@@ -98,14 +125,13 @@ test('fullscreen hides the status bar again after closing the notification shade
     const height = screenshot.readUInt32BE(20)
     adb('input', 'swipe', String(x), '1', String(x), String(Math.round(height * 0.7)), '500')
     adb('input', 'swipe', String(x), '1', String(x), String(Math.round(height * 0.7)), '500')
-    adb('cmd', 'statusbar', 'expand-notifications')
-    await expect.poll(() => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]).toMatch(/NotificationShade|StatusBar/)
+    await expect.poll(() => shadeSettled(), { timeout: 30000, message: 'The shade finishes handling the swipes' }).toBe(true)
+    await expandShade()
     // Simulate the idle timer hiding controls while the shade still owns focus.
     // Android can override that hide request; the cached preference must be retried.
     await player.evaluate(element => element.ui.getControls().hideUI())
     await expect(controls).not.toHaveAttribute('shown')
-    adb('cmd', 'statusbar', 'collapse')
-    await expect.poll(() => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]).toContain('org.opentubex.app.dev')
+    await collapseShade()
     await player.evaluate(element => element.ui.getControls().hideUI())
     await expect(controls).not.toHaveAttribute('shown', { timeout: 10000 })
     if (process.env.ANDROID_EVIDENCE_PATH) {
@@ -123,16 +149,18 @@ test('fullscreen hides the status bar again after closing the notification shade
     // Restoring focus must also preserve the bar when controls are visible.
     await player.evaluate(element => element.ui.getControls().showUI())
     await expect.poll(statusBarState).toBe('WINDOW_STATE_SHOWING')
-    adb('cmd', 'statusbar', 'expand-notifications')
-    await expect.poll(() => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]).toMatch(/NotificationShade|StatusBar/)
-    adb('cmd', 'statusbar', 'collapse')
-    await expect.poll(() => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]).toContain('org.opentubex.app.dev')
+    await expandShade()
+    // Restart the idle timer, so the controls are still shown when the shade closes.
+    await player.evaluate(element => element.ui.getControls().showUI())
+    await collapseShade()
     await expect(controls).toHaveAttribute('shown', 'true')
     await expect.poll(statusBarState).toBe('WINDOW_STATE_SHOWING')
     await player.evaluate(element => element.ui.getControls().hideUI())
     await expect.poll(statusBarState).toBe('WINDOW_STATE_HIDDEN')
     await page.evaluate(() => document.exitFullscreen())
-    await expect.poll(statusBarState).toBe('WINDOW_STATE_SHOWING')
+    // Leaving fullscreen also rotates back to portrait, which takes a busy
+    // emulator several seconds.
+    await expect.poll(statusBarState, { timeout: 30000 }).toBe('WINDOW_STATE_SHOWING')
   } finally {
     execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'cmd', 'statusbar', 'collapse'])
     await page.evaluate(async ({ settings, originalRoute }) => {
