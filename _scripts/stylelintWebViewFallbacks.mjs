@@ -32,9 +32,21 @@ function relativeColorSupports(node) {
 }
 
 /**
+ * The at-rules around a node, such as `media (width > 680px)`.
+ * @param {import('postcss').Node | undefined} node
+ */
+function conditions(node) {
+  const names = []
+  for (let parent = node?.parent; parent; parent = parent.parent) {
+    if (parent.type === 'atrule') names.push(`${parent.name} ${parent.params}`)
+  }
+  return names.join('|')
+}
+
+/**
  * Whether a declaration of the same property without a relative color comes
- * first: in the rule around a nested @supports, or in a rule with the same
- * selector outside one.
+ * first, under the same conditions: in the rule around a nested @supports, or
+ * in an earlier rule with the same selector beside the @supports block.
  * @param {import('postcss').Declaration} decl
  * @param {import('postcss').AtRule} supports
  */
@@ -47,9 +59,12 @@ function hasFallback(decl, supports) {
       .some(isFallback)
   }
   const selector = closestRule(decl)?.selector
+  const supportsConditions = conditions(supports)
+  const supportsStart = supports.source?.start?.offset ?? Infinity
   let found = false
   decl.root().walkRules(rule => {
-    if (found || rule.selector !== selector || relativeColorSupports(rule.nodes[0] ?? rule)) return
+    if (found || rule.selector !== selector || (rule.source?.start?.offset ?? Infinity) >= supportsStart) return
+    if (conditions(rule) !== supportsConditions) return
     found = rule.nodes.some(isFallback)
   })
   return found
@@ -92,7 +107,11 @@ function splitSelectorList(selector) {
  * @param {string} selector
  */
 function targetsMarkedElements(selector) {
-  return splitSelectorList(selector).every(part => /\[data-relative-colors\][^\s>+~]*$/.test(part))
+  return splitSelectorList(selector).every(part => {
+    // The marker counts outside :not(), where it excludes marked elements.
+    const subject = part.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')
+    return /\[data-relative-colors\][^\s>+~]*$/.test(subject)
+  })
 }
 
 /** @param {import('postcss').Node} node */
