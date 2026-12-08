@@ -473,4 +473,22 @@ test('while history is deferred, the playlist is saved after the next record wri
   assert.equal(writes.length, 2)
   assert.equal(writes[0].watchProgress, 20)
   assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
+
+  // Another video starting while a write is in flight doesn't take its playlist
+  writes.length = 0
+  let finishWrite
+  view.updateHistory = record => new Promise(resolve => {
+    finishWrite = () => {
+      writes.push(record)
+      resolve(true)
+    }
+  })
+  view.pendingLastViewedPlaylist = lastViewedPlaylistUpdate.call(view)
+  const inFlight = view.addToHistory(25)
+  view.pendingLastViewedPlaylist = null
+  finishWrite()
+  await inFlight
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(writes.length, 2)
+  assert.equal(writes[1].lastViewedPlaylistId, 'playlist')
 })

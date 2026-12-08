@@ -5832,13 +5832,16 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
+      // The playlist this write saves once it succeeds, even when another video
+      // starts meanwhile. A failed write keeps it for the next one, as saved on
+      // its own it would be replaced by the record.
+      const playlist = this.pendingLastViewedPlaylist?.videoId === videoData.videoId
+        ? this.pendingLastViewedPlaylist
+        : null
       const write = Promise.resolve(this.updateHistory(videoData))
-      // A failed write keeps the playlist for the next one, as saved on its own
-      // it would be replaced by the record.
       write.then(saved => {
-        const playlist = this.pendingLastViewedPlaylist
-        if (saved === false || playlist?.videoId !== videoData.videoId) return
-        this.pendingLastViewedPlaylist = null
+        if (saved === false || !playlist) return
+        if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
         this.updateLastViewedPlaylist(playlist)
       }, () => {})
       this.latestHistoryWrite = trackAppExitWrite(write)
