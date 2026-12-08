@@ -16,15 +16,15 @@ const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?
 
 /**
  * The @supports block around a node that requires relative colors, such as
- * @supports (color: rgb(from red r g b)), but not one that a condition joined
- * with `or` can enable without them.
+ * @supports (color: rgb(from red r g b)), but not one that `or` or a negation
+ * can enable without them.
  * @param {import('postcss').Node} node
  * @returns {import('postcss').AtRule | null}
  */
 function relativeColorSupports(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule' && parent.name === 'supports' && !/^\s*not\b/i.test(parent.params) &&
-      !/\bor\b/i.test(parent.params) && /\bfrom\b/i.test(parent.params)) {
+    if (parent.type === 'atrule' && parent.name === 'supports' && !/\b(?:not|or)\b/i.test(parent.params) &&
+      /\bfrom\b/i.test(parent.params)) {
       return /** @type {import('postcss').AtRule} */ (parent)
     }
   }
