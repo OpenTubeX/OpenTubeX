@@ -54,6 +54,10 @@
   display: grid;
   place-items: center;
   flex: 0 0 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   touch-action: none;
 }
 
@@ -64,3 +68,15 @@
   border-radius: var(--shape-corner-full);
   background: var(--secondary-text-color);
 }
+
+/* stylelint-disable-next-line a11y/no-outline-none -- the ring surrounds the visible handle instead of the full-width strip */
+.bottomSheetHandle:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+:root:not(.hideOutlines) .bottomSheetHandle:focus-visible::before {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 6px;
+}
+

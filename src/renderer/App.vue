@@ -1521,7 +1521,7 @@ function rememberMobileContextFocus() {
 /** A TV remote starts on the first action, as it has no other way to point at one. */
 function focusMobileLinkActions() {
   const sheet = mobileLinkActionsRef.value
-  const target = (television.value && sheet?.querySelector('button:enabled')) || sheet
+  const target = (television.value && sheet?.querySelector('button:enabled:not(.bottomSheetHandle)')) || sheet
   target?.focus({ preventScroll: true })
 }
 /** @param {CustomEvent} event */
@@ -5243,7 +5243,7 @@ function handleMobileContextKeydown(event) {
     }
     return
   }
-  const buttons = [...((forward || backward) ? row : sheet).querySelectorAll('button:enabled')]
+  const buttons = [...((forward || backward) ? row : sheet).querySelectorAll('button:enabled:not(.bottomSheetHandle)')]
   const index = focused ? buttons.indexOf(focused) : -1
   const step = event.key === 'ArrowUp' || backward ? -1 : 1
   const nextIndex = event.key === 'Home'

@@ -38,9 +38,12 @@
         @scroll.capture="updateScrollAction"
         @click.capture="filterClick"
       >
-        <div
+        <!-- Also the sheet's focusable close control for keyboards and assistive technology. -->
+        <button
+          type="button"
           class="bottomSheetHandle"
-          aria-hidden="true"
+          :aria-label="$t('Close')"
+          @click="emit('dismiss')"
         />
         <slot />
       </section>
