@@ -47,6 +47,10 @@
     opacity var(--motion-fast-effects),
     transform var(--motion-fast-effects),
     display var(--motion-fast-effects) allow-discrete;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. Closed, it is
+     not displayed, so it has no layer. */
+  will-change: transform;
 }
 
 /* Any lighter tint of Hot Pink's card drops its white text below 4.5:1. */

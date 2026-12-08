@@ -185,6 +185,11 @@
   overscroll-behavior: contain;
 }
 
+.quickSettingsMenu:not(.phoneQuickSettings, .previewQuickSettings) {
+  /* Stays on the layer the menu scales in on, see FtPrompt's card. */
+  will-change: transform;
+}
+
 .quick-settings-menu-enter-active {
   transition:
     opacity var(--motion-default-effects),

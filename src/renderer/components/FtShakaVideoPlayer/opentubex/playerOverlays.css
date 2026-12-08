@@ -82,6 +82,9 @@
   line-height: 1.25;
   translate: -50% 0;
   pointer-events: none;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: scale;
 }
 
 .valueChangePopup.invert-content-order {

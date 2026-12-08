@@ -76,6 +76,9 @@
   color: var(--status-message-on-container);
   font-size: calc(var(--status-message-shape-size) * 0.42);
   animation: status-message-shape-enter var(--motion-slow-spatial) backwards;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: scale, rotate;
 }
 
 /* Outranks the card's fade and its text's rise */

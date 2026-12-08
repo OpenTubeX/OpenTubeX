@@ -861,6 +861,9 @@
     0 1px 2px rgb(0 0 0 / 30%);
   transform-origin: top right;
   animation: findbar-enter var(--motion-default-spatial);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: transform;
 }
 
 .findbar:dir(rtl) {

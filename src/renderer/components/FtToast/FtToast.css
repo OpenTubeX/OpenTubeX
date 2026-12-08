@@ -279,6 +279,9 @@
    sonner's height measurements stay accurate */
 .toast-holder[data-sonner-toaster] .toast-slot {
   transition: transform var(--motion-default-spatial);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: transform;
 }
 
 .toast-holder[data-sonner-toaster] [data-sonner-toast][data-removed='true'] .toast-slot {

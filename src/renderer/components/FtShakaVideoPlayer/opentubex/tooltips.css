@@ -15,6 +15,9 @@
   pointer-events: none;
   transform-origin: bottom center;
   animation: tooltip-open var(--motion-fast-effects);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: scale;
 }
 
 /* Shaka keeps a tooltip up briefly after the pointer leaves, so that it can be

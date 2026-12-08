@@ -272,6 +272,11 @@
   visibility: visible;
 }
 
+.profileDropdown:not(.profileSheet) {
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: transform;
+}
+
 /* Inside the phone bottom sheet, which provides the surface and the scrolling limit */
 .profileDropdown.profileSheet {
   position: static;

@@ -183,6 +183,9 @@
   z-index: 6;
   overflow: hidden;
 
+  // Stays on the layer it scales in on, see FtPrompt's card.
+  will-change: transform;
+
   // Wrappable labels must not shrink the menu to its icon-sized anchor.
   &:has(.wrapLabel) {
     inline-size: max-content;

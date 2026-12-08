@@ -36,6 +36,9 @@
 
 .commandPalette {
   animation: command-palette-enter var(--motion-default-spatial);
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: transform;
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
   border: 1px solid var(--divider-color);
@@ -355,10 +358,6 @@ kbd {
    when the animation ends, which flickers on Android. See FtPrompt's card. */
 :root.appCapacitorTabs .commandPaletteBackdrop::before {
   will-change: opacity;
-}
-
-:root.appCapacitorTabs .commandPalette {
-  will-change: transform;
 }
 
 @media only screen and (width <= 520px) {
