@@ -858,6 +858,8 @@ if (isTabPresented !== null) {
  * until the user scrolls up (same failure mode as the comments dock).
  */
 watch(commentsRef, (element, _previous, onCleanup) => {
+  // A new viewport starts at the top without a scroll event.
+  liveChatFadeTop.value = false
   if (element == null) {
     return
   }
