@@ -62,7 +62,9 @@ const nameParts = computed(() => {
 .verifiedBadge {
   margin-inline-start: 0.4em;
 
-  /* The scaled glyph fills 1em, so the badge spans from the baseline to the cap height. */
+  /* The scaled glyph fills 1em, so the badge spans from the baseline to the
+     cap height. WebViews before Chrome 118 lack cap units. */
+  font-size: 0.7em;
   font-size: 1cap;
   vertical-align: baseline;
   opacity: 0.75;

@@ -566,6 +566,9 @@ const passedUuids = computed((previous) => {
 .sponsorBlockContributionMetric {
   display: grid;
   grid-row: span 2;
+
+  /* WebViews before Chrome 117 lack subgrid. */
+  grid-template-rows: auto auto;
   grid-template-rows: subgrid;
   row-gap: 4px;
   min-inline-size: 0;

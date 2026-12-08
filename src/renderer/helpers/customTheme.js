@@ -11,6 +11,7 @@ import { PALETTE_BASE_THEMES } from '../../constants.js'
 
 import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorProperty, materialThemeMode } from '../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_THEME_VALUES } from '../../signalTheme.js'
+import { refreshRelativeColors } from './relativeColorPolyfill.js'
 import { getMaterialPalette, dynamicColorStyles, dynamicThemeColors, getSystemAccentColor } from './dynamicColors.js'
 
 const STORAGE_KEY = 'opentubex-custom-theme'
@@ -49,6 +50,7 @@ export function getThemePrimaryColor(baseTheme, mainColor, secColor, customTheme
   // Resolves color-mix() and relative colors for consumers outside the theme.
   probe.style.color = 'var(--primary-color)'
   document.body.appendChild(probe)
+  refreshRelativeColors([probe])
   try {
     return getComputedStyle(probe).color
   } finally {

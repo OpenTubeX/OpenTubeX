@@ -224,6 +224,13 @@ body,
 :where(.themeScope) {
   --native-color-scheme: light;
 
+  /* Lightning CSS lowers light-dark() for older engines to these switches,
+     which it sets only where color-scheme has a fixed value. The styles take
+     it from --native-color-scheme, so they follow it here: a light scheme
+     takes the first color. */
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+
   /* Optional decorative layers, separate from colors used by contrast checks
      and native windows. Fixed backgrounds keep the field aligned on scroll;
      themes that set them also set --fixed-background-display, see
@@ -281,6 +288,14 @@ body,
      Mixed from two relative colors, because Chromium 119 can crash on a
      relative color whose origin is a color-mix(); the result is the same. */
   --error-text-color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.14 29deg) 20%, oklch(from var(--primary-text-color) l 0.14 29deg));
+
+  /* Destructive labels and icons on surfaces, and notice icons, from the
+     body's text color. Components derive them from their own text color where
+     relative colors work; older WebViews use these, which
+     relativeColorPolyfill.js resolves. */
+  --destructive-label-color: oklch(from var(--primary-text-color) l 0.08 29deg);
+  --destructive-tinted-icon-color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg));
+  --notice-icon-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
   --members-only-color: #1b7331;
   --favorite-icon-filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(68deg) brightness(0.9);
 
@@ -299,11 +314,33 @@ body,
   /* Tints keep a color's hue and chroma at a fixed lightness, so bright and
      dark main colors shift the card's lightness, and the text contrast, alike. */
   --tint-lightness: 0.6;
+  --primary-tint: oklch(from var(--primary-color) var(--tint-lightness) c h);
+  --accent-tint: oklch(from var(--accent-color) var(--tint-lightness) c h);
+  --destructive-tint: oklch(from var(--destructive-color) var(--tint-lightness) c h);
+
+  /* Opaque state colors, which custom themes may make translucent, for older
+     WebViews, see FtButton.css and FtSlider.css. */
+  --primary-color-hover-opaque: rgb(from var(--primary-color-hover) r g b / 100%);
+  --primary-color-active-opaque: rgb(from var(--primary-color-active) r g b / 100%);
+  --accent-color-hover-opaque: rgb(from var(--accent-color-hover) r g b / 100%);
+  --accent-color-active-opaque: rgb(from var(--accent-color-active) r g b / 100%);
+  --destructive-hover-opaque-color: rgb(from var(--destructive-hover-color) r g b / 100%);
+  --destructive-active-opaque-color: rgb(from var(--destructive-active-color) r g b / 100%);
+
+  /* Checked menu items, for older WebViews, see FtContextMenu.css. */
+  --menu-selected-tint-color: light-dark(
+    rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+    rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+  );
+  --menu-selected-text-color: light-dark(
+    rgb(from oklch(from var(--primary-color) min(l, 0.36 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+    rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) min(c, 0.1) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+  );
 
   /* Enabled toggles are tonal, tinted more than tonal buttons. Hover softens
      the tint instead of adding a text-colored layer that costs contrast. */
-  --selected-container-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 24%, var(--card-bg-color));
-  --selected-container-hover-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 20%, var(--card-bg-color));
+  --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
   --on-selected-container-color: var(--primary-text-color);
 
   /* Settings tiles keep the card color the controls are made for, on a
@@ -346,7 +383,13 @@ body,
 /* Digital wellbeing. A filter on the root element keeps fixed positioning intact.
    Top-layer elements render outside the root element, so they need their own filter. */
 :root.grayscale,
-:root.grayscale :is(:fullscreen, :modal, :popover-open) {
+:root.grayscale :is(:fullscreen, :modal) {
+  filter: grayscale(1);
+}
+
+/* Apart, as WebViews before Chrome 114 drop a rule that names :popover-open.
+   Their popover polyfill does not use the top layer. */
+:root.grayscale :popover-open {
   filter: grayscale(1);
 }
 
@@ -581,6 +624,8 @@ the link underline setting instead, which underlines them on hover by default. *
 .catppuccinMacchiato {
   --focus-ring-contrast-color: #fff;
   --native-color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
   --primary-shadow-color: rgb(0 0 0 / 75%);
   --members-only-color: #55c86b;
 

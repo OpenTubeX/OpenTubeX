@@ -37,7 +37,7 @@
    selected rows take a primary tint, like the current Sync session. */
 .tabOrganizer {
   --organizer-container: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-bg-color));
-  --organizer-tonal: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 16%, var(--card-bg-color));
+  --organizer-tonal: color-mix(in srgb, var(--primary-tint) 16%, var(--card-bg-color));
   --organizer-selected: color-mix(in srgb, var(--primary-color) 22%, var(--card-bg-color));
 
   background-color: var(--card-bg-color);

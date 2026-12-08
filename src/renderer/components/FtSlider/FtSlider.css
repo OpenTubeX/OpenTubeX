@@ -217,6 +217,18 @@
   background-color: rgb(from var(--primary-color-active) r g b / 100%);
 }
 
+/* Older WebViews lack relative colors and take the body's opaque state
+   colors, which relativeColorPolyfill.js resolves. */
+@supports not (color: rgb(from red r g b)) {
+  .input:not(:disabled):is(:hover, :focus-visible)::-webkit-slider-thumb {
+    background-color: var(--primary-color-hover-opaque);
+  }
+
+  .input:not(:disabled):active::-webkit-slider-thumb {
+    background-color: var(--primary-color-active-opaque);
+  }
+}
+
 .input::-moz-range-track {
   inline-size: 100%;
   block-size: var(--slider-track-height);

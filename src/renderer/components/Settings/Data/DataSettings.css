@@ -47,7 +47,7 @@
 .dataIcon {
   align-items: center;
   align-self: start;
-  background-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 18%, transparent);
+  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
   block-size: 40px;
   border-radius: var(--shape-corner-medium);
   color: var(--primary-text-color);

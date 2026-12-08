@@ -16,6 +16,8 @@
 :is(.chapterOverlay, .fullscreenMetadataOverlay, .fullscreenTranscriptOverlay, .fullscreenSponsorBlockOverlay, .fullscreenLiveChatOverlay, .fullscreenCommentsOverlay, .fullscreenPlaylistOverlay, .fullscreenQueueOverlay, .fullscreenRecommendationsOverlay) {
   --fullscreen-dock-bg: color-mix(in srgb, var(--card-bg-color) 80%, transparent);
   --native-color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
   --card-bg-image: var(--fullscreen-dock-card-bg-image, none);
   --primary-text-color: var(--fullscreen-dock-primary-text-color, #eee);
   --secondary-text-color: var(--fullscreen-dock-secondary-text-color, #ddd);
@@ -37,15 +39,15 @@
   --border-color: var(--fullscreen-dock-border-color, var(--tertiary-text-color));
   --divider-color: var(--fullscreen-dock-divider-color, color-mix(in srgb, var(--border-color) 45%, transparent));
   --subtle-surface-color: var(--fullscreen-dock-subtle-surface-color, var(--tertiary-text-color));
-  --watched-thumbnail-overlay-color: var(--fullscreen-dock-watched-thumbnail-overlay-color, rgb(from var(--bg-color) r g b / 70%));
+  --watched-thumbnail-overlay-color: var(--fullscreen-dock-watched-thumbnail-overlay-color, color-mix(in srgb, var(--bg-color) 70%, transparent));
   --thumbnail-badge-bg-color: var(--fullscreen-dock-thumbnail-badge-bg-color, color-mix(in srgb, var(--card-bg-color) 85%, transparent));
   --thumbnail-badge-blur: var(--fullscreen-dock-thumbnail-badge-blur, none);
   --dropdown-item-hover-color: var(--fullscreen-dock-dropdown-item-hover-color, var(--scrollbar-color-hover));
   --dropdown-item-hover-text-color: var(--fullscreen-dock-dropdown-item-hover-text-color, var(--primary-text-color));
 
   /* No theme overrides these, so they need no --fullscreen-dock-* value. */
-  --selected-container-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 24%, var(--card-bg-color));
-  --selected-container-hover-color: color-mix(in srgb, oklch(from var(--primary-color) var(--tint-lightness) c h) 20%, var(--card-bg-color));
+  --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
   --on-selected-container-color: var(--primary-text-color);
 }
 

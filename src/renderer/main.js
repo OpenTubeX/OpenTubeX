@@ -1,4 +1,5 @@
 import './helpers/polyfills'
+import './helpers/relativeColorPolyfill'
 import './helpers/oklchLightnessScale'
 import './helpers/popoverPolyfill'
 import './i18n/startupLocales'

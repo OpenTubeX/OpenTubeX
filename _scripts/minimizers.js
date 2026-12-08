@@ -43,8 +43,9 @@ function getMinimizers({ cssTargets, json = false } = {}) {
 getMinimizers.ELECTRON_TARGETS = `electron >= ${electronVersion.split('.')[0]}`
 // Chrome 111 is the oldest with :has(), container queries and color-mix(),
 // which the styles need. Android uses it too, as its WebView is Chrome; the
-// polyfills in src/renderer/helpers cover what it lacks, and the app warns about
-// older WebViews. The renderer also calls Intl.Segmenter (Firefox 125) and
+// polyfills in src/renderer/helpers cover what it lacks, among them relative
+// colors (relativeColorPolyfill.js), and the app warns about older WebViews.
+// Check newer CSS and APIs in Chromium 111 before relying on them. The renderer also calls Intl.Segmenter (Firefox 125) and
 // Element.checkVisibility() (Safari 17.4).
 getMinimizers.MIN_CHROME_VERSION = 111
 getMinimizers.WEB_TARGETS = [`chrome >= ${getMinimizers.MIN_CHROME_VERSION}`, 'firefox >= 125', 'safari >= 17.4', 'ios_saf >= 17.4']

@@ -211,7 +211,10 @@
   display: grid;
   grid-column: 1 / -1;
 
-  /* Times of different lengths keep the texts of all notes aligned. */
+  /* Times of different lengths keep the texts of all notes aligned. WebViews
+     before Chrome 117 lack subgrid; there each note sizes its own columns, so
+     the time takes the width of an hour-long one. */
+  grid-template-columns: auto minmax(7.5em, max-content) minmax(0, 1fr) auto;
   grid-template-columns: subgrid;
   align-items: center;
   padding-block: 4px;

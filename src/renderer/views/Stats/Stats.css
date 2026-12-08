@@ -467,6 +467,9 @@
 .barColumn {
   display: grid;
   grid-row: span 2;
+
+  /* WebViews before Chrome 117 lack subgrid and repeat the chart's rows. */
+  grid-template-rows: minmax(0, 1fr) auto;
   grid-template-rows: subgrid;
   min-inline-size: 0;
   justify-items: center;

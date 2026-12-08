@@ -36,7 +36,9 @@
   will-change: transform;
 }
 
-.ftTitleTooltip:is(:popover-open, .\:popover-open) {
+/* WebViews before Chrome 114 drop a whole rule that names :popover-open, even
+   inside :is(), so the popover polyfill's class gets a rule of its own. */
+.ftTitleTooltip:popover-open {
   opacity: 1;
   transform: none;
   transition:
@@ -46,12 +48,17 @@
     overlay var(--motion-fast-effects) allow-discrete;
 }
 
+.ftTitleTooltip.\:popover-open {
+  opacity: 1;
+  transform: none;
+}
+
 .ftTitleTooltip[data-placement='above'] {
   transform-origin: bottom center;
 }
 
 @starting-style {
-  .ftTitleTooltip:is(:popover-open, .\:popover-open) {
+  .ftTitleTooltip:popover-open {
     opacity: 0;
     transform: scale(0.8);
   }
