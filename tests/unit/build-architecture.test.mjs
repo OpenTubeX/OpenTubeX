@@ -13,6 +13,7 @@ async function runBuild(platform, hostArch, targetArch) {
   const castTargets = []
   const shareArchitectures = []
   const macosNativeArchitectures = []
+  const linuxPackageScriptVersions = []
   let interposerPreparations = 0
   const createTarget = (formats, arch) => ({ formats: Array.from(formats), arch })
   const argv = ['node', 'build.mjs']
@@ -31,12 +32,14 @@ async function runBuild(platform, hostArch, targetArch) {
     prepareWindowsShare: async arch => shareArchitectures.push(arch),
     prepareMacosNative: async arch => macosNativeArchitectures.push(arch),
     prepareWindowsInterposer: async () => { interposerPreparations++ },
+    prepareLinuxPackageScripts: async version => linuxPackageScriptVersions.push(version),
+    packageDetails: { version: '1.2.3' },
     withWindowsPortable: (_config, arch) => ({ portableArch: arch }),
     build: async request => { requests.push(request); return [] },
     console: { log () {} }
   })
 
-  return { requests, castTargets, shareArchitectures, macosNativeArchitectures, interposerPreparations }
+  return { requests, castTargets, shareArchitectures, macosNativeArchitectures, interposerPreparations, linuxPackageScriptVersions }
 }
 
 for (const [platform, hostArch, buildScript] of [
@@ -54,6 +57,7 @@ for (const [platform, hostArch, buildScript] of [
     assert.ok(result.requests.every(request => request.targets.arch === expectedArch))
     assert.ok(result.requests.every(request => request.publish === 'never'))
     assert.deepEqual(result.macosNativeArchitectures, platform === 'darwin' ? [expectedArch] : [])
+    assert.deepEqual(result.linuxPackageScriptVersions, platform === 'linux' ? ['1.2.3'] : [])
     if (platform === 'win32') {
       assert.deepEqual(result.shareArchitectures, [expectedArch])
       assert.equal(result.interposerPreparations, expectedArch === 'x64' ? 1 : 0)
