@@ -164,7 +164,10 @@ test('Stop reaches the renderer after a start position check already on its way'
   let answerPosition
   setup.delay('GetPositionInfo', new Promise(resolve => { answerPosition = resolve }))
   await setup.cast.start(payload)
-  for (let i = 0; i < 100 && !actions(setup.calls).includes('GetPositionInfo'); i++) await setImmediate()
+  // Timer polling lets seekDlnaStart's zero-delay check timer run first.
+  for (let i = 0; i < 1000 && !actions(setup.calls).includes('GetPositionInfo'); i++) {
+    await new Promise(resolve => setTimeout(resolve, 1))
+  }
   assert.ok(actions(setup.calls).includes('GetPositionInfo'), `no position check started: ${actions(setup.calls)}`)
   const stopping = setup.cast.stop('cast-1')
   await setImmediate()
