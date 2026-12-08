@@ -24,6 +24,22 @@ function findNeighbors(row) {
   return index === -1 ? [] : [rows[index - 1], rows[index + 1]].filter(neighbor => neighbor !== undefined)
 }
 
+let refreshPending = false
+
+/**
+ * A row that joins or leaves can change the focused row's neighbors. Once the
+ * rows of this update have registered, look them up again and mount them.
+ */
+function refreshNeighbors() {
+  neighborRows = null
+  if (refreshPending) return
+  refreshPending = true
+  queueMicrotask(() => {
+    refreshPending = false
+    if (focusedRow?.isConnected && focusedRow.contains(document.activeElement)) revealWindowedNeighbors(focusedRow)
+  })
+}
+
 /**
  * Marks `element` as a windowed row and calls `mount` when a row next to it
  * gains focus.
@@ -34,12 +50,11 @@ function findNeighbors(row) {
 export function onWindowedNeighborFocus(element, mount) {
   element.setAttribute(ROW_ATTRIBUTE, '')
   element.addEventListener(REVEAL_EVENT, mount)
-  // A row that joins or leaves can change the focused row's neighbors.
-  neighborRows = null
+  refreshNeighbors()
   return () => {
     element.removeAttribute(ROW_ATTRIBUTE)
     element.removeEventListener(REVEAL_EVENT, mount)
-    neighborRows = null
+    refreshNeighbors()
   }
 }
 

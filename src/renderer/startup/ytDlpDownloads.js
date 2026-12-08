@@ -40,7 +40,9 @@ export function startYtDlpDownloads(store, i18n) {
 
   const handleStatus = (download) => {
     const previous = pendingDownloadProgress.get(download.id) ?? store.getters.getYtDlpDownloads[download.id]
-    if (previous?.status === download.status && previous.files?.length === download.files?.length) {
+    // Only running downloads report progress. Queue moves and other changes
+    // keep their status too, but show at once.
+    if (download.status === 'downloading' && previous?.status === 'downloading' && previous.files?.length === download.files?.length) {
       pendingDownloadProgress.set(download.id, download)
       downloadProgressTimer ??= setTimeout(flushDownloadProgress, DOWNLOAD_PROGRESS_BATCH_MS)
     } else {
