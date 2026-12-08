@@ -1,6 +1,6 @@
 import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
-import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
+import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
@@ -276,15 +276,33 @@ export async function getLocalPlaylist(id, signal) {
   return await innertube.getPlaylist(id)
 }
 
+// The parameters of YouTube's /show/ links, which list a show playlist's seasons and show its first one
+const SHOW_PAGE_PARAMS = 'kgYCQAE='
+
+/**
+ * A show's season, or the first one, with the show's seasons.
+ * @param {string} playlistId
+ * @param {string} [params] a season's browse parameters
+ * @returns {Promise<{ playlist: import('youtubei.js').YT.Playlist, seasons: import('./local-feed-parsers').ShowSeason[] }>}
+ */
+export async function getLocalShowSeason(playlistId, params = SHOW_PAGE_PARAMS) {
+  const innertube = await createInnertube()
+  const response = await innertube.actions.execute('/browse', { browseId: `VL${playlistId}`, params })
+  const playlist = new YT.Playlist(innertube.actions, response)
+  return { playlist, seasons: parseLocalShowSeasons(playlist.memo) }
+}
+
 /**
  * Keeps each video's playlist position, which the entries the parser drops would otherwise shift.
  * @param {import('youtubei.js').YT.Playlist['items']} items
- * @param {number} offset the number of playlist entries before this page
+ * @param {number | null} offset the number of playlist entries before this page, or null for
+ * pages of a show's season, whose episodes have no position in the playlist
  */
 export function parseLocalPlaylistPage(items, offset) {
   return items.flatMap((item, index) => {
     const video = parseLocalPlaylistVideo(item)
-    return video == null ? [] : [{ ...video, index: offset + index }]
+    if (video == null) return []
+    return offset == null ? [video] : [{ ...video, index: offset + index }]
   })
 }
 

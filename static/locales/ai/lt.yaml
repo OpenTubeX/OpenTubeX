@@ -2944,6 +2944,9 @@ Playlist:
   Add Playlist to Queue: "Pridėti grojaraštį į eilę"
   Playlist Added to Queue: "Grojaraštis pridėtas į eilę"
   Playlist Title Unavailable: Grojaraščio pavadinimas nepasiekiamas
+  Season: Sezonas
+  All Seasons: Visi sezonai
+  Season Load Failed: Nepavyko įkelti šio sezono.
 Change Format:
   yt-dlp Error Template: "yt-dlp nepavyko pateikti srautų: {error}"
   Local Video File: Vietinis vaizdo įrašo failas

@@ -1,0 +1,136 @@
+import { test, expect, sel, abortUnmockedRequest, chooseSelectOption, goTo } from '../../helpers/app.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+
+const playlistId = 'PLshowseasons'
+const showPageParams = 'kgYCQAE='
+const seasonParams = { 1: 'kgYDCgEx', 2: 'kgYDCgEy' }
+const episodes = {
+  1: ['Season one episode one', 'Season one episode two'],
+  2: ['Season two episode one'],
+}
+const allEpisodes = [...episodes[1], ...episodes[2]]
+
+function episodeRenderer(title, index) {
+  const videoId = `showep${String(index).padStart(5, '0')}`
+  return {
+    playlistVideoRenderer: {
+      videoId,
+      title: { simpleText: title, accessibility: { accessibilityData: { label: title } } },
+      index: { simpleText: String(index + 1) },
+      shortBylineText: { runs: [{ text: 'Show channel', navigationEndpoint: { browseEndpoint: { browseId: 'UCshowchannel' } } }] },
+      thumbnail: { thumbnails: [] },
+      isPlayable: true,
+      lengthSeconds: '60',
+      lengthText: { simpleText: '1:00' },
+      navigationEndpoint: { watchEndpoint: { videoId, playlistId } },
+    },
+  }
+}
+
+function seasonMenuItem(season) {
+  return {
+    title: `Season ${season}`,
+    navigationEndpoint: {
+      commandMetadata: { webCommandMetadata: { url: `/show/VL${playlistId}?season=${season}&sbp=CgEx`, webPageType: 'WEB_PAGE_TYPE_PLAYLIST', apiUrl: '/youtubei/v1/browse' } },
+      browseEndpoint: { browseId: `VL${playlistId}`, params: encodeURIComponent(seasonParams[season]) },
+    },
+  }
+}
+
+/**
+ * The whole playlist, with its details, or with show parameters, one season
+ * of it below the list of seasons, like YouTube's /show/ pages.
+ * @param {string[]} titles
+ * @param {boolean} showPage
+ */
+function browseResponse(titles, showPage) {
+  const sections = [{
+    itemSectionRenderer: {
+      contents: [{ playlistVideoListRenderer: { playlistId, contents: titles.map(title => episodeRenderer(title, allEpisodes.indexOf(title))) } }],
+    },
+  }]
+  if (showPage) {
+    sections.unshift({
+      itemSectionRenderer: {
+        contents: [{ playlistShowMetadataRenderer: { collection: { sortFilterSubMenuRenderer: { subMenuItems: [seasonMenuItem(1), seasonMenuItem(2)] } } } }],
+      },
+    })
+  }
+
+  return {
+    metadata: showPage ? undefined : { playlistMetadataRenderer: { title: 'Test show', description: '' } },
+    sidebar: {
+      playlistSidebarRenderer: {
+        items: [{
+          playlistSidebarPrimaryInfoRenderer: {
+            title: { simpleText: 'Test show' },
+            stats: [{ simpleText: showPage ? '2 seasons' : `${allEpisodes.length} videos` }, { simpleText: 'No views' }],
+            thumbnailRenderer: { playlistVideoThumbnailRenderer: { thumbnail: { thumbnails: [] } } },
+          },
+        }],
+      },
+    },
+    contents: {
+      twoColumnBrowseResultsRenderer: {
+        tabs: [{ tabRenderer: { selected: true, content: { sectionListRenderer: { contents: sections } } } }],
+      },
+    },
+  }
+}
+
+test.use({
+  seed: {
+    settings: {
+      currentLocale: 'en-US',
+      animationSpeed: 0,
+      backendPreference: 'local',
+      backendFallback: false,
+      enableSearchSuggestions: false,
+      playlistViewType: 'list',
+    },
+  },
+})
+
+test('lists the episodes of the season a show link names or that is chosen, also for saved shows', async ({ page }) => {
+  /** @type {(string | undefined)[]} */
+  const requestedParams = []
+  await page.route(/^https?:\/\//, abortUnmockedRequest)
+  await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await page.route('https://www.youtube.com/youtubei/v1/browse**', route => {
+    const { browseId, params } = route.request().postDataJSON() ?? {}
+    if (browseId !== `VL${playlistId}`) return route.abort()
+
+    requestedParams.push(params)
+    const season = Object.keys(seasonParams).find(key => seasonParams[key] === params)
+    if (params === showPageParams) return route.fulfill({ json: browseResponse(episodes[1], true) })
+    if (season) return route.fulfill({ json: browseResponse(episodes[season], true) })
+    return route.fulfill({ json: browseResponse(allEpisodes, false) })
+  })
+
+  const titles = page.locator('.playlistItems .h3Title').filter({ visible: true })
+  const seasonSelect = page.locator('.seasonSelect select')
+
+  await page.locator(sel.searchInput).fill(`https://www.youtube.com/show/VL${playlistId}?season=2`)
+  await page.locator(sel.searchInput).press('Enter')
+  await expect(page.locator('.playlistInfo')).toContainText('Test show')
+  await expect(seasonSelect).toHaveValue('2')
+  await expect(titles).toHaveText(episodes[2])
+  // The playlist's details come from the playlist, the episodes from the season
+  expect(requestedParams.toSorted()).toEqual([undefined, seasonParams[2], showPageParams].toSorted())
+
+  await chooseSelectOption(seasonSelect, '')
+  await expect(titles).toHaveText(allEpisodes)
+
+  await chooseSelectOption(seasonSelect, '1')
+  await expect(titles).toHaveText(episodes[1])
+  // Restored tabs and going back list the season again
+  await expect(page).toHaveURL(/[?&]season=1\b/)
+
+  // Saved shows reopen with their seasons
+  await page.locator('.playlistInfo').getByTitle('Save Playlist').click()
+  await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylistBookmark(id)?.isShow, playlistId)).toBe(true)
+  await goTo(page, 'userplaylists')
+  await page.getByRole('link', { name: 'Test show' }).first().click()
+  await expect(titles).toHaveText(allEpisodes)
+  await expect(seasonSelect).toHaveValue('')
+})

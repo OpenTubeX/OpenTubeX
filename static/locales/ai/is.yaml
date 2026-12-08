@@ -2551,6 +2551,9 @@ Playlist:
   Sort By:
     Default: Sjálfgefið
   Playlist Title Unavailable: Titill spilunarlista er ekki tiltækur
+  Season: Þáttaröð
+  All Seasons: Allar þáttaraðir
+  Season Load Failed: Ekki tókst að hlaða þessari þáttaröð.
 Change Format:
   yt-dlp Error Template: "yt-dlp gat ekki sótt streymið: {error}"
   Local Video File: Staðbundin myndbandsskrá

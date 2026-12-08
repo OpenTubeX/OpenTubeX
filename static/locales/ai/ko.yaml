@@ -2910,6 +2910,9 @@ Playlist:
   Add Playlist to Queue: "재생목록을 대기열에 추가"
   Playlist Added to Queue: "재생목록을 대기열에 추가했습니다"
   Playlist Title Unavailable: 재생 목록 제목을 확인할 수 없습니다
+  Season: 시즌
+  All Seasons: 모든 시즌
+  Season Load Failed: 이 시즌을 불러올 수 없습니다.
 Change Format:
   yt-dlp Error Template: "yt-dlp에서 스트림을 가져오지 못했습니다: {error}"
   Local Video File: 로컬 동영상 파일

@@ -2551,6 +2551,9 @@ Playlist:
   Sort By:
     Default: Προεπιλογή
   Playlist Title Unavailable: Ο τίτλος της λίστας αναπαραγωγής δεν είναι διαθέσιμος
+  Season: Σεζόν
+  All Seasons: Όλες οι σεζόν
+  Season Load Failed: Δεν ήταν δυνατή η φόρτωση αυτής της σεζόν.
 Change Format:
   yt-dlp Error Template: "Το yt-dlp δεν μπόρεσε να παρέχει τις ροές: {error}"
   Local Video File: Τοπικό αρχείο βίντεο

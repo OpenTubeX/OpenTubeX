@@ -2875,6 +2875,9 @@ Playlist:
   Add Playlist to Queue: "Agregar lista de reproducción a la cola"
   Playlist Added to Queue: "Lista de reproducción agregada a la cola"
   Playlist Title Unavailable: Título de la lista de reproducción no disponible
+  Season: Temporada
+  All Seasons: Todas las temporadas
+  Season Load Failed: No se pudo cargar esta temporada.
 Change Format:
   yt-dlp Error Template: "yt-dlp no pudo proporcionar las transmisiones: {error}"
   Local Video File: Archivo de video local

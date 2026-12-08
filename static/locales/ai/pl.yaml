@@ -2320,6 +2320,9 @@ Playlist:
   Sort By:
     Default: Domyślny
   Playlist Title Unavailable: Tytuł playlisty jest niedostępny
+  Season: Sezon
+  All Seasons: Wszystkie sezony
+  Season Load Failed: Nie udało się wczytać tego sezonu.
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
   Activity: Aktywność

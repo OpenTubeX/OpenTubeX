@@ -2572,6 +2572,9 @@ Playlist:
   Sort By:
     Default: Zadano
   Playlist Title Unavailable: Naslov zbirke nije dostupan
+  Season: Sezona
+  All Seasons: Sve sezone
+  Season Load Failed: Ovu sezonu nije bilo moguće učitati.
 Change Format:
   yt-dlp Error Template: "yt-dlp nije mogao pružiti streamove: {error}"
   Local Video File: Lokalna videodatoteka

@@ -3053,6 +3053,9 @@ Playlist:
   Add Playlist to Queue: "Afegeix la llista de reproducció a la cua"
   Playlist Added to Queue: "S'ha afegit la llista de reproducció a la cua"
   Playlist Title Unavailable: El títol de la llista de reproducció no està disponible
+  Season: Temporada
+  All Seasons: Totes les temporades
+  Season Load Failed: No s'ha pogut carregar aquesta temporada.
 Change Format:
   yt-dlp Error Template: "yt-dlp no ha pogut proporcionar els fluxos: {error}"
   Local Video File: Fitxer de vídeo local

@@ -403,8 +403,25 @@
   font-size: 0.9em;
 }
 
-.sortSelect {
+.sortSelect,
+.seasonSelect {
   flex-shrink: 0;
+}
+
+// Selects fill narrow rows, so a show's two share one instead of stacking,
+// and the sort status gets its own line.
+@media only screen and (width <= 800px) {
+  .sortRow:has(> .seasonSelect) {
+    > .sortSelect,
+    > .seasonSelect {
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+
+    > .sortLoadingStatus {
+      flex-basis: 100%;
+    }
+  }
 }
 
 @media only screen and (width <= 850px) {
@@ -459,7 +476,8 @@
         margin-block: calc(16px + var(--playlist-label-outset)) 0;
       }
 
-      .sortSelect {
+      .sortSelect,
+      .seasonSelect {
         margin-block-start: 0;
       }
 

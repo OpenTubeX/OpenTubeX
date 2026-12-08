@@ -2593,6 +2593,9 @@ Playlist:
   Sort By:
     Default: ברירת מחדל
   Playlist Title Unavailable: כותרת רשימת הנגינה אינה זמינה
+  Season: עונה
+  All Seasons: כל העונות
+  Season Load Failed: לא ניתן היה לטעון את העונה הזו.
 Change Format:
   yt-dlp Error Template: "yt-dlp לא הצליח לספק את הזרמים: {error}"
   Local Video File: קובץ וידאו מקומי

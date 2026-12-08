@@ -2538,6 +2538,9 @@ Playlist:
   Sort By:
     Default: Типово
   Playlist Title Unavailable: Назва списку відтворення недоступна
+  Season: Сезон
+  All Seasons: Усі сезони
+  Season Load Failed: Не вдалося завантажити цей сезон.
 Change Format:
   yt-dlp Error Template: "yt-dlp не зміг отримати потоки: {error}"
   Local Video File: Локальний відеофайл

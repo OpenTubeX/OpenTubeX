@@ -2587,6 +2587,9 @@ Playlist:
   Sort By:
     Default: الافتراضي
   Playlist Title Unavailable: عنوان قائمة التشغيل غير متاح
+  Season: الموسم
+  All Seasons: كل المواسم
+  Season Load Failed: تعذّر تحميل هذا الموسم.
 Change Format:
   yt-dlp Error Template: "تعذّر على yt-dlp توفير التدفقات: {error}"
   Local Video File: ملف فيديو محلي

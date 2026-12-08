@@ -2507,6 +2507,9 @@ Playlist:
   Sort By:
     Default: Par défaut
   Playlist Title Unavailable: Titre de la playlist indisponible
+  Season: Saison
+  All Seasons: Toutes les saisons
+  Season Load Failed: Impossible de charger cette saison.
 Change Format:
   yt-dlp Error Template: "yt-dlp n’a pas pu fournir les flux : {error}"
   Local Video File: Fichier vidéo local

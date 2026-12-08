@@ -2602,6 +2602,9 @@ Playlist:
   Sort By:
     Default: Defaŭlta
   Playlist Title Unavailable: Ludlista titolo ne disponeblas
+  Season: Sezono
+  All Seasons: Ĉiuj sezonoj
+  Season Load Failed: Ne eblis ŝargi ĉi tiun sezonon.
 Change Format:
   yt-dlp Error Template: 'yt-dlp ne povis provizi la fluojn: {error}'
   Local Video File: Loka videodosiero

@@ -48,6 +48,26 @@ test('creates portable bookmark metadata and read-only playlist list data', () =
   })
 })
 
+test('saved shows reopen as shows, which links to the plain playlist keep', () => {
+  const saved = bookmark('show')
+  const metadata = {
+    title: saved.playlist.title,
+    description: saved.playlist.description,
+    thumbnailUrl: saved.playlist.thumbnail_url,
+    videoCount: saved.playlist.video_count,
+    uploaderId: saved.uploader.id,
+    uploaderName: saved.uploader.name,
+    uploaderAvatar: saved.uploader.avatar,
+    updatedAt: null,
+  }
+
+  const show = updatePlaylistBookmarkMetadata(saved, { ...metadata, isShow: true })
+  assert.equal(playlistBookmarkToListData(show).isShow, true)
+  assert.equal(updatePlaylistBookmarkMetadata(show, { ...metadata, isShow: false }), show)
+  assert.deepEqual(playlistBookmarkForSync(show), playlistBookmarkForSync(saved))
+  assert.equal(createPlaylistBookmark({ ...metadata, id: 'show', isShow: true }).isShow, true)
+})
+
 test('preserves playlist bookmark deletions during an encrypted sync conflict retry', () => {
   const deleted = playlistBookmarkForSync(bookmark('deleted'))
   const unchanged = playlistBookmarkForSync(bookmark('unchanged'))

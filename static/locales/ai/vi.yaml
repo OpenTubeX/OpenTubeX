@@ -2551,6 +2551,9 @@ Playlist:
   Sort By:
     Default: Mặc định
   Playlist Title Unavailable: Không có tiêu đề danh sách phát
+  Season: Mùa
+  All Seasons: Tất cả các mùa
+  Season Load Failed: Không thể tải mùa này.
 Change Format:
   yt-dlp Error Template: "yt-dlp không thể cung cấp các luồng: {error}"
   Local Video File: Tệp video cục bộ

@@ -2556,6 +2556,9 @@ Playlist:
   Sort By:
     Default: По подразбиране
   Playlist Title Unavailable: Заглавието на плейлиста не е налично
+  Season: Сезон
+  All Seasons: Всички сезони
+  Season Load Failed: Този сезон не можа да бъде зареден.
 Change Format:
   yt-dlp Error Template: "yt-dlp не успя да предостави потоците: {error}"
   Local Video File: Локален видеофайл

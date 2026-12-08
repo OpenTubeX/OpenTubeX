@@ -2619,6 +2619,9 @@ Playlist:
   Sort By:
     Default: Standard
   Playlist Title Unavailable: Playlistens titel er ikke tilgængelig
+  Season: Sæson
+  All Seasons: Alle sæsoner
+  Season Load Failed: Denne sæson kunne ikke indlæses.
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikke levere streamene: {error}"
   Local Video File: Lokal videofil

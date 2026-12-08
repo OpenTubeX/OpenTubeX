@@ -2535,6 +2535,9 @@ Playlist:
   Sort By:
     Default: Alapértelmezett
   Playlist Title Unavailable: A lejátszási lista címe nem érhető el
+  Season: Évad
+  All Seasons: Összes évad
+  Season Load Failed: Ezt az évadot nem sikerült betölteni.
 Change Format:
   yt-dlp Error Template: "A yt-dlp nem tudta biztosítani az adatfolyamokat: {error}"
   Local Video File: Helyi videófájl
