@@ -652,6 +652,7 @@ import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
@@ -1875,7 +1876,7 @@ function playNextQueuedItem() {
   if (!item?.videoId) return false
   // The queued item doesn't inherit the permission to finish the current one.
   wellbeingFinishing = false
-  const location = item.route ?? watchRouteForVideo(store.getters, item)
+  const location = item.route ? withTabTitle(item.route, item.title) : watchRouteForVideo(store.getters, item)
   const fullPath = router.resolve(location).fullPath
   const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
   // Restarting playing media fires no play event to check the limit, and

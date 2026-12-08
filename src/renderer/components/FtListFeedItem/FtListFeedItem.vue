@@ -328,6 +328,7 @@ import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tile
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getPlatform, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { withTabTitle } from '../../helpers/tabTitles'
 
 const props = defineProps({
   /**
@@ -601,7 +602,7 @@ function openChapter(seconds) {
     return
   }
   markAsOpened()
-  router.push({ ...to.value, query: { ...to.value.query, timestamp: String(seconds) } })
+  router.push(withTabTitle({ ...to.value, query: { ...to.value.query, timestamp: String(seconds) } }, props.data.title))
 }
 
 function openChaptersMenu() {

@@ -3677,7 +3677,8 @@ export default defineComponent({
           ...(this.musicMode
             ? {}
             : { oneTimeTimestamp: String(this.shortsPlaybackCache.getPosition(target.videoId)) }),
-        }
+        },
+        ...(target.title ? { state: { tabTitle: target.title } } : {})
       })
     },
 
@@ -7102,7 +7103,10 @@ export default defineComponent({
 
       // The queued video doesn't inherit the permission to finish the current one.
       this.wellbeingFinishing = false
-      const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
+      // The tab shows the queued video's title until its page loads
+      const route = nextVideo.route
+        ? { ...nextVideo.route, ...(nextVideo.title ? { state: { tabTitle: nextVideo.title } } : {}) }
+        : this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
       const restartsCurrentVideo = this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)
       // Restarting a playing video fires no play event to check the limit, and

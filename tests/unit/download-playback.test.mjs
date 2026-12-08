@@ -83,7 +83,7 @@ test('refreshes selected file availability and preserves its current playlist ro
     fileNotFound: () => { throw new Error('The selected file exists') },
   })
   assert.deepEqual(commits, [['upsertYtDlpDownload', 42]])
-  assert.deepEqual(navigations, [{ path: '/watch/second', query: { downloadId: '42', playlistId: 'current-playlist', playlistType: 'user', downloadFilePath: '/downloads/second.webm', short: 'false' } }])
+  assert.deepEqual(navigations, [{ path: '/watch/second', query: { downloadId: '42', playlistId: 'current-playlist', playlistType: 'user', downloadFilePath: '/downloads/second.webm', short: 'false' }, state: { tabTitle: 'second' } }])
 })
 
 test('rejects deleted or moved files without navigating to another file', async () => {

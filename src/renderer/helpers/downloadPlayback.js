@@ -1,5 +1,6 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
 import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
+import { withTabTitle } from './tabTitles.js'
 
 const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4a', 'mp3', 'mov', 'aac'])
 
@@ -34,7 +35,7 @@ export async function playDownloadedFile(downloadId, selectedFile, { refreshDown
   }
   const route = downloadWatchRoute(download, file.videoId, file.path)
   if (typeof file.isShort === 'boolean') route.query.short = String(file.isShort)
-  return navigate(route)
+  return navigate(withTabTitle(route, downloadFileTitle(download, file)))
 }
 
 export function isPlayableDownloadFile(file) {
@@ -94,7 +95,7 @@ export function navigationDownloadId(getters, videoId, inheritedId) {
 /**
  * The watch route that the queue and autoplay open for a YouTube video.
  * @param {object} getters the store getters
- * @param {{ videoId: string, isMusic?: boolean }} video
+ * @param {{ videoId: string, title?: string, isMusic?: boolean }} video
  */
 export function watchRouteForVideo(getters, video) {
   const downloadId = navigationDownloadId(getters, video.videoId)
@@ -102,10 +103,10 @@ export function watchRouteForVideo(getters, video) {
     ...(video.isMusic === true ? { musicVideo: 'true' } : {}),
     ...(downloadId ? { downloadId } : {})
   }
-  return {
+  return withTabTitle({
     path: `/watch/${video.videoId}`,
     ...(Object.keys(query).length > 0 ? { query } : {})
-  }
+  }, video.title)
 }
 
 export function downloadFileTitle(download, file) {
