@@ -68,7 +68,6 @@
       :enabled="profileSheet"
       :open="profileSheetOpen"
       :title="subscriptionOptionsTitle"
-      compact
       bottom
       @close="profileSheetOpen = false"
       @closed="finishProfileSheet"

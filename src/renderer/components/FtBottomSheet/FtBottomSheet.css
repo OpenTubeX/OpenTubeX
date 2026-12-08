@@ -1,0 +1,66 @@
+.bottomSheetLayer {
+  position: fixed;
+  z-index: 1200;
+
+  /* Fills the visual viewport, so the sheet stays above the software keyboard. */
+  inset-inline: 0;
+  inset-block-start: var(--phone-viewport-top, 0);
+  block-size: var(--phone-viewport-height, 100dvb);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The dim and blur behind a bottom sheet, which sits beside the sheet rather
+   than around it. A backdrop filter draws its element, with everything inside
+   it, as a separate full-screen pass, so a sheet inside it would add that pass
+   to every frame of a drag. The layer is its stacking context. */
+.bottomSheetBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgb(0 0 0 / 48%);
+  backdrop-filter: var(--modal-backdrop-blur);
+}
+
+.bottomSheet {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-block-size: min(100%, calc(var(--phone-viewport-height, 100dvb) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px));
+  padding-block-end: max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  color: var(--primary-text-color);
+  background-color: var(--card-bg-color);
+  border-start-start-radius: var(--shape-corner-extra-large);
+  border-start-end-radius: var(--shape-corner-extra-large);
+  box-shadow: 0 -4px 20px rgb(0 0 0 / 18%);
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Stays on its own layer on Android so the backdrop's layer does not re-raster
+   when the sheet stops sliding, which flickers on Android. See FtPrompt's card. */
+:root.appCapacitorTabs .bottomSheet {
+  will-change: transform;
+}
+
+.bottomSheet :deep([data-overlayscrollbars-viewport]) {
+  touch-action: var(--bottom-sheet-scroll-action, pan-down);
+}
+
+.bottomSheetHandle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  touch-action: none;
+}
+
+.bottomSheetHandle::before {
+  content: '';
+  inline-size: 32px;
+  block-size: 4px;
+  border-radius: var(--shape-corner-full);
+  background: var(--secondary-text-color);
+}

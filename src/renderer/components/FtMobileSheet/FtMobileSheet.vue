@@ -10,8 +10,8 @@
       class="mobileSheet"
       :class="{
         dockedSheet: docked,
-        compactSheet: compact && enabled,
-        bottomSheet: compact && bottom && enabled,
+        compactSheet: compact && enabled && !bottomSheet,
+        bottomSheetHost: bottomSheet,
         mobileSheetEnabled: enabled,
         handoffSheet: handingOff
       }"
@@ -28,48 +28,56 @@
       @touchstart.stop
       @touchend.stop
     >
-      <!-- Only filters post-drag clicks; the controls handle keyboard activation. -->
-      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-      <header
-        v-if="enabled && !headerSelector"
-        class="mobileSheetHeader"
-        @pointerdown="startDrag"
-        @click.capture="handleHeaderClick"
+      <!-- Bottom sheets share FtBottomSheet with the app's other bottom sheets. -->
+      <component
+        :is="bottomSheet ? FtBottomSheet : SheetContent"
+        v-bind="bottomSheet ? { open: bottomSheetOpen } : {}"
+        @dismiss="dismiss"
+        @closed="finishBottomSheet"
       >
-        <button
-          v-if="back"
-          type="button"
-          :aria-label="$t('Back')"
-          @click="emit('back')"
+        <!-- Only filters post-drag clicks; the controls handle keyboard activation. -->
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+        <header
+          v-if="enabled && !headerSelector"
+          class="mobileSheetHeader"
+          @pointerdown="startDrag"
+          @click.capture="handleHeaderClick"
         >
-          <FtIcon
-            :icon="['fas', 'arrow-left']"
-            aria-hidden="true"
-          />
-        </button>
-        <slot name="heading">
-          <h2>
+          <button
+            v-if="back"
+            type="button"
+            :aria-label="$t('Back')"
+            @click="emit('back')"
+          >
             <FtIcon
-              v-if="icon"
-              :icon="icon"
+              :icon="['fas', 'arrow-left']"
               aria-hidden="true"
             />
-            {{ title }}
-          </h2>
-        </slot>
-        <slot name="actions" />
-        <button
-          type="button"
-          :aria-label="$t('Close')"
-          @click="emit('close')"
-        >
-          <FtIcon
-            :icon="['fas', 'xmark']"
-            aria-hidden="true"
-          />
-        </button>
-      </header>
-      <slot />
+          </button>
+          <slot name="heading">
+            <h2>
+              <FtIcon
+                v-if="icon"
+                :icon="icon"
+                aria-hidden="true"
+              />
+              {{ title }}
+            </h2>
+          </slot>
+          <slot name="actions" />
+          <button
+            type="button"
+            :aria-label="$t('Close')"
+            @click="emit('close')"
+          >
+            <FtIcon
+              :icon="['fas', 'xmark']"
+              aria-hidden="true"
+            />
+          </button>
+        </header>
+        <slot />
+      </component>
     </dialog>
   </Teleport>
 </template>
@@ -85,6 +93,11 @@ import { motionTiming } from '../../helpers/motionTiming'
 import { registerAndroidBackSheet, settleAndroidBackAnimation } from '../../helpers/androidBackGesture'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { updateMobileSheetRootClass } from '../../helpers/rootClasses'
+import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
+
+// Renders the sheet's content directly when it is not a bottom sheet.
+const SheetContent = (_props, { slots }) => slots.default?.()
+SheetContent.inheritAttrs = false
 
 defineOptions({ inheritAttrs: false })
 
@@ -94,8 +107,9 @@ const props = defineProps({
   title: { type: String, required: true },
   icon: { type: Array, default: null },
   back: { type: Boolean, default: false },
+  // A dialog in the middle of the window, for short pickers
   compact: { type: Boolean, default: false },
-  // Places a compact sheet along the bottom edge, for short menus
+  // A bottom sheet with a drag handle, for short menus
   bottom: { type: Boolean, default: false },
   belowPlayer: { type: Boolean, default: false },
   fullscreen: { type: Boolean, default: false },
@@ -123,6 +137,11 @@ const shortsPlayer = ref(false)
 const appHidden = ref(isAppHidden())
 const pictureInPicture = ref(document.body.classList.contains('androidPictureInPicture'))
 const docked = computed(() => props.enabled && (props.fullscreen || (props.belowPlayer && getPlayer !== null)))
+const bottomSheet = computed(() => props.enabled && props.bottom && !docked.value)
+// Shows the bottom sheet inside the open dialog, and plays its enter and leave transitions.
+// A sheet that mounts open renders its content right away, so the content's
+// mounted hooks find their elements, as in the other sheets.
+const bottomSheetOpen = ref(bottomSheet.value && props.open)
 const suspended = computed(() => docked.value &&
   ((!props.fullscreen && (!!fullscreenElement.value || playerCoversWindow.value)) ||
     playerDragging.value || appHidden.value || pictureInPicture.value))
@@ -284,7 +303,7 @@ watch(dialog, (element, _previous, onCleanup) => {
   const unregister = registerAndroidBackSheet(element, {
     begin() {
       // A sheet's nested Back action changes its view instead of dismissing it.
-      if (!props.enabled || !props.open || !element.open || props.back || props.compact ||
+      if (!props.enabled || !props.open || !element.open || props.back || props.compact || bottomSheet.value ||
         suspended.value || closing || drag || isReducedMotionEnabled()) return false
       animation?.cancel()
       resetMotion()
@@ -379,6 +398,7 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
     closing = false
     animation?.cancel()
     resetMotion()
+    if (bottomSheet.value) bottomSheetOpen.value = true
   }
   if (enabled && open && !element.open) {
     previousFocus = document.activeElement
@@ -404,6 +424,12 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
       window.addEventListener('resize', measurePlayer)
       window.addEventListener('scroll', measurePlayer, { capture: true, passive: true })
       window.visualViewport?.addEventListener('resize', measurePlayer)
+    } else if (bottomSheet.value) {
+      // Renders the sheet first, so opening the dialog focuses it like the other bottom sheets.
+      bottomSheetOpen.value = true
+      await nextTick()
+      if (sequence !== openingSequence || element.open) return
+      element.showModal()
     } else {
       element.showModal()
       animation = applyAnimationSpeed(element.animate([
@@ -422,7 +448,19 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
       emit('resume')
     }
     if (docked.value) element.querySelector('button')?.focus({ preventScroll: true })
+  } else if ((!enabled || !open) && !element.open && bottomSheetOpen.value) {
+    // Closed again before the bottom sheet's dialog opened.
+    bottomSheetOpen.value = false
+    emit('closed')
   } else if ((!enabled || !open) && element.open) {
+    if (bottomSheet.value) {
+      // finishBottomSheet closes the dialog after the sheet's leave transition.
+      if (!closing) {
+        closing = true
+        bottomSheetOpen.value = false
+      }
+      return
+    }
     if (!closing) {
       closing = true
       updatePlayerCover()
@@ -564,6 +602,14 @@ function dismiss() {
   emit(props.back ? 'back' : 'close')
 }
 
+function finishBottomSheet() {
+  const element = dialog.value
+  if (!closing || (props.enabled && props.open) || !element?.open) return
+  element.close()
+  release()
+  emit('closed')
+}
+
 function handleClick(event) {
   if (props.enabled && props.compact && event.target === dialog.value) dismiss()
   if (props.enabled) event.stopPropagation()
@@ -572,6 +618,7 @@ function handleClick(event) {
 function release(preservePresentation = false, { restoreFocus = true } = {}) {
   cancelBackGesture()
   closing = false
+  bottomSheetOpen.value = false
   if (!preservePresentation) expanded.value = false
   updatePlayerCover()
   if (!locked) return

@@ -3,7 +3,6 @@
     class="playlistMobileSheet"
     :below-player="belowPlayer"
     :enabled="phoneLayout"
-    :compact="!docked"
     :bottom="!docked"
     :open="sheetOpen"
     :title="t('User Playlists.Save to')"

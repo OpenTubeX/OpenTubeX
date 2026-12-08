@@ -24,152 +24,125 @@
       />
     </div>
     <Teleport to="body">
-      <Transition
-        :css="false"
-        @enter="enter"
-        @leave="leave"
-        @after-leave="releaseMenu"
+      <FtBottomSheet
+        ref="bottomSheetRef"
+        :open="openMoreOptions"
+        layer-class="moreOptionBackdrop"
+        class="moreOptionContainer"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="$t('More')"
+        @dismiss="closeMenu"
+        @closed="releaseMenu"
+        @keydown.tab.prevent="moveFocus"
       >
-        <div
-          v-if="openMoreOptions"
-          class="moreOptionBackdrop"
-          @keydown.esc.prevent.stop="closeMenu"
+        <!-- Inside the dialog, as screen readers ignore what it covers. A
+          plain live region, as pages own the status role. -->
+        <p
+          class="pinReorderStatus"
+          aria-live="polite"
+          aria-atomic="true"
         >
-          <!-- Escape on the sheet closes it from the keyboard. -->
-          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          {{ reorderStatus }}
+        </p>
+        <div
+          ref="scrollRef"
+          v-overlay-scrollbars
+          class="moreOptionScroll"
+        >
           <div
-            class="bottomSheetBackdrop"
-            data-bottom-sheet-backdrop
-            @click="closeMenu"
-          />
-          <div
-            ref="sheetRef"
-            class="moreOptionContainer"
-            data-bottom-sheet
-            role="dialog"
-            aria-modal="true"
-            :aria-label="$t('More')"
-            tabindex="-1"
-            @pointerdown="startDrag"
-            @touchmove="moveTouch"
-            @scroll.capture="updateScrollAction"
-            @click.capture="filterClick"
-            @keydown.esc.prevent.stop="closeMenu"
-            @keydown.tab.prevent="moveFocus"
+            ref="contentRef"
+            class="moreOptionContent"
           >
-            <div
-              class="bottomSheetHandle"
-              aria-hidden="true"
-            />
-            <!-- Inside the dialog, as screen readers ignore what it covers. A
-              plain live region, as pages own the status role. -->
-            <p
-              class="pinReorderStatus"
-              aria-live="polite"
-              aria-atomic="true"
+            <router-link
+              v-for="item in items"
+              :key="item.id"
+              class="navOption"
+              :title="item.label"
+              :to="`/${item.id}`"
+              @click="closeMenu"
+              @pointerdown="item.id === 'subscriptions' && startSubscriptionsHold($event)"
             >
-              {{ reorderStatus }}
-            </p>
-            <div
-              ref="scrollRef"
-              v-overlay-scrollbars
-              class="moreOptionScroll"
-            >
-              <div
-                ref="contentRef"
-                class="moreOptionContent"
+              <FtIcon
+                :icon="item.icon"
+                class="navIcon"
+                aria-hidden="true"
+              />
+              <span class="navLabel">{{ item.label }}</span>
+            </router-link>
+            <template v-if="pinnedItems.length > 0">
+              <hr
+                v-if="items.length > 0"
+                class="moreOptionDivider"
               >
-                <router-link
-                  v-for="item in items"
-                  :key="item.id"
-                  class="navOption"
-                  :title="item.label"
-                  :to="`/${item.id}`"
-                  @click="closeMenu"
-                  @pointerdown="item.id === 'subscriptions' && startSubscriptionsHold($event)"
+              <!-- Each group reorders on its own, by its rows' grips. -->
+              <div
+                v-for="group in pinnedGroups"
+                :key="group.id"
+                class="pinnedGroup"
+                @pointerdown.capture="startPinDrag"
+              >
+                <div
+                  v-for="item in group.items"
+                  :key="item.key"
+                  class="pinnedRow"
+                  :data-pinned-id="item.id"
                 >
-                  <FtIcon
-                    :icon="item.icon"
-                    class="navIcon"
-                    aria-hidden="true"
-                  />
-                  <span class="navLabel">{{ item.label }}</span>
-                </router-link>
-                <template v-if="pinnedItems.length > 0">
-                  <hr
-                    v-if="items.length > 0"
-                    class="moreOptionDivider"
+                  <component
+                    :is="item.path ? 'router-link' : 'span'"
+                    class="navOption"
+                    :class="{ disabledNavOption: !item.path }"
+                    :title="item.label"
+                    :to="item.path ? { path: item.path, query: item.query } : undefined"
+                    :data-tab-title="item.label"
+                    @click="closeMenu"
                   >
-                  <!-- Each group reorders on its own, by its rows' grips. -->
-                  <div
-                    v-for="group in pinnedGroups"
-                    :key="group.id"
-                    class="pinnedGroup"
-                    @pointerdown.capture="startPinDrag"
+                    <FtRetryImage
+                      v-if="item.thumbnail != null"
+                      :fallback-icon="item.icon"
+                      class="navIcon pinnedThumbnail"
+                      :class="{ playlistThumbnail: item.playlist, blur: item.blur }"
+                      height="32"
+                      width="32"
+                      loading="lazy"
+                      :src="item.thumbnail"
+                      sizes="32px"
+                    />
+                    <FtIcon
+                      v-else
+                      :icon="item.icon"
+                      class="navIcon"
+                      aria-hidden="true"
+                    />
+                    <span
+                      :id="`${promptId}-${item.key}`"
+                      class="navLabel"
+                      dir="auto"
+                    >{{ item.label }}</span>
+                  </component>
+                  <!-- Named by the pin and its own hint, as grips are otherwise alike. -->
+                  <button
+                    v-if="group.items.length > 1"
+                    :id="`${promptId}-${item.key}-grip`"
+                    type="button"
+                    class="pinnedGrip"
+                    :aria-labelledby="`${promptId}-${item.key} ${promptId}-${item.key}-grip`"
+                    :aria-label="$t('User Playlists.Reorder Hint')"
+                    :title="$t('User Playlists.Reorder Hint')"
+                    aria-keyshortcuts="ArrowUp ArrowDown"
+                    @keydown="movePinnedWithKeyboard($event, group, item.id)"
                   >
-                    <div
-                      v-for="item in group.items"
-                      :key="item.key"
-                      class="pinnedRow"
-                      :data-pinned-id="item.id"
-                    >
-                      <component
-                        :is="item.path ? 'router-link' : 'span'"
-                        class="navOption"
-                        :class="{ disabledNavOption: !item.path }"
-                        :title="item.label"
-                        :to="item.path ? { path: item.path, query: item.query } : undefined"
-                        :data-tab-title="item.label"
-                        @click="closeMenu"
-                      >
-                        <FtRetryImage
-                          v-if="item.thumbnail != null"
-                          :fallback-icon="item.icon"
-                          class="navIcon pinnedThumbnail"
-                          :class="{ playlistThumbnail: item.playlist, blur: item.blur }"
-                          height="32"
-                          width="32"
-                          loading="lazy"
-                          :src="item.thumbnail"
-                          sizes="32px"
-                        />
-                        <FtIcon
-                          v-else
-                          :icon="item.icon"
-                          class="navIcon"
-                          aria-hidden="true"
-                        />
-                        <span
-                          :id="`${promptId}-${item.key}`"
-                          class="navLabel"
-                          dir="auto"
-                        >{{ item.label }}</span>
-                      </component>
-                      <!-- Named by the pin and its own hint, as grips are otherwise alike. -->
-                      <button
-                        v-if="group.items.length > 1"
-                        :id="`${promptId}-${item.key}-grip`"
-                        type="button"
-                        class="pinnedGrip"
-                        :aria-labelledby="`${promptId}-${item.key} ${promptId}-${item.key}-grip`"
-                        :aria-label="$t('User Playlists.Reorder Hint')"
-                        :title="$t('User Playlists.Reorder Hint')"
-                        aria-keyshortcuts="ArrowUp ArrowDown"
-                        @keydown="movePinnedWithKeyboard($event, group, item.id)"
-                      >
-                        <FtIcon
-                          :icon="['fas', 'grip']"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </div>
-                  </div>
-                </template>
+                    <FtIcon
+                      :icon="['fas', 'grip']"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
               </div>
-            </div>
+            </template>
           </div>
         </div>
-      </Transition>
+      </FtBottomSheet>
     </Teleport>
   </div>
 </template>
@@ -180,9 +153,9 @@ import { computed, ref, nextTick, watch, onMounted, onBeforeUnmount, useId, useT
 import { useRoute, useRouter } from 'vue-router'
 
 import store from '../../store/index'
+import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from '../SideNav/NavLabel.vue'
-import { useBottomSheetDismiss } from '../../composables/useBottomSheetDismiss'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
@@ -220,8 +193,8 @@ const { cancel: cancelSubscriptionsHold, onPointerDown: startSubscriptionsHold }
 })
 
 const promptId = useId()
-const sheetRef = useTemplateRef('sheetRef')
-const { startDrag, moveTouch, updateScrollAction, filterClick, enter, leave } = useBottomSheetDismiss(sheetRef, closeMenu)
+const bottomSheetRef = useTemplateRef('bottomSheetRef')
+const sheetRef = computed(() => bottomSheetRef.value?.sheet ?? null)
 const scrollRef = useTemplateRef('scrollRef')
 const contentRef = useTemplateRef('contentRef')
 watch(contentRef, (content, _, onCleanup) => {
