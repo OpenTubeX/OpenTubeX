@@ -437,6 +437,8 @@ const showSeasons = shallowRef([])
 const listedSeason = ref('')
 const seasonLoading = ref(false)
 const seasonError = ref('')
+// Whether the seasons of the shown playlist were requested, which only shows have
+let showSeasonsRequested = false
 /** @type {import('vue').Ref<number | null>} */
 const nextInvidiousPlaylistPage = ref(null)
 const isLoadingMore = ref(false)
@@ -1098,6 +1100,7 @@ function resetState() {
   playlistItems.value = []
   continuationData.value = null
   showSeasons.value = []
+  showSeasonsRequested = false
   listedSeason.value = ''
   seasonLoading.value = false
   seasonError.value = ''
@@ -1163,7 +1166,8 @@ async function getPlaylistLocal() {
 
   try {
     // Without its seasons, a show is still a playlist
-    const showRequest = isShowRequested.value
+    showSeasonsRequested = isShowRequested.value
+    const showRequest = showSeasonsRequested
       ? getLocalShowSeason(requestedPlaylistId).catch((error) => {
           console.error(error)
           return null
@@ -1230,6 +1234,8 @@ async function getPlaylistLocal() {
     updatePageTitle()
 
     isLoading.value = false
+    // The route can have named another season, or the playlist as a show, in the meantime
+    reconcileListedSeason()
   } catch (err) {
     if (!requestIsCurrent()) return
 
@@ -1468,13 +1474,32 @@ watch(playlistId, () => {
   getPlaylistInfoDebounce()
 })
 
-// Choosing a season, or going back to the previous one, lists its episodes
-watch(requestedSeason, () => {
+/**
+ * Lists the season the route names, after loading the seasons when a link
+ * opened the shown playlist again as a show.
+ */
+async function reconcileListedSeason() {
   if (!isOwnRoute() || isLoading.value || playlistError.value || infoSource.value !== 'local') return
-  if (selectedSeason.value === listedSeason.value && !seasonError.value) return
 
-  listSelectedSeason()
-})
+  if (isShowRequested.value && !showSeasonsRequested) {
+    showSeasonsRequested = true
+    const requestGeneration = playlistRequestGeneration
+    const requestedPlaylistId = playlistId.value
+    try {
+      const { seasons } = await getLocalShowSeason(requestedPlaylistId)
+      if (requestGeneration !== playlistRequestGeneration || requestedPlaylistId !== playlistId.value) return
+      showSeasons.value = seasons
+    } catch (error) {
+      console.error(error)
+      return
+    }
+  }
+
+  if (selectedSeason.value !== listedSeason.value || seasonError.value) listSelectedSeason()
+}
+
+// Choosing a season, or going back to the previous one, lists its episodes
+watch([requestedSeason, isShowRequested], reconcileListedSeason)
 
 watch(userPlaylistsReady, () => {
   // Fetch from local store when playlist data ready

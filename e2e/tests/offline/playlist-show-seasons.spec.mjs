@@ -142,3 +142,49 @@ test('lists the episodes of the season a show link names or that is chosen, also
   await titles.first().click()
   await expect(page.locator('.watchVideoPlaylist .playlistItem')).toHaveCount(allEpisodes.length)
 })
+
+test('lists the season the route names when it changes while the playlist loads', async ({ page }) => {
+  /** @type {() => void} */
+  let releaseFirstSeason
+  const firstSeasonReleased = new Promise(resolve => { releaseFirstSeason = resolve })
+  let firstSeasonRequested = false
+  await page.route(/^https?:\/\//, abortUnmockedRequest)
+  await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await page.route('https://www.youtube.com/youtubei/v1/browse**', async route => {
+    const { browseId, params } = route.request().postDataJSON() ?? {}
+    const season = Object.keys(seasonParams).find(key => seasonParams[key] === params)
+    if (params === showPageParams) return route.fulfill({ json: browseResponse(episodes[1], true) })
+    if (season) {
+      // The other show's first season arrives only after its link named another season
+      if (browseId === 'VLPLothershow' && season === '1') {
+        firstSeasonRequested = true
+        await firstSeasonReleased
+      }
+      return route.fulfill({ json: browseResponse(episodes[season], true) })
+    }
+    return route.fulfill({ json: browseResponse(allEpisodes, false) })
+  })
+
+  const titles = page.locator('.playlistItems .h3Title').filter({ visible: true })
+  const seasonSelect = page.locator('.seasonSelect select')
+  /** @param {string} url */
+  async function open(url) {
+    await page.locator(sel.searchInput).fill(url)
+    await page.locator(sel.searchInput).press('Enter')
+  }
+
+  // A show link to the playlist that is already open lists its seasons
+  await open(`https://www.youtube.com/playlist?list=${playlistId}`)
+  await expect(titles).toHaveText(allEpisodes)
+  await expect(seasonSelect).toHaveCount(0)
+  await open(`https://www.youtube.com/show/VL${playlistId}?season=2`)
+  await expect(seasonSelect).toHaveValue('2')
+  await expect(titles).toHaveText(episodes[2])
+
+  await open('https://www.youtube.com/show/VLPLothershow?season=1')
+  await expect.poll(() => firstSeasonRequested).toBe(true)
+  await open('https://www.youtube.com/show/VLPLothershow?season=2')
+  releaseFirstSeason()
+  await expect(seasonSelect).toHaveValue('2')
+  await expect(titles).toHaveText(episodes[2])
+})
