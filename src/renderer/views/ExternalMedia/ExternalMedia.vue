@@ -1151,7 +1151,7 @@ const creatorLinkTag = computed(() => followableCreatorChannel.value ? 'router-l
 // A fallthrough href, even an undefined one, would replace the router link's own
 const creatorLinkAttributes = computed(() => {
   const channel = followableCreatorChannel.value
-  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id) }
+  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id), 'data-tab-title': creatorName.value || null }
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
@@ -2051,7 +2051,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   fullscreenLiveChatTarget.value = null
   fullscreenTranscriptOpen.value = false
   fullscreenTranscriptTarget.value = null
-  setTabTitle(hostname.value || 'Watch')
+  setTabTitle(hostname.value || 'Watch', { placeholder: true })
 
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')

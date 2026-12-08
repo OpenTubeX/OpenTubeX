@@ -113,6 +113,7 @@
             <RouterLink
               class="noteThumbnail"
               :to="videoRoute(group)"
+              :data-tab-title="group.title || null"
               tabindex="-1"
               aria-hidden="true"
             >
@@ -135,6 +136,7 @@
               <RouterLink
                 class="noteGroupTitle"
                 :to="videoRoute(group)"
+                :data-tab-title="group.title || null"
                 dir="auto"
               >
                 {{ groupTitle(group) }}
@@ -176,6 +178,7 @@
               <RouterLink
                 class="noteTime"
                 :to="noteRoute(note)"
+                :data-tab-title="group.title || null"
                 :title="t('Timestamp Notes.Play From', { time: formatDurationAsTimestamp(note.seconds) })"
               >
                 <FtIcon

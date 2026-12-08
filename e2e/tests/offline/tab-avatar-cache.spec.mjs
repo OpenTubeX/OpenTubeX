@@ -279,8 +279,9 @@ test.describe('loading missing tab icons', () => {
     expect(maximumDownloads).toBe(4)
   })
 
-  test('leaves foreground avatar loading to the channel page', async ({ page }) => {
+  test('leaves foreground avatar loading to the channel page and downloads it once', async ({ page }) => {
     let metadataRequests = 0
+    let avatarDownloads = 0
     await page.route('https://invidious.test/api/v1/channels/UCforeground?*', route => {
       metadataRequests++
       return route.fulfill({
@@ -300,20 +301,37 @@ test.describe('loading missing tab icons', () => {
         })
       })
     })
-    await page.route('https://images.test/foreground-avatar.png', route => route.fulfill({
-      contentType: 'image/png',
-      body: Buffer.from(AVATAR_PNG, 'base64')
-    }))
+    await page.route('https://images.test/foreground-avatar.png', route => {
+      // Not the page's own images, which show the avatar too
+      if (route.request().resourceType() === 'fetch') avatarDownloads++
+      return route.fulfill({
+        contentType: 'image/png',
+        body: Buffer.from(AVATAR_PNG, 'base64')
+      })
+    })
+    const getTabAvatarState = tabId => page.evaluate(async tabId => {
+      const state = await window.ftElectron.tabs.getState()
+      const tab = state.tabs.find(candidate => candidate.id === tabId)
+      return { activeTabId: state.activeTabId, avatarLoaded: Boolean(tab?.avatarUrl), isUnloaded: tab?.isUnloaded }
+    }, tabId)
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({
       route: '/channel/UCforeground',
       makeActive: true
     }))
+    await expect.poll(() => getTabAvatarState(tab.id)).toEqual({ activeTabId: tab.id, avatarLoaded: true, isUnloaded: false })
+    expect(metadataRequests).toBe(1)
+
+    // Another tab of the channel, and its page reporting the same avatar, reuse the one already made
+    const second = await page.evaluate(() => window.ftElectron.tabs.create({
+      route: '/channel/UCforeground/videos',
+      makeActive: true
+    }))
+    await expect.poll(() => getTabAvatarState(second.id)).toEqual({ activeTabId: second.id, avatarLoaded: true, isUnloaded: false })
     await expect.poll(() => page.evaluate(async tabId => {
       const state = await window.ftElectron.tabs.getState()
-      const tab = state.tabs.find(candidate => candidate.id === tabId)
-      return { activeTabId: state.activeTabId, avatarLoaded: Boolean(tab?.avatarUrl), isUnloaded: tab?.isUnloaded }
-    }, tab.id)).toEqual({ activeTabId: tab.id, avatarLoaded: true, isUnloaded: false })
-    expect(metadataRequests).toBe(1)
+      return state.tabs.find(candidate => candidate.id === tabId)?.title
+    }, second.id)).toBe('Foreground channel')
+    expect(avatarDownloads).toBe(1)
   })
 })
 

@@ -3698,7 +3698,8 @@ export default defineComponent({
 
       this.openShortsInternalPath(event, {
         path: `/channel/${this.channelId}`,
-        title: this.channelName
+        title: this.channelName,
+        avatar: this.channelThumbnail || null
       })
     },
 
@@ -3717,9 +3718,9 @@ export default defineComponent({
      * Plain left clicks stay on the router-link. Electron needs this for
      * middle-click / Ctrl–Cmd / Shift so those open a tab or window.
      * @param {MouseEvent} event
-     * @param {{ path: string, title: string }} destination
+     * @param {{ path: string, title: string, avatar?: string | null }} destination
      */
-    openShortsInternalPath: function (event, { path, title }) {
+    openShortsInternalPath: function (event, { path, title, avatar = null }) {
       if (!process.env.IS_ELECTRON) {
         return
       }
@@ -3735,6 +3736,7 @@ export default defineComponent({
       openInternalPath({
         path,
         title,
+        avatar,
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
         makeActive: !isMiddleClick,

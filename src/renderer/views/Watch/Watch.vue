@@ -318,6 +318,8 @@
                       v-if="!hideUploader && channelId"
                       class="shortsFullscreenChannel"
                       :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+                      :data-tab-title="channelName || null"
+                      :data-tab-avatar="channelThumbnail || null"
                       @click="openShortsChannel"
                       @auxclick="openShortsChannel"
                     >
@@ -538,6 +540,8 @@
                 v-if="!hideUploader && channelId"
                 class="shortsExternalChannel"
                 :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+                :data-tab-title="channelName || null"
+                :data-tab-avatar="channelThumbnail || null"
                 @click="openShortsChannel"
                 @auxclick="openShortsChannel"
               >
@@ -583,6 +587,7 @@
             class="shortsLinkedVideo"
             :to="`/watch/${shortsLinkedVideo.videoId}`"
             :title="shortsLinkedVideo.title"
+            :data-tab-title="shortsLinkedVideo.title || null"
             @click="openShortsLinkedVideo"
             @auxclick="openShortsLinkedVideo"
           >
@@ -738,6 +743,8 @@
             v-if="!isLoading && channelId && channelThumbnail"
             class="shortsSoundThumbnail"
             :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+            :data-tab-title="channelName || null"
+            :data-tab-avatar="channelThumbnail || null"
             :title="channelName"
             @click="openShortsChannel"
             @auxclick="openShortsChannel"

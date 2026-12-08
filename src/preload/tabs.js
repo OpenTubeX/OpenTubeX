@@ -341,14 +341,16 @@ export const tabs = {
   },
 
   /**
-   * Persist the resolved profile picture for a logical tab.
-   * @param {ArrayBuffer} avatarBytes
+   * Persist the resolved profile picture for a logical tab. Without bytes, it
+   * reuses an avatar made from the same source and resolves false when there is none.
+   * @param {ArrayBuffer | null} avatarBytes
    * @param {string} tabId
    * @param {string} routePath
+   * @param {string} [sourceUrl] the remote image the bytes came from
    * @returns {Promise<boolean>}
    */
-  updateAvatar: (avatarBytes, tabId, routePath) => {
-    return ipcRenderer.invoke(IpcChannels.TABS_UPDATE_AVATAR, avatarBytes, tabId, routePath)
+  updateAvatar: (avatarBytes, tabId, routePath, sourceUrl) => {
+    return ipcRenderer.invoke(IpcChannels.TABS_UPDATE_AVATAR, avatarBytes, tabId, routePath, sourceUrl)
   },
 
   /**

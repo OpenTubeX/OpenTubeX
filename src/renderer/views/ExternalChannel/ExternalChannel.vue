@@ -258,7 +258,7 @@ async function loadChannel() {
     isLoading.value = false
     return
   }
-  setTabTitle(platform.value.name)
+  setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   const requested = route.query.tab
   const tab = platform.value.channelTabs.includes(requested) ? requested : platform.value.channelTabs[0]

@@ -183,6 +183,8 @@
               :to="`/channel/${channelId}`"
               class="channelThumbnailLink"
               :aria-label="enableChannelLinks ? channelName : null"
+              :data-tab-title="enableChannelLinks ? channelName || null : null"
+              :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
               @click="handleChannelLinkClick"
               @auxclick="handleChannelLinkClick"
             >
@@ -205,6 +207,8 @@
                 :class="enableChannelLinks ? '' : 'initialCursor'"
                 class="channelName"
                 dir="auto"
+                :data-tab-title="enableChannelLinks ? channelName || null : null"
+                :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
                 @click="handleChannelLinkClick"
                 @auxclick="handleChannelLinkClick"
               >
@@ -1147,6 +1151,7 @@ function handleChannelLinkClick(event) {
   openInternalPath({
     path: `/channel/${props.channelId}`,
     title: props.channelName,
+    avatar: props.channelThumbnail || null,
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: !isMiddleClick,

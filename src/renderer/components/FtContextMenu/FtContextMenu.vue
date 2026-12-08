@@ -219,6 +219,8 @@ import { getWebContextMenuItems } from '../../helpers/webContextMenu'
 import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
 import { morphIntoNewTab } from '../../helpers/viewTransitions'
+import { rememberOpenedTabAvatar } from '../../tabs/openedTabAvatars'
+import { getLinkTabAvatar, getLinkTabTitle } from '../../helpers/linkTabDetails'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -469,6 +471,8 @@ function getContextParameters(event) {
     // YouTube links that the app opens itself get the commands of links within the app
     linkURL: link ? getAppLinkUrl(link.href) : '',
     linkText: link?.textContent?.trim() ?? '',
+    // The title of the page the link opens, for the tabs and windows the menu opens
+    linkTitle: link instanceof HTMLAnchorElement ? getLinkTabTitle(link)?.trim() ?? '' : '',
     srcURL: media?.currentSrc || media?.src || '',
     mediaType: media instanceof HTMLImageElement ? 'image' : media instanceof HTMLVideoElement ? 'video' : 'none',
     selectionText,
@@ -802,7 +806,27 @@ async function execute(item) {
   close()
   const run = () => window.ftElectron.contextMenu.execute(currentSessionId, item.actionId)
     .then(result => result && { id: result.tabId })
-  await (link && NEW_TAB_LABEL_KEYS.has(item.labelKey) ? morphIntoNewTab(link, run) : run())
+  if (link && NEW_TAB_LABEL_KEYS.has(item.labelKey)) {
+    rememberLinkAvatar(link)
+    await morphIntoNewTab(link, run)
+  } else {
+    await run()
+  }
+}
+
+/**
+ * Lets the tab a link opens show the avatar the link showed, until its page loads.
+ * @param {HTMLAnchorElement} link
+ */
+function rememberLinkAvatar(link) {
+  const avatar = getLinkTabAvatar(link)
+  if (!avatar) return
+  try {
+    const route = new URL(new URL(getAppLinkUrl(link.href)).hash.slice(1), 'https://opentubex.invalid')
+    rememberOpenedTabAvatar(route.pathname, Object.fromEntries(route.searchParams), avatar)
+  } catch {
+    // Not a link within the app
+  }
 }
 
 function localizedLabel(item) {

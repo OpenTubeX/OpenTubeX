@@ -1,6 +1,6 @@
 import store from '../store/index'
 import { getTabAvatarUrl } from '../tabs/tabPreview'
-import { fetchTabAvatarBytes } from './tabAvatar'
+import { cacheTabAvatar } from './tabAvatar'
 import { mapConcurrently } from './concurrent-map'
 import {
   getLocalChannel,
@@ -75,11 +75,11 @@ async function resolveInvidiousAvatarUrl(path) {
   return null
 }
 
-async function fetchAvatarBytes(path, useLocalApi) {
+async function cacheAvatar(tab, routePath, useLocalApi) {
   const avatarUrl = useLocalApi
-    ? await resolveLocalAvatarUrl(path)
-    : await resolveInvidiousAvatarUrl(path)
-  return avatarUrl ? await fetchTabAvatarBytes(avatarUrl) : null
+    ? await resolveLocalAvatarUrl(routePath)
+    : await resolveInvidiousAvatarUrl(routePath)
+  return avatarUrl ? await cacheTabAvatar(tab.id, routePath, avatarUrl) : false
 }
 
 async function loadTabAvatar(tab) {
@@ -87,24 +87,24 @@ async function loadTabAvatar(tab) {
   if (typeof routePath !== 'string') return false
 
   const useLocalApi = store.getters.getBackendPreference === 'local'
-  let avatarBytes
+  let cached = false
   try {
-    avatarBytes = await fetchAvatarBytes(routePath, useLocalApi)
+    cached = await cacheAvatar(tab, routePath, useLocalApi)
   } catch (error) {
     if (!store.getters.getBackendFallback) throw error
   }
 
-  if (avatarBytes == null && store.getters.getBackendFallback) {
+  // Main rejects the avatar of a tab that navigated away, which is no backend failure
+  if (
+    !cached &&
+    store.getters.getBackendFallback &&
+    store.getters.getShowTabIcons &&
+    store.getters.getTabById(tab.id)?.route?.path === routePath
+  ) {
     if (!useLocalApi) showInvidiousFallbackToast(store.getters.getBackendPreference)
-    avatarBytes = await fetchAvatarBytes(routePath, !useLocalApi)
+    cached = await cacheAvatar(tab, routePath, !useLocalApi)
   }
-  if (avatarBytes == null) return false
-
-  return await window.ftElectron.tabs.updateAvatar(
-    avatarBytes,
-    tab.id,
-    routePath
-  )
+  return cached
 }
 
 /**

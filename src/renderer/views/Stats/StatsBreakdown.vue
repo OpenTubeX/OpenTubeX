@@ -76,7 +76,7 @@
             :is="row.to ? 'router-link' : row.groupId ? 'button' : 'div'"
             class="breakdownRow"
             :class="{ interactive: row.to || row.groupId }"
-            v-bind="row.to ? { to: row.to } : row.groupId ? { type: 'button' } : {}"
+            v-bind="row.to ? { to: row.to, 'data-tab-title': row.tabTitle, 'data-tab-avatar': row.thumbnail || null } : row.groupId ? { type: 'button' } : {}"
             @click="row.groupId && openGroup(row.groupId)"
           >
             <span
@@ -261,6 +261,7 @@ function channelRow(summary) {
       ? null
       : platformChannel ? getPlatformChannelRoute(platformChannel.platform, platformChannel.id) : `/channel/${summary.id}`,
     thumbnail,
+    tabTitle: summary.name || known?.name || loaded?.name || null,
     // Platforms with heavy channel pages don't load them for a list, like their result lists.
     loadAvatar: !thumbnail && !(platformChannel && getPlatform(platformChannel.platform)?.heavyChannels === true),
     name,

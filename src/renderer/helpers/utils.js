@@ -573,7 +573,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       return creation
     } else if (doCreateNewWindow) {
       // Open in new window
-      window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito)
+      window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
     } else {
       // Navigate in the presented logical tab.
       getTabNavigationService().pushPresented({
