@@ -24,7 +24,7 @@ const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?
 function relativeColorSupports(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (parent.type === 'atrule' && parent.name === 'supports' && !/\b(?:not|or)\b/i.test(parent.params) &&
-      /\bfrom\b/i.test(parent.params)) {
+      /\bcolor\s*:/i.test(parent.params) && HAS_RELATIVE_COLOR.test(parent.params)) {
       return /** @type {import('postcss').AtRule} */ (parent)
     }
   }
@@ -33,12 +33,14 @@ function relativeColorSupports(node) {
 
 /**
  * The at-rules and nesting rules around a node, such as
- * `media (width > 680px)` and `.parent`.
+ * `media (width > 680px)` and `.parent`, leaving out one @supports block.
  * @param {import('postcss').Node | undefined} node
+ * @param {import('postcss').AtRule} [skipped]
  */
-function context(node) {
+function context(node, skipped) {
   const names = []
   for (let parent = node?.parent; parent; parent = parent.parent) {
+    if (parent === skipped) continue
     if (parent.type === 'atrule') names.push(`@${parent.name} ${parent.params}`)
     else if (parent.type === 'rule') names.push(/** @type {import('postcss').Rule} */ (parent).selector)
   }
@@ -62,8 +64,10 @@ function hasFallback(decl, supports) {
       .slice(0, supports.parent.index(supports))
       .some(isFallback)
   }
-  const selector = closestRule(decl)?.selector
-  const supportsContext = context(supports)
+  const enhanced = closestRule(decl)
+  const selector = enhanced?.selector
+  // The rules between the @supports block and the declaration must match too.
+  const supportsContext = context(enhanced, supports)
   const supportsStart = supports.source?.start?.offset ?? Infinity
   let found = false
   decl.root().walkRules(rule => {
