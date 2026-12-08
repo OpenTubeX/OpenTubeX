@@ -150,7 +150,8 @@ test.describe('settings', () => {
       element => element.scrollHeight <= element.clientHeight + 1
     )).toBe(true)
     await expect(searchScrollbar).toHaveClass(/os-scrollbar-unusable/)
-    await expect(page.locator('.settingsMenu .title')).toHaveCount(1)
+    // The menu keeps every category, not only the ones with matches.
+    await expect(page.locator('.settingsMenu [data-section="appearance"]')).toBeVisible()
     await expect(page.locator('.settingsMenu [data-section="advanced"]')).toBeVisible()
     await expect(page.locator('.settingsSearchResult')).toContainText('FFmpeg source')
     await page.getByRole('button', { name: 'FFmpeg source', exact: true }).click()
@@ -287,7 +288,10 @@ test.describe('settings', () => {
     await page.keyboard.press('Escape')
 
     await search.fill('no setting has this name')
-    await expect(page.locator('.settingsMenu')).toContainText('No settings found')
-    await expect(page.locator('.settingsContent')).toContainText('No settings found')
+    await expect(page.locator('.settingsContent .settingsNoResults')).toContainText('No settings found')
+    // Opening a category from the menu ends the search.
+    await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await expect(search).toHaveValue('')
+    await expect(page.locator('.settingsContent > [data-section="appearance"]')).toBeVisible()
   })
 })

@@ -402,8 +402,6 @@
 .settingsNoResults {
   grid-column: 1 / -1;
   margin: auto;
-  color: var(--tertiary-text-color);
-  text-align: center;
 }
 
 .settingsSearchResults {

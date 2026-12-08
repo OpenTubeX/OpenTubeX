@@ -297,10 +297,8 @@
               { mobileSettingsMenu: !isInDesktopView },
               settingsMenuTransitionClass
             ]"
-            :settings-sections="filteredSettingsSectionComponents"
+            :settings-sections="settingsSectionComponents"
             :active-section="activeSection"
-            :empty-message="t('Settings.No Settings Found')"
-            :filtered="settingsSearchQuery !== ''"
             @navigate-to-section="navigateToSection"
           />
           <div
@@ -409,12 +407,13 @@
                     </button>
                   </section>
                 </template>
-                <p
+                <FtStatusMessage
                   v-else
                   class="settingsNoResults"
-                >
-                  {{ t('Settings.No Settings Found') }}
-                </p>
+                  tone="neutral"
+                  :icon="['fas', 'magnifying-glass']"
+                  :message="t('Settings.No Settings Found')"
+                />
               </div>
             </div>
           </div>
@@ -495,6 +494,7 @@ import DataSection from '../../components/Settings/Data/DataSection.vue'
 import AccountsSection from '../../components/Settings/Accounts/AccountsSection.vue'
 import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
 import AddOnsSection from '../../components/Settings/AddOns/AddOnsSection.vue'
 import AdvancedSection from '../../components/Settings/Advanced/AdvancedSection.vue'
@@ -1057,10 +1057,6 @@ const settingsSearchResults = computed(() => {
   // Categories keep their order among equally good matches.
   return results.toSorted((a, b) => a.rank - b.rank)
 })
-const filteredSettingsSectionComponents = computed(() => {
-  if (settingsSearchQuery.value === '') return settingsSectionComponents.value
-  return settingsSearchResults.value.map(({ section }) => section)
-})
 const activeSettingsSection = computed(() => {
   return settingsSectionComponents.value.find(({ type }) => type === activeSection.value) ?? null
 })
@@ -1535,6 +1531,8 @@ function navigateToSection(sectionType) {
   const resetScroll = previousSection !== sectionType && content &&
     (previousSection !== null || content.scrollTop !== 0 || content.scrollLeft !== 0)
   closeAllSubpages()
+  // A category replaces the search results, so the query no longer applies.
+  settingsSearchQuery.value = ''
   activeSection.value = sectionType
   if (resetScroll) {
     // Reconcile retained scrollbars after replacing an existing category.
@@ -1639,7 +1637,6 @@ async function animateSettingsElement(elementRef, classRef, className) {
 async function openSearchResult(sectionType, match) {
   clearPendingContentScrollTop()
   preservedScrollPositions = preservedScrollPositions.filter(({ element }) => element !== settingsContentRef.value)
-  settingsSearchQuery.value = ''
   navigateToSection(sectionType)
   await nextTick()
 
