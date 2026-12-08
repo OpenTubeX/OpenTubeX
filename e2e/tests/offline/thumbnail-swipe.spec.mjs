@@ -161,7 +161,7 @@ test.describe('swipe download removal', () => {
       await swipeAction(page, session, target, 'Remove File')
       await page.getByRole('button', { name: 'Move to Trash', exact: true }).click()
       await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[2242]?.availability)).toBe('missing')
-      await swipeAction(page, session, target, 'Download Video')
+      await swipeAction(page, session, target, 'Download')
       await expect(page.getByRole('dialog', { name: SWIPE_VIDEO.title, exact: true })).toBeVisible()
     } finally { await session.detach() }
   })

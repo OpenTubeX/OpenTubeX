@@ -334,7 +334,7 @@ test('clamps a menu after actions disappear and resets it after resizing', async
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   expect(await header.boundingBox()).toEqual(headerBounds)
   await page.evaluate(() => window.$store.commit('setEnableDownloads', false))
-  await expect(menu.getByRole('menuitem', { name: 'Download Video', exact: true })).toHaveCount(0)
+  await expect(menu.getByRole('menuitem', { name: 'Download', exact: true })).toHaveCount(0)
   await expect.poll(() => scroller.evaluate(element => {
     const content = element.querySelector('.menuContent')
     const end = content.offsetTop + content.offsetHeight
@@ -422,7 +422,7 @@ test('channel names keep their channel context menu', async ({ page, app }) => {
   await channel.locator('.channelNameText').click({ button: 'right' })
   const menu = page.locator('.contextMenu')
   await expect(menu).toBeVisible()
-  for (const name of ['Add to Queue', 'Play Next', 'Mark As Watched', 'Remove From History', 'Download Video']) {
+  for (const name of ['Add to Queue', 'Play Next', 'Mark As Watched', 'Remove From History', 'Download']) {
     await expect(menu.getByRole('menuitem', { name, exact: true })).toHaveCount(0)
   }
   await menu.getByRole('menuitem', { name: /^Hide channel$/i }).click()

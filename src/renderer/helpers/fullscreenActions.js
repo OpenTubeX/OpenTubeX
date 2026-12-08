@@ -8,7 +8,7 @@ export const FULLSCREEN_ACTION_DEFINITIONS = Object.freeze([
   { id: 'share', labelKey: 'Share.Share Video', icon: ['fas', 'share-nodes'] },
   { id: 'addToPlaylist', labelKey: 'User Playlists.Add to Playlist', icon: ['fac', 'playlist-add'] },
   { id: 'quickBookmark', labelKey: 'Settings.Fullscreen Actions.Quick Bookmark', icon: ['far', 'bookmark'] },
-  { id: 'download', labelKey: 'Downloads.Download Video', icon: ['fas', 'download'], defaultEnabled: false },
+  { id: 'download', labelKey: 'Downloads.Download', icon: ['fas', 'download'], defaultEnabled: false },
   { id: 'recommendations', labelKey: 'Settings.Fullscreen Actions.Recommended Videos', icon: ['fas', 'circle-play'], defaultEnabled: false },
 ])
 

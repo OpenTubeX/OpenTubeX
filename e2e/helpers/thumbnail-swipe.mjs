@@ -34,7 +34,7 @@ export async function verifySwipeDownloadAvailability(page) {
     }
   }
   try {
-    await expectSelection('download', 'Download Video')
+    await expectSelection('download', 'Download')
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setEnableDownloads', false))
     await expectSelection('disabled', 'Disabled')
     await expect.poll(() => page.evaluate(() => {
@@ -42,7 +42,7 @@ export async function verifySwipeDownloadAvailability(page) {
       return [store.getters.getThumbnailLeftSwipeAction, store.getters.getThumbnailRightSwipeAction]
     })).toEqual(['download', 'download'])
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setEnableDownloads', true))
-    await expectSelection('download', 'Download Video')
+    await expectSelection('download', 'Download')
   } finally {
     await page.evaluate(([left, right, downloads]) => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store

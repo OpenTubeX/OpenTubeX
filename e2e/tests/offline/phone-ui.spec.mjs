@@ -193,7 +193,7 @@ test.describe('phone UI', () => {
     await expect(more).toBeVisible()
     await expect(formats).toHaveCount(0)
     // Download stays at the far end, after the More button
-    await expect(toolbar.locator('.videoOptionsMobileRow > :last-child').last()).toHaveAccessibleName('Download Video')
+    await expect(toolbar.locator('.videoOptionsMobileRow > :last-child').last()).toHaveAccessibleName('Download')
     await expect.poll(() => getToolbarLayout(toolbar)).toMatchObject({ rows: 1, inside: true, touchSized: true })
     await attachScreenshot('narrow phone video actions')
 
@@ -475,7 +475,7 @@ test.describe('phone UI', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await setWindowSize(app, page, { width: 360, height: 760 })
-    await page.locator('.videoOptions').getByRole('button', { name: 'Download Video', exact: true }).click()
+    await page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
     const prompt = page.locator('.downloadPromptCard')
     const advanced = prompt.locator('.advancedDownloadOptions')

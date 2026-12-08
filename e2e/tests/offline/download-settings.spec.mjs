@@ -96,7 +96,7 @@ test.describe('download progress', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     const prompt = page.locator('.activeDownloadCard')
     await expect(prompt.locator('.downloadStatusLine')).toHaveText(/40\.0%/)
 

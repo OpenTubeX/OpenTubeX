@@ -1225,7 +1225,7 @@ test('opens the template menu from the Download button on external media pages',
   })
 
   await openLiveStream(page, mediaUrl)
-  const downloadButton = page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download Video', exact: true })
+  const downloadButton = page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download', exact: true })
   await expect(downloadButton).toBeVisible()
 
   await downloadButton.click()
@@ -1533,7 +1533,7 @@ https://vod.example.test/720p60/segment-unmuted.mp4
   await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
   await page.locator(sel.searchInput).press('Enter')
   await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Subscriber archive')
-  await expect(page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Download Video' })).toHaveCount(0)
+  await expect(page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
   await expect.poll(() => mutedSegmentRequested).toBe(true)
   await expect.poll(async () => {
     const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)

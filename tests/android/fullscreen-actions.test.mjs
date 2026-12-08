@@ -159,7 +159,7 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
     await watch.evaluate(component => { component.proxy.recommendedVideos = component.proxy.recommendedVideos.slice(0, 1) })
     await expect.poll(() => recommendationsScroller.evaluate(element => element.scrollTop)).toBe(0)
     await recommendations.getByRole('button', { name: 'Close', exact: true }).click()
-    await dock.getByRole('button', { name: 'Download Video', exact: true }).click()
+    await dock.getByRole('button', { name: 'Download', exact: true }).click()
     await expect(page.locator('.downloadPromptCard')).toBeVisible()
     assert.equal(await page.evaluate(() => document.fullscreenElement?.contains(document.querySelector('.downloadPromptCard'))), true)
     await clickInFullscreen(page.locator('.downloadPromptCard').getByRole('button', { name: 'Cancel', exact: true }))

@@ -752,7 +752,7 @@ function addToWatchQueue(playNext) {
 
 const downloadItem = computed(() => canDownload.value
   ? downloadMenuItem({
-      label: t('Downloads.Download Video'),
+      label: t('Downloads.Download'),
       target: () => ({ externalUrl: props.data.url, title: props.data.title, thumbnail: thumbnail.value }),
       customize: () => { showDownloadPrompt.value = true },
       t,

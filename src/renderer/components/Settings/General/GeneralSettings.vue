@@ -795,7 +795,7 @@ const extraThumbnailActions = computed(() => [
   ...(USING_ELECTRON && store.getters.getTabsEnabled ? [['openBackgroundTab', t('Context Menu.Open in a Background Tab'), ['fas', 'clone']]] : []),
   ['copyYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'), ['fas', 'link']],
   ['openYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'), ['fab', 'youtube']],
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download Video'), ['fas', 'download']]] : []),
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
 ])
 
 const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
@@ -819,7 +819,7 @@ const thumbnailSwipeActions = computed(() => [
   ['playNext', t('Video.Play Next')],
   ['copyYoutube', t('Video.Copy YouTube Link')],
   ...(IS_CAPACITOR ? [['share', t('Share.Share Link')]] : []),
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download Video')]] : []),
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download')]] : []),
 ])
 function getThumbnailSwipeIcon(action) {
   return {

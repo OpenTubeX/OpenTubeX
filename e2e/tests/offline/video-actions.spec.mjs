@@ -257,7 +257,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     // Downloads only start from a focused window
     if (!await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isFocused())) {
       await app.electronApp.evaluate(({ app, BrowserWindow }) => {
@@ -317,7 +317,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await page.getByRole('button', { name: 'Download', exact: true }).click()
 
     await expect(page.getByText('Download complete', { exact: true })).toBeVisible()
@@ -350,7 +350,7 @@ test.describe('video downloads', () => {
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
     // Clicking the entry opens the prompt, hovering it the templates
-    await page.getByRole('menuitem', { name: 'Download Video' }).hover()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).hover()
     await page.getByRole('menuitemradio', { name: 'Audio - MP3', exact: true }).click()
 
     await expect(page.getByText(/^Started downloading ".+"$/)).toBeVisible()
@@ -367,7 +367,7 @@ test.describe('video downloads', () => {
     await writeFile(capturedArgs, '')
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page, 'jNQXAC9IVRw', { waitForPlayback: false })
-    const downloadButton = page.locator('.videoOptions').getByRole('button', { name: 'Download Video', exact: true })
+    const downloadButton = page.locator('.videoOptions').getByRole('button', { name: 'Download', exact: true })
     const menu = page.locator('.contextMenu')
 
     // At the default window height, the menu fits below the button.
@@ -573,7 +573,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await expect(page.locator('.downloadPromptCard')).toBeVisible()
     await page.evaluate(async () => {
       const store = window.$store
@@ -602,7 +602,7 @@ test.describe('video downloads', () => {
     await video.hover()
     await expect(video.locator('.extraThumbnailActionIcon')).toHaveCount(0)
     await video.locator('.title').click({ button: 'right' })
-    await expect(page.getByRole('menuitem', { name: 'Download Video' })).toHaveCount(0)
+    await expect(page.getByRole('menuitem', { name: 'Download', exact: true })).toHaveCount(0)
 
     await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
@@ -1117,7 +1117,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await page.getByRole('button', { name: 'Download', exact: true }).click()
 
     const otherDownload = otherWindow.locator('.downloadRow').filter({ hasText: 'Bookmarkable video' })
@@ -1170,7 +1170,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     await expect(page.getByText('Download complete', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Open Downloads', exact: true }).click()
@@ -1200,7 +1200,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
 
     // the prompt animates in with a scale transform, so measure the layout box
     const promptCard = page.locator('.downloadPromptCard')
@@ -1255,7 +1255,7 @@ test.describe('video downloads', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     await page.getByRole('combobox', { name: 'Template' }).click()
     await page.getByRole('listbox', { name: 'Template' })
       .getByRole('option', { name: 'Subtitles - SRT', exact: true }).click()
@@ -1369,7 +1369,7 @@ test.describe('list video actions', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
 
     await expect(page.getByText('Media Type', { exact: true })).toBeVisible()
     await expect(page.getByText('50.0%', { exact: true })).toHaveCount(0)
@@ -1426,7 +1426,7 @@ test.describe('list video actions', () => {
     await video.locator('.title').click({ button: 'right' })
     // At this width, hovering the entry expands its templates inline. The menu
     // must not move up to fit them, which would take the entry from under the pointer.
-    const downloadEntry = page.getByRole('menuitem', { name: 'Download Video' })
+    const downloadEntry = page.getByRole('menuitem', { name: 'Download', exact: true })
     const entryBox = await downloadEntry.boundingBox()
     await downloadEntry.hover()
     await expect(page.getByRole('menuitemradio', { name: 'Video - Best Quality', exact: true })).toBeVisible()

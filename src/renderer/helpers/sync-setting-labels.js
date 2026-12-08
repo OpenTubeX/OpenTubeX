@@ -575,7 +575,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     openBackgroundTab: 'Context Menu.Open in a Background Tab',
     copyYoutube: `${general}Extra Thumbnail Action Button.Copy YouTube Link`,
     openYoutube: `${general}Extra Thumbnail Action Button.Open in YouTube`,
-    download: 'Downloads.Download Video',
+    download: 'Downloads.Download',
   },
   hideSavedRecommendations: { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' },
   holdPlaybackRateMultiplier: { 0: `${player}Hold to Speed Up.Off` },
