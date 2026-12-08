@@ -29,16 +29,16 @@ const HAS_NON_LATIN_LETTER_PATTERN = new RegExp(NON_LATIN_LETTER_PATTERN.source,
 /**
  * The words of text to detect its language from. Hashtags often hold most of
  * the words of a short Latin title, without which eld can take German for
- * Catalan, but they are mostly Latin and would outweigh short text in other scripts.
+ * Catalan, but hashtags in another script than the text would outweigh it.
  * @param {string} text
  * @returns {string}
  */
 function getDetectedText(text) {
   const withoutLinks = text.replaceAll(IGNORED_FOR_DETECTION_PATTERN, ' ')
   const withoutHashtags = withoutLinks.replaceAll(HASHTAG_PATTERN, ' ')
-  return HAS_NON_LATIN_LETTER_PATTERN.test(withoutHashtags)
-    ? withoutHashtags
-    : withoutLinks.replaceAll(HASHTAG_PATTERN, ' $1 ')
+  if (HAS_NON_LATIN_LETTER_PATTERN.test(withoutHashtags)) return withoutHashtags
+
+  return withoutLinks.replaceAll(HASHTAG_PATTERN, (_, word) => HAS_NON_LATIN_LETTER_PATTERN.test(word) ? ' ' : ` ${word} `)
 }
 
 // About a short sentence in Korean, so that a single foreign word in an
