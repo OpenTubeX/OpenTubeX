@@ -250,8 +250,30 @@ test('custom video orders sync between devices, keep a simultaneous local reorde
   firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
   assert.deepEqual(await order(first), ['a', 'b', 'c', 'e', 'd'])
   assert.deepEqual(await remoteOrder(), ['a', 'b', 'c', 'e', 'd'])
-  await context.syncPlaylists(adapter, second, secondSnapshot)
+  secondSnapshot = await context.syncPlaylists(adapter, second, secondSnapshot)
   assert.deepEqual(await order(second), ['a', 'b', 'unsynced', 'c', 'e', 'd'])
+
+  // In playlists that add videos to the top, a video moved after adding it stays where it was moved.
+  first.state.playlists.playlists[0].addVideosToTop = true
+  second.state.playlists.playlists[0].addVideosToTop = true
+  reorder(second, ['b', 'a', 'unsynced', 'c', 'e', 'd', 'f'])
+  secondSnapshot = await context.syncPlaylists(adapter, second, secondSnapshot)
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  assert.deepEqual(await order(first), ['b', 'a', 'c', 'e', 'd', 'f'])
+  reorder(first, ['b', 'a', 'c', 'e', 'd', 'f', 'g'])
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  assert.deepEqual(await order(first), ['b', 'a', 'c', 'e', 'd', 'f', 'g'])
+  assert.deepEqual(await remoteOrder(), ['b', 'a', 'c', 'e', 'd', 'f', 'g'])
+
+  // A repeated entry does not get ahead of the first one when another device moves that.
+  first.state.playlists.playlists[0].videos.splice(3, 0, { ...orderedVideo('a'), playlistItemId: 'item-a-again' })
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  secondSnapshot = await context.syncPlaylists(adapter, second, secondSnapshot)
+  reorder(second, ['b', 'unsynced', 'c', 'e', 'd', 'f', 'g', 'a'])
+  await context.syncPlaylists(adapter, second, secondSnapshot)
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  assert.deepEqual(await order(first), ['b', 'c', 'e', 'd', 'f', 'g', 'a', 'a'])
+  assert.equal(first.state.playlists.playlists[0].videos.at(-1).playlistItemId, 'item-a-again')
 
   // An unchanged order writes nothing.
   adapter.reorderPlaylistVideos = async () => assert.fail('A synced order must remain stable')

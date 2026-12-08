@@ -350,19 +350,20 @@ export class EncryptedSyncAdapter {
   /**
    * Puts the playlist's videos in the given order and marks it as one a device
    * chose. Before, the order only reflected when each device added its videos.
-   * Older versions keep the mark and the order when they add or remove videos.
+   * Older versions keep the mark and the order when they add or remove videos,
+   * and append the videos they add, so the mark names the last ordered video,
+   * or is `true` when there is none.
    * @param {string} id
    * @param {string[]} videoIds
    */
   async reorderPlaylistVideos(id, videoIds) {
     const positions = new Map(videoIds.map((videoId, index) => [videoId, index]))
-    this.#updateEntry('playlists', entry => entry.playlist.id === id, entry => ({
-      ...entry,
-      videos: entry.videos.toSorted((first, second) => {
+    this.#updateEntry('playlists', entry => entry.playlist.id === id, entry => {
+      const videos = entry.videos.toSorted((first, second) => {
         return (positions.get(first.id) ?? videoIds.length) - (positions.get(second.id) ?? videoIds.length)
-      }),
-      ordered: true,
-    }))
+      })
+      return { ...entry, videos, ordered: videos.findLast(video => positions.has(video.id))?.id ?? true }
+    })
   }
 
   /** The merge only reads this value, so it is not copied. */
