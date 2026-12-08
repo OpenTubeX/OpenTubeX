@@ -1776,6 +1776,7 @@ Settings:
     Invalid history file: Ungültige Verlaufsdatei
     Invalid JSON row, skipping item: Ungültiges JSON in Zeile {row}, Eintrag wird übersprungen
     Invalid subscriptions file: Ungültige Abo-Datei
+    Feeds Skipped: Podcasts und andere Feeds wurden übersprungen. Um ihnen zu folgen, aktiviere RSS-Feeds unter Abos › RSS-Feeds und importiere die Datei dort.
     Subscription cache file: Diese Datei speichert nur die Videos deiner Abos zwischen, nicht die Kanäle. Wähle stattdessen profiles.db oder einen Abo-Export.
     Not a NewPipe backup: Diese ZIP-Datei ist kein NewPipe-Backup.
     All subscriptions and profiles have been successfully imported: Alle Abos und Profile wurden erfolgreich importiert

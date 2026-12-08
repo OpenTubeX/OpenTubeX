@@ -1942,6 +1942,7 @@ Settings:
     Import: "Uvozi"
     Export: "Izvozi"
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
+    Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
     Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
     Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'

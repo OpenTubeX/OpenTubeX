@@ -1673,6 +1673,7 @@ Settings:
     Import: "Nhập"
     Export: "Xuất"
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
+    Feeds Skipped: Đã bỏ qua podcast và các nguồn cấp khác. Để theo dõi chúng, hãy bật nguồn cấp RSS trong Đăng ký › Nguồn cấp RSS, rồi nhập tệp tại đó.
   Sync Settings:
     Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
     Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'

@@ -1692,6 +1692,7 @@ Settings:
     Import: "استيراد"
     Export: "تصدير"
     Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
+    Feeds Skipped: تم تخطي البودكاست والخلاصات الأخرى. لمتابعتها، فعّل خلاصات RSS من الاشتراكات › خلاصات RSS، ثم استورد الملف هناك.
   Sync Settings:
     Unsupported Sync Data: 'بيانات مزامنة مشفرة غير مدعومة أو غير صالحة'
     Incorrect Privacy Passphrase: 'عبارة مرور الخصوصية غير صحيحة أو بيانات المزامنة تالفة'

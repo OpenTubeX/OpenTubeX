@@ -193,16 +193,18 @@ test('desktop save dialogs still write and close their file stream', async () =>
   assert.deepEqual(writes, ['{}', 'closed'])
 })
 
-const pickSource = ['pickFilesWithPicker', 'pickFileWithPicker']
-  .map(name => source.match(new RegExp(`export async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0].replace('export ', ''))
-  .join('\n')
+const pickSource = [
+  source.match(/^const UNTYPED_PICKER_EXTENSIONS = .*$/m)[0],
+  ...['pickFilesWithPicker', 'pickFileWithPicker']
+    .map(name => source.match(new RegExp(`export async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0].replace('export ', ''))
+].join('\n')
 const readSource = source.match(/export async function readFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
 
 test('iOS can select exported database files whose extension WebKit does not recognize', async () => {
   const file = { name: 'history.db', text: async () => '{"videoId":"fixture"}\n' }
   let accept
   const read = vm.runInNewContext(`${pickSource}\n${readSource}\nreadFileWithPicker`, {
-    process: { env: { IS_IOS: true } },
+    process: { env: { IS_CAPACITOR: true, IS_IOS: true } },
     window: { addEventListener() {} },
     document: {
       createElement: () => ({
@@ -217,7 +219,7 @@ test('iOS can select exported database files whose extension WebKit does not rec
   assert.equal(result.content, await file.text())
 })
 
-test('Android can select subtitle files on versions without MIME types for them', async () => {
+test('Android can select files whose extensions it has no MIME types for', async () => {
   const accepts = []
   const pick = vm.runInNewContext(`${pickSource}\npickFileWithPicker`, {
     process: { env: { IS_CAPACITOR: true } },
@@ -229,8 +231,11 @@ test('Android can select subtitle files on versions without MIME types for them'
       })
     },
   })
+  // Subtitle files on Android 8
   assert.equal((await pick('Subtitle files', { 'text/vtt': '.vtt', 'application/x-subrip': '.srt' })).name, 'movie.srt')
+  // OPML exports from podcast apps such as AntennaPod
+  await pick('OPML file', { 'application/xml': ['.xml', '.opml'] })
   // Other imports keep filtering by their file types
   await pick('Backups', { 'application/json': '.json', 'application/zip': '.zip' })
-  assert.deepEqual(accepts, ['', '.json,.zip'])
+  assert.deepEqual(accepts, ['', '', '.json,.zip'])
 })

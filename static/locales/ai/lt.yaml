@@ -1922,6 +1922,7 @@ Settings:
     Import: "Importuoti"
     Export: "Eksportuoti"
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
+    Feeds Skipped: Tinklalaidės ir kiti sklaidos kanalai praleisti. Norėdami juos sekti, įjunkite RSS sklaidos kanalus skiltyje „Prenumeratos › RSS sklaidos kanalai“ ir ten importuokite failą.
   Sync Settings:
     Unsupported Sync Data: 'Nepalaikomi arba netinkami šifruoti sinchronizavimo duomenys'
     Incorrect Privacy Passphrase: 'Neteisinga privatumo slaptafrazė arba sugadinti sinchronizavimo duomenys'

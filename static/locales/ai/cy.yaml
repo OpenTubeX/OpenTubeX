@@ -1673,6 +1673,7 @@ Settings:
     Import: "Mewnforio"
     Export: "Allforio"
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
+    Feeds Skipped: "Cafodd podlediadau a ffrydiau eraill eu hepgor. I'w dilyn, trowch ffrydiau RSS ymlaen o dan Tanysgrifiadau › Ffrydiau RSS, yna mewnforiwch y ffeil yno."
   Sync Settings:
     Unsupported Sync Data: 'Data cysoni wedi’i amgryptio sydd heb ei gefnogi neu’n annilys'
     Incorrect Privacy Passphrase: 'Cyfrinymadrodd preifatrwydd anghywir neu ddata cysoni llygredig'

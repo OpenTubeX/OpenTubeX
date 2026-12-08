@@ -1680,6 +1680,7 @@ Settings:
     Import: "İdxal et"
     Export: "İxrac et"
     Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
+    Feeds Skipped: Podkastlar və digər axınlar ötürüldü. Onları izləmək üçün Abunəliklər › RSS Axınları bölməsində RSS axınlarını aktiv edin, sonra faylı orada idxal edin.
   Sync Settings:
     Unsupported Sync Data: 'Dəstəklənməyən və ya etibarsız şifrələnmiş sinxronizasiya məlumatları'
     Incorrect Privacy Passphrase: 'Yanlış məxfilik parol ifadəsi və ya zədələnmiş sinxronizasiya məlumatları'

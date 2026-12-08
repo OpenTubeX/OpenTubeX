@@ -1909,6 +1909,7 @@ Settings:
     Import: "가져오기"
     Export: "내보내기"
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
+    Feeds Skipped: "팟캐스트와 기타 피드는 건너뛰었습니다. 팔로우하려면 '구독 › RSS 피드'에서 RSS 피드를 켠 다음 그곳에서 파일을 가져오세요."
   Sync Settings:
     Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
     Incorrect Privacy Passphrase: '개인 정보 암호문이 올바르지 않거나 동기화 데이터가 손상되었습니다'

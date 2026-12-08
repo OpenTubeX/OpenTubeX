@@ -2452,6 +2452,7 @@ Settings:
     All subscriptions have been successfully imported: All subscriptions have been
       successfully imported
     Invalid subscriptions file: Invalid subscriptions file
+    Feeds Skipped: Podcasts and other feeds were skipped. To follow them, turn on RSS feeds under Subscriptions › RSS feeds, then import the file there.
     Subscription cache file: This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead.
     Not a NewPipe backup: This ZIP file is not a NewPipe backup.
     Invalid history file: Invalid history file

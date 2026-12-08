@@ -439,7 +439,12 @@ async function importOpml() {
     ...(addedCount === 0 && imported.length > 0 ? [t('Subscriptions.RSS Feeds.All Feeds Already Followed')] : []),
     ...(youTubeChannelCount > 0 ? [t('Subscriptions.RSS Feeds.YouTube Channels Skipped')] : [])
   ]
-  showToast({ message: messages.join(' '), icon: ['fas', addedCount > 0 ? 'check' : 'circle-exclamation'] })
+  showToast({
+    message: messages.join(' '),
+    icon: ['fas', addedCount > 0 ? 'check' : 'circle-exclamation'],
+    // Users who only see important notifications still learn what was skipped
+    important: youTubeChannelCount > 0,
+  })
   // Loads the new feeds, which also finds their covers
   if (addedCount > 0) {
     await rssFeedCacheLoaded

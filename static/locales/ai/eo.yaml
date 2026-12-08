@@ -1721,6 +1721,7 @@ Settings:
     Import: "Importi"
     Export: "Eksporti"
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
+    Feeds Skipped: Podkastoj kaj aliaj fluoj estis preterlasitaj. Por sekvi ilin, ŝaltu RSS-fluojn en Abonoj › RSS-fluoj, kaj poste importu la dosieron tie.
   Sync Settings:
     Unsupported Sync Data: 'Nesubtenataj aŭ nevalidaj ĉifritaj sinkronigaj datumoj'
     Incorrect Privacy Passphrase: 'Malĝusta privateca pasfrazo aŭ difektitaj sinkronigaj datumoj'

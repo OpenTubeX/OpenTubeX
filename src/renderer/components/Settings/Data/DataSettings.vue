@@ -282,6 +282,8 @@ import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
 import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
+import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
+import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
@@ -952,6 +954,11 @@ async function importSubscriptions() {
       await importNewPipeBackupSubscriptions(file)
       return
     }
+    // Mobile pickers let users select any file
+    if (!['.csv', '.db', '.opml', '.xml', '.json'].some(extension => filename.endsWith(extension))) {
+      showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
+      return
+    }
     const content = await file.text()
     if (filename.endsWith('.csv')) {
       await importYouTubeSubscriptions(filename, content)
@@ -1229,20 +1236,25 @@ function importYouTubeSubscriptions(filename, content) {
  * @param {string} data
  */
 function importOpmlYouTubeSubscriptions(data) {
-  const subscriptions = parseOpmlFeeds(data).flatMap(({ xmlUrl, title, folders }) => {
+  const feeds = parseOpmlFeeds(data)
+  const subscriptions = []
+  let otherFeedCount = 0
+  for (const { xmlUrl, title, folders } of feeds) {
     const id = getOpmlYouTubeChannelId(xmlUrl)
-    if (id === null) {
-      console.error(`Unknown xmlUrl format: ${xmlUrl}`)
-      return []
+    if (id !== null) {
+      subscriptions.push({ id, name: title, thumbnail: null, groups: folders })
+    } else if (normalizeHttpUrl(xmlUrl) !== null) {
+      otherFeedCount++
     }
-    return [{ id, name: title, thumbnail: null, groups: folders }]
-  })
+  }
+  // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
+  const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
   if (subscriptions.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: feedsSkipped ?? t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
     return
   }
 
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions, feedsSkipped))
 }
 
 /**
@@ -1263,8 +1275,9 @@ function importLibreTubeSubscriptions(libreTubeSubscriptions) {
  * Adds the channels that are not subscribed yet to the primary profile, and
  * to the groups they name.
  * @param {{ id: string | null | undefined, name: string, thumbnail: string | null, groups?: string[] }[]} subscriptions
+ * @param {string | null} [note] Appended to the success message
  */
-async function addSubscriptionsToPrimaryProfile(subscriptions) {
+async function addSubscriptionsToPrimaryProfile(subscriptions, note = null) {
   // Every caller imports YouTube channels, so anything else is a malformed entry
   const channels = subscriptions.filter(channel => typeof channel.id === 'string' && checkYoutubeChannelId(channel.id))
   // Merged with the saved subscriptions, which another window may change meanwhile
@@ -1279,9 +1292,12 @@ async function addSubscriptionsToPrimaryProfile(subscriptions) {
     !await store.dispatch('updateSubscriptionGroups', groups => addChannelsToNamedGroups(normalizeSubscriptionGroups(groups), channels))) {
     throw new Error('Could not import subscription groups')
   }
+  const imported = t('Settings.Data Settings.All subscriptions have been successfully imported')
   showToast({
-    message: t('Settings.Data Settings.All subscriptions have been successfully imported'),
+    message: note === null ? imported : `${imported} ${note}`,
     icon: ['fas', 'subscriptions'],
+    // Users who only see important notifications still learn what was skipped
+    important: note !== null,
   })
 }
 
@@ -1543,6 +1559,11 @@ async function importWatchHistory() {
   try {
     if (filename.endsWith('.zip')) {
       await importNewPipeWatchHistory(file)
+      return
+    }
+    // Mobile pickers let users select any file
+    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
+      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
       return
     }
     const content = await file.text()
@@ -2334,6 +2355,11 @@ async function importSearchHistory() {
     if (filename.endsWith('.zip')) {
       const entries = await readNewPipeBackupSection(file, 'searchHistory')
       if (entries !== null) await importExternalSearchHistory(entries)
+      return
+    }
+    // Mobile pickers let users select any file
+    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
+      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
       return
     }
     const content = await file.text()

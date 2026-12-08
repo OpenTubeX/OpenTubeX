@@ -1668,6 +1668,7 @@ Settings:
     Import: "Importálás"
     Export: "Exportálás"
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
+    Feeds Skipped: A podcastok és más hírcsatornák kimaradtak. Ha követni szeretné őket, kapcsolja be az RSS-hírcsatornákat a Feliratkozások › RSS-hírcsatornák részben, majd ott importálja a fájlt.
   Sync Settings:
     Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
     Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'

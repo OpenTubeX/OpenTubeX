@@ -1677,6 +1677,7 @@ Settings:
     Import: "Uvezi"
     Export: "Izvezi"
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
+    Feeds Skipped: Podcasti i ostali izvori su preskočeni. Da biste ih pratili, uključite RSS izvore u odjeljku Pretplate › RSS izvori, a zatim ondje uvezite datoteku.
   Sync Settings:
     Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
     Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'

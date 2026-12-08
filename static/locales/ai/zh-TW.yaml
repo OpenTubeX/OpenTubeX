@@ -1668,6 +1668,7 @@ Settings:
     Import: "匯入"
     Export: "匯出"
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
+    Feeds Skipped: 已略過 Podcast 和其他摘要。如要追蹤它們，請在「訂閱 › RSS 摘要」中開啟 RSS 摘要，然後在該處匯入此檔案。
   Sync Settings:
     Unsupported Sync Data: '不支援或無效的加密同步資料'
     Incorrect Privacy Passphrase: '隱私通關密語不正確或同步資料已損毀'
