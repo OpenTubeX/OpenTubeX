@@ -32,6 +32,7 @@
           ref="content"
           class="panelContent"
           :class="{ phonePanelContent: enabled, fillPanel: enabled && fill }"
+          :style="fieldHeight === null ? null : { '--panel-field-height': `${fieldHeight}px` }"
         >
           <slot />
         </div>
@@ -41,10 +42,11 @@
 </template>
 
 <script setup>
-import { computed, nextTick, provide, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, ref, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { getPhoneKeyboardHeight } from '../../helpers/phoneViewport'
 
 const props = defineProps({
   enabled: { type: Boolean, default: false },
@@ -61,6 +63,26 @@ provide('phonePanelHeader', computed(() => props.enabled ? panelHeader.value : n
 const scroller = useTemplateRef('scroller')
 const content = useTemplateRef('content')
 const clamp = useScrollClamp(scroller, content)
+
+// The software keyboard shortens the sheet, both directly and through its
+// safe-area padding and a top edge that follows the viewport. A filled panel
+// paints its card's field at the height it has without the keyboard instead,
+// so the gradients don't shift when the keyboard opens. The keyboard's resize
+// event runs before resize observers, so the shrink it causes is never kept.
+const fieldHeight = ref(null)
+let frameObserver = null
+watch([scroller, () => props.enabled && props.fill], ([element, fill]) => {
+  frameObserver?.disconnect()
+  frameObserver = null
+  fieldHeight.value = null
+  if (!element || !fill) return
+  frameObserver = new ResizeObserver(([entry]) => {
+    const height = entry.contentRect.height
+    if (height > 0 && getPhoneKeyboardHeight() === 0) fieldHeight.value = height
+  })
+  frameObserver.observe(element)
+}, { flush: 'post' })
+onBeforeUnmount(() => frameObserver?.disconnect())
 let readingPosition = 0
 watch(() => props.open, async (open) => {
   if (open) panelRendered.value = true

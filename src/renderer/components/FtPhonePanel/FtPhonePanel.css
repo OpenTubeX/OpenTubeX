@@ -53,9 +53,11 @@
   min-block-size: 0;
   margin: 0;
 
-  /* The software keyboard shortens the sheet. Keep the card's field at the
-     sheet's full height, so its gradients don't shift when it opens. */
-  background-size: 100% calc(100% + var(--phone-keyboard-height, 0px));
+  /* Keeps the card's field at the height the panel has without the software
+     keyboard, so its gradients don't shift when the keyboard shortens the sheet. */
+  --panel-field-height: inherit;
+
+  background-size: 100% max(100%, var(--panel-field-height, 100%));
 }
 
 .fillPanel :deep(.chaptersWrapper),

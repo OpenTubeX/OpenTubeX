@@ -27,6 +27,14 @@
   inherits: false;
 }
 
+/* FtPhonePanel writes this to a filled panel whenever its sheet settles at a
+   new height. Only the panel's card inherits it explicitly; inherited, each
+   write would restyle the whole list in the panel. */
+@property --panel-field-height {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */

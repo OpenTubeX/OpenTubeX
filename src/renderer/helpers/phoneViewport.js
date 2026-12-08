@@ -8,6 +8,13 @@ import { ref } from 'vue'
  */
 export const softwareKeyboardOpen = ref(false)
 
+let phoneKeyboardHeight = 0
+
+/** How much the software keyboard takes from --phone-viewport-height. */
+export function getPhoneKeyboardHeight() {
+  return phoneKeyboardHeight
+}
+
 // Smaller changes come from the keyboard's own toolbars, not from opening it.
 const MIN_KEYBOARD_HEIGHT = 100
 // A keyboard that closes without resizing the page, like a hardware one, sends no resize.
@@ -57,11 +64,10 @@ export function setupPhoneViewport(window, document, nativeResize = false) {
     }
     setProperty('--phone-viewport-height', `${viewportHeight}px`)
     setProperty('--phone-viewport-top', `${viewport?.offsetTop ?? 0}px`)
-    // How much the software keyboard takes from --phone-viewport-height, and
-    // from the page itself, which only Android shrinks for it. Fields sized to
-    // the viewport or a sheet add it back, so they keep their look instead of
-    // compressing their gradients when the keyboard opens.
-    setProperty('--phone-keyboard-height', `${Math.max(0, keyboardlessHeight - viewportHeight)}px`)
+    phoneKeyboardHeight = Math.max(0, keyboardlessHeight - viewportHeight)
+    // How much the software keyboard takes from the page, which only Android
+    // shrinks for it. The window's field reaches behind the keyboard by that
+    // much, so its gradients keep their look when the keyboard opens.
     setProperty('--page-keyboard-height', `${Math.max(0, keyboardlessHeight - window.innerHeight)}px`)
   }
   update()
@@ -76,5 +82,6 @@ export function setupPhoneViewport(window, document, nativeResize = false) {
     window.removeEventListener('focusout', scheduleSoftwareKeyboardClose)
     clearTimeout(closeTimeout)
     softwareKeyboardOpen.value = false
+    phoneKeyboardHeight = 0
   }
 }
