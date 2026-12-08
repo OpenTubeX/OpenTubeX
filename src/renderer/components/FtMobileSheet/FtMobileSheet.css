@@ -108,8 +108,8 @@
 /* Below the drag handle */
 .bottomSheetHost .mobileSheetHeader {
   min-block-size: 0;
-  padding-block: 0 4px;
-  padding-inline: 24px 8px;
+  padding-block: 0 12px;
+  padding-inline: 24px;
   border: 0;
 }
 

@@ -113,7 +113,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
         if (element.scrollTop > 1) return
       }
     }
-    drag = { id: event.pointerId, touch: event.pointerType === 'touch', x: event.clientX, y: event.clientY, offset: 0, active: false }
+    drag = { id: event.pointerId, touch: event.pointerType === 'touch', handle: !!handle, x: event.clientX, y: event.clientY, offset: 0, active: false }
     window.addEventListener('pointermove', movePointer, true)
     window.addEventListener('pointerup', endPointer, true)
     window.addEventListener('pointercancel', cancelPointer, true)
@@ -126,6 +126,8 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     if (!drag.active) {
       if (Math.max(Math.abs(distance), Math.abs(x - drag.x)) < 8) return
       if (distance <= 0 || Math.abs(x - drag.x) > distance) {
+        // The handle is also the close button, so a cancelled drag must not close the sheet on release.
+        if (drag.handle) suppressClick = true
         clearDrag()
         return
       }

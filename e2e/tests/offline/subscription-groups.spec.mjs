@@ -452,6 +452,8 @@ test.describe('editing subscription groups', () => {
     await expect.poll(async () => (await storedGroups(page)).find(group => group.id === 'music').channelIds)
       .toContain(BETA)
 
+    // The drag handle is the sheet's only close button.
+    await expect(sheet.getByRole('button', { name: 'Close', exact: true })).toHaveClass(/bottomSheetHandle/)
     await sheet.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(sheet).toHaveCount(0)
     await expect(page.locator('.profileDropdown')).toHaveCount(0)

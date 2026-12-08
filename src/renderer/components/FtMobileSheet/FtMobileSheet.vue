@@ -65,7 +65,9 @@
             </h2>
           </slot>
           <slot name="actions" />
+          <!-- Bottom sheets close from their handle, a drag, a tap outside, Escape, or Back. -->
           <button
+            v-if="!bottomSheet"
             type="button"
             :aria-label="$t('Close')"
             @click="emit('close')"

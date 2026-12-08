@@ -69,7 +69,7 @@ test('opens the playlist sheet for one video and previews only one of many in th
   await expect(page.locator('.prompt')).toHaveCount(0)
   await sheet.getByRole('option', { name: /^Favorites/ }).click()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('favorites').videos.map(video => video.videoId))).toEqual(['video000001'])
-  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+  await sheet.locator('[data-bottom-sheet-backdrop]').click({ position: { x: 10, y: 10 } })
   await expect(sheet).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.$store.getters.getShowAddToPlaylistPrompt)).toBe(false)
 
