@@ -293,6 +293,8 @@ test('the privileged workflow job runs only on the canonical default branch', as
   assert.deepEqual(workflow.on.issue_comment.types, ['created', 'edited'])
   assert.deepEqual(workflow.on.schedule, [{ cron: '7 * * * *' }])
   assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'))
-  assert.equal(workflow.concurrency.group, 'gitlab-issue-sync')
-  assert.equal(workflow.concurrency['cancel-in-progress'], false)
+  // Workflow-level concurrency would let skipped runs replace a waiting sync.
+  assert.equal(workflow.concurrency, undefined)
+  assert.equal(workflow.jobs.sync.concurrency.group, 'gitlab-issue-sync')
+  assert.equal(workflow.jobs.sync.concurrency['cancel-in-progress'], false)
 })
