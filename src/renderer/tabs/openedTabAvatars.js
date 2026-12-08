@@ -1,5 +1,9 @@
 import { shallowReactive } from 'vue'
 import { getExternalMediaUrl } from './tabPageIcon.js'
+import { createInvidiousFeedParsers } from '../helpers/api/invidious-feed-parsers.js'
+
+// Always given the instance, so the parsers' own instance is never read
+const { youtubeImageUrlToInvidious } = createInvidiousFeedParsers(() => '')
 
 // Far more tabs than a session opens from lists; the oldest entries go first.
 const OPENED_TAB_AVATAR_LIMIT = 200
@@ -61,22 +65,32 @@ export function getOpenedTabAvatar(tab) {
 }
 
 /**
+ * Saved subscriptions keep YouTube's image URLs, which Invidious users load through their instance.
+ * @param {object} getters
+ * @param {string} url
+ * @returns {string}
+ */
+function getBackendImageUrl(getters, url) {
+  const normalized = url.startsWith('//') ? `https:${url}` : url
+  if (getters.getBackendPreference !== 'invidious') return normalized
+  return youtubeImageUrlToInvidious(normalized, getters.getCurrentInvidiousInstanceUrl)
+}
+
+/**
  * The remote avatar of a channel, video or media tab that is known without a
  * request: loaded by a page this session, of a subscribed channel, or shown by
  * the link that opened the tab.
  * @param {object} getters the store's getters
  * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
- * @param {(url: string) => string} [normalizeSubscriptionImage] adapts a saved
- *   YouTube image URL to the current backend
  * @returns {string | null}
  */
-export function getKnownTabAvatarUrl(getters, tab, normalizeSubscriptionImage = url => url) {
+export function getKnownTabAvatarUrl(getters, tab) {
   const path = tab?.route?.path ?? ''
   const channelId = path.match(/^\/channel\/([^/]+)/)?.[1]
   if (channelId) {
     const subscribed = getters.getSubscribedChannelsById?.get(channelId)?.thumbnail
     return getters.getChannelThumbnail(channelId) ??
-      (subscribed ? normalizeSubscriptionImage(subscribed.startsWith('//') ? `https:${subscribed}` : subscribed) : null) ??
+      (subscribed ? getBackendImageUrl(getters, subscribed) : null) ??
       getOpenedTabAvatar(tab)
   }
 

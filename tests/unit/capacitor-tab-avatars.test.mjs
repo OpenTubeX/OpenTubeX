@@ -158,3 +158,17 @@ test('damaged stored images are deleted instead of being skipped forever', async
   assert.deepEqual([...filesystem.files.keys()], [`tab-previews/avatar-channel-${channelId}.json`])
   dispose()
 })
+
+test('a subscribed channel’s saved avatar loads through the Invidious instance', async t => {
+  const state = setup(t)
+  delete state.thumbnails[channelId]
+  Object.assign(state.store.getters, {
+    getBackendPreference: 'invidious',
+    getCurrentInvidiousInstanceUrl: 'https://invidious.test',
+    getSubscribedChannelsById: new Map([[channelId, { id: channelId, thumbnail: 'https://yt3.ggpht.com/saved=s176' }]]),
+  })
+  const dispose = state.start()
+  await settle()
+  assert.deepEqual(state.fetchAvatar.mock.calls.map(call => call.arguments[0]), ['https://invidious.test/ggpht/saved=s176'])
+  dispose()
+})
