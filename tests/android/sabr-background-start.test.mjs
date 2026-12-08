@@ -112,11 +112,13 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
         const fixture = fixtures[body.clientAbrState.enabledTrackTypesBitfield === 1 ? 0 : 1]
         const media = { ...fixture, format: { ...fixture.format, itag: (body.clientAbrState.enabledTrackTypesBitfield === 1 ? body.selectedAudioFormatIds : body.selectedVideoFormatIds)[0].itag } }
         const isInit = body.initializationFormatIds.length === 0
-        requests.push({ isInit, itag: media.format.itag })
+        const entry = { at: Date.now(), isInit, itag: media.format.itag, playerTimeMs: Number(body.clientAbrState.playerTimeMs) }
+        requests.push(entry)
         let data
         if (isInit && !delayed.has(media.format.itag)) {
           delayed.add(media.format.itag)
           await backoffReady
+          entry.backoffAt = Date.now()
           data = umpResponse(null)
         } else {
           const time = Number(body.clientAbrState.playerTimeMs)
@@ -183,6 +185,18 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
           return String(url).startsWith('https://localhost/')
             ? originalFetch(url, options)
             : Promise.reject(new Error('Local SABR test'))
+        }
+        // Records the media element's events for a failure's message. The
+        // debugger is detached while the app is hidden, so the page keeps them.
+        window.__sabrMediaEvents = []
+        if (!window.__sabrMediaRecorder) {
+          window.__sabrMediaRecorder = ({ type, target }) => {
+            if (!(target instanceof HTMLMediaElement) || !window.__sabrMediaEvents || window.__sabrMediaEvents.length >= 300) return
+            window.__sabrMediaEvents.push({ at: Date.now(), type, time: target.currentTime, readyState: target.readyState, paused: target.paused, hidden: document.hidden })
+          }
+          for (const type of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'emptied', 'ended']) {
+            document.addEventListener(type, window.__sabrMediaRecorder, true)
+          }
         }
         location.hash = '#/home'
         return saved
@@ -276,13 +290,36 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       // Avoid polling the WebView during the wait: CDP evaluation can wake a
       // frozen renderer and mask the lifecycle failure this test should catch.
       if (continuePlayback) {
-        await expect.poll(() => {
-          const state = adb('shell', 'dumpsys', 'media_session').match(/PlaybackState \{state=(?:3|PLAYING\(3\)), position=(\d+),/)
-          // PLAYING is published during backoff; require a real position update
-          // beyond the startup seek before reconnecting the debugger.
-          return requests.some(request => !request.isInit) &&
-          Number(state?.[1]) > (seekBeforeBackoff ? 2000 : 0) + 250
-        }, { timeout: 60000 }).toBe(true)
+        const sessionStates = []
+        const hiddenAt = Date.now()
+        try {
+          await expect.poll(() => {
+            const dump = adb('shell', 'dumpsys', 'media_session')
+            const states = [...dump.matchAll(/PlaybackState \{state=(\S+), position=(\d+),/g)].map(match => `${match[1]}@${match[2]}`).join(' ')
+            if (states !== sessionStates.at(-1)?.states) sessionStates.push({ at: Date.now(), states })
+            const state = dump.match(/PlaybackState \{state=(?:3|PLAYING\(3\)), position=(\d+),/)
+            // PLAYING is published during backoff; require a real position update
+            // beyond the startup seek before reconnecting the debugger.
+            return requests.some(request => !request.isInit) &&
+            Number(state?.[1]) > (seekBeforeBackoff ? 2000 : 0) + 250
+          }, { timeout: 60000 }).toBe(true)
+        } catch (error) {
+          // Shows whether the player lost the startup seek, never requested
+          // media, or played without publishing positions.
+          ;({ browser, page } = await connectAndroidApp())
+          const player = await page.evaluate(() => {
+            const video = document.querySelector('.ftVideoPlayer video')
+            return {
+              time: video?.currentTime,
+              paused: video?.paused,
+              readyState: video?.readyState,
+              buffered: video ? Array.from({ length: video.buffered.length }, (_, i) => [video.buffered.start(i), video.buffered.end(i)]) : null,
+              events: window.__sabrMediaEvents,
+            }
+          }).catch(error => ({ error: String(error) }))
+          throw new Error(`Background playback published no position past ${seekBeforeBackoff ? 2250 : 250} ms. ` +
+            `diagnostics=${JSON.stringify({ hiddenAt, requests, sessionStates, player })}`, { cause: error })
+        }
       } else {
         await new Promise(resolve => setTimeout(resolve, 25000))
       }
@@ -312,6 +349,7 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
           window.__sabrReleaseBackgroundState?.()
           delete window.__sabrHoldBackgroundState
           delete window.__sabrReleaseBackgroundState
+          delete window.__sabrMediaEvents
           document.querySelector('.ftVideoPlayer video')?.pause()
           const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
           location.hash = route
