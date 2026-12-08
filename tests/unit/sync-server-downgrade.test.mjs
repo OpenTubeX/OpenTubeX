@@ -3191,7 +3191,11 @@ for (const rememberHistory of [false, true]) {
         preparingVideoLoadGeneration: null,
         localFilePlayback: true,
         rememberHistory,
-        addToHistory(value) { savedPositions.push(value); this.historyEntry.watchProgress = value },
+        addToHistory(value) {
+          if (typeof value === 'function') value = value()
+          savedPositions.push(value)
+          this.historyEntry.watchProgress = value
+        },
         handlePlaylistPersisting() {},
         updateLocalPlaylistLastPlayedAtSometimes() {},
         showSecondaryContent() {},

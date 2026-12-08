@@ -5737,7 +5737,7 @@ export default defineComponent({
         this.shortsPlaybackCompleted = true
         const watchProgress = this.watchedProgressSavingEnabled
           ? this.videoLengthSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         this.addToHistory(watchProgress, true)
       }
@@ -5795,7 +5795,12 @@ export default defineComponent({
       return this.writeHistory(watchProgress, isWatched)
     },
 
+    /**
+     * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+     * @param {boolean} [isWatched]
+     */
     writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+      if (typeof watchProgress === 'function') watchProgress = watchProgress()
       const now = Date.now()
       // Local playback can start before channel metadata is available.
       const metadata = this.localFilePlayback && (this.downloadedPlaybackWithoutMetadata || !this.channelId) && this.historyEntry
@@ -5853,9 +5858,9 @@ export default defineComponent({
         // With progress saving off, a seek or timestamp link only sets where playback continues.
         // Otherwise, the chosen position also keeps this write from overtaking the progress
         // saved right after it, such as when leaving.
-        const write = this.addToHistory(this.watchedProgressSavingEnabled
-          ? this.historyChosenSeconds ?? this.timestamp ?? this.historyEntry?.watchProgress ?? 0
-          : (this.historyEntry?.watchProgress ?? 0), marksWatched || undefined)
+        // The saved progress is read once the entry is, as startup may not have read it yet.
+        const chosen = this.watchedProgressSavingEnabled ? this.historyChosenSeconds ?? this.timestamp : null
+        const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
         if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
@@ -5888,11 +5893,10 @@ export default defineComponent({
         return
       }
 
-      const watchProgress = this.watchedProgressSavingEnabled
+      // The saved progress is read once the entry is, as startup may not have read it yet.
+      this.addToHistory(this.watchedProgressSavingEnabled
         ? currentSeconds
-        : (this.historyEntry?.watchProgress ?? 0)
-
-      this.addToHistory(watchProgress)
+        : () => this.historyEntry?.watchProgress ?? 0)
     },
 
     // Auto mode also keeps the position when the app closes without a pause or page exit
@@ -5946,7 +5950,7 @@ export default defineComponent({
       )) {
         const watchProgress = this.watchedProgressSavingEnabled
           ? currentSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         const videoId = this.videoId
         this.watchedMarkPendingVideoIds.add(videoId)

@@ -1434,10 +1434,11 @@ function addToHistory(watchProgress, isWatched) {
 }
 
 /**
- * @param {number} watchProgress
+ * @param {number | (() => number)} watchProgress a function reads it once the entry is read
  * @param {boolean} [isWatched]
  */
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+  if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
@@ -1497,7 +1498,8 @@ function addToHistoryOnce(chosenSeconds) {
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
     !isHistoryEntryWatched(historyEntry.value)
-  const write = addToHistory(chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  // The saved progress is read once the entry is, as startup may not have read it yet.
+  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
@@ -1520,7 +1522,7 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
   if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
-  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? (historyEntry.value?.watchProgress ?? 0) : seconds
+  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds
   const mark = addToHistory(watchProgress, true)
   watchedMarkPending = mark
   // Media loaded since then has its own watched write.

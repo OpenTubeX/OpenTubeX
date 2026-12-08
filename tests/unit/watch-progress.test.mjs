@@ -370,3 +370,41 @@ test('a save while the startup history read failed keeps the stored record once 
   assert.equal(writes[0].lastViewedPlaylistId, 'playlist')
   assert.equal(writes[0].watchProgress, 45)
 })
+
+test('joining the history with progress saving off keeps the stored progress the startup read missed', async () => {
+  const { startPlaybackHistory } = runInNewContext(`({
+    ${source.slice(source.indexOf('    startPlaybackHistory()'), source.indexOf('    keepHistoryEntryAlive('))}
+  })`, { isHistoryEntryWatched, process: { env: {} } })
+  const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
+  const history = new Map()
+  const writes = []
+  const view = {
+    startPlaybackHistory,
+    addToHistory,
+    writeHistory,
+    $store: {
+      state: { history: { historyDeferred: true } },
+      // The startup read missed the record, which this read finds
+      dispatch: async (_type, [videoId]) => { history.set(videoId, { ...stored }) },
+    },
+    get historyEntry() { return history.get(this.videoId) },
+    updateHistory: async record => { writes.push(record) },
+    historyEngaged: true,
+    videoPlayerLoaded: true,
+    rememberHistory: true,
+    watchedPercentageThreshold: 90,
+    watchedProgressSavingEnabled: false,
+    watchedMarkPendingVideoIds: new Set(),
+    historyChosenSeconds: 12,
+    timestamp: null,
+    videoId: 'aaaaaaaaaaa',
+    videoTitle: 'Title',
+    videoLengthSeconds: 60,
+    handlePlaylistPersisting() {},
+    updateLocalPlaylistLastPlayedAtSometimes() {},
+  }
+  view.startPlaybackHistory()
+  await view.latestHistoryWrite
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0].watchProgress, 30)
+})
