@@ -496,6 +496,11 @@ function getThumbnailSwipeAction(direction) {
       for (const listed of entries) {
         const history = store.getters.getHistoryCacheById[listed.videoId]
         const video = { ...listed, ...history, lengthSeconds: fileDurations.get(listed.videoId) ?? history?.lengthSeconds }
+        // The history read may lack the duration the swipe was offered with.
+        if (!watched && fully && !(Number.isFinite(video.lengthSeconds) && video.lengthSeconds > 0)) {
+          failed.push(listed.videoId)
+          continue
+        }
         const saved = watched && store.getters.getWatchedPercentageThreshold === 0
           ? await store.dispatch('removeFromHistory', video.videoId)
           : await store.dispatch('updateHistory', {

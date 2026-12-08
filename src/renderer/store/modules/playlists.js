@@ -740,8 +740,10 @@ const actions = {
       commit('removePlaylist', playlistId)
       if (snapshot) reportYouTubePlaylistChange({ type: 'delete', playlist: snapshot })
       await dispatch('unpinPlaylists', [playlistId])
+      return true
     } catch (errMessage) {
       console.error(errMessage)
+      return false
     }
   },
 

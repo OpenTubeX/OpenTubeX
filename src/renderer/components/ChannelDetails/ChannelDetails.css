@@ -186,9 +186,11 @@
   border-block-end: 3px solid transparent;
 }
 
-.channelTabIcon {
+/* The width the tab layout reserves for each icon, see updateTabsLayout */
+.tab .channelTabIcon {
   flex: none;
   font-size: 16px;
+  inline-size: 1.25em;
 }
 
 .hideTabIcons .channelTabIcon {

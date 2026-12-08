@@ -1425,7 +1425,10 @@ function addToHistory(watchProgress, isWatched) {
     // A retry of the same media meanwhile clears what this record is built from.
     const generation = loadGeneration
     return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
-      () => id === historyId.value && generation === loadGeneration ? writeHistory(watchProgress, isWatched) : false,
+      // Saving history may have been turned off meanwhile.
+      () => id === historyId.value && generation === loadGeneration && savesHistory.value
+        ? writeHistory(watchProgress, isWatched)
+        : false,
       error => {
         console.error('Failed to read the history entry', error)
         return false

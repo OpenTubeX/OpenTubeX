@@ -639,6 +639,7 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
         if (failure) throw failure
         return [{ _id: 'channel', videos: [{ videoId: 'video' }], videosTimestamp: new Date(1000) }]
       },
+      findStartupSnapshot: async () => [{ _id: 'channel', videos: [{ videoId: 'newest' }], videosTimestamp: new Date(1000) }],
     },
   })
   vm.runInContext(moduleSource, context)
@@ -666,6 +667,18 @@ test('a failed startup cache load can be retried, and a failed reload keeps the 
   failure = new Error('Database unavailable')
   await actions.grabAllSubscriptions(actionContext)
   assert.equal(state.subscriptionCacheReady, true)
+  assert.equal(state.subscriptionCacheLoadFailed, false)
+  assert.equal(state.videoCache.channel.videos[0].videoId, 'video')
+
+  // A failed full read after the startup snapshot offers the retry and keeps showing the snapshot
+  await actions.grabAllSubscriptions(actionContext, { useStartupSnapshot: true })
+  assert.equal(state.subscriptionCachePartial, true)
+  await actions.grabAllSubscriptions(actionContext)
+  assert.equal(state.subscriptionCacheLoadFailed, true)
+  assert.equal(state.videoCache.channel.videos[0].videoId, 'newest')
+  failure = null
+  await actions.grabAllSubscriptions(actionContext)
+  assert.equal(state.subscriptionCachePartial, false)
   assert.equal(state.subscriptionCacheLoadFailed, false)
   assert.equal(state.videoCache.channel.videos[0].videoId, 'video')
 })

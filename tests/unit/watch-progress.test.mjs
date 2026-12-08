@@ -419,3 +419,57 @@ test('joining the history with progress saving off keeps the stored progress the
   assert.equal(writes[0].watchProgress, 30)
   assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
 })
+
+test('while history is deferred, the playlist is saved after the next record write that succeeds, also for a cached entry', async () => {
+  const playlistSource = source.slice(source.indexOf('    lastViewedPlaylistUpdate:'), source.indexOf('    sortWatchedVideosLast:'))
+  const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
+    ${source.slice(source.indexOf('    startPlaybackHistory()'), source.indexOf('    keepHistoryEntryAlive('))}
+    ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
+  })`, { isHistoryEntryWatched, process: { env: {} } })
+  const writes = []
+  let failWrite = true
+  const view = {
+    startPlaybackHistory,
+    addToHistory,
+    writeHistory,
+    $store: { state: { history: { historyDeferred: true } } },
+    // Read by the targeted startup read, with another playlist than this playback's
+    historyEntry: { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false, lastViewedPlaylistId: 'other' },
+    updateHistory: async record => {
+      if (failWrite) return false
+      writes.push(record)
+      return true
+    },
+    lastViewedPlaylistUpdate,
+    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
+    pendingLastViewedPlaylist: null,
+    saveVideoHistoryWithLastViewedPlaylist: true,
+    playlistId: 'playlist',
+    playlistType: 'user',
+    playlistItemId: 'item',
+    historyEngaged: true,
+    videoPlayerLoaded: true,
+    rememberHistory: true,
+    watchedPercentageThreshold: 90,
+    watchedProgressSavingEnabled: true,
+    watchedMarkPendingVideoIds: new Set(),
+    historyChosenSeconds: 12,
+    timestamp: null,
+    videoId: 'aaaaaaaaaaa',
+    videoTitle: 'Title',
+    videoLengthSeconds: 60,
+    handlePlaylistPersisting() { throw new Error('the playlist must wait for the record write') },
+    updateLocalPlaylistLastPlayedAtSometimes() {},
+  }
+  view.startPlaybackHistory()
+  await view.latestHistoryWrite
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(writes, [], 'a failed record write keeps the playlist for the next one')
+
+  failWrite = false
+  await view.addToHistory(20)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(writes.length, 2)
+  assert.equal(writes[0].watchProgress, 20)
+  assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
+})

@@ -389,9 +389,9 @@ function updateTabsLayout() {
     const style = getComputedStyle(tab)
     const label = tab.querySelector('.tabLabel').getBoundingClientRect().width
     const width = label + px(style.paddingInlineStart) + px(style.paddingInlineEnd)
-    // The glyph is a 1em square, which it fills only once its icon data loads
-    // and not at all while the icons are hidden.
-    const icon = px(getComputedStyle(tab.querySelector('.channelTabIcon')).fontSize) + px(style.columnGap)
+    // Icons are 1.25em wide (ChannelDetails.css), measured from their font size
+    // as hidden icons have no box to measure.
+    const icon = px(getComputedStyle(tab.querySelector('.channelTabIcon')).fontSize) * 1.25 + px(style.columnGap)
     return { id: tab.dataset.tab, label, width, withIcon: width + icon }
   })
   const rowWidth = (items, key = 'width') => items.reduce((sum, tab) => sum + tab[key], 0) + Math.max(0, items.length - 1) * gap
@@ -437,8 +437,10 @@ function observeTabs() {
   tabsResizeObserver?.disconnect()
   if (tabsContainer.value && tabsContent.value) {
     tabsResizeObserver?.observe(tabsContainer.value)
-    // Labels can change width without resizing the row.
-    tabsContainer.value.querySelectorAll('.tabLabel, .moreTabLabel > span').forEach(label => tabsResizeObserver?.observe(label))
+    // Labels and tabs can change width without resizing the row, such as when
+    // styles that size them arrive late. The measured widths don't depend on
+    // which tabs or icons are shown, so this doesn't loop.
+    tabsContainer.value.querySelectorAll('.tab, .tabLabel, .moreTabLabel > span').forEach(element => tabsResizeObserver?.observe(element))
   }
   updateTabsLayout()
 }

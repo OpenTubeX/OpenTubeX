@@ -349,6 +349,8 @@ export default defineComponent({
       isLoading: true,
       // The video whose history record is still being read, see `loadHistoryEntry`
       historyEntryPendingId: null,
+      /** The playlist to save with the video's history entry once a record write succeeds */
+      pendingLastViewedPlaylist: null,
       // Whether the current video started loading while nobody could see it
       loadingInBackground: false,
       waitingForBackgroundPlaybackTurn: false,
@@ -5827,7 +5829,16 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
+      const write = Promise.resolve(this.updateHistory(videoData))
+      // A failed write keeps the playlist for the next one, as saved on its own
+      // it would be replaced by the record.
+      write.then(saved => {
+        const playlist = this.pendingLastViewedPlaylist
+        if (saved === false || playlist?.videoId !== videoData.videoId) return
+        this.pendingLastViewedPlaylist = null
+        this.updateLastViewedPlaylist(playlist)
+      }, () => {})
+      this.latestHistoryWrite = trackAppExitWrite(write)
       return this.latestHistoryWrite
     },
 
@@ -5860,19 +5871,19 @@ export default defineComponent({
         // saved right after it, such as when leaving.
         // The saved progress is read once the entry is, as startup may not have read it yet.
         const chosen = this.watchedProgressSavingEnabled ? this.historyChosenSeconds ?? this.timestamp : null
-        // The write reads an entry the startup read missed first, so the playlist waits for it.
-        const writeWaits = this.historyEntry === undefined && this.$store.state.history.historyDeferred
+        // While startup reads the history, the record write waits for it, so the
+        // playlist is saved after a record write succeeds instead of before it.
+        const writeWaits = this.$store.state.history.historyDeferred
+        if (writeWaits) {
+          const playlist = this.lastViewedPlaylistUpdate()
+          if (playlist) this.pendingLastViewedPlaylist = playlist
+        }
         const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
         if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
         // Otherwise the value is not saved for first time watched videos
-        if (writeWaits) {
-          const playlist = this.lastViewedPlaylistUpdate()
-          if (playlist) write.then(saved => { if (saved !== false) this.updateLastViewedPlaylist(playlist) })
-        } else {
-          this.handlePlaylistPersisting()
-        }
+        if (!writeWaits) this.handlePlaylistPersisting()
       }
 
       this.updateLocalPlaylistLastPlayedAtSometimes()

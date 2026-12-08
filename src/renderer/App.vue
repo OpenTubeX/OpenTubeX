@@ -2537,16 +2537,22 @@ onMounted(async () => {
       ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
       : null
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
-    // A launch link may have opened a page that shows what startup deferred.
-    const shownPath = getInitialPath()
-    await Promise.all([
-      store.state.history.historyDeferred && pathNeedsHistory(shownPath)
-        ? store.dispatch('ensureHistoryLoaded').catch(error => console.error(error))
-        : null,
-      store.state.playlists.playlistsDeferred && pathNeedsPlaylists(shownPath)
-        ? store.dispatch('ensurePlaylistsLoaded').catch(error => console.error(error))
-        : null,
-    ])
+    // A launch link may have opened a page that shows what startup deferred,
+    // including another one while those reads ran.
+    for (;;) {
+      const shownPath = getInitialPath()
+      const reads = [
+        store.state.history.historyDeferred && pathNeedsHistory(shownPath) ? 'ensureHistoryLoaded' : null,
+        store.state.playlists.playlistsDeferred && pathNeedsPlaylists(shownPath) ? 'ensurePlaylistsLoaded' : null,
+      ].filter(read => read !== null)
+      if (reads.length === 0) break
+      // A failed read stays deferred, and the page loads it again after the splash.
+      const results = await Promise.allSettled(reads.map(read => store.dispatch(read)))
+      for (const result of results) {
+        if (result.status === 'rejected') console.error(result.reason)
+      }
+      if (results.some(result => result.status === 'rejected')) break
+    }
     if (process.env.IS_ELECTRON) {
       // The preload holds back other windows' changes until the app listens,
       // then passes on those that the reads above do not contain.
@@ -5121,6 +5127,9 @@ function handleClick(event) {
   }
 }
 
+/** Ends a link menu request whose helpers are still loading, see `handleMobileLinkContextMenu` */
+let mobileLinkContextRequest = 0
+
 async function handleMobileLinkContextMenu(event) {
   if (event.target instanceof Element && event.target.closest('.ft-list-video') && !event.target.closest('.channelName')) return
   const link = getEventLink(event)
@@ -5128,6 +5137,7 @@ async function handleMobileLinkContextMenu(event) {
 
   event.preventDefault()
   event.stopPropagation()
+  const request = ++mobileLinkContextRequest
   const [
     { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems },
     { getChannelLinkDetails, getChannelLinkMenuItems },
@@ -5137,6 +5147,8 @@ async function handleMobileLinkContextMenu(event) {
     import('./helpers/channel-context-menu'),
     import('./helpers/enabledPlatforms')
   ])
+  // Navigating, closing, or another menu request while they loaded ends this one.
+  if (request !== mobileLinkContextRequest) return
   const video = getVideoLinkDetails(link)
   if (video) {
     // The video's commands include opening, copying and sharing its link
@@ -5177,6 +5189,7 @@ function closeOwnedMobileContextMenu(event) {
 watch(() => route.fullPath, closeMobileLinkActions)
 
 function closeMobileLinkActions() {
+  mobileLinkContextRequest++
   setMobileContextTriggerExpanded(mobileContextTrigger, false)
   mobileContextReturnFocus = mobileContextTrigger ?? mobileContextReturnFocus
   mobileContextTrigger = null

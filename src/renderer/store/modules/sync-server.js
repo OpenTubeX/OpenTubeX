@@ -505,22 +505,25 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // A sync merges the history, playlists, watch statistics, and subscriptions
   // of the data the store shows: a separate profile's, or else the shared ones.
   // A profile switch first loads the other profile's data.
-  for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
-  // Startup reads the history and playlists after the first paint. Merging
-  // them before would delete the unread ones from the server.
-  try {
-    await Promise.all([
-      dispatch('ensureHistoryLoaded'),
-      dispatch('ensurePlaylistsLoaded'),
-      dispatch('ensureSubscriptionSeenMarksLoaded'),
-      whenSyncServerUnheld(),
-    ])
-  } catch (error) {
-    // Reported like a failed sync, which schedules a retry.
-    commit('setSyncServerError', error.message)
-    commit('setSyncServerStatus', 'error')
-    throw error
-  }
+  do {
+    for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
+    // Startup reads the history and playlists after the first paint. Merging
+    // them before would delete the unread ones from the server.
+    try {
+      await Promise.all([
+        dispatch('ensureHistoryLoaded'),
+        dispatch('ensurePlaylistsLoaded'),
+        dispatch('ensureSubscriptionSeenMarksLoaded'),
+        whenSyncServerUnheld(),
+      ])
+    } catch (error) {
+      // Reported like a failed sync, which schedules a retry.
+      commit('setSyncServerError', error.message)
+      commit('setSyncServerStatus', 'error')
+      throw error
+    }
+    // A profile switch that started meanwhile loads its data before this syncs it.
+  } while (dataScopeLoading())
   await whenSyncServerSnapshotLoaded()
   // Read after waiting, so a sign-in or privacy-mode change made meanwhile applies.
   const settings = rootState.settings
@@ -1519,6 +1522,68 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   }
 }
 
+/**
+ * Starts the listeners that schedule syncs, once per session. Startup installs
+ * them when sync is set up, and the first sign-in or enabling sync otherwise.
+ * @param {{ dispatch: Function, rootState: any }} context
+ */
+function installSyncServerListeners({ dispatch, rootState }) {
+  if (!reminderSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+    reminderSyncListenerStarted = true
+    liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
+  }
+  if (!notificationSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+    notificationSyncListenerStarted = true
+    notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
+  }
+  if (!lifecycleSyncStarted && typeof window !== 'undefined') {
+    lifecycleSyncStarted = true
+    connectionEvents.addEventListener('change', ({ detail }) => {
+      if (detail === 'offline') {
+        cancelActiveSyncClients()
+        dispatch('stopSyncServerLive')
+      } else if (detail === 'restored') {
+        const settings = rootState.settings
+        // Android freezes a hidden app, which could leave the offline edits unsent.
+        const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
+          isSyncReasonEnabled(settings, 'automatic')
+          ? holdAndroidBackgroundWork()
+          : () => {}
+        const sync = (async () => {
+          try {
+            // A reconnect must start a fresh sync after cancellation finishes.
+            await scheduler?.waitForActiveSync()
+            dispatch('startSyncServerLive')
+            if (rootState.settings.syncServerAutoSync &&
+                isSyncReasonEnabled(rootState.settings, 'automatic')) {
+              await dispatch('initializeSyncServer', { skipIfRecent: false })
+            }
+          } catch (error) {
+            console.error('Sync server reconnect sync failed', error)
+          } finally {
+            releaseHold()
+            if (reconnectSync === sync) reconnectSync = null
+          }
+        })()
+        reconnectSync = sync
+      }
+    })
+    // Live notifications stop while the app is hidden; check periodically instead.
+    onPeriodicBackgroundTask(() => dispatch('syncSyncServerInBackground'))
+    // Swiping the app away stops syncing until it opens again, so pending
+    // edits sync as soon as the user may be leaving it.
+    onAndroidWindowBlur(() => dispatch('flushPendingSyncServerEdits'))
+    document.addEventListener('visibilitychange', () => {
+      if (process.env.IS_CAPACITOR && isAppHidden()) dispatch('stopSyncServerLive')
+      if (!isAppHidden()) {
+        dispatch('startSyncServerLive')
+        dispatch('scheduleSyncServer', 'automatic')
+        dispatch('resumeHiddenEventSyncs')
+      }
+    })
+  }
+}
+
 const actions = {
   stopSyncServerLive() {
     syncCapabilities = null
@@ -2400,60 +2465,7 @@ const actions = {
   },
 
   async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
-    if (!reminderSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
-      reminderSyncListenerStarted = true
-      liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
-    }
-    if (!notificationSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
-      notificationSyncListenerStarted = true
-      notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
-    }
-    if (!lifecycleSyncStarted && typeof window !== 'undefined') {
-      lifecycleSyncStarted = true
-      connectionEvents.addEventListener('change', ({ detail }) => {
-        if (detail === 'offline') {
-          cancelActiveSyncClients()
-          dispatch('stopSyncServerLive')
-        } else if (detail === 'restored') {
-          const settings = rootState.settings
-          // Android freezes a hidden app, which could leave the offline edits unsent.
-          const releaseHold = settings.syncServerEnabled && settings.syncServerToken && settings.syncServerAutoSync &&
-            isSyncReasonEnabled(settings, 'automatic')
-            ? holdAndroidBackgroundWork()
-            : () => {}
-          const sync = (async () => {
-            try {
-              // A reconnect must start a fresh sync after cancellation finishes.
-              await scheduler?.waitForActiveSync()
-              dispatch('startSyncServerLive')
-              if (rootState.settings.syncServerAutoSync &&
-                  isSyncReasonEnabled(rootState.settings, 'automatic')) {
-                await dispatch('initializeSyncServer', { skipIfRecent: false })
-              }
-            } catch (error) {
-              console.error('Sync server reconnect sync failed', error)
-            } finally {
-              releaseHold()
-              if (reconnectSync === sync) reconnectSync = null
-            }
-          })()
-          reconnectSync = sync
-        }
-      })
-      // Live notifications stop while the app is hidden; check periodically instead.
-      onPeriodicBackgroundTask(() => dispatch('syncSyncServerInBackground'))
-      // Swiping the app away stops syncing until it opens again, so pending
-      // edits sync as soon as the user may be leaving it.
-      onAndroidWindowBlur(() => dispatch('flushPendingSyncServerEdits'))
-      document.addEventListener('visibilitychange', () => {
-        if (process.env.IS_CAPACITOR && isAppHidden()) dispatch('stopSyncServerLive')
-        if (!isAppHidden()) {
-          dispatch('startSyncServerLive')
-          dispatch('scheduleSyncServer', 'automatic')
-          dispatch('resumeHiddenEventSyncs')
-        }
-      })
-    }
+    installSyncServerListeners({ dispatch, rootState })
 
     if (!rootState.settings.syncServerEnabled || !rootState.settings.syncServerToken) return
 
@@ -2553,6 +2565,9 @@ const actions = {
   },
 
   startSyncServerAutoSync(context) {
+    // A sign-in or enabling sync during the session starts the scheduler
+    // without the startup that installs these.
+    installSyncServerListeners(context)
     getScheduler(context).start()
   },
 
@@ -2609,6 +2624,7 @@ const actions = {
   },
 
   restartSyncServerAutoSync(context) {
+    installSyncServerListeners(context)
     getScheduler(context).restart()
   },
 

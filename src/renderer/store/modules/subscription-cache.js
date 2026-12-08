@@ -428,8 +428,9 @@ const actions = {
       }
     } catch (errMessage) {
       console.error(errMessage)
-      // A failed reload keeps the loaded cache. Without one, the feeds offer a retry.
-      if (!state?.subscriptionCacheReady) commit('setSubscriptionCacheLoadFailed', true)
+      // A failed reload keeps the loaded cache. Without one, or with only the
+      // startup snapshot, the feeds offer a retry and keep showing the snapshot.
+      if (!state?.subscriptionCacheReady || state.subscriptionCachePartial) commit('setSubscriptionCacheLoadFailed', true)
     }
   },
 

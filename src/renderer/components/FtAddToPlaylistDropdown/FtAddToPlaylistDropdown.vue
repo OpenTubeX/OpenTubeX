@@ -90,7 +90,7 @@
 <script setup>
 import FtInput from '../FtInput/FtInput.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -101,9 +101,6 @@ import store from '../../store/index'
 import { getVideoThumbnailUrl, showToast } from '../../helpers/utils'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-
-// Startup reads the playlists after the first paint, so the list may still be empty.
-store.dispatch('ensurePlaylistsLoaded').catch(console.error)
 
 const props = defineProps({
   belowPlayer: { type: Boolean, default: true },
@@ -174,16 +171,23 @@ const allPlaylists = computed(() => store.getters.getAllPlaylists)
 
 // Freeze the row order while the dropdown is open,
 // otherwise toggling a playlist bumps its lastUpdatedAt and makes the rows jump around
-const initialOrder = allPlaylists.value
+const sortedPlaylistIds = () => allPlaylists.value
   .slice()
   .sort((a, b) => (b.lastUpdatedAt ?? 0) - (a.lastUpdatedAt ?? 0))
   .map((playlist) => playlist._id)
+const initialOrder = shallowRef(sortedPlaylistIds())
+// Startup reads the playlists after the first paint, so the order is frozen once they are read.
+if (store.state.playlists.playlistsDeferred) {
+  store.dispatch('ensurePlaylistsLoaded')
+    .then(() => { initialOrder.value = sortedPlaylistIds() })
+    .catch(console.error)
+}
 
 const playlists = computed(() => {
   const playlistsById = new Map(allPlaylists.value.map((playlist) => [playlist._id, playlist]))
 
   const rows = []
-  for (const id of initialOrder) {
+  for (const id of initialOrder.value) {
     const playlist = playlistsById.get(id)
     if (playlist != null) {
       rows.push(playlist)
