@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
 
-function fixture(t, { time = 50, live = false } = {}) {
+function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const writes = []
   const state = {
@@ -36,6 +36,7 @@ function fixture(t, { time = 50, live = false } = {}) {
     emit() {},
     setTimeout,
     clearTimeout,
+    process: { env: { IS_CAPACITOR: capacitor } },
   }
   const names = ['seekBySeconds', 'applySeek', 'commitPendingSeek', 'formatSeekOffset', 'rememberSeekPosition', 'showValueChange', 'handleMobileMiniBarSeekInput']
   const functions = names.map(name => {
@@ -53,10 +54,21 @@ test('repeated 5s seeks happen immediately and accumulate in the OSD', t => {
   for (let press = 1; press <= 3; press++) {
     seekBySeconds(step, false, true)
     assert.equal(writes.at(-1), 50 + press * step)
-    assert.equal(state.valueChangeMessage.value, `+${press * 5}s`)
-    assert.equal(state.valueChangeIcons.value.length, 0)
+    assert.equal(state.valueChangeMessage.value, `${press * 5}s`)
+    assert.equal(state.valueChangeIcons.value[0], 'arrow-right')
+    assert.equal(state.invertValueChangeContentOrder.value, true)
   }
   assert.equal(writes.length, 3)
+})
+
+test('phones show the signed seek offset without an icon', t => {
+  const { state, seekBySeconds } = fixture(t, { capacitor: true })
+  seekBySeconds(5, false, true)
+  assert.equal(state.valueChangeMessage.value, '+5s')
+  assert.equal(state.valueChangeIcons.value.length, 0)
+  seekBySeconds(-15, false, true)
+  assert.equal(state.valueChangeMessage.value, '-10s')
+  assert.equal(state.valueChangeIcons.value.length, 0)
 })
 
 for (const live of [false, true]) {
@@ -65,10 +77,12 @@ for (const live of [false, true]) {
     seekBySeconds(5, false, true)
     assert.equal(writes.at(-1), 100)
     // The OSD shows how far the position moved, not the requested seconds.
-    assert.equal(state.valueChangeMessage.value, '+2s')
+    assert.equal(state.valueChangeMessage.value, '2s')
     seekBySeconds(-200, false, true)
     assert.equal(writes.at(-1), 0)
-    assert.equal(state.valueChangeMessage.value, '-98s')
+    assert.equal(state.valueChangeMessage.value, '98s')
+    assert.equal(state.valueChangeIcons.value[0], 'arrow-left')
+    assert.equal(state.invertValueChangeContentOrder.value, false)
   })
 }
 
@@ -78,7 +92,7 @@ test('held seeks only preview their target and seek once when committed', t => {
   assert.deepEqual(writes, [55])
   for (const total of [10, 15, 20]) {
     seekBySeconds(5, false, true, true, true)
-    assert.equal(state.valueChangeMessage.value, `+${total}s`)
+    assert.equal(state.valueChangeMessage.value, `${total}s`)
   }
   assert.deepEqual(writes, [55])
   assert.equal(state.pendingSeek.value.time, 70)
@@ -101,7 +115,7 @@ test('an immediate seek continues from a pending target', t => {
 test('a held seek past a live stream\'s end goes to the live edge', t => {
   const { state, writes, seekBySeconds, commitPendingSeek } = fixture(t, { time: 90, live: true })
   seekBySeconds(30, false, true, true, true)
-  assert.equal(state.valueChangeMessage.value, '+10s')
+  assert.equal(state.valueChangeMessage.value, '10s')
   assert.deepEqual(writes, [])
   commitPendingSeek()
   assert.deepEqual(writes, [100])

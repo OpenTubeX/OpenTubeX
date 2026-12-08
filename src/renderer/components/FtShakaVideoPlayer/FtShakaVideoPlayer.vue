@@ -12333,7 +12333,17 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
     // the requested seconds would count seconds that were never skipped.
     const target = Math.min(Math.max(accumulatedSeekOrigin + accumulatedSeekSeconds + seconds, seekRange.start), seekRange.end)
     const totalSeconds = target - accumulatedSeekOrigin
-    showValueChange(formatSeekOffset(totalSeconds), [], { seekSeconds: totalSeconds, revealControls })
+    if (process.env.IS_CAPACITOR) {
+      // Like the double-tap feedback, phones show only the signed offset.
+      showValueChange(formatSeekOffset(totalSeconds, true), [], { seekSeconds: totalSeconds, revealControls })
+    } else {
+      const forward = totalSeconds > 0
+      showValueChange(formatSeekOffset(totalSeconds, false), forward ? 'arrow-right' : 'arrow-left', {
+        invertContentOrder: forward,
+        seekSeconds: totalSeconds,
+        revealControls,
+      })
+    }
   } else {
     accumulatedSeekSeconds = 0
     if (revealControls) showOverlayControls()
@@ -12368,12 +12378,13 @@ function commitPendingSeek() {
 
 /**
  * @param {number} seconds
- * @returns {string} The offset with its sign, such as +10s or -5s
+ * @param {boolean} signed Whether to show the direction as a sign, instead of beside an arrow
+ * @returns {string} The offset, such as +10s, -5s or 5s
  */
-function formatSeekOffset(seconds) {
+function formatSeekOffset(seconds, signed) {
   // `+value` converts string back to float
   const formatted = +Math.abs(seconds).toFixed(2)
-  const sign = formatted === 0 ? '' : seconds > 0 ? '+' : '-'
+  const sign = !signed || formatted === 0 ? '' : seconds > 0 ? '+' : '-'
   return `${sign}${formatted}s`
 }
 
