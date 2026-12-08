@@ -159,26 +159,40 @@ export function buildDragUnits(items, draggedItemIds) {
 }
 
 /**
- * The group around the dragged tabs' proposed slot. Between a group's header
- * and its last tab they join it. Right after its last tab, a tab could belong
- * to either side, which getDropGroupId settles by how far it is held.
+ * The group around each run of dragged units in the proposed order. Between a
+ * group's header and its last tab they join it. Right after its last tab, a
+ * tab could belong to either side, which getDropGroupId settles. The units of
+ * one run share one slot object.
  * @param {DragUnit[]} orderedUnits the units in the proposed order
  * @param {Set<string>} draggedUnitIds
- * @param {string} sourceUnitId
- * @returns {{groupId: string | null, atGroupEnd: boolean}}
+ * @returns {Map<string, {groupId: string | null, atGroupEnd: boolean}>}
  */
-export function getDropSlot(orderedUnits, draggedUnitIds, sourceUnitId) {
-  const sourceIndex = orderedUnits.findIndex(unit => unit.id === sourceUnitId)
-  let previousIndex = sourceIndex - 1
-  while (previousIndex >= 0 && draggedUnitIds.has(orderedUnits[previousIndex].id)) previousIndex--
-  let nextIndex = sourceIndex + 1
-  while (nextIndex < orderedUnits.length && draggedUnitIds.has(orderedUnits[nextIndex].id)) nextIndex++
-  const previous = orderedUnits[previousIndex]
-  const next = orderedUnits[nextIndex]
-
-  if (next?.type === 'tab' && next.groupId != null) return { groupId: next.groupId, atGroupEnd: false }
-  const groupId = previous?.type === 'tab' || previous?.isExpandedGroup ? previous.groupId : null
-  return { groupId, atGroupEnd: groupId != null }
+export function getDropSlots(orderedUnits, draggedUnitIds) {
+  const slots = new Map()
+  let previous = null
+  let run = []
+  const closeRun = next => {
+    if (run.length === 0) return
+    let slot
+    if (next?.type === 'tab' && next.groupId != null) {
+      slot = { groupId: next.groupId, atGroupEnd: false }
+    } else {
+      const groupId = previous?.type === 'tab' || previous?.isExpandedGroup ? previous.groupId : null
+      slot = { groupId, atGroupEnd: groupId != null }
+    }
+    for (const unitId of run) slots.set(unitId, slot)
+    run = []
+  }
+  for (const unit of orderedUnits) {
+    if (draggedUnitIds.has(unit.id)) {
+      run.push(unit.id)
+      continue
+    }
+    closeRun(unit)
+    previous = unit
+  }
+  closeRun(null)
+  return slots
 }
 
 /**

@@ -125,11 +125,11 @@ export const tabs = {
    * Apply a complete tab order atomically.
    * @param {string[]} tabIds
    * @param {string | null} [requestId]
-   * @param {{tabIds: string[], groupId: string | null} | null} [groupChange] -
-   * the group that tabs dropped into or out of a group now belong to
+   * @param {Record<string, string | null> | null} [groupChanges] - the
+   * groups that tabs dropped into or out of a group now belong to, by tab
    */
-  reorder: (tabIds, requestId = null, groupChange = null) => {
-    ipcRenderer.send(IpcChannels.TABS_REORDER, tabIds, requestId, groupChange)
+  reorder: (tabIds, requestId = null, groupChanges = null) => {
+    ipcRenderer.send(IpcChannels.TABS_REORDER, tabIds, requestId, groupChanges)
   },
 
   /**

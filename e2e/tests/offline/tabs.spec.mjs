@@ -1919,13 +1919,31 @@ test.describe('tab bar', () => {
     ])
     await expect(tab(setup.secondId)).not.toHaveClass(/grouped/)
 
+    // Selected tabs in other groups keep theirs when the dragged one stays in its group
+    const otherGroupId = await page.evaluate(async leadingId => {
+      const group = await window.ftElectron.tabs.createGroup({ name: 'Music', color: 'green' })
+      await window.ftElectron.tabs.setGroup([leadingId], group.id)
+      return group.id
+    }, setup.leadingId)
+    await page.evaluate(ids => window.$store.dispatch('setTabSelection', ids), [setup.firstId, setup.leadingId])
+    await expectTabStripSettled(page)
+    await drag(`.tab[data-tab-id="${setup.firstId}"]`, { by: width / 2 })
+    // The drop commits once the dragged tabs settle
+    await expect(page.locator('.tab.settling')).toHaveCount(0)
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: otherGroupId }
+    ])
+
     // Pinned tabs leave their group
     await page.evaluate(id => window.ftElectron.tabs.setPinned(id, true), setup.trailingId)
     await expect.poll(state).toEqual([
       { id: setup.trailingId, groupId: null },
       { id: setup.firstId, groupId: setup.groupId },
       { id: setup.secondId, groupId: null },
-      { id: setup.leadingId, groupId: null }
+      { id: setup.leadingId, groupId: otherGroupId }
     ])
   })
 

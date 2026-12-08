@@ -213,21 +213,22 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_REORDER, (event, tabIds, requestId, groupChange = null) => {
+  ipcMain.on(IpcChannels.TABS_REORDER, (event, tabIds, requestId, groupChanges = null) => {
     const manager = getManager(event)
     const normalizedTabIds = Array.isArray(tabIds) ? Array.from(tabIds) : null
-    const groupTabIds = Array.isArray(groupChange?.tabIds) ? Array.from(groupChange.tabIds) : null
-    const normalizedGroupChange = groupTabIds?.every(tabId => typeof tabId === 'string') &&
-      (groupChange.groupId === null || typeof groupChange.groupId === 'string')
-      ? { tabIds: groupTabIds, groupId: groupChange.groupId }
+    const normalizedGroupChanges = groupChanges != null && typeof groupChanges === 'object' && !Array.isArray(groupChanges)
+      ? new Map(Object.entries(groupChanges))
       : null
     if (
       manager &&
       normalizedTabIds?.every(tabId => typeof tabId === 'string') &&
       (requestId === null || typeof requestId === 'string') &&
-      (groupChange == null || normalizedGroupChange != null)
+      (groupChanges == null || (
+        normalizedGroupChanges != null &&
+        [...normalizedGroupChanges.values()].every(groupId => groupId === null || typeof groupId === 'string')
+      ))
     ) {
-      manager.reorderTabs(normalizedTabIds, requestId, normalizedGroupChange)
+      manager.reorderTabs(normalizedTabIds, requestId, normalizedGroupChanges)
     }
   })
 

@@ -202,7 +202,7 @@ import {
   buildShiftedTabIds,
   getDraggedTabIds,
   getDropGroupId,
-  getDropSlot,
+  getDropSlots,
   getTabIndexShift
 } from './tabReorder'
 
@@ -299,8 +299,8 @@ function groupHeaderStyle(item) {
  * @param {{id: string, tab: {groupId?: string | null}}} item
  */
 function getShownTabGroup(item) {
-  const groupId = dropGroupPreview.value?.tabIds.has(item.id)
-    ? dropGroupPreview.value.groupId
+  const groupId = dropGroupPreview.value?.has(item.id)
+    ? dropGroupPreview.value.get(item.id)
     : item.tab.groupId
   return tabGroupById.value.get(groupId) ?? null
 }
@@ -481,9 +481,8 @@ const tabOffsets = ref({})
 const isSettling = ref(false)
 const suppressTransitions = ref(false)
 /**
- * The group dragged tabs join where they are dropped, which they show until
- * the drop is committed.
- * @type {import('vue').Ref<{tabIds: Set<string>, groupId: string | null} | null>}
+ * The groups dropped tabs join, which they show until the drop is committed.
+ * @type {import('vue').Ref<Map<string, string | null> | null>}
  */
 const dropGroupPreview = ref(null)
 
@@ -503,9 +502,13 @@ const dropGroupPreview = ref(null)
  * @property {Map<string, string[]>} itemIdsByUnitId
  * @property {string | null | undefined} sourceGroupId the group of a dragged
  * unpinned tab, undefined when the drag cannot change groups
- * @property {string | null | undefined} dropGroupId
- * @property {{groupId: string | null, atGroupEnd: boolean}} dropSlot the
- * group around the proposed slot
+ * @property {string | null | undefined} dropGroupId the group the dragged
+ * tab joins
+ * @property {Map<string, string | null>} dropGroupIds the groups all dragged
+ * tabs join
+ * @property {Map<string, {groupId: string | null, atGroupEnd: boolean}>} dropSlots
+ * the group around the proposed slot of each dragged tab
+ * @property {boolean} dropSlotsChanged
  * @property {number} restingOffset where the dragged tabs rest in the slot
  * @property {boolean} showsDropGroup whether the dragged tabs show the group
  * they join themselves
@@ -550,8 +553,9 @@ let settleTimeoutId = null
  * @property {string[]} unitIds
  * @property {number} indexShift
  * @property {boolean} isPinned
- * @property {{tabIds: string[], groupId: string | null} | null} groupChange
- * @property {{tabIds: Set<string>, groupId: string | null} | null} dropGroupPreview
+ * @property {Record<string, string | null> | null} groupChanges the groups
+ * dropped tabs join or leave
+ * @property {Map<string, string | null> | null} dropGroupPreview
  */
 /** @type {PendingReorder | null} */
 let pendingSettleReorder = null
@@ -696,7 +700,9 @@ function handleTabContainerPointerDown(event) {
     // Only unpinned tabs join or leave groups
     sourceGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
     dropGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
-    dropSlot: getDropSlot(tabsList, draggedTabIdSet, tabId),
+    dropGroupIds: new Map(),
+    dropSlots: getDropSlots(tabsList, draggedTabIdSet),
+    dropSlotsChanged: false,
     restingOffset: 0,
     showsDropGroup: false,
     unitById: new Map(tabsList.map(unit => [unit.id, unit])),
@@ -944,11 +950,8 @@ function updateActiveDragPosition(updateVisuals = true) {
     dragSession.neighborsRendered = false
     if (dragSession.sourceGroupId !== undefined) {
       const { unitById } = dragSession
-      dragSession.dropSlot = getDropSlot(
-        reorderedTabIds.map(unitId => unitById.get(unitId)),
-        draggedTabIdSet,
-        sourceRect.id
-      )
+      dragSession.dropSlots = getDropSlots(reorderedTabIds.map(unitId => unitById.get(unitId)), draggedTabIdSet)
+      dragSession.dropSlotsChanged = true
       // Where the dragged tab rests in this slot, laid out like computeReorderOffsets
       let restingStart = rects[0].start
       for (const unitId of reorderedTabIds) {
@@ -997,21 +1000,37 @@ function getItemOffsets(unitOffsets) {
 function updateDropGroup(delta) {
   if (!dragSession || dragSession.sourceGroupId === undefined) return
 
-  const { rects, sourceIndex, dropSlot, restingOffset, direction } = dragSession
+  const { rects, sourceIndex, dropSlots, restingOffset, direction, unitById } = dragSession
+  const sourceSlot = dropSlots.get(rects[sourceIndex].id)
   const dropGroupId = getDropGroupId(
-    dropSlot,
+    sourceSlot,
     dragSession.sourceGroupId,
     (delta - restingOffset) * direction,
     rects[sourceIndex].size / 3
   )
-  if (dropGroupId === dragSession.dropGroupId) return
+  if (dropGroupId === dragSession.dropGroupId && !dragSession.dropSlotsChanged) return
 
+  dragSession.dropSlotsChanged = false
   dragSession.dropGroupId = dropGroupId
-  dragSession.showsDropGroup = true
-  const color = dropGroupId == null
-    ? null
-    : getTabAccentColor(tabGroupById.value.get(dropGroupId)?.color) || 'var(--secondary-text-color)'
+  // Selected tabs dropped next to the dragged one follow it. Others keep their
+  // group at a group's end, as nothing holds them back there.
+  const shownGroupIds = dragSession.dropGroupIds
+  const dropGroupIds = new Map()
+  for (const unitId of dragSession.unitIds) {
+    const slot = dropSlots.get(unitId)
+    dropGroupIds.set(unitId, slot === sourceSlot ? dropGroupId : getDropGroupId(slot, unitById.get(unitId).groupId, 0, 1))
+  }
+  dragSession.dropGroupIds = dropGroupIds
   for (const element of dragSession.draggedElements) {
+    const tabId = element.dataset.reorderId
+    const groupId = dropGroupIds.get(tabId) ?? null
+    const shownGroupId = shownGroupIds.has(tabId) ? shownGroupIds.get(tabId) : unitById.get(tabId)?.groupId ?? null
+    if (groupId === shownGroupId) continue
+
+    const color = groupId == null
+      ? null
+      : getTabAccentColor(tabGroupById.value.get(groupId)?.color) || 'var(--secondary-text-color)'
+    dragSession.showsDropGroup = true
     element.dataset.dropGroup = color == null ? 'out' : 'in'
     if (color == null) element.style.removeProperty('--drop-group-color')
     else element.style.setProperty('--drop-group-color', color)
@@ -1051,7 +1070,7 @@ function handleDragPointerUp() {
     gap,
     reorderedTabIds,
     sourceGroupId,
-    dropGroupId
+    dropGroupIds
   } = dragSession
   clearShownDropGroup(dragSession)
 
@@ -1079,16 +1098,17 @@ function handleDragPointerUp() {
 
   const sourceTab = tabsSnapshot.find(tab => tab.id === dragSession.tabId)
   const tabsById = new Map(tabs.value.map(tab => [tab.id, tab]))
-  const regroups = sourceGroupId !== undefined &&
-    draggedItemIds.some(tabId => (tabsById.get(tabId)?.groupId ?? null) !== dropGroupId)
+  const groupChanges = sourceGroupId === undefined
+    ? []
+    : [...dropGroupIds].filter(([tabId, groupId]) => (tabsById.get(tabId)?.groupId ?? null) !== groupId)
   // The dropped tabs show their new group until the store has it
-  if (regroups) dropGroupPreview.value = { tabIds: new Set(draggedItemIds), groupId: dropGroupId }
+  if (groupChanges.length > 0) dropGroupPreview.value = new Map(groupChanges)
   pendingSettleReorder = {
     draggedItemIds,
     unitIds,
     indexShift,
     isPinned: sourceTab?.isPinned === true,
-    groupChange: regroups ? { tabIds: draggedItemIds, groupId: dropGroupId } : null,
+    groupChanges: groupChanges.length > 0 ? Object.fromEntries(groupChanges) : null,
     dropGroupPreview: dropGroupPreview.value
   }
   settleTimeoutId = window.setTimeout(() => {
@@ -1111,10 +1131,10 @@ function handleDragPointerUp() {
  */
 async function commitReorder(pendingReorder, cleanupVisuals = true) {
   const reorderedTabIds = buildPendingTabOrder(pendingReorder)
-  if (!tabOrderMatches(reorderedTabIds) || pendingReorder.groupChange) {
+  if (!tabOrderMatches(reorderedTabIds) || pendingReorder.groupChanges) {
     suppressTransitions.value = true
     const reordered = waitForTabOrder(reorderedTabIds)
-    store.dispatch('reorderTabs', { tabIds: reorderedTabIds, groupChange: pendingReorder.groupChange })
+    store.dispatch('reorderTabs', { tabIds: reorderedTabIds, groupChanges: pendingReorder.groupChanges })
     await reordered
   }
   // The store shows the dropped tabs in their group now. A newer drag may

@@ -16,8 +16,8 @@ const state = {
   closedTabs: [],
   pendingTabOrder: null,
   pendingTabOrderRequestId: null,
-  /** @type {{tabIds: string[], groupId: string | null} | null} */
-  pendingTabGroupChange: null,
+  /** @type {Record<string, string | null> | null} */
+  pendingTabGroupChanges: null,
   activeTabId: null,
   selectedTabIds: [],
   presentedTabId: null,
@@ -142,9 +142,9 @@ const mutations = {
       pendingOrderAcknowledged
     )
     if (reconciledOrder.pendingTabOrder == null) {
-      state.pendingTabGroupChange = null
+      state.pendingTabGroupChanges = null
     }
-    state.tabs = reuseEqualSnapshot(state.tabs, applyTabGroupChange(reconciledOrder.tabs, state.pendingTabGroupChange))
+    state.tabs = reuseEqualSnapshot(state.tabs, applyTabGroupChanges(reconciledOrder.tabs, state.pendingTabGroupChanges))
     state.groups = reconcileSnapshotList(state.groups, payload.groups)
     state.closedTabs = reconcileSnapshotList(state.closedTabs, payload.closedTabs)
     state.pendingTabOrder = reconciledOrder.pendingTabOrder
@@ -227,7 +227,7 @@ const mutations = {
     state.selectedTabIds = Array.from(new Set(tabIds.filter(tabId => existingIds.has(tabId))))
   },
 
-  reorderTabsOptimistically(state, { tabIds, requestId, groupChange = null }) {
+  reorderTabsOptimistically(state, { tabIds, requestId, groupChanges = null }) {
     const tabsById = new Map(state.tabs.map(tab => [tab.id, tab]))
     if (
       tabIds.length !== state.tabs.length ||
@@ -239,8 +239,8 @@ const mutations = {
 
     state.pendingTabOrder = [...tabIds]
     state.pendingTabOrderRequestId = requestId
-    state.pendingTabGroupChange = groupChange
-    state.tabs = applyTabGroupChange(tabIds.map(tabId => tabsById.get(tabId)), groupChange)
+    state.pendingTabGroupChanges = groupChanges
+    state.tabs = applyTabGroupChanges(tabIds.map(tabId => tabsById.get(tabId)), groupChanges)
   },
 
   setTabTransition(state, { revision, tabId }) {
@@ -485,13 +485,13 @@ const actions = {
   /**
    * @param {object} context
    * @param {Function} context.commit
-   * @param {{tabIds: string[], groupChange?: {tabIds: string[], groupId: string | null} | null}} payload
+   * @param {{tabIds: string[], groupChanges?: Record<string, string | null> | null}} payload
    */
-  reorderTabs({ commit }, { tabIds, groupChange = null }) {
+  reorderTabs({ commit }, { tabIds, groupChanges = null }) {
     if (process.env.IS_ELECTRON) {
       const requestId = window.crypto.randomUUID()
-      commit('reorderTabsOptimistically', { tabIds, requestId, groupChange })
-      window.ftElectron.tabs.reorder(tabIds, requestId, groupChange)
+      commit('reorderTabsOptimistically', { tabIds, requestId, groupChanges })
+      window.ftElectron.tabs.reorder(tabIds, requestId, groupChanges)
     }
   },
 
@@ -601,13 +601,12 @@ function reconcileSnapshotList(previous, incoming) {
 /**
  * Show tabs dropped into or out of a group there until main confirms it.
  * @param {Array<{id: string, groupId?: string | null}>} tabs
- * @param {{tabIds: string[], groupId: string | null} | null} groupChange
+ * @param {Record<string, string | null> | null} groupChanges
  */
-function applyTabGroupChange(tabs, groupChange) {
-  if (groupChange == null) return tabs
-  const changedTabIds = new Set(groupChange.tabIds)
-  return tabs.map(tab => changedTabIds.has(tab.id) && tab.groupId !== groupChange.groupId
-    ? { ...tab, groupId: groupChange.groupId }
+function applyTabGroupChanges(tabs, groupChanges) {
+  if (groupChanges == null) return tabs
+  return tabs.map(tab => Object.hasOwn(groupChanges, tab.id) && tab.groupId !== groupChanges[tab.id]
+    ? { ...tab, groupId: groupChanges[tab.id] }
     : tab)
 }
 

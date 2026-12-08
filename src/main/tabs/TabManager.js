@@ -1994,10 +1994,8 @@ export class TabManager {
     }
 
     entries.splice(targetIndex, 0, entry)
-    // A tab moved away from the rest of its group leaves it
-    if (tab.groupId != null && ![entries[targetIndex - 1], entries[targetIndex + 1]].some(neighbor => neighbor?.[1].groupId === tab.groupId)) {
-      tab.groupId = null
-    }
+    // Tabs moved to the beginning or end leave their group
+    tab.groupId = null
     this.tabs = new Map(entries)
     this._normalizeTabGroups()
     if (Array.from(this.tabs.keys()).some((id, index) => id !== currentTabIds[index])) {
@@ -2011,10 +2009,10 @@ export class TabManager {
    * Apply a complete tab order in one state update.
    * @param {string[]} tabIds
    * @param {string | null} requestId
-   * @param {{tabIds: string[], groupId: string | null} | null} [groupChange]
-   * the group that unpinned tabs dropped into or out of a group now belong to
+   * @param {Map<string, string | null> | null} [groupChanges] the groups that
+   * unpinned tabs dropped into or out of a group now belong to, by tab
    */
-  reorderTabs(tabIds, requestId, groupChange = null) {
+  reorderTabs(tabIds, requestId, groupChanges = null) {
     this.lastReorderRequestId = requestId
     const reorderedTabs = buildReorderedTabMap(this.tabs, tabIds)
     if (reorderedTabs == null) {
@@ -2022,15 +2020,16 @@ export class TabManager {
       return
     }
 
-    const regroupedTabIds = groupChange != null && (groupChange.groupId == null || this.tabGroups.has(groupChange.groupId))
-      ? this._assignTabsToGroup(
-          groupChange.tabIds.filter(tabId => this.tabs.get(tabId)?.isPinned === false),
-          groupChange.groupId
-        )
-      : []
+    let regrouped = false
+    for (const [tabId, groupId] of groupChanges ?? []) {
+      const tab = this.tabs.get(tabId)
+      if (!tab || tab.isPinned || tab.groupId === groupId || (groupId != null && !this.tabGroups.has(groupId))) continue
+      tab.groupId = groupId
+      regrouped = true
+    }
     const reordered = reorderedTabs !== this.tabs
     this.tabs = reorderedTabs
-    if (!this._normalizeTabGroups() && !reordered && regroupedTabIds.length === 0) {
+    if (!this._normalizeTabGroups() && !reordered && !regrouped) {
       this._broadcastStateUpdate()
       return
     }
