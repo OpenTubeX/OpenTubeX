@@ -244,6 +244,9 @@ test('a held seek shortcut on the focused seek bar keeps its pending target unti
   state.pendingSeek.value = { time: 25, live: false }
   handleSeekBarInput({ type: 'keydown', target: { matches: () => true } })
   assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
+  // The D-pad moving on from the bar, without scrubbing it, keeps the seek too.
+  handleSeekBarInput({ type: 'blur', target: { matches: () => true } })
+  assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
   handleSeekBarInput({ type: 'pointerdown', target: { matches: () => true } })
   assert.equal(state.pendingSeek.value, null)
 })

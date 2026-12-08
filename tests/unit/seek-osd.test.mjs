@@ -18,6 +18,9 @@ function fixture(t, { time = 50, live = false } = {}) {
     pendingSeek: { value: null },
     endSeekTarget: null,
     heldSeekKey: null,
+    mobileMiniBarSeekDisabled: { value: false },
+    HTMLInputElement: class {},
+    updateMobileMiniBarProgress() {},
     video: { value: { readyState: 4, get currentTime() { return time }, set currentTime(value) { time = value; writes.push(value) } } },
     player: { seekRange: () => ({ start: 0, end: 100 }), goToLive: () => { time = 100; writes.push(time) } },
     isLive: { value: live },
@@ -34,7 +37,7 @@ function fixture(t, { time = 50, live = false } = {}) {
     setTimeout,
     clearTimeout,
   }
-  const names = ['seekBySeconds', 'applySeek', 'commitPendingSeek', 'formatSeekOffset', 'rememberSeekPosition', 'showValueChange']
+  const names = ['seekBySeconds', 'applySeek', 'commitPendingSeek', 'formatSeekOffset', 'rememberSeekPosition', 'showValueChange', 'handleMobileMiniBarSeekInput']
   const functions = names.map(name => {
     const match = source.match(new RegExp(`^function ${name}\\([^]*?\\n}`, 'm'))
     assert.ok(match, `missing ${name}`)
@@ -102,4 +105,13 @@ test('a held seek past a live stream\'s end goes to the live edge', t => {
   assert.deepEqual(writes, [])
   commitPendingSeek()
   assert.deepEqual(writes, [100])
+})
+
+test('the mini player\'s seek slider seeks to its position, not from a pending target', t => {
+  const { state, writes, seekBySeconds, handleMobileMiniBarSeekInput } = fixture(t)
+  seekBySeconds(10, false, true, true, true)
+  const target = Object.assign(new state.HTMLInputElement(), { valueAsNumber: 30 })
+  handleMobileMiniBarSeekInput({ target })
+  assert.deepEqual(writes, [30])
+  assert.equal(state.pendingSeek.value, null)
 })

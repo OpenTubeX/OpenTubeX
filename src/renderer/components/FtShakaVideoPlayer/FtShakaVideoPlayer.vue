@@ -6954,11 +6954,12 @@ function handleSeekBarInput(event) {
   // Keys that move the bar send an input event. Others, such as a held seek
   // shortcut while the bar has the focus, keep adding up.
   if (event.type === 'keydown') return
+  // Leaving the bar without scrubbing it, such as when the D-pad moves on during a held seek, keeps that seek.
+  if (event.type === 'blur' && !seekBarMouseDown && !resumeAutoplayAfterSeek) return
   accumulatedSeekSeconds = 0
   pendingSeek.value = null
   if (event.type === 'pointerdown') return
   if (!event.target.matches('.shaka-seek-bar') || event.target.disabled) return
-  if (event.type === 'blur' && !seekBarMouseDown && !resumeAutoplayAfterSeek) return
   // Shaka's range control writes currentTime directly. A newer timeline
   // action must supersede a chapter seek queued before metadata was ready.
   if (event.type === 'mousedown') seekBarMouseDown = true
@@ -8688,6 +8689,8 @@ function handleMobileMiniBarSeekInput(event) {
   const fraction = Math.min(1, Math.max(0, event.target.valueAsNumber / 100))
   if (!Number.isFinite(fraction)) return
   const range = player.seekRange()
+  // An absolute position, not an offset from a pending target.
+  pendingSeek.value = null
   seekBySeconds(range.start + (range.end - range.start) * fraction - video.value.currentTime, false, false, false)
   updateMobileMiniBarProgress()
 }
@@ -10535,6 +10538,8 @@ function keepControlsShownForNavigation(target) {
   if (!(target instanceof Element) || !controlsContainer?.contains(target) || !target.matches(':focus-visible')) {
     return
   }
+  // Controls that only show the seek bar after a seek must show the focused one.
+  showAllControls()
   // Shaka already started it for a focus from the keyboard, such as with Tab,
   // which a gamepad seek then has to keep too.
   if (!controlsContainer.classList.contains('shaka-keyboard-navigation')) {
@@ -12611,13 +12616,13 @@ function handleTelevisionRemoteKey(event) {
  * Gamepads send no keys, so gamepadNavigation.js asks the focused element
  * first. Like a TV remote's D-pad, they play and seek from the video, and move
  * between it and its seek bar with up and down.
- * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' | 'release', repeat: boolean }>} event
+ * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' | 'release', repeat: boolean, released?: string }>} event
  */
 function handleGamepadAction(event) {
   // Only a focus in this player sends these, which includes its mini player
   // over another tab.
   if (!ui || !player) return
-  const { action, repeat } = event.detail
+  const { action, repeat, released } = event.detail
   // Like the keys, playing or seeking from the video puts away what Back showed.
   if (['primary', 'left', 'right'].includes(action) && event.target === container.value) {
     tvOverlayRequested.value = false
@@ -12634,11 +12639,12 @@ function handleGamepadAction(event) {
       if (isVideoOrSeekBar(event.target)) {
         event.preventDefault()
         seekBySkipInterval(action === 'left' ? -1 : 1, 1, repeat)
+        heldSeekKey = repeat ? `gamepad:${action}` : null
       }
       break
     case 'release':
-      // Releasing a held direction seeks to where it got to.
-      commitPendingSeek()
+      // Releasing the held direction seeks to where it got to.
+      if (heldSeekKey === `gamepad:${released}`) commitPendingSeek()
       break
     case 'up':
     case 'down':

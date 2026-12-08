@@ -170,7 +170,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
       for (const action of ACTION_ORDER) {
         if (!pressedActions.has(action)) {
           // A held direction can wait for its release, such as a seek.
-          if (heldActions.delete(action) && DIRECTION_ACTIONS.has(action)) dispatchGamepadAction('release')
+          if (heldActions.delete(action) && DIRECTION_ACTIONS.has(action)) dispatchGamepadAction('release', false, action)
           continue
         }
 
@@ -294,9 +294,10 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
  * still leave it, such as from the seek bar to the video.
  * @param {string} action The action, or release once a held direction is let go
  * @param {boolean} [repeat] Whether a held button repeats the action
+ * @param {string} [released] The direction that a release lets go of
  * @returns {boolean} whether the element handled it
  */
-function dispatchGamepadAction(action, repeat = false) {
+function dispatchGamepadAction(action, repeat = false, released = undefined) {
   const focused = document.activeElement
   if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') ||
     (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && action !== 'up' && action !== 'down')) {
@@ -305,7 +306,7 @@ function dispatchGamepadAction(action, repeat = false) {
   return !focused.dispatchEvent(new CustomEvent(GAMEPAD_ACTION_EVENT, {
     bubbles: true,
     cancelable: true,
-    detail: { action, repeat },
+    detail: { action, repeat, released },
   }))
 }
 
