@@ -1617,10 +1617,25 @@ test('external media reports undecodable audio and retries from where it failed'
   // Every audio frame from 4 to 20 seconds is corrupt, more than restarting
   // further and further past the rejected frames skips
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-audio-video'])
+  // Holds back the damage until the seek below, which a slow machine could
+  // otherwise only make once the player restarts past it
+  let releaseDamage
+  const damageHeld = new Promise(resolve => { releaseDamage = resolve })
+  await page.route('https://vod.example.test/*/1.ts', async route => {
+    await damageHeld
+    await route.fallback()
+  })
   await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
   await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  // Shaka's MediaSource recovery would decode the rejected packets again. A
+  // seek into unbuffered media, such as each recovery's own, allows the next
+  // recovery right away, so it could retry them forever. Allow it every time,
+  // so that the error doesn't depend on that race.
+  await video.evaluate(element => element.ui.getControls().getPlayer().configure('streaming.minTimeBetweenRecoveries', 0))
   // A seek consumes the timestamp link, of which there is none
-  await (await waitForPlayback(page)).evaluate(seekAsViewer, 1)
+  await video.evaluate(seekAsViewer, 1)
+  releaseDamage()
   const error = page.locator(`${activeTab} .externalMediaError`)
   await expect(error).toBeVisible({ timeout: 30_000 })
   // A retry whose extraction fails keeps the position for the next one
@@ -1630,8 +1645,8 @@ test('external media reports undecodable audio and retries from where it failed'
   await app.electronApp.evaluate(() => { globalThis.extractionError = null })
   await error.getByRole('button', { name: 'Retry', exact: true }).click()
   // The last restart was at 19 seconds, which leaves a second of corrupt frames
-  const video = await waitForPlayback(page)
-  await expect.poll(() => video.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
+  const retried = await waitForPlayback(page)
+  await expect.poll(() => retried.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
 })
 
 test('external media retries a stream that failed to load from its saved position', async ({ app, page }) => {

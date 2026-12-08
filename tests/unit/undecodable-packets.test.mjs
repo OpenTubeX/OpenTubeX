@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getUndecodablePacketSkip } from '../../src/renderer/helpers/player/undecodablePackets.js'
+import { getUndecodablePacketSkip, isRejectedPacketError } from '../../src/renderer/helpers/player/undecodablePackets.js'
 
 /** @param {number} timestamp in microseconds */
 function rejected(timestamp, kind = 'audio') {
@@ -20,6 +20,8 @@ test('keeps the default handling for other media errors', () => {
   assert.equal(getUndecodablePacketSkip({ code: 3, message: 'CHUNK_DEMUXER_ERROR_APPEND_FAILED: Failure parsing MP4' }, 5, null), null)
   assert.equal(getUndecodablePacketSkip({ ...rejected(5_000_000), code: 4 }, 5, null), null)
   assert.equal(getUndecodablePacketSkip(null, 5, null), null)
+  assert.equal(isRejectedPacketError({ code: 3, message: 'CHUNK_DEMUXER_ERROR_APPEND_FAILED: Failure parsing MP4' }), false)
+  assert.equal(isRejectedPacketError(rejected(5_000_000)), true)
 })
 
 test('a timestamp far from the playback position restarts from the position instead', () => {

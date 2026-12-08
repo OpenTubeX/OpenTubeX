@@ -2303,7 +2303,7 @@ import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPlugin } from '@capacitor/core'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
-import { getUndecodablePacketSkip } from '../../helpers/player/undecodablePackets'
+import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
@@ -14575,19 +14575,29 @@ const undecodablePacketRestarts = ref(0)
 /**
  * A media element can't continue after its decoder rejects a packet, such as
  * a corrupt audio frame in a Twitch VOD. Shaka's MediaSource recovery would
- * resume before it, decode it again and report the error. Reload the source
- * past it instead.
+ * resume before it and decode it again, and the seek that resumes into the
+ * emptied buffer allows its next recovery right away, so it can retry the
+ * packet forever without reporting the error. Reload the source past it
+ * instead, or report the error.
  * @param {Event} event
  */
 function skipUndecodablePacket(event) {
   const mediaElement = video.value
-  // The first load and format switches keep their error handling
-  if (event.target !== mediaElement || !hasLoaded.value || pendingFormatSwitchState !== null ||
-    undecodablePacketRestart !== null) return
-  const skip = getUndecodablePacketSkip(mediaElement.error, mediaElement.currentTime, undecodablePacketSkip)
-  if (skip === null) return
-
+  if (event.target !== mediaElement || undecodablePacketRestart !== null ||
+    !isRejectedPacketError(mediaElement.error)) return
   event.stopImmediatePropagation()
+  // The first load and format switches report the error, as their position
+  // isn't where the packet failed
+  const skip = hasLoaded.value && pendingFormatSwitchState === null
+    ? getUndecodablePacketSkip(mediaElement.error, mediaElement.currentTime, undecodablePacketSkip)
+    : null
+  if (skip === null) {
+    const { code, message } = mediaElement.error
+    handleError(new shaka.util.Error(ErrorSeverity.CRITICAL, ErrorCategory.MEDIA, ErrorCode.VIDEO_ERROR, code, null, message),
+      'decoder rejected a packet')
+    return
+  }
+
   undecodablePacketSkip = skip
   // The media element pauses before this event, which playerPaused only learns afterwards
   const awaitingAutoplay = mediaElement.autoplay && mediaElement.played.length === 0 && !initialAutoplayCanceled
