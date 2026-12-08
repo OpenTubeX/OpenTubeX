@@ -278,6 +278,12 @@ const individuallyResumedDownloadIds = new Set()
  * @type {Set<number>}
  */
 const startingDownloadIds = new Set()
+/**
+ * Queued downloads that were granted a slot and prepare to start, so a
+ * Resume after a Pause meanwhile lets them continue instead of restarting.
+ * @type {Set<number>}
+ */
+const preparingDownloadIds = new Set()
 /** @type {Promise<void> | null} */
 let downloadRecordsLoadPromise = null
 
@@ -763,6 +769,15 @@ async function startYtDlpDownload(
   sendStatus(true)
   try {
     await saveDownloadRecords()
+  } catch (error) {
+    // Without a waiter, the download would stay queued forever
+    if (status.status === 'queued' || status.status === 'paused') {
+      individuallyResumedDownloadIds.delete(id)
+      status.status = 'failed'
+      status.errorMessage = 'download-queue-failed'
+      sendStatus(true)
+    }
+    throw error
   } finally {
     // The waiter is registered without another await
     startingDownloadIds.delete(id)
@@ -775,6 +790,7 @@ async function startYtDlpDownload(
   if (slots === 0) {
     return { id }
   }
+  preparingDownloadIds.add(id)
 
   // Keep post-processing inputs away from completed files with the same title
   // and video ID. Put the isolated directory beside the completed files so a
@@ -788,6 +804,7 @@ async function startYtDlpDownload(
     try {
       temporaryDownloadFolder = await mkdtemp(join(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX))
     } catch (error) {
+      preparingDownloadIds.delete(id)
       individuallyResumedDownloadIds.delete(id)
       status.status = 'failed'
       status.errorMessage = error.code === 'ENOENT' ? 'ENOENT' : error.message
@@ -814,6 +831,7 @@ async function startYtDlpDownload(
     if (status.estimatedSizeBytes === undefined) {
       status.spaceWarning = 'unknown-estimate'
     } else if (status.availableSpaceBytes < status.estimatedSizeBytes) {
+      preparingDownloadIds.delete(id)
       individuallyResumedDownloadIds.delete(id)
       status.status = 'failed'
       status.errorMessage = 'INSUFFICIENT_SPACE'
@@ -828,6 +846,7 @@ async function startYtDlpDownload(
   }
 
   async function abortQueuedPreparation(error) {
+    preparingDownloadIds.delete(id)
     individuallyResumedDownloadIds.delete(id)
     if (error) {
       console.error('Could not prepare queued download', error)
@@ -867,6 +886,7 @@ async function startYtDlpDownload(
   }
   if (queuedPreparationWasInterrupted()) return abortQueuedPreparation()
 
+  preparingDownloadIds.delete(id)
   individuallyResumedDownloadIds.delete(id)
   status.status = 'preparing'
   status.started = true
@@ -1381,7 +1401,7 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
     // Callers iterate over snapshots, so the record may have been restarted,
     // cancelled, or removed while an earlier restart was awaited
     if (downloadRecords.get(record.id) !== record || !['queued', 'paused'].includes(record.status) ||
-      queuedDownloadWaiters.has(record.id) || activeDownloads.has(record.id)) {
+      queuedDownloadWaiters.has(record.id) || activeDownloads.has(record.id) || preparingDownloadIds.has(record.id)) {
       return { error: 'download-not-resumable' }
     }
     result = await queueYtDlpDownload(
@@ -1592,7 +1612,7 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
       record.status = entry.resumeStatus ?? 'preparing'
     } else if (record.status === 'paused') {
       resumePendingDownload(record, individuallyResumedDownloadIds, downloadQueuePaused)
-      if (!queuedDownloadWaiters.has(id) && !startingDownloadIds.has(id)) {
+      if (!queuedDownloadWaiters.has(id) && !startingDownloadIds.has(id) && !preparingDownloadIds.has(id)) {
         startingDownloadIds.add(id)
         broadcastDownloadStatus(record)
         const result = await restartPersistedDownload(event, record, 'paused')
@@ -1708,6 +1728,10 @@ export async function handleYtDlpQueueAction(event, action) {
         broadcastDownloadStatus(record)
       } else if (entry && record.status === 'pausing') {
         record.status = entry.resumeStatus ?? 'preparing'
+        broadcastDownloadStatus(record)
+      } else if (record.status === 'paused' && preparingDownloadIds.has(record.id)) {
+        // Paused after it was granted a slot, so it can still start
+        record.status = 'queued'
         broadcastDownloadStatus(record)
       } else if (record.status === 'paused') {
         // Not waiting or starting, as those were queued above
