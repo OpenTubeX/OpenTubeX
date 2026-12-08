@@ -43,6 +43,7 @@ test('keeps hue and chroma at a fixed lightness, and sets alpha', () => {
   assertChannels(resolveRelativeColors('oklch(from #f44336 0.6 c h)'), [0.6, 0.215338, 28.8062, 1], 0.002)
   assertChannels(resolveRelativeColors('oklch(from #eeeeee l 0.08 29deg)'), [0.949113, 0.08, 29, 1], 0.002)
   assertChannels(resolveRelativeColors('rgb(from #0f0f0f r g b / 70%)'), [15, 15, 15, 0.7], 0.001)
+  assertChannels(resolveRelativeColors('oklch(from oklch(0.6 0.1 0.5turn) l c h)'), [0.6, 0.1, 180, 1], 0.002)
 })
 
 test('leaves the rest of a value, such as a color-mix() around it, to the engine', () => {

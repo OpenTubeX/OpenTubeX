@@ -318,6 +318,15 @@ body,
   --accent-tint: oklch(from var(--accent-color) var(--tint-lightness) c h);
   --destructive-tint: oklch(from var(--destructive-color) var(--tint-lightness) c h);
 
+  /* Opaque state colors, which custom themes may make translucent, for older
+     WebViews, see FtButton.css and FtSlider.css. */
+  --primary-color-hover-opaque: rgb(from var(--primary-color-hover) r g b / 100%);
+  --primary-color-active-opaque: rgb(from var(--primary-color-active) r g b / 100%);
+  --accent-color-hover-opaque: rgb(from var(--accent-color-hover) r g b / 100%);
+  --accent-color-active-opaque: rgb(from var(--accent-color-active) r g b / 100%);
+  --destructive-hover-opaque-color: rgb(from var(--destructive-hover-color) r g b / 100%);
+  --destructive-active-opaque-color: rgb(from var(--destructive-active-color) r g b / 100%);
+
   /* Checked menu items, for older WebViews, see FtContextMenu.css. */
   --menu-selected-tint-color: light-dark(
     rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),

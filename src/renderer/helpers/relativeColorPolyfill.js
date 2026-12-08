@@ -116,7 +116,7 @@ function collectChanges(record) {
     if (node === output || node === probe || !(node instanceof Element)) continue
     if (node instanceof HTMLStyleElement || node instanceof HTMLLinkElement) pendingAll = true
     // Rules of removed elements go with the next update.
-    else if (elementRules.size > 0 && (isScope(node) || node.matches(ELEMENT_SELECTOR))) pendingElements.add(node)
+    else if (elementRules.size > 0 && (node.matches(TARGET_SELECTOR) || node.querySelector(TARGET_SELECTOR))) pendingElements.add(node)
   }
 }
 
@@ -387,6 +387,7 @@ function parseComputedColor(text) {
   const numbers = parts.map((part, index) => {
     if (part === 'none') return 0
     const value = parseFloat(part)
+    if (name === 'oklch' && index === 2) return toDegrees(value, part)
     if (!part.endsWith('%')) return value
     if (index === 3) return value / 100
     if (name === 'oklch') return value / 100 * (index === 0 ? 1 : 0.4)
@@ -397,6 +398,20 @@ function parseComputedColor(text) {
   if (name === 'oklch') return [...oklchToSrgb(numbers[0], numbers[1], numbers[2]), alpha]
   if (name === 'color') return [numbers[0], numbers[1], numbers[2], alpha]
   return [numbers[0] / 255, numbers[1] / 255, numbers[2] / 255, alpha]
+}
+
+/**
+ * @param {number} value
+ * @param {string} text the value with its unit
+ */
+function toDegrees(value, text) {
+  const unit = /[a-z]*$/i.exec(text)?.[0].toLowerCase()
+  switch (unit) {
+    case 'rad': return value * 180 / Math.PI
+    case 'turn': return value * 360
+    case 'grad': return value * 0.9
+    default: return value
+  }
 }
 
 /** @param {number} value */
@@ -515,13 +530,7 @@ export function evaluateExpression(text, keywords, percentReference) {
     const number = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg|rad|turn|grad)?$/i.exec(token)
     if (number) {
       const value = Number(number[1])
-      switch (number[2]?.toLowerCase()) {
-        case '%': return value / 100 * percentReference
-        case 'rad': return value * 180 / Math.PI
-        case 'turn': return value * 360
-        case 'grad': return value * 0.9
-        default: return value
-      }
+      return number[2] === '%' ? value / 100 * percentReference : toDegrees(value, token)
     }
     const lower = token.toLowerCase()
     if (lower.endsWith('(')) {

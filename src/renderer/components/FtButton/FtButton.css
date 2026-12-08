@@ -163,21 +163,30 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
   background-color: rgb(from var(--button-active) r g b / 100%);
 }
 
-/* WebViews before Chrome 119 lack relative colors. The themes' tints, which
-   relativeColorPolyfill.js resolves there, stand in for the buttons' own, and
-   hover fills keep their alpha. The polyfill resolves the tint of a custom
-   color on the button itself, which marks it with data-relative-colors. */
+/* WebViews before Chrome 119 lack relative colors. The themes' tints and
+   opaque state colors, which relativeColorPolyfill.js resolves there, stand
+   in for the buttons' own. The polyfill resolves the tint of a custom color
+   on the button itself, which marks it with data-relative-colors. */
 @supports not (color: rgb(from red r g b)) {
+  .btn {
+    --button-hover-opaque: var(--primary-color-hover-opaque);
+    --button-active-opaque: var(--primary-color-active-opaque);
+  }
+
   .btn:not([data-relative-colors]) {
     --button-tint: var(--primary-tint);
   }
 
   .btn.secondary {
     --button-tint: var(--accent-tint);
+    --button-hover-opaque: var(--accent-color-hover-opaque);
+    --button-active-opaque: var(--accent-color-active-opaque);
   }
 
   .btn.destructive {
     --button-tint: var(--destructive-tint);
+    --button-hover-opaque: var(--destructive-hover-opaque-color);
+    --button-active-opaque: var(--destructive-active-opaque-color);
   }
 
   /* stylelint-disable-next-line selector-no-qualifying-type */
@@ -192,12 +201,12 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 
   .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):is(:hover, :focus-visible, :active),
   .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):is(:hover, :focus-visible, :active) {
-    background-color: var(--button-hover);
+    background-color: var(--button-hover-opaque);
   }
 
   .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):active,
   .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):active {
-    background-color: var(--button-active);
+    background-color: var(--button-active-opaque);
   }
 }
 

@@ -1450,8 +1450,10 @@ function isTvLayout() {
  * @returns {'left' | 'right'}
  */
 function getLineEndDirection(element) {
-  // Not :dir(rtl), which WebViews before Chrome 120 reject.
-  return getComputedStyle(element).direction === 'rtl' ? 'left' : 'right'
+  // Like :dir(rtl), which WebViews before Chrome 120 reject, this follows the
+  // dir attribute, not a direction that CSS forces, such as the player's
+  // controls' left to right.
+  return element.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'left' : 'right'
 }
 
 /** @param {CSSStyleDeclaration} style */

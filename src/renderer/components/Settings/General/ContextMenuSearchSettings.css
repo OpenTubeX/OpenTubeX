@@ -8,6 +8,10 @@
 .engineList {
   --engine-list-columns: minmax(160px, 1fr) minmax(240px, 2fr) auto;
 
+  /* Without subgrid, each row sizes its own tracks, so the last one, which
+     only custom engines' remove buttons use, takes a fixed width. */
+  --engine-row-columns: minmax(160px, 1fr) minmax(240px, 2fr) minmax(48px, max-content);
+
   display: grid;
   grid-template-columns: var(--engine-list-columns);
   gap: 12px;
@@ -23,7 +27,7 @@
 
   /* WebViews before Chrome 117 lack subgrid and repeat the list's columns,
      with their names. */
-  grid-template-columns: var(--engine-list-columns);
+  grid-template-columns: var(--engine-row-columns);
   grid-template-columns: subgrid;
   align-items: center;
 }
@@ -200,6 +204,7 @@ h3 {
      wide as the widest of them, and their addresses center below them. */
   .engineList {
     --engine-list-columns: [row-start] minmax(0, 1fr) [toggle-start] minmax(0, max-content) [toggle-end] minmax(0, 1fr) [row-end];
+    --engine-row-columns: var(--engine-list-columns);
   }
 
   .engineRow {
