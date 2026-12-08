@@ -3,11 +3,6 @@
     class="twitchComposer"
     :class="{ disabled }"
   >
-    <FtIcon
-      class="twitchComposerIcon"
-      :icon="icon"
-      aria-hidden="true"
-    />
     <div
       ref="scroller"
       v-overlay-scrollbars
@@ -73,7 +68,6 @@ const props = defineProps({
   label: { type: String, required: true },
   placeholder: { type: String, default: '' },
   sendLabel: { type: String, required: true },
-  icon: { type: Array, required: true },
   maxlength: { type: Number, required: true },
   disabled: { type: Boolean, default: false },
   /** The images of the emotes that the message box shows, by name */

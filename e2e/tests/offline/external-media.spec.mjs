@@ -4259,10 +4259,16 @@ test.describe('with a Twitch account', () => {
     await expectComposerText(composer, '')
     // A long message shows in full over several lines, but stays one chat message: pasted lines join, and Enter sends.
     const oneLineHeight = await composer.evaluate(element => element.getBoundingClientRect().height)
+    // The box grows within the chat's fixed height, so a page scrolled partway, which then
+    // anchors its scroll position in the chat, keeps its place.
+    await page.evaluate(() => window.scrollTo(0, 60))
+    const pageScrollY = await page.evaluate(() => window.scrollY)
+    expect(pageScrollY).toBeGreaterThan(0)
     const words = 'long message '.repeat(8).trim()
     await composer.fill(`First line\r\n${words}`)
     await expectComposerText(composer, `First line ${words}`)
     await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(oneLineHeight * 1.5)
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollY)
     const scroller = composer.locator('xpath=..')
     expect(await scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0)
     await composer.press('Enter')
