@@ -6453,6 +6453,11 @@ const mobileAdjustments = createMobilePlayerAdjustments({
 // skipping through the video meanwhile, and previews its target on the seek bar.
 /** @type {import('vue').ShallowRef<{ time: number, live: boolean } | null>} */
 const pendingSeek = shallowRef(null)
+/**
+ * The key whose release ends a held seek.
+ * @type {string | null}
+ */
+let heldSeekKey = null
 // While a gesture or a held key seeks, the controls show only the seek bar,
 // and keep doing so afterwards until they hide or the viewer reveals them.
 const seekOnlyControls = ref(false)
@@ -6569,8 +6574,9 @@ watch([
   ui?.getControls().dispatchEvent(new shaka.util.FakeEvent('seekpreviewchange', { time, showPreview }))
 })
 
-watch(shakaControlsShown, shown => {
-  if (!shown && seekPreviewTime.value === null) seekOnlyControls.value = false
+watch([shakaControlsShown, playerPaused], ([shown, paused]) => {
+  // Paused controls stay shown, so bring back the play button.
+  if ((!shown || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
 })
 
 /**
@@ -6945,9 +6951,12 @@ function updateSeekBarTooltip(seekBarContainer, hoverTime, secondsPerPixel) {
 }
 
 function handleSeekBarInput(event) {
+  // Keys that move the bar send an input event. Others, such as a held seek
+  // shortcut while the bar has the focus, keep adding up.
+  if (event.type === 'keydown') return
   accumulatedSeekSeconds = 0
   pendingSeek.value = null
-  if (event.type === 'pointerdown' || event.type === 'keydown') return
+  if (event.type === 'pointerdown') return
   if (!event.target.matches('.shaka-seek-bar') || event.target.disabled) return
   if (event.type === 'blur' && !seekBarMouseDown && !resumeAutoplayAfterSeek) return
   // Shaka's range control writes currentTime directly. A newer timeline
@@ -12343,6 +12352,7 @@ function applySeek(time, live) {
  * Seeks to the target of a held seek key or a run of double taps.
  */
 function commitPendingSeek() {
+  heldSeekKey = null
   const pending = pendingSeek.value
   if (!pending) return
   pendingSeek.value = null
@@ -12539,7 +12549,7 @@ function isSpaceKey(event) {
  */
 function keyboardShortcutKeyupHandler(event) {
   // Releasing a held seek key seeks to where it got to.
-  commitPendingSeek()
+  if (event.code === heldSeekKey) commitPendingSeek()
 
   if (!isActiveTab.value || !isSpaceKey(event)) {
     return
@@ -12698,6 +12708,17 @@ function moveFocusBetweenVideoAndSeekBar(target, direction) {
 function seekBySkipInterval(direction, intervals = 1, held = false) {
   const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
   seekBySeconds(direction * defaultSkipInterval.value * multiplier * intervals, false, true, true, held)
+}
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {-1 | 1} direction
+ * @param {number} [intervals] How many skip intervals to seek by
+ */
+function seekByShortcut(event, direction, intervals = 1) {
+  seekBySkipInterval(direction, intervals, event.repeat)
+  // Only this key's release ends the held seek, not that of a key pressed meanwhile.
+  heldSeekKey = event.repeat ? event.code : null
 }
 
 /**
@@ -12976,12 +12997,12 @@ async function keyboardShortcutHandler(event) {
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND):
       // Rewind by 2x the time-skip interval (in seconds)
       event.preventDefault()
-      seekBySkipInterval(-1, 2, event.repeat)
+      seekByShortcut(event, -1, 2)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD):
       // Fast-Forward by 2x the time-skip interval (in seconds)
       event.preventDefault()
-      seekBySkipInterval(1, 2, event.repeat)
+      seekByShortcut(event, 1, 2)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.CAPTIONS): {
       // Toggle caption/subtitles
@@ -13014,11 +13035,11 @@ async function keyboardShortcutHandler(event) {
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_REWIND):
       event.preventDefault()
-      seekBySkipInterval(-1, 1, event.repeat)
+      seekByShortcut(event, -1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_FAST_FORWARD):
       event.preventDefault()
-      seekBySkipInterval(1, 1, event.repeat)
+      seekByShortcut(event, 1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.PICTURE_IN_PICTURE):
       // Toggle picture in picture

@@ -239,6 +239,15 @@ test('retains a queued seek when a timeline pointer interaction is canceled', ()
   assert.equal(state.pendingMetadataSeek, 15)
 })
 
+test('a held seek shortcut on the focused seek bar keeps its pending target until the bar is used', () => {
+  const { state, handleSeekBarInput } = absoluteSeekFixture({ isLive: false })
+  state.pendingSeek.value = { time: 25, live: false }
+  handleSeekBarInput({ type: 'keydown', target: { matches: () => true } })
+  assert.deepEqual(state.pendingSeek.value, { time: 25, live: false })
+  handleSeekBarInput({ type: 'pointerdown', target: { matches: () => true } })
+  assert.equal(state.pendingSeek.value, null)
+})
+
 test('records a first timeline input while buffering without an earlier chapter seek', () => {
   const { state, handleSeekBarInput } = absoluteSeekFixture({ isLive: false })
   state.videoLayoutReady.value = false

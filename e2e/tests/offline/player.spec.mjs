@@ -186,6 +186,8 @@ test('repeated seek shortcuts accumulate the OSD and held ones seek on release',
   await page.keyboard.down('ArrowRight')
   await expect(text).toHaveText('+15s')
   await expect(player).toHaveAttribute('data-seek-only-controls')
+  // Releasing another key meanwhile does not end the held seek.
+  await page.keyboard.press('Control')
   expect(await video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
   await page.keyboard.up('ArrowRight')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(20, 3)
