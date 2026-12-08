@@ -79,11 +79,12 @@
 }
 
 /* Like the messages, the scrollers reach through the chat card's padding, so
-   their bars sit at its edge. */
+   their bars sit at its edge, and keep scrolling inside the chat. */
 .twitchRewardList,
 .twitchRewardDetailScroller {
   margin-inline-end: calc(-1 * var(--live-chat-padding-inline));
   padding-inline-end: max(var(--live-chat-padding-inline), var(--scrollbar-track-width));
+  overscroll-behavior: contain;
 }
 
 .twitchRewardItems {

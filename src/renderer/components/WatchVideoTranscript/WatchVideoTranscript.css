@@ -86,6 +86,7 @@
   max-inline-size: calc(100vi - 48px);
   max-block-size: min(320px, 50dvb);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   color: var(--primary-text-color);
   background-color: var(--side-nav-color);
@@ -155,6 +156,7 @@
   position: relative;
   max-block-size: 420px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 
   /* Fade clipped transcript text while keeping the overlay scrollbar sharp. */
   mask-image:
@@ -189,6 +191,13 @@
 .transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
   margin-inline-end: calc(-1 * var(--card-padding-inline));
   padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
+@media (pointer: coarse) {
+  /* Let swipes at the list's edges continue scrolling the watch page. */
+  .transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
+    overscroll-behavior-block: auto;
+  }
 }
 
 /* Chunks that never mounted estimate one line per segment, plus the 2px gap

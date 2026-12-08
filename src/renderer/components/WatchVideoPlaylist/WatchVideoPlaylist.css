@@ -215,6 +215,7 @@
 .playlistItemsWrapper {
   overflow-y: auto;
   overflow-anchor: none;
+  overscroll-behavior: contain;
   block-size: 360px;
   min-block-size: 180px;
   resize: vertical;
@@ -306,7 +307,6 @@
   block-size: 0;
   min-block-size: 0;
   overflow: hidden auto;
-  overscroll-behavior: contain;
   resize: none;
 }
 
@@ -590,5 +590,12 @@
 
   .fullscreenPlaylist .playlistItem :deep(.videoIndexArea) {
     margin-block: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Let swipes at the list's edges continue scrolling the watch page. */
+  .ft-card:not(.fullscreenPlaylist) .playlistItemsWrapper {
+    overscroll-behavior-block: auto;
   }
 }

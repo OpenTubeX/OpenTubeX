@@ -529,6 +529,7 @@ const passedUuids = computed((previous) => {
   flex: 1 1 auto;
   min-block-size: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sponsorBlockContributionStats {
