@@ -291,7 +291,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
  * Lets the focused element handle a gamepad action first. Only a focus that
  * shows counts: the player also focuses its video for its shortcuts after
  * clicks. An active slider takes left, right and A itself, but up and down
- * still leave it, such as from the seek bar to the video.
+ * still leave it, such as from the seek bar to the video, and a release still
+ * ends a held seek.
  * @param {string} action The action, or release once a held direction is let go
  * @param {boolean} [repeat] Whether a held button repeats the action
  * @param {string} [released] The direction that a release lets go of
@@ -300,7 +301,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 function dispatchGamepadAction(action, repeat = false, released = undefined) {
   const focused = document.activeElement
   if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') ||
-    (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && action !== 'up' && action !== 'down')) {
+    (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && !['up', 'down', 'release'].includes(action))) {
     return false
   }
   return !focused.dispatchEvent(new CustomEvent(GAMEPAD_ACTION_EVENT, {
