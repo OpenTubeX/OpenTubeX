@@ -112,8 +112,9 @@ function splitSelectorList(selector) {
  */
 function targetsMarkedElements(selector) {
   return splitSelectorList(selector).every(part => {
-    // The marker counts outside :not(), where it excludes marked elements.
-    const subject = part.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')
+    // The marker counts only outside pseudo-classes such as :not() and :is(),
+    // which can match elements without it.
+    const subject = part.replace(/:[\w-]+\((?:[^()]|\([^()]*\))*\)/g, '')
     return /\[data-relative-colors\][^\s>+~]*$/.test(subject)
   })
 }
