@@ -139,6 +139,68 @@
           </div>
         </header>
       </Teleport>
+      <!-- Like on Twitch, a shared chat names the channels that share it. -->
+      <details
+        v-if="sharedChatEntries.length > 0"
+        class="twitchSharedChat"
+      >
+        <summary class="twitchSharedChatSummary">
+          <FtIcon
+            class="twitchSharedChatIcon"
+            :icon="['fas', 'comments']"
+            aria-hidden="true"
+          />
+          <span class="twitchSharedChatTitle">{{ t('Twitch Chat.Shared Chat') }}</span>
+          <span
+            class="twitchSharedChatAvatars"
+            aria-hidden="true"
+          >
+            <FtRetryImage
+              v-for="{ channel } in sharedChatEntries"
+              :key="channel.id"
+              class="twitchSharedChatAvatar"
+              :src="channel.avatar"
+              :fallback-icon="['fas', 'circle-user']"
+              :title="channel.name"
+              referrerpolicy="no-referrer"
+            />
+          </span>
+          <FtIcon
+            class="twitchSharedChatChevron"
+            :icon="['fas', 'angle-down']"
+            aria-hidden="true"
+          />
+        </summary>
+        <ul class="twitchSharedChatChannels">
+          <li
+            v-for="{ channel, tag, attributes } in sharedChatEntries"
+            :key="channel.id"
+            class="twitchSharedChatChannel"
+          >
+            <FtRetryImage
+              class="twitchSharedChatAvatar"
+              :src="channel.avatar"
+              :fallback-icon="['fas', 'circle-user']"
+              referrerpolicy="no-referrer"
+            />
+            <component
+              :is="tag"
+              v-bind="attributes"
+              class="twitchSharedChatName"
+              dir="auto"
+            >
+              {{ channel.name }}
+            </component>
+            <span
+              v-if="showSharedChatViewers && channel.viewers !== null"
+              class="twitchSharedChatViewers"
+            ><FtIcon
+              :icon="['fas', 'users']"
+              aria-hidden="true"
+            />{{ t('Global.Counts.Watching Count', { count: formatNumber(channel.viewers) }, channel.viewers) }}</span>
+          </li>
+        </ul>
+      </details>
       <TwitchRewards
         v-if="rewardsOpen && account && (channelRewards || rewardsError)"
         ref="rewardsPanel"
@@ -170,7 +232,9 @@
         :icon="['fas', 'comment']"
         :message="props.target.type === 'replay'
           ? t(&quot;Video['Live chat replay is enabled. Chat messages will appear here as the video plays.']&quot;)
-          : t(&quot;Video['Live chat is enabled. Chat messages will appear here once sent.']&quot;)"
+          : chatCleared
+            ? t('Twitch Chat.Chat Cleared')
+            : t(&quot;Video['Live chat is enabled. Chat messages will appear here once sent.']&quot;)"
       />
       <div
         v-else
@@ -433,12 +497,13 @@ import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import FtRetryImage from '../../components/FtRetryImage.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchRecentMessages, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState } from './twitchChat'
+import { fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
@@ -454,6 +519,9 @@ import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { tabPresentedKey } from '../../tabs/TabContext'
+import { getPlatformChannelRoute } from '../../../platforms/index'
+import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { getTwitchChannelUrl } from '../../../twitchFollows'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
@@ -479,6 +547,8 @@ const showLiveChatTimestamps = computed(() => store.getters.getShowLiveChatTimes
 const timeFormat = computed(() => store.getters.getTimeFormat)
 const emit = defineEmits(['close'])
 const errorMessage = ref('')
+/** A moderator cleared the chat, which says so until the next message */
+const chatCleared = ref(false)
 // Messages never change, so only the list itself needs to be reactive.
 const messages = shallowRef([])
 const settingsMenuOpen = ref(false)
@@ -727,6 +797,121 @@ watch([showBadges, channelId], async () => {
   }
 }, { immediate: true })
 
+/**
+ * The channels that share their chat with this one, null while it shares it with none
+ * @type {import('vue').ShallowRef<import('./twitchChat').TwitchSharedChatChannel[] | null>}
+ */
+const sharedChat = shallowRef(null)
+/**
+ * The channels that share the chat by their Twitch user ID, for the messages
+ * sent in them. It stays the same while only their viewers change, so the
+ * messages don't render again.
+ */
+const sharedChannels = computed(previous => {
+  const channels = (sharedChat.value ?? []).map(({ id, login, name, avatar }) => ({ id, login, name, avatar }))
+  const signature = JSON.stringify(channels)
+  if (previous?.signature === signature) return previous
+  return Object.assign(new Map(channels.map(channel => [channel.id, channel])), { signature })
+})
+/** The IDs of the other channels that share the chat, which stay the same while their viewers change */
+const partnerIds = computed(previous => {
+  const ids = (sharedChat.value ?? []).map(channel => channel.id).filter(id => id !== channelId.value).sort()
+  return previous?.join() === ids.join() ? previous : ids
+})
+const showSharedChatViewers = computed(() => !store.getters.getHideVideoViews)
+// Viewers and channels come and go while the chat is shared.
+const SHARED_CHAT_REFRESH_MS = 60_000
+/** Messages from a channel the session doesn't list yet ask again, but not more often than this */
+const SHARED_CHAT_RETRY_MS = 15_000
+let sharedChatGeneration = 0
+let sharedChatTimer = null
+let sharedChatLoadedAt = -Infinity
+let sharedChatRefreshSkipped = false
+
+async function loadSharedChat() {
+  const id = channelId.value
+  if (props.target.type !== 'live' || id === null || stopped) return
+  clearTimeout(sharedChatTimer)
+  sharedChatTimer = null
+  // A background tab or app catches up once it shows again.
+  sharedChatRefreshSkipped = isAppHidden() || isTabPresented?.value === false
+  if (sharedChatRefreshSkipped) return
+  const generation = ++sharedChatGeneration
+  sharedChatLoadedAt = performance.now()
+  let shared = sharedChat.value
+  try {
+    shared = await fetchTwitchSharedChat(appFetch, id)
+  } catch (error) {
+    if (generation === sharedChatGeneration && !stopped) console.warn('Could not load the channels that share the Twitch chat', error)
+  }
+  if (generation !== sharedChatGeneration || stopped) return
+  sharedChat.value = shared
+  // A chat that isn't shared asks again once its messages show it is.
+  if (shared !== null) sharedChatTimer = setTimeout(loadSharedChat, SHARED_CHAT_REFRESH_MS)
+}
+// Right away, so the messages that come with the channel's ID don't ask again.
+watch(channelId, loadSharedChat, { flush: 'sync' })
+
+/**
+ * In a shared chat, every message names the channel it was sent in.
+ * @param {{ sourceRoomId?: string }} message
+ */
+function noteSharedChatMessage(message) {
+  const room = message.sourceRoomId
+  if (room === undefined) return
+  const known = sharedChat.value !== null && (room === channelId.value || sharedChannels.value.has(room))
+  if (!known && performance.now() - sharedChatLoadedAt >= SHARED_CHAT_RETRY_MS) loadSharedChat()
+}
+
+/**
+ * The emotes of the other services and the badges of each channel that shares
+ * the chat, as its messages show those of the channel they were sent in.
+ * @type {import('vue').ShallowRef<Map<string, Map<string, any>>>}
+ */
+const partnerEmotes = shallowRef(new Map())
+let partnerEmoteGeneration = 0
+watch([() => emoteProviders.value.join(), partnerIds], async () => {
+  const generation = ++partnerEmoteGeneration
+  const providers = emoteProviders.value
+  const ids = partnerIds.value
+  if (providers.length === 0 || ids.length === 0) {
+    partnerEmotes.value = new Map()
+    return
+  }
+  // Like the channel's own, a service turned off stops showing its emotes while the others load.
+  const keep = emote => providers.includes(emote.provider)
+  if ([...partnerEmotes.value.values()].some(map => [...map.values()].some(emote => !keep(emote)))) {
+    partnerEmotes.value = new Map([...partnerEmotes.value].map(([id, map]) => [id, new Map([...map].filter(([, emote]) => keep(emote)))]))
+  }
+  const maps = await Promise.all(ids.map(id => loadEmoteMap(appFetch, providers, id)))
+  if (generation === partnerEmoteGeneration && !stopped) partnerEmotes.value = new Map(ids.map((id, index) => [id, maps[index]]))
+})
+/** @type {import('vue').ShallowRef<Map<string, import('./twitchBadges').TwitchBadgeMap>>} */
+const partnerBadges = shallowRef(new Map())
+let partnerBadgeGeneration = 0
+watch([showBadges, partnerIds], async () => {
+  const generation = ++partnerBadgeGeneration
+  const ids = partnerIds.value
+  if (!showBadges.value || ids.length === 0) {
+    partnerBadges.value = new Map()
+    return
+  }
+  try {
+    const maps = await Promise.all(ids.map(id => loadTwitchBadges(appFetch, id)))
+    if (generation === partnerBadgeGeneration && !stopped) partnerBadges.value = new Map(ids.map((id, index) => [id, maps[index]]))
+  } catch (error) {
+    console.warn('Could not load the Twitch chat badges of the channels that share the chat', error)
+  }
+})
+
+/** The channels that share the chat, which open in the app when it shows Twitch's channels */
+const sharedChatEntries = computed(() => (sharedChat.value ?? []).map(channel => ({
+  channel,
+  ...(isPlatformEnabled('twitch')
+    ? { tag: 'router-link', attributes: { to: getPlatformChannelRoute('twitch', channel.id) } }
+    : { tag: 'a', attributes: { href: getTwitchChannelUrl(channel.login), target: '_blank', rel: 'noopener noreferrer' } })
+})))
+
 // Twitch draws some emotes differently on dark backgrounds.
 const isDarkTheme = () => getComputedStyle(document.body).getPropertyValue('--native-color-scheme').trim() === 'dark'
 const darkTheme = ref(isDarkTheme())
@@ -738,7 +923,8 @@ const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
 /** Twitch message IDs, which replies name, unlike the IDs made up for messages without one */
 const REPLYABLE_ID = /^[\w-]{1,64}$/
 
-let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, rendered: new WeakMap() }
+const NO_ASSETS = new Map()
+let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, rendered: new WeakMap() }
 
 /**
  * Each message's parts, badges, style, and timestamp, computed once per display configuration.
@@ -750,21 +936,32 @@ function getMessageRenderer() {
   const dark = darkTheme.value
   const own = ownEmotes.value
   const badges = badgeMap.value
+  const otherEmotes = partnerEmotes.value
+  const otherBadges = partnerBadges.value
+  const shared = sharedChannels.value
+  const ownRoom = channelId.value
   const login = accountLogin.value
   const showTimestamps = showLiveChatTimestamps.value
-  const currentLocale = showTimestamps ? locale.value : ''
+  const currentLocale = locale.value
   const currentTimeFormat = showTimestamps ? timeFormat.value : ''
-  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}`
-  if (partsCache.key !== cacheKey || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges) {
-    partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, rendered: new WeakMap() }
+  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}|${ownRoom}`
+  if (partsCache.key !== cacheKey || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges ||
+    partsCache.otherEmotes !== otherEmotes || partsCache.otherBadges !== otherBadges || partsCache.shared !== shared) {
+    partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, rendered: new WeakMap() }
   }
   const cache = partsCache.rendered
   return message => {
     let rendered = cache.get(message)
     if (rendered !== undefined) return rendered
+    // Messages sent in another channel that shares the chat show its emotes and badges, and its avatar.
+    const room = message.sourceRoomId !== undefined && message.sourceRoomId !== ownRoom ? message.sourceRoomId : null
+    const source = room === null ? null : shared.get(room) ?? null
+    // Until the other channel's emotes and badges load, its messages show none of this channel's.
+    const messageEmotes = room === null ? thirdParty : otherEmotes.get(room) ?? NO_ASSETS
+    const messageBadges = room === null ? badges : otherBadges.get(room) ?? NO_ASSETS
     // The account's own messages find their emotes by name, once the account's emotes load.
     const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
-    const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
+    const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, messageEmotes, dark)
     // A reply shows whom it answers, so it leaves out the mention that starts it.
     const mentionLength = message.reply ? getReplyMentionLength(message.text, message.reply) : 0
     if (rawParts !== null && mentionLength > 0 && rawParts[0]?.type === 'text' && rawParts[0].text.length >= mentionLength) {
@@ -785,11 +982,14 @@ function getMessageRenderer() {
       message,
       parts,
       text: message.text.slice(mentionLength),
-      badges: message.badges.flatMap(key => badges.get(key) ?? []),
+      badges: message.badges.flatMap(key => messageBadges.get(key) ?? []),
       nameStyle: message.color ? { color: message.color } : undefined,
       timestamp: showTimestamps ? formatMessageTime(message) : '',
-      mention: mentionsTwitchAccount(message, login),
-      replyable: REPLYABLE_ID.test(message.id)
+      source,
+      // Like on Twitch, what a moderator deleted shows only when asked.
+      deleted: Boolean(message.deleted),
+      mention: !message.deleted && mentionsTwitchAccount(message, login),
+      replyable: !message.deleted && REPLYABLE_ID.test(message.id)
     }
     cache.set(message, rendered)
     return rendered
@@ -1024,6 +1224,7 @@ const threadView = computed(() => {
       login: answer.reply.login,
       name: answer.reply.name,
       text: answer.reply.text,
+      ...(answer.reply.deleted ? { deleted: true } : {}),
       color: '',
       // Twitch doesn't tell when it was sent.
       timestamp: null,
@@ -1337,10 +1538,11 @@ function handleVisibilityChange() {
     scheduleLiveMessageFlush()
   }
   if (rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
+  if (sharedChatRefreshSkipped && !isAppHidden()) loadSharedChat()
 }
 
 function queueLiveMessage(message) {
-  if (recentMessageIds.has(message.id)) return
+  if (recentMessageIds.has(message.id) || recentMessageIds.has(message.sourceId)) return
   trackThread(message)
   pendingLiveMessages.push(message)
   // Frames stop while hidden, so drop what the list would drop.
@@ -1350,6 +1552,11 @@ function queueLiveMessage(message) {
 }
 
 let recentMessagesGeneration = 0
+/**
+ * The messages moderators removed while the recent messages load
+ * @type {import('./twitchChat').TwitchChatRemoval[] | null}
+ */
+let removalsWhileLoadingRecent = null
 /** The recent messages, which can still arrive live once they show */
 let recentMessageIds = new Set()
 
@@ -1358,12 +1565,16 @@ async function loadRecentMessages() {
   const generation = ++recentMessagesGeneration
   const signedIn = account.value
   if (!signedIn) return
+  const removals = []
+  removalsWhileLoadingRecent = removals
   try {
-    const recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
+    let recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
     if (generation !== recentMessagesGeneration || stopped) return
+    for (const removal of removals) recent = recent.map(getRemovalMark(removal))
     recentMessageIds = new Set(recent.map(message => message.id))
     // The chat may have received some of them already, so they merge in time order.
-    const known = new Set([...messages.value, ...pendingLiveMessages].map(message => message.id))
+    // A shared chat's recent messages are the originals, which the live copies name.
+    const known = new Set([...messages.value, ...pendingLiveMessages].flatMap(message => message.sourceId ? [message.id, message.sourceId] : [message.id]))
     const earlier = recent.filter(message => !known.has(message.id))
     if (earlier.length === 0) return
     const merged = [...earlier, ...messages.value, ...pendingLiveMessages].sort((a, b) => a.timestamp - b.timestamp)
@@ -1372,6 +1583,8 @@ async function loadRecentMessages() {
     for (const message of earlier) trackThread(message)
   } catch (error) {
     if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
+  } finally {
+    if (removalsWhileLoadingRecent === removals) removalsWhileLoadingRecent = null
   }
 }
 
@@ -1481,6 +1694,56 @@ function settlePendingMessage() {
   return text
 }
 
+/**
+ * Like on Twitch, the messages moderators delete, and those of the users they
+ * ban or time out, say so in place of what they said. Clearing the chat
+ * removes all of its messages.
+ * @param {import('./twitchChat').TwitchChatRemoval} removal
+ */
+/**
+ * @param {import('./twitchChat').TwitchChatRemoval & { type: 'message' | 'user' }} removal
+ * @returns {(message: any) => any} the message, or a copy that says what was removed
+ */
+function getRemovalMark(removal) {
+  const removed = removal.type === 'message'
+    ? message => message.id === removal.id
+    : message => message.login === removal.login
+  // The replies to a removed message leave out what it said, too.
+  return message => {
+    let next = message.deleted || !removed(message) ? message : { ...message, deleted: true }
+    if (message.reply && !message.reply.deleted && removed(message.reply)) next = { ...next, reply: { ...message.reply, deleted: true } }
+    return next
+  }
+}
+
+function removeMessages(removal) {
+  if (removal.type === 'all') {
+    messages.value = []
+    pendingLiveMessages = []
+    // The recent messages on their way are from before the clear.
+    recentMessagesGeneration++
+    threadMessages.clear()
+    openThreadId.value = null
+    replyTarget.value = null
+    chatCleared.value = true
+    return
+  }
+  // The recent messages on their way can include the removed ones.
+  removalsWhileLoadingRecent?.push(removal)
+  const mark = getRemovalMark(removal)
+  const marked = messages.value.map(mark)
+  if (marked.some((message, index) => message !== messages.value[index])) messages.value = marked
+  pendingLiveMessages = pendingLiveMessages.map(mark)
+  let threadChanged = false
+  for (const [id, message] of threadMessages) {
+    const next = mark(message)
+    if (next === message) continue
+    threadMessages.set(id, next)
+    threadChanged = true
+  }
+  if (threadChanged) threadVersion.value++
+}
+
 function reconnect() {
   const previous = socket
   socket = null
@@ -1514,7 +1777,8 @@ function connect() {
       connection.send(`PASS oauth:${signedIn.accessToken}\r\n`)
       connection.send(`NICK ${signedIn.login}\r\n`)
     } else {
-      connection.send('CAP REQ :twitch.tv/tags\r\n')
+      // The commands tell which messages moderators removed.
+      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands\r\n')
       connection.send(`NICK justinfan${Math.floor(Math.random() * 90000 + 10000)}\r\n`)
     }
     connection.send(`JOIN #${props.target.id}\r\n`)
@@ -1536,8 +1800,14 @@ function connect() {
       }
       if (message) {
         queueLiveMessage(message)
+        noteSharedChatMessage(message)
         // Writing shows they are back.
         presenceChanged = chatLeft.delete(message.login) || presenceChanged
+        continue
+      }
+      const removal = parseTwitchChatRemoval(line)
+      if (removal !== null) {
+        if (socket === connection) removeMessages(removal)
         continue
       }
       if (!signedIn || socket !== connection) continue
@@ -1761,6 +2031,7 @@ if (isTabPresented !== null) {
       scheduleLiveMessageFlush(true)
     }
     if (presented && rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
+    if (presented && sharedChatRefreshSkipped) loadSharedChat()
   }, { flush: 'post' })
 }
 watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetReplay() })
@@ -1789,6 +2060,7 @@ onBeforeUnmount(() => {
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
   clearInterval(rewardsTimer)
+  clearTimeout(sharedChatTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)
   if (liveMessageFrame !== null) cancelAnimationFrame(liveMessageFrame)
   if (liveMessageTimer !== null) clearTimeout(liveMessageTimer)

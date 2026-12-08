@@ -2238,6 +2238,7 @@ Video:
   Close Live Chat Replay: Sulje livechatin tallenne
   Live Chat Settings: Livechatin asetukset
   Show Live Chat Timestamps: Näytä aikaleimat
+  Click to Reveal: "Näytä napsauttamalla"
   Show Chat Badges: Näytä merkit
   Chat Emotes:
     Twitch: Twitch-hymiöt
@@ -3631,6 +3632,10 @@ Twitch Chat:
   Emote Only: "Chat vain hymiöillä"
   Unique Messages: "Vain ainutlaatuiset viestit"
   Slow Mode: "Hidas tila: {duration} viestien välillä"
+  Shared Chat: "Jaettu chat"
+  Sent In: "Lähetetty kanavan {name} chatissa"
+  Message Deleted: "Moderaattori poisti viestin"
+  Chat Cleared: "Moderaattori tyhjensi chatin."
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

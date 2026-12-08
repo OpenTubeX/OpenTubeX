@@ -2100,6 +2100,7 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Click to Reveal: "Click to reveal"
   Show Chat Badges: Show badges
   Chat Emotes:
     Twitch: Twitch emotes
@@ -3479,6 +3480,10 @@ Twitch Chat:
   Emote Only: "Emote-only chat"
   Unique Messages: "Unique messages only"
   Slow Mode: "Slow mode: {duration} between messages"
+  Shared Chat: "Shared chat"
+  Sent In: "Sent in {name}'s chat"
+  Message Deleted: "Message deleted by a moderator"
+  Chat Cleared: "A moderator cleared the chat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes

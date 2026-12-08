@@ -2300,6 +2300,7 @@ Video:
   Close Live Chat Replay: Затвори снимак ћаскања уживо
   Live Chat Settings: Подешавања ћаскања уживо
   Show Live Chat Timestamps: Прикажи временске ознаке
+  Click to Reveal: "Кликните за приказ"
   Show Chat Badges: Прикажи беџеве
   Chat Emotes:
     Twitch: Twitch емотикони
@@ -3711,6 +3712,10 @@ Twitch Chat:
   Emote Only: "Ћаскање само са емотиконима"
   Unique Messages: "Само јединствене поруке"
   Slow Mode: "Спори режим: {duration} између порука"
+  Shared Chat: "Дељено ћаскање"
+  Sent In: "Послато у ћаскању канала {name}"
+  Message Deleted: "Поруку је избрисао модератор"
+  Chat Cleared: "Модератор је очистио ћаскање."
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

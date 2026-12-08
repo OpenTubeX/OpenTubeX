@@ -2230,6 +2230,7 @@ Video:
   Close Live Chat Replay: ライブチャットのリプレイを閉じる
   Live Chat Settings: ライブチャットの設定
   Show Live Chat Timestamps: 時刻を表示
+  Click to Reveal: "クリックして表示"
   Show Chat Badges: バッジを表示
   Chat Emotes:
     Twitch: Twitch のエモート
@@ -3622,6 +3623,10 @@ Twitch Chat:
   Emote Only: "エモート限定チャット"
   Unique Messages: "重複メッセージ不可"
   Slow Mode: "スローモード、メッセージの間隔: {duration}"
+  Shared Chat: "共有チャット"
+  Sent In: "{name} のチャットで送信"
+  Message Deleted: "モデレーターがメッセージを削除しました"
+  Chat Cleared: "モデレーターがチャットを消去しました。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

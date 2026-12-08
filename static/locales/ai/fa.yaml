@@ -2312,6 +2312,7 @@ Video:
   Close Live Chat Replay: بستن بازپخش گفت‌وگوی زنده
   Live Chat Settings: تنظیمات گفت‌وگوی زنده
   Show Live Chat Timestamps: نمایش زمان پیام‌ها
+  Click to Reveal: "برای نمایش کلیک کنید"
   Show Chat Badges: نمایش نشان‌ها
   Chat Emotes:
     Twitch: شکلک‌های Twitch
@@ -3720,6 +3721,10 @@ Twitch Chat:
   Emote Only: "گفتگو فقط با شکلک"
   Unique Messages: "فقط پیام‌های یکتا"
   Slow Mode: "حالت کند، فاصلهٔ بین پیام‌ها: {duration}"
+  Shared Chat: "گفتگوی مشترک"
+  Sent In: "ارسال‌شده در گفتگوی {name}"
+  Message Deleted: "پیام توسط یک ناظر حذف شد"
+  Chat Cleared: "یک ناظر گفتگو را پاک کرد."
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

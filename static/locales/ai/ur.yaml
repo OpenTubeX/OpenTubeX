@@ -2377,6 +2377,7 @@ Video:
   Close Live Chat Replay: لائیو چیٹ ری پلے بند کریں
   Live Chat Settings: لائیو چیٹ سیٹنگز
   Show Live Chat Timestamps: ٹائم اسٹیمپس دکھائیں
+  Click to Reveal: "دکھانے کے لیے کلک کریں"
   Show Chat Badges: بیجز دکھائیں
   Chat Emotes:
     Twitch: Twitch ایموٹس
@@ -3693,6 +3694,10 @@ Twitch Chat:
   Emote Only: "صرف ایموٹس والی چیٹ"
   Unique Messages: "صرف منفرد پیغامات"
   Slow Mode: "سست موڈ، پیغامات کے درمیان وقفہ: {duration}"
+  Shared Chat: "مشترکہ چیٹ"
+  Sent In: "{name} کی چیٹ میں بھیجا گیا"
+  Message Deleted: "پیغام ایک ماڈریٹر نے حذف کیا"
+  Chat Cleared: "ایک ماڈریٹر نے چیٹ صاف کر دی۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

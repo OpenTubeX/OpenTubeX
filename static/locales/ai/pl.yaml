@@ -1631,6 +1631,7 @@ Video:
   Close Live Chat Replay: Zamknij powtórkę czatu na żywo
   Live Chat Settings: Ustawienia czatu na żywo
   Show Live Chat Timestamps: Pokazuj znaczniki czasu
+  Click to Reveal: "Kliknij, aby pokazać"
   Show Chat Badges: Pokaż odznaki
   Chat Emotes:
     Twitch: Emotki Twitch
@@ -2892,6 +2893,10 @@ Twitch Chat:
   Emote Only: "Czat tylko z emotkami"
   Unique Messages: "Tylko unikalne wiadomości"
   Slow Mode: "Tryb powolny: {duration} między wiadomościami"
+  Shared Chat: "Wspólny czat"
+  Sent In: "Wysłano na czacie kanału {name}"
+  Message Deleted: "Wiadomość usunięta przez moderatora"
+  Chat Cleared: "Moderator wyczyścił czat."
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

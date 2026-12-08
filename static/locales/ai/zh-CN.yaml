@@ -2230,6 +2230,7 @@ Video:
   Close Live Chat Replay: 关闭实时聊天回放
   Live Chat Settings: 实时聊天设置
   Show Live Chat Timestamps: 显示时间戳
+  Click to Reveal: "点击显示"
   Show Chat Badges: 显示徽章
   Chat Emotes:
     Twitch: Twitch 表情
@@ -3622,6 +3623,10 @@ Twitch Chat:
   Emote Only: "仅限表情聊天"
   Unique Messages: "仅限不重复消息"
   Slow Mode: "慢速模式：消息间隔 {duration}"
+  Shared Chat: "共享聊天"
+  Sent In: "发送于 {name} 的聊天"
+  Message Deleted: "消息已被管理员删除"
+  Chat Cleared: "管理员清空了聊天。"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

@@ -2284,6 +2284,7 @@ Video:
   Close Live Chat Replay: Herhaling van livechat sluiten
   Live Chat Settings: Instellingen voor livechat
   Show Live Chat Timestamps: Tijdsaanduidingen tonen
+  Click to Reveal: "Klik om te tonen"
   Show Chat Badges: Badges weergeven
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -3695,6 +3696,10 @@ Twitch Chat:
   Emote Only: "Chat alleen met emotes"
   Unique Messages: "Alleen unieke berichten"
   Slow Mode: "Langzame modus: {duration} tussen berichten"
+  Shared Chat: "Gedeelde chat"
+  Sent In: "Verzonden in de chat van {name}"
+  Message Deleted: "Bericht verwijderd door een moderator"
+  Chat Cleared: "Een moderator heeft de chat gewist."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken

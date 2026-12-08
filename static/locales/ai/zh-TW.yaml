@@ -2231,6 +2231,7 @@ Video:
   Close Live Chat Replay: 關閉即時聊天重播
   Live Chat Settings: 即時聊天設定
   Show Live Chat Timestamps: 顯示時間戳記
+  Click to Reveal: "點擊顯示"
   Show Chat Badges: 顯示徽章
   Chat Emotes:
     Twitch: Twitch 表情符號
@@ -3625,6 +3626,10 @@ Twitch Chat:
   Emote Only: "僅限表情符號聊天"
   Unique Messages: "僅限不重複訊息"
   Slow Mode: "慢速模式：訊息間隔 {duration}"
+  Shared Chat: "共享聊天室"
+  Sent In: "發送於 {name} 的聊天室"
+  Message Deleted: "訊息已被管理員刪除"
+  Chat Cleared: "管理員已清除聊天室。"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

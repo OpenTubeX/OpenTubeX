@@ -2271,6 +2271,7 @@ Video:
   Close Live Chat Replay: Închide reluarea chatului în direct
   Live Chat Settings: Setările chatului în direct
   Show Live Chat Timestamps: Afișează marcajele temporale
+  Click to Reveal: "Dă clic pentru a afișa"
   Show Chat Badges: Afișează insignele
   Chat Emotes:
     Twitch: Emoticoane Twitch
@@ -3680,6 +3681,10 @@ Twitch Chat:
   Emote Only: "Chat doar cu emoticoane"
   Unique Messages: "Doar mesaje unice"
   Slow Mode: "Mod lent: {duration} între mesaje"
+  Shared Chat: "Chat partajat"
+  Sent In: "Trimis în chatul lui {name}"
+  Message Deleted: "Mesaj șters de un moderator"
+  Chat Cleared: "Un moderator a golit chatul."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

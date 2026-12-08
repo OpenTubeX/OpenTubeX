@@ -1051,6 +1051,10 @@
     "ri": "chat-unread-line",
     "material": "mark-chat-unread-outline-rounded"
   },
+  "comments": {
+    "ri": "discuss-line",
+    "material": "forum-outline"
+  },
   "tablet": {
     "ri": "tablet-line",
     "material": "tablet-android-outline"

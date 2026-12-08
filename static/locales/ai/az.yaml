@@ -2242,6 +2242,7 @@ Video:
   Close Live Chat Replay: Canlı söhbətin təkrarını bağla
   Live Chat Settings: Canlı söhbət tənzimləmələri
   Show Live Chat Timestamps: Vaxt nişanlarını göstər
+  Click to Reveal: "Göstərmək üçün klikləyin"
   Show Chat Badges: Nişanları göstər
   Chat Emotes:
     Twitch: Twitch emoutları
@@ -3631,6 +3632,10 @@ Twitch Chat:
   Emote Only: "Yalnız emote çatı"
   Unique Messages: "Yalnız unikal mesajlar"
   Slow Mode: "Yavaş rejim, mesajlar arasında fasilə: {duration}"
+  Shared Chat: "Paylaşılan söhbət"
+  Sent In: "{name} söhbətində göndərilib"
+  Message Deleted: "Mesaj moderator tərəfindən silinib"
+  Chat Cleared: "Moderator söhbəti təmizlədi."
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

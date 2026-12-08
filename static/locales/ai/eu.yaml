@@ -2231,6 +2231,7 @@ Video:
   Close Live Chat Replay: Itxi zuzeneko txataren errepikapena
   Live Chat Settings: Zuzeneko txataren ezarpenak
   Show Live Chat Timestamps: Erakutsi denbora-markak
+  Click to Reveal: "Egin klik erakusteko"
   Show Chat Badges: Erakutsi ikurrak
   Chat Emotes:
     Twitch: Twitch emoteak
@@ -3632,6 +3633,10 @@ Twitch Chat:
   Emote Only: "Emoteekin soilik txateatzeko"
   Unique Messages: "Mezu bakarrak soilik"
   Slow Mode: "Modu motela, mezuen arteko tartea: {duration}"
+  Shared Chat: "Txat partekatua"
+  Sent In: "{name} kanalaren txatean bidalia"
+  Message Deleted: "Moderatzaile batek ezabatutako mezua"
+  Chat Cleared: "Moderatzaile batek txata garbitu du."
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

@@ -2246,6 +2246,7 @@ Video:
   Close Live Chat Replay: Κλείσιμο επανάληψης ζωντανής συνομιλίας
   Live Chat Settings: Ρυθμίσεις ζωντανής συνομιλίας
   Show Live Chat Timestamps: Εμφάνιση χρονικών ενδείξεων
+  Click to Reveal: "Κάντε κλικ για εμφάνιση"
   Show Chat Badges: Εμφάνιση εμβλημάτων
   Chat Emotes:
     Twitch: Emotes του Twitch
@@ -3637,6 +3638,10 @@ Twitch Chat:
   Emote Only: "Συνομιλία μόνο με emotes"
   Unique Messages: "Μόνο μοναδικά μηνύματα"
   Slow Mode: "Αργή λειτουργία: {duration} μεταξύ μηνυμάτων"
+  Shared Chat: "Κοινόχρηστη συνομιλία"
+  Sent In: "Στάλθηκε στη συνομιλία του {name}"
+  Message Deleted: "Το μήνυμα διαγράφηκε από συντονιστή"
+  Chat Cleared: "Ένας συντονιστής εκκαθάρισε τη συνομιλία."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes

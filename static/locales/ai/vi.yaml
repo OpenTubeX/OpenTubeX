@@ -2242,6 +2242,7 @@ Video:
   Close Live Chat Replay: Đóng bản phát lại trò chuyện trực tiếp
   Live Chat Settings: Cài đặt trò chuyện trực tiếp
   Show Live Chat Timestamps: Hiện mốc thời gian
+  Click to Reveal: "Nhấp để hiện"
   Show Chat Badges: Hiển thị huy hiệu
   Chat Emotes:
     Twitch: Biểu tượng cảm xúc Twitch
@@ -3640,6 +3641,10 @@ Twitch Chat:
   Emote Only: "Trò chuyện chỉ bằng biểu tượng cảm xúc"
   Unique Messages: "Chỉ tin nhắn không trùng lặp"
   Slow Mode: "Chế độ chậm: {duration} giữa các tin nhắn"
+  Shared Chat: "Trò chuyện chung"
+  Sent In: "Đã gửi trong trò chuyện của {name}"
+  Message Deleted: "Tin nhắn đã bị người kiểm duyệt xóa"
+  Chat Cleared: "Một người kiểm duyệt đã xóa trò chuyện."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

@@ -2231,6 +2231,7 @@ Video:
   Close Live Chat Replay: Stäng repris av livechatt
   Live Chat Settings: Inställningar för livechatt
   Show Live Chat Timestamps: Visa tidsstämplar
+  Click to Reveal: "Klicka för att visa"
   Show Chat Badges: Visa märken
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -3622,6 +3623,10 @@ Twitch Chat:
   Emote Only: "Chatt endast med emotes"
   Unique Messages: "Endast unika meddelanden"
   Slow Mode: "Långsamt läge: {duration} mellan meddelanden"
+  Shared Chat: "Delad chatt"
+  Sent In: "Skickat i {name}s chatt"
+  Message Deleted: "Meddelandet raderades av en moderator"
+  Chat Cleared: "En moderator har rensat chatten."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

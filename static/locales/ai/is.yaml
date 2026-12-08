@@ -2237,6 +2237,7 @@ Video:
   Close Live Chat Replay: Loka endurspilun beins spjalls
   Live Chat Settings: Stillingar beins spjalls
   Show Live Chat Timestamps: Sýna tímamerki
+  Click to Reveal: "Smelltu til að sýna"
   Show Chat Badges: Sýna merki
   Chat Emotes:
     Twitch: Twitch-tjáknmyndir
@@ -3638,6 +3639,10 @@ Twitch Chat:
   Emote Only: "Spjall aðeins með tjáningartáknum"
   Unique Messages: "Aðeins einstök skilaboð"
   Slow Mode: "Hægur hamur: {duration} á milli skilaboða"
+  Shared Chat: "Sameiginlegt spjall"
+  Sent In: "Sent í spjalli {name}"
+  Message Deleted: "Stjórnandi eyddi skilaboðunum"
+  Chat Cleared: "Stjórnandi hreinsaði spjallið."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

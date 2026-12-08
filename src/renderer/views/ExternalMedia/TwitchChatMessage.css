@@ -144,3 +144,48 @@
   margin-block-end: 0;
   cursor: auto;
 }
+
+/* Like the badges, the avatar of the channel a shared message was sent in. */
+.chatSource {
+  block-size: 18px;
+  inline-size: 18px;
+  margin-block: -4px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* Like on Twitch, a removed message says so in place of what it said, which
+   shows when clicked, still marked as deleted. */
+.comment.deleted .chatMessage {
+  color: var(--secondary-text-color);
+  font-style: italic;
+}
+
+.chatDeletedToggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-style: italic;
+  cursor: pointer;
+  text-align: start;
+}
+
+.chatDeletedToggle:is(:hover, :focus-visible) {
+  color: var(--primary-text-color);
+  text-decoration: underline;
+}
+
+/* A small note that the message shows when clicked */
+.chatDeletedHint {
+  margin-inline-start: 6px;
+  font-size: 0.6875rem;
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.chatReplyParentText.deleted {
+  font-style: italic;
+}

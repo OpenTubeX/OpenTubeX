@@ -2576,6 +2576,7 @@ Video:
   Close Live Chat Replay: Uždaryti tiesioginio pokalbio pakartojimą
   Live Chat Settings: Tiesioginio pokalbio nustatymai
   Show Live Chat Timestamps: Rodyti laiko žymas
+  Click to Reveal: "Spustelėkite, kad parodytų"
   Show Chat Badges: Rodyti ženklelius
   Chat Emotes:
     Twitch: Twitch jaustukai
@@ -4125,6 +4126,10 @@ Twitch Chat:
   Emote Only: "Pokalbis tik su jaustukais"
   Unique Messages: "Tik unikalūs pranešimai"
   Slow Mode: "Lėtas režimas: {duration} tarp žinučių"
+  Shared Chat: "Bendras pokalbis"
+  Sent In: "Išsiųsta {name} pokalbyje"
+  Message Deleted: "Žinutę ištrynė moderatorius"
+  Chat Cleared: "Moderatorius išvalė pokalbį."
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

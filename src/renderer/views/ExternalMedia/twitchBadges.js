@@ -62,8 +62,11 @@ export function parseTwitchBadges(badges) {
 
 /** @type {{ time: number, badges: Promise<TwitchBadgeMap> } | null} */
 let globalBadges = null
-/** @type {{ time: number, channelId: string, badges: Promise<TwitchBadgeMap> } | null} */
-let channelBadges = null
+/**
+ * The channels' own badges, of the channel in use and those that share its chat
+ * @type {Map<string, { time: number, badges: Promise<TwitchBadgeMap> }>}
+ */
+const channelBadges = new Map()
 
 /**
  * @param {Fetcher} fetcher
@@ -79,7 +82,7 @@ async function fetchBadges(fetcher, query, variables, select) {
 
 /**
  * Twitch's badges, with the channel's own subscriber and Bits badges in place
- * of the global ones. Only the latest channel's are kept.
+ * of the global ones.
  * @param {Fetcher} fetcher
  * @param {string | null} channelId the channel's Twitch user ID, null while it is unknown
  * @returns {Promise<TwitchBadgeMap>}
@@ -94,15 +97,21 @@ export async function loadTwitchBadges(fetcher, channelId) {
     badges.catch(() => { if (globalBadges === entry) globalBadges = null })
   }
   const id = channelId !== null && /^\d{1,20}$/.test(channelId) ? channelId : null
-  if (id !== null && (!channelBadges || channelBadges.channelId !== id || now - channelBadges.time >= CACHE_MS)) {
-    const badges = fetchBadges(fetcher, CHANNEL_BADGES_QUERY, { id }, data => data.user?.broadcastBadges)
-    const entry = { time: now, channelId: id, badges }
-    channelBadges = entry
-    badges.catch(() => { if (channelBadges === entry) channelBadges = null })
+  // Expired badges go, so visiting many channels doesn't keep them all.
+  for (const [cachedId, cached] of channelBadges) {
+    if (now - cached.time >= CACHE_MS) channelBadges.delete(cachedId)
   }
-  const channel = id === null || !channelBadges
+  let entry = id === null ? undefined : channelBadges.get(id)
+  if (id !== null && !entry) {
+    const badges = fetchBadges(fetcher, CHANNEL_BADGES_QUERY, { id }, data => data.user?.broadcastBadges)
+    const added = { time: now, badges }
+    entry = added
+    channelBadges.set(id, added)
+    badges.catch(() => { if (channelBadges.get(id) === added) channelBadges.delete(id) })
+  }
+  const channel = !entry
     ? Promise.resolve(new Map())
-    : channelBadges.badges.catch(error => {
+    : entry.badges.catch(error => {
         // The global badges still show.
         console.warn('Could not load the Twitch badges of the channel', error)
         return new Map()
