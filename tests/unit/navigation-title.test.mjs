@@ -185,7 +185,7 @@ test('a click made while a navigation waits for its morph destination opens with
     },
     // A presented navigation waits for a frame and restores the scroll position.
     isAppHidden: () => true,
-    window: { setTimeout: () => 0, clearTimeout() {}, scrollTo() {} },
+    window: { setTimeout: () => 0, clearTimeout() {}, scrollX: 0, scrollY: 0, scrollTo() {} },
   })
   await router.push('/channel/UC-test')
   store.commit('setPresentedTab', 'tab')

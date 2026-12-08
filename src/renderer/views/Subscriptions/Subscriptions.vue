@@ -844,6 +844,8 @@ useTabLifecycle({
 
     restoreScrollOnActivate = false
     const value = currentTab.value
+    // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
+    getTabNavigationService().cancelPendingScrollRestore()
     window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
     anchorHeaderScroll(readScrollPosition())
     scrollPositionOwnerTab = value
