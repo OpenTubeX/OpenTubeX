@@ -3863,7 +3863,7 @@ async function playDownloadFromHomeWidget(id) {
   return playDownloadedFile(id, null, {
     refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
     playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: openInternalPath,
+    navigate: ({ state, ...route }) => openInternalPath({ ...route, title: state?.tabTitle }),
     fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
   })
 }
