@@ -825,6 +825,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-aranĝo
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
+    Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
     Theme and Colors: "Etoso kaj koloroj"
     Font Size: Tipara grandeco
@@ -2988,6 +2989,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
+    Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
     Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Playlist Thumbnail Size: "Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."

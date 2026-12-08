@@ -348,6 +348,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showTabIcons: true,
     showTabPreviews: !isTelevision,
     toggleTabPlaybackWithIcon: false,
+    // Like Sidebery: a drag never switches to the tab it moves.
+    switchTabsOnMouseRelease: false,
     newTabButtonNextToTabs: true,
     tabLoadingIndicator: 'bar',
     tabBarPosition: 'top',

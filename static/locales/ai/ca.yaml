@@ -922,6 +922,7 @@ Settings:
   Theme Settings:
     TV Layout: Disseny per a TV
     Toggle Playback With Tab Icon: Reprodueix i posa en pausa amb la icona de la pestanya
+    Switch Tabs on Mouse Release: "Canvia de pestanya en deixar anar el botó del ratolí"
     Show New Tab Button Next to Tabs: Mostra el botó de pestanya nova al costat de les pestanyes
     Theme and Colors: "Tema i colors"
     Font Size: Mida de la lletra
@@ -3496,6 +3497,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
+    Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
     Visible Search Suggestions: "Defineix quantes entrades de l’historial de cerca i suggeriments mostra la barra de cerca abans que la seva llista es desplaci. La llista mai no s’estén més enllà de la part inferior de la finestra."
     Tab Width: Dóna la mateixa amplada a totes les pestanyes de la barra horitzontal. Automàtic ajusta cada pestanya al seu títol.

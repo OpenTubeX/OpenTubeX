@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Telebistarako diseinua
     Toggle Playback With Tab Icon: Erreproduzitu eta pausatu fitxaren ikonoarekin
+    Switch Tabs on Mouse Release: "Aldatu fitxaz saguaren botoia askatzean"
     Show New Tab Button Next to Tabs: Erakutsi fitxa berriaren botoia fitxen ondoan
     Theme and Colors: "Gaia eta koloreak"
     Font Size: Letra-tamaina
@@ -2931,6 +2932,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
+    Switch Tabs on Mouse Release: "Fitxa batean klik eginez gero, saguaren botoia askatzean aldatzen da hartara, ez sakatzean; beraz, fitxa bat lekuz aldatzeko arrastatzeak ez du hartara aldatzen."
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
     Visible Search Suggestions: "Bilaketa-barrak bere zerrenda korritu aurretik zenbat bilaketa-historiako sarrera eta iradokizun erakusten dituen zehazten du. Zerrenda ez da inoiz leihoaren behealdetik haratago hedatzen."
     Tab Width: Fitxa horizontalen barrako fitxa guztiei zabalera bera ematen die. Automatikoa aukerak fitxa bakoitza bere izenburuaren arabera tamainatzen du.

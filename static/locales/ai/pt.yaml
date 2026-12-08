@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Layout para TV
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone do separador
+    Switch Tabs on Mouse Release: "Mudar de separador ao largar o botão do rato"
     Show New Tab Button Next to Tabs: Mostrar o botão de novo separador junto aos separadores
     Theme and Colors: "Tema e cores"
     Font Size: Tamanho do tipo de letra
@@ -2922,6 +2923,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
+    Switch Tabs on Mouse Release: "Clicar num separador muda para ele quando larga o botão do rato, e não quando o prime, pelo que arrastar um separador para o mover não muda para ele."
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.
     Visible Search Suggestions: "Define quantas entradas do histórico de pesquisa e sugestões a barra de pesquisa mostra antes de a sua lista se deslocar. A lista nunca ultrapassa a parte inferior da janela."
     Tab Width: Atribui a mesma largura a todos os separadores na barra horizontal. Automático ajusta cada separador ao respetivo título.

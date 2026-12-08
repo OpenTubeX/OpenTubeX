@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-layout
     Toggle Playback With Tab Icon: Spela upp och pausa med flikikonen
+    Switch Tabs on Mouse Release: "Byt flik när musknappen släpps"
     Show New Tab Button Next to Tabs: Visa knappen för ny flik bredvid flikarna
     Theme and Colors: "Tema och färger"
     Font Size: Teckenstorlek
@@ -2922,6 +2923,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Visar stora rader med videor som du rör dig mellan med en fjärrkontroll, öppnar sidor från sidofältet och spelar upp videor på hela skärmen. Android TV och Google TV startar med den påslagen.
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
+    Switch Tabs on Mouse Release: "Ett klick på en flik byter till den när du släpper musknappen i stället för när du trycker ned den, så att dra en flik för att flytta den inte byter till den."
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.
     Visible Search Suggestions: "Anger hur många poster från sökhistoriken och förslag sökfältet visar innan listan behöver rullas. Listan sträcker sig aldrig förbi fönstrets nederkant."
     Tab Width: Ger alla flikar i det vågräta flikfältet samma bredd. Automatiskt anpassar bredden på varje flik efter dess titel.

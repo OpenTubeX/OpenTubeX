@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Rozloženie pre TV
     Toggle Playback With Tab Icon: Prehrávať a pozastavovať ikonou karty
+    Switch Tabs on Mouse Release: "Prepínať karty pri uvoľnení tlačidla myši"
     Show New Tab Button Next to Tabs: Zobraziť tlačidlo novej karty vedľa kariet
     Theme and Colors: "Téma a farby"
     Font Size: Veľkosť písma
@@ -2921,6 +2922,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
+    Switch Tabs on Mouse Release: "Kliknutím na kartu sa na ňu prepnete až po uvoľnení tlačidla myši, nie pri jeho stlačení, takže presunutie karty potiahnutím na ňu neprepne."
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
     Visible Search Suggestions: "Určuje, koľko položiek histórie vyhľadávania a návrhov zobrazí vyhľadávacie pole, kým sa jeho zoznam začne posúvať. Zoznam nikdy nepresiahne spodný okraj okna."
     Tab Width: Všetkým kartám na vodorovnom paneli priradí rovnakú šírku. Automaticky prispôsobí šírku každej karty jej názvu.

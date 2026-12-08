@@ -784,6 +784,7 @@ Settings:
   Theme Settings:
     TV Layout: TV düzümü
     Toggle Playback With Tab Icon: Vərəq ikonu ilə oxut və fasilə ver
+    Switch Tabs on Mouse Release: "Vərəqlərə siçan düyməsi buraxılanda keç"
     Show New Tab Button Next to Tabs: Yeni vərəq düyməsini vərəqlərin yanında göstər
     Theme and Colors: "Mövzu və rənglər"
     Font Size: Şrift ölçüsü
@@ -2943,6 +2944,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
+    Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
     Tab Width: Üfüqi vərəq zolağındakı bütün vərəqlərə eyni en verir. Avtomatik hər vərəqin enini başlığına uyğunlaşdırır.

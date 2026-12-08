@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Aspect TV
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
+    Switch Tabs on Mouse Release: "Comută filele la eliberarea butonului mouse-ului"
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
     Theme and Colors: "Temă și culori"
     Font Size: Dimensiunea fontului
@@ -2976,6 +2977,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
+    Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
     Tab Width: Atribuie aceeași lățime fiecărei file din bara de file orizontală. Automat dimensionează fiecare filă după titlul ei.

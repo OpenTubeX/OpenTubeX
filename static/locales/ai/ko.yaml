@@ -871,6 +871,7 @@ Settings:
   Theme Settings:
     TV Layout: TV 레이아웃
     Toggle Playback With Tab Icon: 탭 아이콘으로 재생 및 일시정지
+    Switch Tabs on Mouse Release: "마우스 버튼을 놓을 때 탭 전환"
     Show New Tab Button Next to Tabs: 새 탭 버튼을 탭 옆에 표시
     Theme and Colors: "테마 및 색상"
     Font Size: 글꼴 크기
@@ -3313,6 +3314,7 @@ Tooltips:
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
+    Switch Tabs on Mouse Release: "탭을 클릭하면 마우스 버튼을 누를 때가 아니라 놓을 때 해당 탭으로 전환되므로, 탭을 끌어서 옮겨도 그 탭으로 전환되지 않습니다."
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
     Visible Search Suggestions: "검색창 목록이 스크롤되기 전에 표시할 검색 기록 항목과 추천 검색어의 수를 설정합니다. 목록은 창 아래쪽 가장자리를 넘어가지 않습니다."
     Tab Width: 가로 탭 표시줄의 모든 탭을 같은 너비로 설정합니다. 자동은 각 탭의 너비를 제목에 맞춥니다.

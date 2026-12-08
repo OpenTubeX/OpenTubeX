@@ -777,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: Tv-indeling
     Toggle Playback With Tab Icon: Afspelen en pauzeren met het tabbladpictogram
+    Switch Tabs on Mouse Release: "Van tabblad wisselen bij het loslaten van de muisknop"
     Show New Tab Button Next to Tabs: Knop Nieuw tabblad naast de tabbladen tonen
     Theme and Colors: "Thema en kleuren"
     Font Size: Lettergrootte
@@ -2989,6 +2990,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
+    Switch Tabs on Mouse Release: "Klikken op een tabblad wisselt ernaar wanneer je de muisknop loslaat in plaats van wanneer je erop drukt, zodat het slepen van een tabblad om het te verplaatsen er niet naartoe wisselt."
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."
     Tab Width: Geeft elk tabblad in de horizontale tabbladbalk dezelfde breedte. Automatisch past de breedte van elk tabblad aan de titel aan.

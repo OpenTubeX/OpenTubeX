@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV düzeni
     Toggle Playback With Tab Icon: Sekme simgesiyle oynat ve duraklat
+    Switch Tabs on Mouse Release: "Sekmeler arasında fare düğmesi bırakıldığında geçiş yap"
     Show New Tab Button Next to Tabs: Yeni Sekme Düğmesini Sekmelerin Yanında Göster
     Theme and Colors: "Tema ve renkler"
     Font Size: Yazı Tipi Boyutu
@@ -2921,6 +2922,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
+    Switch Tabs on Mouse Release: "Bir sekmeye tıklamak, fare düğmesine bastığınızda değil bıraktığınızda o sekmeye geçer; böylece bir sekmeyi taşımak için sürüklemek ona geçmez."
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
     Visible Search Suggestions: "Arama çubuğunun listesi kaydırılmadan önce kaç arama geçmişi girdisi ve öneri göstereceğini belirler. Liste hiçbir zaman pencerenin alt kenarını aşmaz."
     Tab Width: Yatay sekme çubuğundaki her sekmeye aynı genişliği verir. Otomatik, her sekmeyi başlığına göre boyutlandırır.

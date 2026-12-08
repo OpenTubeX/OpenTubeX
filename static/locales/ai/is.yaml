@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Sjónvarpsuppsetning
     Toggle Playback With Tab Icon: Spila og gera hlé með flipatákninu
+    Switch Tabs on Mouse Release: "Skipta um flipa þegar músarhnappnum er sleppt"
     Show New Tab Button Next to Tabs: Sýna hnappinn fyrir nýjan flipa við hlið flipanna
     Theme and Colors: "Þema og litir"
     Font Size: Leturstærð
@@ -2937,6 +2938,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
+    Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
     Visible Search Suggestions: "Stillir hversu margar færslur úr leitarferli og tillögur leitarstikan sýnir áður en fletta þarf listanum. Listinn nær aldrei út fyrir neðri brún gluggans."
     Tab Width: Gefur öllum flipum á láréttu flipastikunni sömu breidd. Sjálfvirkt lagar breidd hvers flipa að titli hans.

@@ -772,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Layout TV
     Toggle Playback With Tab Icon: Riproduci e metti in pausa con l’icona della scheda
+    Switch Tabs on Mouse Release: "Cambia scheda al rilascio del pulsante del mouse"
     Show New Tab Button Next to Tabs: Mostra il pulsante Nuova scheda accanto alle schede
     Theme and Colors: "Tema e colori"
     Font Size: Dimensione del carattere
@@ -2921,6 +2922,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra grandi righe di video da scorrere con il telecomando, apre le pagine da una barra laterale e riproduce i video a schermo intero. Android TV e Google TV partono con questa opzione attiva.
     Toggle Playback With Tab Icon: Facendo clic sull’icona di una scheda con un video in riproduzione o in pausa, lo si mette in pausa o lo si riprende senza passare a quella scheda.
+    Switch Tabs on Mouse Release: "Facendo clic su una scheda, si passa a essa quando rilasci il pulsante del mouse anziché quando lo premi, quindi trascinare una scheda per spostarla non passa a essa."
     Only Show Important Notifications: Nasconde le notifiche nell'app che si limitano a confermare un'azione o a segnalare uno stato, comprese quelle che offrono Annulla. Errori, avvisi, promemoria che hai impostato e notifiche che richiedono una decisione, come le richieste di aggiornamento, continuano a essere mostrati. L'avanzamento delle operazioni in background, come l'aggiornamento delle iscrizioni, viene mostrato nella barra di avanzamento globale anziché in una notifica. Le notifiche di sistema non sono interessate.
     Visible Search Suggestions: "Imposta quante voci della cronologia di ricerca e quanti suggerimenti mostra la barra di ricerca prima che il suo elenco scorra. L’elenco non si estende mai oltre il bordo inferiore della finestra."
     Tab Width: Assegna la stessa larghezza a tutte le schede nella barra orizzontale. Automatico adatta ogni scheda al suo titolo.

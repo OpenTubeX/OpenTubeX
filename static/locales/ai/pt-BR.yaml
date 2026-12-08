@@ -725,6 +725,7 @@ Settings:
   Theme Settings:
     TV Layout: Layout para TV
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
+    Switch Tabs on Mouse Release: "Trocar de aba ao soltar o botão do mouse"
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
     Theme and Colors: "Tema e cores"
     Font Size: Tamanho da fonte
@@ -2875,6 +2876,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
+    Switch Tabs on Mouse Release: "Clicar em uma aba muda para ela quando você solta o botão do mouse, e não quando o pressiona, então arrastar uma aba para movê-la não muda para ela."
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.
     Visible Search Suggestions: "Define quantas entradas do histórico de pesquisa e sugestões a barra de pesquisa mostra antes de sua lista rolar. A lista nunca ultrapassa a parte inferior da janela."
     Tab Width: Atribui a mesma largura a todas as guias na barra horizontal. Automático ajusta cada guia ao respectivo título.
