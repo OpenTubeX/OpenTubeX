@@ -82,6 +82,9 @@ for (const windowAction of ['destroy', 'hide']) {
 }
 
 test('turning off background refresh makes closing the last window quit', async ({ app, page }) => {
+  // The renderer configures the seeded refreshes after the startup splash. A
+  // configuration that arrives later would undo the ones below.
+  await expect.poll(() => app.electronApp.evaluate(({ app }) => app.getAppMetrics().some(process => process.name === 'Subscription refresh'))).toBe(true)
   await page.evaluate(async () => {
     const store = window.$store
     await store.dispatch('updateEnableClosedAppSubscriptionRefresh', false)

@@ -6,6 +6,15 @@ async function setting(page, name, value) {
   }, { name, value })
 }
 
+/**
+ * Turns on closed-app refreshes and waits until the main process runs them,
+ * since that decides how closing the last window or tab behaves.
+ */
+async function enableBackgroundRefresh(app, page) {
+  await setting(page, 'updateEnableClosedAppSubscriptionRefresh', true)
+  await expect.poll(() => app.electronApp.evaluate(({ app }) => app.getAppMetrics().some(process => process.name === 'Subscription refresh'))).toBe(true)
+}
+
 async function captureTray(app, page) {
   await app.electronApp.evaluate(({ Tray }) => {
     const original = Tray.prototype.setContextMenu
@@ -113,7 +122,7 @@ test('closing the last window confirms quitting when close-to-tray is disabled',
   await setting(page, 'updateConfirmCloseApp', true)
   await setting(page, 'updateConfirmCloseWindowWithMultipleTabs', true)
   await setting(page, 'updateHideToTrayOnClose', false)
-  await setting(page, 'updateEnableClosedAppSubscriptionRefresh', true)
+  await enableBackgroundRefresh(app, page)
   await app.electronApp.evaluate(({ dialog }) => {
     globalThis.testClosePrompts = []
     globalThis.testClosePromptResolvers = []
@@ -147,7 +156,7 @@ test('closing the last window hides it while background refresh runs without a c
   await setting(page, 'updateConfirmCloseApp', false)
   await setting(page, 'updateHideToTrayOnClose', false)
   await setting(page, 'updateConfirmCloseWindowWithMultipleTabs', false)
-  await setting(page, 'updateEnableClosedAppSubscriptionRefresh', true)
+  await enableBackgroundRefresh(app, page)
 
   // Other windows still close.
   const secondWindow = await openNewWindowFromTabBar(app, page)
@@ -219,7 +228,7 @@ test('closing the final tab still exits with close-to-tray enabled', async ({ ap
 
 test('closing the final tab still exits while background refresh runs without a close prompt', async ({ app, page }) => {
   await setting(page, 'updateConfirmCloseApp', false)
-  await setting(page, 'updateEnableClosedAppSubscriptionRefresh', true)
+  await enableBackgroundRefresh(app, page)
   const closed = app.electronApp.waitForEvent('close')
   // The app menu closes the emptied window without marking it confirmed.
   await app.electronApp.evaluate(({ BrowserWindow, Menu }) => {
@@ -233,7 +242,7 @@ test('closing the final tab still exits while background refresh runs without a 
 
 test('closing the final tab offers Hide Window and Quit exits while background refresh runs', async ({ app, page }) => {
   await setting(page, 'updateConfirmCloseApp', true)
-  await setting(page, 'updateEnableClosedAppSubscriptionRefresh', true)
+  await enableBackgroundRefresh(app, page)
   await app.electronApp.evaluate(({ dialog }) => {
     // Hide Window, then Quit
     globalThis.testCloseResponses = [1, 0]
