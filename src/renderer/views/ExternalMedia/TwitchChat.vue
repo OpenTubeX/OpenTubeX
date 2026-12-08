@@ -1053,7 +1053,7 @@ const MAX_SUGGESTIONS = 6
  * Busy chats change them often, so only the version is reactive.
  */
 let chatPresent = new Set()
-let chatLeft = new Set()
+const chatLeft = new Set()
 const presenceVersion = ref(0)
 
 const mentionQuery = computed(() => {
@@ -1446,9 +1446,9 @@ function connect() {
   // It stays in the message box.
   queuedMessage = null
   confirmedIds = new Set()
-  // The new connection hears again who is in the chat.
+  // The new connection hears again who is in the chat. Those who left stay
+  // left until they join or write again, as their messages still show.
   chatPresent = new Set()
-  chatLeft = new Set()
   presenceVersion.value++
   connection.addEventListener('open', () => {
     if (signedIn) {
