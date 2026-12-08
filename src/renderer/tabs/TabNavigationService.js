@@ -462,6 +462,10 @@ export class TabNavigationService {
       }
 
       if (isPresented) {
+        // The previous page's offset doesn't apply to the page replacing it.
+        if (!preserveScroll && this.pendingScrollRestore?.tabId === tabId) {
+          this.cancelPendingScrollRestore()
+        }
         // A click made while this navigation waited would morph a thumbnail
         // that this navigation hides, so that click opens without a morph.
         if (morphRequestId !== null && morphRequestId !== getViewTransitionRequestId()) {
@@ -580,8 +584,8 @@ export class TabNavigationService {
     }
 
     // A restore still waiting for the page to grow keeps the offset it restores.
+    // History navigations save twice, so the restore continues until the page changes.
     const pendingScroll = this.pendingScrollRestore?.tabId === tabId ? this.pendingScrollRestore.scroll : null
-    this.cancelPendingScrollRestore()
     this.store.commit('setHistoryEntryScroll', {
       tabId,
       historyIndex: tab.historyIndex,
