@@ -37,39 +37,51 @@ test('Android organizer button morphs into the active card and remains interacti
     await page.evaluate(() => {
       window.__organizerAnimationSamples = []
       window.__organizerAnimationFrameTimes = []
+      const slowed = new Set()
       const record = time => {
         // The last frames suffice, and keep the failure report short.
         window.__organizerAnimationFrameTimes = [...window.__organizerAnimationFrameTimes.slice(-59), Math.round(time)]
         const element = document.querySelector('.organizerSwipePage')
-        if (element) window.__organizerAnimationSamples.push(new DOMMatrixReadOnly(getComputedStyle(element).transform).a)
+        if (element) {
+          const samples = window.__organizerAnimationSamples
+          const scale = new DOMMatrixReadOnly(getComputedStyle(element).transform).a
+          samples.push(scale)
+          // Once a shrinking frame painted partway, let the morph finish at its
+          // own speed so the test does not wait for the slowed one.
+          if (scale < 0.95 && scale < samples.at(-2)) {
+            for (const animation of slowed) animation.playbackRate = 1
+          }
+        }
         window.__organizerAnimationFrame = requestAnimationFrame(record)
       }
       window.__organizerAnimationFrame = requestAnimationFrame(record)
-      // A software-rendered emulator can draw no frame for seconds while the
-      // organizer first appears, longer than the whole morph. Slow the tap's
-      // morph so the frames it draws land partway. A timer still runs while
-      // frames are starved, before the next frame commits the animation.
-      const slowed = new WeakSet()
+      // A software-rendered emulator can draw no frame for over 8 s while the
+      // organizer first appears, far longer than the whole morph. Slow the
+      // tap's morph to 16 s so the frames it draws land partway. A timer still
+      // runs while frames are starved, before the next frame commits the
+      // animation. Set the rate rather than scaling it: the app applies the
+      // animation speed with updatePlaybackRate(), which stays pending until
+      // that frame, so the rate read here could be either.
       window.__organizerAnimationSlowdown = setInterval(() => {
         for (const animation of document.querySelector('.organizerSwipePage')?.getAnimations() ?? []) {
           if (slowed.has(animation) || animation.playState !== 'running') continue
           slowed.add(animation)
-          animation.playbackRate /= 8
+          animation.playbackRate = 240 / 16000
         }
       }, 4)
     })
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
     await expect(moving).toHaveCount(0, settled)
-    const samples = await page.evaluate(() => {
+    const { samples, frameTimes } = await page.evaluate(() => {
       clearInterval(window.__organizerAnimationSlowdown)
       delete window.__organizerAnimationSlowdown
       cancelAnimationFrame(window.__organizerAnimationFrame)
-      const samples = window.__organizerAnimationSamples
+      const recorded = { samples: window.__organizerAnimationSamples, frameTimes: window.__organizerAnimationFrameTimes }
       delete window.__organizerAnimationFrame
       delete window.__organizerAnimationSamples
       delete window.__organizerAnimationFrameTimes
-      return samples
+      return recorded
     })
     // The page shrinks to its card's width, about 0.45 of a phone's. A starved
     // emulator paints only a few frames of the morph, so compare against that
@@ -79,7 +91,9 @@ test('Android organizer button morphs into the active card and remains interacti
       return preview.getBoundingClientRect().width / document.querySelector('.app > .routerView').getBoundingClientRect().width
     })
     assert.ok(samples.some((scale, index) => scale < 0.95 && scale > endScale + 0.01 && scale < samples[index - 1]),
-      `tapping must paint intermediate shrinking frames above the end scale ${endScale}: ${JSON.stringify(samples)}`)
+      `tapping must paint intermediate shrinking frames above the end scale ${endScale}: ${JSON.stringify(samples)}, ` +
+      // Frames seconds apart mean a starved emulator rather than a morph that jumps.
+      `last frame times: ${JSON.stringify(frameTimes)}`)
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
     await expectTabOrganizerClosed(page)
