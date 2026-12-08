@@ -8,8 +8,21 @@ const ROW_ATTRIBUTE = 'data-windowed-row'
 
 /** @type {Element | null} */
 let focusedRow = null
-/** @type {WeakSet<Element>} */
-let neighborRows = new WeakSet()
+/** @type {WeakSet<Element> | null} The rows next to the focused one, or null when rows changed since */
+let neighborRows = null
+
+/**
+ * The rows before and after `row` in document order within its page, which
+ * crosses the sections of a feed.
+ * @param {Element} row
+ * @returns {Element[]}
+ */
+function findNeighbors(row) {
+  const page = row.closest('.tabContent') ?? document
+  const rows = Array.from(page.querySelectorAll(`[${ROW_ATTRIBUTE}]`))
+  const index = rows.indexOf(row)
+  return index === -1 ? [] : [rows[index - 1], rows[index + 1]].filter(neighbor => neighbor !== undefined)
+}
 
 /**
  * Marks `element` as a windowed row and calls `mount` when a row next to it
@@ -21,24 +34,23 @@ let neighborRows = new WeakSet()
 export function onWindowedNeighborFocus(element, mount) {
   element.setAttribute(ROW_ATTRIBUTE, '')
   element.addEventListener(REVEAL_EVENT, mount)
+  // A row that joins or leaves can change the focused row's neighbors.
+  neighborRows = null
   return () => {
     element.removeAttribute(ROW_ATTRIBUTE)
     element.removeEventListener(REVEAL_EVENT, mount)
+    neighborRows = null
   }
 }
 
 /**
  * Mounts the rows before and after `element`, such as when focus enters it.
- * Runs once per focus change, so it can look up the rows of the page.
  * @param {Element | null | undefined} element
  */
 export function revealWindowedNeighbors(element) {
   if (!element) return
-  const page = element.closest('.tabContent') ?? document
-  const rows = Array.from(page.querySelectorAll(`[${ROW_ATTRIBUTE}]`))
-  const index = rows.indexOf(element)
-  const neighbors = index === -1 ? [] : [rows[index - 1], rows[index + 1]].filter(row => row !== undefined)
   focusedRow = element
+  const neighbors = findNeighbors(element)
   neighborRows = new WeakSet(neighbors)
   for (const row of neighbors) row.dispatchEvent(new Event(REVEAL_EVENT))
 }
@@ -49,5 +61,9 @@ export function revealWindowedNeighbors(element) {
  * @returns {boolean}
  */
 export function isNextToFocus(element) {
-  return neighborRows.has(element) && focusedRow !== null && focusedRow.contains(document.activeElement)
+  if (focusedRow === null || !focusedRow.contains(document.activeElement)) return false
+  if (element.previousElementSibling === focusedRow || element.nextElementSibling === focusedRow) return true
+  // Rows changed since focus entered, so look up the neighbors again once.
+  neighborRows ??= new WeakSet(findNeighbors(focusedRow))
+  return neighborRows.has(element)
 }

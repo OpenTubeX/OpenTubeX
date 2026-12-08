@@ -303,6 +303,7 @@ test('a watched mark built before the deferred history load keeps progress anoth
   assert.equal(writes.get('a').watchProgress, 70, 'the mark keeps the saved progress')
   assert.equal(writes.get('b').watchProgress, 100, 'marking fully watched still sets the progress')
   assert.equal(writes.get('c').watchProgress, 100, 'marking fully watched sets the progress it already had')
+})
 
 test('sync changes replace records in place and place only those with a new watch time', () => {
   const store = fixture()

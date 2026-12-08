@@ -87,6 +87,8 @@ export class SeekFilmstrip {
     if (this.height !== `${height}px`) {
       this.height = `${height}px`
       container.style.setProperty('--ft-seek-filmstrip-height', this.height)
+      // The strip's bounds change with it.
+      this.seekBar.stripRect = null
     }
     if (!container.classList.contains('ft-seek-filmstrip-active')) container.classList.add('ft-seek-filmstrip-active')
     // For the player's overlays that make way for the strip (`controlBar.css`, `fullscreen.css`).
