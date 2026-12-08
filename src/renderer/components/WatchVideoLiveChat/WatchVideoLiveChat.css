@@ -406,7 +406,7 @@
     linear-gradient(
       to bottom,
       transparent,
-      #000 var(--live-chat-fade-size),
+      #000 var(--live-chat-top-fade),
       #000 calc(100% - var(--live-chat-fade-size)),
       transparent
     ),
@@ -419,6 +419,10 @@
   mask-composite: add;
 }
 
+.liveChatComments.liveChatFadeTop {
+  --live-chat-top-fade: var(--live-chat-fade-size);
+}
+
 .liveChatComments:dir(rtl) {
   mask-position: 100% 0, 0 0;
 }
@@ -428,7 +432,7 @@
     linear-gradient(
       to bottom,
       transparent,
-      #000 var(--live-chat-fade-size),
+      #000 var(--live-chat-top-fade),
       #000 100%
     ),
     linear-gradient(#000 0 0);
