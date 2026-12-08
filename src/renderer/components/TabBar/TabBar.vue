@@ -295,7 +295,7 @@ const vertical = computed(() => isVerticalTabBarPosition(tabBarPosition.value))
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
 const newTabButtonNextToTabs = computed(() => store.getters.getNewTabButtonNextToTabs)
-/** @type {Map<string, string>} the remote avatar last cached for each tab */
+/** @type {Map<string, string>} the route and remote avatar last cached for each tab */
 const cachingAvatarUrls = new Map()
 const attemptedAutomaticAvatarRoutes = new Map()
 
@@ -348,18 +348,20 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 
   for (const tab of currentTabs) {
     const avatarUrl = getTabAvatarUrl(tab)
-    // Each remote avatar is tried once per tab, as this runs on every tab update
-    if (!avatarUrl?.startsWith('http') || cachingAvatarUrls.get(tab.id) === avatarUrl) continue
+    if (!avatarUrl?.startsWith('http')) continue
+    // Media pages share one path, so only the same media may take the avatar.
+    const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
+    // Each remote avatar is tried once per tab route, as this runs on every tab update
+    const attempt = `${routeKey}\n${avatarUrl}`
+    if (cachingAvatarUrls.get(tab.id) === attempt) continue
 
-    cachingAvatarUrls.set(tab.id, avatarUrl)
-    cacheRemoteTabAvatar(tab, avatarUrl)
+    cachingAvatarUrls.set(tab.id, attempt)
+    cacheRemoteTabAvatar(tab, routeKey, avatarUrl)
   }
 }, { immediate: true })
 
-async function cacheRemoteTabAvatar(tab, avatarUrl) {
+async function cacheRemoteTabAvatar(tab, routeKey, avatarUrl) {
   try {
-    // Media pages share one path, so only the same media may take the avatar.
-    const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
     // The page may have saved its own avatar in the meantime, which takes precedence.
     const cached = await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
     if (cached) {

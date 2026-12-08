@@ -94,7 +94,13 @@ async function loadTabAvatar(tab) {
     if (!store.getters.getBackendFallback) throw error
   }
 
-  if (!cached && store.getters.getBackendFallback) {
+  // Main rejects the avatar of a tab that navigated away, which is no backend failure
+  if (
+    !cached &&
+    store.getters.getBackendFallback &&
+    store.getters.getShowTabIcons &&
+    store.getters.getTabById(tab.id)?.route?.path === routePath
+  ) {
     if (!useLocalApi) showInvidiousFallbackToast(store.getters.getBackendPreference)
     cached = await cacheAvatar(tab, routePath, !useLocalApi)
   }

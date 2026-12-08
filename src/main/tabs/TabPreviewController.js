@@ -560,7 +560,8 @@ export class TabPreviewController {
     const source = normalizeAvatarSourceUrl(sourceUrl)
     if (avatarBytes == null) {
       if (source == null) return false
-      if (tab.avatarSourceUrl === source && tab.avatarDataUrl != null) return true
+      // A normal tab without a file, such as a duplicate, still has to save one
+      if (tab.avatarSourceUrl === source && tab.avatarDataUrl != null && (tab.isIncognito || tab.avatarFileName != null)) return true
       const dataUrl = recentAvatars.get(source)
       if (dataUrl == null) return false
       return await this._setAvatar(tab, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'), source, matchesRoute)
@@ -619,23 +620,24 @@ export class TabPreviewController {
         return false
       }
 
-      const previousFileName = tab.avatarFileName
-      tab.avatarFileName = tab.isIncognito ? null : await tabPreviewStorage.writeAvatar(buffer)
-      if (previousFileName !== tab.avatarFileName) {
-        await this.releaseAvatarFile(previousFileName)
-      }
+      const fileName = tab.isIncognito ? null : await tabPreviewStorage.writeAvatar(buffer)
       if (
         !this.avatarsEnabled ||
         !this.manager.tabs.has(tab.id) ||
         !matchesRoute()
       ) {
-        const fileName = tab.avatarFileName
-        tab.avatarFileName = null
         await this.releaseAvatarFile(fileName)
         return false
       }
+      // Change the file, image, and source together, so a session save in the
+      // meantime cannot store the new file with the old source
+      const previousFileName = tab.avatarFileName
+      tab.avatarFileName = fileName
       tab.avatarDataUrl = tabPreviewBufferToDataUrl(buffer)
       tab.avatarSourceUrl = this.rememberAvatar(source, tab.avatarDataUrl)
+      if (previousFileName !== fileName) {
+        await this.releaseAvatarFile(previousFileName)
+      }
       this.manager._broadcastStateUpdate()
       this.manager._scheduleSessionSave()
       return true

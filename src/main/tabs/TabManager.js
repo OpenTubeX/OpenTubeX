@@ -1461,6 +1461,7 @@ export class TabManager {
       url: tab.url,
       title: tab.title,
       avatarDataUrl: tab.avatarDataUrl,
+      avatarFileName: tab.avatarFileName,
       avatarSourceUrl: tab.avatarSourceUrl,
       isPinned: tab.isPinned,
       color: tab.color,
