@@ -6,7 +6,9 @@
 // - subgrid (Chrome 117) and cap units (Chrome 118)
 import stylelint from 'stylelint'
 
-const RELATIVE_COLOR = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/i
+const RELATIVE_COLOR = /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/gi
+// The functions relativeColorPolyfill.js evaluates.
+const POLYFILLED_FUNCTION = /^(?:rgba?|oklch)$/i
 // The native pseudo-class, not the popover polyfill's escaped class.
 const POPOVER_OPEN = /(?<!\\):popover-open\b/
 const NEEDS_PRECEDING_FALLBACK = /(?<![\w-])subgrid(?![\w-])|\d(?:\.\d+)?r?cap(?![\w-])/i
@@ -33,7 +35,8 @@ function closestRule(node) {
 
 const relativeColorName = 'opentubex/relative-color-fallback'
 const relativeColorMessages = stylelint.utils.ruleMessages(relativeColorName, {
-  rejected: 'WebViews before Chrome 119 lack relative colors. Declare it as a theme token in themes.css, which relativeColorPolyfill.js resolves, and use that as a fallback, with the relative color in @supports (color: rgb(from red r g b)).'
+  rejected: 'WebViews before Chrome 119 lack relative colors. Declare it as a theme token in themes.css, which relativeColorPolyfill.js resolves, and use that as a fallback, with the relative color in @supports (color: rgb(from red r g b)).',
+  unpolyfilled: 'relativeColorPolyfill.js only resolves relative rgb() and oklch() colors. Use one of them, or put this one in @supports (color: rgb(from red r g b)) after a fallback.'
 })
 
 /** @type {import('stylelint').Rule} */
@@ -42,10 +45,14 @@ const relativeColorRule = primary => (root, result) => {
   const isThemes = /[\\/]src[\\/]renderer[\\/]themes\.css$/.test(root.source?.input.file ?? '')
 
   root.walkDecls(decl => {
-    if (!RELATIVE_COLOR.test(decl.value)) return
+    const functions = [...decl.value.matchAll(RELATIVE_COLOR)].map(match => match[1])
+    if (functions.length === 0 || isInsideSupports(decl, /\bfrom\b/i)) return
     // Theme tokens, and the custom properties that elements name for the polyfill.
-    if (decl.prop.startsWith('--') && (isThemes || closestRule(decl)?.selector.includes('[data-relative-colors]'))) return
-    if (isInsideSupports(decl, /\bfrom\b/i)) return
+    if (decl.prop.startsWith('--') && (isThemes || closestRule(decl)?.selector.includes('[data-relative-colors]'))) {
+      if (functions.every(name => POLYFILLED_FUNCTION.test(name))) return
+      stylelint.utils.report({ ruleName: relativeColorName, result, node: decl, message: relativeColorMessages.unpolyfilled, word: decl.value })
+      return
+    }
     stylelint.utils.report({ ruleName: relativeColorName, result, node: decl, message: relativeColorMessages.rejected, word: decl.value })
   })
 }
