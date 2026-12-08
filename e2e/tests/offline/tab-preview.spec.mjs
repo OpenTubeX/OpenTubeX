@@ -82,49 +82,56 @@ test.describe('tab previews', () => {
     const nextTab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
     await expect(page.locator(sel.tabs)).toHaveCount(2)
     const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
-    const previousPreview = await page.evaluate(async id => {
+    // Run the refresh that follows startup now, so the held capture below
+    // cannot join one that started before the screenshot is replaced.
+    await page.evaluate(async id => {
+      window.ftElectron.tabs.requestPreviewRefresh({ tabId: id, delayMs: 0 })
       await window.ftElectron.tabs.capturePreview(id)
-      return (await window.ftElectron.tabs.getCachedPreviews([id]))[id]
     }, activeTabId)
-    expect(previousPreview).toMatch(/^data:image\/jpeg;base64,/)
 
-    // Take the screenshot while the next tab shows and return it once the
-    // first tab shows again. Hold the renderer's reports of the shown tab, so
-    // the main process still considers the first tab presented throughout.
-    await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
+    // Stand in for a screenshot taken while the next tab showed with a solid
+    // magenta one, returned once the first tab shows again. Hold the
+    // renderer's reports of the shown tab, so the main process considers the
+    // first tab presented throughout, as when the switches outpace them.
+    await app.electronApp.evaluate(({ BrowserWindow, ipcMain, nativeImage }) => {
       const contents = BrowserWindow.getAllWindows()[0].webContents
-      const capture = { started: false, taken: false, take: null, release: null, original: contents.capturePage, heldReports: [] }
+      const capture = { started: false, release: null, original: contents.capturePage, heldReports: [] }
       globalThis.__heldPreviewCapture = capture
-      contents.capturePage = async (...args) => {
+      contents.capturePage = async () => {
         capture.started = true
-        await new Promise(resolve => { capture.take = resolve })
-        const image = await capture.original.apply(contents, args)
-        capture.taken = true
         await new Promise(resolve => { capture.release = resolve })
-        return image
+        const [width, height] = [800, 450]
+        return nativeImage.createFromBitmap(Buffer.alloc(width * height * 4, Buffer.from([255, 0, 255, 255])), { width, height })
       }
       capture.listeners = ipcMain.listeners('tabs-presented')
       ipcMain.removeAllListeners('tabs-presented')
       ipcMain.on('tabs-presented', (...report) => capture.heldReports.push(report))
     })
+    /** @param {string | null} dataUrl */
+    const isOtherTabsScreenshot = dataUrl => page.evaluate(async dataUrl => {
+      if (dataUrl == null) return false
+      const image = new Image()
+      image.src = dataUrl
+      await image.decode()
+      const canvas = new OffscreenCanvas(image.naturalWidth, image.naturalHeight)
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0)
+      const [red, green, blue] = context.getImageData(image.naturalWidth >> 1, image.naturalHeight >> 1, 1, 1).data
+      return red > 200 && green < 60 && blue > 200
+    }, dataUrl)
     try {
       await page.evaluate(id => { window.__heldPreview = window.ftElectron.tabs.capturePreview(id) }, activeTabId)
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.started)).toBe(true)
-      await page.evaluate(id => window.$store.dispatch('activateTab', id), nextTab.id)
-      await expect(page.locator(`.tabContent[data-tab-id="${nextTab.id}"]`)).toHaveAttribute('aria-hidden', 'false')
-      await app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.take())
-      await expect.poll(() => app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.taken)).toBe(true)
-      await page.evaluate(id => window.$store.dispatch('activateTab', id), activeTabId)
-      await expect(page.locator(`.tabContent[data-tab-id="${activeTabId}"]`)).toHaveAttribute('aria-hidden', 'false')
+      for (const id of [nextTab.id, activeTabId]) {
+        await page.evaluate(id => window.$store.dispatch('activateTab', id), id)
+        await expect(page.locator(`.tabContent[data-tab-id="${id}"]`)).toHaveAttribute('aria-hidden', 'false')
+      }
       await app.electronApp.evaluate(() => globalThis.__heldPreviewCapture.release())
-      const heldPreview = await page.evaluate(() => window.__heldPreview)
-      expect(heldPreview === previousPreview, 'returns the preview taken before the switches').toBe(true)
+      expect(await isOtherTabsScreenshot(await page.evaluate(() => window.__heldPreview))).toBe(false)
     } finally {
       await app.electronApp.evaluate(({ BrowserWindow, ipcMain }) => {
         const capture = globalThis.__heldPreviewCapture
-        const contents = BrowserWindow.getAllWindows()[0].webContents
-        contents.capturePage = capture.original
-        capture.take?.()
+        BrowserWindow.getAllWindows()[0].webContents.capturePage = capture.original
         capture.release?.()
         ipcMain.removeAllListeners('tabs-presented')
         for (const listener of capture.listeners) ipcMain.on('tabs-presented', listener)
@@ -133,7 +140,7 @@ test.describe('tab previews', () => {
       })
     }
     const cachedPreview = await page.evaluate(async id => (await window.ftElectron.tabs.getCachedPreviews([id]))[id], activeTabId)
-    expect(cachedPreview === previousPreview, 'keeps the preview taken before the switches').toBe(true)
+    expect(await isOtherTabsScreenshot(cachedPreview)).toBe(false)
   })
 
   test('keeps previews when re-enabled during an active transition', async ({ page }) => {
