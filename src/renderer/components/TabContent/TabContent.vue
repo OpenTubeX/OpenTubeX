@@ -451,19 +451,29 @@ whenStartupSplashHidden(() => {
 })
 
 provide(tabIdKey, props.tab.id)
-/** Mounts the lazy watch content if needed and resolves once its ref is set. */
+/** Settles the getWatchContent calls still waiting for the watch content */
+const pendingWatchContent = new Set()
+let watchContentUnmounted = false
+
+/** Mounts the lazy watch content if needed and resolves once its ref is set, or with null once the tab unmounts. */
 async function getWatchContent() {
   if (watchContent.value || !initialized.value) return watchContent.value
   watchContentMounted.value = true
   await loadTabWatchContent()
+  if (watchContentUnmounted) return null
   // The tab may have unloaded while the component loaded.
   if (watchContent.value || !initialized.value) return watchContent.value
   return new Promise(resolve => {
+    const finish = content => {
+      stop()
+      pendingWatchContent.delete(finish)
+      resolve(content)
+    }
     const stop = watch([watchContent, initialized], ([content, mounted]) => {
       if (!content && mounted) return
-      stop()
-      resolve(content)
+      finish(content)
     }, { flush: 'post' })
+    pendingWatchContent.add(finish)
   })
 }
 
@@ -685,6 +695,9 @@ onErrorCaptured((error) => {
 })
 
 onBeforeUnmount(() => {
+  // The watch content's ref is never set once the tab unmounts.
+  watchContentUnmounted = true
+  for (const finish of [...pendingWatchContent]) finish(null)
   lifecycleRevision += 1
   cancelPrewarmIdle()
   stopPrewarmSettle()

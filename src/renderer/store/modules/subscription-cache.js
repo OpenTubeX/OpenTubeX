@@ -211,13 +211,15 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
 
 let fullSubscriptionCacheLoadPromise = null
 let snapshotSaveTimer = null
+// Clearing the cache holds snapshot saves, which would restore the cleared feeds.
+let snapshotSavesHeld = 0
 
 function scheduleStartupSnapshotSave(state) {
-  if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial) return
+  if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
   clearTimeout(snapshotSaveTimer)
   snapshotSaveTimer = setTimeout(() => {
     snapshotSaveTimer = null
-    if (state.subscriptionCachePartial) return
+    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
     const records = []
     const ids = new Set([
       ...Object.keys(toRaw(state.videoCache)),
@@ -684,8 +686,11 @@ const actions = {
     await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: seenVideos })).catch(error => console.error(error))
   },
 
-  async markSubscriptionVideoAsUnseen({ dispatch, state }, videoId) {
+  async markSubscriptionVideoAsUnseen({ dispatch, state, rootGetters }, videoId) {
+    // The mark belongs to the profile shown when it was made.
+    const scope = rootGetters?.getActiveDataScope ?? null
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    if ((rootGetters?.getActiveDataScope ?? null) !== scope) return
     const video = [state.videoCache, state.shortsCache, state.liveCache]
       .flatMap(cache => Object.values(cache))
       .flatMap(entry => entry?.videos ?? [])
@@ -740,6 +745,11 @@ const actions = {
   },
 
   async clearSubscriptionsCache({ commit }) {
+    if (snapshotSaveTimer !== null) {
+      clearTimeout(snapshotSaveTimer)
+      snapshotSaveTimer = null
+    }
+    snapshotSavesHeld++
     try {
       await forgetAndroidSubscriptionRefreshFingerprints()
       await DBSubscriptionCacheHandlers.deleteAll()
@@ -748,6 +758,8 @@ const actions = {
     } catch (errMessage) {
       console.error(errMessage)
       return false
+    } finally {
+      snapshotSavesHeld--
     }
   },
 }

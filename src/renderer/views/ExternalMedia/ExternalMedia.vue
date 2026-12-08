@@ -1422,8 +1422,10 @@ function addToHistory(watchProgress, isWatched) {
   // would replace the stored one's details, so it is read first.
   if (historyEntry.value === undefined && store.state.history.historyDeferred) {
     const id = historyId.value
+    // A retry of the same media meanwhile clears what this record is built from.
+    const generation = loadGeneration
     return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
-      () => id === historyId.value ? writeHistory(watchProgress, isWatched) : false,
+      () => id === historyId.value && generation === loadGeneration ? writeHistory(watchProgress, isWatched) : false,
       error => {
         console.error('Failed to read the history entry', error)
         return false

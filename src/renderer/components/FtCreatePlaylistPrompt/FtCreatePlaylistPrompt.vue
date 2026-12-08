@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -137,11 +137,16 @@ function handlePlaylistNameInput(input) {
   playlistName.value = trimmed === '' ? input : trimmed
 }
 
+let promptClosed = false
+onUnmounted(() => { promptClosed = true })
+
 async function createNewPlaylist() {
   // It is still possible to attempt to create via pressing enter
   if (playlistPersistenceDisabled.value || creating.value) { return }
 
   creating.value = true
+  // Another prompt can replace the store's payload while playlists load.
+  const payload = store.getters.getNewPlaylistVideoObject
   // The name is checked against every playlist, which startup reads after the first paint.
   try {
     await store.dispatch('ensurePlaylistsLoaded')
@@ -154,6 +159,8 @@ async function createNewPlaylist() {
     })
     return
   }
+  // Closing the prompt meanwhile cancels the creation.
+  if (promptClosed) return
   // The prompt stays open to choose another name.
   if (playlistPersistenceDisabled.value) {
     creating.value = false
@@ -162,17 +169,17 @@ async function createNewPlaylist() {
 
   // Copy any videos handed over by the opener (e.g. the add to playlist dropdown),
   // as they get processed in place and must not be reactive store state
-  const initialVideos = (store.getters.getNewPlaylistVideoObject.videos ?? [])
+  const initialVideos = (payload.videos ?? [])
     .map((video) => ({ ...video }))
 
   const playlistObject = {
     playlistName: playlistName.value,
     protected: false,
-    description: store.getters.getNewPlaylistVideoObject.description || '',
+    description: payload.description || '',
     videos: initialVideos,
   }
 
-  const sourcePlaylistId = store.getters.getNewPlaylistVideoObject.sourcePlaylistId
+  const sourcePlaylistId = payload.sourcePlaylistId
   if (sourcePlaylistId) playlistObject.sourcePlaylistId = sourcePlaylistId
 
   try {

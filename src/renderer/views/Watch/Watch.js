@@ -5860,12 +5860,19 @@ export default defineComponent({
         // saved right after it, such as when leaving.
         // The saved progress is read once the entry is, as startup may not have read it yet.
         const chosen = this.watchedProgressSavingEnabled ? this.historyChosenSeconds ?? this.timestamp : null
+        // The write reads an entry the startup read missed first, so the playlist waits for it.
+        const writeWaits = this.historyEntry === undefined && this.$store.state.history.historyDeferred
         const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
         if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
         // Otherwise the value is not saved for first time watched videos
-        this.handlePlaylistPersisting()
+        if (writeWaits) {
+          const playlist = this.lastViewedPlaylistUpdate()
+          if (playlist) write.then(saved => { if (saved !== false) this.updateLastViewedPlaylist(playlist) })
+        } else {
+          this.handlePlaylistPersisting()
+        }
       }
 
       this.updateLocalPlaylistLastPlayedAtSometimes()
@@ -6347,17 +6354,23 @@ export default defineComponent({
     },
 
     handlePlaylistPersisting: function () {
-      // Only save playlist ID if enabled, and it's not special video types
-      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return }
-      if (this.isUpcoming || this.isLive) { return }
+      const playlist = this.lastViewedPlaylistUpdate()
+      if (playlist) this.updateLastViewedPlaylist(playlist)
+    },
 
-      this.updateLastViewedPlaylist({
+    /** The playlist to save with this video's history entry, or null when none is saved */
+    lastViewedPlaylistUpdate: function () {
+      // Only save playlist ID if enabled, and it's not special video types
+      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
+      if (this.isUpcoming || this.isLive) { return null }
+
+      return {
         videoId: this.videoId,
         // Whether there is a playlist ID or not, save it
         lastViewedPlaylistId: this.playlistId,
         lastViewedPlaylistType: this.playlistType,
         lastViewedPlaylistItemId: this.playlistItemId,
-      })
+      }
     },
 
     /**

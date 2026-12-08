@@ -205,9 +205,28 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     const deltas = (await other.findStartupSnapshot()).find(r => r._id === 'ch1')
     assert.deepEqual(deltas.videos.map(v => v.videoId), ['v7', 'v5'])
 
+    // A save of the store's state keeps deltas, as another window's change can
+    // be in this window's delta of the same channel but not in its state.
+    await other.updateVideosByChannelId('ch2', [video('v8', 800, true), video('v6', 600, true)], new Date(800))
+    await cache.updateShortsByChannelId('ch2', [video('s1', 800)], new Date(800))
+    await cache.saveStartupSnapshot([{ _id: 'ch1', videos: [video('v7', 700, true)] }, { _id: 'ch2', videos: [video('v6', 600, true)] }])
+    const keptOverState = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
+    assert.deepEqual(keptOverState.ch2.videos.map(v => v.videoId), ['v8', 'v6'])
+
     // deleteAll clears channels and resets the startup snapshot to empty.
-    await cache.deleteAll()
+    const readBeforeClear = await cache.find()
+    await other.deleteAll()
     assert.deepEqual(await cache.findStartupSnapshot(), [])
+    // Saves of records read before the clear, from this or the clearing
+    // window, can't bring the cleared channels back.
+    await cache.saveStartupSnapshot(readBeforeClear, { readFrom: readBeforeClear })
+    await cache.saveStartupSnapshot(readBeforeClear)
+    assert.deepEqual(await cache.findStartupSnapshot(), [])
+    // Those of a read after the clear are saved.
+    await cache.updateVideosByChannelId('ch9', [video('v9', 900, true)], new Date(900))
+    const readAfterClear = await cache.find()
+    await cache.saveStartupSnapshot(readAfterClear, { readFrom: readAfterClear })
+    assert.deepEqual((await cache.findStartupSnapshot()).map(r => r._id), ['ch9'])
   } finally {
     delete globalThis.indexedDB
     if (previousKeyRange === undefined) delete globalThis.IDBKeyRange

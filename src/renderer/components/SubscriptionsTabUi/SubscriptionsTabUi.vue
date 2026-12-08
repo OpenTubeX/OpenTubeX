@@ -49,8 +49,10 @@
         :youtube-style-shorts="youtubeStyleShorts"
       />
       <slot />
+      <!-- While the feed shows the startup snapshot, more entries can still be
+      in the full cache, which loading more reads -->
       <FtAutoLoadNextPageWrapper
-        v-if="activeVideoList.length > 0 && filteredVideoList.length > dataLimit"
+        v-if="(activeVideoList.length > 0 && filteredVideoList.length > dataLimit) || subscriptionCachePartial"
         @load-next-page="increaseLimit"
       >
         <FtFlexBox>
@@ -365,8 +367,10 @@ const hasNewContent = computed(() => {
   })
 })
 
+const subscriptionCachePartial = computed(() => store.getters.getSubscriptionCachePartial)
+
 function increaseLimit() {
-  if (store.getters.getSubscriptionCachePartial) {
+  if (subscriptionCachePartial.value) {
     store.dispatch('ensureFullSubscriptionCacheLoaded').catch(console.error)
   }
   dataLimit.value += props.initialDataLimit

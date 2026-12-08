@@ -673,6 +673,8 @@ const actions = {
 
           commit('setAllPlaylists', payload)
         }
+        // The last default playlist can finish saving after a profile switch.
+        if (scope !== getDataScope()) return
         commit('setPlaylistsReady', true)
         commit('setPlaylistsDeferred', false)
       } catch (errMessage) {

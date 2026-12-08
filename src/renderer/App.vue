@@ -1341,6 +1341,11 @@ const displayedProgressBarPercentage = computed(() => {
 })
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
+/** Pages that show the history, which startup reads before them. */
+const pathNeedsHistory = path => path === '/history' || path === '/home' || path === '/stats' ||
+  path === '/removedvideos' || path.startsWith('/watch')
+/** Pages that show the playlists, which startup reads before them. */
+const pathNeedsPlaylists = path => path.startsWith('/playlist') || path === '/userplaylists' || path.startsWith('/watch')
 // Landing pages that show nothing from the subscription feed cache
 const FEEDLESS_LANDING_PAGES = new Set(['/userplaylists', '/history', '/trending', '/popular', '/stats', '/twitch', '/notes'])
 
@@ -2301,7 +2306,12 @@ onMounted(async () => {
     // Separate profiles loaded their own seen marks in dataScopeReady above, and
     // platforms without findStartupSettings already loaded them with settings.
     if (!deferSeenMarks || getDataScope() !== null) return true
-    return store.dispatch('grabSubscriptionSeenMarks')
+    // Seen-mark writes merge in the datastore, so the app shows without them.
+    return store.dispatch('grabSubscriptionSeenMarks').catch((error) => {
+      console.error(error)
+      store.dispatch('markDataScopeIncomplete', null)
+      return false
+    })
   })
   dataScopeReady.then(() => {
     dataScopeApplied = true
@@ -2333,13 +2343,11 @@ onMounted(async () => {
     // records of the videos they show through the videoId index meanwhile,
     // which Electron's datastores lack, and Electron reads both quickly.
     const canDeferLibrary = typeof DBHistoryHandlers.findByVideoIds === 'function'
-    const needsHistory = !canDeferLibrary || path === '/history' || path === '/home' || path === '/stats' ||
-      path === '/removedvideos' || path.startsWith('/watch')
+    const needsHistory = !canDeferLibrary || pathNeedsHistory(path)
     if (!needsHistory) store.commit('setHistoryDeferred', true)
     const hasVisiblePinnedPlaylists = !(isCapacitor && !capacitorTabletLayout.value && !tvLayout.value) &&
       store.getters.getPinnedPlaylistIds.length > 0
-    const needsPlaylists = !canDeferLibrary || path.startsWith('/playlist') || path === '/userplaylists' ||
-      path.startsWith('/watch') || hasVisiblePinnedPlaylists
+    const needsPlaylists = !canDeferLibrary || pathNeedsPlaylists(path) || hasVisiblePinnedPlaylists
     if (!needsPlaylists) store.commit('setPlaylistsDeferred', true)
     if (isCapacitor && supportsYtDlp && (path.startsWith('/watch') || path === '/home')) {
       import('./startup/ytDlpDownloads')
@@ -2529,6 +2537,16 @@ onMounted(async () => {
       ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
       : null
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
+    // A launch link may have opened a page that shows what startup deferred.
+    const shownPath = getInitialPath()
+    await Promise.all([
+      store.state.history.historyDeferred && pathNeedsHistory(shownPath)
+        ? store.dispatch('ensureHistoryLoaded').catch(error => console.error(error))
+        : null,
+      store.state.playlists.playlistsDeferred && pathNeedsPlaylists(shownPath)
+        ? store.dispatch('ensurePlaylistsLoaded').catch(error => console.error(error))
+        : null,
+    ])
     if (process.env.IS_ELECTRON) {
       // The preload holds back other windows' changes until the app listens,
       // then passes on those that the reads above do not contain.
@@ -5414,6 +5432,8 @@ async function handleLinkClick(event, link) {
   } else {
     // The link stays with its tab while the platform lookup loads, see handleYoutubeLink
     const sourceTabId = navigation ? navigation.getPresentedTabId() : null
+    // A tab opened from an incognito tab stays incognito, whichever tab shows meanwhile
+    const incognito = store.getters.getTabIncognito(sourceTabId)
     const platformChannel = await getLinkedPlatformChannel(href)
     if (platformChannel) {
       const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
@@ -5426,6 +5446,7 @@ async function handleLinkClick(event, link) {
           doCreateNewTab,
           makeActive: !isMiddleClick,
           lazyLoad,
+          incognito,
           morphFrom: link
         })
       }

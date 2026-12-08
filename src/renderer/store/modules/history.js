@@ -57,6 +57,26 @@ async function whenHistoryWritable({ dispatch, state }) {
   if (state.historyDeferred) await dispatch('ensureHistoryLoaded')
 }
 
+/**
+ * Applies the fields a record changed from the entry it was built from to the
+ * current entry.
+ * @param {object} record
+ * @param {object} base the entry the record was built from
+ * @param {object | undefined} current
+ */
+function rebaseHistoryRecord(record, base, current) {
+  if (!current) return record
+  const rebased = { ...current }
+  for (const [key, value] of Object.entries(record)) {
+    if (JSON.stringify(value) !== JSON.stringify(base[key])) rebased[key] = value
+  }
+  // Fields the record left out of the entry are removed.
+  for (const key of Object.keys(base)) {
+    if (!Object.hasOwn(record, key)) delete rebased[key]
+  }
+  return rebased
+}
+
 const getters = {
   // Invalidate through mutations instead of collecting reactive dependencies
   // on tens of thousands of records. Share the result across Home tabs/mounts.
@@ -211,8 +231,17 @@ const actions = {
   },
 
   /** @returns {Promise<boolean>} whether the record was saved */
-  async updateHistory({ dispatch }, record) {
+  async updateHistory({ dispatch, state }, record) {
+    // A record built from an entry read before the deferred history load
+    // takes what the load read for the fields it left unchanged, such as
+    // progress another window saved meanwhile.
+    const base = state.historyDeferred ? state.historyCacheById[record.videoId] : undefined
+    const baseFields = base ? { ...base } : null
     try {
+      if (baseFields) {
+        await whenHistoryWritable({ dispatch, state })
+        record = rebaseHistoryRecord(record, baseFields, state.historyCacheById[record.videoId])
+      }
       await dispatch('updateSubscriptionHistory', { records: [record] })
       return true
     } catch (errMessage) {

@@ -2862,7 +2862,8 @@ async function markAsWatched(fullySeen = false) {
     showHistoryUpdateFailed()
     return
   }
-  if (id.value !== videoId) return
+  // The card can have turned into a live or upcoming stream meanwhile.
+  if (id.value !== videoId || !canMarkAsWatched.value) return
   resolveDuration()
   const videoData = {
     ...historyEntry.value,
@@ -2921,8 +2922,11 @@ async function unmarkAsWatched() {
   })
 }
 
-function removeFromHistory() {
-  store.dispatch('removeFromHistory', id.value)
+async function removeFromHistory() {
+  if (await store.dispatch('removeFromHistory', id.value) === false) {
+    showHistoryUpdateFailed()
+    return
+  }
 
   showToast({
     message: t('Video.Video has been removed from your history'),

@@ -45,5 +45,12 @@ export function isBufferingYtDlpDownloadEvents() {
  */
 export function consumeYtDlpDownloadEvents(nextHandlers) {
   handlers = nextHandlers
-  for (const [event, data] of buffered.splice(0)) handlers[event](data)
+  // Each held event is handled on its own, as it would have been when it arrived.
+  for (const [event, data] of buffered.splice(0)) {
+    try {
+      handlers[event](data)
+    } catch (error) {
+      console.error(`Could not handle the held ${event} event`, error)
+    }
+  }
 }

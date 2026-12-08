@@ -465,8 +465,11 @@ function getThumbnailSwipeAction(direction) {
     })
   }
   if (!['history', 'markAsFullySeen'].includes(actionId) || videos.length === 0) return null
+  // A file's own duration, kept apart from the history's, which can change before the swipe runs
+  const fileDurations = new Map()
   const entries = videos.map(video => {
     const file = props.download.files.find(file => file.videoId === video.videoId)
+    if (file.duration != null) fileDurations.set(video.videoId, file.duration)
     const history = store.getters.getHistoryCacheById[video.videoId]
     const entry = { ...video, ...history, lengthSeconds: file.duration ?? history?.lengthSeconds }
     delete entry.route
@@ -488,9 +491,11 @@ function getThumbnailSwipeAction(direction) {
         console.error(error)
         return
       }
+      // The videos are independent, so one failed save leaves the others to go on.
+      const failed = []
       for (const listed of entries) {
         const history = store.getters.getHistoryCacheById[listed.videoId]
-        const video = { ...listed, ...history, lengthSeconds: listed.lengthSeconds ?? history?.lengthSeconds }
+        const video = { ...listed, ...history, lengthSeconds: fileDurations.get(listed.videoId) ?? history?.lengthSeconds }
         const saved = watched && store.getters.getWatchedPercentageThreshold === 0
           ? await store.dispatch('removeFromHistory', video.videoId)
           : await store.dispatch('updateHistory', {
@@ -500,11 +505,9 @@ function getThumbnailSwipeAction(direction) {
               watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
               timeWatched: video.timeWatched ?? Date.now(),
             })
-        if (saved === false) {
-          console.error('The history could not be updated')
-          return
-        }
+        if (saved === false) failed.push(listed.videoId)
       }
+      if (failed.length > 0) console.error('The history could not be updated for', failed)
     },
   }
 }

@@ -371,9 +371,11 @@ test('a save while the startup history read failed keeps the stored record once 
   assert.equal(writes[0].watchProgress, 45)
 })
 
-test('joining the history with progress saving off keeps the stored progress the startup read missed', async () => {
-  const { startPlaybackHistory } = runInNewContext(`({
+test('joining the history with progress saving off keeps the stored progress the startup read missed, and saves the playlist after it', async () => {
+  const playlistSource = source.slice(source.indexOf('    lastViewedPlaylistUpdate:'), source.indexOf('    sortWatchedVideosLast:'))
+  const { startPlaybackHistory, lastViewedPlaylistUpdate } = runInNewContext(`({
     ${source.slice(source.indexOf('    startPlaybackHistory()'), source.indexOf('    keepHistoryEntryAlive('))}
+    ${playlistSource.slice(0, playlistSource.lastIndexOf('    /**'))}
   })`, { isHistoryEntryWatched, process: { env: {} } })
   const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
   const history = new Map()
@@ -389,6 +391,13 @@ test('joining the history with progress saving off keeps the stored progress the
     },
     get historyEntry() { return history.get(this.videoId) },
     updateHistory: async record => { writes.push(record) },
+    lastViewedPlaylistUpdate,
+    // A playlist saved before the new entry would be replaced by it
+    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
+    saveVideoHistoryWithLastViewedPlaylist: true,
+    playlistId: 'playlist',
+    playlistType: 'user',
+    playlistItemId: 'item',
     historyEngaged: true,
     videoPlayerLoaded: true,
     rememberHistory: true,
@@ -405,6 +414,8 @@ test('joining the history with progress saving off keeps the stored progress the
   }
   view.startPlaybackHistory()
   await view.latestHistoryWrite
-  assert.equal(writes.length, 1)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(writes.length, 2)
   assert.equal(writes[0].watchProgress, 30)
+  assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
 })

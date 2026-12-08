@@ -4,6 +4,8 @@ import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preser
 const PREFETCH_LIFETIME_MS = 30_000
 const STARTUP_SNAPSHOT_KEY = 'startupSnapshot'
 const STARTUP_SNAPSHOT_DELTA_PREFIX = 'delta:'
+// Changes with every cache clear, so older snapshots can't be saved after it
+const CLEAR_KEY = 'cleared'
 const STARTUP_SNAPSHOT_VERSION = 1
 const STARTUP_SNAPSHOT_LIMITS = {
   videos: 150,
@@ -138,16 +140,15 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   // created, so snapshot compaction can drop older deltas without losing newer ones.
   const instanceToken = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
   let txSeq = 0
-  // The sequence of the newest write that completed. The store applies a
-  // write right after it completes, so its state includes every write up to this.
-  let committedSeq = 0
-  // The sequence each full read's records include writes up to, and when the
-  // read started, which bounds the other instances' writes it includes.
-  /** @type {WeakMap<object[], { seq: number, at: number }>} */
+  // The sequence each full read's records include writes up to, when the read
+  // started, which bounds the other instances' writes it includes, and the
+  // cache clear it came after.
+  /** @type {WeakMap<object[], { seq: number, at: number, cleared: string | null }>} */
   const fullReadSeqs = new WeakMap()
-  // When this instance's first full read started. The store's state, which
-  // that read loaded, includes other instances' writes from before it.
-  let firstFullReadAt = null
+  // The cache clear the store's state comes after: that of its latest full
+  // read, or of this instance's own clear. Unknown until the first full read.
+  /** @type {string | null | undefined} */
+  let stateCleared
   /** @type {{ writes: number, records: Promise<() => object[]>, expiry: ReturnType<typeof setTimeout> } | null} */
   let prefetched = null
   /** @type {{ writes: number, snapshot: Promise<object[] | null>, expiry: ReturnType<typeof setTimeout> } | null} */
@@ -160,12 +161,25 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     )
   }
 
-  /** Records that the write with `seq` completed. */
-  function committed(seq, write) {
-    return write.then(result => {
-      if (seq > committedSeq) committedSeq = seq
-      return result
-    })
+  /**
+   * Drops the deltas a full read's records include: this instance's writes up
+   * to the read, and other instances' writes, such as the background sync's,
+   * from before it started.
+   */
+  function compactDeltas(metadata, source) {
+    if (typeof IDBKeyRange === 'undefined' || typeof metadata.openCursor !== 'function') return
+    const range = IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`)
+    const cursorRequest = metadata.openCursor(range)
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result
+      if (!cursor) return
+      const value = cursor.value
+      const included = value?.token === instanceToken
+        ? value.seq <= source.seq
+        : typeof value?.at === 'number' && value.at < source.at
+      if (included) cursor.delete()
+      cursor.continue()
+    }
   }
 
   function transaction(database, stores, mode, operation) {
@@ -264,13 +278,19 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     const db = await database()
     const readSeq = txSeq
     const readAt = Date.now()
-    return transaction(db, ['channels'], 'readonly', (tx, done) => {
+    return transaction(db, ['channels', 'metadata'], 'readonly', (tx, done) => {
       const request = tx.objectStore('channels').getAll()
-      request.onsuccess = () => {
-        fullReadSeqs.set(request.result, { seq: readSeq, at: readAt })
-        firstFullReadAt ??= readAt
+      const clearRequest = tx.objectStore('metadata').get(CLEAR_KEY)
+      let pending = 2
+      const finish = () => {
+        if (--pending > 0) return
+        const cleared = clearRequest.result ?? null
+        fullReadSeqs.set(request.result, { seq: readSeq, at: readAt, cleared })
+        stateCleared = cleared
         done(deferred ? () => request.result : request.result)
       }
+      request.onsuccess = finish
+      clearRequest.onsuccess = finish
     })
   }
 
@@ -322,7 +342,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     writes++
     const db = await database()
     const seq = ++txSeq
-    return committed(seq, transaction(db, ['channels', 'metadata'], 'readwrite', (tx, done, fail) => {
+    return transaction(db, ['channels', 'metadata'], 'readwrite', (tx, done, fail) => {
       const channels = tx.objectStore('channels')
       const metadata = tx.objectStore('metadata')
       const request = channels.get(channelId)
@@ -339,7 +359,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
           fail(error)
         }
       }
-    }))
+    })
   }
 
   function updateFeed(channelId, entries, timestamp, field, collaborationsCheckedAt) {
@@ -385,7 +405,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       }
       const db = await database()
       const seq = ++txSeq
-      return committed(seq, transaction(db, ['channels', 'metadata'], 'readwrite', (tx, done, fail) => {
+      return transaction(db, ['channels', 'metadata'], 'readwrite', (tx, done, fail) => {
         const channels = tx.objectStore('channels')
         const metadata = tx.objectStore('metadata')
         for (const [channelId, channelMarks] of marksByChannel) {
@@ -407,7 +427,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
             }
           }
         }
-      }))
+      })
     },
     prefetchStartupSnapshot() {
       if (prefetchedSnapshot) return
@@ -436,33 +456,23 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
      * has every completed write.
      */
     async saveStartupSnapshot(records, { readFrom } = {}) {
-      // Deltas of writes the records lack stay to overlay the new base. Those
-      // of an unknown read stay too: each is its channel's newest record.
       const source = readFrom ? fullReadSeqs.get(readFrom) : null
-      const capturedSeq = readFrom ? (source?.seq ?? 0) : committedSeq
-      // Other instances' deltas, such as the background sync's, stay unless
-      // the records' read started after them.
-      const foreignBound = readFrom ? (source?.at ?? null) : firstFullReadAt
+      // Records from before a cache clear, including another window's, would
+      // bring the cleared channels back, and those of an unknown read may.
+      const cleared = readFrom ? source?.cleared : stateCleared
+      if (cleared === undefined) return
       const snapshot = buildSubscriptionCacheStartupSnapshot(records)
       const db = await database()
       return transaction(db, ['metadata'], 'readwrite', tx => {
         const metadata = tx.objectStore('metadata')
-        metadata.put(snapshot, STARTUP_SNAPSHOT_KEY)
-        if (typeof IDBKeyRange !== 'undefined' && typeof metadata.openCursor === 'function') {
-          const range = IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`)
-          const cursorReq = metadata.openCursor(range)
-          cursorReq.onsuccess = () => {
-            const cursor = cursorReq.result
-            if (!cursor) return
-            const value = cursor.value
-            // Keep deltas written after this snapshot's source read so concurrent
-            // refreshes or seen marks still overlay the new base snapshot.
-            const keep = value?.token === instanceToken
-              ? value.seq > capturedSeq
-              : foreignBound === null || typeof value?.at !== 'number' || value.at >= foreignBound
-            if (!keep) cursor.delete()
-            cursor.continue()
-          }
+        const clearRequest = metadata.get(CLEAR_KEY)
+        clearRequest.onsuccess = () => {
+          if ((clearRequest.result ?? null) !== cleared) return
+          metadata.put(snapshot, STARTUP_SNAPSHOT_KEY)
+          // Only a full read is known to hold whole channels as saved. Deltas
+          // stay over the store's state, which can lack another window's
+          // changes that a delta of this window includes.
+          if (source) compactDeltas(metadata, source)
         }
       })
     },
@@ -516,27 +526,33 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       writes++
       const db = await database()
       const seq = ++txSeq
-      return committed(seq, transaction(db, ['channels', 'metadata'], 'readwrite', tx => {
+      return transaction(db, ['channels', 'metadata'], 'readwrite', tx => {
         const channels = tx.objectStore('channels')
         const metadata = tx.objectStore('metadata')
         for (const channelId of channelIds) {
           channels.delete(channelId)
           putDelta(metadata, seq, channelId, null)
         }
-      }))
+      })
     },
     async deleteAll() {
       writes++
       const db = await database()
-      const seq = ++txSeq
-      return committed(seq, transaction(db, ['channels', 'metadata'], 'readwrite', tx => {
+      ++txSeq
+      // Snapshot saves of records from before this clear compare against it.
+      const cleared = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+      const clearing = transaction(db, ['channels', 'metadata'], 'readwrite', tx => {
         tx.objectStore('channels').clear()
         const metadata = tx.objectStore('metadata')
+        metadata.put(cleared, CLEAR_KEY)
         metadata.put({ version: STARTUP_SNAPSHOT_VERSION, records: [] }, STARTUP_SNAPSHOT_KEY)
         if (typeof IDBKeyRange !== 'undefined' && typeof metadata.delete === 'function') {
           metadata.delete(IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`))
         }
-      }))
+      })
+      // The store clears its state along with this.
+      await clearing
+      stateCleared = cleared
     }
   }
 }

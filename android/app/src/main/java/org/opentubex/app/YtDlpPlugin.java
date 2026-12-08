@@ -37,7 +37,8 @@ public final class YtDlpPlugin extends Plugin {
     private volatile YtDlpDownloads downloads;
     private volatile boolean destroyed;
     // Guards publishing the downloads listener, apart from the plugin monitor that
-    // version lookups hold, so destroying the activity never waits on them.
+    // version lookups hold and the download state read, so destroying the
+    // activity never waits on them.
     private final Object downloadsLock = new Object();
     private volatile String version;
     private String ffmpegVersion;
@@ -47,14 +48,15 @@ public final class YtDlpPlugin extends Plugin {
     private YtDlpDownloads downloads() {
         YtDlpDownloads current = downloads;
         if (current != null) return current;
+        // Reading the saved download state can take a while, so destroying the
+        // activity doesn't wait for it. The manager is shared by the process.
+        YtDlpDownloads loaded = YtDlpDownloads.get(getContext());
         synchronized (downloadsLock) {
-            current = downloads;
-            if (current == null) {
-                current = YtDlpDownloads.get(getContext());
-                if (!destroyed) current.observe(listener);
-                downloads = current;
+            if (downloads == null) {
+                if (!destroyed) loaded.observe(listener);
+                downloads = loaded;
             }
-            return current;
+            return downloads;
         }
     }
 

@@ -93,11 +93,9 @@ function syncOnLocalChanges(store) {
         ? 'settings'
         : SYNC_ACTION_REASONS.get(action.type)
       if (reason) {
-        if (!trackingInitialized) {
-          // Without sync there is nothing to schedule.
-          if (!canSync(store.state)) return
-          ensureTracking(store.state)
-        }
+        // Tracking the values starts with sync. Recording the revision without
+        // it still schedules an edit that commits after sync is turned on.
+        if (!trackingInitialized && canSync(store.state)) ensureTracking(store.state)
         actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
       }
     },
