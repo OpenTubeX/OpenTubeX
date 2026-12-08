@@ -63,6 +63,7 @@
                 class="capacitorTabletTabAvatar"
                 alt=""
                 draggable="false"
+                loading="lazy"
               />
               <FtIcon
                 v-else-if="getTabPageIcon(tab)"

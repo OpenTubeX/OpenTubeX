@@ -33,7 +33,7 @@
       @insets="windowControlsInsets = $event"
     />
     <CapacitorTabletTabBar
-      v-if="showTabletTabStrip"
+      v-if="isCapacitor && store.getters.getTabsEnabled && !tvLayout"
       :inert="isAnyPromptOpen"
       @request-exit="requestAndroidAppExit"
     />
@@ -5836,6 +5836,9 @@ async function enableCapacitorIntegrations() {
       : Promise.resolve(null),
     urlHandlePromise,
     AppShortcuts.addListener('click', async ({ shortcutId }) => {
+      // A shortcut that launched the app arrives before the saved tabs are
+      // restored, which would replace the page it opens.
+      await startupTabsReady
       if (shortcutId === 'downloads') {
         await store.dispatch('showSettingsWindow', 'downloads')
         return
@@ -5846,7 +5849,8 @@ async function enableCapacitorIntegrations() {
       await store.dispatch('hideSettingsWindow')
       await openInternalPath({ path })
     }),
-    initializeCapacitorLiveReminderActions((videoId) => {
+    initializeCapacitorLiveReminderActions(async (videoId) => {
+      await startupTabsReady
       handleYoutubeLink(`https://www.youtube.com/watch?v=${videoId}`, { doCreateNewTab: true })
     }, showInAppNotification),
     addAndroidMediaSessionActionListener(({ action, ...details }) => {

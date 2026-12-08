@@ -81,7 +81,7 @@
           <span class="pinnedSearchLabel">{{ pinnedSearchText || t('Search / Go to URL') }}</span>
         </button>
         <div
-          v-if="!hideSearchBar && (!phoneLayout || showSearchContainer)"
+          v-if="!hideSearchBar"
           v-show="showSearchContainer"
           ref="searchContainer"
           class="searchContainer"
