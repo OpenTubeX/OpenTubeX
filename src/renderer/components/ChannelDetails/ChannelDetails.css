@@ -109,7 +109,8 @@
   margin-block: 0;
 }
 
-.channelSearch {
+/* Outweighs FtInput's own size, whose styles can load after these */
+.infoTabs .channelSearch {
   max-inline-size: 250px;
   inline-size: 220px;
   margin-inline-start: auto;
@@ -262,7 +263,7 @@
     gap: var(--channel-header-gap);
   }
 
-  .channelSearch {
+  .infoTabs .channelSearch {
     flex-basis: 100%;
     order: -1;
     inline-size: 100%;
