@@ -2161,6 +2161,7 @@ Video:
   Close Live Chat Replay: Sulge otsevestluse kordus
   Live Chat Settings: Otsevestluse seaded
   Show Live Chat Timestamps: Näita ajatempleid
+  Click to Reveal: "Klõpsa kuvamiseks"
   Show Chat Badges: Näita märke
   Chat Emotes:
     Twitch: Twitch emotikonid
@@ -3546,6 +3547,10 @@ Twitch Chat:
   Emote Only: "Vestlus ainult emotikonidega"
   Unique Messages: "Ainult unikaalsed sõnumid"
   Slow Mode: "Aeglane režiim: {duration} sõnumite vahel"
+  Shared Chat: "Jagatud vestlus"
+  Sent In: "Saadetud kanali {name} vestluses"
+  Message Deleted: "Moderaator kustutas sõnumi"
+  Chat Cleared: "Moderaator tühjendas vestluse."
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

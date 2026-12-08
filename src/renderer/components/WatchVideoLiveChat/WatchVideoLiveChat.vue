@@ -299,9 +299,9 @@
             <div
               v-for="comment in comments"
               :key="comment.id"
-              v-memo="[comment.id, showLiveChatTimestamps]"
+              v-memo="[comment.id, comment.deleted, revealedComments.has(comment.id), showLiveChatTimestamps]"
               class="comment"
-              :class="comment.superChat ? `superChatMessage ${comment.superChat.colorClass}` : ''"
+              :class="[comment.superChat ? `superChatMessage ${comment.superChat.colorClass}` : '', { deleted: comment.deleted }]"
             >
               <template
                 v-if="comment.superChat"
@@ -344,9 +344,18 @@
                     {{ comment.superChat.amount }}
                   </p>
                 </div>
+                <button
+                  v-if="comment.deleted && !revealedComments.has(comment.id)"
+                  type="button"
+                  class="chatDeletedToggle"
+                  @click="revealComment(comment)"
+                >
+                  <span v-safer-html="comment.message" />
+                  <span class="chatDeletedHint">{{ t('Video.Click to Reveal') }}</span>
+                </button>
                 <p
-                  v-if="comment.message"
-                  v-safer-html="comment.message"
+                  v-else-if="comment.message"
+                  v-safer-html="comment.deleted ? comment.deletedMessage : comment.message"
                   class="chatMessage"
                   dir="auto"
                 />
@@ -402,8 +411,18 @@
                       class="badgeImage"
                     />
                   </span>
+                  <button
+                    v-if="comment.deleted && !revealedComments.has(comment.id)"
+                    type="button"
+                    class="chatDeletedToggle"
+                    @click="revealComment(comment)"
+                  >
+                    <span v-safer-html="comment.message" />
+                    <span class="chatDeletedHint">{{ t('Video.Click to Reveal') }}</span>
+                  </button>
                   <bdi
-                    v-safer-html="comment.message"
+                    v-else
+                    v-safer-html="comment.deleted ? comment.deletedMessage : comment.message"
                     class="chatMessage"
                   />
                 </p>
@@ -433,7 +452,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import Autolinker from 'autolinker'
-import { inject, computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, toRaw, useTemplateRef, watch } from 'vue'
+import { inject, computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { YTNodes } from 'youtubei.js'
@@ -465,6 +484,7 @@ import {
   takeDueReplayComments
 } from './liveChatReplay.js'
 import { isRendered } from '../../helpers/rendered'
+import { getLiveChatRemoval, removesLiveChatComment } from './liveChatRemoval.js'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { tabPresentedKey } from '../../tabs/TabContext'
 
@@ -980,7 +1000,10 @@ function handleChatAction(action, offsetMs, batch) {
     return
   }
 
+  // Most actions add messages, so they are checked first.
   if (!action.is(YTNodes.AddChatItemAction)) {
+    const removal = getLiveChatRemoval(action)
+    if (removal !== null) removeComments(removal, batch)
     return
   }
 
@@ -1005,6 +1028,48 @@ function handleChatAction(action, offsetMs, batch) {
   } else {
     pendingReplayComments.push({ offsetMs, comment })
   }
+}
+
+/**
+ * Like on YouTube, the messages moderators remove disappear, and those YouTube
+ * marks as deleted say so in place of what they said, which shows when clicked.
+ * @param {import('./liveChatRemoval.js').LiveChatRemoval} removal
+ * @param {any[]} [batch] the initial messages that are not shown yet
+ */
+function removeComments(removal, batch) {
+  const deletedMessage = removal.deletedMessage ? parseLiveChatMessage(removal.deletedMessage) : null
+  const update = comment => {
+    if (!removesLiveChatComment(removal, comment)) return comment
+    if (deletedMessage === null) return null
+    return comment.deleted ? comment : { ...comment, message: deletedMessage, deletedMessage: comment.message, deleted: true }
+  }
+  for (const list of batch === undefined ? [comments] : [comments, batch]) {
+    for (let index = list.length - 1; index >= 0; index--) {
+      const next = update(list[index])
+      if (next === list[index]) continue
+      if (next === null) list.splice(index, 1)
+      else list[index] = next
+    }
+  }
+  pendingLiveComments = pendingLiveComments.flatMap(comment => update(comment) ?? [])
+  pendingReplayComments = pendingReplayComments.flatMap(entry => {
+    const next = update(entry.comment)
+    return next === null ? [] : [next === entry.comment ? entry : { ...entry, comment: next }]
+  })
+  // A removed Super Chat leaves the ticker too.
+  for (const comment of superChatComments.filter(comment => removesLiveChatComment(removal, comment))) {
+    removeFromSuperChat(comment)
+  }
+}
+
+/** The deleted messages clicked to show what they said */
+const revealedComments = shallowRef(new Set())
+
+/**
+ * @param {any} comment
+ */
+function revealComment(comment) {
+  revealedComments.value = new Set(revealedComments.value).add(comment.id)
 }
 
 /**

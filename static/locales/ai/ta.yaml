@@ -2287,6 +2287,7 @@ Video:
   Close Live Chat Replay: நேரலை அரட்டை மறுஇயக்கத்தை மூடு
   Live Chat Settings: நேரலை அரட்டை அமைப்புகள்
   Show Live Chat Timestamps: நேரக் குறிப்புகளைக் காட்டு
+  Click to Reveal: "காட்ட கிளிக் செய்யவும்"
   Show Chat Badges: பதக்கங்களைக் காட்டு
   Chat Emotes:
     Twitch: Twitch உணர்ச்சிப்படங்கள்
@@ -3687,6 +3688,10 @@ Twitch Chat:
   Emote Only: "எமோட்கள் மட்டும் அரட்டை"
   Unique Messages: "தனித்துவமான செய்திகள் மட்டும்"
   Slow Mode: "மெதுவான பயன்முறை, செய்திகளுக்கு இடையேயான இடைவெளி: {duration}"
+  Shared Chat: "பகிரப்பட்ட அரட்டை"
+  Sent In: "{name} அரட்டையில் அனுப்பப்பட்டது"
+  Message Deleted: "மதிப்பீட்டாளர் ஒருவர் செய்தியை நீக்கினார்"
+  Chat Cleared: "மதிப்பீட்டாளர் ஒருவர் அரட்டையை அழித்தார்."
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு

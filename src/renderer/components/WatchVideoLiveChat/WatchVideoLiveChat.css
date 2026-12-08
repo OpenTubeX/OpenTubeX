@@ -609,3 +609,34 @@
 .superChatAuthor :deep(.liveChatVerifiedBadge) {
   margin-inline: 0;
 }
+
+/* Like on YouTube, a deleted message says so in place of what it said, which
+   shows when clicked, still marked as deleted. */
+.comment.deleted .chatMessage {
+  color: var(--secondary-text-color);
+  font-style: italic;
+}
+
+.chatDeletedToggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-style: italic;
+  cursor: pointer;
+  text-align: start;
+}
+
+.chatDeletedToggle:is(:hover, :focus-visible) {
+  color: var(--primary-text-color);
+  text-decoration: underline;
+}
+
+/* A small note that the message shows when clicked */
+.chatDeletedHint {
+  margin-inline-start: 6px;
+  font-size: 0.6875rem;
+  font-style: normal;
+  opacity: 0.8;
+}

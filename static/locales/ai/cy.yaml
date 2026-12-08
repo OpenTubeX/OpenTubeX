@@ -2253,6 +2253,7 @@ Video:
   Close Live Chat Replay: Cau ailchwarae sgwrs fyw
   Live Chat Settings: Gosodiadau sgwrs fyw
   Show Live Chat Timestamps: Dangos stampiau amser
+  Click to Reveal: "Cliciwch i'w ddangos"
   Show Chat Badges: Dangos bathodynnau
   Chat Emotes:
     Twitch: Emotes Twitch
@@ -3661,6 +3662,10 @@ Twitch Chat:
   Emote Only: "Sgwrs emotes yn unig"
   Unique Messages: "Negeseuon unigryw yn unig"
   Slow Mode: "Modd araf: {duration} rhwng negeseuon"
+  Shared Chat: "Sgwrs a rennir"
+  Sent In: "Anfonwyd yn sgwrs {name}"
+  Message Deleted: "Neges wedi'i dileu gan gymedrolwr"
+  Chat Cleared: "Mae cymedrolwr wedi clirio'r sgwrs."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

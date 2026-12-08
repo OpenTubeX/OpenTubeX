@@ -2616,6 +2616,7 @@ Video:
   Close Live Chat Replay: Zapri ponovitev klepeta v živo
   Live Chat Settings: Nastavitve klepeta v živo
   Show Live Chat Timestamps: Prikaži časovne oznake
+  Click to Reveal: "Kliknite za prikaz"
   Show Chat Badges: Prikaži značke
   Chat Emotes:
     Twitch: Emotikoni Twitch
@@ -4202,6 +4203,10 @@ Twitch Chat:
   Emote Only: "Klepet samo s čustvenčki"
   Unique Messages: "Samo edinstvena sporočila"
   Slow Mode: "Počasni način: {duration} med sporočili"
+  Shared Chat: "Deljeni klepet"
+  Sent In: "Poslano v klepetu kanala {name}"
+  Message Deleted: "Sporočilo je izbrisal moderator"
+  Chat Cleared: "Moderator je počistil klepet."
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

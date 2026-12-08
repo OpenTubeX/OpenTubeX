@@ -2230,6 +2230,7 @@ Video:
   Close Live Chat Replay: Zavřít záznam živého chatu
   Live Chat Settings: Nastavení živého chatu
   Show Live Chat Timestamps: Zobrazovat časové údaje
+  Click to Reveal: "Klikněte pro zobrazení"
   Show Chat Badges: Zobrazit odznaky
   Chat Emotes:
     Twitch: Emoty Twitch
@@ -3622,6 +3623,10 @@ Twitch Chat:
   Emote Only: "Chat jen s emotikony"
   Unique Messages: "Jen jedinečné zprávy"
   Slow Mode: "Pomalý režim: {duration} mezi zprávami"
+  Shared Chat: "Sdílený chat"
+  Sent In: "Odesláno v chatu kanálu {name}"
+  Message Deleted: "Zprávu smazal moderátor"
+  Chat Cleared: "Moderátor vymazal chat."
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

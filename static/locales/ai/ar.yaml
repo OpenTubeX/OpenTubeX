@@ -2277,6 +2277,7 @@ Video:
   Close Live Chat Replay: إغلاق إعادة تشغيل الدردشة المباشرة
   Live Chat Settings: إعدادات الدردشة المباشرة
   Show Live Chat Timestamps: إظهار الطوابع الزمنية
+  Click to Reveal: "انقر للإظهار"
   Show Chat Badges: إظهار الشارات
   Chat Emotes:
     Twitch: رموز Twitch التعبيرية
@@ -3685,6 +3686,10 @@ Twitch Chat:
   Emote Only: "دردشة بالرموز التعبيرية فقط"
   Unique Messages: "الرسائل الفريدة فقط"
   Slow Mode: "الوضع البطيء، الفاصل بين الرسائل: {duration}"
+  Shared Chat: "دردشة مشتركة"
+  Sent In: "أُرسلت في دردشة {name}"
+  Message Deleted: "حذف مشرف هذه الرسالة"
+  Chat Cleared: "مسح أحد المشرفين الدردشة."
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

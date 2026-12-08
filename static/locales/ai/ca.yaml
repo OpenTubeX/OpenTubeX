@@ -2674,6 +2674,7 @@ Video:
   Close Live Chat Replay: Tanca la repetició del xat en directe
   Live Chat Settings: Configuració del xat en directe
   Show Live Chat Timestamps: Mostra les marques horàries
+  Click to Reveal: "Fes clic per mostrar-lo"
   Show Chat Badges: Mostra les insígnies
   Chat Emotes:
     Twitch: Emotes de Twitch
@@ -4269,6 +4270,10 @@ Twitch Chat:
   Emote Only: "Xat només amb emotes"
   Unique Messages: "Només missatges únics"
   Slow Mode: "Mode lent: {duration} entre missatges"
+  Shared Chat: "Xat compartit"
+  Sent In: "Enviat al xat de {name}"
+  Message Deleted: "Missatge eliminat per un moderador"
+  Chat Cleared: "Un moderador ha buidat el xat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

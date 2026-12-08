@@ -1,7 +1,7 @@
 <template>
   <div
     class="comment"
-    :class="{ mention: item.mention }"
+    :class="{ mention: item.mention, deleted: item.deleted }"
   >
     <!-- Like on Twitch, a reply shows the message it answers, which opens their
          thread. In the thread, only the replies to other replies show it. -->
@@ -27,6 +27,16 @@
         v-if="item.timestamp"
         class="liveChatTimestamp"
       >{{ item.timestamp }}</span>
+      <!-- A message sent in another channel that shares the chat shows that channel's avatar, like on Twitch. -->
+      <img
+        v-if="item.source?.avatar"
+        class="chatSource"
+        :src="item.source.avatar"
+        :alt="t('Twitch Chat.Sent In', { name: item.source.name })"
+        :title="t('Twitch Chat.Sent In', { name: item.source.name })"
+        referrerpolicy="no-referrer"
+        decoding="async"
+      >
       <img
         v-for="badge in item.badges"
         :key="badge.src"
@@ -43,8 +53,17 @@
         :style="item.nameStyle"
         dir="auto"
       >{{ item.message.name }}</span>
+      <button
+        v-if="item.deleted && !revealed"
+        type="button"
+        class="chatDeletedToggle"
+        @click="revealed = true"
+      >
+        {{ t('Twitch Chat.Message Deleted') }}
+        <span class="chatDeletedHint">{{ t('Video.Click to Reveal') }}</span>
+      </button>
       <bdi
-        v-if="item.parts === null"
+        v-else-if="item.parts === null"
         class="chatMessage"
       >{{ item.text }}</bdi>
       <bdi
@@ -85,6 +104,7 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -97,6 +117,8 @@ defineProps({
 })
 const emit = defineEmits(['reply', 'open-thread'])
 const { t } = useI18n()
+/** A deleted message shows what it said once clicked. */
+const revealed = ref(false)
 </script>
 
 <style scoped src="./TwitchChatMessage.css" />

@@ -2232,6 +2232,7 @@ Video:
   Close Live Chat Replay: "Serriñ adlenn ar flapañ war-eeun"
   Live Chat Settings: "Arventennoù ar flapañ war-eeun"
   Show Live Chat Timestamps: "Diskouez ar mareoù"
+  Click to Reveal: "Klikit evit diskouez"
   Show Chat Badges: Diskouez ar badjoù
   Chat Emotes:
     Twitch: Emojioù Twitch
@@ -3633,6 +3634,10 @@ Twitch Chat:
   Emote Only: "Flap gant emotes hepken"
   Unique Messages: "Kemennadennoù dibar hepken"
   Slow Mode: "Mod gorrek: {duration} etre ar c’hemennadennoù"
+  Shared Chat: "Flap rannet"
+  Sent In: "Kaset e flap {name}"
+  Message Deleted: "Kemennadenn dilamet gant ur c'hemedour"
+  Chat Cleared: "Ur c'hemedour en deus skarzhet ar flap."
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù

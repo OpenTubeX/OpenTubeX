@@ -2230,6 +2230,7 @@ Video:
   Close Live Chat Replay: Canlı Sohbet Tekrarını Kapat
   Live Chat Settings: Canlı sohbet ayarları
   Show Live Chat Timestamps: Zaman damgalarını göster
+  Click to Reveal: "Göstermek için tıklayın"
   Show Chat Badges: Rozetleri göster
   Chat Emotes:
     Twitch: "Twitch emote'ları"
@@ -3622,6 +3623,10 @@ Twitch Chat:
   Emote Only: "Yalnızca ifadeli sohbet"
   Unique Messages: "Yalnızca benzersiz mesajlar"
   Slow Mode: "Yavaş mod, mesajlar arası süre: {duration}"
+  Shared Chat: "Paylaşılan sohbet"
+  Sent In: "{name} sohbetinde gönderildi"
+  Message Deleted: "Mesaj bir moderatör tarafından silindi"
+  Chat Cleared: "Bir moderatör sohbeti temizledi."
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

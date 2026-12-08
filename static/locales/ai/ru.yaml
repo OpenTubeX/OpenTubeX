@@ -2198,6 +2198,7 @@ Video:
   Close Live Chat Replay: Закрыть повтор чата трансляции
   Live Chat Settings: Настройки чата трансляции
   Show Live Chat Timestamps: Показывать время сообщений
+  Click to Reveal: "Нажмите, чтобы показать"
   Show Chat Badges: Показывать значки
   Chat Emotes:
     Twitch: Эмоуты Twitch
@@ -3606,6 +3607,10 @@ Twitch Chat:
   Emote Only: "Чат только со смайликами"
   Unique Messages: "Только уникальные сообщения"
   Slow Mode: "Медленный режим: {duration} между сообщениями"
+  Shared Chat: "Общий чат"
+  Sent In: "Отправлено в чате {name}"
+  Message Deleted: "Сообщение удалено модератором"
+  Chat Cleared: "Модератор очистил чат."
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов

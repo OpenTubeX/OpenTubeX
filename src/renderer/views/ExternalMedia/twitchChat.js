@@ -1,6 +1,7 @@
 import { getTwitchReplayEmotes, parseTwitchEmotesTag } from './twitchEmotes.js'
 import { getTwitchReplayBadges, parseTwitchBadgesTag } from './twitchBadges.js'
 import { postGql } from '../../../twitchAccount.js'
+import { parseChannel } from '../../../twitchFollows.js'
 
 export function getTwitchChatTarget(value, isLive) {
   try {
@@ -148,17 +149,92 @@ export function parseTwitchIrcMessage(line) {
   const login = match[2].split('!')[0].toLowerCase()
   const name = unescapeTwitchTag(tags['display-name']) || login
   const reply = parseReply(tags)
+  // In a shared chat, every message names the channel it was sent in, which
+  // can be one of the other channels that share the chat.
+  const sourceRoomId = ROOM_ID.test(tags['source-room-id'] ?? '') ? tags['source-room-id'] : null
+  const foreign = sourceRoomId !== null && sourceRoomId !== tags['room-id']
   return {
     id: tags.id || `${tags['tmi-sent-ts']}-${name}-${match[3]}`,
     login,
     name,
     text: match[3],
     ...(reply ? { reply } : {}),
+    ...(sourceRoomId === null ? {} : { sourceRoomId }),
+    // Copies of a message in the other channels have IDs of their own, unlike the original.
+    ...(foreign && tags['source-id'] ? { sourceId: tags['source-id'] } : {}),
     color: /^#[\da-f]{6}$/i.test(tags.color ?? '') ? tags.color : '',
     timestamp: Number(tags['tmi-sent-ts']) || Date.now(),
     emotes: parseTwitchEmotesTag(tags.emotes),
-    badges: parseTwitchBadgesTag(tags.badges)
+    // Like on Twitch, the badges are those of the channel the message was sent in.
+    badges: parseTwitchBadgesTag(foreign ? tags['source-badges'] : tags.badges)
   }
+}
+
+const ROOM_ID = /^\d{1,20}$/
+
+/**
+ * @typedef {{ type: 'message', id: string } | { type: 'user', login: string } | { type: 'all' }} TwitchChatRemoval
+ * A message a moderator deleted, the messages of a user they banned or timed
+ * out, or the whole chat they cleared.
+ */
+
+/**
+ * @param {string} line
+ * @returns {TwitchChatRemoval | null}
+ */
+export function parseTwitchChatRemoval(line) {
+  const deleted = /^@([^ ]+) :[^ ]+ CLEARMSG #[^ ]+(?: :.*)?$/.exec(line)
+  if (deleted) {
+    const id = parseTags(deleted[1])['target-msg-id']
+    return id ? { type: 'message', id } : null
+  }
+  const cleared = /^(?:@[^ ]+ )?:[^ ]+ CLEARCHAT #[^ ]+(?: :(\w+))?$/.exec(line)
+  if (!cleared) return null
+  return cleared[1] ? { type: 'user', login: cleared[1].toLowerCase() } : { type: 'all' }
+}
+
+/**
+ * @typedef {object} TwitchSharedChatChannel
+ * @property {string} id
+ * @property {string} login
+ * @property {string} name
+ * @property {string} [avatar]
+ * @property {number | null} viewers null when the channel is offline
+ */
+
+const SHARED_CHAT_QUERY = 'query($id: ID!) { sharedChatSession(channelID: $id) { status participants { status ' +
+  'channel { owner { id login displayName profileImageURL(width: 70) stream { viewersCount } } } } } }'
+
+/**
+ * The channels that share their chat with a channel, including that channel,
+ * or null when it shares its chat with none.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} channelId the channel's Twitch user ID
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<TwitchSharedChatChannel[] | null>}
+ */
+export async function fetchTwitchSharedChat(fetcher, channelId, signal) {
+  return parseTwitchSharedChat(await postGql(fetcher, null, SHARED_CHAT_QUERY, { id: channelId }, signal))
+}
+
+/**
+ * @param {any} body Twitch's answer to the shared chat query
+ * @returns {TwitchSharedChatChannel[] | null}
+ */
+export function parseTwitchSharedChat(body) {
+  if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no shared chat')
+  const session = body.data.sharedChatSession
+  if (session?.status !== 'ACTIVE' || !Array.isArray(session.participants)) return null
+  const channels = session.participants.flatMap(participant => {
+    // Channels that left the session no longer share their chat.
+    if (participant?.status !== 'ACTIVE') return []
+    const channel = parseChannel(participant.channel?.owner)
+    if (!channel) return []
+    const viewers = participant.channel.owner.stream?.viewersCount
+    return [{ ...channel, viewers: Number.isSafeInteger(viewers) && viewers >= 0 ? viewers : null }]
+  })
+  // A chat shared with no other channel is not shared.
+  return channels.length > 1 ? channels : null
 }
 
 /** @type {{ login: string, pattern: RegExp } | null} */
@@ -182,15 +258,21 @@ export function mentionsTwitchAccount(message, login) {
 
 /**
  * The length of the @ mention that starts a reply, which Twitch's own chat
- * adds and leaves out again, as the reply shows whom it answers.
+ * adds and leaves out again, as the reply shows whom it answers. In a shared
+ * chat, Twitch adds another to the copies in the other channels.
  * @param {string} text
  * @param {TwitchChatReply} reply
  */
 export function getReplyMentionLength(text, reply) {
-  const match = /^@(\S+) /.exec(text)
-  if (!match) return 0
-  const name = match[1].toLowerCase()
-  return name === reply.login || name === reply.name.toLowerCase() ? match[0].length : 0
+  const pattern = /^@(\S+) /
+  let length = 0
+  for (let mentions = 0; mentions < 2; mentions++) {
+    const match = pattern.exec(text.slice(length))
+    const name = match?.[1].toLowerCase()
+    if (name !== reply.login && name !== reply.name.toLowerCase()) break
+    length += match[0].length
+  }
+  return length
 }
 
 /**
@@ -230,7 +312,7 @@ export function parseTwitchReplayPage(payload) {
 }
 
 const RECENT_MESSAGES_QUERY = 'query($login: String!) { channel(name: $login) { recentChatMessages { ' +
-  'id sentAt deletedAt sender { login displayName chatColor displayBadges { setID version } } ' +
+  'id sentAt deletedAt sourceChannel { id } sender { login displayName chatColor displayBadges { setID version } } ' +
   'content { text fragments { text content { __typename ... on Emote { id } } } } ' +
   'parentMessage { id sender { login displayName } content { text } } threadParentMessage { id } } } }'
 
@@ -270,12 +352,15 @@ export function parseTwitchRecentMessages(body) {
           threadId: typeof node.threadParentMessage?.id === 'string' && node.threadParentMessage.id ? node.threadParentMessage.id : parent.id
         }
       : null
+    // In a shared chat, the recent messages are the originals, sent in any of its channels.
+    const sourceRoomId = node.sourceChannel?.id
     return [{
       id: node.id,
       login: login.toLowerCase(),
       name: node.sender.displayName || login,
       text,
       ...(reply ? { reply } : {}),
+      ...(typeof sourceRoomId === 'string' && ROOM_ID.test(sourceRoomId) ? { sourceRoomId } : {}),
       color: /^#[\da-f]{6}$/i.test(node.sender.chatColor ?? '') ? node.sender.chatColor : '',
       timestamp,
       emotes: getTwitchReplayEmotes(fragments.map(fragment => ({

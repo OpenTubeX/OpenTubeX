@@ -2281,6 +2281,7 @@ Video:
   Close Live Chat Replay: סגירת השידור החוזר של הצ׳אט החי
   Live Chat Settings: הגדרות הצ׳אט החי
   Show Live Chat Timestamps: הצגת חותמות זמן
+  Click to Reveal: "יש ללחוץ כדי להציג"
   Show Chat Badges: הצגת תגים
   Chat Emotes:
     Twitch: אימוטים של Twitch
@@ -3686,6 +3687,10 @@ Twitch Chat:
   Emote Only: "צ׳אט באימוטים בלבד"
   Unique Messages: "הודעות ייחודיות בלבד"
   Slow Mode: "מצב איטי: {duration} בין הודעות"
+  Shared Chat: "צ'אט משותף"
+  Sent In: "נשלח בצ'אט של {name}"
+  Message Deleted: "ההודעה נמחקה על ידי מנהל"
+  Chat Cleared: "מנהל ניקה את הצ'אט."
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

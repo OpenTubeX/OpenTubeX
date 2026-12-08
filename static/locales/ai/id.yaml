@@ -2240,6 +2240,7 @@ Video:
   Close Live Chat Replay: Tutup Pemutaran Ulang Chat Langsung
   Live Chat Settings: Pengaturan chat langsung
   Show Live Chat Timestamps: Tampilkan stempel waktu
+  Click to Reveal: "Klik untuk menampilkan"
   Show Chat Badges: Tampilkan lencana
   Chat Emotes:
     Twitch: Emote Twitch
@@ -3638,6 +3639,10 @@ Twitch Chat:
   Emote Only: "Obrolan khusus emote"
   Unique Messages: "Hanya pesan unik"
   Slow Mode: "Mode lambat: {duration} antarpesan"
+  Shared Chat: "Obrolan bersama"
+  Sent In: "Dikirim di obrolan {name}"
+  Message Deleted: "Pesan dihapus oleh moderator"
+  Chat Cleared: "Moderator mengosongkan obrolan."
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

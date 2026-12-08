@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -29,6 +29,10 @@ test('parses replies with their escaped parent message and thread', () => {
   assert.equal('reply' in parseTwitchIrcMessage('@id=m1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi'), false)
   assert.equal(getReplyMentionLength(message.text, message.reply), '@Parent '.length)
   assert.equal(getReplyMentionLength('@Someone hi', message.reply), 0)
+  // Copies in the other channels of a shared chat mention the name and the login.
+  const localized = { id: 'p1', login: 'parent_1', name: 'Pärent', text: '', threadId: 'p1' }
+  assert.equal(getReplyMentionLength('@Pärent @parent_1 hi', localized), '@Pärent @parent_1 '.length)
+  assert.equal(getReplyMentionLength('@parent_1 @Someone hi', localized), '@parent_1 '.length)
 })
 
 test('reads the recent messages of a chat, oldest first, without the deleted ones', () => {
@@ -45,7 +49,7 @@ test('reads the recent messages of a chat, oldest first, without the deleted one
             parentMessage: { id: 'm1', sender: { login: 'starter', displayName: 'Starter' }, content: { text: 'hello' } },
             threadParentMessage: { id: 'm1' }
           },
-          { id: 'm1', sentAt: '2026-12-06T12:00:01Z', sender: sender('starter', ''), content: { text: 'hello', fragments: [{ text: 'hello', content: null }] }, parentMessage: null, threadParentMessage: null },
+          { id: 'm1', sentAt: '2026-12-06T12:00:01Z', sourceChannel: { id: '222' }, sender: sender('starter', ''), content: { text: 'hello', fragments: [{ text: 'hello', content: null }] }, parentMessage: null, threadParentMessage: null },
           { id: 'm3', sentAt: '2026-12-06T12:00:03Z', deletedAt: '2026-12-06T12:00:04Z', sender: sender('spammer', 'Spammer'), content: { text: 'spam', fragments: [] } },
           { id: 'm4', sentAt: 'never', sender: sender('other', 'Other'), content: { text: 'x', fragments: [] } }
         ]
@@ -53,7 +57,8 @@ test('reads the recent messages of a chat, oldest first, without the deleted one
     }
   })
   assert.deepEqual(messages, [
-    { id: 'm1', login: 'starter', name: 'starter', text: 'hello', color: '#00FF7F', timestamp: Date.parse('2026-12-06T12:00:01Z'), emotes: [], badges: ['subscriber/12'] },
+    // In a shared chat, messages name the channel they were sent in.
+    { id: 'm1', login: 'starter', name: 'starter', text: 'hello', sourceRoomId: '222', color: '#00FF7F', timestamp: Date.parse('2026-12-06T12:00:01Z'), emotes: [], badges: ['subscriber/12'] },
     {
       id: 'm2',
       login: 'replier',
@@ -101,6 +106,56 @@ test('parses the chat modes Twitch sends when joining, and the ones that change 
   assert.deepEqual(parseTwitchRoomState('@emote-only=1;room-id=12345 :tmi.twitch.tv ROOMSTATE #example'), { emoteOnly: true })
   assert.deepEqual(parseTwitchRoomState('@slow=abc :tmi.twitch.tv ROOMSTATE #example'), { slowSeconds: 0 })
   assert.equal(parseTwitchRoomState('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :ROOMSTATE #example'), null)
+})
+
+test('parses shared chat messages with the badges of the channel they were sent in', () => {
+  const tags = 'badges=bits/100;display-name=Viewer;id=copy-1;room-id=111;source-badges=moderator/1,subscriber/12;source-id=original-1;source-room-id=222;tmi-sent-ts=5'
+  const foreign = parseTwitchIrcMessage(`@${tags} :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi`)
+  assert.equal(foreign.id, 'copy-1')
+  assert.equal(foreign.sourceRoomId, '222')
+  // The original's ID, which the chat's recent messages use
+  assert.equal(foreign.sourceId, 'original-1')
+  assert.deepEqual(foreign.badges, ['moderator/1', 'subscriber/12'])
+  // Messages sent in the channel itself keep its badges.
+  const own = parseTwitchIrcMessage('@badges=vip/1;id=m1;room-id=111;source-badges=vip/1;source-room-id=111 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi')
+  assert.equal(own.sourceRoomId, '111')
+  assert.equal('sourceId' in own, false)
+  assert.deepEqual(own.badges, ['vip/1'])
+  assert.equal('sourceRoomId' in parseTwitchIrcMessage('@badges=;id=m2;room-id=111 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi'), false)
+})
+
+test('parses the messages moderators remove', () => {
+  assert.deepEqual(parseTwitchChatRemoval('@login=viewer;room-id=;target-msg-id=abc-123;tmi-sent-ts=1 :tmi.twitch.tv CLEARMSG #example :what was said'), { type: 'message', id: 'abc-123' })
+  assert.deepEqual(parseTwitchChatRemoval('@ban-duration=600;room-id=111;target-user-id=333;tmi-sent-ts=1 :tmi.twitch.tv CLEARCHAT #example :Viewer_1'), { type: 'user', login: 'viewer_1' })
+  assert.deepEqual(parseTwitchChatRemoval('@room-id=111;tmi-sent-ts=1 :tmi.twitch.tv CLEARCHAT #example'), { type: 'all' })
+  // Only Twitch's own commands remove messages, not chat text that looks like them.
+  assert.equal(parseTwitchChatRemoval('@id=m1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :CLEARCHAT #example'), null)
+})
+
+test('reads the channels that share a chat, without those that left', () => {
+  const owner = (id, login, stream) => ({ id, login, displayName: login.toUpperCase(), profileImageURL: `https://static-cdn.jtvnw.net/${login}.png`, stream })
+  const body = {
+    data: {
+      sharedChatSession: {
+        status: 'ACTIVE',
+        participants: [
+          { status: 'ACTIVE', channel: { owner: owner('111', 'first', { viewersCount: 1200 }) } },
+          { status: 'ACTIVE', channel: { owner: owner('222', 'second', null) } },
+          { status: 'INACTIVE', channel: { owner: owner('333', 'third', { viewersCount: 5 }) } },
+          { status: 'ACTIVE', channel: { owner: { id: 'not an id', login: 'bad' } } }
+        ]
+      }
+    }
+  }
+  assert.deepEqual(parseTwitchSharedChat(body), [
+    { id: '111', login: 'first', name: 'FIRST', avatar: 'https://static-cdn.jtvnw.net/first.png', viewers: 1200 },
+    { id: '222', login: 'second', name: 'SECOND', avatar: 'https://static-cdn.jtvnw.net/second.png', viewers: null }
+  ])
+  assert.equal(parseTwitchSharedChat({ data: { sharedChatSession: null } }), null)
+  // A session that only the channel itself is left in is no longer shared.
+  body.data.sharedChatSession.participants.splice(1, 1)
+  assert.equal(parseTwitchSharedChat(body), null)
+  assert.throws(() => parseTwitchSharedChat({ errors: [{ message: 'failed' }] }))
 })
 
 test('parses who is in the chat, and who joins and leaves it', () => {

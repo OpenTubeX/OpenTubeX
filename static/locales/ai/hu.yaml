@@ -2230,6 +2230,7 @@ Video:
   Close Live Chat Replay: Élő csevegés visszajátszásának bezárása
   Live Chat Settings: Élő csevegés beállításai
   Show Live Chat Timestamps: Időbélyegek megjelenítése
+  Click to Reveal: "Kattints a megjelenítéshez"
   Show Chat Badges: Jelvények megjelenítése
   Chat Emotes:
     Twitch: Twitch-emote-ok
@@ -3623,6 +3624,10 @@ Twitch Chat:
   Emote Only: "Csak hangulatjeles chat"
   Unique Messages: "Csak egyedi üzenetek"
   Slow Mode: "Lassú mód, üzenetek közötti idő: {duration}"
+  Shared Chat: "Megosztott csevegés"
+  Sent In: "{name} csevegésében küldve"
+  Message Deleted: "Egy moderátor törölte az üzenetet"
+  Chat Cleared: "Egy moderátor kiürítette a csevegést."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése
