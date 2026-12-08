@@ -91,7 +91,8 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   applySubscriptionVideoLimit,
-  filterMembersOnlySubscriptionVideos
+  filterMembersOnlySubscriptionVideos,
+  getSubscriptionsForFeed
 } from '../../helpers/subscription-channels'
 import { useTabContext } from '../../tabs/TabContext'
 
@@ -248,12 +249,16 @@ const displayIsLoading = computed(() => {
 })
 
 /**
- * No channel can fill the feed, such as without subscriptions, so it shows why
- * at once instead of a placeholder while the refresh finds nothing
+ * No channel can fill the feed, such as without subscriptions or when no
+ * channel shows this feed type, so it shows why at once instead of a
+ * placeholder while the refresh finds nothing
  */
 const hasNoChannels = computed(() => {
-  return !props.hasOtherRefreshSources &&
-    (!activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value)
+  if (props.hasOtherRefreshSources) return false
+  if (props.refreshTab !== null) {
+    return getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, props.refreshTab).length === 0
+  }
+  return !activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value
 })
 
 const showsLoadingPlaceholder = computed(() => {
