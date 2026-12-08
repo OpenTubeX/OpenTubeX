@@ -215,6 +215,70 @@ test('playlist sort orders sync between devices and unknown values follow the de
   assert.equal(local.state.playlists.playlists[0].description, 'Remote description')
 })
 
+function orderedVideo(videoId) {
+  return { videoId, title: videoId, authorId: 'channel', author: 'Channel', lengthSeconds: 60, published: 1, timeAdded: 1, playlistItemId: `item-${videoId}`, type: 'video' }
+}
+
+test('custom video orders sync between devices, keep a simultaneous local reorder, and place new videos by their neighbors', async () => {
+  const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
+  const first = createStore([{ _id: 'ordered', playlistName: 'Ordered', sortOrder: 'custom', videos: ['a', 'b', 'c', 'd'].map(orderedVideo) }])
+  const second = createStore()
+  const order = async store => Array.from(store.state.playlists.playlists[0].videos, video => video.videoId)
+  const remoteOrder = async () => (await adapter.getPlaylist('ordered')).videos.map(video => video.id)
+  const reorder = (store, ids) => {
+    const playlist = store.state.playlists.playlists[0]
+    playlist.videos = ids.map(id => playlist.videos.find(video => video.videoId === id) ?? orderedVideo(id))
+  }
+  let firstSnapshot = await context.syncPlaylists(adapter, first)
+  let secondSnapshot = await context.syncPlaylists(adapter, second)
+  assert.deepEqual(await order(second), ['a', 'b', 'c', 'd'])
+
+  reorder(second, ['d', 'c', 'b', 'a'])
+  secondSnapshot = await context.syncPlaylists(adapter, second, secondSnapshot)
+  assert.deepEqual(await remoteOrder(), ['d', 'c', 'b', 'a'])
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  assert.deepEqual(await order(first), ['d', 'c', 'b', 'a'])
+  assert.equal(first.state.playlists.playlists[0].videos[0].playlistItemId, 'item-d')
+
+  // Both devices reorder. The second also adds a video after `c` and keeps a
+  // video that does not sync after `b`.
+  const unsynced = { videoId: 'unsynced', title: 'Not synced', playlistItemId: 'item-unsynced' }
+  reorder(first, ['a', 'b', 'c', 'd'])
+  reorder(second, ['c', 'e', 'b', 'd', 'a'])
+  second.state.playlists.playlists[0].videos.splice(3, 0, unsynced)
+  secondSnapshot = await context.syncPlaylists(adapter, second, secondSnapshot)
+  firstSnapshot = await context.syncPlaylists(adapter, first, firstSnapshot)
+  assert.deepEqual(await order(first), ['a', 'b', 'c', 'e', 'd'])
+  assert.deepEqual(await remoteOrder(), ['a', 'b', 'c', 'e', 'd'])
+  await context.syncPlaylists(adapter, second, secondSnapshot)
+  assert.deepEqual(await order(second), ['a', 'b', 'unsynced', 'c', 'e', 'd'])
+
+  // An unchanged order writes nothing.
+  adapter.reorderPlaylistVideos = async () => assert.fail('A synced order must remain stable')
+  await context.syncPlaylists(adapter, first, firstSnapshot)
+})
+
+test('released clients keep a synced video order, and devices upgrading from them adopt it', async () => {
+  const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
+  const released = createStore([{ _id: 'mixed', playlistName: 'Mixed versions', videos: ['a', 'b', 'c'].map(orderedVideo) }])
+  let releasedSnapshot = await syncReleasedPlaylists(adapter, released)
+  const upgraded = createStore()
+  let upgradedSnapshot = await context.syncPlaylists(adapter, upgraded)
+  const playlist = upgraded.state.playlists.playlists[0]
+  playlist.videos = [playlist.videos[2], playlist.videos[0], playlist.videos[1]]
+  upgradedSnapshot = await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+
+  released.state.playlists.playlists[0].videos.push(orderedVideo('d'))
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  assert.deepEqual((await adapter.getPlaylist('mixed')).videos.map(video => video.id), ['c', 'a', 'b', 'd'])
+  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['c', 'a', 'b', 'd'])
+
+  // The released device's first sync after updating takes the synced order.
+  await context.syncPlaylists(adapter, released, releasedSnapshot)
+  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['c', 'a', 'b', 'd'])
+})
+
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {
   const image = 'data:image/webp;base64,b3JpZ2luYWw='
   const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())

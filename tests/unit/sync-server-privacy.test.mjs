@@ -192,6 +192,7 @@ test('sync adapter edits replace shared collections and record what they touched
     deletePlaylist: ['playlists', 'playlist'],
     addPlaylistVideos: ['playlists', 'playlist', [{ ...video, title: 'Renamed' }, { ...video, id: 'other' }]],
     removePlaylistVideo: ['playlists', 'playlist', 'video'],
+    reorderPlaylistVideos: ['playlists', 'playlist', ['video']],
     putWatchStats: ['watchStats', []],
     putLiveReminders: ['liveReminders', []],
     putNotificationDismissals: ['notificationDismissals', { readThrough: 0, clearedThrough: 1, dismissals: [] }],

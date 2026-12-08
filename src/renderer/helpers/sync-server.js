@@ -871,6 +871,66 @@ function selectPlaylistMetadata(local, remote, previous, features) {
   return merged
 }
 
+/** Whether the IDs both lists hold appear in the same order in each. */
+function isSameRelativeOrder(first, second) {
+  const firstIds = new Set(first)
+  const secondIds = new Set(second)
+  const shared = first.filter(id => secondIds.has(id))
+  return second.filter(id => firstIds.has(id)).every((id, index) => id === shared[index])
+}
+
+/**
+ * Merges the order of a playlist's videos like its metadata fields: a side that
+ * kept the order of the last sync takes the other side's, and a local reorder
+ * wins over a simultaneous remote one. Without a baseline, an order another
+ * device chose wins over the local one, which may predate order syncing.
+ * Videos only the other side has stay after the video before them there.
+ * Those at its end were added, and go where the playlist adds new videos.
+ * @param {string[]} localIds
+ * @param {string[]} remoteIds
+ * @param {string[] | null} previousIds The order of the last sync, if it synced the order
+ * @param {{ remoteOrdered: boolean, addToTop: boolean }} options
+ */
+function mergeVideoOrder(localIds, remoteIds, previousIds, { remoteOrdered, addToTop }) {
+  const remoteWins = remoteOrdered && (!previousIds || isSameRelativeOrder(localIds, previousIds))
+  const [winner, other] = remoteWins ? [remoteIds, localIds] : [localIds, remoteIds]
+  const winnerIds = new Set(winner)
+  const lastShared = other.findLastIndex(id => winnerIds.has(id))
+  const top = []
+  const bottom = []
+  const following = new Map()
+  let anchor = null
+  other.forEach((id, index) => {
+    if (winnerIds.has(id)) anchor = id
+    else if (index > lastShared) (addToTop ? top : bottom).push(id)
+    else if (anchor === null) top.push(id)
+    else if (following.has(anchor)) following.get(anchor).push(id)
+    else following.set(anchor, [id])
+  })
+  return [...top, ...winner.flatMap(id => [id, ...following.get(id) ?? []]), ...bottom]
+}
+
+/**
+ * Puts local videos in the merged order. A video that is not synced, or
+ * occurs again, stays after the video before it.
+ * @param {any[]} videos
+ * @param {string[]} order
+ */
+function orderLocalVideos(videos, order) {
+  const positions = new Map(order.map((id, index) => [id, index]))
+  let position = -1
+  return videos
+    .map((video, index) => {
+      if (positions.has(video.videoId)) {
+        position = positions.get(video.videoId)
+        positions.delete(video.videoId)
+      }
+      return { video, position, index }
+    })
+    .sort((first, second) => first.position - second.position || first.index - second.index)
+    .map(({ video }) => video)
+}
+
 function isSameLocalPlaylist(playlist, metadata, videos) {
   return playlist.playlistName === metadata.title &&
     (playlist.description || '') === metadata.description &&
@@ -1021,6 +1081,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
   const features = {
     thumbnails: typeof client.supportsPlaylistThumbnails === 'function' && await client.supportsPlaylistThumbnails(),
     sortOrder: typeof client.supportsPlaylistSortOrder === 'function' && await client.supportsPlaylistSortOrder(),
+    videoOrder: typeof client.supportsPlaylistVideoOrder === 'function' && await client.supportsPlaylistVideoOrder(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
   const localPlaylists = deepCopy(store.state.playlists.playlists.filter(playlist => !playlist.youTube))
@@ -1051,7 +1112,9 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       baseline[id] = {
         remoteId: remote.remoteId,
         metadata: playlistBaselineMetadata(playlistMetadataFromRemote({ ...remote.playlist, id }, features)),
-        videos: Array.from(new Set([...(previous[id]?.videos ?? []), ...remote.videos.map(video => video.id)])),
+        // The downloaded order is the one the conflicting upload merged against.
+        videos: Array.from(new Set([...remote.videos.map(video => video.id), ...(previous[id]?.videos ?? [])])),
+        ...(features.videoOrder && remote.ordered === true ? { ordered: true } : {}),
       }
     }
     return baseline
@@ -1202,9 +1265,28 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     const addedVideos = Array.from(mergedVideoIds)
       .filter(videoId => !localVideosById.has(videoId))
       .map(videoId => videoToLocal(remoteVideosById.get(videoId)))
-    const mergedVideos = local?.addVideosToTop === true
+    let mergedVideos = local?.addVideosToTop === true
       ? addedVideos.concat(retainedVideos)
       : retainedVideos.concat(addedVideos)
+    let videoIds = Array.from(mergedVideoIds)
+    if (features.videoOrder) {
+      const localIds = Array.from(localVideosById.keys()).filter(videoId => mergedVideoIds.has(videoId))
+      videoIds = mergeVideoOrder(
+        localIds,
+        remote.videos.map(video => video.id).filter(videoId => mergedVideoIds.has(videoId)),
+        previous[id]?.ordered === true && !restoredPlaylist ? previous[id].videos : null,
+        { remoteOrdered: remote.ordered === true, addToTop: local?.addVideosToTop === true }
+      )
+      const current = await client.getPlaylist(remoteId)
+      if (current.ordered !== true || current.videos.length !== videoIds.length ||
+          current.videos.some((video, index) => video.id !== videoIds[index])) {
+        await client.reorderPlaylistVideos(remoteId, videoIds)
+      }
+      const localOrder = mergedVideos.map(video => video.videoId).filter(videoId => mergedVideoIds.has(videoId))
+      if (!isSameRelativeOrder(Array.from(new Set(localOrder)), videoIds)) {
+        mergedVideos = orderLocalVideos(mergedVideos, videoIds)
+      }
+    }
 
     assertCurrent(local, id)
     if (!local) {
@@ -1235,11 +1317,13 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       if (!saved) throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
     }
 
-    await store.persistPlaylistSyncBaseline(id, { remoteId, metadata: playlistBaselineMetadata(metadata), applied: true, videos: Array.from(mergedVideoIds) })
+    await store.persistPlaylistSyncBaseline(id, { remoteId, metadata: playlistBaselineMetadata(metadata), applied: true, videos: videoIds })
     nextSnapshot[id] = {
       remoteId,
       metadata: playlistBaselineMetadata(metadata),
-      videos: Array.from(mergedVideoIds),
+      videos: videoIds,
+      // The order in `videos` is the merged one, which the next sync merges against.
+      ...(features.videoOrder ? { ordered: true } : {}),
     }
   }
 
