@@ -893,7 +893,15 @@ function isSameRelativeOrder(first, second) {
  */
 function mergeVideoOrder(localIds, remoteIds, previousIds, { remoteOrdered, addToTop }) {
   const remoteWins = remoteOrdered && (!previousIds || isSameRelativeOrder(localIds, previousIds))
-  const [winner, other] = remoteWins ? [remoteIds, localIds] : [localIds, remoteIds]
+  const [chosen, other] = remoteWins ? [remoteIds, localIds] : [localIds, remoteIds]
+  let winner = chosen
+  if (remoteWins && previousIds && addToTop) {
+    // Older versions append the videos they add, also to a playlist that adds them to the top.
+    const known = new Set([...localIds, ...previousIds])
+    let start = winner.length
+    while (start > 0 && !known.has(winner[start - 1])) start--
+    winner = [...winner.slice(start), ...winner.slice(0, start)]
+  }
   const winnerIds = new Set(winner)
   const lastShared = other.findLastIndex(id => winnerIds.has(id))
   const top = []
@@ -1277,9 +1285,13 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         previous[id]?.ordered === true && !restoredPlaylist ? previous[id].videos : null,
         { remoteOrdered: remote.ordered === true, addToTop: local?.addVideosToTop === true }
       )
-      const current = await client.getPlaylist(remoteId)
-      if (current.ordered !== true || current.videos.length !== videoIds.length ||
-          current.videos.some((video, index) => video.id !== videoIds[index])) {
+      // The server order after the writes above, which append new videos and keep the rest in place
+      const remoteVideoIds = new Set(remote.videos.map(video => video.id))
+      const writtenOrder = [
+        ...remote.videos.map(video => video.id).filter(videoId => mergedVideoIds.has(videoId)),
+        ...remoteVideosToAdd.map(video => video.id).filter(videoId => !remoteVideoIds.has(videoId)),
+      ]
+      if (remote.ordered !== true || writtenOrder.length !== videoIds.length || writtenOrder.some((videoId, index) => videoId !== videoIds[index])) {
         await client.reorderPlaylistVideos(remoteId, videoIds)
       }
       const localOrder = mergedVideos.map(video => video.videoId).filter(videoId => mergedVideoIds.has(videoId))

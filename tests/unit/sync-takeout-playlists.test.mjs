@@ -271,12 +271,19 @@ test('released clients keep a synced video order, and devices upgrading from the
   released.state.playlists.playlists[0].videos.push(orderedVideo('d'))
   releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
   assert.deepEqual((await adapter.getPlaylist('mixed')).videos.map(video => video.id), ['c', 'a', 'b', 'd'])
-  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  upgradedSnapshot = await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
   assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['c', 'a', 'b', 'd'])
+
+  // A video a released client appends goes to the top of a playlist that adds videos there.
+  upgraded.state.playlists.playlists[0].addVideosToTop = true
+  released.state.playlists.playlists[0].videos.push(orderedVideo('e'))
+  releasedSnapshot = await syncReleasedPlaylists(adapter, released, releasedSnapshot)
+  await context.syncPlaylists(adapter, upgraded, upgradedSnapshot)
+  assert.deepEqual(Array.from(upgraded.state.playlists.playlists[0].videos, video => video.videoId), ['e', 'c', 'a', 'b', 'd'])
 
   // The released device's first sync after updating takes the synced order.
   await context.syncPlaylists(adapter, released, releasedSnapshot)
-  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['c', 'a', 'b', 'd'])
+  assert.deepEqual(Array.from(released.state.playlists.playlists[0].videos, video => video.videoId), ['e', 'c', 'a', 'b', 'd'])
 })
 
 test('servers without thumbnail support keep local covers out of synced metadata', async () => {
