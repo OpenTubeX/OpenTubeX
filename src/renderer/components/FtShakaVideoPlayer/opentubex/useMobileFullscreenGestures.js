@@ -17,6 +17,8 @@ const MOBILE_RESTORE_TAP_SLOP = 28
 const MOBILE_DISMISS_TAP_SLOP = 16
 // Matches the spring that returns a cancelled swipe in App.css.
 const MOBILE_FULLSCREEN_SWIPE_SETTLE_MS = 400
+// A run of double taps seeks once no further tap followed for this long.
+const MOBILE_SEEK_COMMIT_DELAY = 600
 // The surfaces that App.css moves with the swipe offset and scale.
 const MOBILE_FULLSCREEN_SWIPE_SURFACES = ':scope > :is(.player, .countdownPoster, .musicAudioSurface)'
 
@@ -34,6 +36,11 @@ export function useMobileFullscreenGestures({
   getControls,
   getSeekState,
   seekToTime,
+  // Seeks to the target that seekOnDoubleTap() previewed.
+  commitPendingSeek = () => {},
+  // Whether the controls only show the seek bar after a seek.
+  isSeekOnlyControls = () => false,
+  showAllControls = () => {},
   isFullscreenActive,
   isFullscreenMetadataShown,
   isFullscreenSwipeEnabled,
@@ -151,10 +158,12 @@ export function useMobileFullscreenGestures({
   let lastMobileSideTap = null
   /** @type {HTMLElement | null} */
   let mobileSeekFeedback = null
+  // Commits the current run of double-tap seeks.
   /** @type {number | null} */
-  let mobileSeekFeedbackTimer = null
-  // Where the current run of double-tap seeks started, and how far it moved.
+  let mobileSeekCommitTimer = null
+  // Where the current run of double-tap seeks started, in which direction, and how far it moved.
   let mobileSeekOrigin = 0
+  let mobileSeekDirection = 0
   let mobileSeekSeconds = 0
   const doubleTapWindow = 350
   let mobilePlayerSuppressClickUntil = 0
@@ -264,7 +273,7 @@ export function useMobileFullscreenGestures({
       shorts,
       distance: 0,
       tapDirection,
-      controlsShownAtStart: getControls()?.getControlsContainer().hasAttribute('shown') === true,
+      controlsShownAtStart: areControlsShown(),
       fullscreenSwipeEnabled: !shorts && isFullscreenSwipeEnabled(),
       action: ['brightness', 'volume', 'speed'].includes(action) ? action : 'disabled',
       adjusting: false,
@@ -302,7 +311,7 @@ export function useMobileFullscreenGestures({
       (mobileFullscreenGesture.seeking || (Math.abs(deltaX) >= 12 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5))) {
       if (!mobileFullscreenGesture.seeking) {
         mobileFullscreenGesture.seeking = true
-        clearMobileSeekFeedback()
+        finishMobileSeek()
         getContainer()?.setPointerCapture(event.pointerId)
       }
       const { time: startTime, start, end } = mobileFullscreenGesture.seekState
@@ -702,6 +711,11 @@ export function useMobileFullscreenGestures({
     return wasActive
   }
 
+  // Controls that show only the seek bar after a seek count as hidden, so a tap reveals all of them.
+  function areControlsShown() {
+    return getControls()?.getControlsContainer().hasAttribute('shown') === true && !isSeekOnlyControls()
+  }
+
   function applyMobilePlayerSurfaceTap(showControls) {
     const controls = getControls()
     const controlsContainer = controls?.getControlsContainer()
@@ -709,6 +723,7 @@ export function useMobileFullscreenGestures({
 
     if (showControls || isPlaybackEnded()) {
       setShowUiOnPaused(true)
+      showAllControls()
       controls.showUI()
     } else {
       setShowUiOnPaused(false)
@@ -725,6 +740,10 @@ export function useMobileFullscreenGestures({
     const controls = getControls()
     clearTimeout(mobileSurfaceTapTimer)
     mobileSurfaceTapTimer = null
+    // Once a double tap seeks, each further tap on its side seeks further.
+    const continuesSeek = direction !== 0 && mobileSeekCommitTimer !== null && mobileSeekDirection === direction
+    // Any other tap ends the run first.
+    if (!continuesSeek) finishMobileSeek()
     if (controls?.anySettingsMenusAreOpen()) {
       lastMobileSideTap = null
       controls.hideSettingsMenus()
@@ -741,15 +760,19 @@ export function useMobileFullscreenGestures({
     // Own both taps: Shaka requires visible controls before it starts counting
     // side taps, which otherwise consumes the first tap just to show the UI.
     const now = performance.now()
-    const doubleTap = lastMobileSideTap?.direction === direction &&
-      now - lastMobileSideTap.time <= doubleTapWindow
+    const doubleTap = continuesSeek || (lastMobileSideTap?.direction === direction &&
+      now - lastMobileSideTap.time <= doubleTapWindow)
     lastMobileSideTap = { direction, time: now }
     if (doubleTap) {
       const seekState = getSeekState()
+      // Only previews the seek, until the run ends.
       const seconds = seekState ? seekOnDoubleTap(direction * seekDistance) : 0
       if (!seconds) return
       if (getSeekState()?.time !== seekState.time) lightHaptic()
       showMobileSeekFeedback(seconds, seekState)
+      mobileSeekDirection = direction
+      clearTimeout(mobileSeekCommitTimer)
+      mobileSeekCommitTimer = window.setTimeout(finishMobileSeek, MOBILE_SEEK_COMMIT_DELAY)
       return
     }
 
@@ -760,12 +783,22 @@ export function useMobileFullscreenGestures({
     }, doubleTapWindow)
   }
 
+  // Seeks to where the current run of double taps got to.
+  function finishMobileSeek() {
+    if (mobileSeekCommitTimer === null) return
+    clearMobileSeekFeedback()
+    commitPendingSeek()
+  }
+
   function clearMobileSeekFeedback() {
-    clearTimeout(mobileSeekFeedbackTimer)
-    mobileSeekFeedbackTimer = null
+    clearTimeout(mobileSeekCommitTimer)
+    mobileSeekCommitTimer = null
+    mobileSeekDirection = 0
     const feedback = mobileSeekFeedback
     if (feedback) {
       feedback.style.opacity = '0'
+      // Reading the style starts the fade, so that it can be awaited below.
+      getComputedStyle(feedback).getPropertyValue('opacity')
       // Keep the total while the panel fades out. Shaka's own tap handling
       // seeks by a label other than 0s, so reset it once the panel is hidden.
       Promise.allSettled(feedback.getAnimations().map(animation => animation.finished)).then(() => {
@@ -778,8 +811,8 @@ export function useMobileFullscreenGestures({
   }
 
   /**
-   * @param {number} seconds The distance the double tap seeked by
-   * @param {{ time: number, start: number, end: number }} seekState The position and seek range before that seek
+   * @param {number} seconds The distance the double tap seeks by
+   * @param {{ time: number, start: number, end: number }} seekState The target and seek range before that tap
    */
   function showMobileSeekFeedback(seconds, { time, start, end }) {
     const feedback = getContainer()?.querySelector(seconds < 0 ? '.shaka-rewind-container' : '.shaka-fast-forward-container')
@@ -788,11 +821,9 @@ export function useMobileFullscreenGestures({
       clearMobileSeekFeedback()
       mobileSeekOrigin = time
     }
-    clearTimeout(mobileSeekFeedbackTimer)
     mobileSeekFeedback = feedback
-    // Measure from where the run started. Each seek continues from the current
-    // position, so adding up seeks clamped at the start or end of the video
-    // would also count the playback between the taps.
+    // Measure from where the run started, so that taps clamped at the start or
+    // end of the video do not count.
     const target = Math.min(Math.max(mobileSeekOrigin + mobileSeekSeconds + seconds, start), end)
     mobileSeekSeconds = target - mobileSeekOrigin
     const displayedSeconds = +mobileSeekSeconds.toFixed(2)
@@ -800,7 +831,6 @@ export function useMobileFullscreenGestures({
     if (label) label.textContent = `${displayedSeconds}s`
     // A run that has not moved, such as at the very start, shows nothing.
     feedback.style.opacity = displayedSeconds ? '1' : '0'
-    mobileSeekFeedbackTimer = window.setTimeout(clearMobileSeekFeedback, 500)
   }
 
   // Shaka reveals its controls for any touch movement over the player. A side
@@ -876,8 +906,7 @@ export function useMobileFullscreenGestures({
       return true
     }
     mobilePlayerSuppressClickUntil = 0
-    const controlsContainer = getControls()?.getControlsContainer()
-    queueMobilePlayerSurfaceTap(controlsContainer?.hasAttribute('shown') !== true, getMobileTapDirection(event.clientX))
+    queueMobilePlayerSurfaceTap(!areControlsShown(), getMobileTapDirection(event.clientX))
     return true
   }
 
@@ -936,7 +965,7 @@ export function useMobileFullscreenGestures({
           touches: new Map(),
           startTime: event.timeStamp,
           valid: true,
-          controlsShownAtStart: getControls()?.getControlsContainer().hasAttribute('shown') === true,
+          controlsShownAtStart: areControlsShown(),
         }
       }
       if (!mobileTwoFingerTap) return

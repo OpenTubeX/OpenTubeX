@@ -138,7 +138,7 @@ async function expectOverlayAbovePlayer(player, overlay) {
   expect(result.overlayIsTopmost).toBe(true)
 }
 
-test('repeated seek shortcuts accumulate the OSD while seeking immediately', async ({ app, page, attachScreenshot }) => {
+test('repeated seek shortcuts accumulate the OSD and held ones seek on release', async ({ app, page, attachScreenshot }) => {
   const video = await openDemoVideo({ app, page })
   await video.evaluate(element => {
     element.pause()
@@ -149,31 +149,50 @@ test('repeated seek shortcuts accumulate the OSD while seeking immediately', asy
 
   for (const seconds of [5, 10]) {
     await page.keyboard.press('ArrowRight')
-    await expect(text).toHaveText(`${seconds}s`)
+    await expect(text).toHaveText(`+${seconds}s`)
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(seconds, 3)
   }
-  await attachScreenshot('accumulated seek OSD')
 
+  // Under load, capturing the screenshot first could outlast the OSD's accumulation.
   await page.keyboard.press('ArrowLeft')
-  await expect(text).toHaveText('5s')
+  await expect(text).toHaveText('+5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 3)
+  await attachScreenshot('accumulated seek OSD')
   await expect(popup).toBeHidden()
 
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('5s')
+  await expect(text).toHaveText('+5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
 
   await page.keyboard.press('0')
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('5s')
+  await expect(text).toHaveText('+5s')
 
   const seekBar = page.locator(`${activeTab} .shaka-seek-bar`)
   await seekBar.click({ position: { x: 0, y: 1 } })
   await seekBar.evaluate(element => element.blur())
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(0, 3)
   await page.keyboard.press('ArrowRight')
-  await expect(text).toHaveText('5s')
+  await expect(text).toHaveText('+5s')
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 3)
+  await expect(popup).toBeHidden()
+
+  // A held key seeks on its first press, then only previews its repeats until it is released.
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await page.keyboard.down('ArrowRight')
+  await expect(text).toHaveText('+5s')
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
+  await page.keyboard.down('ArrowRight')
+  await page.keyboard.down('ArrowRight')
+  await expect(text).toHaveText('+15s')
+  await expect(player).toHaveAttribute('data-seek-only-controls')
+  expect(await video.evaluate(element => element.currentTime)).toBeCloseTo(10, 3)
+  await page.keyboard.up('ArrowRight')
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(20, 3)
+  // Moving the mouse brings back the other controls.
+  const box = await player.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(player).not.toHaveAttribute('data-seek-only-controls')
 })
 
 test('does not restore a consumed link timestamp after an app restart', async ({ app, page }) => {

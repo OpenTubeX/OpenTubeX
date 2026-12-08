@@ -85,6 +85,7 @@ function absoluteSeekFixture(props) {
     emit() {},
     canSeek: () => seekingAllowed,
     accumulatedSeekSeconds: 5,
+    pendingSeek: { value: null },
     video: { value: { currentTime: 10, duration: 30, paused: true, autoplay: false, pause() {}, play() { state.playCalls++; return Promise.resolve() }, fastSeek(time) { this.currentTime = time } } },
     mediaTabId: 'live-test',
     mediaSessionSource: 'player-live-test',

@@ -69,6 +69,7 @@
       :data-action-dock-visible="actionDockVisible"
       :data-player-controls-shown="playerControlsShown"
       :data-shaka-controls-shown="shakaControlsShown"
+      :data-seek-only-controls="seekOnlyControls || undefined"
       :data-submenu-opened="isSubMenuOpened"
       :inert="scrollMiniPlayerDismissed"
       :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
@@ -6448,6 +6449,14 @@ const mobileAdjustments = createMobilePlayerAdjustments({
   },
 })
 
+// A held seek key or a run of double taps seeks once it ends, instead of
+// skipping through the video meanwhile, and previews its target on the seek bar.
+/** @type {import('vue').ShallowRef<{ time: number, live: boolean } | null>} */
+const pendingSeek = shallowRef(null)
+// While a gesture or a held key seeks, the controls show only the seek bar,
+// and keep doing so afterwards until they hide or the viewer reveals them.
+const seekOnlyControls = ref(false)
+
 const {
   cancelMobileFullscreenGesture,
   consumeMobileTitleClickSuppression,
@@ -6475,7 +6484,7 @@ const {
   getSeekState: () => {
     if (!video.value || !canSeek()) return null
     const { start, end } = player.seekRange()
-    const time = video.value.currentTime
+    const time = pendingSeek.value?.time ?? video.value.currentTime
     return Number.isFinite(start) && Number.isFinite(end) && Number.isFinite(time) && end > start
       ? { time, start, end }
       : null
@@ -6486,8 +6495,12 @@ const {
     const target = !player.isDynamic() && time === video.value.duration
       ? Math.max(0, time - 0.1)
       : time
+    pendingSeek.value = null
     seekBySeconds(target - video.value.currentTime, true, false, false)
   },
+  commitPendingSeek,
+  isSeekOnlyControls: () => seekOnlyControls.value,
+  showAllControls,
   isFullscreenActive: () => isNativeFullscreenActive() || androidRotationFullscreen,
   isFullscreenMetadataShown: () => showFullscreenMetadata.value,
   isFullscreenSwipeEnabled: () => enableMobileFullscreenSwipe.value,
@@ -6500,7 +6513,7 @@ const {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
     const distance = seconds * multiplier
-    seekBySeconds(distance, true, false, false)
+    seekBySeconds(distance, true, false, false, true)
     return distance
   },
   isTwoFingerTapEnabled: mobileChapterTapsEnabled,
@@ -6540,12 +6553,32 @@ const {
   },
 })
 
-watch([mobileSeekPreview, () => store.getters.getShowMobileSeekPreview], ([preview, showPreview]) => {
-  ui?.getControls().dispatchEvent(new shaka.util.FakeEvent('seekpreviewchange', {
-    time: preview?.time ?? null,
-    showPreview,
-  }))
+const seekPreviewTime = computed(() => mobileSeekPreview.value?.time ?? pendingSeek.value?.time ?? null)
+
+watch([
+  seekPreviewTime,
+  // Only the swipe shows a thumbnail. The other seeks show their offset instead.
+  () => mobileSeekPreview.value !== null && store.getters.getShowMobileSeekPreview,
+], ([time, showPreview]) => {
+  if (time !== null) {
+    seekOnlyControls.value = true
+  } else if (!shakaControlsShown.value || video.value?.paused) {
+    // Paused controls stay shown, so bring back the play button right away.
+    seekOnlyControls.value = false
+  }
+  ui?.getControls().dispatchEvent(new shaka.util.FakeEvent('seekpreviewchange', { time, showPreview }))
 })
+
+watch(shakaControlsShown, shown => {
+  if (!shown && seekPreviewTime.value === null) seekOnlyControls.value = false
+})
+
+/**
+ * Shows the other controls again after a seek, when the viewer asks for them.
+ */
+function showAllControls() {
+  if (seekPreviewTime.value === null) seekOnlyControls.value = false
+}
 
 function resetMobileAdjustments(preserveGesture = false) {
   if (!preserveGesture) cancelMobileFullscreenGesture()
@@ -6913,6 +6946,7 @@ function updateSeekBarTooltip(seekBarContainer, hoverTime, secondsPerPixel) {
 
 function handleSeekBarInput(event) {
   accumulatedSeekSeconds = 0
+  pendingSeek.value = null
   if (event.type === 'pointerdown' || event.type === 'keydown') return
   if (!event.target.matches('.shaka-seek-bar') || event.target.disabled) return
   if (event.type === 'blur' && !seekBarMouseDown && !resumeAutoplayAfterSeek) return
@@ -7390,6 +7424,7 @@ watch(() => props.videoId, () => {
   showPoster.value = true
   playbackEnded.value = false
   endSeekTarget = null
+  pendingSeek.value = null
   sponsorBlockMuteController.reset()
   clearSponsorBlockMuteSegments()
   if (props.shortsPlayer) {
@@ -7794,6 +7829,7 @@ function registerMediaSessionHandlers() {
             const videoElement = video.value
             if (!videoElement || !canSeek() || !Number.isFinite(details.seekTime)) return
             accumulatedSeekSeconds = 0
+            pendingSeek.value = null
             rememberSeekPosition(details.seekTime, true)
             if (details.fastSeek === true && typeof videoElement.fastSeek === 'function') {
               videoElement.fastSeek(details.seekTime)
@@ -10446,6 +10482,8 @@ function handlePlayerMouseMove(event) {
   // Touch browsers synthesize mouse movement after tapping a notice.
   // The notice keeps its own interactions without revealing player UI.
   if (event.target instanceof Element && event.target.closest('.skippedSegmentsWrapper')) return
+  // Shaka reveals the controls for mouse movement, so reveal all of them.
+  if (seekOnlyControls.value && !event.sourceCapabilities?.firesTouchEvents) showAllControls()
   updateShortsQuickPlaybackRateBarProximity(event)
 
   const videoElement = video.value
@@ -12250,8 +12288,9 @@ function canSeek() {
  * @param {boolean} canSeekResult Allow functions that have already checked whether seeking is possible, to skip the extra check (e.g. frameByFrame)
  * @param {boolean} showPopUp Whether to show a pop-up with the seconds seeked
  * @param {boolean} revealControls Whether seeking should reveal the player controls
+ * @param {boolean} defer Whether to only preview the target until commitPendingSeek()
  */
-function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, revealControls = true) {
+function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, revealControls = true, defer = false) {
   if (!(canSeekResult || canSeek())) {
     return
   }
@@ -12261,23 +12300,18 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
 
   const video_ = video.value
 
-  const currentTime = video_.currentTime
+  // Continue from a pending seek's target, which the video has not reached yet.
+  const currentTime = pendingSeek.value?.time ?? video_.currentTime
   const newTime = currentTime + seconds
   if (showPopUp && accumulatedSeekSeconds === 0) accumulatedSeekOrigin = currentTime
 
-  if (newTime < seekRange.start) {
-    rememberSeekPosition(seekRange.start, true)
-    video_.currentTime = seekRange.start
-  } else if (newTime > seekRange.end) {
-    if (isLive.value) {
-      player.goToLive()
-    } else {
-      rememberSeekPosition(seekRange.end, true)
-      video_.currentTime = seekRange.end
-    }
+  const time = Math.min(Math.max(newTime, seekRange.start), seekRange.end)
+  const live = newTime > seekRange.end && isLive.value
+  if (defer) {
+    pendingSeek.value = { time, live }
   } else {
-    rememberSeekPosition(newTime, true)
-    video_.currentTime = newTime
+    pendingSeek.value = null
+    applySeek(time, live)
   }
   if (showPopUp) {
     // Measure from where the accumulated seek started. Each seek continues from
@@ -12285,17 +12319,47 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
     // the requested seconds would count seconds that were never skipped.
     const target = Math.min(Math.max(accumulatedSeekOrigin + accumulatedSeekSeconds + seconds, seekRange.start), seekRange.end)
     const totalSeconds = target - accumulatedSeekOrigin
-    const popUpLayout = totalSeconds > 0
-      ? { icon: 'arrow-right', invertContentOrder: true }
-      : { icon: 'arrow-left', invertContentOrder: false }
-    // `+value` converts string back to float
-    const formattedSeconds = +Math.abs(totalSeconds).toFixed(2)
-    showValueChange(`${formattedSeconds}s`, popUpLayout.icon, { invertContentOrder: popUpLayout.invertContentOrder, seekSeconds: totalSeconds })
+    showValueChange(formatSeekOffset(totalSeconds), [], { seekSeconds: totalSeconds, revealControls })
   } else {
     accumulatedSeekSeconds = 0
+    if (revealControls) showOverlayControls()
   }
+}
 
-  if (revealControls) showOverlayControls()
+/**
+ * @param {number} time
+ * @param {boolean} live Whether to go to the live edge instead
+ */
+function applySeek(time, live) {
+  if (live) {
+    player.goToLive()
+  } else {
+    rememberSeekPosition(time, true)
+    video.value.currentTime = time
+  }
+}
+
+/**
+ * Seeks to the target of a held seek key or a run of double taps.
+ */
+function commitPendingSeek() {
+  const pending = pendingSeek.value
+  if (!pending) return
+  pendingSeek.value = null
+  if (!video.value || !canSeek()) return
+  endSeekTarget = null
+  applySeek(pending.time, pending.live)
+}
+
+/**
+ * @param {number} seconds
+ * @returns {string} The offset with its sign, such as +10s or -5s
+ */
+function formatSeekOffset(seconds) {
+  // `+value` converts string back to float
+  const formatted = +Math.abs(seconds).toFixed(2)
+  const sign = formatted === 0 ? '' : seconds > 0 ? '+' : '-'
+  return `${sign}${formatted}s`
 }
 
 // #endregion mouse and keyboard helpers
@@ -12474,6 +12538,9 @@ function isSpaceKey(event) {
  * @param {KeyboardEvent} event
  */
 function keyboardShortcutKeyupHandler(event) {
+  // Releasing a held seek key seeks to where it got to.
+  commitPendingSeek()
+
   if (!isActiveTab.value || !isSpaceKey(event)) {
     return
   }
@@ -12534,13 +12601,13 @@ function handleTelevisionRemoteKey(event) {
  * Gamepads send no keys, so gamepadNavigation.js asks the focused element
  * first. Like a TV remote's D-pad, they play and seek from the video, and move
  * between it and its seek bar with up and down.
- * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' }>} event
+ * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' | 'release', repeat: boolean }>} event
  */
 function handleGamepadAction(event) {
   // Only a focus in this player sends these, which includes its mini player
   // over another tab.
   if (!ui || !player) return
-  const { action } = event.detail
+  const { action, repeat } = event.detail
   // Like the keys, playing or seeking from the video puts away what Back showed.
   if (['primary', 'left', 'right'].includes(action) && event.target === container.value) {
     tvOverlayRequested.value = false
@@ -12556,8 +12623,12 @@ function handleGamepadAction(event) {
     case 'right':
       if (isVideoOrSeekBar(event.target)) {
         event.preventDefault()
-        seekBySkipInterval(action === 'left' ? -1 : 1)
+        seekBySkipInterval(action === 'left' ? -1 : 1, 1, repeat)
       }
+      break
+    case 'release':
+      // Releasing a held direction seeks to where it got to.
+      commitPendingSeek()
       break
     case 'up':
     case 'down':
@@ -12619,10 +12690,14 @@ function moveFocusBetweenVideoAndSeekBar(target, direction) {
   return true
 }
 
-/** @param {-1 | 1} direction */
-function seekBySkipInterval(direction) {
+/**
+ * @param {-1 | 1} direction
+ * @param {number} [intervals] How many skip intervals to seek by
+ * @param {boolean} [held] Whether a held key repeats the seek, which then waits for its release
+ */
+function seekBySkipInterval(direction, intervals = 1, held = false) {
   const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
-  seekBySeconds(direction * defaultSkipInterval.value * multiplier, false, true)
+  seekBySeconds(direction * defaultSkipInterval.value * multiplier * intervals, false, true, true, held)
 }
 
 /**
@@ -12898,20 +12973,16 @@ async function keyboardShortcutHandler(event) {
       clearAbRepeat()
       showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_VALUE_CHANGE_ICON)
       break
-    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND): {
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND):
       // Rewind by 2x the time-skip interval (in seconds)
       event.preventDefault()
-      const largeRewindMultiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
-      seekBySeconds(-defaultSkipInterval.value * largeRewindMultiplier * 2, false, true)
+      seekBySkipInterval(-1, 2, event.repeat)
       break
-    }
-    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD): {
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD):
       // Fast-Forward by 2x the time-skip interval (in seconds)
       event.preventDefault()
-      const largeFastForwardMultiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
-      seekBySeconds(defaultSkipInterval.value * largeFastForwardMultiplier * 2, false, true)
+      seekBySkipInterval(1, 2, event.repeat)
       break
-    }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.CAPTIONS): {
       // Toggle caption/subtitles
       if (toggleCaptions()) {
@@ -12943,11 +13014,11 @@ async function keyboardShortcutHandler(event) {
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_REWIND):
       event.preventDefault()
-      seekBySkipInterval(-1)
+      seekBySkipInterval(-1, 1, event.repeat)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_FAST_FORWARD):
       event.preventDefault()
-      seekBySkipInterval(1)
+      seekBySkipInterval(1, 1, event.repeat)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.PICTURE_IN_PICTURE):
       // Toggle picture in picture
@@ -14103,6 +14174,8 @@ onMounted(async () => {
   window.addEventListener('scroll', handleScrollMiniWindowScroll, { passive: true })
   window.addEventListener('resize', handleScrollMiniWindowResize)
   window.addEventListener('blur', handleTemporaryPlaybackRateFocusLoss)
+  // A key released outside the window sends no keyup.
+  window.addEventListener('blur', commitPendingSeek)
   window.addEventListener('blur', handleSeekBarWindowBlur)
 
   await (firstLoadPromise ?? performFirstLoad())
@@ -14944,6 +15017,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('change', handlePlaybackRateSliderInput, true)
   document.removeEventListener('click', handleQualityMenuClick, true)
   window.removeEventListener('blur', handleTemporaryPlaybackRateFocusLoss)
+  window.removeEventListener('blur', commitPendingSeek)
   window.removeEventListener('blur', handleSeekBarWindowBlur)
   player?.removeEventListener('textchanged', handleTextTrackChanged)
 
@@ -15223,6 +15297,7 @@ function isRepeating() {
 function setCurrentTime(time, recordSeekHistory = false) {
   if (!seekingIsPossible.value) return
   endSeekTarget = null
+  pendingSeek.value = null
   accumulatedSeekSeconds = 0
   rememberSeekPosition(time, recordSeekHistory)
   video.value.currentTime = time
@@ -15532,6 +15607,7 @@ function showOverlayControls() {
   // Fullscreen can end after a playback-engine fallback released the UI.
   const controls = ui?.getControls()
   if (!controls) return
+  showAllControls()
   controls.showUI()
   // showUI() acts like a pointer move, which ends Shaka's keyboard navigation.
   // A gamepad seek from the seek bar shows its result this way, while the
