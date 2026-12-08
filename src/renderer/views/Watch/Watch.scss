@@ -2141,3 +2141,11 @@
 :global(.phonePanelContent .shortsPhoneSheetContent .shortsAuxPanelTarget) {
   overflow: visible;
 }
+
+@media (pointer: coarse) {
+  /* Like the other sidebar lists, let swipes at the edges continue scrolling
+     the watch page. Docked into the fullscreen player, it stays contained. */
+  .sidebarArea :deep(.sponsorBlockContent) {
+    overscroll-behavior-block: auto;
+  }
+}

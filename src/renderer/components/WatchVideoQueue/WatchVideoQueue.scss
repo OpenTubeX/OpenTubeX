@@ -98,6 +98,7 @@
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
@@ -325,6 +326,13 @@
 .watchQueue:not(.fullscreenQueue) .queueItems {
   margin-inline-end: calc(-1 * var(--card-padding-inline));
   padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+}
+
+@media (pointer: coarse) {
+  /* Let swipes at the list's edges continue scrolling the watch page. */
+  .watchQueue:not(.fullscreenQueue) .queueItems {
+    overscroll-behavior-block: auto;
+  }
 }
 
 @media (orientation: landscape) and (height <= 600px) {
