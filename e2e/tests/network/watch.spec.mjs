@@ -1201,6 +1201,9 @@ test.describe('watch page', () => {
 
   test('full-window mode locks the page scroll position', async ({ page }) => {
     await openVideo(page)
+    // Picture-in-Picture needs the video's metadata: Chromium rejects the
+    // request while the stream is still loading, and Shaka swallows that.
+    await waitForPlaybackOrSkip(test, page)
     await expect(page.locator('.videoLayout')).toBeVisible()
 
     const scrollMetrics = await page.evaluate(async () => {
