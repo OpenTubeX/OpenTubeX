@@ -28,10 +28,19 @@
   --select-sync-space: 0px;
   --select-profile-space: 0px;
   --select-reset-space: 0px;
-  --select-indicator-space: 0px;
   /* stylelint-enable length-zero-no-unit */
 
   position: relative;
+}
+
+/* Without specificity, so the layouts that place the select always override
+   its size, margins and icon space. The select's styles load in a lazily
+   loaded chunk, and an equally specific override would lose whenever that
+   chunk loads after the layout's styles. */
+:where(.select) {
+  /* stylelint-disable-next-line length-zero-no-unit -- added inside calc() */
+  --select-indicator-space: 0px;
+
   inline-size: calc(200px + var(--select-indicator-space));
 
   /* Settings define row spacing; standalone layouts own the gap below. */
@@ -46,7 +55,7 @@
   max-inline-size: 100%;
 }
 
-.select:has(.selectIndicators > *) {
+:where(.select:has(.selectIndicators > *)) {
   --select-indicator-space: calc(8px + var(--select-tooltip-space) + var(--select-sync-space) + var(--select-profile-space) + var(--select-reset-space));
 }
 
@@ -716,7 +725,7 @@
 }
 
 @media only screen and (width <= 800px) {
-  .select {
+  :where(.select) {
     inline-size: 100%;
   }
 }

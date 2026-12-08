@@ -1,8 +1,15 @@
+/* Without specificity, so the layouts that place the switch, such as settings
+   rows, always override its margins. Lazily loaded chunks carry their own copy
+   of these styles, and an equally specific override would lose to a copy
+   loaded after it. */
+:where(.switch-ctn) {
+  margin-block: var(--settings-control-margin, 20px);
+  margin-inline: 16px;
+}
+
 .switch-ctn {
   display: flex;
   align-items: center;
-  margin-block: var(--settings-control-margin, 20px);
-  margin-inline: 16px;
   position: relative;
 
   &.compact {
