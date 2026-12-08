@@ -11,9 +11,10 @@
 //   changed, adds new ones next to their en-US neighbors, and keeps strings
 //   Crowdin doesn't have, such as ones that came from upstream.
 // - Ignores empty translations, which Crowdin exports as null YAML values.
-// - Drops browser-extension locales without `language` and `direction`, which
-//   the options page needs, including the `{}` files Crowdin exports for
-//   languages nobody has translated yet.
+// - Sets `language` and `direction` in each browser-extension locale, which the
+//   options page needs, from the locale's folder name, so that translators
+//   don't have to. Drops the locales nobody has translated a string of yet,
+//   such as the `{}` files Crowdin exports for them.
 //
 // `prepare-upload <base commit>` keeps only the translations that commits
 // since that commit changed, such as ones from an upstream merge, so that
@@ -208,16 +209,41 @@ function download() {
     }
   }
 
+  const extensionSource = JSON.parse(readFileSync(join(EXTENSION_LOCALES_DIR, 'en/messages.json'), 'utf8'))
   for (const entry of readdirSync(EXTENSION_LOCALES_DIR, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name === 'en') continue
     const dir = join(EXTENSION_LOCALES_DIR, entry.name)
-    const messages = JSON.parse(readFileSync(join(dir, 'messages.json'), 'utf8'))
-    const hasLanguage = messages.language?.message?.trim()
-    const hasDirection = ['ltr', 'rtl'].includes(messages.direction?.message)
-    if (!hasLanguage || !hasDirection) {
+    const path = join(dir, 'messages.json')
+    const text = readFileSync(path, 'utf8')
+    const messages = completeExtensionLocale(entry.name, JSON.parse(text), extensionSource)
+    if (!messages) {
       rmSync(dir, { recursive: true, force: true })
-      console.log(`Removed ${relative(ROOT, dir)}: no language or direction`)
+      console.log(`Removed ${relative(ROOT, dir)}: no translations`)
+      continue
     }
+    const output = `${JSON.stringify(messages, null, 2)}\n`
+    if (output !== text) writeFileSync(path, output)
+  }
+}
+
+const EXTENSION_META_KEYS = ['language', 'direction']
+
+/**
+ * Returns a browser-extension locale's messages with `language` and
+ * `direction` derived from its folder name (`pt_BR`), or null when none of
+ * its other messages is translated.
+ */
+export function completeExtensionLocale(folder, messages, source) {
+  const translated = Object.entries(messages)
+    .filter(([key, value]) => !EXTENSION_META_KEYS.includes(key) && value?.message?.trim())
+  if (translated.length === 0) return null
+
+  const locale = new Intl.Locale(folder.replaceAll('_', '-'))
+  const { direction } = locale.getTextInfo()
+  return {
+    language: { ...source.language, message: locale.toString() },
+    direction: { ...source.direction, message: direction },
+    ...Object.fromEntries(translated)
   }
 }
 

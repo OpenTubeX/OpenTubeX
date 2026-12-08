@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { mergeTranslations } from '../../_scripts/crowdinPostprocess.mjs'
+import { completeExtensionLocale, mergeTranslations } from '../../_scripts/crowdinPostprocess.mjs'
 
 const source = {
   File: 'File',
@@ -74,4 +74,26 @@ test('new nested and top-level keys at the same position keep their parents', ()
 test('new keys follow en-US order whatever the order of the download', () => {
   const output = mergeTranslations('Old: ancien\n', { B: 'b', A: 'a' }, { Old: 'Old', A: 'A', B: 'B' })
   assert.equal(output, 'Old: ancien\nA: a\nB: b\n')
+})
+
+test('browser-extension locales get their language and direction from the folder name', () => {
+  const extensionSource = {
+    language: { message: 'en', description: 'Language' },
+    direction: { message: 'ltr', description: 'Direction' },
+    extensionName: { message: 'Name' },
+    optionsIntro: { message: 'Intro' }
+  }
+
+  assert.deepEqual(completeExtensionLocale('ur', { optionsIntro: { message: 'تعارف' } }, extensionSource), {
+    language: { message: 'ur', description: 'Language' },
+    direction: { message: 'rtl', description: 'Direction' },
+    optionsIntro: { message: 'تعارف' }
+  })
+  assert.deepEqual(completeExtensionLocale('pt_BR', { language: { message: 'Português' }, extensionName: { message: 'Nome' } }, extensionSource), {
+    language: { message: 'pt-BR', description: 'Language' },
+    direction: { message: 'ltr', description: 'Direction' },
+    extensionName: { message: 'Nome' }
+  })
+  assert.equal(completeExtensionLocale('fr', {}, extensionSource), null)
+  assert.equal(completeExtensionLocale('fr', { language: { message: 'fr' }, direction: { message: 'ltr' } }, extensionSource), null)
 })
