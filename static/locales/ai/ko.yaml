@@ -227,6 +227,7 @@ Home Page:
   All sections hidden: 모든 섹션이 숨겨져 있습니다
   All sections hidden description: 홈을 맞춤 설정하여 섹션을 다시 표시하세요.
 Subscriptions:
+  Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
     Summary: "채널 {count}개를 새로고침할 수 없습니다."
     Toast: "일부 구독 채널을 새로고침할 수 없습니다. 클릭하여 확인하세요."
@@ -2434,6 +2435,7 @@ Channel:
       Most Videos: 동영상 많은순
       Fewest Videos: 동영상 적은순
 Video:
+  History could not be updated: "기록을 업데이트하지 못했습니다."
   Stream Uptime: 방송 시간
   RegionRestricted: '이 동영상은 사용자의 국가에서 시청할 수 없습니다.'
   RegionRestrictedAvailableIn: '이 동영상은 사용자의 국가에서 시청할 수 없습니다. 시청 가능한 국가: {countries}'

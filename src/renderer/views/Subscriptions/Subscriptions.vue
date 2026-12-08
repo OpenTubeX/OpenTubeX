@@ -429,7 +429,7 @@ import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } fr
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
-import { getIconForSortPreference } from '../../helpers/utils'
+import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
@@ -1579,6 +1579,7 @@ function cancelSubscriptionRefresh() {
     .catch(error => {
       // The refresh goes on, and canceling can be tried again.
       console.error('Failed to cancel the subscription refresh', error)
+      showToast({ message: t('Subscriptions.Refresh Cancel Failed'), icon: ERROR_TOAST_ICON })
     })
 }
 

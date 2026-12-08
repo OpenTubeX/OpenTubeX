@@ -145,6 +145,7 @@ Home Page:
   All sections hidden: Kõik jaotised on peidetud
   All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
 Subscriptions:
+  Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
     Toast: "Mõnda tellitud kanalit ei õnnestunud värskendada. Klõpsa nende vaatamiseks."
@@ -2058,6 +2059,7 @@ Channel:
       Most Videos: Kõige rohkem videoid
       Fewest Videos: Kõige vähem videoid
 Video:
+  History could not be updated: "Teie ajalugu ei õnnestunud uuendada."
   Stream Uptime: Ülekande kestus
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'

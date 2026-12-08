@@ -382,6 +382,7 @@ import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { lightHaptic } from '../../helpers/mobileHaptics'
@@ -489,6 +490,7 @@ function getThumbnailSwipeAction(direction) {
       } catch (error) {
         // Records built without the stored ones would replace their details.
         console.error(error)
+        showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
         return
       }
       // The videos are independent, so one failed save leaves the others to go on.
@@ -516,7 +518,10 @@ function getThumbnailSwipeAction(direction) {
             })
         if (saved === false) failed.push(listed.videoId)
       }
-      if (failed.length > 0) console.error('The history could not be updated for', failed)
+      if (failed.length > 0) {
+        console.error('The history could not be updated for', failed)
+        showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+      }
     },
   }
 }

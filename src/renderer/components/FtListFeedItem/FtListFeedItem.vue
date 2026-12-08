@@ -319,7 +319,8 @@ import {
   openInExternalPlayer as openExternalPlayer,
   openInternalPath,
   shareLink,
-  showToast
+  showToast,
+  ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
@@ -621,7 +622,7 @@ async function setWatched(watched, fully = false) {
   // The item shows another video now.
   if (saved === null) return
   if (saved === false) {
-    console.error('The history could not be updated')
+    showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
     return
   }
   showToast({
@@ -686,8 +687,14 @@ async function saveWatched(watched, fully) {
   return saved
 }
 
-function removeFromHistory() {
-  store.dispatch('removeFromHistory', historyId.value)
+async function removeFromHistory() {
+  const id = historyId.value
+  if (await store.dispatch('removeFromHistory', id) === false) {
+    showToast({ message: t('Video.History could not be updated'), icon: ERROR_TOAST_ICON })
+    return
+  }
+  // The item shows another one now, whose feedback this would be.
+  if (historyId.value !== id) return
   showToast({
     message: t('Video.Video has been removed from your history'),
     image: thumbnail.value || null,

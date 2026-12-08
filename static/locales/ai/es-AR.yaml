@@ -228,6 +228,7 @@ Home Page:
   All sections hidden: Todas las secciones están ocultas
   All sections hidden description: Personalizá Inicio para volver a mostrar una sección.
 Subscriptions:
+  Refresh Cancel Failed: "No se pudo cancelar la actualización. Intentá de nuevo."
   Channel Errors:
     Summary: "No se pudo actualizar 1 canal. | No se pudieron actualizar {count} canales. | No se pudieron actualizar {count} canales."
     Toast: "No se pudieron actualizar algunos canales suscritos. Hacé clic para verlos."
@@ -2381,6 +2382,7 @@ Channel:
   Tab Load Error: No se pudo cargar esta pestaña.
   Saved Copy: No se pudo cargar este canal. Se muestra la copia guardada el {date}.
 Video:
+  History could not be updated: "No se pudo actualizar tu historial."
   Stream Uptime: Tiempo en vivo
   RegionRestricted: 'Este video no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este video no está disponible en tu país. Solo está disponible en: {countries}.'

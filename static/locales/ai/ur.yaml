@@ -249,6 +249,7 @@ Home Page:
   All sections hidden: تمام سیکشن پوشیدہ ہیں
   All sections hidden description: کسی سیکشن کو دوبارہ دکھانے کے لیے ہوم کو حسب ضرورت بنائیں۔
 Subscriptions:
+  Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
     Toast: "کچھ سبسکرائب شدہ چینلز ریفریش نہیں ہو سکے۔ انہیں دیکھنے کے لیے کلک کریں۔"
@@ -2241,6 +2242,7 @@ Channel:
       Most Videos: سب سے زیادہ ویڈیوز
       Fewest Videos: سب سے کم ویڈیوز
 Video:
+  History could not be updated: "آپ کی ہسٹری اپ ڈیٹ نہیں ہو سکی۔"
   Stream Uptime: نشریات کا دورانیہ
   RegionRestricted: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔'
   RegionRestrictedAvailableIn: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔ یہ صرف ان ممالک میں دستیاب ہے: {countries}۔'
