@@ -1177,6 +1177,8 @@ async function getPlaylistLocal() {
     if (!requestIsCurrent()) return
 
     showSeasons.value = show?.seasons ?? []
+    // A later link to the show tries again
+    if (show == null) showSeasonsRequested = false
     const season = findRequestedSeason()
     const listResult = season ? (await getLocalShowSeason(requestedPlaylistId, season.params)).playlist : result
     if (!requestIsCurrent()) return
@@ -1489,8 +1491,12 @@ async function reconcileListedSeason() {
       const { seasons } = await getLocalShowSeason(requestedPlaylistId)
       if (requestGeneration !== playlistRequestGeneration || requestedPlaylistId !== playlistId.value) return
       showSeasons.value = seasons
+      // A saved playlist opened as a show reopens as one
+      refreshPlaylistBookmarkMetadata().catch(error => console.error(error))
     } catch (error) {
       console.error(error)
+      // Without its seasons, a show is still a playlist; a later link to it tries again
+      if (requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value) showSeasonsRequested = false
       return
     }
   }

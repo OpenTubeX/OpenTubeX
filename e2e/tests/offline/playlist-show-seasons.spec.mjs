@@ -177,9 +177,14 @@ test('lists the season the route names when it changes while the playlist loads'
   await open(`https://www.youtube.com/playlist?list=${playlistId}`)
   await expect(titles).toHaveText(allEpisodes)
   await expect(seasonSelect).toHaveCount(0)
+  await page.locator('.playlistInfo').getByTitle('Save Playlist').click()
+  const savedAsShow = () => page.evaluate(id => window.$store.getters.getPlaylistBookmark(id)?.isShow ?? false, playlistId)
+  await expect.poll(savedAsShow).toBe(false)
   await open(`https://www.youtube.com/show/VL${playlistId}?season=2`)
   await expect(seasonSelect).toHaveValue('2')
   await expect(titles).toHaveText(episodes[2])
+  // and the saved playlist reopens as a show
+  await expect.poll(savedAsShow).toBe(true)
 
   await open('https://www.youtube.com/show/VLPLothershow?season=1')
   await expect.poll(() => firstSeasonRequested).toBe(true)
