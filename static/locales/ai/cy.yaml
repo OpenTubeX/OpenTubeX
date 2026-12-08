@@ -1877,6 +1877,7 @@ Settings:
     IP block recovery script failed: 'Methodd y sgript adfer ar ôl rhwystr IP (cod gadael: {exitCode})'
     IP block recovery script finished: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen
     Reloading video after IP block recovery: Wrthi'n ail-lwytho'r fideo ar ôl adfer o rwystr IP
+    IP block recovery script finished, reloading video: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen, wrthi'n ail-lwytho'r fideo
     Failed to select IP block recovery script: Methodd dewis y sgript adfer ar ôl rhwystr IP
   SponsorBlock Settings:
     Excluded Channels:

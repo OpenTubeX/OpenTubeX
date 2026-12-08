@@ -1869,6 +1869,7 @@ Settings:
     IP block recovery script failed: 'Скриптът за възстановяване след блокиране на IP адреса е неуспешен (код за изход: {exitCode})'
     IP block recovery script finished: Скриптът за възстановяване след блокиране на IP адреса завърши
     Reloading video after IP block recovery: Презареждане на видеоклипа след възстановяване от блокиране на IP адреса
+    IP block recovery script finished, reloading video: Скриптът за възстановяване след блокиране на IP адреса завърши, видеоклипът се презарежда
     Failed to select IP block recovery script: Скриптът за възстановяване след блокиране на IP адреса не можа да бъде избран
   SponsorBlock Settings:
     Excluded Channels:

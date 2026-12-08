@@ -1896,6 +1896,7 @@ Settings:
     IP block recovery script failed: 'فشل البرنامج النصي لاسترداد حظر IP (رمز الخروج: {exitCode})'
     IP block recovery script finished: تم الانتهاء من البرنامج النصي لاستعادة كتلة IP
     Reloading video after IP block recovery: إعادة تحميل الفيديو بعد استرداد حظر IP
+    IP block recovery script finished, reloading video: انتهى البرنامج النصي لاستعادة حظر IP، جارٍ إعادة تحميل الفيديو
     Failed to select IP block recovery script: فشل في تحديد البرنامج النصي لاسترداد حظر IP
   SponsorBlock Settings:
     Excluded Channels:

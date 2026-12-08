@@ -1896,6 +1896,7 @@ Settings:
     IP block recovery script failed: 'Fallou o script de recuperación dun bloqueo de IP (código de saída: {exitCode})'
     IP block recovery script finished: Rematou o script de recuperación dun bloqueo de IP
     Reloading video after IP block recovery: Recargando o vídeo tras recuperarse do bloqueo de IP
+    IP block recovery script finished, reloading video: Rematou o script de recuperación dun bloqueo de IP, recargando o vídeo
     Failed to select IP block recovery script: Non se puido escoller o script de recuperación dun bloqueo de IP
   SponsorBlock Settings:
     Excluded Channels:

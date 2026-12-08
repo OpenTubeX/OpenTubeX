@@ -1809,6 +1809,7 @@ Settings:
     IP block recovery script failed: 'IP block recovery script failed (exit code: {exitCode})'
     IP block recovery script finished: IP block recovery script finished
     Reloading video after IP block recovery: Reloading video after IP block recovery
+    IP block recovery script finished, reloading video: IP block recovery script finished, reloading video
     Failed to select IP block recovery script: Failed to select IP block recovery script
   SponsorBlock Settings:
     Excluded Channels:

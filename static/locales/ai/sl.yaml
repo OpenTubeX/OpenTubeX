@@ -2149,6 +2149,7 @@ Settings:
     IP block recovery script failed: 'Skript za obnovitev po blokadi IP-ja ni uspel (izhodna koda: {exitCode})'
     IP block recovery script finished: Skript za obnovitev po blokadi IP-ja je končan
     Reloading video after IP block recovery: Ponovno nalaganje videoposnetka po obnovitvi zaradi blokade IP-ja
+    IP block recovery script finished, reloading video: Skript za obnovitev po blokadi IP-ja je končan, videoposnetek se znova nalaga
     Failed to select IP block recovery script: Skripta za obnovitev po blokadi IP-ja ni bilo mogoče izbrati
   SponsorBlock Settings:
     Excluded Channels:

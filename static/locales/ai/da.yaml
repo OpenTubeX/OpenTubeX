@@ -1918,6 +1918,7 @@ Settings:
     IP block recovery script failed: 'Scriptet til genoprettelse efter IP-blokering mislykkedes (afslutningskode: {exitCode})'
     IP block recovery script finished: Scriptet til genoprettelse efter IP-blokering er færdigt
     Reloading video after IP block recovery: Genindlæser video efter genoprettelse fra IP-blokering
+    IP block recovery script finished, reloading video: Scriptet til genoprettelse efter IP-blokering er færdigt, genindlæser video
     Failed to select IP block recovery script: Scriptet til genoprettelse efter IP-blokering kunne ikke vælges
   SponsorBlock Settings:
     Excluded Channels:

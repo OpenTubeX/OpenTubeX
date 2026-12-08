@@ -2129,6 +2129,7 @@ Settings:
     IP block recovery script failed: 'IP blokavimo atkūrimo scenarijaus vykdyti nepavyko (išėjimo kodas: {exitCode})'
     IP block recovery script finished: IP blokavimo atkūrimo scenarijus baigtas
     Reloading video after IP block recovery: Po IP blokavimo atkūrimo vaizdo įrašas įkeliamas iš naujo
+    IP block recovery script finished, reloading video: IP blokavimo atkūrimo scenarijus baigtas, vaizdo įrašas įkeliamas iš naujo
     Failed to select IP block recovery script: Nepavyko pasirinkti IP blokavimo atkūrimo scenarijaus
   SponsorBlock Settings:
     Excluded Channels:

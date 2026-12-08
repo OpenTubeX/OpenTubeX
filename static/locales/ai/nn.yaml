@@ -2035,6 +2035,7 @@ Settings:
     IP block recovery script failed: 'Skriptet for gjenoppretting etter IP-blokkering mislykkast (avsluttingskode: {exitCode})'
     IP block recovery script finished: Skriptet for gjenoppretting etter IP-blokkering er ferdig
     Reloading video after IP block recovery: Lastar videoen på nytt etter gjenoppretting frå IP-blokkering
+    IP block recovery script finished, reloading video: Skriptet for gjenoppretting etter IP-blokkering er ferdig, lastar videoen på nytt
     Failed to select IP block recovery script: Klarte ikkje å velja skriptet for gjenoppretting etter IP-blokkering
   SponsorBlock Settings:
     Excluded Channels:

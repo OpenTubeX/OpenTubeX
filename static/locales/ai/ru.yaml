@@ -1833,6 +1833,7 @@ Settings:
     IP block recovery script failed: 'Сбой скрипта восстановления после блокировки IP (код выхода: {exitCode})'
     IP block recovery script finished: Скрипт восстановления после блокировки IP завершён
     Reloading video after IP block recovery: Повторная загрузка видео после восстановления доступа по IP
+    IP block recovery script finished, reloading video: Скрипт восстановления после блокировки IP завершён, видео перезагружается
     Failed to select IP block recovery script: Не удалось выбрать скрипт восстановления после блокировки IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Разрешить отправку данных в SponsorBlock

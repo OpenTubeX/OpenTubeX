@@ -1925,6 +1925,7 @@ Settings:
     IP block recovery script failed: 'Skripto por restariĝo post IP-bloko malsukcesis (elira kodo: {exitCode})'
     IP block recovery script finished: Skripto por restariĝo post IP-bloko finiĝis
     Reloading video after IP block recovery: Reŝargado de videaĵo post restariĝo de IP-bloko
+    IP block recovery script finished, reloading video: Skripto por restariĝo post IP-bloko finiĝis, reŝargante la videaĵon
     Failed to select IP block recovery script: Malsukcesis elekti skripton por restariĝo post IP-bloko
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ŝalti sendadon al SponsorBlock

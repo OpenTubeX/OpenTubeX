@@ -1876,6 +1876,7 @@ Settings:
     IP block recovery script failed: 'Endurheimtarskrifta fyrir IP-lokun mistókst (lokakóði: {exitCode})'
     IP block recovery script finished: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið
     Reloading video after IP block recovery: Endurhleð myndbandi eftir endurheimt úr IP-lokun
+    IP block recovery script finished, reloading video: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið, endurhleð myndbandi
     Failed to select IP block recovery script: Ekki tókst að velja endurheimtarskriftu fyrir IP-lokun
   SponsorBlock Settings:
     Excluded Channels:

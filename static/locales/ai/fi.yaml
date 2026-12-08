@@ -1874,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IP-eston palautuskomentosarja epäonnistui (poistumiskoodi: {exitCode})'
     IP block recovery script finished: IP-eston palautuskomentosarja valmistui
     Reloading video after IP block recovery: Ladataan video uudelleen IP-eston palautuksen jälkeen
+    IP block recovery script finished, reloading video: IP-eston palautuskomentosarja valmistui, ladataan video uudelleen
     Failed to select IP block recovery script: IP-eston palautuskomentosarjan valitseminen epäonnistui
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ota SponsorBlock-ilmoitusten lähetys käyttöön

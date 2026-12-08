@@ -1916,6 +1916,7 @@ Settings:
     IP block recovery script failed: 'Скрипта за опоравак од IP блокаде није успела (излазни кôд: {exitCode})'
     IP block recovery script finished: Скрипта за опоравак од IP блокаде је завршена
     Reloading video after IP block recovery: Поновно учитавање видео-снимка после опоравка од IP блокаде
+    IP block recovery script finished, reloading video: Скрипта за опоравак од IP блокаде је завршена, видео-снимак се поново учитава
     Failed to select IP block recovery script: Избор скрипте за опоравак од IP блокаде није успео
   SponsorBlock Settings:
     Excluded Channels:

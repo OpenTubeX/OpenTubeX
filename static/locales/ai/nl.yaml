@@ -1900,6 +1900,7 @@ Settings:
     IP block recovery script failed: 'Herstelscript voor IP-blokkade mislukt (afsluitcode: {exitCode})'
     IP block recovery script finished: Herstelscript voor IP-blokkade voltooid
     Reloading video after IP block recovery: Video opnieuw laden na herstel van IP-blokkade
+    IP block recovery script finished, reloading video: Herstelscript voor IP-blokkade voltooid, video wordt opnieuw geladen
     Failed to select IP block recovery script: Selecteren van herstelscript voor IP-blokkade mislukt
   SponsorBlock Settings:
     Excluded Channels:

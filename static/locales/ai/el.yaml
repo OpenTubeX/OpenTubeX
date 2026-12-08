@@ -1874,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'Η δέσμη ενεργειών αποκατάστασης αποκλεισμού IP απέτυχε (κωδικός εξόδου: {exitCode})'
     IP block recovery script finished: Η δέσμη ενεργειών αποκατάστασης αποκλεισμού IP ολοκληρώθηκε
     Reloading video after IP block recovery: Επαναφόρτωση βίντεο μετά την αποκατάσταση αποκλεισμού IP
+    IP block recovery script finished, reloading video: Η δέσμη ενεργειών αποκατάστασης αποκλεισμού IP ολοκληρώθηκε, επαναφόρτωση βίντεο
     Failed to select IP block recovery script: Απέτυχε η επιλογή δέσμης ενεργειών αποκατάστασης αποκλεισμού IP
   SponsorBlock Settings:
     Excluded Channels:

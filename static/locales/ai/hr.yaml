@@ -1881,6 +1881,7 @@ Settings:
     IP block recovery script failed: 'Skripta za oporavak nakon blokiranja IP adrese nije uspjela (izlazni kôd: {exitCode})'
     IP block recovery script finished: Skripta za oporavak nakon blokiranja IP adrese završila je s radom
     Reloading video after IP block recovery: Ponovno učitavanje videozapisa nakon oporavka od blokiranja IP adrese
+    IP block recovery script finished, reloading video: Skripta za oporavak nakon blokiranja IP adrese završila je s radom, videozapis se ponovno učitava
     Failed to select IP block recovery script: Odabir skripte za oporavak nakon blokiranja IP adrese nije uspio
   SponsorBlock Settings:
     Excluded Channels:

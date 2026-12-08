@@ -5411,19 +5411,18 @@ export default defineComponent({
         showToastOnAllTabs(this.t('Settings.Proxy Settings.Running IP block recovery script'), longToastDurationMs, ['fas', 'shield-halved'])
       }
 
+      let failureExitCode = null
       try {
         const result = await window.ftElectron.executeIpBlockRecoveryScript(scriptPath)
-        if (startedRecovery && result?.exitCode !== 0) {
-          const exitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode }), longToastDurationMs, ['fas', 'circle-exclamation'])
-        } else if (startedRecovery) {
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script finished'), longToastDurationMs, ['fas', 'check'])
+        if (result?.exitCode !== 0) {
+          failureExitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
         }
       } catch (error) {
         console.error('IP block recovery script failed:', error)
-        if (startedRecovery) {
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode: 'unknown' }), longToastDurationMs, ['fas', 'circle-exclamation'])
-        }
+        failureExitCode = 'unknown'
+      }
+      if (startedRecovery && failureExitCode !== null) {
+        showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode: failureExitCode }), longToastDurationMs, ['fas', 'circle-exclamation'])
       }
 
       // The main process tells every window to do this too, but that message
@@ -5431,11 +5430,27 @@ export default defineComponent({
       forgetPreviousIpAddress()
       this.shortsPlaybackCache.clearEntries()
 
-      if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return false
+      const willReload = this.isCurrentVideoLoad(loadGeneration, videoId)
+      const reportsSuccess = startedRecovery && failureExitCode === null
+      // A visible reload toast also reports the finished run in this window,
+      // so the other windows get the plain notice instead of a second toast here.
+      const combineWithReload = reportsSuccess && willReload && this.isCurrentlyPresented()
+      if (reportsSuccess) {
+        const finishedMessage = this.t('Settings.Proxy Settings.IP block recovery script finished')
+        if (combineWithReload) {
+          window.ftElectron.showToastOnOtherWindows(finishedMessage, longToastDurationMs, ['fas', 'check'])
+        } else {
+          showToastOnAllTabs(finishedMessage, longToastDurationMs, ['fas', 'check'])
+        }
+      }
+
+      if (!willReload) return false
 
       // The reload only affects this tab's video, so keep it scoped.
       this.showTabToast({
-        message: this.t('Settings.Proxy Settings.Reloading video after IP block recovery'),
+        message: combineWithReload
+          ? this.t('Settings.Proxy Settings.IP block recovery script finished, reloading video')
+          : this.t('Settings.Proxy Settings.Reloading video after IP block recovery'),
         time: longToastDurationMs,
         icon: ['fas', 'arrows-rotate'],
       })
