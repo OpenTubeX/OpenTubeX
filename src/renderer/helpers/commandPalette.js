@@ -1,5 +1,4 @@
 import { normalizeSearchText as normalizeCommandText, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
-import { runCooperatively, runSynchronously } from './cooperativeTask.js'
 
 export { normalizeCommandText }
 
@@ -15,40 +14,96 @@ export function shouldShowKeyboardShortcutCommand({ isCapacitor, hardwareKeyboar
   return !isCapacitor || hardwareKeyboardAttached
 }
 
-function scoreCommand(query, command, normalizeText, scoreText) {
+/**
+ * Scores a normalized query, lower being better: the query as a whole, or
+ * otherwise each of its words, each matching any field.
+ * @param {string} query
+ * @param {string[] | null} tokens the words of a query with several
+ * @param {(token: string) => number} bestFieldScore
+ * @returns {number}
+ */
+export function scoreQuery(query, tokens, bestFieldScore) {
+  let score = bestFieldScore(query)
+  if (Number.isFinite(score) || tokens === null) return score
+  score = 24
+  for (const token of tokens) {
+    const tokenScore = bestFieldScore(token)
+    if (!Number.isFinite(tokenScore)) return Number.POSITIVE_INFINITY
+    score += tokenScore
+  }
+  return score
+}
+
+/** @param {string} query normalized */
+export function queryTokens(query) {
+  return query.includes(' ') ? query.split(' ') : null
+}
+
+// Field weights, added to the score of a match in the field
+export const ALIAS_WEIGHT = 3
+export const GROUP_WEIGHT = 6
+// Search-only commands, such as local videos, rank after direct actions
+export const SEARCH_ONLY_PENALTY = 20
+// Broad queries match much of a large library; the palette lists the best ones
+export const MAX_VIDEO_MATCHES = 50
+
+/**
+ * Text that repeats across many commands, such as groups, sources and
+ * channels, normalized and scored once per search. Bounded so unique text
+ * cannot retain the whole library.
+ * @param {string} locale
+ */
+export function createSharedTextScorer(locale) {
+  const normalizedText = new Map()
+  const scoresByToken = new Map()
+  return {
+    normalize(text) {
+      let normalized = normalizedText.get(text)
+      if (normalized === undefined) {
+        normalized = normalizeCommandText(text, locale)
+        if (normalizedText.size < 10000) normalizedText.set(text, normalized)
+      }
+      return normalized
+    },
+    score(token, candidate) {
+      let scores = scoresByToken.get(token)
+      if (!scores) {
+        scores = new Map()
+        scoresByToken.set(token, scores)
+      }
+      let score = scores.get(candidate)
+      if (score === undefined) {
+        score = fuzzyTextScore(token, candidate)
+        if (scores.size < 10000) scores.set(candidate, score)
+      }
+      return score
+    },
+  }
+}
+
+function scoreCommand(query, tokens, command, shared) {
   const fields = [
     { value: command.label, weight: 0 },
     ...(command.aliases ?? []).map(alias => ({
       value: alias,
-      weight: 3,
+      weight: ALIAS_WEIGHT,
     })),
-    { value: command.group, weight: 6 },
+    { value: command.group, weight: GROUP_WEIGHT },
   ]
 
-  const bestFieldScore = token => {
+  const score = scoreQuery(query, tokens, token => {
     let best = Number.POSITIVE_INFINITY
     for (const field of fields) {
       // A field cannot beat its minimum weight; avoid fuzzy work once a
       // better label match has already won.
       if (field.weight < best) {
-        field.normalized ??= normalizeText(field.value)
-        best = Math.min(best, scoreText(token, field.normalized) + field.weight)
+        field.normalized ??= shared.normalize(field.value)
+        best = Math.min(best, shared.score(token, field.normalized) + field.weight)
       }
     }
     return best
-  }
-  let score = bestFieldScore(query)
-  if (!Number.isFinite(score)) {
-    if (!query.includes(' ')) return score
-    score = 24
-    for (const token of query.split(' ')) {
-      const tokenScore = bestFieldScore(token)
-      if (!Number.isFinite(tokenScore)) return Number.POSITIVE_INFINITY
-      score += tokenScore
-    }
-  }
-
-  return score + (command.searchOnly ? 20 : 0)
+  })
+  return score + (command.searchOnly ? SEARCH_ONLY_PENALTY : 0)
 }
 
 /**
@@ -61,83 +116,48 @@ function scoreCommand(query, command, normalizeText, scoreText) {
  * @returns {Array<object>}
  */
 export function filterCommandPaletteCommands(commands, query, locale) {
-  return runSynchronously(filterCommandSteps(commands, query, locale))
-}
-
-/** Match large libraries while allowing typing and rendering between batches. */
-export function filterCommandPaletteCommandsAsync(commands, query, locale, isCancelled) {
-  return runCooperatively(filterCommandSteps(commands, query, locale), isCancelled)
-}
-
-function * filterCommandSteps(commands, query, locale) {
   const normalizedQuery = normalizeCommandText(query, locale)
   if (normalizedQuery === '') return Array.isArray(commands) ? commands : []
 
-  // Source, channel and group text repeat across large libraries. Bound these
-  // per-search caches so unique titles cannot retain the whole collection.
-  const normalizedText = new Map()
-  const scoresByQuery = new Map()
-  const wordScoresByQuery = new Map()
-  const normalizeText = text => {
-    let candidate = normalizedText.get(text)
-    if (candidate === undefined) {
-      candidate = normalizeCommandText(text, locale)
-      if (normalizedText.size < 1000) normalizedText.set(text, candidate)
-    }
-    return candidate
-  }
-  const scoreText = (token, candidate) => {
-    let scores = scoresByQuery.get(token)
-    if (!scores) {
-      scores = new Map()
-      scoresByQuery.set(token, scores)
-    }
-    if (scores.has(candidate)) return scores.get(candidate)
-    let wordScores = wordScoresByQuery.get(token)
-    if (!wordScores) {
-      wordScores = new Map()
-      wordScoresByQuery.set(token, wordScores)
-    }
-    const score = fuzzyTextScore(token, candidate, (query, word) => {
-      if (wordScores.has(word)) return wordScores.get(word)
-      const wordScore = fuzzyWordScore(query, word)
-      if (wordScores.size < 1000) wordScores.set(word, wordScore)
-      return wordScore
-    })
-    if (scores.size < 1000) scores.set(candidate, score)
-    return score
-  }
-
+  const tokens = queryTokens(normalizedQuery)
+  const shared = createSharedTextScorer(locale)
   const scored = []
   const videos = []
   let index = 0
   for (const command of commands) {
-    yield
-    const score = scoreCommand(normalizedQuery, command, normalizeText, scoreText)
+    const score = scoreCommand(normalizedQuery, tokens, command, shared)
     const match = { command, index: index++, score }
     if (!Number.isFinite(score)) continue
-    if (!command.localVideo) {
-      scored.push(match)
-    } else if (videos.length < 50 || compareMatches(match, videos.at(-1)) < 0) {
-      // Maintain only the best video matches during the scan. Sorting and
-      // discarding every match at the end would create one large CPU burst.
-      let start = 0
-      let end = videos.length
-      while (start < end) {
-        const middle = (start + end) >>> 1
-        if (compareMatches(match, videos[middle]) < 0) end = middle
-        else start = middle + 1
-      }
-      videos.splice(start, 0, match)
-      if (videos.length > 50) videos.pop()
-    }
+    if (command.localVideo) insertMatch(videos, match, MAX_VIDEO_MATCHES)
+    else scored.push(match)
   }
   return scored.concat(videos)
     .sort(compareMatches)
     .map(({ command }) => command)
 }
 
-function compareMatches(first, second) {
+/**
+ * Keeps only the best matches while scanning. Sorting and discarding every
+ * match at the end would create one large CPU burst.
+ * @template {{ score: number, index: number }} T
+ * @param {T[]} matches sorted
+ * @param {T} match
+ * @param {number} limit
+ */
+export function insertMatch(matches, match, limit) {
+  if (matches.length >= limit && compareMatches(match, matches.at(-1)) >= 0) return
+  let start = 0
+  let end = matches.length
+  while (start < end) {
+    const middle = (start + end) >>> 1
+    if (compareMatches(match, matches[middle]) < 0) end = middle
+    else start = middle + 1
+  }
+  matches.splice(start, 0, match)
+  if (matches.length > limit) matches.pop()
+}
+
+export function compareMatches(first, second) {
   return first.score - second.score || first.index - second.index
 }
 

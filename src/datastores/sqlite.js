@@ -787,9 +787,10 @@ export class SqliteDatastore {
 
   /**
    * The values at `paths` of the documents whose fields equal the strings in
-   * `query`, read in SQLite, so large documents are not parsed whole. Unlike
-   * NeDB, the query does not match members of array values.
-   * @param {Record<string, string>} query
+   * `query`, or one of the strings of an `$in` list, read in SQLite, so large
+   * documents are not parsed whole. Unlike NeDB, the query does not match
+   * members of array values.
+   * @param {Record<string, string | { $in: string[] }>} query
    * @param {string[]} paths dotted field paths, such as `item.isUpcoming`
    * @returns {Promise<unknown[][]>} one array of values per document, in the
    *   order of `paths`, with null for missing ones
@@ -797,15 +798,16 @@ export class SqliteDatastore {
   findFieldsAsync(query, paths) {
     return this._exclusive(async () => {
       const fields = Object.keys(query)
-      if (!fields.every(field => FIELD_NAME.test(field) && typeof query[field] === 'string')) throw new Error('Unsupported field query')
+      const isList = value => Array.isArray(value?.$in) && Object.keys(value).length === 1 && value.$in.every(item => typeof item === 'string')
+      if (!fields.every(field => FIELD_NAME.test(field) && (typeof query[field] === 'string' || isList(query[field])))) throw new Error('Unsupported field query')
       if (paths.length === 0 || !paths.every(path => path.split('.').every(part => FIELD_NAME.test(part)))) throw new Error('Unsupported field paths')
       if (this.dropped) return []
-      const where = fields.map(field => `json_extract(data, '$.${field}') = ?`).join(' AND ')
+      const where = fields.map(field => `json_extract(data, '$.${field}') ${typeof query[field] === 'string' ? '= ?' : 'IN (SELECT value FROM json_each(?))'}`).join(' AND ')
       // With more than one path, json_extract returns a JSON array, which keeps booleans apart from numbers
       const selected = (paths.length === 1 ? [paths[0], paths[0]] : paths).map(path => `'$.${path}'`).join(', ')
       const rows = await this._query(
         `SELECT json_extract(data, ${selected}) FROM docs${where ? ` WHERE ${where}` : ''}`,
-        fields.map(field => query[field])
+        fields.map(field => typeof query[field] === 'string' ? query[field] : JSON.stringify(query[field].$in))
       )
       return rows.map(([values]) => /** @type {unknown[]} */ (deserialize(values)).slice(0, paths.length))
     }, 'read')

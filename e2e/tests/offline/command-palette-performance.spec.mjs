@@ -78,6 +78,13 @@ test('palette opening stays independent of library size on a throttled renderer'
     // severe host contention without making a fixed search-speed promise.
     await expect(page.getByRole('group', { name: 'Local videos', exact: true }).getByRole('option')).toHaveCount(2, { timeout: 60000 })
     await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    // Later keystrokes search what the first one read, instead of the library
+    const reads = await page.evaluate(() => window.__paletteMetadataReads)
+    await input.fill('unique destinatio')
+    await expect(page.getByRole('group', { name: 'Local videos', exact: true }).getByRole('option')).toHaveCount(2, { timeout: 60000 })
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    // Only the commands of the two matches read their titles
+    expect(await page.evaluate(() => window.__paletteMetadataReads) - reads).toBe(2)
   } finally {
     await cdp.detach()
   }

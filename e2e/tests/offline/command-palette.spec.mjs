@@ -151,6 +151,52 @@ test('clamps the results scroll position after filtering to a shorter list', asy
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
 })
 
+test('renders a window of broad matches that follows the scroll position and the keys @scale', async ({ page }) => {
+  await page.keyboard.press('Control+k')
+  const input = page.getByRole('combobox', { name: 'Search commands' })
+  const options = page.getByRole('option')
+  const results = page.locator('.commandPaletteResults')
+  const resultCount = async () => Number((await page.locator('.commandPalette [aria-live="polite"]').textContent()).match(/\d+/)[0])
+  // The result in the middle of the viewport, not a spacer
+  const centerOption = () => results.evaluate(element => {
+    const viewport = element.getBoundingClientRect()
+    return document.elementFromPoint(viewport.left + viewport.width / 2, viewport.top + viewport.height / 2)?.closest('[role="option"]')?.id ?? null
+  })
+
+  await input.fill('e')
+  expect(await resultCount()).toBeGreaterThan(300)
+  await expect(options).toHaveCount(100)
+  const first = await options.first().getAttribute('id')
+  await input.press('End')
+  await expect(options.last()).toHaveAttribute('aria-selected', 'true')
+  await expect(options.last()).toBeInViewport()
+  await expect(options).toHaveCount(100)
+  const last = await options.last().getAttribute('id')
+  await expectValidResultsScroll(page)
+  await input.press('Home')
+  await expect(page.locator(`#${first}`)).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator(`#${first}`)).toBeInViewport()
+
+  // Dragging the scrollbar jumps into the spacers
+  await results.evaluate(element => { element.scrollTop = element.scrollHeight / 2 })
+  await expect.poll(centerOption).not.toBeNull()
+  await expect(options).toHaveCount(100)
+  await scrollResultsToBottom(page)
+  await expect(page.locator(`#${last}`)).toBeInViewport()
+  await expect(options).toHaveCount(100)
+  await expectValidResultsScroll(page)
+  // The first result is still selected, but scrolled away
+  await input.press('Home')
+  await expect(page.locator(`#${first}`)).toBeInViewport()
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
+
+  // A new query starts again from its first options
+  await input.fill('a')
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true')
+  await expect(options.first()).toBeInViewport()
+  await expectValidResultsScroll(page)
+})
+
 test('uses arrow keys and opens a specific settings section', async ({ page }) => {
   await page.keyboard.press('Control+k')
   const input = page.getByRole('combobox', { name: 'Search commands' })
