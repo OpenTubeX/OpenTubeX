@@ -2885,7 +2885,8 @@ async function markAsWatched(fullySeen = false) {
     type: 'video'
   }
 
-  if (await store.dispatch('updateHistory', videoData) === false) {
+  const explicitFields = fullySeen ? ['watchProgress'] : []
+  if (await store.dispatch('updateHistory', { record: videoData, explicitFields }) === false) {
     showHistoryUpdateFailed()
     return
   }

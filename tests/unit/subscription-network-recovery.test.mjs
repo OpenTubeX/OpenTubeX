@@ -123,7 +123,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       commit(key, value) { if (key === 'setSubscriptionFeedRefreshInProgress') getters.getSubscriptionFeedRefreshInProgress = value },
       async dispatch(key, value) {
         // Loads of the library parts that startup deferred
-        if (key === 'ensureFullSubscriptionCacheLoaded' || key === 'ensureHistoryLoaded') return
+        if (key === 'ensureFullSubscriptionCacheLoaded' || key === 'ensureHistoryLoaded' || key === 'ensureSubscriptionSeenMarksLoaded') return
         const result = await beforeWrite(key, value)
         writes.push({ key, value })
         return result

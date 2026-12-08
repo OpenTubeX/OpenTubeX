@@ -499,11 +499,15 @@ function getThumbnailSwipeAction(direction) {
         const saved = watched && store.getters.getWatchedPercentageThreshold === 0
           ? await store.dispatch('removeFromHistory', video.videoId)
           : await store.dispatch('updateHistory', {
-              ...video,
-              isWatched: !watched,
-              type: 'video',
-              watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
-              timeWatched: video.timeWatched ?? Date.now(),
+              record: {
+                ...video,
+                isWatched: !watched,
+                type: 'video',
+                watchProgress: !watched && fully ? video.lengthSeconds : video.watchProgress ?? 0,
+                timeWatched: video.timeWatched ?? Date.now(),
+              },
+              // Marking it fully watched sets the progress even when it already equals the length
+              explicitFields: !watched && fully ? ['watchProgress'] : [],
             })
         if (saved === false) failed.push(listed.videoId)
       }

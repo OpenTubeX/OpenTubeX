@@ -512,6 +512,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     await Promise.all([
       dispatch('ensureHistoryLoaded'),
       dispatch('ensurePlaylistsLoaded'),
+      dispatch('ensureSubscriptionSeenMarksLoaded'),
       whenSyncServerUnheld(),
     ])
   } catch (error) {

@@ -1145,6 +1145,8 @@ let syncServerSnapshotRevision = 0
 let syncServerSnapshotLoad = null
 /** @type {((value: string) => void) | null} */
 let commitLoadedSyncServerSnapshot = null
+/** The data scope whose seen marks the store holds, once they were read */
+let seenMarksReadScope
 
 /**
  * Resolves once the store holds the saved sync server snapshot, loading it
@@ -1397,12 +1399,24 @@ const customActions = {
       for (const setting of SCOPED_SEEN_MARK_SETTINGS) {
         commit(defaultMutationId(setting), byId.get(setting) ?? '[]')
       }
+      seenMarksReadScope = scope
       return true
     }
     const values = await Promise.all(SCOPED_SEEN_MARK_SETTINGS.map(setting => DBSettingHandlers.findValue(seenMarksSettingId(setting, scope))))
     if (scope !== getDataScope()) return true
     SCOPED_SEEN_MARK_SETTINGS.forEach((setting, index) => commit(defaultMutationId(setting), values[index] ?? '[]'))
+    seenMarksReadScope = scope
     return true
+  },
+
+  /**
+   * Reads the seen marks again when their startup read failed. Syncs and feed
+   * refreshes wait for this, as they would otherwise save the marks as empty.
+   */
+  async ensureSubscriptionSeenMarksLoaded({ dispatch }) {
+    if (seenMarksReadScope === getDataScope()) return
+    await dispatch('grabSubscriptionSeenMarks')
+    if (seenMarksReadScope !== getDataScope()) throw new Error('The seen marks could not be loaded')
   },
   async mergeRssFeedSeenItems({ dispatch }, update) {
     const changes = await DBSettingHandlers.mergeSeenRssItems(update)
@@ -1851,9 +1865,12 @@ const customActions = {
     try {
       // Leaves out the sync server snapshot (and optionally large seen-mark
       // blobs on startup, which load in parallel with subscriptions).
-      const userSettings = deferSeenMarks && typeof DBSettingHandlers.findStartupSettings === 'function'
+      const withoutSeenMarks = deferSeenMarks && typeof DBSettingHandlers.findStartupSettings === 'function'
+      const userSettings = withoutSeenMarks
         ? await DBSettingHandlers.findStartupSettings()
         : await DBSettingHandlers.find()
+      // The full read includes the shared seen marks.
+      if (!withoutSeenMarks && getDataScope() === null) seenMarksReadScope = null
       commitLoadedSyncServerSnapshot = value => commit('setSyncServerSnapshot', value)
       let landingPageToInitialize = null
 

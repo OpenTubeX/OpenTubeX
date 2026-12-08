@@ -323,6 +323,7 @@ async function withSubscriptionRefreshLock(tab, profileId, refresh, options) {
     await Promise.all([
       store.dispatch('ensureFullSubscriptionCacheLoaded'),
       store.dispatch('ensureHistoryLoaded'),
+      store.dispatch('ensureSubscriptionSeenMarksLoaded'),
     ])
     // A cancel while the reads ran has no refresh to stop yet.
     if (cancelCount !== cancelCountBeforeLoad) return null

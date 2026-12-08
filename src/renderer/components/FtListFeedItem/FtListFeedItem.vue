@@ -657,23 +657,27 @@ async function saveWatched(watched, fully) {
     const lengthSeconds = entry?.lengthSeconds > 0 ? entry.lengthSeconds : (data.duration ?? 0)
     // Like YouTube videos, the item keeps its history details and only gains them when it has none.
     saved = await store.dispatch('updateHistory', {
-      videoId: id,
-      title: data.title,
-      author: data.author,
-      authorId: getExternalMediaAuthorId(data.platform, data.channelId),
-      ...(avatar ? { authorThumbnail: avatar } : {}),
-      thumbnail: data.thumbnail,
-      published: data.published ?? 0,
-      description: '',
-      ...(Number.isFinite(data.viewCount) ? { viewCount: data.viewCount } : {}),
-      isLive: false,
-      isUpcoming: false,
-      type: 'video',
-      ...entry,
-      lengthSeconds,
-      watchProgress: fully ? lengthSeconds : (entry?.watchProgress ?? 0),
-      isWatched: true,
-      timeWatched: entry?.timeWatched ?? Date.now(),
+      record: {
+        videoId: id,
+        title: data.title,
+        author: data.author,
+        authorId: getExternalMediaAuthorId(data.platform, data.channelId),
+        ...(avatar ? { authorThumbnail: avatar } : {}),
+        thumbnail: data.thumbnail,
+        published: data.published ?? 0,
+        description: '',
+        ...(Number.isFinite(data.viewCount) ? { viewCount: data.viewCount } : {}),
+        isLive: false,
+        isUpcoming: false,
+        type: 'video',
+        ...entry,
+        lengthSeconds,
+        watchProgress: fully ? lengthSeconds : (entry?.watchProgress ?? 0),
+        isWatched: true,
+        timeWatched: entry?.timeWatched ?? Date.now(),
+      },
+      // Marking it fully watched sets the progress even when it already equals the length
+      explicitFields: fully ? ['watchProgress'] : [],
     })
     if (saved !== false) markAsSeen(data, seenMarks)
   }

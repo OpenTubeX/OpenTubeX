@@ -22,7 +22,7 @@ async function mark({ fullySeen = false, entry, allowed = true, length = 120, ow
       dispatch: async (action, data) => {
         // The record that startup had not read yet
         if (action === 'ensureHistoryEntries') context.historyEntry.value ??= stored
-        if (action === 'updateHistory') updates.push({ action, data })
+        if (action === 'updateHistory') updates.push({ action, data: data.record ?? data })
       },
     },
     showToast() {},

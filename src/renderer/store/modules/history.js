@@ -63,12 +63,13 @@ async function whenHistoryWritable({ dispatch, state }) {
  * @param {object} record
  * @param {object} base the entry the record was built from
  * @param {object | undefined} current
+ * @param {string[]} explicitFields fields the record sets even when they equal the entry's
  */
-function rebaseHistoryRecord(record, base, current) {
+function rebaseHistoryRecord(record, base, current, explicitFields = []) {
   if (!current) return record
   const rebased = { ...current }
   for (const [key, value] of Object.entries(record)) {
-    if (JSON.stringify(value) !== JSON.stringify(base[key])) rebased[key] = value
+    if (explicitFields.includes(key) || JSON.stringify(value) !== JSON.stringify(base[key])) rebased[key] = value
   }
   // Fields the record left out of the entry are removed.
   for (const key of Object.keys(base)) {
@@ -230,8 +231,15 @@ const actions = {
       : result.records.length
   },
 
-  /** @returns {Promise<boolean>} whether the record was saved */
-  async updateHistory({ dispatch, state }, record) {
+  /**
+   * @param {any} context
+   * @param {object | { record: object, explicitFields: string[] }} payload the record, or the record
+   *   with the fields it sets on purpose, such as the progress of marking a video fully watched
+   * @returns {Promise<boolean>} whether the record was saved
+   */
+  async updateHistory({ dispatch, state }, payload) {
+    let record = payload.record ?? payload
+    const explicitFields = payload.record ? payload.explicitFields : []
     // A record built from an entry read before the deferred history load
     // takes what the load read for the fields it left unchanged, such as
     // progress another window saved meanwhile.
@@ -240,7 +248,7 @@ const actions = {
     try {
       if (baseFields) {
         await whenHistoryWritable({ dispatch, state })
-        record = rebaseHistoryRecord(record, baseFields, state.historyCacheById[record.videoId])
+        record = rebaseHistoryRecord(record, baseFields, state.historyCacheById[record.videoId], explicitFields)
       }
       await dispatch('updateSubscriptionHistory', { records: [record] })
       return true
