@@ -986,3 +986,25 @@ for (const subscriptions of [{ invalid: true }, [null, { id: CHANNEL_ID }]]) {
     await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   })
 }
+
+test.describe('keyboard navigation through windowed recommendations', () => {
+  test.use({ seed: { settings: { ...settings, listType: 'list' }, history } })
+
+  test('arrow keys reach the next card after it was scrolled out of the DOM', async ({ app, page }) => {
+    const backend = await mockCandidates(page)
+    backend.channelVideos = gridVideos
+    backend.searchVideos = []
+    await setWindowSize(app, page, { width: 900, height: 500 })
+    await goTo(page, 'home')
+    await setEnabled(page, true)
+    const entries = recommendations(page).locator('.recommendationEntry')
+    await expect(entries).toHaveCount(12)
+    const title = index => entries.nth(index).locator('a.title')
+    await title(0).focus()
+    // Scrolling away keeps the focused card, but the next one leaves only its windowed shell.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(title(1)).toHaveCount(0)
+    await page.keyboard.press('ArrowDown')
+    await expect(title(1)).toBeFocused()
+  })
+})

@@ -3,6 +3,7 @@
     ref="shell"
     :class="{ windowedListShell: !visible }"
     :style="!visible && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
+    :data-feed-item-key="data.videoId"
   >
     <slot v-if="visible" />
   </div>
@@ -14,10 +15,12 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
 import { observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
+import { getViewportHeight } from '../../helpers/viewport'
 import { observeRecommendationImpressions } from './recommendationImpressions'
 
 // A recommendation card. Like the rows of other feeds, cards far from the
-// viewport keep only an empty shell with their measured size. Cards start
+// viewport keep only an empty shell with their measured size, marked as a lazy
+// tile so keyboard navigation scrolls to it and focuses it once it mounts. Cards start
 // rendered, as Home mounts the feed in batches already.
 const props = defineProps({
   // Changes to the video or the layout rebuild the card, whose size can change.
@@ -62,7 +65,7 @@ if (windowed) {
         if (!element.isConnected) return true
         // KeepAlive can report an old intersection as Home reattaches.
         const bounds = element.getBoundingClientRect()
-        return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX) ||
+        return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX) ||
           element.contains(document.activeElement) ||
           !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
       },
