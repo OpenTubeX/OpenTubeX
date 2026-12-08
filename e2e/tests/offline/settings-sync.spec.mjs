@@ -231,7 +231,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByLabel('Sync server URL').fill(serverUrl)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     const pairButton = syncSection.getByRole('button', { name: 'Pair with an existing device' })
@@ -343,7 +343,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByLabel('Sync server URL').fill(PAIRING_SERVER_URL)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     await disableCamera(page)
@@ -811,7 +811,7 @@ test.describe('sync settings', () => {
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishSyncRequest()
 
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
@@ -862,7 +862,7 @@ test.describe('sync settings', () => {
 
     await otherSyncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await firstSyncSection.getByText('Enable sync', { exact: true }).click()
+    await firstSyncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishSyncRequest()
 
     await expect(firstSyncSection.getByLabel('Enable sync')).not.toBeChecked()
@@ -902,7 +902,7 @@ test.describe('sync settings', () => {
     await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
     await syncSection.getByRole('button', { name: 'Log in' }).click()
     await authenticationRequested
-    await syncSection.getByText('Enable sync', { exact: true }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     finishAuthentication()
 
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()

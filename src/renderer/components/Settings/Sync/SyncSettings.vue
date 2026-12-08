@@ -7,16 +7,21 @@
     <p class="description">
       {{ t('Settings.Sync Settings.Description') }}
     </p>
-    <FtFlexBox class="toggles">
-      <FtToggleSwitch
-        :label="t('Settings.Sync Settings.Enable Sync')"
-        :default-value="syncEnabled"
-        compact
-        :is-changed="syncEnabled"
-        @change="setSyncEnabled"
-        @reset="setSyncEnabled(false)"
-      />
-    </FtFlexBox>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Sync Settings.Enable Sync')"
+        :icon="['fas', 'arrows-rotate']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Sync Settings.Enable Sync')"
+          hide-label
+          :default-value="syncEnabled"
+          :is-changed="syncEnabled"
+          @change="setSyncEnabled"
+          @reset="setSyncEnabled(false)"
+        />
+      </FtSettingsRow>
+    </div>
     <template v-if="syncEnabled">
       <FtTabs
         v-if="!connected"
@@ -203,112 +208,52 @@
             @click="syncNow"
           />
         </div>
-        <FtFlexBox class="toggles syncOptions">
-          <FtToggleSwitch
-            class="autoSync"
-            :label="t('Settings.Sync Settings.Sync Automatically')"
-            :default-value="autoSync"
-            compact
-            performance-impact-key="syncServerAutoSync"
-            :is-changed="!autoSync"
-            @change="setAutoSync"
-            @reset="setAutoSync(true)"
-          />
-          <FtToggleSwitch
-            :label="t('Subscriptions.Subscriptions')"
-            :default-value="syncSubscriptionsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncSubscriptionsEnabled"
-            @change="setCollectionSync('Subscriptions', 'subscriptions', $event)"
-            @reset="setCollectionSync('Subscriptions', 'subscriptions', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Playlists')"
-            :default-value="syncPlaylistsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncPlaylistsEnabled"
-            @change="setCollectionSync('Playlists', 'playlists', $event)"
-            @reset="setCollectionSync('Playlists', 'playlists', true)"
-          />
-          <FtToggleSwitch
-            :label="t('History.History')"
-            :default-value="syncHistoryEnabled"
-            :disabled="busy || historySupported === false"
-            compact
-            :is-changed="!syncHistoryEnabled"
-            @change="setCollectionSync('History', 'history', $event)"
-            @reset="setCollectionSync('History', 'history', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Sync Settings.Watch stats')"
-            :default-value="syncWatchStatsEnabled"
-            :disabled="busy || watchStatsSupported !== true"
-            compact
-            :is-changed="!syncWatchStatsEnabled"
-            @change="setCollectionSync('WatchStats', 'watchStats', $event)"
-            @reset="setCollectionSync('WatchStats', 'watchStats', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Home Page.Upcoming reminders')"
-            :default-value="syncLiveRemindersEnabled"
-            :disabled="busy || !liveRemindersSupported"
-            compact
-            :is-changed="!syncLiveRemindersEnabled"
-            @change="setCollectionSync('LiveReminders', 'liveReminders', $event)"
-            @reset="setCollectionSync('LiveReminders', 'liveReminders', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Notification Center.Notifications')"
-            :default-value="syncNotificationsEnabled"
-            :disabled="busy || !notificationDismissalsSupported"
-            compact
-            :is-changed="!syncNotificationsEnabled"
-            @change="setCollectionSync('Notifications', 'notificationDismissals', $event)"
-            @reset="setCollectionSync('Notifications', 'notificationDismissals', true)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Sync Settings.Profiles')"
-            :default-value="syncProfilesEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncProfilesEnabled"
-            @change="setCollectionSync('Profiles', 'profiles', $event)"
-            @reset="setCollectionSync('Profiles', 'profiles', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported"
-            :label="t('Settings.Sync Settings.Open Tabs')"
-            :default-value="syncSessionsEnabled"
-            :disabled="busy"
-            compact
-            :is-changed="!syncSessionsEnabled"
-            @change="setCollectionSync('Sessions', 'sessions', $event)"
-            @reset="setCollectionSync('Sessions', 'sessions', true)"
-          />
-          <FtToggleSwitch
-            v-if="sessionsSupported && syncSessionsEnabled"
-            :label="t('Settings.Sync Settings.Use Shared Tabs')"
-            :default-value="sharedTabsEnabled || showSharedTabsPrompt"
-            :disabled="busy"
-            compact
-            :is-changed="sharedTabsEnabled"
-            @change="setSharedTabs"
-            @reset="setSharedTabs(false)"
-          />
-          <FtToggleSwitch
-            :label="t('Settings.Settings')"
-            :default-value="syncSettingsEnabled"
-            :disabled="busy || settingsSupported === false"
-            compact
-            :is-changed="!syncSettingsEnabled"
-            @change="setCollectionSync('Settings', 'settings', $event)"
-            @reset="setCollectionSync('Settings', 'settings', true)"
-          />
-        </FtFlexBox>
+        <div class="settingsRows">
+          <FtSettingsRow
+            :title="t('Settings.Sync Settings.Sync Automatically')"
+            :icon="['fas', 'clock']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Sync Settings.Sync Automatically')"
+              hide-label
+              :default-value="autoSync"
+              performance-impact-key="syncServerAutoSync"
+              :is-changed="!autoSync"
+              @change="setAutoSync"
+              @reset="setAutoSync(true)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            v-for="collection in syncCollections"
+            :key="collection.id"
+            :title="collection.label"
+            :icon="collection.icon"
+          >
+            <FtToggleSwitch
+              :label="collection.label"
+              hide-label
+              :default-value="collection.enabled"
+              :disabled="busy || collection.unsupported"
+              :is-changed="!collection.enabled"
+              @change="setCollectionSync(collection.id, collection.reason, $event)"
+              @reset="setCollectionSync(collection.id, collection.reason, true)"
+            />
+            <template
+              v-if="collection.id === 'Sessions' && collection.enabled"
+              #details
+            >
+              <FtToggleSwitch
+                :label="t('Settings.Sync Settings.Use Shared Tabs')"
+                :default-value="sharedTabsEnabled || showSharedTabsPrompt"
+                :disabled="busy"
+                compact
+                :is-changed="sharedTabsEnabled"
+                @change="setSharedTabs"
+                @reset="setSharedTabs(false)"
+              />
+            </template>
+          </FtSettingsRow>
+        </div>
         <p
           v-if="lastSyncLabel"
           class="lastSync"
@@ -765,6 +710,7 @@ import FtIcon from '../../FtIcon/FtIcon.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtTabs from '../../FtTabs/FtTabs.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -958,6 +904,18 @@ const settingsSupported = computed(() => privacyMode.value === 'enhanced')
 const sessionsSupported = computed(() => (
   (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && privacyMode.value === 'enhanced'
 ))
+// `id` names the store action, `reason` the sync it schedules when turned on.
+const syncCollections = computed(() => [
+  { id: 'Subscriptions', reason: 'subscriptions', label: t('Subscriptions.Subscriptions'), icon: ['fas', 'subscriptions'], enabled: syncSubscriptionsEnabled.value },
+  { id: 'Playlists', reason: 'playlists', label: t('Playlists'), icon: ['far', 'bookmark'], enabled: syncPlaylistsEnabled.value },
+  { id: 'History', reason: 'history', label: t('History.History'), icon: ['fas', 'clock-rotate-left'], enabled: syncHistoryEnabled.value, unsupported: historySupported.value === false },
+  { id: 'WatchStats', reason: 'watchStats', label: t('Settings.Sync Settings.Watch stats'), icon: ['fas', 'chart-line'], enabled: syncWatchStatsEnabled.value, unsupported: watchStatsSupported.value !== true },
+  sessionsSupported.value && { id: 'LiveReminders', reason: 'liveReminders', label: t('Home Page.Upcoming reminders'), icon: ['fas', 'calendar-days'], enabled: syncLiveRemindersEnabled.value, unsupported: !liveRemindersSupported.value },
+  sessionsSupported.value && { id: 'Notifications', reason: 'notificationDismissals', label: t('Notification Center.Notifications'), icon: ['fas', 'bell-outline'], enabled: syncNotificationsEnabled.value, unsupported: !notificationDismissalsSupported.value },
+  { id: 'Profiles', reason: 'profiles', label: t('Settings.Sync Settings.Profiles'), icon: ['fas', 'circle-user'], enabled: syncProfilesEnabled.value },
+  sessionsSupported.value && { id: 'Sessions', reason: 'sessions', label: t('Settings.Sync Settings.Open Tabs'), icon: ['fas', 'horizontal-tabs'], enabled: syncSessionsEnabled.value },
+  { id: 'Settings', reason: 'settings', label: t('Settings.Settings'), icon: ['fas', 'gear'], enabled: syncSettingsEnabled.value, unsupported: settingsSupported.value === false },
+].filter(Boolean))
 const lastSyncLabel = computed(() => {
   const timestamp = store.getters.getSyncServerLastSyncAt
   if (!timestamp) return ''
