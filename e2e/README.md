@@ -10,11 +10,15 @@ Offline metadata tests may use Invidious when they mock every request.
 ```bash
 pnpm exec playwright install --only-shell chromium  # required for browser checks
 pnpm run test:e2e:pack      # build dist-e2e/ (required once per code change)
-pnpm run test:e2e:offline   # fast suite, no YouTube network needed
+pnpm run test:e2e:offline   # offline suites, no YouTube network needed
 pnpm run test:e2e:browser   # isolated Chromium checks, no Electron build needed
 pnpm run test:e2e:network   # talks to the real YouTube servers
 pnpm run test:e2e           # all suites
 ```
+
+The offline and network suites take one to two hours each. Locally, run the
+affected spec files or `--grep` filters with `pnpm exec playwright test -c
+e2e/playwright.config.mjs` instead, and leave the full suites to CI.
 
 The tests run a production build from `dist-e2e/`, separate from `dist/`,
 so they work (and stay production-mode) even while `pnpm dev` is running.

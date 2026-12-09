@@ -57,6 +57,7 @@ Record a follow-up only when it lies in an area the task does not touch, when it
 - PRs do not run the full offline E2E suite; it runs after each push to `development`. Run the affected offline tests locally before the PR is merged.
 - PRs do not run the Android instrumentation tests either. Pushes to `development` that change the paths in `.github/workflows/android-tests.yml` run them, and the nightly run covers everything. Run the affected instrumentation tests on an emulator before native changes are merged, for example in a loop to reproduce a flaky one, with `./android/gradlew --project-dir android :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=<class>#<method>`. Each shard reruns its failed tests once; tests that pass only on that retry get a warning and an entry in the open "Flaky Android tests" issue.
 - PRs do not run the iOS simulator tests (`.github/workflows/ios.yml`) either. Pushes to `development` that change its listed paths run them on an iPhone simulator, and the nightly run covers everything on an iPhone and an iPad. Run the affected tests on an iOS simulator before native iOS changes, or renderer changes those tests cover, are merged. Failed tests rerun once; tests that pass only on that retry get a warning and an entry in the open "Flaky iOS tests" issue.
+- PRs do not run the Apple TV tests (`.github/workflows/tvos.yml`) either. Pushes to `development` that change its listed paths run them on an Apple TV simulator, and the nightly run covers changes to the shared code in `src/tvos`. Run them (`xcodebuild -project tvos/OpenTubeX.xcodeproj -scheme OpenTubeX test` with a tvOS simulator destination) before changes to `tvos/` or `src/tvos/` are merged. Failed tests are not retried.
 - For bugfixes, demonstrate the failure first and verify the fix. Add a regression test only when it meets the test bar below; otherwise report the evidence (reproduction, screenshot, recording) in the PR. Verify new features with checks appropriate to the affected code. If automated verification is impractical, explain why and report the evidence used, unless the user waived verification.
 - When changing sync-server collections or capabilities, follow `e2e/sync-server/README.md`.
 
@@ -104,7 +105,7 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 
 ### Icons
 
-- Register new icons in the icon registry and map them for every supported pack: Material and Remix. If neither pack has a suitable glyph, use a raw custom icon without a registry entry.
+- Register new icons in the icon registry (`src/renderer/icons/iconMap.json`) and map them for every supported pack: Material and Remix. If neither pack has a suitable glyph, use a raw custom icon without a registry entry.
 - Visually inspect Material and Remix glyphs when adding or changing mappings. Ask for human confirmation only when their meaning or fit is ambiguous.
 
 ### Scrolling
@@ -133,12 +134,12 @@ Build features fast from the start. Most past performance fixes were in recently
 
 ## WebView support
 
-The renderer also runs in Android WebViews from Chrome 111 (`MIN_CHROME_VERSION` in `_scripts/minimizers.js`), such as TV boxes that the Play Store does not update. The build lowers syntax and most CSS, not newer built-ins, selectors in code, or values that come from custom properties. ESLint and Stylelint flag the common cases.
+The renderer also runs in Android WebViews from Chrome 111 (`MIN_CHROME_VERSION` in `_scripts/minimizers.js`), such as TV boxes that the Play Store does not update. The build lowers syntax and most CSS, not newer built-ins, selectors in code, or values that come from custom properties. ESLint and Stylelint flag the common cases. The web build and the iOS app also target Firefox 125 and Safari 17.4 (`WEB_TARGETS`, same file).
 
 - Give newer JavaScript APIs feature detection or a polyfill in `src/renderer/helpers/polyfills.js`. Don't pass `:dir()` or other newer selectors to `matches()`, `closest()` or `querySelector()`.
 - Declare relative colors (`rgb(from …)`) as theme tokens in `themes.css`, which `relativeColorPolyfill.js` resolves, and use the token as the fallback for a component's own relative color in `@supports (color: rgb(from red r g b))`.
 - Give each rule that names `:popover-open` a rule of its own, and the popover polyfill's `.\:popover-open` class another. Put a supported declaration before `subgrid` and `cap` units.
-- Check new CSS and APIs in Chromium 111, which `bunx playwright@1.31.2 install chromium` downloads, against the web build (`pnpm run pack:web`).
+- Check new CSS and APIs in Chromium 111, which `pnpm dlx playwright@1.31.2 install chromium` downloads, against the web build (`pnpm run pack:web`).
 
 ## Dependencies and data formats
 
