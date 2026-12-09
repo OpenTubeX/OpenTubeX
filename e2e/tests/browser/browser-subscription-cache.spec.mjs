@@ -241,11 +241,15 @@ test('snapshots reactive entries before awaiting storage and preserves other fee
     await update
     await cache.updateLiveStreamsByChannelId('channel', [{ videoId: 'live' }], new Date(1000))
     await cache.updateCommunityPostsByChannelId('channel', [{ postId: 'post' }], new Date(1000))
-    return cache.find()
+    const records = await cache.find()
+    // The store's state can hold reactive entries, such as kept collaborations
+    await cache.saveStartupSnapshot([{ _id: 'state', videos: entries, videosTimestamp: new Date(1000) }])
+    return { records, snapshot: (await cache.findStartupSnapshot()).find(record => record._id === 'state') }
   })
-  expect(result[0].videos[0].isNewInSubscriptionFeed).toBe(true)
-  expect(result[0].liveStreams[0].videoId).toBe('live')
-  expect(result[0].communityPosts[0].postId).toBe('post')
+  expect(result.records[0].videos[0].isNewInSubscriptionFeed).toBe(true)
+  expect(result.records[0].liveStreams[0].videoId).toBe('live')
+  expect(result.records[0].communityPosts[0].postId).toBe('post')
+  expect(result.snapshot.videos).toEqual([{ videoId: 'video', isNewInSubscriptionFeed: false }])
 })
 
 for (const closure of ['versionchange', 'close']) {

@@ -1,10 +1,9 @@
-import { registerPlugin } from '@capacitor/core'
-
 import { createAbortError } from './requestErrors.js'
 import { DESKTOP_USER_AGENT } from './capacitor-http.js'
+import { registerPluginOnce } from '../capacitorPlugins.js'
 import { bytesToBase64 } from '../sync-server-protocol.js'
 
-const SabrHttp = registerPlugin('SabrHttp')
+const SabrHttp = registerPluginOnce('SabrHttp')
 
 /**
  * Prepares a SABR protobuf request natively, then streams its response from

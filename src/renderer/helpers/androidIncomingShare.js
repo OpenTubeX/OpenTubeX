@@ -1,6 +1,6 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins'
 
-const AndroidShare = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidShare') : null
+const AndroidShare = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPluginOnce('AndroidShare') : null
 
 export async function initializeAndroidIncomingShare(handleShare) {
   if (!AndroidShare) return () => {}

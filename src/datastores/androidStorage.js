@@ -1,5 +1,5 @@
 import { createAndroidRecordStorage } from './androidRecordStorage.js'
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../renderer/helpers/capacitorPlugins.js'
 
-const storage = createAndroidRecordStorage(indexedDB, process.env.IS_IOS ? null : registerPlugin('AndroidStorage'))
+const storage = createAndroidRecordStorage(indexedDB, process.env.IS_IOS ? null : registerPluginOnce('AndroidStorage'))
 export const { readFileAsync, appendFileAsync, unlinkAsync, removeDocumentsAsync, readRetainedAsync, crashSafeWriteFileLinesAsync, existsAsync, ensureDatafileIntegrityAsync, ensureParentDirectoryExistsAsync } = storage

@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins'
 
 /**
  * The native queue of the system share menu's entries that run without
@@ -7,7 +7,7 @@ import { registerPlugin } from '@capacitor/core'
  * code, so the app runs them once it opens.
  */
 const ShareQueue = process.env.IS_CAPACITOR
-  ? registerPlugin(process.env.IS_IOS ? 'IOSShare' : 'AndroidShare')
+  ? registerPluginOnce(process.env.IS_IOS ? 'IOSShare' : 'AndroidShare')
   : null
 
 /**

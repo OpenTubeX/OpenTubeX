@@ -20,7 +20,7 @@ for (const [path, display] of [
       computed,
       URL,
       process: { env: { IS_CAPACITOR: true } },
-      registerPlugin: () => ({}),
+      registerPluginOnce: () => ({}),
       MAX_VISIBLE_DESTINATIONS: 3,
       props: { download: { destinations: [path] } },
     })

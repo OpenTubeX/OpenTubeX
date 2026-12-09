@@ -80,7 +80,7 @@ for (const [name, mimeType, content] of [
       process: { env: { IS_CAPACITOR: true } },
       Blob,
       blobToDataUrl: async blob => `data:${blob.type};base64,${Buffer.from(await blob.arrayBuffer()).toString('base64')}`,
-      registerPlugin: () => ({ saveFile: async options => { writes.push(options); return { saved: true } } }),
+      registerPluginOnce: () => ({ saveFile: async options => { writes.push(options); return { saved: true } } }),
     })
     assert.equal(await save(name, content, mimeType, 'content://documents/tree/exports'), true)
     assert.equal(writes[0].fileName, name)

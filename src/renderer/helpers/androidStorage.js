@@ -1,7 +1,7 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins'
 import { blobToDataUrl } from './fileData'
 
-const AndroidStorage = process.env.IS_CAPACITOR ? registerPlugin(process.env.IS_IOS ? 'IOSStorage' : 'AndroidStorage') : null
+const AndroidStorage = process.env.IS_CAPACITOR ? registerPluginOnce(process.env.IS_IOS ? 'IOSStorage' : 'AndroidStorage') : null
 
 /** Display external-storage and Downloads document IDs as paths without changing the saved URI. */
 export function displayAndroidPath(path) {
