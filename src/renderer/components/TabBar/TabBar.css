@@ -228,6 +228,20 @@
   background-color: color-mix(in srgb, var(--tab-group-color) 14%, transparent);
 }
 
+/* While it moves over other tabs, it draws the strip's color over the page
+   background, which a custom theme may make translucent too, so they don't
+   show through it. */
+.tabGroupHeader:not(.collapsed):is(.dragging, .settling) {
+  background-color: var(--bg-opaque-color);
+  background-image: linear-gradient(var(--tab-bar-color) 0 0);
+}
+
+.tabGroupHeader:not(.collapsed):is(.dragging, .settling):hover {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tab-group-color) 14%, transparent) 0 0),
+    linear-gradient(var(--tab-bar-color) 0 0);
+}
+
 .tabGroupHeader:not(.collapsed) .tabGroupName {
   font-weight: 600;
 }

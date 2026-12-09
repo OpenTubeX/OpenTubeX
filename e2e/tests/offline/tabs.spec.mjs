@@ -4169,7 +4169,7 @@ for (const tabBarPosition of ['top', 'left']) {
         const observer = new MutationObserver(() => {
           const tab = action.type === 'create'
             ? [...content.querySelectorAll('.tab')].find(tab => !known.has(tab))
-            : bar.querySelector('.tabGhostLayer > .tab')
+            : bar.querySelector('.tabGhostLayer .tab')
           if (!tab) return
           observer.disconnect()
           const animations = bar.getAnimations({ subtree: true })

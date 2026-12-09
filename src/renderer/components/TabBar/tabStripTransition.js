@@ -15,6 +15,11 @@ import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 // other tabs slide from where they were with `translate`. Animating sizes or
 // margins instead would lay out, paint and commit the whole window on each
 // frame, which slows the page opening beside the strip.
+//
+// The clip paths can fall behind the slides when the page is busy, as Chromium
+// may draw them on the main thread. Closing tabs therefore close inside a
+// window whose edge slides with the item after them on the compositor, so
+// they never draw over it, also when they close before they finished opening.
 const OPEN_TIMING = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
 const CLOSE_TIMING = { duration: 150, easing: 'cubic-bezier(0.3, 0, 1, 1)' }
 // The content fades over these parts of the wipe of its tab.
@@ -73,7 +78,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
   const running = new Map()
   /** Slides of strip items toward their new positions. @type {Map<Element, Animation>} */
   const slides = new Map()
-  /** @type {Set<{ ghost: HTMLElement, animations: Animation[] }>} */
+  /** @type {Set<{ ghost: HTMLElement, frame: HTMLElement | null, animations: Animation[] }>} */
   const ghosts = new Set()
   /** Strip item positions before the current update inserted items. @type {Map<Element, DOMRect> | null} */
   let positionsBeforeEnter = null
@@ -84,7 +89,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
   /**
    * Copies of the tabs the current update closes, which close together after
    * the item before them.
-   * @type {Array<{ ghost: HTMLElement, clips: Clips, previous: HTMLElement | undefined, vertical: boolean, rtl: boolean, interruptedClip: string | null, start: [number, number], follow: [number, number] }>}
+   * @type {Array<{ ghost: HTMLElement, clips: Clips, previous: HTMLElement | undefined, next: { before: DOMRect, after: DOMRect } | null, vertical: boolean, rtl: boolean, interruptedClip: string | null, start: [number, number], follow: [number, number] }>}
    */
   let pendingLeaves = []
 
@@ -514,6 +519,10 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     const previous = remaining[index - 1]
     const previousBefore = previous && before.get(previous)
     const previousAfter = previous?.getBoundingClientRect()
+    // The item after it, which slides into its place.
+    const next = remaining[index]
+    const nextBefore = next && before.get(next)
+    const nextAfter = next?.getBoundingClientRect()
     slide(before, remaining, ([x, y]) => [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], CLOSE_TIMING)
     const [startX = 0, startY = 0] = ghostStyle.translate === 'none' ? [] : ghostStyle.translate.split(' ').map(parseFloat)
     const followX = previousBefore ? previousAfter.left - previousBefore.left : 0
@@ -524,6 +533,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       ghost,
       clips,
       previous,
+      next: nextBefore ? { before: nextBefore, after: nextAfter } : null,
       vertical,
       rtl,
       // A tab closed while it opens shuts from its current clip.
@@ -531,6 +541,68 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       start: [startX, startY],
       follow: [followX, followY]
     })
+  }
+
+  /**
+   * A window in the ghost layer that shows the copies of a closing run up to
+   * the leading edge of the item after them, and slides with that item. The
+   * window moves on the compositor and its content moves back by as much, so
+   * the copies stay in place while the window's edge cuts them off.
+   * @param {HTMLElement} layer
+   * @param {{ before: DOMRect, after: DOMRect }} next
+   * @param {boolean} vertical
+   * @param {boolean} rtl
+   */
+  function createGhostWindow(layer, next, vertical, rtl) {
+    const layerRect = layer.getBoundingClientRect()
+    const { width, height } = layerRect
+    const shift = vertical ? next.after.top - next.before.top : next.after.left - next.before.left
+    // The window reaches past the layer before the run, so its leading edge
+    // stays outside the layer while it slides.
+    const margin = (vertical ? height : width) + Math.abs(shift)
+    let box
+    if (vertical) {
+      const edge = next.before.top - layerRect.top
+      box = { left: 0, top: -margin, width, height: edge + margin }
+    } else if (rtl) {
+      const edge = next.before.right - layerRect.left
+      box = { left: edge, top: 0, width: width - edge + margin, height }
+    } else {
+      const edge = next.before.left - layerRect.left
+      box = { left: -margin, top: 0, width: edge + margin, height }
+    }
+    const frame = document.createElement('div')
+    Object.assign(frame.style, {
+      position: 'absolute',
+      left: `${box.left}px`,
+      top: `${box.top}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+      overflow: 'clip'
+    })
+    const content = document.createElement('div')
+    Object.assign(content.style, {
+      position: 'absolute',
+      left: `${-box.left}px`,
+      top: `${-box.top}px`
+    })
+    frame.append(content)
+    layer.append(frame)
+    const [x, y] = vertical ? [0, shift] : [shift, 0]
+    const animations = [
+      frame.animate({ translate: ['0px 0px', `${x}px ${y}px`] }, { ...CLOSE_TIMING, fill: 'both' }),
+      content.animate({ translate: ['0px 0px', `${-x}px ${-y}px`] }, { ...CLOSE_TIMING, fill: 'both' })
+    ]
+    return { frame, content, animations }
+  }
+
+  /**
+   * Remove a closed copy, and its window once that is empty.
+   * @param {{ ghost: HTMLElement, frame: HTMLElement | null }} entry
+   */
+  function removeGhost({ ghost, frame }) {
+    ghost.remove()
+    if (frame && !frame.firstElementChild?.hasChildNodes()) frame.remove()
   }
 
   /**
@@ -563,6 +635,11 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       }
       const wipes = getRunWipes(parts, false)
       const lineWipe = line ? wipes.shift() : null
+      // The last closed tab measured the item after them in its final place.
+      const { next } = run.at(-1)
+      const layer = run[0].ghost.parentElement
+      const ghostWindow = next && layer ? createGhostWindow(layer, next, vertical, rtl) : null
+      if (ghostWindow) run.forEach(({ ghost }) => ghostWindow.content.append(ghost))
 
       run.forEach((leave, index) => {
         const { ghost, clips, interruptedClip, start: [startX, startY] } = leave
@@ -589,12 +666,13 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
         if (index === 0 && lineWipe) {
           animations.push(previous.animate(showLine(lineWipe.clipPath), { ...CLOSE_TIMING, pseudoElement: '::after' }))
         }
+        if (index === 0 && ghostWindow) animations.push(...ghostWindow.animations)
         animations.forEach(applyAnimationSpeed)
-        const entry = { ghost, animations }
+        const entry = { ghost, frame: ghostWindow?.frame ?? null, animations }
         ghosts.add(entry)
         Promise.all(animations.map(animation => animation.finished)).then(() => {
           if (!ghosts.delete(entry)) return
-          ghost.remove()
+          removeGhost(entry)
         }, () => {})
       })
     }
@@ -616,7 +694,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     }
     for (const entry of ghosts) {
       entry.animations.forEach(animation => animation.cancel())
-      entry.ghost.remove()
+      removeGhost(entry)
     }
     ghosts.clear()
     pendingLeaves.forEach(leave => leave.ghost.remove())
