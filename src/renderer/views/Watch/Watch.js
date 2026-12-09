@@ -8914,11 +8914,16 @@ export default defineComponent({
       if (payload?.mediaWithheld && this.isSabrAudioStream() && !this.isLoading) {
         // Audio formats don't reload SABR streams, so YouTube would stop the
         // audio. Another engine can still play it, unlike the video formats.
+        this.handleWatchProgressAutoSaveWhenProgressEnabled()
         this.setPlayerReloadState(payload)
+        let fallbackStarted = false
         try {
-          await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
+          fallbackStarted = await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
         } catch (error) {
           console.error('SABR playback-engine fallback failed', error)
+        }
+        if (!fallbackStarted) {
+          this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
         }
         return
       }

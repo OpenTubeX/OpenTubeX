@@ -1451,6 +1451,21 @@ for (const format of ['dash', 'audio']) {
   })
 }
 
+test('withheld SABR audio without another engine reports the terminal error', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+
+  const result = await driveWatchView(page, [
+    { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
+  ], { legacyFormats: [], format: 'audio' })
+
+  expect(result.reloads).toHaveLength(0)
+  expect(result.finalFormat).toBe('audio')
+  expect(result.errorMessage).toContain('[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream')
+})
+
 test('a rejected SABR playback-engine fallback reports the terminal error', async ({ app, page }) => {
   await mockUnplayableWatchPage(app, page)
   await goTo(page, 'history')
