@@ -7990,6 +7990,11 @@ export default defineComponent({
       this.playbackEngineFallbackTarget = 'yt-dlp'
       this.keepPlaybackPositionForNextPlayer()
       if (this.$refs.player) {
+        // Settings changed meanwhile, such as loop or speed, carry over too.
+        // Whether to play stays as the snapshot and the user's pauses and resumes left it.
+        if (this.sabrReloadState !== null) {
+          this.setPlayerReloadState({ ...this.$refs.player.getSabrReloadState(), wasPlaying: this.resumePlaybackAfterSabrReload })
+        }
         await this.destroyPlayer()
       }
       if (!isCurrentSwitch()) return true
