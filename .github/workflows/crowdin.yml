@@ -154,7 +154,8 @@ jobs:
           static/locales
           browser-extension/_locales
         commit-message: 'chore(i18n): update translations from Crowdin'
-        # _scripts/crowdinPostprocess.mjs recognizes the squash commits by this title.
+        # _scripts/crowdinPostprocess.mjs recognizes the commits that land the
+        # pull request by this title, the commit message, or the branch name.
         title: New Crowdin translations
         body: |
           Translations from [Crowdin](https://translate.opentubex.org), downloaded by the [Crowdin workflow](https://github.com/OpenTubeX/OpenTubeX/actions/workflows/crowdin.yml).

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { completeExtensionLocale, mergeTranslations } from '../../_scripts/crowdinPostprocess.mjs'
+import { completeExtensionLocale, isCrowdinCommit, mergeTranslations } from '../../_scripts/crowdinPostprocess.mjs'
 
 const source = {
   File: 'File',
@@ -96,4 +96,12 @@ test('browser-extension locales get their language and direction from the folder
   })
   assert.equal(completeExtensionLocale('fr', {}, extensionSource), null)
   assert.equal(completeExtensionLocale('fr', { language: { message: 'fr' }, direction: { message: 'ltr' } }, extensionSource), null)
+})
+
+test('Crowdin pull requests count as Crowdin commits however they are merged', () => {
+  assert.ok(isCrowdinCommit('New Crowdin translations (#1)'))
+  assert.ok(isCrowdinCommit('chore(i18n): update translations from Crowdin'))
+  assert.ok(isCrowdinCommit('Merge pull request #1 from OpenTubeX/l10n_development'))
+  assert.ok(!isCrowdinCommit('Merge pull request #2 from OpenTubeX/upstream-sync'))
+  assert.ok(!isCrowdinCommit('fix(i18n): correct a German translation (#3)'))
 })
