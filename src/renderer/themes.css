@@ -335,6 +335,9 @@ body,
   --destructive-hover-opaque-color: rgb(from var(--destructive-hover-color) r g b / 100%);
   --destructive-active-opaque-color: rgb(from var(--destructive-active-color) r g b / 100%);
 
+  /* The page background under a moving tab group header, see TabBar.css. */
+  --bg-opaque-color: rgb(from var(--bg-color) r g b / 100%);
+
   /* Checked menu items, for older WebViews, see FtContextMenu.css. */
   --menu-selected-tint-color: light-dark(
     rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
