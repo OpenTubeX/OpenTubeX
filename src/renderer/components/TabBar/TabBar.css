@@ -228,6 +228,16 @@
   background-color: color-mix(in srgb, var(--tab-group-color) 14%, transparent);
 }
 
+/* While it moves over other tabs, it takes the strip's color, so they don't
+   show through it. */
+.tabGroupHeader:not(.collapsed):is(.dragging, .settling) {
+  background-color: var(--tab-bar-color);
+}
+
+.tabGroupHeader:not(.collapsed):is(.dragging, .settling):hover {
+  background-color: color-mix(in srgb, var(--tab-group-color) 14%, var(--tab-bar-color));
+}
+
 .tabGroupHeader:not(.collapsed) .tabGroupName {
   font-weight: 600;
 }
