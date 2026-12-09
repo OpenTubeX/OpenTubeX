@@ -347,7 +347,6 @@ User Playlists:
   Saved Playlists Refresh Failed: 'Neke spremljene popise za reprodukciju nije bilo moguće osvježiti.'
   Save: "Spremi"
   Edit: "Uredi"
-  This playlist is private or does not exist.: "Ovaj popis za reprodukciju je privatan ili ne postoji."
   Pin to Navigation: "Prikvači na navigaciju"
   Unpin from Navigation: "Otkvači s navigacije"
   Pin to Top: "Prikvači na vrh"
@@ -990,8 +989,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimalna pauza prije premotavanja"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normaliziraj glasnoću'
-    Default Media Format:
-      Default Media Format: 'Standardni format medija'
     Pause on Stream Recovery: "Pauziraj nakon pogrešaka reprodukcije"
     Pause When Muted: "Pauziraj pri utišavanju"
     Buffering:
@@ -1914,7 +1911,6 @@ Settings:
     Incorrect Password: Neispravna lozinka
     Unlock: Otključaj
     Unlocking: Otključavanje…
-  Search Settings: Postavke pretraživanja
   No Settings Found: Nisu pronađene postavke
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
@@ -3214,8 +3210,6 @@ Channels:
     Last Upload Oldest: Zadnja objava (najstarija)
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
-  Open Search Container: Otvori polje za pretraživanje
-  Search: Pretraži
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
 Theme Discovery:
