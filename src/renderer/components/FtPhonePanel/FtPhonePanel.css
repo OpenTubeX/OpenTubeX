@@ -142,6 +142,11 @@
   min-block-size: var(--phone-touch-target, 48px);
 }
 
+/* The transcript moves actions into a More menu instead of wrapping. */
+.phonePanelHeaderContent :deep(.transcriptHeader) {
+  flex-wrap: nowrap;
+}
+
 .phonePanelHeaderContent :deep(.transcriptHeaderActions) {
   gap: 0;
 }

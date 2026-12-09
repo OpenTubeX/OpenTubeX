@@ -50,6 +50,7 @@
   align-items: center;
   justify-content: space-between;
   padding-block: 0;
+  gap: 8px;
   padding-inline: 14px 8px;
   background-color: rgb(20 20 20 / 52%);
   border-block-end: 1px solid rgb(255 255 255 / 10%);
@@ -65,32 +66,26 @@
   letter-spacing: -0.01em;
 }
 
+.fullscreenCommentHeader h3 > :first-child {
+  flex: none;
+}
+
+/* Docks and phone sheets hide the icon before moving actions into More. */
+.commentHeaderIconHidden h3 > :first-child {
+  display: none;
+}
+
+.fullscreenCommentHeader .commentHeaderTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .fullscreenCommentActions {
   position: relative;
   display: flex;
   flex: 0 0 auto;
   gap: 4px;
-}
-
-@container comments (inline-size <= 320px) {
-  .fullscreenCommentHeader {
-    block-size: auto;
-    min-block-size: 52px;
-    flex-basis: auto;
-    flex-wrap: wrap;
-    gap: 2px 8px;
-    padding-block: 6px;
-  }
-
-  .fullscreenCommentHeader h3 {
-    flex: 1 1 100%;
-  }
-
-  .fullscreenCommentActions {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
 }
 
 .fullscreenCommentAction {

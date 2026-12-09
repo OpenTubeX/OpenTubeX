@@ -282,7 +282,11 @@
   }
 
   /* Without the clear label, both actions match the close button. */
-  .queueHeader:is([data-compact='1'], [data-compact='2']) .queueHeaderAction {
+  .queueHeader:is([data-compact='1'], [data-compact='2'], [data-compact='3']) .queueTitleIcon {
+    display: none;
+  }
+
+  .queueHeader:is([data-compact='2'], [data-compact='3']) .queueHeaderAction {
     justify-content: center;
     inline-size: 36px;
     block-size: 36px;
@@ -291,11 +295,11 @@
     font-size: 18px;
   }
 
-  .queueHeader:is([data-compact='1'], [data-compact='2']) .clearQueueLabel {
+  .queueHeader:is([data-compact='2'], [data-compact='3']) .clearQueueLabel {
     display: none;
   }
 
-  .queueHeader[data-compact='2'] .queueCount {
+  .queueHeader[data-compact='3'] .queueCount {
     display: none;
   }
 

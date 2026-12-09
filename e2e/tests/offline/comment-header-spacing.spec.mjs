@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -12,15 +12,11 @@ async function resizeViewport(app, page, width, uiScale) {
 test.describe('comment header spacing', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
-  test('keeps phone header actions on one row and moves extras into More when narrow', async ({ app, page, uiScale }) => {
+  test('keeps phone header actions on one row, hiding the icon before moving extras into More', async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
-    await app.electronApp.evaluate(({ BrowserWindow }, uiScale) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setMinimumSize(0, 0)
-      window.setContentSize(340, Math.round(900 * uiScale / 100))
-    }, uiScale)
-    await expect.poll(() => page.evaluate(() => innerWidth)).toBeLessThanOrEqual(360)
+    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
+    await resizeViewport(app, page, 300, uiScale)
     await (await watchViewHandle(page)).evaluate(view => view.openPhonePanel('comments'))
     const sheet = page.locator('.mobileSheet[open]')
     const header = sheet.locator('.mobileSheetHeader')
@@ -43,17 +39,24 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
       }
     })).toEqual({ titleFits: true, buttonsFit: true })
 
+    const icon = header.locator('h3 > :first-child')
     await expectOneRow()
+    await expect(icon).toBeHidden()
     await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeHidden()
     await header.getByRole('button', { name: 'More', exact: true }).click()
     await expect(page.getByRole('menuitem', { name: 'Reload Comments' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menuitem', { name: 'Reload Comments' })).toHaveCount(0)
 
-    await app.electronApp.evaluate(({ BrowserWindow }, uiScale) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(Math.round(440 * uiScale / 100), Math.round(900 * uiScale / 100))
-    }, uiScale)
-    await expect.poll(() => page.evaluate(() => innerWidth)).toBeGreaterThanOrEqual(430)
+    // Hiding the icon alone makes room for every action.
+    await resizeViewport(app, page, 340, uiScale)
+    await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeVisible()
+    await expect(header.getByRole('button', { name: 'More', exact: true })).toBeHidden()
+    await expect(icon).toBeHidden()
+    await expectOneRow()
+
+    await resizeViewport(app, page, 440, uiScale)
+    await expect(icon).toBeVisible()
     await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeVisible()
     await expect(header.getByRole('button', { name: 'More', exact: true })).toBeHidden()
     await expectOneRow()
@@ -112,5 +115,89 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
     await page.locator('.commentTools').getByRole('button', { name: 'Close search', exact: true }).click()
     await expect(search).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Filter loaded comments' })).toBeFocused()
+  })
+})
+
+/** Reads the fullscreen comment dock header, which must stay one row. */
+function readCommentDockHeader(comments) {
+  return comments.locator('.fullscreenCommentHeader').evaluate(element => {
+    const header = element.getBoundingClientRect()
+    const center = header.top + header.height / 2
+    const title = element.querySelector('.commentHeaderTitle')
+    const parts = [element.querySelector('h3'), ...element.querySelectorAll('.fullscreenCommentActions button')]
+    return {
+      oneRow: Math.round(header.height) === 52 && parts.filter(part => part.checkVisibility()).every(part => {
+        const bounds = part.getBoundingClientRect()
+        return bounds.left >= header.left - 1 && bounds.right <= header.right + 1 &&
+          Math.abs(bounds.top + bounds.height / 2 - center) <= 1
+      }),
+      titleTruncated: title.scrollWidth - title.clientWidth > 1,
+      icon: element.querySelector('h3 > :first-child').checkVisibility(),
+      actions: [...element.querySelectorAll('.fullscreenCommentActions button')]
+        .filter(button => button.checkVisibility())
+        .map(button => button.getAttribute('aria-label')),
+    }
+  })
+}
+
+test.describe('fullscreen comment header', () => {
+  test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
+
+  test('hides the icon, then moves Sort and Reload into More, to stay one row', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page)
+    await video.evaluate(element => element.pause())
+    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
+    await setWindowSize(app, page, { width: Math.round(1000 * uiScale / 100), height: 480 })
+    const player = page.locator('.ftVideoPlayer')
+    await page.locator('body').press('s')
+    await expect(player).toHaveClass(/fullWindow/)
+    await player.hover({ position: { x: 20, y: 20 } })
+    await player.locator('.fullscreenActions').getByRole('button', { name: 'Comments', exact: true }).click()
+    const comments = player.locator('.fullscreenCommentsOverlay.open')
+    const loadComments = comments.locator('.getCommentsTitle')
+    if (await loadComments.count() > 0) await loadComments.click()
+    await expect(comments.locator('.commentThread').first()).toBeVisible()
+    const allActions = ['Filter loaded comments', 'Sort by', 'Reload Comments', 'Hide Comments']
+    await expect.poll(() => readCommentDockHeader(comments)).toEqual({
+      oneRow: true, titleTruncated: false, icon: true, actions: allActions
+    })
+
+    await setWindowSize(app, page, { width: Math.round(900 * uiScale / 100), height: 470 })
+    await expect.poll(() => readCommentDockHeader(comments)).toEqual({
+      oneRow: true, titleTruncated: false, icon: false, actions: allActions
+    })
+
+    await setWindowSize(app, page, { width: Math.round(800 * uiScale / 100), height: 460 })
+    await expect.poll(() => readCommentDockHeader(comments)).toEqual({
+      oneRow: true, titleTruncated: false, icon: false, actions: ['Filter loaded comments', 'More', 'Hide Comments']
+    })
+    // Windows this short use the phone layout, which opens a bottom sheet.
+    await comments.getByRole('button', { name: 'More', exact: true }).click()
+    const menu = page.getByRole('menu', { name: 'More', exact: true })
+    await expect(menu.getByRole('menuitem', { name: 'Reload Comments', exact: true })).toBeEnabled()
+    await expect(menu.getByRole('menuitem', { name: 'Hide Comments', exact: true })).toHaveCount(0)
+    await menu.getByRole('menuitem', { name: 'Sort by', exact: true }).click()
+    const sort = page.getByRole('menu', { name: 'Sort by', exact: true })
+    await expect(sort.getByRole('menuitemradio')).not.toHaveCount(0)
+    // Escape goes back to the More list first, then closes the sheet.
+    await page.keyboard.press('Escape')
+    await expect(menu.getByRole('menuitem', { name: 'Reload Comments', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    // Taller windows open a menu, whose Escape must not also leave full window.
+    await setWindowSize(app, page, { width: Math.round(790 * uiScale / 100), height: Math.round(700 * uiScale / 100) })
+    await comments.getByRole('button', { name: 'More', exact: true }).click()
+    const contextMenu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    await contextMenu.getByRole('menuitem', { name: 'Sort by', exact: true }).hover()
+    await expect(contextMenu.getByRole('menuitemradio', { name: 'Top comments', exact: true })).toBeEnabled()
+    await page.keyboard.press('Escape')
+    await expect(contextMenu).toBeHidden()
+    await expect(player).toHaveClass(/fullWindow/)
+
+    // The narrowest dock truncates the title but keeps one row.
+    await setWindowSize(app, page, { width: 640, height: 450 })
+    await expect.poll(() => readCommentDockHeader(comments)).toMatchObject({ oneRow: true, icon: false })
   })
 })

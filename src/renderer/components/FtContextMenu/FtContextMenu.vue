@@ -846,7 +846,9 @@ function localizedLabel(item) {
 function handleKeydown(event) {
   if (!isOpen.value) return
   if (event.key === 'Escape') {
+    // Escape only closes the menu, so the player behind it stays in full window.
     event.preventDefault()
+    event.stopPropagation()
     close()
     previousFocus?.focus({ preventScroll: true })
     return
