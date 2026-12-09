@@ -903,9 +903,12 @@ test.describe('recommendation grid and list', () => {
         await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(11)
       }
       if (trigger === 'refresh after dismissal' || trigger === 'channel hiding') {
-        await recommendations(page).getByRole('button', { name: new RegExp(`^${trigger === 'refresh after dismissal' ? 'Not interested' : 'Hide this channel'}:`) }).last().evaluate(button => button.click())
+        // Windowing keeps only an empty shell for the bottom card until it remounts after
+        // the scroll, so the last mounted button can belong to another card.
+        const lastEntry = recommendations(page).locator('.recommendationEntry').last()
+        await lastEntry.getByRole('button', { name: new RegExp(`^${trigger === 'refresh after dismissal' ? 'Not interested' : 'Hide this channel'}:`) }).evaluate(button => button.click())
         if (trigger === 'refresh after dismissal') {
-          await expect(recommendations(page).getByRole('button', { name: /^Not interested:/ }).last()).toHaveAttribute('aria-pressed', 'true')
+          await expect(lastEntry.getByRole('button', { name: /^Not interested:/ })).toHaveAttribute('aria-pressed', 'true')
           await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(12)
           await recommendations(page).getByRole('button', { name: REFRESH, exact: true }).evaluate(button => button.click())
         }
