@@ -490,32 +490,53 @@ watch(tabAvatarUrl, (avatarUrl) => {
   opacity: 1;
 }
 
-/* The group header carries the group's icon and name; its tabs show its
-   color in a line along their edge. The tab bar sets data-drop-group on
-   dragged tabs to show the group they join where they are dropped. A
-   background draws the line without adding a box to paint for every tab. */
-.tab:is(.grouped, [data-drop-group='in']) {
-  background-image: linear-gradient(var(--drop-group-color, var(--tab-group-color)) 0 0);
-  background-position: center bottom 2px;
-  background-size: calc(100% - 20px) 2px;
-  background-repeat: no-repeat;
+/* The group header carries the group's icon and name, and grouped tabs show
+   the group's color in a line along their edge. The tab bar sets
+   data-drop-group on dragged tabs to show the group they join where they are
+   dropped. */
+.tab:is(.grouped, [data-drop-group='in'])::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
 }
 
-.tab.bottom:is(.grouped, [data-drop-group='in']) {
-  background-position: center top 2px;
+/* In a row, the line follows the tab's outer edge and curves halfway up its
+   rounded corners, like the toast timeout indicator: a border colored on one
+   side only splits each corner at 45 degrees when all sides are equally wide. */
+.tab:not(.vertical):is(.grouped, [data-drop-group='in'])::before {
+  inset: -1px;
+  border: 2px solid transparent;
+  border-block-end-color: var(--drop-group-color, var(--tab-group-color));
+  border-radius: inherit;
 }
 
+.tab.bottom:is(.grouped, [data-drop-group='in'])::before {
+  border-block-color: var(--drop-group-color, var(--tab-group-color)) transparent;
+}
+
+/* In the column, grouped tabs are indented below their header, and the line
+   runs down the indent from the header's icon, across each tab and the gap
+   before it so it stays unbroken. The offsets include the tab's 1px border
+   and the strip's 2px gap. */
 .tab.vertical:is(.grouped, [data-drop-group='in']) {
-  background-position: left 3px center;
-  background-size: 2px calc(100% - 14px);
+  margin-inline-start: var(--tab-group-indent);
+  inline-size: calc(100% - 1px - var(--tab-group-indent));
 }
 
-.tab.vertical:is(.grouped, [data-drop-group='in']):dir(rtl) {
-  background-position: right 3px center;
+.tab.vertical:is(.grouped, [data-drop-group='in'])::before {
+  inset-block: -3px -1px;
+  inset-inline: calc(var(--tab-group-line-center) - var(--tab-group-indent) - 2px) auto;
+  inline-size: 2px;
+  background-color: var(--drop-group-color, var(--tab-group-color));
 }
 
-.tab[data-drop-group='out'] {
-  background-image: none;
+.tab.vertical[data-drop-group='out'] {
+  margin-inline-start: 0;
+  inline-size: calc(100% - 1px);
+}
+
+.tab[data-drop-group='out']::before {
+  content: none;
 }
 
 .tabIconContainer {

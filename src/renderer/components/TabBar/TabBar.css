@@ -16,6 +16,12 @@
   z-index: 5;
   inline-size: 100%;
   overflow: hidden;
+
+  /* Where a group's line runs: below the header's icon, and in the column,
+     down the indent of its tabs (see SortableTab). */
+  --tab-group-icon-size: 12px;
+  --tab-group-indent: 16px;
+  --tab-group-line-center: 8px;
 }
 
 /* The horizontal bar shares the top edge with the sticky top navigation, so it
@@ -157,7 +163,8 @@
 
 .tabGroupHeader svg {
   flex: 0 0 auto;
-  font-size: 12px;
+  inline-size: var(--tab-group-icon-size);
+  font-size: var(--tab-group-icon-size);
 }
 
 .tabGroupName {
@@ -175,12 +182,50 @@
   min-inline-size: 0;
 }
 
+/* An expanded group's header labels its tabs instead of looking like one of
+   them: it has no tab surface, and in the column, the group's line starts
+   below its icon (see SortableTab). A collapsed group keeps the surface,
+   since it stands in for its tabs. */
+.tabGroupHeader:not(.collapsed) {
+  position: relative;
+  background-color: transparent;
+}
+
+.tabGroupHeader:not(.collapsed):hover {
+  background-color: color-mix(in srgb, var(--tab-group-color) 14%, transparent);
+}
+
+.tabGroupHeader:not(.collapsed) .tabGroupName {
+  font-weight: 600;
+}
+
+/* The icon sits above the line that runs down the indent of the group's tabs. */
+.tabGroupHeader.vertical:not(.collapsed) {
+  padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-icon-size) / 2);
+}
+
+.tabGroupHeader.vertical:not(.collapsed)::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(50% + var(--tab-group-icon-size) / 2 + 2px) -1px;
+  inset-inline: calc(var(--tab-group-line-center) - 2px) auto;
+  inline-size: 2px;
+  background-color: var(--tab-group-color);
+  border-start-start-radius: 1px;
+  border-start-end-radius: 1px;
+}
+
 .tabGroupHeader.dragging {
   z-index: 10;
   cursor: grabbing;
   transition: none;
   box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
   will-change: transform;
+}
+
+/* A dragged header carries its tabs, which cast their own shadows. */
+.tabGroupHeader.dragging:not(.collapsed) {
+  box-shadow: none;
 }
 
 .tabGroupHeader.settling {
