@@ -2095,6 +2095,7 @@ Profile:
   Use Shared Settings Warning: "{profile} käyttää taas jaettuja asetuksiasi, ja sille muuttamasi asetukset poistetaan."
   Profile Could Not Be Saved: "Profiilia ei voitu tallentaa"
 Channel:
+  Subscription settings subscribed elsewhere: 'Tilauksen asetukset (tilattu profiileissa {profiles})'
   Hide Watched: Piilota katsotut
   All Videos Watched: "Olet katsonut kaikki nämä videot. Näytä ne poistamalla ”Piilota katsotut” käytöstä."
   Fewer videos per day: "Vähemmän videoita päivässä"

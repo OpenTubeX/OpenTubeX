@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} yeniden ortak ayarlarınızı kullanacak ve onun için değiştirdiğiniz ayarlar silinecek."
   Profile Could Not Be Saved: "Profil kaydedilemedi"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonelik ayarları ({profiles} profilinde abone olundu)'
   Hide Watched: İzlenenleri gizle
   All Videos Watched: "Bu videoların hepsini izlediniz. Göstermek için “İzlenenleri gizle” seçeneğini kapatın."
   Fewer videos per day: "Günde daha az video"

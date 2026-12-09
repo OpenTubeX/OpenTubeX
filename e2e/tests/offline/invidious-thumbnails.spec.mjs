@@ -89,7 +89,7 @@ test('loads a channel with one author thumbnail', async ({ page }) => {
   await expect(page.locator('.toast', { hasText: 'Invidious API Error' })).toHaveCount(0)
 })
 
-test('only offers subscription options while subscribed', async ({ page }) => {
+test('offers subscription options while subscribed and other profiles while not', async ({ page }) => {
   await page.route(`${INSTANCE_URL}/api/v1/channels/**`, route => route.fulfill({
     json: channelResponse()
   }))
@@ -97,7 +97,8 @@ test('only offers subscription options while subscribed', async ({ page }) => {
 
   const channel = page.locator('.channelDetails:visible')
   const subscribeButton = channel.locator('.subscribeButton')
-  const settingsArrow = channel.getByRole('button', { name: 'Subscription settings' })
+  const settingsArrow = channel.getByRole('button', { name: 'Subscription settings', exact: true })
+  // With one profile there is nothing to choose before subscribing.
   await expect(subscribeButton).toHaveText('Subscribe')
   await expect(settingsArrow).toHaveCount(0)
   await expect(subscribeButton).not.toHaveClass(/hasProfileDropdownToggle/)
@@ -105,7 +106,8 @@ test('only offers subscription options while subscribed', async ({ page }) => {
   await expect(subscribeButton).toContainText('Unsubscribe')
   await settingsArrow.click()
   const dropdown = page.locator('body > .profileDropdown')
-  const shorts = dropdown.getByRole('group', { name: 'Show in subscription feed' }).getByRole('checkbox', { name: 'Shorts' })
+  const feedTypes = dropdown.getByRole('group', { name: 'Show in subscription feed' })
+  const shorts = feedTypes.getByRole('checkbox', { name: 'Shorts' })
   await expect(shorts).toHaveAttribute('aria-checked', 'true')
   await shorts.click()
 
@@ -127,6 +129,8 @@ test('only offers subscription options while subscribed', async ({ page }) => {
     feedTypes: ['videos', 'live', 'posts'],
     showMembersOnly: false
   })
+  await page.keyboard.press('Escape')
+  await expect(dropdown).toHaveCount(0)
 
   await page.evaluate(async () => {
     const store = window.$store
@@ -140,15 +144,41 @@ test('only offers subscription options while subscribed', async ({ page }) => {
     })
     await store.dispatch('updateActiveProfile', 'empty-profile')
   })
-  await expect(settingsArrow).toHaveCount(0)
+
+  // The arrow names the profile that has the channel, without subscribing first.
+  const elsewhereArrow = channel.getByRole('button', { name: 'Subscription settings (subscribed in All Channels)', exact: true })
+  await expect(subscribeButton).toHaveText('Subscribe')
+  await expect(subscribeButton).toHaveClass(/hasProfileDropdownToggle/)
+  await elsewhereArrow.click()
+  await expect(dropdown).toBeVisible()
+  // The channel's own settings need a subscription in this profile.
+  await expect(feedTypes).toHaveCount(0)
+  await expect(dropdown.getByRole('group', { name: 'Groups' })).toHaveCount(0)
+  const allChannels = dropdown.getByRole('checkbox', { name: 'All Channels', exact: true })
+  const emptyProfile = dropdown.getByRole('checkbox', { name: 'Empty Profile', exact: true })
+  await expect(allChannels).toBeChecked()
+  await expect(emptyProfile).not.toBeChecked()
+
+  await emptyProfile.click()
+  await expect(subscribeButton).toContainText('Unsubscribe')
+  await expect(feedTypes).toBeVisible()
+  await expect(emptyProfile).toBeFocused()
+
+  // Unsubscribing here keeps the profiles open, as the channel stays in All Channels.
+  await emptyProfile.click()
+  await expect(subscribeButton).toHaveText('Subscribe')
+  await expect(feedTypes).toHaveCount(0)
+  await expect(emptyProfile).toBeFocused()
+  await expect(elsewhereArrow).toBeVisible()
+
+  await allChannels.click()
+  await expect(allChannels).not.toBeChecked()
+  await expect(settingsArrow).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(dropdown).toHaveCount(0)
 
+  // Subscribing still opens the options.
   await subscribeButton.click()
-  await expect(settingsArrow).toBeVisible()
-  await expect(dropdown).toBeVisible()
-  await dropdown.getByRole('checkbox', { name: 'Empty Profile', exact: true }).click()
-  await expect(subscribeButton).toHaveText('Subscribe')
-  await expect(settingsArrow).toHaveCount(0)
-  await expect(subscribeButton).not.toHaveClass(/hasProfileDropdownToggle/)
-  await expect(dropdown).toHaveCount(0)
+  await expect(subscribeButton).toContainText('Unsubscribe')
+  await expect(feedTypes).toBeVisible()
 })

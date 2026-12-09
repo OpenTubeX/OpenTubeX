@@ -2149,6 +2149,7 @@ Profile:
   Use Shared Settings Warning: "{profile} denove uzos viajn komunajn agordojn, kaj la agordoj, kiujn vi ŝanĝis por ĝi, estos forigitaj."
   Profile Could Not Be Saved: "La profilo ne povis esti konservita"
 Channel:
+  Subscription settings subscribed elsewhere: 'Agordoj de abono (abonita en {profiles})'
   Hide Watched: Kaŝi spektitajn
   All Videos Watched: "Vi spektis ĉiujn ĉi tiujn videojn. Malŝaltu „Kaŝi spektitajn“ por montri ilin."
   Fewer videos per day: "Malpli da videaĵoj tage"

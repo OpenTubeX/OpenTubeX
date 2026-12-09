@@ -2125,6 +2125,7 @@ Profile:
   Use Shared Settings Warning: "سيستخدم {profile} إعداداتك المشتركة مرة أخرى، وستُحذف الإعدادات التي غيّرتها له."
   Profile Could Not Be Saved: "تعذّر حفظ الملف الشخصي"
 Channel:
+  Subscription settings subscribed elsewhere: 'إعدادات الاشتراك (مشترك في {profiles})'
   Hide Watched: إخفاء ما تمت مشاهدته
   All Videos Watched: "لقد شاهدت كل هذه الفيديوهات. أوقف «إخفاء ما تمت مشاهدته» لعرضها."
   Fewer videos per day: "مقاطع فيديو أقل يوميًا"

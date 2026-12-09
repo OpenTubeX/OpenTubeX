@@ -2108,6 +2108,7 @@ Profile:
   Use Shared Settings Warning: "{profile} će ponovno koristiti tvoje zajedničke postavke, a postavke koje si promijenio/la za njega bit će izbrisane."
   Profile Could Not Be Saved: "Profil nije moguće spremiti"
 Channel:
+  Subscription settings subscribed elsewhere: 'Postavke pretplate (pretplaćeno u {profiles})'
   Hide Watched: Sakrij pogledane
   All Videos Watched: "Pogledali ste sve ove videozapise. Isključite „Sakrij pogledane” da biste ih prikazali."
   Fewer videos per day: "Manje videozapisa dnevno"

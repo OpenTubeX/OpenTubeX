@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} bude znovu používat sdílená nastavení a nastavení, která jste pro něj změnili, budou smazána."
   Profile Could Not Be Saved: "Profil se nepodařilo uložit"
 Channel:
+  Subscription settings subscribed elsewhere: 'Nastavení odběru (odebíráno v {profiles})'
   Hide Watched: Skrýt zhlédnuté
   All Videos Watched: "Zhlédli jste všechna tato videa. Chcete-li je zobrazit, vypněte „Skrýt zhlédnuté“."
   Fewer videos per day: "Méně videí za den"

@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} знову використовуватиме спільні налаштування, а змінені для нього налаштування буде видалено."
   Profile Could Not Be Saved: "Не вдалося зберегти профіль"
 Channel:
+  Subscription settings subscribed elsewhere: 'Налаштування підписки (підписано в {profiles})'
   Hide Watched: Приховати переглянуті
   All Videos Watched: "Ви переглянули всі ці відео. Вимкніть «Приховати переглянуті», щоб показати їх."
   Fewer videos per day: "Менше відео на день"

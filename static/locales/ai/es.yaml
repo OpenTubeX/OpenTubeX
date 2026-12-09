@@ -2043,6 +2043,7 @@ Profile:
   Use Shared Settings Warning: "{profile} volverá a usar tu configuración compartida y se eliminará la configuración que cambiaste para él."
   Profile Could Not Be Saved: "No se ha podido guardar el perfil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Ajustes de la suscripción (suscrito en {profiles})'
   Hide Watched: Ocultar vistos
   All Videos Watched: "Has visto todos estos vídeos. Desactiva «Ocultar vistos» para mostrarlos."
   Fewer videos per day: "Menos vídeos por día"

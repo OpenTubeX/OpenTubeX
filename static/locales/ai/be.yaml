@@ -2160,6 +2160,7 @@ Profile:
   Use Shared Settings Warning: "{profile} зноў будзе выкарыстоўваць агульныя налады, а налады, якія вы змянілі для яго, будуць выдалены."
   Profile Could Not Be Saved: "Не ўдалося захаваць профіль"
 Channel:
+  Subscription settings subscribed elsewhere: 'Налады падпіскі (падпісаны ў {profiles})'
   Hide Watched: Схаваць прагледжаныя
   All Videos Watched: "Вы прагледзелі ўсе гэтыя відэа. Выключыце «Схаваць прагледжаныя», каб паказаць іх."
   Fewer videos per day: "Менш відэа за дзень"

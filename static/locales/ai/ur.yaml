@@ -2198,6 +2198,7 @@ Profile:
   Use Shared Settings Warning: "{profile} دوبارہ آپ کی مشترکہ ترتیبات استعمال کرے گا، اور اس کے لیے آپ کی تبدیل کردہ ترتیبات حذف ہو جائیں گی۔"
   Profile Could Not Be Saved: "پروفائل محفوظ نہیں ہو سکی"
 Channel:
+  Subscription settings subscribed elsewhere: 'سبسکرپشن کی ترتیبات ({profiles} میں سبسکرائب شدہ)'
   Hide Watched: دیکھی گئی ویڈیوز چھپائیں
   All Videos Watched: "آپ یہ تمام ویڈیوز دیکھ چکے ہیں۔ انہیں دکھانے کے لیے \"دیکھی گئی ویڈیوز چھپائیں\" بند کریں۔"
   Fewer videos per day: "فی دن کم ویڈیوز"

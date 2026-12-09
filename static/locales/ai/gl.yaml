@@ -2125,6 +2125,7 @@ Profile:
   Use Shared Settings Warning: "{profile} volverá usar a túa configuración compartida e eliminarase a configuración que cambiaches para el."
   Profile Could Not Be Saved: "Non se puido gardar o perfil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Configuración da subscrición (subscrito en {profiles})'
   Hide Watched: Agochar os vistos
   All Videos Watched: "Viches todos estes vídeos. Desactiva «Agochar os vistos» para mostralos."
   Fewer videos per day: "Menos vídeos ao día"

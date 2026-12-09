@@ -1964,6 +1964,7 @@ Profile:
   Use Shared Settings Warning: "{profile} will use your shared settings again, and the settings you changed for it will be deleted."
   Profile Could Not Be Saved: "The profile could not be saved"
 Channel:
+  Subscription settings subscribed elsewhere: 'Subscription settings (subscribed in {profiles})'
   Hide Watched: Hide Watched
   All Videos Watched: "You've watched all of these videos. Turn off Hide Watched to show them."
   Fewer videos per day: "Fewer videos per day"

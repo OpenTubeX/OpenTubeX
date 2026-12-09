@@ -2964,6 +2964,7 @@ Profile:
 #On Channel Page
 Channel:
   Subscription settings: Subscription settings
+  Subscription settings subscribed elsewhere: 'Subscription settings (subscribed in {profiles})'
   Failed to save subscription settings: Failed to save channel settings
   Videos per day: Videos per day
   Use global setting: Use global setting

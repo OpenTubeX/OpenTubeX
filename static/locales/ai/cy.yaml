@@ -2103,6 +2103,7 @@ Profile:
   Use Shared Settings Warning: "Bydd {profile} yn defnyddio'ch gosodiadau a rennir eto, a bydd y gosodiadau a newidioch ar ei gyfer yn cael eu dileu."
   Profile Could Not Be Saved: "Nid oedd modd cadw'r proffil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Gosodiadau tanysgrifio (wedi tanysgrifio yn {profiles})'
   Hide Watched: Cuddio’r rhai a wyliwyd
   All Videos Watched: "Rydych chi wedi gwylio’r holl fideos hyn. Diffoddwch “Cuddio’r rhai a wyliwyd” i’w dangos."
   Fewer videos per day: "Llai o fideos y dydd"

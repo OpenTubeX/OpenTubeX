@@ -196,6 +196,42 @@
   transform: translateY(2px) rotate(225deg);
 }
 
+/* The profiles that have the channel sit before the arrow, overlapping. */
+.profileDropdownToggleButton.subscribedElsewhere {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profileDropdownToggleButton.subscribedElsewhere::before {
+  order: 1;
+  margin-inline-end: 2px;
+}
+
+.otherProfileIcon {
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+  box-sizing: border-box;
+  border: 2px solid var(--subscribe-container);
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color var(--motion-default-effects);
+}
+
+.otherProfileIcon + .otherProfileIcon {
+  margin-inline-start: -12px;
+}
+
+/* The ring that separates the overlapping icons follows the button's own background. */
+.profileDropdownToggleButton:is(:hover, :focus-visible) .otherProfileIcon {
+  border-color: var(--subscribe-hover);
+}
+
+.profileDropdownToggleButton:active .otherProfileIcon {
+  border-color: var(--subscribe-active);
+}
+
 .subscribeButton.hasProfileDropdownToggle {
   --subscribe-button-min-size: 100px;
 

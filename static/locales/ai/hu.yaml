@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} ismét a közös beállításaidat fogja használni, és a számára módosított beállítások törlődnek."
   Profile Could Not Be Saved: "A profilt nem sikerült menteni"
 Channel:
+  Subscription settings subscribed elsewhere: 'Feliratkozási beállítások (feliratkozva itt: {profiles})'
   Hide Watched: Megtekintettek elrejtése
   All Videos Watched: "Az összes videót megnézted. A megjelenítésükhöz kapcsold ki a „Megtekintettek elrejtése” lehetőséget."
   Fewer videos per day: "Kevesebb videó naponta"

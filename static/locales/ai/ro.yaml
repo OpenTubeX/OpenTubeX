@@ -2119,6 +2119,7 @@ Profile:
   Use Shared Settings Warning: "{profile} va folosi din nou setările comune, iar setările pe care le-ai modificat pentru el vor fi șterse."
   Profile Could Not Be Saved: "Profilul nu a putut fi salvat"
 Channel:
+  Subscription settings subscribed elsewhere: 'Setări abonament (abonat în {profiles})'
   Hide Watched: Ascunde vizionatele
   All Videos Watched: "Ai vizionat toate aceste videoclipuri. Dezactivează „Ascunde vizionatele” pentru a le afișa."
   Fewer videos per day: "Mai puține videoclipuri pe zi"

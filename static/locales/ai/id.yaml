@@ -2093,6 +2093,7 @@ Profile:
   Use Shared Settings Warning: "{profile} akan kembali menggunakan pengaturan bersama Anda, dan pengaturan yang Anda ubah untuknya akan dihapus."
   Profile Could Not Be Saved: "Profil tidak dapat disimpan"
 Channel:
+  Subscription settings subscribed elsewhere: 'Pengaturan langganan (berlangganan di {profiles})'
   Hide Watched: Sembunyikan yang sudah ditonton
   All Videos Watched: "Anda sudah menonton semua video ini. Matikan “Sembunyikan yang sudah ditonton” untuk menampilkannya."
   Fewer videos per day: "Lebih sedikit video per hari"

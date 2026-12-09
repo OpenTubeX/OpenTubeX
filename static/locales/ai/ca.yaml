@@ -2478,6 +2478,7 @@ Profile:
   Use Shared Settings Warning: "{profile} tornarà a utilitzar la configuració compartida i se suprimirà la configuració que hi has canviat."
   Profile Could Not Be Saved: "No s'ha pogut desar el perfil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Configuració de la subscripció (subscrit a {profiles})'
   Hide Watched: Amaga els vistos
   All Videos Watched: "Has vist tots aquests vídeos. Desactiva «Amaga els vistos» per mostrar-los."
   Fewer videos per day: "Menys vídeos per dia"

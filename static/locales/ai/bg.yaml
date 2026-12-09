@@ -2096,6 +2096,7 @@ Profile:
   Use Shared Settings Warning: "{profile} отново ще използва общите ви настройки, а настройките, които сте променили за него, ще бъдат изтрити."
   Profile Could Not Be Saved: "Профилът не можа да бъде запазен"
 Channel:
+  Subscription settings subscribed elsewhere: 'Настройки на абонамента (абониран в {profiles})'
   Hide Watched: Скриване на гледаните
   All Videos Watched: "Гледали сте всички тези видеоклипове. Изключете „Скриване на гледаните“, за да ги покажете."
   Fewer videos per day: "По-малко видеоклипове на ден"

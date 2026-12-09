@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} kommer att använda dina delade inställningar igen, och inställningarna du ändrade för den tas bort."
   Profile Could Not Be Saved: "Profilen kunde inte sparas"
 Channel:
+  Subscription settings subscribed elsewhere: 'Prenumerationsinställningar (prenumererar i {profiles})'
   Hide Watched: Dölj sedda
   All Videos Watched: "Du har sett alla dessa videor. Stäng av ”Dölj sedda” för att visa dem."
   Fewer videos per day: "Färre videor per dag"

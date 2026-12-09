@@ -2279,6 +2279,7 @@ Profile:
   Use Shared Settings Warning: "{profile} vil bruke dei delte innstillingane dine igjen, og innstillingane du endra for han, vert sletta."
   Profile Could Not Be Saved: "Profilen kunne ikkje lagrast"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsinnstillingar (abonnert i {profiles})'
   Hide Watched: Gøym sette
   All Videos Watched: "Du har sett alle desse videoane. Slå av «Gøym sette» for å visa dei."
   Fewer videos per day: "Færre videoar per dag"

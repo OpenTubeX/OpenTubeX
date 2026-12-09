@@ -2064,6 +2064,7 @@ Profile:
   Use Shared Settings Warning: "{profile} utilisera de nouveau vos paramètres partagés, et les paramètres que vous avez modifiés pour lui seront supprimés."
   Profile Could Not Be Saved: "Le profil n’a pas pu être enregistré"
 Channel:
+  Subscription settings subscribed elsewhere: 'Paramètres de l’abonnement (abonné dans {profiles})'
   Hide Watched: Masquer les vidéos visionnées
   All Videos Watched: "Vous avez regardé toutes ces vidéos. Désactivez « Masquer les vidéos visionnées » pour les afficher."
   Fewer videos per day: "Moins de vidéos par jour"
