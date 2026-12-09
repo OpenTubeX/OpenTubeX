@@ -351,7 +351,7 @@ for (const wasPlaying of [false, true]) {
       playerHeight: 200,
       AbortController: class { abort() { aborted = true } },
       setupSabrScheme: () => ({
-        onBackoffRequested() {}, onReloadOnce(callback) { requestReload = callback },
+        onBackoffRequested() {}, onReloadOnce(callback) { requestReload = callback }, onAttestationFailed() {},
       }),
       clearSabrBackoffTimer() {},
       getSabrReloadState: () => ({ wasPlaying: !media.paused, playbackRate: 2, videoQuality: '144' }),
@@ -369,7 +369,7 @@ for (const wasPlaying of [false, true]) {
     const suspend = vm.runInNewContext(`${sabrSource}\n${lifecycle}\nsuspendForShortsNavigation`, context)
     suspend()
     const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
-    requestReload(reloadPlaybackContext)
+    requestReload(reloadPlaybackContext, { mediaWithheld: true })
     assert.equal(aborted, true, 'the failed SABR transport must still be aborted')
     assert.deepEqual(emitted, [], 'inactive recovery must not reload the current Short')
     context.suspendedShortsError = { error: new Error('same aborted SABR request') }
@@ -379,7 +379,7 @@ for (const wasPlaying of [false, true]) {
     assert.equal(context.suspendedShortsError, null, 'the SABR reload owns recovery of the aborted request')
     assert.equal(emitted.length, 1)
     assert.equal(emitted[0][0], 'player-reload-requested')
-    assert.deepEqual({ ...emitted[0][1] }, { wasPlaying, playbackRate: 2, videoQuality: '144', reloadPlaybackContext })
+    assert.deepEqual({ ...emitted[0][1] }, { wasPlaying, playbackRate: 2, videoQuality: '144', reloadPlaybackContext, mediaWithheld: true })
   })
 }
 

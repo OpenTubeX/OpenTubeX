@@ -278,6 +278,7 @@
               @skip-to-next="handleSkipToNext"
               @skip-to-prev="handleSkipToPrev"
               @player-reload-requested="onPlayerReloadRequested"
+              @sabr-attestation-failed="onSabrAttestationFailed"
               @resume-playback-after-sabr-reload-done="onResumePlaybackAfterSabrReloadDone"
               @stream-recovery-notice-dismiss="streamRecoveryNotice = null"
               @dock-panel-change="handleDockPanelChange"

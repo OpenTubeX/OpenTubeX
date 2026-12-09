@@ -32,6 +32,7 @@ import {
 } from './sabrProtocol'
 import { fetchGoogleVideo } from './googleVideoFallback'
 import { disableDirectPlayer } from '../api/direct-player.js'
+import { isAttestedPoToken } from '../../../main/attestedPoToken'
 
 const AbortableOperation = shaka.util.AbortableOperation
 const ShakaError = shaka.util.Error
@@ -80,6 +81,7 @@ const ShakaError = shaka.util.Error
  * @property {(() => number) | undefined} getBufferedAheadSeconds
  * @property {(() => number) | undefined} getPlaybackRate
  * @property {string} scheme
+ * @property {() => void} mintPoToken mints another token for a session pending attestation
  * @property {{ afterMs: number, beforeMs: number }} liveTimeBounds - the requested live segment lies between these times
  */
 /**
@@ -93,6 +95,7 @@ const ShakaError = shaka.util.Error
  * @property {boolean} playerReloadRequested
  * @property {number} requestNumber
  * @property {Set<string>} deliveredMediaFor
+ * @property {Uint8Array} poToken the newest PO token, which later requests send
  * @property {boolean} attestationPending
  * @property {boolean} mediaWithheld
  * @property {Map<string, import('./sabrProtocol').SabrCuepoint>} cuepoints recent ad breaks, oldest first
@@ -108,20 +111,33 @@ const ShakaError = shaka.util.Error
  * @property {number} startMs
  */
 /**
+ * @typedef SabrReloadReason
+ * @type {object}
+ * @property {boolean} mediaWithheld YouTube withholds the rest of the media from this session pending attestation
+ */
+/**
  * @typedef TimeoutController
  * @type {object}
  * @property {() => void} resetTimeoutOnce
  * @property {() => void} clearTimeout
+ * @property {() => void} restart
  */
 /**
  * @typedef SabrStream
  * @type {object}
  * @property {(cb: ({backoffMs: number}) => void) => void} onBackoffRequested
- * @property {(cb: (reloadPlaybackContext?: ReloadPlaybackContext) => void) => void} onReloadOnce
+ * @property {(cb: (reloadPlaybackContext?: ReloadPlaybackContext, reason?: SabrReloadReason) => void) => void} onReloadOnce
+ * @property {(cb: () => void) => void} onAttestationFailed no newly minted token got the session attested
  * @property {() => string} getUrl the server URL after SABR redirects
  * @property {() => void | undefined} cleanup
  */
 
+/**
+ * BotGuard trusted only one in five to ten of its runs in December 2026, and
+ * each mint tries up to three. YouTube serves about a minute of an
+ * unattested session, which leaves time for all of them.
+ */
+const MAX_PENDING_ATTESTATION_MINTS = 10
 const BACKOFF_WITHOUT_MEDIA_BUDGET_MS = 20_000
 const BACKOFF_ROUNDS_WITHOUT_MEDIA = 6
 /** Leaves time for a reload before playback runs out of withheld media. */
@@ -471,6 +487,10 @@ function createTimeoutController(callback, timeoutMs) {
     clearTimeout() {
       clearTimeout(this._timeout)
     },
+    restart() {
+      this.clearTimeout()
+      this._timeout = setTimeout(callback, timeoutMs)
+    },
   }
 }
 
@@ -570,7 +590,13 @@ async function doRequest(
       // Since long backoff time mostly happens on the start of video playback we only reset timeout once
       // i.e. backoff time parts received will not reset timeout - counted as video loading issue
       currentState.timeoutController?.resetTimeoutOnce()
-      currentState.cumulativeBackOffRequested++
+      if (currentState.abrRequest.streamerContext.poToken !== currentState.sabrStreamState.poToken) {
+        // The backoffs so far answered an older token, and the new one may get the media
+        currentState.cumulativeBackOffRequested = 0
+        currentState.cumulativeBackOffTimeMs = 0
+      } else {
+        currentState.cumulativeBackOffRequested++
+      }
       // Pacing is normal once this stream has delivered media. An unstarted
       // video still needs a bounded recovery even when its audio works. One
       // long policy, including extensions from another loader, is not a loop.
@@ -593,14 +619,23 @@ async function doRequest(
       // playback too. Wait without either until playback needs more media,
       // which a paused video may never do.
       currentState.timeoutController?.clearTimeout()
-      while (!needsMedia() && !currentState.sabrStreamState.playerReloadRequested) {
+      while (
+        currentState.sabrStreamState.mediaWithheld && !needsMedia() &&
+        !currentState.sabrStreamState.playerReloadRequested
+      ) {
         await waitUnlessAborted(WITHHELD_MEDIA_POLL_MS, currentState.abortController.signal)
       }
       if (currentState.sabrStreamState.playerReloadRequested) {
         currentState.abortStatus.playerReloadRequested = true
         throw createRecoverableNetworkError(ShakaError.Code.OPERATION_ABORTED, operationInputs.uri, operationInputs.requestType)
       }
-      shouldReloadDueToBackoffLoop = true
+      // An attested token gets the media without a reload
+      shouldReloadDueToBackoffLoop = currentState.sabrStreamState.mediaWithheld
+      if (!shouldReloadDueToBackoffLoop) {
+        currentState.cumulativeBackOffRequested = 0
+        currentState.cumulativeBackOffTimeMs = 0
+        currentState.timeoutController?.restart()
+      }
     }
     if ((shouldReloadDueToBackoffLoop || currentState.cumulativeRetries >= 100) && operationInputs.streamKind === 'text') {
       // Stuck captions skip their segment. A reload or a failed text request
@@ -628,11 +663,16 @@ async function doRequest(
         )
         currentState.abortStatus.playerReloadRequested = true
         currentState.abortController.abort()
-        currentState.eventEmitter.emit('reload')
+        currentState.eventEmitter.emit('reload', undefined, { mediaWithheld: currentState.sabrStreamState.mediaWithheld })
       }
       throw createRecoverableNetworkError(ShakaError.Code.OPERATION_ABORTED, operationInputs.uri, operationInputs.requestType)
     }
 
+    if (currentState.abrRequest.streamerContext.poToken !== currentState.sabrStreamState.poToken) {
+      // A token minted while this request waited replaces the one it was encoded with
+      currentState.abrRequest.streamerContext.poToken = currentState.sabrStreamState.poToken
+      currentState.requestInit = { ...currentState.requestInit, body: encodeAbrRequest(currentState.abrRequest, currentState.sabrStreamState) }
+    }
     // Redirects and retry policies send a new request; time each one separately
     currentState.startedAtMs = Date.now()
     const sabrURL = new URL(currentState.sabrStreamState.sabrUrl)
@@ -670,6 +710,11 @@ async function doRequest(
             if (streamProtectionStatus.status === 2) {
               // The watch page's session may be trusted more, so load the next videos through it
               disableDirectPlayer('SABR reported a session pending attestation')
+              // Like YouTube's player, send a new token, which BotGuard may trust.
+              // A request sent before the last mint says nothing about its token.
+              if (currentState.abrRequest.streamerContext.poToken === currentState.sabrStreamState.poToken) {
+                currentState.mintPoToken()
+              }
             }
             if (streamProtectionStatus.status === 3) {
               invalidPoToken = true
@@ -1221,13 +1266,13 @@ export function createSabrTransport(sabrData, getRequestContext) {
   const operations = new Set()
   let cleanedUp = false
 
-  const poToken = base64ToU8(sabrData.poToken)
   const videoPlaybackUstreamerConfig = base64ToU8(sabrData.ustreamerConfig)
   const clientInfo = JSON.parse(JSON.stringify(sabrData.clientInfo))
 
   /** @type {SabrStreamState} */
   const sabrStreamState = {
     sabrUrl: sabrData.url,
+    poToken: base64ToU8(sabrData.poToken),
     activeSabrContextTypes: new Set(),
     sabrContexts: new Map(),
     backoffUntilMs: 0,
@@ -1240,6 +1285,36 @@ export function createSabrTransport(sabrData, getRequestContext) {
     cuepoints: new Map(),
     deliveredLiveStartsMs: new Map(),
     lastLiveSegments: new Map(),
+  }
+
+  let pendingAttestationMints = 0
+  let mintingPoToken = false
+  let attestationFailed = false
+  const mintPoToken = () => {
+    if (!sabrData.mintPoToken || mintingPoToken || cleanedUp || attestationFailed) return
+    if (pendingAttestationMints >= MAX_PENDING_ATTESTATION_MINTS) {
+      // YouTube still distrusts the newest token, so it will withhold the
+      // media after the first minute. The session keeps playing until then,
+      // unless the player switches to other streams sooner.
+      console.warn(`SABR session still pending attestation after ${pendingAttestationMints} new PO tokens`)
+      attestationFailed = true
+      eventEmitter.emit('attestation-failed')
+      return
+    }
+
+    mintingPoToken = true
+    pendingAttestationMints++
+    sabrData.mintPoToken()
+      .then((token) => {
+        if (!token || cleanedUp) return
+        sabrStreamState.poToken = base64ToU8(token)
+        if (isAttestedPoToken(token)) {
+          // Requests waiting for withheld media can get it now
+          sabrStreamState.mediaWithheld = false
+        }
+      })
+      .catch(error => console.warn('Failed to mint a PO token for the SABR session pending attestation', error))
+      .finally(() => { mintingPoToken = false })
   }
 
   const requestSegment = (uri, request, requestType, _progressUpdated, headersReceived = () => {}) => {
@@ -1306,7 +1381,7 @@ export function createSabrTransport(sabrData, getRequestContext) {
       initializationFormatIds: isInit ? [] : [audioFormatId, videoFormatId, ...(captionFormatId ? [captionFormatId] : [])],
       bufferedRanges,
       streamerContext: {
-        poToken,
+        poToken: sabrStreamState.poToken,
         clientInfo,
         sabrContexts,
         unsentSabrContexts,
@@ -1400,6 +1475,7 @@ export function createSabrTransport(sabrData, getRequestContext) {
       getBufferedAheadSeconds: context.getBufferedAheadSeconds,
       getPlaybackRate: context.getPlaybackRate,
       scheme: sabrData.scheme,
+      mintPoToken,
       liveTimeBounds: { afterMs: -Infinity, beforeMs: Infinity },
     }
 
@@ -1436,6 +1512,9 @@ export function createSabrTransport(sabrData, getRequestContext) {
     },
     onReloadOnce(callback) {
       eventEmitter.once('reload', callback)
+    },
+    onAttestationFailed(callback) {
+      eventEmitter.on('attestation-failed', callback)
     },
     getUrl: () => sabrStreamState.sabrUrl,
     deliveredLiveStartsMs: sabrStreamState.deliveredLiveStartsMs,
