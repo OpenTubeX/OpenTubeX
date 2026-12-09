@@ -174,7 +174,7 @@
                         :fallback="profileInitials[profile._id]"
                         aria-hidden="true"
                       />
-                      <bdi>{{ profile.name }}</bdi>
+                      <bdi>{{ translateProfileName(profile, $t) }}</bdi>
                     </button>
                   </div>
                 </div>
@@ -261,6 +261,7 @@ import {
   unsubscribeFromChannel
 } from '../../helpers/channel-subscriptions'
 import { getFirstCharacter } from '../../helpers/strings'
+import { translateProfileName } from '../../helpers/profileSwitching'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredPosition, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
@@ -461,7 +462,7 @@ const optionsToggleTitle = computed(() => {
   if (otherSubscribedProfiles.value.length === 0) return subscriptionOptionsTitle.value
 
   const profiles = new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' })
-    .format(otherSubscribedProfiles.value.map(profile => profile.name))
+    .format(otherSubscribedProfiles.value.map(profile => translateProfileName(profile, t)))
   return t('Channel.Subscription settings subscribed elsewhere', { profiles })
 })
 
