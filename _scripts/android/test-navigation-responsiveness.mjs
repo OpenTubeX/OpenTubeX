@@ -119,7 +119,7 @@ try {
     const target = destination === 'home'
       ? '.sideNav .inner > a[href="#/home"]'
       : searchResult
-        ? '.settingsSearchResultMatch'
+        ? '.settingsSearchResultButton'
         : '.settingsMenu [data-section="playback"]'
     const selector = destination === 'home'
       ? '[data-home-section="newSinceLastVisit"] .mediaGrid li'
