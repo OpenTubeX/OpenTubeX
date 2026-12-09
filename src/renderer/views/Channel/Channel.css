@@ -203,15 +203,25 @@
   }
 }
 
-/* Takes the free space before the sort, which moves below before it gets too
-   narrow. Without its bottom spacing and with the select's label space, its
-   field lines up with the select's. */
+/* Up to the header's channel search width at the start of the row, with the
+   sort kept at its end, which moves below before the search gets too narrow.
+   Without its bottom spacing and with the select's label space, its field
+   lines up with the select's. */
 .select-container > .channelListSearch {
   --input-bottom-spacing: 0;
 
   flex: 1000 1 280px;
   min-inline-size: 0;
+  max-inline-size: 340px;
   margin-block-start: var(--channel-sort-label-space);
+  margin-inline-end: auto;
+}
+
+/* Fills the row like the header's search and the sorts on narrow pages */
+@media (width <= 800px) {
+  .select-container > .channelListSearch {
+    max-inline-size: none;
+  }
 }
 
 /* Padding instead of a margin, which the card's own zero padding would let
