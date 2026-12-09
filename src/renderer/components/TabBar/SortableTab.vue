@@ -509,9 +509,11 @@ watch(tabAvatarUrl, (avatarUrl) => {
 /* In a row, the line runs from the header's icon along the edge of the
    group's tabs, across each tab and the gap before it so it stays unbroken,
    and curves up the end of the last tab. The offsets include the tab's 1px
-   border and the strip's 2px gap. */
+   border, the strip's 2px gap, and 1px under the line before it, which keeps
+   the two from leaving a seam where they meet at a fraction of a pixel while
+   the tabs open or close. */
 .tab:not(.vertical):is(.grouped, [data-drop-group='in'])::after {
-  inset-inline: -3px -1px;
+  inset-inline: -4px -1px;
   inset-block-end: -1px;
   block-size: 2px;
   background-color: var(--drop-group-color, var(--tab-group-color));
@@ -577,15 +579,15 @@ watch(tabAvatarUrl, (avatarUrl) => {
 
 /* In the column, grouped tabs are indented below their header, and the line
    runs down the indent from the header's icon, across each tab and the gap
-   before it so it stays unbroken. The offsets include the tab's 1px border
-   and the strip's 2px gap. */
+   before it so it stays unbroken. The offsets include the tab's 1px border,
+   the strip's 2px gap, and 1px under the line before it, as in a row. */
 .tab.vertical:is(.grouped, [data-drop-group='in']) {
   margin-inline-start: var(--tab-group-indent);
   inline-size: calc(100% - 1px - var(--tab-group-indent));
 }
 
 .tab.vertical:is(.grouped, [data-drop-group='in'])::after {
-  inset-block: -3px -1px;
+  inset-block: -4px -1px;
   inset-inline: calc(var(--tab-group-line-center) - var(--tab-group-indent) - 2px) auto;
   inline-size: 2px;
   background-color: var(--drop-group-color, var(--tab-group-color));

@@ -187,7 +187,7 @@ import { fixedTabWidthStyle } from '../../constants/tabWidth'
 import { normalizeVerticalTabHeight } from '../../constants/tabHeight'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
-import { getTabAccentColor, getTabAccentTextColor } from '../../constants/tabColors'
+import { getTabAccentColor } from '../../constants/tabColors'
 import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
@@ -291,8 +291,7 @@ function groupHeaderLabel(item) {
 
 function groupHeaderStyle(item) {
   const style = {
-    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)',
-    '--tab-group-text-color': getTabAccentTextColor(item.group.color) || 'var(--card-bg-color)'
+    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)'
   }
   // The drag moves dragged items directly, see updateActiveDragPosition.
   if (!draggingTabIds.value.has(item.id)) style.transform = getReorderTransform(tabOffsets.value[item.id] || 0) || undefined
@@ -441,8 +440,17 @@ const inlineNewTabButtonRef = useTemplateRef('inlineNewTabButton')
 // Tabs that arrive with the first state update, such as a restored session,
 // appear without animating.
 let animateStripEnter = false
-watch(stripItems, (_items, previousItems) => {
+/** Whether each group was collapsed in the last update. @type {Map<string, boolean>} */
+let groupsCollapsed = new Map()
+/** The groups the last update expanded or collapsed. @type {Set<string>} */
+let toggledGroupIds = new Set()
+watch(stripItems, (items, previousItems) => {
   animateStripEnter = previousItems.length > 0
+  const collapsed = new Map(items.filter(item => item.type === 'group').map(item => [item.group.id, item.group.isCollapsed]))
+  toggledGroupIds = new Set([...collapsed]
+    .filter(([groupId, isCollapsed]) => groupsCollapsed.has(groupId) && groupsCollapsed.get(groupId) !== isCollapsed)
+    .map(([groupId]) => groupId))
+  groupsCollapsed = collapsed
 })
 
 const tabGhostLayer = useTemplateRef('tabGhostLayer')
@@ -463,7 +471,10 @@ const stripTransition = useTabStripTransition({
   // slide to their scrolled positions.
   onEnter: revealOpenedTab,
   onEntered: revealOpenedTab,
-  onLeft: () => clampTabsScroll()
+  onLeft: () => clampTabsScroll(),
+  // A group's line grows from its header as it expands, and shrinks back into
+  // it as it collapses.
+  leadsRun: item => item.classList.contains('tabGroupHeader') && toggledGroupIds.has(item.dataset.groupId)
 })
 const selectedTabIds = computed(() => new Set(store.getters.getSelectedTabIds))
 /** @type {string | null} */

@@ -102,6 +102,7 @@
 }
 
 .tabGroupHeader {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -149,14 +150,37 @@
   border-radius: var(--shape-corner-large);
 }
 
+/* The chip sits above the line that runs down the indent of the group's tabs.
+   A collapsed group's chip lines up with the icons of the tabs instead. */
 .tabGroupHeader.vertical {
+  --tab-group-collapsed-shift: calc(8px - var(--tab-group-line-center) + 1px + var(--tab-group-chip-size) / 2);
+
   flex-basis: var(--vertical-tab-height, 30px);
   block-size: var(--vertical-tab-height, 30px);
   inline-size: calc(100% - 1px);
   min-inline-size: 0;
   max-inline-size: none;
+  padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-chip-size) / 2);
   border-block-end: 1px solid transparent;
   border-radius: var(--shape-corner-large);
+}
+
+/* Its content slides between the two places as the group collapses and
+   expands, in time with its line (see tabStripTransition.js). */
+.tabGroupHeader.vertical > * {
+  translate: var(--tab-group-content-shift, 0);
+  transition: translate var(--tab-group-content-shift-timing, 0.2s cubic-bezier(0.2, 0, 0, 1));
+}
+
+.tabGroupHeader.vertical.collapsed {
+  --tab-group-content-shift: var(--tab-group-collapsed-shift);
+  --tab-group-content-shift-timing: 0.15s cubic-bezier(0.3, 0, 1, 1);
+
+  padding-inline-end: calc(10px + var(--tab-group-collapsed-shift));
+}
+
+.tabGroupHeader.vertical.collapsed:dir(rtl) {
+  --tab-group-content-shift: calc(-1 * var(--tab-group-collapsed-shift));
 }
 
 .tabGroupHeader.bottom.active,
@@ -164,6 +188,7 @@
   border-color: color-mix(in srgb, var(--tab-group-color) 55%, var(--border-color));
 }
 
+/* A white icon reads on every group color once the chip is a fifth darker. */
 .tabGroupHeader .tabGroupIcon {
   display: grid;
   place-items: center;
@@ -171,8 +196,8 @@
   inline-size: var(--tab-group-chip-size);
   block-size: var(--tab-group-chip-size);
   border-radius: var(--shape-corner-full);
-  background-color: var(--tab-group-color);
-  color: var(--tab-group-text-color);
+  background-color: color-mix(in srgb, var(--tab-group-color) 80%, #000);
+  color: #fff;
   font-size: 12px;
 }
 
@@ -196,7 +221,6 @@
    below its icon (see SortableTab). A collapsed group keeps the surface,
    since it stands in for its tabs. */
 .tabGroupHeader:not(.collapsed) {
-  position: relative;
   background-color: transparent;
 }
 
@@ -208,12 +232,7 @@
   font-weight: 600;
 }
 
-/* The chip sits above the line that runs down the indent of the group's tabs. */
-.tabGroupHeader.vertical:not(.collapsed) {
-  padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-chip-size) / 2);
-}
-
-.tabGroupHeader.vertical:not(.collapsed)::after {
+.tabGroupHeader.vertical::after {
   content: '';
   position: absolute;
   inset-block: calc(50% + var(--tab-group-chip-size) / 2 + 2px) -1px;
@@ -225,7 +244,7 @@
 }
 
 /* In a row, the line drops from the chip and turns along the group's tabs. */
-.tabGroupHeader:not(.vertical, .collapsed)::after {
+.tabGroupHeader:not(.vertical)::after {
   content: '';
   position: absolute;
   box-sizing: border-box;
@@ -236,12 +255,18 @@
   border-end-start-radius: var(--shape-corner-extra-small);
 }
 
-.tabGroupHeader.bottom:not(.collapsed)::after {
+.tabGroupHeader.bottom::after {
   inset-block: -1px calc(50% + var(--tab-group-chip-size) / 2 + 1px);
   border-block-start: 2px solid var(--tab-group-color);
   border-block-end: 0;
   border-start-start-radius: var(--shape-corner-extra-small);
   border-end-start-radius: 0;
+}
+
+/* A collapsed group hides its line, which shrinks into the header as the
+   group collapses (see tabStripTransition.js). */
+.tabGroupHeader.collapsed::after {
+  visibility: hidden;
 }
 
 .tabGroupHeader.dragging {
