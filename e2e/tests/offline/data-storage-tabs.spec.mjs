@@ -115,7 +115,7 @@ test('keeps both tabs above the scroller when scrolling, switching tabs and resi
   const search = page.getByRole('searchbox', { name: 'Search settings' })
   await search.fill('Interface scale')
   await expect(tabs).toBeHidden()
-  await expect(page.locator('.settingsSearchResultMatch')).toHaveText(['Interface scale'])
+  await expect(page.locator('.settingsSearchResultLabel')).toHaveText(['Interface scale'])
   await search.fill('')
   await goToSettingsSection(page, 'data')
   await expectFixedTabs()

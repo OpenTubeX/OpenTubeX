@@ -9,7 +9,7 @@ for (const width of [460]) {
 
     test('filters on each keystroke without submitting', async ({ page }) => {
       const search = page.getByRole('searchbox', { name: 'Search settings' })
-      const matches = page.locator('.settingsSearchResultMatch')
+      const matches = page.locator('.settingsSearchResultLabel')
       await search.focus()
       for (const text of ['inter', 'face', ' scale']) {
         await search.pressSequentially(text)
@@ -29,7 +29,7 @@ for (const width of [460]) {
 
     test('filters while the keyboard is composing text', async ({ page }) => {
       const search = page.getByRole('searchbox', { name: 'Search settings' })
-      const matches = page.locator('.settingsSearchResultMatch')
+      const matches = page.locator('.settingsSearchResultLabel')
       await search.focus()
       await search.dispatchEvent('compositionstart')
 

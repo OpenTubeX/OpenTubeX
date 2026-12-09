@@ -32,11 +32,11 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
     await expect(page.locator('.settingsContent > [data-section="appearance"]')).toBeVisible()
     const search = page.getByRole('searchbox', { name: 'Search settings' })
     await search.fill('Display Titles Without')
-    const buttons = page.locator('.settingsSearchResultHeading, .settingsSearchResultMatch')
+    const buttons = page.locator('.settingsSearchResultButton')
     await expect(buttons.first()).toBeVisible()
     expect(await buttons.evaluateAll(elements => Math.min(...elements.map(el => el.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(47.99)
     expect(await buttons.evaluateAll(elements => elements.every(el => el.scrollWidth <= el.clientWidth + 1))).toBe(true)
-    const longLabel = page.locator('.settingsSearchResultMatch').filter({ hasText: 'Display titles without excessive capitalization and punctuation' })
+    const longLabel = page.locator('.settingsSearchResultLabel').filter({ hasText: 'Display titles without excessive capitalization and punctuation' })
     await expect(longLabel).toHaveCount(1)
     expect(await longLabel.evaluate(element => {
       const range = document.createRange()

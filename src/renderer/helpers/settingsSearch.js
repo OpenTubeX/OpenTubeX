@@ -3,6 +3,7 @@ import { usesInvidiousInstance } from '../../apiBackends.js'
 
 import {
   SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS,
+  SETTINGS_SEARCH_EXTRA_DETAILS,
   SETTINGS_SEARCH_SELECT_GROUP_LABELS,
   SETTINGS_SEARCH_SETTING_KEYS,
   SETTINGS_SEARCH_SOURCES,
@@ -18,6 +19,10 @@ import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
 
 export const settingsSearchNavigationKey = Symbol('settingsSearchNavigation')
+
+// Sentences, questions and parenthesized notes, such as confirmations,
+// explanations and attributions, describe settings without naming one.
+const NON_SETTING_MESSAGE_VALUE_PATTERN = /(?:[.?!。？！]|^\(.*\))$/u
 
 const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Failure|Invalid|Saved|Copied|Already Exists)$)/i
 
@@ -141,8 +146,7 @@ export function createSettingsSearchIndex(options) {
   return new Map(sections.map((section) => {
     const sources = SETTINGS_SEARCH_SOURCES[section.type] ?? []
     const matches = [
-      { label: section.title },
-      { label: section.description },
+      { label: section.title, ...(section.description ? { details: section.description } : {}) },
       ...sources.flatMap((source) => {
         const settingKeys = getSettingsSearchSettingKeys(source, tm)
         return getSettingsSearchSourceValues(source, options).map(({ label, path }) => ({
@@ -224,6 +228,7 @@ function getSettingsSearchDetails(key, tm) {
   // such as a select's, in that group.
   const parentKey = segments.slice(0, -1).join('.')
   const details = [
+    ...keys.map(messageKey => message(SETTINGS_SEARCH_EXTRA_DETAILS[messageKey] ?? '')),
     ...keys.flatMap(messageKey => ['Description', 'Hint', 'Tooltip'].map(suffix => message(`${messageKey} ${suffix}`))),
     ...(key.endsWith(' Label') ? [message(`${key.slice(0, -' Label'.length)} Tooltip`)] : []),
     ...(segments.length > 3 ? ['Description', 'Hint', 'Tooltip'].map(name => message(`${parentKey}.${name}`)) : []),
@@ -254,7 +259,7 @@ export function settingsSearchDetailsMatch(normalizedDetails, normalizedQuery) {
 }
 
 function isSearchableSettingsMessage(sectionType, path, value, options) {
-  if (/\{[^{}]+\}/.test(value)) return false
+  if (/\{[^{}]+\}/.test(value) || NON_SETTING_MESSAGE_VALUE_PATTERN.test(value.trim())) return false
   const messagePath = path.join('.')
   const messageKey = path.at(-1) ?? ''
   return !SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS[sectionType]?.has(messagePath) &&
@@ -683,7 +688,10 @@ export function flattenSettingsSearchMessageValues(
     ))
   }
   if (value !== null && typeof value === 'object') {
-    const retainedKeys = selectGroups[path.join('.')]
+    // A group with a child of its own name, such as a select's options, is
+    // found by that label alone unless the config lists more of its labels.
+    const retainedKeys = selectGroups[path.join('.')] ??
+      (path.length > 0 && Object.hasOwn(value, path.at(-1)) ? [path.at(-1)] : undefined)
     return Object.entries(value)
       .filter(([key]) => retainedKeys === undefined || retainedKeys.includes(key))
       .flatMap(([key, childValue]) => flattenSettingsSearchMessageValues(
@@ -696,16 +704,107 @@ export function flattenSettingsSearchMessageValues(
   return []
 }
 
-export function removeRedundantSettingsSearchMatches(values, locale) {
-  const keptMatches = []
-  const normalizedMatches = []
-  for (const match of values.toSorted((a, b) => a.label.length - b.label.length)) {
-    const normalizedValue = normalizeSettingsSearchText(match.label, locale)
-    if (normalizedMatches.some(shorterValue => normalizedValue.includes(shorterValue))) continue
-    keptMatches.push(match)
-    normalizedMatches.push(normalizedValue)
+/**
+ * How well a setting matches a normalized query, from 0 (its label) to 6
+ * (only the middle of a word of its label), or null if it doesn't match.
+ * Labels come before keywords and descriptions, and whole words before parts
+ * of words, like "ads" in "downloads". Queries of several words also find
+ * labels with each of them in another order.
+ * @param {{ label: string, details?: string, keywords?: string[] }} match
+ * @param {string} query
+ * @param {string} locale
+ */
+function rankSettingsSearchMatch(match, query, locale) {
+  const label = normalizeSettingsSearchText(match.label, locale)
+  if (label === query) return 0
+  if (label.startsWith(query)) return 1
+  if (settingsSearchDetailsMatch(label, query)) return 2
+  const words = query.split(' ')
+  if (words.length > 1 && words.every(word => settingsSearchDetailsMatch(label, word))) return 3
+  if (match.keywords?.some(keyword => settingsSearchDetailsMatch(normalizeSettingsSearchText(keyword, locale), query))) return 4
+  if (match.details !== undefined && settingsSearchDetailsMatch(normalizeSettingsSearchText(match.details, locale), query)) return 5
+  if (label.includes(query)) return 6
+  return null
+}
+
+/**
+ * The settings that match a query, best matches first. Equally good matches
+ * keep the order of their categories and of the settings in them.
+ * @param {Map<string, object[]>} index from `createSettingsSearchIndex`
+ * @param {{ type: string }[]} sections in the order of the settings menu
+ * @param {string} query
+ * @param {string} locale
+ * @param {number} [limit] the most results to return
+ */
+export function searchSettings(index, sections, query, locale, limit = Infinity) {
+  const normalizedQuery = normalizeSettingsSearchText(query, locale)
+  if (normalizedQuery === '') return []
+  const results = sections.flatMap(section => (index.get(section.type) ?? []).flatMap((match) => {
+    const rank = rankSettingsSearchMatch(match, normalizedQuery, locale)
+    return rank === null ? [] : [{ section, match, rank }]
+  }))
+  // Array.prototype.sort is stable, so equal ranks keep their order.
+  return results.sort((a, b) => a.rank - b.rank).slice(0, limit)
+}
+
+/**
+ * Splits a label into the parts that match a query and the rest, so results
+ * can emphasize the match. Prefers a match at the start of a word, and
+ * marks each word of the query when the whole query isn't in the label.
+ * @param {string} label
+ * @param {string} query
+ * @param {string} locale
+ * @returns {{ text: string, match: boolean }[]}
+ */
+export function splitSettingsSearchLabel(label, query, locale) {
+  // Normalizing can change the length of characters, so remember the
+  // characters of the label that each code unit comes from.
+  let normalized = ''
+  /** @type {number[]} */
+  const starts = []
+  /** @type {number[]} */
+  const ends = []
+  let offset = 0
+  for (const character of label) {
+    const normalizedCharacter = character.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\s/g, ' ')
+    normalized += normalizedCharacter
+    for (let i = 0; i < normalizedCharacter.length; i++) {
+      starts.push(offset)
+      ends.push(offset + character.length)
+    }
+    offset += character.length
   }
-  return keptMatches
+
+  const isWordStart = index => index === 0 || !/[\p{L}\p{M}\p{N}]/u.test(normalized[index - 1])
+  const find = (text) => {
+    let first = -1
+    for (let index = normalized.indexOf(text); index !== -1; index = normalized.indexOf(text, index + 1)) {
+      if (isWordStart(index)) return index
+      if (first === -1) first = index
+    }
+    return first
+  }
+  const normalizedQuery = normalizeSettingsSearchText(query, locale)
+  if (normalizedQuery === '') return [{ text: label, match: false }]
+  const ranges = (find(normalizedQuery) === -1 ? normalizedQuery.split(' ') : [normalizedQuery])
+    .flatMap((text) => {
+      const index = find(text)
+      return index === -1 ? [] : [[starts[index], ends[index + text.length - 1]]]
+    })
+    .sort((a, b) => a[0] - b[0])
+
+  /** @type {{ text: string, match: boolean }[]} */
+  const parts = []
+  let position = 0
+  for (const [start, end] of ranges) {
+    if (end <= position) continue
+    const from = Math.max(start, position)
+    if (from > position) parts.push({ text: label.slice(position, from), match: false })
+    parts.push({ text: label.slice(from, end), match: true })
+    position = end
+  }
+  if (position < label.length) parts.push({ text: label.slice(position), match: false })
+  return parts
 }
 
 export function normalizeSettingsSearchText(value, locale) {
