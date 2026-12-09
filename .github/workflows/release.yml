@@ -339,6 +339,8 @@ jobs:
               "release-assets/opentubex-${VERSION}-beta-arm64.AppImage.zsync"
             cp "build/opentubex-${VERSION}.aarch64.rpm" \
               "release-assets/opentubex-${VERSION}-beta.arm64.rpm"
+            cp "build/opentubex-${VERSION}-aarch64.pacman" \
+              "release-assets/opentubex-${VERSION}-beta-arm64.pacman"
             ;;
           win-x64)
             cp "build/opentubex Setup ${VERSION}.exe" \

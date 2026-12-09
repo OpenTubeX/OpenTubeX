@@ -358,6 +358,14 @@ jobs:
         path: build/opentubex-${{ steps.versionNumber.outputs.version }}.pacman
         retention-days: 3
 
+    - name: Upload Pacman .pacman ARM64 Artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
+      with:
+        name: opentubex-${{ steps.versionNumber.outputs.version }}-arm64.pacman
+        path: build/opentubex-${{ steps.versionNumber.outputs.version }}-aarch64.pacman
+        retention-days: 3
+
     - name: Upload Windows x64 .exe Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
