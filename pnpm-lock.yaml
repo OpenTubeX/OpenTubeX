@@ -176,6 +176,7 @@ patchedDependencies:
   '@capacitor/share@9.0.2': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
   '@capawesome/capacitor-clipboard@0.1.2': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
+  '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.46': 3f5fbbd1a8338dddcd241824cd3d8c7c4d7f6d58730c6958f99777097352c6bf
   shaka-player@5.3.6: 47c4e977aa30644ff3a14f0a700ac681cb1573c38acd79069bd2aeb34a8123b9
@@ -230,7 +231,7 @@ importers:
         version: 0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.1.0)
       '@capawesome/capacitor-screen-orientation':
         specifier: ^8.0.4
-        version: 8.0.4(@capacitor/core@9.1.0)
+        version: 8.0.4(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.1.0)
       '@capawesome/capacitor-settings-launcher':
         specifier: ^0.1.2
         version: 0.1.2(@capacitor/core@9.1.0)
@@ -4750,7 +4751,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.0
 
-  '@capawesome/capacitor-screen-orientation@8.0.4(@capacitor/core@9.1.0)':
+  '@capawesome/capacitor-screen-orientation@8.0.4(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 

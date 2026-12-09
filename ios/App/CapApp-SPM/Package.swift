@@ -24,7 +24,7 @@ let package = Package(
         .package(name: "CapacitorShare", path: "../../../node_modules/.pnpm/@capacitor+share@9.0.2_patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d_@capacitor+core@9.1.0/node_modules/@capacitor/share"),
         .package(name: "CapawesomeCapacitorAppShortcuts", path: "../../../node_modules/.pnpm/@capawesome+capacitor-app-shortcuts@8.0.2_patch_hash=2581c86d60ce7892c0b3136523994591d2_12a9f995642fbbdc7b26a21fd7f6bde7/node_modules/@capawesome/capacitor-app-shortcuts"),
         .package(name: "CapawesomeCapacitorClipboard", path: "../../../node_modules/.pnpm/@capawesome+capacitor-clipboard@0.1.2_patch_hash=729c6071cbf0e196e2212b015677cdd162c287_60820acf3979ed1b1b80071a98cfad8d/node_modules/@capawesome/capacitor-clipboard"),
-        .package(name: "CapawesomeCapacitorScreenOrientation", path: "../../../node_modules/.pnpm/@capawesome+capacitor-screen-orientation@8.0.4_@capacitor+core@9.1.0/node_modules/@capawesome/capacitor-screen-orientation"),
+        .package(name: "CapawesomeCapacitorScreenOrientation", path: "../../../node_modules/.pnpm/@capawesome+capacitor-screen-orientation@8.0.4_patch_hash=553715b02413090d0d1cbc8d8039e_83d859f036a7f1da4836cf9ff36662c0/node_modules/@capawesome/capacitor-screen-orientation"),
         .package(name: "CapawesomeCapacitorSettingsLauncher", path: "../../../node_modules/.pnpm/@capawesome+capacitor-settings-launcher@0.1.2_@capacitor+core@9.1.0/node_modules/@capawesome/capacitor-settings-launcher"),
         .package(name: "CapawesomeCapacitorVolume", path: "../../../node_modules/.pnpm/@capawesome+capacitor-volume@0.1.3_@capacitor+core@9.1.0/node_modules/@capawesome/capacitor-volume")
     ],

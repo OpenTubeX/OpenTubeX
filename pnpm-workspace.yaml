@@ -31,6 +31,7 @@ patchedDependencies:
   '@capacitor/share@9.0.2': patches/@capacitor__share@9.0.2.patch
   '@capawesome/capacitor-app-shortcuts@8.0.2': patches/@capawesome__capacitor-app-shortcuts@8.0.2.patch
   '@capawesome/capacitor-clipboard@0.1.2': patches/@capawesome__capacitor-clipboard@0.1.2.patch
+  '@capawesome/capacitor-screen-orientation@8.0.4': patches/@capawesome__capacitor-screen-orientation@8.0.4.patch
   '@material/material-color-utilities@0.4.0': patches/@material__material-color-utilities@0.4.0.patch
   '@vue/runtime-dom@3.5.46': patches/@vue__runtime-dom@3.5.46.patch
   shaka-player@5.3.6: patches/shaka-player@5.3.6.patch
