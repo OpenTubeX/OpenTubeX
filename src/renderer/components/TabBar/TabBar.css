@@ -204,7 +204,7 @@
   padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-icon-size) / 2);
 }
 
-.tabGroupHeader.vertical:not(.collapsed)::before {
+.tabGroupHeader.vertical:not(.collapsed)::after {
   content: '';
   position: absolute;
   inset-block: calc(50% + var(--tab-group-icon-size) / 2 + 2px) -1px;

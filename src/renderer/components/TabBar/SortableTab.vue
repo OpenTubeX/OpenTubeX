@@ -493,8 +493,9 @@ watch(tabAvatarUrl, (avatarUrl) => {
 /* The group header carries the group's icon and name, and grouped tabs show
    the group's color in a line along their edge. The tab bar sets
    data-drop-group on dragged tabs to show the group they join where they are
-   dropped. */
-.tab:is(.grouped, [data-drop-group='in'])::before {
+   dropped. The line uses ::after because the custom title bar takes ::before
+   to extend the tab's hit area (see TabBar.css). */
+.tab:is(.grouped, [data-drop-group='in'])::after {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -503,14 +504,14 @@ watch(tabAvatarUrl, (avatarUrl) => {
 /* In a row, the line follows the tab's outer edge and curves halfway up its
    rounded corners, like the toast timeout indicator: a border colored on one
    side only splits each corner at 45 degrees when all sides are equally wide. */
-.tab:not(.vertical):is(.grouped, [data-drop-group='in'])::before {
+.tab:not(.vertical):is(.grouped, [data-drop-group='in'])::after {
   inset: -1px;
   border: 2px solid transparent;
   border-block-end-color: var(--drop-group-color, var(--tab-group-color));
   border-radius: inherit;
 }
 
-.tab.bottom:is(.grouped, [data-drop-group='in'])::before {
+.tab.bottom:is(.grouped, [data-drop-group='in'])::after {
   border-block-color: var(--drop-group-color, var(--tab-group-color)) transparent;
 }
 
@@ -523,7 +524,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   inline-size: calc(100% - 1px - var(--tab-group-indent));
 }
 
-.tab.vertical:is(.grouped, [data-drop-group='in'])::before {
+.tab.vertical:is(.grouped, [data-drop-group='in'])::after {
   inset-block: -3px -1px;
   inset-inline: calc(var(--tab-group-line-center) - var(--tab-group-indent) - 2px) auto;
   inline-size: 2px;
@@ -535,7 +536,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   inline-size: calc(100% - 1px);
 }
 
-.tab[data-drop-group='out']::before {
+.tab[data-drop-group='out']::after {
   content: none;
 }
 
@@ -710,6 +711,8 @@ watch(tabAvatarUrl, (avatarUrl) => {
 }
 
 .tabLoadingLine {
+  /* Above the group line, which runs along the same edge. */
+  z-index: 1;
   border-radius: inherit;
   overflow: hidden;
 
