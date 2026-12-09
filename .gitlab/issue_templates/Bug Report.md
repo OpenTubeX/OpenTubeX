@@ -163,7 +163,7 @@ v1.2.3
 
 ### Diagnostic report
 <!--
-Open Settings > Advanced > Diagnostics, turn on "Enable diagnostic logging", reproduce the bug, then save or copy the report.
+Open Settings > Advanced > System > Diagnostics, turn on "Enable diagnostic logging", reproduce the bug, then save or copy the report.
 Paste the report between the backticks, or replace them with the attached file if the report is too long. Check it for anything you do not want to share before posting.
 -->
 ```text
