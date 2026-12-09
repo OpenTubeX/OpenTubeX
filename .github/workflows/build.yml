@@ -199,7 +199,7 @@ jobs:
       if: startsWith(matrix.os, 'ubuntu')
       shell: bash
       run: |
-        sudo apt update
+        bash _scripts/apt-update.sh
         apt_package() {
           for package_name in "$@"; do
             if apt-cache show "$package_name" >/dev/null 2>&1; then
@@ -522,7 +522,7 @@ jobs:
         packages: platform-tools ndk;30.0.16248370
 
     - name: Install Android runtime packer
-      run: sudo apt-get update && sudo apt-get install --yes 7zip
+      run: bash _scripts/apt-update.sh && sudo apt-get install --yes 7zip
 
     - run: pnpm run ci
       shell: bash
