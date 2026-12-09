@@ -1088,6 +1088,8 @@ let settingsSearchMoreObserver = null
 watch(settingsSearchMoreRef, (element) => {
   settingsSearchMoreObserver?.disconnect()
   if (!element || !settingsContentRef.value) return
+  // Standalone views, such as Shortcuts, replace the scroller, so a new one needs a new observer.
+  if (settingsSearchMoreObserver?.root !== settingsContentRef.value) settingsSearchMoreObserver = null
   settingsSearchMoreObserver ??= new IntersectionObserver((entries) => {
     if (!entries.some(entry => entry.isIntersecting)) return
     settingsSearchResultCount.value += SETTINGS_SEARCH_RESULT_PAGE_SIZE
