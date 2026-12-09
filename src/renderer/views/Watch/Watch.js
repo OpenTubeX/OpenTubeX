@@ -7966,12 +7966,9 @@ export default defineComponent({
 
       this.playbackEngineFallbackTarget = 'yt-dlp'
       this.keepPlaybackPositionForNextPlayer()
-      // The player played on meanwhile, so a reload state taken when the stream failed is stale
-      if (this.sabrReloadState !== null && this.$refs.player) {
-        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
-      }
-
       if (this.$refs.player) {
+        // The player played on meanwhile, so its state, such as a pause, is the one to keep
+        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
         await this.destroyPlayer()
       }
       if (!isCurrentSwitch()) return true
