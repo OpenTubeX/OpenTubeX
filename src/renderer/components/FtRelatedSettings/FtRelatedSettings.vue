@@ -23,8 +23,10 @@
             class="relatedSettingsIcon"
             aria-hidden="true"
           />
-          <span class="relatedSettingsLabel">{{ target.label }}</span>
-          <span class="relatedSettingsLocation">{{ target.location }}</span>
+          <span class="relatedSettingsText">
+            <span class="relatedSettingsLabel">{{ target.label }}</span>
+            <span class="relatedSettingsLocation">{{ target.location }}</span>
+          </span>
         </button>
       </li>
     </ul>

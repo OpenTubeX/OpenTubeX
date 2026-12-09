@@ -16,6 +16,12 @@
   list-style: none;
 }
 
+/* Narrow chips wrap their text instead of overflowing the row. */
+.relatedSettingsList > li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 /* Material 3 assist chips that lead to the related setting */
 .relatedSettingsLink {
   display: inline-flex;
@@ -54,16 +60,16 @@
   font-size: 18px;
 }
 
-.relatedSettingsLabel {
+/* The label and its location wrap as one line of text in narrow chips. */
+.relatedSettingsText {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
 .relatedSettingsLocation {
   color: var(--secondary-text-color);
-  white-space: nowrap;
 }
 
 .relatedSettingsLocation::before {
-  content: '· ';
+  content: ' · ';
 }
