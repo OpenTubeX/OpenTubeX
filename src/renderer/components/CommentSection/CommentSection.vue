@@ -1994,9 +1994,15 @@ watch(commentHeader, (header) => {
   headerResizeObserver.observe(header.querySelector('h3').firstElementChild)
 })
 watch([
-  oneRowHeader, formattedCommentCount, canUseCommentTools, headerSortable, () => props.commentsDisabled, locale
+  oneRowHeader, formattedCommentCount, canUseCommentTools, headerSortable, () => props.commentsDisabled, locale,
+  () => store.getters.getAppFont
 ], updateHeaderOverflow, { flush: 'post' })
-onBeforeUnmount(() => headerResizeObserver.disconnect())
+// A web font that finishes loading changes the title width, not the header's.
+document.fonts.addEventListener('loadingdone', updateHeaderOverflow)
+onBeforeUnmount(() => {
+  headerResizeObserver.disconnect()
+  document.fonts.removeEventListener('loadingdone', updateHeaderOverflow)
+})
 
 watch(() => props.initialCommentCount, (value) => {
   if (value == null) {
