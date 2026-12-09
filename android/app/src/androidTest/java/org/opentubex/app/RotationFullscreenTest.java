@@ -8,6 +8,7 @@ import android.app.UiAutomation;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.ParcelFileDescriptor;
+import android.view.Display;
 import android.webkit.WebView;
 import android.view.WindowManager;
 import android.view.OrientationEventListener;
@@ -192,11 +193,17 @@ public class RotationFullscreenTest {
         }
         String autoRotate = shell("settings get system accelerometer_rotation");
         String userRotation = shell("settings get system user_rotation");
-        int originalRotation = InstrumentationRegistry.getInstrumentation().getTargetContext()
-            .getSystemService(WindowManager.class).getDefaultDisplay().getRotation();
+        Display display = InstrumentationRegistry.getInstrumentation().getTargetContext()
+            .getSystemService(WindowManager.class).getDefaultDisplay();
+        int originalRotation = display.getRotation();
+        // Tablets are usually landscape at rotation 0. Their portrait rotation is
+        // 270 unless the device reverses its default rotations, which 90 covers too.
+        boolean naturalLandscape = display.getMode().getPhysicalWidth() > display.getMode().getPhysicalHeight();
+        int portraitRotation = naturalLandscape ? UiAutomation.ROTATION_FREEZE_270 : UiAutomation.ROTATION_FREEZE_0;
+        int landscapeRotation = naturalLandscape ? UiAutomation.ROTATION_FREEZE_0 : UiAutomation.ROTATION_FREEZE_90;
         try {
             shell("settings put system accelerometer_rotation 0");
-            assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(UiAutomation.ROTATION_FREEZE_0));
+            assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(portraitRotation));
             if (physicalRotation) {
                 // UiAutomation unfreeze enables system auto-rotate as a side effect.
                 // Release its forced display rotation, then restore the portrait lock.
@@ -205,8 +212,8 @@ public class RotationFullscreenTest {
                 // sensor, so wait for it before locking.
                 assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(UiAutomation.ROTATION_UNFREEZE));
                 awaitUserRotation("free", null);
-                shell("cmd window user-rotation lock 0");
-                awaitUserRotation("lock 0", "0");
+                shell("cmd window user-rotation lock " + portraitRotation);
+                awaitUserRotation("lock " + portraitRotation, "0");
             }
             try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
                 // Video keeps the main thread from idling, so later checks run on the
@@ -267,6 +274,9 @@ public class RotationFullscreenTest {
                         })()
                         """.replace("MEDIA", media));
                     awaitCondition(view, "document.querySelector('.ftVideoPlayer video')?.readyState >= 2");
+                    // As tall as a page with recommendations and comments, which
+                    // the offline fixture leaves out.
+                    evaluate(view, "document.querySelector('.videoLayout').style.minBlockSize = '6000px'");
                     assertInlinePortrait(main, view);
 
                     // Android's rotation suggestion button changes the user-selected
@@ -281,7 +291,7 @@ public class RotationFullscreenTest {
                         assertInlinePortrait(main, view);
                         evaluate(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setFullscreenRotationIgnoresSystemLock', true)");
                     } else {
-                        assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(UiAutomation.ROTATION_FREEZE_90));
+                        assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(landscapeRotation));
                     }
                     awaitCondition(view, "innerWidth > innerHeight");
                     awaitCondition(view, "!!document.querySelector('.videoLayout:popover-open .ftVideoPlayer.fullWindow')");
@@ -306,11 +316,16 @@ public class RotationFullscreenTest {
                         Thread.sleep(1000);
                         scenario.moveToState(Lifecycle.State.RESUMED);
                     } else {
-                        assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(UiAutomation.ROTATION_FREEZE_0));
+                        assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(portraitRotation));
                     }
                     awaitCondition(view, "!document.body.classList.contains('playerFullWindow')");
                     awaitPageScrollbarEnabled(main, view, true);
                     assertInlinePortrait(main, view);
+                    // The page is still at its top, so leaving fullscreen must not
+                    // dock the player, as it did when it measured the full window
+                    // player before it returned to the page.
+                    assertEquals("Leaving fullscreen keeps the player in the page", "false",
+                        evaluate(view, "!!document.querySelector('.ftVideoPlayer.scrollMiniPlayer')"));
                     if (swipeExit) {
                         Thread.sleep(1000);
                         assertEquals("Swipe must not enter native fullscreen or reopen rotation fullscreen", "false",
