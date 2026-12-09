@@ -80,6 +80,11 @@ export function buildCurrentShiftedTabIds(tabs, draggedTabIds, indexShift, isPin
 /**
  * Convert the source tab's dragged center into a shared positional shift for
  * all dragged tabs, retaining their spacing and the pinned boundary.
+ * The dragged tab passes another once its center passes the other's center,
+ * or once it reaches its resting position past the other, whichever comes
+ * first. A dragged group longer than the item it passes thereby stays in its
+ * slot instead of sliding over the items before it.
+ * Positions grow toward the end of the strip, also in right-to-left layouts.
  * @param {Array<{id: string, start: number, size: number}>} rects
  * @param {Set<string>} draggedTabIds
  * @param {number} sourceIndex
@@ -97,12 +102,14 @@ export function getTabIndexShift(
   groupEndIndex
 ) {
   let targetIndex = sourceIndex
+  const halfSize = rects[sourceIndex].size / 2
   for (let index = groupStartIndex; index <= groupEndIndex; index++) {
     if (index === sourceIndex) continue
-    const center = rects[index].start + rects[index].size / 2
-    if (index < sourceIndex && draggedCenter <= center) {
+    const { start, size } = rects[index]
+    const center = start + size / 2
+    if (index < sourceIndex && (draggedCenter <= center || draggedCenter - halfSize <= start)) {
       targetIndex = Math.min(targetIndex, index)
-    } else if (index > sourceIndex && draggedCenter >= center) {
+    } else if (index > sourceIndex && (draggedCenter >= center || draggedCenter + halfSize >= start + size)) {
       targetIndex = Math.max(targetIndex, index)
     }
   }

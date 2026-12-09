@@ -489,7 +489,9 @@ const dropGroupPreview = ref(null)
 /**
  * Drag positions are measured along the tab bar's main axis:
  * horizontal (clientX/scrollLeft) normally, vertical (clientY/scrollTop)
- * when the vertical tab bar layout is enabled.
+ * when the vertical tab bar layout is enabled. They grow toward the end of
+ * the strip, so a right-to-left strip negates the horizontal coordinates;
+ * toPhysicalOffset converts offsets back for transforms.
  * The drag moves units of strip items (see buildDragUnits); the indexes,
  * rects and offsets below are of those units.
  * @typedef {object} DragSession
@@ -514,7 +516,9 @@ const dropGroupPreview = ref(null)
  * they join themselves
  * @property {Map<string, import('./tabReorder').DragUnit>} unitById
  * @property {Map<string, {id: string, start: number, size: number}>} rectById
- * @property {1 | -1} direction whether the strip runs toward greater coordinates
+ * @property {1 | -1} direction whether the strip runs toward greater physical
+ * coordinates
+ * @property {number} containerSize the size of the scroll container
  * @property {number} sourceIndex
  * @property {number} indexShift
  * @property {string[]} reorderedTabIds the units in their proposed order
@@ -574,6 +578,24 @@ function getReorderTransform(offset) {
  */
 function pointerAxisPosition(event) {
   return vertical.value ? event.clientY : event.clientX
+}
+
+/**
+ * @param {number} offset an offset toward the end of the strip
+ * @returns {number} the offset along the physical axis
+ */
+function toPhysicalOffset(offset) {
+  return (dragSession?.direction ?? 1) * offset
+}
+
+/**
+ * @param {DragSession} session
+ * @param {HTMLElement} container
+ * @returns {number} where the viewport starts in the strip's drag positions
+ */
+function dragScrollPosition(session, container) {
+  const scroll = containerScrollPosition(container)
+  return session.direction === 1 ? scroll : -(scroll + session.containerSize)
 }
 
 /**
@@ -655,15 +677,21 @@ function handleTabContainerPointerDown(event) {
   const containerRect = container.getBoundingClientRect()
   const containerScroll = containerScrollPosition(container)
   const [coveredStart, coveredEnd] = getStripNewTabButtonCover(container)
+  const direction = !vertical.value && getComputedStyle(container).direction === 'rtl' ? -1 : 1
+  const containerSize = vertical.value ? containerRect.height : containerRect.width
+  const viewportStart = (vertical.value ? containerRect.top : containerRect.left) + coveredStart
+  const viewportEnd = (vertical.value ? containerRect.bottom : containerRect.right) - coveredEnd
 
   // Layout start = position within the scrollable content (so it stays
   // consistent regardless of the current scroll offset).
   const measuredRects = tabEls.map(el => {
     const rect = el.getBoundingClientRect()
+    const size = vertical.value ? rect.height : rect.width
+    const start = (vertical.value ? rect.top - containerRect.top : rect.left - containerRect.left) + containerScroll
     return {
       id: el.dataset.reorderId,
-      start: (vertical.value ? rect.top - containerRect.top : rect.left - containerRect.left) + containerScroll,
-      size: vertical.value ? rect.height : rect.width
+      start: direction === 1 ? start : -(start + size),
+      size
     }
   })
   const measuredRectById = new Map(measuredRects.map(rect => [rect.id, rect]))
@@ -707,16 +735,17 @@ function handleTabContainerPointerDown(event) {
     showsDropGroup: false,
     unitById: new Map(tabsList.map(unit => [unit.id, unit])),
     rectById: new Map(rects.map(rect => [rect.id, rect])),
-    direction: rects.length > 1 && rects[1].start < rects[0].start ? -1 : 1,
+    direction,
+    containerSize,
     sourceIndex,
     indexShift: 0,
     reorderedTabIds: tabsList.map(tab => tab.id),
-    pointerStart: pointerAxisPosition(event),
-    pointerCurrent: pointerAxisPosition(event),
-    scrollStart: containerScroll,
-    viewportStart: (vertical.value ? containerRect.top : containerRect.left) + coveredStart,
-    viewportEnd: (vertical.value ? containerRect.bottom : containerRect.right) - coveredEnd,
-    coveredStart,
+    pointerStart: direction * pointerAxisPosition(event),
+    pointerCurrent: direction * pointerAxisPosition(event),
+    scrollStart: direction === 1 ? containerScroll : -(containerScroll + containerSize),
+    viewportStart: direction === 1 ? viewportStart : -viewportEnd,
+    viewportEnd: direction === 1 ? viewportEnd : -viewportStart,
+    coveredStart: direction === 1 ? coveredStart : coveredEnd,
     rects,
     gap,
     groupStartIndex,
@@ -776,7 +805,7 @@ function resumeDragAfterSettle(session) {
 function handleDragPointerMove(event) {
   if (!dragSession) return
 
-  dragSession.pointerCurrent = pointerAxisPosition(event)
+  dragSession.pointerCurrent = dragSession.direction * pointerAxisPosition(event)
 
   const pointerDelta = dragSession.pointerCurrent - dragSession.pointerStart
 
@@ -824,7 +853,7 @@ function startDragAutoScroll() {
     }
 
     const elapsed = Math.max(0, Math.min(time - previousTime, DRAG_AUTO_SCROLL_MAX_FRAME_MS))
-    const step = speed * DRAG_AUTO_SCROLL_PX_PER_MS * elapsed
+    const step = toPhysicalOffset(speed * DRAG_AUTO_SCROLL_PX_PER_MS * elapsed)
     previousTime = time
     if (vertical.value) {
       container.scrollTop += step
@@ -872,7 +901,7 @@ function getDragAutoScrollSpeed() {
   } = dragSession
   const viewportSize = viewportEnd - viewportStart
   const edge = Math.min(DRAG_AUTO_SCROLL_EDGE_PX, viewportSize / 4)
-  const scroll = containerScrollPosition(container) + coveredStart
+  const scroll = dragScrollPosition(dragSession, container) + coveredStart
   const [listStart, listEnd] = getRectSpan(rects[0], rects[rects.length - 1])
   const [groupStart, groupEnd] = getRectSpan(rects[groupStartIndex], rects[groupEndIndex])
   // Scroll to that end of the list, past the other pin group, if the dragged
@@ -910,7 +939,7 @@ function updateActiveDragPosition(updateVisuals = true) {
 
   const delta = dragSession.pointerCurrent -
     dragSession.pointerStart +
-    containerScrollPosition(container) -
+    dragScrollPosition(dragSession, container) -
     dragSession.scrollStart
 
   const {
@@ -973,7 +1002,7 @@ function updateActiveDragPosition(updateVisuals = true) {
   // strip from rendering again each time; their styles leave out the
   // transform while they are dragged.
   if (dragSession.renderedOffset !== draggedOffset) {
-    const transform = getReorderTransform(draggedOffset)
+    const transform = getReorderTransform(toPhysicalOffset(draggedOffset))
     for (const element of dragSession.draggedElements) element.style.transform = transform
     dragSession.renderedOffset = draggedOffset
   }
@@ -981,12 +1010,14 @@ function updateActiveDragPosition(updateVisuals = true) {
 
 /**
  * @param {Record<string, number>} unitOffsets
- * @returns {Record<string, number>} the offsets of the strip items in the units
+ * @returns {Record<string, number>} the physical offsets of the strip items in
+ * the units
  */
 function getItemOffsets(unitOffsets) {
   const offsets = {}
   for (const [unitId, offset] of Object.entries(unitOffsets)) {
-    for (const itemId of dragSession?.itemIdsByUnitId.get(unitId) ?? [unitId]) offsets[itemId] = offset
+    const physicalOffset = toPhysicalOffset(offset)
+    for (const itemId of dragSession?.itemIdsByUnitId.get(unitId) ?? [unitId]) offsets[itemId] = physicalOffset
   }
   return offsets
 }
@@ -1000,8 +1031,8 @@ function getItemOffsets(unitOffsets) {
 function updateDropGroup(delta) {
   if (!dragSession || dragSession.sourceGroupId === undefined) return
 
-  const { rects, sourceIndex, dropSlots, restingOffset, direction, unitById } = dragSession
-  const pastRestingPosition = (delta - restingOffset) * direction
+  const { rects, sourceIndex, dropSlots, restingOffset, unitById } = dragSession
+  const pastRestingPosition = delta - restingOffset
   const threshold = rects[sourceIndex].size / 3
   // Groups at a group's end change only when the dragged tab crosses a threshold
   const band = pastRestingPosition > threshold ? 1 : pastRestingPosition < -threshold ? -1 : 0
