@@ -6,6 +6,10 @@ import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 // The wipe and the slides share their timing, so the gap between the tabs
 // stays even.
 //
+// Tabs that open or close together, such as the tabs of a group that expands
+// or collapses, wipe as one block, so the group's line grows and shrinks in
+// one piece from its header.
+//
 // Every frame of these animations runs on the compositor: the strip takes its
 // final layout at once, a clip path draws the opening or closing tab, and the
 // other tabs slide from where they were with `translate`. Animating sizes or
@@ -13,9 +17,9 @@ import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 // frame, which slows the page opening beside the strip.
 const OPEN_TIMING = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
 const CLOSE_TIMING = { duration: 150, easing: 'cubic-bezier(0.3, 0, 1, 1)' }
-const CONTENT_FADE_IN_DELAY_MS = 60
-const CONTENT_FADE_IN_DURATION_MS = 120
-const CONTENT_FADE_OUT_DURATION_MS = 70
+// The content fades over these parts of the wipe of its tab.
+const CONTENT_FADE_IN = [0.3, 0.9]
+const CONTENT_FADE_OUT = [0, 0.47]
 
 /**
  * The box an element lays out to, without its `translate` and scale.
@@ -36,6 +40,15 @@ function getLayoutRect(element) {
 }
 
 /**
+ * @typedef {object} Clips
+ * @property {string} open shows the whole element
+ * @property {string} shut hides it against its leading edge along the strip
+ * @property {number} lead how far the open clip reaches before the element's
+ * leading edge
+ * @property {number} trail how far it reaches past its trailing edge
+ */
+
+/**
  * Enter and leave hooks for the strip's `TransitionGroup`. Each strip item is a
  * `display: contents` wrapper, so the hooks animate the tab inside it.
  * @param {object} options
@@ -51,8 +64,11 @@ function getLayoutRect(element) {
  * has its final layout, before the strip is measured for the animation
  * @param {(item: HTMLElement) => void} options.onEntered
  * @param {() => void} options.onLeft runs after a closed item is removed
+ * @param {(item: HTMLElement) => boolean} [options.leadsRun] whether the line
+ * an item draws with ::after starts the run of tabs that open or close after
+ * it, as a group header's does when the group expands or collapses
  */
-export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip, getTrailingItems = () => [], getGhostLayer, onEnter: onEnterLayout, onEntered, onLeft }) {
+export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip, getTrailingItems = () => [], getGhostLayer, onEnter: onEnterLayout, onEntered, onLeft, leadsRun = () => false }) {
   /** @type {Map<Element, { tab: HTMLElement, animations: Animation[], done: () => void }>} */
   const running = new Map()
   /** Slides of strip items toward their new positions. @type {Map<Element, Animation>} */
@@ -61,6 +77,16 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
   const ghosts = new Set()
   /** Strip item positions before the current update inserted items. @type {Map<Element, DOMRect> | null} */
   let positionsBeforeEnter = null
+  /** The wrappers the current update inserts. @type {Set<Element>} */
+  const entering = new Set()
+  /** The wipes of the tabs the current update inserts. @type {Map<HTMLElement, { clipPath: Keyframe[], fade: Keyframe[] }>} */
+  const enterWipes = new Map()
+  /**
+   * Copies of the tabs the current update closes, which close together after
+   * the item before them.
+   * @type {Array<{ ghost: HTMLElement, clips: Clips, previous: HTMLElement | undefined, vertical: boolean, rtl: boolean, interruptedClip: string | null, start: [number, number], follow: [number, number] }>}
+   */
+  let pendingLeaves = []
 
   /**
    * @param {Element | null} strip
@@ -86,37 +112,156 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
   }
 
   /**
+   * The line an element draws with ::after, if any. A collapsed group header
+   * keeps its line hidden, so it can shrink into the header as the group
+   * collapses.
+   * @param {Element} element
+   * @param {boolean} [hidden] whether to include a hidden line
+   */
+  function getLine(element, hidden = false) {
+    const line = getComputedStyle(element, '::after')
+    const drawn = line.position === 'absolute' && line.content !== 'none' && line.content !== 'normal'
+    return drawn && (hidden || line.visibility !== 'hidden') ? line : null
+  }
+
+  /**
+   * Keyframes that show a hidden line while they wipe it.
+   * @param {Keyframe[]} keyframes
+   */
+  function showLine(keyframes) {
+    return keyframes.map(frame => ({ ...frame, visibility: 'visible' }))
+  }
+
+  /**
    * Clips that show the whole tab, and hide it against its leading edge along
    * the strip. They include the group line, which the tab's ::after draws
    * outside its border box, so the line opens and closes with the tab.
    * @param {HTMLElement} tab
    * @param {boolean} vertical
    * @param {boolean} rtl
-   * @returns {{ open: string, shut: string }}
+   * @returns {Clips}
    */
   function getClips(tab, vertical, rtl) {
     const style = getComputedStyle(tab)
     const radius = style.borderTopLeftRadius || '0px'
-    const line = getComputedStyle(tab, '::after')
-    const drawsLine = line.position === 'absolute' && line.content !== 'none' && line.content !== 'normal'
-    const [top, right, bottom, left] = ['Top', 'Right', 'Bottom', 'Left'].map(side => {
-      if (!drawsLine) return 0
-      const inset = Number.parseFloat(line[side.toLowerCase()]) || 0
-      return Math.max(0, -inset - (Number.parseFloat(style[`border${side}Width`]) || 0))
+    const line = getLine(tab)
+    /** How far the line reaches past each side of the border box, or -1 where it stays inside. */
+    const reaches = ['Top', 'Right', 'Bottom', 'Left'].map(side => {
+      if (!line) return -1
+      const inset = Number.parseFloat(line[side.toLowerCase()])
+      if (Number.isNaN(inset)) return -1
+      return -inset - (Number.parseFloat(style[`border${side}Width`]) || 0)
     })
-    // A corner next to a side that reaches further than an outline stays
-    // square, as its rounding would cut into the line there.
-    const corner = (a, b) => a > 1 || b > 1 ? '0px' : `calc(${radius} + ${Math.max(a, b)}px)`
-    const round = `round ${corner(top, left)} ${corner(top, right)} ${corner(bottom, right)} ${corner(bottom, left)}`
+    const [top, right, bottom, left] = reaches.map(reach => Math.max(0, reach))
+    const extents = [top, right, bottom, left]
+    // A corner stays square where the line runs through it, along both of its
+    // sides, or next to a side that it reaches further than an outline, as
+    // the corner's rounding would cut into the line there.
+    const corner = (a, b) => (reaches[a] >= 0 && reaches[b] >= 0) || reaches[a] > 1 || reaches[b] > 1
+      ? '0px'
+      : `calc(${radius} + ${Math.max(extents[a], extents[b])}px)`
+    const round = `round ${corner(0, 3)} ${corner(0, 1)} ${corner(2, 1)} ${corner(2, 3)}`
     const insets = [-top, -right, -bottom, -left].map(inset => `${inset}px`)
+    const trailing = vertical ? 2 : rtl ? 3 : 1
+    const lead = vertical ? top : rtl ? right : left
     const shutInsets = [...insets]
-    if (vertical) shutInsets[2] = `calc(100% + ${top}px)`
-    else if (rtl) shutInsets[3] = `calc(100% + ${right}px)`
-    else shutInsets[1] = `calc(100% + ${left}px)`
+    shutInsets[trailing] = `calc(100% + ${lead}px)`
     return {
       open: `inset(${insets.join(' ')} ${round})`,
-      shut: `inset(${shutInsets.join(' ')} ${round})`
+      shut: `inset(${shutInsets.join(' ')} ${round})`,
+      lead,
+      trail: extents[trailing]
     }
+  }
+
+  /**
+   * Clips for a line an element draws with ::after.
+   * @param {boolean} vertical
+   * @param {boolean} rtl
+   * @returns {Clips}
+   */
+  function getLineClips(vertical, rtl) {
+    const shutInsets = ['0px', '0px', '0px', '0px']
+    shutInsets[vertical ? 2 : rtl ? 3 : 1] = '100%'
+    return { open: 'inset(0px)', shut: `inset(${shutInsets.join(' ')})`, lead: 0, trail: 0 }
+  }
+
+  /**
+   * Where a box lies along the strip, from its leading to its trailing edge.
+   * @param {{ left: number, top: number, width: number, height: number }} rect
+   * @param {boolean} vertical
+   * @param {boolean} rtl
+   * @returns {[number, number]}
+   */
+  function getSpan(rect, vertical, rtl) {
+    if (vertical) return [rect.top, rect.top + rect.height]
+    if (rtl) return [-rect.left - rect.width, -rect.left]
+    return [rect.left, rect.left + rect.width]
+  }
+
+  /**
+   * Where the line an element draws with ::after lies along the strip.
+   * @param {CSSStyleDeclaration} line
+   * @param {{ left: number, top: number, width: number, height: number }} rect the element's box
+   * @param {boolean} vertical
+   * @param {boolean} rtl
+   */
+  function getLineSpan(line, rect, vertical, rtl) {
+    const inset = side => Number.parseFloat(line[side]) || 0
+    const left = rect.left + inset('left')
+    const top = rect.top + inset('top')
+    return getSpan({
+      left,
+      top,
+      width: rect.left + rect.width - inset('right') - left,
+      height: rect.top + rect.height - inset('bottom') - top
+    }, vertical, rtl)
+  }
+
+  /**
+   * Keyframes that wipe the parts of a run open as one: an edge sweeps from
+   * the run's leading end to its trailing end and shows each part as it
+   * passes it, so lines across the parts grow unbroken. Closing runs them
+   * backwards.
+   * @param {Array<{ span: [number, number], clips: Clips }>} parts
+   * @param {boolean} opening
+   * @returns {Array<{ clipPath: Keyframe[], fade: Keyframe[] }>}
+   */
+  function getRunWipes(parts, opening) {
+    const start = Math.min(...parts.map(({ span, clips }) => span[0] - clips.lead))
+    const end = Math.max(...parts.map(({ span, clips }) => span[1] + clips.trail))
+    const length = end - start || 1
+    return parts.map(({ span, clips }) => {
+      const from = Math.min(1, Math.max(0, (span[0] - clips.lead - start) / length))
+      const to = Math.min(1, Math.max(from, (span[1] + clips.trail - start) / length))
+      const at = fraction => from + (to - from) * fraction
+      const clipPath = [
+        { offset: 0, clipPath: clips.shut },
+        { offset: from, clipPath: clips.shut },
+        { offset: to, clipPath: clips.open },
+        { offset: 1, clipPath: clips.open }
+      ]
+      const [fadeStart, fadeEnd] = opening ? CONTENT_FADE_IN : CONTENT_FADE_OUT
+      const fade = opening
+        ? [
+            { offset: 0, filter: 'opacity(0)' },
+            { offset: at(fadeStart), filter: 'opacity(0)' },
+            { offset: at(fadeEnd), filter: 'opacity(1)' },
+            { offset: 1, filter: 'opacity(1)' }
+          ]
+        : [
+            { offset: 0, filter: 'opacity(1)' },
+            { offset: 1 - at(1 - fadeStart), filter: 'opacity(1)' },
+            { offset: 1 - at(1 - fadeEnd), filter: 'opacity(0)' },
+            { offset: 1, filter: 'opacity(0)' }
+          ]
+      return {
+        clipPath: opening
+          ? clipPath
+          : clipPath.map(frame => ({ ...frame, offset: 1 - frame.offset })).reverse(),
+        fade
+      }
+    })
   }
 
   /** Stop the slides, which returns the strip items to their layout. */
@@ -188,12 +333,51 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
 
   /**
    * Record where the strip items are before the update inserts new ones.
+   * @param {Element} wrapper
    */
-  function onBeforeEnter() {
-    if (positionsBeforeEnter || !shouldAnimateEnter() || isReducedMotionEnabled()) return
+  function onBeforeEnter(wrapper) {
+    if (!shouldAnimateEnter() || isReducedMotionEnabled()) return
+    entering.add(wrapper)
+    if (positionsBeforeEnter) return
     positionsBeforeEnter = measure(getItems(getStrip()))
     // The enter hooks of the same update run before this.
-    queueMicrotask(() => { positionsBeforeEnter = null })
+    queueMicrotask(() => {
+      positionsBeforeEnter = null
+      entering.clear()
+      enterWipes.clear()
+    })
+  }
+
+  /**
+   * Plan the wipes of the opening tabs from `first` to `last`, which open as
+   * one, and open the line of the item before them if it starts the run.
+   * @param {HTMLElement[]} items
+   * @param {number} first
+   * @param {number} last
+   * @param {boolean} vertical
+   * @param {boolean} rtl
+   * @returns {Animation[]} the animation of the line before the run
+   */
+  function planEnterRun(items, first, last, vertical, rtl) {
+    const run = items.slice(first, last + 1)
+    const parts = run.map(item => ({
+      span: getSpan(getLayoutRect(item), vertical, rtl),
+      clips: getClips(item, vertical, rtl)
+    }))
+    const previous = items[first - 1]
+    const line = previous && leadsRun(previous) ? getLine(previous) : null
+    if (line) {
+      parts.unshift({
+        span: getLineSpan(line, getLayoutRect(previous), vertical, rtl),
+        clips: getLineClips(vertical, rtl)
+      })
+    }
+    const wipes = getRunWipes(parts, true)
+    const lineWipe = line ? wipes.shift() : null
+    run.forEach((item, index) => enterWipes.set(item, wipes[index]))
+    return lineWipe
+      ? [previous.animate(showLine(lineWipe.clipPath), { ...OPEN_TIMING, fill: 'backwards', pseudoElement: '::after' })]
+      : []
   }
 
   /**
@@ -215,13 +399,23 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     stopSlides()
     onEnterLayout(tab)
 
-    const clips = getClips(tab, isVertical(), isRightToLeft(strip))
+    // Tabs that open next to each other open as one run.
+    const index = items.indexOf(tab)
+    const isEntering = item => entering.has(item.parentElement)
+    let first = index
+    while (first > 0 && isEntering(items[first - 1])) first--
+    let lineAnimations = []
+    if (!enterWipes.has(tab)) {
+      let last = index
+      while (last < items.length - 1 && isEntering(items[last + 1])) last++
+      lineAnimations = planEnterRun(items, first, last, isVertical(), isRightToLeft(strip))
+    }
+    const wipe = enterWipes.get(tab)
     const rect = tab.getBoundingClientRect()
 
-    // The new tab moves with the item before it, which moves only when the
-    // strip scrolls to reveal it.
-    const index = items.indexOf(tab)
-    const previous = items[index - 1]
+    // The new tabs move with the item before them, which moves only when the
+    // strip scrolls to reveal them.
+    const previous = items[first - 1]
     const previousBefore = previous && before.get(previous)
     if (previousBefore) {
       const previousAfter = previous.getBoundingClientRect()
@@ -233,18 +427,13 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     slide(before, items, ([x, y]) => [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], OPEN_TIMING)
 
     const animations = [
+      ...lineAnimations,
       // The clip's size follows the tab's, so the tab keeps opening toward its
       // current size when its title changes while it opens.
-      tab.animate(
-        { clipPath: [clips.shut, clips.open] },
-        { ...OPEN_TIMING, fill: 'backwards' }
-      ),
+      tab.animate(wipe.clipPath, { ...OPEN_TIMING, fill: 'backwards' }),
       // A filter fades the content without overriding the opacity of controls
       // that are hidden until hover.
-      ...Array.from(tab.children, child => child.animate(
-        { filter: ['opacity(0)', 'opacity(1)'] },
-        { duration: CONTENT_FADE_IN_DURATION_MS, delay: CONTENT_FADE_IN_DELAY_MS, fill: 'backwards' }
-      ))
+      ...Array.from(tab.children, child => child.animate(wipe.fade, { ...OPEN_TIMING, fill: 'backwards' }))
     ]
     track(wrapper, tab, animations, () => {
       done()
@@ -308,7 +497,9 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     const box = getLayoutRect(tab)
     const ghost = createGhost(tab, box, layer)
     const ghostStyle = getComputedStyle(ghost)
-    const clips = getClips(ghost, isVertical(), isRightToLeft(strip))
+    const vertical = isVertical()
+    const rtl = isRightToLeft(strip)
+    const clips = getClips(ghost, vertical, rtl)
     stopSlides()
 
     // The tab leaves the strip at once; its copy closes in the ghost layer,
@@ -328,26 +519,85 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     const followX = previousBefore ? previousAfter.left - previousBefore.left : 0
     const followY = previousBefore ? previousAfter.top - previousBefore.top : 0
 
-    const animations = [
-      ghost.animate({
-        // A tab closed while it opens shuts from its current clip.
-        clipPath: [
-          ghostStyle.clipPath === 'none' ? clips.open : ghostStyle.clipPath,
-          clips.shut
-        ],
-        translate: [`${startX}px ${startY}px`, `${startX + followX}px ${startY + followY}px`]
-      }, { ...CLOSE_TIMING, fill: 'both' }),
-      ...Array.from(ghost.children, child => child.animate(
-        { filter: [getComputedStyle(child).filter, 'opacity(0)'] },
-        { duration: CONTENT_FADE_OUT_DURATION_MS, fill: 'forwards' }
-      ))
-    ].map(applyAnimationSpeed)
-    const entry = { ghost, animations }
-    ghosts.add(entry)
-    Promise.all(animations.map(animation => animation.finished)).then(() => {
-      if (!ghosts.delete(entry)) return
-      ghost.remove()
-    }, () => {})
+    if (pendingLeaves.length === 0) queueMicrotask(closeGhosts)
+    pendingLeaves.push({
+      ghost,
+      clips,
+      previous,
+      vertical,
+      rtl,
+      // A tab closed while it opens shuts from its current clip.
+      interruptedClip: ghostStyle.clipPath === 'none' ? null : ghostStyle.clipPath,
+      start: [startX, startY],
+      follow: [followX, followY]
+    })
+  }
+
+  /**
+   * Close the copies of the tabs the last update closed. Tabs that closed next
+   * to each other close as one run, as they have the same item before them
+   * once they left.
+   */
+  function closeGhosts() {
+    const leaves = pendingLeaves
+    pendingLeaves = []
+    /** @type {Map<HTMLElement | undefined, typeof leaves>} */
+    const runs = new Map()
+    for (const leave of leaves) {
+      const run = runs.get(leave.previous)
+      if (run) run.push(leave)
+      else runs.set(leave.previous, [leave])
+    }
+
+    for (const [previous, run] of runs) {
+      const { vertical, rtl } = run[0]
+      // The last closed tab measured the item before them in its final place.
+      const [followX, followY] = run.at(-1).follow
+      const parts = run.map(({ ghost, clips }) => ({ span: getSpan(ghost.getBoundingClientRect(), vertical, rtl), clips }))
+      const line = previous && leadsRun(previous) ? getLine(previous, true) : null
+      if (line) {
+        parts.unshift({
+          span: getLineSpan(line, previous.getBoundingClientRect(), vertical, rtl),
+          clips: getLineClips(vertical, rtl)
+        })
+      }
+      const wipes = getRunWipes(parts, false)
+      const lineWipe = line ? wipes.shift() : null
+
+      run.forEach((leave, index) => {
+        const { ghost, clips, interruptedClip, start: [startX, startY] } = leave
+        const wipe = wipes[index]
+        // A tab closed while it opens keeps its current clip until the edge
+        // reaches it.
+        const clipPath = interruptedClip
+          ? wipe.clipPath.map(frame => frame.clipPath === clips.open ? { ...frame, clipPath: interruptedClip } : frame)
+          : wipe.clipPath
+        const animations = [
+          ghost.animate(clipPath, { ...CLOSE_TIMING, fill: 'both' }),
+          ghost.animate(
+            { translate: [`${startX}px ${startY}px`, `${startX + followX}px ${startY + followY}px`] },
+            { ...CLOSE_TIMING, fill: 'both' }
+          ),
+          ...Array.from(ghost.children, child => {
+            const filter = getComputedStyle(child).filter
+            const fade = interruptedClip
+              ? wipe.fade.map(frame => frame.filter === 'opacity(1)' ? { ...frame, filter } : frame)
+              : wipe.fade
+            return child.animate(fade, { ...CLOSE_TIMING, fill: 'forwards' })
+          })
+        ]
+        if (index === 0 && lineWipe) {
+          animations.push(previous.animate(showLine(lineWipe.clipPath), { ...CLOSE_TIMING, pseudoElement: '::after' }))
+        }
+        animations.forEach(applyAnimationSpeed)
+        const entry = { ghost, animations }
+        ghosts.add(entry)
+        Promise.all(animations.map(animation => animation.finished)).then(() => {
+          if (!ghosts.delete(entry)) return
+          ghost.remove()
+        }, () => {})
+      })
+    }
   }
 
   /**
@@ -369,6 +619,8 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       entry.ghost.remove()
     }
     ghosts.clear()
+    pendingLeaves.forEach(leave => leave.ghost.remove())
+    pendingLeaves = []
   }
 
   return { onBeforeEnter, onEnter, onEnterCancelled, onLeave, finishAll }
