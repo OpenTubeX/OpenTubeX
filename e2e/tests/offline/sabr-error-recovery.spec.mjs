@@ -54,7 +54,7 @@ for (const position of [0, 5]) {
  * stays offline and deterministic.
  *
  * @param {import('@playwright/test').Page} page
- * @param {Array<{ error: true } | { reloadRequest: true } | { playFor: number } | { seekTo: number }>} script
+ * @param {Array<{ error: true } | { reloadRequest: true, mediaWithheld?: boolean, attestationFailed?: boolean } | { playFor: number } | { seekTo: number }>} script
  * @param {{
  *   isLoading?: boolean,
  *   legacyFormats?: Array<object>,
@@ -133,7 +133,11 @@ function driveWatchView(page, script, options = {}) {
       if (step.error) {
         await watchView.handlePlayerError(criticalError())
       } else if (step.reloadRequest) {
-        await watchView.onPlayerReloadRequested({ wasPlaying: true })
+        await watchView.onPlayerReloadRequested({
+          wasPlaying: true,
+          mediaWithheld: step.mediaWithheld === true,
+          attestationFailed: step.attestationFailed === true
+        })
       } else if (step.seekTo !== undefined) {
         position = step.seekTo
         watchView.handleTimeUpdate(position)
@@ -1405,6 +1409,39 @@ test('exhausted SABR reload requests use the playback engine fallback once', asy
   expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
   expect(result.activePlaybackEngine).toBe('yt-dlp')
   expect(result.playbackEngineFallbackAttempted).toBe(true)
+  expect(result.errorMessage).toBe('')
+})
+
+test('SABR media withheld again after a reload falls back instead of reloading', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+
+  // A session pending attestation only gets media up to the same point in the video
+  const result = await driveWatchView(page, [
+    { reloadRequest: true, mediaWithheld: true },
+    { playFor: 10 },
+    { reloadRequest: true, mediaWithheld: true }
+  ], { legacyFormats: [], enablePlaybackEngineFallback: true })
+
+  expect(result.reloads).toHaveLength(1)
+  expect(result.activePlaybackEngine).toBe('yt-dlp')
+  expect(result.errorMessage).toBe('')
+})
+
+test('a SABR session that new PO tokens left unattested falls back without a reload', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+
+  const result = await driveWatchView(page, [
+    { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
+  ], { legacyFormats: [], enablePlaybackEngineFallback: true })
+
+  expect(result.reloads).toHaveLength(0)
+  expect(result.activePlaybackEngine).toBe('yt-dlp')
   expect(result.errorMessage).toBe('')
 })
 

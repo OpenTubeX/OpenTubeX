@@ -9281,15 +9281,17 @@ function ensureSabrStream() {
   sabrStream.onBackoffRequested(({ backoffMs }) => {
     startSabrBackoffTimer(backoffMs)
   })
-  sabrStream.onReloadOnce((reloadPlaybackContext) => {
+  sabrStream.onReloadOnce((reloadPlaybackContext, reason) => {
     sabrAbortController.abort()
     clearSabrBackoffTimer()
+    const mediaWithheld = reason?.mediaWithheld === true
+    const attestationFailed = reason?.attestationFailed === true
     if (shortsNavigationSuspended.value) {
       // The parent handles reloads for the presented Short only.
-      suspendedShortsSabrReload = { reloadPlaybackContext }
+      suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld, attestationFailed }
       return
     }
-    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext })
+    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld, attestationFailed })
   })
 }
 

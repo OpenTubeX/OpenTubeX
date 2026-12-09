@@ -8,6 +8,7 @@ import { CompositeBuffer, UmpReader, UmpWriter } from 'googlevideo/ump'
 import * as protocol from '../../src/renderer/helpers/player/sabrProtocol.js'
 import * as googleVideoFallback from '../../src/renderer/helpers/player/googleVideoFallback.js'
 import { isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
+import { isAttestedPoToken } from '../../src/main/attestedPoToken.js'
 
 // shaka-player's compiled build reads `self` while loading, which Node lacks
 globalThis.self ??= globalThis
@@ -357,6 +358,7 @@ function load(fetch, globals = {}) {
     clearTimeout,
     console,
     disableDirectPlayer: () => {},
+    isAttestedPoToken,
     ...globals,
   })
   return { ...api, schemes }
@@ -464,18 +466,19 @@ for (const [sendByDefault, writePolicy] of [
 for (const withPolicy of [false, true]) {
   test(`bounds ${withPolicy ? 'explicit policy' : 'changing context-only'} retries before requesting a fresh player session`, async t => {
     let calls = 0
-    let reloads = 0
+    const reloadReasons = []
     const { createSabrTransport } = load(async () => {
       calls++
       return contextResponse(true, protos.SabrContextWritePolicy.OVERWRITE, withPolicy, withPolicy ? 42 : calls)
     })
     const transport = createSabrTransport(sabrData, () => context)
     t.after(() => transport.cleanup())
-    transport.onReloadOnce(() => reloads++)
+    transport.onReloadOnce((_context, reason) => reloadReasons.push(reason?.mediaWithheld))
     const uri = 'sabr1:audio?formatId=140-123-&sq=1'
     await assert.rejects(transport.request(uri, request(uri), 1).promise)
     assert.equal(calls, 100)
-    assert.equal(reloads, 1)
+    // A fresh session may get the media, unlike one withheld pending attestation
+    assert.deepEqual(reloadReasons, [false])
   })
 }
 
@@ -540,14 +543,14 @@ test('withheld media pending attestation reloads after bounded backoffs despite 
   // YouTube serves about a minute of an unattested session, then only backoffs
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
   let calls = 0
-  let reloads = 0
+  const reloadReasons = []
   const directPlayerFallbacks = []
   const { createSabrTransport } = load(async () => {
     return ++calls === 1 ? response([1]) : policyResponse(2000, 2)
   }, { Date, disableDirectPlayer: reason => directPlayerFallbacks.push(reason) })
   const transport = createSabrTransport(sabrData, () => context)
   t.after(() => transport.cleanup())
-  transport.onReloadOnce(() => reloads++)
+  transport.onReloadOnce((_context, reason) => reloadReasons.push(reason?.mediaWithheld))
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
   await transport.request(uri, request(uri), 1).promise
   const rejected = assert.rejects(transport.request(uri, { uris: [uri], retryParameters: { timeout: 60000 } }, 1).promise,
@@ -560,9 +563,113 @@ test('withheld media pending attestation reloads after bounded backoffs despite 
   t.mock.timers.tick(60000)
   await rejected
   assert.equal(calls, 7)
-  assert.equal(reloads, 1)
+  // The watch view stops reloading when the reloaded session is withheld too
+  assert.deepEqual(reloadReasons, [true])
   // The reload and later videos load through the watch page
   assert.ok(directPlayerFallbacks.length > 0)
+})
+
+/** A response with a protection status before a segment */
+async function protectedResponse(protectionStatus, data) {
+  const buffer = new CompositeBuffer([])
+  new UmpWriter(buffer).write(protos.UMPPartId.STREAM_PROTECTION_STATUS,
+    protos.StreamProtectionStatus.encode({ status: protectionStatus }).finish())
+  const segment = new Uint8Array(await response(data).arrayBuffer())
+  return new Response(utils.concatenateChunks([...buffer.chunks, segment]))
+}
+
+// BotGuard's attested tokens are shorter than the ones pending attestation
+const ATTESTED_PO_TOKEN = 'A'.repeat(120)
+const sentPoToken = init => utils.u8ToBase64(protos.VideoPlaybackAbrRequest.decode(init.body).streamerContext.poToken)
+
+test('a session pending attestation sends a newly minted PO token with later requests', async t => {
+  const sentTokens = []
+  let calls = 0
+  let mints = 0
+  let finishMint
+  let respond = () => {}
+  const { createSabrTransport } = load(async (_url, init) => {
+    sentTokens.push(sentPoToken(init))
+    const call = ++calls
+    if (call === 2) await new Promise(resolve => { respond = resolve })
+    return protectedResponse(call === 3 ? 1 : 2, [call])
+  })
+  const transport = createSabrTransport({
+    ...sabrData,
+    poToken: 'B'.repeat(124),
+    mintPoToken: () => { mints++; return new Promise(resolve => { finishMint = resolve }) }
+  }, () => context)
+  t.after(() => transport.cleanup())
+  const uri = 'sabr1:audio?formatId=140-123-&sq=1'
+  await transport.request(uri, request(uri), 1).promise
+  const sentBeforeMint = transport.request(uri, request(uri), 1).promise
+  await flushRequests()
+  finishMint(ATTESTED_PO_TOKEN)
+  await flushRequests()
+  // It was sent with the old token, so its status needs no other token
+  respond()
+  await sentBeforeMint
+  assert.equal(mints, 1)
+  await transport.request(uri, request(uri), 1).promise
+  assert.deepEqual(sentTokens, ['B'.repeat(124), 'B'.repeat(124), ATTESTED_PO_TOKEN])
+})
+
+test('a session that new tokens leave pending attestation switches streams before media is withheld', async t => {
+  let mints = 0
+  const reloadReasons = []
+  const { createSabrTransport } = load(async () => protectedResponse(2, [1]), { console: { ...console, warn: () => {} } })
+  const transport = createSabrTransport({
+    ...sabrData,
+    mintPoToken: async () => `${++mints}`.padStart(124, 'B')
+  }, () => context)
+  t.after(() => transport.cleanup())
+  transport.onReloadOnce((_context, reason) => reloadReasons.push(reason?.attestationFailed))
+  const uri = 'sabr1:audio?formatId=140-123-&sq=1'
+  for (let index = 0; index < 30 && reloadReasons.length === 0; index++) {
+    await transport.request(uri, request(uri), 1).promise
+    await flushRequests()
+  }
+  // Media still arrives, but a reload would only get another unattested session
+  assert.deepEqual(reloadReasons, [true])
+  const mintsBeforeReload = mints
+  await assert.rejects(transport.request(uri, request(uri), 1).promise,
+    error => error.code === ShakaError.Code.OPERATION_ABORTED)
+  assert.equal(mints, mintsBeforeReload)
+})
+
+test('an attested token gets media withheld pending attestation without a reload', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
+  let calls = 0
+  let reloads = 0
+  let finishMint
+  const { createSabrTransport } = load(async (_url, init) => {
+    calls++
+    if (calls === 1) return response([1])
+    // YouTube withholds the rest until the session is attested
+    return sentPoToken(init) === ATTESTED_PO_TOKEN ? response([2]) : policyResponse(2000, 2)
+  }, { Date })
+  const transport = createSabrTransport({
+    ...sabrData,
+    mintPoToken: () => new Promise(resolve => { finishMint = resolve })
+  }, () => ({ ...context, getBufferedAheadSeconds: () => 40 }))
+  t.after(() => transport.cleanup())
+  transport.onReloadOnce(() => reloads++)
+  const uri = 'sabr1:audio?formatId=140-123-&sq=1'
+  await transport.request(uri, request(uri), 1).promise
+  const pending = transport.request(uri, { uris: [uri], retryParameters: { timeout: 60000 } }, 1).promise
+  // The buffered video waits for the withheld media
+  for (let index = 0; index < 10; index++) {
+    await flushRequests()
+    t.mock.timers.tick(2000)
+  }
+  assert.equal(calls, 7)
+  finishMint(ATTESTED_PO_TOKEN)
+  for (let index = 0; index < 3 && calls === 7; index++) {
+    await flushRequests()
+    t.mock.timers.tick(1000)
+  }
+  assert.deepEqual([...(await pending).data], [2])
+  assert.equal(reloads, 0)
 })
 
 test('withheld media pending attestation waits to reload until playback needs it', async t => {

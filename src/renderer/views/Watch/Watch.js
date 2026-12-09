@@ -208,6 +208,7 @@ import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../hel
  *   scheme: string,
  *   url: string,
  *   poToken: string,
+ *   mintPoToken: (() => Promise<string | undefined>) | null,
  *   ustreamerConfig: string,
  *   clientInfo: {
  *     clientName: number,
@@ -712,6 +713,8 @@ export default defineComponent({
       /** @type {number|null} */
       sabrErrorRecoveryLastSeconds: null,
       sabrErrorRecoveryPlayedSeconds: 0,
+      // YouTube withheld media pending attestation from a SABR session of this video
+      sabrMediaWithheldForCurrentVideo: false,
       recommendationPlaybackSample: null,
       // Holds the phone comment preview still, since redrawing it costs power
       // on top of the video frames.
@@ -3115,6 +3118,7 @@ export default defineComponent({
           this.sabrErrorRecoveriesForCurrentVideo = 0
           this.sabrErrorRecoveryLastSeconds = null
           this.sabrErrorRecoveryPlayedSeconds = 0
+          this.sabrMediaWithheldForCurrentVideo = false
         }
         this.ipBlockDetectedInCurrentChain = false
         const preserveShortsPanels = videoIdChanged &&
@@ -4107,6 +4111,7 @@ export default defineComponent({
         const {
           info: result,
           poToken,
+          mintPoToken = null,
           clientInfo,
           adEndTimeUnixMs,
           paidPromotionDurationMs,
@@ -4587,7 +4592,7 @@ export default defineComponent({
 
           if (liveTargetDurationSec !== null) {
             // Only SABR offers ongoing streams above 1080p and their full DVR window
-            this.manifestSrc = this.createLocalSabrManifest(result, poToken, clientInfo, [], liveTargetDurationSec)
+            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, [], liveTargetDurationSec)
             this.manifestMimeType = MANIFEST_TYPE_SABR
             useRemoteManifest = false
           } else if (this.isPostLiveDvr) {
@@ -4827,7 +4832,7 @@ export default defineComponent({
                   }]
                 : []
 
-              this.manifestSrc = this.createLocalSabrManifest(result, poToken, clientInfo, storyboards)
+              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboards)
               this.manifestMimeType = MANIFEST_TYPE_SABR
             } else if (
               result.streaming_data.adaptive_formats[0]?.url ||
@@ -8280,12 +8285,12 @@ export default defineComponent({
 
     /**
      * @param {import('youtubei.js').IParsedResponse} videoInfo
-     * @param {string} poToken
+     * @param {Pick<SabrData, 'poToken' | 'mintPoToken'>} poTokens the session's token, and how to mint another
      * @param {SabrData['clientInfo']} clientInfo
      * @param {import('../../helpers/player/SabrManifestParser').SabrManifest['storyboards']} storyboards
      * @param {number | null} liveTargetDurationSec segment duration of an ongoing stream
      */
-    createLocalSabrManifest: function (videoInfo, poToken, clientInfo, storyboards, liveTargetDurationSec = null) {
+    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboards, liveTargetDurationSec = null) {
       const url = new URL(videoInfo.streaming_data.server_abr_streaming_url)
       url.searchParams.set('cpn', videoInfo.cpn)
       // Shaka's scheme registry is renderer-global. Each retained tab therefore
@@ -8304,6 +8309,7 @@ export default defineComponent({
         scheme,
         url: url.toString(),
         poToken,
+        mintPoToken,
         ustreamerConfig: videoInfo.player_config.media_common_config.media_ustreamer_request_config.video_playback_ustreamer_config,
         clientInfo
       }
@@ -8903,7 +8909,16 @@ export default defineComponent({
       // the new player's budget or change a format the user selected meanwhile.
       if (!this.isSabrVideoStream() || this.isLoading) { return }
 
-      if (await this.reloadSabrStream(payload, 'Reloading player according to SABR request')) { return }
+      // An unattested session only gets media up to the same point in the
+      // video, so once a reload was withheld too, further reloads only stall
+      if (payload?.attestationFailed) {
+        console.warn(`Not reloading the SABR stream for ${this.videoId}: no new PO token got the session attested`)
+      } else if (payload?.mediaWithheld && this.sabrMediaWithheldForCurrentVideo) {
+        console.warn(`Not reloading the SABR stream for ${this.videoId}: YouTube withheld media from the reloaded session too, pending attestation`)
+      } else {
+        this.sabrMediaWithheldForCurrentVideo ||= payload?.mediaWithheld === true
+        if (await this.reloadSabrStream(payload, 'Reloading player according to SABR request')) { return }
+      }
 
       this.handleWatchProgressAutoSaveWhenProgressEnabled()
       if (this.legacyFormats.length > 0) {
