@@ -413,6 +413,11 @@
   block-size: 100%;
 }
 
+/* Loads more results once it scrolls near the viewport. */
+.settingsSearchMore {
+  block-size: 1px;
+}
+
 /* Material 3 Expressive segmented list, like the settings menu: results are
    tiles 2px apart, with large outer corners and small ones between them. */
 .settingsSearchResultList {

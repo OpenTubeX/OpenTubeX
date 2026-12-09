@@ -380,10 +380,10 @@
               <div
                 v-else-if="settingsSearchQuery !== ''"
                 class="settingsSearchResults"
-                :class="{ settingsSearchResultsEmpty: settingsSearchResults.length === 0 }"
+                :class="{ settingsSearchResultsEmpty: settingsSearchMatches.length === 0 }"
               >
                 <ul
-                  v-if="settingsSearchResults.length > 0"
+                  v-if="settingsSearchMatches.length > 0"
                   ref="settingsSearchResultListRef"
                   class="settingsSearchResultList"
                   :aria-label="t('Settings.Search Settings')"
@@ -434,6 +434,12 @@
                   tone="neutral"
                   :icon="['fas', 'magnifying-glass']"
                   :message="t('Settings.No Settings Found')"
+                />
+                <div
+                  v-if="settingsSearchResults.length < settingsSearchMatches.length"
+                  ref="settingsSearchMoreRef"
+                  class="settingsSearchMore"
+                  aria-hidden="true"
                 />
               </div>
             </div>
@@ -551,10 +557,12 @@ import {
   splitSettingsSearchLabel,
 } from '../../helpers/settingsSearch'
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
+import { isComposingKey } from '../../helpers/imeComposition'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
-// Longer queries narrow the list down, so search shows the best matches only.
-const SETTINGS_SEARCH_RESULT_LIMIT = 50
+// Short queries match hundreds of settings, so search renders the best ones
+// first and more as the list scrolls toward its end.
+const SETTINGS_SEARCH_RESULT_PAGE_SIZE = 50
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
@@ -1052,15 +1060,19 @@ provide(settingsSearchNavigationKey, {
     control?.focus({ preventScroll: true })
   }
 })
+const settingsSearchMatches = computed(() => searchSettings(
+  settingsSearchableValues.value,
+  settingsSectionComponents.value,
+  settingsSearchQuery.value,
+  locale.value
+))
+const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
+watch(settingsSearchQuery, () => {
+  settingsSearchResultCount.value = SETTINGS_SEARCH_RESULT_PAGE_SIZE
+})
 const settingsSearchResults = computed(() => {
   const query = settingsSearchQuery.value
-  return searchSettings(
-    settingsSearchableValues.value,
-    settingsSectionComponents.value,
-    query,
-    locale.value,
-    SETTINGS_SEARCH_RESULT_LIMIT
-  ).map(({ section, match }) => ({
+  return settingsSearchMatches.value.slice(0, settingsSearchResultCount.value).map(({ section, match }) => ({
     section,
     match,
     key: `${section.type}\n${match.label}\n${match.tab ?? ''}\n${match.subpage ?? ''}`,
@@ -1070,6 +1082,26 @@ const settingsSearchResults = computed(() => {
   }))
 })
 const settingsSearchResultIdPrefix = `settings-search-result-${useId().replaceAll(':', '')}`
+const settingsSearchMoreRef = useTemplateRef('settingsSearchMoreRef')
+/** @type {IntersectionObserver | null} */
+let settingsSearchMoreObserver = null
+watch(settingsSearchMoreRef, (element) => {
+  settingsSearchMoreObserver?.disconnect()
+  if (!element || !settingsContentRef.value) return
+  settingsSearchMoreObserver ??= new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    settingsSearchResultCount.value += SETTINGS_SEARCH_RESULT_PAGE_SIZE
+    // Observing again reports whether the marker is still near the end, such
+    // as when the added results don't fill the scroller.
+    nextTick(() => {
+      const marker = settingsSearchMoreRef.value
+      if (!marker) return
+      settingsSearchMoreObserver?.unobserve(marker)
+      settingsSearchMoreObserver?.observe(marker)
+    })
+  }, { root: settingsContentRef.value, rootMargin: '0px 0px 50% 0px' })
+  settingsSearchMoreObserver.observe(element)
+}, { flush: 'post' })
 
 /**
  * The category, tab and subpage of a search result, leaving out the ones that
@@ -1217,6 +1249,7 @@ onDeactivated(() => {
   stopResizing()
 })
 onBeforeUnmount(() => {
+  settingsSearchMoreObserver?.disconnect()
   removeAndroidBackView?.()
   stopObserving()
   stopDragging()
@@ -1823,7 +1856,7 @@ function getSearchTargetText(element) {
  * @param {KeyboardEvent} event
  */
 function handleSettingsSearchKeydown(event) {
-  if (event.isComposing || settingsSearchResults.value.length === 0) return
+  if (isComposingKey(event) || settingsSearchResults.value.length === 0) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     settingsSearchResultListRef.value?.querySelector('button')?.focus()

@@ -139,6 +139,16 @@ test.describe('settings', () => {
     await searchContent.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await expect(searchScrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+    // Search renders the best matches first and the rest as the list scrolls
+    // toward its end, so every match stays reachable.
+    const results = page.locator('.settingsSearchResult')
+    await search.fill('e')
+    await expect(results).toHaveCount(50)
+    await expect.poll(async () => {
+      await searchContent.evaluate(element => { element.scrollTop = element.scrollHeight })
+      return page.locator('.settingsSearchMore').count()
+    }).toBe(0)
+    expect(await results.count()).toBeGreaterThan(100)
 
     await search.fill('FFmpeg source')
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBe(0)
