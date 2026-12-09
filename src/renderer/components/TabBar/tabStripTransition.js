@@ -80,25 +80,43 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     return new Map(items.map(item => [item, item.getBoundingClientRect()]))
   }
 
-  /** @param {HTMLElement} tab */
-  function getCornerRadius(tab) {
-    return getComputedStyle(tab).borderTopLeftRadius || '0px'
-  }
-
   /** @param {Element} strip */
   function isRightToLeft(strip) {
     return getComputedStyle(strip).direction === 'rtl'
   }
 
   /**
-   * A clip that hides the whole tab against its leading edge along the strip.
-   * @param {string} radius
+   * Clips that show the whole tab, and hide it against its leading edge along
+   * the strip. They include the group line, which the tab's ::after draws
+   * outside its border box, so the line opens and closes with the tab.
+   * @param {HTMLElement} tab
    * @param {boolean} vertical
    * @param {boolean} rtl
+   * @returns {{ open: string, shut: string }}
    */
-  function shutClip(radius, vertical, rtl) {
-    if (vertical) return `inset(0 0 100% 0 round ${radius})`
-    return rtl ? `inset(0 0 0 100% round ${radius})` : `inset(0 100% 0 0 round ${radius})`
+  function getClips(tab, vertical, rtl) {
+    const style = getComputedStyle(tab)
+    const radius = style.borderTopLeftRadius || '0px'
+    const line = getComputedStyle(tab, '::after')
+    const drawsLine = line.position === 'absolute' && line.content !== 'none' && line.content !== 'normal'
+    const [top, right, bottom, left] = ['Top', 'Right', 'Bottom', 'Left'].map(side => {
+      if (!drawsLine) return 0
+      const inset = Number.parseFloat(line[side.toLowerCase()]) || 0
+      return Math.max(0, -inset - (Number.parseFloat(style[`border${side}Width`]) || 0))
+    })
+    // A corner next to a side that reaches further than an outline stays
+    // square, as its rounding would cut into the line there.
+    const corner = (a, b) => a > 1 || b > 1 ? '0px' : `calc(${radius} + ${Math.max(a, b)}px)`
+    const round = `round ${corner(top, left)} ${corner(top, right)} ${corner(bottom, right)} ${corner(bottom, left)}`
+    const insets = [-top, -right, -bottom, -left].map(inset => `${inset}px`)
+    const shutInsets = [...insets]
+    if (vertical) shutInsets[2] = `calc(100% + ${top}px)`
+    else if (rtl) shutInsets[3] = `calc(100% + ${right}px)`
+    else shutInsets[1] = `calc(100% + ${left}px)`
+    return {
+      open: `inset(${insets.join(' ')} ${round})`,
+      shut: `inset(${shutInsets.join(' ')} ${round})`
+    }
   }
 
   /** Stop the slides, which returns the strip items to their layout. */
@@ -197,9 +215,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     stopSlides()
     onEnterLayout(tab)
 
-    const vertical = isVertical()
-    const rtl = isRightToLeft(strip)
-    const radius = getCornerRadius(tab)
+    const clips = getClips(tab, isVertical(), isRightToLeft(strip))
     const rect = tab.getBoundingClientRect()
 
     // The new tab moves with the item before it, which moves only when the
@@ -220,7 +236,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       // The clip's size follows the tab's, so the tab keeps opening toward its
       // current size when its title changes while it opens.
       tab.animate(
-        { clipPath: [shutClip(radius, vertical, rtl), `inset(0 0 0 0 round ${radius})`] },
+        { clipPath: [clips.shut, clips.open] },
         { ...OPEN_TIMING, fill: 'backwards' }
       ),
       // A filter fades the content without overriding the opacity of controls
@@ -289,12 +305,10 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     const index = items.indexOf(tab)
     freeze(wrapper)
     const before = measure(items)
-    const vertical = isVertical()
-    const rtl = isRightToLeft(strip)
-    const radius = getCornerRadius(tab)
     const box = getLayoutRect(tab)
     const ghost = createGhost(tab, box, layer)
     const ghostStyle = getComputedStyle(ghost)
+    const clips = getClips(ghost, isVertical(), isRightToLeft(strip))
     stopSlides()
 
     // The tab leaves the strip at once; its copy closes in the ghost layer,
@@ -318,8 +332,8 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       ghost.animate({
         // A tab closed while it opens shuts from its current clip.
         clipPath: [
-          ghostStyle.clipPath === 'none' ? `inset(0 0 0 0 round ${radius})` : ghostStyle.clipPath,
-          shutClip(radius, vertical, rtl)
+          ghostStyle.clipPath === 'none' ? clips.open : ghostStyle.clipPath,
+          clips.shut
         ],
         translate: [`${startX}px ${startY}px`, `${startX + followX}px ${startY + followY}px`]
       }, { ...CLOSE_TIMING, fill: 'both' }),

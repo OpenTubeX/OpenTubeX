@@ -15,3 +15,16 @@ export const TAB_COLOR_ACCENTS = Object.freeze({
 export function getTabAccentColor(color) {
   return TAB_COLOR_ACCENTS[color] ?? null
 }
+
+/**
+ * Black or white, whichever reads on the accent, by the same brightness
+ * threshold as the themes' `--fill-text-channel`.
+ * @param {string | null | undefined} color
+ * @returns {string | null}
+ */
+export function getTabAccentTextColor(color) {
+  const accent = TAB_COLOR_ACCENTS[color]
+  if (!accent) return null
+  const [r, g, b] = [1, 3, 5].map(index => Number.parseInt(accent.slice(index, index + 2), 16))
+  return r * 0.299 + g * 0.587 + b * 0.114 > 127.5 ? '#000' : '#fff'
+}

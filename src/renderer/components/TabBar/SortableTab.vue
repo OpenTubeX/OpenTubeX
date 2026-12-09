@@ -156,6 +156,10 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  isGroupEnd: {
+    type: Boolean,
+    default: false
+  },
   closeLabel: {
     type: String,
     default: 'Close Tab'
@@ -226,6 +230,7 @@ const tabClasses = computed(() => ({
   pinned: props.tab.isPinned,
   colored: tabColor.value != null,
   grouped: props.group != null,
+  groupEnd: props.isGroupEnd,
   selected: props.isSelected,
   dragging: props.isDragging,
   settling: props.isSettling,
@@ -501,18 +506,73 @@ watch(tabAvatarUrl, (avatarUrl) => {
   pointer-events: none;
 }
 
-/* In a row, the line follows the tab's outer edge and curves halfway up its
-   rounded corners, like the toast timeout indicator: a border colored on one
-   side only splits each corner at 45 degrees when all sides are equally wide. */
+/* In a row, the line runs from the header's icon along the edge of the
+   group's tabs, across each tab and the gap before it so it stays unbroken,
+   and curves up the end of the last tab. The offsets include the tab's 1px
+   border and the strip's 2px gap. */
 .tab:not(.vertical):is(.grouped, [data-drop-group='in'])::after {
-  inset: -1px;
-  border: 2px solid transparent;
-  border-block-end-color: var(--drop-group-color, var(--tab-group-color));
-  border-radius: inherit;
+  inset-inline: -3px -1px;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background-color: var(--drop-group-color, var(--tab-group-color));
 }
 
 .tab.bottom:is(.grouped, [data-drop-group='in'])::after {
-  border-block-color: var(--drop-group-color, var(--tab-group-color)) transparent;
+  inset-block: -1px auto;
+}
+
+/* One border draws the last tab's line and its curve, so they meet without a
+   seam. Its corner matches the tab's own, and the curve stops 50 degrees up
+   it, about as high as the line drops from the chip. The clip cuts it along
+   the corner's radius, square to the line. */
+.tab:not(.vertical).groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  --tab-group-end-center: max(min(var(--shape-corner-large), 15px), 2px);
+
+  box-sizing: border-box;
+  inset-block-start: 50%;
+  block-size: auto;
+  border-block-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-inline-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-end-end-radius: inherit;
+  background-color: transparent;
+  clip-path: polygon(
+    0 calc(100% - var(--tab-group-end-center)),
+    calc(100% - var(--tab-group-end-center)) calc(100% - var(--tab-group-end-center)),
+    calc(100% - var(--tab-group-end-center) + 31px) calc(100% - var(--tab-group-end-center) + 26px),
+    0 calc(100% - var(--tab-group-end-center) + 26px)
+  );
+}
+
+.tab:not(.vertical).groupEnd:is(.grouped, [data-drop-group='in']):dir(rtl)::after {
+  clip-path: polygon(
+    100% calc(100% - var(--tab-group-end-center)),
+    var(--tab-group-end-center) calc(100% - var(--tab-group-end-center)),
+    calc(var(--tab-group-end-center) - 31px) calc(100% - var(--tab-group-end-center) + 26px),
+    100% calc(100% - var(--tab-group-end-center) + 26px)
+  );
+}
+
+.tab.bottom.groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  inset-block: -1px 50%;
+  border-block-start: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-block-end: 0;
+  border-start-end-radius: inherit;
+  border-end-end-radius: 0;
+  clip-path: polygon(
+    0 var(--tab-group-end-center),
+    calc(100% - var(--tab-group-end-center)) var(--tab-group-end-center),
+    calc(100% - var(--tab-group-end-center) + 31px) calc(var(--tab-group-end-center) - 26px),
+    0 calc(var(--tab-group-end-center) - 26px)
+  );
+}
+
+.tab.bottom.groupEnd:is(.grouped, [data-drop-group='in']):dir(rtl)::after {
+  clip-path: polygon(
+    100% var(--tab-group-end-center),
+    var(--tab-group-end-center) var(--tab-group-end-center),
+    calc(var(--tab-group-end-center) - 31px) calc(var(--tab-group-end-center) - 26px),
+    100% calc(var(--tab-group-end-center) - 26px)
+  );
 }
 
 /* In the column, grouped tabs are indented below their header, and the line
@@ -529,6 +589,17 @@ watch(tabAvatarUrl, (avatarUrl) => {
   inset-inline: calc(var(--tab-group-line-center) - var(--tab-group-indent) - 2px) auto;
   inline-size: 2px;
   background-color: var(--drop-group-color, var(--tab-group-color));
+}
+
+/* The group's last tab ends the line in a curve into its middle. */
+.tab.vertical.groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  box-sizing: border-box;
+  inset-block-end: calc(50% - 1px);
+  inline-size: calc(var(--tab-group-indent) - var(--tab-group-line-center) + 1px);
+  border-block-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-inline-start: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-end-start-radius: var(--tab-group-elbow-radius);
+  background-color: transparent;
 }
 
 .tab.vertical[data-drop-group='out'] {

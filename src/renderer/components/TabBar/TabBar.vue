@@ -53,6 +53,7 @@
                 v-if="item.type === 'tab'"
                 :tab="item.tab"
                 :group="getShownTabGroup(item)"
+                :is-group-end="groupEndTabIds.has(item.id)"
                 :index="index"
                 :vertical="vertical"
                 :tab-bar-position="tabBarPosition"
@@ -103,6 +104,7 @@
                   >
                     <FtIcon
                       :icon="['fas', item.group.icon || 'layer-group']"
+                      class="tabGroupIcon"
                       aria-hidden="true"
                     />
                     <span class="tabGroupName">
@@ -175,7 +177,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
@@ -185,7 +187,7 @@ import { fixedTabWidthStyle } from '../../constants/tabWidth'
 import { normalizeVerticalTabHeight } from '../../constants/tabHeight'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
-import { getTabAccentColor } from '../../constants/tabColors'
+import { getTabAccentColor, getTabAccentTextColor } from '../../constants/tabColors'
 import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
@@ -203,6 +205,7 @@ import {
   getDraggedTabIds,
   getDropGroupId,
   getDropSlots,
+  getGroupEndTabIds,
   getTabIndexShift
 } from './tabReorder'
 
@@ -287,7 +290,10 @@ function groupHeaderLabel(item) {
 }
 
 function groupHeaderStyle(item) {
-  const style = { '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)' }
+  const style = {
+    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)',
+    '--tab-group-text-color': getTabAccentTextColor(item.group.color) || 'var(--card-bg-color)'
+  }
   // The drag moves dragged items directly, see updateActiveDragPosition.
   if (!draggingTabIds.value.has(item.id)) style.transform = getReorderTransform(tabOffsets.value[item.id] || 0) || undefined
   return style
@@ -485,6 +491,15 @@ const suppressTransitions = ref(false)
  * @type {import('vue').Ref<Map<string, string | null> | null>}
  */
 const dropGroupPreview = ref(null)
+/**
+ * The tabs that end their group where dragged tabs are dropped, which they
+ * show until the drop is committed.
+ * @type {import('vue').ShallowRef<Set<string> | null>}
+ */
+const groupEndPreview = shallowRef(null)
+const groupEndTabIds = computed(() => {
+  return groupEndPreview.value ?? getGroupEndTabIds(stripItems.value, item => item.groupItemId ?? null)
+})
 
 /**
  * Drag positions are measured along the tab bar's main axis:
@@ -560,6 +575,7 @@ let settleTimeoutId = null
  * @property {Record<string, string | null> | null} groupChanges the groups
  * dropped tabs join or leave
  * @property {Map<string, string | null> | null} dropGroupPreview
+ * @property {Set<string> | null} groupEndPreview
  */
 /** @type {PendingReorder | null} */
 let pendingSettleReorder = null
@@ -1052,6 +1068,14 @@ function updateDropGroup(delta) {
     dropGroupIds.set(unitId, getDropGroupId(slot, unitById.get(unitId).groupId, held, threshold))
   }
   dragSession.dropGroupIds = dropGroupIds
+  const groupEnds = getGroupEndTabIds(
+    dragSession.reorderedTabIds.map(unitId => unitById.get(unitId)),
+    unit => dropGroupIds.has(unit.id) ? dropGroupIds.get(unit.id) : unit.groupId
+  )
+  const shownGroupEnds = groupEndTabIds.value
+  if (groupEnds.size !== shownGroupEnds.size || [...groupEnds].some(tabId => !shownGroupEnds.has(tabId))) {
+    groupEndPreview.value = groupEnds
+  }
   for (const element of dragSession.draggedElements) {
     const tabId = element.dataset.reorderId
     const groupId = dropGroupIds.get(tabId) ?? null
@@ -1140,7 +1164,8 @@ function handleDragPointerUp() {
     indexShift,
     isPinned: sourceTab?.isPinned === true,
     groupChanges: groupChanges.length > 0 ? Object.fromEntries(groupChanges) : null,
-    dropGroupPreview: dropGroupPreview.value
+    dropGroupPreview: dropGroupPreview.value,
+    groupEndPreview: groupEndPreview.value
   }
   settleTimeoutId = window.setTimeout(() => {
     settleTimeoutId = null
@@ -1171,6 +1196,7 @@ async function commitReorder(pendingReorder, cleanupVisuals = true) {
   // The store shows the dropped tabs in their group now. A newer drag may
   // already show its own.
   if (dropGroupPreview.value === pendingReorder.dropGroupPreview) dropGroupPreview.value = null
+  if (groupEndPreview.value === pendingReorder.groupEndPreview) groupEndPreview.value = null
 
   if (cleanupVisuals) {
     tabOffsets.value = {}
@@ -1275,6 +1301,7 @@ function handleDragPointerCancel() {
     settlingTabIds.value = new Set(dragSession.tabIds)
     isSettling.value = true
     dropGroupPreview.value = null
+    groupEndPreview.value = null
 
     settleTimeoutId = window.setTimeout(() => {
       settleTimeoutId = null
@@ -1319,8 +1346,9 @@ function finishSettle(cancel) {
     tabOffsets.value = {}
     isSettling.value = false
     settlingTabIds.value = new Set()
-    if (!pendingReorder) dropGroupPreview.value = null
     if (!pendingReorder) {
+      dropGroupPreview.value = null
+      groupEndPreview.value = null
       nextTick(() => {
         requestAnimationFrame(() => {
           if (!dragSession?.deferPositionUpdates) {
