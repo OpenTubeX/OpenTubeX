@@ -1757,12 +1757,15 @@ const sortMenuOpen = ref(false)
 
 const currentSortValue = computed(() => sortOrder.value)
 
-// Phones show the sort options in the bottom sheet that context menus use.
+const SORT_ICONS = { top: 'fire', newest: 'calendar-day', timed: 'clock' }
+
+// Phones show the sort options in the bottom sheet that context menus use,
+// which marks the selected one only by its icon.
 const sortSheetActions = computed(() => sortValues.value.map((value, index) => {
   const selected = currentSortValue.value === value
   return {
     label: sortNames.value[index],
-    icon: selected ? ['fas', 'check'] : undefined,
+    icon: ['fas', selected ? 'check' : SORT_ICONS[value]],
     type: 'radio',
     checked: selected,
     run: () => handleSortChange(value)
@@ -1790,10 +1793,7 @@ const headerOverflowActions = computed(() => [
         label: t('Global.Sort By'),
         icon: ['fas', 'arrow-down-short-wide'],
         enabled: !props.offline,
-        // Docks open a desktop menu, which needs an icon on every row.
-        submenu: sortSheetActions.value.map(action => ({
-          ...action, icon: action.icon ?? ['fas', 'arrow-down-short-wide'], enabled: !props.offline
-        }))
+        submenu: sortSheetActions.value.map(action => ({ ...action, enabled: !props.offline }))
       }],
   {
     label: t('Comments.Reload Comments'),

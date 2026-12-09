@@ -11,7 +11,7 @@
         v-if="isOpen"
         ref="menuRef"
         class="contextMenu"
-        :class="{ submenusOpenStart, compactTabMenu: tabColorMenu != null, videoMenu: localItems != null, touchFriendly }"
+        :class="{ submenusOpenStart, compactTabMenu: tabColorMenu != null, videoMenu: localItems != null, touchFriendly, fullscreenDockTheme }"
         :style="menuStyle"
         role="menu"
         :aria-label="t('Context Menu.Context Menu')"
@@ -214,7 +214,7 @@ import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/ov
 import FtContextMenuItemIcon from './FtContextMenuItemIcon.vue'
 import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { collapseSeparators } from '../../helpers/menuSeparators'
-import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
+import { getFullscreenLayer, isInFullscreenDock, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { getWebContextMenuItems } from '../../helpers/webContextMenu'
 import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
@@ -234,6 +234,8 @@ const localItems = shallowRef(null)
 let contextLink = null
 const NEW_TAB_LABEL_KEYS = new Set(['Context Menu.Open in a New Tab', 'Context Menu.Open in an Incognito Tab'])
 const touchFriendly = ref(false)
+// Menus opened from a fullscreen dock take its dark glass, see themes.css.
+const fullscreenDockTheme = ref(false)
 const sessionId = ref(null)
 const position = ref({ x: 0, y: 0 })
 // The pointer position the menu opened at, which its open animation expands from
@@ -518,6 +520,7 @@ async function open(event) {
   if (request !== openRequest || (result.items.length === 0 && !channel)) return
 
   touchFriendly.value = false
+  fullscreenDockTheme.value = isInFullscreenDock(event.target)
   localItems.value = channel ? ref(getChannelLinkMenuItems(channel, t)) : null
   // Chromium reports no button for menus opened with Shift+F10 or the Menu key
   await showMenu(result.items, result.sessionId, event.clientX, event.clientY, request, event.button === -1)
@@ -549,6 +552,7 @@ function openWebMenu(event) {
 
   event.preventDefault()
   touchFriendly.value = false
+  fullscreenDockTheme.value = isInFullscreenDock(event.target)
   localItems.value = channel ? ref(getChannelLinkMenuItems(channel, t)) : null
   showMenu(menuItems, null, event.clientX, event.clientY, ++openRequest, event.button === -1)
 }
@@ -596,6 +600,8 @@ async function openLocalMenu(event) {
   const request = ++openRequest
   contextLink = null
   touchFriendly.value = event.detail.touchFriendly === true
+  // Button menus focus their button before they open.
+  fullscreenDockTheme.value = isInFullscreenDock(contextEvent?.target ?? document.activeElement)
   localItems.value = items
   let contextualMenu = { items: [], sessionId: null }
   if (process.env.IS_ELECTRON && contextEvent) {
@@ -697,6 +703,7 @@ function close(event) {
   isOpen.value = false
   localItems.value = null
   touchFriendly.value = false
+  fullscreenDockTheme.value = false
   anchorBottom.value = false
   submenuAnchorBottom.value = new Set()
   items.value = []

@@ -840,7 +840,7 @@
       </div>
       <!-- Scrolling the docks by touch must not reveal the player controls either. -->
       <FtMobileSheet
-        class="fullscreenDockSheet"
+        class="fullscreenDockSheet fullscreenDockTheme"
         :enabled="portraitFullscreenDocks"
         :open="fullscreenDockOpen"
         :title="fullscreenDockTitle"
@@ -868,7 +868,7 @@
           <aside
             v-if="showChaptersOverlay && (isFullscreen || fullWindowEnabled) && chapters.length > 0"
             ref="chapterOverlay"
-            class="chapterOverlay shaka-no-propagation"
+            class="chapterOverlay fullscreenDockTheme shaka-no-propagation"
             :class="{ fullscreenDockReorderable: fullscreenDockCanReorder('chapters') }"
             :style="fullscreenDockStyle('chapters')"
             :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
@@ -937,7 +937,7 @@
         </Transition>
         <aside
           ref="fullscreenMetadataOverlay"
-          class="fullscreenMetadataOverlay shaka-no-propagation"
+          class="fullscreenMetadataOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenMetadata,
             fullscreenDockReorderable: fullscreenDockCanReorder('metadata')
@@ -992,7 +992,7 @@
         </aside>
         <aside
           ref="fullscreenTranscriptOverlay"
-          class="fullscreenTranscriptOverlay shaka-no-propagation"
+          class="fullscreenTranscriptOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenTranscript,
             fullscreenDockReorderable: fullscreenDockCanReorder('transcript')
@@ -1028,7 +1028,7 @@
         </aside>
         <aside
           ref="fullscreenSponsorBlockOverlay"
-          class="fullscreenSponsorBlockOverlay shaka-no-propagation"
+          class="fullscreenSponsorBlockOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenSponsorBlock,
             fullscreenDockReorderable: fullscreenDockCanReorder('sponsorBlock')
@@ -1064,7 +1064,7 @@
         </aside>
         <aside
           ref="fullscreenLiveChatOverlay"
-          class="fullscreenLiveChatOverlay shaka-no-propagation"
+          class="fullscreenLiveChatOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenLiveChat,
             fullscreenDockReorderable: fullscreenDockCanReorder('liveChat')
@@ -1100,7 +1100,7 @@
         </aside>
         <aside
           ref="fullscreenCommentsOverlay"
-          class="fullscreenCommentsOverlay shaka-no-propagation"
+          class="fullscreenCommentsOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenComments,
             fullscreenDockReorderable: fullscreenDockCanReorder('comments')
@@ -1132,7 +1132,7 @@
         </aside>
         <aside
           ref="fullscreenPlaylistOverlay"
-          class="fullscreenPlaylistOverlay shaka-no-propagation"
+          class="fullscreenPlaylistOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenPlaylist,
             fullscreenDockReorderable: fullscreenDockCanReorder('playlist')
@@ -1168,7 +1168,7 @@
         </aside>
         <aside
           ref="fullscreenQueueOverlay"
-          class="fullscreenQueueOverlay shaka-no-propagation"
+          class="fullscreenQueueOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenQueue,
             fullscreenDockReorderable: fullscreenDockCanReorder('queue')
@@ -1204,7 +1204,7 @@
         </aside>
         <aside
           ref="fullscreenRecommendationsOverlay"
-          class="fullscreenRecommendationsOverlay shaka-no-propagation"
+          class="fullscreenRecommendationsOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenRecommendations,
             fullscreenDockReorderable: fullscreenDockCanReorder('recommendations')

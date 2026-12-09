@@ -306,6 +306,7 @@
         :open="!!(mobileContextLink || mobileContextActions)"
         layer-class="mobileLinkActionsBackdrop"
         class="mobileLinkActions"
+        :class="{ fullscreenDockTheme: mobileContextDockTheme }"
         role="menu"
         :aria-label="mobileContextMenuTitle"
         :can-dismiss-on-back="canDismissMobileContextMenu"
@@ -652,7 +653,7 @@
 <script setup>
 import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
-import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
+import { getFullscreenLayer, isInFullscreenDock, onFullscreenLayerChange } from './helpers/fullscreenLayer'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/google-sans'
 import '@fontsource-variable/figtree'
@@ -1478,6 +1479,8 @@ const mobileContextMenuRows = computed(() => {
 const mobileContextMenuTitle = computed(() => mobileContextMenuStack.value.at(-1).label)
 // The button that opened the sheet gets focus back when it closes.
 let mobileContextTrigger = null
+// Sheets opened from a fullscreen dock take its dark glass, see themes.css.
+const mobileContextDockTheme = ref(false)
 let mobileContextReturnFocus = null
 /**
  * Menu buttons bind `aria-expanded` to their own popover, which the sheet
@@ -1494,6 +1497,7 @@ async function openMobileContextActions(menu) {
   // A link menu still loading would replace this one.
   mobileLinkContextRequest++
   if (!mobileContextActions.value) {
+    mobileContextDockTheme.value = isInFullscreenDock(menu.source ?? menu.trigger ?? document.activeElement)
     mobileContextTrigger = menu.trigger ?? null
     setMobileContextTriggerExpanded(mobileContextTrigger, true)
     rememberMobileContextFocus()
@@ -5174,13 +5178,17 @@ async function handleMobileLinkContextMenu(event) {
     // The video's commands include opening, copying and sharing its link
     openMobileContextActions({
       title: video.title || link.textContent?.trim() || link.href,
-      actions: getVideoLinkMenuItems(video, { t, locale })
+      actions: getVideoLinkMenuItems(video, { t, locale }),
+      source: link
     })
     lightHaptic()
     return
   }
 
-  if (!mobileContextActions.value && !mobileContextLink.value) rememberMobileContextFocus()
+  if (!mobileContextActions.value && !mobileContextLink.value) {
+    mobileContextDockTheme.value = isInFullscreenDock(link)
+    rememberMobileContextFocus()
+  }
   const channel = getChannelLinkDetails(link, getAppLinkUrl(link.href))
   mobileContextActions.value = channel
     // The sheet copies the address of links to other sites itself

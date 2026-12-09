@@ -9,8 +9,9 @@ export function usesMobileContextSheet() {
 
 /**
  * Opens the bottom sheet that phones use for context menus.
- * @param {{ title: string, actions: object[] | import('vue').Ref<object[]>, thumbnailActions?: object[] | import('vue').Ref<object[]>, trigger?: HTMLElement }} menu
- *   `trigger` is the button that gets focus back when the sheet closes.
+ * @param {{ title: string, actions: object[] | import('vue').Ref<object[]>, thumbnailActions?: object[] | import('vue').Ref<object[]>, trigger?: HTMLElement, source?: Element }} menu
+ *   `trigger` is the button that gets focus back when the sheet closes. `source`
+ *   is the element that opened the sheet without one, such as a held card.
  */
 export function openMobileContextMenu(menu) {
   window.dispatchEvent(new CustomEvent(OPEN_MOBILE_CONTEXT_MENU_EVENT, { detail: menu }))
