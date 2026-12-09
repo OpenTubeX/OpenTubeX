@@ -6274,6 +6274,11 @@ export default defineComponent({
       // Resuming consumes the recovery pause, so later format switches or
       // reloads keep playing while the notice stays visible.
       if (!this.isLoading) this.streamRecoveryPausesPlayback = false
+      // The player that replaces this one once yt-dlp has its streams keeps playing too
+      if (this.pendingPlaybackEngineFallback !== null && this.suppressAutoplayAfterSabrReload && !this.playerTeardownInProgress) {
+        this.resumePlaybackAfterSabrReload = true
+        this.suppressAutoplayAfterSabrReload = false
+      }
       // Playback can start from the media notification in the background.
       this.switchToAudioInBackground()
     },
@@ -7946,6 +7951,18 @@ export default defineComponent({
     switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
       const isCurrentSwitch = () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
         playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+      // The replacement continues as this player is now. Pausing or resuming
+      // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
+      const ownReloadState = this.sabrReloadState === null && !!this.$refs.player
+      if (ownReloadState) {
+        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
+      }
+      const forgetOwnReloadState = () => {
+        if (!ownReloadState || !isCurrentSwitch()) return
+        this.resumePlaybackAfterSabrReload = false
+        this.suppressAutoplayAfterSabrReload = false
+        this.sabrReloadState = null
+      }
 
       let fetched
       try {
@@ -7959,18 +7976,20 @@ export default defineComponent({
       } catch (fallbackError) {
         if (!isCurrentSwitch()) return true
         console.error('Falling back to yt-dlp playback failed', fallbackError)
+        forgetOwnReloadState()
         return false
       }
 
       // A newer load or engine switch replaced the stream that failed
       if (!isCurrentSwitch()) return true
-      if (fetched === null) return false
+      if (fetched === null) {
+        forgetOwnReloadState()
+        return false
+      }
 
       this.playbackEngineFallbackTarget = 'yt-dlp'
       this.keepPlaybackPositionForNextPlayer()
       if (this.$refs.player) {
-        // The player played on meanwhile, so its state, such as a pause, is the one to keep
-        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
         await this.destroyPlayer()
       }
       if (!isCurrentSwitch()) return true
