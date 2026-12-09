@@ -121,6 +121,7 @@ const ShakaError = shaka.util.Error
  * @type {object}
  * @property {() => void} resetTimeoutOnce
  * @property {() => void} clearTimeout
+ * @property {() => void} restart
  */
 /**
  * @typedef SabrStream
@@ -486,6 +487,10 @@ function createTimeoutController(callback, timeoutMs) {
     clearTimeout() {
       clearTimeout(this._timeout)
     },
+    restart() {
+      this.clearTimeout()
+      this._timeout = setTimeout(callback, timeoutMs)
+    },
   }
 }
 
@@ -585,7 +590,13 @@ async function doRequest(
       // Since long backoff time mostly happens on the start of video playback we only reset timeout once
       // i.e. backoff time parts received will not reset timeout - counted as video loading issue
       currentState.timeoutController?.resetTimeoutOnce()
-      currentState.cumulativeBackOffRequested++
+      if (currentState.abrRequest.streamerContext.poToken !== currentState.sabrStreamState.poToken) {
+        // The backoffs so far answered an older token, and the new one may get the media
+        currentState.cumulativeBackOffRequested = 0
+        currentState.cumulativeBackOffTimeMs = 0
+      } else {
+        currentState.cumulativeBackOffRequested++
+      }
       // Pacing is normal once this stream has delivered media. An unstarted
       // video still needs a bounded recovery even when its audio works. One
       // long policy, including extensions from another loader, is not a loop.
@@ -623,6 +634,7 @@ async function doRequest(
       if (!shouldReloadDueToBackoffLoop) {
         currentState.cumulativeBackOffRequested = 0
         currentState.cumulativeBackOffTimeMs = 0
+        currentState.timeoutController?.restart()
       }
     }
     if ((shouldReloadDueToBackoffLoop || currentState.cumulativeRetries >= 100) && operationInputs.streamKind === 'text') {

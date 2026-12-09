@@ -25,7 +25,7 @@ class Operation {
 class ShakaError extends Error {
   static Severity = { RECOVERABLE: 1, CRITICAL: 2 }
   static Category = { NETWORK: 1 }
-  static Code = { OPERATION_ABORTED: 7001, BAD_HTTP_STATUS: 1001, HTTP_ERROR: 1002 }
+  static Code = { OPERATION_ABORTED: 7001, BAD_HTTP_STATUS: 1001, HTTP_ERROR: 1002, TIMEOUT: 1003 }
   constructor(severity, category, code, ...data) { super(String(code)); this.code = code; this.severity = severity; this.data = data }
 }
 const audioFormatId = { itag: 140, lastModified: '123' }
@@ -637,39 +637,60 @@ test('a session that new tokens leave pending attestation switches streams befor
   assert.equal(mints, mintsBeforeReload)
 })
 
-test('an attested token gets media withheld pending attestation without a reload', async t => {
+/**
+ * Requests a segment of a session that YouTube serves only once a minted token is attested.
+ * @param {import('node:test').TestContext} t
+ * @param {(init: RequestInit) => Promise<Response> | undefined} [attestedResponse] what the attested token gets
+ */
+function withheldUntilAttested(t, attestedResponse = async () => response([2])) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
-  let calls = 0
-  let reloads = 0
-  let finishMint
+  const state = { calls: 0, reloads: 0, finishMint: () => {} }
   const { createSabrTransport } = load(async (_url, init) => {
-    calls++
-    if (calls === 1) return response([1])
+    state.calls++
+    if (state.calls === 1) return response([1])
     // YouTube withholds the rest until the session is attested
-    return sentPoToken(init) === ATTESTED_PO_TOKEN ? response([2]) : policyResponse(2000, 2)
+    return sentPoToken(init) === ATTESTED_PO_TOKEN ? attestedResponse(init) : policyResponse(2000, 2)
   }, { Date })
   const transport = createSabrTransport({
     ...sabrData,
-    mintPoToken: () => new Promise(resolve => { finishMint = resolve })
+    mintPoToken: () => new Promise(resolve => { state.finishMint = resolve })
   }, () => ({ ...context, getBufferedAheadSeconds: () => 40 }))
   t.after(() => transport.cleanup())
-  transport.onReloadOnce(() => reloads++)
+  transport.onReloadOnce(() => state.reloads++)
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
-  await transport.request(uri, request(uri), 1).promise
-  const pending = transport.request(uri, { uris: [uri], retryParameters: { timeout: 60000 } }, 1).promise
-  // The buffered video waits for the withheld media
-  for (let index = 0; index < 10; index++) {
+  state.pending = transport.request(uri, request(uri), 1).promise
+    .then(() => transport.request(uri, { uris: [uri], retryParameters: { timeout: 60000 } }, 1).promise)
+  return state
+}
+
+async function tick(t, times, ms) {
+  for (let index = 0; index < times; index++) {
     await flushRequests()
-    t.mock.timers.tick(2000)
+    t.mock.timers.tick(ms)
   }
-  assert.equal(calls, 7)
-  finishMint(ATTESTED_PO_TOKEN)
-  for (let index = 0; index < 3 && calls === 7; index++) {
-    await flushRequests()
-    t.mock.timers.tick(1000)
-  }
-  assert.deepEqual([...(await pending).data], [2])
-  assert.equal(reloads, 0)
+}
+
+// The token can arrive while the request backs off or once it waits for withheld media
+for (const backoffsBeforeToken of [5, 10]) {
+  test(`an attested token minted after ${backoffsBeforeToken} backoffs gets withheld media without a reload`, async t => {
+    const state = withheldUntilAttested(t)
+    await tick(t, backoffsBeforeToken, 2000)
+    state.finishMint(ATTESTED_PO_TOKEN)
+    await tick(t, 3, 2000)
+    assert.deepEqual([...(await state.pending).data], [2])
+    assert.equal(state.reloads, 0)
+  })
+}
+
+test('a request resumed by an attested token still times out', async t => {
+  const state = withheldUntilAttested(t, init => new Promise((_resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(init.signal.reason))
+  }))
+  const rejected = assert.rejects(state.pending, error => error.code === ShakaError.Code.TIMEOUT)
+  await tick(t, 10, 2000)
+  state.finishMint(ATTESTED_PO_TOKEN)
+  await tick(t, 70, 1000)
+  await rejected
 })
 
 test('withheld media pending attestation waits to reload until playback needs it', async t => {
