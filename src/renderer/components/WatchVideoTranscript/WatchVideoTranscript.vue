@@ -549,7 +549,7 @@ const headerMenuItems = computed(() => {
               // Phone sheets mark the selected row only by its icon.
               icon: ['fas', selected ? 'check' : 'closed-captioning'],
               checked: selected,
-              enabled: true,
+              enabled: !props.offline,
               run: () => selectCaptionLanguage(index)
             }
           })
