@@ -196,6 +196,18 @@ test.describe('fullscreen comment header', () => {
     await expect(contextMenu).toBeHidden()
     await expect(player).toHaveClass(/fullWindow/)
 
+    // The dock clips its content, so the filter menu must not hang past its start.
+    await comments.getByRole('button', { name: 'Filter loaded comments', exact: true }).click()
+    const filterMenu = comments.getByRole('dialog', { name: 'Comment filters', exact: true })
+    await expect(filterMenu).toBeVisible()
+    await expect.poll(() => filterMenu.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      const dock = element.closest('.fullscreenCommentsOverlay').getBoundingClientRect()
+      return bounds.left >= dock.left && bounds.right <= dock.right
+    })).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(filterMenu).toHaveCount(0)
+
     // The narrowest dock truncates the title but keeps one row.
     await setWindowSize(app, page, { width: 640, height: 450 })
     await expect.poll(() => readCommentDockHeader(comments)).toMatchObject({ oneRow: true, icon: false })

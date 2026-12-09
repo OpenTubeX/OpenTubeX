@@ -26,6 +26,7 @@ import './helpers/overlayScrollbars.css'
 import './helpers/anchoredPosition.css'
 import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'
+import './helpers/panelMenu.css'
 
 import { FtIcon, FtIconLayers } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'

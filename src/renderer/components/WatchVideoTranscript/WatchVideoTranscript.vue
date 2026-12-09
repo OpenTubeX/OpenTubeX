@@ -97,7 +97,7 @@
             v-if="languageMenuOpen"
             ref="languageMenu"
             v-overlay-scrollbars
-            class="transcriptLanguageMenu"
+            class="transcriptLanguageMenu panelMenu"
           >
             <div
               ref="languageList"
@@ -107,13 +107,21 @@
                 v-for="(caption, index) in captions"
                 :key="index"
                 type="button"
+                class="panelMenuItem"
                 :class="{ selected: selectedCaptionIndex === String(index) }"
                 @click="selectCaptionLanguage(index)"
               >
+                <span
+                  class="panelMenuIcon"
+                  aria-hidden="true"
+                >
+                  <FtIcon :icon="['fas', 'closed-captioning']" />
+                </span>
                 <span>{{ caption.label }}</span>
                 <FtIcon
                   v-if="selectedCaptionIndex === String(index)"
                   :icon="['fas', 'check']"
+                  aria-hidden="true"
                 />
               </button>
             </div>

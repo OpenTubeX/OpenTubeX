@@ -93,7 +93,7 @@
 }
 
 .ftVideoPlayer.classicPlayerControls .chapterOverlay,
-.ftVideoPlayer.classicPlayerControls :deep(:is(.shaka-context-menu, .transcriptLanguageMenu, .fullscreenSortMenu)) {
+.ftVideoPlayer.classicPlayerControls :deep(:is(.shaka-context-menu, .panelMenu)) {
   background-color: rgb(12 12 12 / 88%);
 }
 

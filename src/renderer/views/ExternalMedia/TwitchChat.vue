@@ -41,7 +41,7 @@
         </button>
         <div
           v-if="settingsMenuOpen"
-          class="liveChatSettingsMenu"
+          class="liveChatSettingsMenu panelMenu"
         >
           <FtToggleSwitch
             :label="t('Video.Show Live Chat Timestamps')"
@@ -111,7 +111,7 @@
             </button>
             <div
               v-if="settingsMenuOpen"
-              class="liveChatSettingsMenu"
+              class="liveChatSettingsMenu panelMenu"
             >
               <FtToggleSwitch
                 :label="t('Video.Show Live Chat Timestamps')"

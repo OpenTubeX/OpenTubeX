@@ -148,13 +148,7 @@
   z-index: 5;
   inset-block-start: calc(100% + 8px);
   inset-inline-end: 0;
-  inline-size: min(240px, calc(100vi - 32px));
-  padding: 6px;
-  color: var(--primary-text-color);
-  background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
-  border: 1px solid color-mix(in srgb, var(--border-color) 55%, transparent);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+  inline-size: min(260px, calc(100vi - 32px));
 }
 
 .commentFilterOptionsContent {
@@ -169,24 +163,6 @@
   padding-block: 4px 12px;
 }
 
-.commentFilterOptions button {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 14px;
-  min-block-size: 40px;
-  align-items: center;
-  gap: 10px;
-  padding-block: 8px;
-  padding-inline: 10px;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-corner-medium);
-  cursor: pointer;
-  transition: background-color var(--motion-fast-effects);
-}
-
 /* Rows match the other phone bottom sheets. */
 .commentFilterSheet button {
   grid-template-columns: 24px minmax(0, 1fr) auto;
@@ -197,22 +173,19 @@
   font-size: 1rem;
 }
 
-.commentFilterMenuIcon {
-  display: grid;
-  place-items: center;
-  inline-size: 24px;
-}
-
-.commentFilterSheet .commentFilterMenuIcon {
+.commentFilterSheet .panelMenuIcon {
   font-size: 20px;
 }
 
-.fullscreenCommentFilterMenu {
-  color: var(--primary-text-color);
-  background-color: var(--fullscreen-dock-bg, rgb(12 12 12 / 82%));
-  border-color: rgb(255 255 255 / 12%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
-  backdrop-filter: blur(14px) saturate(1.05);
+/* Docks clip their content, so their menus align to the header's end and
+   stay as wide as the header instead of hanging past its start. */
+.fullscreenCommentHeader:not(.phoneCommentHeader) :is(.fullscreenCommentActions, .commentFilterMenuAnchor) {
+  position: static;
+}
+
+.fullscreenCommentHeader:not(.phoneCommentHeader) :is(.fullscreenSortMenu, .commentFilterMenu) {
+  inset-inline-end: 8px;
+  max-inline-size: calc(100% - 16px);
 }
 
 .fullscreenSortMenu {
@@ -222,41 +195,8 @@
   inset-inline-end: 40px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   inline-size: 260px;
   max-inline-size: calc(40vi - 48px);
-  padding: 6px;
-  background-color: var(--fullscreen-dock-bg, rgb(12 12 12 / 62%));
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
-  backdrop-filter: blur(14px) saturate(1.05);
-}
-
-.fullscreenSortMenu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  color: inherit;
-  text-align: start;
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-corner-medium);
-  cursor: pointer;
-  transition: background-color var(--motion-fast-effects);
-}
-
-.fullscreenSortMenu button:hover,
-.fullscreenSortMenu button:focus-visible,
-.fullscreenSortMenu .selected {
-  background-color: var(--side-nav-hover-color);
-}
-
-.commentFilterOptions button:is(:hover, :focus-visible) {
-  color: var(--side-nav-hover-text-color);
-  background-color: var(--side-nav-hover-color);
 }
 
 .commentAutoLoadSentinel {
