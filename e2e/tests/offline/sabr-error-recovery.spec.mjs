@@ -105,7 +105,8 @@ function driveWatchView(page, script, options = {}) {
     }
 
     if (enablePlaybackEngineFallback) {
-      watchView.extractYtDlpPlaybackSource = async () => {
+      watchView.fetchYtDlpPlaybackSource = async () => ({})
+      watchView.setYtDlpPlaybackSource = () => {
         watchView.activePlaybackEngine = 'yt-dlp'
         return true
       }
@@ -1457,7 +1458,8 @@ for (const wasPlaying of [false, true]) {
       view.getTimestamp = () => timestamp
       view.sabrErrorRecoveryAttempts = maxRecoveries
       view.legacyFormats = []
-      view.extractYtDlpPlaybackSource = async () => {
+      view.fetchYtDlpPlaybackSource = async () => ({})
+      view.setYtDlpPlaybackSource = () => {
         view.activePlaybackEngine = 'yt-dlp'
         view.legacyFormats = legacyFormats
         view.activeFormat = 'legacy'
@@ -1484,6 +1486,66 @@ for (const wasPlaying of [false, true]) {
     expect(await watchView.evaluate(view => view.activePlaybackEngine)).toBe('yt-dlp')
   })
 }
+
+test('the playback-engine fallback keeps the current session playing while yt-dlp extracts and after it fails', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const player = page.locator('.ftVideoPlayer')
+  const outgoingPlayer = await player.elementHandle()
+  const watchView = await watchViewHandle(page)
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    globalThis.__ytDlpExtractions = 0
+    const extractionFails = new Promise((resolve) => { globalThis.__failYtDlpExtraction = resolve })
+    ipcMain.removeHandler('yt-dlp-get-playback-info')
+    ipcMain.handle('yt-dlp-get-playback-info', async () => {
+      globalThis.__ytDlpExtractions++
+      await extractionFails
+      return { error: 'Synthetic extraction failure' }
+    })
+  })
+
+  await watchView.evaluate((view) => {
+    // The local demo is progressive media. Replay the SABR audio session
+    // YouTube refused to attest, which has no other formats to switch to.
+    view.isSabrVideoStream = () => false
+    view.isSabrAudioStream = () => true
+    window.__attestationFallback = view.onSabrAttestationFailed(view.$refs.player.getSabrReloadState())
+    // Another recovery path asking for the switch meanwhile waits for the same extraction
+    window.__laterFallback = view.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
+  })
+
+  const startTime = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(startTime + 0.5)
+  expect(await app.electronApp.evaluate(() => globalThis.__ytDlpExtractions)).toBe(1)
+  expect(await watchView.evaluate(view => ({
+    streamsPending: view.ytDlpStreamsPending,
+    notice: view.streamRecoveryNotice
+  }))).toEqual({ streamsPending: false, notice: null })
+
+  await app.electronApp.evaluate(() => globalThis.__failYtDlpExtraction())
+  const result = await watchView.evaluate(async (view) => {
+    await window.__attestationFallback
+    return {
+      laterFallback: await window.__laterFallback,
+      activePlaybackEngine: view.activePlaybackEngine,
+      fallbackTarget: view.playbackEngineFallbackTarget,
+      reloadState: view.sabrReloadState,
+      errorMessage: view.errorMessage
+    }
+  })
+  expect(result).toEqual({
+    laterFallback: false,
+    activePlaybackEngine: 'built-in',
+    fallbackTarget: null,
+    reloadState: null,
+    errorMessage: null
+  })
+
+  const playingPlayer = await player.elementHandle()
+  expect(await outgoingPlayer.evaluate((before, after) => before === after, playingPlayer)).toBe(true)
+  const failedTime = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => video.evaluate((element, time) => !element.paused && element.currentTime > time + 0.5, failedTime)).toBe(true)
+})
 
 // Streaming URLs also return 403 after a reconnect changes the IP address
 test('a streaming URL 403 reloads the video at its position without saved progress', async ({ app, page }) => {
