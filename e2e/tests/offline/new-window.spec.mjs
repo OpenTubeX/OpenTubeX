@@ -1,5 +1,6 @@
 import { DBActions } from '../../../src/constants.js'
 import { openNewWindowFromTabBar, test, expect, waitForAppReady, readDatastore } from '../../helpers/app.mjs'
+import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
 test('new windows move from the app header to the tab bar context menu', async ({ app, page }) => {
   await expect(page.locator('.topNav .navNewWindowButton')).toHaveCount(0)
@@ -206,6 +207,8 @@ test.describe('multi-tab window close confirmation', () => {
             await window.ftElectron.tabs.setGroup(tabs.map(tab => tab.id), group.id)
             await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
           })
+          // The new tab button slides across the header while it wipes open.
+          await expectTabStripSettled(newWindow)
           await newWindow.locator('.tabGroupHeader').click({ button: 'right' })
           await newWindow.getByRole('menuitem', { name: 'Close 2 Tabs', exact: true }).click()
         }

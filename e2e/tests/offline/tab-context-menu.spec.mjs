@@ -1,11 +1,18 @@
 import { test, expect, sel } from '../../helpers/app.mjs'
+import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
 test('compact tab actions keep their labels and execute on the target tab', async ({ page }) => {
   const target = await page.evaluate(() => window.ftElectron.tabs.create({
     route: '/stats', makeActive: false, lazyLoad: true
   }))
   const tab = page.locator(`.tab[data-tab-id="${target.id}"]`)
-  const open = () => tab.click({ button: 'right' })
+  const open = async () => {
+    // While a new tab wipes open, the strip's other items slide across it.
+    // Its box stays put, so Playwright's hit check can pass just before one
+    // of them covers the click point.
+    await expectTabStripSettled(page)
+    await tab.click({ button: 'right' })
+  }
   const state = () => page.evaluate(async id => (
     (await window.ftElectron.tabs.getState()).tabs.find(tab => tab.id === id)
   ), target.id)
@@ -198,6 +205,10 @@ test('a collapsed tab group opens a group menu', async ({ page }) => {
   // Each group has one header, whether collapsed or not.
   const openGroupMenu = async () => {
     await expect(group).toHaveCount(1)
+    // While a new header wipes open, the new tab button slides across it.
+    // The header's box stays put, so Playwright's hit check can pass just
+    // before the button covers the click point and opens the tab bar menu.
+    await expectTabStripSettled(page)
     await group.click({ button: 'right' })
   }
 
