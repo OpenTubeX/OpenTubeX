@@ -440,13 +440,17 @@ const inlineNewTabButtonRef = useTemplateRef('inlineNewTabButton')
 // Tabs that arrive with the first state update, such as a restored session,
 // appear without animating.
 let animateStripEnter = false
+/** @param {Array<object>} items */
+function getGroupsCollapsed(items) {
+  return new Map(items.filter(item => item.type === 'group').map(item => [item.group.id, item.group.isCollapsed]))
+}
 /** Whether each group was collapsed in the last update. @type {Map<string, boolean>} */
-let groupsCollapsed = new Map()
+let groupsCollapsed = getGroupsCollapsed(stripItems.value)
 /** The groups the last update expanded or collapsed. @type {Set<string>} */
 let toggledGroupIds = new Set()
 watch(stripItems, (items, previousItems) => {
   animateStripEnter = previousItems.length > 0
-  const collapsed = new Map(items.filter(item => item.type === 'group').map(item => [item.group.id, item.group.isCollapsed]))
+  const collapsed = getGroupsCollapsed(items)
   toggledGroupIds = new Set([...collapsed]
     .filter(([groupId, isCollapsed]) => groupsCollapsed.has(groupId) && groupsCollapsed.get(groupId) !== isCollapsed)
     .map(([groupId]) => groupId))

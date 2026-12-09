@@ -553,9 +553,8 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       const { vertical, rtl } = run[0]
       // The last closed tab measured the item before them in its final place.
       const [followX, followY] = run.at(-1).follow
-      const wiped = run.filter(leave => !leave.interruptedClip)
-      const parts = wiped.map(({ ghost, clips }) => ({ span: getSpan(ghost.getBoundingClientRect(), vertical, rtl), clips }))
-      const line = previous && wiped.length > 0 && leadsRun(previous) ? getLine(previous, true) : null
+      const parts = run.map(({ ghost, clips }) => ({ span: getSpan(ghost.getBoundingClientRect(), vertical, rtl), clips }))
+      const line = previous && leadsRun(previous) ? getLine(previous, true) : null
       if (line) {
         parts.unshift({
           span: getLineSpan(line, previous.getBoundingClientRect(), vertical, rtl),
@@ -564,24 +563,28 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       }
       const wipes = getRunWipes(parts, false)
       const lineWipe = line ? wipes.shift() : null
-      const wipeByLeave = new Map(wiped.map((leave, index) => [leave, wipes[index]]))
 
       run.forEach((leave, index) => {
         const { ghost, clips, interruptedClip, start: [startX, startY] } = leave
-        const wipe = wipeByLeave.get(leave)
+        const wipe = wipes[index]
+        // A tab closed while it opens keeps its current clip until the edge
+        // reaches it.
+        const clipPath = interruptedClip
+          ? wipe.clipPath.map(frame => frame.clipPath === clips.open ? { ...frame, clipPath: interruptedClip } : frame)
+          : wipe.clipPath
         const animations = [
-          ghost.animate(
-            wipe?.clipPath ?? { clipPath: [interruptedClip, clips.shut] },
-            { ...CLOSE_TIMING, fill: 'both' }
-          ),
+          ghost.animate(clipPath, { ...CLOSE_TIMING, fill: 'both' }),
           ghost.animate(
             { translate: [`${startX}px ${startY}px`, `${startX + followX}px ${startY + followY}px`] },
             { ...CLOSE_TIMING, fill: 'both' }
           ),
-          ...Array.from(ghost.children, child => child.animate(
-            wipe?.fade ?? { filter: [getComputedStyle(child).filter, 'opacity(0)'] },
-            { ...CLOSE_TIMING, fill: 'forwards' }
-          ))
+          ...Array.from(ghost.children, child => {
+            const filter = getComputedStyle(child).filter
+            const fade = interruptedClip
+              ? wipe.fade.map(frame => frame.filter === 'opacity(1)' ? { ...frame, filter } : frame)
+              : wipe.fade
+            return child.animate(fade, { ...CLOSE_TIMING, fill: 'forwards' })
+          })
         ]
         if (index === 0 && lineWipe) {
           animations.push(previous.animate(showLine(lineWipe.clipPath), { ...CLOSE_TIMING, pseudoElement: '::after' }))
