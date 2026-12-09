@@ -220,3 +220,23 @@ export function getDropGroupId(slot, sourceGroupId, pastRestingPosition, thresho
     : pastRestingPosition < -threshold
   return staysInside ? slot.groupId : null
 }
+
+/**
+ * The tabs that end their group in the strip, where the group's line ends.
+ * @template {{id: string, type: 'tab' | 'group'}} Item
+ * @param {Item[]} orderedItems
+ * @param {(item: Item) => string | null} getGroupId the group a tab shows it belongs to
+ * @returns {Set<string>}
+ */
+export function getGroupEndTabIds(orderedItems, getGroupId) {
+  const tabIds = new Set()
+  for (let index = 0; index < orderedItems.length; index++) {
+    const item = orderedItems[index]
+    if (item.type !== 'tab') continue
+    const groupId = getGroupId(item)
+    if (groupId == null) continue
+    const next = orderedItems[index + 1]
+    if (next?.type !== 'tab' || getGroupId(next) !== groupId) tabIds.add(item.id)
+  }
+  return tabIds
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { computeReorderOffsets } from '../../src/renderer/helpers/reorderOffsets.js'
 import * as reorder from '../../src/renderer/components/TabBar/tabReorder.js'
 
@@ -59,7 +59,9 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     ...reorder,
     buildShiftedTabIds(...args) { calls.orders++; return reorder.buildShiftedTabIds(...args) },
     computeReorderOffsets(...args) { calls.offsets++; return computeReorderOffsets(...args) },
+    computed,
     ref,
+    shallowRef,
     watch,
     nextTick,
     Element: TabElement,

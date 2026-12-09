@@ -17,11 +17,12 @@
   inline-size: 100%;
   overflow: hidden;
 
-  /* Where a group's line runs: below the header's icon, and in the column,
-     down the indent of its tabs (see SortableTab). */
-  --tab-group-icon-size: 12px;
-  --tab-group-indent: 16px;
-  --tab-group-line-center: 8px;
+  /* Where a group's line runs: below the header's icon chip, and in the
+     column, down the indent of its tabs into the last one (see SortableTab). */
+  --tab-group-chip-size: 20px;
+  --tab-group-indent: 22px;
+  --tab-group-line-center: 11px;
+  --tab-group-elbow-radius: 8px;
 }
 
 /* The horizontal bar shares the top edge with the sticky top navigation, so it
@@ -110,7 +111,9 @@
   min-inline-size: var(--fixed-tab-width, 100px);
   max-inline-size: var(--fixed-tab-width, 200px);
   block-size: 30px;
-  padding-inline: 10px;
+
+  /* The icon's chip lines up with the icons of the tabs in the column. */
+  padding-inline: 8px 10px;
   padding-block: 0;
   border: 1px solid transparent;
   border-radius: var(--shape-corner-large);
@@ -161,10 +164,16 @@
   border-color: color-mix(in srgb, var(--tab-group-color) 55%, var(--border-color));
 }
 
-.tabGroupHeader svg {
-  flex: 0 0 auto;
-  inline-size: var(--tab-group-icon-size);
-  font-size: var(--tab-group-icon-size);
+.tabGroupHeader .tabGroupIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--tab-group-chip-size);
+  block-size: var(--tab-group-chip-size);
+  border-radius: 50%;
+  background-color: var(--tab-group-color);
+  color: var(--tab-group-text-color);
+  font-size: 12px;
 }
 
 .tabGroupName {
@@ -199,20 +208,40 @@
   font-weight: 600;
 }
 
-/* The icon sits above the line that runs down the indent of the group's tabs. */
+/* The chip sits above the line that runs down the indent of the group's tabs. */
 .tabGroupHeader.vertical:not(.collapsed) {
-  padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-icon-size) / 2);
+  padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-chip-size) / 2);
 }
 
 .tabGroupHeader.vertical:not(.collapsed)::after {
   content: '';
   position: absolute;
-  inset-block: calc(50% + var(--tab-group-icon-size) / 2 + 2px) -1px;
+  inset-block: calc(50% + var(--tab-group-chip-size) / 2 + 2px) -1px;
   inset-inline: calc(var(--tab-group-line-center) - 2px) auto;
   inline-size: 2px;
   background-color: var(--tab-group-color);
   border-start-start-radius: 1px;
   border-start-end-radius: 1px;
+}
+
+/* In a row, the line drops from the chip and turns along the group's tabs. */
+.tabGroupHeader:not(.vertical, .collapsed)::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  inset-block: calc(50% + var(--tab-group-chip-size) / 2 + 1px) -1px;
+  inset-inline: calc(8px + var(--tab-group-chip-size) / 2 - 1px) -1px;
+  border-block-end: 2px solid var(--tab-group-color);
+  border-inline-start: 2px solid var(--tab-group-color);
+  border-end-start-radius: 4px;
+}
+
+.tabGroupHeader.bottom:not(.collapsed)::after {
+  inset-block: -1px calc(50% + var(--tab-group-chip-size) / 2 + 1px);
+  border-block-start: 2px solid var(--tab-group-color);
+  border-block-end: 0;
+  border-start-start-radius: 4px;
+  border-end-start-radius: 0;
 }
 
 .tabGroupHeader.dragging {
