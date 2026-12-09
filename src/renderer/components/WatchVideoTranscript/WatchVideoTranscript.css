@@ -103,47 +103,11 @@
   max-block-size: min(320px, 50dvb);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px;
-  color: var(--primary-text-color);
-  background-color: var(--side-nav-color);
-  border: 1px solid var(--side-nav-hover-color);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
 }
 
 .transcriptLanguages {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.transcriptLanguageMenu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  color: inherit;
-  text-align: start;
-  background: transparent;
-  border: 0;
-  border-radius: var(--shape-corner-medium);
-  cursor: pointer;
-  transition: background-color var(--motion-fast-effects);
-}
-
-.transcriptLanguageMenu button:hover,
-.transcriptLanguageMenu button:focus-visible {
-  background-color: var(--side-nav-hover-color);
-}
-
-.transcriptLanguageMenu .selected {
-  background-color: var(--selected-container-color);
-  color: var(--on-selected-container-color);
-}
-
-.transcriptLanguageMenu .selected:is(:hover, :focus-visible) {
-  background-color: var(--selected-container-hover-color);
 }
 
 .transcriptControls {
@@ -318,7 +282,6 @@
 }
 
 .oneRowTranscriptHeader .transcriptLanguageMenu {
-  box-sizing: border-box;
   inset-inline-end: 8px;
   max-inline-size: calc(100% - 16px);
 }

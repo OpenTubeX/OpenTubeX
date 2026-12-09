@@ -96,21 +96,28 @@
           </button>
           <div
             v-if="sortMenuOpen"
-            class="fullscreenSortMenu"
+            class="fullscreenSortMenu panelMenu"
           >
             <button
               v-for="(name, index) in sortNames"
               :key="sortValues[index]"
-              class="commentSortOption"
+              class="commentSortOption panelMenuItem"
               :disabled="offline"
               type="button"
               :class="{ selected: currentSortValue === sortValues[index] }"
               @click="handleSortChange(sortValues[index])"
             >
+              <span
+                class="panelMenuIcon"
+                aria-hidden="true"
+              >
+                <FtIcon :icon="sortIcons[index]" />
+              </span>
               <span>{{ name }}</span>
               <FtIcon
                 v-if="currentSortValue === sortValues[index]"
                 :icon="['fas', 'check']"
+                aria-hidden="true"
               />
             </button>
           </div>
@@ -174,6 +181,7 @@
           :value="currentSortValue"
           :select-names="sortNames"
           :select-values="sortValues"
+          :option-icons="sortIcons"
           :icon="['fas', 'arrow-down-short-wide']"
           @change="handleSortChange"
         />
@@ -1758,6 +1766,7 @@ const sortMenuOpen = ref(false)
 const currentSortValue = computed(() => sortOrder.value)
 
 const SORT_ICONS = { top: 'fire', newest: 'calendar-day', timed: 'clock' }
+const sortIcons = computed(() => sortValues.value.map(value => ['fas', SORT_ICONS[value]]))
 
 // Phones show the sort options in the bottom sheet that context menus use,
 // which marks the selected one only by its icon.

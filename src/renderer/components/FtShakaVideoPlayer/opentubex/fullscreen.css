@@ -672,12 +672,6 @@
   color: var(--tertiary-text-color);
 }
 
-.fullscreenTranscriptTarget :deep(.transcriptLanguageMenu) {
-  background-color: var(--fullscreen-dock-bg);
-  border: 1px solid rgb(255 255 255 / 10%);
-  backdrop-filter: blur(14px) saturate(1.05);
-}
-
 .fullscreenTranscriptTarget :deep(.transcriptSegments) {
   flex: 1 1 auto;
   max-block-size: none;

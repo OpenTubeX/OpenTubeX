@@ -29,7 +29,7 @@
       v-if="open"
       v-bind="phoneLayout
         ? { title: $t('Comments.Comment filters'), bottom: true }
-        : { class: ['commentFilterMenu', { fullscreenCommentFilterMenu: fullscreen }], role: 'dialog', 'aria-label': $t('Comments.Comment filters') }"
+        : { class: ['commentFilterMenu panelMenu', { fullscreenCommentFilterMenu: fullscreen }], role: 'dialog', 'aria-label': $t('Comments.Comment filters') }"
       @close="emit('update:open', false)"
     >
       <div
@@ -45,12 +45,13 @@
         >
           <button
             type="button"
+            class="panelMenuItem"
             role="checkbox"
             :aria-checked="searchOpen"
             @click="emit('toggle-search')"
           >
             <span
-              class="commentFilterMenuIcon"
+              class="panelMenuIcon"
               aria-hidden="true"
             >
               <FtIcon :icon="['fas', 'magnifying-glass']" />
@@ -64,12 +65,13 @@
           </button>
           <button
             type="button"
+            class="panelMenuItem"
             role="checkbox"
             :aria-checked="creatorCommentsOnly"
             @click="emit('toggle-creator')"
           >
             <span
-              class="commentFilterMenuIcon"
+              class="panelMenuIcon"
               aria-hidden="true"
             >
               <FtRetryImage
@@ -93,12 +95,13 @@
           <button
             v-if="canFilterOwnComments"
             type="button"
+            class="panelMenuItem"
             role="checkbox"
             :aria-checked="ownCommentsOnly"
             @click="emit('toggle-own')"
           >
             <span
-              class="commentFilterMenuIcon"
+              class="panelMenuIcon"
               aria-hidden="true"
             >
               <FtRetryImage
@@ -121,12 +124,13 @@
           </button>
           <button
             type="button"
+            class="panelMenuItem"
             role="checkbox"
             :aria-checked="timestampCommentsOnly"
             @click="emit('toggle-timestamps')"
           >
             <span
-              class="commentFilterMenuIcon"
+              class="panelMenuIcon"
               aria-hidden="true"
             >
               <FtIcon :icon="['fas', 'clock']" />
