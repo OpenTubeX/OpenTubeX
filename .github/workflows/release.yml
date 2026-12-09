@@ -148,7 +148,7 @@ jobs:
 
     - name: Install Android runtime packer
       if: matrix.runtime == 'android'
-      run: sudo apt-get update && sudo apt-get install --yes 7zip
+      run: bash _scripts/apt-update.sh && sudo apt-get install --yes 7zip
 
     - name: Get Version Number
       id: getPackageInfo
@@ -160,7 +160,7 @@ jobs:
       if: startsWith(matrix.os, 'ubuntu') && matrix.runtime != 'android'
       shell: bash
       run: |
-        sudo apt update
+        bash _scripts/apt-update.sh
         apt_package() {
           for package_name in "$@"; do
             if apt-cache show "$package_name" >/dev/null 2>&1; then
