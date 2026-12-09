@@ -2293,10 +2293,14 @@ export class TabManager {
   setTabPlaybackState(tabId, playbackState) {
     const tab = this.tabs.get(tabId)
     if (!tab) return
-    tab.isPlaying = playbackState === 'playing'
     if (tabId === this._startupPriorityTabId && ['playing', 'paused', 'failed'].includes(playbackState)) {
       this._resumeDeferredStartupTabs()
     }
+    // A buffering stall doesn't pause the video, so it keeps the tab's playing
+    // indicator instead of hiding it until playback resumes.
+    const isPlaying = playbackState === 'waiting' ? tab.isPlaying : playbackState === 'playing'
+    if (tab.isPlaying === isPlaying) return
+    tab.isPlaying = isPlaying
     this._broadcastStateUpdate()
   }
 
