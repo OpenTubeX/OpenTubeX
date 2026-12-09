@@ -447,38 +447,43 @@ test.describe('side nav navigation', () => {
 })
 
 test.describe('navigation history titles', () => {
-  test.use({
-    seed: {
-      history: [{
-        _id: 'jNQXAC9IVRw',
-        videoId: 'jNQXAC9IVRw',
-        title: 'Watch',
-        author: 'jawed',
-        authorId: 'UC4QobU6STFB0P71PMvOGN5A',
-        published: 0,
-        lengthSeconds: 19,
-        watchProgress: 0,
-        timeWatched: Date.now(),
-        isWatched: false,
-        type: 'video'
-      }]
-    }
+  test.describe('with a watched video titled Watch', () => {
+    test.use({
+      seed: {
+        history: [{
+          _id: 'jNQXAC9IVRw',
+          videoId: 'jNQXAC9IVRw',
+          title: 'Watch',
+          author: 'jawed',
+          authorId: 'UC4QobU6STFB0P71PMvOGN5A',
+          published: 0,
+          lengthSeconds: 19,
+          watchProgress: 0,
+          timeWatched: Date.now(),
+          isWatched: false,
+          type: 'video'
+        }]
+      }
+    })
+
+    test('keeps a known video titled Watch when navigating away before it loads', async ({ page }) => {
+      await goTo(page, 'history')
+      await page.locator('.ft-list-video .title').click()
+      await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+
+      await page.locator(sel.backButton).click()
+      await expect(page).toHaveURL(/#\/history/)
+      await page.locator(sel.forwardButton).click({ button: 'right' })
+
+      const options = page.locator('.topNav .iconDropdown [role="option"]')
+      await expect(options.filter({ hasText: 'Watch' })).toHaveCount(1)
+      await expect(options.filter({ hasText: '/watch/jNQXAC9IVRw' })).toHaveCount(0)
+    })
   })
 
-  test('keeps a known video titled Watch when navigating away before it loads', async ({ page }) => {
-    await goTo(page, 'history')
-    await page.locator('.ft-list-video .title').click()
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-
-    await page.locator(sel.backButton).click()
-    await expect(page).toHaveURL(/#\/history/)
-    await page.locator(sel.forwardButton).click({ button: 'right' })
-
-    const options = page.locator('.topNav .iconDropdown [role="option"]')
-    await expect(options.filter({ hasText: 'Watch' })).toHaveCount(1)
-    await expect(options.filter({ hasText: '/watch/jNQXAC9IVRw' })).toHaveCount(0)
-  })
-
+  // The following videos must stay out of the watch history: the search bar
+  // previews a watched video's link with its saved title, which the watch
+  // page then opens with, so its entry would not be untitled.
   test('removes an untitled watch entry when navigating back before it loads', async ({ page }) => {
     await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await page.locator(sel.searchInput).press('Enter')
