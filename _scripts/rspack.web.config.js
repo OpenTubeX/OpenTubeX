@@ -2,7 +2,6 @@ const path = require('path')
 const { rspack } = require('@rspack/core')
 const createRendererConfig = require('./createRendererConfig')
 const getStartupSplash = require('./startupSplash')
-const RelativeImportMetaUrlPlugin = require('./RelativeImportMetaUrlPlugin')
 const getMinimizers = require('./minimizers')
 const { SHAKA_LOCALES_TO_BE_BUNDLED } = require('./getShakaLocales')
 const getStaticDataVersion = require('./staticDataVersion')
@@ -90,7 +89,6 @@ const config = createRendererConfig({
   ]
 })
 
-config.plugins.unshift(new RelativeImportMetaUrlPlugin())
 config.plugins.push(new rspack.ProvidePlugin({
   process: 'process/browser.js'
 }))
