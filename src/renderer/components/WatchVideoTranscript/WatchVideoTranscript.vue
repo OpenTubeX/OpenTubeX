@@ -7,14 +7,22 @@
       :to="phonePanelHeader || 'body'"
       :disabled="!phonePanelHeader"
     >
-      <div class="transcriptHeader">
+      <div
+        ref="transcriptHeader"
+        class="transcriptHeader"
+        :class="{ oneRowTranscriptHeader: oneRowHeader }"
+      >
         <h3 class="transcriptTitle">
           <FtIcon
-            v-if="fullscreenOverlay || phonePanelHeader"
+            v-if="oneRowHeader"
+            class="transcriptTitleIcon"
             :icon="['fas', 'file-lines']"
             aria-hidden="true"
           />
-          {{ t('Video.Transcript.Title') }}
+          <span
+            ref="titleLabel"
+            class="transcriptTitleLabel"
+          >{{ t('Video.Transcript.Title') }}</span>
         </h3>
         <div
           class="transcriptHeaderActions"
@@ -35,7 +43,7 @@
           <button
             v-if="captions.length > 1"
             type="button"
-            class="transcriptHeaderAction"
+            class="transcriptHeaderAction transcriptLanguageAction"
             :class="{ active: languageMenuOpen }"
             :disabled="offline"
             :title="t('Video.Transcript.Language')"
@@ -64,6 +72,20 @@
               @click="saveTranscript"
             />
           </div>
+          <button
+            v-if="oneRowHeader && captions.length > 0"
+            type="button"
+            class="transcriptHeaderAction transcriptMoreAction"
+            :title="t('More')"
+            :aria-label="t('More')"
+            aria-haspopup="menu"
+            @click="openHeaderMenu($event.currentTarget)"
+          >
+            <FtIcon
+              :icon="['fas', 'ellipsis-vertical']"
+              aria-hidden="true"
+            />
+          </button>
           <FtIconButton
             v-if="!phonePanelHeader"
             :title="t('Video.Transcript.Close')"
@@ -204,6 +226,7 @@ import {
   writeFileWithPicker
 } from '../../helpers/utils'
 import { isRendered } from '../../helpers/rendered'
+import { openButtonMenu } from '../../helpers/buttonMenu'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
@@ -234,7 +257,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'timestamp-event', 'loaded'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const selectedCaptionIndex = ref(String(props.preferredCaptionIndex))
 const languageMenuOpen = ref(false)
@@ -454,6 +477,93 @@ onBeforeUnmount(() => {
   loadController?.abort()
   segmentResizeObserver?.disconnect()
 })
+
+// Docks and phone sheets keep the header in one row. When the title does not
+// fit beside every action, its icon hides (level 1), then Copy and Save move
+// into a More menu (level 2), then the language too (level 3). Only then does
+// the title truncate.
+const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
+const headerOverflowLevel = ref(0)
+const transcriptHeader = useTemplateRef('transcriptHeader')
+const titleLabel = useTemplateRef('titleLabel')
+
+function fitHeader() {
+  const header = transcriptHeader.value
+  const label = titleLabel.value
+  if (!header || !label) return
+  if (!oneRowHeader.value) {
+    delete header.dataset.overflow
+    headerOverflowLevel.value = 0
+    return
+  }
+  if (!isRendered(header)) return
+  // Compare unrounded widths, as a fractional overflow already shows an
+  // ellipsis. The tolerance only absorbs float noise from zoom and transforms.
+  const text = document.createRange()
+  text.selectNodeContents(label)
+  const maxLevel = props.captions.length === 0 ? 1 : props.captions.length > 1 ? 3 : 2
+  let level = 0
+  for (; level < maxLevel; level++) {
+    header.dataset.overflow = String(level)
+    if (text.getBoundingClientRect().width - label.getBoundingClientRect().width < 0.001) break
+  }
+  header.dataset.overflow = String(level)
+  headerOverflowLevel.value = level
+  if (level === 3) languageMenuOpen.value = false
+}
+
+// Only the header and its icon are observed, as fitting never resizes the
+// header, and icon packs can render the icon after it.
+const headerResizeObserver = new ResizeObserver(fitHeader)
+watch(transcriptHeader, (header) => {
+  headerResizeObserver.disconnect()
+  if (!header) return
+  headerResizeObserver.observe(header)
+  const icon = header.querySelector('.transcriptTitleIcon')
+  if (icon) headerResizeObserver.observe(icon)
+}, { flush: 'post' })
+watch([
+  oneRowHeader, () => props.captions.length, locale, () => store.getters.getAppFont
+], fitHeader, { flush: 'post' })
+// A web font that finishes loading changes the title width, not the header's.
+document.fonts.addEventListener('loadingdone', fitHeader)
+onBeforeUnmount(() => {
+  headerResizeObserver.disconnect()
+  document.fonts.removeEventListener('loadingdone', fitHeader)
+})
+
+const headerMenuItems = computed(() => {
+  const canExport = !isLoading.value && segments.value.length > 0
+  return [
+    ...headerOverflowLevel.value < 3
+      ? []
+      : [{
+          label: t('Video.Transcript.Language'),
+          icon: ['fas', 'language'],
+          enabled: !props.offline,
+          submenu: props.captions.map((caption, index) => {
+            const selected = selectedCaptionIndex.value === String(index)
+            return {
+              type: 'radio',
+              label: caption.label,
+              // Phone sheets mark the selected row only by its icon.
+              icon: ['fas', selected ? 'check' : 'closed-captioning'],
+              checked: selected,
+              enabled: !props.offline,
+              run: () => selectCaptionLanguage(index)
+            }
+          })
+        }],
+    { label: t('Copy'), icon: ['fas', 'copy'], enabled: canExport, run: copyTranscript },
+    { label: t('Video.Transcript.Save'), icon: ['fas', 'download'], enabled: canExport, run: saveTranscript },
+  ]
+})
+
+/** @param {HTMLElement} button */
+function openHeaderMenu(button) {
+  languageMenuOpen.value = false
+  openButtonMenu(button, headerMenuItems, t('More'))
+}
 
 function formatTimestamp(seconds) {
   return formatDurationAsTimestamp(Math.floor(seconds))

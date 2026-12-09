@@ -489,7 +489,8 @@ const queueHeader = useTemplateRef('queueHeader')
 const queueLabel = useTemplateRef('queueLabel')
 
 // Keep the fullscreen dock header in one row like the other docks: hide the
-// clear label, then the count, before the title has to truncate.
+// title icon, then the clear label, then the count, before the title has to
+// truncate.
 function fitHeader() {
   const header = queueHeader.value
   const label = queueLabel.value
@@ -504,12 +505,12 @@ function fitHeader() {
   const text = document.createRange()
   text.selectNodeContents(label)
   let titleWidth = -1
-  for (let level = 0; level <= 2; level++) {
+  for (let level = 0; level <= 3; level++) {
     header.dataset.compact = String(level)
     const width = label.getBoundingClientRect().width
     if (text.getBoundingClientRect().width - width < 0.001) return
     // A count below the title, as in portrait sheets, takes no room from it.
-    if (level === 2 && width - titleWidth < 0.001) header.dataset.compact = '1'
+    if (level === 3 && width - titleWidth < 0.001) header.dataset.compact = '2'
     titleWidth = width
   }
 }

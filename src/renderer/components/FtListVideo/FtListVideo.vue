@@ -1901,7 +1901,8 @@ function openVideoContextMenu(event) {
     openMobileContextActions({
       title: title.value,
       actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions
+      thumbnailActions: mobileThumbnailActions,
+      source: target
     })
     lightHaptic()
     return

@@ -36,7 +36,7 @@ export function useCardContextMenu({ items, title, thumbnailActions, beforeOpen 
     hold.cancelMenuHold()
     if (event.pointerType === 'touch') {
       hold.suppressMenuHoldClick()
-      openMobileContextActions({ title: title(), actions: items, thumbnailActions })
+      openMobileContextActions({ title: title(), actions: items, thumbnailActions, source: event.target })
       lightHaptic()
       return
     }

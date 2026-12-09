@@ -645,7 +645,7 @@ the link underline setting instead, which underlines them on hover by default. *
   --settings-section-bg-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
 
   /* Fullscreen docks keep the theme's colors; light themes fall back to a
-     dark glass, see chapters.css. */
+     dark glass, see .fullscreenDockTheme below. */
   --fullscreen-dock-card-bg-image: var(--card-bg-image);
   --fullscreen-dock-primary-text-color: var(--primary-text-color);
   --fullscreen-dock-secondary-text-color: var(--secondary-text-color);
@@ -3671,4 +3671,47 @@ a:any-link {
   body {
     --fill-text-channel: calc(255 * round(up, clamp(0, 127.5 - r * 0.299 - g * 0.587 - b * 0.114, 1), 1));
   }
+}
+
+/* Fullscreen docks use the theme's colors, on a translucent card surface.
+   Their background is the video, not the app page, so light themes keep a
+   dark glass in the Dark theme's colors: only dark themes define the
+   --fullscreen-dock-* values above. Menus and sheets that a dock opens use
+   them too, so they match the dock instead of the app page. */
+.fullscreenDockTheme {
+  --fullscreen-dock-bg: color-mix(in srgb, var(--card-bg-color) 80%, transparent);
+  --native-color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  --card-bg-image: var(--fullscreen-dock-card-bg-image, none);
+  --primary-text-color: var(--fullscreen-dock-primary-text-color, #eee);
+  --secondary-text-color: var(--fullscreen-dock-secondary-text-color, #ddd);
+  --tertiary-text-color: var(--fullscreen-dock-tertiary-text-color, #999);
+  --title-color: var(--fullscreen-dock-title-color, #eee);
+  --bg-color: var(--fullscreen-dock-bg-color, #0f0f0f);
+  --card-bg-color: var(--fullscreen-dock-card-bg-color, #1f1f1f);
+  --secondary-card-bg-color: var(--fullscreen-dock-secondary-card-bg-color, #181818);
+  --scrollbar-color: var(--fullscreen-dock-scrollbar-color, #3f3f3f);
+  --scrollbar-color-hover: var(--fullscreen-dock-scrollbar-color-hover, #606060);
+  --side-nav-color: var(--fullscreen-dock-side-nav-color, #121212);
+  --side-nav-hover-color: var(--fullscreen-dock-side-nav-hover-color, #272727);
+  --side-nav-hover-text-color: var(--fullscreen-dock-side-nav-hover-text-color, var(--primary-text-color));
+  --side-nav-active-color: var(--fullscreen-dock-side-nav-active-color, #3a3a3a);
+  --side-nav-active-text-color: var(--fullscreen-dock-side-nav-active-text-color, var(--primary-text-color));
+  --card-bg-blur: var(--fullscreen-dock-card-bg-blur, none);
+
+  /* The body resolves these from the light palette, so derive them again. */
+  --border-color: var(--fullscreen-dock-border-color, var(--tertiary-text-color));
+  --divider-color: var(--fullscreen-dock-divider-color, color-mix(in srgb, var(--border-color) 45%, transparent));
+  --subtle-surface-color: var(--fullscreen-dock-subtle-surface-color, var(--tertiary-text-color));
+  --watched-thumbnail-overlay-color: var(--fullscreen-dock-watched-thumbnail-overlay-color, color-mix(in srgb, var(--bg-color) 70%, transparent));
+  --thumbnail-badge-bg-color: var(--fullscreen-dock-thumbnail-badge-bg-color, color-mix(in srgb, var(--card-bg-color) 85%, transparent));
+  --thumbnail-badge-blur: var(--fullscreen-dock-thumbnail-badge-blur, none);
+  --dropdown-item-hover-color: var(--fullscreen-dock-dropdown-item-hover-color, var(--scrollbar-color-hover));
+  --dropdown-item-hover-text-color: var(--fullscreen-dock-dropdown-item-hover-text-color, var(--primary-text-color));
+
+  /* No theme overrides these, so they need no --fullscreen-dock-* value. */
+  --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
+  --on-selected-container-color: var(--primary-text-color);
 }

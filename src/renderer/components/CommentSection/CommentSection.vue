@@ -11,7 +11,7 @@
         v-if="fullscreenOverlay || phonePanelHeader"
         ref="commentHeader"
         class="fullscreenCommentHeader"
-        :class="{ phoneCommentHeader: phonePanelHeader }"
+        :class="{ phoneCommentHeader: phonePanelHeader, commentHeaderIconHidden: headerIconHidden }"
       >
         <!-- Phones show only the count, so the actions fit beside it. -->
         <h3 :aria-label="phonePanelHeader ? commentsTitle : null">
@@ -48,7 +48,7 @@
             @toggle-timestamps="toggleTimestampCommentsFilter"
           />
           <button
-            v-if="canSortComments && !commentsDisabled && phoneHeaderOverflow < 2"
+            v-if="canSortComments && !commentsDisabled && headerOverflow < 2"
             type="button"
             class="fullscreenCommentAction"
             :class="{ active: sortMenuOpen }"
@@ -61,7 +61,7 @@
             <FtIcon :icon="['fas', 'arrow-down-short-wide']" />
           </button>
           <button
-            v-if="!commentsDisabled && !phoneHeaderOverflow"
+            v-if="!commentsDisabled && !headerOverflow"
             type="button"
             class="fullscreenCommentAction"
             :aria-label="$t('Comments.Reload Comments')"
@@ -72,27 +72,27 @@
             <FtIcon :icon="['fas', 'arrows-rotate']" />
           </button>
           <button
-            v-if="!phonePanelHeader || (!commentsDisabled && !phoneHeaderOverflow)"
+            v-if="!commentsDisabled && headerOverflow"
+            type="button"
+            class="fullscreenCommentAction"
+            :aria-label="$t('More')"
+            :title="$t('More')"
+            aria-haspopup="menu"
+            @click="openHeaderOverflowMenu($event.currentTarget)"
+          >
+            <FtIcon
+              :icon="['fas', 'ellipsis-vertical']"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            v-if="!phonePanelHeader || (!commentsDisabled && !headerOverflow)"
             type="button"
             class="fullscreenCommentAction"
             :aria-label="phonePanelHeader && !showComments ? $t('Comments.Click to View Comments') : $t('Comments.Hide Comments')"
             @click="phonePanelHeader ? toggleCommentVisibility() : emit('close-comments')"
           >
             <FtIcon :icon="['fas', phonePanelHeader ? (showComments ? 'eye-slash' : 'eye') : 'xmark']" />
-          </button>
-          <button
-            v-if="phonePanelHeader && !commentsDisabled && phoneHeaderOverflow"
-            type="button"
-            class="fullscreenCommentAction"
-            :aria-label="$t('More')"
-            :title="$t('More')"
-            aria-haspopup="menu"
-            @click="openPhoneHeaderOverflowMenu($event.currentTarget)"
-          >
-            <FtIcon
-              :icon="['fas', 'ellipsis-vertical']"
-              aria-hidden="true"
-            />
           </button>
           <div
             v-if="sortMenuOpen"
@@ -411,7 +411,7 @@ import {
   shouldLoadInitialReplies
 } from '../../helpers/comment-replies'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
+import { openButtonMenu, openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
 import { getYoutubeCommunityPostCommentUrl, getYoutubeVideoCommentUrl } from '../../helpers/share'
 import {
   createCommentPinSnapshot,
@@ -1757,12 +1757,15 @@ const sortMenuOpen = ref(false)
 
 const currentSortValue = computed(() => sortOrder.value)
 
-// Phones show the sort options in the bottom sheet that context menus use.
+const SORT_ICONS = { top: 'fire', newest: 'calendar-day', timed: 'clock' }
+
+// Phones show the sort options in the bottom sheet that context menus use,
+// which marks the selected one only by its icon.
 const sortSheetActions = computed(() => sortValues.value.map((value, index) => {
   const selected = currentSortValue.value === value
   return {
     label: sortNames.value[index],
-    icon: selected ? ['fas', 'check'] : undefined,
+    icon: ['fas', selected ? 'check' : SORT_ICONS[value]],
     type: 'radio',
     checked: selected,
     run: () => handleSortChange(value)
@@ -1783,27 +1786,36 @@ function toggleSortMenu(button) {
   }
 }
 
-const phoneHeaderOverflowActions = computed(() => [
-  ...phoneHeaderOverflow.value < 2 || !canSortComments.value
+const headerOverflowActions = computed(() => [
+  ...headerOverflow.value < 2 || !canSortComments.value
     ? []
-    : [{ label: t('Global.Sort By'), icon: ['fas', 'arrow-down-short-wide'], enabled: !props.offline, submenu: sortSheetActions.value }],
+    : [{
+        label: t('Global.Sort By'),
+        icon: ['fas', 'arrow-down-short-wide'],
+        enabled: !props.offline,
+        submenu: sortSheetActions.value.map(action => ({ ...action, enabled: !props.offline }))
+      }],
   {
     label: t('Comments.Reload Comments'),
     icon: ['fas', 'arrows-rotate'],
     enabled: !props.offline,
     run: reloadCommentData
   },
-  {
-    label: showComments.value ? t('Comments.Hide Comments') : t('Comments.Click to View Comments'),
-    icon: ['fas', showComments.value ? 'eye-slash' : 'eye'],
-    run: toggleCommentVisibility
-  }
+  // Docks keep their close button in the header.
+  ...phonePanelHeader?.value
+    ? [{
+        label: showComments.value ? t('Comments.Hide Comments') : t('Comments.Click to View Comments'),
+        icon: ['fas', showComments.value ? 'eye-slash' : 'eye'],
+        enabled: true,
+        run: toggleCommentVisibility
+      }]
+    : []
 ])
 
 /** @param {HTMLElement} button */
-function openPhoneHeaderOverflowMenu(button) {
+function openHeaderOverflowMenu(button) {
   closeCommentMenus()
-  openMobileContextMenu({ title: t('More'), actions: phoneHeaderOverflowActions, trigger: button })
+  openButtonMenu(button, headerOverflowActions, t('More'))
 }
 
 function handleSortChange(value) {
@@ -1920,40 +1932,77 @@ const commentsTitle = computed(() => {
   return t('Comments.Comment Count', { count: formattedCommentCount.value }, commentCount.value)
 })
 
-// Phone headers keep one row. When the count and every action do not fit,
-// Reload and Hide move into a More menu (level 1), then Sort too (level 2).
+// Docks and phone sheets keep the header in one row. When the title and every
+// action do not fit, the title icon hides, then Reload (and Hide on phones)
+// move into a More menu (level 1), then Sort too (level 2).
 const commentHeader = useTemplateRef('commentHeader')
-const phoneHeaderOverflowLevel = ref(0)
-const phoneHeaderOverflow = computed(() => phonePanelHeader?.value ? phoneHeaderOverflowLevel.value : 0)
-const phoneHeaderSortable = computed(() => canSortComments.value && !props.commentsDisabled)
-const phoneHeaderActionCount = computed(() => {
-  return Number(canUseCommentTools.value) + Number(phoneHeaderSortable.value) + (props.commentsDisabled ? 0 : 2)
-})
+const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
+const headerIconHidden = ref(false)
+const headerOverflowLevel = ref(0)
+const headerOverflow = computed(() => oneRowHeader.value ? headerOverflowLevel.value : 0)
+const headerSortable = computed(() => canSortComments.value && !props.commentsDisabled)
+// A hidden icon has no size, so fitting uses the one it last rendered at.
+let headerIconWidth = 0
 
-function updatePhoneHeaderOverflow() {
-  const header = commentHeader.value
-  if (!header || !phonePanelHeader?.value || !isRendered(header)) return
-  const heading = header.querySelector('h3')
-  const titleWidth = heading.firstElementChild.getBoundingClientRect().width +
-    parseFloat(getComputedStyle(heading).columnGap) + heading.querySelector('.commentHeaderTitle').scrollWidth
-  const actionWidth = parseFloat(getComputedStyle(header).getPropertyValue('--phone-touch-target')) || 48
-  const actionSpace = header.clientWidth + 0.5 - titleWidth - parseFloat(getComputedStyle(header).columnGap)
-  const actionCount = phoneHeaderActionCount.value
-  if (props.commentsDisabled || actionCount * actionWidth <= actionSpace) phoneHeaderOverflowLevel.value = 0
-  else if (!phoneHeaderSortable.value || (actionCount - 1) * actionWidth <= actionSpace) phoneHeaderOverflowLevel.value = 1
-  else phoneHeaderOverflowLevel.value = 2
+/** @param {number} level */
+function headerActionCount(level) {
+  const enabled = !props.commentsDisabled
+  return Number(canUseCommentTools.value) +
+    Number(headerSortable.value && level < 2) +
+    Number(enabled && level < 1) +
+    // Hide on phones; docks always keep Close.
+    Number(phonePanelHeader?.value ? enabled && level < 1 : true) +
+    Number(level > 0)
 }
 
-const phoneHeaderResizeObserver = new ResizeObserver(updatePhoneHeaderOverflow)
+function updateHeaderOverflow() {
+  const header = commentHeader.value
+  if (!header || !oneRowHeader.value || !isRendered(header)) return
+  const heading = header.querySelector('h3')
+  const icon = heading.firstElementChild
+  if (icon.getClientRects().length > 0) {
+    headerIconWidth = icon.getBoundingClientRect().width + parseFloat(getComputedStyle(heading).columnGap)
+  }
+  const headerStyle = getComputedStyle(header)
+  const actionsGap = parseFloat(getComputedStyle(header.querySelector('.fullscreenCommentActions')).columnGap) || 0
+  const actionWidth = phonePanelHeader?.value
+    ? parseFloat(headerStyle.getPropertyValue('--phone-touch-target')) || 48
+    : header.querySelector('.fullscreenCommentAction')?.getBoundingClientRect().width ?? 36
+  const space = header.clientWidth + 0.5 - parseFloat(headerStyle.paddingInlineStart) -
+    parseFloat(headerStyle.paddingInlineEnd) - (parseFloat(headerStyle.columnGap) || 0) -
+    heading.querySelector('.commentHeaderTitle').scrollWidth
+  const maxLevel = props.commentsDisabled ? 0 : headerSortable.value ? 2 : 1
+  let best = null
+  for (const [iconHidden, level] of [[false, 0], [true, 0], [true, 1], [true, 2]]) {
+    if (level > maxLevel) break
+    const count = headerActionCount(level)
+    const width = (iconHidden ? 0 : headerIconWidth) + count * actionWidth + Math.max(0, count - 1) * actionsGap
+    // Without a fit, the narrowest row truncates the title least.
+    if (best === null || width < best.width) best = { iconHidden, level, width }
+    if (width <= space) break
+  }
+  headerIconHidden.value = best.iconHidden
+  headerOverflowLevel.value = best.level
+}
+
+const headerResizeObserver = new ResizeObserver(updateHeaderOverflow)
 // The icon is observed too because icon packs can render it after the header.
 watch(commentHeader, (header) => {
-  phoneHeaderResizeObserver.disconnect()
+  headerResizeObserver.disconnect()
   if (!header) return
-  phoneHeaderResizeObserver.observe(header)
-  phoneHeaderResizeObserver.observe(header.querySelector('h3').firstElementChild)
+  headerResizeObserver.observe(header)
+  headerResizeObserver.observe(header.querySelector('h3').firstElementChild)
 })
-watch([() => phonePanelHeader?.value, formattedCommentCount, phoneHeaderActionCount, locale], updatePhoneHeaderOverflow, { flush: 'post' })
-onBeforeUnmount(() => phoneHeaderResizeObserver.disconnect())
+watch([
+  oneRowHeader, formattedCommentCount, canUseCommentTools, headerSortable, () => props.commentsDisabled, locale,
+  () => store.getters.getAppFont
+], updateHeaderOverflow, { flush: 'post' })
+// A web font that finishes loading changes the title width, not the header's.
+document.fonts.addEventListener('loadingdone', updateHeaderOverflow)
+onBeforeUnmount(() => {
+  headerResizeObserver.disconnect()
+  document.fonts.removeEventListener('loadingdone', updateHeaderOverflow)
+})
 
 watch(() => props.initialCommentCount, (value) => {
   if (value == null) {

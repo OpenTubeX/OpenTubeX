@@ -343,7 +343,7 @@ function openPlaylistContextMenu(event) {
   cancelMenuHold()
   if (event.pointerType === 'touch') {
     suppressMenuHoldClick()
-    openMobileContextActions({ title: titleForDisplay.value, actions: playlistMenuItems })
+    openMobileContextActions({ title: titleForDisplay.value, actions: playlistMenuItems, source: event.target })
     lightHaptic()
     return
   }

@@ -31,3 +31,13 @@ export function onFullscreenLayerChange(callback) {
     document.removeEventListener('toggle', handleToggle, true)
   }
 }
+
+/**
+ * Whether a fullscreen dock contains `element`. Docks keep a dark glass in
+ * every theme, so menus and sheets they open take the same colors.
+ * @param {unknown} element
+ * @returns {boolean}
+ */
+export function isInFullscreenDock(element) {
+  return element instanceof Element && element.closest('.fullscreenDockTheme') !== null
+}
