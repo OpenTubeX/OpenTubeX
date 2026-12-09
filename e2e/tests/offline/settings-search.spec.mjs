@@ -37,6 +37,14 @@ test.describe('settings search results', () => {
     await search.press('Enter')
     await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
     await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
+
+    // Opening a subpage replaces the search field, and Escape still goes back.
+    await search.fill('Add playback speed')
+    await search.press('Enter')
+    const subpage = page.locator('.settingsSubpageScroll')
+    await expect(subpage).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(subpage).toBeHidden()
   })
 })
 

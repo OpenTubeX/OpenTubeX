@@ -1719,6 +1719,11 @@ async function openSearchResult(sectionType, match) {
       await nextTick()
     }
   }
+  // The opened category or subpage replaces the result and the search field,
+  // so keep focus in the window for Escape.
+  if (!settingsWindowRef.value?.contains(document.activeElement)) {
+    settingsWindowRef.value?.focus({ preventScroll: true })
+  }
 
   const content = subpageTitle.value ? settingsSubpageContentRef.value : settingsContentRef.value
   if (!content) return
