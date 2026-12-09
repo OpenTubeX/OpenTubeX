@@ -2302,7 +2302,7 @@ import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from
 import { getDashDecodingConfigs, installDecodingInfoCache, prewarmDecodingInfo } from '../../helpers/player/decodingInfoCache'
 import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../../helpers/capacitorPlugins'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
@@ -15742,7 +15742,7 @@ const defaultShakaElementFactories = new Map([
 // requests. Shaka retries, times out and resumes after reconnecting itself.
 const fetchPlugin = (...args) => withoutNetworkRecovery(() => shaka.net.HttpFetchPlugin.parse(...args))
 const baseHttpsPlugin = process.env.IS_IOS
-  ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin)
+  ? createIOSMediaTransport(shaka, registerPluginOnce('SabrHttp'), fetchPlugin)
   : fetchPlugin
 const { PluginPriority } = shaka.net.NetworkingEngine
 shaka.net.NetworkingEngine.registerScheme('http', fetchPlugin, PluginPriority.APPLICATION, true)

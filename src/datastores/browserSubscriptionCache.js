@@ -462,6 +462,14 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       const cleared = readFrom ? source?.cleared : stateCleared
       if (cleared === undefined) return
       const snapshot = buildSubscriptionCacheStartupSnapshot(records)
+      if (!readFrom) {
+        // The store's entries can be Vue proxies, which IndexedDB cannot clone
+        for (const record of snapshot.records) {
+          for (const field of Object.keys(STARTUP_SNAPSHOT_LIMITS)) {
+            if (record[field]?.length > 0) record[field] = JSON.parse(JSON.stringify(record[field]))
+          }
+        }
+      }
       const db = await database()
       return transaction(db, ['metadata'], 'readwrite', tx => {
         const metadata = tx.objectStore('metadata')

@@ -23,7 +23,7 @@ async function metadataUserAgent(t) {
 
 function load(prepare, overrides = {}) {
   return vm.runInNewContext(`${source}\ncapacitorSabrFetch`, {
-    registerPlugin: () => ({ prepare, abort: async () => {} }),
+    registerPluginOnce: () => ({ prepare, abort: async () => {} }),
     createAbortError,
     DESKTOP_USER_AGENT,
     bytesToBase64,

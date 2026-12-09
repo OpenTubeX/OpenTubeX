@@ -107,8 +107,8 @@ let cachedSabrHttpPlugin = null
 async function getIosSabrPlugin() {
   if (!process.env.IS_IOS) return null
   if (cachedSabrHttpPlugin) return cachedSabrHttpPlugin
-  const { registerPlugin } = await import('@capacitor/core')
-  cachedSabrHttpPlugin = registerPlugin('SabrHttp')
+  const { registerPluginOnce } = await import('../capacitorPlugins.js')
+  cachedSabrHttpPlugin = registerPluginOnce('SabrHttp')
   return cachedSabrHttpPlugin
 }
 
