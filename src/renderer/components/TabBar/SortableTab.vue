@@ -422,7 +422,9 @@ watch(tabAvatarUrl, (avatarUrl) => {
   max-inline-size: none;
 }
 
-.tab:hover {
+/* A dragged tab keeps its hover look when it stops at the end of the strip
+   and the pointer moves past it. */
+.tab:is(:hover, .dragging) {
   --tab-background-color: var(--tab-hover-color, var(--card-bg-color));
 }
 
@@ -439,7 +441,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   outline-offset: -2px;
 }
 
-.tab.selected:hover {
+.tab.selected:is(:hover, .dragging) {
   --tab-background-color: color-mix(in srgb, var(--accent-color) 28%, var(--card-bg-color));
 }
 
@@ -489,7 +491,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   opacity: 0.72;
 }
 
-.tab.unloaded:hover .tabTitle,
+.tab.unloaded:is(:hover, .dragging) .tabTitle,
 .tab.unloaded.active .tabTitle,
 .tab.unloaded.loading .tabTitle {
   opacity: 1;
@@ -748,7 +750,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   color: var(--destructive-text-color);
 }
 
-.tab:hover .closeButton,
+.tab:is(:hover, .dragging) .closeButton,
 .tab.active .closeButton {
   opacity: 1;
 }
@@ -765,7 +767,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   inset-inline-end: 10px;
 }
 
-.tab.pinned:hover .tabTitle {
+.tab.pinned:is(:hover, .dragging) .tabTitle {
   padding-inline-end: 12px;
 }
 
@@ -774,7 +776,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   color: var(--destructive-text-color);
 }
 
-.tab.pinned.active:not(:hover) .closeButton {
+.tab.pinned.active:not(:hover, .dragging) .closeButton {
   opacity: 0;
   pointer-events: none;
 }
