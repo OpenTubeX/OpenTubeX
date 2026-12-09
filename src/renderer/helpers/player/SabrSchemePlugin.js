@@ -114,7 +114,6 @@ const ShakaError = shaka.util.Error
  * @typedef SabrReloadReason
  * @type {object}
  * @property {boolean} mediaWithheld YouTube withholds the rest of the media from this session pending attestation
- * @property {boolean} attestationFailed no newly minted token got the session attested, so reloads would not either
  */
 /**
  * @typedef TimeoutController
@@ -128,6 +127,7 @@ const ShakaError = shaka.util.Error
  * @type {object}
  * @property {(cb: ({backoffMs: number}) => void) => void} onBackoffRequested
  * @property {(cb: (reloadPlaybackContext?: ReloadPlaybackContext, reason?: SabrReloadReason) => void) => void} onReloadOnce
+ * @property {(cb: () => void) => void} onAttestationFailed no newly minted token got the session attested
  * @property {() => string} getUrl the server URL after SABR redirects
  * @property {() => void | undefined} cleanup
  */
@@ -663,7 +663,7 @@ async function doRequest(
         )
         currentState.abortStatus.playerReloadRequested = true
         currentState.abortController.abort()
-        currentState.eventEmitter.emit('reload', undefined, { mediaWithheld: currentState.sabrStreamState.mediaWithheld, attestationFailed: false })
+        currentState.eventEmitter.emit('reload', undefined, { mediaWithheld: currentState.sabrStreamState.mediaWithheld })
       }
       throw createRecoverableNetworkError(ShakaError.Code.OPERATION_ABORTED, operationInputs.uri, operationInputs.requestType)
     }
@@ -1289,14 +1289,16 @@ export function createSabrTransport(sabrData, getRequestContext) {
 
   let pendingAttestationMints = 0
   let mintingPoToken = false
+  let attestationFailed = false
   const mintPoToken = () => {
-    if (!sabrData.mintPoToken || mintingPoToken || cleanedUp || sabrStreamState.playerReloadRequested) return
+    if (!sabrData.mintPoToken || mintingPoToken || cleanedUp || attestationFailed) return
     if (pendingAttestationMints >= MAX_PENDING_ATTESTATION_MINTS) {
-      // YouTube still distrusts the newest token. Switch streams while the
-      // first minute plays, rather than once it stops sending media.
-      console.warn(`Giving up on the SABR session after ${pendingAttestationMints} new PO tokens left it pending attestation`)
-      sabrStreamState.playerReloadRequested = true
-      eventEmitter.emit('reload', undefined, { mediaWithheld: true, attestationFailed: true })
+      // YouTube still distrusts the newest token, so it will withhold the
+      // media after the first minute. The session keeps playing until then,
+      // unless the player switches to other streams sooner.
+      console.warn(`SABR session still pending attestation after ${pendingAttestationMints} new PO tokens`)
+      attestationFailed = true
+      eventEmitter.emit('attestation-failed')
       return
     }
 
@@ -1510,6 +1512,9 @@ export function createSabrTransport(sabrData, getRequestContext) {
     },
     onReloadOnce(callback) {
       eventEmitter.once('reload', callback)
+    },
+    onAttestationFailed(callback) {
+      eventEmitter.on('attestation-failed', callback)
     },
     getUrl: () => sabrStreamState.sabrUrl,
     deliveredLiveStartsMs: sabrStreamState.deliveredLiveStartsMs,

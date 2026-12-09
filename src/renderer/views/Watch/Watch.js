@@ -8933,9 +8933,7 @@ export default defineComponent({
 
       // An unattested session only gets media up to the same point in the
       // video, so once a reload was withheld too, further reloads only stall
-      if (payload?.attestationFailed) {
-        console.warn(`Not reloading the SABR stream for ${this.videoId}: no new PO token got the session attested`)
-      } else if (payload?.mediaWithheld && this.sabrMediaWithheldForCurrentVideo) {
+      if (payload?.mediaWithheld && this.sabrMediaWithheldForCurrentVideo) {
         console.warn(`Not reloading the SABR stream for ${this.videoId}: YouTube withheld media from the reloaded session too, pending attestation`)
       } else {
         this.sabrMediaWithheldForCurrentVideo ||= payload?.mediaWithheld === true
@@ -8958,6 +8956,32 @@ export default defineComponent({
         if (!fallbackStarted) {
           this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
         }
+      }
+    },
+
+    /**
+     * YouTube will withhold the media after about a minute, since no newly
+     * minted token got the SABR session attested. Switch to other streams
+     * while it still plays. Without any, keep playing what it still sends.
+     * @param {object} payload the player's state
+     */
+    async onSabrAttestationFailed(payload) {
+      if (this.isLoading || !(this.isSabrVideoStream() || this.isSabrAudioStream())) { return }
+
+      if (this.isSabrVideoStream() && this.legacyFormats.length > 0) {
+        console.warn(`Switching ${this.videoId} to legacy formats: no new PO token got the SABR session attested`)
+        this.handleWatchProgressAutoSaveWhenProgressEnabled()
+        this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_ATTESTATION]' }))
+        this.enableLegacyFormat()
+        return
+      }
+
+      this.setPlayerReloadState(payload)
+      try {
+        // A failed extraction restores the SABR stream, which starts a new session
+        await this.tryPlaybackEngineFallback({ code: 'SABR_ATTESTATION' })
+      } catch (error) {
+        console.error('SABR playback-engine fallback failed', error)
       }
     },
 

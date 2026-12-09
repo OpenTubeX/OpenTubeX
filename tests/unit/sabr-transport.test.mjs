@@ -614,27 +614,32 @@ test('a session pending attestation sends a newly minted PO token with later req
   assert.deepEqual(sentTokens, ['B'.repeat(124), 'B'.repeat(124), ATTESTED_PO_TOKEN])
 })
 
-test('a session that new tokens leave pending attestation switches streams before media is withheld', async t => {
+test('a session that new tokens leave pending attestation reports it once and keeps playing', async t => {
   let mints = 0
-  const reloadReasons = []
+  let failures = 0
+  let reloads = 0
   const { createSabrTransport } = load(async () => protectedResponse(2, [1]), { console: { ...console, warn: () => {} } })
   const transport = createSabrTransport({
     ...sabrData,
     mintPoToken: async () => `${++mints}`.padStart(124, 'B')
   }, () => context)
   t.after(() => transport.cleanup())
-  transport.onReloadOnce((_context, reason) => reloadReasons.push(reason?.attestationFailed))
+  transport.onAttestationFailed(() => failures++)
+  transport.onReloadOnce(() => reloads++)
   const uri = 'sabr1:audio?formatId=140-123-&sq=1'
-  for (let index = 0; index < 30 && reloadReasons.length === 0; index++) {
+  for (let index = 0; index < 30 && failures === 0; index++) {
     await transport.request(uri, request(uri), 1).promise
     await flushRequests()
   }
-  // Media still arrives, but a reload would only get another unattested session
-  assert.deepEqual(reloadReasons, [true])
-  const mintsBeforeReload = mints
-  await assert.rejects(transport.request(uri, request(uri), 1).promise,
-    error => error.code === ShakaError.Code.OPERATION_ABORTED)
-  assert.equal(mints, mintsBeforeReload)
+  assert.equal(failures, 1)
+  const mintsBeforeFailure = mints
+  // YouTube still sends the first minute, which plays unless the player switches streams
+  const segment = await transport.request(uri, request(uri), 1).promise
+  assert.deepEqual([...segment.data], [1])
+  await flushRequests()
+  assert.equal(mints, mintsBeforeFailure)
+  assert.equal(failures, 1)
+  assert.equal(reloads, 0)
 })
 
 /**

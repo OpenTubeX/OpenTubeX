@@ -2947,6 +2947,7 @@ const emit = defineEmits([
   'skip-to-next',
   'skip-to-prev',
   'player-reload-requested',
+  'sabr-attestation-failed',
   'resume-playback-after-sabr-reload-done',
   'stream-recovery-notice-dismiss',
   'dock-panel-change',
@@ -9285,13 +9286,16 @@ function ensureSabrStream() {
     sabrAbortController.abort()
     clearSabrBackoffTimer()
     const mediaWithheld = reason?.mediaWithheld === true
-    const attestationFailed = reason?.attestationFailed === true
     if (shortsNavigationSuspended.value) {
       // The parent handles reloads for the presented Short only.
-      suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld, attestationFailed }
+      suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld }
       return
     }
-    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld, attestationFailed })
+    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld })
+  })
+  sabrStream.onAttestationFailed(() => {
+    // A suspended Short meets the withheld media once it plays again
+    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getSabrReloadState())
   })
 }
 

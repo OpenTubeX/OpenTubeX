@@ -54,7 +54,7 @@ for (const position of [0, 5]) {
  * stays offline and deterministic.
  *
  * @param {import('@playwright/test').Page} page
- * @param {Array<{ error: true } | { reloadRequest: true, mediaWithheld?: boolean, attestationFailed?: boolean } | { playFor: number } | { seekTo: number }>} script
+ * @param {Array<{ error: true } | { reloadRequest: true, mediaWithheld?: boolean } | { attestationFailed: true } | { playFor: number } | { seekTo: number }>} script
  * @param {{
  *   isLoading?: boolean,
  *   legacyFormats?: Array<object>,
@@ -134,11 +134,9 @@ function driveWatchView(page, script, options = {}) {
       if (step.error) {
         await watchView.handlePlayerError(criticalError())
       } else if (step.reloadRequest) {
-        await watchView.onPlayerReloadRequested({
-          wasPlaying: true,
-          mediaWithheld: step.mediaWithheld === true,
-          attestationFailed: step.attestationFailed === true
-        })
+        await watchView.onPlayerReloadRequested({ wasPlaying: true, mediaWithheld: step.mediaWithheld === true })
+      } else if (step.attestationFailed) {
+        await watchView.onSabrAttestationFailed({ wasPlaying: true })
       } else if (step.seekTo !== undefined) {
         position = step.seekTo
         watchView.handleTimeUpdate(position)
@@ -1434,15 +1432,13 @@ test('SABR media withheld again after a reload falls back instead of reloading',
 
 // Audio formats never reload SABR streams, but YouTube stops their audio too
 for (const format of ['dash', 'audio']) {
-  test(`a SABR session that new PO tokens left unattested falls back without a reload in the ${format} format`, async ({ app, page }) => {
+  test(`a SABR session that new PO tokens left unattested switches engines in the ${format} format`, async ({ app, page }) => {
     await mockUnplayableWatchPage(app, page)
     await goTo(page, 'history')
     await page.getByText('SABR test video').click()
     await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
 
-    const result = await driveWatchView(page, [
-      { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
-    ], { legacyFormats: [], enablePlaybackEngineFallback: true, format })
+    const result = await driveWatchView(page, [{ attestationFailed: true }], { legacyFormats: [], enablePlaybackEngineFallback: true, format })
 
     expect(result.reloads).toHaveLength(0)
     expect(result.activePlaybackEngine).toBe('yt-dlp')
@@ -1451,15 +1447,38 @@ for (const format of ['dash', 'audio']) {
   })
 }
 
+test('an unattested SABR video switches to the legacy formats when they are available', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+
+  const result = await driveWatchView(page, [{ attestationFailed: true }])
+
+  expect(result.reloads).toHaveLength(0)
+  expect(result.finalFormat).toBe('legacy')
+})
+
+test('an unattested SABR session without other streams keeps playing what YouTube still sends', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+
+  const result = await driveWatchView(page, [{ attestationFailed: true }], { legacyFormats: [] })
+
+  expect(result.reloads).toHaveLength(0)
+  expect(result.finalFormat).toBe('dash')
+  expect(result.errorMessage).toBe('')
+})
+
 test('withheld SABR audio without another engine reports the terminal error', async ({ app, page }) => {
   await mockUnplayableWatchPage(app, page)
   await goTo(page, 'history')
   await page.getByText('SABR test video').click()
   await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
 
-  const result = await driveWatchView(page, [
-    { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
-  ], { legacyFormats: [], format: 'audio' })
+  const result = await driveWatchView(page, [{ reloadRequest: true, mediaWithheld: true }], { legacyFormats: [], format: 'audio' })
 
   expect(result.reloads).toHaveLength(0)
   expect(result.finalFormat).toBe('audio')
