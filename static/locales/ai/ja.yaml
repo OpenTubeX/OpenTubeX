@@ -2540,6 +2540,7 @@ Playlist:
   Season: シーズン
   All Seasons: すべてのシーズン
   Season Load Failed: このシーズンを読み込めませんでした。
+  Season Empty: YouTube にはこのシーズンのエピソードがありません。お住まいの地域、または VPN やプロキシの地域でブロックされている可能性があります。
 Change Format:
   yt-dlp Error Template: "yt-dlpでストリームを取得できませんでした: {error}"
   Local Video File: ローカル動画ファイル

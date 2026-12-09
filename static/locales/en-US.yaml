@@ -3615,6 +3615,7 @@ Playlist:
   Season: Season
   All Seasons: All seasons
   Season Load Failed: This season could not be loaded.
+  Season Empty: YouTube lists no episodes for this season. They may be blocked in your region or in that of your VPN or proxy.
   Last Updated On: Last Updated On
   Unavailable videos are hidden: Unavailable videos are hidden
   Sort By:

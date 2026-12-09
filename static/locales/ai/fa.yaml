@@ -2637,6 +2637,7 @@ Playlist:
   Season: فصل
   All Seasons: همه فصل‌ها
   Season Load Failed: این فصل بارگیری نشد.
+  Season Empty: YouTube هیچ قسمتی برای این فصل نشان نمی‌دهد. ممکن است در منطقهٔ شما یا منطقهٔ VPN یا پراکسی شما مسدود شده باشند.
 Change Format:
   yt-dlp Error Template: "yt-dlp نتوانست جریان‌ها را فراهم کند: {error}"
   Local Video File: فایل ویدیویی محلی

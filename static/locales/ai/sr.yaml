@@ -2619,6 +2619,7 @@ Playlist:
   Season: Сезона
   All Seasons: Све сезоне
   Season Load Failed: Ову сезону није могуће учитати.
+  Season Empty: YouTube не приказује ниједну епизоду ове сезоне. Можда су блокиране у вашем региону или у региону вашег VPN-а или проксија.
 Change Format:
   yt-dlp Error Template: "yt-dlp није могао да обезбеди стримове: {error}"
   Local Video File: Локална видео-датотека

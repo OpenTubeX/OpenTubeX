@@ -1936,9 +1936,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
           videos.forEach(video => {
             video.isShort = true
             // Shorts playlist entries can omit the channel byline.
-            if (video.author == null || video.author === 'N/A') {
-              video.author = channel.name
-            }
+            video.author ??= channel.name
           })
           // A playlist lists up to 100 Shorts, so only date those that can be new.
           return { videos: await fillLocalShortDates(videos, channel.id, true) }

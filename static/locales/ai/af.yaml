@@ -2815,6 +2815,7 @@ Playlist:
   Season: Seisoen
   All Seasons: Alle seisoene
   Season Load Failed: Hierdie seisoen kon nie gelaai word nie.
+  Season Empty: YouTube lys geen episodes vir hierdie seisoen nie. Hulle is dalk in jou streek of in dié van jou VPN of instaanbediener geblokkeer.
 Change Format:
   yt-dlp Error Template: 'yt-dlp kon nie die strome verskaf nie: {error}'
   Local Video File: Plaaslike videolêer

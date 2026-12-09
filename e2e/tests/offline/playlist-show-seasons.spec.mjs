@@ -11,14 +11,22 @@ const episodes = {
 }
 const allEpisodes = [...episodes[1], ...episodes[2]]
 
-function episodeRenderer(title, index) {
+const channelName = 'Show channel'
+const channelByline = { runs: [{ text: channelName, navigationEndpoint: { browseEndpoint: { browseId: 'UCshowchannel' } } }] }
+
+/**
+ * @param {string} title
+ * @param {number} index
+ * @param {boolean} showPage show pages list a season's episodes without their channel
+ */
+function episodeRenderer(title, index, showPage) {
   const videoId = `showep${String(index).padStart(5, '0')}`
   return {
     playlistVideoRenderer: {
       videoId,
       title: { simpleText: title, accessibility: { accessibilityData: { label: title } } },
       index: { simpleText: String(index + 1) },
-      shortBylineText: { runs: [{ text: 'Show channel', navigationEndpoint: { browseEndpoint: { browseId: 'UCshowchannel' } } }] },
+      ...(showPage ? {} : { shortBylineText: channelByline }),
       thumbnail: { thumbnails: [] },
       isPlayable: true,
       lengthSeconds: '60',
@@ -47,7 +55,7 @@ function seasonMenuItem(season) {
 function browseResponse(titles, showPage) {
   const sections = [{
     itemSectionRenderer: {
-      contents: [{ playlistVideoListRenderer: { playlistId, contents: titles.map(title => episodeRenderer(title, allEpisodes.indexOf(title))) } }],
+      contents: [{ playlistVideoListRenderer: { playlistId, contents: titles.map(title => episodeRenderer(title, allEpisodes.indexOf(title), showPage)) } }],
     },
   }]
   if (showPage) {
@@ -67,6 +75,10 @@ function browseResponse(titles, showPage) {
             title: { simpleText: 'Test show' },
             stats: [{ simpleText: showPage ? '2 seasons' : `${allEpisodes.length} videos` }, { simpleText: 'No views' }],
             thumbnailRenderer: { playlistVideoThumbnailRenderer: { thumbnail: { thumbnails: [] } } },
+          },
+        }, {
+          playlistSidebarSecondaryInfoRenderer: {
+            videoOwner: { videoOwnerRenderer: { title: channelByline, thumbnail: { thumbnails: [] } } },
           },
         }],
       },
@@ -117,6 +129,8 @@ test('lists the episodes of the season a show link names or that is chosen, also
   await expect(page.locator('.playlistInfo')).toContainText('Test show')
   await expect(seasonSelect).toHaveValue('2')
   await expect(titles).toHaveText(episodes[2])
+  // The episodes name the show's channel, which the season lists without them
+  await expect(page.locator('.playlistItems .channelName').filter({ visible: true })).toHaveText([channelName])
   // The playlist's details come from the playlist, the episodes from the season
   expect(requestedParams.toSorted()).toEqual([undefined, seasonParams[2], showPageParams].toSorted())
 

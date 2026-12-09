@@ -2549,6 +2549,7 @@ Playlist:
   Season: Kausi
   All Seasons: Kaikki kaudet
   Season Load Failed: Tätä kautta ei voitu ladata.
+  Season Empty: "YouTube ei näytä tälle kaudelle yhtään jaksoa. Ne voivat olla estettyjä alueellasi tai VPN:si tai välityspalvelimesi alueella."
 Change Format:
   yt-dlp Error Template: "yt-dlp ei voinut toimittaa suoratoistovirtoja: {error}"
   Local Video File: Paikallinen videotiedosto

@@ -2590,6 +2590,7 @@ Playlist:
   Season: Sezon
   All Seasons: Toate sezoanele
   Season Load Failed: Acest sezon nu a putut fi încărcat.
+  Season Empty: YouTube nu afișează niciun episod pentru acest sezon. Este posibil să fie blocate în regiunea ta sau în cea a VPN-ului ori proxy-ului tău.
 Change Format:
   yt-dlp Error Template: "yt-dlp nu a putut furniza fluxurile: {error}"
   Local Video File: Fișier video local

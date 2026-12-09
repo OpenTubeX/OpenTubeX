@@ -716,7 +716,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         type: 'video',
         videoId: video_.id,
         title: video_.title.text?.trim(),
-        author: video_.author.name,
+        // YouTube.js names the author N/A when the entry has no byline, as a show season's episodes don't
+        author: video_.author?.name !== 'N/A' ? video_.author?.name : undefined,
         authorId: (video_.author?.id != null && video_.author.id !== 'N/A') ? video_.author.id : null,
         ...getAuthorVerification(video_.author),
         hasCollaborators: (video_.author?.id == null || video_.author.id === 'N/A') && isCollaborativeVideoAuthor(video_.author?.name),

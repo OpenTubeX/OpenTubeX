@@ -2543,6 +2543,7 @@ Playlist:
   Season: 季
   All Seasons: 所有季
   Season Load Failed: 無法載入這一季。
+  Season Empty: YouTube 未列出本季的任何劇集。這些劇集可能在你所在的地區，或你的 VPN 或代理伺服器所在的地區遭到封鎖。
 Change Format:
   yt-dlp Error Template: "yt-dlp 無法提供串流：{error}"
   Local Video File: 本機影片檔案

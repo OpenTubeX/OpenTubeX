@@ -2839,6 +2839,7 @@ Playlist:
   Season: Sesong
   All Seasons: Alle sesongar
   Season Load Failed: Denne sesongen kunne ikkje lastast inn.
+  Season Empty: YouTube viser ingen episodar for denne sesongen. Dei kan vere blokkerte i regionen din eller i regionen til VPN-en eller proxyen din.
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikkje hente straumane: {error}"
   Local Video File: Lokal videofil

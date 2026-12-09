@@ -2556,6 +2556,7 @@ Playlist:
   Season: Mùa
   All Seasons: Tất cả các mùa
   Season Load Failed: Không thể tải mùa này.
+  Season Empty: YouTube không hiển thị tập nào cho mùa này. Có thể các tập bị chặn ở khu vực của bạn hoặc ở khu vực của VPN hay proxy bạn dùng.
 Change Format:
   yt-dlp Error Template: "yt-dlp không thể cung cấp các luồng: {error}"
   Local Video File: Tệp video cục bộ

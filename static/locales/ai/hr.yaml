@@ -2573,6 +2573,7 @@ Playlist:
   Season: Sezona
   All Seasons: Sve sezone
   Season Load Failed: Ovu sezonu nije bilo moguće učitati.
+  Season Empty: YouTube ne navodi nijednu epizodu ove sezone. Možda su blokirane u vašoj regiji ili u regiji vašeg VPN-a ili proxyja.
 Change Format:
   yt-dlp Error Template: "yt-dlp nije mogao pružiti streamove: {error}"
   Local Video File: Lokalna videodatoteka

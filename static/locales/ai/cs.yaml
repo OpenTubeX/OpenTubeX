@@ -2540,6 +2540,7 @@ Playlist:
   Season: Sezóna
   All Seasons: Všechny sezóny
   Season Load Failed: Tuto sezónu se nepodařilo načíst.
+  Season Empty: YouTube pro tuto sezónu neuvádí žádné díly. Mohou být blokované ve vašem regionu nebo v regionu vaší VPN či proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp nemohl poskytnout streamy: {error}"
   Local Video File: Místní soubor videa

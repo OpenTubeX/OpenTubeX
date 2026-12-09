@@ -2598,6 +2598,7 @@ Playlist:
   Season: עונה
   All Seasons: כל העונות
   Season Load Failed: לא ניתן היה לטעון את העונה הזו.
+  Season Empty: YouTube לא מציג פרקים לעונה הזו. ייתכן שהם חסומים באזור שלך או באזור של ה-VPN או השרת המתווך שלך.
 Change Format:
   yt-dlp Error Template: "yt-dlp לא הצליח לספק את הזרמים: {error}"
   Local Video File: קובץ וידאו מקומי
