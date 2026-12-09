@@ -2556,6 +2556,7 @@ Playlist:
   Season: Musim
   All Seasons: Semua musim
   Season Load Failed: Musim ini tidak dapat dimuat.
+  Season Empty: YouTube tidak menampilkan episode untuk musim ini. Episode mungkin diblokir di wilayah Anda atau di wilayah VPN atau proksi Anda.
 Change Format:
   yt-dlp Error Template: "yt-dlp tidak dapat menyediakan stream: {error}"
   Local Video File: Berkas video lokal

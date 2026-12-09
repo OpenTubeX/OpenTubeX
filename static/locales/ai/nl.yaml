@@ -2607,6 +2607,7 @@ Playlist:
   Season: Seizoen
   All Seasons: Alle seizoenen
   Season Load Failed: Dit seizoen kan niet worden geladen.
+  Season Empty: YouTube toont geen afleveringen voor dit seizoen. Ze zijn mogelijk geblokkeerd in jouw regio of in die van je vpn of proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp kon de streams niet leveren: {error}"
   Local Video File: Lokaal videobestand

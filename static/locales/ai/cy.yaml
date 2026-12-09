@@ -2577,6 +2577,7 @@ Playlist:
   Season: Tymor
   All Seasons: Pob tymor
   Season Load Failed: Nid oedd modd llwytho'r tymor hwn.
+  Season Empty: "Nid yw YouTube yn rhestru unrhyw benodau ar gyfer y tymor hwn. Efallai eu bod wedi'u rhwystro yn eich rhanbarth chi neu yn rhanbarth eich VPN neu ddirprwy."
 Change Format:
   yt-dlp Error Template: "Ni allai yt-dlp ddarparu’r ffrydiau: {error}"
   Local Video File: Ffeil fideo leol

@@ -2674,6 +2674,7 @@ Playlist:
   Season: سیزن
   All Seasons: تمام سیزن
   Season Load Failed: یہ سیزن لوڈ نہیں ہو سکا۔
+  Season Empty: YouTube اس سیزن کی کوئی قسط نہیں دکھاتا۔ ہو سکتا ہے یہ آپ کے علاقے میں یا آپ کے VPN یا پراکسی کے علاقے میں مسدود ہوں۔
 Change Format:
   yt-dlp Error Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا: {error}'
   Local Video File: لوکل ویڈیو فائل

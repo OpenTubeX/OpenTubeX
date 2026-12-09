@@ -2556,6 +2556,7 @@ Playlist:
   Season: Þáttaröð
   All Seasons: Allar þáttaraðir
   Season Load Failed: Ekki tókst að hlaða þessari þáttaröð.
+  Season Empty: YouTube sýnir enga þætti fyrir þessa þáttaröð. Þeir gætu verið læstir á þínu svæði eða á svæði VPN-tengingarinnar eða milliþjónsins þíns.
 Change Format:
   yt-dlp Error Template: "yt-dlp gat ekki sótt streymið: {error}"
   Local Video File: Staðbundin myndbandsskrá

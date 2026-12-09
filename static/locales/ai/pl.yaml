@@ -2326,6 +2326,7 @@ Playlist:
   Season: Sezon
   All Seasons: Wszystkie sezony
   Season Load Failed: Nie udało się wczytać tego sezonu.
+  Season Empty: YouTube nie wyświetla żadnych odcinków tego sezonu. Mogą być zablokowane w Twoim regionie lub w regionie Twojej sieci VPN albo serwera proxy.
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
   Activity: Aktywność

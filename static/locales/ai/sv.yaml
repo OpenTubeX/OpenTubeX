@@ -2541,6 +2541,7 @@ Playlist:
   Season: Säsong
   All Seasons: Alla säsonger
   Season Load Failed: Den här säsongen kunde inte läsas in.
+  Season Empty: "YouTube visar inga avsnitt för den här säsongen. De kan vara blockerade i din region eller i din VPN:s eller proxys region."
 Change Format:
   yt-dlp Error Template: "yt-dlp kunde inte tillhandahålla strömmarna: {error}"
   Local Video File: Lokal videofil

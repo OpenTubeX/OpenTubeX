@@ -2608,6 +2608,7 @@ Playlist:
   Season: பருவம்
   All Seasons: அனைத்து பருவங்களும்
   Season Load Failed: இந்தப் பருவத்தை ஏற்ற முடியவில்லை.
+  Season Empty: இந்தப் பருவத்திற்கு YouTube எந்த அத்தியாயங்களையும் காட்டவில்லை. அவை உங்கள் பகுதியில் அல்லது உங்கள் VPN அல்லது ப்ராக்ஸியின் பகுதியில் தடுக்கப்பட்டிருக்கலாம்.
 Change Format:
   yt-dlp Error Template: "yt-dlp ஸ்ட்ரீம்களை வழங்க முடியவில்லை: {error}"
   Local Video File: உள்ளகக் காணொளிக் கோப்பு

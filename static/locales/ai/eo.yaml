@@ -2607,6 +2607,7 @@ Playlist:
   Season: Sezono
   All Seasons: Ĉiuj sezonoj
   Season Load Failed: Ne eblis ŝargi ĉi tiun sezonon.
+  Season Empty: YouTube listigas neniujn epizodojn por ĉi tiu sezono. Eble ili estas blokitaj en via regiono aŭ en tiu de via VPN aŭ prokurilo.
 Change Format:
   yt-dlp Error Template: 'yt-dlp ne povis provizi la fluojn: {error}'
   Local Video File: Loka videodosiero

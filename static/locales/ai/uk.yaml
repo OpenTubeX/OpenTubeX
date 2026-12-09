@@ -2543,6 +2543,7 @@ Playlist:
   Season: Сезон
   All Seasons: Усі сезони
   Season Load Failed: Не вдалося завантажити цей сезон.
+  Season Empty: YouTube не показує жодного епізоду цього сезону. Можливо, їх заблоковано у вашому регіоні або в регіоні вашого VPN чи проксі.
 Change Format:
   yt-dlp Error Template: "yt-dlp не зміг отримати потоки: {error}"
   Local Video File: Локальний відеофайл

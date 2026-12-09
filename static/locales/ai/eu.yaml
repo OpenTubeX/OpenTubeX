@@ -2550,6 +2550,7 @@ Playlist:
   Season: Denboraldia
   All Seasons: Denboraldi guztiak
   Season Load Failed: Ezin izan da denboraldi hau kargatu.
+  Season Empty: YouTube-k ez du denboraldi honetako atalik erakusten. Baliteke zure eskualdean edo zure VPN edo proxyaren eskualdean blokeatuta egotea.
 Change Format:
   yt-dlp Error Template: "yt-dlp-k ezin izan ditu korronteak eman: {error}"
   Local Video File: Bideo-fitxategi lokala

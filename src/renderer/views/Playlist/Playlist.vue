@@ -282,7 +282,7 @@
         v-else
         tone="neutral"
         :icon="['fas', 'list']"
-        :message="t(&quot;User Playlists['This playlist currently has no videos.']&quot;)"
+        :message="listedSeason ? t('Playlist.Season Empty') : t(&quot;User Playlists['This playlist currently has no videos.']&quot;)"
       />
     </FtCard>
   </div>
@@ -1185,6 +1185,9 @@ async function getPlaylistLocal() {
     listedSeason.value = season?.season ?? ''
 
     const channelName_ = getLocalPlaylistChannelName(result.info)
+    // A season's episodes take the playlist's channel
+    channelName.value = channelName_ ?? ''
+    channelId.value = result.info.author?.id
 
     const playlistItems_ = parseListedLocalPlaylistPage(listResult, 0)
     fetchedLocalPlaylistItemCount = listResult.items.length
@@ -1195,12 +1198,11 @@ async function getPlaylistLocal() {
     playlistThumbnail.value = result.info.thumbnails[0]?.url ?? ''
     viewCount.value = parseInRequestLanguage(result, () => parseViewCountText(result.info.views))
     videoCount.value = extractNumberFromString(result.info.total_items)
-    lastUpdated.value = result.info.last_updated ?? ''
+    // YouTube.js names a missing date N/A
+    lastUpdated.value = result.info.last_updated !== 'N/A' ? (result.info.last_updated ?? '') : ''
     localLastUpdatedAt = parseInRequestLanguage(result, () => parseLocalPlaylistLastUpdated(lastUpdated.value))
     lastUpdatedDate.value = null
-    channelName.value = channelName_ ?? ''
     channelThumbnail.value = result.info.author?.best_thumbnail?.url ?? ''
-    channelId.value = result.info.author?.id
     infoSource.value = 'local'
     // The menu item's text is translated, but its browse parameters aren't
     showUnavailableVideosAlert.value = result.menu?.items?.some((item) => item.text === 'Show unavailable videos' ||
@@ -1262,12 +1264,20 @@ async function getPlaylistLocal() {
 
 /**
  * A page of the playlist or of the listed season. A season's episodes have no
- * position in the playlist, so the watch page finds them by their video.
+ * position in the playlist, so the watch page finds them by their video, and no
+ * byline, so they name the show's channel.
  * @param {import('youtubei.js').YT.Playlist} result
  * @param {number} offset the number of entries before this page
  */
 function parseListedLocalPlaylistPage(result, offset) {
-  return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, listedSeason.value === '' ? offset : null))
+  if (listedSeason.value === '') {
+    return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, offset))
+  }
+
+  const author = channelName.value || undefined
+  const authorId = channelId.value || null
+  return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, null))
+    .map(video => video.author == null && video.authorId == null ? { ...video, author, authorId } : video)
 }
 
 /**

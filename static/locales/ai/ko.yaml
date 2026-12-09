@@ -2915,6 +2915,7 @@ Playlist:
   Season: 시즌
   All Seasons: 모든 시즌
   Season Load Failed: 이 시즌을 불러올 수 없습니다.
+  Season Empty: YouTube에 이 시즌의 에피소드가 표시되지 않습니다. 사용자의 지역이나 VPN 또는 프록시의 지역에서 차단되었을 수 있습니다.
 Change Format:
   yt-dlp Error Template: "yt-dlp에서 스트림을 가져오지 못했습니다: {error}"
   Local Video File: 로컬 동영상 파일
