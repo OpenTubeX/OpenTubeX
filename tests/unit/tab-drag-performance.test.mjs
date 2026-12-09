@@ -49,7 +49,7 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     scrollLeft: 0,
     scrollTop: 0,
     querySelectorAll: () => elements,
-    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000 })
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000 })
   }
   const api = vm.runInNewContext(`${source}\n${scrollHandler}\n({
     handleTabContainerPointerDown, handleDragPointerMove, handleDragPointerUp,
@@ -77,6 +77,7 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     cancelScrollAnimation() {},
     stripTransition: { finishAll() {} },
     performance: { now: () => now },
+    getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
     isElectron: false,
     document: { body: { classList: { add() {}, remove() {} } } },
     window: {
@@ -184,33 +185,36 @@ test('cancel and listener cleanup discard queued drag work', () => {
   }
 })
 
-test('scrolls toward the end the dragged pointer is held near in both layouts', () => {
-  for (const vertical of [false, true]) {
-    const harness = createDragHarness({ vertical })
+test('scrolls toward the end the dragged pointer is held near in both layouts and directions', () => {
+  for (const { vertical = false, rtl = false } of [{}, { vertical: true }, { rtl: true }]) {
+    const harness = createDragHarness({ vertical, rtl })
     const axis = vertical ? 'scrollTop' : 'scrollLeft'
+    // Right-to-left strips end at the left edge and scroll toward negative offsets
+    const move = position => harness.move(rtl ? 1000 - position : position)
     const assertScroll = (expected, message) => {
-      assert.ok(Math.abs(harness.container[axis] - expected) < 1e-9, `${message}: ${harness.container[axis]}`)
+      const scroll = rtl ? -harness.container[axis] : harness.container[axis]
+      assert.ok(Math.abs(scroll - expected) < 1e-9, `${message}: ${scroll}`)
     }
 
-    harness.move(500)
+    move(500)
     harness.flushFrame()
     assertScroll(0, 'the middle of the list does not scroll')
     assert.equal(harness.frames.size, 0)
 
-    harness.move(976)
+    move(976)
     harness.flushFrame(20)
     assertScroll(0.5 * 0.6 * 20, 'scrolls slower halfway into the edge')
-    harness.move(1100)
+    move(1100)
     harness.flushFrame(50)
     assertScroll(6 + 0.6 * 50, 'scrolls at full speed past the edge')
     harness.flushFrame(1000)
     assertScroll(36 + 0.6 * 100, 'limits the jump after a stalled frame')
 
-    harness.move(500)
+    move(500)
     harness.flushFrame()
     assert.equal(harness.frames.size, 0, 'stops once the pointer leaves the edge')
-    const position = harness.container[axis]
-    harness.move(-20)
+    const position = rtl ? -harness.container[axis] : harness.container[axis]
+    move(-20)
     harness.flushFrame(10)
     assertScroll(position - 0.6 * 10, 'scrolls back toward the start')
 

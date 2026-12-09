@@ -1244,9 +1244,12 @@ test.describe('tab bar', () => {
     ])
   })
 
-  for (const position of ['top', 'bottom', 'left', 'right']) {
-    test(`autoscrolls an overflowing tab bar while a tab is dragged to either end at ${position}`, { tag: '@scale' }, async ({ app, page }) => {
+  for (const [position, dir] of [['top', 'ltr'], ['bottom', 'ltr'], ['left', 'ltr'], ['right', 'ltr'], ['top', 'rtl']]) {
+    test(`autoscrolls an overflowing tab bar while a tab is dragged to either end at ${position}${dir === 'rtl' ? ' right to left' : ''}`, { tag: '@scale' }, async ({ app, page }) => {
       const vertical = position === 'left' || position === 'right'
+      // Right-to-left strips start at the right and scroll to negative offsets
+      const rtl = dir === 'rtl'
+      if (rtl) await page.evaluate(() => { document.body.dir = 'rtl' })
       // Overflow both layouts by a few hundred pixels.
       const tabCount = vertical ? 25 : 13
       await setWindowSize(app, page, { width: 800, height: 400 })
@@ -1270,7 +1273,7 @@ test.describe('tab bar', () => {
         const maximum = vertical
           ? content.scrollHeight - element.clientHeight
           : content.scrollWidth - element.clientWidth
-        const offset = vertical ? element.scrollTop : element.scrollLeft
+        const offset = Math.abs(vertical ? element.scrollTop : element.scrollLeft)
         return Math.abs((toEnd ? maximum : 0) - offset) * devicePixelRatio
       }, { vertical, toEnd })
       const originalIds = await tabOrder()
@@ -1284,7 +1287,7 @@ test.describe('tab bar', () => {
         expect(bounds).not.toBeNull()
         const edge = vertical
           ? (toEnd ? bounds.y + bounds.height - 4 : bounds.y + 4)
-          : (toEnd ? bounds.x + bounds.width - 4 : bounds.x + 4)
+          : (toEnd !== rtl ? bounds.x + bounds.width - 4 : bounds.x + 4)
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
         await page.mouse.down()
         await page.mouse.move(

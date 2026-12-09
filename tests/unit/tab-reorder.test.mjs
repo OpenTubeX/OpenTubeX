@@ -7,7 +7,8 @@ import {
   buildShiftedTabIds,
   getDraggedTabIds,
   getDropGroupId,
-  getDropSlots
+  getDropSlots,
+  getTabIndexShift
 } from '../../src/renderer/components/TabBar/tabReorder.js'
 import { reconcilePendingTabOrder } from '../../src/renderer/tabs/pendingTabOrder.js'
 
@@ -29,6 +30,30 @@ test('shifts selected tabs together without collapsing the gaps between them', (
 
   assert.deepEqual(draggedTabIds, ['b', 'd'])
   assert.deepEqual(reorderedTabIds, ['a', 'c', 'b', 'e', 'd'])
+})
+
+test('moves a dragged group past a shorter item once the group reaches its slot', () => {
+  // Rows of 30 with gaps of 2: a, b, then a group of eight rows, then c
+  const rects = [
+    { id: 'a', start: 0, size: 30 },
+    { id: 'b', start: 32, size: 30 },
+    { id: 'group', start: 64, size: 254 },
+    { id: 'c', start: 320, size: 30 }
+  ]
+  const dragged = new Set(['group'])
+  const shiftAt = offset => getTabIndexShift(rects, dragged, 2, 64 + 127 + offset, 0, 3)
+
+  assert.equal(shiftAt(-31), 0)
+  assert.equal(shiftAt(-32), -1)
+  assert.equal(shiftAt(-63), -1)
+  assert.equal(shiftAt(-64), -2)
+  assert.equal(shiftAt(31), 0)
+  assert.equal(shiftAt(32), 1)
+
+  // A single item still passes the group once its center passes the group's
+  const shiftOfC = offset => getTabIndexShift(rects, new Set(['c']), 3, 320 + 15 + offset, 0, 3)
+  assert.equal(shiftOfC(-143), 0)
+  assert.equal(shiftOfC(-144), -1)
 })
 
 test('reconciles a pending drag with tabs opened or closed while settling', () => {
