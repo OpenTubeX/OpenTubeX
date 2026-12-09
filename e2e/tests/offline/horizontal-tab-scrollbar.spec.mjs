@@ -295,9 +295,10 @@ test('horizontal scrollbar clamps shrinking content at top', { tag: '@scale' }, 
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
   await page.evaluate(groupId => window.ftElectron.tabs.updateGroup(groupId, { isCollapsed: false }), groupId)
   await scrollToEnd()
+  // Leave few enough tabs that they and the expanded group header fit at 125%.
   await page.evaluate(async () => {
     const { tabs } = await window.ftElectron.tabs.getState()
-    for (const tab of tabs.slice(-8)) window.ftElectron.tabs.close(tab.id)
+    for (const tab of tabs.slice(-9)) window.ftElectron.tabs.close(tab.id)
   })
   await expectValidEnd()
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
