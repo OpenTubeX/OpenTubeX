@@ -795,7 +795,7 @@ const defaultViewingMode = computed(() => {
 })
 let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()
-const theatreLayoutAvailable = ref(isTheatreLayoutAvailable())
+const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
 const showTranscript = ref(false)
 const fullscreenLiveChatOpen = ref(false)
 const fullscreenLiveChatTarget = shallowRef(null)
@@ -1062,8 +1062,11 @@ function handleDockPanelChange({ panel, open, target }) {
 }
 
 function updateTheatreLayoutAvailability() {
-  theatreLayoutAvailable.value = isTheatreLayoutAvailable()
+  theatreLayoutAvailable.value = isTheatreLayoutAvailable(store)
 }
+
+// The tablet layout offers theater mode at other widths.
+watch(() => [store.getters.getCapacitorLayoutMode, store.getters.getTvLayout], updateTheatreLayoutAvailability)
 
 function handleSeeking(time) {
   // A seek takes precedence over a restore still waiting for companion metadata.

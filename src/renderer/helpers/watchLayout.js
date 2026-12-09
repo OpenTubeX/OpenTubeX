@@ -1,5 +1,6 @@
 import { nextTick } from 'vue'
 import { applyAnimationSpeed } from './animationSpeed'
+import { normalizeCapacitorLayoutMode } from './capacitorLayout'
 import { getFixedBackgroundInset } from './fixedBackground'
 import { isReducedMotionEnabled } from './reducedMotion'
 import { isRendered } from './rendered'
@@ -10,8 +11,11 @@ import { holdWindowedLists } from './windowedList'
 // (scss-partials/_watch-layout.scss).
 
 export const THEATRE_MODE_ANIMATION_DURATION = 400
-// Matches the player's theater button breakpoint.
+// Desktop windows up to this width force theater mode (scss-partials/_watch-layout.scss).
 export const RESPONSIVE_THEATRE_MODE_MAX_WIDTH = 1350
+// The tablet layout keeps the sidebar whenever the route reaches 1051px, the
+// layout's sidebar breakpoint, inside its 10px side margins (App.css).
+export const TABLET_SIDEBAR_LAYOUT_MIN_WIDTH = 1071
 
 const ANIMATED_AREAS = ['.videoPlayer', '.infoArea', '.sidebarArea', '.commentsArea']
 // Areas whose cards change their size with the layout.
@@ -30,8 +34,17 @@ const TEXT_EXTENT_NODES = 8
 // How deep stacked parts of a card are split, see counterScaledContent.
 const COUNTER_SCALE_DEPTH = 3
 
-export function isTheatreLayoutAvailable() {
-  return getViewportWidth() > RESPONSIVE_THEATRE_MODE_MAX_WIDTH
+/**
+ * Whether theater mode is an option rather than forced or impossible.
+ * @param {{ getters: Record<string, any> }} store
+ */
+export function isTheatreLayoutAvailable(store) {
+  const width = getViewportWidth()
+  // Like App.vue's tablet layout, which only the phone mode leaves at widths
+  // beyond its automatic breakpoint.
+  const tabletLayout = process.env.IS_CAPACITOR && !store.getters.getTvLayout &&
+    normalizeCapacitorLayoutMode(store.getters.getCapacitorLayoutMode) !== 'phone'
+  return tabletLayout ? width >= TABLET_SIDEBAR_LAYOUT_MIN_WIDTH : width > RESPONSIVE_THEATRE_MODE_MAX_WIDTH
 }
 
 /**

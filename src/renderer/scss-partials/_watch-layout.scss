@@ -200,12 +200,35 @@
   }
 }
 
+// Desktop windows up to RESPONSIVE_THEATRE_MODE_MAX_WIDTH (helpers/watchLayout.js)
+// force theater mode. Tablets keep the sidebar beside the player whenever the
+// route fits both: a full-width player fills a landscape tablet's screen, and
+// covers most of the area a touch scroll would start in. The root class only
+// selects, so these rules keep the specificity of the page's own.
+@mixin forced-theatre-viewport {
+  @media (width <= 1350px) {
+    :where(:root:not(.appTabletLayout)) & {
+      @content;
+    }
+  }
+}
+
+@mixin optional-theatre-viewport {
+  @media (width > 1350px) {
+    @content;
+  }
+
+  :where(:root.appTabletLayout) & {
+    @content;
+  }
+}
+
 // Include at the end of the page's .videoLayout rule, so the responsive
 // templates override page-specific ones.
 @mixin watch-layout-responsive {
   // Theater mode and pages without a sidebar keep the same side gaps as the
   // default layout.
-  @media (width > 1350px) {
+  @include optional-theatre-viewport {
     @container route (inline-size >= 1051px) {
       &:not(.shortsPlayerActive) {
         .videoAreaMargin,
@@ -220,7 +243,7 @@
   // a visible button while the responsive layout already forces the same grid.
   // The theater grid's player and info cards reach the page edge, so sidebar
   // cards drop their outer margin to keep both side gaps equal.
-  @media (width <= 1350px) {
+  @include forced-theatre-viewport {
     @include theatre-mode-template;
 
     @container route (inline-size >= 1051px) {

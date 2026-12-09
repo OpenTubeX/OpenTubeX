@@ -370,7 +370,7 @@ export default defineComponent({
       // A newly mounted watch tab falls back to the configured default instead.
       loadingTheatreMode: null,
       applyDefaultTheatreModeAfterLoad: false,
-      theatreLayoutAvailable: isTheatreLayoutAvailable(),
+      theatreLayoutAvailable: isTheatreLayoutAvailable(this.$store),
       videoPlayerLoaded: false,
       /** @type {boolean|null} */
       isFamilyFriendly: null,
@@ -1816,6 +1816,9 @@ export default defineComponent({
     manifestSrc: 'resetPlaybackNetworkRecovery',
     dateFormatPreference: 'updateUpcomingTimestamp',
     timeFormatPreference: 'updateUpcomingTimestamp',
+    // The tablet layout offers theater mode at other widths.
+    '$store.getters.getCapacitorLayoutMode': 'updateTheatreLayoutAvailability',
+    '$store.getters.getTvLayout': 'updateTheatreLayoutAvailability',
     theatrePossible(possible, wasPossible) {
       // With theatre as the default, the first panel opened on a page without
       // sidebar content appears below the video instead of beside it, unless
@@ -2522,7 +2525,7 @@ export default defineComponent({
       }
     },
     updateTheatreLayoutAvailability() {
-      this.theatreLayoutAvailable = isTheatreLayoutAvailable()
+      this.theatreLayoutAvailable = isTheatreLayoutAvailable(this.$store)
     },
     updateShortsViewportHeight() {
       this.shortsNavigation.resetSwipe()
