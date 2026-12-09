@@ -127,7 +127,9 @@
   -webkit-app-region: no-drag;
 }
 
-.tabGroupHeader:hover {
+/* A dragged header keeps its hover look when it stops at the end of the strip
+   and the pointer moves past it. */
+.tabGroupHeader:is(:hover, .dragging) {
   background-color: color-mix(in srgb, var(--tab-group-color) 24%, var(--card-bg-color));
 }
 
@@ -224,7 +226,7 @@
   background-color: transparent;
 }
 
-.tabGroupHeader:not(.collapsed):hover {
+.tabGroupHeader:not(.collapsed):is(:hover, .dragging) {
   background-color: color-mix(in srgb, var(--tab-group-color) 14%, transparent);
 }
 
@@ -236,7 +238,7 @@
   background-image: linear-gradient(var(--tab-bar-color) 0 0);
 }
 
-.tabGroupHeader:not(.collapsed):is(.dragging, .settling):hover {
+.tabGroupHeader:not(.collapsed):is(.dragging, .settling:hover) {
   background-image:
     linear-gradient(color-mix(in srgb, var(--tab-group-color) 14%, transparent) 0 0),
     linear-gradient(var(--tab-bar-color) 0 0);
@@ -310,7 +312,7 @@
   color: var(--secondary-text-color);
 }
 
-.tabGroupHeader.unloaded:hover > *,
+.tabGroupHeader.unloaded:is(:hover, .dragging) > *,
 .tabGroupHeader.unloaded.active > * {
   opacity: 1;
 }
