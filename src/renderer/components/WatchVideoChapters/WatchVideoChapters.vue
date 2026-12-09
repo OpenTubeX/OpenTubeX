@@ -7,7 +7,8 @@
       class="chaptersWrapper"
       :class="{ compact }"
       role="list"
-      @wheel.passive="stopFollowing()"
+      @wheel.passive="handleWheel"
+      @scrollend="continueToEnd"
       @pointerdown="handlePointerDown"
       @touchstart.passive="handleTouchStart"
       @touchmove.passive="handleTouchMove"
@@ -198,6 +199,40 @@ function stopFollowing() {
   if (followCurrentChapter.value && canScroll()) followCurrentChapter.value = false
 }
 
+// The browser can apply a wheel against the list's range before the sync
+// button's room that the wheel's listener adds, so a wheel that reaches the end
+// stops short of the room. A downward wheel that settles in the room continues
+// to the end, also when the button's measured height replaces its minimum, so
+// the last chapter clears the button. Its distance is not estimated here,
+// because the scroll speed setting and wheel units change it. Any other input
+// releases the end.
+let keepAtEnd = false
+
+function continueToEnd() {
+  const container = chaptersWrapper.value
+  if (!keepAtEnd || !container) return
+  const remaining = container.scrollHeight - container.clientHeight - container.scrollTop
+  if (remaining <= SCROLL_RANGE_TOLERANCE || remaining > syncSpace.value + SCROLL_RANGE_TOLERANCE) return
+  if (isReducedMotionEnabled()) {
+    container.scrollTop = container.scrollHeight
+  } else {
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+  }
+}
+
+watch(syncSpace, space => {
+  if (space === 0) keepAtEnd = false
+  else continueToEnd()
+}, { flush: 'post' })
+
+/** @param {WheelEvent} event */
+function handleWheel(event) {
+  keepAtEnd = false
+  if (!followCurrentChapter.value || !canScroll()) return
+  keepAtEnd = event.deltaY > 0
+  followCurrentChapter.value = false
+}
+
 // A swipe the list cannot scroll toward chains to the page, so it must not add
 // the sync button's room to the list's range and keep the swipe in the list.
 // Like the browser, which picks the scroller a swipe moves from its first
@@ -208,6 +243,7 @@ let touchStartY = null
 
 /** @param {TouchEvent} event */
 function handleTouchStart(event) {
+  keepAtEnd = false
   touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null
 }
 
@@ -239,6 +275,7 @@ async function syncToCurrentChapter(event) {
 
 /** @param {PointerEvent} event */
 function handlePointerDown(event) {
+  keepAtEnd = false
   if (event.button === 1 || event.target.closest('.os-scrollbar')) {
     stopFollowing()
   }
@@ -246,6 +283,7 @@ function handlePointerDown(event) {
 
 /** @param {KeyboardEvent} event */
 function handleKeydown(event) {
+  keepAtEnd = false
   if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
     stopFollowing()
   }
