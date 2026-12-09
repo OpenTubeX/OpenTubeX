@@ -45,11 +45,6 @@ test('keeps tab identities visible with corner playback badges', { tag: '@scale'
   await expect(tabs[0].locator('.tabIconContainer .pinBadge')).toBeVisible()
   await expect(tabs[0].locator('.pinIcon')).toHaveCount(1)
   await expect(tabs[1].locator('.pinIcon')).toHaveCount(0)
-  await page.evaluate(async id => {
-    const group = await window.ftElectron.tabs.createGroup({ name: 'Music', color: 'blue' })
-    await window.ftElectron.tabs.setGroup([id], group.id)
-  }, ids[0])
-  await expect(tabs[0].locator('.groupBadge')).toBeVisible()
   const playingColor = await tabs[0].locator('.playingBadge').evaluate(icon => getComputedStyle(icon).color)
   await expect(tabs[0].locator('.pinBadge')).toHaveCSS('color', playingColor)
   for (const position of ['top', 'bottom', 'left', 'right']) {

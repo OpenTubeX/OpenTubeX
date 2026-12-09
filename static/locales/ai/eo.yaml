@@ -2776,6 +2776,7 @@ Tab Organizer:
   Expand Group: Malfaldi grupon
   Collapse Group: Faldi grupon
   Expand Group Label: Malfaldi {name}, {count} langeto | Malfaldi {name}, {count} langetoj
+  Collapse Group Label: Faldi {name}, {count} langeto | Faldi {name}, {count} langetoj
   Rename Group: Renomi {name}
   Change Group Color: Ŝanĝi koloron de {name}
   Move To Window: Movi al fenestro

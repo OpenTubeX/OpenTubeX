@@ -4194,6 +4194,7 @@ Tab Organizer:
   Expand Group: Gruppe ausklappen
   Collapse Group: Gruppe einklappen
   Expand Group Label: '{name} ausklappen, {count} Tab | {name} ausklappen, {count} Tabs'
+  Collapse Group Label: '{name} einklappen, {count} Tab | {name} einklappen, {count} Tabs'
   Rename Group: '{name} umbenennen'
   Change Group Color: Farbe für {name} ändern
   Move To Window: In Fenster verschieben

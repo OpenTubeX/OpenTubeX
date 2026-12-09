@@ -134,7 +134,7 @@ test('vertical scrollbar clamps shrinking content at right', { tag: '@scale' }, 
     return group.id
   })
   await page.evaluate(groupId => window.ftElectron.tabs.updateGroup(groupId, { isCollapsed: true }), groupId)
-  await expect(container.locator('.collapsedTabGroup')).toHaveCount(1)
+  await expect(container.locator('.tabGroupHeader.collapsed')).toHaveCount(1)
   await expectValidEnd()
   await expect.poll(() => container.evaluate(element => element.scrollTop)).toBe(0)
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)

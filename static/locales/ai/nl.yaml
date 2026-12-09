@@ -2776,6 +2776,7 @@ Tab Organizer:
   Expand Group: Groep uitvouwen
   Collapse Group: Groep samenvouwen
   Expand Group Label: '{name} uitvouwen, {count} tabblad | {name} uitvouwen, {count} tabbladen'
+  Collapse Group Label: '{name} samenvouwen, {count} tabblad | {name} samenvouwen, {count} tabbladen'
   Rename Group: '{name} hernoemen'
   Change Group Color: Kleur van {name} wijzigen
   Move To Window: Naar venster verplaatsen

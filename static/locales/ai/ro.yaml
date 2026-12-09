@@ -2760,6 +2760,7 @@ Tab Organizer:
   Expand Group: Extinde grupul
   Collapse Group: Restrânge grupul
   Expand Group Label: Extinde {name}, {count} filă | Extinde {name}, {count} file | Extinde {name}, {count} de file
+  Collapse Group Label: Restrânge {name}, {count} filă | Restrânge {name}, {count} file | Restrânge {name}, {count} de file
   Rename Group: Redenumește {name}
   Change Group Color: Schimbă culoarea pentru {name}
   Move To Window: Mută în fereastră

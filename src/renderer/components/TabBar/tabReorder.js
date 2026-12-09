@@ -114,3 +114,102 @@ export function getTabIndexShift(
   const maxShift = groupEndIndex - Math.max(...draggedIndexes)
   return Math.max(minShift, Math.min(maxShift, targetIndex - sourceIndex))
 }
+
+/**
+ * @typedef {object} DragUnit
+ * @property {string} id
+ * @property {string[]} itemIds the strip items that move together
+ * @property {boolean} isPinned
+ * @property {'tab' | 'group'} type
+ * @property {string | null} groupId the group a tab belongs to, or a header's group
+ * @property {boolean} isExpandedGroup whether this is the header of a group whose tabs show
+ */
+
+/**
+ * Split the strip into the units a drag moves past. A dragged group header
+ * carries its tabs and passes other groups as a whole, while a dragged tab
+ * passes one item at a time, so it can join a group.
+ * @param {Array<{id: string, type: 'tab' | 'group', isPinned?: boolean, groupItemId?: string | null, tab?: {groupId?: string | null}, group?: {id: string, isCollapsed?: boolean}}>} items
+ * @param {string[]} draggedItemIds
+ * @returns {DragUnit[]}
+ */
+export function buildDragUnits(items, draggedItemIds) {
+  const draggedItemIdSet = new Set(draggedItemIds)
+  const movesGroups = items.some(item => item.type === 'group' && draggedItemIdSet.has(item.id))
+  /** @type {DragUnit[]} */
+  const units = []
+  for (const item of items) {
+    const previousUnit = units.at(-1)
+    if (movesGroups && item.groupItemId != null && item.groupItemId === previousUnit?.id) {
+      previousUnit.itemIds.push(item.id)
+      continue
+    }
+    units.push({
+      id: item.id,
+      itemIds: [item.id],
+      isPinned: item.isPinned === true,
+      type: item.type,
+      groupId: item.type === 'group'
+        ? item.group.id
+        : item.groupItemId == null ? null : item.tab.groupId ?? null,
+      isExpandedGroup: item.type === 'group' && item.group.isCollapsed !== true
+    })
+  }
+  return units
+}
+
+/**
+ * The group around each run of dragged units in the proposed order. Between a
+ * group's header and its last tab they join it. Right after its last tab, a
+ * tab could belong to either side, which getDropGroupId settles. The units of
+ * one run share one slot object.
+ * @param {DragUnit[]} orderedUnits the units in the proposed order
+ * @param {Set<string>} draggedUnitIds
+ * @returns {Map<string, {groupId: string | null, atGroupEnd: boolean}>}
+ */
+export function getDropSlots(orderedUnits, draggedUnitIds) {
+  const slots = new Map()
+  let previous = null
+  let run = []
+  const closeRun = next => {
+    if (run.length === 0) return
+    let slot
+    if (next?.type === 'tab' && next.groupId != null) {
+      slot = { groupId: next.groupId, atGroupEnd: false }
+    } else {
+      const groupId = previous?.type === 'tab' || previous?.isExpandedGroup ? previous.groupId : null
+      slot = { groupId, atGroupEnd: groupId != null }
+    }
+    for (const unitId of run) slots.set(unitId, slot)
+    run = []
+  }
+  for (const unit of orderedUnits) {
+    if (draggedUnitIds.has(unit.id)) {
+      run.push(unit.id)
+      continue
+    }
+    closeRun(unit)
+    previous = unit
+  }
+  closeRun(null)
+  return slots
+}
+
+/**
+ * At the end of a group, tabs join it only while held back from their
+ * resting position in the slot: a tab from inside the group leaves once
+ * pulled past it, and one from outside joins once pushed back before it.
+ * @param {{groupId: string | null, atGroupEnd: boolean}} slot
+ * @param {string | null} sourceGroupId the group the dragged tab started in
+ * @param {number} pastRestingPosition how far the dragged tab is past its
+ * resting position, toward the end of the strip
+ * @param {number} threshold
+ * @returns {string | null}
+ */
+export function getDropGroupId(slot, sourceGroupId, pastRestingPosition, threshold) {
+  if (!slot.atGroupEnd) return slot.groupId
+  const staysInside = slot.groupId === sourceGroupId
+    ? pastRestingPosition <= threshold
+    : pastRestingPosition < -threshold
+  return staysInside ? slot.groupId : null
+}

@@ -2710,6 +2710,7 @@ Tab Organizer:
   Expand Group: Expandir grupo
   Collapse Group: Recolher grupo
   Expand Group Label: Expandir {name}, {count} separador | Expandir {name}, {count} separadores | Expandir {name}, {count} separadores
+  Collapse Group Label: Recolher {name}, {count} separador | Recolher {name}, {count} separadores | Recolher {name}, {count} separadores
   Rename Group: Mudar o nome de {name}
   Change Group Color: Alterar a cor de {name}
   Move To Window: Mover para a janela

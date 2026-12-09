@@ -2807,6 +2807,7 @@ Tab Organizer:
   Expand Group: باز کردن گروه
   Collapse Group: جمع کردن گروه
   Expand Group Label: باز کردن {name}، {count} زبانه | باز کردن {name}، {count} زبانه
+  Collapse Group Label: جمع کردن {name}، {count} زبانه | جمع کردن {name}، {count} زبانه
   Rename Group: تغییر نام {name}
   Change Group Color: تغییر رنگ {name}
   Move To Window: انتقال به پنجره

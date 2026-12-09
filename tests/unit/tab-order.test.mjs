@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   buildReorderedTabMap,
+  getContiguousGroupOrder,
   getGroupedTabInsertIndex,
   resetTabPlacementOpeners,
   restoreTabPlacementOpeners
@@ -84,4 +85,18 @@ test('restores forward opener links after every saved tab exists', () => {
   assert.equal(tabs.get('moved-video').placementOpenerTabId, 'subscriptions')
   assert.equal(tabs.get('invalid').placementOpenerTabId, null)
   assert.equal(tabs.get('self-linked').placementOpenerTabId, null)
+})
+
+test('gathers each group after its first tab and moves tabs between them after the group', () => {
+  const tabs = new Map([
+    ['pinned', { isPinned: true, groupId: null }],
+    ['first', { groupId: 'research' }],
+    ['loose', { groupId: null }],
+    ['second', { groupId: 'research' }],
+    ['other', { groupId: 'music' }],
+    ['third', { groupId: 'research' }]
+  ])
+
+  assert.deepEqual(getContiguousGroupOrder(tabs), ['pinned', 'first', 'second', 'third', 'loose', 'other'])
+  assert.equal(getContiguousGroupOrder(new Map(getContiguousGroupOrder(tabs).map(id => [id, tabs.get(id)]))), null)
 })

@@ -2808,6 +2808,7 @@ Tab Organizer:
   Expand Group: Разгарнуць групу
   Collapse Group: Згарнуць групу
   Expand Group Label: Разгарнуць {name}, {count} укладка | Разгарнуць {name}, {count} укладкі | Разгарнуць {name}, {count} укладак
+  Collapse Group Label: Згарнуць {name}, {count} укладка | Згарнуць {name}, {count} укладкі | Згарнуць {name}, {count} укладак
   Rename Group: Перайменаваць {name}
   Change Group Color: Змяніць колер групы {name}
   Move To Window: Перамясціць у акно

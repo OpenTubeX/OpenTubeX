@@ -3086,6 +3086,7 @@ Tab Organizer:
   Expand Group: 그룹 펼치기
   Collapse Group: 그룹 접기
   Expand Group Label: '{name} 펼치기, 탭 {count}개'
+  Collapse Group Label: '{name} 접기, 탭 {count}개'
   Rename Group: '{name} 이름 바꾸기'
   Change Group Color: '{name} 색상 변경'
   Move To Window: 창으로 이동

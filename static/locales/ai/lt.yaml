@@ -3120,6 +3120,7 @@ Tab Organizer:
   Expand Group: Išskleisti grupę
   Collapse Group: Suskleisti grupę
   Expand Group Label: Išskleisti {name}, {count} kortelė | Išskleisti {name}, {count} kortelės | Išskleisti {name}, {count} kortelių
+  Collapse Group Label: Suskleisti {name}, {count} kortelė | Suskleisti {name}, {count} kortelės | Suskleisti {name}, {count} kortelių
   Rename Group: Pervadinti {name}
   Change Group Color: Keisti {name} spalvą
   Move To Window: Perkelti į langą

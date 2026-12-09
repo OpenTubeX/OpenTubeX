@@ -1948,6 +1948,7 @@ Tab Organizer:
   Expand Group: Rozwiń grupę
   Collapse Group: Zwiń grupę
   Expand Group Label: 'Rozwiń grupę {name}, {count} karta | Rozwiń grupę {name}, {count} karty | Rozwiń grupę {name}, {count} kart'
+  Collapse Group Label: 'Zwiń grupę {name}, {count} karta | Zwiń grupę {name}, {count} karty | Zwiń grupę {name}, {count} kart'
   Rename Group: Zmień nazwę grupy {name}
   Change Group Color: Zmień kolor grupy {name}
   Move To Window: Przenieś do okna

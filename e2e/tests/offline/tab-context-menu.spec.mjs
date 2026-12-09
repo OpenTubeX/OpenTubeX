@@ -194,9 +194,8 @@ test('a collapsed tab group opens a group menu', async ({ page }) => {
   }, name)
   const state = () => page.evaluate(() => window.ftElectron.tabs.getState())
   const menu = page.locator('.contextMenu')
-  const group = page.locator('.collapsedTabGroup')
-  // A chip collapsed again at once can appear before the expanded one has
-  // finished closing.
+  const group = page.locator('.tabGroupHeader')
+  // Each group has one header, whether collapsed or not.
   const openGroupMenu = async () => {
     await expect(group).toHaveCount(1)
     await group.click({ button: 'right' })
@@ -208,10 +207,17 @@ test('a collapsed tab group opens a group menu', async ({ page }) => {
     'Expand Group', 'Close 2 Tabs', 'Ungroup', 'Manage Tab Groups…'
   ])
   await menu.getByRole('menuitem', { name: 'Expand Group', exact: true }).click()
-  await expect(group).toHaveCount(0)
+  await expect(group).not.toHaveClass(/collapsed/)
   await expect.poll(async () => (await state()).groups.find(group => group.id === research.groupId)?.isCollapsed).toBe(false)
 
-  await page.evaluate(id => window.ftElectron.tabs.updateGroup(id, { isCollapsed: true }), research.groupId)
+  await openGroupMenu()
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Collapse Group', 'Close 2 Tabs', 'Ungroup', 'Manage Tab Groups…'
+  ])
+  await menu.getByRole('menuitem', { name: 'Collapse Group', exact: true }).click()
+  await expect(group).toHaveClass(/collapsed/)
+  await expect.poll(async () => (await state()).groups.find(group => group.id === research.groupId)?.isCollapsed).toBe(true)
+
   await openGroupMenu()
   await menu.getByRole('menuitem', { name: 'Ungroup', exact: true }).click()
   await expect.poll(async () => {
@@ -254,7 +260,7 @@ test('menus without a tab palette take focus from the keyboard and navigate with
   await expect(menu).toHaveCount(0)
 
   // A keyboard-opened menu focuses its first item, so Enter picks from the menu.
-  const group = page.locator('.collapsedTabGroup')
+  const group = page.locator('.tabGroupHeader')
   await group.focus()
   await page.keyboard.press('Shift+F10')
   await expect(item('Expand Group')).toBeFocused()
@@ -273,5 +279,5 @@ test('menus without a tab palette take focus from the keyboard and navigate with
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Enter')
   await expect(menu).toHaveCount(0)
-  await expect(group).toHaveCount(0)
+  await expect(group).toHaveAttribute('aria-expanded', 'true')
 })

@@ -2843,6 +2843,7 @@ Tab Organizer:
   Expand Group: گروپ پھیلائیں
   Collapse Group: گروپ سمیٹیں
   Expand Group Label: '{name} پھیلائیں، {count} ٹیب | {name} پھیلائیں، {count} ٹیبز'
+  Collapse Group Label: '{name} سمیٹیں، {count} ٹیب | {name} سمیٹیں، {count} ٹیبز'
   Rename Group: '{name} کا نام بدلیں'
   Change Group Color: '{name} کا رنگ تبدیل کریں'
   Move To Window: ونڈو میں منتقل کریں

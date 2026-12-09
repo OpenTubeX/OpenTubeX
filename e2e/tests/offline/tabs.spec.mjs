@@ -1767,7 +1767,7 @@ test.describe('tab bar', () => {
     await expect(collapsedGroup).toHaveCount(1)
     await expect(collapsedGroup).toHaveClass(/active/)
     await expect(collapsedGroup).not.toHaveAttribute('title')
-    await expect(collapsedGroup.locator('.collapsedTabGroupName')).toHaveText('Research')
+    await expect(collapsedGroup.locator('.tabGroupName')).toHaveText('Research')
     await expect(collapsedGroup.locator('[data-icon="layer-group"]')).toBeVisible()
     await expect.poll(() => page.evaluate(async (groupId) => {
       return (await window.ftElectron.tabs.getState()).groups.find(group => group.id === groupId)?.isCollapsed
@@ -1804,7 +1804,7 @@ test.describe('tab bar', () => {
     })).toEqual(reorderedIds)
 
     await page.evaluate((groupId) => {
-      const source = document.querySelector(`.collapsedTabGroup[data-group-id="${groupId}"]`)
+      const source = document.querySelector(`.tabGroupHeader[data-group-id="${groupId}"]`)
       const target = document.querySelector('.tabBar .tab')
       const sourceRect = source.getBoundingClientRect()
       const targetRect = target.getBoundingClientRect()
@@ -1834,11 +1834,142 @@ test.describe('tab bar', () => {
     })).toEqual(groupReorderedIds)
 
     await collapsedGroup.click()
-    await expect(page.locator('.collapsedTabGroup')).toHaveCount(0)
+    await expect(page.locator('.tabGroupHeader.collapsed')).toHaveCount(0)
     await expect(page.locator(sel.tabs)).toHaveCount(4)
     await expect.poll(() => page.locator(sel.tabs).evaluateAll(tabs => {
       return tabs.map(tab => tab.dataset.tabId)
     })).toEqual(groupReorderedIds)
+  })
+
+  test('moves an expanded group by its header and lets tabs join or leave it by where they are dropped', async ({ page }) => {
+    await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
+    const setup = await page.evaluate(async () => {
+      const create = title => window.ftElectron.tabs.create({ route: '/history', title, makeActive: false, lazyLoad: true })
+      const first = await create('First research tab')
+      const second = await create('Second research tab')
+      const trailing = await create('Trailing tab')
+      const group = await window.ftElectron.tabs.createGroup({ name: 'Research', color: 'blue' })
+      await window.ftElectron.tabs.setGroup([first.id, second.id], group.id)
+      const { tabs } = await window.ftElectron.tabs.getState()
+      return { leadingId: tabs[0].id, firstId: first.id, secondId: second.id, trailingId: trailing.id, groupId: group.id }
+    })
+    const state = () => page.evaluate(async () => {
+      const { tabs } = await window.ftElectron.tabs.getState()
+      return tabs.map(tab => ({ id: tab.id, groupId: tab.groupId ?? null }))
+    })
+    const header = page.getByRole('button', { name: 'Collapse Research, 2 tabs', exact: true })
+    const tab = id => page.locator(`.tab[data-tab-id="${id}"]`)
+    // Drags an item by the given distance, or so that its center, or the
+    // center of the group it heads, lands this far past the center of another.
+    const drag = (selector, target) => page.evaluate(({ selector, target }) => {
+      const source = document.querySelector(selector)
+      const moved = source.dataset.groupId ? [source, ...document.querySelectorAll('.tab.grouped')] : [source]
+      const rects = moved.map(element => element.getBoundingClientRect())
+      const movedCenter = (Math.min(...rects.map(rect => rect.left)) + Math.max(...rects.map(rect => rect.right))) / 2
+      const sourceRect = source.getBoundingClientRect()
+      const x = sourceRect.left + sourceRect.width / 2
+      const y = sourceRect.top + sourceRect.height / 2
+      let targetX = x + target.by
+      if (target.past) {
+        const targetRect = document.querySelector(target.past).getBoundingClientRect()
+        targetX = targetRect.left + targetRect.width / 2 + target.by - movedCenter + x
+      }
+      source.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y }))
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, clientX: targetX, clientY: y }))
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    }, { selector, target })
+
+    await expect(header).toHaveAttribute('aria-expanded', 'true')
+    await expect(header.locator('.tabGroupName')).toHaveText('Research')
+    await expect(page.locator('.tab.grouped')).toHaveCount(2)
+    await expect.poll(() => page.locator('.tabBarReorderItem').evaluateAll(items => items.map(item => item.dataset.reorderId)))
+      .toEqual([setup.leadingId, `group:${setup.groupId}`, setup.firstId, setup.secondId, setup.trailingId])
+
+    // The header carries its tabs past the leading tab
+    await expectTabStripSettled(page)
+    await drag(`.tabGroupHeader[data-group-id="${setup.groupId}"]`, { past: `.tab[data-tab-id="${setup.leadingId}"]`, by: -4 })
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: setup.groupId },
+      { id: setup.leadingId, groupId: null },
+      { id: setup.trailingId, groupId: null }
+    ])
+
+    // A tab dropped between the group's tabs joins the group
+    await expectTabStripSettled(page)
+    const firstWidth = await tab(setup.firstId).evaluate(element => element.getBoundingClientRect().width)
+    await drag(`.tab[data-tab-id="${setup.trailingId}"]`, { past: `.tab[data-tab-id="${setup.firstId}"]`, by: firstWidth / 2 })
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: setup.groupId },
+      { id: setup.leadingId, groupId: null }
+    ])
+    await expect(tab(setup.trailingId)).toHaveClass(/grouped/)
+
+    // The group's last tab leaves it when pulled past its place
+    await expectTabStripSettled(page)
+    const width = await tab(setup.secondId).evaluate(element => element.getBoundingClientRect().width)
+    await drag(`.tab[data-tab-id="${setup.secondId}"]`, { by: width / 2 })
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: null }
+    ])
+    await expect(tab(setup.secondId)).not.toHaveClass(/grouped/)
+
+    // Selected tabs in other groups keep theirs when the dragged one stays in its group
+    const otherGroupId = await page.evaluate(async leadingId => {
+      const group = await window.ftElectron.tabs.createGroup({ name: 'Music', color: 'green' })
+      await window.ftElectron.tabs.setGroup([leadingId], group.id)
+      return group.id
+    }, setup.leadingId)
+    await page.evaluate(ids => window.$store.dispatch('setTabSelection', ids), [setup.firstId, setup.leadingId])
+    await expectTabStripSettled(page)
+    await drag(`.tab[data-tab-id="${setup.firstId}"]`, { by: width / 2 })
+    // The drop commits once the dragged tabs settle
+    await expect(page.locator('.tab.settling')).toHaveCount(0)
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: otherGroupId }
+    ])
+
+    // Selected tabs dropped together keep their own groups when the dragged one
+    // is pulled out of its group and back
+    await page.evaluate(ids => window.$store.dispatch('setTabSelection', ids), [setup.trailingId, setup.secondId])
+    await expectTabStripSettled(page)
+    await page.evaluate(async ({ id, by }) => {
+      const source = document.querySelector(`.tab[data-tab-id="${id}"]`)
+      const rect = source.getBoundingClientRect()
+      const y = rect.top + rect.height / 2
+      const x = rect.left + rect.width / 2
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      source.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y }))
+      for (const clientX of [x + by, x + 6]) {
+        window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, clientX, clientY: y }))
+        await frame()
+      }
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    }, { id: setup.trailingId, by: width / 2 })
+    await expect(page.locator('.tab.settling')).toHaveCount(0)
+    await expect.poll(state).toEqual([
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.trailingId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: otherGroupId }
+    ])
+
+    // Pinned tabs leave their group
+    await page.evaluate(id => window.ftElectron.tabs.setPinned(id, true), setup.trailingId)
+    await expect.poll(state).toEqual([
+      { id: setup.trailingId, groupId: null },
+      { id: setup.firstId, groupId: setup.groupId },
+      { id: setup.secondId, groupId: null },
+      { id: setup.leadingId, groupId: otherGroupId }
+    ])
   })
 
   test('clamps its horizontal scrollbar after collapsing a group at the scroll end', async ({ page }) => {
@@ -2659,7 +2790,7 @@ test.describe('vertical tab height', () => {
       await window.ftElectron.tabs.setGroup([tab.id], group.id)
       await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
     })
-    await expect(page.locator('.tabBar .collapsedTabGroup')).toHaveCount(1)
+    await expect(page.locator('.tabBar .tabGroupHeader')).toHaveCount(1)
 
     const itemHeights = () => page.locator('.tabBar .tabBarReorderItem').evaluateAll(
       items => items.map(item => Math.round(item.getBoundingClientRect().height))
@@ -2833,7 +2964,7 @@ for (const tabBarPosition of ['top', 'left']) {
         await window.$store.dispatch('updateTabGroup', { groupId: group.id, changes: { isCollapsed: true } })
         return ids
       })
-      const collapsedGroup = page.locator('.tabBar .collapsedTabGroup')
+      const collapsedGroup = page.locator('.tabBar .tabGroupHeader')
       await expect(collapsedGroup).toHaveClass(/active/)
 
       // Switching to another tab of the collapsed group reveals the group.
@@ -2846,7 +2977,7 @@ for (const tabBarPosition of ['top', 'left']) {
 
       await container.evaluate(element => element.scrollTo(0, 0))
       await collapsedGroup.click()
-      await expect(collapsedGroup).toHaveCount(0)
+      await expect(collapsedGroup).toHaveAttribute('aria-expanded', 'true')
       await expect(page.locator(sel.activeTab)).toHaveAttribute('data-tab-id', groupedTabIds.at(-1))
       await expectActiveTabInView(page)
 
@@ -3769,7 +3900,7 @@ test.describe('tab organizer', () => {
     await expect(researchGroup.getByRole('button', { name: 'Close All' })).toBeVisible()
     await expect(researchGroup.getByRole('button', { name: 'Ungroup' }).locator('[data-icon="link-slash"]')).toBeVisible()
     await expect(researchGroup.locator('.tabOrganizerRow')).toContainText('Alpha video')
-    await expect(page.locator('.tab[data-tab-id]').filter({ has: page.locator('.groupBadge') })).toHaveCount(1)
+    await expect(page.locator('.tab.grouped[data-tab-id]')).toHaveCount(1)
     await expect.poll(() => page.evaluate(async () => {
       const state = await window.ftElectron.tabs.getState()
       const group = state.groups.find(candidate => candidate.name === 'Research')
@@ -4135,7 +4266,7 @@ for (const tabBarPosition of ['top', 'left']) {
       await page.evaluate(async id => {
         const ids = (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.id).filter(tabId => tabId !== id)
         ids.splice(1, 0, id)
-        await window.$store.dispatch('reorderTabs', ids)
+        await window.$store.dispatch('reorderTabs', { tabIds: ids })
       }, popping)
       await expect(page.locator(sel.tabs).nth(1)).toHaveAttribute('data-tab-id', popping)
       const follower = await page.locator(sel.tabs).nth(2).getAttribute('data-tab-id')

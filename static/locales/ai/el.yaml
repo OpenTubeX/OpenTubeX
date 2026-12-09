@@ -2725,6 +2725,7 @@ Tab Organizer:
   Expand Group: Ανάπτυξη ομάδας
   Collapse Group: Σύμπτυξη ομάδας
   Expand Group Label: Ανάπτυξη {name}, {count} καρτέλα | Ανάπτυξη {name}, {count} καρτέλες
+  Collapse Group Label: Σύμπτυξη {name}, {count} καρτέλα | Σύμπτυξη {name}, {count} καρτέλες
   Rename Group: Μετονομασία {name}
   Change Group Color: Αλλαγή χρώματος για {name}
   Move To Window: Μετακίνηση σε παράθυρο

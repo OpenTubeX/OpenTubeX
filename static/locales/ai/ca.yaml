@@ -3234,6 +3234,7 @@ Tab Organizer:
   Expand Group: Amplia el grup
   Collapse Group: Redueix el grup
   Expand Group Label: Amplia {name}, {count} pestanya | Amplia {name}, {count} pestanyes | Amplia {name}, {count} pestanyes
+  Collapse Group Label: Redueix {name}, {count} pestanya | Redueix {name}, {count} pestanyes | Redueix {name}, {count} pestanyes
   Rename Group: Canvia el nom de {name}
   Change Group Color: Canvia el color de {name}
   Move To Window: Mou a una finestra

@@ -2725,6 +2725,7 @@ Tab Organizer:
   Expand Group: Fletta hópi út
   Collapse Group: Fella hóp saman
   Expand Group Label: Fletta {name} út, {count} flipi | Fletta {name} út, {count} flipar
+  Collapse Group Label: Fella {name} saman, {count} flipi | Fella {name} saman, {count} flipar
   Rename Group: Endurnefna {name}
   Change Group Color: Breyta lit á {name}
   Move To Window: Færa í glugga

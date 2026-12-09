@@ -2712,6 +2712,7 @@ Tab Organizer:
   Expand Group: Розгорнути групу
   Collapse Group: Згорнути групу
   Expand Group Label: Розгорнути {name}, {count} вкладка | Розгорнути {name}, {count} вкладки | Розгорнути {name}, {count} вкладок
+  Collapse Group Label: Згорнути {name}, {count} вкладка | Згорнути {name}, {count} вкладки | Згорнути {name}, {count} вкладок
   Rename Group: Перейменувати {name}
   Change Group Color: Змінити колір групи {name}
   Move To Window: Перемістити у вікно

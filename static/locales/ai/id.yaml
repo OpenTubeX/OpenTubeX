@@ -2725,6 +2725,7 @@ Tab Organizer:
   Expand Group: Bentangkan grup
   Collapse Group: Ciutkan grup
   Expand Group Label: Bentangkan {name}, {count} tab
+  Collapse Group Label: Ciutkan {name}, {count} tab
   Rename Group: Ubah nama {name}
   Change Group Color: Ubah warna {name}
   Move To Window: Pindahkan ke Jendela

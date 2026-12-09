@@ -2746,6 +2746,7 @@ Tab Organizer:
   Expand Group: Ehangu'r grŵp
   Collapse Group: Crebachu'r grŵp
   Expand Group Label: Ehangu {name}, {count} o dabiau | Ehangu {name}, {count} tab | Ehangu {name}, {count} dab | Ehangu {name}, {count} thab | Ehangu {name}, {count} thab | Ehangu {name}, {count} o dabiau
+  Collapse Group Label: Crebachu {name}, {count} o dabiau | Crebachu {name}, {count} tab | Crebachu {name}, {count} dab | Crebachu {name}, {count} thab | Crebachu {name}, {count} thab | Crebachu {name}, {count} o dabiau
   Rename Group: Ailenwi {name}
   Change Group Color: Newid lliw {name}
   Move To Window: Symud i ffenestr

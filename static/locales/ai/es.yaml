@@ -2670,6 +2670,7 @@ Tab Organizer:
   Expand Group: Expandir grupo
   Collapse Group: Contraer grupo
   Expand Group Label: Expandir {name}, {count} pestaña | Expandir {name}, {count} pestañas | Expandir {name}, {count} pestañas
+  Collapse Group Label: Contraer {name}, {count} pestaña | Contraer {name}, {count} pestañas | Contraer {name}, {count} pestañas
   Rename Group: Cambiar nombre de {name}
   Change Group Color: Cambiar color de {name}
   Move To Window: Mover a una ventana

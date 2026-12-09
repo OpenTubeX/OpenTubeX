@@ -2719,6 +2719,7 @@ Tab Organizer:
   Expand Group: Zabaldu taldea
   Collapse Group: Tolestu taldea
   Expand Group Label: Zabaldu {name}, fitxa {count} | Zabaldu {name}, {count} fitxa
+  Collapse Group Label: Tolestu {name}, fitxa {count} | Tolestu {name}, {count} fitxa
   Rename Group: Aldatu {name} taldearen izena
   Change Group Color: Aldatu {name} taldearen kolorea
   Move To Window: Eraman leihora

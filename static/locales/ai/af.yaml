@@ -2984,6 +2984,7 @@ Tab Organizer:
   Expand Group: Vou groep uit
   Collapse Group: Vou groep in
   Expand Group Label: Vou {name} uit, {count} oortjie | Vou {name} uit, {count} oortjies
+  Collapse Group Label: Vou {name} in, {count} oortjie | Vou {name} in, {count} oortjies
   Rename Group: Hernoem {name}
   Change Group Color: Verander kleur van {name}
   Move To Window: Skuif na venster

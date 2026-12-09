@@ -206,7 +206,7 @@ test.describe('multi-tab window close confirmation', () => {
             await window.ftElectron.tabs.setGroup(tabs.map(tab => tab.id), group.id)
             await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
           })
-          await newWindow.locator('.collapsedTabGroup').click({ button: 'right' })
+          await newWindow.locator('.tabGroupHeader').click({ button: 'right' })
           await newWindow.getByRole('menuitem', { name: 'Close 2 Tabs', exact: true }).click()
         }
         await expect.poll(() => app.electronApp.evaluate(() => globalThis.windowCloseDialogMessages)).toEqual([

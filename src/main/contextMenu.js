@@ -449,6 +449,13 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         }
       },
       {
+        label: contextMenuLabel('Collapse Group'),
+        visible: contextMenuTabGroup?.isCollapsed === false,
+        click: () => {
+          manager?.updateTabGroup(contextMenuTabGroup.id, { isCollapsed: true })
+        }
+      },
+      {
         label: contextMenuTabGroupTabIds.length > 1
           ? contextMenuLabel(
               'Close Multiple Tabs',

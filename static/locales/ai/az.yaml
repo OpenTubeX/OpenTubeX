@@ -2730,6 +2730,7 @@ Tab Organizer:
   Expand Group: Qrupu genişləndir
   Collapse Group: Qrupu yığ
   Expand Group Label: "{name} qrupunu genişləndir, {count} vərəq | {name} qrupunu genişləndir, {count} vərəq"
+  Collapse Group Label: "{name} qrupunu yığ, {count} vərəq | {name} qrupunu yığ, {count} vərəq"
   Rename Group: "{name} qrupunun adını dəyiş"
   Change Group Color: "{name} qrupunun rəngini dəyiş"
   Move To Window: Pəncərəyə köçür
