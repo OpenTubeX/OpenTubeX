@@ -1,43 +1,51 @@
 import { test, expect, goTo } from '../../helpers/app.mjs'
 
-test.describe('settings search category headings', () => {
-  for (const { width, height } of [
-    { width: 1600, height: 900 }
-  ]) {
-    test.describe(`${width}px viewport`, () => {
-      test.use({
-        seed: {
-          settings: {
-            currentLocale: 'en-US',
-            bounds: { x: 0, y: 0, width, height, maximized: false }
-          }
-        }
-      })
+test.describe('settings search results', () => {
+  test.use({ seed: { settings: { currentLocale: 'en-US', useQuickPlaybackSpeedBar: true } } })
 
-      test('keeps search results open when clicking a category heading', async ({ page }) => {
-        await goTo(page, 'settings')
-        const search = page.getByRole('searchbox', { name: 'Search settings' })
-        await search.fill('FFmpeg source')
-        const heading = page.locator('.settingsSearchResultHeading')
-        const matches = page.locator('.settingsSearchResultMatch')
-        await expect(heading).toHaveText('Advanced')
-        await expect(matches).toHaveText(['FFmpeg source'])
+  test('lists every matching setting with its location', async ({ page }) => {
+    await goTo(page, 'settings')
+    const search = page.getByRole('searchbox', { name: 'Search settings' })
+    const labels = page.locator('.settingsSearchResultLabel')
 
-        await heading.click()
+    await search.fill('FFmpeg source')
+    await expect(labels).toHaveText(['FFmpeg source'])
+    const result = page.getByRole('button', { name: 'FFmpeg source', exact: true })
+    await expect(result).toHaveAccessibleDescription('Advanced › External software')
+    await expect(result.locator('mark')).toHaveText('FFmpeg source')
 
-        await expect(page.locator('.settingsContent > .section')).toHaveCount(0)
-        await expect(search).toHaveValue('FFmpeg source')
-        await expect(matches).toHaveText(['FFmpeg source'])
-        await expect(page.getByRole('heading', { name: 'Advanced', level: 2, exact: true })).toBeVisible()
-        expect(await heading.evaluate(element => element.tabIndex)).toBe(-1)
-        await expect(heading).not.toHaveCSS('cursor', 'pointer')
+    // Longer labels that contain a shorter matching one stay, and the labels
+    // of each speed in the quick playback speed bar name no setting.
+    await search.fill('speed')
+    await expect(page.getByRole('button', { name: 'Default playback speed', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Maximum playback speed', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Playback speed', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Maximum playback speed', exact: true }).click()
+    await expect(page.locator('.settingsContent > [data-section="playback"]')).toBeVisible()
+    await expect(page.locator('.settingsSubpageScroll')).toBeHidden()
+    await expect(page.locator('.settingsSearchTarget')).toContainText('Maximum playback speed')
 
-        await matches.click()
-        await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
-        await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
-      })
-    })
-  }
+    // The arrow keys move from the search field through the results, and
+    // Enter opens the best one.
+    await search.fill('speed max')
+    await expect(labels).toHaveText(['Maximum playback speed'])
+    await search.press('ArrowDown')
+    await expect(page.getByRole('button', { name: 'Maximum playback speed', exact: true })).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(search).toBeFocused()
+    await search.fill('FFmpeg source')
+    await search.press('Enter')
+    await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
+    await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
+
+    // Opening a subpage replaces the search field, and Escape still goes back.
+    await search.fill('Add playback speed')
+    await search.press('Enter')
+    const subpage = page.locator('.settingsSubpageScroll')
+    await expect(subpage).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(subpage).toBeHidden()
+  })
 })
 
 test.describe('settings search in a partially translated locale', () => {
@@ -49,7 +57,7 @@ test.describe('settings search in a partially translated locale', () => {
     const search = page.getByRole('searchbox', { name: 'Search settings' })
 
     await search.fill('Title lines')
-    await expect(page.locator('.settingsSearchResultMatch'))
+    await expect(page.locator('.settingsSearchResultLabel'))
       .toHaveText(['Title lines'])
     await page.getByRole('button', { name: 'Title lines', exact: true }).click()
     await expect(page.locator('.select.settingsSearchTarget')).toContainText('Title lines')
@@ -62,7 +70,7 @@ test.describe('settings search highlights', () => {
   test.describe('subpage search', () => {
     test.use({ seed: { settings: { currentLocale: 'en-US', useQuickPlaybackSpeedBar: true } } })
 
-    for (const label of ['Show active subscriptions in sidebar', 'Playback speed']) {
+    for (const label of ['Show active subscriptions in sidebar', 'Add playback speed']) {
       test(`opens and highlights ${label} inside its subpage`, async ({ page }) => {
         await goTo(page, 'settings')
         await page.getByRole('searchbox', { name: 'Search settings' }).fill(label)
@@ -73,11 +81,7 @@ test.describe('settings search highlights', () => {
         await expect(subpage).toBeVisible()
         await expect(target).toBeVisible()
         await expect(target).toHaveCSS('animation-name', /settings-search-highlight/)
-        if (label === 'Playback speed') {
-          await expect(target).toHaveAccessibleName(label)
-        } else {
-          await expect(target).toContainText(label)
-        }
+        await expect(target).toContainText(label)
       })
     }
   })
@@ -143,6 +147,16 @@ test.describe('settings', () => {
     await searchContent.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await expect(searchScrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+    // Search renders the best matches first and the rest as the list scrolls
+    // toward its end, so every match stays reachable.
+    const results = page.locator('.settingsSearchResult')
+    await search.fill('e')
+    await expect(results).toHaveCount(50)
+    await expect.poll(async () => {
+      await searchContent.evaluate(element => { element.scrollTop = element.scrollHeight })
+      return page.locator('.settingsSearchMore').count()
+    }).toBe(0)
+    expect(await results.count()).toBeGreaterThan(100)
 
     await search.fill('FFmpeg source')
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBe(0)
@@ -202,9 +216,7 @@ test.describe('settings', () => {
       .toBeGreaterThan(0)
 
     await search.fill('External player')
-    await page.locator('.settingsSearchResultMatch')
-      .filter({ hasText: /^External player$/ })
-      .click()
+    await page.getByRole('button', { name: 'External player', exact: true }).click()
     await expect(page.locator('.settingsSearchTarget.select')).toBeVisible()
 
     await page.getByRole('combobox', { name: 'External player', exact: true }).click()
@@ -240,36 +252,36 @@ test.describe('settings', () => {
 
     await search.fill('test')
     await expect(page.getByRole('button', { name: 'Test proxy', exact: true })).toHaveCount(0)
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     const proxyInfo = 'Clicking on Test proxy will send a request to ' +
       'https://ipwho.is/?output=json&fields=ip,country,city,region&lang=en'
     await search.fill(proxyInfo)
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('Manage saved channels')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('How do I import my subscriptions?')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('successfully imported')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('checking')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('No default instance has been set')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('Current instance will be randomized on startup')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('Catppuccin Latte')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('Application language')
-    await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
+    await expect(page.locator('.settingsSearchResult')).toHaveCount(0)
 
     await search.fill('Preferred caption language')
     await expect(page.locator('.settingsMenu [data-section="playback"]')).toBeVisible()

@@ -156,6 +156,7 @@
         :show-label="false"
         :show-action-button="false"
         @input="handleSettingsSearch"
+        @keydown="handleSettingsSearchKeydown"
       />
       <div class="settingsHeaderActions">
         <div
@@ -379,40 +380,66 @@
               <div
                 v-else-if="settingsSearchQuery !== ''"
                 class="settingsSearchResults"
-                :class="{ settingsSearchResultsEmpty: settingsSearchResults.length === 0 }"
+                :class="{ settingsSearchResultsEmpty: settingsSearchMatches.length === 0 }"
               >
-                <template v-if="settingsSearchResults.length > 0">
-                  <section
-                    v-for="result in settingsSearchResults"
-                    :key="result.section.type"
+                <ul
+                  v-if="settingsSearchMatches.length > 0"
+                  ref="settingsSearchResultListRef"
+                  class="settingsSearchResultList"
+                  :aria-label="t('Settings.Search Settings')"
+                  @keydown="handleSearchResultKeydown"
+                >
+                  <li
+                    v-for="(result, index) in settingsSearchResults"
+                    :key="result.key"
                     class="settingsSearchResult"
+                    :style="{ '--settings-icon-hue': result.section.hue }"
                   >
-                    <h2
-                      class="settingsSearchResultHeading"
-                    >
-                      <FtIcon
-                        :icon="result.section.icon"
-                        aria-hidden="true"
-                      />
-                      {{ result.section.title }}
-                    </h2>
                     <button
-                      v-for="match in result.matches"
-                      :key="`${match.label}-${match.tab ?? ''}`"
                       type="button"
-                      class="settingsSearchResultMatch"
-                      @click="openSearchResult(result.section.type, match)"
+                      class="settingsSearchResultButton"
+                      :aria-labelledby="`${settingsSearchResultIdPrefix}-${index}`"
+                      :aria-describedby="result.location ? `${settingsSearchResultIdPrefix}-${index}-location` : undefined"
+                      @click="openSearchResult(result.section.type, result.match)"
                     >
-                      {{ match.label }}
+                      <span
+                        class="settingsSearchResultIcon"
+                        aria-hidden="true"
+                      >
+                        <FtIcon :icon="result.section.icon" />
+                      </span>
+                      <span class="settingsSearchResultText">
+                        <span
+                          :id="`${settingsSearchResultIdPrefix}-${index}`"
+                          class="settingsSearchResultLabel"
+                        ><template
+                          v-for="(part, partIndex) in result.labelParts"
+                          :key="partIndex"
+                        ><mark
+                          v-if="part.match"
+                          class="settingsSearchResultMark"
+                        >{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></span>
+                        <span
+                          v-if="result.location"
+                          :id="`${settingsSearchResultIdPrefix}-${index}-location`"
+                          class="settingsSearchResultLocation"
+                        >{{ result.location }}</span>
+                      </span>
                     </button>
-                  </section>
-                </template>
+                  </li>
+                </ul>
                 <FtStatusMessage
                   v-else
                   class="settingsNoResults"
                   tone="neutral"
                   :icon="['fas', 'magnifying-glass']"
                   :message="t('Settings.No Settings Found')"
+                />
+                <div
+                  v-if="settingsSearchResults.length < settingsSearchMatches.length"
+                  ref="settingsSearchMoreRef"
+                  class="settingsSearchMore"
+                  aria-hidden="true"
                 />
               </div>
             </div>
@@ -524,13 +551,18 @@ import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
   normalizeSettingsSearchText,
-  removeRedundantSettingsSearchMatches,
-  settingsSearchDetailsMatch,
+  searchSettings,
   settingsSearchNavigationKey,
   findSettingsSearchTarget,
+  splitSettingsSearchLabel,
 } from '../../helpers/settingsSearch'
+import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
+import { isComposingKey } from '../../helpers/imeComposition'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
+// Short queries match hundreds of settings, so search renders the best ones
+// first and more as the list scrolls toward its end.
+const SETTINGS_SEARCH_RESULT_PAGE_SIZE = 50
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
@@ -630,6 +662,7 @@ const settingsSubpageContentRef = useTemplateRef('settingsSubpageContentRef')
 const standaloneScrollRef = useTemplateRef('standaloneScrollRef')
 const profileManagerScrollRef = useTemplateRef('profileManagerScrollRef')
 const settingsSearchInputRef = useTemplateRef('settingsSearchInputRef')
+const settingsSearchResultListRef = useTemplateRef('settingsSearchResultListRef')
 const passwordDialogRef = useTemplateRef('passwordDialogRef')
 const settingsCloseButtonRef = useTemplateRef('settingsCloseButtonRef')
 const menuRef = useTemplateRef('menuRef')
@@ -1010,12 +1043,10 @@ provide(settingsSearchNavigationKey, {
   find(labels, settingKey) {
     return findSettingsSearchTarget(settingsSearchableValues.value, labels, settingKey)
   },
-  /** Names the category, and tab, that a target from `find` opens */
+  /** Names the category, tab and subpage that a target from `find` opens */
   locationLabel({ section, match }) {
     const category = settingsSectionComponents.value.find(({ type }) => type === section)
-    if (!category) return ''
-    const tab = match.tab ? category.tabs?.find(({ id }) => id === match.tab) : undefined
-    return tab && tab.label !== category.title ? `${category.title} › ${tab.label}` : category.title
+    return category ? getSettingsSearchLocation(category, match).join(' › ') : ''
   },
   async open({ section, match }) {
     const target = await openSearchResult(section, match)
@@ -1029,34 +1060,67 @@ provide(settingsSearchNavigationKey, {
     control?.focus({ preventScroll: true })
   }
 })
-const settingsSearchResults = computed(() => {
-  const query = normalizeSearchText(settingsSearchQuery.value)
-  if (query === '') return []
-
-  const results = settingsSectionComponents.value.flatMap((section) => {
-    const values = settingsSearchableValues.value.get(section.type) ?? []
-    const labelMatches = removeRedundantSettingsSearchMatches(
-      values.filter(match => normalizeSearchText(match.label).includes(query)),
-      locale.value
-    )
-    // Labels that start a word with the query come first, then settings
-    // whose description, tooltip or keywords do, then labels that only
-    // contain it, like "ads" in "downloads".
-    const wordMatches = labelMatches.filter(match => settingsSearchDetailsMatch(normalizeSearchText(match.label), query))
-    const partialMatches = labelMatches.filter(match => !wordMatches.includes(match))
-    const detailMatches = values.filter(match => (
-      match.details !== undefined &&
-      !labelMatches.some(({ label }) => label === match.label) &&
-      settingsSearchDetailsMatch(normalizeSearchText(match.details), query)
-    ))
-    const matches = [...wordMatches, ...detailMatches, ...partialMatches]
-    if (matches.length === 0) return []
-    const rank = wordMatches.length > 0 ? 0 : detailMatches.length > 0 ? 1 : 2
-    return [{ section, rank, matches: matches.slice(0, 6) }]
-  })
-  // Categories keep their order among equally good matches.
-  return results.toSorted((a, b) => a.rank - b.rank)
+const settingsSearchMatches = computed(() => searchSettings(
+  settingsSearchableValues.value,
+  settingsSectionComponents.value,
+  settingsSearchQuery.value,
+  locale.value
+))
+const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
+watch(settingsSearchQuery, () => {
+  settingsSearchResultCount.value = SETTINGS_SEARCH_RESULT_PAGE_SIZE
 })
+const settingsSearchResults = computed(() => {
+  const query = settingsSearchQuery.value
+  return settingsSearchMatches.value.slice(0, settingsSearchResultCount.value).map(({ section, match }) => ({
+    section,
+    match,
+    key: `${section.type}\n${match.label}\n${match.tab ?? ''}\n${match.subpage ?? ''}`,
+    labelParts: splitSettingsSearchLabel(match.label, query, locale.value),
+    // A category's own result describes it instead.
+    location: getSettingsSearchLocation(section, match).join(' › ') || section.description
+  }))
+})
+const settingsSearchResultIdPrefix = `settings-search-result-${useId().replaceAll(':', '')}`
+const settingsSearchMoreRef = useTemplateRef('settingsSearchMoreRef')
+/** @type {IntersectionObserver | null} */
+let settingsSearchMoreObserver = null
+watch(settingsSearchMoreRef, (element) => {
+  settingsSearchMoreObserver?.disconnect()
+  if (!element || !settingsContentRef.value) return
+  // Standalone views, such as Shortcuts, replace the scroller, so a new one needs a new observer.
+  if (settingsSearchMoreObserver?.root !== settingsContentRef.value) settingsSearchMoreObserver = null
+  settingsSearchMoreObserver ??= new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    settingsSearchResultCount.value += SETTINGS_SEARCH_RESULT_PAGE_SIZE
+    // Observing again reports whether the marker is still near the end, such
+    // as when the added results don't fill the scroller.
+    nextTick(() => {
+      const marker = settingsSearchMoreRef.value
+      if (!marker) return
+      settingsSearchMoreObserver?.unobserve(marker)
+      settingsSearchMoreObserver?.observe(marker)
+    })
+  }, { root: settingsContentRef.value, rootMargin: '0px 0px 50% 0px' })
+  settingsSearchMoreObserver.observe(element)
+}, { flush: 'post' })
+
+/**
+ * The category, tab and subpage of a search result, leaving out the ones that
+ * repeat the result's or each other's name.
+ * @param {{ title: string, tabs?: { id: string, label: string }[] }} section
+ * @param {{ label: string, tab?: string, subpage?: string }} match
+ */
+function getSettingsSearchLocation(section, match) {
+  const tab = match.tab ? section.tabs?.find(({ id }) => id === match.tab)?.label : undefined
+  const subpageKey = match.subpage ? SETTINGS_SEARCH_SUBPAGE_TITLES[match.subpage] : undefined
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  const subpage = subpageKey ? t(subpageKey) : undefined
+  return [section.title, tab, subpage].filter((name, index, names) => (
+    name !== undefined && name !== match.label && names.indexOf(name) === index
+  ))
+}
+
 const activeSettingsSection = computed(() => {
   return settingsSectionComponents.value.find(({ type }) => type === activeSection.value) ?? null
 })
@@ -1187,6 +1251,7 @@ onDeactivated(() => {
   stopResizing()
 })
 onBeforeUnmount(() => {
+  settingsSearchMoreObserver?.disconnect()
   removeAndroidBackView?.()
   stopObserving()
   stopDragging()
@@ -1656,6 +1721,11 @@ async function openSearchResult(sectionType, match) {
       await nextTick()
     }
   }
+  // The opened category or subpage replaces the result and the search field,
+  // so keep focus in the window for Escape.
+  if (!settingsWindowRef.value?.contains(document.activeElement)) {
+    settingsWindowRef.value?.focus({ preventScroll: true })
+  }
 
   const content = subpageTitle.value ? settingsSubpageContentRef.value : settingsContentRef.value
   if (!content) return
@@ -1786,6 +1856,46 @@ function getSearchTargetText(element) {
   clone.querySelectorAll('.tooltip, .changedSettingIndicator, .changedSettingIndicatorPlaceholder')
     .forEach(child => child.remove())
   return normalizeSearchText(clone.textContent.trim())
+}
+
+/**
+ * Down moves from the search field to the results, and Enter opens the best one.
+ * @param {KeyboardEvent} event
+ */
+function handleSettingsSearchKeydown(event) {
+  if (isComposingKey(event) || settingsSearchResults.value.length === 0) return
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    settingsSearchResultListRef.value?.querySelector('button')?.focus()
+  } else if (event.key === 'Enter') {
+    event.preventDefault()
+    const [{ section, match }] = settingsSearchResults.value
+    openSearchResult(section.type, match)
+  }
+}
+
+/**
+ * Moves focus through the results with the arrow keys, Home and End, and
+ * back to the search field above the first one.
+ * @param {KeyboardEvent} event
+ */
+function handleSearchResultKeydown(event) {
+  const buttons = [...settingsSearchResultListRef.value?.querySelectorAll('button') ?? []]
+  const index = buttons.indexOf(event.target)
+  if (index === -1) return
+  const next = {
+    ArrowDown: Math.min(index + 1, buttons.length - 1),
+    ArrowUp: index - 1,
+    Home: 0,
+    End: buttons.length - 1
+  }[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  if (next === -1) {
+    settingsSearchInputRef.value?.focus()
+  } else {
+    buttons[next].focus()
+  }
 }
 
 function handleSettingsSearch(value) {

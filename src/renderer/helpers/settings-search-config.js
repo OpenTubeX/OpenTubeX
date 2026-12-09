@@ -100,10 +100,7 @@ const GENERAL_PROVIDER_KEYS = new Set([
 ])
 
 const SCHEDULED_BACKUP_KEYS = new Set([
-  'Scheduled backups', 'Scheduled backup description', 'Choose backup folder',
-  'No backup folder selected', 'Enable scheduled backups', 'Backup frequency',
-  'Backups to keep', 'Daily', 'Weekly', 'Every 30 days', 'Last scheduled backup',
-  'No scheduled backup yet', 'Scheduled backup failed'
+  'Scheduled backups', 'Choose backup folder', 'Enable scheduled backups', 'Backup frequency', 'Backups to keep'
 ])
 
 const PRIVACY_STORAGE_KEYS = new Set([
@@ -201,7 +198,10 @@ const CONTENT_TAB_DISTRACTION_KEYS = new Set([
 const QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS = new Set([
   'Quick Playback Speed Bar Manager',
   'Add Playback Speed',
-  'Reset Quick Playback Speed Bar',
+  'Reset Quick Playback Speed Bar'
+])
+// Labels of each speed in the quick playback speed bar manager, which name no setting.
+const QUICK_PLAYBACK_SPEED_ITEM_KEYS = new Set([
   'Edit Playback Speed Name',
   'Reorder Playback Speed',
   'Playback Speed'
@@ -350,6 +350,7 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Voice-over Translation',
       ...PLAYER_TAB_KEYS,
       ...QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
+      ...QUICK_PLAYBACK_SPEED_ITEM_KEYS,
       ...YT_DLP_STREAMING_KEYS
     ]),
     tab: 'playback'
@@ -617,6 +618,24 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
   }
 }
 
+// Messages that search matches as details of a setting, by the setting's message key
+export const SETTINGS_SEARCH_EXTRA_DETAILS = {
+  'Settings.Data Settings.Import Subscriptions': 'Settings.Data Settings.Import subscriptions formats',
+  'Settings.Data Settings.Import History': 'Settings.Data Settings.Import history formats',
+  'Settings.Data Settings.Import Playlists': 'Settings.Data Settings.Import playlists formats',
+  'Settings.Data Settings.Import search history': 'Settings.Data Settings.Import search history formats'
+}
+
+// Titles of the subpages that search results open, for their location
+export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
+  'quick-playback-speed': 'Settings.Player Settings.Quick Playback Speed Bar Manager',
+  theme: 'Settings.Theme Settings.Theme and Colors',
+  'page-view-types': 'Settings.General Settings.Video View Type.Per-Page View Types',
+  'customize-interface': 'Settings.Interface Customizer.Customize Interface',
+  'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',
+  'sponsorblock-categories': 'Settings.SponsorBlock Settings.Segment Categories'
+}
+
 export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   // Leaves out the menus' options, such as Off and 90° right.
   'player-control-labels': {
@@ -645,23 +664,19 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   sync: {
     '': [
       'Sync Settings', 'Enable Sync', 'Server URL', 'Username', 'Privacy Passphrase',
-      'Log In', 'Register', 'Privacy Policy', 'Pair Another Device', 'Pair With Existing Device',
-      'Device Name', 'Pairing Code', 'Create Pairing Code', 'Use Text Pairing Code',
-      'Show QR Code', 'Enter Pairing Code', 'Check Pairing Code', 'Scan QR Code',
-      'Use Pairing Invite', 'Show Pairing Invite',
-      'Pairing Codes Match', 'Approve Pairing', 'Try Again', 'Scan Again',
-      'Confirm Data Loss',
+      'Log In', 'Register', 'Privacy Policy',
+      // The steps of pairing, and the buttons of each device, tab and dialog,
+      // only show during those flows, so search lists where they start.
+      'Pair Another Device', 'Pair With Existing Device',
       'Sync Automatically', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
-      'Open All Tabs', 'Open On Device', 'Sync Now', 'Disconnect', 'Delete Account', 'Confirm Delete Account',
-      'Devices', 'Activity', 'Show More', 'Refresh Devices', 'Revoke Session',
-      'Confirm Revoke Session', 'Rename Device', 'Save Device Name',
-      'Change Password', 'Current Password', 'New Password', 'Confirm New Password',
-      'Save New Password', 'Enable Automatic Sync'
+      'Open All Tabs', 'Sync Now', 'Disconnect', 'Delete Account',
+      'Devices', 'Activity', 'Refresh Devices', 'Change Password', 'Enable Automatic Sync'
     ]
   },
   general: {
     'Stream Extraction Method': ['Stream Extraction Method'],
     'Built-in Streams': ['Built-in Streams'],
+    'System Tray': ['System Tray', 'Show Icon', 'Close to Tray', 'Minimize to Tray'],
     'Mobile Layout': ['Mobile Layout'],
     'New Tab Position': ['New Tab Position'],
     'Tab Close Focus': ['Tab Close Focus'],
@@ -701,8 +716,10 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Default Quality': ['Default Quality'],
     'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
     'Screenshot.Modes': [],
-    'Buffering.Presets': [],
-    'Data Saver': ['Data Saver']
+    Buffering: ['Buffering', 'Preset', 'Buffer Ahead', 'Rewind Buffer', 'Buffer Before Playing'],
+    'Data Saver': ['Data Saver'],
+    // Leaves out the attribution and the language names.
+    'Voice-over Translation': ['Title', 'Enable', 'Prepare in Background', 'Language', 'Voice Volume', 'Original Volume']
   },
   channel: {
     '': [
@@ -739,11 +756,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Import search history',
       'Export search history',
       'Import Settings',
-      'Export Settings',
-      'Import subscriptions formats',
-      'Import history formats',
-      'Import playlists formats',
-      'Import search history formats'
+      'Export Settings'
     ]
   },
   'caption-appearance': {
@@ -759,18 +772,28 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Cookie Sources': [],
     'Cookie Uses': ['Use Cookies For']
   },
-  distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'] },
+  distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'], 'Video Description Modes': [] },
   privacy: { 'Watched Progress Saving Mode.Modes': [] },
   'sponsor-block': { 'Skip Options': ['Skip Option'] }
 }
 
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
-  distraction: new Set(['Sections.Digital Wellbeing', 'Sections.Visible While Paused']),
+  // Options of the video description select, and the buttons of the blocked items list
+  distraction: new Set([
+    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
+  ]),
   general: new Set(['System Default']),
-  'context-menu-search': new Set(['Engine Name', 'Search URL']),
+  'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
+  password: new Set(['Confirm Password']),
+  // Statuses and the buttons of each storage item, which name no setting
+  storage: new Set([
+    'Shown Total', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron', 'Included In App Data',
+    'Clear Records', 'Clear Cache'
+  ]),
   player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),
-  subscription: new Set(['Auto Refresh Interval']),
+  // The end of the range limit, which only reads well beside its start
+  subscription: new Set(['Auto Refresh Interval', 'To']),
   'caption-appearance': new Set(['Application Language', 'Default']),
   'external-software': new Set([
     'Download yt-dlp',

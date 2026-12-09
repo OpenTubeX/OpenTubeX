@@ -405,76 +405,136 @@
 }
 
 .settingsSearchResults {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  align-content: start;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .settingsSearchResultsEmpty {
   block-size: 100%;
 }
 
-.settingsSearchResult {
-  min-inline-size: 0;
+/* Loads more results once it scrolls near the viewport. */
+.settingsSearchMore {
+  block-size: 1px;
+}
+
+/* Material 3 Expressive segmented list, like the settings menu: results are
+   tiles 2px apart, with large outer corners and small ones between them. */
+.settingsSearchResultList {
+  --settings-tile-outer-radius: var(--shape-corner-large-increased);
+  --settings-tile-inner-radius: var(--shape-corner-extra-small);
+
+  inline-size: 100%;
+  max-inline-size: 880px;
+  margin: 0;
+  margin-inline: auto;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--shape-corner-large);
-  background: var(--card-bg-color);
-  backdrop-filter: var(--card-bg-blur, none);
+  gap: 2px;
+  list-style: none;
+
+  /* The category icons pick their colors with light-dark(). */
+  color-scheme: var(--native-color-scheme);
 }
 
-.settingsSearchResultHeading {
-  margin: 0;
-  padding: 4px;
+.settingsSearchResult {
   display: flex;
+}
+
+.settingsSearchResultButton {
+  inline-size: 100%;
+  min-block-size: calc(40px + 24px * var(--ui-density));
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
   align-items: center;
-  gap: 9px;
-  color: var(--primary-text-color);
-  font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  text-align: start;
-}
-
-.settingsSearchResultHeading > svg {
-  inline-size: 18px;
-  block-size: 18px;
-  color: var(--primary-color);
-}
-
-.settingsSearchResultMatch {
-  padding-block: 6px;
-  padding-inline: 8px;
+  padding-block: calc(8px * var(--ui-density));
+  padding-inline: 16px;
   border: 0;
-  border-radius: var(--shape-corner-small);
-  overflow: hidden;
-  color: var(--tertiary-text-color);
-  background: transparent;
+  border-radius: var(--settings-tile-inner-radius);
+  color: var(--primary-text-color);
+  background: var(--settings-section-bg-color);
   font: inherit;
   text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   cursor: pointer;
   transition:
-    color var(--motion-fast-effects),
     background-color var(--motion-fast-effects),
     border-radius var(--motion-fast-spatial);
 }
 
-.settingsSearchResultMatch:active {
-  border-radius: var(--shape-corner-extra-small);
+.settingsSearchResultButton:hover,
+.settingsSearchResultButton:focus-visible {
+  background: var(--side-nav-hover-color);
 }
 
-.settingsSearchResultMatch:hover,
-.settingsSearchResultMatch:focus-visible {
-  color: var(--primary-text-color);
-  background: var(--side-nav-hover-color);
+/* The pressed tile rounds off fully, setting it apart from the list. */
+.settingsSearchResultButton:active {
+  border-radius: var(--settings-tile-outer-radius);
+}
+
+.settingsSearchResult:first-child > .settingsSearchResultButton {
+  border-start-start-radius: var(--settings-tile-outer-radius);
+  border-start-end-radius: var(--settings-tile-outer-radius);
+}
+
+.settingsSearchResult:last-child > .settingsSearchResultButton {
+  border-end-start-radius: var(--settings-tile-outer-radius);
+  border-end-end-radius: var(--settings-tile-outer-radius);
+}
+
+/* Each result shows its category's icon in the category's hue, as in the
+   settings menu. Where light-dark() is missing, the circle tints the text
+   color instead. */
+.settingsSearchResultIcon {
+  inline-size: calc(24px + 12px * var(--ui-density));
+  block-size: calc(24px + 12px * var(--ui-density));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: inherit;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+@supports (color: light-dark(oklch(50% 0.1 0), red)) {
+  .settingsSearchResultIcon {
+    color: light-dark(oklch(46% 0.15 var(--settings-icon-hue, 0)), oklch(88% 0.09 var(--settings-icon-hue, 0)));
+    background: light-dark(oklch(91% 0.06 var(--settings-icon-hue, 0)), oklch(36% 0.07 var(--settings-icon-hue, 0)));
+  }
+}
+
+.settingsSearchResultIcon > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.settingsSearchResultText {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settingsSearchResultLabel {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.settingsSearchResultMark {
+  color: inherit;
+  background: none;
+  font-weight: 700;
+}
+
+.settingsSearchResultLocation {
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .settingsContent :deep(.settingsSearchTarget),
@@ -943,25 +1003,17 @@
     min-block-size: 48px;
   }
 
-  .settingsSearchResult {
-    gap: 8px;
+  /* Compact tiles stay large enough to tap, and narrow ones show the whole location. */
+  .settingsSearchResultButton {
+    min-block-size: max(56px, calc(40px + 24px * var(--ui-density)));
   }
 
-  .settingsSearchResultHeading,
-  .settingsSearchResultMatch {
-    box-sizing: border-box;
-    min-block-size: 48px;
-    padding: 12px;
+  .settingsSearchResultLocation {
     overflow-wrap: anywhere;
     white-space: normal;
   }
 
-  .settingsSearchResultHeading > svg {
-    flex-shrink: 0;
-  }
-
-  .settingsSearchResultMatch:active {
-    color: var(--primary-text-color);
+  .settingsSearchResultButton:active {
     background: var(--side-nav-hover-color);
   }
 }

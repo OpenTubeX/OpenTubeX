@@ -14,7 +14,9 @@ import {
   findSettingsSearchTab,
   findSettingsSearchTarget,
   normalizeSettingsSearchText,
+  searchSettings,
   settingsSearchDetailsMatch,
+  splitSettingsSearchLabel,
 } from '../../src/renderer/helpers/settingsSearch.js'
 
 const locale = loadYaml(await readFile(
@@ -251,7 +253,6 @@ test('settings search retains the subpage containing each control', () => {
     ['appearance', 'Theme and colors', undefined, undefined],
     ['appearance', 'Light theme', 'theme', undefined],
     ['playback', 'Add playback speed', 'quick-playback-speed', undefined],
-    ['playback', 'Playback speed', 'quick-playback-speed', undefined],
     ['playback', 'Default playback speed', undefined, undefined]
   ]) {
     const match = values.get(section).find(match => match.label === label)
@@ -397,4 +398,59 @@ test('settings search leaves out settings their switch in the same section hides
   const defaultVolume = locale.Settings['Player Settings']['Default Volume']
   assert.ok(!index({ getRememberVolume: true }).includes(defaultVolume))
   assert.ok(index({ getRememberVolume: false }).includes(defaultVolume))
+})
+
+test('settings search ranks every matching setting and leaves out text that names none', () => {
+  const store = {
+    getters: new Proxy({ getBaseTheme: 'dark', getCustomThemes: [], getDisabledPlatforms: [] }, {
+      get: (target, key) => target[key] ?? true
+    })
+  }
+  const sections = Object.keys(SETTINGS_SEARCH_SOURCES).map(type => ({ type, title: type, description: '' }))
+  const index = createSettingsSearchIndex({
+    sections,
+    tm: path => getAtPath(locale, path),
+    store,
+    usingElectron: true,
+    supportsLocalApi: true,
+    isLinuxWayland: false,
+  })
+  const search = query => searchSettings(index, sections, query, 'en-US').map(({ match }) => match.label)
+
+  // A label that contains a shorter matching one still shows, and the labels
+  // of each speed in the quick playback speed bar manager name no setting.
+  const speed = search('speed')
+  assert.ok(speed.includes('Maximum playback speed'))
+  assert.ok(speed.includes('Default playback speed'))
+  assert.ok(!speed.includes('Playback speed'))
+  assert.ok(!speed.includes('Drag to reorder playback speed'))
+  // Labels starting with the query come before ones with it later.
+  assert.equal(search('playback speed')[0], 'Playback speed steps')
+  // The words of a query match in any order.
+  assert.deepEqual(search('speed max'), ['Maximum playback speed'])
+
+  // Confirmations, explanations and select options
+  const labels = [...index.values()].flat().map(({ label }) => label)
+  for (const text of ['Clear the network cache?', 'Calculating…', 'Russian', 'Compact', 'Try again', 'Passwords do not match.']) {
+    assert.ok(!labels.includes(text), text)
+  }
+  // A select's other labels stay.
+  assert.ok(labels.includes('Buffer ahead'))
+  assert.ok(labels.includes('Minimize to tray'))
+
+  assert.deepEqual(splitSettingsSearchLabel('Maximum playback speed', 'speed max', 'en-US'), [
+    { text: 'Max', match: true },
+    { text: 'imum playback ', match: false },
+    { text: 'speed', match: true }
+  ])
+  // Prefers the start of a word, and keeps characters that normalizing splits.
+  assert.deepEqual(splitSettingsSearchLabel('Größe der Schrift', 'grosse', 'de-DE'), [{ text: 'Größe der Schrift', match: false }])
+  assert.deepEqual(splitSettingsSearchLabel('Café cache', 'ca', 'en-US'), [
+    { text: 'Ca', match: true },
+    { text: 'fé cache', match: false }
+  ])
+  assert.deepEqual(splitSettingsSearchLabel('Thème', 'the', 'fr-FR'), [
+    { text: 'Thè', match: true },
+    { text: 'me', match: false }
+  ])
 })

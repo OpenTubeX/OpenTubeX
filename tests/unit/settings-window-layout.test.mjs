@@ -103,7 +103,7 @@ test('activity navigation focuses its new target even when a previous highlight 
   let nextTarget = 0
   let navigation
   const start = component.indexOf('provide(settingsSearchNavigationKey, {')
-  const end = component.indexOf('\nconst settingsSearchResults', start)
+  const end = component.indexOf('\nconst settingsSearchMatches', start)
   vm.runInNewContext(component.slice(start, end), {
     settingsSearchNavigationKey: Symbol('settingsSearchNavigationKey'),
     provide(_key, value) { navigation = value },
