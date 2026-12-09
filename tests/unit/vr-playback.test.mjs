@@ -163,7 +163,17 @@ test('ordinary videos keep the first playable DASH source', async () => {
 
 const watchCode = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const extractionStart = watchCode.indexOf('    extractYtDlpPlaybackSource: async function (')
-const extractionEnd = watchCode.indexOf('\n    /**', extractionStart)
+const extractionEnd = watchCode.indexOf('\n    /**', watchCode.indexOf('    setYtDlpPlaybackSource: function ('))
+/** Compiles yt-dlp's extraction, which fetches and sets the source, as a method of the view it is called on */
+function compileExtraction (getYtDlpPlaybackSource) {
+  const methods = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}})`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
+    getYtDlpPlaybackSource, 'application/x-mpegurl'
+  )
+  return function (...args) {
+    Object.assign(this, methods)
+    return methods.extractYtDlpPlaybackSource.apply(this, args)
+  }
+}
 test('a rejected supplied panorama retries the built-in VR client', async () => {
   const start = watchCode.indexOf("            if (this.vrProjection === 'MESH' && !this.isYtDlpPlaybackRequested()) {")
   const end = watchCode.indexOf("if (this.vrProjection === 'MESH' && supportsYtDlp", start)
@@ -224,8 +234,8 @@ test('built-in VR180 playback keeps the mesh streams instead of the flat panoram
 
 test('yt-dlp replaces built-in VR180 playback with its flat view', async () => {
   const { load } = loader({ flatVideo: true })
-  const extract = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}}).extractYtDlpPlaybackSource`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
-    (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls, vr180) => load(preferVrHls, false, vr180), 'application/x-mpegurl'
+  const extract = compileExtraction(
+    (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls, vr180) => load(preferVrHls, false, vr180)
   )
   const watch = {
     vrProjection: 'VR180',
@@ -248,8 +258,8 @@ test('yt-dlp replaces built-in VR180 playback with its flat view', async () => {
 
 test('yt-dlp replaces an unidentified mesh video with the flat HLS view it found', async () => {
   const { load } = loader({ flatHls: true })
-  const extract = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}}).extractYtDlpPlaybackSource`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
-    (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls, vr180) => load(preferVrHls, false, vr180), 'application/x-mpegurl'
+  const extract = compileExtraction(
+    (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls, vr180) => load(preferVrHls, false, vr180)
   )
   const watch = {
     vrProjection: 'MESH',
@@ -310,8 +320,8 @@ for (const savedPanorama of [false, true]) {
         expiryDate: null,
       }
     })
-    const extract = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}}).extractYtDlpPlaybackSource`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
-      (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls), 'application/x-mpegurl'
+    const extract = compileExtraction(
+      (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls)
     )
     const watch = {
       vrProjection: savedPanorama ? null : 'EQUIRECTANGULAR',
@@ -337,8 +347,8 @@ for (const savedPanorama of [false, true]) {
   for (const panorama of [false, true]) {
     test(`yt-dlp preserves ${savedPanorama ? 'saved' : 'current'} native equirectangular DASH when HLS is ${panorama ? 'rejected' : 'missing'}`, async () => {
       const { load, attempts } = loader({ mesh: false, panorama, probePlayable: false })
-      const extract = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}}).extractYtDlpPlaybackSource`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
-        (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls), 'application/x-mpegurl'
+      const extract = compileExtraction(
+        (_id, _key, _authentication, _cachedOnly, _subtitles, preferVrHls) => load(preferVrHls)
       )
       const watch = {
         vrProjection: 'EQUIRECTANGULAR',

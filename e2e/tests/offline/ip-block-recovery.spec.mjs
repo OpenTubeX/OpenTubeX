@@ -144,7 +144,6 @@ test('a streaming URL 403 that survives the reload runs the recovery script', as
       errorMessage: '[BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed',
       messages: [
         'Reloading video after streaming URL error: [BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed',
-        'The built-in engine could not play the stream, trying yt-dlp instead: [PLAYER_ERROR: 403]',
         'yt-dlp could not provide the streams, using the built-in engine instead: yt-dlp could not be found'
       ]
     }
@@ -172,7 +171,6 @@ test('an expired watch session 403 that survives the reload shows the error', as
       errorMessage: '[BAD_HTTP_STATUS: 403] YouTube watch session expired. Please reopen this video.',
       messages: [
         'Reloading video after streaming URL error: [BAD_HTTP_STATUS: 403] YouTube watch session expired. Please reopen this video.',
-        'The built-in engine could not play the stream, trying yt-dlp instead: [PLAYER_ERROR: 403]',
         'yt-dlp could not provide the streams, using the built-in engine instead: yt-dlp could not be found'
       ]
     }
@@ -203,7 +201,6 @@ test('an expired legacy VIDEO_ERROR that survives the reload shows the error', a
       errorMessage: '[VIDEO_ERROR] YouTube watch session expired. Please reopen this video.',
       messages: [
         'Reloading video after streaming URL error: [VIDEO_ERROR] YouTube watch session expired. Please reopen this video.',
-        'The built-in engine could not play the stream, trying yt-dlp instead: [PLAYER_ERROR: 3016]',
         'yt-dlp could not provide the streams, using the built-in engine instead: yt-dlp could not be found'
       ]
     }

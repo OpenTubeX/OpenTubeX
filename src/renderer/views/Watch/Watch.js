@@ -1986,6 +1986,8 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
+    /** @type {{ loadGeneration: number, videoId: string, playbackEngineSwitchGeneration: number, promise: Promise<boolean> } | null} */
+    this.pendingPlaybackEngineFallback = null
     // The reached daily limit that lets the current video finish, so it can resume after a pause
     /** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
     this.wellbeingFinishing = false
@@ -6272,6 +6274,11 @@ export default defineComponent({
       // Resuming consumes the recovery pause, so later format switches or
       // reloads keep playing while the notice stays visible.
       if (!this.isLoading) this.streamRecoveryPausesPlayback = false
+      // The player that replaces this one once yt-dlp has its streams keeps playing too
+      if (this.pendingPlaybackEngineFallback !== null && this.suppressAutoplayAfterSabrReload && !this.playerTeardownInProgress) {
+        this.resumePlaybackAfterSabrReload = true
+        this.suppressAutoplayAfterSabrReload = false
+      }
       // Playback can start from the media notification in the background.
       this.switchToAudioInBackground()
     },
@@ -7839,10 +7846,18 @@ export default defineComponent({
       if (
         !supportsYtDlp ||
         !this.$store.getters.getPlaybackEngineFallback ||
-        this.playbackEngineFallbackAttemptedForCurrentVideo ||
         this.isUpcoming
       ) {
         return false
+      }
+
+      if (this.playbackEngineFallbackAttemptedForCurrentVideo) {
+        // Another recovery path started the switch, whose outcome this error shares
+        const pending = this.pendingPlaybackEngineFallback
+        return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId &&
+          pending.playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+          ? pending.promise
+          : false
       }
 
       const status = error.code === shaka.util.Error.Code.BAD_HTTP_STATUS
@@ -7908,58 +7923,90 @@ export default defineComponent({
       }
 
       this.playbackEngineFallbackAttemptedForCurrentVideo = true
-      this.playbackEngineFallbackTarget = 'yt-dlp'
       console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
-      this.keepPlaybackPositionForNextPlayer()
-
-      if (this.$refs.player) {
-        await this.destroyPlayer()
+      const pending = {
+        loadGeneration,
+        videoId,
+        playbackEngineSwitchGeneration,
+        promise: this.switchToYtDlpPlaybackSource(loadGeneration, videoId, playbackEngineSwitchGeneration, reason)
       }
-
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) {
-        return true
-      }
-
-      this.ytDlpStreamsPending = true
-      this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))
-
+      this.pendingPlaybackEngineFallback = pending
       try {
-        const fallbackApplied = await this.extractYtDlpPlaybackSource(
+        return await pending.promise
+      } finally {
+        if (this.pendingPlaybackEngineFallback === pending) this.pendingPlaybackEngineFallback = null
+      }
+    },
+
+    /**
+     * Gets yt-dlp's streams while the current player plays what it still has,
+     * and only replaces the player once they are known. Without them, the
+     * current session plays on.
+     * @param {number} loadGeneration
+     * @param {string} videoId
+     * @param {number} playbackEngineSwitchGeneration
+     * @param {string} reason
+     * @returns {Promise<boolean>} whether the switch handled the error
+     */
+    switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
+      const isCurrentSwitch = () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
+        playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+      // The replacement continues as this player is now. Pausing or resuming
+      // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
+      const ownReloadState = this.sabrReloadState === null && !!this.$refs.player
+      if (ownReloadState) {
+        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
+      }
+      const forgetOwnReloadState = () => {
+        if (!ownReloadState || !isCurrentSwitch()) return
+        this.resumePlaybackAfterSabrReload = false
+        this.suppressAutoplayAfterSabrReload = false
+        this.sabrReloadState = null
+      }
+
+      let fetched
+      try {
+        fetched = await this.fetchYtDlpPlaybackSource(
           loadGeneration,
           videoId,
-          playbackEngineSwitchGeneration
+          playbackEngineSwitchGeneration,
+          this.alwaysUseYtDlpPlaybackCookies,
+          false
         )
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
-          return true
-        }
-        if (!fallbackApplied) {
-          this.playbackEngineFallbackTarget = null
-        }
-        return fallbackApplied
       } catch (fallbackError) {
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
-          return true
-        }
-        this.playbackEngineFallbackTarget = null
+        if (!isCurrentSwitch()) return true
         console.error('Falling back to yt-dlp playback failed', fallbackError)
+        forgetOwnReloadState()
         return false
-      } finally {
-        if (
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-        ) {
-          this.finishYtDlpStreams()
-        }
       }
+
+      // A newer load or engine switch replaced the stream that failed
+      if (!isCurrentSwitch()) return true
+      if (fetched === null) {
+        forgetOwnReloadState()
+        return false
+      }
+
+      this.playbackEngineFallbackTarget = 'yt-dlp'
+      this.keepPlaybackPositionForNextPlayer()
+      if (this.$refs.player) {
+        // Settings changed meanwhile, such as loop or speed, carry over too.
+        // Whether to play stays as the snapshot and the user's pauses and resumes left it.
+        if (this.sabrReloadState !== null) {
+          this.setPlayerReloadState({ ...this.$refs.player.getSabrReloadState(), wasPlaying: this.resumePlaybackAfterSabrReload })
+        }
+        await this.destroyPlayer()
+      }
+      if (!isCurrentSwitch()) return true
+
+      this.ytDlpStreamsPending = true
+      await this.$nextTick()
+      if (!isCurrentSwitch()) return true
+
+      this.setYtDlpPlaybackSource(fetched)
+      this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))
+      this.finishYtDlpStreams()
+      return true
     },
 
     /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
@@ -8108,6 +8155,33 @@ export default defineComponent({
       useAuthentication = this.alwaysUseYtDlpPlaybackCookies,
       cachedOnly = false
     ) {
+      const fetched = await this.fetchYtDlpPlaybackSource(
+        loadGeneration,
+        videoId,
+        playbackEngineSwitchGeneration,
+        useAuthentication,
+        cachedOnly
+      )
+      return fetched !== null && this.setYtDlpPlaybackSource(fetched, cachedOnly)
+    },
+
+    /**
+     * Gets yt-dlp's streams without touching the current ones, so the current
+     * player can keep playing until they are known.
+     * @param {number} loadGeneration
+     * @param {string} videoId
+     * @param {number} playbackEngineSwitchGeneration
+     * @param {boolean} useAuthentication
+     * @param {boolean} cachedOnly
+     * @returns {Promise<{ source: object, preferVrHls: boolean, vr180: boolean } | null>}
+     */
+    fetchYtDlpPlaybackSource: async function (
+      loadGeneration,
+      videoId,
+      playbackEngineSwitchGeneration,
+      useAuthentication,
+      cachedOnly
+    ) {
       let source
       const backendSources = [this, this.activePlaybackEngine === 'yt-dlp' ? this.builtInPlaybackSource : null]
       const preferVrHls = backendSources.some(source => source?.vrProjection === 'MESH' ||
@@ -8119,7 +8193,7 @@ export default defineComponent({
         if (
           !this.isCurrentVideoLoad(loadGeneration, videoId) ||
           playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) { return false }
+        ) { return null }
 
         console.error(`yt-dlp could not provide streams for ${videoId}`, error)
         const message = useAuthentication
@@ -8135,16 +8209,25 @@ export default defineComponent({
           time: 7000,
           icon: ['fas', 'circle-exclamation'],
         })
-        return false
+        return null
       }
 
-      if (source === null) { return false }
-
       if (
+        source === null ||
         !this.isCurrentVideoLoad(loadGeneration, videoId) ||
         playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) { return false }
+      ) { return null }
 
+      return { source, preferVrHls, vr180 }
+    },
+
+    /**
+     * Replaces the current streams with the ones yt-dlp provided
+     * @param {{ source: object, preferVrHls: boolean, vr180: boolean }} fetched
+     * @param {boolean} cachedOnly
+     * @returns {boolean} whether yt-dlp's streams are the current ones now
+     */
+    setYtDlpPlaybackSource: function ({ source, preferVrHls, vr180 }, cachedOnly = false) {
       if (this.playbackEngineFallbackTarget === 'built-in' && !cachedOnly) { return false }
 
       if (this.activePlaybackEngine !== 'yt-dlp') {
@@ -8977,11 +9060,18 @@ export default defineComponent({
       }
 
       this.setPlayerReloadState(payload)
+      let switched = false
       try {
-        // A failed extraction restores the SABR stream, which starts a new session
-        await this.tryPlaybackEngineFallback({ code: 'SABR_ATTESTATION' })
+        // The SABR session plays on while yt-dlp extracts, and also when it fails
+        switched = await this.tryPlaybackEngineFallback({ code: 'SABR_ATTESTATION' })
       } catch (error) {
         console.error('SABR playback-engine fallback failed', error)
+      }
+      // No player replaces this one, so a later reload must not restore its state from now
+      if (!switched) {
+        this.resumePlaybackAfterSabrReload = false
+        this.suppressAutoplayAfterSabrReload = false
+        this.sabrReloadState = null
       }
     },
 
