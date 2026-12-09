@@ -1819,11 +1819,12 @@ export default defineComponent({
     // The tablet layout offers theater mode at other widths.
     '$store.getters.getCapacitorLayoutMode': 'updateTheatreLayoutAvailability',
     '$store.getters.getTvLayout': 'updateTheatreLayoutAvailability',
-    theatrePossible(possible, wasPossible) {
+    theatreTogglePossible(possible, wasPossible) {
       // With theatre as the default, the first panel opened on a page without
       // sidebar content appears below the video instead of beside it, unless
-      // the user has chosen a layout.
-      if (possible && !wasPossible && !this.isLoading && this.theatreLayoutAvailable &&
+      // the user has chosen a layout. So does a page that loaded where theater
+      // mode was unavailable, once a wider window or a rotated tablet allows it.
+      if (possible && !wasPossible && !this.isLoading &&
         !this.theatreModeToggledManually && this.defaultViewingMode === 'theatre') {
         this.useTheatreMode = true
       }
