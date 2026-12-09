@@ -1,0 +1,117 @@
+diff --git a/dist/runtime-dom.cjs.js b/dist/runtime-dom.cjs.js
+index 67946b5bdd1311abe96037d4e5f4ead8ca48fc87..b92e092a434213e3f7c595b26a033833ca4338a7 100644
+--- a/dist/runtime-dom.cjs.js
++++ b/dist/runtime-dom.cjs.js
+@@ -1378,7 +1378,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+     tag: String,
+     moveClass: String
+   }),
+-  setup(props, { slots }) {
++  setup(props, { slots, attrs }) {
+     const instance = runtimeCore.getCurrentInstance();
+     const state = runtimeCore.useTransitionState();
+     let prevChildren;
+@@ -1434,12 +1434,15 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+       let tag = rawProps.tag || runtimeCore.Fragment;
+       prevChildren = [];
+       moves = void 0;
++      // data-skip-move declares a move class that never animates. Skip
++      // measuring every child before each update only to find no transform.
++      const measure = attrs["data-skip-move"] == null;
+       if (children) {
+         for (let i = 0; i < children.length; i++) {
+           const child = children[i];
+           if (child.el && child.el instanceof Element && // Hidden v-show nodes have no previous layout box to animate from.
+           !child.el[vShowHidden]) {
+-            prevChildren.push(child);
++            if (measure) prevChildren.push(child);
+             runtimeCore.setTransitionHooks(
+               child,
+               runtimeCore.resolveTransitionHooks(
+@@ -1449,7 +1452,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+                 instance
+               )
+             );
+-            positionMap.set(child, getPosition(child.el));
++            if (measure) positionMap.set(child, getPosition(child.el));
+           }
+         }
+       }
+diff --git a/dist/runtime-dom.cjs.prod.js b/dist/runtime-dom.cjs.prod.js
+index ffdd0942b42b36e2fb51c5e722cd36405c736a0b..784dd32921528901b4c77c480e3e424efab0accb 100644
+--- a/dist/runtime-dom.cjs.prod.js
++++ b/dist/runtime-dom.cjs.prod.js
+@@ -1281,7 +1281,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+     tag: String,
+     moveClass: String
+   }),
+-  setup(props, { slots }) {
++  setup(props, { slots, attrs }) {
+     const instance = runtimeCore.getCurrentInstance();
+     const state = runtimeCore.useTransitionState();
+     let prevChildren;
+@@ -1337,12 +1337,15 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+       let tag = rawProps.tag || runtimeCore.Fragment;
+       prevChildren = [];
+       moves = void 0;
++      // data-skip-move declares a move class that never animates. Skip
++      // measuring every child before each update only to find no transform.
++      const measure = attrs["data-skip-move"] == null;
+       if (children) {
+         for (let i = 0; i < children.length; i++) {
+           const child = children[i];
+           if (child.el && child.el instanceof Element && // Hidden v-show nodes have no previous layout box to animate from.
+           !child.el[vShowHidden]) {
+-            prevChildren.push(child);
++            if (measure) prevChildren.push(child);
+             runtimeCore.setTransitionHooks(
+               child,
+               runtimeCore.resolveTransitionHooks(
+@@ -1352,7 +1355,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+                 instance
+               )
+             );
+-            positionMap.set(child, getPosition(child.el));
++            if (measure) positionMap.set(child, getPosition(child.el));
+           }
+         }
+       }
+diff --git a/dist/runtime-dom.esm-bundler.js b/dist/runtime-dom.esm-bundler.js
+index 227ea9b5302bf644c1bcd96521c111ac20d66d7a..d0498cb2d00e77b4e6b3cb063d6e8ae7c24c9575 100644
+--- a/dist/runtime-dom.esm-bundler.js
++++ b/dist/runtime-dom.esm-bundler.js
+@@ -1506,7 +1506,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+     tag: String,
+     moveClass: String
+   }),
+-  setup(props, { slots }) {
++  setup(props, { slots, attrs }) {
+     const instance = getCurrentInstance();
+     const state = useTransitionState();
+     let prevChildren;
+@@ -1562,12 +1562,15 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+       let tag = rawProps.tag || Fragment;
+       prevChildren = [];
+       moves = void 0;
++      // data-skip-move declares a move class that never animates. Skip
++      // measuring every child before each update only to find no transform.
++      const measure = attrs["data-skip-move"] == null;
+       if (children) {
+         for (let i = 0; i < children.length; i++) {
+           const child = children[i];
+           if (child.el && child.el instanceof Element && // Hidden v-show nodes have no previous layout box to animate from.
+           !child.el[vShowHidden]) {
+-            prevChildren.push(child);
++            if (measure) prevChildren.push(child);
+             setTransitionHooks(
+               child,
+               resolveTransitionHooks(
+@@ -1577,7 +1580,7 @@ const TransitionGroupImpl = /* @__PURE__ */ decorate({
+                 instance
+               )
+             );
+-            positionMap.set(child, getPosition(child.el));
++            if (measure) positionMap.set(child, getPosition(child.el));
+           }
+         }
+       }

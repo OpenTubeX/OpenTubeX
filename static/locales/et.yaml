@@ -14,7 +14,7 @@ Delete: 'Kustuta'
 Select all: 'Vali kõik'
 Toggle Developer Tools: 'Lülita arendustööriistad sisse/välja'
 Actual size: 'Tegelik suurus'
-Zoom in: 'Suurenda'
+Zoom in: 'Suumi sisse'
 Zoom out: 'Suumi välja'
 Toggle fullscreen: 'Lülita täisekraan sisse/välja'
 Window: 'Aken'
@@ -40,6 +40,10 @@ Global:
     Watching Count: 1 vaatamas | {count} vaatamas
     Like Count: 1 meeldimine | {count} meeldimist
     Comment Count: 1 kommentaar | {count} kommentaari
+  New: Uus
+  Auto: Automaatne
+  Off: Väljas
+  None: Puudub
 Version {versionNumber} is now available!  Click for more details: 'Versioon {versionNumber} in nüüd saadaval! Lisateavet leiad siit'
 Download From Site: 'Laadi veebisaidist alla'
 
@@ -91,6 +95,7 @@ Search Filters:
     VR180: VR180-video
   Clear Filters: Eemalda filtrid
   No results found: Tulemusi ei leidunud. Proovi muid otsingusõnu või kohenda otsingufiltreid
+  Possible Age Restriction Hint: YouTube võib olla sellele otsingupäringule kehtestanud vanusepiirangu.
 Subscriptions:
     # On Subscriptions Page
   Subscriptions: 'Tellimused'
@@ -244,7 +249,7 @@ Settings:
     Current instance will be randomized on startup: Hetkel kasutatav vaikimisi teenus valitakse rakenduse käivitamisel juhuslikult
     No default instance has been set: Vaikimisi kasutatav teenus on seadistamata
     The currently set default instance is {instance}: Hetkel kehtiv vaikimisi teenus on {instance}
-    Current Invidious Instance: Hetkel kasutusel olev Invidious'e teenuse server
+    Current Invidious Instance: Invidious'e teenuse server
     External Link Handling:
       No Action: Tegevus puudub
       External Link Handling: Rakenduseväline lingikäsitlus
@@ -253,7 +258,7 @@ Settings:
     Auto Load Next Page:
       Label: Laadi järgmine leht automaatselt
       Tooltip: Laadi järgmised lehed ja kommentaarid automaatselt.
-    Open Deep Links In New Window: Ava FreeTube'ile antud võrguaadressid uues aknas
+    Open Deep Links In New Window: Ava OpenTubeX'ile antud võrguaadressid uues aknas
     Minimize to system tray: Minimeeri süsteemisalve
   Theme Settings:
     Theme Settings: 'Kujundus'
@@ -374,7 +379,7 @@ Settings:
     Disable Smooth Scrolling: Ära kasuta sujuvat kerimist
     Expand Side Bar by Default: Vaikimisi näita külgriba laiana
     Hide Side Bar Labels: Peida külgriba sildid
-    Hide FreeTube Header Logo: Peida FreeTube'i päise logo
+    Hide OpenTubeX Header Logo: Peida OpenTubeX'i päise logo
   Player Settings:
     Player Settings: 'Meediamängija'
     Play Next Video: 'Esita soovitatud videoid automaatselt'
@@ -426,7 +431,7 @@ Settings:
       File Name Tooltip: Võid kasutada allpool näidatud muutujaid. %Y 4-numbriline aasta. %M 2-numbriline kuu. %D 2-numbriline päev. %H 2-numbriline tund 2. %N 2-numbriline minut. %S 2-numbriline sekund. %T 3-numbriline millisekund. %s 2-numbriline videosekund. %t 3-numbriline video millisekund. %i video tunnus.
       Mode: Ekraanitõmmise tegemise viis
     Skip by Scrolling Over Video Player: Jäta vahele, kerides üle videopleieri
-    Enter Fullscreen on Display Rotate: Ekraani pööramisel ava täisekraanivaade
+    Enter Fullscreen on Display Rotate: Ekraani pööramisel rõhtvaatesse ava täisekraanivaade
     Autoplay Interruption Timer: Viivituse taimer järgmise video esitamise katkestamisel
     Default Viewing Mode:
       Full Screen: Täisekraanivaade
@@ -437,6 +442,7 @@ Settings:
       Full Window (Always On): Täiseaknavaade (alati sisselülitatuna)
       Full Screen (Always On): Täisekraanivaade (alati sisselülitatuna)
       Tooltip: Enamik vaikimisi vaatamisrežiime rakendub ainult iga vaatamissessiooni alguses. Sessiooni jooksul tehtud muudatused jäävad kehtima kuni sessiooni lõpuni. Püsivad vaatamisrežiimid rakenduvad iga kord, kui asud uut videot vaatama, sõltumata sellest, milliseid vaatamisrežiimi muudatusi tehti eelmise video vaatamise ajal.
+    Concurrent Preloads: Rööpne eellaadimine
   Privacy Settings:
     Privacy Settings: 'Privaatsus'
     Remember History: 'Jäta vaatamiste ajalugu meelde'
@@ -466,7 +472,6 @@ Settings:
   Subscription Settings:
     Subscription Settings: 'Tellimused'
     Fetch Feeds from RSS: 'Laadi RSS-uudisvood'
-    Fetch Automatically: Laadi tellimuste voog automaatselt
     Confirm Before Unsubscribing: Väldi ekslikku ja juhuslikku tellimusest loobumist
     To: Kuni
     'Limit the number of videos displayed for each channel': Piira igas kanalis näidatavate videote arvu
@@ -475,7 +480,7 @@ Settings:
     Select Export Type: 'Vali eksporditava faili vorming'
     Import Subscriptions: 'Impordi tellimused'
     Export Subscriptions: 'Ekspordi tellimused'
-    Export FreeTube: 'Ekspordi FreeTube vormingus'
+    Export OpenTubeX: 'Ekspordi OpenTubeX vormingus'
     Export YouTube: 'Ekspordi YouTube vormingus'
     Export NewPipe: 'Ekspordi NewPipe vormingus'
     Import History: 'Impordi ajalugu'
@@ -501,9 +506,9 @@ Settings:
     Subscription File: Tellimuse fail
     History File: Ajaloo fail
     Playlist File: Esitusloendi fail
-    Export Playlists For Older FreeTube Versions:
-      Tooltip: "Selle valikuga ekspordid kõik esitusloendid ühte esitusloendisse „Lemmikud“.\n Kuidas saad seda eksportimise ja importimise valikut kasutada vanemate FreeTube'i versioonidega:\n1. Ekspordi kõik oma esitusloendid kasutades seda valikut.\n 2. Kustuta kõik oma esitusloendid Privaatsusseadistustest kasutades valikut „Kustuta kõik esitusloendid“.\n3. Käivita vanem FreeTube'i versioon ja impordi esimeses sammus eksporditud esitusloendid."
-      Label: Ekspordi esitusloendid vanemate FreeTube'i versioonide jaoks
+    Export Playlists For Older OpenTubeX Versions:
+      Tooltip: "Selle valikuga ekspordid kõik esitusloendid ühte esitusloendisse „Lemmikud“.\n Kuidas saad seda eksportimise ja importimise valikut kasutada vanemate OpenTubeX'i versioonidega:\n1. Ekspordi kõik oma esitusloendid kasutades seda valikut.\n 2. Kustuta kõik oma esitusloendid Privaatsusseadistustest kasutades valikut „Kustuta kõik esitusloendid“.\n3. Käivita vanem OpenTubeX'i versioon ja impordi esimeses sammus eksporditud esitusloendid."
+      Label: Ekspordi esitusloendid vanemate OpenTubeX'i versioonide jaoks
     Search history file: Otsinguajaloo fail
     Search history: Otsinguajalugu
     Import search history: Impordi otsinguajalugu
@@ -586,13 +591,13 @@ Settings:
     Proxy Protocol: Puhverserveri protokoll
     Enable Tor / Proxy: Kasuta Tor'i või puhverserverit
     Proxy Settings: Puhverserver
-    Proxy Warning: FreeTube'is pole sisseehitatud proksilahendust, kuid ta võib luua ühenduse välise proksi kaudu. Näiteks kasutades sellist, mis töötab sinu arvutis või nutiseadmes, olgu selleks Tor või mõne VPNi poolt pakutav SOCKS5. Kui sa selle eelistuse sisse lülitad, palun jälgi et selline väline proksi on korralikult seadistatud. Vastasel juhul võrguühendus ei toimi ja FreeTube ei saa andmeid laadida.
+    Proxy Warning: OpenTubeX'is pole sisseehitatud proksilahendust, kuid ta võib luua ühenduse välise proksi kaudu. Näiteks kasutades sellist, mis töötab sinu arvutis või nutiseadmes, olgu selleks Tor või mõne VPNi poolt pakutav SOCKS5. Kui sa selle eelistuse sisse lülitad, palun jälgi et selline väline proksi on korralikult seadistatud. Vastasel juhul võrguühendus ei toimi ja OpenTubeX ei saa andmeid laadida.
     Proxy Username: Puhverserveri kasutajanimi
     Proxy Password: Puhverserveri salasõna
   The app needs to restart for changes to take effect. Restart and apply change?: See rakendus vajab muudatuste jõustamiseks uuesti käivitamist. Kas teeme seda nüüd?
   SponsorBlock Settings:
-    Notify when sponsor segment is skipped: Anna teada, kui toetajate vaade jääb vahele
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Sponsorite blokeerija API URL (vaikimisi https://sponsor.ajay.app)
+    Notify when sponsor segment is skipped: Kuva segmendi vahelejätmisel teatis
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Sponsorite blokeerija API võrguaadress
     Enable SponsorBlock: Kasuta sponsorite blokeerijat
     SponsorBlock Settings: Sponsorite blokeerija
     Skip Options:
@@ -604,16 +609,15 @@ Settings:
     Category Color: Kategooria värv
     UseDeArrowTitles: Laadi video pealkirjad DeArrow teenusest
     UseDeArrowThumbnails: Pisipiltide jaoks kasuta DeArrow teenust
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow pisipiltide loomise teenuse API url (Vaikimisi on see https://dearrow-thumb.ajay.app)
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow pisipiltide loomise teenuse API võrguaadress
     Excluded Channels:
       Excluded Channels: Välistatud kanalid
-      Disabled Message: Mõned kanalid jäid tunnuste alusel välja ja neid ei töödeldud. Funktsionaalsus on blokeeritud, kuni neid tunnuseid uuendatakse
       Tooltip: SponsorBlocki väljalülitamiseks sisesta kanali tunnus. Selle kanali videotes olevaid sponsorsegmendid ei jää vahele. Sisestatud kanali tunnus peab olema täpne vaste ning suur- ja väiketähted peavad olema samad.
   External Player Settings:
     External Player: Väline meediamängija
     External Player Settings: Väline meediamängija
-    Custom External Player Arguments: Välise meediamängija rakenduse argumendid
-    Custom External Player Executable: Välise meediamängija rakenduse asukoht
+    Custom External Player Arguments: Täiendavad argumendid
+    Custom External Player Executable: Käivitusfaili asukoht
     Ignore Unsupported Action Warnings: Eira mittetoetatud toimingute hoiatusi
     Players:
       None:
@@ -660,7 +664,7 @@ About:
   GitHub issues: Teata vigadest GitHub'i vahendusel
   Report a problem: Vead ja probleemid
   FAQ: KKK
-  FreeTube Wiki: FreeTube viki
+  OpenTubeX Wiki: OpenTubeX viki
   Help: Abiteave
   GitHub releases: GitHub'is avaldatud versioonid
   Downloads / Changelog: Allalaadimised ja muudatuste logi
@@ -668,7 +672,7 @@ About:
   Beta: beetaversioon
   Discussions: Arutelud
   AGPLv3: AGPLv3 alusel
-  FreeTube is made possible by {creditsPageLink}: 'FreeTube on loodud järgnevate arendajate poolt: {creditsPageLink}'
+  OpenTubeX is made possible by {creditsPageLink}: 'OpenTubeX on loodud järgnevate arendajate poolt: {creditsPageLink}'
   Please read the {roomRulesLink}: 'Palun loe: {roomRulesLink}'
   Licensed under the {licenseLink}: 'Kasutusel litsents: {licenseLink}'
 Profile:
@@ -701,8 +705,7 @@ Profile:
   Delete Selected: 'Kustuta valik'
   Add Selected To Profile: 'Lisa valik profiilile'
   No channel(s) have been selected: 'Sa pole kanaleid valinud'
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : 'See on sinu algne profiil. Kas sa kindlasti soovid kustutada valitud kanalid? Me kustutame nad sel juhul ka kõikidest profiilidest.'
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": See on sinu algne profiil. Kas sa kindlasti soovid kustutada valitud kanalid? Me kustutame nad sel juhul ka kõikidest profiilidest.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Kas sa kindlasti soovid kustutada valitud kanalid? Sellega me ei kustuta neid teistest profiilidest.'
 #On Channel Page
   Profile Filter: Sirvi profiile
@@ -718,7 +721,7 @@ Channel:
   Subscribe: 'Telli'
   Unsubscribe: 'Lõpeta tellimus'
   Channel has been removed from your subscriptions: 'Kustutasin kanali sinu tellimustest'
-  Removed subscription from {count} other channel(s): 'Kustutasin tellimuse ka {count}''st muust kanalist'
+  Removed subscription from {count} other channel(s): 'Kustutasin tellimuse ka ühest muust kanalist | Kustutasin tellimuse ka {count}''st muust kanalist'
   Added channel to your subscriptions: 'Lisasin kanali sinu tellimuste hulka'
   Search Channel: 'Otsi kanalit'
   Your search results have returned 0 results: 'Otsingul on 0 tulemust'
@@ -729,6 +732,7 @@ Channel:
       Oldest: 'Vanimad'
       Most Popular: 'Kõike populaarsemad'
     This channel has videos but none could be displayed, try fetching more: Sellel kanalil on videod olemas, aga neist ühegi kuvamine ei õnnestunud. Proovi veel videoid laadida
+    This channel does not currently have any videos: 'Sellel kanalik pole hetkel ühtegi videot'
   Playlists:
     Playlists: 'Esitusloendid'
     This channel does not currently have any playlists: 'Sellel kanalil pole hetkel ühtegi esitusloendit'
@@ -744,7 +748,7 @@ Channel:
     Location: Asukoht
     Tags:
       Search for: Otsi silti „{tag}“
-      Tags: Sildid
+      Tags: Kanali sildid
     Joined: Liitunud
     Links: Lingid
   This channel does not allow searching: See kanal ei luba otsingu kasutamist
@@ -758,12 +762,12 @@ Channel:
     This channel currently does not have any posts: Sellel kanalil pole hetkel postitusi
     Reveal Answers: Kuva vastused
     Hide Answers: Peida vastused
-    votes: '{votes} häält'
-    Video hidden by FreeTube: FreeTube'i poolt peidetud video
+    votes: 'Üks hääl | {votes} häält'
+    Video hidden by OpenTubeX: OpenTubeX'i poolt peidetud video
     View Full Post: Vaata kogu postitust
     Viewing Posts Only Supported By Invidious: Postituste vaatamine toimib vaid Invidiouse liidestusega. Ilma selleta saad lugeda sisu, mida näed kanali kogukonna vaatest.
   This channel does not exist: Sellist kanalit ei leidu
-  This channel is age-restricted and currently cannot be viewed in FreeTube.: Sellel kanalil on vanusega seotud piirangud ja teda ei saa hetkel FreeTube'i vahendusel vaadata.
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Sellel kanalil on vanusega seotud piirangud ja teda ei saa hetkel OpenTubeX'i vahendusel vaadata.
   Podcasts:
     Podcasts: Taskuhäälingud
     This channel does not currently have any podcasts: Sellel kanalil hetkel pole taskuhäälinguid
@@ -822,14 +826,21 @@ Video:
   Started streaming on: Voogedastus algas
   Streamed on: Voogedastatud
   Sponsor Block category:
-    music offtopic: Esitatava muusika teemaväline teave
-    self-promotion: Enesereklaam
-    interaction: Suhtlus
-    intro: Sissejuhatus
-    outro: Lõputiitrid
+    music offtopic: 'Muusika: mitte-muusika jaotis'
+    self-promotion: Tasumata/enesepromo
+    interaction: Tegutsemise meeldetuletus (kanali tellimine)
+    intro: Vaheaeg/sissejuhatav animatsioon
+    outro: Lõpukaardid/-tiitrid
     sponsor: Sponsor
-    filler: Täitevideo
-    recap: Kokkuvõte
+    filler: Teemavahetus/Naljad
+    recap: Eelvaade/kokkuvõte
+    highlight: Esiletõst
+    exclusive access: Eksklusiivne ligipääs
+  Sponsor Block category short:
+    intro: Vaheaeg
+    interaction: Tegutsemise meeldetuletus
+    music offtopic: Mitte-muusika
+    filler: Teemavahetused
   External Player:
     UnsupportedActionTemplate: 'Rakenduses {externalPlayer} puudub tugi: {action}'
     OpeningTemplate: Avan {videoOrPlaylist} {externalPlayer} rakendusega...
@@ -873,7 +884,7 @@ Video:
       Resolution: 'Mõõdud ja kaadrisagedus: {width}x{height}{''@''}{frameRate}'
       Player Dimensions: 'Meediamängija mõõdud: {width}x{height}'
       Dropped Frames / Total Frames: 'Vahelejäetud kaadreid: {droppedFrames} / Kaadreid kokku: {totalFrames}'
-    Skipped segment: Vahelejäetud {segmentCategory} segment
+    Skipped segment: '{segmentCategory} vahelejäetud'
     TranslatedCaptionTemplate: '{language} (algne keel „{originalLanguage}“)'
     Exit Full Window: Välju täisekraanivaatest
     Hide Stats: Peida statistika
@@ -882,13 +893,13 @@ Video:
     Autoplay is off: Automaatne esitamine on kasutusel
     Autoplay is on: Automaatne esitamine pole kasutusel
   IP block: YouTube on blokeerinud sinu nutiseadme IP-aadressilt videote vaatamise või videos on sellist sisu, mida autentimata kasutajad vaadata ei saa. Kui tegemist on IP-aadressi blokeerimisega, siis palun kasuta mõnda muud lahendust, nagu VPN-teenust või puhverserverit.
-  MembersOnly: Kuna vajalik on sisselogimine Google'i kontoga ja tasuline liikmelisus üleslaadija kanalis, siis ainult liikmetele mõeldud videoid ei saa FreeTube'is vaadata.
-  AgeRestricted: Kuna vajalik on sisselogimine Google'i kontoga, kus vanus on kontrollitud, siis vanusepiiranguga videoid ei saa FreeTube'is vaadata.
+  MembersOnly: Kuna vajalik on sisselogimine Google'i kontoga ja tasuline liikmelisus üleslaadija kanalis, siis ainult liikmetele mõeldud videoid ei saa OpenTubeX'is vaadata.
+  AgeRestricted: Kuna vajalik on sisselogimine Google'i kontoga, kus vanus on kontrollitud, siis vanusepiiranguga videoid ei saa OpenTubeX'is vaadata.
   Unlisted: Registriväline
   DeArrow:
     Show Original Details: Näita algseid üksikasju
     Show Modified Details: Näita muudetud üksikasju
-  DRMProtected: Kuna vajalikud on suletud lähtekoodil põhinevad komponendid, siis DRMiga kaitstud videoid FreeTube esitada ei saa. Kui soovid seda videot vaadata, siis tee seda otse YouTube'i saidis kasutades DRMi-suutlikku brauserit.
+  DRMProtected: Kuna vajalikud on suletud lähtekoodil põhinevad komponendid, siis DRMiga kaitstud videoid OpenTubeX esitada ei saa. Kui soovid seda videot vaadata, siis tee seda otse YouTube'i saidis kasutades DRMi-suutlikku brauserit.
 #& Playlists
   Save Watched Progress: Salvesta vaatamise järg
   Watched Progress Saved: Vaatamise järg on salvestatud
@@ -896,17 +907,15 @@ Video:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Järelejäänud sisueelse reklaami aeg: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Järelejäänud aeg SABR-protokollist loobumiseks: {remindingTimeSeconds}s'
   Popout Live Chat: Vestlus hüpikaknas
-  Private: Privaatseid videoid FreeTube'is vaadata ei saa - nad vajavad sisselogimist Google'i teenusega ja video omandi kinnitust.
+  Private: Privaatseid videoid OpenTubeX'is vaadata ei saa - nad vajavad sisselogimist Google'i teenusega ja video omandi kinnitust.
   Collapse Playlist: Lappa esitusloend kokku
   Expand Playlist: Lappa esitusloend lahti
   Station: Jaam
   Playlist:
     Unavailable videos are hidden: 1 mittesaadav video on peidetud | {count} mittesaadavat videot on peidetud
   Premiere: Esilinastus
-  Enable SponsorBlock on Channel: Kasuta kanali puhul SponsorBlocki
-  Disable SponsorBlock on Channel: Ära kasuta kanali puhul SponsorBlocki
   AI: Tehisaru
-  'AI: Content was made with AI': 'Tehisaru: sisu on loodud tehisaru abil'
+  AI-generated content: "Tehisaru: sisu on loodud tehisaru abil"
   How this was made: Kuidas see video on tehtud
   Reload Page: Laadi leht uuesti
 Playlist:
@@ -978,9 +987,6 @@ Comments:
   View 1 reply from {channelName}: Vaata üht vastust kanalist {channelName}
   View {replyCount} replies from {channelName} and others: Vaata {replyCount} vastust kanalist {channelName} ja muudest allikatest
   Loading replies: Laadin vastuseid…
-  Hide Replies: Peida vastus | Peida vastused
-  Comments are turned off: Kommenteerimine on lülitatud välja
-  Show Replies: Näita vastuseid
 Up Next: 'Järgmisena'
 
 # Toast Messages
@@ -1006,23 +1012,22 @@ Open New Window: Ava uus aken
 Unknown YouTube url type, cannot be opened in app: Tundmatu YouTube'i urli tüüp, mida ei saa rakenduses avada
 Tooltips:
   External Player Settings:
-    Custom External Player Executable: Vaikimisi eeldab FreeTube, et väline meediamängija on leitav PATH keskkonnamuutuja alusel. Aga kui vaja, siis saad siin seadistada muu asukoha.
+    Custom External Player Executable: Vaikimisi eeldab OpenTubeX, et väline meediamängija on leitav PATH keskkonnamuutuja alusel. Aga kui vaja, siis saad siin seadistada muu asukoha.
     Ignore Warnings: Kui väline meediamängija antud funktsionaalsust (näiteks esitusloendi järjekorra pööramine) ei toeta, siis ära näita hoiatusi.
     Custom External Player Arguments: Misiganes käsurea argumendid, mida sa soovid välisele meediamängijale saata.
     External Player: "Seadistades välise meediamängija kuvame pisipildil ikooni video (või esitusloendi) esitamiseks välises meediamängijas. Hoiatus: Invidious'e seadistused ei mõjuta välise meediamängija kasutamist."
     DefaultCustomArgumentsTemplate: "(Vaikimisi: '{defaultCustomArguments}')"
     Ignore Default Arguments: Ära edasta välisele meediamängijale ühtegi vaikimisi määratud argumenti peale video urli (näiteks taasesituse kiirus, esitusloend jne). Sinu enda määratud argumendid edastatakse vaatamata sellele seadistusele.
   Subscription Settings:
-    Fetch Feeds from RSS: Selle valiku kasutamisel FreeTube pruugib tellimuste andmete laadimisel vaikimisi meetodi asemel RSS-uudisvoogu. RSS on kiirem ja välistab IP-aadressi blokeerimise, kuid ei sisalda video kestust, otseesituse olekut ja postitusi
-    Fetch Automatically: Kui see valik on kasutusel, siis FreeTube automaatselt laadib rakenduse käivitamisel ja uue akna avamisel sinu tellimuste loendi.
+    Fetch Feeds from RSS: Selle valiku kasutamisel OpenTubeX pruugib tellimuste andmete laadimisel vaikimisi meetodi asemel RSS-uudisvoogu. RSS on kiirem ja välistab IP-aadressi blokeerimise, kuid ei sisalda video kestust, otseesituse olekut ja postitusi
   General Settings:
     Region for Trending: Piirkond, mille alusel kuvame hetkel menukad ehk populaarsust koguvad videod.
-    Thumbnail Preference: Vaikimisi pisipildi asemel kuvab FreeTube kõikjal läbi rakenduse kaadrit videost ja seda hägusena ja peidetuna.
-    Fallback to Non-Preferred Backend on Failure: Kui sinu eelistatud APi ei toimi, siis kui vähegi võimalik, FreeTube üritab kasutada alternatiivi.
-    Preferred API Backend: Vali taustateenus, mida FreeTube kasutab andmete laadimisel. Kohalik API on rakenduses olemas ja Invidious'e API eeldab välise teenuseserveri kasutamist.
-    Invidious Instance: Invidious'e teenuse server, mida FreeTube kasutab API-päringute tegemisel. Kui sa just ei määra seda serverit vaikimisi serveriks, siis antud seadistuse muudatus kehtib vaid praeguse akna jaoks.
-    External Link Handling: "Vali vaikekäitumine, kui vajutatakse linki, mida ei saa avada FreeTubes.\nVaikimisi avaneb link kasutaja vaikebrauseris.\n"
-    Open Deep Links In New Window: FreeTube'ile brauseritest või käsurealt antud võrguaadressid avatakse uues aknas.
+    Thumbnail Preference: Vaikimisi pisipildi asemel kuvab OpenTubeX kõikjal läbi rakenduse kaadrit videost ja seda hägusena ja peidetuna.
+    Fallback to Non-Preferred Backend on Failure: Kui sinu eelistatud APi ei toimi, siis kui vähegi võimalik, OpenTubeX üritab kasutada alternatiivi.
+    Preferred API Backend: Vali taustateenus, mida OpenTubeX kasutab andmete laadimisel. Kohalik API on rakenduses olemas ja Invidious'e API eeldab välise teenuseserveri kasutamist.
+    Invidious Instance: Invidious'e teenuse server, mida OpenTubeX kasutab API-päringute tegemisel. Kui sa just ei määra seda serverit vaikimisi serveriks, siis antud seadistuse muudatus kehtib vaid praeguse akna jaoks.
+    External Link Handling: "Vali vaikekäitumine, kui vajutatakse linki, mida ei saa avada OpenTubeXs.\nVaikimisi avaneb link kasutaja vaikebrauseris.\n"
+    Open Deep Links In New Window: OpenTubeX'ile brauseritest või käsurealt antud võrguaadressid avatakse uues aknas.
   Player Settings:
     Default Media Format: Vali kasutatavad videovormingud. DASH-vormingutel on üldjuhul parem kvaliteet. Pärandvormingute kvaliteedi ülempiir on 360p ja seetõttu kasutavad nad vähem ribalaiust. Helivormingud kehtivad vaid helifailide jaoks.
     Proxy Videos Through Invidious: Kasutab videote esitamiseks Invidious'e teenust ega tee päringuid otse YouTube serveri pihta.
@@ -1031,7 +1036,7 @@ Tooltips:
   Distraction Free Settings:
     Hide Channels: Sisesta kanali tunnus, et kõik videod, esitusloendid ja kanal ise ei oleks nähtav otsingus, soovitatavate videote, populaarsete videote ja populaarsust koguvate videote vaates. Sisestatud kanali tunnus peab otsingule vastama täpselt ja on tõstutundlik.
     Hide Subscriptions Live: Selle seadistuse tühistab rakenduseülene „{appWideSetting}“ seadistus „{subsection}“/„{settingsSection}“
-    Hide Videos, Playlists and Channels Containing Text: Sisesta sõna, sõnaosa või fraas (tõstutundetuna), mille alusel peidetakse läbivalt FreeTube'is kõik videod või esitusloendid, kus see leidub algses pealkirjas. Peitmine ei toimi ajaloos, sinu loodud esitusloendites ja esitusloendi sees olevate videote puhul.
+    Hide Videos, Playlists and Channels Containing Text: Sisesta sõna, sõnaosa või fraas (tõstutundetuna), mille alusel peidetakse läbivalt OpenTubeX'is kõik videod või esitusloendid, kus see leidub algses pealkirjas. Peitmine ei toimi ajaloos, sinu loodud esitusloendites ja esitusloendi sees olevate videote puhul.
     Hide Videos on Watch: Peidab vaadatud sisu videote, lühivideote ja otseeetri kaartidelt tellimuste ja kanalite lehtedelt. Ei mõjuta avakaarti kanalite lehtedel
   Experimental Settings:
     Replace HTTP Cache: Sellega lülitatakse välja Electron'i standardne kettal paiknev http-puhver ja võetakse kasutusele rakenduse mälupõhine puhver. Üheks tulemuseks saab olema suurem mälukasutus.
@@ -1047,6 +1052,9 @@ Search Bar:
   Remove: Eemalda
   Open Search Container: Ava otsingukointeiner
   Search: Otsi
+  Use Suggestion: Kasuta soovitust
+  Video Link: 'Video: {title}'
+  Channel Link: 'Kanal: {title}'
 External link opening has been disabled in the general settings: Väliste linkide avamine on üldistes seadistustes keelatud
 Are you sure you want to open this link?: Oled kindel, et soovid seda linki avada?
 New Window: Uus aken
@@ -1055,7 +1063,7 @@ Channels:
   Channels: Kanalid
   Title: Kanalite loend
   Search bar placeholder: Otsi kanaleid
-  Count: Leidsime {number} kanali(t).
+  Count: Leidus 1 kanal. | Leidus {number} kanalit.
   Empty: Sinu kanalite loend on praegu tühi.
   Unsubscribe Prompt: Kas oled kindel, et soovid „{channelName}“ tellimusest loobuda?
 Screenshot Success: Ekraanitõmmis on salvestatud
@@ -1100,6 +1108,8 @@ Search Listing:
     8K: 8K
     VR180: VR180
     360 Video: 360°
+    Members Only: Ainult liikmetele
+    Possibly AI-generated: Võib olla tehisaru loodud
 shortcutJoinOperator: +
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 Keys:
@@ -1115,7 +1125,7 @@ Keys:
 Right-click or hold to see history: Ajaloo nägemiseks klõpsa parema hiireklahviga ja hoia klahvi all
 Autoplay Interruption Timer: Automaatne esitamine katkes peale {autoplayInterruptionIntervalHours} tundi jõudeolekut
 Description:
-  Expand Description: '...vaata lisaks'
+  Expand Description: 'Näita lisaks'
   Collapse Description: Näita vähem
 KeyboardShortcutPrompt:
   Keyboard Shortcuts: Klaviatuuri kiirklahvid
@@ -1173,5 +1183,73 @@ Compact side navigation: Näita külgpaani kompaktsena
 Expand side navigation: Näita külgpaani avatuna
 Screenshot Clipboard Success: Ekraanitõmmis on salvestatud lõikelauale
 Screenshot Clipboard Error: Ekraanitõmmise salvestamine lõikelauale ei õnnestunud
-SponsorBlock Disabled on Channel: SponsorBlock pole „{channel}“ kanalis kasutusel
-SponsorBlock Enabled on Channel: SponsorBlock on „{channel}“ kanalis kasutusel
+New Incognito Tab: Uus privaatne vahekaart
+Incognito Tab: Privaatne vahekaart
+Color Picker:
+  Opacity: Läbipaistmatus
+  Hue: Toon
+  Backdrop Blur: Tausta hägustamine
+  Apply Color: Rakenda
+  Reset Color: Lähtesta
+  Copy Color: Kopeeri
+  Copy From Another Color: Kopeeri teiselt värvilt
+  Color Copied: Värv on kopeeritud
+  Clipboard Unavailable: Lõikelaud pole saadaval
+  Invalid Color: Sisesta sobiv värv HEX-vormingus
+  Saturation and Brightness: Küllastus ja heledus
+New Tab: Uus vahekaart
+Restore: Taasta
+Close Tab: Sulge vahekaart
+App Menu:
+  About App: 'Rakenduse teave: {appName}'
+  Services: Teenused
+  Hide App: Peida {appName}
+  Hide Others: Peida teised
+  Show All: Näita kõiki
+  Quit App: Sulge {appName}
+  Reopen Closed Window: Ava suletud aken uuesti
+  Paste and Match Style: Kleebi ja sobita stiil
+  View: Vaade
+  GPU Internals: Graafikaprotsessori siseteave (chrome://gpu)
+  Next Tab: Järgmine vahekaart
+  Previous Tab: Eelmine vahekaart
+  Help: Abiteave
+Close Confirmation:
+  Message: Kas kindlasti soovid OpenTubeXist väljuda?
+  Title: Kas väljud OpenTubeXist?
+  Hide Window: Peida aken
+  Quit: Välju
+  Never Ask Again: Ära iialgi enam küsi seda
+  Background Sync Warning: Väljumisel peatub tellimuste taustal uuendamine.
+Older Version Changes:
+  Title: Muudatused vanemast versioonist
+Library Format Changed:
+  Message: Sinu kogu kasutab nüüd uut salvestusvormingut.
+Close Multiple Tabs Confirmation:
+  Close Tabs: Sulge {count} vahekaarti
+  Title: Kas sulged mitu vahekaarti?
+  Message: Järgnevaga sulged {count} vahekaarti.
+Load Multiple Tabs Confirmation:
+  Title: Kas laadid mitu vahekaarti?
+  Message: Järgnevaga laadid {count} vahekaarti.
+  Load Tabs: Laadi {count} vahekaarti
+Unload Multiple Tabs Confirmation:
+  Title: Kas eemaldad mitu vahekaarti mälust?
+  Message: Järgnevaga eemaldad {count} vahekaarti mälust.
+  Unload Tabs: Eemalda {count} vahekaarti mälust
+Find in page: Otsi lehelt
+Previous match: Eelmine vaste
+Next match: Järgmine vaste
+Close find bar: Sulge otsinguriba
+No matches: Vasteid pole
+Version {versionNumber} is now available.: Versioon {versionNumber} on nüüd saadaval.
+See changes and update: Vaata muudatusi ja uuenda
+Dismiss: Loobu
+Update to {version}: Uuenda versioonini {version}
+Download for Apple Silicon: Laadi alla Apple siliconi jaoks
+Close Window Confirmation:
+  Title: Kas sulged akna?
+  Message: Selles aknas on {count} vahekaarti. Kas soovid selle kindlasti sulgeda?
+  Close Window: Sulge aken
+Stats:
+  Replace old device: Asenda vana seade

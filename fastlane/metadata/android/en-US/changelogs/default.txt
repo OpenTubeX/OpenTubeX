@@ -1,0 +1,6 @@
+Highlights
+• Settings are easier to find your way around: General has tabs, related settings link to each other, technical options fold away under Advanced options, labels say what they change, and search also finds settings by what they do or by words like "ads" and "dark mode".
+
+New features
+• Twitch chat can show badges next to names, such as those of moderators, VIPs, and subscribers. Turn them on in the chat settings.
+…and more

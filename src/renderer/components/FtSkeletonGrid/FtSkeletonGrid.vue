@@ -1,0 +1,45 @@
+<template>
+  <FtAutoGrid
+    :grid="youtubeStyleShorts || displayValue !== 'list'"
+    :youtube-style-shorts="youtubeStyleShorts"
+    aria-hidden="true"
+    data-tab-loading-indicator
+  >
+    <div
+      v-for="n in count"
+      :key="n"
+      class="skeletonCard"
+      :class="{
+        listCard: displayValue === 'list' && !youtubeStyleShorts,
+        youtubeStyleShorts
+      }"
+    >
+      <div class="skeletonThumbnail ft-shimmer" />
+      <div class="skeletonDetails">
+        <div class="skeletonLine ft-shimmer" />
+        <div class="skeletonLine short ft-shimmer" />
+      </div>
+    </div>
+  </FtAutoGrid>
+</template>
+
+<script setup>
+import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
+
+import { useListType } from '../../composables/useListType'
+
+defineProps({
+  count: {
+    type: Number,
+    default: 12
+  },
+  youtubeStyleShorts: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const displayValue = useListType()
+</script>
+
+<style scoped src="./FtSkeletonGrid.css" />

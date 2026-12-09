@@ -1,0 +1,231 @@
+.editorHeading,
+.selectedCount {
+  text-align: center;
+}
+
+.groupNameInput {
+  inline-size: 100%;
+}
+
+.selectionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-block-end: 8px;
+}
+
+.selectedCount {
+  margin: 0;
+}
+
+.phoneGroupOptions {
+  display: flex;
+  justify-content: center;
+  margin-block-end: 4px;
+}
+
+.iconPickerDisclosure {
+  /* Into the scroller's top padding, to space the summary text from the
+     controls above like those controls from the fields above them */
+  margin-block: -12px 12px;
+  border-block-end: 1px solid var(--divider-color);
+}
+
+.iconPickerSummary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  color: var(--secondary-text-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Space the closed summary from the divider like from the controls above */
+.iconPickerDisclosure:not([open]) > .iconPickerSummary {
+  padding-block-end: 11px;
+}
+
+.iconPickerSummary::-webkit-details-marker {
+  display: none;
+}
+
+.iconPickerChevron {
+  transition: transform var(--motion-fast-spatial);
+}
+
+.iconPickerDisclosure[open] .iconPickerChevron {
+  transform: rotate(180deg);
+}
+
+.iconPicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-block-end: 12px;
+}
+
+.iconOption {
+  display: grid;
+  place-items: center;
+  block-size: 36px;
+  inline-size: 36px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: calc(8px * var(--ui-roundness));
+  background: transparent;
+  color: var(--primary-text-color);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Touch screens keep :hover on the last tapped icon. */
+@media (hover: hover) {
+  .iconOption:hover {
+    background: var(--side-nav-hover-color);
+  }
+}
+
+/* Keep a focus indicator when outlines are hidden. */
+.iconOption:focus-visible {
+  border-color: var(--primary-color);
+  background: var(--side-nav-hover-color);
+}
+
+.iconOption[aria-pressed='true'] {
+  border-color: var(--primary-color);
+  background: var(--selected-container-color);
+  color: var(--on-selected-container-color);
+}
+
+/* Grid tracks fit the content, so the prompt's auto inline margins on inputs
+   cannot push the input away from its label. */
+.customEmojiLabel {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block-end: 12px;
+  font-size: 14px;
+}
+
+.customEmojiInput {
+  --input-bottom-spacing: 0;
+
+  inline-size: 64px;
+}
+
+.customEmojiInput :deep(.ft-input) {
+  padding-inline: 6px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.customEmojiInput :deep(.ft-input::placeholder) {
+  opacity: 0;
+}
+
+/* A gray emoji, as emoji placeholders keep their colors */
+.customEmojiPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  filter: grayscale(1);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (any-pointer: coarse) {
+  .iconOption {
+    block-size: var(--phone-touch-target, 48px);
+    inline-size: var(--phone-touch-target, 48px);
+  }
+}
+
+/* Phones, also when turned sideways */
+@media (width <= 680px), (orientation: landscape) and (height <= 600px) {
+  .editorHeading {
+    margin-block: 0 8px;
+    font-size: 1.25rem;
+  }
+
+  .groupNameInput {
+    --input-bottom-spacing: 12px;
+  }
+
+  .itemSearchInput {
+    --input-bottom-spacing: 8px;
+  }
+
+  .selectionRow {
+    gap: 4px 8px;
+    margin-block-end: 4px;
+  }
+
+  .selectionActions,
+  .editorFooterActions {
+    gap: 6px;
+    margin-block: 0;
+  }
+
+  .selectionActions > :deep(.btn),
+  .editorFooterActions > :deep(.btn) {
+    --button-padding-inline: 10px;
+
+    min-inline-size: 0;
+    gap: 6px;
+  }
+
+  /* The toggle above it already sits in the scroller */
+  .iconPickerDisclosure {
+    margin-block: 0 8px;
+  }
+
+  .iconPickerDisclosure:not([open]) > .iconPickerSummary {
+    padding-block-end: 2px;
+  }
+
+  .iconPicker {
+    padding-block: 4px 8px;
+  }
+
+  .customEmojiLabel {
+    padding-block-end: 8px;
+  }
+}
+
+/* Short landscape windows, such as phones turned sideways, put the fields and
+   the selection actions in one row, which leaves the list most of the height. */
+@media (orientation: landscape) and (height <= 600px) {
+  .editorControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-block-end: 8px;
+  }
+
+  .groupNameInput,
+  .itemSearchInput {
+    --input-bottom-spacing: 0;
+
+    flex: 1 1 160px;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  .selectionRow {
+    flex: 0 1 auto;
+    margin-block-end: 0;
+  }
+}

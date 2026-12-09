@@ -4,11 +4,13 @@
  *
  * This allows the main process to validate the paths which the renderer process accesses,
  * to ensure that it cannot access other files on the disk, without the users permission (e.g. file picker).
+ * Note: The constant name __FREETUBE_ALLOWED_PATHS__ is kept for compatibility but this is for OpenTubeX.
  */
 import { closeSync, ftruncateSync, openSync, readFileSync, readdirSync, writeSync } from 'fs'
 import { join, relative, resolve } from 'path'
 
-const distDirectory = resolve(import.meta.dirname, '..', 'dist')
+// Optionally pass a different dist directory name (e.g. "dist-e2e" for the E2E build)
+const distDirectory = resolve(import.meta.dirname, '..', process.argv[2] ?? 'dist')
 const webDirectory = join(distDirectory, 'web')
 
 const paths = readdirSync(distDirectory, {
@@ -25,6 +27,8 @@ const paths = readdirSync(distDirectory, {
       dirent.name !== 'preload.js' &&
       // disallow the renderer process/browser windows to read the botGuardScript.js file
       dirent.name !== 'botGuardScript.js' &&
+      // disallow the renderer process/browser windows to read the main.js chunks
+      !/^main\.\d+\.js(?:\.LICENSE\.txt)?$/.test(dirent.name) &&
       // filter out any web build files, in case the dist directory contains a web build
       !dirent.parentPath.startsWith(webDirectory)
   })

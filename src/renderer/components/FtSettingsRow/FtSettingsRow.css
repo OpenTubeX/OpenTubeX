@@ -1,0 +1,317 @@
+/* A Material 3 list item like the Data and Storage rows: a leading icon, the
+   setting's name with an optional supporting line, and its control at the end.
+   The rows of a list share its columns, so their controls line up and take
+   the width of the widest one, up to a limit. */
+:global(.settingsRows) {
+  --settings-rows-columns: 40px minmax(0, 1fr) fit-content(min(45%, 420px));
+
+  column-gap: 16px;
+  display: grid;
+  grid-template-columns: var(--settings-rows-columns);
+}
+
+.settingsRow {
+  column-gap: 16px;
+  display: grid;
+  grid-column: 1 / -1;
+
+  /* WebViews before Chrome 117 lack subgrid. Their rows repeat the list's
+     columns, sized by each row's own control. */
+  grid-template-columns: var(--settings-rows-columns);
+  grid-template-columns: subgrid;
+  padding-block: calc(12px * var(--ui-density, 1));
+}
+
+.settingsRow + .settingsRow {
+  border-block-start: 1px solid var(--divider-color);
+}
+
+/* The whole row toggles its switch, so hovering it shows the switch's halo. */
+.switchRow:not(:has(.switch-ctn.disabled)) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .switchRow:hover :deep(.switch-ctn:not(.disabled) .switch-thumb) {
+    box-shadow: inset 0 0 0 1px var(--toggle-thumb-outline-color, transparent), 0 0 0 6px var(--accent-color-opacity2);
+  }
+}
+
+/* Centered on the text and control, so it stays level with a one-line title
+   however tall the control is, and sits in the middle of longer text. */
+.settingsRowIcon {
+  align-items: center;
+  align-self: center;
+  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
+  block-size: 40px;
+  border-radius: var(--shape-corner-medium);
+  color: var(--primary-text-color);
+  display: flex;
+  font-size: 18px;
+  grid-column: 1;
+  grid-row: 1;
+  inline-size: 40px;
+  justify-content: center;
+}
+
+.settingsRowText {
+  align-self: center;
+  grid-column: 2;
+  grid-row: 1;
+  min-inline-size: 0;
+}
+
+.settingsRowTitle {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-wrap: pretty;
+
+  /* Long compound words, as in German, break at a syllable rather than run
+     past the text into the control. */
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.settingsRowPerformanceImpact {
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+
+.settingsRowTooltip {
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 400;
+  margin-inline-start: 4px;
+
+  /* Fills the title's line, so this centers it on the line. Middle would
+     center it on the x-height, which Firefox places lower. */
+  vertical-align: top;
+}
+
+.settingsRowDescription {
+  color: var(--secondary-text-color);
+  hyphens: auto;
+  overflow-wrap: break-word;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin-block: 2px 0;
+  text-wrap: pretty;
+}
+
+.settingsRowControl {
+  align-items: center;
+  align-self: center;
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: flex-end;
+  min-inline-size: 0;
+}
+
+/* Wide controls such as chip groups go below the text. */
+.stacked .settingsRowText {
+  grid-column: 2 / -1;
+}
+
+.stacked .settingsRowControl {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+  margin-block-start: 10px;
+}
+
+/* Controls keep their own margins elsewhere; inside a row the row spaces them. */
+.settingsRowControl > :deep(*) {
+  margin: 0;
+}
+
+/* Selects fill the shared column, so they line up at both edges. */
+.settingsRow .settingsRowControl > :deep(.select) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+/* Sliders share one width, so their tracks line up across the lists of a
+   page, and end where the column does, like a select's outline. Their
+   padding, or the changed-setting marker gutter while highlighting is on,
+   moves outside the column. */
+.settingsRowControl > :deep(.pure-material-slider) {
+  --settings-row-slider-offset: max(5px, var(--settings-marker-gutter, 0px));
+
+  box-sizing: border-box;
+  inline-size: calc(260px + var(--settings-row-slider-offset) + 5px);
+  max-inline-size: calc(100% + var(--settings-row-slider-offset) + 5px);
+  margin-inline: calc(-1 * var(--settings-row-slider-offset)) -5px;
+}
+
+/* A row's controls show only the icons of their setting. The reset
+   placeholder elsewhere keeps a dragged slider's label from reflowing; here
+   no control moves when the icon appears. */
+.settingsRowControl :deep(.changedSettingIndicatorPlaceholder) {
+  display: none;
+}
+
+/* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
+.settingsRowControl > :deep(.select:not(:has(.changedSettingIndicator:not(.profileSettingIndicator)))) {
+  --select-reset-space: 0px;
+}
+
+.settingsRowControl > :deep(.select:not(:has(.selectIndicators > :not(.changedSettingIndicatorPlaceholder)))) {
+  --select-indicator-space: 0px;
+}
+/* stylelint-enable length-zero-no-unit */
+
+/* Beside the text, every control ends the row and its icons come before it,
+   with the changed-setting marker before them, as on a switch. The selects
+   and sliders of a list keep the same width, so the icons sit outside the
+   control, in room the text leaves them. Icons shown only for some values are
+   furthest out, so no icon moves when they appear. */
+@container settings-content (inline-size > 560px) {
+  /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
+  .settingsRow {
+    --settings-row-icons-tooltip: 0px;
+    --settings-row-icons-sync: 0px;
+    --settings-row-icons-profile: 0px;
+    --settings-row-icons-reset: 0px;
+  }
+
+  .settingsRow .settingsRowControl > :deep(.select) {
+    --select-indicator-space: 0px;
+    --select-outline-inline-start: 0px;
+
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  /* stylelint-enable length-zero-no-unit */
+
+  /* The marker moves to the icons, so a slider keeps only its padding, which
+     still lies outside the column. */
+  .settingsRow .settingsRowControl > :deep(.pure-material-slider) {
+    --settings-row-slider-offset: 5px;
+
+    border-inline-start: 0;
+    padding-inline-start: 5px;
+    position: relative;
+  }
+
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .selectTooltip) {
+    --settings-row-icons-tooltip: 32px;
+  }
+
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .syncedSettingIndicator) {
+    --settings-row-icons-sync: 22px;
+  }
+
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .profileSettingIndicator) {
+    --settings-row-icons-profile: 22px;
+  }
+
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .changedSettingIndicator:not(.profileSettingIndicator)) {
+    --settings-row-icons-reset: 22px;
+  }
+
+  .settingsRowText {
+    padding-inline-end: calc(var(--settings-row-icons-tooltip) + var(--settings-row-icons-sync) + var(--settings-row-icons-profile) + var(--settings-row-icons-reset));
+  }
+
+  .settingsRowControl > :deep(.select .selectIndicators) {
+    flex-direction: row-reverse;
+    inset-block: 0;
+    inset-inline: auto calc(100% + 8px);
+    transform: none;
+  }
+
+  /* A slider's icons end 8px before its track, as a select's do before its box. */
+  .settingsRowControl > :deep(.pure-material-slider .sliderIndicators) {
+    align-items: center;
+    color: var(--secondary-text-color);
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: auto calc(100% + 3px);
+  }
+
+  .settingsRowControl :deep(.sliderIndicators > *) {
+    line-height: 1;
+    margin-inline-start: 0;
+  }
+
+  .settingsRowControl > :deep(.select:has(.changedSettingIndicator) .selectIndicators),
+  .settingsRowControl > :deep(.pure-material-slider .sliderIndicators:has(.changedSettingIndicator)) {
+    border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));
+    padding-inline-start: 9px;
+  }
+}
+
+.settingsRowDetails {
+  cursor: auto;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  min-inline-size: 0;
+}
+
+.stacked .settingsRowDetails {
+  grid-row: 3;
+}
+
+/* A slider's label and track start where the text does. Its padding, or the
+   changed-setting marker gutter while highlighting is on, moves into the
+   space below the icon. */
+.settingsRowDetails > :deep(.pure-material-slider) {
+  --settings-row-slider-offset: max(5px, var(--settings-marker-gutter, 0px));
+
+  box-sizing: border-box;
+  inline-size: min(100% + var(--settings-row-slider-offset), 380px);
+  margin-block: 4px 0;
+  margin-inline: calc(-1 * var(--settings-row-slider-offset)) 0;
+}
+
+/* Narrow sections put wide controls, such as selects, below a row's text,
+   like the Data rows. A switch stays at the row's end, beside its text, as in
+   Material settings lists. */
+@container settings-content (inline-size <= 560px) {
+  :global(.settingsRows) {
+    --settings-rows-columns: 40px minmax(0, 1fr);
+  }
+
+  /* Each switch row sizes its own control column, so icons appearing beside
+     one switch don't narrow the text of the other rows. */
+  .switchRow {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .settingsRow:not(.stacked, .switchRow) .settingsRowControl {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    margin-block-start: 8px;
+  }
+
+  .settingsRow:not(.switchRow) .settingsRowDetails {
+    grid-row: 3;
+  }
+
+  /* Stacked fields fill the row and start where its text does; the marker
+     gutter moves into the space below the icon. */
+  .settingsRow .settingsRowControl > :deep(.select) {
+    inline-size: calc(100% + var(--settings-marker-gutter, 0px));
+    max-inline-size: none;
+    margin-inline-start: calc(-1 * var(--settings-marker-gutter, 0px));
+  }
+
+  /* Stacked sliders fill the row like stacked fields. */
+  .settingsRowControl > :deep(.pure-material-slider) {
+    inline-size: calc(100% + var(--settings-row-slider-offset) + 5px);
+  }
+
+  /* Narrow sections stretch other switches across their line. */
+  .switchRow .settingsRowControl > :deep(.switch-ctn) {
+    inline-size: auto;
+    max-inline-size: none;
+    margin-inline: 0;
+  }
+}

@@ -13,29 +13,46 @@ import stylistic from '@stylistic/eslint-plugin'
 import eslintPluginImportX from 'eslint-plugin-import-x'
 import eslintPluginN from 'eslint-plugin-n'
 import eslintPluginPromise from 'eslint-plugin-promise'
+import eslintPluginEsX from 'eslint-plugin-es-x'
 
 import activeLocales from './static/locales/activeLocales.json' with { type: 'json' }
 
-import { defineConfig } from 'eslint/config';
+import { defineConfig } from 'eslint/config'
+
+const vueI18nSettings = {
+  localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
+  messageSyntaxVersion: '^11.0.0',
+}
+
+// The plugin presets and the `**/*.{js,vue}` block below allow browser and Node.js globals in all
+// files, so these turn off the ones that do not exist where the code runs.
+const nodeOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.node).filter(name => !(name in globals.browser)).map(name => [name, 'off'])
+)
+const browserOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.browser).filter(name => !(name in globals.node)).map(name => [name, 'off'])
+)
 
 export default defineConfig([
   {
     ignores: [
       'build/',
       'dist/',
-      'eslint.config.mjs',
       // The JSON files inside this directory are auto-generated, so they don't follow the code style rules
       'static/geolocations/'
     ]
   },
   {
+    settings: {
+      'vue-i18n': vueI18nSettings,
+    },
+  },
+  {
     name: 'base',
 
     languageOptions: {
-      ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
-        ...globals.es2022,
         ...globals.node,
         document: 'readonly',
         navigator: 'readonly',
@@ -234,8 +251,16 @@ export default defineConfig([
 
   js.configs.recommended,
   ...eslintPluginVue.configs['flat/recommended'],
-  ...vuejsAccessibility.configs["flat/recommended"],
+  ...vuejsAccessibility.configs['flat/recommended'],
   ...intlifyVueI18N.configs.recommended,
+  {
+    // After the presets above, as the vue-i18n one sets ecmaVersion 2018 for all files
+    name: 'syntax',
+    files: ['**/*.{js,mjs,vue}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+    },
+  },
   {
     files: [
       '**/*.{js,vue}',
@@ -255,15 +280,7 @@ export default defineConfig([
       },
 
       parser: vueEslintParser,
-      ecmaVersion: 2022,
       sourceType: 'module',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
 
     rules: {
@@ -283,6 +300,13 @@ export default defineConfig([
       'no-undef': 'warn',
       'object-shorthand': 'off',
       'vue/multi-word-component-names': 'off',
+
+      // `v-safer-html` fills the element with sanitized HTML, just like `v-html` does,
+      // and `FtVerifiedBadge` renders the name it is given
+      'vuejs-accessibility/heading-has-content': ['error', {
+        accessibleChildren: ['FtVerifiedBadge'],
+        accessibleDirectives: ['safer-html'],
+      }],
 
       'vuejs-accessibility/label-has-for': ['error', {
         required: {
@@ -323,7 +347,10 @@ export default defineConfig([
 
       'vue/no-unused-emit-declarations': 'error',
       'vue/prefer-use-template-ref': 'error',
-      'vue/no-undef-directives': 'error',
+      // v-overlay-scrollbars is registered globally in main.js
+      'vue/no-undef-directives': ['error', { ignore: ['overlay-scrollbars'] }],
+      // Native slots of the Swiper custom element, not Vue slots.
+      'vue/no-deprecated-slot-attribute': ['error', { ignoreParents: ['swiper-container'] }],
 
       'jsdoc/check-alignment': 'error',
       'jsdoc/check-property-names': 'error',
@@ -350,19 +377,12 @@ export default defineConfig([
       '_scripts/',
     ],
 
-    extends: [eslintPluginJsonc.configs.base],
+    extends: [eslintPluginJsonc.configs['recommended-with-json']],
     rules: {
       '@stylistic/no-tabs': 'off',
       '@stylistic/comma-spacing': 'off',
       '@stylistic/eol-last': 'off',
       'no-irregular-whitespace': 'off',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
   },
   {
@@ -378,13 +398,6 @@ export default defineConfig([
       'yml/no-irregular-whitespace': 'off',
       '@stylistic/spaced-comment': 'off',
     },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
-    },
   },
   {
     files: ['.github/**/*.{yml,yaml}'],
@@ -392,13 +405,6 @@ export default defineConfig([
     rules: {
       'yml/no-empty-mapping-value': 'off',
       'yml/no-irregular-whitespace': 'off',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
   },
   {
@@ -444,5 +450,116 @@ export default defineConfig([
       'unicorn/prefer-date-now': 'error',
       'unicorn/prefer-array-index-of': 'error',
     }
+  },
+  {
+    files: ['e2e/**/*.mjs', 'tests/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+    rules: {
+      '@stylistic/space-before-function-paren': 'off',
+      '@stylistic/comma-dangle': ['error', 'only-multiline'],
+    },
+  },
+  {
+    name: 'tests',
+    files: ['tests/**/*.mjs'],
+    rules: {
+      // Tests compile source excerpts with `new Function`
+      'no-new-func': 'off',
+      // Tests stub built-in prototype methods and restore them afterwards
+      'no-extend-native': 'off',
+      // Captured listeners and watch callbacks take data, not an error, first
+      'n/no-callback-literal': 'off',
+      // Wait loops poll variables that asynchronous callbacks assign
+      'no-unmodified-loop-condition': 'off',
+      // Mocks record writes through setter-only properties
+      'accessor-pairs': 'off',
+      // Tests register several stub components in one file
+      'vue/one-component-per-file': 'off',
+    },
+  },
+  {
+    name: 'browser-globals',
+    files: ['src/renderer/**/*.{js,vue}', 'browser-extension/*.js'],
+    languageOptions: {
+      globals: nodeOnlyGlobals,
+    },
+  },
+  {
+    files: ['src/renderer/**/*.{js,vue}'],
+    languageOptions: {
+      globals: {
+        // Rspack replaces process.env.* and process.platform at build time
+        process: 'readonly',
+      },
+    },
+  },
+  {
+    // The renderer also runs in Android WebViews from MIN_CHROME_VERSION in
+    // _scripts/minimizers.js (Chrome 111). The bundler lowers syntax, not
+    // built-ins, so newer ones need feature detection or a polyfill in
+    // src/renderer/helpers/polyfills.js.
+    name: 'webview-built-ins',
+    files: ['src/renderer/**/*.{js,vue}'],
+    plugins: { 'es-x': eslintPluginEsX },
+    rules: {
+      ...eslintPluginEsX.configs['flat/no-new-in-es2024'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2025'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2026'].rules,
+      // Chrome 111 has these.
+      'es-x/no-atomics-waitasync': 'off',
+      'es-x/no-resizable-and-growable-arraybuffers': 'off',
+      'es-x/no-string-prototype-iswellformed': 'off',
+      'es-x/no-string-prototype-towellformed': 'off',
+      // polyfills.js adds it.
+      'es-x/no-promise-withresolvers': 'off',
+      // The bundler resolves module syntax.
+      'es-x/no-dynamic-import-options': 'off',
+      'es-x/no-import-attributes': 'off',
+      'es-x/no-json-modules': 'off',
+      'es-x/no-trailing-dynamic-import-commas': 'off',
+      'no-restricted-syntax': ['error', ...[
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > TemplateLiteral > TemplateElement[value.raw=/:dir\(/]`,
+      ].map(selector => ({
+        selector,
+        message: 'WebViews before Chrome 120 reject :dir() in selectors; read the dir attribute instead.',
+      }))],
+    },
+  },
+  {
+    files: ['static/pwabuilder-sw.js'],
+    languageOptions: {
+      globals: {
+        ...nodeOnlyGlobals,
+        ...Object.fromEntries(
+          Object.keys(globals.browser).filter(name => !(name in globals.serviceworker)).map(name => [name, 'off'])
+        ),
+        ...globals.serviceworker,
+      },
+    },
+  },
+  {
+    name: 'node-globals',
+    files: ['src/main/**/*.js'],
+    languageOptions: {
+      globals: browserOnlyGlobals,
+    },
+  },
+  {
+    // The main process, preload and shared modules have no import cycles; keep
+    // it that way. The renderer still has some, so it is not checked yet.
+    // _scripts/ProcessBoundaryPlugin.js keeps renderer-only code out of them.
+    name: 'process-boundaries',
+    files: ['src/main/**/*.js', 'src/preload/**/*.js', 'src/datastores/**/*.js', 'src/*.js'],
+    rules: {
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
+    },
   }
 ])

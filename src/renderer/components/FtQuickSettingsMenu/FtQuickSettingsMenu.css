@@ -1,0 +1,66 @@
+.quickSettings {
+  display: flex;
+  position: relative;
+}
+
+.app.topTabs .quickSettings {
+  --quick-settings-viewport-offset: var(--top-tab-bar-height);
+}
+
+.app.bottomTabs .quickSettings {
+  --quick-settings-viewport-offset: var(--bottom-tab-bar-height);
+}
+
+.profileTrigger,
+.previewProfileTrigger {
+  position: relative;
+  align-items: center;
+  border: 0;
+  border-radius: 50%;
+  block-size: 40px;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 20px;
+  inline-size: 40px;
+  justify-content: center;
+  padding: 0;
+}
+
+.musicModeIndicator {
+  background-color: var(--card-bg-color);
+  border-radius: 50%;
+  color: var(--primary-text-color);
+  inline-size: 16px;
+  block-size: 16px;
+  padding: 3px;
+  position: absolute;
+  inset-inline-end: -4px;
+  inset-block-end: -4px;
+  pointer-events: none;
+}
+
+.profileTrigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--side-nav-hover-color);
+}
+
+/* Touch input keeps :hover on the last touched element, so the trigger would
+   stay outlined after its menu closes or a header swipe started on it. */
+@media (hover: hover) {
+  .profileTrigger:hover {
+    box-shadow: 0 0 0 2px var(--side-nav-hover-color);
+  }
+}
+
+.profileInitial {
+  block-size: 100%;
+  inline-size: 100%;
+  line-height: 1;
+  user-select: none;
+}
+
+/* The interface customizer shows the open menu below its trigger, sized to the preview. */
+.quickSettingsPreview {
+  align-items: flex-start;
+  block-size: 100%;
+  justify-content: flex-end;
+}
