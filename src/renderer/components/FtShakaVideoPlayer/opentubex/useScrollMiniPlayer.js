@@ -2052,10 +2052,13 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     if (isActiveTab.value) updateScrollMiniPlayer()
   })
   watch(autoPictureInPictureOnTabChange, () => updateScrollMiniPlayer())
+  // Measure the player once it has left or entered full window. Leaving
+  // rotation fullscreen closes its popover first, and the still fixed full
+  // window player would measure as tall as the whole page.
   watch(fullWindowEnabled, () => {
     refreshCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
     updateScrollMiniPlayer()
-  })
+  }, { flush: 'post' })
 
   // Toggling or resizing the vertical tab bar changes the usable area without
   // firing a window resize, so re-dock explicitly (after the DOM updates, so the

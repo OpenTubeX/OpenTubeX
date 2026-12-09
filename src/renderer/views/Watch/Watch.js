@@ -370,7 +370,7 @@ export default defineComponent({
       // A newly mounted watch tab falls back to the configured default instead.
       loadingTheatreMode: null,
       applyDefaultTheatreModeAfterLoad: false,
-      theatreLayoutAvailable: isTheatreLayoutAvailable(),
+      theatreLayoutAvailable: isTheatreLayoutAvailable(this.$store),
       videoPlayerLoaded: false,
       /** @type {boolean|null} */
       isFamilyFriendly: null,
@@ -1816,11 +1816,15 @@ export default defineComponent({
     manifestSrc: 'resetPlaybackNetworkRecovery',
     dateFormatPreference: 'updateUpcomingTimestamp',
     timeFormatPreference: 'updateUpcomingTimestamp',
-    theatrePossible(possible, wasPossible) {
+    // The tablet layout offers theater mode at other widths.
+    '$store.getters.getCapacitorLayoutMode': 'updateTheatreLayoutAvailability',
+    '$store.getters.getTvLayout': 'updateTheatreLayoutAvailability',
+    theatreTogglePossible(possible, wasPossible) {
       // With theatre as the default, the first panel opened on a page without
       // sidebar content appears below the video instead of beside it, unless
-      // the user has chosen a layout.
-      if (possible && !wasPossible && !this.isLoading && this.theatreLayoutAvailable &&
+      // the user has chosen a layout. So does a page that loaded where theater
+      // mode was unavailable, once a wider window or a rotated tablet allows it.
+      if (possible && !wasPossible && !this.isLoading &&
         !this.theatreModeToggledManually && this.defaultViewingMode === 'theatre') {
         this.useTheatreMode = true
       }
@@ -2522,7 +2526,7 @@ export default defineComponent({
       }
     },
     updateTheatreLayoutAvailability() {
-      this.theatreLayoutAvailable = isTheatreLayoutAvailable()
+      this.theatreLayoutAvailable = isTheatreLayoutAvailable(this.$store)
     },
     updateShortsViewportHeight() {
       this.shortsNavigation.resetSwipe()

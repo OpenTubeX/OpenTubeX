@@ -795,7 +795,7 @@ const defaultViewingMode = computed(() => {
 })
 let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()
-const theatreLayoutAvailable = ref(isTheatreLayoutAvailable())
+const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
 const showTranscript = ref(false)
 const fullscreenLiveChatOpen = ref(false)
 const fullscreenLiveChatTarget = shallowRef(null)
@@ -914,9 +914,10 @@ watch(noSidebar, () => {
 })
 // Like on the watch page, with theatre as the default, the first panel opened
 // on media without a sidebar appears below the video instead of beside it,
-// unless the user has chosen a layout.
-watch(hasSidebar, (has, had) => {
-  if (has && !had && !loading.value && theatreTogglePossible.value && !theatreModeToggledManually &&
+// unless the user has chosen a layout. So does media that loaded where theater
+// mode was unavailable, once a wider window or a rotated tablet allows it.
+watch(theatreTogglePossible, (possible, wasPossible) => {
+  if (possible && !wasPossible && !loading.value && !theatreModeToggledManually &&
     store.getters.getDefaultViewingMode === 'theatre') useTheatreMode.value = true
 })
 
@@ -1062,8 +1063,11 @@ function handleDockPanelChange({ panel, open, target }) {
 }
 
 function updateTheatreLayoutAvailability() {
-  theatreLayoutAvailable.value = isTheatreLayoutAvailable()
+  theatreLayoutAvailable.value = isTheatreLayoutAvailable(store)
 }
+
+// The tablet layout offers theater mode at other widths.
+watch(() => [store.getters.getCapacitorLayoutMode, store.getters.getTvLayout], updateTheatreLayoutAvailability)
 
 function handleSeeking(time) {
   // A seek takes precedence over a restore still waiting for companion metadata.
