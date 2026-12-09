@@ -275,6 +275,8 @@ test.describe('settings', () => {
     const cancelButton = dialog.locator('.promptFixedFooter').getByRole('button', { name: 'Cancel' })
     await expect(contentScroller).toHaveAttribute('data-overlayscrollbars-viewport')
     await expect(cancelButton).toBeVisible()
+    // innerHeight shrinks at once, but the dialog can keep its taller layout until a later frame.
+    await expect.poll(() => cancelButton.evaluate(button => button.getBoundingClientRect().bottom <= window.innerHeight)).toBe(true)
     const cancelBoundsBeforeScroll = await cancelButton.boundingBox()
     await contentScroller.evaluate(element => element.scrollTo(0, element.scrollHeight))
     await expect.poll(() => contentScroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
