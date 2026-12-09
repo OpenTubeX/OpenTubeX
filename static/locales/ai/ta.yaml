@@ -2135,6 +2135,7 @@ Profile:
   Use Shared Settings Warning: "{profile} மீண்டும் உங்கள் பகிரப்பட்ட அமைப்புகளைப் பயன்படுத்தும், அதற்காக நீங்கள் மாற்றிய அமைப்புகள் நீக்கப்படும்."
   Profile Could Not Be Saved: "சுயவிவரத்தைச் சேமிக்க முடியவில்லை"
 Channel:
+  Subscription settings subscribed elsewhere: 'சந்தா அமைப்புகள் ({profiles} இல் சந்தா செய்யப்பட்டது)'
   Hide Watched: பார்த்தவற்றை மறை
   All Videos Watched: "இந்த வீடியோக்கள் அனைத்தையும் பார்த்துவிட்டீர்கள். அவற்றைக் காட்ட \"பார்த்தவற்றை மறை\" என்பதை முடக்கவும்."
   Fewer videos per day: "நாளுக்குக் குறைவான காணொளிகள்"

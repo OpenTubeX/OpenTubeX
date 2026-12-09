@@ -2054,6 +2054,7 @@ Profile:
   Use Shared Settings Warning: "{profile} снова будет использовать общие настройки, а изменённые для него настройки будут удалены."
   Profile Could Not Be Saved: "Не удалось сохранить профиль"
 Channel:
+  Subscription settings subscribed elsewhere: 'Настройки подписки (подписка в {profiles})'
   Hide Watched: Скрыть просмотренные
   All Videos Watched: "Вы просмотрели все эти видео. Отключите «Скрыть просмотренные», чтобы показать их."
   Fewer videos per day: "Меньше видео в день"

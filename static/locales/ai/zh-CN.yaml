@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} 将重新使用你的共享设置，你为其更改的设置将被删除。"
   Profile Could Not Be Saved: "无法保存个人资料"
 Channel:
+  Subscription settings subscribed elsewhere: '订阅设置（已在 {profiles} 中订阅）'
   Hide Watched: 隐藏已观看
   All Videos Watched: "这些视频你都看过了。关闭“隐藏已观看”即可显示。"
   Fewer videos per day: "减少每日视频数"

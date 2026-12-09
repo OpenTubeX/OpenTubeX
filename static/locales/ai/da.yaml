@@ -2151,6 +2151,7 @@ Profile:
   Use Shared Settings Warning: "{profile} bruger dine delte indstillinger igen, og de indstillinger, du har ændret for den, slettes."
   Profile Could Not Be Saved: "Profilen kunne ikke gemmes"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsindstillinger (abonneret i {profiles})'
   Hide Watched: Skjul sete
   All Videos Watched: "Du har set alle disse videoer. Slå „Skjul sete“ fra for at vise dem."
   Fewer videos per day: "Færre videoer pr. dag"

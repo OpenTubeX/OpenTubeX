@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} は再び共有設定を使用し、このプロフィール用に変更した設定は削除されます。"
   Profile Could Not Be Saved: "プロフィールを保存できませんでした"
 Channel:
+  Subscription settings subscribed elsewhere: '登録設定（{profiles} で登録済み）'
   Hide Watched: 視聴済みを非表示
   All Videos Watched: "これらの動画はすべて視聴済みです。表示するには「視聴済みを非表示」をオフにしてください。"
   Fewer videos per day: "1日あたりの動画数を減らす"

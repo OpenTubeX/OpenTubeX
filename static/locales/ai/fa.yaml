@@ -2160,6 +2160,7 @@ Profile:
   Use Shared Settings Warning: "{profile} دوباره از تنظیمات مشترک شما استفاده می‌کند و تنظیماتی که برای آن تغییر داده‌اید حذف می‌شوند."
   Profile Could Not Be Saved: "نمایه ذخیره نشد"
 Channel:
+  Subscription settings subscribed elsewhere: 'تنظیمات اشتراک (مشترک در {profiles})'
   Hide Watched: پنهان کردن تماشاشده‌ها
   All Videos Watched: "همه این ویدیوها را تماشا کرده‌اید. برای نمایش آن‌ها «پنهان کردن تماشاشده‌ها» را خاموش کنید."
   Fewer videos per day: "ویدیوی کمتر در روز"

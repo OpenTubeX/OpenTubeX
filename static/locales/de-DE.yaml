@@ -2655,6 +2655,7 @@ About:
   Matrix: Matrix
 Channel:
   Subscription settings: Abo-Einstellungen
+  Subscription settings subscribed elsewhere: 'Abo-Einstellungen (abonniert in {profiles})'
   Failed to save subscription settings: Kanaleinstellungen konnten nicht gespeichert werden
   Videos per day: Videos pro Tag
   Use global setting: Globale Einstellung verwenden

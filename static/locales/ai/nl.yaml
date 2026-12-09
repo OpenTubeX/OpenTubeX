@@ -2132,6 +2132,7 @@ Profile:
   Use Shared Settings Warning: "{profile} gebruikt dan weer je gedeelde instellingen, en de instellingen die je ervoor hebt gewijzigd, worden verwijderd."
   Profile Could Not Be Saved: "Het profiel kon niet worden opgeslagen"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsinstellingen (geabonneerd in {profiles})'
   Hide Watched: Bekeken verbergen
   All Videos Watched: "Je hebt al deze video’s bekeken. Schakel ‘Bekeken verbergen’ uit om ze te tonen."
   Fewer videos per day: "Minder video’s per dag"

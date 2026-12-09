@@ -15,7 +15,7 @@
         :icon="['fas', isSubscribed ? 'check' : 'user-plus']"
         class="subscribeButton"
         :class="{
-          hasProfileDropdownToggle: isSubscriptionOptionsEnabled,
+          hasProfileDropdownToggle: isOptionsToggleEnabled,
           dropdownOpened: isProfileDropdownOpen,
           justToggled: justToggled,
           compact
@@ -52,15 +52,24 @@
         <FtIcon :icon="['fas', notificationsEnabled ? 'bell' : 'bell-slash']" />
       </button>
       <button
-        v-if="isSubscriptionOptionsEnabled"
+        v-if="isOptionsToggleEnabled"
         type="button"
-        :title="subscriptionOptionsTitle"
-        :aria-label="subscriptionOptionsTitle"
+        :title="optionsToggleTitle"
+        :aria-label="optionsToggleTitle"
         class="profileDropdownToggle profileDropdownToggleButton"
-        :class="{ dropdownOpened: isProfileDropdownOpen}"
+        :class="{ dropdownOpened: isProfileDropdownOpen, subscribedElsewhere: otherSubscribedProfiles.length > 0 }"
         :aria-expanded="isProfileDropdownOpen"
         @click="toggleProfileDropdown"
-      />
+      >
+        <FtProfileIcon
+          v-for="profile in otherSubscribedProfiles.slice(0, 2)"
+          :key="profile._id"
+          class="otherProfileIcon"
+          :profile="profile"
+          :fallback="profileInitials[profile._id]"
+          aria-hidden="true"
+        />
+      </button>
     </div>
     <!-- Phones show the options in a bottom sheet; elsewhere the sheet is only a wrapper. -->
     <FtMobileSheet
@@ -97,6 +106,7 @@
             @keydown.esc.stop.prevent="closeProfileDropdown"
           >
             <div
+              v-if="isSubscribed"
               ref="preferencesScroller"
               v-overlay-scrollbars
               class="feedTypePreferences"
@@ -169,7 +179,7 @@
                   </div>
                 </div>
                 <div
-                  v-if="isGroupListEnabled"
+                  v-if="isGroupListEnabled && isSubscribed"
                   role="group"
                   class="preferenceSection"
                   :aria-labelledby="`${id}-groups`"
@@ -425,6 +435,34 @@ const isSubscriptionOptionsEnabled = computed(() => {
   return !props.hideProfileDropdownToggle && isSubscribed.value
 })
 
+// Unsubscribed channels keep the toggle when there are other profiles, which
+// shows where the channel is subscribed and subscribes them without switching.
+const isOptionsToggleEnabled = computed(() => isSubscriptionOptionsEnabled.value || isProfileDropdownEnabled.value)
+
+/**
+ * The other profiles that have the channel while the active one doesn't.
+ * All Channels has every channel of the others, so it is only listed alone.
+ * Only scans the profiles for channels that are subscribed somewhere else.
+ * @type {import('vue').ComputedRef<Profile[]>}
+ */
+const otherSubscribedProfiles = computed(() => {
+  if (!isProfileDropdownEnabled.value || isSubscribed.value ||
+    !store.getters.getSubscribedChannelIdSet.has(props.channelId)) return []
+
+  const profiles = profileList.value.filter(profile => (
+    profile._id !== rootProfileId.value && !isActiveProfile(profile) && isProfileSubscribed(profile)
+  ))
+  return profiles.length > 0 ? profiles : [profileList.value[0]]
+})
+
+const optionsToggleTitle = computed(() => {
+  if (otherSubscribedProfiles.value.length === 0) return subscriptionOptionsTitle.value
+
+  const profiles = new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' })
+    .format(otherSubscribedProfiles.value.map(profile => profile.name))
+  return t('Channel.Subscription settings subscribed elsewhere', { profiles })
+})
+
 const isNotificationBellEnabled = computed(() => (
   supportsUploadNotifications && store.getters.getNotificationMode !== 'off' && isSubscriptionOptionsEnabled.value
 ))
@@ -499,6 +537,11 @@ watch(isProfileDropdownOpen, async (open) => {
   if (generation !== profileListObservationGeneration ||
     !isProfileDropdownOpen.value || profileDropdown.value === null) return
 
+  observeScrollAreas()
+})
+
+function observeScrollAreas() {
+  stopObservingScrollAreas()
   // Both sections shrink in short windows; hiding or removing rows shortens them.
   const scrollAreas = [
     [preferencesScroller.value, preferencesContent.value],
@@ -513,7 +556,7 @@ watch(isProfileDropdownOpen, async (open) => {
     scrollAreaResizeObserver.observe(content)
   }
   clampScroll()
-})
+}
 
 /** @param {number} generation */
 async function trackProfileDropdownPosition(generation) {
@@ -599,8 +642,18 @@ watch(isSubscribed, (subscribed) => {
 
   if (subscribed) {
     optimisticChannelSettings.value = null
-  } else {
+  } else if (!isOptionsToggleEnabled.value) {
     isProfileDropdownOpen.value = false
+    return
+  }
+
+  // The open options gain or lose the channel's settings, whose scroll area
+  // the observer must follow.
+  if (isProfileDropdownOpen.value) {
+    const generation = profileListObservationGeneration
+    nextTick(() => {
+      if (generation === profileListObservationGeneration && isProfileDropdownOpen.value) observeScrollAreas()
+    })
   }
 })
 
@@ -792,8 +845,6 @@ function handleSubscription(profile) {
     if (store.getters.getUnsubscriptionPopupStatus) {
       if (isProfileDropdownOpen.value && profileSheet.value) {
         handOffProfileSheet(() => { showUnsubscribePopupForProfile.value = profile })
-        // The handoff closes the sheet right away, which must not reopen it below.
-        return
       } else {
         showUnsubscribePopupForProfile.value = profile
       }
@@ -808,10 +859,10 @@ function handleSubscription(profile) {
       handle: props.channelHandle
     }, t, activeChannelSettings.value)
     emit('subscribed')
-  }
 
-  if (isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value) {
-    toggleProfileDropdown()
+    if (isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value) {
+      toggleProfileDropdown()
+    }
   }
 }
 

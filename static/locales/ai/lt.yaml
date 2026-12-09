@@ -2381,6 +2381,7 @@ Profile:
   Use Shared Settings Warning: "{profile} vėl naudos jūsų bendrus nustatymus, o jam pakeisti nustatymai bus ištrinti."
   Profile Could Not Be Saved: "Profilio išsaugoti nepavyko"
 Channel:
+  Subscription settings subscribed elsewhere: 'Prenumeratos nustatymai (prenumeruojama profiliuose {profiles})'
   Hide Watched: Slėpti peržiūrėtus
   All Videos Watched: "Peržiūrėjote visus šiuos vaizdo įrašus. Kad jie būtų rodomi, išjunkite „Slėpti peržiūrėtus“."
   Fewer videos per day: "Mažiau vaizdo įrašų per dieną"

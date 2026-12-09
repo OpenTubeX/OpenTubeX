@@ -2098,6 +2098,7 @@ Profile:
   Use Shared Settings Warning: "{profile} mun aftur nota sameiginlegu stillingarnar þínar og stillingunum sem þú breyttir fyrir það verður eytt."
   Profile Could Not Be Saved: "Ekki tókst að vista prófílinn"
 Channel:
+  Subscription settings subscribed elsewhere: 'Áskriftarstillingar (í áskrift í {profiles})'
   Hide Watched: Fela áhorfð
   All Videos Watched: "Þú hefur horft á öll þessi myndskeið. Slökktu á „Fela áhorfð“ til að sýna þau."
   Fewer videos per day: "Færri myndskeið á dag"

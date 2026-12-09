@@ -2092,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} profilak zure ezarpen partekatuak erabiliko ditu berriro, eta harentzat aldatu dituzun ezarpenak ezabatu egingo dira."
   Profile Could Not Be Saved: "Ezin izan da profila gorde"
 Channel:
+  Subscription settings subscribed elsewhere: 'Harpidetzaren ezarpenak ({profiles} profiletan harpidetuta)'
   Hide Watched: Ezkutatu ikusitakoak
   All Videos Watched: "Bideo hauek guztiak ikusi dituzu. Desaktibatu “Ezkutatu ikusitakoak” erakusteko."
   Fewer videos per day: "Eguneko bideo gutxiago"

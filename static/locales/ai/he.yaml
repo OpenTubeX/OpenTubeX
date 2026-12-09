@@ -2129,6 +2129,7 @@ Profile:
   Use Shared Settings Warning: "{profile} ישתמש שוב בהגדרות המשותפות שלך, וההגדרות ששינית עבורו יימחקו."
   Profile Could Not Be Saved: "לא ניתן היה לשמור את הפרופיל"
 Channel:
+  Subscription settings subscribed elsewhere: 'הגדרות מינוי (מנוי ב־{profiles})'
   Hide Watched: הסתרת סרטונים שנצפו
   All Videos Watched: "צפית בכל הסרטונים האלה. כבה את „הסתרת סרטונים שנצפו” כדי להציג אותם."
   Fewer videos per day: "פחות סרטונים ביום"
