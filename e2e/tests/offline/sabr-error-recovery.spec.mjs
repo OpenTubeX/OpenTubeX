@@ -59,11 +59,12 @@ for (const position of [0, 5]) {
  *   isLoading?: boolean,
  *   legacyFormats?: Array<object>,
  *   rejectReload?: boolean,
- *   enablePlaybackEngineFallback?: boolean
+ *   enablePlaybackEngineFallback?: boolean,
+ *   format?: 'dash' | 'audio'
  * }} options
  */
 function driveWatchView(page, script, options = {}) {
-  return page.evaluate(async ({ steps, isLoading, legacyFormats, rejectReload, enablePlaybackEngineFallback }) => {
+  return page.evaluate(async ({ steps, isLoading, legacyFormats, rejectReload, enablePlaybackEngineFallback, format }) => {
     const app = document.querySelector('#app')?.__vue_app__
 
     const findWatchView = (vnode) => {
@@ -93,7 +94,7 @@ function driveWatchView(page, script, options = {}) {
     watchView.isLoading = isLoading
     watchView.isLive = false
     watchView.isPostLiveDvr = false
-    watchView.activeFormat = 'dash'
+    watchView.activeFormat = format
     watchView.manifestMimeType = 'application/sabr+json'
     watchView.manifestSrc = 'sabr://test'
     watchView.legacyFormats = legacyFormats
@@ -163,7 +164,8 @@ function driveWatchView(page, script, options = {}) {
     isLoading: options.isLoading ?? false,
     legacyFormats: options.legacyFormats ?? [{ itag: 18, qualityLabel: '360p', height: 360, width: 640, url: 'https://example.invalid/360p' }],
     rejectReload: options.rejectReload ?? false,
-    enablePlaybackEngineFallback: options.enablePlaybackEngineFallback ?? false
+    enablePlaybackEngineFallback: options.enablePlaybackEngineFallback ?? false,
+    format: options.format ?? 'dash'
   })
 }
 
@@ -1430,20 +1432,24 @@ test('SABR media withheld again after a reload falls back instead of reloading',
   expect(result.errorMessage).toBe('')
 })
 
-test('a SABR session that new PO tokens left unattested falls back without a reload', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+// Audio formats never reload SABR streams, but YouTube stops their audio too
+for (const format of ['dash', 'audio']) {
+  test(`a SABR session that new PO tokens left unattested falls back without a reload in the ${format} format`, async ({ app, page }) => {
+    await mockUnplayableWatchPage(app, page)
+    await goTo(page, 'history')
+    await page.getByText('SABR test video').click()
+    await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
 
-  const result = await driveWatchView(page, [
-    { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
-  ], { legacyFormats: [], enablePlaybackEngineFallback: true })
+    const result = await driveWatchView(page, [
+      { reloadRequest: true, mediaWithheld: true, attestationFailed: true }
+    ], { legacyFormats: [], enablePlaybackEngineFallback: true, format })
 
-  expect(result.reloads).toHaveLength(0)
-  expect(result.activePlaybackEngine).toBe('yt-dlp')
-  expect(result.errorMessage).toBe('')
-})
+    expect(result.reloads).toHaveLength(0)
+    expect(result.activePlaybackEngine).toBe('yt-dlp')
+    expect(result.finalFormat).toBe(format)
+    expect(result.errorMessage).toBe('')
+  })
+}
 
 test('a rejected SABR playback-engine fallback reports the terminal error', async ({ app, page }) => {
   await mockUnplayableWatchPage(app, page)

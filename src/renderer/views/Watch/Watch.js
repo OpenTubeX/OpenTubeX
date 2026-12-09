@@ -8858,6 +8858,12 @@ export default defineComponent({
         !this.isPostLiveDvr
     },
 
+    isSabrAudioStream() {
+      return this.activeFormat === 'audio' &&
+        this.manifestMimeType === MANIFEST_TYPE_SABR &&
+        !this.isPostLiveDvr
+    },
+
     canReloadSabrStream() {
       return this.isSabrVideoStream() &&
         !this.isLoading &&
@@ -8905,6 +8911,17 @@ export default defineComponent({
     },
 
     async onPlayerReloadRequested(payload) {
+      if (payload?.mediaWithheld && this.isSabrAudioStream() && !this.isLoading) {
+        // Audio formats don't reload SABR streams, so YouTube would stop the
+        // audio. Another engine can still play it, unlike the video formats.
+        this.setPlayerReloadState(payload)
+        try {
+          await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
+        } catch (error) {
+          console.error('SABR playback-engine fallback failed', error)
+        }
+        return
+      }
       // A request from a player that is already being replaced must not spend
       // the new player's budget or change a format the user selected meanwhile.
       if (!this.isSabrVideoStream() || this.isLoading) { return }
