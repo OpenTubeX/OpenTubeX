@@ -1986,7 +1986,7 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
-    /** @type {{ loadGeneration: number, videoId: string, promise: Promise<boolean> } | null} */
+    /** @type {{ loadGeneration: number, videoId: string, playbackEngineSwitchGeneration: number, promise: Promise<boolean> } | null} */
     this.pendingPlaybackEngineFallback = null
     // The reached daily limit that lets the current video finish, so it can resume after a pause
     /** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
@@ -7849,7 +7849,8 @@ export default defineComponent({
       if (this.playbackEngineFallbackAttemptedForCurrentVideo) {
         // Another recovery path started the switch, whose outcome this error shares
         const pending = this.pendingPlaybackEngineFallback
-        return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId
+        return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId &&
+          pending.playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
           ? pending.promise
           : false
       }
@@ -7921,6 +7922,7 @@ export default defineComponent({
       const pending = {
         loadGeneration,
         videoId,
+        playbackEngineSwitchGeneration,
         promise: this.switchToYtDlpPlaybackSource(loadGeneration, videoId, playbackEngineSwitchGeneration, reason)
       }
       this.pendingPlaybackEngineFallback = pending
