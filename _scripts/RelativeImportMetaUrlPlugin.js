@@ -4,8 +4,9 @@ const PLUGIN_NAME = 'RelativeImportMetaUrlPlugin'
 
 /**
  * Rspack replaces `import.meta.url` with the module's absolute file URL,
- * so bundles would depend on the checkout path. Use the path relative to
- * the project, as F-Droid rebuilds the APK in a different directory.
+ * so bundles would contain the build directory, which breaks reproducible
+ * builds (F-Droid rebuilds the APK in a different directory) and leaks the
+ * builder's home directory into packages. Use the path relative to the project.
  * `new URL('./asset', import.meta.url)` assets are resolved while bundling,
  * before this runs.
  */

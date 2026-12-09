@@ -4,6 +4,7 @@ const { rspack } = require('@rspack/core')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const { VueLoaderPlugin } = require('rspack-vue-loader')
 const ProcessLocalesPlugin = require('./ProcessLocalesPlugin')
+const RelativeImportMetaUrlPlugin = require('./RelativeImportMetaUrlPlugin')
 const getMinimizers = require('./minimizers')
 const getPersistentCache = require('./persistentCache')
 const postcssFontScale = require('./postcssFontScale')
@@ -192,6 +193,7 @@ module.exports = function createRendererConfig({
       __filename: false
     },
     plugins: [
+      new RelativeImportMetaUrlPlugin(),
       processLocalesPlugin,
       processAILocalesPlugin,
       new rspack.DefinePlugin({
