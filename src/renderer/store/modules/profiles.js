@@ -133,6 +133,18 @@ const getters = {
     return getters.getActiveProfile.subscriptions.reduce((set, channel) => set.add(channel.id), new Set())
   },
 
+  /**
+   * The channel ids of each profile that shares subscriptions with the active one,
+   * so subscribe buttons can list the profiles that follow a channel without scanning them
+   * @returns {Map<string, Set<string>>}
+   */
+  getDataScopeSubscribedChannelIdSets: (state, getters) => {
+    return new Map(getters.getDataScopeProfiles.map(profile => [
+      profile._id,
+      profile.subscriptions.reduce((set, channel) => set.add(channel.id), new Set())
+    ]))
+  },
+
   /** Cached subscription details, so channel ids can be resolved to names without a network request */
   getSubscribedChannelsById: (state, getters) => {
     return new Map(getters.getSubscriptionRootProfile.subscriptions.map((channel) => [channel.id, channel]))

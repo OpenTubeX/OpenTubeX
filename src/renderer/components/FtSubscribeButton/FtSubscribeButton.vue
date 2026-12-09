@@ -442,15 +442,17 @@ const isOptionsToggleEnabled = computed(() => isSubscriptionOptionsEnabled.value
 /**
  * The other profiles that have the channel while the active one doesn't.
  * All Channels has every channel of the others, so it is only listed alone.
- * Only scans the profiles for channels that are subscribed somewhere else.
+ * The shared id sets are only built once a channel is followed elsewhere.
  * @type {import('vue').ComputedRef<Profile[]>}
  */
 const otherSubscribedProfiles = computed(() => {
   if (!isProfileDropdownEnabled.value || isSubscribed.value ||
     !store.getters.getSubscribedChannelIdSet.has(props.channelId)) return []
 
+  const channelIdSets = store.getters.getDataScopeSubscribedChannelIdSets
   const profiles = profileList.value.filter(profile => (
-    profile._id !== rootProfileId.value && !isActiveProfile(profile) && isProfileSubscribed(profile)
+    profile._id !== rootProfileId.value && !isActiveProfile(profile) &&
+    channelIdSets.get(profile._id)?.has(props.channelId)
   ))
   return profiles.length > 0 ? profiles : [profileList.value[0]]
 })
