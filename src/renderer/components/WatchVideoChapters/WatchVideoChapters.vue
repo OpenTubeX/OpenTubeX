@@ -201,9 +201,11 @@ function stopFollowing() {
 
 // The browser can apply a wheel against the list's range before the sync
 // button's room that the wheel's listener adds, so a wheel that reaches the end
-// stops short of the room. Such a wheel continues to the end once it settles,
-// also when the button's measured height replaces its minimum, so the last
-// chapter clears the button. Any other input releases the end.
+// stops short of the room. A downward wheel that settles in the room continues
+// to the end, also when the button's measured height replaces its minimum, so
+// the last chapter clears the button. Its distance is not estimated here,
+// because the scroll speed setting and wheel units change it. Any other input
+// releases the end.
 let keepAtEnd = false
 
 function continueToEnd() {
@@ -226,10 +228,8 @@ watch(syncSpace, space => {
 /** @param {WheelEvent} event */
 function handleWheel(event) {
   keepAtEnd = false
-  const container = chaptersWrapper.value
   if (!followCurrentChapter.value || !canScroll()) return
-  keepAtEnd = event.deltaY > 0 &&
-    event.deltaY >= container.scrollHeight - container.clientHeight - container.scrollTop - SCROLL_RANGE_TOLERANCE
+  keepAtEnd = event.deltaY > 0
   followCurrentChapter.value = false
 }
 
