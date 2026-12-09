@@ -22,7 +22,7 @@
   --tab-group-chip-size: 20px;
   --tab-group-indent: 22px;
   --tab-group-line-center: 11px;
-  --tab-group-elbow-radius: 8px;
+  --tab-group-elbow-radius: var(--shape-corner-small);
 }
 
 /* The horizontal bar shares the top edge with the sticky top navigation, so it
@@ -170,7 +170,7 @@
   flex: none;
   inline-size: var(--tab-group-chip-size);
   block-size: var(--tab-group-chip-size);
-  border-radius: 50%;
+  border-radius: var(--shape-corner-full);
   background-color: var(--tab-group-color);
   color: var(--tab-group-text-color);
   font-size: 12px;
@@ -233,14 +233,14 @@
   inset-inline: calc(8px + var(--tab-group-chip-size) / 2 - 1px) -1px;
   border-block-end: 2px solid var(--tab-group-color);
   border-inline-start: 2px solid var(--tab-group-color);
-  border-end-start-radius: 4px;
+  border-end-start-radius: var(--shape-corner-extra-small);
 }
 
 .tabGroupHeader.bottom:not(.collapsed)::after {
   inset-block: -1px calc(50% + var(--tab-group-chip-size) / 2 + 1px);
   border-block-start: 2px solid var(--tab-group-color);
   border-block-end: 0;
-  border-start-start-radius: 4px;
+  border-start-start-radius: var(--shape-corner-extra-small);
   border-end-start-radius: 0;
 }
 
