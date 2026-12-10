@@ -4914,6 +4914,10 @@ export default defineComponent({
       } catch (err) {
         backendFailed = true
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
+        if (err.postId) {
+          this.$router.replace({ path: `/post/${err.postId}` })
+          return
+        }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
         let handledError = err

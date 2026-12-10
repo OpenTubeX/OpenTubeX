@@ -641,6 +641,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
       ? `YouTube redirected the ${kind} HTML page`
       : `YouTube returned HTTP ${htmlResponse.status} for the ${kind} HTML page`)
     error.isIpBlock = isIpBlockResponse
+    error.isRedirect = redirected
     throw error
   }
 
@@ -729,6 +730,15 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
         console.warn('Could not find /next response in the HTML page')
       }
     } catch (watchError) {
+      // The watch page of a post that YouTube shares as a video redirects to the
+      // post, which only differs from a captcha redirect in its destination.
+      const postId = watchError.isRedirect ? await getLocalPostIdOfVideoId(videoId) : null
+      if (postId) {
+        const error = new Error(`${videoId} is the ID of post ${postId}`, { cause: watchError })
+        error.postId = postId
+        throw error
+      }
+
       console.warn('Falling back to the YT home page for a while because of:', watchError)
 
       // Assume that the captcha keeps coming for a while once the watch page got it
@@ -2802,6 +2812,24 @@ async function decipherManifestUrl(url, player, poToken, isDash) {
   }
 
   return decipheredUrlObject.toString()
+}
+
+/**
+ * YouTube shares posts as youtu.be links, and lists some in trending, with IDs
+ * that look like a video's. Their watch page redirects to the post.
+ * @param {string} videoId
+ * @returns {Promise<string | null>} the post's ID, or `null` for anything else
+ */
+async function getLocalPostIdOfVideoId(videoId) {
+  try {
+    const innertube = await createInnertube()
+    const endpoint = await innertube.resolveURL(`https://www.youtube.com/watch?v=${videoId}`)
+    const url = endpoint.payload?.url ?? endpoint.metadata?.url
+    return url ? new URL(url, 'https://www.youtube.com').pathname.match(/^\/post\/([\w-]+)\/?$/)?.[1] ?? null : null
+  } catch (error) {
+    console.warn(`Could not check whether ${videoId} is a post`, error)
+    return null
+  }
 }
 
 /**
