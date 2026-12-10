@@ -8,6 +8,7 @@ const RelativeImportMetaUrlPlugin = require('./RelativeImportMetaUrlPlugin')
 const getMinimizers = require('./minimizers')
 const getPersistentCache = require('./persistentCache')
 const postcssFontScale = require('./postcssFontScale')
+const postcssInputModality = require('./postcssInputModality')
 const getBuildCommit = require('./buildCommit')
 const {
   SHAKA_LOCALE_MAPPINGS,
@@ -21,7 +22,7 @@ const postcssLoader = {
   options: {
     postcssOptions: {
       // The CSS minimizer adds the vendor prefixes the targets need
-      plugins: [postcssFontScale]
+      plugins: [postcssFontScale, postcssInputModality]
     }
   }
 }
