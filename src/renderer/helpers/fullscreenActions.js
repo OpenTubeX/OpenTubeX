@@ -38,7 +38,7 @@ export function getDisabledFullscreenActions(getters, downloadsSupported) {
     sponsorBlock: !getters.getUseSponsorBlock,
     share: getters.getHideSharingActions,
     addToPlaylist: getters.getHidePlaylists,
-    quickBookmark: getters.getQuickBookmarkPlaylist == null,
+    quickBookmark: getters.getHidePlaylists || getters.getQuickBookmarkPlaylist == null,
     download: !downloadsSupported || !getters.getEnableDownloads,
     recommendations: getters.getHideRecommendedVideos,
   }

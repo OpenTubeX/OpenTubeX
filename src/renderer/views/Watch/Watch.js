@@ -922,7 +922,7 @@ export default defineComponent({
       return this.$store.getters.getQuickBookmarkIcon
     },
     isQuickBookmarkEnabled: function () {
-      return this.quickBookmarkPlaylist != null
+      return this.showPlaylists && this.quickBookmarkPlaylist != null
     },
     isCurrentVideoQuickBookmarked: function () {
       return this.$store.getters.getQuickBookmarkVideoIds.has(this.videoId)
@@ -4932,6 +4932,10 @@ export default defineComponent({
       } catch (err) {
         backendFailed = true
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
+        if (err.postId) {
+          this.tabRouter.replace({ path: `/post/${err.postId}` })
+          return
+        }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
         let handledError = err

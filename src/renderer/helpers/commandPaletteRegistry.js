@@ -233,6 +233,7 @@ export function createCommandPaletteRegistry(context) {
     routePath,
     videoShortcuts,
     runShortcut,
+    playlistsHidden: store.getters.getHidePlaylists === true,
     quickBookmarkAvailable: store.getters.getQuickBookmarkPlaylist != null,
     timestampNotesEnabled: store.getters.getEnableTimestampNotes === true,
   })
@@ -488,13 +489,14 @@ function addDownloadCommands(commands, { t, groups, downloads, isElectron, isCap
 }
 
 function addPlaybackCommands(commands, context) {
-  const { t, groups, routePath, videoShortcuts, runShortcut, isCapacitor, quickBookmarkAvailable, timestampNotesEnabled } = context
+  const { t, groups, routePath, videoShortcuts, runShortcut, isCapacitor, playlistsHidden, quickBookmarkAvailable, timestampNotesEnabled } = context
   const onVideo = isPlayerRoutePath(routePath)
   const onExternalMedia = routePath === '/external-media'
 
   for (const [id, section, code, labelKey, icon, aliases] of PLAYBACK_COMMANDS) {
     if (isCapacitor && code === 'FULLWINDOW') continue
     if (onExternalMedia && YOUTUBE_PLAYBACK_COMMANDS.has(code)) continue
+    if (playlistsHidden && (code === 'TOGGLE_QUICK_BOOKMARK' || code === 'OPEN_ADD_TO_PLAYLIST')) continue
     if (!quickBookmarkAvailable && code === 'TOGGLE_QUICK_BOOKMARK') continue
     if (!timestampNotesEnabled && (code === 'TAKE_TIMESTAMP_NOTE' || code === 'ADD_TIMESTAMP_MARKER')) continue
     const configuredShortcut = videoShortcuts[section][code]

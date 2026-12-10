@@ -2260,7 +2260,7 @@ const playlistItemIdFinal = computed(() => playlistIdTypePairFinal.value?.playli
 const quickBookmarkPlaylist = computed(() => store.getters.getQuickBookmarkPlaylist)
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(id.value))
 
-const isQuickBookmarkEnabled = computed(() => quickBookmarkPlaylist.value != null)
+const isQuickBookmarkEnabled = computed(() => showPlaylists.value && quickBookmarkPlaylist.value != null)
 const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
 
 /** @type {import('vue').ComputedRef<boolean>} */

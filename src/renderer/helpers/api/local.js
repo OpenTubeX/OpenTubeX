@@ -641,6 +641,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
       ? `YouTube redirected the ${kind} HTML page`
       : `YouTube returned HTTP ${htmlResponse.status} for the ${kind} HTML page`)
     error.isIpBlock = isIpBlockResponse
+    error.isRedirect = redirected
     throw error
   }
 
@@ -729,6 +730,11 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
         console.warn('Could not find /next response in the HTML page')
       }
     } catch (watchError) {
+      // The watch page of a post that YouTube shares as a video redirects to the
+      // post, which only differs from a captcha redirect in its destination.
+      const postId = watchError.isRedirect ? await getLocalPostIdOfVideoId(videoId) : null
+      if (postId) throw createPostIdError(videoId, postId, watchError)
+
       console.warn('Falling back to the YT home page for a while because of:', watchError)
 
       // Assume that the captcha keeps coming for a while once the watch page got it
@@ -747,7 +753,8 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
     session,
     playerId,
     playerResponse,
-    nextResponse
+    nextResponse,
+    fromWatchPage: htmlPage !== undefined
   }
 }
 
@@ -1305,7 +1312,10 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
     const contents = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents
     return Array.isArray(contents) && contents.length > 0 ? data : null
   } catch (error) {
-    if (error.isIpBlock) sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    // A post's watch page redirects to the post, which is not a captcha
+    if (error.isIpBlock && !(error.isRedirect && await getLocalPostIdOfVideoId(videoId))) {
+      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    }
     console.warn(`Could not read the /next data of ${videoId} from the watch page`, error)
     return null
   }
@@ -2078,6 +2088,15 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   /** @type {Promise<{ data: any }> | null} */
   let lateNextRequest = null
 
+  // Only the watch page redirects posts, so without it a post's ID passes for
+  // a video's until /player refuses it, such as while the home page stands in.
+  /** @param {unknown} [cause] the refusal, which stays the error for anything but a post */
+  const rejectPostId = async (cause) => {
+    if (htmlExtracts.fromWatchPage) return
+    const postId = await getLocalPostIdOfVideoId(id)
+    if (postId) throw createPostIdError(id, postId, cause)
+  }
+
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
   const [{ playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
@@ -2095,7 +2114,11 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             lateNextRequest.catch(() => {})
             return null
           })
-  ])
+  ]).catch(async error => {
+    await rejectPostId(error)
+    throw error
+  })
+  if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
 
   const context = htmlExtracts.session.context
 
@@ -2838,6 +2861,40 @@ async function decipherManifestUrl(url, player, poToken, isDash) {
   }
 
   return decipheredUrlObject.toString()
+}
+
+/** How long a load waits for YouTube to tell whether a refused video ID belongs to a post */
+const POST_LOOKUP_TIMEOUT_MS = 5000
+
+/**
+ * The error for a video ID that YouTube resolves to a post, which the watch page opens instead
+ * @param {string} videoId
+ * @param {string} postId
+ * @param {unknown} [cause]
+ */
+function createPostIdError(videoId, postId, cause) {
+  const error = new Error(`${videoId} is the ID of post ${postId}`, { cause })
+  error.postId = postId
+  return error
+}
+
+/**
+ * YouTube shares posts as youtu.be links, and lists some in trending, with IDs
+ * that look like a video's. Their watch page redirects to the post.
+ * @param {string} videoId
+ * @returns {Promise<string | null>} the post's ID, or `null` for anything else
+ */
+async function getLocalPostIdOfVideoId(videoId) {
+  try {
+    // The load waits for this lookup, so a stalled answer must not hold it up
+    const innertube = await createInnertube({ signal: AbortSignal.timeout(POST_LOOKUP_TIMEOUT_MS) })
+    const endpoint = await innertube.resolveURL(`https://www.youtube.com/watch?v=${videoId}`)
+    const url = endpoint.payload?.url ?? endpoint.metadata?.url
+    return url ? new URL(url, 'https://www.youtube.com').pathname.match(/^\/post\/([\w-]+)\/?$/)?.[1] ?? null : null
+  } catch (error) {
+    console.warn(`Could not check whether ${videoId} is a post`, error)
+    return null
+  }
 }
 
 /**

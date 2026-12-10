@@ -17,8 +17,10 @@ const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"ch
  * Following YouTube's rate limit redirect loops between the captcha and the
  * exemption page, which Chromium reports as a generic fetch error.
  * @param {Record<string, boolean>} redirectedPages
+ * @param {string} htmlPage
+ * @param {Record<string, string>} postIds the posts that YouTube resolves these video IDs to
  */
-function loader(redirectedPages, htmlPage = HTML_PAGE) {
+function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
   const storage = new Map()
   const requests = []
   const fetchFunc = async (url, init) => {
@@ -37,9 +39,10 @@ function loader(redirectedPages, htmlPage = HTML_PAGE) {
     WATCH_NEXT_REFUSAL_MEMORY_MS: 10 * 60_000,
     WATCH_NEXT_REFUSED_KEY: 'watchNextRefused',
     classifyRequestFailure,
+    getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     console: { warn() {}, error() {} },
   }
-  const functions = ['getHTMLPage', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
+  const functions = ['getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
   const { getWatchHTMLWatchPage, loadWatchNext } = compileFunction(
     `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadWatchNext }`,
     Object.keys(dependencies)
@@ -73,6 +76,18 @@ test('a redirected watch page falls back to the home page and reports its redire
   await assert.rejects(load('testVideo01'), error => error.isIpBlock === true)
   assert.ok(Number(storage.get('playerHtmlHomepageFallback')) >= before)
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL, HOME_URL])
+})
+
+test('the redirected watch page of a post reports the post instead of an IP block', async () => {
+  const { load, loadWatchNext, requests, storage } = loader({ [WATCH_URL]: true }, HTML_PAGE, { testVideo01: 'UgkxTestPost' })
+
+  await assert.rejects(load('testVideo01'), error => error.postId === 'UgkxTestPost' && !error.isIpBlock)
+  assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
+
+  // A post can also play as a video, whose refused /next then reads the watch page
+  let attempts = 0
+  await loadWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: {} }))
+  assert.equal(storage.get('playerHtmlHomepageFallback'), undefined, 'Later videos keep loading the watch page')
 })
 
 test('the home page fallback loads the challenge when only the watch page is redirected', async () => {

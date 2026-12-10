@@ -69,9 +69,12 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
         // The page's player script, which can be a variant of the loaded one
         ytConfig: pageSignatureTimestamp === undefined ? undefined : { STS: pageSignatureTimestamp },
         playerResponse: embeddedPlayer ? playerResponse : undefined,
-        nextResponse: embeddedNext ? {} : undefined
+        nextResponse: embeddedNext ? {} : undefined,
+        fromWatchPage: true
       }
     },
+    // None of these video IDs belongs to a post
+    getLocalPostIdOfVideoId: async () => null,
     isDirectPlayerEnabled: () => true,
     // The setting that plays every such video with the account is off
     store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly, getYouTubeAccountPlayback: false } },
