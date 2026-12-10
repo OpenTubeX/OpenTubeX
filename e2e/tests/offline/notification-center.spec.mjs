@@ -92,14 +92,16 @@ async function announceUploads(page, ids, announced) {
 
   // The renderer configures the main process once its data is ready. Fresh IDs
   // per attempt keep an attempt that races the configuration from blocking later ones.
+  // They have the length of real ones, so their links count as video links.
   let attempt = 0
+  const attemptIds = () => ids.map(id => `${id}-${attempt}`.padStart(11, '0'))
   await expect.poll(async () => {
     attempt++
     await observe([`seed${attempt}`])
-    await observe([...ids.map(id => `${id}-${attempt}`), `seed${attempt}`])
+    await observe([...attemptIds(), `seed${attempt}`])
     return historyLength()
   }).toBe(ids.length)
-  return ids.map(id => `${id}-${attempt}`)
+  return attemptIds()
 }
 
 test('the bell lists system notifications and opens them', async ({ app, page }) => {
@@ -193,6 +195,54 @@ test('middle and Ctrl clicks open notifications in new tabs', async ({ app, page
   await expect(page).toHaveURL(new RegExp(`#/watch/${second}$`))
   await expect(dropdown).toHaveCount(0)
   await expect(bell).not.toHaveAttribute('data-unread-count')
+})
+
+test('the list stays open behind the context menu of a notification', async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await mockSystemNotifications(app)
+  const [upload] = await announceUploads(page, ['a'])
+  await page.getByRole('button', { name: 'Notifications (1 unread)', exact: true }).click()
+  const dropdown = page.locator('.notificationCenterDropdown')
+  const entry = dropdown.locator('.notificationEntry')
+  const menu = page.locator('.contextMenu')
+
+  // The menu of a video takes focus from the list.
+  await entry.click({ button: 'right' })
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await expect(dropdown).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(entry).toBeFocused()
+  await expect(dropdown).toBeVisible()
+
+  // Its commands leave the list open for more.
+  await entry.click({ button: 'right' })
+  await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
+  await expect(page.locator(sel.tabs)).toHaveCount(2)
+  await expect.poll(() => page.evaluate(async () => (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.route.fullPath)))
+    .toContain(`/watch/${upload}`)
+  await expect(menu).toHaveCount(0)
+  await expect(dropdown).toBeVisible()
+
+  // Focus that leaves the list still closes it.
+  const outside = page.locator('#app')
+  await outside.click({ position: { x: 5, y: 300 } })
+  await expect(dropdown).toHaveCount(0)
+
+  // Also after the notification was removed elsewhere while its menu was open.
+  await page.getByRole('button', { name: 'Notifications', exact: true }).click()
+  await entry.click({ button: 'right' })
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await page.evaluate(async () => {
+    const [{ id }] = await window.ftElectron.notificationHistory.list()
+    await window.ftElectron.notificationHistory.remove(id)
+  })
+  await expect(entry).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(dropdown).toBeVisible()
+  await outside.click({ position: { x: 5, y: 300 } })
+  await expect(dropdown).toHaveCount(0)
 })
 
 test('read notifications can be cleared one at a time', async ({ app, page }) => {
