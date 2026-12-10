@@ -29,7 +29,7 @@ import org.junit.runner.notification.RunListener;
  * otherwise keep focus for every later test. It also logs the main and test
  * thread stacks if the main looper stalls for 2 seconds or more, before
  * Android's ANR timeout kills the instrumented process (5 seconds, and 15 on CI,
- * where _scripts/raiseAndroidEmulatorTimeouts.sh raises it).
+ * where _scripts/android/raiseEmulatorTimeouts.sh raises it).
  */
 public final class FailureDiagnostics extends RunListener {
     private static final String TAG = "FailureDiagnostics";

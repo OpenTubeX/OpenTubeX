@@ -40,8 +40,8 @@ e2e/report/
 dist-e2e/
 
 # Local Windows share addon output
-_scripts/windows-share/build/
-_scripts/macos-native/build/
+_scripts/windows/share/build/
+_scripts/macos/native/build/
 
 # Generated iOS Python runtime and bundled yt-dlp wheel
 ios/App/Python.xcframework/

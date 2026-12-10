@@ -309,10 +309,10 @@ async function start() {
 
   if (!web) {
     if (process.platform === 'win32') {
-      const { prepareWindowsShare } = await import('./windowsShare.mjs')
+      const { prepareWindowsShare } = await import('./windows/share.mjs')
       await prepareWindowsShare()
     } else if (process.platform === 'darwin') {
-      const { prepareMacosNative } = await import('./macosNative.mjs')
+      const { prepareMacosNative } = await import('./macos/native.mjs')
       await prepareMacosNative()
     }
     startRenderer(devServerPort => {

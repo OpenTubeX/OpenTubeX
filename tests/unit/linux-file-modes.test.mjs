@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { removeLinuxGroupOtherWrite } from '../../_scripts/linuxFileModes.mjs'
+import { removeLinuxGroupOtherWrite } from '../../_scripts/linux/fileModes.mjs'
 
 const mode = async (path) => (await stat(path)).mode & 0o7777
 

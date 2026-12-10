@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { syncFlatpakFinishArgs } from '../../_scripts/syncFlatpakFinishArgs.mjs'
+import { syncFlatpakFinishArgs } from '../../_scripts/linux/syncFlatpakFinishArgs.mjs'
 
 const officialManifest = `app-id: org.opentubex.OpenTubeX
 finish-args:

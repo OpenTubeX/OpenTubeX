@@ -40,7 +40,7 @@ test('the Windows NSIS compiler can include installer resources', { timeout: 900
   const { path: compiler } = await getMakeNsisPath()
   const windowsCompiler = join(dirname(dirname(compiler)), 'Bin/makensis.exe')
   const toWindows = path => 'Z:' + path.replaceAll('/', '\\')
-  const source = await readFile('_scripts/windowsInstaller.nsh', 'utf8')
+  const source = await readFile('_scripts/windows/installer.nsh', 'utf8')
   const include = source.split('\n').find(line => line.includes('!include') && line.includes('installer-translations.nsh'))
   assert.ok(include, 'Exercise the actual custom installer resource include')
   await writeFile(join(directory, 'installer-translations.nsh'), '!define fixtureLabel "fixture"\n')

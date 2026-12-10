@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { completeExtensionLocale, isCrowdinCommit, mergeTranslations } from '../../_scripts/crowdinPostprocess.mjs'
+import { completeExtensionLocale, isCrowdinCommit, mergeTranslations } from '../../_scripts/i18n/crowdinPostprocess.mjs'
 
 const source = {
   File: 'File',

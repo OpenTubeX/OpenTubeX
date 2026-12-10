@@ -98,14 +98,14 @@ updates:
       - dependency-name: "whatwg-url"
       - dependency-name: "yaml"
   - package-ecosystem: "gomod"
-    directory: "/_scripts/cast-sender"
+    directory: "/_scripts/go/cast-sender"
     schedule:
       interval: "weekly"
     labels:
       - "PR: waiting for review"
       - "PR: dependencies"
   - package-ecosystem: "gomod"
-    directory: "/_scripts/yt-dlp-http"
+    directory: "/_scripts/go/yt-dlp-http"
     schedule:
       interval: "weekly"
     labels:

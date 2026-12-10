@@ -8,12 +8,12 @@ import test from 'node:test'
 async function prepareFixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'ios-identity-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
-  for (const path of ['_scripts', 'ios/App/App', 'ios/App/App.xcodeproj', 'ios/App/CapApp-SPM', 'static/locales']) {
+  for (const path of ['_scripts/ios', '_scripts/i18n', 'ios/App/App', 'ios/App/App.xcodeproj', 'ios/App/CapApp-SPM', 'static/locales']) {
     await mkdir(join(directory, path), { recursive: true })
   }
   await symlink(resolve('node_modules'), join(directory, 'node_modules'))
-  await copyFile('_scripts/prepareIos.mjs', join(directory, '_scripts/prepareIos.mjs'))
-  await copyFile('_scripts/nativeTranslations.mjs', join(directory, '_scripts/nativeTranslations.mjs'))
+  await copyFile('_scripts/ios/prepare.mjs', join(directory, '_scripts/ios/prepare.mjs'))
+  await copyFile('_scripts/i18n/nativeTranslations.mjs', join(directory, '_scripts/i18n/nativeTranslations.mjs'))
   await copyFile('ios/App/CapApp-SPM/Package.swift', join(directory, 'ios/App/CapApp-SPM/Package.swift'))
   const projectPath = join(directory, 'ios/App/App.xcodeproj/project.pbxproj')
   await copyFile('ios/App/App.xcodeproj/project.pbxproj', projectPath)
@@ -33,7 +33,7 @@ test('iOS preparation gives nightly its own Release identity and restores stable
     ['0.35.3-RC-1', 'org.opentubex.app', 'OpenTubeX'],
   ]) {
     await writeFile(join(directory, 'package.json'), JSON.stringify({ version }))
-    const result = spawnSync(process.execPath, ['_scripts/prepareIos.mjs'], { cwd: directory, encoding: 'utf8' })
+    const result = spawnSync(process.execPath, ['_scripts/ios/prepare.mjs'], { cwd: directory, encoding: 'utf8' })
     assert.equal(result.status, 0, result.stderr)
     const project = await readFile(projectPath, 'utf8')
     const release = project.match(/504EC3181FED79650016851F \/\* Release \*\/ = \{[\s\S]*?name = Release;/)[0]
@@ -63,7 +63,7 @@ test('iOS preparation gives nightly its own Release identity and restores stable
       await writeFile(projectPath, invalidProject)
       const config = { appId: 'org.opentubex.app', appName: 'OpenTubeX' }
       await writeFile(configPath, JSON.stringify(config))
-      const result = spawnSync(process.execPath, ['_scripts/prepareIos.mjs'], { cwd: directory, encoding: 'utf8' })
+      const result = spawnSync(process.execPath, ['_scripts/ios/prepare.mjs'], { cwd: directory, encoding: 'utf8' })
       assert.notEqual(result.status, 0, 'Preparation must reject a missing Release identity setting')
       assert.match(result.stderr, /Unable to configure iOS Release identity/)
       assert.deepEqual(JSON.parse(await readFile(configPath, 'utf8')), config)
@@ -89,10 +89,10 @@ test('iOS preparation repairs partial FFmpeg dependencies and rejects unmatched 
   ]) {
     await t.test(name, async () => {
       await writeFile(packagePath, manifest)
-      const result = spawnSync(process.execPath, ['_scripts/prepareIos.mjs'], { cwd: directory, encoding: 'utf8' })
+      const result = spawnSync(process.execPath, ['_scripts/ios/prepare.mjs'], { cwd: directory, encoding: 'utf8' })
       assert.equal(result.status, 0, result.stderr)
       assert.equal(await readFile(packagePath, 'utf8'), original)
-      const repeated = spawnSync(process.execPath, ['_scripts/prepareIos.mjs'], { cwd: directory, encoding: 'utf8' })
+      const repeated = spawnSync(process.execPath, ['_scripts/ios/prepare.mjs'], { cwd: directory, encoding: 'utf8' })
       assert.equal(repeated.status, 0, repeated.stderr)
       assert.equal(await readFile(packagePath, 'utf8'), original)
     })
@@ -105,7 +105,7 @@ test('iOS preparation repairs partial FFmpeg dependencies and rejects unmatched 
   ]) {
     await t.test(name, async () => {
       await writeFile(packagePath, manifest)
-      const result = spawnSync(process.execPath, ['_scripts/prepareIos.mjs'], { cwd: directory, encoding: 'utf8' })
+      const result = spawnSync(process.execPath, ['_scripts/ios/prepare.mjs'], { cwd: directory, encoding: 'utf8' })
       assert.notEqual(result.status, 0, 'Preparation must reject an unapplied FFmpeg dependency edit')
       assert.match(result.stderr, /Unable to configure the Capacitor Swift package for FFmpegKit/)
       assert.equal(await readFile(packagePath, 'utf8'), manifest, 'A failed edit must leave the manifest unchanged')

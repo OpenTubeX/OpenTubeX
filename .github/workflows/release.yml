@@ -116,7 +116,7 @@ jobs:
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         cache: false
 
     - name: Install pnpm
@@ -228,7 +228,7 @@ jobs:
     - name: Build WebAssembly modules from source
       if: matrix.runtime == 'android'
       # F-Droid rebuilds these APKs and rejects prebuilt WebAssembly.
-      run: node _scripts/androidWasm.mjs docker
+      run: node _scripts/android/wasm.mjs docker
 
     - name: Build signed Android APKs
       if: matrix.runtime == 'android'
@@ -256,10 +256,10 @@ jobs:
         fi
         pnpm run capacitor:sync:android
         ./android/gradlew --project-dir android :app:assembleRelease -PsplitApks
-        python3 _scripts/android_apks.py android/app/build/outputs/apk/release android-apks --release --wasm-dir build/android-wasm/out
+        python3 _scripts/android/apks.py android/app/build/outputs/apk/release android-apks --release --wasm-dir build/android-wasm/out
         # Lite APKs omit yt-dlp and FFmpeg for devices with little storage.
         ./android/gradlew --project-dir android :app:assembleRelease -PsplitApks -Plite
-        python3 _scripts/android_apks.py android/app/build/outputs/apk/release android-lite-apks --release --lite --wasm-dir build/android-wasm/out
+        python3 _scripts/android/apks.py android/app/build/outputs/apk/release android-lite-apks --release --lite --wasm-dir build/android-wasm/out
 
     - name: Convert x64 AppImage to Anylinux AppImage
       if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
@@ -270,7 +270,7 @@ jobs:
         UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-all|opentubex-*-amd64.AppImage.zsync'
       run: |
         docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO ghcr.io/pkgforge-dev/archlinux:latest@sha256:575aaa0f32196178c35a7b90d01ee2b9af10400b4076a8827be23e832258aefb \
-          sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
 
     - name: Convert ARM64 AppImage to Anylinux AppImage
       if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
@@ -281,7 +281,7 @@ jobs:
         UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-all|opentubex-*-arm64.AppImage.zsync'
       run: |
         docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO ghcr.io/pkgforge-dev/archlinux:latest@sha256:575aaa0f32196178c35a7b90d01ee2b9af10400b4076a8827be23e832258aefb \
-          sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
 
     - name: Resolve release tag
       id: release

@@ -29,7 +29,7 @@ const config = createRendererConfig({
     'process.env.IS_ELECTRON': false,
     'process.env.IS_CAPACITOR': isCapacitor,
     'process.env.IS_IOS': isIos,
-    // Matches the scheme _scripts/prepareIos.mjs registers.
+    // Matches the scheme _scripts/ios/prepare.mjs registers.
     'process.env.APP_URL_SCHEME': JSON.stringify(
       isIos && /-nightly-\d+$/.test(require('../package.json').version)
         ? 'opentubex-nightly'

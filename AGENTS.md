@@ -94,7 +94,7 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 ### iOS
 
 - The tests live in `ios/App/AppTests`, one `AppTests` extension per area (DLNA, downloads, files, network, and the app itself in `AppTests.swift`). Register a new file in `ios/App/App.xcodeproj/project.pbxproj`. Run page scripts through `callPageScript` and `evaluatePageScript`, which fail a hung script instead of hanging the runner. Select tests with `-only-testing:AppTests/AppTests/<method>`, and count the tests that ran; a misspelled selector runs none.
-- `_scripts/setupIosYtDlp.sh` downloads the Python runtime with `gh`. On a Mac or VM without `gh`, run it on another machine and copy the Git-ignored `ios/App/Python.xcframework` and `ios/App/python-packages` into that checkout before the iOS sync.
+- `_scripts/ios/setupYtDlp.sh` downloads the Python runtime with `gh`. On a Mac or VM without `gh`, run it on another machine and copy the Git-ignored `ios/App/Python.xcframework` and `ios/App/python-packages` into that checkout before the iOS sync.
 
 ## UI
 
@@ -153,7 +153,7 @@ When adding or changing translatable strings:
 
 1. Update `en-US`, and the human translations of other languages you know; Crowdin handles the rest.
 2. Add or update AI completions for every other active locale in `static/locales/ai`, preserving placeholders and plural forms.
-3. Run `node _scripts/aiTranslations.mjs cleanup --all --write` to drop AI entries that now have human translations.
+3. Run `node _scripts/i18n/aiTranslations.mjs cleanup --all --write` to drop AI entries that now have human translations.
 
 The Local API browser extension keeps its strings in `browser-extension/_locales/<locale>/messages.json`, a separate Crowdin file. Update its `en` file, and the human translations of other languages you know, but add no AI translations for it.
 

@@ -158,7 +158,7 @@ jobs:
       id: native_cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/buildCache.mjs', '_scripts/cast-sender/**', '_scripts/castSender.mjs', '_scripts/goBuild.mjs', '_scripts/windows-share/**', '_scripts/windowsShare.mjs', '_scripts/macos-native/**', '_scripts/macosNative.mjs', '_scripts/windows-interposer/**', '_scripts/windowsInterposer.mjs')) }}
+        key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/buildCache.mjs', '_scripts/go/cast-sender/**', '_scripts/go/castSender.mjs', '_scripts/go/build.mjs', '_scripts/windows/share/**', '_scripts/windows/share.mjs', '_scripts/macos/native/**', '_scripts/macos/native.mjs', '_scripts/windows/interposer/**', '_scripts/windows/interposer.mjs')) }}
         restore-keys: ${{ format('native-{0}-', matrix.runtime) }}
         path: |
           .cache/native
@@ -172,8 +172,8 @@ jobs:
       if: steps.native_cache.outputs.cache-hit != 'true'
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
-        cache-dependency-path: _scripts/cast-sender/go.sum
+        go-version-file: _scripts/go/cast-sender/go.mod
+        cache-dependency-path: _scripts/go/cast-sender/go.sum
 
     - name: Set version number
       id: versionNumber
@@ -230,7 +230,7 @@ jobs:
     - name: Test Windows x64 portable package
       if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
       shell: pwsh
-      run: ./_scripts/testWindowsPortable.ps1
+      run: ./_scripts/windows/testPortable.ps1
 
     # The pinned Arch image upgrades about 240 MB of packages on every run, and
     # its mirrors sometimes stall, so reuse this week's downloads.
@@ -257,7 +257,7 @@ jobs:
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
         docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:575aaa0f32196178c35a7b90d01ee2b9af10400b4076a8827be23e832258aefb \
-          sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
 
     - name: Convert ARM64 AppImage to Anylinux AppImage
       if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
@@ -268,7 +268,7 @@ jobs:
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
         docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:575aaa0f32196178c35a7b90d01ee2b9af10400b4076a8827be23e832258aefb \
-          sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
+          sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
 
     - name: Upload Linux .zip x64 Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -497,11 +497,11 @@ jobs:
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         # Gradle cross-compiles both Go modules for every Android ABI.
         cache-dependency-path: |
-          _scripts/cast-sender/go.sum
-          _scripts/yt-dlp-http/go.sum
+          _scripts/go/cast-sender/go.sum
+          _scripts/go/yt-dlp-http/go.sum
 
     - name: Install pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -550,17 +550,17 @@ jobs:
       id: wasm_cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: ${{ format('android-wasm-{0}-{1}', steps.wasm_month.outputs.month, hashFiles('_scripts/androidWasm.mjs')) }}
+        key: ${{ format('android-wasm-{0}-{1}', steps.wasm_month.outputs.month, hashFiles('_scripts/android/wasm.mjs')) }}
         path: build/android-wasm/out
 
     - name: Build WebAssembly modules from source
       # F-Droid rebuilds the APKs the same way and rejects prebuilt WebAssembly.
       if: steps.wasm_cache.outputs.cache-hit != 'true'
-      run: node _scripts/androidWasm.mjs docker
+      run: node _scripts/android/wasm.mjs docker
 
     - name: Check the WebAssembly pins against node_modules
       if: steps.wasm_cache.outputs.cache-hit == 'true'
-      run: node _scripts/androidWasm.mjs check
+      run: node _scripts/android/wasm.mjs check
 
     - name: Build Android APKs
       id: apk
@@ -589,10 +589,10 @@ jobs:
         pnpm run capacitor:sync:android
         ./android/gradlew --project-dir android :app:assembleNightly -PsplitApks \
           -I ../tests/android/build-identity.init.gradle verifyBuildIdentity
-        python3 _scripts/android_apks.py android/app/build/outputs/apk/nightly android-apks --wasm-dir build/android-wasm/out
+        python3 _scripts/android/apks.py android/app/build/outputs/apk/nightly android-apks --wasm-dir build/android-wasm/out
         ./android/gradlew --project-dir android :app:assembleNightly -PsplitApks -Plite \
           -I ../tests/android/build-identity.init.gradle verifyBuildIdentity
-        python3 _scripts/android_apks.py android/app/build/outputs/apk/nightly android-lite-apks --lite --wasm-dir build/android-wasm/out
+        python3 _scripts/android/apks.py android/app/build/outputs/apk/nightly android-lite-apks --lite --wasm-dir build/android-wasm/out
         printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
     - name: Sign Android APKs with the nightly key
@@ -613,7 +613,7 @@ jobs:
         fi
         printf '%s' "$ANDROID_NIGHTLY_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_NIGHTLY_KEYSTORE"
         chmod 600 "$ANDROID_NIGHTLY_KEYSTORE"
-        _scripts/sign-nightly-apks.sh android-apks/*.apk android-lite-apks/*.apk
+        _scripts/android/sign-nightly-apks.sh android-apks/*.apk android-lite-apks/*.apk
         rm "$ANDROID_NIGHTLY_KEYSTORE"
 
     - name: Upload Android arm64-v8a APK

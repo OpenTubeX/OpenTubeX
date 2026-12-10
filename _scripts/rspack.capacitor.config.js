@@ -22,7 +22,7 @@ config.plugins.push(new rspack.NormalModuleReplacementPlugin(/^\.\/storage\.js$/
 // VOT uses window.crypto in WebViews; its Node fallback must stay out of this bundle.
 new rspack.IgnorePlugin({ resourceRegExp: /^node:crypto$/ }))
 // Release and F-Droid builds bundle the WebAssembly modules built from source
-// by _scripts/androidWasm.mjs instead of the npm packages' prebuilt copies.
+// by _scripts/android/wasm.mjs instead of the npm packages' prebuilt copies.
 if (process.env.ANDROID_WASM_FROM_SOURCE) {
   const wasm = path.join(__dirname, '../build/android-wasm/out')
   const modules = {
@@ -30,7 +30,7 @@ if (process.env.ANDROID_WASM_FROM_SOURCE) {
     '@jsquash/jxl/codec/enc/jxl_enc.js$': path.join(wasm, 'jxl/jxl_enc.js')
   }
   for (const file of Object.values(modules)) {
-    if (!fs.existsSync(file)) throw new Error(`${file} is missing. Run node _scripts/androidWasm.mjs docker first.`)
+    if (!fs.existsSync(file)) throw new Error(`${file} is missing. Run node _scripts/android/wasm.mjs docker first.`)
   }
   Object.assign(config.resolve.alias, modules)
 }
