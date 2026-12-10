@@ -922,7 +922,7 @@ export default defineComponent({
       return this.$store.getters.getQuickBookmarkIcon
     },
     isQuickBookmarkEnabled: function () {
-      return this.quickBookmarkPlaylist != null
+      return this.showPlaylists && this.quickBookmarkPlaylist != null
     },
     isCurrentVideoQuickBookmarked: function () {
       return this.$store.getters.getQuickBookmarkVideoIds.has(this.videoId)

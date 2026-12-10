@@ -13260,7 +13260,7 @@ async function keyboardShortcutHandler(event) {
       event.preventDefault()
       if (!event.repeat) addTimestampMarker()
       break
-    case props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
+    case showFullscreenPlaylistAction.value && props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.OPEN_ADD_TO_PLAYLIST):
       event.preventDefault()
       if (!event.repeat) {

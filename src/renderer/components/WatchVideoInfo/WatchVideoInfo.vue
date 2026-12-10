@@ -1052,7 +1052,7 @@ const quickBookmarkThumbnail = computed(() => {
   return getVideoThumbnailUrl(props.id, store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
 })
 
-const isQuickBookmarkEnabled = computed(() => quickBookmarkPlaylist.value != null)
+const isQuickBookmarkEnabled = computed(() => showPlaylists.value && quickBookmarkPlaylist.value != null)
 const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
 
 const isInQuickBookmarkPlaylist = computed(() => {
