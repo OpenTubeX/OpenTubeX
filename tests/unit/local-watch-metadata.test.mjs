@@ -26,6 +26,8 @@ const extractChaptersFromDescription = compileFunction(`return ({${source.slice(
 const regionStart = source.indexOf('    getRegionRestrictedMessage:')
 const getRegionRestrictedMessage = compileFunction(`return ({${source.slice(regionStart, source.indexOf('\n    },', regionStart))}\n} }).getRegionRestrictedMessage`)()
 const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
+const nonRetryableStart = source.indexOf('    setNonRetryablePlaybackError:')
+const setNonRetryablePlaybackError = compileFunction(`return ({${source.slice(nonRetryableStart, source.indexOf('\n    },', nonRetryableStart))}\n} }).setNonRetryablePlaybackError`)()
 const subreasonStart = localSource.indexOf('export function getPlayabilitySubreason(')
 const getPlayabilitySubreason = compileFunction(`${localSource.slice(subreasonStart + 'export '.length, localSource.indexOf('\n}\n', subreasonStart) + 2)}\nreturn getPlayabilitySubreason`)()
 
@@ -177,6 +179,39 @@ for (const [availableCountries, expectedErrorMessage] of [
       t: (key, values) => values ? `${key}:${values.countries}` : key,
       expectedErrorMessage,
     })
+  })
+}
+
+for (const [paidContent, availableCountries, expectedErrorMessage] of [
+  ['offered', ['DE'], 'Video.PaidContent'],
+  ['not-offered', ['FR'], 'Video.PaidContentAvailableIn:France'],
+  ['not-offered', [], 'Video.PaidContentRegionRestricted'],
+]) {
+  test(`explains a paid video that is ${paidContent} with ${availableCountries.length} available countries`, async () => {
+    const watch = await loadMetadata({
+      playability_status: { status: 'UNPLAYABLE', reason: 'Video unavailable', error_screen: { content: { description: { text: 'This video is not available' } } } },
+      basic_info: { title: 'Paid video', duration: 42 },
+      page: [],
+      // A paid video's trailer can be age-restricted, which isn't why the video can't play
+      has_trailer: true,
+      getTrailerInfo: () => null,
+    }, 'disabled', {
+      videoInfo: { paidContent, availableCountries, isAgeRestricted: true },
+      watch: {
+        isYtDlpPlaybackRequested: () => false,
+        currentLocale: 'en-US',
+        getRegionRestrictedMessage,
+        setNonRetryablePlaybackError,
+      },
+      // Other backends can't play it either, and would replace the explanation with their own error
+      backendFallback: true,
+      getVideoInformationInvidious: () => assert.fail('Paid videos must not fall back to Invidious'),
+      t: (key, values) => values ? `${key}:${values.countries}` : key,
+      expectedErrorMessage,
+    })
+    // yt-dlp can't play it either, and playlists move on as from a private video
+    assert.equal(watch.nonRetryablePlaybackError, 'paid')
+    assert.equal(watch.skipUnavailablePlaylistVideo, true)
   })
 }
 

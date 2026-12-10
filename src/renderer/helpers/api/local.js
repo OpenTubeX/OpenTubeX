@@ -1443,6 +1443,23 @@ export function isRegionRestrictedPlayability(playability) {
 }
 
 /**
+ * Whether an unplayable video is one that YouTube sells or rents, such as a movie.
+ * YouTube only offers each listing in some countries, and elsewhere just calls it
+ * unavailable, without the "requires payment" reason it gives where it is offered.
+ * @param {any} playerResponse the raw /player response
+ * @param {any} englishPlayability the raw English playability status, or `null` when it is unknown
+ * @returns {'offered' | 'not-offered' | null} `not-offered` when YouTube doesn't offer it in the viewer's country
+ */
+export function getPaidContentAvailability(playerResponse, englishPlayability) {
+  if (playerResponse?.playabilityStatus?.status !== 'UNPLAYABLE' ||
+    playerResponse.microformat?.playerMicroformatRenderer?.hasYpcMetadata !== true) {
+    return null
+  }
+  if (!englishPlayability) return 'offered'
+  return /\brequires payment\b/i.test(getPlayabilityReasonText(englishPlayability)) ? 'offered' : 'not-offered'
+}
+
+/**
  * Replaces the reason why a video can't play with YouTube's English one, as only English
  * reasons such as "Private video" or "Sign in to confirm your age" are recognized.
  * Keeps the reason in the content language when the English request fails or disagrees.
@@ -1511,6 +1528,9 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
   }
 }
 
+// How long a video that visionOS refuses waits for the WEB client to tell whether it is paid
+const APPLE_TV_PAID_CHECK_MS = 2000
+
 /**
  * Loads a video for the Apple TV app, which plays YouTube's HLS manifests:
  * the visionOS client's streams and the metadata of /next. Without the watch
@@ -1545,7 +1565,20 @@ export async function getLocalAppleTvVideoInfo(id) {
     throw new Error(description && description !== reason ? `${reason}: ${description}` : reason)
   }
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
-    return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+    const info = new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+    // visionOS calls paid videos, such as movies, unavailable or blocked in the viewer's country.
+    // Only the WEB client tells, which mustn't hold up the error for long.
+    const webPlayer = status === 'UNPLAYABLE'
+      ? await Promise.race([
+          visionOsStreams.session.actions.execute('/player', { videoId: id, racyCheckOk: true, contentCheckOk: true, parse: false }).catch(() => null),
+          new Promise(resolve => setTimeout(resolve, APPLE_TV_PAID_CHECK_MS, null))
+        ])
+      : null
+    if (getPaidContentAvailability(webPlayer?.data, null) !== null) {
+      info.playability_status.reason = 'This video requires payment to watch'
+      info.playability_status.error_screen = undefined
+    }
+    return info
   }
   const { session, nextResponse } = await nextRequest
   normalizeVideoPopularityResponse(nextResponse.data)
@@ -1712,6 +1745,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
  *   isRegionRestricted?: boolean,
+ *   paidContent?: 'offered' | 'not-offered' | null,
  *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -2185,6 +2219,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // The reason is localized when the English request failed
       isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
       isRegionRestricted: isRegionRestrictedPlayability(englishPlayability),
+      paidContent: getPaidContentAvailability(playerResponse.data, englishPlayability),
       availableCountries: playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [],
       musicMediaType,
       musicMediaTypePromise,

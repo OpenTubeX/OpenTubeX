@@ -2011,6 +2011,9 @@ Video:
   Stream Uptime: Uptime
   RegionRestricted: 'This video is not available in your country.'
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'
+  PaidContent: 'This video requires payment to watch.'
+  PaidContentRegionRestricted: 'This video requires payment to watch, and YouTube does not offer it in your country.'
+  PaidContentAvailableIn: 'This video requires payment to watch, and YouTube only offers it in {countries}.'
   Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Play in Background: "Play in Background"
   Info panel source: 'Source: {source}'

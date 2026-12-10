@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: Durata della diretta
   RegionRestricted: 'Questo video non è disponibile nel tuo paese.'
   RegionRestrictedAvailableIn: 'Questo video non è disponibile nel tuo paese. È disponibile solo nei seguenti paesi: {countries}.'
+  PaidContent: 'Per guardare questo video è necessario pagare.'
+  PaidContentRegionRestricted: 'Per guardare questo video è necessario pagare, e YouTube non lo offre nel tuo Paese.'
+  PaidContentAvailableIn: 'Per guardare questo video è necessario pagare, e YouTube lo offre solo in {countries}.'
   Live videos cannot be marked as watched: 'Le dirette e i video in arrivo possono essere segnati come visti solo dopo la loro fine'
   Play in Background: "Riproduci in background"
   Info panel source: 'Fonte: {source}'

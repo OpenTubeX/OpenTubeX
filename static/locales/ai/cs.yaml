@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: Doba vysílání
   RegionRestricted: 'Toto video není ve vaší zemi dostupné.'
   RegionRestrictedAvailableIn: 'Toto video není ve vaší zemi dostupné. Je dostupné pouze v těchto zemích: {countries}.'
+  PaidContent: 'Sledování tohoto videa je placené.'
+  PaidContentRegionRestricted: 'Sledování tohoto videa je placené a YouTube ho ve vaší zemi nenabízí.'
+  PaidContentAvailableIn: 'Sledování tohoto videa je placené a YouTube ho nabízí pouze v těchto zemích: {countries}.'
   Live videos cannot be marked as watched: 'Živé přenosy a nadcházející videa lze označit jako zhlédnutá až po jejich skončení'
   Play in Background: "Přehrát na pozadí"
   Info panel source: 'Zdroj: {source}'

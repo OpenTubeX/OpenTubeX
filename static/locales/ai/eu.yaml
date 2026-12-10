@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: Zuzeneko denbora
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
+  PaidContent: 'Bideo hau ikusteko ordaindu behar da.'
+  PaidContentRegionRestricted: 'Bideo hau ikusteko ordaindu behar da, eta YouTube-k ez du zure herrialdean eskaintzen.'
+  PaidContentAvailableIn: 'Bideo hau ikusteko ordaindu behar da, eta YouTube-k herrialde hauetan soilik eskaintzen du: {countries}.'
   Live videos cannot be marked as watched: 'Zuzeneko emanaldiak eta datozen bideoak ezin dira ikusitako gisa markatu amaitu arte'
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'

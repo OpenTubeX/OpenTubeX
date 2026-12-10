@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: Sendetid
   RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
+  PaidContent: 'Denne videoen krever betaling.'
+  PaidContentRegionRestricted: 'Denne videoen krever betaling, og YouTube tilbyr den ikke i landet ditt.'
+  PaidContentAvailableIn: 'Denne videoen krever betaling, og YouTube tilbyr den bare i {countries}.'
   Live videos cannot be marked as watched: 'Direktesendinger og kommende videoer kan ikke merkes som sett før de er ferdige'
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'

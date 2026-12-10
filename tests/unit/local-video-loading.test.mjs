@@ -20,7 +20,7 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+const loadingSource = ['retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'getPaidContentAvailability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
   'createVisionOsVideoInfo', 'pageStreamsFitPlayer', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
 const mergeLateWatchNext = compileFunction(
@@ -565,6 +565,30 @@ test('a video blocked in the viewer\'s country says so, with the countries that 
   assert.deepEqual(other.availableCountries, [])
 })
 
+test('a paid video says whether YouTube offers it in the viewer\'s country', async () => {
+  const microformat = { playerMicroformatRenderer: { hasYpcMetadata: true, availableCountries: ['FR'] } }
+  // Outside the countries it is offered in, YouTube only calls a paid video unavailable
+  const notOffered = {
+    status: 'UNPLAYABLE',
+    reason: 'Video unavailable',
+    errorScreen: {
+      playerInterstitialRenderer: {
+        content: { interstitialViewModel: { title: { content: 'Video unavailable' }, description: { content: 'This video is not available' } } }
+      }
+    }
+  }
+  const elsewhere = await loader({ playability: notOffered, microformat }).load('testVideo01')
+  assert.equal(elsewhere.paidContent, 'not-offered')
+  assert.equal(elsewhere.isRegionRestricted, false)
+  assert.deepEqual(elsewhere.availableCountries, ['FR'])
+
+  const offered = await loader({ playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch' }, microformat }).load('testVideo01')
+  assert.equal(offered.paidContent, 'offered')
+
+  const free = await loader({ playability: notOffered, microformat: { playerMicroformatRenderer: { availableCountries: ['FR'] } } }).load('testVideo01')
+  assert.equal(free.paidContent, null)
+})
+
 test('a retry asks the account for an unplayable video whose reason is in another language', async () => {
   const localizedBlock = { status: 'UNPLAYABLE', reason: 'Bitte melde dich an' }
   for (const [options, played] of [[{}, false], [{ useYouTubeAccount: true }, true]]) {
@@ -750,14 +774,14 @@ test('only playback loads without a SABR reload or the SABR only setting request
   }
 })
 
-function appleTvLoader(visionOs) {
+function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } = {}) {
   const requests = []
   const next = deferred()
   const session = {
     actions: {
       execute(endpoint) {
         requests.push(endpoint)
-        return next.promise
+        return endpoint === '/player' ? Promise.resolve(webPlayer) : next.promise
       }
     }
   }
@@ -771,9 +795,11 @@ function appleTvLoader(visionOs) {
     normalizeVideoPopularityResponse,
     YT,
     Utils,
+    APPLE_TV_PAID_CHECK_MS: paidCheckMs,
+    getPlayabilityReasonText,
   }
   const load = compileFunction(
-    `${['prepareCaptionUrls', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
+    `${['prepareCaptionUrls', 'getPaidContentAvailability', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
     Object.keys(dependencies)
   )(...Object.values(dependencies))
   return { load, requests, next }
@@ -820,6 +846,23 @@ test('the Apple TV gets the reason when visionOS refuses a video, without waitin
   })
   await assert.rejects(explained.load('testVideo01'), { message: 'Video unavailable: The account was terminated' })
   explained.next.reject(new Error('offline'))
+})
+
+test('the Apple TV says that a paid video, which visionOS calls blocked, requires payment', async () => {
+  const refusal = { playabilityStatus: { status: 'UNPLAYABLE', reason: 'This video is not available in your country' }, videoDetails: { videoId: 'testVideo01' } }
+  const webPlayer = (hasYpcMetadata) => ({
+    data: {
+      playabilityStatus: { status: 'UNPLAYABLE', reason: 'Video unavailable' },
+      microformat: { playerMicroformatRenderer: { hasYpcMetadata, availableCountries: ['FR'] } }
+    }
+  })
+  const paid = appleTvLoader(refusal, { webPlayer: webPlayer(true), paidCheckMs: 1000 })
+  assert.equal((await paid.load('testVideo01')).playability_status.reason, 'This video requires payment to watch')
+
+  // Free movies have the same badge in /next, but no paid content metadata
+  const free = appleTvLoader(refusal, { webPlayer: webPlayer(false), paidCheckMs: 1000 })
+  assert.equal((await free.load('testVideo01')).playability_status.reason, 'This video is not available in your country')
+  for (const { next } of [paid, free]) next.reject(new Error('offline'))
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {

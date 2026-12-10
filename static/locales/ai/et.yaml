@@ -2068,6 +2068,9 @@ Video:
   Stream Uptime: Ülekande kestus
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'
+  PaidContent: 'Selle video vaatamine on tasuline.'
+  PaidContentRegionRestricted: 'Selle video vaatamine on tasuline ja YouTube ei paku seda sinu riigis.'
+  PaidContentAvailableIn: 'Selle video vaatamine on tasuline ja YouTube pakub seda ainult nendes riikides: {countries}.'
   Live videos cannot be marked as watched: 'Otseülekandeid ja tulevasi videoid saab vaadatuks märkida alles pärast nende lõppu'
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'

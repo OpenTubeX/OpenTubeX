@@ -2148,6 +2148,9 @@ Video:
   Stream Uptime: Продължителност на излъчването
   RegionRestricted: 'Този видеоклип не е достъпен във вашата държава.'
   RegionRestrictedAvailableIn: 'Този видеоклип не е достъпен във вашата държава. Достъпен е само в следните държави: {countries}.'
+  PaidContent: 'Гледането на този видеоклип изисква плащане.'
+  PaidContentRegionRestricted: 'Гледането на този видеоклип изисква плащане, а YouTube не го предлага във вашата държава.'
+  PaidContentAvailableIn: 'Гледането на този видеоклип изисква плащане, а YouTube го предлага само в {countries}.'
   Live videos cannot be marked as watched: 'Предаванията на живо и предстоящите видеоклипове могат да се отбележат като гледани едва след като приключат'
   Play in Background: "Възпроизвеждане във фонов режим"
   Info panel source: 'Източник: {source}'

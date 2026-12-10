@@ -2194,6 +2194,9 @@ Video:
   Stream Uptime: Daŭro de elsendo
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
+  PaidContent: 'Necesas pagi por spekti ĉi tiun videon.'
+  PaidContentRegionRestricted: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube ne proponas ĝin en via lando.'
+  PaidContentAvailableIn: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube proponas ĝin nur en {countries}.'
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita

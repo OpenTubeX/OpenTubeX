@@ -3178,6 +3178,9 @@ Video:
   AgeRestricted: Videos mit Altersbeschränkung können mit OpenTubeX nicht angesehen werden, da sie eine Google-Anmeldung und die Verwendung eines altersgeprüften YouTube-Kontos erfordern.
   RegionRestricted: Dieses Video ist in deinem Land nicht verfügbar.
   RegionRestrictedAvailableIn: 'Dieses Video ist in deinem Land nicht verfügbar. Es ist nur in folgenden Ländern verfügbar: {countries}.'
+  PaidContent: 'Dieses Video ist kostenpflichtig.'
+  PaidContentRegionRestricted: 'Dieses Video ist kostenpflichtig, und YouTube bietet es in deinem Land nicht an.'
+  PaidContentAvailableIn: 'Dieses Video ist kostenpflichtig, und YouTube bietet es nur in folgenden Ländern an: {countries}.'
   Configure Restricted Playback Cookies Hint: "Konfiguriere Cookies unter Einstellungen → Erweitert → Externe Software → yt-dlp-Cookies."
   Try With Configured Cookies: Mit konfigurierten Cookies versuchen
   Restricted Playback Authentication Failed Template: 'yt-dlp konnte mit den konfigurierten Cookies nicht auf dieses Video zugreifen: {error}'

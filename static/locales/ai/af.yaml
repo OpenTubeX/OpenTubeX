@@ -2387,6 +2387,9 @@ Video:
   Stream Uptime: Looptyd
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
+  PaidContent: 'Jy moet betaal om hierdie video te kyk.'
+  PaidContentRegionRestricted: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit nie in jou land aan nie.'
+  PaidContentAvailableIn: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit slegs in {countries} aan.'
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk

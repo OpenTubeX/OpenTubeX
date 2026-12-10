@@ -2150,6 +2150,9 @@ Video:
   Stream Uptime: Χρόνος μετάδοσης
   RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
   RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'
+  PaidContent: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή.'
+  PaidContentRegionRestricted: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή και το YouTube δεν το διαθέτει στη χώρα σας.'
+  PaidContentAvailableIn: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή και το YouTube το διαθέτει μόνο σε: {countries}.'
   Live videos cannot be marked as watched: 'Οι ζωντανές μεταδόσεις και τα επερχόμενα βίντεο μπορούν να επισημανθούν ως προβληθέντα μόνο αφού τελειώσουν'
   Play in Background: "Αναπαραγωγή στο παρασκήνιο"
   Info panel source: 'Πηγή: {source}'

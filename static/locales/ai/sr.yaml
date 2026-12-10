@@ -2201,6 +2201,9 @@ Video:
   Stream Uptime: Време преноса
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
+  PaidContent: 'За гледање овог видео-снимка потребно је платити.'
+  PaidContentRegionRestricted: 'За гледање овог видео-снимка потребно је платити, а YouTube га не нуди у вашој земљи.'
+  PaidContentAvailableIn: 'За гледање овог видео-снимка потребно је платити, а YouTube га нуди само у следећим земљама: {countries}.'
   Live videos cannot be marked as watched: 'Преноси уживо и предстојећи видео снимци могу се означити као одгледани тек када се заврше'
   Play in Background: "Репродукуј у позадини"
   Info panel source: 'Извор: {source}'

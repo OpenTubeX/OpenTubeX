@@ -2142,6 +2142,9 @@ Video:
   Stream Uptime: Durasi siaran
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
+  PaidContent: 'Video ini memerlukan pembayaran untuk ditonton.'
+  PaidContentRegionRestricted: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube tidak menawarkannya di negara Anda.'
+  PaidContentAvailableIn: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube hanya menawarkannya di {countries}.'
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'
