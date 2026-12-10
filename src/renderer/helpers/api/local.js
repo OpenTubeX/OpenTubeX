@@ -2818,6 +2818,9 @@ async function decipherManifestUrl(url, player, poToken, isDash) {
   return decipheredUrlObject.toString()
 }
 
+/** How long a load waits for YouTube to tell whether a refused video ID belongs to a post */
+const POST_LOOKUP_TIMEOUT_MS = 5000
+
 /**
  * The error for a video ID that YouTube resolves to a post, which the watch page opens instead
  * @param {string} videoId
@@ -2838,7 +2841,8 @@ function createPostIdError(videoId, postId, cause) {
  */
 async function getLocalPostIdOfVideoId(videoId) {
   try {
-    const innertube = await createInnertube()
+    // The load waits for this lookup, so a stalled answer must not hold it up
+    const innertube = await createInnertube({ signal: AbortSignal.timeout(POST_LOOKUP_TIMEOUT_MS) })
     const endpoint = await innertube.resolveURL(`https://www.youtube.com/watch?v=${videoId}`)
     const url = endpoint.payload?.url ?? endpoint.metadata?.url
     return url ? new URL(url, 'https://www.youtube.com').pathname.match(/^\/post\/([\w-]+)\/?$/)?.[1] ?? null : null
