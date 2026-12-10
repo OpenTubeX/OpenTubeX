@@ -38,7 +38,7 @@ import {
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
 import { DEFAULT_SETTINGS, getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
-import { canHaveOwnSettings, isPlainObject, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween } from '../../profileSettings.js'
+import { canHaveOwnSettings, isPlainObject, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween, withReplacedSettingTimes } from '../../profileSettings.js'
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
@@ -2146,7 +2146,13 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   let themesDeferred = false
   // Settings that merge their items or settings against `listSnapshot`
   const mergesAgainstLists = key => isListSetting(key) || profileSettingsProfiles.has(key)
-  const syncedEntry = entry => entry && { ...entry, value: syncedProfileSettings(entry.value, isSynced) }
+  const syncedEntry = entry => entry && {
+    ...entry,
+    value: syncedProfileSettings(entry.value, isSynced),
+    ...(isPlainObject(entry.settingsUpdatedAt)
+      ? { settingsUpdatedAt: withReplacedSettingTimes(entry.value, entry.settingsUpdatedAt) }
+      : {}),
+  }
   // A profile's synced settings keep only those this device syncs, so a
   // setting it starts syncing later has no baseline here, and its value on the
   // server doesn't look removed.

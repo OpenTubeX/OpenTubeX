@@ -917,6 +917,25 @@ test('migrates the Compact Mobile Mini Player switch to the mobile mini player c
       },
     ],
     [[{ _id: 'compactMobileMiniPlayer', value: false }], {}],
+    // Profiles' own lists converted from the switch keep its edit time too.
+    [
+      [{
+        _id: 'syncServerSettingUpdatedAt',
+        value: {
+          'profileSettings-636172/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/phoneMiniPlayerControls': 30,
+        },
+      }],
+      {
+        syncServerSettingUpdatedAt: {
+          'profileSettings-636172/compactMobileMiniPlayer': 20,
+          'profileSettings-636172/phoneMiniPlayerControls': 20,
+          'profileSettings-62696b65/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/phoneMiniPlayerControls': 30,
+        },
+      },
+    ],
     [
       [{ _id: 'compactMobileMiniPlayer', value: true }, { _id: 'phoneMiniPlayerControls', value: custom }],
       { phoneMiniPlayerControls: custom },

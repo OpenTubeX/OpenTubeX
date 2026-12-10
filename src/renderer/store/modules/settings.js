@@ -70,6 +70,7 @@ import {
   settingEditedBetween,
   sharedSettingValue,
   syncedProfileSettingsOf,
+  withReplacedSettings,
 } from '../../../profileSettings.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
 export { NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
@@ -792,8 +793,10 @@ async function profileExists(profileId) {
 function saveProfileSettingValue(commit, profileId, settingId, value) {
   const id = profileSettingsId(profileId)
   return runLocked(`opentubex-setting-${id}`, async () => {
-    const saved = await DBSettingHandlers.findValue(id)
-    if (!isPlainObject(saved)) throw new Error('The profile no longer has its own settings')
+    const stored = await DBSettingHandlers.findValue(id)
+    if (!isPlainObject(stored)) throw new Error('The profile no longer has its own settings')
+    // Saving drops settings that newer ones replaced, so a reset can't bring them back.
+    const saved = withReplacedSettings(stored)
     if (value === undefined ? !Object.hasOwn(saved, settingId) : sameSettingValue(saved[settingId], value)) {
       commit('setProfileOwnSettings', { profileId, settings: saved })
       return

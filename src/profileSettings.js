@@ -282,13 +282,29 @@ export function profileSettingsOf(settings, isProfileSpecific) {
  * that a newer one replaced. Their own value of the replacement keeps its place.
  * @param {Record<string, unknown>} settings
  */
-function withReplacedSettings(settings) {
+export function withReplacedSettings(settings) {
   if (!Object.hasOwn(settings, 'compactMobileMiniPlayer')) return settings
   const { compactMobileMiniPlayer, ...rest } = settings
   if (!Object.hasOwn(rest, 'phoneMiniPlayerControls')) {
     rest.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer)
   }
   return rest
+}
+
+/**
+ * The edit times of a profile's own settings, see `profileSettingTimesOf`,
+ * where a value that `withReplacedSettings` converts keeps the edit time of
+ * the setting it came from.
+ * @param {unknown} settings the profile's settings as saved, before `withReplacedSettings`
+ * @param {Record<string, unknown>} times
+ */
+export function withReplacedSettingTimes(settings, times) {
+  if (!isPlainObject(settings) || !Object.hasOwn(settings, 'compactMobileMiniPlayer') ||
+    Object.hasOwn(settings, 'phoneMiniPlayerControls') || !Object.hasOwn(times, 'compactMobileMiniPlayer') ||
+    Object.hasOwn(times, 'phoneMiniPlayerControls')) {
+    return times
+  }
+  return { ...times, phoneMiniPlayerControls: times.compactMobileMiniPlayer }
 }
 
 /**

@@ -161,7 +161,7 @@ export function useMobileFullscreenGestures({
   let mobileMiniPlayerDismissTimer = null
   let mobileMiniPlayerDismissSequence = 0
   /** @type {number | null} */
-  let mobileMiniPlayerSkipTimer = null
+  let mobileMiniPlayerSkipSettling = false
   let mobileMiniPlayerSkipSequence = 0
   /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, fullscreen: boolean, restoring: boolean, returnTarget: boolean, minimizing?: boolean, dismissing?: boolean, skipping?: boolean, skipDirection?: number, pastCommit?: boolean, shorts: boolean, distance: number, tapDirection: number, controlsShownAtStart: boolean, fullscreenSwipeEnabled: boolean, surfaceTap: boolean, action: string, adjusting: boolean, height: number, width: number, seeking: boolean, seekState: { time: number, start: number, end: number } | null } | null} */
   let mobileFullscreenGesture = null
@@ -222,7 +222,7 @@ export function useMobileFullscreenGestures({
   }
 
   function startMobileFullscreenGesture(event) {
-    if (mobileMiniPlayerDismissSettling.value || mobileMiniPlayerSkipTimer !== null) return
+    if (mobileMiniPlayerDismissSettling.value || mobileMiniPlayerSkipSettling) return
     if (event.pointerType === 'touch' && !event.isPrimary) {
       cancelMobileFullscreenGesture()
       return
@@ -696,8 +696,7 @@ export function useMobileFullscreenGestures({
 
   function clearMobileMiniPlayerSkip() {
     mobileMiniPlayerSkipSequence++
-    clearTimeout(mobileMiniPlayerSkipTimer)
-    mobileMiniPlayerSkipTimer = null
+    mobileMiniPlayerSkipSettling = false
     mobileMiniPlayerSkipOffset = null
     writeMobileSwipeStyles()
   }
@@ -712,18 +711,27 @@ export function useMobileFullscreenGestures({
     const width = getContainer()?.getBoundingClientRect().width ?? 0
     const duration = miniPlayerDrag.dismissDuration?.() ??
       (document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 140)
-    // The app scales CSS transitions by the animation speed itself, like the
-    // dismissal's, so only the timer uses the scaled duration.
+    // The app scales CSS transitions by the animation speed itself, so the
+    // scaled duration only tells whether the slide animates at all.
     mobileMiniPlayerSkipDuration = duration > 0 ? 140 : 0
     mobileMiniPlayerSkipOffset = -direction * width
     releaseMobileSwipePageGesture ??= holdPageGesture()
     writeMobileSwipeStyles()
-    // Blocks new gestures until the content is back in place.
-    mobileMiniPlayerSkipTimer = window.setTimeout(() => {
+    // Blocks new gestures until the content is back in place. Waits for the
+    // slide's transitions themselves, which start at the next frame and follow
+    // the animation speed, and for none without animations.
+    mobileMiniPlayerSkipSettling = true
+    const container = getContainer()
+    const slides = container
+      ? [...container.querySelectorAll(MOBILE_FULLSCREEN_SWIPE_SURFACES), container.querySelector('.mobileMiniBarDetails')]
+          .filter(element => element !== null)
+          .flatMap(element => element.getAnimations().filter(animation => animation.transitionProperty === 'translate'))
+      : []
+    Promise.allSettled(slides.map(animation => animation.finished)).then(() => {
       if (sequence !== mobileMiniPlayerSkipSequence) return
       clearMobileMiniPlayerSkip()
       if (direction !== 0 && isScrollMiniPlayerActive() && miniPlayerDrag.canSkip(direction)) miniPlayerDrag.skip(direction)
-    }, duration)
+    })
   }
 
   function dismissMobileMiniPlayer() {

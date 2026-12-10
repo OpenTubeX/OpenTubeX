@@ -470,6 +470,13 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
         carried[valueKey] = updatedAt[switchKey]
       }
     }
+    // Profiles' own lists converted from the switch, see `withReplacedSettings`,
+    // keep its edit time too, saved as `<profile settings ID>/<setting ID>`.
+    for (const [name, editedAt] of Object.entries(updatedAt)) {
+      if (!name.startsWith('profileSettings-') || !name.endsWith('/compactMobileMiniPlayer')) continue
+      const listName = `${name.slice(0, -'compactMobileMiniPlayer'.length)}phoneMiniPlayerControls`
+      if (!Object.hasOwn(updatedAt, listName)) carried[listName] = editedAt
+    }
     if (Object.keys(carried).length > 0) {
       await save('syncServerSettingUpdatedAt', { ...updatedAt, ...carried })
     }
