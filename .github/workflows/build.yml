@@ -195,6 +195,12 @@ jobs:
         printf '%s\n' "$package_json" > package.json
         printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
+    # Spotlight indexes the volume that dmgbuild mounts, so hdiutil can fail
+    # to detach it with "Resource busy".
+    - name: Disable Spotlight indexing
+      if: startsWith(matrix.os, 'macos')
+      run: sudo mdutil -a -i off
+
     - name: Install Linux packaging dependencies
       if: startsWith(matrix.os, 'ubuntu')
       shell: bash
