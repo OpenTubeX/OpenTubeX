@@ -701,7 +701,9 @@ function handleDropdownFocusOut(event) {
     nextTarget instanceof Node &&
     (
       ftIconButton.value?.contains(nextTarget) ||
-      dropdown.value?.contains(nextTarget)
+      dropdown.value?.contains(nextTarget) ||
+      // The context menu of a link in the dropdown opens over it and returns focus when it closes.
+      (nextTarget instanceof Element && nextTarget.closest('.contextMenu') !== null)
     )
   )
 
