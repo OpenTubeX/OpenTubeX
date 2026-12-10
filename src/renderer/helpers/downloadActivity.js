@@ -1,3 +1,27 @@
+import { reactive } from 'vue'
+
+/**
+ * Downloads that ran while this window was open. The apps keep their logs until they quit,
+ * so finished ones from earlier sessions have none.
+ * @type {Set<number>}
+ */
+const downloadsRunThisSession = reactive(new Set())
+
+/** @param {{ id: number, status: string }} download */
+export function noteDownloadStatus(download) {
+  if (['preparing', 'downloading', 'processing'].includes(download.status)) downloadsRunThisSession.add(download.id)
+}
+
+/**
+ * Whether the app can still have yt-dlp's log of a download.
+ * @param {{ id: number, status: string, started?: boolean }} download
+ */
+export function hasDownloadLog(download) {
+  if (download.started !== true) return false
+  if (['preparing', 'downloading', 'processing', 'pausing', 'paused', 'failed'].includes(download.status)) return true
+  return ['completed', 'cancelled', 'skipped'].includes(download.status) && downloadsRunThisSession.has(download.id)
+}
+
 // yt-dlp reports retries of requests, downloads and fragments as `… Retrying (2/10)...`
 const RETRY_REGEX = /\bRetrying(?: fragment \d+)? \((\d+)\/(?:\d+|inf)\)/
 // as required by a site, between retries, or with --sleep-requests

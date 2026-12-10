@@ -436,7 +436,7 @@ import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloa
 import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, hasDownloadLog } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -628,10 +628,7 @@ const inProgress = computed(() => ['preparing', 'downloading', 'processing'].inc
 const showsProgress = computed(() => inProgress.value || (props.download.status === 'queued' && props.download.step === 'setup'))
 const activityStart = computed(() => downloadActivityStart(props.download))
 const outputLine = computed(() => downloadOutputLine(props.download))
-// yt-dlp's output is kept while the app runs, for downloads that ran
-const hasLog = computed(() => props.download.started === true &&
-  (['preparing', 'downloading', 'processing', 'pausing', 'paused', 'failed'].includes(props.download.status) ||
-    (props.download.status === 'completed' && !!props.download.errorMessage)))
+const hasLog = computed(() => hasDownloadLog(props.download))
 const progressPercentage = computed(() => (
   Number.isFinite(props.download.percent)
     ? Math.min(100, Math.max(0, props.download.percent))

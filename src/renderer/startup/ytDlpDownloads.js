@@ -3,6 +3,7 @@ import { releaseAutomaticDownloadSchedule } from '../helpers/automaticDownloads'
 import { recordNotification, removeDownloadNotifications, withThumbnail } from '../helpers/notificationHistory'
 import { getDownloadTarget } from '../../notificationHistory'
 import { showToast } from '../helpers/utils'
+import { noteDownloadStatus } from '../helpers/downloadActivity'
 import { consumeYtDlpDownloadEvents, isBufferingYtDlpDownloadEvents } from './ytDlpDownloadEvents'
 
 let started = false
@@ -39,6 +40,7 @@ export function startYtDlpDownloads(store, i18n) {
   }
 
   const handleStatus = (download) => {
+    noteDownloadStatus(download)
     const previous = pendingDownloadProgress.get(download.id) ?? store.getters.getYtDlpDownloads[download.id]
     // Only running downloads report progress. Queue moves and other changes
     // keep their status too, but show at once.
