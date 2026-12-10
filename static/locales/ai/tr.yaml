@@ -3125,6 +3125,36 @@ Downloads:
   Folder Required: İndirmeleri etkinleştirmek için bir indirme klasörü seçin.
   System Downloads Folder: Sistem İndirilenler Klasörü
   Processing: İşleniyor…
+  Activity:
+    Setting Up Tools: 'yt-dlp ve FFmpeg kuruluyor…'
+    Fetching Info: 'Video bilgileri alınıyor…'
+    Solving Challenge: 'YouTube’un doğrulama sınavı çözülüyor…'
+    Retrying: 'Hatadan sonra yeniden deneniyor ({attempt}. deneme)…'
+    Waiting: '{seconds} saniye bekleniyor… | {seconds} saniye bekleniyor…'
+    Downloading Video: 'Video indiriliyor'
+    Downloading Audio: 'Ses indiriliyor'
+    Merging: 'Video ve ses birleştiriliyor…'
+    Converting Audio: 'Ses dönüştürülüyor…'
+    Converting Video: 'Video dönüştürülüyor…'
+    Embedding Subtitles: 'Alt yazılar gömülüyor…'
+    Embedding Cover Art: 'Kapak görseli gömülüyor…'
+    Adding Metadata: 'Meta veriler ekleniyor…'
+    Fetching Segments: 'SponsorBlock bölümleri alınıyor…'
+    Removing Segments: 'Bölümler kaldırılıyor…'
+    Splitting Chapters: 'Bölümlere ayrılıyor…'
+    Converting Subtitles: 'Alt yazılar dönüştürülüyor…'
+    Converting Cover Art: 'Kapak görseli dönüştürülüyor…'
+    Joining Files: 'Dosyalar birleştiriliyor…'
+    Moving Files: 'Dosyalar taşınıyor…'
+    Saving: 'İndirme klasörüne kaydediliyor…'
+    Fixing File: 'Medya dosyası onarılıyor…'
+  Log:
+    Show: 'yt-dlp günlüğünü göster'
+    Title: 'yt-dlp günlüğü'
+    Loading: 'Günlük yükleniyor…'
+    Empty: 'yt-dlp henüz bir şey yazdırmadı.'
+    Unavailable: 'Bu günlük artık kullanılamıyor. OpenTubeX günlükleri yalnızca kapanana kadar tutar.'
+    Copied: 'Günlük kopyalandı'
   Queued: Kuyruğa alındı
   Queued Position: 'Kuyruğa alındı, konum: {position}'
   Paused: Duraklatıldı

@@ -3141,6 +3141,36 @@ Downloads:
   Folder Required: Επιλέξτε φάκελο λήψεων για να ενεργοποιήσετε τις λήψεις.
   System Downloads Folder: Φάκελος λήψεων συστήματος
   Processing: Επεξεργασία…
+  Activity:
+    Setting Up Tools: 'Ρύθμιση των yt-dlp και FFmpeg…'
+    Fetching Info: 'Λήψη πληροφοριών βίντεο…'
+    Solving Challenge: 'Επίλυση της πρόκλησης του YouTube…'
+    Retrying: 'Νέα προσπάθεια μετά από σφάλμα (προσπάθεια {attempt})…'
+    Waiting: 'Αναμονή {seconds} δευτερόλεπτο… | Αναμονή {seconds} δευτερόλεπτα…'
+    Downloading Video: 'Λήψη βίντεο'
+    Downloading Audio: 'Λήψη ήχου'
+    Merging: 'Συγχώνευση βίντεο και ήχου…'
+    Converting Audio: 'Μετατροπή ήχου…'
+    Converting Video: 'Μετατροπή βίντεο…'
+    Embedding Subtitles: 'Ενσωμάτωση υποτίτλων…'
+    Embedding Cover Art: 'Ενσωμάτωση εξωφύλλου…'
+    Adding Metadata: 'Προσθήκη μεταδεδομένων…'
+    Fetching Segments: 'Λήψη τμημάτων SponsorBlock…'
+    Removing Segments: 'Αφαίρεση τμημάτων…'
+    Splitting Chapters: 'Διαχωρισμός σε κεφάλαια…'
+    Converting Subtitles: 'Μετατροπή υποτίτλων…'
+    Converting Cover Art: 'Μετατροπή εξωφύλλου…'
+    Joining Files: 'Ένωση αρχείων…'
+    Moving Files: 'Μετακίνηση αρχείων…'
+    Saving: 'Αποθήκευση στον φάκελο λήψεων…'
+    Fixing File: 'Επιδιόρθωση του αρχείου πολυμέσων…'
+  Log:
+    Show: 'Εμφάνιση αρχείου καταγραφής του yt-dlp'
+    Title: 'Αρχείο καταγραφής yt-dlp'
+    Loading: 'Φόρτωση αρχείου καταγραφής…'
+    Empty: 'Το yt-dlp δεν έχει εκτυπώσει τίποτα ακόμη.'
+    Unavailable: 'Αυτό το αρχείο καταγραφής δεν είναι πλέον διαθέσιμο. Το OpenTubeX κρατά τα αρχεία καταγραφής μόνο μέχρι να κλείσει.'
+    Copied: 'Το αρχείο καταγραφής αντιγράφηκε'
   Queued: Σε αναμονή
   Queued Position: Σε αναμονή, θέση {position}
   Paused: Σε παύση

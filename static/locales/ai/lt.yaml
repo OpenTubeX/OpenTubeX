@@ -3636,6 +3636,36 @@ Downloads:
   Folder Required: Pasirinkite atsisiuntimų aplanką, kad įjungtumėte atsisiuntimus.
   System Downloads Folder: Sistemos atsisiuntimų aplankas
   Processing: Apdorojama…
+  Activity:
+    Setting Up Tools: 'Nustatomi yt-dlp ir FFmpeg…'
+    Fetching Info: 'Gaunama vaizdo įrašo informacija…'
+    Solving Challenge: 'Sprendžiamas YouTube iššūkis…'
+    Retrying: 'Bandoma dar kartą po klaidos ({attempt} bandymas)…'
+    Waiting: 'Laukiama {seconds} sekundės… | Laukiama {seconds} sekundžių… | Laukiama {seconds} sekundžių…'
+    Downloading Video: 'Atsisiunčiamas vaizdo įrašas'
+    Downloading Audio: 'Atsisiunčiamas garsas'
+    Merging: 'Sujungiamas vaizdo įrašas ir garsas…'
+    Converting Audio: 'Konvertuojamas garsas…'
+    Converting Video: 'Konvertuojamas vaizdo įrašas…'
+    Embedding Subtitles: 'Įterpiami subtitrai…'
+    Embedding Cover Art: 'Įterpiamas viršelis…'
+    Adding Metadata: 'Pridedami metaduomenys…'
+    Fetching Segments: 'Gaunami SponsorBlock segmentai…'
+    Removing Segments: 'Šalinami segmentai…'
+    Splitting Chapters: 'Skaidoma į skyrius…'
+    Converting Subtitles: 'Konvertuojami subtitrai…'
+    Converting Cover Art: 'Konvertuojamas viršelis…'
+    Joining Files: 'Jungiami failai…'
+    Moving Files: 'Perkeliami failai…'
+    Saving: 'Išsaugoma atsisiuntimų aplanke…'
+    Fixing File: 'Taisomas medijos failas…'
+  Log:
+    Show: 'Rodyti yt-dlp žurnalą'
+    Title: 'yt-dlp žurnalas'
+    Loading: 'Įkeliamas žurnalas…'
+    Empty: 'yt-dlp dar nieko neišvedė.'
+    Unavailable: 'Šis žurnalas nebepasiekiamas. „OpenTubeX“ saugo žurnalus tik iki uždarymo.'
+    Copied: 'Žurnalas nukopijuotas'
   Queued: Eilėje
   Queued Position: Eilėje, vieta {position}
   Paused: Pristabdyta

@@ -35,6 +35,7 @@ export {
   handleYtDlpClearDownloads,
   handleYtDlpControlDownload,
   handleYtDlpDownload,
+  handleYtDlpGetDownloadLog,
   handleYtDlpListDownloads,
   handleYtDlpOpenDownload,
   handleYtDlpQueueAction,

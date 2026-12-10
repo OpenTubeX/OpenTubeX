@@ -3187,6 +3187,36 @@ Downloads:
   Folder Required: اختر مجلد التنزيل لتمكين التنزيلات.
   System Downloads Folder: مجلد تنزيلات النظام
   Processing: يعالج…
+  Activity:
+    Setting Up Tools: 'جارٍ إعداد yt-dlp وFFmpeg…'
+    Fetching Info: 'جارٍ جلب معلومات الفيديو…'
+    Solving Challenge: 'جارٍ حل تحدي YouTube…'
+    Retrying: 'إعادة المحاولة بعد خطأ (المحاولة {attempt})…'
+    Waiting: 'الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثوانٍ… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية…'
+    Downloading Video: 'جارٍ تنزيل الفيديو'
+    Downloading Audio: 'جارٍ تنزيل الصوت'
+    Merging: 'جارٍ دمج الفيديو والصوت…'
+    Converting Audio: 'جارٍ تحويل الصوت…'
+    Converting Video: 'جارٍ تحويل الفيديو…'
+    Embedding Subtitles: 'جارٍ تضمين الترجمات…'
+    Embedding Cover Art: 'جارٍ تضمين الصورة المصغرة كغلاف…'
+    Adding Metadata: 'جارٍ إضافة البيانات الوصفية…'
+    Fetching Segments: 'جارٍ جلب مقاطع SponsorBlock…'
+    Removing Segments: 'جارٍ إزالة المقاطع…'
+    Splitting Chapters: 'جارٍ التقسيم إلى فصول…'
+    Converting Subtitles: 'جارٍ تحويل الترجمات…'
+    Converting Cover Art: 'جارٍ تحويل صورة الغلاف…'
+    Joining Files: 'جارٍ ضم الملفات…'
+    Moving Files: 'جارٍ نقل الملفات…'
+    Saving: 'جارٍ الحفظ في مجلد التنزيل…'
+    Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+  Log:
+    Show: 'عرض سجل yt-dlp'
+    Title: 'سجل yt-dlp'
+    Loading: 'جارٍ تحميل السجل…'
+    Empty: 'لم يطبع yt-dlp أي شيء بعد.'
+    Unavailable: 'هذا السجل لم يعد متاحًا. يحتفظ OpenTubeX بالسجلات حتى إغلاقه فقط.'
+    Copied: 'تم نسخ السجل'
   Queued: في قائمة الانتظار
   Queued Position: في قائمة الانتظار، موقف {position}
   Paused: متوقف مؤقتًا

@@ -312,12 +312,23 @@
               v-if="downloadInProgress"
               class="downloadProgressBar"
               :value="activeDownload.percent"
-              :indeterminate="['preparing', 'processing'].includes(activeDownload.status) || activeDownload.live"
+              :indeterminate="['preparing', 'processing'].includes(activeDownload.status) || activeDownload.step === 'setup' || activeDownload.live"
               :aria-label="activeDownload.title || t('Downloads.Downloading')"
               :aria-valuetext="statusLine"
             />
             <p class="downloadStatusLine">
-              {{ statusLine }}
+              {{ statusLine }}<DownloadActivityTime
+                v-if="activityStart !== null"
+                :since="activityStart"
+              />
+            </p>
+            <p
+              v-if="outputLine"
+              class="downloadOutputLine"
+              dir="ltr"
+              :title="outputLine"
+            >
+              {{ outputLine }}
             </p>
           </div>
           <DownloadActiveVideos
@@ -462,6 +473,7 @@ import { useI18n } from 'vue-i18n'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import DownloadActiveVideos from '../DownloadActiveVideos/DownloadActiveVideos.vue'
+import DownloadActivityTime from '../DownloadActivityTime/DownloadActivityTime.vue'
 import DownloadFailureHint from '../DownloadFailureHint/DownloadFailureHint.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
@@ -486,6 +498,7 @@ import {
 import { findActiveDownload } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 
@@ -775,17 +788,19 @@ const downloadInProgress = computed(() => activeDownload.value !== null &&
 const statusLine = computed(() => {
   const download = activeDownload.value
   if (!download) return ''
-  if (download.status === 'queued') return t('Downloads.Queued')
+  const activity = downloadActivityText(download, t)
+  if (download.status === 'queued') return activity || t('Downloads.Queued')
   if (download.status === 'paused') return t('Downloads.Paused')
   if (download.status === 'pausing') return t('Downloads.Pausing')
   if (download.status === 'downloading' && download.live) return recordingStatusText(download, t)
-  if (download.status === 'downloading') return [`${download.percent.toFixed(1)}%`, download.speed, download.eta ? `ETA ${download.eta}` : null].filter(Boolean).join(' • ')
-  if (download.status === 'preparing') return t('Downloads.Preparing')
-  if (download.status === 'processing') return t('Downloads.Processing')
+  if (download.status === 'downloading') return [activity, `${download.percent.toFixed(1)}%`, download.speed, download.eta ? `ETA ${download.eta}` : null].filter(Boolean).join(' • ')
+  if (download.status === 'preparing' || download.status === 'processing') return activity
   if (download.status === 'completed') return t('Downloads.Download Complete')
   if (download.status === 'cancelled') return t('Downloads.Download Cancelled')
   return download.errorMessage === 'ENOENT' ? t('Downloads.yt-dlp Not Found') : t('Downloads.Download Failed')
 })
+const activityStart = computed(() => activeDownload.value ? downloadActivityStart(activeDownload.value) : null)
+const outputLine = computed(() => activeDownload.value ? downloadOutputLine(activeDownload.value) : '')
 function cancelDownload() {
   if (downloadId.value !== null) ytDlp.ytDlpCancelDownload(downloadId.value)
 }

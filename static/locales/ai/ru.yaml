@@ -3092,6 +3092,36 @@ Downloads:
   Folder Required: Выберите папку загрузки, чтобы включить загрузки.
   System Downloads Folder: Системная папка «Загрузки»
   Processing: Обработка…
+  Activity:
+    Setting Up Tools: 'Настройка yt-dlp и FFmpeg…'
+    Fetching Info: 'Получение сведений о видео…'
+    Solving Challenge: 'Решение задачи YouTube…'
+    Retrying: 'Повторная попытка после ошибки (попытка {attempt})…'
+    Waiting: 'Ожидание {seconds} секунду… | Ожидание {seconds} секунды… | Ожидание {seconds} секунд…'
+    Downloading Video: 'Загрузка видео'
+    Downloading Audio: 'Загрузка аудио'
+    Merging: 'Объединение видео и аудио…'
+    Converting Audio: 'Преобразование аудио…'
+    Converting Video: 'Преобразование видео…'
+    Embedding Subtitles: 'Встраивание субтитров…'
+    Embedding Cover Art: 'Встраивание обложки…'
+    Adding Metadata: 'Добавление метаданных…'
+    Fetching Segments: 'Получение сегментов SponsorBlock…'
+    Removing Segments: 'Удаление сегментов…'
+    Splitting Chapters: 'Разделение на главы…'
+    Converting Subtitles: 'Преобразование субтитров…'
+    Converting Cover Art: 'Преобразование обложки…'
+    Joining Files: 'Объединение файлов…'
+    Moving Files: 'Перемещение файлов…'
+    Saving: 'Сохранение в папку загрузки…'
+    Fixing File: 'Исправление медиафайла…'
+  Log:
+    Show: 'Показать журнал yt-dlp'
+    Title: 'Журнал yt-dlp'
+    Loading: 'Загрузка журнала…'
+    Empty: 'yt-dlp пока ничего не вывел.'
+    Unavailable: 'Этот журнал больше недоступен. OpenTubeX хранит журналы только до закрытия.'
+    Copied: 'Журнал скопирован'
   Queued: В очереди
   Queued Position: В очереди, позиция {position}
   Paused: Приостановлена

@@ -2,7 +2,7 @@ import {
   buildYtDlpDownloadArguments, ID_REGEX, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
-  expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS,
+  expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -19,8 +19,10 @@ import { writeFileAtomic } from './writeFileAtomic'
 import { shouldUseGioTrash } from './trashPlatform'
 import { interruptProcess, killProcessTreeSync, PROCESS_TREE_SPAWN_OPTIONS, signalProcessTree } from './processTree'
 import {
+  cleanOutputLine,
   combineDownloadSpeeds,
   compareQueuedDownloads,
+  downloadedStream,
   formatDownloadEta,
   normalizeDownloadBandwidth,
   normalizeDownloadConcurrency,
@@ -112,10 +114,15 @@ const execFileAsync = promisify(execFile)
  * @property {string} [currentTitle]
  * @property {number | null} [playlistIndex] position of the current video in a remote playlist download
  * @property {number | null} [playlistCount]
- * @property {{ videoId: string, title: string, playlistIndex: number | null, status: 'preparing' | 'downloading' | 'processing', percent: number, live: boolean }[]} [activeVideos]
+ * @property {{ videoId: string, title: string, playlistIndex: number | null, status: 'preparing' | 'downloading' | 'processing', step?: string, percent: number, live: boolean }[]} [activeVideos]
  *   videos the parts of a split playlist are working on, in playlist order
  * @property {string | null} speed
  * @property {string | null} eta
+ * @property {string} [step] what the current phase does: `setup` while a queued download
+ *   installs the managed tools, `video` or `audio` for the stream being downloaded, or the
+ *   yt-dlp post-processor that is running, such as `Merger`
+ * @property {string} [output] the latest line yt-dlp printed since its last progress report
+ * @property {number} [stepStartedAt] Unix timestamp in milliseconds of the last phase or step change
  * @property {string | null} destination
  * @property {string[]} destinations
  * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, available?: boolean }[]} [files]
@@ -132,8 +139,8 @@ const execFileAsync = promisify(execFile)
  */
 
 const PROGRESS_REGEX = /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/
-const DESTINATION_REGEX = /^\[(?:download|ExtractAudio)\] Destination: (.+)$/
-const MERGER_REGEX = /^\[Merger\] Merging formats into "(.+)"$/
+// FFmpeg converts or merges after these lines, and the next transfer of the video, if any, follows
+const POSTPROCESSING_START_REGEX = /^\[(?:ExtractAudio\] Destination|Merger\] Merging formats into) /
 // yt-dlp doesn't include subtitle files in its `after_move:%(filepath)s` output
 const SUBTITLE_DESTINATION_REGEX = /^\[info\] Writing video subtitles to: (.+)$/
 const FINAL_PATH_PREFIX = '__OPENTUBEX_FILE__:'
@@ -141,6 +148,16 @@ const FINAL_METADATA_PREFIX = '__OPENTUBEX_METADATA__:'
 const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
 // The keys of FFmpeg's `-progress` output used for live recordings and FFmpeg-backed downloads
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
+// Every key of FFmpeg's `-progress` output, which only the progress handling reads
+const FFMPEG_PROGRESS_LINE_REGEX = /^[a-z0-9_]+=/
+// yt-dlp starts each video's extraction, also the next one of a playlist, with this line
+const EXTRACTION_START_REGEX = /^\[[^\]]+\] Extracting URL: /
+const POSTPROCESSOR_NAME_REGEX = /^[A-Za-z0-9]{1,40}$/
+const MAX_OUTPUT_LINE_LENGTH = 300
+const MAX_LOG_LINE_LENGTH = 2000
+const MAX_LOG_LINES = 1000
+// Logs stay in memory until the app quits, so only the latest downloads keep theirs
+const MAX_LOGGED_DOWNLOADS = 50
 const STOP_UNANSWERED_MS = 10_000
 const DOWNLOAD_STOPPED_ERROR = 'DOWNLOAD_STOPPED_UNEXPECTEDLY'
 const TEMPORARY_FOLDER_PREFIX = 'opentubex-download-'
@@ -311,6 +328,56 @@ let endedDownloadListener = null
  */
 export function setEndedDownloadListener(listener) {
   endedDownloadListener = listener
+}
+
+/**
+ * The phase details only describe a running process, so saved and ended records drop them.
+ * @template {Partial<YtDlpDownloadStatus>} T
+ * @param {T} record
+ * @returns {T}
+ */
+function withoutActivity(record) {
+  if (record.step === undefined && record.output === undefined && record.stepStartedAt === undefined) return record
+  const { step, output, stepStartedAt, ...rest } = record
+  return /** @type {T} */ (rest)
+}
+
+/**
+ * yt-dlp's output of the latest runs of each download, for the log the downloads page shows
+ * @type {Map<number, string[]>}
+ */
+const downloadLogs = new Map()
+
+/** @param {number} id */
+function startDownloadLog(id) {
+  downloadLogs.delete(id)
+  downloadLogs.set(id, [])
+  for (const loggedId of downloadLogs.keys()) {
+    if (downloadLogs.size <= MAX_LOGGED_DOWNLOADS) break
+    downloadLogs.delete(loggedId)
+  }
+}
+
+/**
+ * @param {number} id
+ * @param {string} line
+ */
+function appendDownloadLog(id, line) {
+  const log = downloadLogs.get(id)
+  if (!log) return
+  log.push(cleanOutputLine(line, MAX_LOG_LINE_LENGTH))
+  if (log.length > MAX_LOG_LINES) log.splice(0, log.length - MAX_LOG_LINES)
+}
+
+/**
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {number} id
+ * @returns {string[] | null} null when this session has not run the download
+ */
+export function handleYtDlpGetDownloadLog(event, id) {
+  if (!isTrustedSender(event) || !Number.isInteger(id)) return null
+  const log = downloadLogs.get(id)
+  return log ? [...log] : null
 }
 
 function broadcastDownloadStatus(record) {
@@ -502,9 +569,9 @@ function saveDownloadRecords() {
     // Saved records the history could not read yet would be lost.
     await loadDownloadRecords()
     const records = [...downloadRecords.values()]
-      .map(record => ['preparing', 'downloading', 'processing', 'pausing'].includes(record.status)
+      .map(record => withoutActivity(['preparing', 'downloading', 'processing', 'pausing'].includes(record.status)
         ? { ...record, status: record.status === 'pausing' ? 'paused' : 'queued', speed: null, eta: null }
-        : record)
+        : record))
     // Completed and unfinished downloads stay listed and playable. Records
     // without a file have their own limit, so recent failures stay retryable
     // however many downloads completed.
@@ -648,30 +715,37 @@ async function startYtDlpDownload(
     `after_move:${FINAL_PATH_PREFIX}%(id)s\t%(duration)s\t%(width)s\t%(height)s\t%(filepath)s`,
     '--print',
     `${subtitlesOnly ? 'video' : 'after_move'}:${FINAL_METADATA_PREFIX}%(id)j\t%(title)j\t%(thumbnail|null)j\t%(channel,uploader|null)j\t%(channel_id|null)j`,
-    // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp
-    // and runs silently because `--print` implies quiet mode.
+    // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
+    // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
+    // returns instead of line breaks, and stream details among yt-dlp's errors.
     '--downloader-args',
-    'ffmpeg:-progress pipe:1'
+    'ffmpeg:-progress pipe:1 -nostats -loglevel error'
   ]
 
   await pushProxyArgument(args)
 
   const ffmpeg = await resolveExecutable('ytDlpFfmpegSource', 'ytDlpFfmpegPath', 'ffmpeg')
 
+  // Missing managed tools are installed once the download gets its turn, so it
+  // is listed and shows the installation meanwhile.
+  /** @type {{ missing: () => boolean, install: () => Promise<{ error: string } | null> }[]} */
+  const toolInstalls = []
   if (ffmpeg.source === 'managed') {
     const ffprobe = await resolveFfprobeExecutable()
     // An installation places both files before it validates them, so wait for one in progress
-    if (missingFfmpegInstall !== null || !existsSync(ffmpeg.executable) || !existsSync(ffprobe.executable)) {
-      // downloads that start together share one FFmpeg installation
-      missingFfmpegInstall ??= downloadManagedFfmpeg().finally(() => {
-        missingFfmpegInstall = null
-      })
-      const result = await missingFfmpegInstall
-
-      if ('error' in result) {
-        return { error: result.error }
+    const missing = () => missingFfmpegInstall !== null || !existsSync(ffmpeg.executable) || !existsSync(ffprobe.executable)
+    toolInstalls.push({
+      missing,
+      install: async () => {
+        if (!missing()) return null
+        // downloads that start together share one FFmpeg installation
+        missingFfmpegInstall ??= downloadManagedFfmpeg().finally(() => {
+          missingFfmpegInstall = null
+        })
+        const result = await missingFfmpegInstall
+        return 'error' in result ? { error: result.error } : null
       }
-    }
+    })
 
     args.push('--ffmpeg-location', ffmpeg.executable)
   } else if (ffmpeg.executable !== 'ffmpeg') {
@@ -695,14 +769,16 @@ async function startYtDlpDownload(
 
   const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
 
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-
-    if ('error' in result) {
-      return { error: result.error }
-    }
+  if (source === 'managed') {
+    toolInstalls.push({
+      missing: () => !existsSync(executable),
+      install: async () => {
+        if (existsSync(executable)) return null
+        const result = await downloadManagedYtDlp()
+        return 'error' in result ? { error: result.error } : null
+      }
+    })
   }
-  await prependJsRuntimeArgument(executable, args)
 
   // Authorization and executable setup contain awaits, so another refresh can
   // start the same video after the initial fast-path check above.
@@ -752,6 +828,8 @@ async function startYtDlpDownload(
   startingDownloadIds.add(id)
 
   let lastSent = 0
+  /** @type {NodeJS.Timeout | null} */
+  let pendingSend = null
 
   /**
    * @param {boolean} [force]
@@ -759,7 +837,17 @@ async function startYtDlpDownload(
   function sendStatus(force = false) {
     const now = Date.now()
     if (!force && now - lastSent < 500) {
+      // A line that yt-dlp follows with a long silence, such as the start of a
+      // conversion, still reaches the row.
+      pendingSend ??= setTimeout(() => {
+        pendingSend = null
+        sendStatus(true)
+      }, 500 - (now - lastSent))
       return
+    }
+    if (pendingSend !== null) {
+      clearTimeout(pendingSend)
+      pendingSend = null
     }
     lastSent = now
 
@@ -845,13 +933,19 @@ async function startYtDlpDownload(
     status.spaceWarning = 'space-check-unavailable'
   }
 
-  async function abortQueuedPreparation(error) {
+  /**
+   * @param {unknown} [error]
+   * @param {string} [errorMessage]
+   */
+  async function abortQueuedPreparation(error, errorMessage = 'download-queue-failed') {
     preparingDownloadIds.delete(id)
     individuallyResumedDownloadIds.delete(id)
+    delete status.step
+    delete status.stepStartedAt
     if (error) {
       console.error('Could not prepare queued download', error)
       status.status = 'failed'
-      status.errorMessage = 'download-queue-failed'
+      status.errorMessage = errorMessage
       sendStatus(true)
     }
     releaseDownloadSlot(slots)
@@ -871,7 +965,31 @@ async function startYtDlpDownload(
 
   if (queuedPreparationWasInterrupted()) return abortQueuedPreparation()
 
+  if (toolInstalls.some(tool => tool.missing())) {
+    status.step = 'setup'
+    status.stepStartedAt = Date.now()
+    sendStatus(true)
+    let setupError = null
+    try {
+      for (const tool of toolInstalls) {
+        setupError = await tool.install()
+        if (setupError !== null) break
+      }
+    } catch (error) {
+      setupError = { error: error instanceof Error ? error.message : String(error) }
+    }
+    // A download cancelled or paused meanwhile does not fail with the installation
+    if (queuedPreparationWasInterrupted()) return abortQueuedPreparation()
+    if (setupError !== null) {
+      showAutomaticDownloadNotification(payload, 'failed', id)
+      return abortQueuedPreparation(setupError.error, setupError.error)
+    }
+    delete status.step
+    delete status.stepStartedAt
+  }
+
   try {
+    await prependJsRuntimeArgument(executable, args)
     const bandwidthLimit = normalizeDownloadBandwidth(
       (await settings._findOne('ytDlpDownloadBandwidthLimit'))?.value
     )
@@ -890,6 +1008,11 @@ async function startYtDlpDownload(
   individuallyResumedDownloadIds.delete(id)
   status.status = 'preparing'
   status.started = true
+  const startedAt = Date.now()
+  status.stepStartedAt = startedAt
+  delete status.step
+  delete status.output
+  startDownloadLog(id)
   const partArgs = splitDownloadArguments(payload, commandArgs, slots).parts
   // The limit only counts videos, so it cannot change between the request and the split.
   if (partArgs.length < slots) releaseDownloadSlot(slots - partArgs.length)
@@ -910,8 +1033,23 @@ async function startYtDlpDownload(
   const downloadFolders = [downloadFolder, temporaryDownloadFolder]
 
   /**
+   * Keeps what yt-dlp prints for the log, without the progress reports that the row shows.
+   * @param {number} partIndex
+   * @param {string} line
+   */
+  function logLine(partIndex, line) {
+    if (line.trim() === '' || line.startsWith('__OPENTUBEX_') || FFMPEG_PROGRESS_LINE_REGEX.test(line) ||
+      PROGRESS_REGEX.test(line)) return
+    appendDownloadLog(id, parts.length > 1 ? `[${partIndex + 1}/${parts.length}] ${line}` : line)
+  }
+
+  /**
    * @typedef DownloadPart
    * @property {'preparing' | 'downloading' | 'processing'} phase
+   * @property {string} [step] see {@link YtDlpDownloadStatus}
+   * @property {string} [output] see {@link YtDlpDownloadStatus}
+   * @property {string} stage the phase and step that `stepStartedAt` belongs to
+   * @property {number} stepStartedAt
    * @property {number} percent
    * @property {string | null} speed
    * @property {string | null} eta
@@ -933,7 +1071,7 @@ async function startYtDlpDownload(
    * @property {Error | null} error
    */
   /** @type {DownloadPart[]} */
-  const parts = partArgs.map(() => ({ phase: 'preparing', percent: 0, speed: null, eta: null, done: false, code: null, error: null }))
+  const parts = partArgs.map(() => ({ phase: 'preparing', stage: 'preparing', stepStartedAt: startedAt, percent: 0, speed: null, eta: null, done: false, code: null, error: null }))
   entry.parts = parts
   entry.showProgress = showProgress
 
@@ -948,6 +1086,13 @@ async function startYtDlpDownload(
   /** @param {DownloadPart} part */
   const liveRank = part => part.live !== true ? 0 : part.phase === 'downloading' ? 2 : 1
   function showProgress() {
+    for (const part of parts) {
+      const stage = part.step === undefined ? part.phase : `${part.phase}:${part.step}`
+      if (part.stage !== stage) {
+        part.stage = stage
+        part.stepStartedAt = Date.now()
+      }
+    }
     const unfinished = parts.filter(part => !part.done)
     const topRank = Math.max(...unfinished.map(liveRank))
     const active = unfinished.filter(part => liveRank(part) === topRank)
@@ -961,7 +1106,8 @@ async function startYtDlpDownload(
     status.speed = parts.length === 1 ? shown.speed : (combineDownloadSpeeds(active.map(part => part.speed)) ?? shown.speed)
     status.eta = shown.eta
     status.live = shown.live === true
-    for (const key of /** @type {const} */ (['recordedSeconds', 'recordedBytes'])) {
+    status.stepStartedAt = shown.stepStartedAt
+    for (const key of /** @type {const} */ (['step', 'output', 'recordedSeconds', 'recordedBytes'])) {
       if (shown[key] === undefined) delete status[key]
       else status[key] = shown[key]
     }
@@ -979,6 +1125,7 @@ async function startYtDlpDownload(
           title: part.currentTitle ?? '',
           playlistIndex: part.playlistIndex ?? null,
           status: part.phase,
+          ...part.step === undefined ? {} : { step: part.step },
           percent: part.percent,
           live: part.live === true
         }))
@@ -992,6 +1139,33 @@ async function startYtDlpDownload(
    * @param {string} line
    */
   function handleStdoutLine(part, line) {
+    // What yt-dlp prints besides its progress shows what it is doing meanwhile,
+    // such as extracting, solving a challenge, waiting, or retrying.
+    const isOutput = line.trim() !== '' && !line.startsWith('__OPENTUBEX_') &&
+      !FFMPEG_PROGRESS_LINE_REGEX.test(line) && !PROGRESS_REGEX.test(line)
+    if (isOutput) {
+      part.output = cleanOutputLine(line, MAX_OUTPUT_LINE_LENGTH)
+      // The next video of a playlist starts while the row still shows the previous one's processing
+      if (EXTRACTION_START_REGEX.test(line) && part.phase !== 'downloading') {
+        part.phase = 'preparing'
+        delete part.step
+        part.percent = 0
+        part.speed = null
+        part.eta = null
+      }
+    }
+    handleLineContent(part, line)
+    if (isOutput) {
+      showProgress()
+      sendStatus()
+    }
+  }
+
+  /**
+   * @param {DownloadPart} part
+   * @param {string} line
+   */
+  function handleLineContent(part, line) {
     if (line.startsWith('__OPENTUBEX_PREPARING__:')) {
       const [videoId, rawIndex, rawCount, rawTitle] = line.slice('__OPENTUBEX_PREPARING__:'.length).split('\t')
       let title = null
@@ -1037,6 +1211,8 @@ async function startYtDlpDownload(
         else if (key === 'progress' && value === 'continue') {
           const previousStatus = status.status
           part.phase = 'downloading'
+          delete part.step
+          delete part.output
           part.percent = 0
           part.speed = null
           part.eta = null
@@ -1056,6 +1232,8 @@ async function startYtDlpDownload(
         const previousStatus = status.status
         const duration = expectedDownloadDuration(payload, part.videoDuration)
         part.phase = 'downloading'
+        delete part.step
+        delete part.output
         part.percent = duration !== null && part.ffmpegOutTimeSeconds !== undefined
           ? Math.min(100, Math.max(0, (part.ffmpegOutTimeSeconds / duration) * 100))
           : 0
@@ -1067,6 +1245,7 @@ async function startYtDlpDownload(
         sendStatus(previousStatus !== status.status)
       } else if (key === 'progress' && value === 'end') {
         part.phase = 'processing'
+        delete part.step
         part.percent = 0
         part.speed = null
         part.eta = null
@@ -1075,8 +1254,12 @@ async function startYtDlpDownload(
       }
       return
     }
-    if (line.startsWith('__OPENTUBEX_PREPARING__:') || line === '__OPENTUBEX_PROCESSING__' || line.startsWith('__OPENTUBEX_DOWNLOAD__:finished')) {
+    if (line.startsWith('__OPENTUBEX_PREPARING__:') || line.startsWith(PROCESSING_PREFIX) || line.startsWith('__OPENTUBEX_DOWNLOAD__:finished')) {
       part.phase = line.startsWith('__OPENTUBEX_PREPARING__:') ? 'preparing' : 'processing'
+      const postprocessor = line.startsWith(PROCESSING_PREFIX) ? line.slice(PROCESSING_PREFIX.length).split('\t')[0] : ''
+      if (POSTPROCESSOR_NAME_REGEX.test(postprocessor)) part.step = postprocessor
+      else delete part.step
+      delete part.output
       part.percent = 0
       part.speed = null
       part.eta = null
@@ -1085,14 +1268,19 @@ async function startYtDlpDownload(
       return
     }
     if (line.startsWith('__OPENTUBEX_DOWNLOAD__:downloading\t')) {
-      const [, percent, speed, eta] = line.split('\t')
+      const [, percent, speed, eta, videoCodec, audioCodec] = line.split('\t')
       const previousStatus = status.status
+      const previousStep = status.step
       part.phase = 'downloading'
+      const step = downloadedStream(videoCodec, audioCodec)
+      if (step === undefined) delete part.step
+      else part.step = step
+      delete part.output
       part.percent = Number.parseFloat(percent) || 0
       part.speed = !speed || /^(Unknown|NA)/.test(speed.trim()) ? null : speed.trim()
       part.eta = !eta || /^(Unknown|NA)/.test(eta.trim()) ? null : eta.trim()
       showProgress()
-      sendStatus(previousStatus !== status.status)
+      sendStatus(previousStatus !== status.status || previousStep !== status.step)
       return
     }
     if (line.startsWith(FINAL_METADATA_PREFIX)) {
@@ -1159,7 +1347,9 @@ async function startYtDlpDownload(
       return
     }
 
-    const subtitleMatch = SUBTITLE_DESTINATION_REGEX.exec(line)
+    // Other downloads can embed and delete their subtitle files, so they only record
+    // what their `after_move` lines name.
+    const subtitleMatch = subtitlesOnly ? SUBTITLE_DESTINATION_REGEX.exec(line) : null
     if (subtitleMatch) {
       const subtitlePath = subtitleMatch[1]
       if (!isPathInsideFolders(subtitlePath, downloadFolders)) return
@@ -1173,6 +1363,8 @@ async function startYtDlpDownload(
     if (progressMatch) {
       const previousStatus = status.status
       part.phase = /\bin\s/.test(line) && Number(progressMatch[1]) === 100 ? 'processing' : 'downloading'
+      delete part.step
+      delete part.output
       part.percent = parseFloat(progressMatch[1])
       part.speed = progressMatch[2] ?? null
       part.eta = progressMatch[3] ?? null
@@ -1181,27 +1373,10 @@ async function startYtDlpDownload(
       return
     }
 
-    // subtitle files are announced twice, and only the line handled above
-    // accounts for the extension a conversion gives them
-    const destinationMatch = subtitlesOnly ? null : DESTINATION_REGEX.exec(line)
-    if (destinationMatch) {
-      // Removing a download falls back to this path when no file was recorded
-      if (isPathInsideFolders(destinationMatch[1], downloadFolders)) status.destination = destinationMatch[1]
-
-      if (line.startsWith('[ExtractAudio]')) {
-        part.phase = 'processing'
-        showProgress()
-      }
-
-      sendStatus(true)
-      return
-    }
-
-    const mergerMatch = MERGER_REGEX.exec(line)
-    if (mergerMatch) {
+    // The files these lines name are temporary, so only the `after_move` lines record files
+    if (POSTPROCESSING_START_REGEX.test(line)) {
       part.phase = 'processing'
       showProgress()
-      if (isPathInsideFolders(mergerMatch[1], downloadFolders)) status.destination = mergerMatch[1]
       sendStatus(true)
     }
   }
@@ -1232,6 +1407,9 @@ async function startYtDlpDownload(
   function finishDownload() {
     activeDownloads.delete(id)
     delete status.activeVideos
+    delete status.step
+    delete status.output
+    delete status.stepStartedAt
     rm(temporaryDownloadFolder, { recursive: true, force: true })
       .catch(error => console.warn('Could not remove temporary download folder', error))
 
@@ -1328,7 +1506,10 @@ async function startYtDlpDownload(
       stdoutBuffer += chunk
       const lines = stdoutBuffer.split(/\r?\n/)
       stdoutBuffer = lines.pop()
-      lines.forEach(line => handleStdoutLine(part, line))
+      lines.forEach(line => {
+        logLine(index, line)
+        handleStdoutLine(part, line)
+      })
     })
 
     let stderrBuffer = ''
@@ -1337,10 +1518,16 @@ async function startYtDlpDownload(
       stderrBuffer += chunk
       const lines = stderrBuffer.split(/\r?\n/)
       stderrBuffer = lines.pop()
-      lines.forEach(line => handleStderrLine(part, line))
+      lines.forEach(line => {
+        logLine(index, line)
+        handleStderrLine(part, line)
+      })
     })
     child.stderr.on('end', () => {
-      if (stderrBuffer) handleStderrLine(part, stderrBuffer)
+      if (stderrBuffer) {
+        logLine(index, stderrBuffer)
+        handleStderrLine(part, stderrBuffer)
+      }
     })
 
     child.on('error', error => finishPart(null, error))
@@ -1949,7 +2136,10 @@ export async function handleYtDlpClearDownloads(event, ids) {
     const record = downloadRecords.get(id)
     if (!activeDownloads.has(id) && !queuedDownloadWaiters.has(id) &&
       ['completed', 'failed', 'cancelled', 'skipped'].includes(record?.status) &&
-      downloadRecords.delete(id)) removedIds.push(id)
+      downloadRecords.delete(id)) {
+      removedIds.push(id)
+      downloadLogs.delete(id)
+    }
   }
   await saveDownloadRecords()
   if (removedIds.length > 0) broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)

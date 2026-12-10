@@ -3189,6 +3189,36 @@ Downloads:
   Folder Required: Escolle un cartafol de descarga para activar as descargas.
   System Downloads Folder: Cartafol Descargas do sistema
   Processing: Procesando…
+  Activity:
+    Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
+    Fetching Info: 'Obtendo a información do vídeo…'
+    Solving Challenge: 'Resolvendo o desafío de YouTube…'
+    Retrying: 'Tentando de novo tras un erro (intento {attempt})…'
+    Waiting: 'Agardando {seconds} segundo… | Agardando {seconds} segundos…'
+    Downloading Video: 'Descargando vídeo'
+    Downloading Audio: 'Descargando audio'
+    Merging: 'Combinando vídeo e audio…'
+    Converting Audio: 'Convertendo audio…'
+    Converting Video: 'Convertendo vídeo…'
+    Embedding Subtitles: 'Incorporando subtítulos…'
+    Embedding Cover Art: 'Incorporando a imaxe de portada…'
+    Adding Metadata: 'Engadindo metadatos…'
+    Fetching Segments: 'Obtendo segmentos de SponsorBlock…'
+    Removing Segments: 'Retirando segmentos…'
+    Splitting Chapters: 'Dividindo en capítulos…'
+    Converting Subtitles: 'Convertendo subtítulos…'
+    Converting Cover Art: 'Convertendo a imaxe de portada…'
+    Joining Files: 'Unindo ficheiros…'
+    Moving Files: 'Movendo ficheiros…'
+    Saving: 'Gardando no cartafol de descargas…'
+    Fixing File: 'Reparando o ficheiro multimedia…'
+  Log:
+    Show: 'Amosar o rexistro de yt-dlp'
+    Title: 'Rexistro de yt-dlp'
+    Loading: 'Cargando o rexistro…'
+    Empty: 'yt-dlp aínda non imprimiu nada.'
+    Unavailable: 'Este rexistro xa non está dispoñible. OpenTubeX só garda os rexistros ata que se pecha.'
+    Copied: 'Rexistro copiado'
   Queued: Na cola
   Queued Position: Na cola, posición {position}
   Paused: En pausa

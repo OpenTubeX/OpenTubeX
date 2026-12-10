@@ -3147,6 +3147,36 @@ Downloads:
   Folder Required: Endirmələri aktivləşdirmək üçün endirmə qovluğu seçin.
   System Downloads Folder: Sistemin Yükləmələr qovluğu
   Processing: Emal edilir…
+  Activity:
+    Setting Up Tools: 'yt-dlp və FFmpeg hazırlanır…'
+    Fetching Info: 'Video məlumatı alınır…'
+    Solving Challenge: 'YouTube-un tapşırığı həll edilir…'
+    Retrying: 'Xətadan sonra yenidən sınanır (cəhd {attempt})…'
+    Waiting: '{seconds} saniyə gözlənilir… | {seconds} saniyə gözlənilir…'
+    Downloading Video: 'Video endirilir'
+    Downloading Audio: 'Səs endirilir'
+    Merging: 'Video və səs birləşdirilir…'
+    Converting Audio: 'Səs çevrilir…'
+    Converting Video: 'Video çevrilir…'
+    Embedding Subtitles: 'Titrlər yerləşdirilir…'
+    Embedding Cover Art: 'Üz qabığı yerləşdirilir…'
+    Adding Metadata: 'Metadata əlavə edilir…'
+    Fetching Segments: 'SponsorBlock seqmentləri alınır…'
+    Removing Segments: 'Seqmentlər silinir…'
+    Splitting Chapters: 'Bölümlərə bölünür…'
+    Converting Subtitles: 'Titrlər çevrilir…'
+    Converting Cover Art: 'Üz qabığı çevrilir…'
+    Joining Files: 'Fayllar birləşdirilir…'
+    Moving Files: 'Fayllar köçürülür…'
+    Saving: 'Endirmə qovluğuna saxlanılır…'
+    Fixing File: 'Media faylı düzəldilir…'
+  Log:
+    Show: 'yt-dlp jurnalını göstər'
+    Title: 'yt-dlp jurnalı'
+    Loading: 'Jurnal yüklənir…'
+    Empty: 'yt-dlp hələ heç nə çap etməyib.'
+    Unavailable: 'Bu jurnal artıq əlçatan deyil. OpenTubeX jurnalları yalnız bağlanana qədər saxlayır.'
+    Copied: 'Jurnal kopyalandı'
   Queued: Növbədədir
   Queued Position: Növbədədir, mövqe {position}
   Paused: Dayandırılıb

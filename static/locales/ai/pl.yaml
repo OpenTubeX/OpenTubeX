@@ -2281,6 +2281,36 @@ Downloads:
   Embed Metadata: Osadź tytuł, autora, opis i rozdziały
   Additional yt-dlp Arguments: Dodatkowe argumenty yt-dlp
   Template Name Exists: Szablon pobierania o nazwie „{name}” już istnieje.
+  Activity:
+    Setting Up Tools: 'Konfigurowanie yt-dlp i FFmpeg…'
+    Fetching Info: 'Pobieranie informacji o filmie…'
+    Solving Challenge: 'Rozwiązywanie wyzwania YouTube…'
+    Retrying: 'Ponawianie po błędzie (próba {attempt})…'
+    Waiting: 'Oczekiwanie {seconds} sekundę… | Oczekiwanie {seconds} sekundy… | Oczekiwanie {seconds} sekund…'
+    Downloading Video: 'Pobieranie wideo'
+    Downloading Audio: 'Pobieranie dźwięku'
+    Merging: 'Łączenie wideo i dźwięku…'
+    Converting Audio: 'Konwertowanie dźwięku…'
+    Converting Video: 'Konwertowanie wideo…'
+    Embedding Subtitles: 'Osadzanie napisów…'
+    Embedding Cover Art: 'Osadzanie okładki…'
+    Adding Metadata: 'Dodawanie metadanych…'
+    Fetching Segments: 'Pobieranie segmentów SponsorBlock…'
+    Removing Segments: 'Usuwanie segmentów…'
+    Splitting Chapters: 'Dzielenie na rozdziały…'
+    Converting Subtitles: 'Konwertowanie napisów…'
+    Converting Cover Art: 'Konwertowanie okładki…'
+    Joining Files: 'Łączenie plików…'
+    Moving Files: 'Przenoszenie plików…'
+    Saving: 'Zapisywanie w folderze pobierania…'
+    Fixing File: 'Naprawianie pliku multimedialnego…'
+  Log:
+    Show: 'Pokaż dziennik yt-dlp'
+    Title: 'Dziennik yt-dlp'
+    Loading: 'Wczytywanie dziennika…'
+    Empty: 'yt-dlp nie wyświetlił jeszcze niczego.'
+    Unavailable: 'Ten dziennik nie jest już dostępny. OpenTubeX przechowuje dzienniki tylko do zamknięcia.'
+    Copied: 'Skopiowano dziennik'
   Queued: W kolejce
   Queued Position: W kolejce, pozycja {position}
   Paused: Wstrzymano

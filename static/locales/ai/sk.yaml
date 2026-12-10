@@ -3125,6 +3125,36 @@ Downloads:
   Folder Required: Ak chcete zapnúť sťahovanie, vyberte priečinok sťahovania.
   System Downloads Folder: Systémový priečinok Stiahnuté súbory
   Processing: Spracúva sa…
+  Activity:
+    Setting Up Tools: 'Nastavuje sa yt-dlp a FFmpeg…'
+    Fetching Info: 'Načítavajú sa informácie o videu…'
+    Solving Challenge: 'Rieši sa výzva YouTube…'
+    Retrying: 'Opakovanie po chybe (pokus {attempt})…'
+    Waiting: 'Čaká sa {seconds} sekundu… | Čaká sa {seconds} sekundy… | Čaká sa {seconds} sekúnd…'
+    Downloading Video: 'Sťahuje sa video'
+    Downloading Audio: 'Sťahuje sa zvuk'
+    Merging: 'Zlučuje sa video a zvuk…'
+    Converting Audio: 'Prevádza sa zvuk…'
+    Converting Video: 'Prevádza sa video…'
+    Embedding Subtitles: 'Vkladajú sa titulky…'
+    Embedding Cover Art: 'Vkladá sa obal…'
+    Adding Metadata: 'Pridávajú sa metadáta…'
+    Fetching Segments: 'Načítavajú sa segmenty SponsorBlock…'
+    Removing Segments: 'Odstraňujú sa segmenty…'
+    Splitting Chapters: 'Rozdeľuje sa na kapitoly…'
+    Converting Subtitles: 'Prevádzajú sa titulky…'
+    Converting Cover Art: 'Prevádza sa obal…'
+    Joining Files: 'Spájajú sa súbory…'
+    Moving Files: 'Presúvajú sa súbory…'
+    Saving: 'Ukladá sa do priečinka sťahovania…'
+    Fixing File: 'Opravuje sa mediálny súbor…'
+  Log:
+    Show: 'Zobraziť záznam yt-dlp'
+    Title: 'Záznam yt-dlp'
+    Loading: 'Načítava sa záznam…'
+    Empty: 'yt-dlp zatiaľ nič nevypísal.'
+    Unavailable: 'Tento záznam už nie je k dispozícii. OpenTubeX uchováva záznamy iba do zatvorenia.'
+    Copied: 'Záznam skopírovaný'
   Queued: V poradí
   Queued Position: V poradí na pozícii {position}
   Paused: Pozastavené

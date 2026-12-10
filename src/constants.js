@@ -241,6 +241,7 @@ const IpcChannels = {
   YT_DLP_CHOOSE_BROWSER_PROFILE: 'yt-dlp-choose-browser-profile',
   YT_DLP_CHOOSE_COOKIES: 'yt-dlp-choose-cookies',
   YT_DLP_CLEAR_DOWNLOADS: 'yt-dlp-clear-downloads',
+  YT_DLP_GET_DOWNLOAD_LOG: 'yt-dlp-get-download-log',
   YT_DLP_OPEN_DOWNLOAD: 'yt-dlp-open-download',
   YT_DLP_REMOVE_DOWNLOAD: 'yt-dlp-remove-download',
   YT_DLP_CHOOSE_DOWNLOAD_FOLDER: 'yt-dlp-choose-download-folder',

@@ -3125,6 +3125,36 @@ Downloads:
   Folder Required: ダウンロードを有効にするにはダウンロードフォルダーを選択してください。
   System Downloads Folder: システムのダウンロードフォルダー
   Processing: 処理中…
+  Activity:
+    Setting Up Tools: 'yt-dlp と FFmpeg をセットアップしています…'
+    Fetching Info: '動画情報を取得しています…'
+    Solving Challenge: 'YouTube のチャレンジを解決しています…'
+    Retrying: 'エラー後に再試行しています（{attempt} 回目）…'
+    Waiting: '{seconds} 秒待機しています…'
+    Downloading Video: '動画をダウンロード中'
+    Downloading Audio: '音声をダウンロード中'
+    Merging: '動画と音声を結合しています…'
+    Converting Audio: '音声を変換しています…'
+    Converting Video: '動画を変換しています…'
+    Embedding Subtitles: '字幕を埋め込んでいます…'
+    Embedding Cover Art: 'カバーアートを埋め込んでいます…'
+    Adding Metadata: 'メタデータを追加しています…'
+    Fetching Segments: 'SponsorBlock セグメントを取得しています…'
+    Removing Segments: 'セグメントを削除しています…'
+    Splitting Chapters: 'チャプターごとに分割しています…'
+    Converting Subtitles: '字幕を変換しています…'
+    Converting Cover Art: 'カバーアートを変換しています…'
+    Joining Files: 'ファイルを結合しています…'
+    Moving Files: 'ファイルを移動しています…'
+    Saving: 'ダウンロードフォルダーに保存しています…'
+    Fixing File: 'メディアファイルを修復しています…'
+  Log:
+    Show: 'yt-dlp ログを表示'
+    Title: 'yt-dlp ログ'
+    Loading: 'ログを読み込んでいます…'
+    Empty: 'yt-dlp はまだ何も出力していません。'
+    Unavailable: 'このログは利用できなくなりました。OpenTubeX はログを終了時まで保持します。'
+    Copied: 'ログをコピーしました'
   Queued: 待機中
   Queued Position: 待機中、{position}番目
   Paused: 一時停止中

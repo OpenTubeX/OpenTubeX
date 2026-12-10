@@ -622,6 +622,7 @@ import FtAutoGrid from '../../components/FtAutoGrid/FtAutoGrid.vue'
 import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
 import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { downloadActivityText } from '../../helpers/downloadActivity'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -1085,6 +1086,9 @@ function formatDuration(seconds) {
 }
 
 function downloadStatus(download) {
+  // Transfers keep the short status, as the shelf shows no progress
+  const activity = download.status === 'downloading' ? '' : downloadActivityText(download, t)
+  if (activity !== '') return activity
   switch (download.status) {
     case 'queued': return t('Downloads.Queued')
     case 'paused': return t('Downloads.Paused')

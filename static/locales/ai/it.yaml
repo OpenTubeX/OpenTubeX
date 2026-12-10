@@ -3125,6 +3125,36 @@ Downloads:
   Folder Required: Scegli una cartella dei download per abilitarli.
   System Downloads Folder: Cartella Download del sistema
   Processing: Elaborazione…
+  Activity:
+    Setting Up Tools: 'Configurazione di yt-dlp e FFmpeg…'
+    Fetching Info: 'Recupero delle informazioni del video…'
+    Solving Challenge: 'Risoluzione della sfida di YouTube…'
+    Retrying: 'Nuovo tentativo dopo un errore (tentativo {attempt})…'
+    Waiting: 'In attesa di {seconds} secondo… | In attesa di {seconds} secondi… | In attesa di {seconds} secondi…'
+    Downloading Video: 'Download del video'
+    Downloading Audio: 'Download dell''audio'
+    Merging: 'Unione di video e audio…'
+    Converting Audio: 'Conversione dell''audio…'
+    Converting Video: 'Conversione del video…'
+    Embedding Subtitles: 'Incorporamento dei sottotitoli…'
+    Embedding Cover Art: 'Incorporamento della copertina…'
+    Adding Metadata: 'Aggiunta dei metadati…'
+    Fetching Segments: 'Recupero dei segmenti SponsorBlock…'
+    Removing Segments: 'Rimozione dei segmenti…'
+    Splitting Chapters: 'Suddivisione in capitoli…'
+    Converting Subtitles: 'Conversione dei sottotitoli…'
+    Converting Cover Art: 'Conversione della copertina…'
+    Joining Files: 'Unione dei file…'
+    Moving Files: 'Spostamento dei file…'
+    Saving: 'Salvataggio nella cartella dei download…'
+    Fixing File: 'Riparazione del file multimediale…'
+  Log:
+    Show: 'Mostra il log di yt-dlp'
+    Title: 'Log di yt-dlp'
+    Loading: 'Caricamento del log…'
+    Empty: 'yt-dlp non ha ancora stampato nulla.'
+    Unavailable: 'Questo log non è più disponibile. OpenTubeX conserva i log solo fino alla chiusura.'
+    Copied: 'Log copiato'
   Queued: In coda
   Queued Position: In coda, posizione {position}
   Paused: In pausa

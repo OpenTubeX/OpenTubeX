@@ -3161,6 +3161,36 @@ Downloads:
   Folder Required: Odaberite mapu za preuzimanja kako biste omogućili preuzimanje.
   System Downloads Folder: Sustavska mapa Preuzimanja
   Processing: Obrada…
+  Activity:
+    Setting Up Tools: 'Postavljanje yt-dlp-a i FFmpeg-a…'
+    Fetching Info: 'Dohvaćanje informacija o videu…'
+    Solving Challenge: 'Rješavanje YouTubeova izazova…'
+    Retrying: 'Ponovni pokušaj nakon pogreške (pokušaj {attempt})…'
+    Waiting: 'Čekanje {seconds} sekundu… | Čekanje {seconds} sekunde… | Čekanje {seconds} sekundi…'
+    Downloading Video: 'Preuzimanje videa'
+    Downloading Audio: 'Preuzimanje zvuka'
+    Merging: 'Spajanje videa i zvuka…'
+    Converting Audio: 'Pretvaranje zvuka…'
+    Converting Video: 'Pretvaranje videa…'
+    Embedding Subtitles: 'Ugrađivanje titlova…'
+    Embedding Cover Art: 'Ugrađivanje omota…'
+    Adding Metadata: 'Dodavanje metapodataka…'
+    Fetching Segments: 'Dohvaćanje SponsorBlock segmenata…'
+    Removing Segments: 'Uklanjanje segmenata…'
+    Splitting Chapters: 'Dijeljenje na poglavlja…'
+    Converting Subtitles: 'Pretvaranje titlova…'
+    Converting Cover Art: 'Pretvaranje omota…'
+    Joining Files: 'Spajanje datoteka…'
+    Moving Files: 'Premještanje datoteka…'
+    Saving: 'Spremanje u mapu za preuzimanja…'
+    Fixing File: 'Popravljanje medijske datoteke…'
+  Log:
+    Show: 'Prikaži yt-dlp zapisnik'
+    Title: 'yt-dlp zapisnik'
+    Loading: 'Učitavanje zapisnika…'
+    Empty: 'yt-dlp još nije ništa ispisao.'
+    Unavailable: 'Ovaj zapisnik više nije dostupan. OpenTubeX čuva zapisnike samo dok se ne zatvori.'
+    Copied: 'Zapisnik kopiran'
   Queued: U redu čekanja
   Queued Position: U redu čekanja, položaj {position}
   Paused: Pauzirano

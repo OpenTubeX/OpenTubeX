@@ -3128,6 +3128,36 @@ Downloads:
   Folder Required: 選擇下載資料夾以啟用下載功能。
   System Downloads Folder: 系統下載資料夾
   Processing: 處理中…
+  Activity:
+    Setting Up Tools: '正在設定 yt-dlp 和 FFmpeg…'
+    Fetching Info: '正在取得影片資訊…'
+    Solving Challenge: '正在解決 YouTube 驗證挑戰…'
+    Retrying: '發生錯誤後正在重試（第 {attempt} 次）…'
+    Waiting: '正在等待 {seconds} 秒…'
+    Downloading Video: '正在下載影片'
+    Downloading Audio: '正在下載音訊'
+    Merging: '正在合併影片和音訊…'
+    Converting Audio: '正在轉換音訊…'
+    Converting Video: '正在轉換影片…'
+    Embedding Subtitles: '正在嵌入字幕…'
+    Embedding Cover Art: '正在嵌入封面…'
+    Adding Metadata: '正在新增中繼資料…'
+    Fetching Segments: '正在取得 SponsorBlock 片段…'
+    Removing Segments: '正在移除片段…'
+    Splitting Chapters: '正在依章節分割…'
+    Converting Subtitles: '正在轉換字幕…'
+    Converting Cover Art: '正在轉換封面…'
+    Joining Files: '正在合併檔案…'
+    Moving Files: '正在移動檔案…'
+    Saving: '正在儲存到下載資料夾…'
+    Fixing File: '正在修復媒體檔案…'
+  Log:
+    Show: '顯示 yt-dlp 記錄'
+    Title: 'yt-dlp 記錄'
+    Loading: '正在載入記錄…'
+    Empty: 'yt-dlp 尚未輸出任何內容。'
+    Unavailable: '此記錄已無法使用。OpenTubeX 只會在關閉前保留記錄。'
+    Copied: '已複製記錄'
   Queued: 已排入佇列
   Queued Position: 已排入佇列，位置 {position}
   Paused: 已暫停

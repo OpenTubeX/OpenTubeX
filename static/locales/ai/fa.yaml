@@ -3231,6 +3231,36 @@ Downloads:
   Folder Required: برای فعال‌کردن بارگیری‌ها، پوشه‌ای برای بارگیری انتخاب کنید.
   System Downloads Folder: پوشه بارگیری‌های سیستم
   Processing: در حال پردازش…
+  Activity:
+    Setting Up Tools: 'در حال راه‌اندازی yt-dlp و FFmpeg…'
+    Fetching Info: 'در حال دریافت اطلاعات ویدیو…'
+    Solving Challenge: 'در حال حل چالش YouTube…'
+    Retrying: 'تلاش دوباره پس از خطا (تلاش {attempt})…'
+    Waiting: 'انتظار {seconds} ثانیه… | انتظار {seconds} ثانیه…'
+    Downloading Video: 'در حال بارگیری ویدیو'
+    Downloading Audio: 'در حال بارگیری صدا'
+    Merging: 'در حال ادغام ویدیو و صدا…'
+    Converting Audio: 'در حال تبدیل صدا…'
+    Converting Video: 'در حال تبدیل ویدیو…'
+    Embedding Subtitles: 'در حال جاسازی زیرنویس‌ها…'
+    Embedding Cover Art: 'در حال جاسازی تصویر جلد…'
+    Adding Metadata: 'در حال افزودن فراداده…'
+    Fetching Segments: 'در حال دریافت بخش‌های SponsorBlock…'
+    Removing Segments: 'در حال حذف بخش‌ها…'
+    Splitting Chapters: 'در حال جداسازی به فصل‌ها…'
+    Converting Subtitles: 'در حال تبدیل زیرنویس‌ها…'
+    Converting Cover Art: 'در حال تبدیل تصویر جلد…'
+    Joining Files: 'در حال پیوند فایل‌ها…'
+    Moving Files: 'در حال انتقال فایل‌ها…'
+    Saving: 'در حال ذخیره در پوشهٔ بارگیری…'
+    Fixing File: 'در حال تعمیر فایل رسانه…'
+  Log:
+    Show: 'نمایش گزارش yt-dlp'
+    Title: 'گزارش yt-dlp'
+    Loading: 'در حال بارگذاری گزارش…'
+    Empty: 'yt-dlp هنوز چیزی چاپ نکرده است.'
+    Unavailable: 'این گزارش دیگر در دسترس نیست. OpenTubeX گزارش‌ها را فقط تا زمان بسته‌شدن نگه می‌دارد.'
+    Copied: 'گزارش کپی شد'
   Queued: در صف
   Queued Position: در صف، جایگاه {position}
   Paused: در حالت مکث

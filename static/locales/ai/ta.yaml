@@ -3198,6 +3198,36 @@ Downloads:
   Folder Required: பதிவிறக்கங்களை இயக்க ஒரு பதிவிறக்கக் கோப்புறையைத் தேர்ந்தெடுக்கவும்.
   System Downloads Folder: கணினிப் பதிவிறக்கங்கள் கோப்புறை
   Processing: செயலாக்கப்படுகிறது…
+  Activity:
+    Setting Up Tools: 'yt-dlp மற்றும் FFmpeg அமைக்கப்படுகிறது…'
+    Fetching Info: 'காணொளித் தகவல் பெறப்படுகிறது…'
+    Solving Challenge: 'YouTube சவால் தீர்க்கப்படுகிறது…'
+    Retrying: 'பிழைக்குப் பிறகு மீண்டும் முயலப்படுகிறது (முயற்சி {attempt})…'
+    Waiting: '{seconds} வினாடி காத்திருக்கிறது… | {seconds} வினாடிகள் காத்திருக்கிறது…'
+    Downloading Video: 'காணொளி பதிவிறக்கப்படுகிறது'
+    Downloading Audio: 'ஒலி பதிவிறக்கப்படுகிறது'
+    Merging: 'காணொளியும் ஒலியும் இணைக்கப்படுகின்றன…'
+    Converting Audio: 'ஒலி மாற்றப்படுகிறது…'
+    Converting Video: 'காணொளி மாற்றப்படுகிறது…'
+    Embedding Subtitles: 'துணைத்தலைப்புகள் பொதியப்படுகின்றன…'
+    Embedding Cover Art: 'அட்டைப் படம் பொதியப்படுகிறது…'
+    Adding Metadata: 'மெட்டாதரவு சேர்க்கப்படுகிறது…'
+    Fetching Segments: 'SponsorBlock பகுதிகள் பெறப்படுகின்றன…'
+    Removing Segments: 'பகுதிகள் நீக்கப்படுகின்றன…'
+    Splitting Chapters: 'அத்தியாயங்களாகப் பிரிக்கப்படுகிறது…'
+    Converting Subtitles: 'துணைத்தலைப்புகள் மாற்றப்படுகின்றன…'
+    Converting Cover Art: 'அட்டைப் படம் மாற்றப்படுகிறது…'
+    Joining Files: 'கோப்புகள் இணைக்கப்படுகின்றன…'
+    Moving Files: 'கோப்புகள் நகர்த்தப்படுகின்றன…'
+    Saving: 'பதிவிறக்கக் கோப்புறையில் சேமிக்கப்படுகிறது…'
+    Fixing File: 'ஊடகக் கோப்பு சரிசெய்யப்படுகிறது…'
+  Log:
+    Show: 'yt-dlp பதிவைக் காட்டு'
+    Title: 'yt-dlp பதிவு'
+    Loading: 'பதிவு ஏற்றப்படுகிறது…'
+    Empty: 'yt-dlp இன்னும் எதுவும் அச்சிடவில்லை.'
+    Unavailable: 'இந்தப் பதிவு இனி கிடைக்காது. OpenTubeX பதிவுகளை மூடும் வரை மட்டுமே வைத்திருக்கும்.'
+    Copied: 'பதிவு நகலெடுக்கப்பட்டது'
   Queued: வரிசையில் உள்ளது
   Queued Position: வரிசையில், இடம் {position}
   Paused: இடைநிறுத்தப்பட்டது

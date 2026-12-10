@@ -273,6 +273,18 @@
   text-align: center;
 }
 
+/* yt-dlp's latest line, which shows that a download without progress is still working */
+.downloadOutputLine {
+  color: var(--secondary-text-color);
+  font-family: monospace;
+  font-size: 0.8rem;
+  margin-block: 4px 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .downloadActiveVideos {
   inline-size: min(600px, 100%);
   margin-block-start: 16px;

@@ -3096,6 +3096,36 @@ Downloads:
   Folder Required: Choisissez un dossier de téléchargement pour activer les téléchargements.
   System Downloads Folder: Dossier Téléchargements du système
   Processing: Traitement en cours…
+  Activity:
+    Setting Up Tools: 'Configuration de yt-dlp et FFmpeg…'
+    Fetching Info: 'Récupération des informations de la vidéo…'
+    Solving Challenge: 'Résolution du défi de YouTube…'
+    Retrying: 'Nouvelle tentative après une erreur (tentative {attempt})…'
+    Waiting: 'Attente de {seconds} seconde… | Attente de {seconds} secondes… | Attente de {seconds} secondes…'
+    Downloading Video: 'Téléchargement de la vidéo'
+    Downloading Audio: 'Téléchargement de l’audio'
+    Merging: 'Fusion de la vidéo et de l’audio…'
+    Converting Audio: 'Conversion de l’audio…'
+    Converting Video: 'Conversion de la vidéo…'
+    Embedding Subtitles: 'Intégration des sous-titres…'
+    Embedding Cover Art: 'Intégration de la pochette…'
+    Adding Metadata: 'Ajout des métadonnées…'
+    Fetching Segments: 'Récupération des segments SponsorBlock…'
+    Removing Segments: 'Suppression des segments…'
+    Splitting Chapters: 'Division en chapitres…'
+    Converting Subtitles: 'Conversion des sous-titres…'
+    Converting Cover Art: 'Conversion de la pochette…'
+    Joining Files: 'Assemblage des fichiers…'
+    Moving Files: 'Déplacement des fichiers…'
+    Saving: 'Enregistrement dans le dossier de téléchargement…'
+    Fixing File: 'Réparation du fichier multimédia…'
+  Log:
+    Show: 'Afficher le journal de yt-dlp'
+    Title: 'Journal de yt-dlp'
+    Loading: 'Chargement du journal…'
+    Empty: 'yt-dlp n’a encore rien affiché.'
+    Unavailable: 'Ce journal n’est plus disponible. OpenTubeX ne conserve les journaux que jusqu’à sa fermeture.'
+    Copied: 'Journal copié'
   Queued: En attente
   Queued Position: En attente, position {position}
   Paused: En pause

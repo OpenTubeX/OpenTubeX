@@ -3134,6 +3134,36 @@ Downloads:
   Folder Required: Ota lataukset käyttöön valitsemalla latauskansio.
   System Downloads Folder: Järjestelmän Lataukset-kansio
   Processing: Käsitellään…
+  Activity:
+    Setting Up Tools: 'Otetaan käyttöön yt-dlp ja FFmpeg…'
+    Fetching Info: 'Haetaan videon tietoja…'
+    Solving Challenge: 'Ratkaistaan YouTuben haastetta…'
+    Retrying: 'Yritetään uudelleen virheen jälkeen (yritys {attempt})…'
+    Waiting: 'Odotetaan {seconds} sekunti… | Odotetaan {seconds} sekuntia…'
+    Downloading Video: 'Ladataan videota'
+    Downloading Audio: 'Ladataan ääntä'
+    Merging: 'Yhdistetään video ja ääni…'
+    Converting Audio: 'Muunnetaan ääntä…'
+    Converting Video: 'Muunnetaan videota…'
+    Embedding Subtitles: 'Upotetaan tekstityksiä…'
+    Embedding Cover Art: 'Upotetaan kansikuvaa…'
+    Adding Metadata: 'Lisätään metatietoja…'
+    Fetching Segments: 'Haetaan SponsorBlock-segmenttejä…'
+    Removing Segments: 'Poistetaan segmenttejä…'
+    Splitting Chapters: 'Jaetaan lukuihin…'
+    Converting Subtitles: 'Muunnetaan tekstityksiä…'
+    Converting Cover Art: 'Muunnetaan kansikuvaa…'
+    Joining Files: 'Yhdistetään tiedostoja…'
+    Moving Files: 'Siirretään tiedostoja…'
+    Saving: 'Tallennetaan latauskansioon…'
+    Fixing File: 'Korjataan mediatiedostoa…'
+  Log:
+    Show: 'Näytä yt-dlp-loki'
+    Title: 'yt-dlp-loki'
+    Loading: 'Ladataan lokia…'
+    Empty: 'yt-dlp ei ole vielä tulostanut mitään.'
+    Unavailable: 'Tämä loki ei ole enää saatavilla. OpenTubeX säilyttää lokit vain sulkeutumiseen asti.'
+    Copied: 'Loki kopioitu'
   Queued: Jonossa
   Queued Position: Jonossa sijalla {position}
   Paused: Keskeytetty

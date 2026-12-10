@@ -3086,6 +3086,36 @@ Downloads:
   Folder Required: Elige una carpeta de descargas para activar las descargas.
   System Downloads Folder: Carpeta Descargas del sistema
   Processing: Procesando…
+  Activity:
+    Setting Up Tools: 'Configurando yt-dlp y FFmpeg…'
+    Fetching Info: 'Obteniendo la información del vídeo…'
+    Solving Challenge: 'Resolviendo el desafío de YouTube…'
+    Retrying: 'Reintentando tras un error (intento {attempt})…'
+    Waiting: 'Esperando {seconds} segundo… | Esperando {seconds} segundos… | Esperando {seconds} segundos…'
+    Downloading Video: 'Descargando vídeo'
+    Downloading Audio: 'Descargando audio'
+    Merging: 'Combinando vídeo y audio…'
+    Converting Audio: 'Convirtiendo audio…'
+    Converting Video: 'Convirtiendo vídeo…'
+    Embedding Subtitles: 'Incrustando subtítulos…'
+    Embedding Cover Art: 'Incrustando carátula…'
+    Adding Metadata: 'Agregando metadatos…'
+    Fetching Segments: 'Obteniendo segmentos de SponsorBlock…'
+    Removing Segments: 'Quitando segmentos…'
+    Splitting Chapters: 'Dividiendo en capítulos…'
+    Converting Subtitles: 'Convirtiendo subtítulos…'
+    Converting Cover Art: 'Convirtiendo carátula…'
+    Joining Files: 'Uniendo archivos…'
+    Moving Files: 'Moviendo archivos…'
+    Saving: 'Guardando en la carpeta de descargas…'
+    Fixing File: 'Reparando el archivo multimedia…'
+  Log:
+    Show: 'Mostrar el registro de yt-dlp'
+    Title: 'Registro de yt-dlp'
+    Loading: 'Cargando el registro…'
+    Empty: 'yt-dlp aún no ha mostrado nada.'
+    Unavailable: 'Este registro ya no está disponible. OpenTubeX conserva los registros solo hasta que se cierra.'
+    Copied: 'Registro copiado'
   Queued: En cola
   Queued Position: En cola, posición {position}
   Paused: En pausa

@@ -3126,6 +3126,36 @@ Downloads:
   Folder Required: A letöltések engedélyezéséhez válasszon letöltési mappát.
   System Downloads Folder: A rendszer Letöltések mappája
   Processing: Feldolgozás…
+  Activity:
+    Setting Up Tools: 'A yt-dlp és az FFmpeg beállítása…'
+    Fetching Info: 'Videóadatok lekérése…'
+    Solving Challenge: 'A YouTube kihívásának megoldása…'
+    Retrying: 'Újrapróbálkozás hiba után ({attempt}. kísérlet)…'
+    Waiting: 'Várakozás {seconds} másodpercig… | Várakozás {seconds} másodpercig…'
+    Downloading Video: 'Videó letöltése'
+    Downloading Audio: 'Hang letöltése'
+    Merging: 'Videó és hang egyesítése…'
+    Converting Audio: 'Hang átalakítása…'
+    Converting Video: 'Videó átalakítása…'
+    Embedding Subtitles: 'Feliratok beágyazása…'
+    Embedding Cover Art: 'Borítókép beágyazása…'
+    Adding Metadata: 'Metaadatok hozzáadása…'
+    Fetching Segments: 'SponsorBlock-szakaszok lekérése…'
+    Removing Segments: 'Szakaszok eltávolítása…'
+    Splitting Chapters: 'Felosztás fejezetekre…'
+    Converting Subtitles: 'Feliratok átalakítása…'
+    Converting Cover Art: 'Borítókép átalakítása…'
+    Joining Files: 'Fájlok egyesítése…'
+    Moving Files: 'Fájlok áthelyezése…'
+    Saving: 'Mentés a letöltési mappába…'
+    Fixing File: 'A médiafájl javítása…'
+  Log:
+    Show: 'A yt-dlp-napló megjelenítése'
+    Title: 'yt-dlp-napló'
+    Loading: 'Napló betöltése…'
+    Empty: 'A yt-dlp még nem írt ki semmit.'
+    Unavailable: 'Ez a napló már nem érhető el. Az OpenTubeX csak a bezárásáig őrzi meg a naplókat.'
+    Copied: 'Napló kimásolva'
   Queued: Várólistán
   Queued Position: Várólistán, {position}. hely
   Paused: Szüneteltetve

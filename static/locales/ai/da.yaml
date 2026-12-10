@@ -3221,6 +3221,36 @@ Downloads:
   Folder Required: Vælg en downloadmappe for at slå downloads til.
   System Downloads Folder: Systemets Downloads-mappe
   Processing: Behandler…
+  Activity:
+    Setting Up Tools: 'Sætter yt-dlp og FFmpeg op…'
+    Fetching Info: 'Henter videoinfo…'
+    Solving Challenge: 'Løser YouTubes udfordring…'
+    Retrying: 'Prøver igen efter en fejl (forsøg {attempt})…'
+    Waiting: 'Venter {seconds} sekund… | Venter {seconds} sekunder…'
+    Downloading Video: 'Downloader video'
+    Downloading Audio: 'Downloader lyd'
+    Merging: 'Fletter video og lyd…'
+    Converting Audio: 'Konverterer lyd…'
+    Converting Video: 'Konverterer video…'
+    Embedding Subtitles: 'Integrerer undertekster…'
+    Embedding Cover Art: 'Integrerer omslagsbillede…'
+    Adding Metadata: 'Tilføjer metadata…'
+    Fetching Segments: 'Henter SponsorBlock-segmenter…'
+    Removing Segments: 'Fjerner segmenter…'
+    Splitting Chapters: 'Opdeler i kapitler…'
+    Converting Subtitles: 'Konverterer undertekster…'
+    Converting Cover Art: 'Konverterer omslagsbillede…'
+    Joining Files: 'Samler filer…'
+    Moving Files: 'Flytter filer…'
+    Saving: 'Gemmer i downloadmappen…'
+    Fixing File: 'Reparerer mediefilen…'
+  Log:
+    Show: 'Vis yt-dlp-log'
+    Title: 'yt-dlp-log'
+    Loading: 'Indlæser loggen…'
+    Empty: 'yt-dlp har ikke udskrevet noget endnu.'
+    Unavailable: 'Denne log er ikke længere tilgængelig. OpenTubeX beholder kun logge, indtil appen lukkes.'
+    Copied: 'Log kopieret'
   Queued: I kø
   Queued Position: I kø på placering {position}
   Paused: Sat på pause

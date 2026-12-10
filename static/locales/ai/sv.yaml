@@ -3126,6 +3126,36 @@ Downloads:
   Folder Required: Välj en nedladdningsmapp för att aktivera nedladdningar.
   System Downloads Folder: Systemets nedladdningsmapp
   Processing: Bearbetar…
+  Activity:
+    Setting Up Tools: 'Konfigurerar yt-dlp och FFmpeg…'
+    Fetching Info: 'Hämtar videoinformation…'
+    Solving Challenge: 'Löser YouTubes utmaning…'
+    Retrying: 'Försöker igen efter ett fel (försök {attempt})…'
+    Waiting: 'Väntar {seconds} sekund… | Väntar {seconds} sekunder…'
+    Downloading Video: 'Laddar ned video'
+    Downloading Audio: 'Laddar ned ljud'
+    Merging: 'Slår ihop video och ljud…'
+    Converting Audio: 'Konverterar ljud…'
+    Converting Video: 'Konverterar video…'
+    Embedding Subtitles: 'Bäddar in undertexter…'
+    Embedding Cover Art: 'Bäddar in omslagsbild…'
+    Adding Metadata: 'Lägger till metadata…'
+    Fetching Segments: 'Hämtar SponsorBlock-segment…'
+    Removing Segments: 'Tar bort segment…'
+    Splitting Chapters: 'Delar upp i kapitel…'
+    Converting Subtitles: 'Konverterar undertexter…'
+    Converting Cover Art: 'Konverterar omslagsbild…'
+    Joining Files: 'Sammanfogar filer…'
+    Moving Files: 'Flyttar filer…'
+    Saving: 'Sparar i nedladdningsmappen…'
+    Fixing File: 'Reparerar mediefilen…'
+  Log:
+    Show: 'Visa yt-dlp-logg'
+    Title: 'yt-dlp-logg'
+    Loading: 'Läser in loggen…'
+    Empty: 'yt-dlp har inte skrivit ut något ännu.'
+    Unavailable: 'Den här loggen är inte längre tillgänglig. OpenTubeX behåller loggar bara tills appen stängs.'
+    Copied: 'Loggen kopierades'
   Queued: I kö
   Queued Position: I kö, plats {position}
   Paused: Pausad

@@ -3590,6 +3590,36 @@ Downloads:
   Folder Required: 다운로드를 활성화하려면 다운로드 폴더를 선택하세요.
   System Downloads Folder: 시스템 다운로드 폴더
   Processing: 처리 중…
+  Activity:
+    Setting Up Tools: 'yt-dlp 및 FFmpeg 설정 중…'
+    Fetching Info: '동영상 정보를 가져오는 중…'
+    Solving Challenge: 'YouTube 챌린지를 해결하는 중…'
+    Retrying: '오류 후 다시 시도하는 중(시도 {attempt}회)…'
+    Waiting: '{seconds}초 대기 중…'
+    Downloading Video: '동영상 다운로드 중'
+    Downloading Audio: '오디오 다운로드 중'
+    Merging: '동영상과 오디오를 병합하는 중…'
+    Converting Audio: '오디오 변환 중…'
+    Converting Video: '동영상 변환 중…'
+    Embedding Subtitles: '자막 삽입 중…'
+    Embedding Cover Art: '표지 이미지 삽입 중…'
+    Adding Metadata: '메타데이터 추가 중…'
+    Fetching Segments: 'SponsorBlock 구간을 가져오는 중…'
+    Removing Segments: '구간 제거 중…'
+    Splitting Chapters: '챕터로 분할하는 중…'
+    Converting Subtitles: '자막 변환 중…'
+    Converting Cover Art: '표지 이미지 변환 중…'
+    Joining Files: '파일 결합 중…'
+    Moving Files: '파일 이동 중…'
+    Saving: '다운로드 폴더에 저장하는 중…'
+    Fixing File: '미디어 파일 복구 중…'
+  Log:
+    Show: 'yt-dlp 로그 표시'
+    Title: 'yt-dlp 로그'
+    Loading: '로그를 불러오는 중…'
+    Empty: 'yt-dlp가 아직 아무것도 출력하지 않았습니다.'
+    Unavailable: '이 로그는 더 이상 사용할 수 없습니다. OpenTubeX는 종료될 때까지만 로그를 보관합니다.'
+    Copied: '로그를 복사했습니다'
   Queued: 대기 중
   Queued Position: '대기 중, {position}번째'
   Paused: 일시 정지됨

@@ -3521,6 +3521,36 @@ Downloads:
   Folder Required: Vel ei nedlastingsmappe for å kunne laste ned.
   System Downloads Folder: Systemmappa for nedlastingar
   Processing: Handsamar…
+  Activity:
+    Setting Up Tools: 'Set opp yt-dlp og FFmpeg…'
+    Fetching Info: 'Hentar videoinformasjon…'
+    Solving Challenge: 'Løyser utfordringa frå YouTube…'
+    Retrying: 'Prøver på nytt etter ein feil (forsøk {attempt})…'
+    Waiting: 'Ventar {seconds} sekund… | Ventar {seconds} sekund…'
+    Downloading Video: 'Lastar ned video'
+    Downloading Audio: 'Lastar ned lyd'
+    Merging: 'Slår saman video og lyd…'
+    Converting Audio: 'Konverterer lyd…'
+    Converting Video: 'Konverterer video…'
+    Embedding Subtitles: 'Byggjer inn undertekstar…'
+    Embedding Cover Art: 'Byggjer inn omslagsbilete…'
+    Adding Metadata: 'Legg til metadata…'
+    Fetching Segments: 'Hentar SponsorBlock-segment…'
+    Removing Segments: 'Fjernar segment…'
+    Splitting Chapters: 'Delar opp i kapittel…'
+    Converting Subtitles: 'Konverterer undertekstar…'
+    Converting Cover Art: 'Konverterer omslagsbilete…'
+    Joining Files: 'Slår saman filer…'
+    Moving Files: 'Flyttar filer…'
+    Saving: 'Lagrar i nedlastingsmappa…'
+    Fixing File: 'Reparerer mediefila…'
+  Log:
+    Show: 'Vis yt-dlp-logg'
+    Title: 'yt-dlp-logg'
+    Loading: 'Lastar inn loggen…'
+    Empty: 'yt-dlp har ikkje skrive ut noko enno.'
+    Unavailable: 'Denne loggen er ikkje lenger tilgjengeleg. OpenTubeX held på loggar berre til appen blir lukka.'
+    Copied: 'Logg kopiert'
   Queued: I kø
   Queued Position: I kø som nummer {position}
   Paused: På pause

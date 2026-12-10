@@ -3144,6 +3144,36 @@ Downloads:
   Folder Required: Chọn thư mục tải xuống để bật tính năng tải.
   System Downloads Folder: Thư mục Tải xuống của hệ thống
   Processing: Đang xử lý…
+  Activity:
+    Setting Up Tools: 'Đang thiết lập yt-dlp và FFmpeg…'
+    Fetching Info: 'Đang lấy thông tin video…'
+    Solving Challenge: 'Đang giải thử thách của YouTube…'
+    Retrying: 'Đang thử lại sau lỗi (lần thử {attempt})…'
+    Waiting: 'Đang chờ {seconds} giây…'
+    Downloading Video: 'Đang tải video'
+    Downloading Audio: 'Đang tải âm thanh'
+    Merging: 'Đang ghép video và âm thanh…'
+    Converting Audio: 'Đang chuyển đổi âm thanh…'
+    Converting Video: 'Đang chuyển đổi video…'
+    Embedding Subtitles: 'Đang nhúng phụ đề…'
+    Embedding Cover Art: 'Đang nhúng ảnh bìa…'
+    Adding Metadata: 'Đang thêm siêu dữ liệu…'
+    Fetching Segments: 'Đang lấy các phân đoạn SponsorBlock…'
+    Removing Segments: 'Đang xóa các phân đoạn…'
+    Splitting Chapters: 'Đang tách thành các chương…'
+    Converting Subtitles: 'Đang chuyển đổi phụ đề…'
+    Converting Cover Art: 'Đang chuyển đổi ảnh bìa…'
+    Joining Files: 'Đang nối các tệp…'
+    Moving Files: 'Đang di chuyển các tệp…'
+    Saving: 'Đang lưu vào thư mục tải xuống…'
+    Fixing File: 'Đang sửa tệp đa phương tiện…'
+  Log:
+    Show: 'Hiện nhật ký yt-dlp'
+    Title: 'Nhật ký yt-dlp'
+    Loading: 'Đang tải nhật ký…'
+    Empty: 'yt-dlp chưa in ra gì.'
+    Unavailable: 'Nhật ký này không còn khả dụng. OpenTubeX chỉ giữ nhật ký cho đến khi đóng.'
+    Copied: 'Đã sao chép nhật ký'
   Queued: Đang chờ
   Queued Position: Đang chờ, vị trí {position}
   Paused: Đã tạm dừng

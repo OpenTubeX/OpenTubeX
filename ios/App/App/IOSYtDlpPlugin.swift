@@ -393,7 +393,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "IOSYtDlpPlugin"
     public let jsName = "YtDlp"
     public let pluginMethods: [CAPPluginMethod] = [
-        "info", "extract", "registerMedia", "download", "list", "configure", "control", "queue", "clear", "remove", "share", "play", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
+        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "remove", "share", "play", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
@@ -405,6 +405,12 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     private var configuration: [String: Any] = [:]
     private var timer: Timer?
     private let storageKey = "iosYtDlpDownloads"
+    /// What a running download does, which saved and ended records drop
+    private static let activityKeys = ["step", "output", "stepStartedAt"]
+    /// Downloads whose yt-dlp log this app session kept, oldest first
+    private var loggedIDs: [Int] = []
+    private static let maxLoggedDownloads = 50
+    private static let maxLogLines = 1000
 
     private func onMain(_ operation: @escaping () -> Void) -> Bool {
         if Thread.isMainThread { return false }
@@ -423,6 +429,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
                 if ["preparing", "downloading", "processing", "pausing"].contains(record["status"] as? String ?? "") {
                     record["status"] = "paused"
                 }
+                for key in Self.activityKeys { record[key] = nil }
                 if let reference = record["folder"] as? String,
                    let target = try? directory(reference),
                    let saved = record["destinations"] as? [String], !saved.isEmpty {
@@ -442,6 +449,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
             })
             nextId = saved["nextId"] as? Int ?? records.keys.max() ?? 0
         }
+        // Logs are kept only while the app runs
+        try? FileManager.default.removeItem(at: Self.logFolder)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
     }
 
@@ -449,7 +458,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func persist() {
         let value: [String: Any] = ["nextId": nextId,
-                                    "records": Dictionary(uniqueKeysWithValues: records.map { (String($0.key), $0.value) })]
+                                    "records": Dictionary(uniqueKeysWithValues: records.map { id, record in
+                                        (String(id), record.filter { !Self.activityKeys.contains($0.key) })
+                                    })]
         if let data = try? JSONSerialization.data(withJSONObject: value) {
             UserDefaults.standard.set(data, forKey: storageKey)
         }
@@ -479,6 +490,35 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func controlFile(for id: Int) -> URL { folder(for: id).appendingPathComponent("control") }
     private func progressFile(for id: Int) -> URL { folder(for: id).appendingPathComponent("progress.json") }
+    // Outside the staging folder, which a completed download deletes
+    private static let logFolder = FileManager.default.temporaryDirectory
+        .appendingPathComponent("yt-dlp-download-logs", isDirectory: true)
+    private func logFile(for id: Int) -> URL { Self.logFolder.appendingPathComponent("\(id).log") }
+
+    private func startLog(for id: Int) {
+        loggedIDs.removeAll { $0 == id }
+        loggedIDs.append(id)
+        while loggedIDs.count > Self.maxLoggedDownloads { removeLog(for: loggedIDs[0]) }
+        try? FileManager.default.createDirectory(at: Self.logFolder, withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: logFile(for: id))
+    }
+
+    private func removeLog(for id: Int) {
+        loggedIDs.removeAll { $0 == id }
+        try? FileManager.default.removeItem(at: logFile(for: id))
+    }
+
+    /// yt-dlp's output of the download's latest run in this app session, or null without one
+    @objc func log(_ call: CAPPluginCall) {
+        if onMain({ self.log(call) }) { return }
+        let id = call.getInt("id") ?? -1
+        guard loggedIDs.contains(id), let data = try? Data(contentsOf: logFile(for: id)) else {
+            call.resolve(["lines": NSNull()])
+            return
+        }
+        let lines = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        call.resolve(["lines": Array(lines.dropLast(lines.last == "" ? 1 : 0).suffix(Self.maxLogLines))])
+    }
 
     @objc func info(_ call: CAPPluginCall) {
         IOSYtDlpRuntime.run(["operation": "version"]) { result in
@@ -645,13 +685,16 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         records[id]?["speed"] = NSNull()
         records[id]?["eta"] = NSNull()
         records[id]?["started"] = true
+        for key in Self.activityKeys { records[id]?[key] = nil }
+        records[id]?["stepStartedAt"] = Int(Date().timeIntervalSince1970 * 1000)
+        startLog(for: id)
         publish(id)
         IOSYtDlpRuntime.run(["operation": "download", "payload": payload, "args": args,
                              "cookies": configuration["useCookies"] as? Bool == true ? configuration["cookies"] ?? "" : "",
                              "bandwidth": configuration["bandwidth"] ?? "",
                              "concurrency": limit, "parts": parts,
                              "staging": staging.path, "progressFile": progressFile(for: id).path,
-                             "controlFile": controlFile(for: id).path]) { [weak self] result in
+                             "controlFile": controlFile(for: id).path, "logFile": logFile(for: id).path]) { [weak self] result in
             switch result {
             case .success(let value):
                 DispatchQueue.main.async { [weak self] in
@@ -665,6 +708,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
                     self.records[id]?["percent"] = 0
                     self.records[id]?["speed"] = NSNull()
                     self.records[id]?["eta"] = NSNull()
+                    // The export copies the files into the chosen folder
+                    self.records[id]?["step"] = "Save"
+                    self.records[id]?["output"] = nil
+                    self.records[id]?["stepStartedAt"] = Int(Date().timeIntervalSince1970 * 1000)
                     self.publish(id)
                     self.finish(id, result: .success(value))
                 }
@@ -701,13 +748,16 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
                 && records[id]?["playlistIndex"] as? Int == progress["playlistIndex"] as? Int
                 // The other parts of a split playlist show their own progress.
                 && records[id]?["activeVideos"] as? NSArray == progress["activeVideos"] as? NSArray
+                // A retry or wait stops the transfer, which only its line shows.
+                && records[id]?["step"] as? String == progress["step"] as? String
+                && records[id]?["output"] as? String == progress["output"] as? String
                 // A finished part lowers the combined speed of a split playlist.
                 && max(1, progress["activeParts"] as? Int ?? 1) >= (slots[id] ?? 1) { continue }
             records[id]?["status"] = progress["status"] ?? "downloading"
             records[id]?["percent"] = percent
             records[id]?["speed"] = progress["speed"] ?? NSNull()
             records[id]?["eta"] = progress["eta"] ?? NSNull()
-            for key in Self.currentVideoKeys { records[id]?[key] = progress[key] }
+            for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = progress[key] }
             publish(id)
         }
         // Finished parts free their slots for other downloads. The last one stays
@@ -791,6 +841,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
                     self.records[id]?["status"] = "paused"
                 }
                 self.records[id]?["activeVideos"] = nil
+                for key in Self.activityKeys { self.records[id]?[key] = nil }
                 self.running.remove(id)
                 self.slots[id] = nil
                 self.publish(id)
@@ -882,6 +933,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         for id in removed {
             records.removeValue(forKey: id)
             try? FileManager.default.removeItem(at: folder(for: id))
+            removeLog(for: id)
         }
         persist()
         notifyListeners("downloadsRemoved", data: ["ids": removed])
@@ -904,6 +956,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             records.removeValue(forKey: id)
             try? FileManager.default.removeItem(at: folder(for: id))
+            removeLog(for: id)
             persist()
             notifyListeners("downloadsRemoved", data: ["ids": [id]])
             call.resolve(["ok": true])

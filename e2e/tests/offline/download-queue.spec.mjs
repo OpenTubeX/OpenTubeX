@@ -240,7 +240,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   const second = page.locator('.downloadRow').filter({ hasText: 'Second queued download' })
   const moved = page.locator('.downloadRow').filter({ hasText: 'Moved queue download' })
   const canceled = page.locator('.downloadRow').filter({ hasText: 'Canceled download' })
-  await expect(first).toContainText('Preparing…')
+  await expect(first).toContainText('Fetching video info…')
   await expect(second).toContainText(/Queued, position/)
   await clickUntil(page, moved.getByTitle('Move earlier'), async () => (
     (await moved.textContent()).includes('Queued, position 1')
@@ -272,7 +272,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
     ), submittedWhilePaused.id)) === 'cancelled'
   ))
   await clickUntil(page, page.getByRole('button', { name: 'Resume all' }), async () => (
-    (await first.textContent()).includes('Preparing…')
+    (await first.textContent()).includes('Fetching video info…')
   ))
 
   await writeFile(path.join(app.userDataDir, 'release-aaaaaaaaaaa'), '')
