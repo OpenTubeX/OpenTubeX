@@ -3199,6 +3199,36 @@ Downloads:
   Folder Required: Kies een downloadmap om downloads in te schakelen.
   System Downloads Folder: Downloadmap van systeem
   Processing: Verwerken…
+  Activity:
+    Setting Up Tools: 'yt-dlp en FFmpeg instellen…'
+    Fetching Info: 'Video-informatie ophalen…'
+    Solving Challenge: 'De uitdaging van YouTube oplossen…'
+    Retrying: 'Opnieuw proberen na een fout (poging {attempt})…'
+    Waiting: '{seconds} seconde wachten… | {seconds} seconden wachten…'
+    Downloading Video: 'Video downloaden'
+    Downloading Audio: 'Audio downloaden'
+    Merging: 'Video en audio samenvoegen…'
+    Converting Audio: 'Audio converteren…'
+    Converting Video: 'Video converteren…'
+    Embedding Subtitles: 'Ondertiteling insluiten…'
+    Embedding Cover Art: 'Miniatuur als albumhoes insluiten…'
+    Adding Metadata: 'Metadata toevoegen…'
+    Fetching Segments: 'SponsorBlock-segmenten ophalen…'
+    Removing Segments: 'Segmenten verwijderen…'
+    Splitting Chapters: 'In hoofdstukken splitsen…'
+    Converting Subtitles: 'Ondertiteling converteren…'
+    Converting Cover Art: 'Albumhoes converteren…'
+    Joining Files: 'Bestanden samenvoegen…'
+    Moving Files: 'Bestanden verplaatsen…'
+    Saving: 'Opslaan in de downloadmap…'
+    Fixing File: 'Het mediabestand herstellen…'
+  Log:
+    Show: 'yt-dlp-log tonen'
+    Title: 'yt-dlp-log'
+    Loading: 'Het log laden…'
+    Empty: 'yt-dlp heeft nog niets weergegeven.'
+    Unavailable: 'Dit log is niet meer beschikbaar. OpenTubeX bewaart logs alleen tot het wordt gesloten.'
+    Copied: 'Log gekopieerd'
   Queued: In wachtrij
   Queued Position: In wachtrij, positie {position}
   Paused: Gepauzeerd

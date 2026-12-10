@@ -2997,6 +2997,36 @@ Downloads:
   Folder Required: Choose a download folder to enable downloads.
   System Downloads Folder: System Downloads Folder
   Processing: Processing…
+  Activity:
+    Setting Up Tools: 'Setting up yt-dlp and FFmpeg…'
+    Fetching Info: 'Fetching video info…'
+    Solving Challenge: 'Solving YouTube''s challenge…'
+    Retrying: 'Retrying after an error (attempt {attempt})…'
+    Waiting: 'Waiting {seconds} second… | Waiting {seconds} seconds…'
+    Downloading Video: 'Downloading video'
+    Downloading Audio: 'Downloading audio'
+    Merging: 'Merging video and audio…'
+    Converting Audio: 'Converting audio…'
+    Converting Video: 'Converting video…'
+    Embedding Subtitles: 'Embedding subtitles…'
+    Embedding Cover Art: 'Embedding cover art…'
+    Adding Metadata: 'Adding metadata…'
+    Fetching Segments: 'Fetching SponsorBlock segments…'
+    Removing Segments: 'Removing segments…'
+    Splitting Chapters: 'Splitting into chapters…'
+    Converting Subtitles: 'Converting subtitles…'
+    Converting Cover Art: 'Converting cover art…'
+    Joining Files: 'Joining files…'
+    Moving Files: 'Moving files…'
+    Saving: 'Saving to the download folder…'
+    Fixing File: 'Fixing the media file…'
+  Log:
+    Show: 'Show yt-dlp log'
+    Title: 'yt-dlp log'
+    Loading: 'Loading the log…'
+    Empty: 'yt-dlp has not printed anything yet.'
+    Unavailable: 'This log is no longer available. OpenTubeX keeps logs only until it closes.'
+    Copied: 'Log copied'
   Queued: Queued
   Queued Position: Queued, position {position}
   Paused: Paused

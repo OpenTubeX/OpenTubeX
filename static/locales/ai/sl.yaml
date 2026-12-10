@@ -3727,6 +3727,36 @@ Downloads:
   Folder Required: Za omogočanje prenosov izberite mapo za prenose.
   System Downloads Folder: Sistemska mapa za prenose
   Processing: Obdelava …
+  Activity:
+    Setting Up Tools: 'Nastavljanje yt-dlp in FFmpeg…'
+    Fetching Info: 'Pridobivanje podatkov o videu…'
+    Solving Challenge: 'Reševanje izziva YouTube…'
+    Retrying: 'Ponovni poskus po napaki (poskus {attempt})…'
+    Waiting: 'Čakanje {seconds} sekundo… | Čakanje {seconds} sekundi… | Čakanje {seconds} sekunde… | Čakanje {seconds} sekund…'
+    Downloading Video: 'Prenašanje videa'
+    Downloading Audio: 'Prenašanje zvoka'
+    Merging: 'Združevanje videa in zvoka…'
+    Converting Audio: 'Pretvarjanje zvoka…'
+    Converting Video: 'Pretvarjanje videa…'
+    Embedding Subtitles: 'Vdelovanje podnapisov…'
+    Embedding Cover Art: 'Vdelovanje naslovne slike…'
+    Adding Metadata: 'Dodajanje metapodatkov…'
+    Fetching Segments: 'Pridobivanje odsekov SponsorBlock…'
+    Removing Segments: 'Odstranjevanje odsekov…'
+    Splitting Chapters: 'Razdeljevanje na poglavja…'
+    Converting Subtitles: 'Pretvarjanje podnapisov…'
+    Converting Cover Art: 'Pretvarjanje naslovne slike…'
+    Joining Files: 'Združevanje datotek…'
+    Moving Files: 'Premikanje datotek…'
+    Saving: 'Shranjevanje v mapo za prenose…'
+    Fixing File: 'Popravljanje predstavnostne datoteke…'
+  Log:
+    Show: 'Pokaži dnevnik yt-dlp'
+    Title: 'Dnevnik yt-dlp'
+    Loading: 'Nalaganje dnevnika…'
+    Empty: 'yt-dlp še ni izpisal ničesar.'
+    Unavailable: 'Ta dnevnik ni več na voljo. OpenTubeX hrani dnevnike le do zaprtja.'
+    Copied: 'Dnevnik kopiran'
   Queued: V čakalni vrsti
   Queued Position: V čakalni vrsti, mesto {position}
   Paused: Začasno ustavljeno

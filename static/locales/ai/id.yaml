@@ -3143,6 +3143,36 @@ Downloads:
   Folder Required: Pilih folder unduhan untuk mengaktifkan unduhan.
   System Downloads Folder: Folder Unduhan Sistem
   Processing: Memproses…
+  Activity:
+    Setting Up Tools: 'Menyiapkan yt-dlp dan FFmpeg…'
+    Fetching Info: 'Mengambil info video…'
+    Solving Challenge: 'Menyelesaikan tantangan YouTube…'
+    Retrying: 'Mencoba lagi setelah error (percobaan {attempt})…'
+    Waiting: 'Menunggu {seconds} detik…'
+    Downloading Video: 'Mengunduh video'
+    Downloading Audio: 'Mengunduh audio'
+    Merging: 'Menggabungkan video dan audio…'
+    Converting Audio: 'Mengonversi audio…'
+    Converting Video: 'Mengonversi video…'
+    Embedding Subtitles: 'Menyematkan takarir…'
+    Embedding Cover Art: 'Menyematkan sampul…'
+    Adding Metadata: 'Menambahkan metadata…'
+    Fetching Segments: 'Mengambil segmen SponsorBlock…'
+    Removing Segments: 'Menghapus segmen…'
+    Splitting Chapters: 'Memisahkan menjadi bab…'
+    Converting Subtitles: 'Mengonversi takarir…'
+    Converting Cover Art: 'Mengonversi sampul…'
+    Joining Files: 'Menggabungkan berkas…'
+    Moving Files: 'Memindahkan berkas…'
+    Saving: 'Menyimpan ke folder unduhan…'
+    Fixing File: 'Memperbaiki berkas media…'
+  Log:
+    Show: 'Tampilkan log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Memuat log…'
+    Empty: 'yt-dlp belum mencetak apa pun.'
+    Unavailable: 'Log ini tidak tersedia lagi. OpenTubeX hanya menyimpan log sampai aplikasi ditutup.'
+    Copied: 'Log disalin'
   Queued: Dalam antrean
   Queued Position: Dalam antrean, posisi {position}
   Paused: Dijeda

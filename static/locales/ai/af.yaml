@@ -3419,6 +3419,36 @@ Downloads:
   Folder Required: Kies ’n aflaaivouer om aflaaie te aktiveer.
   System Downloads Folder: Stelsel se Aflaaie-vouer
   Processing: Verwerk…
+  Activity:
+    Setting Up Tools: 'Stel yt-dlp en FFmpeg op…'
+    Fetching Info: 'Video-inligting word gehaal…'
+    Solving Challenge: 'YouTube se uitdaging word opgelos…'
+    Retrying: 'Probeer weer ná ’n fout (poging {attempt})…'
+    Waiting: 'Wag {seconds} sekonde… | Wag {seconds} sekondes…'
+    Downloading Video: 'Laai video af'
+    Downloading Audio: 'Laai oudio af'
+    Merging: 'Voeg video en oudio saam…'
+    Converting Audio: 'Skakel oudio om…'
+    Converting Video: 'Skakel video om…'
+    Embedding Subtitles: 'Bed onderskrifte in…'
+    Embedding Cover Art: 'Bed omslagkuns in…'
+    Adding Metadata: 'Voeg metadata by…'
+    Fetching Segments: 'Haal SponsorBlock-segmente…'
+    Removing Segments: 'Verwyder segmente…'
+    Splitting Chapters: 'Verdeel in hoofstukke…'
+    Converting Subtitles: 'Skakel onderskrifte om…'
+    Converting Cover Art: 'Skakel omslagkuns om…'
+    Joining Files: 'Voeg lêers saam…'
+    Moving Files: 'Skuif lêers…'
+    Saving: 'Stoor in die aflaaivouer…'
+    Fixing File: 'Herstel die medialêer…'
+  Log:
+    Show: 'Wys yt-dlp-logboek'
+    Title: 'yt-dlp-logboek'
+    Loading: 'Laai tans die logboek…'
+    Empty: 'yt-dlp het nog niks uitgevoer nie.'
+    Unavailable: 'Hierdie logboek is nie meer beskikbaar nie. OpenTubeX hou logboeke net totdat dit toemaak.'
+    Copied: 'Logboek gekopieer'
   Queued: In tou
   Queued Position: In tou, posisie {position}
   Waiting for Unmetered Network: Wag vir ’n ongemeterde netwerk

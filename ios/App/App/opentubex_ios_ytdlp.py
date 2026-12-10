@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 import threading
+import time
 
 from opentubex_ios_ffmpeg import set_control_file
 
@@ -34,6 +35,28 @@ class _QuietLogger:
         self.errors = [*self.errors[-4:], message]
 
 
+class _PartLogger:
+    """Passes what yt-dlp prints for one part of a download to the activity it shows and its log.
+
+    With a logger, yt-dlp sends every screen line to debug(), also in quiet mode.
+    """
+
+    def __init__(self, errors, on_line):
+        self._errors = errors
+        self._on_line = on_line
+
+    def debug(self, message):
+        if not message.startswith('[debug] '):
+            self._on_line(message)
+
+    def warning(self, message):
+        self._on_line(f'WARNING: {message}')
+
+    def error(self, message):
+        self._errors.error(message)
+        self._on_line(message)
+
+
 class _ExtractionLogger(_QuietLogger):
     """Keeps warnings, which explain missing formats, for the renderer."""
 
@@ -58,6 +81,40 @@ _DENIED_CUSTOM_ARGS = (
     '--update', '--update-to', '--use-postprocessor', '--write-pages',
 )
 _ALLOWED_PREFIXES = ('--netrc', '--print')
+
+# Like src/main/ytDlpDownloads.js, which reads the same lines from yt-dlp's output
+_CLASSIC_PROGRESS = re.compile(r'^\[download\]\s+\d+(?:\.\d+)?%')
+_EXTRACTION_START = re.compile(r'^\[[^\]]+\] Extracting URL: ')
+_POSTPROCESSOR_NAME = re.compile(r'^[A-Za-z0-9]{1,40}$')
+_TERMINAL_CONTROL = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]')
+_MAX_OUTPUT_LINE_LENGTH = 300
+_MAX_LOG_LINE_LENGTH = 2000
+_MAX_LOG_LINES = 1000
+# Lines that change nothing but the shown output reach the progress file at most this often
+_OUTPUT_WRITE_INTERVAL = 0.3
+
+
+def _clean_line(line, limit):
+    """Strips terminal control characters, such as the colors of a custom --color always."""
+    cleaned = _TERMINAL_CONTROL.sub('', line).rstrip()
+    return cleaned if len(cleaned) <= limit else cleaned[:limit - 1] + '\u2026'
+
+
+def _downloaded_stream(video_codec, audio_codec):
+    """Which stream of a merged format yt-dlp downloads, like downloadedStream in src/main/downloadQueue.js."""
+    video = str(video_codec).strip() if video_codec is not None else ''
+    audio = str(audio_codec).strip() if audio_codec is not None else ''
+    has_video = video not in ('', 'none', 'NA')
+    has_audio = audio not in ('', 'none', 'NA')
+    if video == 'none' and has_audio:
+        return 'audio'
+    if audio == 'none' and has_video:
+        return 'video'
+    return None
+
+
+def _now_ms():
+    return int(time.time() * 1000)
 _DENIED_SHORT_ARGS = 'UaPo'
 _SHORT_ARGS_WITH_VALUES = '2INOPRSafoprtu'
 # Options whose next argument is a value, which yt-dlp never reads as an option.
@@ -283,6 +340,18 @@ def _download(request):
     # Parts update their state and write the combined progress under this lock.
     progress_lock = threading.RLock()
     parts = []
+    # The renderer's log of this run, which outlives the staging folder. Rewrites
+    # keep the file at most twice as long as the log it holds.
+    log_path = Path(request['logFile']) if request.get('logFile') else None
+    log_lines = []
+    if log_path is not None:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text('', encoding='utf-8')
+    log_evicted = [False]
+    last_write = [0.0]
+    pending_write = [None]
+    # Set once the download ends, so a pending write cannot recreate the progress file
+    stop_writing = [False]
 
     def collect(info):
         paths = [info.get('filepath')]
@@ -298,10 +367,32 @@ def _download(request):
         video_id = current.get('currentVideoId')
         return video_ids.index(video_id) + 1 if video_id in video_ids else float('inf')
 
-    def write_progress():
+    def set_stage(part, status, step=None):
+        part['status'] = status
+        part['step'] = step
+        stage = (status, step)
+        if part['stage'] != stage:
+            part['stage'] = stage
+            part['stepStartedAt'] = _now_ms()
+
+    def write_progress(force=True):
         # Like desktop and Android, show the earliest video still in progress
         # with the speed of every part of a split playlist.
         with progress_lock:
+            if not force:
+                # A line that yt-dlp follows with a long silence, such as the start
+                # of a conversion, still reaches the row.
+                remaining = last_write[0] + _OUTPUT_WRITE_INTERVAL - time.monotonic()
+                if remaining > 0:
+                    if pending_write[0] is None:
+                        pending_write[0] = threading.Timer(remaining, flush_progress)
+                        pending_write[0].daemon = True
+                        pending_write[0].start()
+                    return
+            if pending_write[0] is not None:
+                pending_write[0].cancel()
+                pending_write[0] = None
+            last_write[0] = time.monotonic()
             active = [part for part in parts if not part['done']]
             shown = min(active, key=position) if active else parts[0]
             speeds = [part['speed'] for part in active if part['speed'] is not None]
@@ -309,16 +400,61 @@ def _download(request):
             data = {**shown['current'], 'status': shown['status'], 'percent': shown['percent'],
                     'speed': None if speed is None else FileDownloader.format_speed(speed).strip(),
                     'eta': None if shown['eta'] is None else FileDownloader.format_eta(shown['eta']).strip(),
-                    'activeParts': len(active)}
+                    'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt']}
+            for key in ('step', 'output'):
+                if shown[key] is not None:
+                    data[key] = shown[key]
             if len(parts) > 1:
                 # Like desktop and Android, list the video of every part in playlist order.
                 data['activeVideos'] = [{'videoId': part['current']['currentVideoId'],
                                          'title': part['current'].get('currentTitle', ''),
                                          'playlistIndex': part['current'].get('playlistIndex'),
-                                         'status': part['status'], 'percent': part['percent'], 'live': False}
+                                         'status': part['status'], 'percent': part['percent'], 'live': False,
+                                         **({'step': part['step']} if part['step'] is not None else {})}
                                         for part in sorted(active, key=position)
                                         if 'currentVideoId' in part['current']]
             progress_file.write_text(json.dumps(data), encoding='utf-8')
+
+    def flush_progress():
+        with progress_lock:
+            pending_write[0] = None
+            if not stop_writing[0]:
+                write_progress()
+
+    def record_line(part, message):
+        """Shows what yt-dlp does besides its transfers, such as extracting, waiting or retrying."""
+        if not isinstance(message, str):
+            return
+        for line in message.splitlines():
+            if not line.strip() or line.startswith('__OPENTUBEX_') or _CLASSIC_PROGRESS.match(line):
+                continue
+            with progress_lock:
+                if log_path is not None and not log_evicted[0]:
+                    entry = _clean_line(line, _MAX_LOG_LINE_LENGTH)
+                    if len(parts) > 1:
+                        entry = f'[{part["index"] + 1}/{len(parts)}] {entry}'
+                    log_lines.append(entry)
+                    rewrite = len(log_lines) > 2 * _MAX_LOG_LINES
+                    if rewrite:
+                        del log_lines[:-_MAX_LOG_LINES]
+                    text = ''.join(f'{logged}\n' for logged in log_lines) if rewrite else f'{entry}\n'
+                    try:
+                        # The app deletes the logs of older downloads, so a missing file stays deleted
+                        descriptor = os.open(log_path, os.O_WRONLY | (os.O_TRUNC if rewrite else os.O_APPEND))
+                        with os.fdopen(descriptor, 'w', encoding='utf-8') as log_file:
+                            log_file.write(text)
+                    except FileNotFoundError:
+                        log_evicted[0] = True
+                    except OSError:
+                        pass
+                part['output'] = _clean_line(line, _MAX_OUTPUT_LINE_LENGTH)
+                # The next video of a playlist starts while its part still shows the previous one's processing
+                if _EXTRACTION_START.match(line) and part['status'] != 'downloading':
+                    set_stage(part, 'preparing')
+                    part.update({'percent': 0, 'speed': None, 'eta': None})
+                    write_progress()
+                else:
+                    write_progress(force=False)
 
     _validate_arguments(request['args'])
     try:
@@ -349,6 +485,8 @@ def _download(request):
     options.update({
         'paths': {'home': str(folder), 'temp': str(folder)},
         'quiet': True, 'no_warnings': True, 'logger': logger,
+        # The hooks report the progress, so yt-dlp need not format it for the logger
+        'noprogress': True,
         'forceprint': {}, 'print_to_file': {},
     })
     if request.get('cookies'):
@@ -377,7 +515,8 @@ def _download(request):
             # Every part takes every count-th entry, so entries keep their playlist index.
             part_urls = urls
             part_options['playlist_items'] = f'{index + 1}::{count}'
-        parts.append({'options': part_options, 'urls': part_urls, 'current': {}, 'status': 'preparing',
+        parts.append({'index': index, 'options': part_options, 'urls': part_urls, 'current': {}, 'status': 'preparing',
+                      'step': None, 'output': None, 'stage': ('preparing', None), 'stepStartedAt': _now_ms(),
                       'percent': 0, 'speed': None, 'eta': None, 'done': False})
 
     def run_part(part):
@@ -390,9 +529,17 @@ def _download(request):
             value = progress.get('downloaded_bytes') or 0
             processing = progress.get('status') == 'finished'
             with progress_lock:
+                if processing:
+                    # A post-processor names its step itself
+                    if 'postprocessor' not in progress:
+                        set_stage(part, 'processing')
+                else:
+                    info = progress.get('info_dict') or {}
+                    set_stage(part, 'downloading', _downloaded_stream(info.get('vcodec'), info.get('acodec')))
+                # The transfer or step that follows a line shows that yt-dlp moved on
+                part['output'] = None
                 # Formatted later like the _speed_str and _eta_str fields that desktop and Android show.
-                part.update({'status': 'processing' if processing else 'downloading',
-                             'percent': 0 if processing or not total else min(100, value * 100 / total),
+                part.update({'percent': 0 if processing or not total else min(100, value * 100 / total),
                              'speed': None if processing else progress.get('speed'),
                              'eta': None if processing else progress.get('eta')})
                 write_progress()
@@ -400,7 +547,11 @@ def _download(request):
         def processed(progress):
             if progress['postprocessor'] == 'CurrentVideo':
                 return
-            report({'status': 'finished'})
+            name = progress['postprocessor']
+            with progress_lock:
+                set_stage(part, 'processing', name if isinstance(name, str) and _POSTPROCESSOR_NAME.match(name) else None)
+                part['output'] = None
+            report({'status': 'finished', 'postprocessor': name})
             if progress['status'] == 'finished' and progress['postprocessor'] == 'MoveFiles':
                 collect(progress['info_dict'])
 
@@ -426,7 +577,8 @@ def _download(request):
                         'playlistCount': (_positive(info.get('playlist_count')) or _positive(info.get('n_entries'))
                                           if len(parts) > 1 else _positive(info.get('n_entries'))),
                     })
-                    part.update({'status': 'preparing', 'percent': 0, 'speed': None, 'eta': None})
+                    set_stage(part, 'preparing')
+                    part.update({'output': None, 'percent': 0, 'speed': None, 'eta': None})
                     write_progress()
                 return [], info
 
@@ -437,7 +589,8 @@ def _download(request):
             # Parts run at the same time, so each needs its own copy of the cookie file.
             with _private_cookies(part['options'].get('cookiefile')) as cookies, \
                     yt_dlp.YoutubeDL({**part['options'], 'cookiefile': cookies, 'progress_hooks': [report],
-                                      'postprocessor_hooks': [processed]}) as ydl:
+                                      'postprocessor_hooks': [processed],
+                                      'logger': _PartLogger(logger, lambda message: record_line(part, message))}) as ydl:
                 prepare_filename = ydl.prepare_filename
 
                 def contained_filename(*args, **kwargs):
@@ -460,29 +613,14 @@ def _download(request):
                 if len(parts) > 1:
                     write_progress()
 
-    if len(parts) == 1:
-        result = run_part(parts[0])
-    else:
-        results = [1] * len(parts)
-        failures = []
-
-        def run_thread(index):
-            try:
-                results[index] = run_part(parts[index])
-            except Exception as error:
-                failures.append(error)
-
-        threads = [threading.Thread(target=run_thread, args=(index,)) for index in range(len(parts))]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
-        if control_file.exists():
-            raise yt_dlp.utils.DownloadError('Download interrupted')
-        # A part that stopped with an error counts like a skipped playlist entry.
-        for error in failures:
-            logger.error(str(error))
-        result = 0 if all(code == 0 for code in results) else 1
+    try:
+        result = _run_parts(parts, run_part, control_file, logger)
+    finally:
+        with progress_lock:
+            stop_writing[0] = True
+            if pending_write[0] is not None:
+                pending_write[0].cancel()
+                pending_write[0] = None
     files = []
     for path in sorted(saved_files):
         if not path.is_file():
@@ -497,6 +635,31 @@ def _download(request):
             return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000)}
         raise ValueError(logger.last_error or 'yt-dlp could not download this media')
     return {'files': files}
+
+
+def _run_parts(parts, run_part, control_file, logger):
+    if len(parts) == 1:
+        return run_part(parts[0])
+    results = [1] * len(parts)
+    failures = []
+
+    def run_thread(index):
+        try:
+            results[index] = run_part(parts[index])
+        except Exception as error:
+            failures.append(error)
+
+    threads = [threading.Thread(target=run_thread, args=(index,)) for index in range(len(parts))]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    if control_file.exists():
+        raise yt_dlp.utils.DownloadError('Download interrupted')
+    # A part that stopped with an error counts like a skipped playlist entry.
+    for error in failures:
+        logger.error(str(error))
+    return 0 if all(code == 0 for code in results) else 1
 
 
 def _positive(value):

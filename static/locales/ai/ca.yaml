@@ -3804,6 +3804,36 @@ Downloads:
   Folder Required: Trieu una carpeta de baixades per activar-les.
   System Downloads Folder: Carpeta Baixades del sistema
   Processing: S'està processant…
+  Activity:
+    Setting Up Tools: 'S''estan configurant yt-dlp i FFmpeg…'
+    Fetching Info: 'S''està obtenint la informació del vídeo…'
+    Solving Challenge: 'S''està resolent el repte de YouTube…'
+    Retrying: 'S''està tornant a provar després d''un error (intent {attempt})…'
+    Waiting: 'S''està esperant {seconds} segon… | S''està esperant {seconds} segons… | S''està esperant {seconds} segons…'
+    Downloading Video: 'S''està baixant el vídeo'
+    Downloading Audio: 'S''està baixant l''àudio'
+    Merging: 'S''estan combinant el vídeo i l''àudio…'
+    Converting Audio: 'S''està convertint l''àudio…'
+    Converting Video: 'S''està convertint el vídeo…'
+    Embedding Subtitles: 'S''estan incrustant els subtítols…'
+    Embedding Cover Art: 'S''està incrustant la portada…'
+    Adding Metadata: 'S''estan afegint les metadades…'
+    Fetching Segments: 'S''estan obtenint els segments de SponsorBlock…'
+    Removing Segments: 'S''estan eliminant els segments…'
+    Splitting Chapters: 'S''està dividint en capítols…'
+    Converting Subtitles: 'S''estan convertint els subtítols…'
+    Converting Cover Art: 'S''està convertint la portada…'
+    Joining Files: 'S''estan unint els fitxers…'
+    Moving Files: 'S''estan movent els fitxers…'
+    Saving: 'S''està desant a la carpeta de baixades…'
+    Fixing File: 'S''està reparant el fitxer multimèdia…'
+  Log:
+    Show: 'Mostra el registre de yt-dlp'
+    Title: 'Registre de yt-dlp'
+    Loading: 'S''està carregant el registre…'
+    Empty: 'yt-dlp encara no ha imprès res.'
+    Unavailable: 'Aquest registre ja no està disponible. OpenTubeX només conserva els registres fins que es tanca.'
+    Copied: 'S''ha copiat el registre'
   Queued: A la cua
   Queued Position: A la cua, posició {position}
   Paused: En pausa

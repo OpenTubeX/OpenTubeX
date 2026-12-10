@@ -3279,6 +3279,36 @@ Downloads:
   Folder Required: ڈاؤن لوڈز فعال کرنے کے لیے ڈاؤن لوڈ فولڈر منتخب کریں۔
   System Downloads Folder: سسٹم کا ڈاؤن لوڈز فولڈر
   Processing: پروسیسنگ ہو رہی ہے…
+  Activity:
+    Setting Up Tools: 'yt-dlp اور FFmpeg سیٹ اپ ہو رہے ہیں…'
+    Fetching Info: 'ویڈیو کی معلومات حاصل کی جا رہی ہیں…'
+    Solving Challenge: 'YouTube کا چیلنج حل کیا جا رہا ہے…'
+    Retrying: 'خرابی کے بعد دوبارہ کوشش کی جا رہی ہے (کوشش {attempt})…'
+    Waiting: '{seconds} سیکنڈ انتظار… | {seconds} سیکنڈ انتظار…'
+    Downloading Video: 'ویڈیو ڈاؤن لوڈ ہو رہی ہے'
+    Downloading Audio: 'آڈیو ڈاؤن لوڈ ہو رہی ہے'
+    Merging: 'ویڈیو اور آڈیو کو ضم کیا جا رہا ہے…'
+    Converting Audio: 'آڈیو تبدیل کی جا رہی ہے…'
+    Converting Video: 'ویڈیو تبدیل کی جا رہی ہے…'
+    Embedding Subtitles: 'سب ٹائٹلز شامل کیے جا رہے ہیں…'
+    Embedding Cover Art: 'کور آرٹ شامل کیا جا رہا ہے…'
+    Adding Metadata: 'میٹا ڈیٹا شامل کیا جا رہا ہے…'
+    Fetching Segments: 'SponsorBlock سیگمنٹس حاصل کیے جا رہے ہیں…'
+    Removing Segments: 'سیگمنٹس ہٹائے جا رہے ہیں…'
+    Splitting Chapters: 'چیپٹرز میں تقسیم کیا جا رہا ہے…'
+    Converting Subtitles: 'سب ٹائٹلز تبدیل کیے جا رہے ہیں…'
+    Converting Cover Art: 'کور آرٹ تبدیل کیا جا رہا ہے…'
+    Joining Files: 'فائلیں جوڑی جا رہی ہیں…'
+    Moving Files: 'فائلیں منتقل کی جا رہی ہیں…'
+    Saving: 'ڈاؤن لوڈ فولڈر میں محفوظ کیا جا رہا ہے…'
+    Fixing File: 'میڈیا فائل درست کی جا رہی ہے…'
+  Log:
+    Show: 'yt-dlp لاگ دکھائیں'
+    Title: 'yt-dlp لاگ'
+    Loading: 'لاگ لوڈ ہو رہا ہے…'
+    Empty: 'yt-dlp نے ابھی تک کچھ پرنٹ نہیں کیا۔'
+    Unavailable: 'یہ لاگ اب دستیاب نہیں ہے۔ OpenTubeX لاگز صرف بند ہونے تک رکھتا ہے۔'
+    Copied: 'لاگ کاپی ہو گیا'
   Queued: قطار میں
   Queued Position: قطار میں، مقام {position}
   Waiting for Unmetered Network: ان میٹرڈ نیٹ ورک کا انتظار ہے

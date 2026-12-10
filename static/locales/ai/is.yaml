@@ -3143,6 +3143,36 @@ Downloads:
   Folder Required: Veldu niðurhalsmöppu til að virkja niðurhal.
   System Downloads Folder: Niðurhalsmappa kerfisins
   Processing: Vinn úr…
+  Activity:
+    Setting Up Tools: 'Set upp yt-dlp og FFmpeg…'
+    Fetching Info: 'Sæki upplýsingar um myndskeið…'
+    Solving Challenge: 'Leysi áskorun YouTube…'
+    Retrying: 'Reyni aftur eftir villu (tilraun {attempt})…'
+    Waiting: 'Bíð í {seconds} sekúndu… | Bíð í {seconds} sekúndur…'
+    Downloading Video: 'Sæki myndskeið'
+    Downloading Audio: 'Sæki hljóð'
+    Merging: 'Sameina myndskeið og hljóð…'
+    Converting Audio: 'Umbreyti hljóði…'
+    Converting Video: 'Umbreyti myndskeiði…'
+    Embedding Subtitles: 'Fella inn skjátexta…'
+    Embedding Cover Art: 'Fella inn umslagsmynd…'
+    Adding Metadata: 'Bæti við lýsigögnum…'
+    Fetching Segments: 'Sæki SponsorBlock-hluta…'
+    Removing Segments: 'Fjarlægi hluta…'
+    Splitting Chapters: 'Skipti í kafla…'
+    Converting Subtitles: 'Umbreyti skjátexta…'
+    Converting Cover Art: 'Umbreyti umslagsmynd…'
+    Joining Files: 'Sameina skrár…'
+    Moving Files: 'Færi skrár…'
+    Saving: 'Vista í niðurhalsmöppuna…'
+    Fixing File: 'Laga miðlaskrána…'
+  Log:
+    Show: 'Sýna yt-dlp-annál'
+    Title: 'yt-dlp-annáll'
+    Loading: 'Hleð annál…'
+    Empty: 'yt-dlp hefur ekki enn skrifað neitt út.'
+    Unavailable: 'Þessi annáll er ekki lengur tiltækur. OpenTubeX geymir annála aðeins þar til forritinu er lokað.'
+    Copied: 'Annáll afritaður'
   Queued: Í biðröð
   Queued Position: Í biðröð, staða {position}
   Paused: Í hléi

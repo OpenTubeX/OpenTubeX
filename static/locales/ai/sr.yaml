@@ -3215,6 +3215,36 @@ Downloads:
   Folder Required: Изаберите фасциклу за преузимање да бисте омогућили преузимања.
   System Downloads Folder: Системска фасцикла за преузимања
   Processing: Обрада…
+  Activity:
+    Setting Up Tools: 'Подешавање yt-dlp и FFmpeg…'
+    Fetching Info: 'Преузимање података о видеу…'
+    Solving Challenge: 'Решавање YouTube изазова…'
+    Retrying: 'Поновни покушај након грешке (покушај {attempt})…'
+    Waiting: 'Чекање {seconds} секунду… | Чекање {seconds} секунде… | Чекање {seconds} секунди…'
+    Downloading Video: 'Преузимање видеа'
+    Downloading Audio: 'Преузимање звука'
+    Merging: 'Спајање видеа и звука…'
+    Converting Audio: 'Претварање звука…'
+    Converting Video: 'Претварање видеа…'
+    Embedding Subtitles: 'Уграђивање титлова…'
+    Embedding Cover Art: 'Уграђивање омота…'
+    Adding Metadata: 'Додавање метаподатака…'
+    Fetching Segments: 'Преузимање SponsorBlock сегмената…'
+    Removing Segments: 'Уклањање сегмената…'
+    Splitting Chapters: 'Дељење на поглавља…'
+    Converting Subtitles: 'Претварање титлова…'
+    Converting Cover Art: 'Претварање омота…'
+    Joining Files: 'Спајање датотека…'
+    Moving Files: 'Премештање датотека…'
+    Saving: 'Чување у фасциклу за преузимања…'
+    Fixing File: 'Поправљање медијске датотеке…'
+  Log:
+    Show: 'Прикажи yt-dlp дневник'
+    Title: 'yt-dlp дневник'
+    Loading: 'Учитавање дневника…'
+    Empty: 'yt-dlp још ништа није исписао.'
+    Unavailable: 'Овај дневник више није доступан. OpenTubeX чува дневнике само до затварања.'
+    Copied: 'Дневник копиран'
   Queued: На чекању
   Queued Position: На чекању, позиција {position}
   Paused: Паузирано

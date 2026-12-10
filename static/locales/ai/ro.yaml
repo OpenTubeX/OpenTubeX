@@ -3186,6 +3186,36 @@ Downloads:
   Folder Required: Alegeți un folder de descărcare pentru a activa descărcările.
   System Downloads Folder: Folderul Descărcări al sistemului
   Processing: Se procesează…
+  Activity:
+    Setting Up Tools: 'Se configurează yt-dlp și FFmpeg…'
+    Fetching Info: 'Se preiau informațiile despre videoclip…'
+    Solving Challenge: 'Se rezolvă provocarea YouTube…'
+    Retrying: 'Se reîncearcă după o eroare (încercarea {attempt})…'
+    Waiting: 'Se așteaptă {seconds} secundă… | Se așteaptă {seconds} secunde… | Se așteaptă {seconds} de secunde…'
+    Downloading Video: 'Se descarcă videoclipul'
+    Downloading Audio: 'Se descarcă audio'
+    Merging: 'Se îmbină videoclipul și audio…'
+    Converting Audio: 'Se convertește audio…'
+    Converting Video: 'Se convertește videoclipul…'
+    Embedding Subtitles: 'Se încorporează subtitrările…'
+    Embedding Cover Art: 'Se încorporează coperta…'
+    Adding Metadata: 'Se adaugă metadatele…'
+    Fetching Segments: 'Se preiau segmentele SponsorBlock…'
+    Removing Segments: 'Se elimină segmentele…'
+    Splitting Chapters: 'Se împarte în capitole…'
+    Converting Subtitles: 'Se convertesc subtitrările…'
+    Converting Cover Art: 'Se convertește coperta…'
+    Joining Files: 'Se unesc fișierele…'
+    Moving Files: 'Se mută fișierele…'
+    Saving: 'Se salvează în folderul de descărcare…'
+    Fixing File: 'Se repară fișierul media…'
+  Log:
+    Show: 'Afișează jurnalul yt-dlp'
+    Title: 'Jurnal yt-dlp'
+    Loading: 'Se încarcă jurnalul…'
+    Empty: 'yt-dlp nu a afișat încă nimic.'
+    Unavailable: 'Acest jurnal nu mai este disponibil. OpenTubeX păstrează jurnalele doar până se închide.'
+    Copied: 'Jurnal copiat'
   Queued: În coadă
   Queued Position: În coadă, poziția {position}
   Paused: Întreruptă

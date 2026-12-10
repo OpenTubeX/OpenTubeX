@@ -3127,6 +3127,36 @@ Downloads:
   Folder Required: Chcete-li povolit stahování, vyberte složku pro stahování.
   System Downloads Folder: Systémová složka Stažené
   Processing: Zpracování…
+  Activity:
+    Setting Up Tools: 'Nastavování yt-dlp a FFmpeg…'
+    Fetching Info: 'Načítání informací o videu…'
+    Solving Challenge: 'Řešení výzvy YouTube…'
+    Retrying: 'Opakování po chybě (pokus {attempt})…'
+    Waiting: 'Čekání {seconds} sekundu… | Čekání {seconds} sekundy… | Čekání {seconds} sekund…'
+    Downloading Video: 'Stahování videa'
+    Downloading Audio: 'Stahování zvuku'
+    Merging: 'Slučování videa a zvuku…'
+    Converting Audio: 'Převod zvuku…'
+    Converting Video: 'Převod videa…'
+    Embedding Subtitles: 'Vkládání titulků…'
+    Embedding Cover Art: 'Vkládání obalu…'
+    Adding Metadata: 'Přidávání metadat…'
+    Fetching Segments: 'Načítání segmentů SponsorBlock…'
+    Removing Segments: 'Odstraňování segmentů…'
+    Splitting Chapters: 'Rozdělování na kapitoly…'
+    Converting Subtitles: 'Převod titulků…'
+    Converting Cover Art: 'Převod obalu…'
+    Joining Files: 'Spojování souborů…'
+    Moving Files: 'Přesouvání souborů…'
+    Saving: 'Ukládání do složky pro stahování…'
+    Fixing File: 'Oprava mediálního souboru…'
+  Log:
+    Show: 'Zobrazit protokol yt-dlp'
+    Title: 'Protokol yt-dlp'
+    Loading: 'Načítání protokolu…'
+    Empty: 'yt-dlp zatím nic nevypsal.'
+    Unavailable: 'Tento protokol už není k dispozici. OpenTubeX uchovává protokoly jen do zavření.'
+    Copied: 'Protokol zkopírován'
   Queued: Ve frontě
   Queued Position: Ve frontě na pozici {position}
   Paused: Pozastaveno

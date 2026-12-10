@@ -853,6 +853,14 @@ export default {
   },
 
   /**
+   * @param {number} id
+   * @returns {Promise<string[] | null>} yt-dlp's output, or null when this session has not run the download
+   */
+  ytDlpGetDownloadLog: (id) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, id)
+  },
+
+  /**
    * @param {(status: import('../main/ytDlp').YtDlpDownloadStatus) => void} handler
    */
   handleYtDlpDownloadStatus: (handler) => {

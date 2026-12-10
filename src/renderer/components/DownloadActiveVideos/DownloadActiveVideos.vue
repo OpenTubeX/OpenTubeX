@@ -37,6 +37,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
+import { downloadActivityText } from '../../helpers/downloadActivity'
 
 const props = defineProps({
   download: { type: Object, required: true }
@@ -51,9 +52,9 @@ const videos = computed(() => {
   return activeVideos.map(video => {
     const position = video.playlistIndex || videoIds.indexOf(video.videoId) + 1
     const percent = Number.isFinite(video.percent) ? Math.min(100, Math.max(0, video.percent)) : 0
-    let statusText = t('Downloads.Preparing')
+    // Each video names its phase and post-processor, but not yt-dlp's latest line
+    let statusText = downloadActivityText({ status: video.status, step: video.step }, t)
     if (video.status === 'downloading') statusText = video.live ? t('Downloads.Recording') : `${percent.toFixed(1)}%`
-    else if (video.status === 'processing') statusText = t('Downloads.Processing')
     return {
       label: [position > 0 ? String(position) : '', video.title || video.videoId].filter(Boolean).join(' • '),
       statusText,

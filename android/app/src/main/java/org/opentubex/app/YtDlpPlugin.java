@@ -127,6 +127,12 @@ public final class YtDlpPlugin extends Plugin {
             return new JSONObject().put("ok", true);
         });
     }
+    @PluginMethod public void log(PluginCall call) {
+        run(call, () -> {
+            JSONArray lines = downloads().log(call.getData().optLong("id", -1L));
+            return new JSONObject().put("lines", lines == null ? JSONObject.NULL : lines);
+        });
+    }
     @PluginMethod public void remove(PluginCall call) {
         run(call, () -> {
             long id = call.getData().optLong("id", -1L);

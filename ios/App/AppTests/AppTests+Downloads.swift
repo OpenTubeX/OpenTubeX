@@ -669,7 +669,9 @@ extension AppTests {
             try await Task.sleep(nanoseconds: 250_000_000)
         }
         XCTAssertNotEqual(thirdStatus, "queued")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: staleProgress.path))
+        // The new run writes its own progress, such as the extraction it starts with
+        let progress = FileManager.default.contents(atPath: staleProgress.path).map { String(decoding: $0, as: UTF8.self) }
+        XCTAssertFalse(progress?.contains(#""percent":90"#) == true, String(describing: progress))
         for id in ids {
             _ = try await webView.callPageScript(
                 "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
@@ -779,6 +781,12 @@ extension AppTests {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
+        // What the download did stays in its log after it ended, but not in its record
+        XCTAssertNil(record["step"] ?? record["output"] ?? record["stepStartedAt"], String(describing: record))
+        let log = try await webView.callPageScript(
+            "return (await Capacitor.Plugins.YtDlp.log({id})).lines",
+            arguments: ["id": id]) as? [String]
+        XCTAssertTrue(log?.contains(where: { $0.contains("Extracting URL: \(url)") }) == true, String(describing: log))
         let destination = try XCTUnwrap(record["destination"] as? String)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
         XCTAssertNotNil(UserDefaults.standard.data(forKey: "iosYtDlpDownloads"))
@@ -843,6 +851,10 @@ extension AppTests {
             arguments: ["id": id]) as? Bool
         XCTAssertEqual(removed, true)
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination))
+        let removedLog = try await webView.callPageScript(
+            "return (await Capacitor.Plugins.YtDlp.log({id})).lines",
+            arguments: ["id": id])
+        XCTAssertTrue(removedLog == nil || removedLog is NSNull, String(describing: removedLog))
     }
 
     func testYtDlpCancellationAndRetry() async throws {

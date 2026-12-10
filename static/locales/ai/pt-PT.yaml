@@ -3130,6 +3130,36 @@ Downloads:
   Folder Required: Escolha uma pasta de descargas para ativar as descargas.
   System Downloads Folder: Pasta Transferências do sistema
   Processing: A processar…
+  Activity:
+    Setting Up Tools: 'A configurar o yt-dlp e o FFmpeg…'
+    Fetching Info: 'A obter informações do vídeo…'
+    Solving Challenge: 'A resolver o desafio do YouTube…'
+    Retrying: 'A tentar novamente após um erro (tentativa {attempt})…'
+    Waiting: 'A aguardar {seconds} segundo… | A aguardar {seconds} segundos… | A aguardar {seconds} segundos…'
+    Downloading Video: 'A descarregar vídeo'
+    Downloading Audio: 'A descarregar áudio'
+    Merging: 'A combinar vídeo e áudio…'
+    Converting Audio: 'A converter áudio…'
+    Converting Video: 'A converter vídeo…'
+    Embedding Subtitles: 'A incorporar legendas…'
+    Embedding Cover Art: 'A incorporar capa…'
+    Adding Metadata: 'A adicionar metadados…'
+    Fetching Segments: 'A obter segmentos do SponsorBlock…'
+    Removing Segments: 'A remover segmentos…'
+    Splitting Chapters: 'A dividir em capítulos…'
+    Converting Subtitles: 'A converter legendas…'
+    Converting Cover Art: 'A converter capa…'
+    Joining Files: 'A juntar ficheiros…'
+    Moving Files: 'A mover ficheiros…'
+    Saving: 'A guardar na pasta de descargas…'
+    Fixing File: 'A reparar o ficheiro multimédia…'
+  Log:
+    Show: 'Mostrar registo do yt-dlp'
+    Title: 'Registo do yt-dlp'
+    Loading: 'A carregar o registo…'
+    Empty: 'O yt-dlp ainda não imprimiu nada.'
+    Unavailable: 'Este registo já não está disponível. O OpenTubeX mantém os registos apenas até ser fechado.'
+    Copied: 'Registo copiado'
   Queued: Na fila
   Queued Position: Na fila, posição {position}
   Paused: Em pausa

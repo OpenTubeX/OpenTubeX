@@ -3207,6 +3207,36 @@ Downloads:
   Folder Required: Elektu elŝutan dosierujon por ŝalti elŝutojn.
   System Downloads Folder: Sistema elŝuta dosierujo
   Processing: Prilaborado…
+  Activity:
+    Setting Up Tools: 'Pretigado de yt-dlp kaj FFmpeg…'
+    Fetching Info: 'Akirado de videaj informoj…'
+    Solving Challenge: 'Solvado de la defio de YouTube…'
+    Retrying: 'Reprovado post eraro (provo {attempt})…'
+    Waiting: 'Atendado de {seconds} sekundo… | Atendado de {seconds} sekundoj…'
+    Downloading Video: 'Elŝutado de video'
+    Downloading Audio: 'Elŝutado de sono'
+    Merging: 'Kunfandado de video kaj sono…'
+    Converting Audio: 'Konvertado de sono…'
+    Converting Video: 'Konvertado de video…'
+    Embedding Subtitles: 'Enkorpigado de subtekstoj…'
+    Embedding Cover Art: 'Enkorpigado de kovrilbildo…'
+    Adding Metadata: 'Aldonado de metadatenoj…'
+    Fetching Segments: 'Akirado de SponsorBlock-segmentoj…'
+    Removing Segments: 'Forigado de segmentoj…'
+    Splitting Chapters: 'Dividado en ĉapitrojn…'
+    Converting Subtitles: 'Konvertado de subtekstoj…'
+    Converting Cover Art: 'Konvertado de kovrilbildo…'
+    Joining Files: 'Kunigado de dosieroj…'
+    Moving Files: 'Movado de dosieroj…'
+    Saving: 'Konservado en la elŝuta dosierujo…'
+    Fixing File: 'Riparado de la aŭdvida dosiero…'
+  Log:
+    Show: 'Montri la protokolon de yt-dlp'
+    Title: 'Protokolo de yt-dlp'
+    Loading: 'Ŝargado de la protokolo…'
+    Empty: 'yt-dlp ankoraŭ presis nenion.'
+    Unavailable: 'Ĉi tiu protokolo ne plu disponeblas. OpenTubeX konservas protokolojn nur ĝis ĝi fermiĝas.'
+    Copied: 'Protokolo kopiita'
   Queued: Envicigita
   Queued Position: Envicigita, pozicio {position}
   Waiting for Unmetered Network: Atendado de nemezurata reto

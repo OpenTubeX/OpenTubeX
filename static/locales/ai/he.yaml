@@ -3190,6 +3190,36 @@ Downloads:
   Folder Required: בחרו תיקיית הורדה כדי לאפשר הורדות.
   System Downloads Folder: תיקיית ההורדות של המערכת
   Processing: מתבצע עיבוד…
+  Activity:
+    Setting Up Tools: 'מגדיר את yt-dlp ו-FFmpeg…'
+    Fetching Info: 'מאחזר פרטי סרטון…'
+    Solving Challenge: 'פותר את האתגר של YouTube…'
+    Retrying: 'מנסה שוב לאחר שגיאה (ניסיון {attempt})…'
+    Waiting: 'ממתין {seconds} שנייה… | ממתין {seconds} שניות… | ממתין {seconds} שניות…'
+    Downloading Video: 'מוריד סרטון'
+    Downloading Audio: 'מוריד שמע'
+    Merging: 'ממזג וידאו ושמע…'
+    Converting Audio: 'ממיר שמע…'
+    Converting Video: 'ממיר וידאו…'
+    Embedding Subtitles: 'מטמיע כתוביות…'
+    Embedding Cover Art: 'מטמיע תמונת עטיפה…'
+    Adding Metadata: 'מוסיף מטא-נתונים…'
+    Fetching Segments: 'מאחזר קטעי SponsorBlock…'
+    Removing Segments: 'מסיר קטעים…'
+    Splitting Chapters: 'מפצל לפרקים…'
+    Converting Subtitles: 'ממיר כתוביות…'
+    Converting Cover Art: 'ממיר תמונת עטיפה…'
+    Joining Files: 'מאחד קבצים…'
+    Moving Files: 'מעביר קבצים…'
+    Saving: 'שומר בתיקיית ההורדות…'
+    Fixing File: 'מתקן את קובץ המדיה…'
+  Log:
+    Show: 'הצגת יומן yt-dlp'
+    Title: 'יומן yt-dlp'
+    Loading: 'טוען את היומן…'
+    Empty: 'yt-dlp עדיין לא הדפיס דבר.'
+    Unavailable: 'היומן הזה כבר אינו זמין. OpenTubeX שומר יומנים רק עד שהוא נסגר.'
+    Copied: 'היומן הועתק'
   Queued: בתור
   Queued Position: בתור, מיקום {position}
   Paused: מושהה

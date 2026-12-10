@@ -77,6 +77,10 @@ public final class YtDlpDownloadWorker extends Worker {
         PendingIntent cancel = PendingIntent.getBroadcast(context, 0, new Intent(context, YtDlpCancelReceiver.class),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         int percent = record == null ? 0 : record.optInt("percent");
+        // Without progress to show, yt-dlp's latest line shows that the download is still working
+        if (record != null && !record.optString("status").equals("downloading") && record.has("output")) {
+            builder.setContentText(record.optString("output"));
+        }
         return builder.setSmallIcon(R.drawable.ic_stat_opentubex)
             .setContentTitle(record == null ? "yt-dlp" : record.optString("title", "yt-dlp")).setContentIntent(open)
             .setProgress(100, percent, record == null || !record.optString("status").equals("downloading"))

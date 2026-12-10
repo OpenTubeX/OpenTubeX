@@ -4,15 +4,17 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.js'
+import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
 import { expectedDownloadDuration } from '../../src/ytDlpArguments.js'
-import { formatDownloadEta } from '../../src/main/downloadQueue.js'
+import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
 const DOWNLOAD_STOPPED_ERROR = /^const DOWNLOAD_STOPPED_ERROR = '([^']+)'$/m.exec(source)[1]
 const stderrHandlerStart = source.indexOf('  /**\n   * @param {DownloadPart} part\n   * @param {string} line\n   */\n  function handleStderrLine(part, line) {')
 const stderrHandler = source.slice(stderrHandlerStart, source.indexOf('  function finishDownload() {', stderrHandlerStart))
 const handler = source.slice(source.indexOf('  /** @param {DownloadPart} part */\n  function partPosition(part) {'), stderrHandlerStart)
-const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS']
+const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX',
+  'EXTRACTION_START_REGEX', 'POSTPROCESSOR_NAME_REGEX', 'MAX_OUTPUT_LINE_LENGTH']
   .map(name => new RegExp(`^const ${name} = .+$`, 'm').exec(source)[0]).join('\n')
 
 function replay(lines, initialStatus = 'downloading', overrides = {}) {
@@ -29,13 +31,15 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     combineDownloadSpeeds: () => null,
     expectedDownloadDuration,
     formatDownloadEta,
+    cleanOutputLine,
+    downloadedStream,
+    PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     sendStatus: force => updates.push({ ...status, force }),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     SUBTITLE_DESTINATION_REGEX: /^never$/,
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
-    DESTINATION_REGEX: /^never$/,
-    MERGER_REGEX: /^never$/,
+    POSTPROCESSING_START_REGEX: /^never$/,
     subtitlesOnly: false,
     ID_REGEX: /^[\w-]{11}$/,
     downloadFolders: ['/downloads'],
@@ -60,22 +64,21 @@ test('preparation clears the previous playlist item progress and publishes immed
   assert.equal(updates.at(-1).force, true)
 })
 
-test('destination lines outside the download folders are not recorded', () => {
-  // custom `--print` arguments can imitate yt-dlp's own lines
+test('outside quiet mode, the temporary files yt-dlp names are not recorded as downloaded files', () => {
   const { status } = replay([
-    '[download] Destination: /downloads/Video.mp4',
-    '[download] Destination: /home/user/.ssh/id_ed25519',
-    '[Merger] Merging formats into "/home/user/.bashrc"',
+    '[download] Destination: /downloads/.opentubex-download-1/Video.f137.mp4',
+    '[info] Writing video subtitles to: /downloads/.opentubex-download-1/Video.en.vtt',
+    '[Merger] Merging formats into "/downloads/.opentubex-download-1/Video.mp4"',
   ], 'downloading', {
-    DESTINATION_REGEX: /^\[(?:download|ExtractAudio)\] Destination: (.+)$/,
-    MERGER_REGEX: /^\[Merger\] Merging formats into "(.+)"$/,
-    isPathInsideFolders: path => path.startsWith('/downloads/'),
+    POSTPROCESSING_START_REGEX: new RegExp(/^const POSTPROCESSING_START_REGEX = \/(.+)\/$/m.exec(source)[1]),
+    SUBTITLE_DESTINATION_REGEX: /^\[info\] Writing video subtitles to: (.+)$/,
   })
-  assert.equal(status.destination, '/downloads/Video.mp4')
+  assert.equal(status.destination, undefined)
+  assert.equal(status.status, 'processing')
 })
 
 test('processing starts even when the final transfer percentage is below 100', () => {
-  const { status, updates } = replay(['__OPENTUBEX_PROCESSING__'])
+  const { status, updates } = replay(['__OPENTUBEX_PROCESSING__:Merger\tstarted'])
   assert.equal(status.status, 'processing')
   assert.equal(status.speed, null)
   assert.equal(status.eta, null)
@@ -83,7 +86,7 @@ test('processing starts even when the final transfer percentage is below 100', (
 })
 
 test('the next media stream returns to downloading immediately', () => {
-  const { status, updates } = replay(['__OPENTUBEX_PROCESSING__', '[download]  0.1% of 10MiB at 2MiB/s ETA 00:05'])
+  const { status, updates } = replay(['__OPENTUBEX_PROCESSING__:Merger\tstarted', '[download]  0.1% of 10MiB at 2MiB/s ETA 00:05'])
   assert.equal(status.status, 'downloading')
   assert.equal(status.percent, 0.1)
   assert.equal(status.eta, '00:05')
@@ -213,7 +216,7 @@ test('parts of a split playlist keep their own live state', () => {
     [1, 'progress=continue'],
     [2, 'out_time_us=7000000'],
     [2, 'progress=continue'],
-    [1, '__OPENTUBEX_PROCESSING__'],
+    [1, '__OPENTUBEX_PROCESSING__:Merger\tstarted'],
     [0, '__OPENTUBEX_DOWNLOAD__:downloading\t40.0%\t1.00MiB/s\t00:10'],
   ], 'preparing', { parts })
   // Pausing is refused as soon as a live video is known, before FFmpeg reports progress
@@ -242,6 +245,8 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
   vm.runInNewContext(`${stderrHandler}${wiring}`, {
     child: { stdout: stream('stdout'), stderr: stream('stderr') },
     part: {},
+    index: 0,
+    logLine() {},
     handleStdoutLine: (_, line) => lines.push(line),
     stderrLines,
     errorLines: [],
@@ -269,7 +274,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
 
 for (const initialStatus of ['paused', 'pausing']) {
   test(`processing updates preserve ${initialStatus} and remember the phase for resume`, () => {
-    const { status, entry } = replay(['__OPENTUBEX_PROCESSING__'], initialStatus)
+    const { status, entry } = replay(['__OPENTUBEX_PROCESSING__:Merger\tstarted'], initialStatus)
     assert.equal(status.status, initialStatus)
     assert.equal(entry.resumeStatus, 'processing')
   })
@@ -385,9 +390,10 @@ test('a download that starts while FFmpeg is being validated waits for that inst
       return new Promise(resolve => { finishInstall = resolve })
     },
   })
-  vm.runInContext(`globalThis.prepare = async () => { const ffmpeg = { source: 'managed', executable: '/managed/ffmpeg' }; const args = []
+  // Each download installs the missing tools once it gets its turn
+  vm.runInContext(`globalThis.prepare = async () => { const ffmpeg = { source: 'managed', executable: '/managed/ffmpeg' }; const args = []; const toolInstalls = []
 ${block}  }
-  return args
+  return toolInstalls[0].install()
 }`, context)
   const first = context.prepare()
   await new Promise(setImmediate)
@@ -399,4 +405,70 @@ ${block}  }
   assert.equal((await first).error, 'rejected')
   assert.equal((await second).error, 'rejected')
   assert.equal(installs, 1)
+})
+
+test('the row names what yt-dlp does between and after transfers', () => {
+  const { status, parts: [part] } = replay([
+    '[youtube] Extracting URL: https://www.youtube.com/watch?v=aaaaaaaaaaa',
+    '[youtube] aaaaaaaaaaa: Downloading webpage',
+  ], 'preparing')
+  assert.equal(status.status, 'preparing')
+  assert.equal(status.output, '[youtube] aaaaaaaaaaa: Downloading webpage')
+  const started = part.stepStartedAt
+
+  // A merged format downloads its video and then its audio stream
+  const video = replay(['__OPENTUBEX_DOWNLOAD__:downloading\t50.0%\t2MiB/s\t00:05\tavc1.640028\tnone'], 'preparing')
+  assert.equal(video.status.step, 'video')
+  assert.equal(video.status.output, undefined)
+  const audio = replay(['__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tnone\tmp4a.40.2'])
+  assert.equal(audio.status.step, 'audio')
+  assert.equal(audio.updates.at(-1).force, true, 'the next stream shows without waiting for the throttle')
+  const combined = replay(['__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tavc1\tmp4a.40.2'])
+  assert.equal(combined.status.step, undefined)
+
+  // A retry stops the progress reports, so its line shows until they resume
+  const retry = replay([
+    '__OPENTUBEX_DOWNLOAD__:downloading\t50.0%\t2MiB/s\t00:05\tavc1\tnone',
+    '[download] Got error: HTTP Error 403: Forbidden. Retrying (1/10)...',
+  ])
+  assert.equal(retry.status.output, '[download] Got error: HTTP Error 403: Forbidden. Retrying (1/10)...')
+
+  const processing = replay([
+    '__OPENTUBEX_PROCESSING__:Merger\tstarted',
+    '[Merger] Merging formats into "/downloads/Video.mp4"',
+  ])
+  assert.equal(processing.status.status, 'processing')
+  assert.equal(processing.status.step, 'Merger')
+  assert.equal(processing.status.output, '[Merger] Merging formats into "/downloads/Video.mp4"')
+  // custom `--print` arguments cannot put arbitrary text into the step
+  assert.equal(replay(['__OPENTUBEX_PROCESSING__:<b>\tstarted']).status.step, undefined)
+
+  // The next video of a playlist is extracted after the previous one was processed
+  const next = replay([
+    '__OPENTUBEX_PROCESSING__:MoveFiles\tfinished',
+    '[youtube] Extracting URL: https://www.youtube.com/watch?v=bbbbbbbbbbb',
+  ])
+  assert.equal(next.status.status, 'preparing')
+  assert.equal(next.status.step, undefined)
+  assert.ok(next.parts[0].stepStartedAt >= started)
+})
+
+test('output lines drop terminal control sequences and are shortened', () => {
+  assert.equal(cleanOutputLine('\x1b[0;31mERROR:\x1b[0m failed\r', 300), 'ERROR: failed')
+  assert.equal(cleanOutputLine('a'.repeat(400), 300).length, 300)
+  assert.equal(downloadedStream('NA', 'NA'), undefined)
+})
+
+test('the row reads retries, waits and challenges from yt-dlp lines', () => {
+  const t = (key, values) => values ? `${key} ${JSON.stringify(values)}` : key
+  const text = (status, output, step) => downloadActivityText({ status, output, step }, t)
+  assert.equal(text('preparing', '[youtube] [jsc:deno] Solving JS challenges using deno'), 'Downloads.Activity.Solving Challenge')
+  assert.equal(text('preparing', 'WARNING: [youtube] aaaaaaaaaaa: HTTP Error 500. Retrying (2/3)...'), 'Downloads.Activity.Retrying {"attempt":2}')
+  assert.equal(text('downloading', '[download] Got error: timed out. Retrying fragment 12 (3/inf)...', 'video'), 'Downloads.Activity.Retrying {"attempt":3}')
+  assert.equal(text('preparing', '[download] Sleeping 4.50 seconds as required by the site...'), 'Downloads.Activity.Waiting {"seconds":5}')
+  assert.equal(text('processing', '', 'FixupM3u8'), 'Downloads.Activity.Fixing File')
+  // an unknown or forged post-processor name falls back to the plain status
+  assert.equal(text('processing', '', 'toString'), 'Downloads.Processing')
+  assert.equal(downloadActivityText({ status: 'queued', step: 'setup' }, t), 'Downloads.Activity.Setting Up Tools')
+  assert.equal(downloadActivityText({ status: 'downloading', live: true, output: 'Retrying (1/3)' }, t), '')
 })

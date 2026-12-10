@@ -328,7 +328,7 @@ test('download phase hooks keep real downloads enabled and override custom progr
   assert.ok(args.some(arg => arg.startsWith('video:__OPENTUBEX_PREPARING__:')))
   const templates = args.flatMap((arg, index) => arg === '--progress-template' ? [args[index + 1]] : [])
   assert.match(templates.at(-2), /^download:__OPENTUBEX_DOWNLOAD__:%\(progress.status\)s/)
-  assert.equal(templates.at(-1), 'postprocess:__OPENTUBEX_PROCESSING__')
+  assert.equal(templates.at(-1), 'postprocess:__OPENTUBEX_PROCESSING__:%(progress.postprocessor)s\t%(progress.status)s')
 })
 
 test('Android and iOS check custom arguments against the same options as desktop', () => {

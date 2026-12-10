@@ -3151,6 +3151,36 @@ Downloads:
   Folder Required: Изберете папка за изтегляния, за да включите изтеглянето.
   System Downloads Folder: Системна папка за изтегляния
   Processing: Обработване…
+  Activity:
+    Setting Up Tools: 'Настройване на yt-dlp и FFmpeg…'
+    Fetching Info: 'Извличане на информация за видеото…'
+    Solving Challenge: 'Решаване на предизвикателството на YouTube…'
+    Retrying: 'Нов опит след грешка (опит {attempt})…'
+    Waiting: 'Изчакване {seconds} секунда… | Изчакване {seconds} секунди…'
+    Downloading Video: 'Изтегляне на видео'
+    Downloading Audio: 'Изтегляне на аудио'
+    Merging: 'Обединяване на видео и аудио…'
+    Converting Audio: 'Преобразуване на аудио…'
+    Converting Video: 'Преобразуване на видео…'
+    Embedding Subtitles: 'Вграждане на субтитри…'
+    Embedding Cover Art: 'Вграждане на обложка…'
+    Adding Metadata: 'Добавяне на метаданни…'
+    Fetching Segments: 'Извличане на сегменти от SponsorBlock…'
+    Removing Segments: 'Премахване на сегменти…'
+    Splitting Chapters: 'Разделяне на глави…'
+    Converting Subtitles: 'Преобразуване на субтитри…'
+    Converting Cover Art: 'Преобразуване на обложка…'
+    Joining Files: 'Съединяване на файлове…'
+    Moving Files: 'Преместване на файлове…'
+    Saving: 'Запазване в папката за изтегляния…'
+    Fixing File: 'Поправяне на медийния файл…'
+  Log:
+    Show: 'Показване на журнала на yt-dlp'
+    Title: 'Журнал на yt-dlp'
+    Loading: 'Зареждане на журнала…'
+    Empty: 'yt-dlp още не е извел нищо.'
+    Unavailable: 'Този журнал вече не е наличен. OpenTubeX пази журналите само докато е отворено.'
+    Copied: 'Журналът е копиран'
   Queued: В опашката
   Queued Position: В опашката, позиция {position}
   Paused: На пауза

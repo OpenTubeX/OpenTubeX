@@ -3167,6 +3167,36 @@ Downloads:
   Folder Required: Dewiswch ffolder lawrlwytho i alluogi lawrlwythiadau.
   System Downloads Folder: Ffolder Lawrlwythiadau'r system
   Processing: Wrthi'n prosesu…
+  Activity:
+    Setting Up Tools: 'Wrthi''n gosod yt-dlp a FFmpeg…'
+    Fetching Info: 'Wrthi''n nôl gwybodaeth y fideo…'
+    Solving Challenge: 'Wrthi''n datrys her YouTube…'
+    Retrying: 'Wrthi''n ceisio eto ar ôl gwall (ymgais {attempt})…'
+    Waiting: 'Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad…'
+    Downloading Video: 'Wrthi''n lawrlwytho''r fideo'
+    Downloading Audio: 'Wrthi''n lawrlwytho''r sain'
+    Merging: 'Wrthi''n uno''r fideo a''r sain…'
+    Converting Audio: 'Wrthi''n trosi''r sain…'
+    Converting Video: 'Wrthi''n trosi''r fideo…'
+    Embedding Subtitles: 'Wrthi''n mewnblannu isdeitlau…'
+    Embedding Cover Art: 'Wrthi''n mewnblannu''r clawr…'
+    Adding Metadata: 'Wrthi''n ychwanegu metaddata…'
+    Fetching Segments: 'Wrthi''n nôl segmentau SponsorBlock…'
+    Removing Segments: 'Wrthi''n tynnu segmentau…'
+    Splitting Chapters: 'Wrthi''n rhannu''n benodau…'
+    Converting Subtitles: 'Wrthi''n trosi isdeitlau…'
+    Converting Cover Art: 'Wrthi''n trosi''r clawr…'
+    Joining Files: 'Wrthi''n cyfuno ffeiliau…'
+    Moving Files: 'Wrthi''n symud ffeiliau…'
+    Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
+    Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+  Log:
+    Show: 'Dangos log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Wrthi''n llwytho''r log…'
+    Empty: 'Nid yw yt-dlp wedi argraffu dim eto.'
+    Unavailable: 'Nid yw''r log hwn ar gael mwyach. Dim ond nes iddo gau y mae OpenTubeX yn cadw logiau.'
+    Copied: 'Copïwyd y log'
   Queued: Yn y ciw
   Queued Position: Yn y ciw, safle {position}
   Paused: Wedi'i oedi

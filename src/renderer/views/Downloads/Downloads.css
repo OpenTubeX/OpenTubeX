@@ -163,10 +163,20 @@
 }
 
 .downloadChannel,
-.downloadCurrentVideo {
+.downloadCurrentVideo,
+.downloadOutput {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* yt-dlp's latest line, which shows that a download without progress is still working */
+.downloadOutput {
+  color: var(--secondary-text-color);
+  font-family: monospace;
+  font-size: 0.8rem;
+  margin-block: 2px 0;
+  text-align: start;
 }
 
 .downloadStatus,

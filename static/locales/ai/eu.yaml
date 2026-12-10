@@ -3137,6 +3137,36 @@ Downloads:
   Folder Required: Aukeratu deskarga-karpeta bat deskargak gaitzeko.
   System Downloads Folder: Sistemako Deskargak karpeta
   Processing: Prozesatzen…
+  Activity:
+    Setting Up Tools: 'yt-dlp eta FFmpeg konfiguratzen…'
+    Fetching Info: 'Bideoaren informazioa eskuratzen…'
+    Solving Challenge: 'YouTuberen erronka ebazten…'
+    Retrying: 'Berriro saiatzen errore baten ondoren ({attempt}. saiakera)…'
+    Waiting: '{seconds} segundo itxaroten… | {seconds} segundo itxaroten…'
+    Downloading Video: 'Bideoa deskargatzen'
+    Downloading Audio: 'Audioa deskargatzen'
+    Merging: 'Bideoa eta audioa batzen…'
+    Converting Audio: 'Audioa bihurtzen…'
+    Converting Video: 'Bideoa bihurtzen…'
+    Embedding Subtitles: 'Azpitituluak txertatzen…'
+    Embedding Cover Art: 'Azala txertatzen…'
+    Adding Metadata: 'Metadatuak gehitzen…'
+    Fetching Segments: 'SponsorBlock segmentuak eskuratzen…'
+    Removing Segments: 'Segmentuak kentzen…'
+    Splitting Chapters: 'Kapituluetan zatitzen…'
+    Converting Subtitles: 'Azpitituluak bihurtzen…'
+    Converting Cover Art: 'Azala bihurtzen…'
+    Joining Files: 'Fitxategiak elkartzen…'
+    Moving Files: 'Fitxategiak mugitzen…'
+    Saving: 'Deskarga-karpetan gordetzen…'
+    Fixing File: 'Multimedia-fitxategia konpontzen…'
+  Log:
+    Show: 'Erakutsi yt-dlp erregistroa'
+    Title: 'yt-dlp erregistroa'
+    Loading: 'Erregistroa kargatzen…'
+    Empty: 'yt-dlp-k ez du oraindik ezer idatzi.'
+    Unavailable: 'Erregistro hau ez dago eskuragarri jada. OpenTubeXek erregistroak itxi arte bakarrik gordetzen ditu.'
+    Copied: 'Erregistroa kopiatu da'
   Queued: Ilaran
   Queued Position: Ilaran, {position}. kokapenean
   Paused: Pausatuta

@@ -3061,6 +3061,36 @@ Downloads:
   Folder Required: Allalaadimiste lubamiseks vali allalaadimiskaust.
   System Downloads Folder: Süsteemi allalaadimiste kaust
   Processing: Töötlemine…
+  Activity:
+    Setting Up Tools: 'yt-dlp ja FFmpeg seadistamine…'
+    Fetching Info: 'Video teabe toomine…'
+    Solving Challenge: 'YouTube’i väljakutse lahendamine…'
+    Retrying: 'Uuesti proovimine pärast tõrget (katse {attempt})…'
+    Waiting: 'Ootamine {seconds} sekundit… | Ootamine {seconds} sekundit…'
+    Downloading Video: 'Video allalaadimine'
+    Downloading Audio: 'Heli allalaadimine'
+    Merging: 'Video ja heli ühendamine…'
+    Converting Audio: 'Heli teisendamine…'
+    Converting Video: 'Video teisendamine…'
+    Embedding Subtitles: 'Subtiitrite manustamine…'
+    Embedding Cover Art: 'Kaanepildi manustamine…'
+    Adding Metadata: 'Metaandmete lisamine…'
+    Fetching Segments: 'SponsorBlocki segmentide toomine…'
+    Removing Segments: 'Segmentide eemaldamine…'
+    Splitting Chapters: 'Peatükkideks jagamine…'
+    Converting Subtitles: 'Subtiitrite teisendamine…'
+    Converting Cover Art: 'Kaanepildi teisendamine…'
+    Joining Files: 'Failide ühendamine…'
+    Moving Files: 'Failide teisaldamine…'
+    Saving: 'Allalaadimiskausta salvestamine…'
+    Fixing File: 'Meediafaili parandamine…'
+  Log:
+    Show: 'Kuva yt-dlp logi'
+    Title: 'yt-dlp logi'
+    Loading: 'Logi laadimine…'
+    Empty: 'yt-dlp pole veel midagi väljastanud.'
+    Unavailable: 'See logi pole enam saadaval. OpenTubeX hoiab logisid ainult sulgemiseni.'
+    Copied: 'Logi kopeeritud'
   Queued: Järjekorras
   Queued Position: Järjekorras, koht {position}
   Paused: Peatatud

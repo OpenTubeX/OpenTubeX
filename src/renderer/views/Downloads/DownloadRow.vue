@@ -67,12 +67,23 @@
             >
               {{ currentVideoText }}
             </p>
+            <!-- The progress bar announces the status, but not how long it has lasted -->
             <p
               v-if="statusText"
               class="downloadStatus"
-              :aria-hidden="inProgress ? 'true' : undefined"
             >
-              {{ statusText }}
+              <span :aria-hidden="showsProgress ? 'true' : undefined">{{ statusText }}</span><DownloadActivityTime
+                v-if="activityStart !== null"
+                :since="activityStart"
+              />
+            </p>
+            <p
+              v-if="outputLine"
+              class="downloadOutput"
+              dir="ltr"
+              :title="outputLine"
+            >
+              {{ outputLine }}
             </p>
             <p
               v-if="availabilityText"
@@ -83,7 +94,7 @@
             </p>
           </div>
           <FtLinearProgress
-            v-if="inProgress"
+            v-if="showsProgress"
             class="downloadRowProgress"
             :value="progressPercentage"
             :indeterminate="download.status !== 'downloading' || download.live"
@@ -239,6 +250,13 @@
             @click="emit('pause')"
           />
           <FtIconButton
+            v-if="hasLog"
+            :title="t('Downloads.Log.Show')"
+            :icon="['fas', 'terminal']"
+            theme="secondary"
+            @click="showLog = true"
+          />
+          <FtIconButton
             :title="t('Downloads.Cancel Download')"
             :icon="['fas', 'xmark']"
             theme="destructive"
@@ -281,6 +299,13 @@
             :icon="['fas', 'trash']"
             theme="destructive"
             @click="emit('remove')"
+          />
+          <FtIconButton
+            v-if="hasLog"
+            :title="t('Downloads.Log.Show')"
+            :icon="['fas', 'terminal']"
+            theme="secondary"
+            @click="showLog = true"
           />
           <FtIconButton
             :title="t('Downloads.Clear From List')"
@@ -367,6 +392,11 @@
           </FtFlexBox>
         </template>
       </FtPrompt>
+      <DownloadLogPrompt
+        v-if="showLog"
+        :download="download"
+        @close="showLog = false"
+      />
     </article>
   </div>
 </template>
@@ -396,6 +426,8 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadActiveVideos from '../../components/DownloadActiveVideos/DownloadActiveVideos.vue'
+import DownloadActivityTime from '../../components/DownloadActivityTime/DownloadActivityTime.vue'
+import DownloadLogPrompt from '../../components/DownloadLogPrompt/DownloadLogPrompt.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
@@ -404,6 +436,7 @@ import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloa
 import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, hasDownloadLog } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -425,6 +458,7 @@ const IS_IOS = !!process.env.IS_IOS
 const COMPACT = !!process.env.IS_CAPACITOR
 const { t } = useI18n()
 const showDetails = ref(false)
+const showLog = ref(false)
 const menuButton = useTemplateRef('menuButton')
 const paused = computed(() => ['paused', 'pausing'].includes(props.download.status))
 const menuItems = computed(() => {
@@ -436,6 +470,7 @@ const menuItems = computed(() => {
         { label: t('Downloads.Move Later'), icon: ['fas', 'arrow-down'], enabled: props.canMoveLater, run: () => emit('move', 1) }
       )
     }
+    if (hasLog.value) items.push({ label: t('Downloads.Log.Show'), icon: ['fas', 'terminal'], run: () => { showLog.value = true } })
     items.push({ label: t('Downloads.Cancel Download'), icon: ['fas', 'xmark'], run: cancelDownload })
   } else {
     if (canRetry.value && canPlay.value) items.push({ label: t('Downloads.Retry Download'), icon: ['fas', 'arrows-rotate'], enabled: !props.retrying, run: () => emit('retry') })
@@ -447,6 +482,7 @@ const menuItems = computed(() => {
       if (!IS_IOS) items.push({ label: t('Downloads.Open With'), icon: ['fas', 'arrow-up-right-from-square'], run: () => emit('open') })
       items.push({ label: t('Downloads.Remove File'), icon: ['fas', 'trash'], run: () => emit('remove') })
     }
+    if (hasLog.value) items.push({ label: t('Downloads.Log.Show'), icon: ['fas', 'terminal'], run: () => { showLog.value = true } })
     items.push({ label: t('Downloads.Clear From List'), icon: ['fas', 'xmark'], run: () => emit('clear') })
   }
   return items.map(item => ({ enabled: true, ...item }))
@@ -572,7 +608,7 @@ if (windowed) {
       unmount: height => { shellHeight.value = height; contentShown.value = false },
       isMounted: () => contentShown.value,
       // The details prompt and swipes keep their row.
-      isProtected: () => showDetails.value || thumbnailSwipe.value != null ||
+      isProtected: () => showDetails.value || showLog.value || thumbnailSwipe.value != null ||
         element.contains(document.activeElement) || isNextToFocus(element) ||
         !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
     })
@@ -588,6 +624,11 @@ if (windowed) {
 }
 
 const inProgress = computed(() => ['preparing', 'downloading', 'processing'].includes(props.download.status))
+// A queued download that installs the missing tools is busy too
+const showsProgress = computed(() => inProgress.value || (props.download.status === 'queued' && props.download.step === 'setup'))
+const activityStart = computed(() => downloadActivityStart(props.download))
+const outputLine = computed(() => downloadOutputLine(props.download))
+const hasLog = computed(() => hasDownloadLog(props.download))
 const progressPercentage = computed(() => (
   Number.isFinite(props.download.percent)
     ? Math.min(100, Math.max(0, props.download.percent))
@@ -704,9 +745,11 @@ const spaceWarningText = computed(() => {
 })
 const statusText = computed(() => {
   if (props.download.status === 'downloading' && props.download.live) return recordingStatusText(props.download, t)
+  const activity = downloadActivityText(props.download, t)
   if (props.download.status === 'downloading') {
-    return [`${progressPercentage.value.toFixed(1)}%`, props.download.speed, props.download.eta ? `ETA ${props.download.eta}` : null].filter(Boolean).join(' • ')
+    return [activity, `${progressPercentage.value.toFixed(1)}%`, props.download.speed, props.download.eta ? `ETA ${props.download.eta}` : null].filter(Boolean).join(' • ')
   }
+  if (activity !== '') return activity
   switch (props.download.status) {
     case 'queued':
       if (props.download.waitingFor === 'unmetered') return t('Downloads.Waiting for Unmetered Network')

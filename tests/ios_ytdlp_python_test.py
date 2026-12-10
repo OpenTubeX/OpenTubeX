@@ -110,6 +110,35 @@ class PartYoutubeDL(FakeYoutubeDL):
         return 0
 
 
+class ActivityYoutubeDL(FakeYoutubeDL):
+    """Prints and reports like yt-dlp while it extracts, downloads and merges a video."""
+    snapshots = []
+
+    def download(self, _urls):
+        logger = self.options['logger']
+        progress_file = Path(self.options['paths']['home']) / 'progress.json'
+
+        def snapshot():
+            ActivityYoutubeDL.snapshots.append(json.loads(progress_file.read_text()))
+
+        logger.debug('[youtube] Extracting URL: https://www.youtube.com/watch?v=abcdefghijk')
+        snapshot()
+        logger.warning('[youtube] abcdefghijk: HTTP Error 500. Retrying (1/3)...')
+        logger.debug('[download]  50.0% of 10.00MiB at 1.00MiB/s ETA 00:05')
+        logger.debug('__OPENTUBEX_DOWNLOAD__:downloading\t50.0%')
+        for vcodec, acodec in (('avc1.640028', 'none'), ('none', 'mp4a.40.2')):
+            self.options['progress_hooks'][0]({
+                'status': 'downloading', 'downloaded_bytes': 50, 'total_bytes': 100, 'speed': 1000, 'eta': 1,
+                'info_dict': {'vcodec': vcodec, 'acodec': acodec},
+            })
+            snapshot()
+        self.options['postprocessor_hooks'][0]({'status': 'started', 'postprocessor': 'Merger', 'info_dict': {}})
+        snapshot()
+        logger.debug('\x1b[0;32m[Merger]\x1b[0m Merging formats into "Fixture.mp4"\r')
+        logger.error('ERROR: Postprocessing: Conversion failed!')
+        return 1
+
+
 class IOSYtDlpPythonTest(unittest.TestCase):
     @patch.object(bridge.yt_dlp, 'YoutubeDL', PartYoutubeDL)
     def test_playlist_parts_download_at_the_same_time(self):
@@ -303,6 +332,36 @@ print(context.cert_store_stats()['x509_ca'])
                 }
                 with self.assertRaisesRegex(ValueError, 'unsupported-custom-argument'):
                     bridge._download(request)
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', ActivityYoutubeDL)
+    def test_download_shows_what_ytdlp_does_and_keeps_its_log(self):
+        ActivityYoutubeDL.snapshots = []
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            request = {
+                'payload': {'mode': 'video', 'videoId': 'abcdefghijk'},
+                'args': ['--no-quiet', 'https://www.youtube.com/watch?v=abcdefghijk'],
+                'staging': str(root / 'stage'), 'progressFile': str(root / 'stage' / 'progress.json'),
+                'controlFile': str(root / 'stage' / 'control'), 'logFile': str(root / 'logs' / '1.log'),
+            }
+            with self.assertRaisesRegex(ValueError, 'Conversion failed'):
+                bridge._download(request)
+            extracting, video, audio, merging = ActivityYoutubeDL.snapshots
+            self.assertEqual(extracting['status'], 'preparing')
+            self.assertEqual(extracting['output'], '[youtube] Extracting URL: https://www.youtube.com/watch?v=abcdefghijk')
+            self.assertIsInstance(extracting['stepStartedAt'], int)
+            self.assertEqual((video['status'], video['step']), ('downloading', 'video'))
+            # A transfer shows its progress instead of the line before it
+            self.assertNotIn('output', video)
+            self.assertEqual(audio['step'], 'audio')
+            self.assertEqual((merging['status'], merging['step']), ('processing', 'Merger'))
+            self.assertGreaterEqual(merging['stepStartedAt'], extracting['stepStartedAt'])
+            self.assertEqual(Path(request['logFile']).read_text().splitlines(), [
+                '[youtube] Extracting URL: https://www.youtube.com/watch?v=abcdefghijk',
+                'WARNING: [youtube] abcdefghijk: HTTP Error 500. Retrying (1/3)...',
+                '[Merger] Merging formats into "Fixture.mp4"',
+                'ERROR: Postprocessing: Conversion failed!',
+            ])
 
     def test_accepts_options_the_desktop_also_accepts(self):
         bridge._validate_arguments(['--remux-video', 'mkv', '--sleep-requests', '5', '--sleep-subtitles', '10',

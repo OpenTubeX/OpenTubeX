@@ -3138,6 +3138,36 @@ Downloads:
   Folder Required: "Dibabit un teuliad pellgargañ evit gweredekaat ar pellgargadennoù."
   System Downloads Folder: "Teuliad Pellgargadennoù ar reizhiad"
   Processing: "O tretañ…"
+  Activity:
+    Setting Up Tools: 'O kefluniañ yt-dlp ha FFmpeg…'
+    Fetching Info: 'O tapout titouroù ar video…'
+    Solving Challenge: 'O treuzkas daeadenn YouTube…'
+    Retrying: 'Adklask goude ur fazi (esae {attempt})…'
+    Waiting: 'O c’hortoz {seconds} eilenn… | O c’hortoz {seconds} eilenn… | O c’hortoz {seconds} eilenn… | O c’hortoz {seconds} eilenn… | O c’hortoz {seconds} eilenn…'
+    Downloading Video: 'O pellgargañ ar video'
+    Downloading Audio: 'O pellgargañ ar son'
+    Merging: 'O tegas ar video hag ar son asambles…'
+    Converting Audio: 'O trasfurmiñ ar son…'
+    Converting Video: 'O trasfurmiñ ar video…'
+    Embedding Subtitles: 'O enframmañ an istitloù…'
+    Embedding Cover Art: 'O enframmañ ar golo…'
+    Adding Metadata: 'O tegas ar metadata…'
+    Fetching Segments: 'O tapout rannoù SponsorBlock…'
+    Removing Segments: 'O tennañ ar rannoù…'
+    Splitting Chapters: 'O tispartiañ e chabistroù…'
+    Converting Subtitles: 'O trasfurmiñ an istitloù…'
+    Converting Cover Art: 'O trasfurmiñ ar golo…'
+    Joining Files: 'O stagañ ar restroù…'
+    Moving Files: 'O tilec’hiañ ar restroù…'
+    Saving: 'O enrollañ en teuliad pellgargañ…'
+    Fixing File: 'O reizhañ ar restr media…'
+  Log:
+    Show: 'Diskouez al log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'O kargañ al log…'
+    Empty: 'N’en deus yt-dlp skrivet netra c’hoazh.'
+    Unavailable: 'N’eo ket hegerz al log-mañ ken. OpenTubeX a vir al logoù betek ma vez serret nemetken.'
+    Copied: 'Log eilet'
   Queued: "El lost"
   Queued Position: "El lost, el lec'h {position}"
   Paused: "En ehan"

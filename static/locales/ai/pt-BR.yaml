@@ -3081,6 +3081,36 @@ Downloads:
   Folder Required: Escolha uma pasta de downloads para ativar as downloads.
   System Downloads Folder: Pasta Downloads do sistema
   Processing: Processando…
+  Activity:
+    Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
+    Fetching Info: 'Obtendo informações do vídeo…'
+    Solving Challenge: 'Resolvendo o desafio do YouTube…'
+    Retrying: 'Tentando novamente após um erro (tentativa {attempt})…'
+    Waiting: 'Aguardando {seconds} segundo… | Aguardando {seconds} segundos… | Aguardando {seconds} segundos…'
+    Downloading Video: 'Baixando vídeo'
+    Downloading Audio: 'Baixando áudio'
+    Merging: 'Mesclando vídeo e áudio…'
+    Converting Audio: 'Convertendo áudio…'
+    Converting Video: 'Convertendo vídeo…'
+    Embedding Subtitles: 'Incorporando legendas…'
+    Embedding Cover Art: 'Incorporando capa…'
+    Adding Metadata: 'Adicionando metadados…'
+    Fetching Segments: 'Obtendo segmentos do SponsorBlock…'
+    Removing Segments: 'Removendo segmentos…'
+    Splitting Chapters: 'Dividindo em capítulos…'
+    Converting Subtitles: 'Convertendo legendas…'
+    Converting Cover Art: 'Convertendo capa…'
+    Joining Files: 'Unindo arquivos…'
+    Moving Files: 'Movendo arquivos…'
+    Saving: 'Salvando na pasta de downloads…'
+    Fixing File: 'Reparando o arquivo de mídia…'
+  Log:
+    Show: 'Mostrar log do yt-dlp'
+    Title: 'Log do yt-dlp'
+    Loading: 'Carregando o log…'
+    Empty: 'O yt-dlp ainda não exibiu nada.'
+    Unavailable: 'Este log não está mais disponível. O OpenTubeX mantém os logs apenas até ser fechado.'
+    Copied: 'Log copiado'
   Queued: Na fila
   Queued Position: Na fila, posição {position}
   Paused: Em pausa

@@ -3237,6 +3237,36 @@ Downloads:
   Folder Required: Выберыце папку спампоўванняў, каб дазволіць спампоўванні.
   System Downloads Folder: Сістэмная папка спампоўванняў
   Processing: Апрацоўка…
+  Activity:
+    Setting Up Tools: 'Налада yt-dlp і FFmpeg…'
+    Fetching Info: 'Атрыманне звестак пра відэа…'
+    Solving Challenge: 'Вырашэнне задачы YouTube…'
+    Retrying: 'Паўторная спроба пасля памылкі (спроба {attempt})…'
+    Waiting: 'Чаканне {seconds} секунду… | Чаканне {seconds} секунды… | Чаканне {seconds} секунд…'
+    Downloading Video: 'Спампоўванне відэа'
+    Downloading Audio: 'Спампоўванне аўдыё'
+    Merging: 'Аб’яднанне відэа і аўдыё…'
+    Converting Audio: 'Пераўтварэнне аўдыё…'
+    Converting Video: 'Пераўтварэнне відэа…'
+    Embedding Subtitles: 'Убудаванне субцітраў…'
+    Embedding Cover Art: 'Убудаванне вокладкі…'
+    Adding Metadata: 'Дадаванне метададзеных…'
+    Fetching Segments: 'Атрыманне сегментаў SponsorBlock…'
+    Removing Segments: 'Выдаленне сегментаў…'
+    Splitting Chapters: 'Раздзяленне на раздзелы…'
+    Converting Subtitles: 'Пераўтварэнне субцітраў…'
+    Converting Cover Art: 'Пераўтварэнне вокладкі…'
+    Joining Files: 'Аб’яднанне файлаў…'
+    Moving Files: 'Перамяшчэнне файлаў…'
+    Saving: 'Захаванне ў папку спампоўванняў…'
+    Fixing File: 'Выпраўленне медыяфайла…'
+  Log:
+    Show: 'Паказаць журнал yt-dlp'
+    Title: 'Журнал yt-dlp'
+    Loading: 'Загрузка журнала…'
+    Empty: 'yt-dlp яшчэ нічога не вывеў.'
+    Unavailable: 'Гэты журнал больш недаступны. OpenTubeX захоўвае журналы толькі да закрыцця.'
+    Copied: 'Журнал скапіраваны'
   Queued: У чарзе
   Queued Position: У чарзе, пазіцыя {position}
   Paused: Прыпынена

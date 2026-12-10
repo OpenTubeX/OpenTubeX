@@ -18,6 +18,7 @@ import {
   handleYtDlpControlDownload,
   handleYtDlpDownload,
   handleYtDlpDownloadBinary,
+  handleYtDlpGetDownloadLog,
   handleYtDlpGetHistoryMetadata,
   handleYtDlpGetInfo,
   handleYtDlpGetPlaybackInfo,
@@ -140,6 +141,7 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
   ipcMain.handle(IpcChannels.YT_DLP_QUEUE_ACTION, handleYtDlpQueueAction)
   ipcMain.handle(IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads)
   ipcMain.handle(IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads)
+  ipcMain.handle(IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog)
   ipcMain.handle(IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload)
   ipcMain.handle(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, handleYtDlpRemoveDownload)
 
