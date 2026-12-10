@@ -3,6 +3,7 @@ import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
+import { phoneMiniPlayerControlsFromCompactSwitch } from './datastores/settingsMigrations.js'
 
 /*
  * A profile can use its own settings instead of the shared ones. It saves only
@@ -273,7 +274,21 @@ function copySettingValue(value) {
  */
 export function profileSettingsOf(settings, isProfileSpecific) {
   if (!isPlainObject(settings)) return {}
-  return Object.fromEntries(Object.entries(settings).filter(([key]) => isProfileSpecific(key)))
+  return Object.fromEntries(Object.entries(withReplacedSettings(settings)).filter(([key]) => isProfileSpecific(key)))
+}
+
+/**
+ * Profiles saved by older versions, also on other devices, can hold settings
+ * that a newer one replaced. Their own value of the replacement keeps its place.
+ * @param {Record<string, unknown>} settings
+ */
+function withReplacedSettings(settings) {
+  if (!Object.hasOwn(settings, 'compactMobileMiniPlayer')) return settings
+  const { compactMobileMiniPlayer, ...rest } = settings
+  if (!Object.hasOwn(rest, 'phoneMiniPlayerControls')) {
+    rest.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer)
+  }
+  return rest
 }
 
 /**

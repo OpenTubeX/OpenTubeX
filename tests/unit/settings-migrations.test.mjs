@@ -921,6 +921,18 @@ test('migrates the Compact Mobile Mini Player switch to the mobile mini player c
       [{ _id: 'compactMobileMiniPlayer', value: true }, { _id: 'phoneMiniPlayerControls', value: custom }],
       { phoneMiniPlayerControls: custom },
     ],
+    // A list the migration keeps also keeps its own edit time.
+    [
+      [
+        { _id: 'compactMobileMiniPlayer', value: true },
+        { _id: 'phoneMiniPlayerControls', value: custom },
+        { _id: 'syncServerSettingUpdatedAt', value: { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 20 } },
+      ],
+      {
+        phoneMiniPlayerControls: custom,
+        syncServerSettingUpdatedAt: { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 20 },
+      },
+    ],
   ]) {
     const settings = new Datastore()
     await settings.insertAsync(initial)
@@ -933,7 +945,11 @@ test('migrates the Compact Mobile Mini Player switch to the mobile mini player c
   }
 
   assert.deepEqual(migrateLegacySettings({ compactMobileMiniPlayer: true }), { phoneMiniPlayerControls: compact })
-  assert.deepEqual(migrateLegacySettings({ compactMobileMiniPlayer: false }), {})
+  // An imported switch restores the bar it chose.
+  assert.deepEqual(
+    migrateLegacySettings({ compactMobileMiniPlayer: false }),
+    { phoneMiniPlayerControls: ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'] }
+  )
   assert.deepEqual(
     migrateLegacySettings({ compactMobileMiniPlayer: true, phoneMiniPlayerControls: custom }),
     { phoneMiniPlayerControls: custom }

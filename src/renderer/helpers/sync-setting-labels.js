@@ -275,6 +275,8 @@ export const SYNC_SETTING_LABELS = {
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
   floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
   phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
+  // Older devices still report edits of the switch that this list replaced.
+  compactMobileMiniPlayer: 'Settings.Mini Player Controls.Mobile Mini Player',
   subscriptionTabs: 'Settings.Subscription Tabs.Title',
   controlBarButtons: 'Settings.Control Bar.Title',
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',

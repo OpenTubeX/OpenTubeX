@@ -712,7 +712,9 @@ export function useMobileFullscreenGestures({
     const width = getContainer()?.getBoundingClientRect().width ?? 0
     const duration = miniPlayerDrag.dismissDuration?.() ??
       (document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 140)
-    mobileMiniPlayerSkipDuration = duration
+    // The app scales CSS transitions by the animation speed itself, like the
+    // dismissal's, so only the timer uses the scaled duration.
+    mobileMiniPlayerSkipDuration = duration > 0 ? 140 : 0
     mobileMiniPlayerSkipOffset = -direction * width
     releaseMobileSwipePageGesture ??= holdPageGesture()
     writeMobileSwipeStyles()

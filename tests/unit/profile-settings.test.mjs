@@ -587,3 +587,17 @@ test('replacing the active profile\'s own settings with others of the same value
   assert.deepEqual(Object.keys(settings.profileSettingsState.shared), ['hideLiveChat'])
   assert.deepEqual(sideEffects, [])
 })
+
+test('a profile keeps the mobile mini player it chose with the former Compact switch', () => {
+  const isProfileSpecific = id => id !== 'unrelatedSetting'
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['title', 'playPause'],
+  })
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: false }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'],
+  })
+  // Its own value of the list keeps its place.
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['next', 'playPause'],
+  })
+})

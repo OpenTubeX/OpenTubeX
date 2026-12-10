@@ -197,7 +197,7 @@ export function ytDlpPreloadCountFromSwitch(enabled, count) {
  * The phone mini player controls that replaced the former Compact Mobile Mini
  * Player switch, which showed only the title and play/pause until expanded.
  * @param {unknown} enabled
- * @param {unknown} controls the saved controls
+ * @param {unknown} [controls] the saved controls
  */
 export function phoneMiniPlayerControlsFromCompactSwitch(enabled, controls) {
   if (enabled === true) return [...COMPACT_PHONE_MINI_PLAYER_CONTROLS]
@@ -389,9 +389,12 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
   }
   // The phone mini player's list of controls replaced Compact Mobile Mini Player.
   const compactMobileMiniPlayer = stored.get('compactMobileMiniPlayer')
+  // Only a list written from the switch takes over its sync edit time.
+  let phoneMiniPlayerControlsFromSwitch = false
   if (compactMobileMiniPlayer) {
     if (compactMobileMiniPlayer.value === true && !stored.has('phoneMiniPlayerControls')) {
       await save('phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch(true))
+      phoneMiniPlayerControlsFromSwitch = true
     }
     await remove('compactMobileMiniPlayer')
   }
@@ -461,7 +464,7 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     for (const [switchKey, valueKey] of [
       ['useFixedTabWidth', 'fixedTabWidth'],
       ['ytDlpPreloadEnabled', 'ytDlpPreloadCount'],
-      ['compactMobileMiniPlayer', 'phoneMiniPlayerControls'],
+      ...(phoneMiniPlayerControlsFromSwitch ? [['compactMobileMiniPlayer', 'phoneMiniPlayerControls']] : []),
     ]) {
       if (Object.hasOwn(updatedAt, switchKey) && updatedAt[switchKey] > (updatedAt[valueKey] ?? -Infinity)) {
         carried[valueKey] = updatedAt[switchKey]

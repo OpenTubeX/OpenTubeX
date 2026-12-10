@@ -748,15 +748,16 @@
   }
 }
 
-/* Portrait players have no room beside play/pause for the volume control and
-   a button, so the volume control moves into a line above that button. */
+/* Portrait players have no room beside play/pause for two controls, so the
+   controls on each side stack, the volume control above the others. */
 @container (inline-size < 200px) {
   .scrollMiniButtonRow {
     grid-template-columns: 1fr auto 1fr;
     align-items: end;
   }
 
-  .scrollMiniButtons-start {
+  .scrollMiniButtons-start,
+  .scrollMiniButtons-end {
     flex-wrap: wrap-reverse;
     row-gap: 8px;
   }
@@ -796,9 +797,11 @@
   }
 }
 
+/* Portrait players stack their controls, so the title moves below the corner buttons. */
 @container (inline-size < 200px) {
-  .scrollMiniPlayerControls:has(.scrollMiniVolumeSlot) > .scrollMiniTitle {
-    bottom: calc(12px + 40px + 8px + 32px + 6px);
+  .scrollMiniTitle {
+    top: calc(8px + 26px + 8px);
+    bottom: auto;
   }
 }
 

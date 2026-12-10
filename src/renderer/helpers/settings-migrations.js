@@ -228,8 +228,9 @@ export function migrateLegacySettings(settings) {
   }
 
   if (Object.hasOwn(migratedSettings, 'compactMobileMiniPlayer')) {
-    if (migratedSettings.compactMobileMiniPlayer === true && !Object.hasOwn(migratedSettings, 'phoneMiniPlayerControls')) {
-      migratedSettings.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(true)
+    // Importing the switch restores the bar it chose, as importing it did before.
+    if (!Object.hasOwn(migratedSettings, 'phoneMiniPlayerControls')) {
+      migratedSettings.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(migratedSettings.compactMobileMiniPlayer)
     }
     delete migratedSettings.compactMobileMiniPlayer
   }
