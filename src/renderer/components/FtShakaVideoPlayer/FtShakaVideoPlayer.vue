@@ -15671,6 +15671,7 @@ defineExpose({
   exitPresentationModes,
 
   isPaused,
+  isPlaybackIntended,
   isInPictureInPicture,
   play,
   pause,

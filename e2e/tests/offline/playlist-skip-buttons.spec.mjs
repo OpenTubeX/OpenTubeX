@@ -374,6 +374,40 @@ for (const { name, defaultInterval } of [
   })
 }
 
+test.describe('skipping with Start Videos Automatically turned off', () => {
+  test.use({ seed: { ...seed, settings: { ...seed.settings, autoplayVideos: false } } })
+
+  test('keeps the play state of the video it skips from', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+
+    await goTo(page, 'userplaylists')
+    await page.getByText('Skip button playlist').click()
+    await page.getByText(VIDEO_TITLES[0]).first().click()
+    await expect(page).toHaveURL(/#\/watch\/skipvideo0\?/)
+
+    const video = page.locator(`${activeTab} video`)
+    // The video waits for a cold watch page load, so allow as long as waitForPlayback does.
+    await expect
+      .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
+      .toBeGreaterThanOrEqual(1)
+    await playWhenLoaded(video)
+    await waitForPlayback(page)
+
+    // Media keys, the player's Next button and this shortcut all skip the same way
+    await page.keyboard.press('Shift+N')
+    await expect(page).toHaveURL(/#\/watch\/skipvideo1\?/)
+    await waitForPlayback(page)
+
+    await video.evaluate(element => element.pause())
+    await page.keyboard.press('Shift+N')
+    await expect(page).toHaveURL(/#\/watch\/skipvideo2\?/)
+    await expect
+      .poll(() => video.evaluate(element => element.readyState).catch(() => 0), { timeout: 60_000 })
+      .toBeGreaterThanOrEqual(2)
+    expect(await video.evaluate(element => element.paused), 'a video skipped to while paused must not start').toBe(true)
+  })
+})
+
 test.describe('with a looping single-video playlist', () => {
   test.use({ seed: { ...seed, settings: { ...seed.settings, autoplayVideos: false, defaultInterval: 1 } } })
 

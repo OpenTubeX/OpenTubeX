@@ -1118,11 +1118,7 @@ function playNextVideo({ autoplay = false } = {}) {
   }
 
   const routerPushPayload = playlistItemRoute(targetPlaylistItem)
-
-  // Looping a single-item playlist can keep the current route, where a push loads
-  // nothing. The watch view also ignores a change that only drops the timestamp.
-  const withoutTimestamp = ({ path, query }) => router.resolve({ path, query: { ...query, timestamp: undefined } }).fullPath
-  const staysOnRoute = withoutTimestamp(router.resolve(routerPushPayload)) === withoutTimestamp(router.currentRoute.value)
+  const staysOnRoute = staysOnCurrentRoute(routerPushPayload)
   const navigate = () => staysOnRoute ? emit('restart-current-video', autoplay) : router.push(routerPushPayload)
 
   if (shuffleEnabled.value) {
@@ -1184,12 +1180,23 @@ function getNextVideoRoute() {
   return shouldStopDueToPlaylistEnd.value || !nextVideo.value?.videoId ? null : playlistItemRoute(nextVideo.value)
 }
 
+/**
+ * Looping a single-item playlist can keep the current route, where a push loads
+ * nothing. The watch view also ignores a change that only drops the timestamp.
+ * @param {ReturnType<typeof playlistItemRoute>} route
+ */
+function staysOnCurrentRoute(route) {
+  const withoutTimestamp = ({ path, query }) => router.resolve({ path, query: { ...query, timestamp: undefined } }).fullPath
+  return withoutTimestamp(router.resolve(route)) === withoutTimestamp(router.currentRoute.value)
+}
+
+/** @returns {string|null} the video ID it navigated to, or null when it did not navigate */
 function playPreviousVideo() {
-  if (currentVideoMayBeUnloaded.value) return
+  if (currentVideoMayBeUnloaded.value) return null
   // At the start of the playlist there is nothing to go back to, unless loop wraps us around
   if (!canPlayPreviousVideo.value) {
     showToast({ message: t('The playlist is at the beginning. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-    return
+    return null
   }
 
   const videoIndex = previousVideoSourceIndex.value
@@ -1202,12 +1209,19 @@ function playPreviousVideo() {
   const targetPlaylistItem = targetList[targetVideoIndex]
 
   if (!targetPlaylistItem?.videoId) {
-    return
+    return null
   }
 
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
-  router.push(playlistItemRoute(targetPlaylistItem))
+  const route = playlistItemRoute(targetPlaylistItem)
+  // Like a manual Next, restarting keeps the play state
+  if (staysOnCurrentRoute(route)) {
+    emit('restart-current-video', false)
+    return null
+  }
+  router.push(route)
+  return targetPlaylistItem.videoId
 }
 
 /**
