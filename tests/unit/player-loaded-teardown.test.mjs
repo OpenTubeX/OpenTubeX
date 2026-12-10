@@ -5,8 +5,9 @@ import vm from 'node:vm'
 import { nextTick, ref } from 'vue'
 
 const playerSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
+// Includes coalesceTracksChanged, which only handleLoaded uses
 const handleLoadedSource = playerSource.slice(
-  playerSource.indexOf('async function handleLoaded() {'),
+  playerSource.indexOf('const tracksChangedBatches = new WeakMap()'),
   playerSource.indexOf('async function unloadForFormatSwitch() {')
 )
 

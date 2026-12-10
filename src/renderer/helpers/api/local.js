@@ -1160,6 +1160,13 @@ function canStartFromVisionOsStreams(data) {
 let mediaIntentVideoId = null
 
 /**
+ * The video expected to play next, such as the next Short, whose media the
+ * prefix cache fetches ahead.
+ * @type {string | null}
+ */
+let mediaUpcomingVideoId = null
+
+/**
  * Records the video the viewer opens, which also stops prefetching the one they left.
  * @param {string} videoId
  */
@@ -1189,15 +1196,18 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
   const kind = options.kind ?? 'intent'
   // A late response for a video the viewer has since left must not replace the current one's prefetch
   if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
+  // Nor may one for a video that is no longer next replace the newer upcoming prefetch
+  if (kind === 'upcoming' && videoId !== mediaUpcomingVideoId) return
   const hasByteRanges = formats.some(format => typeof format?.url === 'string' && Number(format?.indexRange?.end) > 0)
   if (hasByteRanges && options.connectionOnly !== true) {
-    const historyEntry = videoId && store.getters.getRememberHistory
+    const historyEntry = videoId && store.getters.getRememberHistory && options.startTime === undefined
       ? store.getters.getHistoryCacheById?.[videoId]
       : null
     const historyStartTime = historyEntry && !historyEntry.isWatched && Number(historyEntry.watchProgress) > 2
       ? Number(historyEntry.watchProgress)
       : 0
-    const startTime = Number(options.startTime) > 2 ? Number(options.startTime) : historyStartTime
+    // Shorts start where the viewer left them in the feed, not at their history position
+    const startTime = options.startTime === undefined ? historyStartTime : Number(options.startTime)
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
     let quality = String(store.getters.getDefaultQuality)
@@ -1211,6 +1221,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,
+      exactStart: options.startTime !== undefined,
       indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
       defaultQuality: limitQualityOnMeteredNetwork(quality, store.getters.getMeteredNetworkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
@@ -1244,11 +1255,13 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
  * them ready.
  * @param {string} videoId
  * @param {{ warmConnection?: boolean, startTime?: number }} [options] whether playback follows
- *   right away, so the connection to the streams' server should be opened too
+ *   right away, so the connection to the streams' server should be opened too, and where
+ *   playback starts, which defaults to the video's history position
  */
 export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
   // Also when another backend loads the video, so the prefetch of the one left stops
   if (warmConnection) setMediaIntent(videoId)
+  else mediaUpcomingVideoId = videoId
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
   const request = getVisionOsStreams(videoId)
@@ -1729,6 +1742,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   longer slow down the start of playback
  * @property {boolean} [useYouTubeAccount] plays the video with the YouTube account if YouTube
  *   asks to sign in, even when the setting that does so for every video is off
+ * @property {number} [startTime] where playback starts, for prefetching its media, when it
+ *   doesn't start at the video's history position
  */
 
 /**
@@ -1783,7 +1798,7 @@ export async function getLocalVideoInfo(id, options = {}) {
   // Preloads, such as the Shorts around the current one, pass no playback start
   const playsNow = options.afterPlaybackStarts !== undefined
   if (playsNow) setMediaIntent(id)
-  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow }))
+  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow, startTime: options.startTime }))
   // Hiding videos that aren't family friendly needs the WEB metadata first
   if (!lateWatchNext || store.getters.getShowFamilyFriendlyOnly) {
     return await loadLocalVideoInfo(id, options, visionOsStreamsRequest)
