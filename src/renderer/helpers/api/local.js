@@ -1448,14 +1448,15 @@ export function isRegionRestrictedPlayability(playability) {
  * unavailable, without the "requires payment" reason it gives where it is offered.
  * @param {any} playerResponse the raw /player response
  * @param {any} englishPlayability the raw English playability status, or `null` when it is unknown
- * @returns {'offered' | 'not-offered' | null} `not-offered` when YouTube doesn't offer it in the viewer's country
+ * @returns {'offered' | 'not-offered' | 'unknown' | null} `not-offered` when YouTube doesn't offer it in the viewer's
+ *   country, `unknown` without the English reason that tells
  */
 export function getPaidContentAvailability(playerResponse, englishPlayability) {
   if (playerResponse?.playabilityStatus?.status !== 'UNPLAYABLE' ||
     playerResponse.microformat?.playerMicroformatRenderer?.hasYpcMetadata !== true) {
     return null
   }
-  if (!englishPlayability) return 'offered'
+  if (!englishPlayability) return 'unknown'
   return /\brequires payment\b/i.test(getPlayabilityReasonText(englishPlayability)) ? 'offered' : 'not-offered'
 }
 
@@ -1745,7 +1746,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
  *   isRegionRestricted?: boolean,
- *   paidContent?: 'offered' | 'not-offered' | null,
+ *   paidContent?: 'offered' | 'not-offered' | 'unknown' | null,
  *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,

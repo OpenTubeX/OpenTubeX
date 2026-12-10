@@ -3492,9 +3492,9 @@ export default defineComponent({
     },
 
     finishDownloadedPlaybackWithoutMetadata: function () {
-      // Without metadata it's unknown whether the video is family friendly, so
-      // only a download opened from the downloads plays.
-      if (this.showFamilyFriendlyOnly &&
+      // Without metadata that says the video is family friendly, only a
+      // download opened from the downloads plays.
+      if (this.showFamilyFriendlyOnly && this.isFamilyFriendly !== true &&
         this.preferredDownload?.id !== Number(this.tabRoute.query.downloadId)) return false
       const file = this.applyDownloadedPlaybackSource()
       if (!file) return false
@@ -4524,7 +4524,10 @@ export default defineComponent({
           } else if (paidContent) {
             // Before the age gate, which can be the trailer's. Other backends and yt-dlp can't play it either.
             if (this.finishDownloadedPlaybackWithoutMetadata()) return
-            this.setNonRetryablePlaybackError('paid', paidContent === 'offered'
+            // Without YouTube's English reason, whether it offers the video here is unknown,
+            // but the countries it offers it in can still be named
+            const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
+            this.setNonRetryablePlaybackError('paid', paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
               ? this.t('Video.PaidContent')
               : this.getRegionRestrictedMessage(availableCountries, true))
             this.isLoading = false

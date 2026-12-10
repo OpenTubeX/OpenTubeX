@@ -186,6 +186,9 @@ for (const [paidContent, availableCountries, expectedErrorMessage] of [
   ['offered', ['DE'], 'Video.PaidContent'],
   ['not-offered', ['FR'], 'Video.PaidContentAvailableIn:France'],
   ['not-offered', [], 'Video.PaidContentRegionRestricted'],
+  // Without YouTube's English reason, only the countries are known
+  ['unknown', ['FR'], 'Video.PaidContentAvailableIn:France'],
+  ['unknown', [], 'Video.PaidContent'],
 ]) {
   test(`explains a paid video that is ${paidContent} with ${availableCountries.length} available countries`, async () => {
     const watch = await loadMetadata({
