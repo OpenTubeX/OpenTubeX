@@ -895,6 +895,9 @@ test.describe('tab bar', () => {
     const prompt = page.locator('.prompt')
     await expect(prompt).toBeVisible()
     await expect(prompt).toContainText('5')
+    // Enter would press the focused button, so the shortcut shows its focus.
+    await expect(prompt.locator('button:focus')).toHaveCount(1)
+    await expect(page.locator('html')).not.toHaveClass(/\bhideOutlines\b/)
 
     await prompt.getByRole('button', { name: 'Cancel' }).click()
     await expect(prompt).toHaveCount(0)

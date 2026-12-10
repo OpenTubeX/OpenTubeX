@@ -5048,13 +5048,21 @@ async function closeShortcutTabs() {
 const MODIFIER_KEYS = new Set(['Alt', 'AltGraph', 'CapsLock', 'Control', 'Fn', 'FnLock', 'Hyper', 'Meta', 'NumLock', 'OS', 'ScrollLock', 'Shift', 'Super', 'Symbol', 'SymbolLock'])
 const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
 
-// Whether the last press was a key that can navigate. Shortcuts with Ctrl, Alt
-// or Meta, such as Ctrl+T, and modifier keys alone don't count.
-let focusKeyPressed = false
+/**
+ * The last key pressed, unless it was a modifier key alone: `'plain'`, or
+ * `'shortcut'` with Ctrl, Alt or Meta. Events that the app dispatches itself,
+ * such as the Escape of the mouse Back button, are not keyboard use.
+ * @type {'plain' | 'shortcut' | null}
+ */
+let focusKey = null
 
 /** @param {KeyboardEvent} event */
 function trackFocusKey(event) {
-  focusKeyPressed = !event.ctrlKey && !event.altKey && !event.metaKey && !MODIFIER_KEYS.has(event.key)
+  if (!event.isTrusted || MODIFIER_KEYS.has(event.key)) {
+    focusKey = null
+  } else {
+    focusKey = event.ctrlKey || event.altKey || event.metaKey ? 'shortcut' : 'plain'
+  }
 }
 
 // Whether the last pointer was a finger, which leaves what it tapped hovered,
@@ -5074,7 +5082,7 @@ function setTouchInput(value) {
  * @param {PointerEvent} event
  */
 function handlePointerDown(event) {
-  focusKeyPressed = false
+  focusKey = null
   setTouchInput(event.pointerType === 'touch')
   store.dispatch('hideOutlines')
 }
@@ -5086,7 +5094,7 @@ function handlePointerMove(event) {
 
 // Neither is the focus that returns with the window.
 function clearFocusKey() {
-  focusKeyPressed = false
+  focusKey = null
 }
 
 /**
@@ -5094,14 +5102,17 @@ function clearFocusKey() {
  * it to a button, switches to keyboard navigation like Tab does. Keys that
  * leave the focus in place, such as F1, keep a clicked control unhighlighted,
  * see _scripts/postcssInputModality.js. Text fields show their caret anyway, so
- * a shortcut that focuses one, such as /, doesn't switch.
+ * a shortcut that focuses one, such as /, doesn't switch. Shortcuts with Ctrl,
+ * Alt or Meta switch only when they open a dialog, such as Ctrl+W asking before
+ * closing tabs, whose focused button Enter would press.
  * @param {FocusEvent} event
  */
 function handleFocusIn(event) {
   const target = event.target
-  if (!focusKeyPressed || !outlinesHidden.value || target instanceof HTMLTextAreaElement ||
+  if (!focusKey || !outlinesHidden.value || !(target instanceof HTMLElement) ||
+    target instanceof HTMLTextAreaElement || target.isContentEditable ||
     (target instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(target.type)) ||
-    (target instanceof HTMLElement && target.isContentEditable)) {
+    (focusKey === 'shortcut' && !target.closest('[role="dialog"], dialog'))) {
     return
   }
   store.dispatch('showOutlines')
