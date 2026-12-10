@@ -293,18 +293,21 @@ export function withReplacedSettings(settings) {
 
 /**
  * The edit times of a profile's own settings, see `profileSettingTimesOf`,
- * where a value that `withReplacedSettings` converts keeps the edit time of
- * the setting it came from.
+ * where a setting that `withReplacedSettings` converts, or that a device
+ * reset, also edited the setting that replaced it, unless the profile has
+ * its own value of that one.
  * @param {unknown} settings the profile's settings as saved, before `withReplacedSettings`
  * @param {Record<string, unknown>} times
  */
 export function withReplacedSettingTimes(settings, times) {
-  if (!isPlainObject(settings) || !Object.hasOwn(settings, 'compactMobileMiniPlayer') ||
-    Object.hasOwn(settings, 'phoneMiniPlayerControls') || !Object.hasOwn(times, 'compactMobileMiniPlayer') ||
-    Object.hasOwn(times, 'phoneMiniPlayerControls')) {
+  const formerEditedAt = times.compactMobileMiniPlayer
+  const listEditedAt = times.phoneMiniPlayerControls
+  if (!isPlainObject(settings) || Object.hasOwn(settings, 'phoneMiniPlayerControls') ||
+    typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
+    (typeof listEditedAt === 'number' && listEditedAt >= formerEditedAt)) {
     return times
   }
-  return { ...times, phoneMiniPlayerControls: times.compactMobileMiniPlayer }
+  return { ...times, phoneMiniPlayerControls: formerEditedAt }
 }
 
 /**

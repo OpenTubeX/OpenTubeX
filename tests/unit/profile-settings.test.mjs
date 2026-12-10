@@ -619,4 +619,15 @@ test('a profile keeps the mobile mini player it chose with the former Compact sw
     { compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] },
     { compactMobileMiniPlayer: 20 },
   ), { compactMobileMiniPlayer: 20 })
+  // Also when the switch replaced an earlier reset of the list, or was reset itself.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({ compactMobileMiniPlayer: true }, { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 10 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 30,
+  })
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({}, { compactMobileMiniPlayer: 30 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 30,
+  })
+  // A later reset of the list keeps its own time.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({}, { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 50 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 50,
+  })
 })
