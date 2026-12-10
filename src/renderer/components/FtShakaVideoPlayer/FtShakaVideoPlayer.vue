@@ -6343,17 +6343,6 @@ function handleControlsContainerWheel(event) {
 }
 
 /**
- * Scrolling over the volume bar changes the volume by the Volume Steps
- * setting, like scrolling over the video, instead of by shaka-player's 1%.
- * @param {WheelEvent} event
- */
-function handleVolumeBarWheel(event) {
-  if (event.target instanceof Element && event.target.closest('.shaka-volume-bar-container')) {
-    mouseScrollVolumeHandler(event)
-  }
-}
-
-/**
  * @param {MouseEvent} event
  */
 function handleControlsContainerClick(event) {
@@ -7153,7 +7142,6 @@ function addUICustomizations() {
   cleanupControlStates = mirrorControlStates(container.value, controlsContainer)
 
   controlsContainer.removeEventListener('wheel', handleControlsContainerWheel)
-  controlsContainer.removeEventListener('wheel', handleVolumeBarWheel, true)
   controlsContainer.removeEventListener('click', handleControlsContainerClick, true)
   controlsContainer.removeEventListener('pointerdown', handleTemporaryPlaybackRatePointerDown, true)
   controlsContainer.removeEventListener('pointerleave', handleTemporaryPlaybackRatePointerLeave)
@@ -7162,8 +7150,6 @@ function addUICustomizations() {
   controlsContainer.removeEventListener('mousedown', handleFullscreenTitleMouseDown, true)
   controlsContainer.removeEventListener('dblclick', handleControlsContainerDoubleClick, true)
 
-  // Captured, so that shaka-player's own wheel handler on the volume bar doesn't run.
-  controlsContainer.addEventListener('wheel', handleVolumeBarWheel, true)
   controlsContainer.addEventListener('pointerdown', handleTemporaryPlaybackRatePointerDown, true)
   controlsContainer.addEventListener('pointerleave', handleTemporaryPlaybackRatePointerLeave)
   controlsContainer.addEventListener('click', handleTemporaryPlaybackRateClick, true)
