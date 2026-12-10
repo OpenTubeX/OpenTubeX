@@ -450,9 +450,9 @@
             :label="t('Settings.Player Settings.Default Playback Rate')"
             :default-value="defaultPlayback"
             setting-key="defaultPlayback"
-            :min-value="videoPlaybackRateInterval"
+            :min-value="PLAYBACK_RATE_SLIDER_MIN"
             :max-value="maxVideoPlaybackRate"
-            :step="videoPlaybackRateInterval"
+            :step="PLAYBACK_RATE_SLIDER_STEP"
             value-extension="x"
             @change="updateDefaultPlayback"
           />
@@ -1392,6 +1392,7 @@ import {
 } from '../../../helpers/holdPlaybackRate.js'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 
 defineProps({
   // Which tab of the Playback settings to show

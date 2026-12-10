@@ -450,9 +450,10 @@ test.describe('additional quick settings', () => {
         .toHaveText(section)
       if (id === 'defaultPlayback') {
         const slider = control.getByRole('slider')
+        // Playback speed sliders move in 0.05 steps, finer than the speed interval.
         await slider.press('ArrowRight')
-        expected[id] = 1.25
-        await expect(slider).toHaveValue('1.25')
+        expected[id] = 1.05
+        await expect(slider).toHaveValue('1.05')
       } else if (id === 'defaultVideoFormat') {
         await control.getByRole('combobox', { name: new RegExp(`^${label}$`, 'i') }).click()
         await page.getByRole('option', { name: /^Audio only$/i }).click()

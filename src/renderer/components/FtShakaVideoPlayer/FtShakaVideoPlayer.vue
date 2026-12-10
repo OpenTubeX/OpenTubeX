@@ -2485,7 +2485,8 @@ import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepea
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
 import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
-import { NORMAL_PLAYBACK_RATE, getPlaybackRatePresets, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
@@ -4558,12 +4559,10 @@ const videoPlaybackRateInterval = computed(() => {
   return parseFloat(store.getters.getVideoPlaybackRateInterval)
 })
 
-watch([videoPlaybackRateInterval, maxVideoPlaybackRate], ([interval, maximum]) => {
+watch(maxVideoPlaybackRate, (maximum) => {
   configurePlayerControls(() => ui.configure({
     playbackRateSliderMax: maximum,
-    playbackRateSliderMin: interval,
-    playbackRateSliderStep: interval,
-    playbackRates: getPlaybackRatePresets(interval, maximum),
+    playbackRates: getPlaybackRatePresets(maximum),
   }))
 })
 
@@ -6220,9 +6219,10 @@ function applyUIConfiguration(firstTime) {
       // A second WebView lock races it and ignores portrait-only fullscreen.
       forceLandscapeOnFullscreen: !(process.env.IS_CAPACITOR && !process.env.IS_IOS),
       playbackRateSliderMax: maxVideoPlaybackRate.value,
-      playbackRateSliderMin: videoPlaybackRateInterval.value,
-      playbackRateSliderStep: videoPlaybackRateInterval.value,
-      playbackRates: getPlaybackRatePresets(videoPlaybackRateInterval.value, maxVideoPlaybackRate.value),
+      // The slider is finer than the interval, which the - and + buttons use.
+      playbackRateSliderMin: PLAYBACK_RATE_SLIDER_MIN,
+      playbackRateSliderStep: PLAYBACK_RATE_SLIDER_STEP,
+      playbackRates: getPlaybackRatePresets(maxVideoPlaybackRate.value),
       tapSeekDistance: defaultSkipInterval.value,
 
       // we have our own ones (shaka-player's ones are quite limited)
@@ -6445,7 +6445,8 @@ function isPlayerSurfaceTarget(target) {
 const mobileAdjustments = createMobilePlayerAdjustments({
   // iOS sets the device brightness, which has no override to hand back.
   systemBrightness: !process.env.IS_IOS,
-  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
+  // Swipes adjust the speed like the slider.
+  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: PLAYBACK_RATE_SLIDER_STEP }),
   async read(action) {
     if (action === 'speed') {
       cancelTemporaryPlaybackRateHolds()
@@ -13798,7 +13799,10 @@ function handlePlaybackRateMenuClick(event) {
     return
   }
 
-  if (!isPlaybackRateRestoreQueued()) {
+  const isPreset = button.classList.contains('shaka-playback-rate-preset-btn')
+  // Shaka's - and + buttons move by the slider's step, which is finer than the
+  // interval they use here, like the keyboard shortcuts.
+  if (isPreset && !isPlaybackRateRestoreQueued()) {
     handlePlayerMenuPlaybackRateSelected()
     return
   }
@@ -13806,7 +13810,7 @@ function handlePlaybackRateMenuClick(event) {
   event.preventDefault()
   event.stopPropagation()
 
-  if (button.classList.contains('shaka-playback-rate-preset-btn')) {
+  if (isPreset) {
     const rate = normalizePlaybackRate(Number.parseFloat(button.dataset.rate))
     if (rate !== null) {
       setPlaybackRate(rate)
