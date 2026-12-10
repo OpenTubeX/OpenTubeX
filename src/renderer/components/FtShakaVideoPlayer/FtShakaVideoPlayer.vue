@@ -2364,6 +2364,7 @@ import { LevelSelection } from './player-components/LevelSelection'
 import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
 import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
+import { createImagePreloader } from '../../helpers/videoThumbnail.js'
 import { SleepTimer } from './player-components/SleepTimer'
 import { SeekHistoryMenu } from './player-components/SeekHistoryMenu'
 import { VideoInfoButton } from './player-components/VideoInfoButton'
@@ -3679,6 +3680,31 @@ watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
 const shownAnnotations = computed(() =>
   showEndedScreen.value || audioPlayerMode.value ? NO_ANNOTATIONS : activeAnnotations.value)
 const annotationVideoAspectRatio = ref(null)
+
+// End cards and the ended screen mount their images when they appear, so load
+// them shortly before instead of showing placeholders first.
+const END_SCREEN_PRELOAD_SECONDS = 15
+const endScreenImages = createImagePreloader(() => store.getters.getUseDataSaverThumbnails)
+watch([() => props.videoId, () => props.externalUrl], endScreenImages.clear)
+onBeforeUnmount(endScreenImages.clear)
+
+/** @param {number} time */
+function preloadEndScreenImages(time) {
+  if (audioPlayerMode.value) return
+  if (!props.hideAnnotations) {
+    for (const annotation of props.annotations) {
+      if (time >= annotation.startTime - END_SCREEN_PRELOAD_SECONDS && time <= annotation.endTime) {
+        endScreenImages.preload(annotation.thumbnail)
+      }
+    }
+  }
+  // With autoplay, the ended screen only shows after canceling the countdown.
+  const duration = video.value?.duration
+  if (!props.autoplayEnabled && !props.shortsPlayer && Number.isFinite(duration) &&
+    time >= duration - END_SCREEN_PRELOAD_SECONDS) {
+    for (const recommendation of endedRecommendations.value) endScreenImages.preload(recommendation.thumbnail)
+  }
+}
 
 const hasMultipleAudioTracks = ref(false)
 const isLive = ref(props.isLive)
@@ -8411,6 +8437,7 @@ function handleTimeupdate() {
     sponsorBlockCurrentTime.value = currentTime
     annotationCurrentTime = currentTime
     updateActiveAnnotations()
+    preloadEndScreenImages(currentTime)
     updateHiddenShortsSeekBar(currentTime)
     updateSecondaryCaptionText()
 
