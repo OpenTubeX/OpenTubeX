@@ -824,6 +824,7 @@
       />
       <FtVideoAnnotations
         v-if="!hideAnnotations"
+        v-model:hidden="annotationsHidden"
         :active="isActiveTab"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
@@ -3664,6 +3665,7 @@ const videoLayoutReady = ref(false)
 const NO_ANNOTATIONS = Object.freeze([])
 let annotationCurrentTime = 0
 const activeAnnotations = shallowRef(NO_ANNOTATIONS)
+const annotationsHidden = ref(false)
 
 function updateActiveAnnotations() {
   const time = annotationCurrentTime
@@ -3691,7 +3693,7 @@ onBeforeUnmount(endScreenImages.clear)
 /** @param {number} time */
 function preloadEndScreenImages(time) {
   if (audioPlayerMode.value) return
-  if (!props.hideAnnotations) {
+  if (!props.hideAnnotations && !annotationsHidden.value) {
     for (const annotation of props.annotations) {
       if (time >= annotation.startTime - END_SCREEN_PRELOAD_SECONDS && time <= annotation.endTime) {
         endScreenImages.preload(annotation.thumbnail)

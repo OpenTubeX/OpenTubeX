@@ -135,7 +135,8 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
-const annotationsHidden = ref(false)
+/** The viewer's Hide choice, which the player reads to skip preloading hidden cards. */
+const annotationsHidden = defineModel('hidden', { type: Boolean, default: false })
 const annotationRoot = useTemplateRef('annotationRoot')
 const containerWidth = ref(0)
 const containerHeight = ref(0)
