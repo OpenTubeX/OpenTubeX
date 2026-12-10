@@ -126,9 +126,13 @@ export function usePlaybackFollow(scroller, canFollow = () => true) {
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     keepAtEnd = false
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
-      stopFollowing()
-    }
+    if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) return
+    // The player's shortcuts (volume, seeking) and remote navigation take some
+    // of these keys from a focused row and prevent its scrolling, so decide
+    // once every listener has seen the key.
+    setTimeout(() => {
+      if (!event.defaultPrevented) stopFollowing()
+    })
   }
 
   return {
@@ -136,6 +140,7 @@ export function usePlaybackFollow(scroller, canFollow = () => true) {
     syncSpace,
     syncButtonBlockSize,
     canScroll,
+    stopFollowing,
     continueToEnd,
     handleWheel,
     handleTouchStart,

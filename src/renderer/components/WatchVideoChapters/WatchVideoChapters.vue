@@ -144,6 +144,7 @@ const {
   syncSpace,
   syncButtonBlockSize,
   canScroll,
+  stopFollowing,
   continueToEnd,
   handleWheel,
   handleTouchStart,
@@ -294,6 +295,8 @@ function copyTimestamp(index) {
  * @param {'up' | 'down'} direction
  */
 function navigateChapters(direction) {
+  // Focusing a row scrolls it into view, like scrolling by hand.
+  stopFollowing()
   const chapterRows = Array.from(chaptersContent.value.children)
   const focusedRow = document.activeElement?.closest('.chapter')
   const focusedIndex = chapterRows.indexOf(focusedRow)
