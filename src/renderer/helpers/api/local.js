@@ -1160,6 +1160,13 @@ function canStartFromVisionOsStreams(data) {
 let mediaIntentVideoId = null
 
 /**
+ * The video expected to play next, such as the next Short, whose media the
+ * prefix cache fetches ahead.
+ * @type {string | null}
+ */
+let mediaUpcomingVideoId = null
+
+/**
  * Records the video the viewer opens, which also stops prefetching the one they left.
  * @param {string} videoId
  */
@@ -1189,6 +1196,8 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
   const kind = options.kind ?? 'intent'
   // A late response for a video the viewer has since left must not replace the current one's prefetch
   if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
+  // Nor may one for a video that is no longer next replace the newer upcoming prefetch
+  if (kind === 'upcoming' && videoId !== mediaUpcomingVideoId) return
   const hasByteRanges = formats.some(format => typeof format?.url === 'string' && Number(format?.indexRange?.end) > 0)
   if (hasByteRanges && options.connectionOnly !== true) {
     const historyEntry = videoId && store.getters.getRememberHistory && options.startTime === undefined
@@ -1251,6 +1260,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
 export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
   // Also when another backend loads the video, so the prefetch of the one left stops
   if (warmConnection) setMediaIntent(videoId)
+  else mediaUpcomingVideoId = videoId
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
   const request = getVisionOsStreams(videoId)
