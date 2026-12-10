@@ -118,7 +118,7 @@
     "dompurify": "^3.5.0",
     "eld": "^2.1.1",
     "events": "^3.3.0",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "font-list": "^2.1.0",
     "googlevideo": "^5.1.0",
     "marked": "^18.4.0",

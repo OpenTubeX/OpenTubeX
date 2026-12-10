@@ -314,8 +314,8 @@ importers:
         specifier: ^3.3.0
         version: 3.3.0
       fflate:
-        specifier: ^0.8.3
-        version: 0.8.3
+        specifier: ^0.8.4
+        version: 0.8.4
       font-list:
         specifier: ^2.1.0
         version: 2.1.0
@@ -2699,8 +2699,8 @@ packages:
       picomatch:
         optional: true
 
-  fflate@0.8.3:
-    resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   file-entry-cache@11.1.5:
     resolution: {integrity: sha512-+PFTHITI08JIGhnNpGNI8T8inUpgZfk3GNEqfT9R2zZV2iFXg3CvqzSl/uEhs7TSGujYRELEANyDvS8Fj7+S7Q==}
@@ -6922,7 +6922,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  fflate@0.8.3: {}
+  fflate@0.8.4: {}
 
   file-entry-cache@11.1.5:
     dependencies:
@@ -9061,7 +9061,7 @@ snapshots:
   youtubei.js@18.3.0(patch_hash=70b1127f176a5c7eba76db7216acad8e0bd5b0d6fb579dd4997c6e27cdbbd816):
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      fflate: 0.8.3
+      fflate: 0.8.4
       meriyah: 7.3.1
 
   zwitch@2.0.4: {}
