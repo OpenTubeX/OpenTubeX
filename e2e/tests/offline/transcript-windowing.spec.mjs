@@ -57,6 +57,32 @@ test('centers a distant active transcript segment and follows it', { tag: '@scal
   await view.evaluate(view => { view.currentTime = 9050 })
   await expect(active).toHaveText(/Transcript line 4525\./)
   await expect.poll(centerOffset).toBeLessThanOrEqual(1)
+
+  // A list scrolled by hand stays put when playback reaches the next segment
+  // and offers a button to follow playback again.
+  const sync = page.locator('.transcriptCard').getByRole('button', { name: 'Sync to video time' })
+  await expect(sync).toHaveCount(0)
+  await list.hover()
+  await page.mouse.wheel(0, -1500)
+  await expect(sync).toBeVisible()
+  const settledTop = () => list.evaluate(async element => {
+    let top
+    do {
+      top = element.scrollTop
+      for (let frame = 0; frame < 5; frame++) {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+      }
+    } while (element.scrollTop !== top)
+    return top
+  })
+  const scrolledTop = await settledTop()
+  await view.evaluate(view => { view.currentTime = 9100 })
+  await expect(active).toHaveText(/Transcript line 4550\./)
+  expect(Math.abs(await settledTop() - scrolledTop)).toBeLessThan(2)
+  await sync.click()
+  await expect(sync).toHaveCount(0)
+  await expect.poll(centerOffset).toBeLessThanOrEqual(1)
+  await expect(active).toBeFocused()
   await view.dispose()
 })
 
