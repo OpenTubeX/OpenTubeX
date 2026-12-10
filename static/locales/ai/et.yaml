@@ -2778,7 +2778,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
-    Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid mängija kohal."
+    Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'

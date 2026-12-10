@@ -2878,7 +2878,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
-    Video Volume Interval: "Koliko se glasnoća povećava ili smanjuje svaki put kad pritisnete tipku sa strelicom gore ili dolje ili se pomičete iznad playera."
+    Video Volume Interval: "Koliko se glasnoća povećava ili smanjuje svaki put kad pritisnete tipku sa strelicom gore ili dolje ili se pomičete da biste je promijenili."
     Rewind on Resume: "Vraća se toliko sekundi unatrag kad nastavite pauzirani videozapis, kako biste ponovno vidjeli posljednje trenutke. Postavite na 0 za isključivanje."
     Minimum Pause Before Rewinding: "Premotava unatrag samo ako je videozapis bio pauziran barem toliko dugo. Postavite na 0 za premotavanje nakon svake pauze."
     Normalize Loudness: 'Utišava videozapise koji su glasniji od većine, kako glasnoća ne bi skakala između videozapisa. Tihi videozapisi zadržavaju svoju glasnoću. Radi samo za videozapise učitane putem lokalnog sučelja.'

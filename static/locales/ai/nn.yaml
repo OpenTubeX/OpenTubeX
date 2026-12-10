@@ -3155,7 +3155,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:
-    Video Volume Interval: "Kor mykje volumet går opp eller ned kvar gong du trykkjer på pil opp eller pil ned eller rullar over avspelaren."
+    Video Volume Interval: "Kor mykje volumet går opp eller ned kvar gong du trykkjer på pil opp eller pil ned eller rullar for å endre det."
     Rewind on Resume: "Hoppar så mange sekund tilbake når du held fram med ein video på pause, slik at du kan sjå dei siste augneblinka igjen. Set til 0 for å slå det av."
     Minimum Pause Before Rewinding: "Spolar berre tilbake når videoen har vore på pause minst så lenge. Set til 0 for å spole tilbake etter kvar pause."
     Normalize Loudness: 'Skrur ned videoar som er høgare enn dei fleste, slik at lydstyrken ikkje hoppar mellom videoar. Stille videoar held på lydstyrken sin. Fungerer berre for videoar som er lasta inn med det lokale API-et.'

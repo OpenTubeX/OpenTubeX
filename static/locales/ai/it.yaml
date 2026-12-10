@@ -2844,7 +2844,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Percorso del file di script da eseguire quando viene rilevato un blocco IP. OpenTubeX ne attende il completamento, quindi ricarica il video. Se è abilitato il metodo di riserva, lo script viene eseguito solo quando anche questo non riesce.
   Player Settings:
-    Video Volume Interval: "Di quanto aumenta o diminuisce il volume ogni volta che premi il tasto freccia su o giù o scorri sopra il lettore."
+    Video Volume Interval: "Di quanto aumenta o diminuisce il volume ogni volta che premi il tasto freccia su o giù o scorri per modificarlo."
     Rewind on Resume: "Torna indietro di questo numero di secondi quando riprendi un video in pausa, così puoi rivedere gli ultimi istanti. Imposta 0 per disattivarlo."
     Minimum Pause Before Rewinding: "Riavvolge solo se il video è rimasto in pausa almeno per questo tempo. Imposta 0 per riavvolgere dopo ogni pausa."
     Normalize Loudness: 'Abbassa il volume dei video più forti della maggior parte, così il volume non cambia bruscamente tra un video e l''altro. I video più bassi mantengono il loro volume. Funziona solo con i video caricati tramite le API locali.'

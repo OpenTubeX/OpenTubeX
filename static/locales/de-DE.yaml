@@ -3696,7 +3696,7 @@ Tooltips:
     Pause When Muted: >-
       Pausiert das Video, wenn du es stummschaltest oder die Lautstärke auf 0 stellst, und setzt es fort, sobald du die
       Lautstärke wieder erhöhst. Unter Android und iOS gilt das auch für die Medienlautstärke des Geräts.
-    Video Volume Interval: Wie stark sich die Lautstärke bei jedem Druck auf die Pfeiltaste nach oben oder unten oder bei jedem Scrollen über dem Player ändert.
+    Video Volume Interval: "Wie stark sich die Lautstärke bei jedem Druck auf die Pfeiltaste nach oben oder unten oder bei jedem Scrollen zum Ändern der Lautstärke ändert."
     Rewind on Resume: Springt beim Fortsetzen eines pausierten Videos um so viele Sekunden zurück, damit du die letzten Momente noch einmal siehst. Bei 0 ist die Funktion deaktiviert.
     Minimum Pause Before Rewinding: Spult nur zurück, wenn das Video mindestens so lange pausiert war. Bei 0 wird nach jeder Pause zurückgespult.
     Continue Playback When Screen Is Locked: >-

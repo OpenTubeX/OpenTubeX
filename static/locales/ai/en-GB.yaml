@@ -2715,7 +2715,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
-    Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll over the player."
+    Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: "Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off."
     Minimum Pause Before Rewinding: "Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause."
     Normalize Loudness: 'Turns down videos that are louder than most, so the volume doesn''t jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.'

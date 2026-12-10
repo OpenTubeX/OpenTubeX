@@ -4600,9 +4600,13 @@ const videoVolumeMouseScroll = computed(() => {
   return !process.env.IS_CAPACITOR && store.getters.getVideoVolumeMouseScroll
 })
 
-/** @type {import('vue').ComputedRef<number>} */
+/**
+ * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
+ * @type {import('vue').ComputedRef<number>}
+ */
 const videoVolumeInterval = computed(() => {
-  return store.getters.getVideoVolumeInterval
+  const interval = store.getters.getVideoVolumeInterval
+  return Number.isFinite(interval) ? Math.min(25, Math.max(1, interval)) : 5
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
