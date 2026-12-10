@@ -2495,15 +2495,8 @@ function runApp() {
       }
     }
 
-    if (startupWindowsCreated) {
-      // A new renderer takes 100 ms or more to paint its splash. Once the app
-      // runs, show the window in its theme's background right away instead.
-      // At launch, the window waits for its splash, so it never opens empty.
-      showWindow()
-    } else {
-      newWindow.once('ready-to-show', showWindow)
-      newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
-    }
+    newWindow.once('ready-to-show', showWindow)
+    newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
 
     // Initialize tabs - try to restore session or create initial tab
     const initializeTabs = async () => {
@@ -2657,6 +2650,15 @@ function runApp() {
         }
       })
     }
+
+    if (startupWindowsCreated) {
+      // A new renderer takes 100 ms or more to paint its splash. Once the app
+      // runs, show the window in its theme's background right away instead.
+      // At launch, the window waits for its splash, so it never opens empty.
+      // Showing emits 'show' synchronously, so this follows its listeners.
+      showWindow()
+    }
+
     newWindow.once('closed', () => {
       closingWindowIds.delete(newWindow.id)
       const allWindows = TabManager.getWindows()
