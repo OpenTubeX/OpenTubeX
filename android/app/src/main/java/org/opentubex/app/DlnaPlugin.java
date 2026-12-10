@@ -138,7 +138,7 @@ public final class DlnaPlugin extends Plugin {
                 Network network = wifiNetwork();
                 if (network != null) network.bindSocket(route);
                 route.connect(InetAddress.getByName(address), 1900);
-                relay = new DlnaMediaServer(getContext(), url, audio, address, route.getLocalAddress(), call.getDouble("startSeconds", 0.0),
+                relay = new DlnaMediaServer(getContext(), url, audio, address, route.getLocalAddress(), call.getDouble("startSeconds", 0.0), call.getDouble("durationSeconds", 0.0),
                     call.getObject("authorization") == null ? null : new DlnaAuthorization(call.getObject("authorization")));
                 DlnaMediaServer server = relay;
                 server.onFailure = () -> DlnaCastService.stop(getContext(), server);

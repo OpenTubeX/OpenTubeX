@@ -86,7 +86,11 @@ async function refreshSource() {
   mergedSource.value = null
   try {
     const info = await ytDlp.ytDlpGetPlaybackInfo(props.videoId, usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters), false)
-    if (!disposed && !castId.value && info && !info.error && !info.isLive) mergedSource.value = selectDlnaTracks(info.formats)
+    if (!disposed && !castId.value && info && !info.error && !info.isLive) {
+      const tracks = selectDlnaTracks(info.formats)
+      // Merged streams have no length of their own for the renderer to show.
+      mergedSource.value = tracks && { ...tracks, durationSeconds: info.duration }
+    }
   } catch { /* The existing combined MP4 remains available. */ } finally {
     sourceLoading = false
   }
@@ -154,6 +158,7 @@ async function handleChoice(choice) {
       deviceId: choice,
       mediaUrl: source.value.url,
       ...(source.value.audioUrl ? { audioUrl: source.value.audioUrl } : {}),
+      ...(source.value.audioUrl && source.value.durationSeconds > 0 ? { durationSeconds: source.value.durationSeconds } : {}),
       ...(source.value.audioUrl && combined ? { fallbackMediaUrl: combined.url } : {}),
       title: props.title,
       startSeconds: props.getPlayer()?.getCurrentTime?.() ?? 0

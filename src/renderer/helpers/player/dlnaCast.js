@@ -87,7 +87,8 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
           mediaUrl: source.mediaUrl,
           address: device.address,
           ...(authorization ? { authorization } : {}),
-          ...(source.audioUrl ? { audioUrl: source.audioUrl, startSeconds: source.startSeconds } : {})
+          ...(source.audioUrl ? { audioUrl: source.audioUrl, startSeconds: source.startSeconds } : {}),
+          ...(source.audioUrl && source.durationSeconds > 0 ? { durationSeconds: source.durationSeconds } : {})
         })
       }
       try {

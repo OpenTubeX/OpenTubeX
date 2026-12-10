@@ -28,6 +28,8 @@ import okhttp3.Response;
 
 /** A per-cast relay: bounded native streaming, with no media bytes on the bridge. */
 final class DlnaMediaServer implements AutoCloseable {
+    // FFmpeg's header for two tracks is a few kilobytes.
+    private static final int MAX_HEADER_BYTES = 1024 * 1024;
     private final ServerSocket server;
     private final String address;
     private final HttpUrl media;
@@ -40,6 +42,7 @@ final class DlnaMediaServer implements AutoCloseable {
     private Context context;
     private List<DlnaMediaServer> sources = List.of();
     private double startSeconds;
+    private double durationSeconds;
     volatile boolean muxFailed;
     volatile boolean stoppedByUser;
     volatile Runnable onFailure;
@@ -50,10 +53,11 @@ final class DlnaMediaServer implements AutoCloseable {
     private final Set<Process> processes = ConcurrentHashMap.newKeySet();
     private final ScheduledThreadPoolExecutor timers = new ScheduledThreadPoolExecutor(1);
 
-    DlnaMediaServer(Context context, HttpUrl media, HttpUrl audio, String address, InetAddress local, double startSeconds, DlnaAuthorization authorization) throws Exception {
+    DlnaMediaServer(Context context, HttpUrl media, HttpUrl audio, String address, InetAddress local, double startSeconds, double durationSeconds, DlnaAuthorization authorization) throws Exception {
         this(media, address, local, authorization);
         this.context = context;
         this.startSeconds = Double.isFinite(startSeconds) ? Math.max(0, startSeconds) : 0;
+        this.durationSeconds = Double.isFinite(durationSeconds) ? durationSeconds : 0;
         if (audio != null) {
             // Separate streams need FFmpeg, which lite builds omit.
             if (!BuildConfig.BUNDLES_YT_DLP) {
@@ -208,7 +212,22 @@ final class DlnaMediaServer implements AutoCloseable {
                 return;
             }
             output.write(headers);
-            output.write(buffer, 0, first);
+            // The output begins at the start position.
+            double remainingSeconds = durationSeconds - startSeconds;
+            if (remainingSeconds > 0) {
+                ByteArrayOutputStream header = new ByteArrayOutputStream();
+                header.write(buffer, 0, first);
+                int end = Mp4Duration.headerEnd(header.toByteArray(), header.size());
+                while (end == -1 && header.size() < MAX_HEADER_BYTES) {
+                    int count = readMerged(process, merged, buffer, 15_000);
+                    if (count == -1) break;
+                    header.write(buffer, 0, count);
+                    end = Mp4Duration.headerEnd(header.toByteArray(), header.size());
+                }
+                byte[] bytes = header.toByteArray();
+                if (end > 0) output.write(Mp4Duration.set(Arrays.copyOf(bytes, end), remainingSeconds));
+                output.write(bytes, Math.max(end, 0), bytes.length - Math.max(end, 0));
+            } else output.write(buffer, 0, first);
             for (int count; (count = readMerged(process, merged, buffer, 15_000)) != -1;) output.write(buffer, 0, count);
             if (!process.waitFor(15, TimeUnit.SECONDS) || process.exitValue() != 0) reportFailure();
         } catch (Exception error) {

@@ -131,7 +131,7 @@ function chooseLocalAddress(remoteAddress) {
 
 /**
  * @param {number} ownerId
- * @param {{ deviceId: string, mediaUrl: string, title: string, audioUrl?: string, startSeconds?: number }} payload
+ * @param {{ deviceId: string, mediaUrl: string, title: string, audioUrl?: string, startSeconds?: number, durationSeconds?: number }} payload
  */
 export async function startDlnaCast(ownerId, payload, getHeaders = () => ({}), muxOptions = {}, resolveAddresses, resolveProxy, seekOptions) {
   const device = discoveredDevices.get(payload?.deviceId)
@@ -165,7 +165,8 @@ export async function startDlnaCast(ownerId, payload, getHeaders = () => ({}), m
           getHeaders,
           resolveAddresses,
           resolveProxy,
-          startSeconds: Number.isFinite(payload.startSeconds) ? Math.max(0, payload.startSeconds) : 0
+          startSeconds: Number.isFinite(payload.startSeconds) ? Math.max(0, payload.startSeconds) : 0,
+          durationSeconds: Number.isFinite(payload.durationSeconds) ? payload.durationSeconds : 0
         })
       : createMediaServer(url.href, device.address, token, getHeaders, resolveAddresses, resolveProxy)
     await new Promise((resolve, reject) => {

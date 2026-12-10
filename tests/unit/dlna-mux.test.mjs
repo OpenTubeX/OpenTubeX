@@ -41,7 +41,7 @@ test('streams a playable H.264/AAC merge before the source downloads finish', { 
   t.after(() => { for (const timer of timers) clearTimeout(timer); return close(upstream) })
   const base = `http://127.0.0.1:${upstream.address().port}`
   const relay = await createMuxedMediaServer(`${base}/video`, `${base}/audio`, '127.0.0.1', 'secret', {
-    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }]
+    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }], durationSeconds: 600
   })
   await listen(relay)
   t.after(() => close(relay))
@@ -58,8 +58,16 @@ test('streams a playable H.264/AAC merge before the source downloads finish', { 
   const merged = Buffer.from(await response.arrayBuffer())
   assert.match(merged.subarray(0, 32).toString('ascii'), /ftyp/)
   await writeFile(join(directory, 'merged.mp4'), merged)
-  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', join(directory, 'merged.mp4')]))
+  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', join(directory, 'merged.mp4')]))
   assert.deepEqual(probe.streams.map(stream => stream.codec_name).sort(), ['aac', 'h264'])
+  // Renderers that read the header, such as Kodi, show the video's length instead of the fragments received so far.
+  assert.equal(Math.round(Number(probe.format.duration)), 600)
+  for (const stream of probe.streams) assert.equal(Math.round(Number(stream.duration)), 600)
+  // GStreamer-based renderers read a fragmented movie's length from mehd instead.
+  const mvhd = merged.indexOf('mvhd')
+  const mehd = merged.indexOf('mehd')
+  assert.ok(mehd > mvhd && mvhd > 0)
+  assert.equal(Number(merged.readBigUInt64BE(mehd + 8)) / merged.readUInt32BE(mvhd + 16), 600)
   assert.equal(probe.streams.find(stream => stream.codec_name === 'h264').height, 90)
   execFileSync(ffmpeg, ['-v', 'error', '-i', join(directory, 'merged.mp4'), '-map', '0:v:0', '-map', '0:a:0', '-f', 'null', '-'])
 })

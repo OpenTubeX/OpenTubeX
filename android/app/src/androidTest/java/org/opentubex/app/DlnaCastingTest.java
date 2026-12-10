@@ -486,7 +486,7 @@ public class DlnaCastingTest {
                 audioUrl = HttpUrl.get(metadata.getString("audioUrl"));
 
             }
-            try (DlnaMediaServer relay = new DlnaMediaServer(context, videoUrl, audioUrl, "127.0.0.1", InetAddress.getByName("127.0.0.1"), 0, null)) {
+            try (DlnaMediaServer relay = new DlnaMediaServer(context, videoUrl, audioUrl, "127.0.0.1", InetAddress.getByName("127.0.0.1"), 0, liveSources == null ? 600 : 0, null)) {
                 HttpURLConnection range = (HttpURLConnection) new URL(relay.mediaUrl()).openConnection(Proxy.NO_PROXY);
                 try {
                     range.setRequestProperty("Range", "bytes=100-");
@@ -528,6 +528,8 @@ public class DlnaCastingTest {
                         decoder.setDataSource(received.getAbsolutePath());
                         assertNotNull("Merged video frame decodes", decoder.getFrameAtTime());
                         assertEquals("1080", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+                        // Renderers show the video's length from the header instead of the fragments streamed so far.
+                        if (liveSources == null) assertEquals("600000", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
                     } finally { decoder.release(); }
                     System.out.println("DLNA merged " + (liveSources == null ? "fixture" : "live YouTube 1080p60") + ": H.264 + AAC, first bytes in " + firstBytesMs + "ms, decoded frame from " + total + " bytes");
                 } finally { request.disconnect(); received.delete(); }
