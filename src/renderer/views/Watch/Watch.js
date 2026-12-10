@@ -4523,6 +4523,7 @@ export default defineComponent({
             this.setRestrictedPlaybackError('members')
           } else if (paidContent) {
             // Before the age gate, which can be the trailer's. Other backends and yt-dlp can't play it either.
+            if (this.finishDownloadedPlaybackWithoutMetadata()) return
             this.setNonRetryablePlaybackError('paid', paidContent === 'offered'
               ? this.t('Video.PaidContent')
               : this.getRegionRestrictedMessage(availableCountries, true))
@@ -4572,6 +4573,7 @@ export default defineComponent({
                 return
               }
 
+              if (this.finishDownloadedPlaybackWithoutMetadata()) return
               this.errorMessage = errorText
               this.isLoading = false
               this.updateTitle()

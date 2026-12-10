@@ -106,7 +106,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     updateShortThumbnail() {},
     updateTitle() { completed = true },
     runIpBlockRecoveryScriptAndReload: async () => false,
-    finishDownloadedPlaybackWithoutMetadata: () => false,
+    finishDownloadedPlaybackWithoutMetadata: options.finishDownloadedPlaybackWithoutMetadata ?? (() => false),
     scheduleDownloadedPlaybackFallback() {},
     settleDownloadedPlaybackFallback: () => false,
     finishMetadataLoad() { this.isLoading = false; this.downloadedPlaybackWithoutMetadata = false },
@@ -212,6 +212,25 @@ for (const [paidContent, availableCountries, expectedErrorMessage] of [
     // yt-dlp can't play it either, and playlists move on as from a private video
     assert.equal(watch.nonRetryablePlaybackError, 'paid')
     assert.equal(watch.skipUnavailablePlaylistVideo, true)
+  })
+}
+
+for (const [name, videoInfo] of [['a paid video', { paidContent: 'offered', availableCountries: [] }], ['an unplayable video', {}]]) {
+  test(`plays the download of ${name} instead of showing YouTube's refusal`, async () => {
+    await loadMetadata({
+      playability_status: { status: 'UNPLAYABLE', reason: 'Video unavailable' },
+      basic_info: { title: 'Downloaded video', duration: 42 },
+      page: [],
+    }, 'disabled', {
+      videoInfo,
+      watch: { isYtDlpPlaybackRequested: () => false, setNonRetryablePlaybackError },
+      finishDownloadedPlaybackWithoutMetadata () {
+        Object.assign(this, { errorMessage: null, manifestSrc: 'manifest', isLoading: false })
+        this.updateTitle()
+        return true
+      },
+      expectedErrorMessage: null,
+    })
   })
 }
 
