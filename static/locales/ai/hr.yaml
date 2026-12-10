@@ -2156,6 +2156,9 @@ Video:
   Stream Uptime: Trajanje prijenosa
   RegionRestricted: 'Ovaj videozapis nije dostupan u vašoj zemlji.'
   RegionRestrictedAvailableIn: 'Ovaj videozapis nije dostupan u vašoj zemlji. Dostupan je samo u sljedećim zemljama: {countries}.'
+  PaidContent: 'Za gledanje ovog videozapisa potrebno je platiti.'
+  PaidContentRegionRestricted: 'Za gledanje ovog videozapisa potrebno je platiti, a YouTube ga ne nudi u tvojoj zemlji.'
+  PaidContentAvailableIn: 'Za gledanje ovog videozapisa potrebno je platiti, a YouTube ga nudi samo u sljedećim zemljama: {countries}.'
   Live videos cannot be marked as watched: 'Prijenosi uživo i nadolazeći videozapisi mogu se označiti kao pogledani tek kad završe'
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'

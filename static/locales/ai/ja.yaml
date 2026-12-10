@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: 配信時間
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
+  PaidContent: 'この動画の視聴には支払いが必要です。'
+  PaidContentRegionRestricted: 'この動画の視聴には支払いが必要ですが、YouTube はお住まいの国でこの動画を提供していません。'
+  PaidContentAvailableIn: 'この動画の視聴には支払いが必要です。YouTube がこの動画を提供しているのは {countries} のみです。'
   Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'

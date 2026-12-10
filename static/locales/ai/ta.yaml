@@ -2188,6 +2188,9 @@ Video:
   Stream Uptime: ஒளிபரப்பு நேரம்
   RegionRestricted: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை.'
   RegionRestrictedAvailableIn: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை. இது பின்வரும் நாடுகளில் மட்டுமே கிடைக்கும்: {countries}.'
+  PaidContent: 'இந்த வீடியோவைப் பார்க்கக் கட்டணம் செலுத்த வேண்டும்.'
+  PaidContentRegionRestricted: 'இந்த வீடியோவைப் பார்க்கக் கட்டணம் செலுத்த வேண்டும், மேலும் YouTube இதை உங்கள் நாட்டில் வழங்கவில்லை.'
+  PaidContentAvailableIn: 'இந்த வீடியோவைப் பார்க்கக் கட்டணம் செலுத்த வேண்டும், மேலும் YouTube இதை {countries} இல் மட்டுமே வழங்குகிறது.'
   Live videos cannot be marked as watched: 'நேரலைகளையும் வரவிருக்கும் காணொளிகளையும் அவை முடிந்த பிறகே பார்த்தவையாகக் குறிக்க முடியும்'
   Play in Background: "பின்னணியில் இயக்கு"
   Info panel source: 'மூலம்: {source}'

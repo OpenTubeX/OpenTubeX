@@ -647,7 +647,7 @@ export default defineComponent({
       customErrorIcon: null,
       /** @type {'age' | 'members' | null} */
       restrictedPlaybackError: null,
-      /** @type {'private' | 'drm' | null} */
+      /** @type {'private' | 'drm' | 'paid' | null} */
       nonRetryablePlaybackError: null,
       skipUnavailablePlaylistVideo: false,
       videoGenreIsMusic: false,
@@ -3492,9 +3492,9 @@ export default defineComponent({
     },
 
     finishDownloadedPlaybackWithoutMetadata: function () {
-      // Without metadata it's unknown whether the video is family friendly, so
-      // only a download opened from the downloads plays.
-      if (this.showFamilyFriendlyOnly &&
+      // Without metadata that says the video is family friendly, only a
+      // download opened from the downloads plays.
+      if (this.showFamilyFriendlyOnly && this.isFamilyFriendly !== true &&
         this.preferredDownload?.id !== Number(this.tabRoute.query.downloadId)) return false
       const file = this.applyDownloadedPlaybackSource()
       if (!file) return false
@@ -3823,14 +3823,15 @@ export default defineComponent({
 
     /**
      * Sets an error that switching stream extraction methods cannot resolve.
-     * @param {'private' | 'drm'} type
+     * @param {'private' | 'drm' | 'paid'} type
+     * @param {string} [message] the explanation of a paid video
      */
-    setNonRetryablePlaybackError: function (type) {
+    setNonRetryablePlaybackError: function (type, message) {
       this.nonRetryablePlaybackError = type
       this.errorMessage = type === 'private'
         ? this.t('Video.Private')
-        : this.t('Video.DRMProtected')
-      this.skipUnavailablePlaylistVideo = type === 'private'
+        : type === 'paid' ? message : this.t('Video.DRMProtected')
+      this.skipUnavailablePlaylistVideo = type === 'private' || type === 'paid'
       // Panels carried over from the previous Short would stay open empty
       if (type === 'private') {
         this.closeShortsPhonePanel()
@@ -3845,17 +3846,20 @@ export default defineComponent({
 
     /**
      * @param {string[]} availableCountries the country codes of the only countries that can play the video
+     * @param {boolean} [paid] whether YouTube sells or rents the video, and only offers it there
      */
-    getRegionRestrictedMessage: function (availableCountries) {
+    getRegionRestrictedMessage: function (availableCountries, paid = false) {
       // Long lists, such as everywhere but a few countries, don't help
       if (availableCountries.length === 0 || availableCountries.length > 5) {
-        return this.t('Video.RegionRestricted')
+        return paid ? this.t('Video.PaidContentRegionRestricted') : this.t('Video.RegionRestricted')
       }
 
       const countryNames = new Intl.DisplayNames([this.currentLocale, 'en'], { type: 'region' })
       const countries = new Intl.ListFormat(this.currentLocale, { style: 'long', type: 'conjunction' })
         .format(availableCountries.map(country => countryNames.of(country)))
-      return this.t('Video.RegionRestrictedAvailableIn', { countries })
+      return paid
+        ? this.t('Video.PaidContentAvailableIn', { countries })
+        : this.t('Video.RegionRestrictedAvailableIn', { countries })
     },
 
     getRestrictedPlaybackErrorType: function (message) {
@@ -4124,6 +4128,7 @@ export default defineComponent({
           triedYouTubeAccount,
           isAgeRestricted,
           isRegionRestricted,
+          paidContent,
           availableCountries,
           musicMediaType,
           contentDisclosures,
@@ -4516,6 +4521,18 @@ export default defineComponent({
         if (!metadataOnly && (playabilityStatus.status === 'UNPLAYABLE' || playabilityStatus.status === 'LOGIN_REQUIRED' || isDrmProtected)) {
           if (playabilityStatus.error_screen?.offer_id === 'sponsors_only_video') {
             this.setRestrictedPlaybackError('members')
+          } else if (paidContent) {
+            // Before the age gate, which can be the trailer's. Other backends and yt-dlp can't play it either.
+            if (this.finishDownloadedPlaybackWithoutMetadata()) return
+            // Without YouTube's English reason, whether it offers the video here is unknown,
+            // but the countries it offers it in can still be named
+            const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
+            this.setNonRetryablePlaybackError('paid', paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
+              ? this.t('Video.PaidContent')
+              : this.getRegionRestrictedMessage(availableCountries, true))
+            this.isLoading = false
+            this.updateTitle()
+            return
           } else if (isAgeRestricted || playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
             this.setRestrictedPlaybackError('age')
           } else if (isDrmProtected) {
@@ -4559,6 +4576,7 @@ export default defineComponent({
                 return
               }
 
+              if (this.finishDownloadedPlaybackWithoutMetadata()) return
               this.errorMessage = errorText
               this.isLoading = false
               this.updateTitle()

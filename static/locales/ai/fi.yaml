@@ -2143,6 +2143,9 @@ Video:
   Stream Uptime: Lähetysaika
   RegionRestricted: 'Tämä video ei ole saatavilla maassasi.'
   RegionRestrictedAvailableIn: 'Tämä video ei ole saatavilla maassasi. Se on saatavilla vain seuraavissa maissa: {countries}.'
+  PaidContent: 'Tämän videon katsominen on maksullista.'
+  PaidContentRegionRestricted: 'Tämän videon katsominen on maksullista, eikä YouTube tarjoa sitä maassasi.'
+  PaidContentAvailableIn: 'Tämän videon katsominen on maksullista, ja YouTube tarjoaa sitä vain näissä maissa: {countries}.'
   Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'

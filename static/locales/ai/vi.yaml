@@ -2146,6 +2146,9 @@ Video:
   Stream Uptime: Thời gian phát trực tiếp
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
+  PaidContent: 'Bạn cần trả phí để xem video này.'
+  PaidContentRegionRestricted: 'Bạn cần trả phí để xem video này và YouTube không cung cấp video này ở quốc gia của bạn.'
+  PaidContentAvailableIn: 'Bạn cần trả phí để xem video này và YouTube chỉ cung cấp video này ở {countries}.'
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'

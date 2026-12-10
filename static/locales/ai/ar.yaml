@@ -2178,6 +2178,9 @@ Video:
   Stream Uptime: مدة البث
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
+  PaidContent: 'يتطلب مشاهدة هذا الفيديو الدفع.'
+  PaidContentRegionRestricted: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube في بلدك.'
+  PaidContentAvailableIn: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube إلا في {countries}.'
   Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'

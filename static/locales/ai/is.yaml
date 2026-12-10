@@ -2143,6 +2143,9 @@ Video:
   Stream Uptime: Útsendingartími
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
+  PaidContent: 'Greiða þarf fyrir að horfa á þetta myndskeið.'
+  PaidContentRegionRestricted: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það ekki í þínu landi.'
+  PaidContentAvailableIn: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það aðeins í eftirfarandi löndum: {countries}.'
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'

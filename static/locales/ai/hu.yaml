@@ -2137,6 +2137,9 @@ Video:
   Stream Uptime: Adásidő
   RegionRestricted: 'Ez a videó nem érhető el az országodban.'
   RegionRestrictedAvailableIn: 'Ez a videó nem érhető el az országodban. Csak a következő országokban érhető el: {countries}.'
+  PaidContent: 'A videó megtekintése fizetős.'
+  PaidContentRegionRestricted: 'A videó megtekintése fizetős, és a YouTube nem kínálja az országodban.'
+  PaidContentAvailableIn: 'A videó megtekintése fizetős, és a YouTube csak a következő országokban kínálja: {countries}.'
   Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'
