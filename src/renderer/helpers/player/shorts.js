@@ -12,6 +12,9 @@ const SHORTS_COMPLETION_MIN_PLAYBACK_AFTER_SEEK_SECONDS = 1
 const channelShortsNavigationContexts = new Map()
 export const SHORTS_PREVIOUS_COUNT = 3
 export const SHORTS_NEXT_COUNT = 3
+// As many as the watch page retains Short players. The current Short's frame
+// is replaced when the viewer leaves it again.
+const MAX_SHORTS_FRAMES = 4
 
 /** Keep only nearby Shorts in the playback window. */
 export function getShortsPlaybackWindow(feed, currentVideoId) {
@@ -36,6 +39,8 @@ export class ShortsPlaybackCache {
     this.ttlMs = ttlMs
     this.entries = new Map()
     this.positions = new Map()
+    /** @type {Map<string, string>} object URLs of the frames left Shorts stopped at */
+    this.frames = new Map()
   }
 
   get(key, load) {
@@ -76,6 +81,38 @@ export class ShortsPlaybackCache {
     for (const videoId of this.positions.keys()) {
       if (!keptVideoIds.has(videoId)) this.positions.delete(videoId)
     }
+    for (const videoId of this.frames.keys()) {
+      if (!keptVideoIds.has(videoId)) this.deleteFrame(videoId)
+    }
+  }
+
+  /**
+   * Remembers the frame the viewer left a Short at, which its retained
+   * player shows again when they return.
+   * @param {string} videoId
+   * @param {Blob} frame
+   */
+  saveFrame(videoId, frame) {
+    this.deleteFrame(videoId)
+    this.frames.set(videoId, URL.createObjectURL(frame))
+    // The oldest player is no longer retained
+    for (const oldest of this.frames.keys()) {
+      if (this.frames.size <= MAX_SHORTS_FRAMES) break
+      this.deleteFrame(oldest)
+    }
+  }
+
+  /** @param {string} videoId */
+  getFrame(videoId) {
+    return this.frames.get(videoId)
+  }
+
+  /** @param {string} videoId */
+  deleteFrame(videoId) {
+    const url = this.frames.get(videoId)
+    if (url === undefined) return
+    URL.revokeObjectURL(url)
+    this.frames.delete(videoId)
   }
 
   savePosition(videoId, seconds) {

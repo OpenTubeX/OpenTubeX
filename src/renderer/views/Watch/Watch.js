@@ -2023,7 +2023,7 @@ export default defineComponent({
         this.tabId == null ||
         this.$store.getters.getActiveTabId === this.tabId,
       isPanelOpen: () => this.shortsNavigationPanelOpen,
-      getThumbnailUrl: short => getShortThumbnailUrl(
+      getThumbnailUrl: short => this.shortsPlaybackCache.getFrame(short.videoId) ?? getShortThumbnailUrl(
         short,
         this.backendPreference,
         this.currentInvidiousInstanceUrl,
@@ -2269,7 +2269,9 @@ export default defineComponent({
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
           // Preloaded Shorts don't compete with the one that starts
-          afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined
+          afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined,
+          // Only the Short that starts prefetches its media
+          startTime: videoId === this.videoId ? this.getFeedShortStartTime(videoId) : undefined,
         }).then(result => {
           if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
             // Recovery and opening a preloaded failure require fresh metadata.
@@ -2278,6 +2280,16 @@ export default defineComponent({
           return result
         })
       })
+    },
+    /**
+     * Where a Short opened from the feed starts: where the viewer left it,
+     * not its history position.
+     * @param {string} videoId
+     * @returns {number | undefined} undefined outside the feed
+     */
+    getFeedShortStartTime(videoId) {
+      if (!this.tabRoute.query.shortSource) return undefined
+      return this.musicMode ? 0 : this.shortsPlaybackCache.getPosition(videoId)
     },
     async preloadShortsPlaybackWindow() {
       const generation = ++this.shortsPreloadGeneration
@@ -2311,6 +2323,16 @@ export default defineComponent({
 
       if (supportsYtDlp && this.videoPlaybackEngine === 'yt-dlp') {
         this.preloadUpcomingYtDlpPlaybackSources(nearby)
+      } else if (next.length > 0 && this.backendPreference === 'local' && !this.isYtDlpPlaybackRequested()) {
+        // Swiping to the next Short shows its video right away instead of its
+        // thumbnail while its first segments load. They load once this Short
+        // plays, so they don't delay its start.
+        const upcoming = next[0]
+        this.getAfterPlaybackStarts()().then(() => {
+          if (generation === this.shortsPreloadGeneration) {
+            prefetchLocalVideoStreams(upcoming, { warmConnection: false, startTime: this.getFeedShortStartTime(upcoming) })
+          }
+        })
       }
       await metadataPreload
     },
@@ -3084,6 +3106,7 @@ export default defineComponent({
             this.cancelPlaybackNetworkWait()
             if (waitingError) this.$refs.player.deferErrorUntilActivated(waitingError)
             this.$refs.player.suspendForShortsNavigation()
+            this.saveShortsFrame(this.videoId, this.$refs.player)
           } else {
             await this.destroyPlayer(this.$refs.player, { preservePoster: requestedVideoId === this.videoId })
             if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
@@ -3670,6 +3693,21 @@ export default defineComponent({
       ) ?? this.thumbnail
     },
 
+    /**
+     * Keeps the frame a retained Short stopped at, so swiping back to it shows
+     * that frame instead of its thumbnail until its player shows it again.
+     * @param {string} videoId
+     * @param {{ captureShortsFrame: () => Promise<Blob | null> }} player
+     */
+    saveShortsFrame(videoId, player) {
+      player.captureShortsFrame().then(frame => {
+        // The Short may have left the window while the frame was encoded
+        if (frame && this.shortsPlaybackCache.hasPosition(videoId)) this.shortsPlaybackCache.saveFrame(videoId, frame)
+      }).catch(error => {
+        console.warn('Could not capture the frame of a Short', error)
+      })
+    },
+
     openSubscriptionShort(target) {
       this.saveShortsPlaybackPosition()
 
@@ -4098,6 +4136,12 @@ export default defineComponent({
         const shortsExtractionKey = this.customShortsPlayerActive && !metadataOnly
           ? this.getShortsExtractionKey(videoId, 'local')
           : null
+        // A preloaded Short skips the request that starts loading its media,
+        // and takes over the prefetch that started when it was the next one.
+        if (shortsExtractionKey && !reloadPlaybackContext && this.tabRoute.query.shortSource &&
+          !this.isYtDlpPlaybackRequested()) {
+          prefetchLocalVideoStreams(videoId, { startTime: this.getFeedShortStartTime(videoId) })
+        }
         const videoInfo = this.customShortsPlayerActive && !metadataOnly
           ? await this.getShortsVideoInformation(videoId, 'local', reloadPlaybackContext)
           // A failed prefetch is retried here, like one that never started.

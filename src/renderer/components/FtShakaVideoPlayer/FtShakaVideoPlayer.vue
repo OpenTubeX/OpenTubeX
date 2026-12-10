@@ -538,6 +538,7 @@
             <ft-icon :icon="['fas', 'ellipsis-vertical']" />
           </button>
           <button
+            v-if="showShortsFullscreenButton"
             type="button"
             class="shortsTopControl"
             :aria-label="$t('KeyboardShortcutPrompt.Fullscreen')"
@@ -10665,6 +10666,11 @@ function handleFullscreenDockMouseMove(event) {
   container.value?.classList.remove('no-cursor')
 }
 
+// A Short already fills a phone held upright. One that is still in the
+// fullscreen it entered in landscape keeps the button to leave it.
+const showShortsFullscreenButton = computed(() =>
+  !process.env.IS_CAPACITOR || !props.shortsPhonePanels || isFullscreen.value)
+
 function toggleShortsFullscreen() {
   togglePlayerFullScreen()
 }
@@ -14521,6 +14527,50 @@ watch(hasLoaded, () => {
   }
 }, { once: true })
 
+/** @type {WeakMap<shaka.Player, { depth: number }>} */
+const tracksChangedBatches = new WeakMap()
+
+/**
+ * Coalesces the player's trackschanged events while `work` runs into one per
+ * task. Shaka dispatches one for each added caption track, and each rebuilds
+ * the caption, quality and audio menus, which kept videos with many captions
+ * from requesting their first segments for hundreds of milliseconds.
+ * @template T
+ * @param {shaka.Player} target
+ * @param {() => Promise<T>} work
+ * @returns {Promise<T>}
+ */
+async function coalesceTracksChanged(target, work) {
+  let batch = tracksChangedBatches.get(target)
+  if (!batch) {
+    batch = { depth: 0 }
+    tracksChangedBatches.set(target, batch)
+    const dispatch = target.dispatchEvent
+    let pending = false
+    target.dispatchEvent = event => {
+      if (event.type !== 'trackschanged') return dispatch.call(target, event)
+      if (!pending) {
+        pending = true
+        setTimeout(() => {
+          pending = false
+          dispatch.call(target, event)
+        })
+      }
+      return false
+    }
+  }
+  batch.depth++
+  try {
+    return await work()
+  } finally {
+    if (--batch.depth === 0) {
+      tracksChangedBatches.delete(target)
+      // Uses the prototype's method again
+      delete target.dispatchEvent
+    }
+  }
+}
+
 async function handleLoaded() {
   const loadedPlayer = player
   const generation = ++loadGeneration
@@ -14568,23 +14618,22 @@ async function handleLoaded() {
   // captions supplied by the live manifest instead. SABR already includes
   // the thumbnails, chapters and subtitles in its manifest.
   if (!isLive.value && (!process.env.SUPPORTS_LOCAL_API || props.format === 'legacy' || props.manifestMimeType !== MANIFEST_TYPE_SABR)) {
-    const promises = []
     videoCaptionsGeneration = generation
 
-    for (const caption of props.captions) {
-      promises.push(addVideoCaption(caption))
-    }
+    await coalesceTracksChanged(loadedPlayer, () => {
+      const promises = props.captions.map(addVideoCaption)
 
-    if (!isLive.value && props.storyboardSrc) {
-      promises.push(
-        // Only log the error, as the thumbnails are a nice to have
-        // If an error occurs with them, it's not critical
-        player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
-          .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
-      )
-    }
+      if (!isLive.value && props.storyboardSrc) {
+        promises.push(
+          // Only log the error, as the thumbnails are a nice to have
+          // If an error occurs with them, it's not critical
+          player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
+            .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
+        )
+      }
 
-    await Promise.all(promises)
+      return Promise.all(promises)
+    })
 
     // Switching videos while caption tracks were still downloading tears
     // the player down; the rejected track promises are swallowed above.
@@ -15281,6 +15330,29 @@ function suspendForShortsNavigation() {
 }
 
 /**
+ * The frame the video shows, which previews a retained Short while a swipe
+ * brings it back, as its player shows that frame again.
+ * @returns {Promise<Blob | null>} null when the video shows no frame of its own
+ */
+async function captureShortsFrame() {
+  const element = video.value
+  if (!element || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || element.videoWidth === 0 ||
+    videoHidden.value || audioPlayerMode.value || useVrMode.value) return null
+  // The preview fills the player, so more pixels than it shows are wasted
+  const scale = Math.min(1, (container.value?.clientHeight ?? 0) * window.devicePixelRatio / element.videoHeight) || 1
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(element.videoWidth * scale)
+  canvas.height = Math.round(element.videoHeight * scale)
+  canvas.getContext('2d')?.drawImage(element, 0, 0, canvas.width, canvas.height)
+  try {
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  } catch {
+    // Progressive media from another origin taints the canvas
+    return null
+  }
+}
+
+/**
  * Replays a stream error when this retained Short is presented again,
  * after the watch page stopped waiting to recover it.
  * @param {shaka.util.Error} error
@@ -15662,6 +15734,7 @@ defineExpose({
   play,
   pause,
   suspendForShortsNavigation,
+  captureShortsFrame,
   getCurrentTime,
   getLoadStartTime,
   hasEnded,
