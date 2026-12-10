@@ -3700,6 +3700,8 @@ export default defineComponent({
      * @param {{ captureShortsFrame: () => Promise<Blob | null> }} player
      */
     saveShortsFrame(videoId, player) {
+      // A frame from an earlier visit no longer matches the player
+      this.shortsPlaybackCache.deleteFrame(videoId)
       player.captureShortsFrame().then(frame => {
         // The Short may have left the window while the frame was encoded
         if (frame && this.shortsPlaybackCache.hasPosition(videoId)) this.shortsPlaybackCache.saveFrame(videoId, frame)
