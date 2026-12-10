@@ -93,20 +93,20 @@
 .previewSurface {
   align-items: center;
   background-color: rgb(0 0 0 / 55%);
-  block-size: calc(36 * var(--u));
+  block-size: calc(32 * var(--u));
   border-radius: 50%;
   display: flex;
   flex: none;
-  font-size: calc(14 * var(--u));
-  inline-size: calc(36 * var(--u));
+  font-size: calc(13 * var(--u));
+  inline-size: calc(32 * var(--u));
   justify-content: center;
 }
 
 .previewSurface.previewPlay {
-  block-size: calc(48 * var(--u));
+  block-size: calc(42 * var(--u));
   border-radius: var(--shape-corner-large);
-  font-size: calc(20 * var(--u));
-  inline-size: calc(48 * var(--u));
+  font-size: calc(18 * var(--u));
+  inline-size: calc(42 * var(--u));
 }
 
 .previewHandle {
@@ -138,7 +138,7 @@
   box-sizing: border-box;
   font-size: calc(13 * var(--u));
   font-weight: 600;
-  inset-block-end: calc(72 * var(--u));
+  inset-block-end: calc(66 * var(--u));
   inset-inline-start: calc(8 * var(--u));
   max-inline-size: calc(100% - 16 * var(--u));
   overflow: hidden;
@@ -152,7 +152,7 @@
 .previewFloatingRow {
   align-items: center;
   direction: ltr;
-  column-gap: calc(8 * var(--u));
+  column-gap: calc(6 * var(--u));
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   inset-block-end: calc(16 * var(--u));
@@ -161,17 +161,17 @@
 }
 
 .previewVolume {
-  block-size: calc(32 * var(--u));
+  block-size: calc(28 * var(--u));
   border-radius: var(--shape-corner-full);
-  font-size: calc(14 * var(--u));
-  inline-size: calc(32 * var(--u));
+  font-size: calc(13 * var(--u));
+  inline-size: calc(28 * var(--u));
   margin-inline-end: auto;
 }
 
 .previewFloatingButtons {
   align-items: center;
   display: flex;
-  gap: calc(8 * var(--u));
+  gap: calc(6 * var(--u));
 }
 
 .previewFloatingButtons.start {
