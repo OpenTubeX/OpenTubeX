@@ -57,7 +57,7 @@ jobs:
       env:
         # Editing another author's discussion requires the user token.
         GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
-      run: node _scripts/themePreview.mjs moderate "$THEME_PREVIEW_DIR"
+      run: node _scripts/github/themePreview.mjs moderate "$THEME_PREVIEW_DIR"
 
     - name: Notify the author as github-actions[bot]
       if: steps.moderation.outputs.changed == 'true'
@@ -69,7 +69,7 @@ jobs:
       id: request
       env:
         GH_TOKEN: ${{ github.token }}
-      run: node _scripts/themePreview.mjs prepare "$THEME_PREVIEW_DIR"
+      run: node _scripts/github/themePreview.mjs prepare "$THEME_PREVIEW_DIR"
 
     - name: Install Electron
       if: steps.request.outputs.enabled == 'true'
@@ -94,14 +94,14 @@ jobs:
         # Native attachments require a user token with write access to this repo.
         # GitHub does not support attachment uploads with GITHUB_TOKEN.
         GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
-      run: node _scripts/themePreview.mjs upload "$THEME_PREVIEW_DIR"
+      run: node _scripts/github/themePreview.mjs upload "$THEME_PREVIEW_DIR"
 
     - name: Fill the Screenshots section in the discussion
       if: steps.request.outputs.enabled == 'true'
       env:
         # GITHUB_TOKEN cannot edit another author's discussion body.
         GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
-      run: node _scripts/themePreview.mjs publish "$THEME_PREVIEW_DIR"
+      run: node _scripts/github/themePreview.mjs publish "$THEME_PREVIEW_DIR"
 
     - name: Keep failed capture diagnostics
       if: failure() && steps.request.outputs.enabled == 'true'

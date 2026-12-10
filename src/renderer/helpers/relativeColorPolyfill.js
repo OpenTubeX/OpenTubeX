@@ -1,6 +1,6 @@
 // Relative colors, such as rgb(from var(--primary-color) r g b / 50%), need
 // Chrome 119, which Android WebViews that the Play Store does not update can
-// lack (_scripts/minimizers.js targets Chrome 111). The themes derive their fills
+// lack (_scripts/rspack/minimizers.js targets Chrome 111). The themes derive their fills
 // and the text on them that way, so without them buttons, focus, selection and
 // menus lose their colors. Lightning CSS cannot lower them, as they take their
 // origin from custom properties.

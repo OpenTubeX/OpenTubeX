@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { content, createClient, sync } from '../../_scripts/gitlabIssueSync.mjs'
-import { renderTemplates } from '../../_scripts/gitlabIssueTemplates.mjs'
+import { content, createClient, sync } from '../../_scripts/github/gitlabIssueSync.mjs'
+import { renderTemplates } from '../../_scripts/github/gitlabIssueTemplates.mjs'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
 
 const template = renderTemplates().get('Feature request.md')
@@ -141,9 +141,9 @@ test('closes reports without a template on GitLab and syncs them once a template
 test('the GitLab templates match the GitHub issue forms the sync checks reports against', async () => {
   const { readdirSync, readFileSync } = await import('node:fs')
   const { join } = await import('node:path')
-  const { GITLAB_DIRECTORY } = await import('../../_scripts/gitlabIssueTemplates.mjs')
+  const { GITLAB_DIRECTORY } = await import('../../_scripts/github/gitlabIssueTemplates.mjs')
   const committed = new Map(readdirSync(GITLAB_DIRECTORY).map(file => [file, readFileSync(join(GITLAB_DIRECTORY, file), 'utf8')]))
-  assert.deepEqual(committed, renderTemplates(), 'Run node _scripts/gitlabIssueTemplates.mjs')
+  assert.deepEqual(committed, renderTemplates(), 'Run node _scripts/github/gitlabIssueTemplates.mjs')
 })
 
 test('recovers from failure after issue creation before backlink creation', async () => {

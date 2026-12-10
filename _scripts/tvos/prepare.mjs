@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../../', import.meta.url)
-// The build that `pnpm run pack:tvos` just made, see _scripts/rspack.tvos.config.js.
+// The build that `pnpm run pack:tvos` just made, see _scripts/rspack/tvos.config.js.
 const dist = new URL('dist/tvos/', root)
 if (process.env.TVOS_CORE_OUTPUT) throw new Error('TVOS_CORE_OUTPUT is for tests. Unset it to prepare the app.')
 const core = new URL('core.js', dist)

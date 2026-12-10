@@ -25,7 +25,7 @@ test('records the release commit Android version code and changelog for F-Droid 
   await writeFile(join(directory, 'package.json'), '{"version":"0.37.0"}\n')
   const properties = await readFile('android/app/version.properties', 'utf8')
   await writeFile(join(directory, 'android/app/version.properties'), properties)
-  for (const file of ['_scripts/storeReleaseNotes.mjs', 'src/renderer/helpers/releaseNotePlatforms.js']) {
+  for (const file of ['_scripts/release/storeReleaseNotes.mjs', 'src/renderer/helpers/releaseNotePlatforms.js']) {
     await mkdir(join(directory, dirname(file)), { recursive: true })
     await writeFile(join(directory, file), await readFile(file, 'utf8'))
   }

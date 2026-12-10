@@ -76,7 +76,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         TARGET_BRANCH: ${{ inputs.target }}
-      run: node _scripts/releaseNotes.mjs generate release-notes.md
+      run: node _scripts/release/releaseNotes.mjs generate release-notes.md
 
     - name: Bump package version
       id: release
@@ -110,7 +110,7 @@ jobs:
         # and SideStore repositories reuse this text for their stable apps.
         changelog=fastlane/metadata/android/en-US/changelogs/default.txt
         mkdir -p "$(dirname "$changelog")"
-        node _scripts/storeReleaseNotes.mjs fdroid release-notes.md > "$changelog"
+        node _scripts/release/storeReleaseNotes.mjs fdroid release-notes.md > "$changelog"
 
         # The release consumes the pending release notes. Notes added after the
         # tested commit stay pending when this commit merges into the branch.

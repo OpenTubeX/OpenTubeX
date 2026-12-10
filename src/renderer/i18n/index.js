@@ -207,7 +207,7 @@ export function tmWithFallback(key) {
   return resolveMessagesWithFallback([getLocaleMessage(locale.value), getLocaleMessage('en-US')], key)
 }
 
-// Set by _scripts/ProcessLocalesPlugin.js
+// Set by _scripts/rspack/ProcessLocalesPlugin.js
 if (process.env.HOT_RELOAD_LOCALES) {
   const websocket = new WebSocket(`ws://${window.location.host}/ws`)
 

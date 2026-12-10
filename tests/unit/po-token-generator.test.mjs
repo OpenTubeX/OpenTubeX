@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
 import { rspack } from '@rspack/core'
-import botGuardConfig from '../../_scripts/rspack.botGuardScript.config.js'
+import botGuardConfig from '../../_scripts/rspack/botGuardScript.config.js'
 import { isAttestedPoToken, mintAttestedPoToken } from '../../src/main/attestedPoToken.js'
 import { withTimeout } from '../../src/main/promiseTimeout.js'
 

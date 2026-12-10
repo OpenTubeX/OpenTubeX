@@ -42,7 +42,7 @@ between runs.
 The capture sequence lives in `e2e/screenshots/capture.spec.mjs`. The channel,
 video, timestamp, and dimensions live in `e2e/helpers/screenshots.mjs`, shared
 with the automatic theme discussion previews. If you already packed the current source,
-run `node _scripts/screenshots.mjs` to repeat the capture without repacking.
+run `node _scripts/generate/screenshots.mjs` to repeat the capture without repacking.
 The regular E2E suites do not update these files.
 
 When new PNGs reach `development`, the Update Website Screenshots workflow

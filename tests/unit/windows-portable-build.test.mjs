@@ -39,7 +39,7 @@ test('portable packaging preserves existing extra files without changing the ins
 
 for (const architecture of ['x64', 'arm64']) {
   test(`Windows ${architecture} builds keep portable files out of the installer`, async () => {
-    const source = (await readFile('_scripts/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
+    const source = (await readFile('_scripts/build/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
     const requests = []
     const shareArchitectures = []
     const castTargets = []

@@ -240,7 +240,7 @@ jobs:
       # The Ubuntu archive check in apt-update.sh keeps the system dependencies
       # installable on runner images whose apt sources lack it.
       run: |
-        bash _scripts/apt-update.sh
+        bash _scripts/github/apt-update.sh
         pnpm exec playwright install --with-deps --only-shell chromium
       shell: bash
 
@@ -343,7 +343,7 @@ jobs:
 
     - name: Hide the YouTube proxy's address in the report
       if: ${{ !cancelled() && steps.youtube_proxy_check.outputs.proxy != '' }}
-      run: node _scripts/redactProxyAddress.mjs e2e/report e2e/results
+      run: node _scripts/github/redactProxyAddress.mjs e2e/report e2e/results
       shell: bash
 
     # Upload on flaky-but-green runs too, so first-attempt failures

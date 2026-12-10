@@ -134,7 +134,7 @@ jobs:
       with:
         ref: ${{ github.workflow_sha }}
         path: workflow-automation
-        sparse-checkout: _scripts/wait-for-release-asset.sh
+        sparse-checkout: _scripts/release/wait-for-release-asset.sh
         sparse-checkout-cone-mode: false
         persist-credentials: false
 
@@ -202,11 +202,13 @@ jobs:
         release_notes_md="${RUNNER_TEMP}/release-notes.md"
 
         # Releases before the _scripts subfolders keep these helpers in _scripts itself.
+        release_scripts=opentubex/_scripts/release
+        [[ -f "${release_scripts}/storeReleaseNotes.mjs" ]] || release_scripts=opentubex/_scripts
         linux_scripts=opentubex/_scripts/linux
         [[ -f "${linux_scripts}/syncFlatpakFinishArgs.mjs" ]] || linux_scripts=opentubex/_scripts
 
         jq --raw-output .body "$RELEASE_JSON" > "$release_notes_md"
-        release_notes="$(node opentubex/_scripts/storeReleaseNotes.mjs appstream "$release_notes_md")"
+        release_notes="$(node "${release_scripts}/storeReleaseNotes.mjs" appstream "$release_notes_md")"
 
         jq \
           --arg version "$VERSION" \
@@ -232,7 +234,7 @@ jobs:
           }' "$RELEASE_JSON" > "$resolver_json"
 
         for architecture in x64 arm64; do
-          bash workflow-automation/_scripts/wait-for-release-asset.sh \
+          bash workflow-automation/_scripts/release/wait-for-release-asset.sh \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/opentubex-${VERSION}-linux-${architecture}-portable.zip"
         done
 

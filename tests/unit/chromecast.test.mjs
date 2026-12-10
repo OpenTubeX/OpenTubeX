@@ -8,7 +8,7 @@ import { CAST_MEDIA, CastSender } from '../../src/main/castSender.js'
 import { EventEmitter } from 'node:events'
 
 test('macOS packaging declares every Bonjour service browsed by the Cast helper', async () => {
-  const { default: config } = await import('../../_scripts/ebuilder.config.mjs')
+  const { default: config } = await import('../../_scripts/build/ebuilder.config.mjs')
   const helper = await readFile(new URL('../../_scripts/go/cast-sender/main.go', import.meta.url), 'utf8')
   const services = [...helper.matchAll(/discover\("(_[\w-]+\._tcp)"/g)].map(match => match[1])
   assert.ok(services.length > 0, 'Must find the native discovery service')

@@ -45,4 +45,4 @@ jobs:
     - name: Validate release note
       env:
         GH_TOKEN: ${{ github.token }}
-      run: node _scripts/releaseNotes.mjs validate-event "$GITHUB_EVENT_PATH"
+      run: node _scripts/release/releaseNotes.mjs validate-event "$GITHUB_EVENT_PATH"

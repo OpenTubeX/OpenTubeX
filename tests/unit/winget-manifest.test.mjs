@@ -7,7 +7,7 @@ import test from 'node:test'
 import {
   cleanReleaseNotes,
   prepareManifest,
-} from '../../_scripts/prepareWingetManifest.mjs'
+} from '../../_scripts/release/prepareWingetManifest.mjs'
 
 const VERSION = '1.2.3'
 const PRODUCT_CODE = 'a38f022d-fec2-5f80-a7fe-620ccf1a2767'
