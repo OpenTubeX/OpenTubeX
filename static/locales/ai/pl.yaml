@@ -2619,11 +2619,11 @@ Installer:
 Older Version Changes:
   Title: "Zmiany ze starszej wersji"
   Message: "Zmiany wprowadzone w starszej wersji OpenTubeX zostały zastosowane w Twojej bibliotece."
-  Detail: "Jeśli element został zmieniony w obu wersjach, zachowano zmianę ze starszej wersji. Kopia zapasowa poprzedniej biblioteki znajduje się w folderze profilu."
+  Backup: "Kopia zapasowa poprzedniej biblioteki znajduje się w folderze profilu."
 Library Format Changed:
   Title: "Biblioteka przeniesiona do nowego formatu"
   Message: "Twoja biblioteka używa teraz nowego formatu zapisu."
-  Detail: "Starsze wersje OpenTubeX nadal mogą otworzyć Twoją bibliotekę, ale pokazują ją w stanie sprzed tej aktualizacji. Zmiany wprowadzone w starszej wersji zostaną dodane po powrocie do tej wersji."
+  Older Versions: "Starsze wersje OpenTubeX mogą otworzyć Twoją bibliotekę w stanie sprzed tej aktualizacji, dopóki ponownie nie uruchomisz tej wersji. Następnie ich kopia zostanie usunięta, aby zwolnić miejsce."
 Invidious Fallback Warning: "To żądanie pomija skonfigurowaną instancję Invidious i łączy się bezpośrednio z YouTube, ujawniając Twój adres IP."
 Automatically unloaded to free memory: "Automatycznie zwolniono z pamięci"
 Home Widgets:

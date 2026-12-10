@@ -3374,11 +3374,11 @@ Installer:
 Older Version Changes:
   Title: "Endringer fra en eldre versjon"
   Message: "Endringer du gjorde i en eldre versjon av OpenTubeX, er tatt i bruk i biblioteket ditt."
-  Detail: "Hvis et element ble endret i begge versjonene, ble endringen fra den eldre versjonen beholdt. En sikkerhetskopi av det tidligere biblioteket ditt ligger i profilmappen din."
+  Backup: "En sikkerhetskopi av det tidligere biblioteket ditt ligger i profilmappen din."
 Library Format Changed:
   Title: "Biblioteket er flyttet til et nytt format"
   Message: "Biblioteket ditt bruker nå et nytt lagringsformat."
-  Detail: "Eldre versjoner av OpenTubeX kan fortsatt åpne biblioteket ditt, men de viser det slik det var før denne oppdateringen. Endringer du gjør i en eldre versjon, legges til når du går tilbake til denne versjonen."
+  Older Versions: "Eldre versjoner av OpenTubeX kan åpne biblioteket ditt slik det var før denne oppdateringen, til du starter denne versjonen igjen. Deretter slettes kopien deres for å frigjøre plass."
 Invidious Fallback Warning: "Denne forespørselen omgår den konfigurerte Invidious-instansen din og kobler direkte til YouTube, noe som avslører IP-adressen din."
 Automatically unloaded to free memory: "Automatisk lastet ut for å frigjøre minne"
 Home Widgets:

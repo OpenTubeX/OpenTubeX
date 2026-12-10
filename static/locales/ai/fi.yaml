@@ -3379,11 +3379,11 @@ Installer:
 Older Version Changes:
   Title: "Muutokset vanhemmasta versiosta"
   Message: "OpenTubeX:n vanhemmassa versiossa tekemäsi muutokset otettiin käyttöön kirjastossasi."
-  Detail: "Jos kohdetta muutettiin molemmissa versioissa, vanhemman version muutos säilytettiin. Varmuuskopio aiemmasta kirjastostasi on profiilikansiossasi."
+  Backup: "Varmuuskopio aiemmasta kirjastostasi on profiilikansiossasi."
 Library Format Changed:
   Title: "Kirjasto siirrettiin uuteen muotoon"
   Message: "Kirjastosi käyttää nyt uutta tallennusmuotoa."
-  Detail: "OpenTubeX:n vanhemmat versiot voivat yhä avata kirjastosi, mutta ne näyttävät sen sellaisena kuin se oli ennen tätä päivitystä. Vanhemmassa versiossa tekemäsi muutokset lisätään, kun palaat tähän versioon."
+  Older Versions: "OpenTubeX:n vanhemmat versiot voivat avata kirjastosi sellaisena kuin se oli ennen tätä päivitystä, kunnes käynnistät tämän version uudelleen. Sen jälkeen niiden kopio poistetaan tilan vapauttamiseksi."
 Invidious Fallback Warning: "Tämä pyyntö ohittaa määrittämäsi Invidious-instanssin ja muodostaa yhteyden suoraan YouTubeen paljastaen IP-osoitteesi."
 Automatically unloaded to free memory: "Poistettu muistista automaattisesti muistin vapauttamiseksi"
 Home Widgets:

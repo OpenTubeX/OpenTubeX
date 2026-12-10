@@ -42,11 +42,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Ŝanĝoj el pli malnova versio
   Message: Ŝanĝoj, kiujn vi faris en pli malnova versio de OpenTubeX, estis aplikitaj al via biblioteko.
-  Detail: Se ero estis ŝanĝita en ambaŭ versioj, la ŝanĝo el la pli malnova versio estis konservita. Savkopio de via antaŭa biblioteko troviĝas en via profila dosierujo.
+  Backup: "Savkopio de via antaŭa biblioteko troviĝas en via profila dosierujo."
 Library Format Changed:
   Title: Biblioteko movita al nova formo
   Message: Via biblioteko nun uzas novan konservan formon.
-  Detail: Pli malnovaj versioj de OpenTubeX ankoraŭ povas malfermi vian bibliotekon, sed ili montras ĝin kiel ĝi estis antaŭ ĉi tiu ĝisdatigo. Ŝanĝoj, kiujn vi faras en pli malnova versio, estas realdonitaj kiam vi revenas al ĉi tiu versio.
+  Older Versions: "Pli malnovaj versioj de OpenTubeX povas malfermi vian bibliotekon kiel ĝi estis antaŭ ĉi tiu ĝisdatigo, ĝis vi denove lanĉos ĉi tiun version. Poste ilia kopio estas forigita por liberigi spacon."
 Close Window Confirmation:
   Title: Ĉu fermi fenestron?
   Message: Ĉi tiu fenestro enhavas {count} langetojn. Ĉu vi certas, ke vi volas fermi ĝin?

@@ -42,11 +42,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
-  Detail: As ’n item in albei weergawes verander is, is die verandering van die ouer weergawe behou. ’n Rugsteun van u vorige biblioteek is in u profielvouer.
+  Backup: "’n Rugsteun van u vorige biblioteek is in u profielvouer."
 Library Format Changed:
   Title: Biblioteek na ’n nuwe formaat geskuif
   Message: U biblioteek gebruik nou ’n nuwe bergingsformaat.
-  Detail: Ouer weergawes van OpenTubeX kan u biblioteek steeds oopmaak, maar wys dit soos dit voor hierdie bywerking was. Veranderinge wat u in ’n ouer weergawe maak, word weer bygevoeg wanneer u na hierdie weergawe terugkeer.
+  Older Versions: "Ouer weergawes van OpenTubeX kan u biblioteek oopmaak soos dit voor hierdie bywerking was totdat u hierdie weergawe weer begin. Hul kopie word dan uitgevee om spasie vry te maak."
 Close Window Confirmation:
   Title: Sluit venster?
   Message: Hierdie venster bevat {count} oortjies. Is u seker u wil dit sluit?

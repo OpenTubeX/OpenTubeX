@@ -3379,11 +3379,11 @@ Installer:
 Older Version Changes:
   Title: "Köhnə versiyadan dəyişikliklər"
   Message: "OpenTubeX-in köhnə versiyasında etdiyiniz dəyişikliklər kitabxananıza tətbiq edildi."
-  Detail: "Element hər iki versiyada dəyişdirilibsə, köhnə versiyadakı dəyişiklik saxlanıldı. Əvvəlki kitabxananızın ehtiyat nüsxəsi profil qovluğunuzdadır."
+  Backup: "Əvvəlki kitabxananızın ehtiyat nüsxəsi profil qovluğunuzdadır."
 Library Format Changed:
   Title: "Kitabxana yeni formata köçürüldü"
   Message: "Kitabxananız artıq yeni saxlama formatından istifadə edir."
-  Detail: "OpenTubeX-in köhnə versiyaları kitabxananızı hələ də aça bilər, lakin onu bu yeniləmədən əvvəlki kimi göstərir. Köhnə versiyada etdiyiniz dəyişikliklər bu versiyaya qayıtdığınız zaman əlavə edilir."
+  Older Versions: "OpenTubeX-in köhnə versiyaları bu versiyanı yenidən başladana qədər kitabxananızı bu yeniləmədən əvvəlki kimi aça bilər. Bundan sonra yer boşaltmaq üçün onların nüsxəsi silinir."
 Invidious Fallback Warning: "Bu sorğu konfiqurasiya etdiyiniz Invidious instansiyasından yan keçərək birbaşa YouTube-a qoşulur və IP ünvanınızı açıqlayır."
 Automatically unloaded to free memory: "Yaddaşı boşaltmaq üçün avtomatik çıxarıldı"
 Home Widgets:

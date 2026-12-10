@@ -45,7 +45,7 @@ if (process.env.IS_ELECTRON_MAIN) {
     : join(__dirname, 'sqliteNodeWorker.js'))
   dbPath = (dbName) => desktopDatastorePaths(userDataPath, dbName).legacy
 
-  // Each NeDB file is imported on first use and left in place for older versions.
+  // Each NeDB file is imported on first use and deleted on a later start.
   createDatastore = (name) => {
     const { filename, legacy } = desktopDatastorePaths(userDataPath, name)
     return createDesktopDatastore(filename, legacy, {

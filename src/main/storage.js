@@ -10,7 +10,8 @@ import { TabManager } from './tabs/TabManager'
 import { tabPreviewStorage } from './tabs/TabPreviewStorage'
 import { clearYtDlpPlaybackCache } from './ytDlpPlaybackCache'
 
-// Includes the legacy NeDB file, which stays for older versions.
+// Includes the legacy NeDB file, which stays until the start after its import,
+// and which an older version can create again.
 const sqliteFiles = name => [`${name}.sqlite`, `${name}.sqlite-wal`, `${name}.sqlite-shm`, `${name}.db`]
 
 // Separate profiles keep these datastores as `profile-<hex ID>-<name>.sqlite`.

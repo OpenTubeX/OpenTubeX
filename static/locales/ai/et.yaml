@@ -3298,10 +3298,10 @@ Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
 Older Version Changes:
   Message: "OpenTubeXi vanemas versioonis tehtud muudatused rakendati sinu kogule."
-  Detail: "Kui üksust muudeti mõlemas versioonis, säilitati vanema versiooni muudatus. Sinu varasema kogu varukoopia on sinu profiilikaustas."
+  Backup: "Sinu varasema kogu varukoopia on sinu profiilikaustas."
 Library Format Changed:
   Title: "Kogu viidi uude vormingusse"
-  Detail: "OpenTubeXi vanemad versioonid saavad sinu kogu endiselt avada, kuid näitavad seda sellisena, nagu see oli enne seda uuendust. Vanemas versioonis tehtud muudatused lisatakse, kui naased selle versiooni juurde."
+  Older Versions: "OpenTubeXi vanemad versioonid saavad sinu kogu avada sellisena, nagu see oli enne seda uuendust, kuni käivitad selle versiooni uuesti. Seejärel kustutatakse nende koopia, et ruumi vabastada."
 Invidious Fallback Warning: "See päring läheb sinu seadistatud Invidiousi serverist mööda ja ühendub otse YouTube’iga, avaldades sinu IP-aadressi."
 Automatically unloaded to free memory: "Mälu vabastamiseks automaatselt maha laaditud"
 Home Widgets:

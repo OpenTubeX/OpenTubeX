@@ -3370,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "Eski bir sürümdeki değişiklikler"
   Message: "OpenTubeX'in eski bir sürümünde yaptığınız değişiklikler kitaplığınıza uygulandı."
-  Detail: "Bir öğe her iki sürümde de değiştirildiyse eski sürümdeki değişiklik korundu. Önceki kitaplığınızın yedeği profil klasörünüzde."
+  Backup: "Önceki kitaplığınızın yedeği profil klasörünüzde."
 Library Format Changed:
   Title: "Kitaplık yeni bir biçime taşındı"
   Message: "Kitaplığınız artık yeni bir depolama biçimi kullanıyor."
-  Detail: "OpenTubeX'in eski sürümleri kitaplığınızı hâlâ açabilir, ancak onu bu güncellemeden önceki hâliyle gösterir. Eski bir sürümde yaptığınız değişiklikler bu sürüme döndüğünüzde eklenir."
+  Older Versions: "OpenTubeX'in eski sürümleri, bu sürümü yeniden başlatana kadar kitaplığınızı bu güncellemeden önceki hâliyle açabilir. Ardından yer açmak için onların kopyası silinir."
 Invidious Fallback Warning: "Bu istek, yapılandırdığınız Invidious sunucusunu atlayarak doğrudan YouTube’a bağlanır ve IP adresinizi açığa çıkarır."
 Automatically unloaded to free memory: "Belleği boşaltmak için otomatik olarak kaldırıldı"
 Home Widgets:

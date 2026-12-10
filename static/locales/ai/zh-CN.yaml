@@ -3370,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "来自旧版本的更改"
   Message: "你在旧版本 OpenTubeX 中所做的更改已应用到你的媒体库。"
-  Detail: "如果某个项目在两个版本中都被更改，则保留了旧版本中的更改。之前媒体库的备份位于你的配置文件文件夹中。"
+  Backup: "之前媒体库的备份位于你的配置文件文件夹中。"
 Library Format Changed:
   Title: "媒体库已迁移到新格式"
   Message: "你的媒体库现在使用新的存储格式。"
-  Detail: "旧版本的 OpenTubeX 仍可打开你的媒体库，但会显示此次更新之前的状态。你在旧版本中所做的更改会在你回到此版本时添加回来。"
+  Older Versions: "在你再次启动此版本之前，旧版本的 OpenTubeX 仍可打开此次更新之前状态的媒体库。之后，其副本会被删除以释放空间。"
 Invidious Fallback Warning: "此请求绕过了你配置的 Invidious 实例，直接连接到 YouTube，从而暴露你的 IP 地址。"
 Automatically unloaded to free memory: "已自动卸载以释放内存"
 Home Widgets:

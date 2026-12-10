@@ -3371,11 +3371,11 @@ Installer:
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."
-  Detail: "Ha egy elem mindkét verzióban módosult, a régebbi verzió módosítása maradt meg. A korábbi könyvtárad biztonsági másolata a profilmappádban található."
+  Backup: "A korábbi könyvtárad biztonsági másolata a profilmappádban található."
 Library Format Changed:
   Title: "A könyvtár új formátumba került"
   Message: "A könyvtárad mostantól új tárolási formátumot használ."
-  Detail: "Az OpenTubeX régebbi verziói továbbra is meg tudják nyitni a könyvtáradat, de a frissítés előtti állapotában mutatják. A régebbi verzióban végzett módosítások bekerülnek, amikor visszatérsz ehhez a verzióhoz."
+  Older Versions: "Az OpenTubeX régebbi verziói a frissítés előtti állapotában nyithatják meg a könyvtáradat, amíg újra el nem indítod ezt a verziót. Ezután a másolatuk törlődik, hogy helyet szabadítson fel."
 Invidious Fallback Warning: "Ez a kérés megkerüli a beállított Invidious-példányt, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címedet."
 Automatically unloaded to free memory: "Automatikusan kiürítve memória felszabadításához"
 Home Widgets:

@@ -3664,3 +3664,7 @@ Emote Picker:
   Search Results: 'Resultados de búsqueda'
 Hashtag:
   Load Error: No se han podido cargar los vídeos de este hashtag.
+Older Version Changes:
+  Backup: "Hay una copia de seguridad de tu biblioteca anterior en la carpeta de tu perfil."
+Library Format Changed:
+  Older Versions: "Las versiones anteriores de OpenTubeX pueden abrir tu biblioteca como estaba antes de esta actualización hasta que vuelvas a iniciar esta versión. Después, su copia se elimina para liberar espacio."

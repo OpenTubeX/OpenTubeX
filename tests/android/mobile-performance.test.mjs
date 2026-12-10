@@ -46,6 +46,7 @@ test('record storage imports shipped NeDB data, persists only changed records, a
         tx.oncomplete = resolve
         tx.onabort = () => reject(tx.error)
       })
+      legacy.close()
       const storage = window.module.createAndroidRecordStorage()
       const parse = raw => raw.split('\n').filter(Boolean).map(JSON.parse)
       const imported = parse(await storage.readFileAsync('history.db'))
@@ -70,9 +71,10 @@ test('record storage imports shipped NeDB data, persists only changed records, a
       await reopened.appendFileAsync('history.db', JSON.stringify({ _id: 'old', $$deleted: true }))
       const deleted = parse(await storage.readFileAsync('history.db'))
       await reopened.unlinkAsync('history.db')
+      // Deleting the database frees its space.
+      const databases = (await indexedDB.databases()).map(({ name }) => name)
       const empty = await storage.readFileAsync('history.db')
-      legacy.close()
-      return { imported, singleWrites, compactWrites, rejected, retained, deleted, empty }
+      return { imported, singleWrites, compactWrites, rejected, retained, deleted, empty, databases }
     })
     assert.equal(result.imported.length, 3)
     assert.equal(result.imported.find(record => record._id === 'old').value, 2)
@@ -84,6 +86,7 @@ test('record storage imports shipped NeDB data, persists only changed records, a
     assert.equal(result.retained.some(record => record._id === 'fail'), false)
     assert.equal(result.deleted.some(record => record._id === 'old'), false)
     assert.equal(result.empty, '')
+    assert.deepEqual(result.databases, [])
   } finally { await context.close() }
 })
 
@@ -240,11 +243,35 @@ test('Android user records survive WebView storage eviction and are not reimport
       }
       const restarted = window.module.createAndroidRecordStorage(indexedDB, native)
       const retained = await restarted.readFileAsync('history.db')
+      // The WebView copies of older versions, which the deletion removes too
+      await window.module.createAndroidRecordStorage().appendFileAsync('history.db', record)
+      const legacy = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('NeDB', 2)
+        request.onupgradeneeded = () => request.result.createObjectStore('nedbdata')
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => resolve(request.result)
+      })
+      await new Promise((resolve, reject) => {
+        const tx = legacy.transaction('nedbdata', 'readwrite')
+        tx.objectStore('nedbdata').put(record, 'history.db')
+        tx.objectStore('nedbdata').put('{"_id":"theme","value":"dark"}', 'settings.db')
+        tx.oncomplete = resolve
+        tx.onabort = () => reject(tx.error)
+      })
+      legacy.close()
+      const databaseNames = async () => (await indexedDB.databases()).map(({ name }) => name).sort()
       await restarted.unlinkAsync('history.db')
+      const afterHistory = await databaseNames()
+      const settings = await restarted.readFileAsync('settings.db')
+      await restarted.unlinkAsync('settings.db')
+      const afterSettings = await databaseNames()
       await window.module.createAndroidRecordStorage().appendFileAsync('history.db', record)
       const deleted = await window.module.createAndroidRecordStorage(indexedDB, native).readFileAsync('history.db')
-      return { imported, retained, deleted, tabs: localStorage.getItem('opentubex-capacitor-tabs') }
+      return { imported, retained, deleted, settings, afterHistory, afterSettings, tabs: localStorage.getItem('opentubex-capacitor-tabs') }
     })
+    assert.deepEqual(result.afterHistory, ['NeDB'], 'Deletion removes the WebView copies and keeps the NeDB files of other datastores')
+    assert.equal(JSON.parse(result.settings).value, 'dark')
+    assert.deepEqual(result.afterSettings, [])
     assert.equal(result.retained, result.imported, 'History must survive eviction even when tabs remain')
     assert.equal(JSON.parse(result.retained).watchProgress, 42)
     assert.equal(result.deleted, '', 'Explicit deletion must not resurrect old IndexedDB records')

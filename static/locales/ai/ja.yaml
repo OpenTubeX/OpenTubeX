@@ -3370,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"
-  Detail: "両方のバージョンで変更された項目は、以前のバージョンの変更を保持しました。変更前のライブラリのバックアップはプロフィールディレクトリにあります。"
+  Backup: "変更前のライブラリのバックアップはプロフィールディレクトリにあります。"
 Library Format Changed:
   Title: "ライブラリを新しい形式に移行しました"
   Message: "ライブラリは新しい保存形式を使用するようになりました。"
-  Detail: "以前のバージョンの OpenTubeX でもライブラリを開けますが、この更新前の状態で表示されます。以前のバージョンで行った変更は、このバージョンに戻ったときに追加されます。"
+  Older Versions: "このバージョンを再度起動するまでは、以前のバージョンの OpenTubeX でもこの更新前の状態のライブラリを開けます。その後、容量を空けるためにそのコピーは削除されます。"
 Invidious Fallback Warning: "このリクエストは設定した Invidious インスタンスを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。"
 Automatically unloaded to free memory: "メモリを解放するために自動的にアンロードされました"
 Home Widgets:

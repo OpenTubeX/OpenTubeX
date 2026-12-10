@@ -46,7 +46,7 @@ const library = (page) => page.evaluate(() => {
   }
 })
 
-test('imports legacy NeDB files, leaves them for older versions and applies their later edits', async ({ app, page }) => {
+test('imports legacy NeDB files, applies their later edits and deletes them on the next start', async ({ app, page }) => {
   const expected = {
     history: history.map(entry => entry.videoId).reverse(),
     playlistName: playlist.playlistName,
@@ -82,6 +82,10 @@ test('imports legacy NeDB files, leaves them for older versions and applies thei
     videos: videos.map(video => video.playlistItemId),
   })
   expect(readdirSync(app.userDataDir).filter(name => name.startsWith('playlists.sqlite.backup-'))).toHaveLength(1)
+  // The library is no longer kept twice.
+  await expect.poll(() => ['history', 'playlists', 'settings'].filter(name => existsSync(path.join(app.userDataDir, `${name}.db`)))).toEqual([])
+  await relaunched.reload()
+  await expect.poll(() => library(relaunched)).toEqual({ ...expected, playlistName: 'Renamed in older version', videos: expected.videos })
 })
 
 test('tells users once that their library moved to a new format', async () => {
@@ -127,14 +131,17 @@ test('tells users once that their library moved to a new format', async () => {
     await launchAndCollect(fresh, [])
 
     // One store imports again while another applies older-version changes:
-    // both notices show, one after the other.
+    // both notices show, one after the other. The second start deleted the
+    // legacy files, so these are ones an older version created again.
     for (const suffix of ['', '-wal', '-shm']) {
       await rm(path.join(migrated, `history.sqlite${suffix}`), { force: true })
     }
-    const older = new Datastore({ filename: path.join(migrated, 'playlists.db') })
-    await older.loadDatabaseAsync()
-    await older.updateAsync({ _id: 'migrated' }, { $set: { playlistName: 'Renamed in older version' } })
-    await older.compactDatafileAsync()
+    for (const [name, doc] of [['history', history[0]], ['playlists', { ...playlist, _id: 'added', playlistName: 'Added in older version' }]]) {
+      const older = new Datastore({ filename: path.join(migrated, `${name}.db`) })
+      await older.loadDatabaseAsync()
+      await older.insertAsync(doc)
+      await older.compactDatafileAsync()
+    }
     await launchAndCollect(migrated, [formatNotice, 'Changes from an older version'])
   } finally {
     await rm(migrated, { recursive: true, force: true })

@@ -68,9 +68,9 @@ export function createWorkerDrivers(workerPath) {
 }
 
 /**
- * A desktop NeDB datafile. It is only read, apart from removing secrets, so an
- * older version keeps working with it; its size and modification time show
- * when an older version has written to it since.
+ * A desktop NeDB datafile. It is only read, apart from removing secrets and
+ * deleting it, so an older version keeps working with it until then; its size
+ * and modification time show when an older version has written to it since.
  * @param {string} filename
  * @returns {import('./sqlite.js').LegacySource}
  */
@@ -112,8 +112,10 @@ export function createNedbFileSource(filename) {
       return true
     },
     async remove() {
-      rmSync(filename, { force: true })
+      // The temporary file first: it holds an older state, which an
+      // interrupted removal would otherwise leave to be read instead.
       rmSync(`${filename}~`, { force: true })
+      rmSync(filename, { force: true })
     },
   }
 }

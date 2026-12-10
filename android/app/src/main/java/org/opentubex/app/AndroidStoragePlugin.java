@@ -33,6 +33,9 @@ public class AndroidStoragePlugin extends Plugin {
     private AndroidRecordStore records;
     // Saves thumbnails off the plugin thread, in order
     private final ExecutorService thumbnails = Executors.newSingleThreadExecutor();
+    // Runs app record calls in order, off the thread other plugins share, as
+    // reading every record or rebuilding the file after a deletion takes a while.
+    private final ExecutorService recordWork = Executors.newSingleThreadExecutor();
 
     private synchronized AndroidRecordStore records() {
         if (records == null) records = new AndroidRecordStore(getContext());
@@ -41,6 +44,7 @@ public class AndroidStoragePlugin extends Plugin {
 
     @Override
     protected synchronized void handleOnDestroy() {
+        recordWork.shutdown();
         if (records != null) records.close();
     }
 
@@ -76,14 +80,16 @@ public class AndroidStoragePlugin extends Plugin {
     public void readRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        try {
-            AndroidRecordStore store = records();
-            JSObject result = new JSObject().put("initialized", store.initialized(filename));
-            if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
-            call.resolve(result);
-        } catch (Exception error) {
-            call.reject("Unable to read app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                AndroidRecordStore store = records();
+                JSObject result = new JSObject().put("initialized", store.initialized(filename));
+                if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Unable to read app records", error);
+            }
+        });
     }
 
     @PluginMethod
@@ -96,24 +102,28 @@ public class AndroidStoragePlugin extends Plugin {
         String filename = call.getString("filename");
         String contents = call.getString("contents");
         if (filename == null || contents == null) { call.reject("Missing app records"); return; }
-        try {
-            records().write(filename, contents, importing);
-            call.resolve();
-        } catch (Exception error) {
-            call.reject("Unable to save app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                records().write(filename, contents, importing);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Unable to save app records", error);
+            }
+        });
     }
 
     @PluginMethod
     public void clearRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        try {
-            records().clear(filename);
-            call.resolve();
-        } catch (Exception error) {
-            call.reject("Unable to clear app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                records().clear(filename);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Unable to clear app records", error);
+            }
+        });
     }
 
     @PluginMethod
