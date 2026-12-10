@@ -9,6 +9,7 @@ import * as historyHelpers from '../../src/history.js'
 import * as seenHelpers from '../../src/subscriptionSeenVideos.js'
 import * as externalMediaHistory from '../../src/renderer/helpers/externalMediaHistory.js'
 import { createRecommendationStore } from '../../src/datastores/recommendations.js'
+import { createSyncSnapshotStore } from '../../src/datastores/syncSnapshotStore.js'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { buildRecommendationProfile } from '../../src/renderer/helpers/recommendations.js'
 import { getProfileSyncSignature } from '../../src/renderer/helpers/profile-sync.js'
@@ -35,7 +36,7 @@ function evaluate (source, dependencies, exports = '') {
 
 function fixture () {
   const db = Object.fromEntries(['history', 'settings', 'recommendations'].map(name => [name, new Datastore({ inMemoryOnly: true })]))
-  const handlers = evaluate(sources[0], { db, createRecommendationStore, createIdQuery, ...historyHelpers, ...seenHelpers }, 'return { history: History, recommendations }')
+  const handlers = evaluate(sources[0], { db, createRecommendationStore, createSyncSnapshotStore, createIdQuery, ...historyHelpers, ...seenHelpers }, 'return { history: History, recommendations }')
   const history = evaluate(sources[1], { DBHistoryHandlers: handlers.history, toRaw, ...historyHelpers, ...externalMediaHistory, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
   const recommendations = evaluate(sources[2], { DBRecommendationHandlers: handlers.recommendations, getDataScope: () => null })
   const otherModules = Object.fromEntries([...sources[3].matchAll(/^import (\w+)(?:, \{[^}]*\})? from '\.\/modules\//gm)].map(([, name]) => [name, {}]))

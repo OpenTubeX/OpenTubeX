@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync } from 'node:zlib'
 
 import { test as base, expect, _electron as electron } from '@playwright/test'
+import { partsFromRows, snapshotJson } from '../../src/datastores/syncSnapshotStore.js'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
 import { youtubeProxyEnv } from './youtubeProxy.mjs'
@@ -167,6 +168,26 @@ export function latestSettings(contents) {
     .map(line => JSON.parse(line))
     .filter(record => record._id && !record.$$deleted)
     .map(record => [record._id, record.value]))
+}
+
+/**
+ * The sync server snapshot a desktop profile saved. Seeded and earlier
+ * versions' snapshots are a setting until the sync first reads them, which
+ * moves them to a datastore of their own.
+ * @param {string} userDataDir
+ * @returns {string | undefined}
+ */
+export function readSyncSnapshot(userDataDir) {
+  const setting = latestSettings(readDatastore(userDataDir, 'settings')).syncServerSnapshot
+  const file = path.join(userDataDir, 'sync-snapshot.sqlite')
+  if (setting !== undefined || !existsSync(file)) return setting
+  const db = new DatabaseSync(file, { readOnly: true })
+  try {
+    const rows = db.prepare('SELECT id, data FROM docs').all().map(row => [String(row.id), String(row.data)])
+    return snapshotJson(partsFromRows(rows))
+  } finally {
+    db.close()
+  }
 }
 
 /**

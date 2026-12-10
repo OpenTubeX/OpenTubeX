@@ -168,6 +168,8 @@ const LIBRARY_CATEGORIES = {
   playlists: 'playlists',
   profiles: 'profiles',
   settings: 'settings',
+  // The sync server snapshot, which desktop counts with the settings too
+  'sync-snapshot': 'settings',
   'tab-session': 'tabSessions',
   'live-reminders': 'liveReminders',
 }

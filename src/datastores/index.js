@@ -95,6 +95,8 @@ export const videoMetadataCache = createDatastore('video-metadata-cache')
 export const feedCache = createDatastore('feed-cache')
 // Channel details and items saved from channel pages, see src/channelIndex.js
 export const channelIndex = createNewDatastore('channel-index', 'channel-index')
+// The sync server snapshot, see syncSnapshotStore.js
+export const syncSnapshot = createNewDatastore('sync-snapshot', 'sync-snapshot')
 
 const profileStores = new Map()
 

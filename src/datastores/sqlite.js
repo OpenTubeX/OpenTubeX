@@ -52,7 +52,10 @@ const SQL = {
   count: 'SELECT count(*) FROM docs',
   removeAll: 'DELETE FROM docs',
   removeAllChildren: 'DELETE FROM children',
+  allRows: 'SELECT id, data FROM docs',
   getMeta: 'SELECT value FROM meta WHERE key = ?',
+  // Fails the transaction it starts, as `id` is NOT NULL, unless `meta` holds the value.
+  guardMeta: 'INSERT INTO docs (id, data) SELECT NULL, NULL WHERE (SELECT value FROM meta WHERE key = ?) IS NOT ?',
   getMetas: 'SELECT key, value FROM meta WHERE key IN (SELECT value FROM json_each(?))',
   setMeta: 'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
   setBase: 'INSERT INTO legacy_base (id, hash) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET hash = excluded.hash',
@@ -953,6 +956,51 @@ export class SqliteDatastore {
       if (this.dropped) return []
       return (await this._query(SQL.allData, [], true)).map(([data]) => data)
     }, 'read')
+  }
+
+  /**
+   * Every row's ID and stored JSON text, unparsed, and the `meta` value under
+   * `metaKey`, read together. For datastores whose rows are values other than
+   * documents, which `writeRowsAsync` writes.
+   * @param {string} metaKey
+   * @param {unknown} [knownMeta] a value of `meta` whose rows the caller has
+   * @returns {Promise<{ rows: [string, string][] | null, meta: unknown }>} no rows while `meta` holds `knownMeta`
+   */
+  readRowsAsync(metaKey, knownMeta = undefined) {
+    return this._exclusive(async () => {
+      if (this.dropped) return { rows: [], meta: null }
+      // Read first, so rows another process writes in between fail the next
+      // `writeRowsAsync` rather than pass for the value read.
+      const meta = await this._meta(metaKey)
+      if (meta !== null && meta === knownMeta) return { rows: null, meta }
+      return { rows: /** @type {[string, string][]} */ (await this._query(SQL.allRows, [], true)), meta }
+    }, 'read')
+  }
+
+  /**
+   * Writes rows of JSON text and removes rows in one transaction, if `meta`
+   * still holds `expected` under `metaKey`, and stores `next` there. Another
+   * process that wrote meanwhile changed that value, so nothing is written.
+   * @param {[string, string][]} rows
+   * @param {string[]} removedIds
+   * @param {{ key: string, expected: unknown, next: string }} meta
+   * @returns {Promise<boolean>} whether it wrote them
+   */
+  writeRowsAsync(rows, removedIds, { key, expected, next }) {
+    return this._exclusive(async () => {
+      try {
+        await this._execute([
+          [SQL.guardMeta, [key, expected]],
+          ...rows.map(([id, data]) => [SQL.upsert, [id, data, 0]]),
+          ...removedIds.map(id => [SQL.remove, [id]]),
+          [SQL.setMeta, [key, next]],
+        ], true)
+        return true
+      } catch (error) {
+        if (await this._meta(key) !== expected) return false
+        throw error
+      }
+    })
   }
 
   find(query = {}, projection = {}) {
