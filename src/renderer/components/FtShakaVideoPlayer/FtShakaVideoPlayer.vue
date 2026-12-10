@@ -824,6 +824,7 @@
       />
       <FtVideoAnnotations
         v-if="!hideAnnotations"
+        v-model:hidden="annotationsHidden"
         :active="isActiveTab"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
@@ -2364,6 +2365,7 @@ import { LevelSelection } from './player-components/LevelSelection'
 import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
 import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
+import { createImagePreloader } from '../../helpers/videoThumbnail.js'
 import { SleepTimer } from './player-components/SleepTimer'
 import { SeekHistoryMenu } from './player-components/SeekHistoryMenu'
 import { VideoInfoButton } from './player-components/VideoInfoButton'
@@ -3663,6 +3665,7 @@ const videoLayoutReady = ref(false)
 const NO_ANNOTATIONS = Object.freeze([])
 let annotationCurrentTime = 0
 const activeAnnotations = shallowRef(NO_ANNOTATIONS)
+const annotationsHidden = ref(false)
 
 function updateActiveAnnotations() {
   const time = annotationCurrentTime
@@ -3679,6 +3682,37 @@ watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
 const shownAnnotations = computed(() =>
   showEndedScreen.value || audioPlayerMode.value ? NO_ANNOTATIONS : activeAnnotations.value)
 const annotationVideoAspectRatio = ref(null)
+
+// End cards and the ended screen mount their images when they appear, so load
+// them shortly before instead of showing placeholders first.
+const END_SCREEN_PRELOAD_SECONDS = 15
+const endScreenImages = createImagePreloader(() => store.getters.getUseDataSaverThumbnails)
+watch([() => props.videoId, () => props.externalUrl], endScreenImages.clear)
+onBeforeUnmount(endScreenImages.clear)
+
+/** @param {number} time */
+function preloadEndScreenImages(time) {
+  if (audioPlayerMode.value) return
+  if (!props.hideAnnotations && !annotationsHidden.value) {
+    for (const annotation of props.annotations) {
+      if (time >= annotation.startTime - END_SCREEN_PRELOAD_SECONDS && time <= annotation.endTime) {
+        endScreenImages.preload(annotation.thumbnail)
+      }
+    }
+  }
+  // With autoplay, the ended screen only shows after canceling the countdown,
+  // so its images load when the countdown starts.
+  const duration = video.value?.duration
+  if (!props.autoplayEnabled && Number.isFinite(duration) && time >= duration - END_SCREEN_PRELOAD_SECONDS) {
+    preloadEndedRecommendations()
+  }
+}
+
+function preloadEndedRecommendations() {
+  if (props.shortsPlayer || audioPlayerMode.value) return
+  for (const recommendation of endedRecommendations.value) endScreenImages.preload(recommendation.thumbnail)
+}
+watch(playbackEnded, ended => { if (ended) preloadEndedRecommendations() })
 
 const hasMultipleAudioTracks = ref(false)
 const isLive = ref(props.isLive)
@@ -8411,6 +8445,7 @@ function handleTimeupdate() {
     sponsorBlockCurrentTime.value = currentTime
     annotationCurrentTime = currentTime
     updateActiveAnnotations()
+    preloadEndScreenImages(currentTime)
     updateHiddenShortsSeekBar(currentTime)
     updateSecondaryCaptionText()
 

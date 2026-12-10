@@ -95,3 +95,57 @@ export function skipMissingThumbnails(src) {
   while (missingThumbnails.has(source)) source = missingThumbnails.get(source)
   return source
 }
+
+/**
+ * The URL an image loads first, so preloads request the same one.
+ * @param {string} src
+ * @param {boolean} dataSaver
+ * @returns {string}
+ */
+export function getPreferredImageSource(src, dataSaver) {
+  const trimmed = typeof src === 'string' ? src.trim() : ''
+  // YouTube serves the same images from both numbered CDN hosts, but DNS
+  // blocklists, such as those of VPN providers, sinkhole yt4 (used for live
+  // chat and comment avatars) while leaving yt3 reachable.
+  const source = (trimmed.startsWith('//') ? 'https:' + trimmed : trimmed)
+    .replace(/^https:\/\/yt4\.ggpht\.com(?=[/?#]|$)/, 'https://yt3.ggpht.com')
+  return skipMissingThumbnails(getVideoThumbnailSource(source, dataSaver))
+}
+
+/**
+ * Loads and decodes images before they are shown, so they appear at once.
+ * Holds each image until `clear()`, which keeps it in the memory cache.
+ * Missing thumbnail resolutions are remembered like in `FtRetryImage`.
+ * @param {() => boolean} getDataSaver
+ */
+export function createImagePreloader(getDataSaver) {
+  /** @type {Map<string, HTMLImageElement>} */
+  const images = new Map()
+
+  /** @param {string} source */
+  function load(source) {
+    if (!/^https?:/.test(source) || images.has(source)) return
+    const image = new Image()
+    images.set(source, image)
+    image.decoding = 'async'
+    image.src = source
+    image.decode().then(() => {
+      if (images.get(source) !== image || !isMissingThumbnailPlaceholder(image)) return
+      const fallback = getVideoThumbnailFallbackUrl(source)
+      if (!fallback) return
+      rememberMissingThumbnail(source, fallback)
+      load(fallback)
+    }, () => {
+      // FtRetryImage retries failed images when they are shown.
+    })
+  }
+
+  return {
+    /** @param {string} src */
+    preload: src => load(getPreferredImageSource(src, getDataSaver())),
+    clear: () => {
+      for (const image of images.values()) image.src = ''
+      images.clear()
+    }
+  }
+}
