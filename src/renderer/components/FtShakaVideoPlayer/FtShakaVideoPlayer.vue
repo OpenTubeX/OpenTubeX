@@ -3698,13 +3698,19 @@ function preloadEndScreenImages(time) {
       }
     }
   }
-  // With autoplay, the ended screen only shows after canceling the countdown.
+  // With autoplay, the ended screen only shows after canceling the countdown,
+  // so its images load when the countdown starts.
   const duration = video.value?.duration
-  if (!props.autoplayEnabled && !props.shortsPlayer && Number.isFinite(duration) &&
-    time >= duration - END_SCREEN_PRELOAD_SECONDS) {
-    for (const recommendation of endedRecommendations.value) endScreenImages.preload(recommendation.thumbnail)
+  if (!props.autoplayEnabled && Number.isFinite(duration) && time >= duration - END_SCREEN_PRELOAD_SECONDS) {
+    preloadEndedRecommendations()
   }
 }
+
+function preloadEndedRecommendations() {
+  if (props.shortsPlayer || audioPlayerMode.value) return
+  for (const recommendation of endedRecommendations.value) endScreenImages.preload(recommendation.thumbnail)
+}
+watch(playbackEnded, ended => { if (ended) preloadEndedRecommendations() })
 
 const hasMultipleAudioTracks = ref(false)
 const isLive = ref(props.isLive)
