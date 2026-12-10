@@ -208,6 +208,9 @@ export async function createMuxedMediaServer(videoUrl, audioUrl, address, token,
     response.on('close', () => {
       clearTimeout(timeout)
       process.kill('SIGKILL')
+      // A paused stream would keep the process from closing and freeing its slot.
+      output.destroy()
+      process.stdout.destroy()
     })
   })
   server.muxFailed = false
