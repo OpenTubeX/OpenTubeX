@@ -6472,7 +6472,8 @@ const pendingSeek = shallowRef(null)
  */
 let heldSeekKey = null
 // While a gesture or a held key seeks, the controls show only the seek bar,
-// and keep doing so afterwards until they hide or the viewer reveals them.
+// and keep doing so afterwards until they show again or the video pauses. Hiding
+// keeps the state, so that the other controls do not fade in while they fade out.
 const seekOnlyControls = ref(false)
 
 const {
@@ -6517,7 +6518,6 @@ const {
     seekBySeconds(target - video.value.currentTime, true, false, false)
   },
   commitPendingSeek,
-  isSeekOnlyControls: () => seekOnlyControls.value,
   showAllControls,
   isFullscreenActive: () => isNativeFullscreenActive() || androidRotationFullscreen,
   isFullscreenMetadataShown: () => showFullscreenMetadata.value,
@@ -6582,16 +6582,16 @@ watch([
 ], ([time, showPreview]) => {
   if (time !== null) {
     seekOnlyControls.value = true
-  } else if (!shakaControlsShown.value || video.value?.paused) {
+  } else if (video.value?.paused) {
     // Paused controls stay shown, so bring back the play button right away.
     seekOnlyControls.value = false
   }
   ui?.getControls().dispatchEvent(new shaka.util.FakeEvent('seekpreviewchange', { time, showPreview }))
 })
 
-watch([shakaControlsShown, playerPaused], ([shown, paused]) => {
-  // Paused controls stay shown, so bring back the play button.
-  if ((!shown || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
+watch([shakaControlsShown, playerPaused], ([shown, paused], [wasShown]) => {
+  // Controls that show again, or stay shown while paused, show all of them.
+  if (((shown && !wasShown) || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
 })
 
 /**

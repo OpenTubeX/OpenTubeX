@@ -13,7 +13,7 @@ class ElementStub {
   closest(selectors) { return this.selector && selectors.includes(this.selector) ? this : null }
 }
 
-function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, nativeReplay = false, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400, seekOnly = () => false } = {}) {
+function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, nativeReplay = false, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400 } = {}) {
   t.mock.method(globalThis, 'setTimeout', setTimeout)
   const previous = { document: globalThis.document, window: globalThis.window, Element: globalThis.Element, HTMLElement: globalThis.HTMLElement, requestAnimationFrame: globalThis.requestAnimationFrame }
   const frames = []
@@ -25,7 +25,6 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
   const surface = new ElementStub()
   const calls = []
   const dragStartTimes = []
-  let allControlsShown = 0
   const captures = new Set()
   const container = Object.assign(new EventTarget(), {
     style: { setProperty() {}, removeProperty() {} },
@@ -50,8 +49,6 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
           return seconds
         },
         commitPendingSeek: () => calls.push('commit'),
-        isSeekOnlyControls: seekOnly,
-        showAllControls: () => { allControlsShown++ },
         isFullscreenActive: fullscreen,
         isFullscreenMetadataShown: () => false,
         isFullscreenSwipeEnabled: () => fullscreenSwipe,
@@ -122,7 +119,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
     }
   }
   const paint = () => frames.splice(0).forEach(callback => callback())
-  return { gestures, calls, event, captures, container, unmount, paint, dragStartTimes, allControlsShown: () => allControlsShown }
+  return { gestures, calls, event, captures, container, unmount, paint, dragStartTimes }
 }
 
 test('Shorts vertical swipes stay available for feed navigation', t => {
@@ -905,10 +902,4 @@ test('a horizontal seek swipe seeks a pending run first', t => {
   assert.deepEqual(calls, [['preview', 10], 'commit'])
   t.mock.timers.tick(600)
   assert.deepEqual(calls, [['preview', 10], 'commit'])
-})
-
-test('a tap after a seek reveals all controls instead of hiding the seek bar', t => {
-  const { tap, allControlsShown } = seekTapFixture(t, { seekOnly: () => true })
-  tap(210)
-  assert.equal(allControlsShown(), 1)
 })

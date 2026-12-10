@@ -38,8 +38,6 @@ export function useMobileFullscreenGestures({
   seekToTime,
   // Seeks to the target that seekOnDoubleTap() previewed.
   commitPendingSeek = () => {},
-  // Whether the controls only show the seek bar after a seek.
-  isSeekOnlyControls = () => false,
   showAllControls = () => {},
   isFullscreenActive,
   isFullscreenMetadataShown,
@@ -797,9 +795,9 @@ export function useMobileFullscreenGestures({
     return wasActive
   }
 
-  // Controls that show only the seek bar after a seek count as hidden, so a tap reveals all of them.
+  // Controls that show only the seek bar after a seek count as shown, so a tap hides them.
   function areControlsShown() {
-    return getControls()?.getControlsContainer().hasAttribute('shown') === true && !isSeekOnlyControls()
+    return getControls()?.getControlsContainer().hasAttribute('shown') === true
   }
 
   function applyMobilePlayerSurfaceTap(showControls) {
