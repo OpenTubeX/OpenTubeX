@@ -59,4 +59,4 @@ jobs:
           GITLAB_ISSUE_SYNC_TOKEN: ${{ secrets.GITLAB_SYNC_BOT_TOKEN }}
           # Copies GitLab images to release assets in OpenTubeX/media.
           MEDIA_TOKEN: ${{ secrets.PUSH_TOKEN }}
-        run: node _scripts/gitlabIssueSync.mjs
+        run: node _scripts/github/gitlabIssueSync.mjs

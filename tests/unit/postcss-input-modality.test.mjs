@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import postcss from 'postcss'
 
-import inputModality from '../../_scripts/postcssInputModality.js'
+import inputModality from '../../_scripts/rspack/postcssInputModality.js'
 
 const KEYBOARD = ':focus-visible:where(:root:not(.hideOutlines) *, textarea, [contenteditable]:not([contenteditable=\'false\']), ' +
   'input:not([type=button], [type=checkbox], [type=color], [type=file], [type=hidden], [type=image], [type=radio], [type=range], [type=reset], [type=submit]))'

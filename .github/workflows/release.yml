@@ -148,7 +148,7 @@ jobs:
 
     - name: Install Android runtime packer
       if: matrix.runtime == 'android'
-      run: bash _scripts/apt-update.sh && sudo apt-get install --yes 7zip
+      run: bash _scripts/github/apt-update.sh && sudo apt-get install --yes 7zip
 
     - name: Get Version Number
       id: getPackageInfo
@@ -166,7 +166,7 @@ jobs:
       if: startsWith(matrix.os, 'ubuntu') && matrix.runtime != 'android'
       shell: bash
       run: |
-        bash _scripts/apt-update.sh
+        bash _scripts/github/apt-update.sh
         apt_package() {
           for package_name in "$@"; do
             if apt-cache show "$package_name" >/dev/null 2>&1; then
@@ -197,8 +197,8 @@ jobs:
         changelog_dir="${RUNNER_TEMP}/package-changelogs"
         mkdir -p "$changelog_dir"
         gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .body > "${changelog_dir}/release-notes.md"
-        node _scripts/storeReleaseNotes.mjs debian "${changelog_dir}/release-notes.md" > "${changelog_dir}/debian"
-        node _scripts/storeReleaseNotes.mjs rpm "${changelog_dir}/release-notes.md" > "${changelog_dir}/rpm"
+        node _scripts/release/storeReleaseNotes.mjs debian "${changelog_dir}/release-notes.md" > "${changelog_dir}/debian"
+        node _scripts/release/storeReleaseNotes.mjs rpm "${changelog_dir}/release-notes.md" > "${changelog_dir}/rpm"
         echo "PACKAGE_CHANGELOG_DIR=${changelog_dir}" >> "$GITHUB_ENV"
 
     - name: Build x64 with Node.js ${{ matrix.node-version}}
@@ -706,7 +706,7 @@ jobs:
         ASSET_PATTERN: ${{ matrix.pattern }}
         ASSET_COUNT: ${{ matrix.count }}
       shell: bash
-      run: bash _scripts/wait-for-release-assets.sh "$RELEASE_ID" "$ASSET_PATTERN" "$ASSET_COUNT"
+      run: bash _scripts/release/wait-for-release-assets.sh "$RELEASE_ID" "$ASSET_PATTERN" "$ASSET_COUNT"
 
     - name: Notify package repository
       env:

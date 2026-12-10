@@ -4,7 +4,7 @@ import { copyFile, mkdir, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cachedBuild } from '../buildCache.mjs'
+import { cachedBuild } from '../build/buildCache.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 

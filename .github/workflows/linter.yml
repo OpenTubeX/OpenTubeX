@@ -138,13 +138,13 @@ jobs:
     - name: Set up Go for actionlint
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/actionlint/go.mod
+        go-version-file: _scripts/lint/actionlint/go.mod
         cache: false
     # actionlint also runs ShellCheck, which the runner image includes, on the run: scripts.
     # It reads .github/actionlint.yaml, so run it from the repository root.
     - name: Lint workflows
       run: |
-        go build -C _scripts/actionlint -o "$RUNNER_TEMP/actionlint" github.com/rhysd/actionlint/cmd/actionlint
+        go build -C _scripts/lint/actionlint -o "$RUNNER_TEMP/actionlint" github.com/rhysd/actionlint/cmd/actionlint
         "$RUNNER_TEMP/actionlint" -color
       shell: bash
     - name: Lint shell scripts
@@ -174,7 +174,7 @@ jobs:
     - run: pnpm run pack:web
       shell: bash
     # The Android app's startup bundle must stay within its size budget, see
-    # _scripts/rspack.capacitor.config.js
+    # _scripts/rspack/capacitor.config.js
     - run: pnpm run pack:capacitor
       shell: bash
 

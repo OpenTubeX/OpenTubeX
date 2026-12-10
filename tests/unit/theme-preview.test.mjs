@@ -10,7 +10,7 @@ import {
   SCREENSHOTS_START,
   SCREENSHOTS_END,
   uploadPreviewImage,
-} from '../../_scripts/themePreview.mjs'
+} from '../../_scripts/github/themePreview.mjs'
 
 function discussion({ theme = DEFAULT_CUSTOM_THEME, screenshots = '', markers = true, fence = '```' } = {}) {
   return {

@@ -152,13 +152,13 @@ jobs:
       run: printf 'version=%s\n' "$(node -p "require('node-gyp/package.json').version")" >> "$GITHUB_OUTPUT"
 
     # The Cast sender and the native addons only change with their sources, so
-    # reuse them and skip setting up Go and MSBuild. _scripts/buildCache.mjs
+    # reuse them and skip setting up Go and MSBuild. _scripts/build/buildCache.mjs
     # checks each build's inputs and rebuilds the ones that changed.
     - name: Cache native builds
       id: native_cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/buildCache.mjs', '_scripts/go/cast-sender/**', '_scripts/go/castSender.mjs', '_scripts/go/build.mjs', '_scripts/windows/share/**', '_scripts/windows/share.mjs', '_scripts/macos/native/**', '_scripts/macos/native.mjs', '_scripts/windows/interposer/**', '_scripts/windows/interposer.mjs')) }}
+        key: ${{ format('native-{0}-node-{1}-node-gyp-{2}-{3}', matrix.runtime, matrix.node-version, steps.node_gyp.outputs.version, hashFiles('_scripts/build/buildCache.mjs', '_scripts/go/cast-sender/**', '_scripts/go/castSender.mjs', '_scripts/go/build.mjs', '_scripts/windows/share/**', '_scripts/windows/share.mjs', '_scripts/macos/native/**', '_scripts/macos/native.mjs', '_scripts/windows/interposer/**', '_scripts/windows/interposer.mjs')) }}
         restore-keys: ${{ format('native-{0}-', matrix.runtime) }}
         path: |
           .cache/native
@@ -205,7 +205,7 @@ jobs:
       if: startsWith(matrix.os, 'ubuntu')
       shell: bash
       run: |
-        bash _scripts/apt-update.sh
+        bash _scripts/github/apt-update.sh
         apt_package() {
           for package_name in "$@"; do
             if apt-cache show "$package_name" >/dev/null 2>&1; then
@@ -536,7 +536,7 @@ jobs:
         packages: platform-tools ndk;30.0.16248370
 
     - name: Install Android runtime packer
-      run: bash _scripts/apt-update.sh && sudo apt-get install --yes 7zip
+      run: bash _scripts/github/apt-update.sh && sudo apt-get install --yes 7zip
 
     - run: pnpm run ci
       shell: bash
@@ -787,7 +787,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        node _scripts/releaseNotes.mjs generate-nightly nightly-changelog.md
+        node _scripts/release/releaseNotes.mjs generate-nightly nightly-changelog.md
 
         {
           printf '> [!WARNING]\n'
@@ -906,7 +906,7 @@ jobs:
         ASSET_PATTERN: ${{ matrix.pattern }}
         ASSET_COUNT: ${{ matrix.count }}
       shell: bash
-      run: bash _scripts/wait-for-release-assets.sh "tags/$TAG" "$ASSET_PATTERN" "$ASSET_COUNT"
+      run: bash _scripts/release/wait-for-release-assets.sh "tags/$TAG" "$ASSET_PATTERN" "$ASSET_COUNT"
 
     - name: Notify package repository
       env:

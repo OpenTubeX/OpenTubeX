@@ -9,7 +9,7 @@ import {
   formatReply,
   shouldReply,
   validateDecision
-} from '../../_scripts/issueTriage.mjs'
+} from '../../_scripts/github/issueTriage.mjs'
 
 const bot = { login: 'github-actions', __typename: 'Bot' }
 

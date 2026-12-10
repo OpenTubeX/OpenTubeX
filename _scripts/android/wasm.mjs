@@ -9,7 +9,7 @@
 //   node _scripts/android/wasm.mjs docker  run fetch and build in Debian trixie
 //
 // build needs Debian trixie's emscripten (see DEBIAN_PACKAGES). F-Droid scans
-// the sources between fetch and build. rspack.capacitor.config.js bundles the
+// the sources between fetch and build. _scripts/rspack/capacitor.config.js bundles the
 // output when ANDROID_WASM_FROM_SOURCE is set.
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'

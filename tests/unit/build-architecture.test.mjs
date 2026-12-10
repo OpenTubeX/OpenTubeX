@@ -5,7 +5,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
 
-const source = (await readFile('_scripts/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
+const source = (await readFile('_scripts/build/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
 const { scripts } = JSON.parse(await readFile('package.json', 'utf8'))
 
 async function runBuild(platform, hostArch, targetArch) {

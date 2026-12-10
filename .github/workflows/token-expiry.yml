@@ -23,7 +23,7 @@ jobs:
           repository: OpenTubeX/OpenTubeX
           # Callers use the workflow from development, so the script comes from there too.
           ref: development
-          sparse-checkout: _scripts/tokenExpiry.mjs
+          sparse-checkout: _scripts/github/tokenExpiry.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -37,7 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPOSITORY: ${{ github.repository }}
-          # Every secret that _scripts/tokenExpiry.mjs knows; unset ones are skipped.
+          # Every secret that _scripts/github/tokenExpiry.mjs knows; unset ones are skipped.
           GITLAB_SYNC_BOT_TOKEN: ${{ secrets.GITLAB_SYNC_BOT_TOKEN }}
           GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
           PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
@@ -50,4 +50,4 @@ jobs:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           ARCH_GPG_PRIVATE_KEY: ${{ secrets.ARCH_GPG_PRIVATE_KEY }}
           RPM_GPG_PRIVATE_KEY: ${{ secrets.RPM_GPG_PRIVATE_KEY }}
-        run: node _scripts/tokenExpiry.mjs
+        run: node _scripts/github/tokenExpiry.mjs

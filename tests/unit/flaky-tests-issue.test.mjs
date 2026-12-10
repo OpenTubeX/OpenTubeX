@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { updateFlakyTestsBody } from '../../_scripts/flakyTestsIssue.mjs'
+import { updateFlakyTestsBody } from '../../_scripts/github/flakyTestsIssue.mjs'
 
 const filmstrip = {
   project: 'offline',

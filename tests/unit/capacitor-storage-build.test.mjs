@@ -18,13 +18,13 @@ for (const separator of ['/', '\\']) {
           IgnorePlugin: class {},
         },
       },
-      './rspack.web.config': config,
-      './rspack.botGuardScript.config': { output: {} },
+      './web.config': config,
+      './botGuardScript.config': { output: {} },
     }
-    vm.runInNewContext(readFileSync(new URL('../../_scripts/rspack.capacitor.config.js', import.meta.url), 'utf8'), {
+    vm.runInNewContext(readFileSync(new URL('../../_scripts/rspack/capacitor.config.js', import.meta.url), 'utf8'), {
       require: name => dependencies[name],
       process: { env: {}, execPath: 'node' },
-      __dirname: '/project/_scripts',
+      __dirname: '/project/_scripts/rspack',
       module: {},
     })
     const resource = { context: ['project', 'node_modules', '@seald-io', 'nedb', 'lib'].join(separator), request: './storage.js' }

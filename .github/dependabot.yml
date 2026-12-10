@@ -112,7 +112,7 @@ updates:
       - "PR: waiting for review"
       - "PR: dependencies"
   - package-ecosystem: "gomod"
-    directory: "/_scripts/actionlint"
+    directory: "/_scripts/lint/actionlint"
     schedule:
       interval: "weekly"
     labels:

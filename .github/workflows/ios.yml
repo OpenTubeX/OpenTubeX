@@ -12,8 +12,8 @@ on:
       - 'capacitor.config.json'
       # Scripts the iOS build and tests run
       - '_scripts/ios/**'
-      - '_scripts/rspack.ios.config.js'
-      - '_scripts/redactProxyAddress.mjs'
+      - '_scripts/rspack/ios.config.js'
+      - '_scripts/github/redactProxyAddress.mjs'
       - 'tests/ios_*'
   schedule:
     - cron: '45 3 * * *'
@@ -219,7 +219,7 @@ jobs:
         retention-days: 7
     - name: Hide the YouTube proxy's address in the test results
       if: ${{ always() && steps.youtube_proxy.outcome == 'success' }}
-      run: node _scripts/redactProxyAddress.mjs ios/TestResults.xcresult ios/TestResults
+      run: node _scripts/github/redactProxyAddress.mjs ios/TestResults.xcresult ios/TestResults
     - name: Preserve simulator test results
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

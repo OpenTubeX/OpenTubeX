@@ -22,7 +22,7 @@ async function buildCore() {
   process.env.TVOS_CORE_TESTING = '1'
   process.env.TVOS_CORE_OUTPUT = path.join(temporary, 'dist')
   const { rspack } = require('@rspack/core')
-  const config = require('../../_scripts/rspack.tvos.config.js')
+  const config = require('../../_scripts/rspack/tvos.config.js')
   await new Promise((resolve, reject) => rspack(config).run((error, stats) => {
     if (error || stats?.hasErrors()) reject(error ?? new Error(stats?.toString({ all: false, errors: true })))
     else resolve(undefined)

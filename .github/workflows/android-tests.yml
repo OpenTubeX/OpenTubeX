@@ -181,7 +181,7 @@ jobs:
     - name: Install ffmpeg for the WebView script tests
       if: ${{ !cancelled() && github.event_name != 'push' && steps.instrumentation.outcome == 'success' }}
       run: |
-        bash _scripts/apt-update.sh
+        bash _scripts/github/apt-update.sh
         sudo apt-get install -y --no-install-recommends ffmpeg
 
     # The scripts in tests/android drive the app's WebView over DevTools. They
@@ -274,7 +274,7 @@ jobs:
         echo "$OPENCHROMECAST_SHA256  $package" | sha256sum --check
         # The package declares only mpv, but the receiver also links libxdo.
         # Xvfb gives mpv a display for its video window.
-        bash _scripts/apt-update.sh
+        bash _scripts/github/apt-update.sh
         sudo apt-get install -y --no-install-recommends "$package" mpv libxdo3 xvfb
         node _scripts/android/castReceiverTest.mjs prepare "$RUNNER_TEMP/cast-receiver"
         ./android/gradlew --project-dir android :app:assembleDebug -PtestAbi=x86_64 -PcastTestRoot="$RUNNER_TEMP/cast-receiver/root.pem"

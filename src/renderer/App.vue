@@ -3590,7 +3590,7 @@ function showArm64TranslationNotice() {
 }
 
 // Custom ROMs often ship a WebView that the Play Store does not update. Older
-// than the build targets (_scripts/minimizers.js), its layout and colors break.
+// than the build targets (_scripts/rspack/minimizers.js), its layout and colors break.
 const outdatedWebViewVersion = (() => {
   if (!isAndroid) return null
   const version = Number(/\bChrome\/(\d+)\./.exec(navigator.userAgent)?.[1])
@@ -5061,7 +5061,7 @@ function trackFocusKey(event) {
 }
 
 // Whether the last pointer was a finger, which leaves what it tapped hovered,
-// see _scripts/postcssInputModality.js.
+// see _scripts/rspack/postcssInputModality.js.
 let touchInput = false
 
 /** @param {boolean} value */
@@ -5096,7 +5096,7 @@ function clearFocusKey() {
  * Focus that a key moves, such as the arrow keys in a menu or Escape returning
  * it to a button, switches to keyboard navigation like Tab does. Keys that
  * leave the focus in place, such as F1, keep a clicked control unhighlighted,
- * see _scripts/postcssInputModality.js. Text fields show their caret anyway, so
+ * see _scripts/rspack/postcssInputModality.js. Text fields show their caret anyway, so
  * a shortcut that focuses one, such as /, doesn't switch. Shortcuts with Ctrl,
  * Alt or Meta switch only when they open a dialog, such as Ctrl+W asking before
  * closing tabs, whose focused button Enter would press.

@@ -156,8 +156,8 @@ jobs:
         x64_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/opentubex-${VERSION}-beta-setup-x64.exe"
         arm64_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/opentubex-${VERSION}-beta-setup-arm64.exe"
 
-        bash _scripts/wait-for-release-asset.sh "$x64_url"
-        bash _scripts/wait-for-release-asset.sh "$arm64_url"
+        bash _scripts/release/wait-for-release-asset.sh "$x64_url"
+        bash _scripts/release/wait-for-release-asset.sh "$arm64_url"
 
         # --exit skips Komac's interactive prompt and only writes the
         # manifests. Submission is handled below because Komac only supports
@@ -170,7 +170,7 @@ jobs:
           --skip-pr-check \
           --exit
 
-        node _scripts/prepareWingetManifest.mjs \
+        node _scripts/release/prepareWingetManifest.mjs \
           --manifest-dir "$manifest_dir" \
           --release-json "$RELEASE_JSON" \
           --topics-json "$TOPICS_JSON"

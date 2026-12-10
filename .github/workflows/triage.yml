@@ -51,12 +51,12 @@ jobs:
           persist-credentials: false
       - name: Limit frequent issue creation
         id: limit
-        run: node _scripts/issueRateLimit.mjs
+        run: node _scripts/github/issueRateLimit.mjs
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Triage issue
         if: steps.limit.outputs.allowed == 'true'
-        run: node _scripts/issueTriage.mjs
+        run: node _scripts/github/issueTriage.mjs
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -73,11 +73,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Close excess issues
-        run: node _scripts/issueRateLimit.mjs --sweep
+        run: node _scripts/github/issueRateLimit.mjs --sweep
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Triage missed issues
-        run: node _scripts/issueTriage.mjs --sweep
+        run: node _scripts/github/issueTriage.mjs --sweep
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: node _scripts/issueTriage.mjs --backfill ${{ inputs.reassess && '--reassess' || '' }} ${{ inputs.dry_run && '--dry-run' || '' }}
+      - run: node _scripts/github/issueTriage.mjs --backfill ${{ inputs.reassess && '--reassess' || '' }} ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
