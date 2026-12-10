@@ -85,7 +85,8 @@ export function usePlaybackFollow(scroller, canFollow = () => true) {
   /** @param {WheelEvent} event */
   function handleWheel(event) {
     keepAtEnd = false
-    if (!following.value || !canFollow() || !canScroll()) return
+    // A sideways trackpad swipe cannot scroll the list.
+    if (event.deltaY === 0 || !following.value || !canFollow() || !canScroll()) return
     keepAtEnd = event.deltaY > 0
     following.value = false
   }
