@@ -2742,11 +2742,6 @@ onMounted(async () => {
     })
   }
   document.addEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.addEventListener('keydown', trackFocusKey, true)
-  document.addEventListener('pointerdown', handlePointerDown, true)
-  document.addEventListener('pointermove', handlePointerMove, { capture: true, passive: true })
-  document.addEventListener('focusin', handleFocusIn)
-  window.addEventListener('blur', clearFocusKey)
   document.addEventListener('beforeinput', rejectNonNumericInput)
   document.addEventListener('dragstart', handleDragStart)
   window.addEventListener('blur', cancelTabSwitcher)
@@ -2821,10 +2816,10 @@ onBeforeUnmount(() => {
   removeIosContextMenu?.()
   document.removeEventListener('contextmenu', handleMobileLinkContextMenu, true)
   document.removeEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.removeEventListener('keydown', trackFocusKey, true)
-  document.removeEventListener('pointerdown', handlePointerDown, true)
-  document.removeEventListener('pointermove', handlePointerMove, { capture: true })
-  document.removeEventListener('focusin', handleFocusIn)
+  window.removeEventListener('keydown', trackFocusKey, true)
+  window.removeEventListener('pointerdown', handlePointerDown, true)
+  window.removeEventListener('pointermove', handlePointerMove, { capture: true })
+  window.removeEventListener('focusin', handleFocusIn, true)
   window.removeEventListener('blur', clearFocusKey)
   document.removeEventListener('beforeinput', rejectNonNumericInput)
   document.removeEventListener('dragstart', handleDragStart)
@@ -5117,6 +5112,14 @@ function handleFocusIn(event) {
   }
   store.dispatch('showOutlines')
 }
+
+// Registered during setup, before child components such as FtContextMenu add
+// window listeners that stop the keys they handle, so that these see every key.
+window.addEventListener('keydown', trackFocusKey, true)
+window.addEventListener('pointerdown', handlePointerDown, true)
+window.addEventListener('pointermove', handlePointerMove, { capture: true, passive: true })
+window.addEventListener('focusin', handleFocusIn, true)
+window.addEventListener('blur', clearFocusKey)
 
 /**
  * Firefox lets number inputs take any text and then reports an empty value,
