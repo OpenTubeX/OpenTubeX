@@ -10,7 +10,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const [output, ndk, abis, version, sha256, minSdk] = process.argv.slice(2)
-if (!minSdk) throw new Error('Usage: androidLibwebp.mjs OUTPUT NDK ABIS VERSION SHA256 MIN_SDK')
+if (!minSdk) throw new Error('Usage: node _scripts/android/libwebp.mjs OUTPUT NDK ABIS VERSION SHA256 MIN_SDK')
 
 const url = `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-${version}.tar.gz`
 const response = await fetch(url, { signal: AbortSignal.timeout(60_000) })

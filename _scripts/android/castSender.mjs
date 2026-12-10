@@ -4,7 +4,7 @@ import { writeCastSenderLicenses } from '../go/castSender.mjs'
 import { buildAndroidGo } from '../go/build.mjs'
 
 const [output, ndk, abis, testRoot] = process.argv.slice(2)
-if (!output || !ndk) throw new Error('Usage: androidCastSender.mjs OUTPUT NDK [ABIS] [TEST_ROOT_PEM]')
+if (!output || !ndk) throw new Error('Usage: node _scripts/android/castSender.mjs OUTPUT NDK [ABIS] [TEST_ROOT_PEM]')
 // The receiver integration test (castReceiverTest.mjs) adds a temporary
 // root that its open source receiver's device certificate chains to.
 const build = testRoot
