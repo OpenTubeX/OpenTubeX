@@ -239,15 +239,19 @@ test('bedtime and the daily limit stop autoplay only after the queued videos', a
   assert.equal(continueAfterVideoEnded.call(watch), false)
 })
 
-test('the playlist a queue interrupted continues once, and starts only when autoplay advanced', async () => {
+test('the playlist a queue interrupted continues once, and starts when autoplay advanced or a skip left a playing video', async () => {
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
   const route = { path: '/watch/next', query: { playlistId: 'playlist', playlistItemId: 'item' } }
   const pushes = []
   const watch = {
-    ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext']),
+    ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
     watchingPlaylist: false,
+    autoplayCountdown: null,
+    paused: true,
+    isPlaybackPaused() { return this.paused },
+    abortAutoplayCountdown() {},
     get returnsToPlaylist() { return this.playlistAfterQueue !== null },
     playNextQueuedVideo: () => false,
     tabRouter: { push: next => pushes.push(next) },
@@ -255,7 +259,14 @@ test('the playlist a queue interrupted continues once, and starts only when auto
   }
   watch.handleSkipToNext()
   assert.deepEqual(pushes, [route])
-  assert.equal(watch.queuedPlaybackVideoId, null, 'a manual skip leaves starting it to Start Videos Automatically')
+  assert.equal(watch.queuedPlaybackVideoId, null, 'a skip while paused leaves starting it to Start Videos Automatically')
+
+  watch.playlistAfterQueue = { route, queuedPath: '/watch/queued' }
+  watch.paused = false
+  watch.handleSkipToNext()
+  assert.equal(watch.queuedPlaybackVideoId, 'next', 'a skip while playing keeps playing')
+  watch.queuedPlaybackVideoId = null
+  pushes.length = 1
 
   watch.playlistAfterQueue = { route, queuedPath: '/watch/queued' }
   assert.equal(watch.returnToPlaylistAfterQueue(), true)

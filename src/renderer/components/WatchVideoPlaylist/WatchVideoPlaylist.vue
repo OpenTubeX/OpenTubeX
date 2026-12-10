@@ -1184,12 +1184,13 @@ function getNextVideoRoute() {
   return shouldStopDueToPlaylistEnd.value || !nextVideo.value?.videoId ? null : playlistItemRoute(nextVideo.value)
 }
 
+/** @returns {string|null} the video ID it navigated to, or null when it did not navigate */
 function playPreviousVideo() {
-  if (currentVideoMayBeUnloaded.value) return
+  if (currentVideoMayBeUnloaded.value) return null
   // At the start of the playlist there is nothing to go back to, unless loop wraps us around
   if (!canPlayPreviousVideo.value) {
     showToast({ message: t('The playlist is at the beginning. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-    return
+    return null
   }
 
   const videoIndex = previousVideoSourceIndex.value
@@ -1202,12 +1203,13 @@ function playPreviousVideo() {
   const targetPlaylistItem = targetList[targetVideoIndex]
 
   if (!targetPlaylistItem?.videoId) {
-    return
+    return null
   }
 
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
   router.push(playlistItemRoute(targetPlaylistItem))
+  return targetPlaylistItem.videoId
 }
 
 /**

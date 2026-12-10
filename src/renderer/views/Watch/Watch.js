@@ -7003,7 +7003,9 @@ export default defineComponent({
 
       if (this.watchingPlaylist && this.$refs.watchVideoPlaylist?.shouldStopDueToPlaylistEnd) {
         // Let `watchVideoPlaylist` handle end of playlist, no countdown needed
-        return this.$refs.watchVideoPlaylist.playNextVideo() != null
+        const nextVideoId = this.$refs.watchVideoPlaylist.playNextVideo({ autoplay: true })
+        if (nextVideoId != null) this.queuedPlaybackVideoId = nextVideoId
+        return nextVideoId != null
       }
 
       const nextVideo = this.watchingPlaylist
@@ -7098,15 +7100,29 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Whether a skip starts the video it opens. Skips keep the current play state,
+     * so videos skipped to while one plays or counts down to the next start, even
+     * though Start Videos Automatically keeps manually opened videos paused.
+     */
+    skipKeepsPlaying: function () {
+      return this.autoplayCountdown !== null || !this.isPlaybackPaused()
+    },
+
     // Skip to the next video if in a playlist
     // else next recommended video if autoplay enabled
     handleSkipToNext: function () {
-      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue(false)) {
+      const keepPlaying = this.skipKeepsPlaying()
+      // A looping single-video playlist restarts without a route change that would end it
+      if (this.autoplayCountdown !== null) this.abortAutoplayCountdown(true)
+      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue(keepPlaying)) {
         return
       }
       if (this.watchingPlaylist) {
-        this.$refs.watchVideoPlaylist?.playNextVideo()
+        const nextVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: keepPlaying }) ?? null
+        if (keepPlaying && nextVideoId !== null) this.queuedPlaybackVideoId = nextVideoId
       } else if (!this.hideRecommendedVideos && this.nextRecommendedVideo) {
+        if (keepPlaying) this.queuedPlaybackVideoId = this.nextRecommendedVideo.videoId
         this.tabRouter.push(this.watchRouteForVideo(this.nextRecommendedVideo))
         showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })
       }
@@ -7177,8 +7193,8 @@ export default defineComponent({
     },
 
     /**
-     * @param {boolean} [autoplay] whether to start the video, which manual skips leave
-     * to Start Videos Automatically like other playlist skips
+     * @param {boolean} [autoplay] whether to start the video, which manual skips only do
+     * while a video plays, see `skipKeepsPlaying`
      * @returns {boolean} whether it went back to the playlist the watch queue interrupted
      */
     returnToPlaylistAfterQueue: function (autoplay = true) {
@@ -7227,9 +7243,20 @@ export default defineComponent({
     // Skip to the previous video in a playlist
     // else go back to the video this tab showed before
     handleSkipToPrev: function () {
+      const keepPlaying = this.skipKeepsPlaying()
       if (this.watchingPlaylist) {
-        this.$refs.watchVideoPlaylist?.playPreviousVideo()
+        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo() ?? null
+        if (keepPlaying && previousVideoId !== null) this.queuedPlaybackVideoId = previousVideoId
       } else if (this.previousTabVideoRoute) {
+        if (keepPlaying) {
+          const previousPath = this.previousTabVideoRoute.path
+          if (previousPath.startsWith('/watch/')) {
+            this.queuedPlaybackVideoId = previousPath.slice('/watch/'.length)
+          } else {
+            // Other media plays on its own page.
+            requestQueuedPlayback(this.tabId, this.tabRouter.resolve(this.previousTabVideoRoute).fullPath)
+          }
+        }
         this.tabRouter.back()
       }
     },
