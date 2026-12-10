@@ -115,7 +115,7 @@
   display: grid;
   font: inherit;
   gap: 12px;
-  grid-template-columns: 40px 1fr 20px;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
   inline-size: 100%;
   min-block-size: 54px;
   padding-block: 7px;
@@ -132,6 +132,15 @@
   min-inline-size: 0;
   align-items: center;
   gap: 6px;
+}
+
+.profileOptionText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .separateProfileIcon {

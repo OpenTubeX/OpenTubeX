@@ -15,9 +15,12 @@
     <div
       :id="id"
       class="profileName"
-      dir="auto"
     >
-      {{ translatedProfileName }}
+      <span
+        class="profileNameText"
+        dir="auto"
+        :title="translatedProfileName"
+      >{{ translatedProfileName }}</span>
       <FtIcon
         v-if="isSeparate"
         class="separateProfileIcon"

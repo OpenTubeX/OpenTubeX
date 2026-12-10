@@ -93,7 +93,11 @@
                   :fallback="profileInitials[profile._id]"
                 />
                 <span class="profileOptionName">
-                  <span dir="auto">{{ translateProfileName(profile) }}</span>
+                  <span
+                    class="profileOptionText"
+                    dir="auto"
+                    :title="translateProfileName(profile)"
+                  >{{ translateProfileName(profile) }}</span>
                   <FtIcon
                     v-if="profile.separate === true"
                     class="separateProfileIcon"
