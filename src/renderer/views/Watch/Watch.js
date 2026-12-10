@@ -4294,7 +4294,7 @@ export default defineComponent({
           : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
-        this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
+        this.license = result.secondary_info?.metadata?.rows?.find(element => element.title?.text === 'License' ||
           element.contents?.some(content => content.endpoint?.metadata?.url?.includes('/t/creative_commons')))?.contents[0]?.text
         this.videoGames = parseLocalVideoGames(result)
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)

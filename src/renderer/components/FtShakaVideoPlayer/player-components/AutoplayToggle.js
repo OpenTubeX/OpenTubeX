@@ -65,16 +65,12 @@ export class AutoplayToggle extends shaka.ui.Element {
 
     const handleAutoplayValueChange = (/** @type {CustomEvent} */ event) => {
       this.autoplayEnabled_ = event.detail
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     }
 
     this.eventManager.listen(events, 'setAutoplay', handleAutoplayValueChange)
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -82,8 +78,8 @@ export class AutoplayToggle extends shaka.ui.Element {
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     this.nameSpan_.textContent = i18n.global.t('Video.Autoplay')
 
     this.icon_.use(this.autoplayEnabled_ ? PlayerIcons.PLAY_CIRCLE_FILLED : PlayerIcons.PAUSE_CIRCLE_FILLED)

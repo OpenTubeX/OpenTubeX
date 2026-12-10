@@ -59,7 +59,7 @@ export class TheatreModeButton extends shaka.ui.Element {
     this.eventManager.listen(events, 'toggleTheatreMode', (/** @type {CustomEvent} */event) => {
       this.theatreModeEnabled_ = event.detail
 
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     })
 
     // Fired when theatre mode changes without a button click (e.g. a side panel
@@ -67,14 +67,10 @@ export class TheatreModeButton extends shaka.ui.Element {
     this.eventManager.listen(events, 'syncTheatreMode', (/** @type {CustomEvent} */event) => {
       this.theatreModeEnabled_ = event.detail
 
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -87,8 +83,8 @@ export class TheatreModeButton extends shaka.ui.Element {
     this.button_.classList.toggle('shaka-hidden', this.isSubMenuOpened)
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     this.icon_.use(this.theatreModeEnabled_ ? PlayerIcons.VARIABLES_DEFAULT : PlayerIcons.RECTANGLE_DEFAULT)
 
     this.currentState_.textContent = this.localization.resolve(this.theatreModeEnabled_ ? 'ON' : 'OFF')

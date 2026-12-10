@@ -60,15 +60,11 @@ export class FullWindowButton extends shaka.ui.Element {
       this.fullWindowEnabled_ = event.detail
       this.isSubMenuOpened = false
 
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
       this.checkAvailability()
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -76,8 +72,8 @@ export class FullWindowButton extends shaka.ui.Element {
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     this.icon_.use(this.fullWindowEnabled_ ? PlayerIcons.CLOSE_FULLSCREEN_FILLED : PlayerIcons.OPEN_IN_FULL_FILLED)
     this.currentState_.textContent = this.localization.resolve(this.fullWindowEnabled_ ? 'ON' : 'OFF')
 

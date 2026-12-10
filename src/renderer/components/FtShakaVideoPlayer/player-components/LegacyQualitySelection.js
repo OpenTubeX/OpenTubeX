@@ -59,10 +59,6 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
 
     // listeners
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     this.eventManager.listen(events, 'setLegacyFormat', () => {
       this.updateResolutionSelection_()
     })
@@ -104,7 +100,7 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
     // Always keep the name/aria labels populated, even before a format is active
     // (e.g. when shaka recreates the controls on a format fallback before
     // `setLegacyFormat` fires), so the button never renders as an icon without a label.
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
 
     const activeLegacyFormat = this.getActiveLegacyFormat_()
     if (!activeLegacyFormat) {
@@ -176,8 +172,8 @@ export class LegacyQualitySelection extends shaka.ui.SettingsMenu {
     }))
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const resolutionText = this.localization.resolve('RESOLUTION')
 
     this.button.ariaLabel = resolutionText

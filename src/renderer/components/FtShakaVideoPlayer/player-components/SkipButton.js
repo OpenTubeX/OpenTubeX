@@ -49,10 +49,6 @@ export class SkipButton extends shaka.ui.Element {
       events.dispatchEvent(new CustomEvent(eventName))
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     // The button stays registered and only hides while there is nothing to
     // skip to. Adding or removing it would rebuild every control, which
     // flashes their initial state whenever autoplay is toggled.
@@ -61,7 +57,7 @@ export class SkipButton extends shaka.ui.Element {
       this.button_.classList.toggle('shaka-hidden', !isAvailable)
     }, { immediate: true })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -69,8 +65,8 @@ export class SkipButton extends shaka.ui.Element {
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const labelText =
       this.type_ === 'next'
         ? i18n.global.t('Video.Next')

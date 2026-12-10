@@ -10105,12 +10105,14 @@ function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
   class AudioTrackSelectionFactory {
     create(rootElement, controls) {
-      return new AudioTrackSelection(events, rootElement, controls)
+      return new AudioTrackSelection(rootElement, controls)
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_audio_tracks', new AudioTrackSelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', new AudioTrackSelectionFactory())
+  const audioTrackSelectionFactory = new AudioTrackSelectionFactory()
+
+  registerOwnElement(shakaControls, 'ft_audio_tracks', audioTrackSelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', audioTrackSelectionFactory)
 }
 
 function registerQualitySelection() {
@@ -10121,8 +10123,10 @@ function registerQualitySelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'quality', new QualitySelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'quality', new QualitySelectionFactory())
+  const qualitySelectionFactory = new QualitySelectionFactory()
+
+  registerOwnElement(shakaControls, 'quality', qualitySelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'quality', qualitySelectionFactory)
 }
 
 function registerCaptionSelection() {
@@ -10174,8 +10178,10 @@ function registerCaptionSelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'captions', new CaptionSelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions', new CaptionSelectionFactory())
+  const captionSelectionFactory = new CaptionSelectionFactory()
+
+  registerOwnElement(shakaControls, 'captions', captionSelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions', captionSelectionFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleResetButtonFactory {
@@ -10185,8 +10191,10 @@ function registerCaptionSelection() {
   }
 
   // Shaka's reset would restore its own defaults, which don't keep the position
-  registerOwnElement(shakaControls, 'captions-style-reset', new CaptionStyleResetButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', new CaptionStyleResetButtonFactory())
+  const captionStyleResetButtonFactory = new CaptionStyleResetButtonFactory()
+
+  registerOwnElement(shakaControls, 'captions-style-reset', captionStyleResetButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', captionStyleResetButtonFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleSliderFactory {
@@ -10205,8 +10213,10 @@ function registerCaptionSelection() {
     ['captions-size', CAPTION_FONT_SIZE_SLIDER],
     ['captions-background-opacity', CAPTION_BACKGROUND_OPACITY_SLIDER],
   ]) {
-    registerOwnElement(shakaControls, name, new CaptionStyleSliderFactory(options))
-    registerOwnElement(shakaOverflowMenu, name, new CaptionStyleSliderFactory(options))
+    const captionStyleSliderFactory = new CaptionStyleSliderFactory(options)
+
+    registerOwnElement(shakaControls, name, captionStyleSliderFactory)
+    registerOwnElement(shakaOverflowMenu, name, captionStyleSliderFactory)
   }
 }
 
@@ -10702,8 +10712,10 @@ function registerChapterOverlayButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_chapters', new ChapterOverlayButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_chapters', new ChapterOverlayButtonFactory())
+  const chapterOverlayButtonFactory = new ChapterOverlayButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_chapters', chapterOverlayButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_chapters', chapterOverlayButtonFactory)
 }
 
 /** @type {Map<string, { change: object, cancelled: boolean }>} */
@@ -11163,8 +11175,10 @@ function registerAutoplayToggle() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_autoplay_toggle', new AutoplayToggleFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_autoplay_toggle', new AutoplayToggleFactory())
+  const autoplayToggleFactory = new AutoplayToggleFactory()
+
+  registerOwnElement(shakaControls, 'ft_autoplay_toggle', autoplayToggleFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_autoplay_toggle', autoplayToggleFactory)
 }
 
 function registerTheatreModeButton() {
@@ -11181,8 +11195,10 @@ function registerTheatreModeButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_theatre_mode', new TheatreModeButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_theatre_mode', new TheatreModeButtonFactory())
+  const theatreModeButtonFactory = new TheatreModeButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_theatre_mode', theatreModeButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_theatre_mode', theatreModeButtonFactory)
 }
 
 function registerFullWindowButton() {
@@ -11280,8 +11296,10 @@ function registerFullWindowButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_full_window', new FullWindowButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_full_window', new FullWindowButtonFactory())
+  const fullWindowButtonFactory = new FullWindowButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_full_window', fullWindowButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_full_window', fullWindowButtonFactory)
 }
 
 function registerAndroidPictureInPictureButton() {
@@ -11509,8 +11527,10 @@ function registerLegacyQualityControls() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_legacy_quality', new LegacyQualitySelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_legacy_quality', new LegacyQualitySelectionFactory())
+  const legacyQualitySelectionFactory = new LegacyQualitySelectionFactory()
+
+  registerOwnElement(shakaControls, 'ft_legacy_quality', legacyQualitySelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_legacy_quality', legacyQualitySelectionFactory)
 }
 
 function registerStatsButton() {
@@ -11971,9 +11991,12 @@ function registerContextMenuButtons() {
   registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url_at_current_time', new CopyVideoUrlButtonFactory('youtube', true))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url', new CopyVideoUrlButtonFactory('invidious', false))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url_at_current_time', new CopyVideoUrlButtonFactory('invidious', true))
-  registerOwnElement(shakaContextMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaControls, 'ft_loop', new LoopButtonFactory())
+
+  const loopButtonFactory = new LoopButtonFactory()
+
+  registerOwnElement(shakaContextMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaControls, 'ft_loop', loopButtonFactory)
 }
 
 function registerScreenshotButton() {
@@ -11990,8 +12013,10 @@ function registerScreenshotButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_screenshot', new ScreenshotButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_screenshot', new ScreenshotButtonFactory())
+  const screenshotButtonFactory = new ScreenshotButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
 }
 
 function registerTimestampNoteButton() {
@@ -12008,8 +12033,10 @@ function registerTimestampNoteButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_note', new TimestampNoteButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', new TimestampNoteButtonFactory())
+  const timestampNoteButtonFactory = new TimestampNoteButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_note', timestampNoteButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', timestampNoteButtonFactory)
 }
 
 function registerTimestampMarkerButton() {
@@ -12026,8 +12053,10 @@ function registerTimestampMarkerButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+  const timestampMarkerButtonFactory = new TimestampMarkerButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_marker', timestampMarkerButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', timestampMarkerButtonFactory)
 }
 
 function registerSponsorBlockSubmissionButtons() {
@@ -12122,9 +12151,11 @@ function registerSkipButtons() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_skip_next', new SkipNextButtonFactory())
-  registerOwnBigElement('ft_skip_next', new SkipNextButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_next', new SkipNextButtonFactory())
+  const skipNextButtonFactory = new SkipNextButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_skip_next', skipNextButtonFactory)
+  registerOwnBigElement('ft_skip_next', skipNextButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_skip_next', skipNextButtonFactory)
 
   // skip to previous video button
   events.addEventListener('previousVideo', () => {
@@ -12137,9 +12168,11 @@ function registerSkipButtons() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_skip_previous', new SkipPreviousButtonFactory())
-  registerOwnBigElement('ft_skip_previous', new SkipPreviousButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', new SkipPreviousButtonFactory())
+  const skipPreviousButtonFactory = new SkipPreviousButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_skip_previous', skipPreviousButtonFactory)
+  registerOwnBigElement('ft_skip_previous', skipPreviousButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', skipPreviousButtonFactory)
 }
 
 function registerPlaybackAdjustedTime() {

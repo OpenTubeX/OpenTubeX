@@ -6,11 +6,10 @@ import { PlayerIcons } from '../../../../constants'
 
 export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   /**
-   * @param {EventTarget} events
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
    */
-  constructor(events, parent, controls) {
+  constructor(parent, controls) {
     super(parent, controls, PlayerIcons.RECORD_VOICE_OVER_FILLED)
 
     this.button.classList.add('audio-track-button', 'shaka-tooltip-status')
@@ -33,10 +32,6 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
      */
     this.renderedTracks_ = null
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     this.eventManager.listen(this.player, 'loading', () => {
       this.updateAudioTracks_()
     })
@@ -53,7 +48,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       this.updateAudioTracks_()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
 
     this.updateAudioTracks_()
   }
@@ -159,8 +154,8 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     this.player.configure(config)
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     this.backButton.ariaLabel = this.localization.resolve('BACK')
 
     const audioTracksText = i18n.global.t('Video.Player.Audio Tracks')
