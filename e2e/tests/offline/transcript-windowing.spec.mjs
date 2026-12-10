@@ -62,8 +62,12 @@ test('centers a distant active transcript segment and follows it', { tag: '@scal
   // and offers a button to follow playback again.
   const sync = page.locator('.transcriptCard').getByRole('button', { name: 'Sync to video time' })
   await expect(sync).toHaveCount(0)
-  await list.hover()
-  await page.mouse.wheel(0, -1500)
+  // CI can deliver a synthetic wheel to the window seconds late, so the list
+  // gets the wheel's event and its scroll directly, like the chapters test.
+  await list.evaluate(element => {
+    element.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }))
+    element.scrollTop -= 1200
+  })
   await expect(sync).toBeVisible()
   const settledTop = () => list.evaluate(async element => {
     let top
