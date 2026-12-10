@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { test, expect, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
-import { checkCompactMiniPlayer } from '../../helpers/compact-mini-player.mjs'
+import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../helpers/customized-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../helpers/mini-player-seeking.mjs'
 import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../helpers/mini-player-performance.mjs'
 
@@ -1171,12 +1171,11 @@ for (const { uiScale, size } of [
   { uiScale: 125, size: { width: 800, height: 375 } },
   { uiScale: 100, size: { width: 850, height: 480 } },
 ]) {
-  test(`compact mobile strip expands controls and restores playback at ${uiScale}% in ${size.width}px`, async ({ app, page }, testInfo) => {
+  test(`customized mobile mini player controls fit the bar, swipe to skip and restore playback at ${uiScale}% in ${size.width}px`, async ({ app, page }, testInfo) => {
     const player = await openMobilePlayer(app, page)
     await page.evaluate(scale => {
       window.ftElectron.setZoomFactor(scale / 100)
       const store = window.$store
-      store.commit('setCompactMobileMiniPlayer', true)
       store.commit('setKeepPlayingOnNavigation', true)
       const spacer = document.createElement('div')
       spacer.style.height = '2000px'
@@ -1192,7 +1191,7 @@ for (const { uiScale, size } of [
     await page.evaluate(() => window.scrollTo(0, 1200))
     await expect(player).toHaveClass(/scrollMiniPlayer/)
     await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-    await checkCompactMiniPlayer(page, player, async state => {
+    await checkCustomizedMiniPlayer(page, player, async state => {
       await testInfo.attach(`${state}-${size.width}`, { body: await player.screenshot(), contentType: 'image/png' })
     }, async () => {
       // The desktop build can retain its desktop docking rectangle when the
@@ -1201,57 +1200,65 @@ for (const { uiScale, size } of [
       await player.evaluate(() => {
         const nav = document.querySelector('.app > .sideNav').getBoundingClientRect()
         const left = window.innerWidth > 680 ? Math.max(0, nav.right) : 0
-        let style = document.querySelector('#compact-mini-player-test-layout')
+        let style = document.querySelector('#customized-mini-player-test-layout')
         if (!style) {
           style = document.createElement('style')
-          style.id = 'compact-mini-player-test-layout'
+          style.id = 'customized-mini-player-test-layout'
           document.head.append(style)
         }
         style.textContent = `
           .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar {
             left: ${left}px !important;
             width: ${window.innerWidth - left}px !important;
-            height: 112px !important;
+            height: 108px !important;
           }
-          .ftVideoPlayer.scrollMiniPlayer.mobileMiniBarCollapsed { height: 64px !important; }
+          .ftVideoPlayer.scrollMiniPlayer.mobileMiniBarSingleRow { height: 64px !important; }
         `
       })
     })
     await page.evaluate(() => window.scrollTo(0, 1200))
     await expect(player).toHaveClass(/scrollMiniPlayer/)
     await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-    const seekSession = await page.context().newCDPSession(page)
+    const session = await page.context().newCDPSession(page)
+    const touch = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
     try {
-      await checkMiniPlayerSeeking(page, player, (type, point) => seekSession.send('Input.dispatchTouchEvent', {
-        type, touchPoints: point ? [point] : []
-      }))
+      await checkMiniPlayerSeeking(page, player, touch)
+      await watch.evaluate(async vm => {
+        vm.playlistId = 'mini-bar-playlist'
+        vm.playlistType = 'user'
+        vm.watchingPlaylist = true
+        window.miniBarSkips = []
+        vm.handleSkipToPrev = () => window.miniBarSkips.push('previous')
+        vm.handleSkipToNext = () => window.miniBarSkips.push('next')
+        await vm.$nextTick()
+      })
+      const controls = player.locator('.mobileMiniBarPlayback')
+      await expect(controls.getByRole('button')).toHaveCount(5)
+      await controls.getByRole('button', { name: 'Previous', exact: true }).click()
+      await controls.getByRole('button', { name: 'Next', exact: true }).click()
+      expect(await page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next'])
+      // Sideways swipes skip too, so the buttons can be removed.
+      await page.evaluate(() => window.$store.dispatch('updatePhoneMiniPlayerControls', ['title', 'playPause']))
+      await expect(controls.getByRole('button')).toHaveCount(1)
+      await swipeMiniPlayerBar(player, touch, -150)
+      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next'])
+      await swipeMiniPlayerBar(player, touch, 150)
+      await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['previous', 'next', 'next', 'previous'])
+      // A short swipe returns the video and title without skipping.
+      await swipeMiniPlayerBar(player, touch, -30)
+      await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
+      expect(await page.evaluate(() => window.miniBarSkips)).toHaveLength(4)
+      await expect(player).toHaveClass(/scrollMiniPlayer/)
     } finally {
-      await seekSession.detach()
+      await session.detach()
+      await page.evaluate(() => window.$store.dispatch('updatePhoneMiniPlayerControls', ['title', 'previous', 'rewind', 'playPause', 'forward', 'next']))
     }
-    await player.locator('.mobileMiniBarExpand').click()
-    await expect(player.locator('.mobileMiniBarExpand')).toHaveAttribute('aria-expanded', 'true')
-    await watch.evaluate(async vm => {
-      vm.playlistId = 'mini-bar-playlist'
-      vm.playlistType = 'user'
-      vm.watchingPlaylist = true
-      window.compactMiniBarSkips = []
-      vm.handleSkipToPrev = () => window.compactMiniBarSkips.push('previous')
-      vm.handleSkipToNext = () => window.compactMiniBarSkips.push('next')
-      await vm.$nextTick()
-    })
-    const controls = player.locator('.mobileMiniBarPlayback')
-    await expect(controls.getByRole('button')).toHaveCount(5)
-    await controls.getByRole('button', { name: 'Previous', exact: true }).click()
-    await controls.getByRole('button', { name: 'Next', exact: true }).click()
-    expect(await page.evaluate(() => window.compactMiniBarSkips)).toEqual(['previous', 'next'])
-    await player.locator('.mobileMiniBarExpand').click()
-    await expect(controls.getByRole('button')).toHaveCount(1)
-    await player.locator('.mobileMiniBarExpand').click()
-    await page.evaluate(() => window.$store.commit('setCompactMobileMiniPlayer', false))
-    await expect(player.locator('.mobileMiniBarExpand')).toHaveCount(0)
     await expect(player.locator('.mobileMiniBarUploader')).toBeVisible()
-    await player.locator('.mobileMiniBarReturn').click({ position: { x: 60, y: 30 } })
-    await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+    // The bar ignores clicks right after a swipe, which a touch would send.
+    await expect(async () => {
+      await player.locator('.mobileMiniBarReturn').click({ position: { x: 60, y: 30 } })
+      await expect(player).not.toHaveClass(/scrollMiniPlayer/, { timeout: 1000 })
+    }).toPass()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
     await watch.dispose()
   })

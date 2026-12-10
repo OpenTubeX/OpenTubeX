@@ -533,6 +533,17 @@ Settings:
     Quick Bookmark: "Sürətli əlfəcin"
     Availability Hint: "Əməliyyatlar yalnız aid olduqları videolarda görünür."
     Disabled: "(deaktiv)"
+  Mini Player Controls:
+    Title: "Kiçik oynadıcı"
+    Customize: "Kiçik oynadıcını fərdiləşdir"
+    Add Button: "Düymə əlavə et"
+    Play and Pause: "Oynat və fasilə ver"
+    Video Title: "Video başlığı"
+    Title and Channel: "Başlıq və kanal"
+    Desktop Hint: "Düymələr kiçik oynadıcının aşağısında bu ardıcıllıqla görünür."
+    Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
+    Desktop Mini Player: "Masaüstü kiçik oynadıcı"
+    Mobile Mini Player: "Mobil kiçik oynadıcı"
   Quick Settings:
     Quick Settings: Cəld tənzimləmələr
     Customize Quick Settings: Cəld tənzimləmələri fərdiləşdir
@@ -811,7 +822,6 @@ Settings:
       Default: "Standart"
       Comfortable: "Rahat"
     Playlist Thumbnail Size: "Pleylist miniatürlərinin ölçüsü"
-    Compact Mobile Mini Player: "Yığcam mobil mini pleyer"
     Always Show Mobile Search Bar: "Mobil axtarış çubuğunu həmişə göstər"
     Frosted Glass Player UI: "Buzlu şüşə effektli pleyer interfeysi"
     Move Downloads to App Header: Yükləmələri tətbiqin başlığına köçür
@@ -2366,8 +2376,6 @@ Video:
     Hide: Gizlət
     Show: Göstər
     Scroll Mini Player:
-      Collapse Controls: "İdarəetməni yığ"
-      Expand Controls: "İdarəetməni genişləndir"
       Back to Top: Yuxarı qayıt
       Return to Video Tab: Video vərəqsinə qayıt
       Hide: Kiçik oynadıcını gizlət

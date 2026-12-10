@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Pikakirjanmerkki"
     Availability Hint: "Toiminnot näkyvät vain videoissa, joihin ne soveltuvat."
     Disabled: "(poistettu käytöstä)"
+  Mini Player Controls:
+    Title: "Pienoissoitin"
+    Customize: "Muokkaa pienoissoitinta"
+    Add Button: "Lisää painike"
+    Play and Pause: "Toista ja keskeytä"
+    Video Title: "Videon nimi"
+    Title and Channel: "Nimi ja kanava"
+    Desktop Hint: "Painikkeet näkyvät tässä järjestyksessä pienoissoittimen alareunassa."
+    Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
+    Desktop Mini Player: "Tietokoneen pienoissoitin"
+    Mobile Mini Player: "Mobiilin pienoissoitin"
   Quick Settings:
     Quick Settings: Pika-asetukset
     Customize Quick Settings: Mukauta pika-asetuksia
@@ -799,7 +810,6 @@ Settings:
       Default: "Oletus"
       Comfortable: "Väljä"
     Playlist Thumbnail Size: "Soittolistan pikkukuvien koko"
-    Compact Mobile Mini Player: "Kompakti mobiiliminisoitin"
     Always Show Mobile Search Bar: "Näytä mobiilin hakupalkki aina"
     Frosted Glass Player UI: "Soittimen huurrelasitehosteinen käyttöliittymä"
     Main Color Theme:
@@ -2353,8 +2363,6 @@ Video:
     Hide: Piilota
     Show: Näytä
     Scroll Mini Player:
-      Collapse Controls: "Supista säätimet"
-      Expand Controls: "Laajenna säätimet"
       Back to Top: Takaisin ylös
       Return to Video Tab: Palaa videovälilehteen
       Hide: Piilota pienoissoitin

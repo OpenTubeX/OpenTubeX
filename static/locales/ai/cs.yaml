@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Rychlá záložka"
     Availability Hint: "Akce se zobrazují jen u videí, pro která jsou k dispozici."
     Disabled: "(vypnuto)"
+  Mini Player Controls:
+    Title: "Minipřehrávač"
+    Customize: "Přizpůsobit minipřehrávač"
+    Add Button: "Přidat tlačítko"
+    Play and Pause: "Přehrát a pozastavit"
+    Video Title: "Název videa"
+    Title and Channel: "Název a kanál"
+    Desktop Hint: "Tlačítka se zobrazují v tomto pořadí ve spodní části minipřehrávače."
+    Mobile Hint: "Potažením minipřehrávače nahoru se vrátíte k videu, potažením do strany přehrajete další nebo předchozí video."
+    Desktop Mini Player: "Minipřehrávač na počítači"
+    Mobile Mini Player: "Minipřehrávač na mobilu"
   Quick Settings:
     Quick Settings: Rychlé nastavení
     Customize Quick Settings: Přizpůsobit rychlé nastavení
@@ -799,7 +810,6 @@ Settings:
       Default: "Výchozí"
       Comfortable: "Prostorná"
     Playlist Thumbnail Size: "Velikost miniatur playlistu"
-    Compact Mobile Mini Player: "Kompaktní mobilní minipřehrávač"
     Always Show Mobile Search Bar: "Vždy zobrazovat vyhledávací panel na telefonu"
     Frosted Glass Player UI: "Rozhraní přehrávače s efektem matného skla"
     Main Color Theme:
@@ -2345,8 +2355,6 @@ Video:
     Hide: Skrýt
     Show: Zobrazit
     Scroll Mini Player:
-      Collapse Controls: "Sbalit ovládání"
-      Expand Controls: "Rozbalit ovládání"
       Back to Top: Zpět nahoru
       Return to Video Tab: Zpět na kartu videa
       Hide: Skrýt minipřehrávač

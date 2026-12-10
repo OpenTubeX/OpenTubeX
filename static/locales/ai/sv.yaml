@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Snabbbokmärke"
     Availability Hint: "Åtgärder visas bara på videor där de är tillämpliga."
     Disabled: "(inaktiverad)"
+  Mini Player Controls:
+    Title: "Minispelare"
+    Customize: "Anpassa minispelaren"
+    Add Button: "Lägg till knapp"
+    Play and Pause: "Spela upp och pausa"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel och kanal"
+    Desktop Hint: "Knapparna visas i den här ordningen längst ned i minispelaren."
+    Mobile Hint: "Svep minispelaren uppåt för att återgå till videon, eller åt sidan för att spela upp nästa eller föregående video."
+    Desktop Mini Player: "Minispelare på dator"
+    Mobile Mini Player: "Minispelare på mobil"
   Quick Settings:
     Quick Settings: Snabbinställningar
     Customize Quick Settings: Anpassa snabbinställningar
@@ -799,7 +810,6 @@ Settings:
       Default: "Standard"
       Comfortable: "Luftig"
     Playlist Thumbnail Size: "Storlek på spellistans miniatyrbilder"
-    Compact Mobile Mini Player: "Kompakt mobil minispelare"
     Always Show Mobile Search Bar: "Visa alltid sökfältet på mobilen"
     Frosted Glass Player UI: "Spelargränssnitt med frostat glas"
     Main Color Theme:
@@ -2346,8 +2356,6 @@ Video:
     Hide: Dölj
     Show: Visa
     Scroll Mini Player:
-      Collapse Controls: "Dölj kontroller"
-      Expand Controls: "Visa kontroller"
       Back to Top: Tillbaka högst upp
       Return to Video Tab: Gå tillbaka till videofliken
       Hide: Dölj minispelare

@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "סימנייה מהירה"
     Availability Hint: "פעולות מופיעות רק בסרטונים שהן רלוונטיות עבורם."
     Disabled: "(מושבת)"
+  Mini Player Controls:
+    Title: "נגן ממוזער"
+    Customize: "התאמה אישית של הנגן הממוזער"
+    Add Button: "הוספת כפתור"
+    Play and Pause: "הפעלה והשהיה"
+    Video Title: "כותרת הסרטון"
+    Title and Channel: "כותרת וערוץ"
+    Desktop Hint: "הכפתורים מופיעים בסדר הזה בתחתית הנגן הממוזער."
+    Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
+    Desktop Mini Player: "נגן ממוזער במחשב"
+    Mobile Mini Player: "נגן ממוזער בנייד"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות
@@ -804,7 +815,6 @@ Settings:
       Default: "ברירת מחדל"
       Comfortable: "מרווחת"
     Playlist Thumbnail Size: "גודל התמונות הממוזערות ברשימת ההשמעה"
-    Compact Mobile Mini Player: "נגן קטן קומפקטי לנייד"
     Always Show Mobile Search Bar: "הצגת סרגל החיפוש בנייד תמיד"
     Frosted Glass Player UI: "ממשק נגן עם אפקט זכוכית חלבית"
     Main Color Theme:
@@ -2398,8 +2408,6 @@ Video:
     Hide: הסתרה
     Show: הצגה
     Scroll Mini Player:
-      Collapse Controls: "כיווץ פקדים"
-      Expand Controls: "הרחבת פקדים"
       Back to Top: חזרה למעלה
       Return to Video Tab: חזרה לכרטיסיית הסרטון
       Hide: הסתרת הנגן הממוזער

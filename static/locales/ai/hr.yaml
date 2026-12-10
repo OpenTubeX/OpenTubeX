@@ -523,6 +523,17 @@ Settings:
     Quick Bookmark: "Brza oznaka"
     Availability Hint: "Radnje se prikazuju samo na videozapisima na koje se odnose."
     Disabled: "(onemogućeno)"
+  Mini Player Controls:
+    Title: "Mini reproduktor"
+    Customize: "Prilagodi mini reproduktor"
+    Add Button: "Dodaj gumb"
+    Play and Pause: "Reprodukcija i pauza"
+    Video Title: "Naslov videozapisa"
+    Title and Channel: "Naslov i kanal"
+    Desktop Hint: "Gumbi se prikazuju ovim redoslijedom na dnu mini reproduktora."
+    Mobile Hint: "Povucite mini reproduktor prema gore za povratak na videozapis ili u stranu za reprodukciju sljedećeg ili prethodnog videozapisa."
+    Desktop Mini Player: "Mini reproduktor na računalu"
+    Mobile Mini Player: "Mini reproduktor na mobitelu"
   Quick Settings:
     Quick Settings: Brze postavke
     Customize Quick Settings: Prilagodi brze postavke
@@ -801,7 +812,6 @@ Settings:
       Default: "Zadana"
       Comfortable: "Prozračna"
     Playlist Thumbnail Size: "Veličina sličica popisa za reprodukciju"
-    Compact Mobile Mini Player: "Kompaktni mobilni mini reproduktor"
     Always Show Mobile Search Bar: "Uvijek prikaži traku za pretraživanje na mobitelu"
     Frosted Glass Player UI: "Sučelje reproduktora s efektom matiranog stakla"
     Main Color Theme:
@@ -2373,8 +2383,6 @@ Video:
     Hide: Sakrij
     Show: Prikaži
     Scroll Mini Player:
-      Collapse Controls: "Sažmi kontrole"
-      Expand Controls: "Proširi kontrole"
       Back to Top: Povratak na vrh
       Return to Video Tab: Povratak na karticu videozapisa
       Hide: Sakrij mini reproduktor

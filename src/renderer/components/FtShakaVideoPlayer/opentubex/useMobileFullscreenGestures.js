@@ -77,6 +77,11 @@ export function useMobileFullscreenGestures({
   /** @type {number | null} */
   let mobileMiniPlayerDismissOffset = null
   const mobileMiniPlayerDismissSettling = ref(false)
+  // A sideways swipe on the bar moves its video and title toward the video it
+  // skips to, or resists where there is none.
+  /** @type {number | null} */
+  let mobileMiniPlayerSkipOffset = null
+  let mobileMiniPlayerSkipDuration = 0
   let mobileSwipeStyleFramePending = false
   /** @type {(() => void) | null} */
   let releaseMobileSwipePageGesture = null
@@ -87,6 +92,12 @@ export function useMobileFullscreenGestures({
    * @returns {Record<string, string> | undefined}
    */
   function getMobileSwipeStyle() {
+    if (mobileMiniPlayerSkipOffset !== null) {
+      return {
+        '--mobile-mini-skip-offset': `${mobileMiniPlayerSkipOffset}px`,
+        '--mobile-mini-skip-duration': `${mobileMiniPlayerSkipDuration}ms`,
+      }
+    }
     if (mobileMiniPlayerDismissOffset !== null) {
       return {
         '--mobile-mini-dismiss-offset': `${mobileMiniPlayerDismissOffset}px`,
@@ -119,8 +130,13 @@ export function useMobileFullscreenGestures({
     // which have few descendants to inherit its properties.
     const targets = [[container, ['--mobile-mini-dismiss-offset', '--mobile-mini-dismiss-duration']]]
     for (const surface of container.querySelectorAll(MOBILE_FULLSCREEN_SWIPE_SURFACES)) {
-      targets.push([surface, ['--mobile-fullscreen-swipe-offset', '--mobile-fullscreen-swipe-scale']])
+      targets.push([surface, [
+        '--mobile-fullscreen-swipe-offset', '--mobile-fullscreen-swipe-scale',
+        '--mobile-mini-skip-offset', '--mobile-mini-skip-duration',
+      ]])
     }
+    const details = container.querySelector('.mobileMiniBarDetails')
+    if (details) targets.push([details, ['--mobile-mini-skip-offset', '--mobile-mini-skip-duration']])
     for (const [element, properties] of targets) {
       for (const property of properties) {
         const value = style?.[property]
@@ -144,7 +160,10 @@ export function useMobileFullscreenGestures({
   /** @type {number | null} */
   let mobileMiniPlayerDismissTimer = null
   let mobileMiniPlayerDismissSequence = 0
-  /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, fullscreen: boolean, restoring: boolean, returnTarget: boolean, minimizing?: boolean, dismissing?: boolean, pastCommit?: boolean, shorts: boolean, distance: number, tapDirection: number, controlsShownAtStart: boolean, fullscreenSwipeEnabled: boolean, surfaceTap: boolean, action: string, adjusting: boolean, height: number, width: number, seeking: boolean, seekState: { time: number, start: number, end: number } | null } | null} */
+  /** @type {number | null} */
+  let mobileMiniPlayerSkipSettling = false
+  let mobileMiniPlayerSkipSequence = 0
+  /** @type {{ pointerId: number, startX: number, startY: number, startTime: number, fullscreen: boolean, restoring: boolean, returnTarget: boolean, minimizing?: boolean, dismissing?: boolean, skipping?: boolean, skipDirection?: number, pastCommit?: boolean, shorts: boolean, distance: number, tapDirection: number, controlsShownAtStart: boolean, fullscreenSwipeEnabled: boolean, surfaceTap: boolean, action: string, adjusting: boolean, height: number, width: number, seeking: boolean, seekState: { time: number, start: number, end: number } | null } | null} */
   let mobileFullscreenGesture = null
   /** @type {number | null} */
   let mobileFullscreenSettleTimer = null
@@ -203,7 +222,7 @@ export function useMobileFullscreenGestures({
   }
 
   function startMobileFullscreenGesture(event) {
-    if (mobileMiniPlayerDismissSettling.value) return
+    if (mobileMiniPlayerDismissSettling.value || mobileMiniPlayerSkipSettling) return
     if (event.pointerType === 'touch' && !event.isPrimary) {
       cancelMobileFullscreenGesture()
       return
@@ -324,6 +343,29 @@ export function useMobileFullscreenGestures({
       return true
     }
     const dragDistance = deltaY * (mobileFullscreenGesture.restoring ? -1 : 1)
+    // Sideways swipes on the bar play the next video to the left and the previous one to the right.
+    if (mobileFullscreenGesture.returnTarget && !mobileFullscreenGesture.dismissing && !mobileFullscreenGesture.minimizing &&
+      (mobileFullscreenGesture.skipping || (Math.abs(deltaX) >= 12 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5))) {
+      if (!mobileFullscreenGesture.skipping) {
+        mobileFullscreenGesture.skipping = true
+        getContainer()?.setPointerCapture(event.pointerId)
+      }
+      const direction = deltaX < 0 ? 1 : -1
+      const canSkip = miniPlayerDrag?.canSkip(direction) === true
+      mobileFullscreenGesture.skipDirection = direction
+      mobileFullscreenGesture.distance = canSkip ? Math.abs(deltaX) : 0
+      const pastCommit = mobileFullscreenGesture.distance >= MOBILE_SWIPE_COMMIT_DISTANCE
+      if (pastCommit !== Boolean(mobileFullscreenGesture.pastCommit)) {
+        mobileFullscreenGesture.pastCommit = pastCommit
+        lightHaptic()
+      }
+      mobileMiniPlayerSkipDuration = 0
+      mobileMiniPlayerSkipOffset = canSkip ? deltaX : deltaX / 4
+      scheduleMobileSwipeStyles()
+      event.preventDefault()
+      event.stopPropagation()
+      return true
+    }
     if (!mobileFullscreenGesture.fullscreen && mobileFullscreenGesture.restoring && !mobileFullscreenGesture.minimizing &&
       (mobileFullscreenGesture.dismissing || (deltaY >= 8 && deltaY > Math.abs(deltaX) && miniPlayerDrag?.canDismiss()))) {
       if (!mobileFullscreenGesture.dismissing) {
@@ -481,9 +523,9 @@ export function useMobileFullscreenGestures({
     // reaches the bar without Chromium dispatching a click at all.
     const restoreTap = gesture.returnTarget && !swipeCommitted && elapsed <= 450 &&
       Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) <
-        (gesture.dismissing ? MOBILE_DISMISS_TAP_SLOP : MOBILE_RESTORE_TAP_SLOP)
+        (gesture.dismissing || gesture.skipping ? MOBILE_DISMISS_TAP_SLOP : MOBILE_RESTORE_TAP_SLOP)
     if (restoreTap) suppressNextClick()
-    if (gesture.minimizing || gesture.dismissing) {
+    if (gesture.minimizing || gesture.dismissing || gesture.skipping) {
       const container = getContainer()
       if (container?.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId)
       mobilePlayerSuppressClickUntil = performance.now() + 350
@@ -493,7 +535,10 @@ export function useMobileFullscreenGestures({
       event.stopImmediatePropagation()
       if (restoreTap) {
         clearMobileMiniPlayerDismiss()
+        clearMobileMiniPlayerSkip()
         miniPlayerDrag.restore()
+      } else if (gesture.skipping) {
+        settleMobileMiniPlayerSkip(swipeCommitted ? gesture.skipDirection : 0)
       } else if (gesture.dismissing) {
         settleMobileMiniPlayerDismiss(swipeCommitted, gesture.height)
       } else {
@@ -649,6 +694,46 @@ export function useMobileFullscreenGestures({
     writeMobileSwipeStyles()
   }
 
+  function clearMobileMiniPlayerSkip() {
+    mobileMiniPlayerSkipSequence++
+    mobileMiniPlayerSkipSettling = false
+    mobileMiniPlayerSkipOffset = null
+    writeMobileSwipeStyles()
+  }
+
+  /**
+   * Moves the bar's video and title out toward the video it skips to, then
+   * skips, or returns them when the swipe did not commit.
+   * @param {number} direction 1 for the next video, -1 for the previous one, 0 to return
+   */
+  function settleMobileMiniPlayerSkip(direction) {
+    const sequence = ++mobileMiniPlayerSkipSequence
+    const width = getContainer()?.getBoundingClientRect().width ?? 0
+    const duration = miniPlayerDrag.dismissDuration?.() ??
+      (document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 140)
+    // The app scales CSS transitions by the animation speed itself, so the
+    // scaled duration only tells whether the slide animates at all.
+    mobileMiniPlayerSkipDuration = duration > 0 ? 140 : 0
+    mobileMiniPlayerSkipOffset = -direction * width
+    releaseMobileSwipePageGesture ??= holdPageGesture()
+    writeMobileSwipeStyles()
+    // Blocks new gestures until the content is back in place. Waits for the
+    // slide's transitions themselves, which start at the next frame and follow
+    // the animation speed, and for none without animations.
+    mobileMiniPlayerSkipSettling = true
+    const container = getContainer()
+    const slides = container
+      ? [...container.querySelectorAll(MOBILE_FULLSCREEN_SWIPE_SURFACES), container.querySelector('.mobileMiniBarDetails')]
+          .filter(element => element !== null)
+          .flatMap(element => element.getAnimations().filter(animation => animation.transitionProperty === 'translate'))
+      : []
+    Promise.allSettled(slides.map(animation => animation.finished)).then(() => {
+      if (sequence !== mobileMiniPlayerSkipSequence) return
+      clearMobileMiniPlayerSkip()
+      if (direction !== 0 && isScrollMiniPlayerActive() && miniPlayerDrag.canSkip(direction)) miniPlayerDrag.skip(direction)
+    })
+  }
+
   function dismissMobileMiniPlayer() {
     if (mobileMiniPlayerDismissSettling.value || !isScrollMiniPlayerActive() || !miniPlayerDrag?.canDismiss()) return
     const container = getContainer()
@@ -686,13 +771,14 @@ export function useMobileFullscreenGestures({
     releaseMobileFullscreenSwipe(true)
 
     clearMobileMiniPlayerDismiss()
+    clearMobileMiniPlayerSkip()
 
     clearTimeout(mobileSurfaceTapTimer)
     mobileSurfaceTapTimer = null
     lastMobileSideTap = null
     const wasActive = mobileFullscreenGesture !== null || mobileFullscreenSwiping.value
     if (mobileFullscreenGesture?.minimizing) miniPlayerDrag.finish(false)
-    if (mobileFullscreenGesture?.adjusting || mobileFullscreenGesture?.dismissing || mobileFullscreenGesture?.seeking) {
+    if (mobileFullscreenGesture?.adjusting || mobileFullscreenGesture?.dismissing || mobileFullscreenGesture?.skipping || mobileFullscreenGesture?.seeking) {
       if (mobileFullscreenGesture.seeking || mobileFullscreenGesture.adjusting) mobileGestureTouchCancelled = true
       if (mobileFullscreenGesture.adjusting) {
         adjustments.cancel()
@@ -1031,6 +1117,7 @@ export function useMobileFullscreenGestures({
     clearMobileTwoFingerTaps()
     mobileFullscreenSettleSequence++
     clearMobileMiniPlayerDismiss()
+    clearMobileMiniPlayerSkip()
     clearMobileSeekFeedback()
     miniPlayerDrag?.cancel()
     adjustments?.cancel()

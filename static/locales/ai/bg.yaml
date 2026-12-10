@@ -512,6 +512,17 @@ Settings:
     Quick Bookmark: "Бърза отметка"
     Availability Hint: "Действията се показват само при видеоклиповете, за които са приложими."
     Disabled: "(изключено)"
+  Mini Player Controls:
+    Title: "Миниплейър"
+    Customize: "Персонализиране на миниплейъра"
+    Add Button: "Добавяне на бутон"
+    Play and Pause: "Пускане и пауза"
+    Video Title: "Заглавие на видеоклипа"
+    Title and Channel: "Заглавие и канал"
+    Desktop Hint: "Бутоните се показват в този ред в долната част на миниплейъра."
+    Mobile Hint: "Плъзнете миниплейъра нагоре, за да се върнете към видеоклипа, или встрани, за да пуснете следващия или предишния видеоклип."
+    Desktop Mini Player: "Миниплейър на компютър"
+    Mobile Mini Player: "Миниплейър на мобилно устройство"
   Quick Settings:
     Quick Settings: Бързи настройки
     Customize Quick Settings: Персонализиране на бързите настройки
@@ -790,7 +801,6 @@ Settings:
       Default: "По подразбиране"
       Comfortable: "Просторна"
     Playlist Thumbnail Size: "Размер на миниатюрите в плейлиста"
-    Compact Mobile Mini Player: "Компактен мобилен миниплейър"
     Always Show Mobile Search Bar: "Винаги показвай лентата за търсене на телефона"
     Frosted Glass Player UI: "Интерфейс на плейъра с ефект на матирано стъкло"
     Main Color Theme:
@@ -2361,8 +2371,6 @@ Video:
     Hide: Скриване
     Show: Показване
     Scroll Mini Player:
-      Collapse Controls: "Свиване на контролите"
-      Expand Controls: "Разгъване на контролите"
       Back to Top: Обратно в началото
       Return to Video Tab: Връщане в раздела с видеоклипа
       Hide: Скриване на миниплейъра

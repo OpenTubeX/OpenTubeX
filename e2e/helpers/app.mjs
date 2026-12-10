@@ -1611,7 +1611,8 @@ const INTERFACE_CUSTOMIZER_TABS = {
   'quick settings': 'quickSettings',
   'subscription tabs': 'subscriptionTabs',
   'control bar': 'controlBar',
-  'fullscreen actions': 'fullscreenActions'
+  'fullscreen actions': 'fullscreenActions',
+  'mini player': 'miniPlayer'
 }
 
 /**

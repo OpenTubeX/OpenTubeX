@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { checkCompactMiniPlayer } from '../../e2e/helpers/compact-mini-player.mjs'
+import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../e2e/helpers/customized-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mjs'
-import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
@@ -37,7 +36,7 @@ test('mobile audio artwork stays visible during mini-player swipes and native pi
   skip: !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL,
 }, t => testMobileMiniPlayer(t, false, { audioOnly: true }))
 
-test('compact mobile strip setting expands controls and restores playback', {
+test('customized mobile mini player controls fit the bar, swipe to skip and restore playback', {
   skip: !process.env.ANDROID_CDP_URL,
 }, t => testMobileMiniPlayer(t, false, { compactOnly: true }))
 
@@ -236,7 +235,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
         MusicVisualizer: true,
         AmbientMode: true,
         AlwaysShowNavigationBar: false,
-        CompactMobileMiniPlayer: false,
+        PhoneMiniPlayerControls: ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'],
         IconPack: 'material',
       }
       const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
@@ -642,13 +641,14 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
       await expect(player).toHaveClass(/mobileMiniBar/)
       await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
       for (const scale of [100, 125]) {
-        for (const mode of ['standard', 'compact', 'expanded']) {
+        for (const mode of ['standard', 'compact']) {
           await page.evaluate(({ scale, mode }) => {
             const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
             store.commit('setUiScale', scale)
-            store.commit('setCompactMobileMiniPlayer', mode !== 'standard')
+            store.commit('setPhoneMiniPlayerControls', mode === 'compact'
+              ? ['title', 'playPause']
+              : ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'])
           }, { scale, mode })
-          if (mode === 'expanded') await player.locator('.mobileMiniBarExpand').click()
           // A touch that never holds the track shows whether it missed the
           // input, found it disabled, or lost its pointer at once.
           const touches = []
@@ -715,13 +715,8 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
     }
     if (compactOnly) {
       if (await page.locator('.settingsWindow').isVisible()) {
-        while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
+        await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('hideSettingsWindow'))
       }
-      const appearance = await goToSettingsSection(page, 'content-appearance')
-      const setting = appearance.locator('[data-setting-key="compactMobileMiniPlayer"] input')
-      await appearance.locator('[data-setting-key="compactMobileMiniPlayer"] .switch-label').click()
-      await expect(setting).toBeChecked()
-      await page.locator('.settingsCloseButton').click()
       await page.evaluate(() => {
         const spacer = document.createElement('div')
         spacer.id = 'mini-player-test-spacer'
@@ -739,30 +734,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
         await page.evaluate(() => { location.hash = '#/subscriptions' })
         await expect(player).toHaveClass(/scrollMiniPlayer/)
         await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
-        // A slow device can draw no frame within the 240 ms slide, so record the
-        // transitions the expansion starts instead of sampling frames.
-        await player.evaluate(element => {
-          const chevron = element.querySelector('.mobileMiniBarChevron')
-          const started = new Set()
-          const record = event => {
-            if (event.target === element || event.target === chevron) started.add(event.propertyName)
-          }
-          element.addEventListener('transitionrun', record)
-          element.miniBarTransitions = { started, stop: () => element.removeEventListener('transitionrun', record) }
-          element.querySelector('.mobileMiniBarExpand').click()
-        })
-        await expect.poll(() => player.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(112, 1)
-        await expect.poll(() => player.evaluate(element => element.getAnimations({ subtree: true })
-          .every(animation => animation.effect.getTiming().iterations === Infinity || animation.playState !== 'running'))).toBe(true)
-        const transitions = await player.evaluate(element => {
-          element.miniBarTransitions.stop()
-          return [...element.miniBarTransitions.started]
-        })
-        assert.equal(transitions.includes('height'), scale === 100, 'bar slides only with motion enabled')
-        assert.equal(transitions.includes('rotate'), scale === 100, 'chevron rotates only with motion enabled')
-        await player.locator('.mobileMiniBarExpand').click()
-        await expect.poll(() => player.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(64, 1)
-        await checkCompactMiniPlayer(page, player, async state => {
+        await checkCustomizedMiniPlayer(page, player, async state => {
           if (process.env.ANDROID_ARTIFACT_DIR) {
             const path = `${process.env.ANDROID_ARTIFACT_DIR}/${state}-${scale}.png`
             if (process.env.ANDROID_SERIAL) {
@@ -772,9 +744,36 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
         }, undefined, { expect })
       }
       await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateReducedMotion', 'off'))
-      await player.locator('.mobileMiniBarReturn').click()
-      await expect(player).not.toHaveClass(/scrollMiniPlayer/)
+      // Sideways swipes skip to the queued video, and resist toward the previous
+      // one, which this video has none of.
+      await watch.evaluate(async component => {
+        const vm = component.proxy
+        window.miniBarSkips = []
+        vm.$store.commit('setWatchQueue', [{ videoId: 'queuedvideo1', title: 'Queued video', author: 'Test channel', queueItemId: 'mini-bar-queue-item' }])
+        vm.handleSkipToPrev = () => window.miniBarSkips.push('previous')
+        vm.handleSkipToNext = () => window.miniBarSkips.push('next')
+        await vm.$nextTick()
+      })
+      try {
+        await expect(player.locator('.mobileMiniBarPlayback').getByRole('button', { name: 'Next', exact: true })).toBeVisible()
+        await swipeMiniPlayerBar(player, touch, -150)
+        await expect.poll(() => page.evaluate(() => window.miniBarSkips)).toEqual(['next'])
+        await swipeMiniPlayerBar(player, touch, 150)
+        await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
+        assert.deepEqual(await page.evaluate(() => window.miniBarSkips), ['next'])
+      } finally {
+        await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('clearWatchQueue'))
+      }
+      await expect(player).toHaveClass(/scrollMiniPlayer/)
+      await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
+      // The bar ignores clicks right after a swipe, which a touch would send.
+      await expect(async () => {
+        await player.locator('.mobileMiniBarReturn').click()
+        await expect(player).not.toHaveClass(/scrollMiniPlayer/, { timeout: 1000 })
+      }).toPass()
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+      await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
+        .dispatch('updatePhoneMiniPlayerControls', ['title', 'playPause']))
       const full = await player.boundingBox()
       // The middle of the small player at 125% lies within a finger's reach of the seek bar.
       const down = { x: full.x + full.width / 2, y: full.y + full.height / 2 }
@@ -784,9 +783,6 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
       await expect(player).toHaveClass(/scrollMiniPlayer/)
       await expect(player).not.toHaveAttribute('data-mobile-mini-morph')
       await expect.poll(() => player.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(64, 1)
-      await player.locator('.mobileMiniBarExpand').click()
-      // Measure the expanded bar, not a frame of its expansion.
-      await expect(player.locator('.mobileMiniBarExpand')).toHaveAttribute('aria-expanded', 'true')
       await expect.poll(() => player.evaluate(element =>
         element.getAnimations({ subtree: true }).every(animation => animation.playState !== 'running'))).toBe(true)
       const bar = await player.boundingBox()
@@ -1297,7 +1293,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
         }
         if ((compactOnly || seekingOnly) && settings) {
           store.dispatch('hideSettingsWindow')
-          saving.push(store.dispatch('updateCompactMobileMiniPlayer', settings.CompactMobileMiniPlayer))
+          saving.push(store.dispatch('updatePhoneMiniPlayerControls', settings.PhoneMiniPlayerControls))
           saving.push(store.dispatch('updateIconPack', settings.IconPack))
         }
         if (settings) saving.push(store.dispatch('updateReducedMotion', settings.ReducedMotion))

@@ -588,6 +588,17 @@ Settings:
     Quick Bookmark: فوری بک مارک
     Availability Hint: "ایکشنز صرف اُن ویڈیوز پر ظاہر ہوتے ہیں جن پر وہ لاگو ہوتے ہیں۔"
     Disabled: "(غیر فعال)"
+  Mini Player Controls:
+    Title: منی پلیئر
+    Customize: منی پلیئر حسب ضرورت بنائیں
+    Add Button: بٹن شامل کریں
+    Play and Pause: چلائیں اور روکیں
+    Video Title: ویڈیو کا عنوان
+    Title and Channel: عنوان اور چینل
+    Desktop Hint: بٹن منی پلیئر کے نیچے اسی ترتیب میں ظاہر ہوتے ہیں۔
+    Mobile Hint: ویڈیو پر واپس جانے کے لیے منی پلیئر کو اوپر سوائپ کریں، یا اگلی یا پچھلی ویڈیو چلانے کے لیے سائیڈ پر سوائپ کریں۔
+    Desktop Mini Player: ڈیسک ٹاپ منی پلیئر
+    Mobile Mini Player: موبائل منی پلیئر
   Quick Settings:
     Quick Settings: فوری سیٹنگز
     Customize Quick Settings: فوری سیٹنگز کو حسب ضرورت بنائیں
@@ -859,7 +870,6 @@ Settings:
       Tab Loading Indicator: ٹیب لوڈنگ کا انداز
       Bar: بار
       Dot: نقطہ (کلاسک)
-    Compact Mobile Mini Player: مختصر موبائل منی پلیئر
     Always Show Mobile Search Bar: موبائل سرچ بار ہمیشہ دکھائیں
     Move Downloads to App Header: ڈاؤن لوڈز کو ایپ ہیڈر میں منتقل کریں
     Move Settings to App Header: سیٹنگز کو ایپ ہیڈر میں منتقل کریں
@@ -2507,8 +2517,6 @@ Video:
     Hide: چھپائیں
     Show: دکھائیں
     Scroll Mini Player:
-      Collapse Controls: کنٹرولز سمیٹیں
-      Expand Controls: کنٹرولز پھیلائیں
       Back to Top: اوپر واپس جائیں
       Return to Video Tab: ویڈیو ٹیب پر واپس جائیں
       Hide: منی پلیئر چھپائیں

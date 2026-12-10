@@ -171,6 +171,34 @@ test.describe('interface customizer', () => {
     await expect(nextTab).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('edits the desktop and mobile mini player controls and previews them', async ({ page }) => {
+    const customizer = await openInterfaceCustomizer(page, 'mini player')
+    const preview = customizer.locator('.miniPlayerPreview')
+    const previewButtons = () => preview.locator('[data-preview-mini-player-control]')
+      .evaluateAll(elements => elements.map(element => element.dataset.previewMiniPlayerControl))
+    await expect(preview).toHaveClass(/desktop/)
+    await expect.poll(previewButtons).toEqual(['volume', 'previous', 'playPause', 'next'])
+
+    await customizer.locator('[data-mini-player-switch="title"] .switch-label').click()
+    await customizer.locator('[data-mini-player-control="next"]').getByRole('button', { name: /^Remove / }).click()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getFloatingMiniPlayerControls))
+      .toEqual(['title', 'volume', 'previous', 'playPause'])
+    await expect(preview.locator('[data-preview-mini-player-title]')).toBeVisible()
+    await expect.poll(previewButtons).toEqual(['volume', 'previous', 'playPause'])
+
+    // The mobile bar keeps its own controls, and fits few of them in one row.
+    await customizer.getByRole('tab', { name: 'Mobile', exact: true }).click()
+    await expect(preview).toHaveClass(/mobile/)
+    await expect(preview.locator('.previewBar')).not.toHaveClass(/singleRow/)
+    await customizer.locator('[data-mini-player-switch="title"] .switch-label').click()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getPhoneMiniPlayerControls))
+      .toEqual(['previous', 'rewind', 'playPause', 'forward', 'next'])
+    await expect(preview.locator('.previewBar')).toHaveClass(/singleRow/)
+    await expect(preview.locator('[data-preview-mini-player-title]')).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getFloatingMiniPlayerControls))
+      .toEqual(['title', 'volume', 'previous', 'playPause'])
+  })
+
   test('restores each tab editor scroll position when switching tabs', { tag: '@scale' }, async ({ app, page }) => {
     await setWindowSize(app, page, { width: 900, height: 600 })
     const customizer = await openInterfaceCustomizer(page, 'navigation')
@@ -208,7 +236,7 @@ test.describe('interface customizer', () => {
     await expect(customizer.locator('[data-settings-subpage-tab="quickSettings"]')).toBeFocused()
     await expect(customizer.locator('.selectedSettings')).toBeVisible()
     await page.keyboard.press('End')
-    await expect(customizer.locator('[data-settings-subpage-tab="fullscreenActions"]')).toBeFocused()
+    await expect(customizer.locator('[data-settings-subpage-tab="miniPlayer"]')).toBeFocused()
     await page.keyboard.press('Home')
     await expect(navigationTab).toHaveAttribute('aria-selected', 'true')
   })

@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Sined buan"
     Availability Hint: "N’en em ziskouez an oberoù nemet war ar videoioù a sell outo."
     Disabled: "(diweredekaet)"
+  Mini Player Controls:
+    Title: "Lenner bihan"
+    Customize: "Personelaat al lenner bihan"
+    Add Button: "Ouzhpennañ ur bouton"
+    Play and Pause: "Lenn hag ehanañ"
+    Video Title: "Titl ar video"
+    Title and Channel: "Titl ha chadenn"
+    Desktop Hint: "Diskouezet e vez ar boutonoù en urzh-mañ e traoñ al lenner bihan."
+    Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
+    Desktop Mini Player: "Lenner bihan an urzhiataer"
+    Mobile Mini Player: "Lenner bihan hezoug"
   Quick Settings:
     Quick Settings: "Arventennoù prim"
     Customize Quick Settings: Personelaat an arventennoù prim
@@ -799,7 +810,6 @@ Settings:
       Default: "Dre ziouer"
       Comfortable: "Aes"
     Playlist Thumbnail Size: "Ment skeudennoù bihan ar roll-lenn"
-    Compact Mobile Mini Player: "Lenner bihan hezoug stank"
     Always Show Mobile Search Bar: "Diskouez barrenn enklask ar pellgomzer atav"
     Frosted Glass Player UI: "Etrefas al lenner gant efed gwer skornet"
     Main Color Theme:
@@ -2356,8 +2366,6 @@ Video:
     Hide: "Kuzhat"
     Show: "Diskouez"
     Scroll Mini Player:
-      Collapse Controls: "Plegañ ar reolerezhioù"
-      Expand Controls: "Astenn ar reolerezhioù"
       Back to Top: "Distreiñ e penn ar bajenn"
       Return to Video Tab: "Distreiñ da ivinell ar video"
       Hide: "Kuzhat al lenner bihan"

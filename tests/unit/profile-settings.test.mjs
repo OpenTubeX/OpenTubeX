@@ -500,6 +500,17 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   const failed = region.updateProfileSetting(commit, 'car', 'quickSettings', ['g'], true)
   assert.deepEqual(await Promise.all([skipped, failed]), [true, false])
   assert.deepEqual(JSON.parse(JSON.stringify(overrides.car)), { quickSettings: ['e'] })
+
+  // Going back to the shared value of a list converted from a former setting
+  // also removes that setting, so it doesn't bring the list back.
+  unwritable = false
+  unreadable = false
+  saved.set(id, { compactMobileMiniPlayer: true })
+  const reset = region.updateProfileSetting(commit, 'car', 'phoneMiniPlayerControls', undefined)
+  await untilSaving(reset)
+  releases.shift()()
+  assert.equal(await reset, true)
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.get(id))), {})
 })
 
 test('sync saves a profile\'s own settings only if none was edited since it read them', async () => {
@@ -586,4 +597,37 @@ test('replacing the active profile\'s own settings with others of the same value
   applyActiveProfileSettings(store)
   assert.deepEqual(Object.keys(settings.profileSettingsState.shared), ['hideLiveChat'])
   assert.deepEqual(sideEffects, [])
+})
+
+test('a profile keeps the mobile mini player it chose with the former Compact switch', () => {
+  const isProfileSpecific = id => id !== 'unrelatedSetting'
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['title', 'playPause'],
+  })
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: false }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'],
+  })
+  // Its own value of the list keeps its place.
+  assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] }, isProfileSpecific), {
+    phoneMiniPlayerControls: ['next', 'playPause'],
+  })
+  // The converted list keeps the switch's edit time from devices that sync it.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({ compactMobileMiniPlayer: true }, { compactMobileMiniPlayer: 20 }), {
+    compactMobileMiniPlayer: 20, phoneMiniPlayerControls: 20,
+  })
+  assert.deepEqual(profileSettings.withReplacedSettingTimes(
+    { compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] },
+    { compactMobileMiniPlayer: 20 },
+  ), { compactMobileMiniPlayer: 20 })
+  // Also when the switch replaced an earlier reset of the list, or was reset itself.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({ compactMobileMiniPlayer: true }, { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 10 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 30,
+  })
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({}, { compactMobileMiniPlayer: 30 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 30,
+  })
+  // A later reset of the list keeps its own time.
+  assert.deepEqual(profileSettings.withReplacedSettingTimes({}, { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 50 }), {
+    compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 50,
+  })
 })

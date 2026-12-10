@@ -532,6 +532,17 @@ Settings:
     Quick Bookmark: "Hurtigt bogmærke"
     Availability Hint: "Handlinger vises kun på videoer, hvor de er relevante."
     Disabled: "(deaktiveret)"
+  Mini Player Controls:
+    Title: "Miniafspiller"
+    Customize: "Tilpas miniafspilleren"
+    Add Button: "Tilføj knap"
+    Play and Pause: "Afspil og sæt på pause"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel og kanal"
+    Desktop Hint: "Knapperne vises i denne rækkefølge nederst i miniafspilleren."
+    Mobile Hint: "Stryg miniafspilleren op for at vende tilbage til videoen eller til siden for at afspille den næste eller forrige video."
+    Desktop Mini Player: "Miniafspiller på computer"
+    Mobile Mini Player: "Miniafspiller på mobil"
   Quick Settings:
     Quick Settings: Hurtigindstillinger
     Customize Quick Settings: Tilpas hurtigindstillinger
@@ -810,7 +821,6 @@ Settings:
       Default: "Standard"
       Comfortable: "Luftig"
     Playlist Thumbnail Size: "Størrelse på afspilningslistens miniaturebilleder"
-    Compact Mobile Mini Player: "Kompakt mobil miniafspiller"
     Always Show Mobile Search Bar: "Vis altid søgefeltet på mobilen"
     Frosted Glass Player UI: "Afspillergrænseflade med matteret glas"
     Move Downloads to App Header: Flyt Downloads til appens toplinje
@@ -2421,8 +2431,6 @@ Video:
     Hide: Skjul
     Show: Vis
     Scroll Mini Player:
-      Collapse Controls: "Skjul betjening"
-      Expand Controls: "Udvid betjening"
       Back to Top: Tilbage til toppen
       Return to Video Tab: Gå tilbage til videofanen
       Hide: Skjul miniafspilleren

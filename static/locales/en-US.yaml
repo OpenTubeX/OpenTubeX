@@ -911,6 +911,17 @@ Settings:
     Quick Bookmark: "Quick bookmark"
     Availability Hint: "Actions only appear on videos they apply to."
     Disabled: "(disabled)"
+  Mini Player Controls:
+    Title: "Mini player"
+    Customize: "Customize mini player"
+    Add Button: "Add button"
+    Play and Pause: "Play and pause"
+    Video Title: "Video title"
+    Title and Channel: "Title and channel"
+    Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
+    Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
+    Desktop Mini Player: "Desktop mini player"
+    Mobile Mini Player: "Mobile mini player"
   Subscription Tabs:
     Title: "Subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
@@ -1290,7 +1301,6 @@ Settings:
       Tab Loading Indicator: "Tab loading style"
       Bar: Bar
       Dot: Dot (classic)
-    Compact Mobile Mini Player: "Compact mobile mini player"
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Theme Settings: Theme
     Theme and Colors: Theme and colors
@@ -3461,8 +3471,6 @@ Video:
     You appear to be offline: You appear to be offline.
     Playback will resume automatically when your connection comes back: Playback will resume automatically when your connection comes back.
     Scroll Mini Player:
-      Collapse Controls: "Collapse controls"
-      Expand Controls: "Expand controls"
       Back to Top: Back to top
       Return to Video Tab: Return to video tab
       Hide: Hide mini player

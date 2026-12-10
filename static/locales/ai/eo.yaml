@@ -574,6 +574,17 @@ Settings:
     Quick Bookmark: Rapida legosigno
     Availability Hint: "Agoj aperas nur ĉe videoj, al kiuj ili aplikiĝas."
     Disabled: "(malŝaltita)"
+  Mini Player Controls:
+    Title: Ludileto
+    Customize: Adapti ludileton
+    Add Button: Aldoni butonon
+    Play and Pause: Ludi kaj paŭzi
+    Video Title: Titolo de la video
+    Title and Channel: Titolo kaj kanalo
+    Desktop Hint: La butonoj aperas en ĉi tiu ordo ĉe la malsupro de la ludileto.
+    Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
+    Desktop Mini Player: Labortabla ludileto
+    Mobile Mini Player: Poŝaparata ludileto
   Quick Settings:
     Quick Settings: Rapidaj agordoj
     Customize Quick Settings: Personecigi rapidajn agordojn
@@ -845,7 +856,6 @@ Settings:
       Tab Loading Indicator: Stilo de langeta ŝargado
       Bar: Breto
       Dot: Punkto (klasika)
-    Compact Mobile Mini Player: Kompakta poŝaparata ludileto
     Always Show Mobile Search Bar: Ĉiam montri poŝaparatan serĉobreton
     Move Downloads to App Header: Movi elŝutojn al la kapo de la aplikaĵo
     Move Settings to App Header: Movi agordojn al la kapo de la aplikaĵo
@@ -2444,8 +2454,6 @@ Video:
     Hide: Kaŝi
     Show: Montri
     Scroll Mini Player:
-      Collapse Controls: Faldi regilojn
-      Expand Controls: Malfaldi regilojn
       Back to Top: Reen al la supro
       Return to Video Tab: Reveni al la videaĵa langeto
       Hide: Kaŝi ludileton

@@ -87,8 +87,7 @@
         scrollMiniPlayer: scrollMiniPlayerActive,
         scrollPinnedPlayer,
         mobileMiniBar: mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating),
-        mobileMiniBarCollapsed,
-        mobileMiniBarCompact: compactMobileMiniPlayer,
+        mobileMiniBarSingleRow,
         scrollMiniPlayerStashed,
         scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
@@ -1851,13 +1850,13 @@
           :class="{
             mobileMiniBarMorphOverlay: scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating,
             mobileMiniBarDismissible: mobileMiniBarCanDismiss,
-            mobileMiniBarCompact: compactMobileMiniPlayer,
-            mobileMiniBarCollapsed,
+            mobileMiniBarSingleRow,
+            mobileMiniBarUntitled: !phoneMiniPlayerControls.includes('title'),
             mobileMiniBarRestoring: scrollMiniPlayerDragStyle
               ? scrollMiniPlayerActive
               : scrollMiniPlayerAnimating && !scrollMiniPlayerActive
           }"
-          :style="mobileMiniBarOverlayStyle"
+          :style="[mobileMiniBarOverlayStyle, { '--mobile-mini-buttons': phoneMiniPlayerButtons.length }]"
         >
           <div
             class="mobileMiniBarProgress"
@@ -1898,7 +1897,10 @@
               : $t('Video.Player.Scroll Mini Player.Back to Top')"
             @click.stop.prevent="scrollMiniScrollToTop"
           />
-          <div class="mobileMiniBarDetails">
+          <div
+            v-if="phoneMiniPlayerControls.includes('title')"
+            class="mobileMiniBarDetails"
+          >
             <span
               class="mobileMiniBarTitle"
               dir="auto"
@@ -1907,23 +1909,6 @@
               <span dir="auto">{{ channelName }}</span>
             </span>
           </div>
-          <button
-            v-if="compactMobileMiniPlayer"
-            type="button"
-            class="mobileMiniBarExpand"
-            :disabled="mobileMiniBarControlsDisabled"
-            :aria-label="mobileMiniBarExpanded ? $t('Video.Player.Scroll Mini Player.Collapse Controls') : $t('Video.Player.Scroll Mini Player.Expand Controls')"
-            :aria-expanded="mobileMiniBarExpanded"
-            @pointerdown.stop
-            @keydown="stopKeyExceptRemoteNavigation"
-            @click.stop.prevent="mobileMiniBarExpanded = !mobileMiniBarExpanded"
-          >
-            <ft-icon
-              :icon="['fas', 'angle-up']"
-              class="mobileMiniBarChevron"
-              aria-hidden="true"
-            />
-          </button>
           <button
             v-if="mobileMiniBarCanDismiss"
             type="button"
@@ -1942,66 +1927,37 @@
             @pointerdown.stop
             @keydown="stopKeyExceptRemoteNavigation"
           >
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipPrevious"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Previous')"
-              @click.stop.prevent="$emit('skip-to-prev')"
+            <template
+              v-for="control in phoneMiniPlayerButtons"
+              :key="control"
             >
-              <ft-icon
-                :icon="['fas', 'backward-step']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Rewind 10 seconds')"
-              @click.stop.prevent="seekBySeconds(-10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'rewind-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              class="mobileMiniBarPlayPause"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-              @click.stop.prevent="scrollMiniTogglePlayPause"
-            >
-              <ft-icon
-                :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Forward 10 seconds')"
-              @click.stop.prevent="seekBySeconds(10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipNext"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Next')"
-              @click.stop.prevent="$emit('skip-to-next')"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-step']"
-                aria-hidden="true"
-              />
-            </button>
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                class="mobileMiniBarPlayPause"
+                :disabled="mobileMiniBarControlsDisabled"
+                :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :class="`mobileMiniBar-${control}`"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) ? mobileMiniBarSeekDisabled : mobileMiniBarControlsDisabled"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="runMiniPlayerButton(control)"
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
         </div>
       </Teleport>
@@ -2059,108 +2015,118 @@
         >
           <ft-icon :icon="['fas', 'xmark']" />
         </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipPrevious"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipPrevious"
+        <span
+          v-if="!scrollMiniPlayerStashed && floatingMiniPlayerControls.includes('title')"
+          class="scrollMiniTitle"
           :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Previous')"
-          :aria-label="$t('Video.Previous')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-prev')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'backward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
+          dir="auto"
+        >{{ title }}</span>
+        <div
           v-if="!scrollMiniPlayerStashed"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniPlayPause"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
-          :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-          @click.stop.prevent="scrollMiniTogglePlayPause"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
+          class="scrollMiniButtonRow"
         >
-          <ft-icon
-            :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipNext"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipNext"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Next')"
-          :aria-label="$t('Video.Next')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-next')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'forward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <!-- The volume updates without rendering the player again. -->
-        <LiveRegion>
+          <!-- Play/pause stays centered, with the buttons before and after it beside it. -->
           <div
-            v-if="!scrollMiniPlayerStashed"
-            class="scrollMiniVolume"
-            :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
-            @mouseenter="handleScrollMiniVolumeMouseEnter"
-            @mouseleave="handleScrollMiniVolumeMouseLeave"
-            @focusin="handleScrollMiniVolumeMouseEnter"
-            @focusout="handleScrollMiniVolumeMouseLeave"
+            v-for="group in floatingMiniPlayerButtonGroups"
+            :key="group.id"
+            class="scrollMiniButtons"
+            :class="`scrollMiniButtons-${group.id}`"
           >
-            <button
-              type="button"
-              :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-              class="scrollMiniVolumeIcon"
-              :title="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-label="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
-              @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
-              @pointerdown.stop
-              @mousedown.stop.prevent
-            >
-              <ft-icon
-                :icon="scrollMiniVolumeIcon"
-                aria-hidden="true"
-              />
-            </button>
             <div
-              ref="scrollMiniVolumeTrack"
-              class="shaka-range-container scrollMiniVolumeTrack"
+              v-if="group.id === 'start' && floatingMiniPlayerControls.includes('volume')"
+              class="scrollMiniVolumeSlot"
             >
-              <input
-                type="range"
-                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-                class="shaka-range-element scrollMiniVolumeBar"
-                min="0"
-                max="100"
-                step="any"
-                :value="scrollMiniVolumePercent"
-                :aria-label="$t('Settings.Channel Settings.Volume')"
-                @input.stop="updateScrollMiniVolume"
-                @pointerdown.stop="handleScrollMiniVolumePointerDown"
-              >
+              <!-- The volume updates without rendering the player again. -->
+              <LiveRegion>
+                <div
+                  class="scrollMiniVolume"
+                  :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
+                  @mouseenter="handleScrollMiniVolumeMouseEnter"
+                  @mouseleave="handleScrollMiniVolumeMouseLeave"
+                  @focusin="handleScrollMiniVolumeMouseEnter"
+                  @focusout="handleScrollMiniVolumeMouseLeave"
+                >
+                  <button
+                    type="button"
+                    :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                    class="scrollMiniVolumeIcon"
+                    :title="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-label="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
+                    @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
+                    @pointerdown.stop
+                    @mousedown.stop.prevent
+                  >
+                    <ft-icon
+                      :icon="scrollMiniVolumeIcon"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    :ref="setScrollMiniVolumeTrack"
+                    class="shaka-range-container scrollMiniVolumeTrack"
+                  >
+                    <input
+                      type="range"
+                      :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                      class="shaka-range-element scrollMiniVolumeBar"
+                      min="0"
+                      max="100"
+                      step="any"
+                      :value="scrollMiniVolumePercent"
+                      :aria-label="$t('Settings.Channel Settings.Volume')"
+                      @input.stop="updateScrollMiniVolume"
+                      @pointerdown.stop="handleScrollMiniVolumePointerDown"
+                    >
+                  </div>
+                </div>
+              </LiveRegion>
             </div>
+            <template
+              v-for="control in group.controls"
+              :key="control"
+            >
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniPlayPause"
+                :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
+                :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniSkip"
+                :class="[`scrollMiniSkip-${control}`, { isHidden: !scrollMiniPlayPauseVisible }]"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) && mobileMiniBarSeekDisabled"
+                :title="getMiniPlayerButtonLabel(control)"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || runMiniPlayerButton(control)"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
-        </LiveRegion>
+        </div>
         <div
           v-if="!scrollMiniPlayerStashed && !mobileMiniBar"
           class="scrollMiniProgress"
@@ -2275,6 +2241,7 @@
 </template>
 
 <script setup>
+import { getMiniPlayerButtons, MINI_PLAYER_BUTTON_DEFINITIONS } from '../../helpers/miniPlayerControls'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
@@ -6582,6 +6549,8 @@ const {
   adjustments: mobileAdjustments,
   miniPlayerDrag: {
     canDismiss: () => mobileMiniBarCanDismiss.value && !mobileMiniBarControlsDisabled.value,
+    canSkip: direction => (direction > 0 ? props.canSkipNext : props.canSkipPrevious) && !mobileMiniBarControlsDisabled.value,
+    skip: direction => emit(direction > 0 ? 'skip-to-next' : 'skip-to-prev'),
     dismiss: () => dismissCrossTabMiniPlayer(),
     dismissDuration: () => isReducedMotionEnabled() ? 0 : 140 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
     begin: (restoring, startTime) => beginScrollMiniPlayerDrag(restoring, startTime),
@@ -8589,9 +8558,8 @@ function updateAnnotationVideoAspectRatio() {
 const {
   scrollMiniPlayerDragStyle,
   mobileMiniBar,
-  compactMobileMiniPlayer,
-  mobileMiniBarExpanded,
-  mobileMiniBarCollapsed,
+  phoneMiniPlayerControls,
+  mobileMiniBarSingleRow,
   mobileMiniBarCanDismiss,
   mobileMiniBarOverlayStyle,
   mobileMiniBarProgress,
@@ -8692,8 +8660,63 @@ const {
 // The page reserves room below its content for the bar (mirrors the template's classes).
 const mobileMiniBarShown = computed(() => mobileMiniBar.value && (scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value))
 useRootClass('appMiniBar', mobileMiniBarShown)
-useRootClass('appMiniBarCompact', () => mobileMiniBarShown.value && compactMobileMiniPlayer.value && !scrollMiniPlayerDismissed.value)
-useRootClass('appMiniBarCollapsed', () => mobileMiniBarShown.value && mobileMiniBarCollapsed.value)
+useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && mobileMiniBarSingleRow.value)
+
+const floatingMiniPlayerControls = computed(() => store.getters.getFloatingMiniPlayerControls)
+const MINI_PLAYER_BUTTONS = Object.fromEntries(MINI_PLAYER_BUTTON_DEFINITIONS.map(button => [button.id, button]))
+// Seeking needs a seekable stream; the other buttons only need the mini player to be at rest.
+const MINI_PLAYER_SEEK_BUTTONS = new Set(['rewind', 'forward'])
+
+/**
+ * The playback buttons of a mini player in their saved order, without skip
+ * buttons that have no video to skip to.
+ * @param {string[]} controls
+ */
+function getAvailableMiniPlayerButtons(controls) {
+  return getMiniPlayerButtons(controls)
+    .filter(id => (id !== 'previous' || props.canSkipPrevious) && (id !== 'next' || props.canSkipNext))
+}
+
+// A ref inside the button groups' v-for would collect an array.
+function setScrollMiniVolumeTrack(element) {
+  scrollMiniVolumeTrack.value = element
+}
+
+// The floating mini player centers play/pause between the buttons before and after it.
+const floatingMiniPlayerButtonGroups = computed(() => {
+  const buttons = getAvailableMiniPlayerButtons(floatingMiniPlayerControls.value)
+  const center = buttons.indexOf('playPause')
+  return [
+    { id: 'start', controls: buttons.slice(0, center) },
+    { id: 'center', controls: ['playPause'] },
+    { id: 'end', controls: buttons.slice(center + 1) },
+  ]
+})
+const phoneMiniPlayerButtons = computed(() => getAvailableMiniPlayerButtons(phoneMiniPlayerControls.value))
+
+/** @param {string} control a mini player button other than play/pause */
+function getMiniPlayerButtonLabel(control) {
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return t(MINI_PLAYER_BUTTONS[control].labelKey)
+}
+
+/** @param {string} control a mini player button other than play/pause */
+function runMiniPlayerButton(control) {
+  switch (control) {
+    case 'previous':
+      emit('skip-to-prev')
+      break
+    case 'next':
+      emit('skip-to-next')
+      break
+    case 'rewind':
+      seekBySeconds(-10, false, false, false)
+      break
+    case 'forward':
+      seekBySeconds(10, false, false, false)
+      break
+  }
+}
 
 const mobileMiniBarControlsDisabled = computed(() => Boolean(scrollMiniPlayerDragStyle.value || scrollMiniPlayerAnimating.value || mobileMiniPlayerDismissSettling.value))
 const mobileMiniBarSeekDisabled = computed(() => mobileMiniBarControlsDisabled.value || !hasLoaded.value || !seekingIsPossible.value || !mobileMiniBarHasSeekRange.value)

@@ -273,6 +273,10 @@ export const SYNC_SETTING_LABELS = {
   sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
+  floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
+  phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
+  // Older devices still report edits of the switch that this list replaced.
+  compactMobileMiniPlayer: 'Settings.Mini Player Controls.Mobile Mini Player',
   subscriptionTabs: 'Settings.Subscription Tabs.Title',
   controlBarButtons: 'Settings.Control Bar.Title',
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',
@@ -304,7 +308,6 @@ export const SYNC_SETTING_LABELS = {
   screenshotMode: 'Settings.Player Settings.Screenshot.Mode',
   screenshotQuality: 'Settings.Player Settings.Screenshot.Quality Label',
   thumbnailFilenamePattern: 'Settings.Thumbnail Saving.File Name Label',
-  compactMobileMiniPlayer: 'Settings.Theme Settings.Compact Mobile Mini Player',
   scrollSpeed: 'Settings.Theme Settings.Scroll Speed',
   scrollbarThumbWidth: 'Settings.Theme Settings.Scrollbar Width',
   scrollbarTrackClicks: 'Settings.Theme Settings.Click Scrollbar Track to Scroll',

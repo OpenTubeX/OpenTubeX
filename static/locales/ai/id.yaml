@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Markah cepat"
     Availability Hint: "Tindakan hanya muncul pada video yang mendukungnya."
     Disabled: "(nonaktif)"
+  Mini Player Controls:
+    Title: "Pemutar mini"
+    Customize: "Sesuaikan pemutar mini"
+    Add Button: "Tambahkan tombol"
+    Play and Pause: "Putar dan jeda"
+    Video Title: "Judul video"
+    Title and Channel: "Judul dan saluran"
+    Desktop Hint: "Tombol muncul dalam urutan ini di bagian bawah pemutar mini."
+    Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
+    Desktop Mini Player: "Pemutar mini desktop"
+    Mobile Mini Player: "Pemutar mini seluler"
   Quick Settings:
     Quick Settings: Pengaturan cepat
     Customize Quick Settings: Sesuaikan pengaturan cepat
@@ -799,7 +810,6 @@ Settings:
       Default: "Bawaan"
       Comfortable: "Lega"
     Playlist Thumbnail Size: "Ukuran thumbnail playlist"
-    Compact Mobile Mini Player: "Pemutar mini seluler ringkas"
     Always Show Mobile Search Bar: "Selalu tampilkan bilah pencarian di ponsel"
     Frosted Glass Player UI: "Antarmuka pemutar dengan efek kaca buram"
     Main Color Theme:
@@ -2357,8 +2367,6 @@ Video:
     Hide: Sembunyikan
     Show: Tampilkan
     Scroll Mini Player:
-      Collapse Controls: "Ciutkan kontrol"
-      Expand Controls: "Perluas kontrol"
       Back to Top: Kembali ke atas
       Return to Video Tab: Kembali ke tab video
       Hide: Sembunyikan pemutar mini

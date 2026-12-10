@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "快速書籤"
     Availability Hint: "動作只會在適用的影片上顯示。"
     Disabled: "（已停用）"
+  Mini Player Controls:
+    Title: "迷你播放器"
+    Customize: "自訂迷你播放器"
+    Add Button: "新增按鈕"
+    Play and Pause: "播放和暫停"
+    Video Title: "影片標題"
+    Title and Channel: "標題和頻道"
+    Desktop Hint: "按鈕會依此順序顯示在迷你播放器底部。"
+    Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
+    Desktop Mini Player: "桌面版迷你播放器"
+    Mobile Mini Player: "行動版迷你播放器"
   Quick Settings:
     Quick Settings: 快速設定
     Customize Quick Settings: 自訂快速設定
@@ -799,7 +810,6 @@ Settings:
       Default: "預設"
       Comfortable: "寬鬆"
     Playlist Thumbnail Size: "播放清單縮圖大小"
-    Compact Mobile Mini Player: "精簡行動迷你播放器"
     Always Show Mobile Search Bar: "一律顯示行動版搜尋列"
     Frosted Glass Player UI: "毛玻璃播放器介面"
     Main Color Theme:
@@ -2348,8 +2358,6 @@ Video:
     Hide: 隱藏
     Show: 顯示
     Scroll Mini Player:
-      Collapse Controls: "收合控制項"
-      Expand Controls: "展開控制項"
       Back to Top: 返回頂端
       Return to Video Tab: 返回影片分頁
       Hide: 隱藏迷你播放器

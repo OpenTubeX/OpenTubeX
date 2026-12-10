@@ -184,7 +184,7 @@
   object-fit: cover;
 }
 
-.ftVideoPlayer.scrollMiniPlayer.mobileMiniBar.mobileMiniBarCollapsed > :is(.player, .countdownPoster, .musicAudioSurface) {
+.ftVideoPlayer.scrollMiniPlayer.mobileMiniBar.mobileMiniBarSingleRow > :is(.player, .countdownPoster, .musicAudioSurface) {
   inset: 14px auto auto 8px !important;
   inline-size: 64px !important;
   min-inline-size: 64px;

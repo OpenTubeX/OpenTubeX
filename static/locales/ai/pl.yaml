@@ -318,6 +318,17 @@ Settings:
     Quick Bookmark: "Szybka zakładka"
     Availability Hint: "Akcje pojawiają się tylko w filmach, których dotyczą."
     Disabled: "(wyłączone)"
+  Mini Player Controls:
+    Title: "Mini odtwarzacz"
+    Customize: "Dostosuj mini odtwarzacz"
+    Add Button: "Dodaj przycisk"
+    Play and Pause: "Odtwarzanie i pauza"
+    Video Title: "Tytuł filmu"
+    Title and Channel: "Tytuł i kanał"
+    Desktop Hint: "Przyciski pojawiają się w tej kolejności na dole mini odtwarzacza."
+    Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
+    Desktop Mini Player: "Mini odtwarzacz na komputerze"
+    Mobile Mini Player: "Mini odtwarzacz na telefonie"
   Quick Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
@@ -529,7 +540,6 @@ Settings:
       Default: "Domyślna"
       Comfortable: "Przestronna"
     Playlist Thumbnail Size: "Rozmiar miniatur playlisty"
-    Compact Mobile Mini Player: "Kompaktowy mobilny miniodtwarzacz"
     Always Show Mobile Search Bar: "Zawsze pokazuj pasek wyszukiwania na telefonie"
     Frosted Glass Player UI: "Interfejs odtwarzacza z efektem matowego szkła"
     Main Color Theme:
@@ -1725,8 +1735,6 @@ Video:
       Left: "90° w lewo"
     Auto-generated Caption Template: '{language} (wygenerowane automatycznie)'
     Scroll Mini Player:
-      Collapse Controls: "Zwiń sterowanie"
-      Expand Controls: "Rozwiń sterowanie"
       Return to Video Tab: Wróć do karty filmu
       Hide: Ukryj miniodtwarzacz
       Rewind 10 seconds: Przewiń o 10 sekund do tyłu

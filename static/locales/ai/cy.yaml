@@ -522,6 +522,17 @@ Settings:
     Quick Bookmark: "Nod tudalen cyflym"
     Availability Hint: "Dim ond ar fideos lle maen nhw’n berthnasol y mae gweithredoedd yn ymddangos."
     Disabled: "(analluogwyd)"
+  Mini Player Controls:
+    Title: "Chwaraewr bach"
+    Customize: "Addasu’r chwaraewr bach"
+    Add Button: "Ychwanegu botwm"
+    Play and Pause: "Chwarae a seibio"
+    Video Title: "Teitl y fideo"
+    Title and Channel: "Teitl a sianel"
+    Desktop Hint: "Mae’r botymau’n ymddangos yn y drefn hon ar waelod y chwaraewr bach."
+    Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
+    Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
+    Mobile Mini Player: "Chwaraewr bach symudol"
   Quick Settings:
     Quick Settings: Gosodiadau cyflym
     Customize Quick Settings: Addasu gosodiadau cyflym
@@ -800,7 +811,6 @@ Settings:
       Default: "Rhagosodedig"
       Comfortable: "Cyfforddus"
     Playlist Thumbnail Size: "Maint mân-luniau’r rhestr chwarae"
-    Compact Mobile Mini Player: "Chwaraewr bach cryno ar ffôn symudol"
     Always Show Mobile Search Bar: "Dangos y bar chwilio symudol bob amser"
     Frosted Glass Player UI: "Rhyngwyneb chwaraewr gwydr barugog"
     Main Color Theme:
@@ -2377,8 +2387,6 @@ Video:
     Hide: Cuddio
     Show: Dangos
     Scroll Mini Player:
-      Collapse Controls: "Cau rheolyddion"
-      Expand Controls: "Ehangu rheolyddion"
       Back to Top: Yn ôl i'r brig
       Return to Video Tab: Dychwelyd i dab y fideo
       Hide: Cuddio'r chwaraewr bach

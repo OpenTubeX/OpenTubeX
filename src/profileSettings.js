@@ -3,6 +3,7 @@ import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
+import { phoneMiniPlayerControlsFromCompactSwitch } from './datastores/settingsMigrations.js'
 
 /*
  * A profile can use its own settings instead of the shared ones. It saves only
@@ -273,7 +274,40 @@ function copySettingValue(value) {
  */
 export function profileSettingsOf(settings, isProfileSpecific) {
   if (!isPlainObject(settings)) return {}
-  return Object.fromEntries(Object.entries(settings).filter(([key]) => isProfileSpecific(key)))
+  return Object.fromEntries(Object.entries(withReplacedSettings(settings)).filter(([key]) => isProfileSpecific(key)))
+}
+
+/**
+ * Profiles saved by older versions, also on other devices, can hold settings
+ * that a newer one replaced. Their own value of the replacement keeps its place.
+ * @param {Record<string, unknown>} settings
+ */
+export function withReplacedSettings(settings) {
+  if (!Object.hasOwn(settings, 'compactMobileMiniPlayer')) return settings
+  const { compactMobileMiniPlayer, ...rest } = settings
+  if (!Object.hasOwn(rest, 'phoneMiniPlayerControls')) {
+    rest.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer)
+  }
+  return rest
+}
+
+/**
+ * The edit times of a profile's own settings, see `profileSettingTimesOf`,
+ * where a setting that `withReplacedSettings` converts, or that a device
+ * reset, also edited the setting that replaced it, unless the profile has
+ * its own value of that one.
+ * @param {unknown} settings the profile's settings as saved, before `withReplacedSettings`
+ * @param {Record<string, unknown>} times
+ */
+export function withReplacedSettingTimes(settings, times) {
+  const formerEditedAt = times.compactMobileMiniPlayer
+  const listEditedAt = times.phoneMiniPlayerControls
+  if (!isPlainObject(settings) || Object.hasOwn(settings, 'phoneMiniPlayerControls') ||
+    typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
+    (typeof listEditedAt === 'number' && listEditedAt >= formerEditedAt)) {
+    return times
+  }
+  return { ...times, phoneMiniPlayerControls: formerEditedAt }
 }
 
 /**

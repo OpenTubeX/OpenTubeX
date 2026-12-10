@@ -494,6 +494,17 @@ Settings:
     Quick Bookmark: "Marque-page rapide"
     Availability Hint: "Les actions n’apparaissent que sur les vidéos auxquelles elles s’appliquent."
     Disabled: "(désactivée)"
+  Mini Player Controls:
+    Title: "Mini-lecteur"
+    Customize: "Personnaliser le mini-lecteur"
+    Add Button: "Ajouter un bouton"
+    Play and Pause: "Lecture et pause"
+    Video Title: "Titre de la vidéo"
+    Title and Channel: "Titre et chaîne"
+    Desktop Hint: "Les boutons apparaissent dans cet ordre en bas du mini-lecteur."
+    Mobile Hint: "Balayez le mini-lecteur vers le haut pour revenir à la vidéo, ou sur le côté pour lire la vidéo suivante ou précédente."
+    Desktop Mini Player: "Mini-lecteur sur ordinateur"
+    Mobile Mini Player: "Mini-lecteur sur mobile"
   Quick Settings:
     Quick Settings: Paramètres rapides
     Customize Quick Settings: Personnaliser les paramètres rapides
@@ -772,7 +783,6 @@ Settings:
       Default: "Par défaut"
       Comfortable: "Confortable"
     Playlist Thumbnail Size: "Taille des miniatures de la liste de lecture"
-    Compact Mobile Mini Player: "Mini-lecteur mobile compact"
     Always Show Mobile Search Bar: "Toujours afficher la barre de recherche sur mobile"
     Frosted Glass Player UI: "Interface du lecteur avec effet verre dépoli"
     Main Color Theme:
@@ -2317,8 +2327,6 @@ Video:
     Hide: Masquer
     Show: Afficher
     Scroll Mini Player:
-      Collapse Controls: "Réduire les commandes"
-      Expand Controls: "Développer les commandes"
       Back to Top: Retour en haut
       Return to Video Tab: Revenir à l’onglet de la vidéo
       Hide: Masquer le mini-lecteur

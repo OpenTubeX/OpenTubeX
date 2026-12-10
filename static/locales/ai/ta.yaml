@@ -534,6 +534,17 @@ Settings:
     Quick Bookmark: "விரைவு புத்தகக்குறி"
     Availability Hint: "செயல்கள் அவை பொருந்தும் வீடியோக்களில் மட்டுமே தோன்றும்."
     Disabled: "(முடக்கப்பட்டது)"
+  Mini Player Controls:
+    Title: "மினி பிளேயர்"
+    Customize: "மினி பிளேயரைத் தனிப்பயனாக்கு"
+    Add Button: "பொத்தானைச் சேர்"
+    Play and Pause: "இயக்கு மற்றும் இடைநிறுத்து"
+    Video Title: "வீடியோ தலைப்பு"
+    Title and Channel: "தலைப்பும் சேனலும்"
+    Desktop Hint: "பொத்தான்கள் மினி பிளேயரின் கீழ்ப்பகுதியில் இந்த வரிசையில் தோன்றும்."
+    Mobile Hint: "வீடியோவுக்குத் திரும்ப மினி பிளேயரை மேலே ஸ்வைப் செய்யவும், அடுத்த அல்லது முந்தைய வீடியோவை இயக்கப் பக்கவாட்டில் ஸ்வைப் செய்யவும்."
+    Desktop Mini Player: "டெஸ்க்டாப் மினி பிளேயர்"
+    Mobile Mini Player: "மொபைல் மினி பிளேயர்"
   Quick Settings:
     Quick Settings: விரைவு அமைப்புகள்
     Customize Quick Settings: விரைவு அமைப்புகளைத் தனிப்பயனாக்கு
@@ -812,7 +823,6 @@ Settings:
       Default: "இயல்புநிலை"
       Comfortable: "விசாலமான"
     Playlist Thumbnail Size: "பிளேலிஸ்ட் சிறுபட அளவு"
-    Compact Mobile Mini Player: "சிறிய மொபைல் மினி பிளேயர்"
     Always Show Mobile Search Bar: "மொபைல் தேடல் பட்டியை எப்போதும் காட்டு"
     Frosted Glass Player UI: "உறைபனி கண்ணாடி விளைவுள்ள பிளேயர் இடைமுகம்"
     Main Color Theme:
@@ -2406,8 +2416,6 @@ Video:
     Hide: மறை
     Show: காட்டு
     Scroll Mini Player:
-      Collapse Controls: "கட்டுப்பாடுகளைச் சுருக்கு"
-      Expand Controls: "கட்டுப்பாடுகளை விரிவாக்கு"
       Back to Top: மேலே செல்
       Return to Video Tab: காணொளித் தாவலுக்குத் திரும்பு
       Hide: சிறு இயக்கியை மறை

@@ -14,6 +14,7 @@ import {
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
 import { holdPageGesture } from '../../../helpers/pageGestures'
+import { phoneMiniPlayerFitsOneRow } from '../../../helpers/miniPlayerControls'
 // The window's size as of its last resize, which reads no layout.
 import { getViewportHeight, getViewportWidth as getWindowInnerWidth } from '../../../helpers/viewport'
 import { watchNavigationKey } from '../../../tabs/TabContext'
@@ -109,10 +110,9 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   const watchNavigation = inject(watchNavigationKey, null)
   const playerSuspended = computed(() => isPlayerSuspended?.value === true)
   const scrollMiniVideoAspectRatio = ref(DEFAULT_ASPECT_RATIO)
-  const compactMobileMiniPlayer = computed(() => store.getters.getCompactMobileMiniPlayer)
-  const mobileMiniBarExpanded = ref(false)
-  const mobileMiniBarCollapsed = computed(() => compactMobileMiniPlayer.value && !mobileMiniBarExpanded.value)
-  const mobileMiniBarHeight = computed(() => compactMobileMiniPlayer.value ? (mobileMiniBarExpanded.value ? 112 : 64) : 108)
+  const phoneMiniPlayerControls = computed(() => store.getters.getPhoneMiniPlayerControls)
+  const mobileMiniBarSingleRow = computed(() => phoneMiniPlayerFitsOneRow(phoneMiniPlayerControls.value))
+  const mobileMiniBarHeight = computed(() => mobileMiniBarSingleRow.value ? 64 : 108)
   const keepPlayerVisibleOnScroll = computed(() => store.getters.getKeepPlayerVisibleOnScroll)
   const scrollMiniPlayerOnAllTabs = computed(() => watchNavigation?.minimized?.value || store.getters.getKeepPlayingOnNavigation)
   const autoPictureInPictureOnTabChange = computed(
@@ -1945,7 +1945,6 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
 
   watch(() => props.videoId, () => {
     lastKnownInlinePlayerHeight = 0
-    mobileMiniBarExpanded.value = false
     mobileMiniBarProgress.value = 0
     mobileMiniBarHasSeekRange.value = false
 
@@ -1994,7 +1993,6 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     { immediate: true }
   )
 
-  watch(compactMobileMiniPlayer, () => { mobileMiniBarExpanded.value = false })
   watch(mobileMiniBarHeight, () => nextTick(handleScrollMiniWindowResize))
   watch(keepPlayerVisibleOnScroll, () => updateScrollMiniPlayer())
 
@@ -2071,9 +2069,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   return {
     scrollMiniPlayerDragStyle,
     mobileMiniBar,
-    compactMobileMiniPlayer,
-    mobileMiniBarExpanded,
-    mobileMiniBarCollapsed,
+    phoneMiniPlayerControls,
+    mobileMiniBarSingleRow,
     mobileMiniBarCanDismiss,
     mobileMiniBarOverlayStyle,
     mobileMiniBarProgress,

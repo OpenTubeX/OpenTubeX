@@ -545,6 +545,17 @@ Settings:
     Quick Bookmark: "نشانک سریع"
     Availability Hint: "کنش‌ها فقط در ویدیوهایی نشان داده می‌شوند که برایشان کاربرد دارند."
     Disabled: "(غیرفعال)"
+  Mini Player Controls:
+    Title: "پخش‌کنندهٔ کوچک"
+    Customize: "سفارشی‌سازی پخش‌کنندهٔ کوچک"
+    Add Button: "افزودن دکمه"
+    Play and Pause: "پخش و مکث"
+    Video Title: "عنوان ویدیو"
+    Title and Channel: "عنوان و کانال"
+    Desktop Hint: "دکمه‌ها به همین ترتیب در پایین پخش‌کنندهٔ کوچک نمایش داده می‌شوند."
+    Mobile Hint: "برای بازگشت به ویدیو، پخش‌کنندهٔ کوچک را به بالا بکشید، یا برای پخش ویدیوی بعدی یا قبلی آن را به کنار بکشید."
+    Desktop Mini Player: "پخش‌کنندهٔ کوچک رایانه"
+    Mobile Mini Player: "پخش‌کنندهٔ کوچک موبایل"
   Quick Settings:
     Quick Settings: تنظیمات سریع
     Customize Quick Settings: سفارشی‌سازی تنظیمات سریع
@@ -823,7 +834,6 @@ Settings:
       Default: "پیش‌فرض"
       Comfortable: "راحت"
     Playlist Thumbnail Size: "اندازهٔ تصاویر بندانگشتی فهرست پخش"
-    Compact Mobile Mini Player: "پخش‌کننده کوچک و فشرده موبایل"
     Always Show Mobile Search Bar: "نوار جستجوی موبایل همیشه نمایش داده شود"
     Frosted Glass Player UI: "رابط پخش‌کننده با جلوه شیشه مات"
     Move Downloads to App Header: انتقال بارگیری‌ها به سربرگ برنامه
@@ -2434,8 +2444,6 @@ Video:
     Hide: پنهان کردن
     Show: نمایش
     Scroll Mini Player:
-      Collapse Controls: "جمع کردن کنترل‌ها"
-      Expand Controls: "باز کردن کنترل‌ها"
       Back to Top: بازگشت به بالا
       Return to Video Tab: بازگشت به زبانهٔ ویدیو
       Hide: پنهان‌کردن پخش‌کنندهٔ کوچک

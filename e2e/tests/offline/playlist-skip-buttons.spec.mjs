@@ -277,8 +277,22 @@ test('seeks and skips from the desktop mini player', async ({ app, page, attachS
   await expect.poll(() => video.evaluate(element => element.muted)).toBe(false)
   await expect(mute).toHaveAttribute('aria-pressed', 'false')
   await attachScreenshot('desktop mini player controls')
-
   await expect(player.getByRole('button', { name: 'Previous', exact: true })).toBeVisible()
+
+  // Customized controls keep their order and leave out the hidden ones.
+  await page.evaluate(() => window.$store.dispatch('updateFloatingMiniPlayerControls', ['title', 'rewind', 'playPause', 'next']))
+  await expect(player.locator('.scrollMiniButtons > button')).toHaveCount(3)
+  expect(await player.locator('.scrollMiniButtons > button').evaluateAll(buttons => buttons.map(button => button.title)))
+    .toEqual(['Rewind 10 seconds', 'Play', 'Next'])
+  await expect(player.locator('.scrollMiniVolume')).toHaveCount(0)
+  // The mocked Watch page loads the recorded video's details.
+  await expect(player.locator('.scrollMiniTitle')).toHaveText('Me at the zoo')
+  await video.evaluate(element => { element.currentTime = 20 })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  await player.getByRole('button', { name: 'Rewind 10 seconds' }).click()
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(10, 0)
+  await attachScreenshot('customized desktop mini player controls')
+
   await player.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page).toHaveURL(/#\/watch\/skipvideo2\?.*playlistId=e2eskipplaylist/)
 })

@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Hızlı yer imi"
     Availability Hint: "Eylemler yalnızca geçerli oldukları videolarda görünür."
     Disabled: "(devre dışı)"
+  Mini Player Controls:
+    Title: "Mini oynatıcı"
+    Customize: "Mini oynatıcıyı özelleştir"
+    Add Button: "Düğme ekle"
+    Play and Pause: "Oynat ve duraklat"
+    Video Title: "Video başlığı"
+    Title and Channel: "Başlık ve kanal"
+    Desktop Hint: "Düğmeler mini oynatıcının altında bu sırayla görünür."
+    Mobile Hint: "Videoya dönmek için mini oynatıcıyı yukarı, sonraki veya önceki videoyu oynatmak için yana kaydırın."
+    Desktop Mini Player: "Masaüstü mini oynatıcı"
+    Mobile Mini Player: "Mobil mini oynatıcı"
   Quick Settings:
     Quick Settings: Hızlı ayarlar
     Customize Quick Settings: Hızlı ayarları özelleştir
@@ -799,7 +810,6 @@ Settings:
       Default: "Varsayılan"
       Comfortable: "Ferah"
     Playlist Thumbnail Size: "Oynatma listesi küçük resim boyutu"
-    Compact Mobile Mini Player: "Kompakt mobil mini oynatıcı"
     Always Show Mobile Search Bar: "Mobil arama çubuğunu her zaman göster"
     Frosted Glass Player UI: "Buzlu cam efektli oynatıcı arayüzü"
     Main Color Theme:
@@ -2345,8 +2355,6 @@ Video:
     Hide: Gizle
     Show: Göster
     Scroll Mini Player:
-      Collapse Controls: "Kontrolleri daralt"
-      Expand Controls: "Kontrolleri genişlet"
       Back to Top: Başa dön
       Return to Video Tab: Video sekmesine dön
       Hide: Mini oynatıcıyı gizle
