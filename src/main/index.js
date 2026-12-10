@@ -1852,6 +1852,7 @@ function runApp() {
         })
       }
     }
+    startupWindowsCreated = true
 
     if (startupUrl) {
       if (directStartupUrl === null || savedSessions.length > 0) {
@@ -2086,6 +2087,8 @@ function runApp() {
   }
 
   const htmlFullscreenWindowIds = new Set()
+  // Windows opened while the app runs show right away; see createWindow.
+  let startupWindowsCreated = false
 
   async function createWindow(
     {
@@ -2100,7 +2103,9 @@ function runApp() {
       loadLandingPageOnRestore = false,
       waitForInitialization = false
     } = { }) {
-    await backgroundSubscriptions.setBackground(false)
+    // Don't wait for a running background refresh to stop. The renderer's own
+    // refresh waits for that before it starts.
+    backgroundSubscriptions.setBackground(false).catch(console.error)
     const systemDark = await systemPrefersDark()
     // Syncing new window background to theme choice.
     const defaultBackground = () =>
@@ -2490,8 +2495,15 @@ function runApp() {
       }
     }
 
-    newWindow.once('ready-to-show', showWindow)
-    newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
+    if (startupWindowsCreated) {
+      // A new renderer takes 100 ms or more to paint its splash. Once the app
+      // runs, show the window in its theme's background right away instead.
+      // At launch, the window waits for its splash, so it never opens empty.
+      showWindow()
+    } else {
+      newWindow.once('ready-to-show', showWindow)
+      newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
+    }
 
     // Initialize tabs - try to restore session or create initial tab
     const initializeTabs = async () => {
