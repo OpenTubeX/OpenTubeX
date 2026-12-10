@@ -215,6 +215,23 @@
               @change="updateDefaultVolume"
             />
           </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Video Volume Interval')"
+            :tooltip="t('Tooltips.Player Settings.Video Volume Interval')"
+            :icon="['fas', 'list-ol']"
+          >
+            <FtSlider
+              hide-label
+              :label="t('Settings.Player Settings.Video Volume Interval')"
+              :default-value="store.getters.getVideoVolumeInterval"
+              setting-key="videoVolumeInterval"
+              :min-value="1"
+              :max-value="25"
+              :step="1"
+              value-extension="%"
+              @change="store.dispatch('updateVideoVolumeInterval', $event)"
+            />
+          </FtSettingsRow>
         </template>
         <FtSettingsRow
           v-if="!IS_IOS"

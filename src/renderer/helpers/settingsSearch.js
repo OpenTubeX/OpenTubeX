@@ -641,6 +641,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Default Volume',
     'Remember Volume',
     'Scroll Volume Over Video Player',
+    'Video Volume Interval',
   ].includes(group)) {
     return false
   }

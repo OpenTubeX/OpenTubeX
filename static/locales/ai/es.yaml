@@ -927,6 +927,7 @@ Settings:
       Dim Only: "Solo oscurecer"
     Click Scrollbar Track to Scroll: "Desplazar al hacer clic en la barra de desplazamiento"
   Player Settings:
+    Video Volume Interval: "Pasos de volumen"
     Rewind on Resume: "Retroceder al reanudar"
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
     Mono Audio: 'Audio mono'
@@ -2804,6 +2805,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el vídeo. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:
+    Video Volume Interval: "Cuánto sube o baja el volumen cada vez que pulsas la tecla de flecha arriba o abajo o te desplazas sobre el reproductor."
     Rewind on Resume: "Retrocede este número de segundos al reanudar un vídeo en pausa, para que puedas volver a ver los últimos momentos. Establécelo en 0 para desactivarlo."
     Minimum Pause Before Rewinding: "Solo retrocede cuando el vídeo ha estado en pausa al menos este tiempo. Establécelo en 0 para retroceder tras cada pausa."
     Normalize Loudness: 'Baja el volumen de los vídeos que suenan más fuerte que la mayoría para que el volumen no salte entre vídeos. Los vídeos silenciosos mantienen su volumen. Solo funciona con vídeos cargados con la API local.'

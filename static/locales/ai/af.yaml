@@ -1166,6 +1166,7 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Video Volume Interval: "Volumestappe"
     Rewind on Resume: "Spoel terug wanneer hervat word"
     Minimum Pause Before Rewinding: "Minimum pouse voor terugspoel"
     Sections:
@@ -3118,6 +3119,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
+    Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of oor die speler blaai."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
     Auto-select Translated Captions: Wanneer geaktiveer, verkies die onderskrifknoppie en C-kortpad ’n outomaties vertaalde snit in die voorkeuronderskriftaal wanneer die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.

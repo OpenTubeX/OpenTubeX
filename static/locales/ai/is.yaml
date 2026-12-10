@@ -983,6 +983,7 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Video Volume Interval: "Hljóðstyrksþrep"
     Rewind on Resume: "Spóla til baka þegar haldið er áfram"
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
@@ -2859,6 +2860,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
+    Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir yfir spilaranum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
     Normalize Loudness: 'Lækkar í myndskeiðum sem eru háværari en flest, svo hljóðstyrkurinn hoppi ekki milli myndskeiða. Lágvær myndskeið halda sínum hljóðstyrk. Virkar aðeins fyrir myndskeið sem eru hlaðin með staðværa API-kerfisviðmótinu.'

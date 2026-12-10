@@ -983,6 +983,7 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Video Volume Interval: "音量の変化幅"
     Rewind on Resume: "再開時に巻き戻す"
     Minimum Pause Before Rewinding: "巻き戻しまでの最小一時停止時間"
     Mono Audio: 'モノラル音声'
@@ -2843,6 +2844,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
+    Video Volume Interval: "上下の矢印キーを押すか、プレーヤーの上でスクロールするたびに音量が上下する量です。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
     Minimum Pause Before Rewinding: "この時間以上一時停止していた場合にのみ巻き戻します。0 にすると一時停止のたびに巻き戻します。"
     Normalize Loudness: 'ほとんどの動画より音が大きい動画の音量を下げ、動画間で音量が急に変わらないようにします。音が小さい動画の音量はそのままです。内部 API で読み込んだ動画でのみ機能します。'

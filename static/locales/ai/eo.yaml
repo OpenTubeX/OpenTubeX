@@ -1036,6 +1036,7 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
     Minimum Pause Before Rewinding: "Minimuma paŭzo antaŭ malantaŭeniro"
     Sections:
@@ -2910,6 +2911,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas super la ludilo."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
     Auto-select Translated Captions: Kiam ŝaltita, la apudskriba butono kaj la fulmoklavo C preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.

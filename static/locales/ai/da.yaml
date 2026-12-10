@@ -997,6 +997,7 @@ Settings:
       Dim Only: "Kun nedtonet"
     Click Scrollbar Track to Scroll: "Rul ved at klikke på rullepanelet"
   Player Settings:
+    Video Volume Interval: "Lydstyrketrin"
     Rewind on Resume: "Spol tilbage ved genoptagelse"
     Minimum Pause Before Rewinding: "Minimumspause før tilbagespoling"
     Mono Audio: 'Monolyd'
@@ -2932,6 +2933,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Stien til den scriptfil, der skal køres, når der registreres en IP-blokering. OpenTubeX venter på, at den bliver færdig, og genindlæser derefter videoen. Hvis reservekilden er slået til, køres scriptet kun, når den også mislykkes.
   Player Settings:
+    Video Volume Interval: "Hvor meget lydstyrken skrues op eller ned, hver gang du trykker på pil op eller pil ned eller scroller over afspilleren."
     Rewind on Resume: "Springer så mange sekunder tilbage, når du genoptager en video, der er sat på pause, så du kan se de sidste øjeblikke igen. Sæt til 0 for at slå det fra."
     Minimum Pause Before Rewinding: "Spoler kun tilbage, når videoen har været sat på pause i mindst så lang tid. Sæt til 0 for at spole tilbage efter hver pause."
     Normalize Loudness: 'Skruer ned for videoer, der er højere end de fleste, så lydstyrken ikke springer mellem videoer. Stille videoer beholder deres lydstyrke. Virker kun for videoer, der er indlæst med den lokale API.'

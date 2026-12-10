@@ -984,6 +984,7 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
     Mono Audio: 'Sain mono'
@@ -2881,6 +2882,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio dros y chwaraewr."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
     Normalize Loudness: 'Yn troi i lawr fideos sy''n uwch na''r rhan fwyaf, fel nad yw''r sain yn neidio rhwng fideos. Mae fideos tawel yn cadw eu sain. Yn gweithio dim ond ar gyfer fideos a lwythwyd gyda''r API Lleol.'

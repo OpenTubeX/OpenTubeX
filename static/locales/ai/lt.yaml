@@ -1166,6 +1166,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
     Minimum Pause Before Rewinding: "Mažiausia pauzė prieš atsukant"
     Mono Audio: 'Mono garsas'
@@ -3266,6 +3267,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant virš grotuvo."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'

@@ -983,6 +983,7 @@ Settings:
       Dim Only: "Yalnızca karart"
     Click Scrollbar Track to Scroll: "Kaydırma çubuğuna tıklayarak kaydır"
   Player Settings:
+    Video Volume Interval: "Ses düzeyi adımları"
     Rewind on Resume: "Devam ederken geri sar"
     Minimum Pause Before Rewinding: "Geri sarmadan önce en kısa duraklatma"
     Mono Audio: 'Mono ses'
@@ -2843,6 +2844,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli algılandığında çalıştırılacak betik dosyasının yolu. OpenTubeX betiğin tamamlanmasını bekler ve videoyu yeniden yükler. Yedek arka uç etkinse yalnızca yedek arka uç da başarısız olduğunda çalışır.
   Player Settings:
+    Video Volume Interval: "Yukarı veya aşağı ok tuşuna her bastığınızda ya da oynatıcının üzerinde kaydırdığınızda ses düzeyinin ne kadar artacağı veya azalacağı."
     Rewind on Resume: "Duraklatılmış bir videoya devam ettiğinizde son anları tekrar görebilmeniz için bu kadar saniye geri gider. Kapatmak için 0 olarak ayarlayın."
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'

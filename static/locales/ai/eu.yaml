@@ -983,6 +983,7 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Video Volume Interval: "Bolumen-urratsak"
     Rewind on Resume: "Atzera egin berrekitean"
     Minimum Pause Before Rewinding: "Atzera egin aurreko gutxieneko pausa"
     Mono Audio: 'Audio monoa'
@@ -2853,6 +2854,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
+    Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo erreproduzitzailearen gainean korritzen duzun bakoitzean."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
     Minimum Pause Before Rewinding: "Bideoa gutxienez denbora horretan pausatuta egon bada bakarrik egiten du atzera. Ezarri 0 pausa bakoitzaren ondoren atzera egiteko."
     Normalize Loudness: 'Gehienak baino ozenagoak diren bideoen bolumena jaisten du, bideoen artean bolumenak jauzirik egin ez dezan. Bideo isilek beren bolumena mantentzen dute. Tokiko APIarekin kargatutako bideoekin soilik dabil.'

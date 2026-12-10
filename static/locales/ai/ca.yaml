@@ -1212,6 +1212,7 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Video Volume Interval: "Passos de volum"
     Rewind on Resume: "Rebobina en reprendre"
     Minimum Pause Before Rewinding: "Pausa mínima abans de rebobinar"
     Mono Audio: 'Àudio mono'
@@ -3402,6 +3403,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
+    Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu sobre el reproductor."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
     Normalize Loudness: 'Abaixa el volum dels vídeos que sonen més fort que la majoria perquè el volum no faci salts entre vídeos. Els vídeos fluixos mantenen el seu volum. Només funciona amb els vídeos carregats amb l''API local.'
