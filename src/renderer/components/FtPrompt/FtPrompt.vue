@@ -218,10 +218,10 @@ function activatePrompt() {
 
   nextTick(() => {
     if (!settingsOverlayActive.value || !promptCard.value) return
+    // Opening by key shows this focus, and opening by click or tap doesn't, see handleFocusIn in App.vue.
     const initialFocus = props.initialFocus ? promptCard.value.$el.querySelector(props.initialFocus) : null
     if (initialFocus instanceof HTMLElement) {
       initialFocus.focus()
-      store.dispatch('showOutlines')
     } else {
       focusItem(0)
     }
@@ -345,7 +345,6 @@ function focusItem(index, promptButtons = getPromptButtons()) {
   }
 
   promptButtons[index]?.focus()
-  store.dispatch('showOutlines')
 }
 
 function isTopmostPrompt() {
@@ -379,6 +378,7 @@ function handleArrowKeys(event) {
 
   const direction = (event.key === 'ArrowLeft') ? -1 : 1
   focusItem(currentIndex + direction, promptButtons)
+  store.dispatch('showOutlines')
 }
 </script>
 

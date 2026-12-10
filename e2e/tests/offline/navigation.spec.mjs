@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, sel, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, keepAppClasses, sel, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
 import { DEFAULT_NAVIGATION_ITEMS, NAVIGATION_ITEM_DEFINITIONS } from '../../../src/navigationItems.js'
 
 // Fractional UI scales snap layout sizes to device pixels.
@@ -264,11 +264,11 @@ test.describe('compact navigation labels', () => {
       store.commit('setAlwaysShowNavigationBar', true)
       store.commit('addProgressOperation', { id: 'e2e', icon: ['fas', 'arrows-rotate'], message: '', percentage: 50 })
       document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px')
-      document.querySelector('.app').classList.add('capacitorPhoneLayout')
       const content = document.createElement('div')
       content.style.height = '3000px'
       document.querySelector('.tabContent[aria-hidden="false"] > .routerView').append(content)
     })
+    await keepAppClasses(page, 'capacitorPhoneLayout')
     await expect(page.locator('.progressBar')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight)).toBeGreaterThan(3000)
     for (const [compact, hideLabels] of [[false, false], [false, true], [true, true], [true, false], [false, false], [true, false]]) {
@@ -276,13 +276,10 @@ test.describe('compact navigation labels', () => {
       const previousNavHeight = await page.locator('.sideNav').evaluate(element => element.getBoundingClientRect().height)
       await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight))
       const previousHeight = await page.evaluate(() => document.scrollingElement.scrollHeight)
-      await page.evaluate(async ({ compact, hideLabels }) => {
+      await page.evaluate(({ compact, hideLabels }) => {
         const store = window.$store
         store.commit('setNavigationBarLabels', compact ? 'none' : 'all')
         store.commit('setHideLabelsSideBar', hideLabels)
-        // Restore the phone fixture after Vue updates the root class, before layout.
-        await Promise.resolve()
-        document.querySelector('.app').classList.add('capacitorPhoneLayout')
       }, { compact, hideLabels })
       await expectHeight(page.locator('.sideNav'), height + 24)
       if (height + 24 < previousNavHeight - 1) {
@@ -550,6 +547,28 @@ test.describe('navigation history titles', () => {
     await expect(options).toHaveCount(2)
     await expect(options.filter({ hasText: 'Watch' })).toHaveCount(0)
   })
+})
+
+test('shows the focus after keyboard navigation, not after a shortcut that keeps a clicked control focused', async ({ page }) => {
+  const root = page.locator('html')
+  const history = page.locator('.sideNav .navOption', { hasText: 'History' })
+  await history.click()
+  await expect(root).toHaveClass(/\bhideOutlines\b/)
+  // Chromium makes the clicked link match :focus-visible after F1, but the app
+  // stays in pointer mode, which keeps every focus style hidden.
+  await page.keyboard.press('F1')
+  await expect(page.locator('.app')).toHaveClass(/\bverticalTabs\b/)
+  await expect(history).toBeFocused()
+  await expect(root).toHaveClass(/\bhideOutlines\b/)
+
+  // Escape returns the focus to the menu button the pointer opened, from the keyboard.
+  const quickSettings = page.getByRole('button', { name: 'Quick settings' })
+  await quickSettings.click()
+  await expect(page.locator('.quickSettingsMenu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(quickSettings).toBeFocused()
+  await expect(root).not.toHaveClass(/\bhideOutlines\b/)
+  await expect(quickSettings).toHaveCSS('outline-style', 'solid')
 })
 
 test('preserves a pasted YouTube comment link target', async ({ page }) => {

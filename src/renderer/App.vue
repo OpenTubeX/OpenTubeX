@@ -2742,7 +2742,11 @@ onMounted(async () => {
     })
   }
   document.addEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.addEventListener('mousedown', handleMouseDown)
+  document.addEventListener('keydown', trackFocusKey, true)
+  document.addEventListener('pointerdown', handlePointerDown, true)
+  document.addEventListener('pointermove', handlePointerMove, { capture: true, passive: true })
+  document.addEventListener('focusin', handleFocusIn)
+  window.addEventListener('blur', clearFocusKey)
   document.addEventListener('beforeinput', rejectNonNumericInput)
   document.addEventListener('dragstart', handleDragStart)
   window.addEventListener('blur', cancelTabSwitcher)
@@ -2776,7 +2780,7 @@ onBeforeUnmount(() => {
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()
-  document.documentElement.classList.remove('hideOutlines', 'limitTitleLines')
+  document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
   document.documentElement.style.removeProperty('--title-line-limit')
   delete document.documentElement.dataset.linkUnderline
   delete document.documentElement.dataset.modalBackdrop
@@ -2817,7 +2821,11 @@ onBeforeUnmount(() => {
   removeIosContextMenu?.()
   document.removeEventListener('contextmenu', handleMobileLinkContextMenu, true)
   document.removeEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.removeEventListener('mousedown', handleMouseDown)
+  document.removeEventListener('keydown', trackFocusKey, true)
+  document.removeEventListener('pointerdown', handlePointerDown, true)
+  document.removeEventListener('pointermove', handlePointerMove, { capture: true })
+  document.removeEventListener('focusin', handleFocusIn)
+  window.removeEventListener('blur', clearFocusKey)
   document.removeEventListener('beforeinput', rejectNonNumericInput)
   document.removeEventListener('dragstart', handleDragStart)
   document.removeEventListener('click', handleClick)
@@ -5037,8 +5045,77 @@ async function closeShortcutTabs() {
   return await store.dispatch('closeTabs', tabIds)
 }
 
-function handleMouseDown() {
+const MODIFIER_KEYS = new Set(['Alt', 'AltGraph', 'CapsLock', 'Control', 'Fn', 'FnLock', 'Hyper', 'Meta', 'NumLock', 'OS', 'ScrollLock', 'Shift', 'Super', 'Symbol', 'SymbolLock'])
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
+
+/**
+ * The last key pressed, unless it was a modifier key alone: `'plain'`, or
+ * `'shortcut'` with Ctrl, Alt or Meta. Events that the app dispatches itself,
+ * such as the Escape of the mouse Back button, are not keyboard use.
+ * @type {'plain' | 'shortcut' | null}
+ */
+let focusKey = null
+
+/** @param {KeyboardEvent} event */
+function trackFocusKey(event) {
+  if (!event.isTrusted || MODIFIER_KEYS.has(event.key)) {
+    focusKey = null
+  } else {
+    focusKey = event.ctrlKey || event.altKey || event.metaKey ? 'shortcut' : 'plain'
+  }
+}
+
+// Whether the last pointer was a finger, which leaves what it tapped hovered,
+// see _scripts/postcssInputModality.js.
+let touchInput = false
+
+/** @param {boolean} value */
+function setTouchInput(value) {
+  if (value === touchInput) return
+  touchInput = value
+  document.documentElement.classList.toggle('touchInput', value)
+}
+
+/**
+ * Pointer presses are not keyboard use. Taps fire pointerdown even when a
+ * gesture cancels the mouse events that would follow it.
+ * @param {PointerEvent} event
+ */
+function handlePointerDown(event) {
+  focusKey = null
+  setTouchInput(event.pointerType === 'touch')
   store.dispatch('hideOutlines')
+}
+
+/** @param {PointerEvent} event */
+function handlePointerMove(event) {
+  if (touchInput && event.pointerType === 'mouse') setTouchInput(false)
+}
+
+// Neither is the focus that returns with the window.
+function clearFocusKey() {
+  focusKey = null
+}
+
+/**
+ * Focus that a key moves, such as the arrow keys in a menu or Escape returning
+ * it to a button, switches to keyboard navigation like Tab does. Keys that
+ * leave the focus in place, such as F1, keep a clicked control unhighlighted,
+ * see _scripts/postcssInputModality.js. Text fields show their caret anyway, so
+ * a shortcut that focuses one, such as /, doesn't switch. Shortcuts with Ctrl,
+ * Alt or Meta switch only when they open a dialog, such as Ctrl+W asking before
+ * closing tabs, whose focused button Enter would press.
+ * @param {FocusEvent} event
+ */
+function handleFocusIn(event) {
+  const target = event.target
+  if (!focusKey || !outlinesHidden.value || !(target instanceof HTMLElement) ||
+    target instanceof HTMLTextAreaElement || target.isContentEditable ||
+    (target instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(target.type)) ||
+    (focusKey === 'shortcut' && !target.closest('[role="dialog"], dialog'))) {
+    return
+  }
+  store.dispatch('showOutlines')
 }
 
 /**

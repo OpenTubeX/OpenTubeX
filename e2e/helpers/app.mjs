@@ -1333,6 +1333,23 @@ export const test = base.extend({
 export { expect }
 
 /**
+ * Adds classes that stand in for a platform layout, such as `capacitorPhoneLayout`,
+ * to `.app`, and keeps them when Vue replaces its classes, for example when
+ * keyboard navigation starts.
+ * @param {import('@playwright/test').Page} page
+ * @param {...string} classNames
+ */
+export async function keepAppClasses(page, ...classNames) {
+  await page.evaluate((classNames) => {
+    const app = document.querySelector('.app')
+    // Adding a class rewrites the attribute even when it is already there.
+    const restore = () => classNames.every(name => app.classList.contains(name)) || app.classList.add(...classNames)
+    restore()
+    new MutationObserver(restore).observe(app, { attributeFilter: ['class'] })
+  }, classNames)
+}
+
+/**
  * Navigates via the side nav. Some routes appear twice in the side nav
  * (regular entry + "more options" flyout), so this clicks the first one.
  */

@@ -334,7 +334,12 @@ for (const { name, theme, width, height, scale, rtl } of [
       expect(geometry.trackGap).toBeGreaterThan(0)
       expect(geometry.inputWidth).toBeCloseTo(geometry.trackWidth, 1)
 
+      // Reach the switch with Tab: after the clicks above, only keyboard
+      // navigation shows the focus ring.
       await input.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      await expect(input).toBeFocused()
       await input.press('Space')
       await expect(input).toBeChecked()
       await expect(dependent).toBeEnabled()

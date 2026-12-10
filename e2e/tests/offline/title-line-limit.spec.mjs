@@ -114,8 +114,10 @@ test.describe('title line limit', { tag: '@scale' }, () => {
 
     // Keyboard users cannot open the hover tooltip, so a focused title shows in full.
     const longLink = page.locator('a.title').filter({ has: long })
-    await page.keyboard.press('Shift')
     await longLink.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(longLink).toBeFocused()
     await expect.poll(() => longLink.evaluate(element => element.matches(':focus-visible'))).toBe(true)
     await expect.poll(async () => (await measure(long)).lines).toBeGreaterThan(2.5)
     await longLink.blur()
