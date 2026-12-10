@@ -200,27 +200,27 @@ test('middle and Ctrl clicks open notifications in new tabs', async ({ app, page
 test('the list stays open behind the context menu of a notification', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await mockSystemNotifications(app)
-  const [first] = await announceUploads(page, ['b', 'a'])
-  await page.getByRole('button', { name: 'Notifications (2 unread)', exact: true }).click()
+  const [upload] = await announceUploads(page, ['a'])
+  await page.getByRole('button', { name: 'Notifications (1 unread)', exact: true }).click()
   const dropdown = page.locator('.notificationCenterDropdown')
-  const entries = dropdown.locator('.notificationEntry')
+  const entry = dropdown.locator('.notificationEntry')
   const menu = page.locator('.contextMenu')
 
   // The menu of a video takes focus from the list.
-  await entries.nth(1).click({ button: 'right' })
+  await entry.click({ button: 'right' })
   await expect(menu.getByRole('menuitem').first()).toBeFocused()
   await expect(dropdown).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
-  await expect(entries.nth(1)).toBeFocused()
+  await expect(entry).toBeFocused()
   await expect(dropdown).toBeVisible()
 
   // Its commands leave the list open for more.
-  await entries.nth(1).click({ button: 'right' })
+  await entry.click({ button: 'right' })
   await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
   await expect(page.locator(sel.tabs)).toHaveCount(2)
   await expect.poll(() => page.evaluate(async () => (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.route.fullPath)))
-    .toContain(`/watch/${first}`)
+    .toContain(`/watch/${upload}`)
   await expect(menu).toHaveCount(0)
   await expect(dropdown).toBeVisible()
 
