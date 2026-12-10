@@ -453,14 +453,6 @@ const sideEffectHandlers = {
     }
   },
 
-  videoPlaybackRateInterval: ({ dispatch, state }, value) => {
-    const correctedDefaultPlaybackRate = value * Math.round(state.defaultPlayback / value)
-
-    if (state.defaultPlayback !== correctedDefaultPlaybackRate) {
-      dispatch('updateDefaultPlayback', correctedDefaultPlaybackRate)
-    }
-  },
-
   showSkipSilenceButton: ({ dispatch }, value) => {
     if (!value) {
       dispatch('clearTabSkipSilence')
