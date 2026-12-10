@@ -665,9 +665,9 @@
    and after it beside it and the volume control at the start; only a player
    too narrow for them pushes play/pause aside. */
 .scrollMiniButtonRow {
-  --scroll-mini-play-size: 48px;
-  --scroll-mini-skip-size: 36px;
-  --scroll-mini-skip-gap: 8px;
+  --scroll-mini-play-size: 42px;
+  --scroll-mini-skip-size: 32px;
+  --scroll-mini-skip-gap: 6px;
 
   position: absolute;
   inset: auto 8px 16px;
@@ -694,7 +694,7 @@
   width: var(--scroll-mini-play-size);
   height: var(--scroll-mini-play-size);
   border-radius: var(--shape-corner-large);
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .scrollMiniPlayPause.isPaused {
@@ -704,7 +704,7 @@
 .scrollMiniSkip {
   width: var(--scroll-mini-skip-size);
   height: var(--scroll-mini-skip-size);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .scrollMiniSkip:disabled {
@@ -717,27 +717,27 @@
   position: relative;
   flex: none;
   margin-inline-end: auto;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 28px;
+  block-size: 28px;
 }
 
 /* Portrait videos shrink the player to about 135px wide, and the smallest
    landscape player is 240px wide. */
 @container (inline-size < 320px) or (block-size < 170px) {
   .scrollMiniButtonRow {
-    --scroll-mini-play-size: 40px;
-    --scroll-mini-skip-size: 32px;
+    --scroll-mini-play-size: 36px;
+    --scroll-mini-skip-size: 28px;
     --scroll-mini-skip-gap: 4px;
 
     bottom: 12px;
   }
 
   .scrollMiniPlayPause {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .scrollMiniSkip {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
@@ -770,7 +770,7 @@
 /* A video title above the buttons, which fades with them. */
 .scrollMiniTitle {
   position: absolute;
-  inset: auto 8px calc(16px + 48px + 8px);
+  inset: auto 8px calc(16px + 42px + 8px);
   overflow: hidden;
   box-sizing: border-box;
   max-inline-size: calc(100% - 16px);
@@ -792,7 +792,7 @@
 
 @container (inline-size < 320px) or (block-size < 170px) {
   .scrollMiniTitle {
-    bottom: calc(12px + 40px + 6px);
+    bottom: calc(12px + 36px + 6px);
     font-size: 12px;
   }
 }
@@ -828,17 +828,17 @@
 @container (inline-size < 200px) {
   .scrollMiniPlayPause,
   .scrollMiniSkip {
-    --scroll-mini-play-size: 48px;
-    --scroll-mini-skip-size: 32px;
+    --scroll-mini-play-size: 42px;
+    --scroll-mini-skip-size: 28px;
     --scroll-mini-skip-gap: 4px;
   }
 
   .scrollMiniPlayPause {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .scrollMiniSkip {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
@@ -970,20 +970,20 @@
   align-items: center;
   gap: 0;
   box-sizing: border-box;
-  min-block-size: 32px;
-  padding-inline: 8px;
+  min-block-size: 28px;
+  padding-inline: 7px;
   border-radius: var(--shape-corner-full);
   transition: background-color var(--motion-fast-effects), opacity var(--motion-fast-effects);
   z-index: 3;
 }
 
 .scrollMiniVolumeIcon {
-  width: 16px;
+  width: 14px;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
   flex-shrink: 0;
   cursor: pointer;
