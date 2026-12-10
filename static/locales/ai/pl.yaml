@@ -635,6 +635,7 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Video Volume Interval: "Kroki głośności"
     Hold to Speed Up:
       Hold to Speed Up: Przytrzymaj, aby przyspieszyć
       Off: Wyłączone
@@ -2054,6 +2055,7 @@ Tooltips:
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
+    Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
     Minimum Pause Before Rewinding: "Przewija wstecz tylko wtedy, gdy film był wstrzymany co najmniej tak długo. Ustaw 0, aby przewijać po każdej pauzie."

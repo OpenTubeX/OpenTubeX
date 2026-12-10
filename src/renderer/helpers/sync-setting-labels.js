@@ -512,6 +512,7 @@ export const SYNC_SETTING_LABELS = {
   videoPlaybackRateInterval: 'Settings.Player Settings.Video Playback Rate Interval',
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',
   videoSkipMouseScroll: 'Settings.Player Settings.Skip by Scrolling Over Video Player',
+  videoVolumeInterval: 'Settings.Player Settings.Video Volume Interval',
   videoVolumeMouseScroll: 'Settings.Player Settings.Scroll Volume Over Video Player',
   visibleSearchSuggestions: 'Settings.Theme Settings.Visible Search Suggestions',
   voiceOverTranslationLanguage: 'Settings.Player Settings.Voice-over Translation.Language',

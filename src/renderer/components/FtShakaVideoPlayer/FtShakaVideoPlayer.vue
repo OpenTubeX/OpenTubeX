@@ -4599,6 +4599,15 @@ const videoVolumeMouseScroll = computed(() => {
   return !process.env.IS_CAPACITOR && store.getters.getVideoVolumeMouseScroll
 })
 
+/**
+ * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
+ * @type {import('vue').ComputedRef<number>}
+ */
+const videoVolumeInterval = computed(() => {
+  const interval = store.getters.getVideoVolumeInterval
+  return Number.isFinite(interval) ? Math.min(25, Math.max(1, interval)) : 5
+})
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const videoPlaybackRateMouseScroll = computed(() => {
   return store.getters.getVideoPlaybackRateMouseScroll
@@ -6334,6 +6343,17 @@ function handleControlsContainerWheel(event) {
 }
 
 /**
+ * Scrolling over the volume bar changes the volume by the Volume Steps
+ * setting, like scrolling over the video, instead of by shaka-player's 1%.
+ * @param {WheelEvent} event
+ */
+function handleVolumeBarWheel(event) {
+  if (event.target instanceof Element && event.target.closest('.shaka-volume-bar-container')) {
+    mouseScrollVolumeHandler(event)
+  }
+}
+
+/**
  * @param {MouseEvent} event
  */
 function handleControlsContainerClick(event) {
@@ -7133,6 +7153,7 @@ function addUICustomizations() {
   cleanupControlStates = mirrorControlStates(container.value, controlsContainer)
 
   controlsContainer.removeEventListener('wheel', handleControlsContainerWheel)
+  controlsContainer.removeEventListener('wheel', handleVolumeBarWheel, true)
   controlsContainer.removeEventListener('click', handleControlsContainerClick, true)
   controlsContainer.removeEventListener('pointerdown', handleTemporaryPlaybackRatePointerDown, true)
   controlsContainer.removeEventListener('pointerleave', handleTemporaryPlaybackRatePointerLeave)
@@ -7141,6 +7162,8 @@ function addUICustomizations() {
   controlsContainer.removeEventListener('mousedown', handleFullscreenTitleMouseDown, true)
   controlsContainer.removeEventListener('dblclick', handleControlsContainerDoubleClick, true)
 
+  // Captured, so that shaka-player's own wheel handler on the volume bar doesn't run.
+  controlsContainer.addEventListener('wheel', handleVolumeBarWheel, true)
   controlsContainer.addEventListener('pointerdown', handleTemporaryPlaybackRatePointerDown, true)
   controlsContainer.addEventListener('pointerleave', handleTemporaryPlaybackRatePointerLeave)
   controlsContainer.addEventListener('click', handleTemporaryPlaybackRateClick, true)
@@ -12277,23 +12300,20 @@ function cleanUpCustomPlayerControls() {
 // #region mouse and keyboard helpers
 
 /**
- * @param {number} step
+ * Changes the volume by the Volume Steps setting.
+ * @param {1 | -1} direction
  */
-function changeVolume(step) {
-  const volumeBar = container.value.querySelector('.shaka-volume-bar')
+function changeVolume(direction) {
+  const video_ = video.value
 
-  const oldValue = parseFloat(volumeBar.value)
-  const newValue = oldValue + (step * 100)
+  const oldValue = video_.muted ? 0 : video_.volume * 100
+  const newValue = oldValue + (direction * videoVolumeInterval.value)
 
-  if (newValue < 0) {
-    volumeBar.value = 0
-  } else if (newValue > 100) {
-    volumeBar.value = 100
-  } else {
-    volumeBar.value = newValue
+  // Like dragging shaka-player's volume bar. The phone layout has no volume bar.
+  video_.volume = Math.min(100, Math.max(0, newValue)) / 100
+  if (video_.volume > 0) {
+    video_.muted = false
   }
-
-  volumeBar.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }))
 
   let messageIcon
   if (newValue <= 0) {
@@ -12535,9 +12555,9 @@ function mouseScrollVolume(event) {
 
   if (!video_.muted) {
     if ((event.deltaY < 0 || event.deltaX > 0)) {
-      changeVolume(0.05)
+      changeVolume(1)
     } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      changeVolume(-0.05)
+      changeVolume(-1)
     }
   }
 }
@@ -13106,12 +13126,12 @@ async function keyboardShortcutHandler(event) {
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_UP):
       // Increase volume
       event.preventDefault()
-      changeVolume(0.05)
+      changeVolume(1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_DOWN):
       // Decrease Volume
       event.preventDefault()
-      changeVolume(-0.05)
+      changeVolume(-1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LAST_CHAPTER):
       if (navigateChapters('previous') !== null) {

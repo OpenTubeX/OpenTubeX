@@ -1145,6 +1145,7 @@ Settings:
       Dim Only: "어둡게만"
     Click Scrollbar Track to Scroll: "스크롤바를 클릭하여 스크롤"
   Player Settings:
+    Video Volume Interval: "볼륨 단계"
     Rewind on Resume: "재개 시 되감기"
     Minimum Pause Before Rewinding: "되감기 전 최소 일시 정지 시간"
     Mono Audio: '모노 오디오'
@@ -3230,6 +3231,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:
+    Video Volume Interval: "위쪽 또는 아래쪽 화살표 키를 누르거나 스크롤하여 볼륨을 바꿀 때마다 볼륨이 올라가거나 내려가는 정도입니다."
     Rewind on Resume: "일시 정지한 동영상을 다시 재생할 때 이 시간(초)만큼 뒤로 이동해 마지막 장면을 다시 볼 수 있습니다. 끄려면 0으로 설정하세요."
     Minimum Pause Before Rewinding: "동영상이 이 시간 이상 일시 정지된 경우에만 되감습니다. 매번 되감으려면 0으로 설정하세요."
     Normalize Loudness: '대부분의 동영상보다 소리가 큰 동영상의 음량을 낮춰 동영상 간에 음량이 갑자기 바뀌지 않도록 합니다. 소리가 작은 동영상은 음량이 그대로 유지됩니다. 로컬 API로 불러온 동영상에서만 작동합니다.'
