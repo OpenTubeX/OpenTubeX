@@ -237,7 +237,11 @@ jobs:
 
     - name: Install Chromium for browser integration tests
       if: ${{ matrix.project == 'browser' }}
-      run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The Ubuntu archive check in apt-update.sh keeps the system dependencies
+      # installable on runner images whose apt sources lack it.
+      run: |
+        bash _scripts/apt-update.sh
+        pnpm exec playwright install --with-deps --only-shell chromium
       shell: bash
 
     # These browser module checks use node:test and are not discovered by
