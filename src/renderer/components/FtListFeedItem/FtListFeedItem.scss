@@ -1,0 +1,174 @@
+@use '../thumbnailSwipe';
+@use '../../scss-partials/ft-list-item';
+
+@include ft-list-item.video-card;
+
+.thumbnailImage {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.thumbnailPlaceholder {
+  align-items: center;
+  background-color: var(--secondary-card-bg-color);
+  color: var(--tertiary-text-color);
+  display: flex;
+  font-size: 32px;
+  justify-content: center;
+}
+
+.blur {
+  filter: blur(20px) var(--content-filter,);
+}
+
+.platformIcon {
+  color: var(--tertiary-text-color);
+  flex: none;
+  font-size: 0.85em;
+}
+
+.videoTagLine {
+  container-type: inline-size;
+  margin-block-start: calc(8px * var(--ui-density));
+}
+
+// Touch has no titles, so tags that still don't fit move to the next line
+// instead of hiding their values
+.videoTagContent {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shortTagText {
+  display: none;
+}
+
+// Narrow cards show only the values, and the tags' titles say what they are
+@container (inline-size < 440px) {
+  .videoTag .tagText {
+    display: none;
+  }
+
+  .videoTag .shortTagText {
+    display: inline;
+  }
+}
+
+// Then the chapters button only shows its number
+@container (inline-size < 320px) {
+  // Still names the button for screen readers
+  .chaptersLabel {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+}
+
+// A compact assist chip, like the one Twitch shows below its videos
+.chaptersButton {
+  align-items: center;
+  flex: none;
+  position: relative;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--secondary-text-color) 50%, transparent);
+  block-size: 24px;
+  border-radius: var(--shape-corner-small);
+  box-sizing: border-box;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 12px;
+  gap: 6px;
+  line-height: 1;
+  padding-block: 0;
+  padding-inline: 8px;
+  transition: background-color var(--motion-fast-effects);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  }
+
+  &:active {
+    background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+  }
+}
+
+.chapterCount {
+  background-color: var(--secondary-card-bg-color);
+  border-radius: var(--shape-corner-extra-small);
+  color: var(--primary-text-color);
+  font-weight: 600;
+  padding-block: 2px;
+  padding-inline: 5px;
+}
+
+.thumbnailPreview {
+  border-radius: inherit;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+
+  img {
+    animation: preview-frames calc(var(--preview-frames) * 800ms) steps(var(--preview-frames), jump-none) infinite;
+    display: block;
+    inline-size: 100%;
+  }
+}
+
+// Shows each frame of the strip in turn
+@keyframes preview-frames {
+  to {
+    translate: 0 calc(-100% * (var(--preview-frames) - 1) / var(--preview-frames));
+  }
+}
+
+.videoTag {
+  align-items: center;
+  background-color: var(--secondary-card-bg-color);
+  backdrop-filter: var(--secondary-card-bg-blur, none);
+  border-radius: var(--shape-corner-extra-small);
+  color: var(--secondary-text-color);
+  block-size: 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 5px;
+  line-height: 1;
+  // A tag wider than the whole row shortens its text instead of leaving the card
+  min-inline-size: 0;
+  overflow: hidden;
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+
+.tagIcon {
+  flex: none;
+}
+
+.tagText,
+.shortTagText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.streamCategory {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.streamCategoryLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.streamCategoryLink:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}

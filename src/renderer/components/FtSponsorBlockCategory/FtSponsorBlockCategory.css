@@ -1,15 +1,46 @@
 .sponsorBlockCategory {
-  margin-block-start: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-inline-size: 0;
   padding-block: 0;
   padding-inline: 10px;
 }
 
 .sponsorTitle {
   font-size: x-large;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  min-block-size: 2lh;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
-@media only screen and (width <= 680px) {
-  .sponsorBlockCategory {
-    inline-size: 100%;
-  }
+/* A select's icons sit after its field, so it reserves as much room before
+   it, minus the changed-setting marker gutter, keeping the field centered
+   under the title. When space runs out, that reserve gives way before the
+   field narrows past its minimum. */
+.sponsorBlockCategory :deep(.select) {
+  box-sizing: border-box;
+  inline-size: auto;
+  margin-inline-start: clamp(
+    0px,
+    100% - var(--settings-stacked-field-min, 200px) - var(--select-indicator-space) - var(--settings-marker-gutter, 0px),
+    var(--select-indicator-space) - var(--settings-marker-gutter, 0px)
+  );
+}
+
+.sponsorBlockCategory :deep(.select-text) {
+  block-size: auto;
+  min-block-size: var(--form-control-height);
+}
+
+.sponsorBlockCategory :deep(.selectedValue) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sponsorBlockColorPicker {
+  margin-block: var(--settings-control-margin, 10px);
 }

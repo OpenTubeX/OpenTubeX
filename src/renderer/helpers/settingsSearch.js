@@ -1,0 +1,826 @@
+import { getThemeClassification } from '../../appearanceSettings.js'
+import { usesInvidiousInstance } from '../../apiBackends.js'
+
+import {
+  SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS,
+  SETTINGS_SEARCH_EXTRA_DETAILS,
+  SETTINGS_SEARCH_SELECT_GROUP_LABELS,
+  SETTINGS_SEARCH_SETTING_KEYS,
+  SETTINGS_SEARCH_SOURCES,
+} from './settings-search-config.js'
+import { isLiteBuild } from './ytDlpCapabilities.js'
+import { isSignedInToYouTube } from './youtube-account-state.js'
+import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/tabBarPosition.js'
+import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
+import { PLATFORMS } from '../../platforms/index.js'
+import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
+
+// The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
+const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
+
+export const settingsSearchNavigationKey = Symbol('settingsSearchNavigation')
+
+// Sentences, questions and parenthesized notes, such as confirmations,
+// explanations and attributions, describe settings without naming one.
+const NON_SETTING_MESSAGE_VALUE_PATTERN = /(?:[.?!。？！]|^\(.*\))$/u
+
+const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Failure|Invalid|Saved|Copied|Already Exists)$)/i
+
+const watchHistoryShown = getters => getters.getRememberHistory
+const tabsShown = getters => getters.getTabsEnabled
+const voiceOverShown = getters => getters.getUseVoiceOverTranslation
+const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer
+const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'
+const unloadingShown = getters => getters.getAutoUnloadTabs
+const externalPlayerShown = getters => getters.getExternalPlayer !== ''
+
+/**
+ * Settings that only show while the setting they depend on in the same
+ * section allows them, by message key. Search leaves them out until then.
+ * @type {Record<string, (getters: Record<string, any>) => boolean>}
+ */
+const DEPENDENT_SETTINGS = {
+  'Settings.SponsorBlock Settings.Skip notification timeout': getters => getters.getSponsorBlockShowSkippedToast,
+  'Settings.Player Settings.Voice-over Translation.Prepare in Background': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Language': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Voice Volume': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Original Volume': voiceOverShown,
+  'Settings.Player Settings.Proxy Videos Through Invidious': getters => usesInvidiousInstance(getters.getBackendPreference, getters.getBackendFallback),
+  'Settings.External Player Settings.Ignore Unsupported Action Warnings': externalPlayerShown,
+  'Settings.External Player Settings.Ignore Default Arguments': externalPlayerShown,
+  'Settings.Tab Unloading.Memory threshold': unloadingShown,
+  'Settings.Tab Unloading.Tabs to unload': unloadingShown,
+  'Settings.Theme Settings.Vertical Tab Height': getters => isVerticalTabBarPosition(normalizeTabBarPosition(getters.getTabBarPosition)),
+  'Settings.Theme Settings.Show Progress as Notification': getters => !getters.getOnlyShowImportantToasts,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To': getters => getters.getGrayscaleMode !== 'off',
+  'Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From': getters => getters.getDailyWatchTimeLimit !== 0,
+  'Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached': getters => (
+    getters.getDailyWatchTimeLimit !== 0 || getters.getDailyShortsLimit !== 0
+  ),
+  'Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action': getters => getters.getBreakReminderInterval !== 0,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start': bedtimeHoursShown,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End': bedtimeHoursShown,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends': getters => getters.getBedtimeReminder,
+  'Settings.Distraction Free Settings.Paused Interface Hide Delay': getters => !(
+    getters.getShowPlayerControlsWhenPaused &&
+    (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
+    getters.getShowFullscreenActionsWhenPaused
+  ),
+  'Settings.General Settings.New Tab Position': tabsShown,
+  'Settings.General Settings.Tab Close Focus': tabsShown,
+  'Settings.General Settings.Switch to New Tabs': tabsShown,
+  'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
+  'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
+  'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
+  'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
+  'Settings.Player Settings.Loop Shorts': shortsPlayerShown,
+  'Settings.Player Settings.Autoplay Next Short': shortsPlayerShown,
+  'Settings.Player Settings.Enable Skip Silence by Default': getters => getters.getShowSkipSilenceButton,
+  'Settings.Player Settings.Show Swipe to Seek Preview': getters => getters.getEnableMobileFullscreenSeek,
+  'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen': getters => getters.getEnterFullscreenOnDisplayRotate,
+  'Settings.Privacy Settings.Save Watched Progress': watchHistoryShown,
+  'Settings.Privacy Settings.Watched Progress Saving Mode': watchHistoryShown,
+  'Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist': watchHistoryShown,
+  'Settings.Privacy Settings.Enable Watch Statistics': watchHistoryShown,
+  'Settings.Privacy Settings.Week Starts On': getters => getters.getRememberHistory && getters.getEnableWatchStats,
+  'Settings.Privacy Settings.Automatic History Deletion': getters => getters.getRememberHistory || getters.getRememberSearchHistory,
+  'Settings.Privacy Settings.Watch History Retention': watchHistoryShown,
+  'Settings.Privacy Settings.Search History Retention': getters => getters.getRememberSearchHistory,
+  'Settings.Privacy Settings.Watched Percentage Threshold': getters => getters.getRememberHistory ||
+    (Array.isArray(getters.getAllPlaylists) && getters.getAllPlaylists.some(playlist => (
+      playlist.removeWatchedVideos === true &&
+      normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
+    ))),
+  'Settings.Subscription Settings.To': getters => getters.getOnlyShowLatestFromChannel,
+  'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
+  'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
+  'Settings.Distraction Free Settings.Hide End-Screen Recommendations': getters => !getters.getHideRecommendedVideos,
+}
+
+/**
+ * @param {string} key
+ * @param {Record<string, any>} getters
+ */
+function isDependentSettingShown(key, getters) {
+  for (let end = key.length; end > 0; end = key.lastIndexOf('.', end - 1)) {
+    const isShown = DEPENDENT_SETTINGS[key.slice(0, end)]
+    if (isShown) return !!isShown(getters)
+  }
+  return true
+}
+
+/**
+ * Builds the localized setting labels used by both Settings search and the
+ * command palette. Visibility follows the controls currently rendered by the
+ * active settings state.
+ * @param {object} options
+ * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string}>>}
+ */
+export function createSettingsSearchIndex(options) {
+  const {
+    sections,
+    tm,
+  } = options
+  /** @type {Map<string, ReturnType<typeof getSettingsSearchDetails>>} */
+  const extraDetails = new Map()
+  const extraValues = {
+    // Resolve this label individually so partially translated Channel groups
+    // still use the same fallback as the subscription settings button.
+    subscriptions: flattenSettingsSearchMessageValues(tm('Channel.Subscription settings')),
+    privacy: flattenSettingsSearchMessageValues(
+      tm('Settings.Password Settings'),
+      {},
+      [],
+      (path, value) => {
+        const included = isSearchableSettingsMessage('password', path, value, options)
+        if (included) {
+          extraDetails.set(value, getSettingsSearchDetails(`Settings.Password Settings.${path.join('.')}`, tm))
+        }
+        return included
+      }
+    ).concat(options.isCapacitor && !options.isIos
+      ? flattenSettingsSearchMessageValues(tm('App Lock'), {}, [], path => APP_LOCK_SEARCH_KEYS.has(path[0]))
+      : [])
+  }
+
+  return new Map(sections.map((section) => {
+    const sources = SETTINGS_SEARCH_SOURCES[section.type] ?? []
+    const matches = [
+      { label: section.title, ...(section.description ? { details: section.description } : {}) },
+      ...sources.flatMap((source) => {
+        const settingKeys = getSettingsSearchSettingKeys(source, tm)
+        return getSettingsSearchSourceValues(source, options).map(({ label, path }) => ({
+          label,
+          ...getSettingsSearchDetails(`${source.key}.${path.join('.')}`, tm),
+          ...(source.tab === undefined ? {} : { tab: source.tab }),
+          ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
+          ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
+          ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
+        }))
+      }),
+      ...(extraValues[section.type] ?? []).map(label => ({ label, ...extraDetails.get(label) }))
+    ]
+    return [section.type, matches.filter((match, index) => (
+      matches.findIndex(candidate => candidate.label === match.label) === index
+    ))]
+  }))
+}
+
+export function findSettingsSearchTab(match) {
+  return match.tab
+}
+
+function getSettingsSearchSettingKeys(source, tm) {
+  return new Map(Object.entries(SETTINGS_SEARCH_SETTING_KEYS[source.type] ?? {})
+    .flatMap(([key, settingKey]) => flattenSettingsSearchMessageValues(tm(key)).map(label => [label, settingKey])))
+}
+
+function getSettingsSearchSourceValues(source, options) {
+  if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
+  if (options.isCapacitor && source.type === 'context-menu-search') return []
+  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
+  if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
+  if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
+  if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
+  /** @type {{ label: string, path: string[] }[]} */
+  const values = []
+  flattenSettingsSearchMessageValues(
+    options.tm(source.key),
+    SETTINGS_SEARCH_SELECT_GROUP_LABELS[source.type],
+    [],
+    (path, value) => {
+      const included = (source.include === undefined || source.include.has(path[0])) &&
+        (source.exclude === undefined || !source.exclude.has(path[0])) &&
+        isSearchableSettingsMessage(source.type, path, value, options) &&
+        isDependentSettingShown(`${source.key}.${path.join('.')}`, options.store.getters)
+      if (included) values.push({ label: value, path })
+      return included
+    }
+  )
+  return values
+}
+
+/**
+ * The description, tooltip and search keywords of the setting a label names,
+ * which search matches too, so people find settings by what they do or by
+ * other words for them. A select's label sits in a group of the same name
+ * whose description and tooltip are named after the group.
+ * @param {string} key
+ * @param {(key: string) => unknown} tm
+ * @returns {{ details?: string, keywords?: string[] }}
+ */
+function getSettingsSearchDetails(key, tm) {
+  const segments = key.split('.')
+  const keys = segments.length > 2 && segments.at(-1) === segments.at(-2)
+    ? [key, segments.slice(0, -1).join('.')]
+    : [key]
+  const message = (messageKey) => {
+    const value = tm(messageKey)
+    return typeof value === 'string' && value !== messageKey ? value : ''
+  }
+  const settingPaths = keys.map(messageKey => messageKey.replace(/^Settings\./, ''))
+  const keywords = settingPaths
+    .flatMap(settingPath => message(`Settings.Search Keywords.${settingPath}`).split(','))
+    .map(keyword => keyword.trim())
+    .filter(keyword => keyword !== '')
+  // A label's hint or tooltip can sit under a sibling key, a field's tooltip
+  // beside its "Label" key, and the description of the controls in a group,
+  // such as a select's, in that group.
+  const parentKey = segments.slice(0, -1).join('.')
+  const details = [
+    ...keys.map(messageKey => message(SETTINGS_SEARCH_EXTRA_DETAILS[messageKey] ?? '')),
+    ...keys.flatMap(messageKey => ['Description', 'Hint', 'Tooltip'].map(suffix => message(`${messageKey} ${suffix}`))),
+    ...(key.endsWith(' Label') ? [message(`${key.slice(0, -' Label'.length)} Tooltip`)] : []),
+    ...(segments.length > 3 ? ['Description', 'Hint', 'Tooltip'].map(name => message(`${parentKey}.${name}`)) : []),
+    ...settingPaths.map(settingPath => message(`Tooltips.${settingPath}`)),
+    ...keywords
+  ].filter(value => value !== '')
+  return {
+    ...(details.length > 0 ? { details: details.join(' ') } : {}),
+    ...(keywords.length > 0 ? { keywords } : {})
+  }
+}
+
+const UNSPACED_SCRIPT_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+
+/**
+ * Whether a query starts one of the words of a setting's description,
+ * tooltip or keywords. Unlike labels, these are long, so matching the middle
+ * of words would find unrelated settings. Queries in scripts written
+ * without spaces between words, such as Chinese or Japanese, match anywhere.
+ * @param {string} normalizedDetails
+ * @param {string} normalizedQuery
+ */
+export function settingsSearchDetailsMatch(normalizedDetails, normalizedQuery) {
+  if (UNSPACED_SCRIPT_PATTERN.test(normalizedQuery)) return normalizedDetails.includes(normalizedQuery)
+  const words = text => text.replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  const query = words(normalizedQuery)
+  return query !== '' && ` ${words(normalizedDetails)}`.includes(` ${query}`)
+}
+
+function isSearchableSettingsMessage(sectionType, path, value, options) {
+  if (/\{[^{}]+\}/.test(value) || NON_SETTING_MESSAGE_VALUE_PATTERN.test(value.trim())) return false
+  const messagePath = path.join('.')
+  const messageKey = path.at(-1) ?? ''
+  return !SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS[sectionType]?.has(messagePath) &&
+    // Confirmation options name actions, such as Loading Tabs, not statuses
+    (path.at(-2) === 'Confirmation Options' || !NON_SETTING_MESSAGE_KEY_PATTERN.test(messageKey)) &&
+    isSettingsSearchMessageVisible(sectionType, path, options)
+}
+
+function isSettingsSearchMessageVisible(sectionType, path, options) {
+  const {
+    store,
+    usingElectron,
+    isCapacitor = false,
+    phoneLayout = false,
+    isIos = false,
+    supportsLocalApi,
+    isLinuxWayland,
+    supportsAutoPictureInPictureMinimize = !isLinuxWayland,
+  } = options
+  const [group, item] = path
+
+  if (isIos && (
+    (sectionType === 'general' && ['Stream Extraction Method', 'Swipe to refresh', 'Ignore System Haptics Setting'].includes(group)) ||
+    (sectionType === 'player' && group === 'Voice-over Translation')
+  )) return false
+
+  // The account settings only show once signed in, and Sign in only before.
+  if (sectionType === 'youtube-account' && group !== 'YouTube Account Settings') {
+    return (group === 'Sign In') !== isSignedInToYouTube(store.getters)
+  }
+  if (sectionType === 'twitch-account' && group !== 'Twitch Account Settings') {
+    return (group === 'Sign In') !== (typeof store.getters.getTwitchAccount?.accessToken === 'string')
+  }
+
+  // These need the desktop main process or the Android background worker.
+  if (sectionType === 'subscription' && [
+    'Refresh Subscriptions While App Is Closed',
+    'Notify About New Uploads'
+  ].includes(group)) {
+    return (usingElectron || (isCapacitor && !isIos)) &&
+      (group !== 'Notify About New Uploads' || store.getters.getNotificationMode !== 'off')
+  }
+
+  // Uses the local API's channel pages
+  if (sectionType === 'subscription' && ['Faster Subscription Refresh', 'Show Collaborations From Other Channels'].includes(group)) {
+    return supportsLocalApi
+  }
+
+  // Items from other platforms open through yt-dlp, and the settings for them
+  // show while the user uses their platforms
+  if (sectionType === 'subscription' && group === 'Platforms') {
+    if (!(usingElectron || isCapacitor) || isLiteBuild) return false
+    const disabledPlatforms = normalizeDisabledPlatforms(store.getters.getDisabledPlatforms)
+    if (PLATFORMS.every(platform => disabledPlatforms.includes(platform.id))) return false
+    if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
+    if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
+    return true
+  }
+
+  // RSS feed items open through yt-dlp, and the manager needs the feature enabled
+  if (sectionType === 'subscription' && ['RSS Feeds', 'Enable RSS Feeds', 'Manage RSS Feeds'].includes(group)) {
+    return (usingElectron || isCapacitor) && !isLiteBuild &&
+      (group !== 'Manage RSS Feeds' || store.getters.getEnableRssFeeds === true)
+  }
+
+  // The link to the Notes page shows while notes are on
+  if (sectionType === 'player' && group === 'Timestamp Notes') {
+    if (item === 'Enable') return true
+    return store.getters.getEnableTimestampNotes === true
+  }
+
+  if (sectionType === 'thumbnail-saving') {
+    if (group === 'Example') return false
+    if (group === 'Thumbnail Saving' || group === 'Enable') return true
+    if (!store.getters.getEnableThumbnailSaving) return false
+    return group !== 'Folder' || !isIos
+  }
+
+  if (sectionType === 'player' && group === 'Screenshot') {
+    if (item === 'Enable') return true
+    if (!store.getters.getEnableScreenshot) return false
+    if (item === 'Mode') return true
+    if (['Format Label', 'Quality Label', 'File Name Label'].includes(item)) {
+      return store.getters.getScreenshotMode !== 'clipboard'
+    }
+    if (['Folder Label', 'Folder Button'].includes(item)) {
+      return (usingElectron || isCapacitor) && store.getters.getScreenshotMode === 'default_folder'
+    }
+    return false
+  }
+
+  if (sectionType === 'general' && [
+    'Current Invidious Instance',
+    'View all Invidious instance information',
+    'Set Current Instance as Default',
+    'Clear Default Instance'
+  ].includes(group)) {
+    return usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
+  }
+
+  // Shown with media downloads, or with thumbnail saving when those are off
+  if (sectionType === 'automatic-downloads') {
+    return !isIos && (
+      (!isLiteBuild && store.getters.getEnableDownloads) || store.getters.getEnableThumbnailSaving
+    )
+  }
+
+  // The desktop and Android apps show system notifications
+  if (sectionType === 'general' && group === 'Notifications') {
+    return usingElectron || isCapacitor
+  }
+
+  if (sectionType === 'general' && group === 'Yattee Server') {
+    return store.getters.getBackendPreference === 'yattee'
+  }
+
+  if (sectionType === 'general') {
+    if (group === 'Grid Columns') {
+      return store.getters[item === 'Playlist Grid Columns' ? 'getPlaylistViewType' : 'getListType'] === 'grid'
+    }
+    if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout
+    if (group === 'Extra Thumbnail Action Button') return !isCapacitor && !phoneLayout
+    // Other platforms play through yt-dlp
+    if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
+    if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
+    if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
+      return isCapacitor
+    }
+    if (group === 'Taskbar Media Buttons') return usingElectron && process.platform === 'win32'
+    if (group === 'System Tray') {
+      return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
+    }
+    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History'].includes(group)) {
+      return usingElectron || isCapacitor
+    }
+    // Matches the options that the Confirm before list shows
+    if (group === 'Confirmation Options') {
+      if (item === 'Refreshing All Feeds') return true
+      if (['Closing App', 'Closing Tabs', 'Loading Tabs', 'Unloading Tabs'].includes(item)) return usingElectron || isCapacitor
+      return usingElectron
+    }
+    if ([
+      'Open Deep Links In New Window',
+      'Close Window With Last Tab',
+      'Switch to New Tabs',
+      'Stream Extraction Method'
+    ].includes(group)) {
+      return usingElectron
+    }
+    if (['Fallback to Non-Preferred Backend on Failure', 'Always Use Backup Media Server', 'Built-in Streams'].includes(group)) {
+      return supportsLocalApi
+    }
+    if (group === 'Comment Translation') {
+      return supportsLocalApi
+    }
+    if (['Reply Notifications', 'Watched Comments'].includes(group)) {
+      return (usingElectron || isCapacitor) && store.getters.getNotificationMode !== 'off' &&
+        (group === 'Reply Notifications' || store.getters.getCommentReplyNotifications)
+    }
+    if (group === 'Avoid translation') {
+      return supportsLocalApi && (
+        store.getters.getBackendPreference === 'local' || store.getters.getBackendFallback
+      )
+    }
+  }
+
+  if (sectionType === 'sync') {
+    if (['Sync Settings', 'Enable Sync'].includes(group)) return true
+    if (!store.getters.getSyncServerEnabled) return false
+    const connected = store.getters.getSyncServerToken !== ''
+    if (['Password', 'Privacy Passphrase', 'Log In', 'Register'].includes(group)) {
+      return !connected
+    }
+    if ([
+      'Sync Automatically',
+      'Profiles',
+      'Settings',
+      'Sync Now',
+      'Disconnect',
+      'Delete Account'
+    ].includes(group)) {
+      return connected
+    }
+    if (group === 'Open Tabs') {
+      return connected && (usingElectron || isCapacitor) &&
+        store.getters.getSyncServerPrivacyMode === 'enhanced'
+    }
+    return true
+  }
+
+  if (sectionType === 'external-player' && [
+    'Custom External Player Executable',
+    'Custom External Player Arguments'
+  ].includes(group)) {
+    return store.getters.getExternalPlayer !== ''
+  }
+
+  if (sectionType === 'sponsor-block') {
+    const useSponsorBlock = store.getters.getUseSponsorBlock
+    const useDeArrowTitles = store.getters.getUseDeArrowTitles
+    const useDeArrowThumbnails = store.getters.getUseDeArrowThumbnails
+    if (group === 'SponsorBlock API Url (Default is https://sponsor.ajay.app)') {
+      return useSponsorBlock || useDeArrowTitles || useDeArrowThumbnails
+    }
+    if ([
+      'Enable SponsorBlock Submission',
+      'Excluded Channels',
+      'Notify when sponsor segment is skipped',
+      'Skip notification timeout',
+      'Skip Options',
+      'Category Color'
+    ].includes(group)) {
+      return useSponsorBlock
+    }
+    if (group === 'SponsorBlock Private User ID (optional)') {
+      return useSponsorBlock && store.getters.getSponsorBlockEnableSubmission
+    }
+    if (group === 'Generated SponsorBlock User ID') return false
+    if (group === 'Reveal Generated User ID') {
+      return useSponsorBlock && store.getters.getSponsorBlockEnableSubmission &&
+        store.getters.getSponsorBlockGeneratedUserId !== ''
+    }
+  }
+
+  if (sectionType === 'ai-slop-list') {
+    return supportsLocalApi
+  }
+
+  if (sectionType === 'return-youtube-dislike' && group === 'Return YouTube Dislike Url') {
+    return store.getters.getUseReturnYouTubeDislikes
+  }
+
+  if (sectionType === 'proxy') {
+    if (group === 'IP Block Recovery Script Path') return usingElectron
+    if ([
+      'Proxy Settings',
+      'Enable Tor / Proxy',
+      'IP Block Recovery Script Path'
+    ].includes(group)) {
+      return true
+    }
+    if (['Proxy Username', 'Proxy Password'].includes(group)) {
+      return store.getters.getUseProxy &&
+        (['http', 'https'].includes(store.getters.getProxyProtocol) ||
+          (isCapacitor && store.getters.getProxyProtocol === 'socks5'))
+    }
+    return store.getters.getUseProxy && [
+      'Proxy Protocol',
+      'Proxy Host',
+      'Proxy Port Number',
+      'Test Proxy'
+    ].includes(group)
+  }
+
+  if (sectionType === 'download') {
+    return ['Download Settings', 'Enable Downloads'].includes(group) ||
+      store.getters.getEnableDownloads
+  }
+
+  if (sectionType === 'storage') {
+    if (group === 'Playback URL Cache Entry Size') return usingElectron || isCapacitor
+  }
+
+  if (sectionType === 'external-software') {
+    if (isCapacitor) {
+      if (['yt-dlp Source', 'yt-dlp Executable Path', 'FFmpeg Source', 'FFmpeg Executable Path', 'Download FFmpeg and FFprobe', 'Update FFmpeg and FFprobe', 'Browser for Cookies', 'Browser Profile'].includes(group)) return false
+      if (['yt-dlp Channel', 'Managed Tool Updates'].includes(group)) return true
+    }
+    if (group === 'yt-dlp Channel') return store.getters.getYtDlpSource === 'managed'
+    if (group === 'Managed Tool Updates') {
+      return store.getters.getYtDlpSource === 'managed' ||
+        store.getters.getYtDlpFfmpegSource === 'managed'
+    }
+    if (group === 'yt-dlp Executable Path') return store.getters.getYtDlpSource === 'system'
+    if (group === 'FFmpeg Executable Path') return store.getters.getYtDlpFfmpegSource === 'system'
+    if (group === 'Cookie File') return store.getters.getYtDlpPlaybackAuthMode === 'file'
+    if (group === 'Browser for Cookies' || group === 'Browser Profile') {
+      return store.getters.getYtDlpPlaybackAuthMode === 'browser'
+    }
+  }
+
+  if (sectionType === 'channel') {
+    if (isCapacitor && group === 'Auto Save Volume') {
+      return false
+    }
+    if (['Channel Settings', 'Enable Channel Playback Settings'].includes(group)) {
+      return true
+    }
+    return store.getters.getEnableChannelSettings && [
+      'Auto Save Changes',
+      'Auto Save Playback Speed',
+      'Auto Save Video Quality',
+      'Auto Save Subtitles State',
+      'Auto Save Volume'
+    ].includes(group)
+  }
+
+  if (sectionType === 'digital-wellbeing' && group === 'Silence Upload Notifications at Bedtime') {
+    return (usingElectron || (isCapacitor && !isIos)) && store.getters.getNotificationMode !== 'off'
+  }
+
+  if (sectionType === 'distraction') {
+    if (group === 'Hide Startup Splash') return usingElectron
+    if (group === 'Show Added Items') {
+      return store.getters.getChannelsHiddenParsed.length > 0 ||
+        store.getters.getForbiddenTitlesParsed.length > 0
+    }
+  }
+
+  if (sectionType === 'theme') {
+    if (group === 'Always Show Mobile Search Bar') return isCapacitor
+    // Mobile apps never blur behind dialogs and sheets.
+    if (group === 'Modal Backdrop') return !isCapacitor
+    if (isCapacitor && group === 'Show Progress as Notification') {
+      return false
+    }
+    // Each custom theme in the theme gallery has an edit button.
+    if (group === 'Custom Theme' && item === 'Edit Custom Theme') {
+      return store.getters.getCustomThemes.length > 0
+    }
+    if (group === 'Light Theme' || group === 'Dark Theme') {
+      // The theme gallery lists light and dark themes for its current mode.
+      const baseTheme = store.getters.getBaseTheme
+      const classification = getThemeClassification(baseTheme, store.getters.getCustomThemes)
+      return classification === null || classification === (group === 'Light Theme' ? 'light' : 'dark')
+    }
+    if (['Move Downloads to App Header', 'Move Settings to App Header', 'UI Scale'].includes(group)) {
+      return usingElectron || isCapacitor
+    }
+    if (['Show Tab Icons', 'Tab Width'].includes(group)) {
+      return usingElectron || isCapacitor
+    }
+    if ([
+      'Disable Smooth Scrolling',
+      'Show Tab Previews',
+      'Toggle Playback With Tab Icon',
+      'Switch Tabs on Mouse Release',
+      'Show New Tab Button Next to Tabs',
+      'Tab Layout',
+      'Tab Loading Indicator',
+      'Vertical Tab Height',
+      'Load Missing Tab Icons'
+    ].includes(group)) {
+      return usingElectron && (
+        group !== 'Load Missing Tab Icons' || store.getters.getShowTabIcons
+      )
+    }
+  }
+
+  // Player controls that iOS lacks, and casting, which needs the app.
+  if (sectionType === 'player-control-labels' && isIos && group === 'Volume Boost') {
+    return false
+  }
+
+  if (sectionType === 'player' && isIos && [
+    'Normalize Loudness',
+    'Mono Audio',
+    'Skip Silence',
+    'Enable Skip Silence by Default',
+    'Enable Google Cast',
+    'Enable FCast',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player' && !usingElectron && !isCapacitor && [
+    'Enable Google Cast',
+    'Enable FCast',
+    'Enable DLNA Casting',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player-controls' && isCapacitor && group === 'Center Play Button') {
+    return false
+  }
+
+  if (sectionType === 'player' && isCapacitor && [
+    'Default Volume',
+    'Remember Volume',
+    'Scroll Volume Over Video Player',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player' && [
+    'Ignore System Rotation Lock for Fullscreen',
+    'Keep Status Bar Hidden in Fullscreen',
+    'Quality Limit on Metered Networks',
+  ].includes(group)) {
+    return isCapacitor && !isIos
+  }
+
+  if (sectionType === 'player' && !isCapacitor && [
+    'Rotate Wide Videos to Landscape in Fullscreen',
+    'Swipe Up or Down to Enter or Exit Fullscreen',
+    'Swipe Gestures',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'password') {
+    const hasStoredPassword = store.getters.getSettingsPassword !== ''
+    if (group === 'Remove Password') return hasStoredPassword
+    if (['Set Password To Prevent Access', 'Set Password'].includes(group)) {
+      return !hasStoredPassword
+    }
+  }
+
+  return true
+}
+
+export function flattenSettingsSearchMessageValues(
+  value,
+  selectGroups = {},
+  path = [],
+  include = () => true
+) {
+  if (typeof value === 'string') return include(path, value) ? [value] : []
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => flattenSettingsSearchMessageValues(
+      item,
+      selectGroups,
+      [...path, index.toString()],
+      include
+    ))
+  }
+  if (value !== null && typeof value === 'object') {
+    // A group with a child of its own name, such as a select's options, is
+    // found by that label alone unless the config lists more of its labels.
+    const retainedKeys = selectGroups[path.join('.')] ??
+      (path.length > 0 && Object.hasOwn(value, path.at(-1)) ? [path.at(-1)] : undefined)
+    return Object.entries(value)
+      .filter(([key]) => retainedKeys === undefined || retainedKeys.includes(key))
+      .flatMap(([key, childValue]) => flattenSettingsSearchMessageValues(
+        childValue,
+        selectGroups,
+        [...path, key],
+        include
+      ))
+  }
+  return []
+}
+
+/**
+ * How well a setting matches a normalized query, from 0 (its label) to 6
+ * (only the middle of a word of its label), or null if it doesn't match.
+ * Labels come before keywords and descriptions, and whole words before parts
+ * of words, like "ads" in "downloads". Queries of several words also find
+ * labels with each of them in another order.
+ * @param {{ label: string, details?: string, keywords?: string[] }} match
+ * @param {string} query
+ * @param {string} locale
+ */
+function rankSettingsSearchMatch(match, query, locale) {
+  const label = normalizeSettingsSearchText(match.label, locale)
+  if (label === query) return 0
+  if (label.startsWith(query)) return 1
+  if (settingsSearchDetailsMatch(label, query)) return 2
+  const words = query.split(' ')
+  if (words.length > 1 && words.every(word => settingsSearchDetailsMatch(label, word))) return 3
+  if (match.keywords?.some(keyword => settingsSearchDetailsMatch(normalizeSettingsSearchText(keyword, locale), query))) return 4
+  if (match.details !== undefined && settingsSearchDetailsMatch(normalizeSettingsSearchText(match.details, locale), query)) return 5
+  if (label.includes(query)) return 6
+  return null
+}
+
+/**
+ * The settings that match a query, best matches first. Equally good matches
+ * keep the order of their categories and of the settings in them.
+ * @param {Map<string, object[]>} index from `createSettingsSearchIndex`
+ * @param {{ type: string }[]} sections in the order of the settings menu
+ * @param {string} query
+ * @param {string} locale
+ * @param {number} [limit] the most results to return
+ */
+export function searchSettings(index, sections, query, locale, limit = Infinity) {
+  const normalizedQuery = normalizeSettingsSearchText(query, locale)
+  if (normalizedQuery === '') return []
+  const results = sections.flatMap(section => (index.get(section.type) ?? []).flatMap((match) => {
+    const rank = rankSettingsSearchMatch(match, normalizedQuery, locale)
+    return rank === null ? [] : [{ section, match, rank }]
+  }))
+  // Array.prototype.sort is stable, so equal ranks keep their order.
+  return results.sort((a, b) => a.rank - b.rank).slice(0, limit)
+}
+
+/**
+ * Splits a label into the parts that match a query and the rest, so results
+ * can emphasize the match. Prefers a match at the start of a word, and
+ * marks each word of the query when the whole query isn't in the label.
+ * @param {string} label
+ * @param {string} query
+ * @param {string} locale
+ * @returns {{ text: string, match: boolean }[]}
+ */
+export function splitSettingsSearchLabel(label, query, locale) {
+  // Normalizing can change the length of characters, so remember the
+  // characters of the label that each code unit comes from.
+  let normalized = ''
+  /** @type {number[]} */
+  const starts = []
+  /** @type {number[]} */
+  const ends = []
+  let offset = 0
+  for (const character of label) {
+    const normalizedCharacter = character.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\s/g, ' ')
+    normalized += normalizedCharacter
+    for (let i = 0; i < normalizedCharacter.length; i++) {
+      starts.push(offset)
+      ends.push(offset + character.length)
+    }
+    offset += character.length
+  }
+
+  const isWordStart = index => index === 0 || !/[\p{L}\p{M}\p{N}]/u.test(normalized[index - 1])
+  const find = (text) => {
+    let first = -1
+    for (let index = normalized.indexOf(text); index !== -1; index = normalized.indexOf(text, index + 1)) {
+      if (isWordStart(index)) return index
+      if (first === -1) first = index
+    }
+    return first
+  }
+  const normalizedQuery = normalizeSettingsSearchText(query, locale)
+  if (normalizedQuery === '') return [{ text: label, match: false }]
+  const ranges = (find(normalizedQuery) === -1 ? normalizedQuery.split(' ') : [normalizedQuery])
+    .flatMap((text) => {
+      const index = find(text)
+      return index === -1 ? [] : [[starts[index], ends[index + text.length - 1]]]
+    })
+    .sort((a, b) => a[0] - b[0])
+
+  /** @type {{ text: string, match: boolean }[]} */
+  const parts = []
+  let position = 0
+  for (const [start, end] of ranges) {
+    if (end <= position) continue
+    const from = Math.max(start, position)
+    if (from > position) parts.push({ text: label.slice(position, from), match: false })
+    parts.push({ text: label.slice(from, end), match: true })
+    position = end
+  }
+  if (position < label.length) parts.push({ text: label.slice(position), match: false })
+  return parts
+}
+
+export function normalizeSettingsSearchText(value, locale) {
+  return value.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\s+/g, ' ').trim()
+}
+
+// Use the descriptive parent label for navigation; settingKey identifies the exact control.
+export function findSettingsSearchTarget(index, labels, settingKey) {
+  for (const label of labels) {
+    const targets = [...index].flatMap(([section, matches]) =>
+      matches.filter(match => match.label === label).map(match => ({ section, match }))
+    )
+    if (targets.length === 1) {
+      const { section, match } = targets[0]
+      return { section, match: settingKey ? { ...match, settingKey } : match }
+    }
+  }
+  return null
+}

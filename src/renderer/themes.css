@@ -1,16 +1,280 @@
+/* Resolves the Font Size scaling to a plain length for code that reads it. */
+@property --form-control-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 45px;
+}
+
+/* Properties of lazily loaded components register here, at startup: CSS that
+   registers a property restyles every element of the document when it loads,
+   even when the property is already registered. */
+
+/* FtAutoGrid writes these to the grid whenever its width changes, such as on
+   every frame of the side navigation animation. Only the grid reads them;
+   inherited, each write would restyle every card. */
+@property --thumbnail-grid-size {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --thumbnail-grid-stretch {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --shorts-thumbnail-grid-min-size {
+  syntax: '*';
+  inherits: false;
+}
+
+/* FtPhonePanel writes this to a filled panel whenever its sheet settles at a
+   new height. Only the panel's card inherits it explicitly; inherited, each
+   write would restyle the whole list in the panel. */
+@property --panel-field-height {
+  syntax: '*';
+  inherits: false;
+}
+
+/* getAnchoredPosition writes these to anchored popups whenever it places them.
+   Only the popup reads them; inherited, each change would restyle all of its
+   content, such as every notification when one is dismissed. */
+@property --anchor-gap {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-bottom-margin {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-shift-y {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-min-left {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-max-left {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-min-top {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --anchor-max-top {
+  syntax: '*';
+  inherits: false;
+}
+
+/* The player controls' fade, shared with glass and icons. */
+@property --ft-controls-fade {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* How far the pointer is between the seek filmstrip's bottom (0) and the
+   middle where precise seeking starts (1). */
+@property --ft-seek-precise-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Gesture and layout properties written on page, sheet, or player roots and
+   read only by the element itself (or its ::before). Keeping them non-inherited
+   prevents Chromium from restyling every descendant when a gesture runs. */
+@property --retained-page-top {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --organizer-swipe-field-size {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --organizer-swipe-field-position {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --settings-back-reveal-top {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --settings-back-reveal-inline {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --bottom-sheet-scroll-action {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --mobile-mini-dismiss-offset {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --mobile-mini-dismiss-duration {
+  syntax: '*';
+  inherits: false;
+}
+
+/* The live chat's top fade, set on the scroller once messages scroll under its
+   top edge. Its messages don't read it. */
+@property --live-chat-top-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The tab switcher writes these on a card for every frame of a closing swipe. */
+@property --tab-swipe-transform {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --tab-swipe-opacity {
+  syntax: '*';
+  inherits: false;
+}
+
+/* TabBrowsingPage sets the width a page behind Watch keeps on the page itself.
+   Its descendants don't use it, and an inherited custom property would
+   restyle every one of them when it changes. */
+@property --browsing-page-width {
+  syntax: '*';
+  inherits: false;
+}
+
 body {
   margin: 0;
   min-block-size: 100vb;
+  font-family: var(--app-font-family);
+  font-size: 16px;
   color: var(--primary-text-color);
   background-color: var(--bg-color);
+
+  --app-font-family: 'Geist Variable', system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --ui-roundness: 1;
+  --font-scale: 1;
+
+  /* Material 3 corner scale, scaled by the UI Roundness setting. */
+  --shape-corner-extra-small: calc(4px * var(--ui-roundness));
+  --shape-corner-small: calc(8px * var(--ui-roundness));
+  --shape-corner-medium: calc(12px * var(--ui-roundness));
+  --shape-corner-large: calc(16px * var(--ui-roundness));
+  --shape-corner-large-increased: calc(20px * var(--ui-roundness));
+  --shape-corner-extra-large: calc(28px * var(--ui-roundness));
+  --shape-corner-full: calc(999px * var(--ui-roundness));
+
+  /* Expressive shapes for decorative clip-path layers. */
+  --shape-cookie-9: polygon(50% 0%, 54.3% 1.4%, 58% 4.7%, 61.2% 8.3%, 64.4% 10.5%, 68.2% 10.9%, 73% 10.2%, 78% 10%, 82.1% 11.7%, 84.5% 15.5%, 85.2% 20.4%, 85.4% 25.2%, 86.4% 29%, 89.1% 31.8%, 93.2% 34.3%, 97.2% 37.4%, 99.2% 41.3%, 98.6% 45.7%, 96% 50%, 93% 53.8%, 91.4% 57.3%, 91.7% 61.2%, 93.2% 65.7%, 94.3% 70.6%, 93.3% 75%, 90% 78%, 85.2% 79.6%, 80.5% 80.5%, 77% 82.2%, 74.8% 85.4%, 73% 89.8%, 70.6% 94.3%, 67.1% 97%, 62.6% 97.2%, 58% 95.3%, 53.8% 93%, 50% 92%, 46.2% 93%, 42% 95.3%, 37.4% 97.2%, 32.9% 97%, 29.4% 94.3%, 27% 89.8%, 25.2% 85.4%, 23% 82.2%, 19.5% 80.5%, 14.8% 79.6%, 10% 78%, 6.7% 75%, 5.7% 70.6%, 6.8% 65.7%, 8.3% 61.2%, 8.6% 57.3%, 7% 53.8%, 4% 50%, 1.4% 45.7%, 0.8% 41.3%, 2.8% 37.4%, 6.8% 34.3%, 10.9% 31.8%, 13.6% 29%, 14.6% 25.2%, 14.8% 20.4%, 15.5% 15.5%, 17.9% 11.7%, 22% 10%, 27% 10.2%, 31.8% 10.9%, 35.6% 10.5%, 38.8% 8.3%, 42% 4.7%, 45.7% 1.4%);
+  --shape-cookie-6: polygon(50% 0%, 52.6% 0.2%, 55.2% 0.9%, 57.6% 2%, 59.9% 3.6%, 61.9% 5.5%, 63.9% 7.3%, 65.7% 9.1%, 67.5% 10.7%, 69.3% 12%, 71.2% 13.2%, 73.2% 14.3%, 75.3% 15.2%, 77.6% 15.9%, 80% 16.7%, 82.6% 17.4%, 85.2% 18.3%, 87.7% 19.4%, 89.9% 21%, 91.8% 22.9%, 93.3% 25%, 94.4% 27.4%, 95.1% 29.9%, 95.3% 32.6%, 95.1% 35.3%, 94.5% 38.1%, 93.9% 40.7%, 93.3% 43.1%, 92.8% 45.5%, 92.6% 47.8%, 92.5% 50%, 92.6% 52.2%, 92.8% 54.5%, 93.3% 56.9%, 93.9% 59.3%, 94.5% 61.9%, 95.1% 64.7%, 95.3% 67.4%, 95.1% 70.1%, 94.4% 72.6%, 93.3% 75%, 91.8% 77.1%, 89.9% 79%, 87.7% 80.6%, 85.2% 81.7%, 82.6% 82.6%, 80% 83.3%, 77.6% 84.1%, 75.3% 84.8%, 73.2% 85.7%, 71.2% 86.8%, 69.3% 88%, 67.5% 89.3%, 65.7% 90.9%, 63.9% 92.7%, 61.9% 94.5%, 59.9% 96.4%, 57.6% 98%, 55.2% 99.1%, 52.6% 99.8%, 50% 100%, 47.4% 99.8%, 44.8% 99.1%, 42.4% 98%, 40.1% 96.4%, 38.1% 94.5%, 36.1% 92.7%, 34.3% 90.9%, 32.5% 89.3%, 30.7% 88%, 28.8% 86.8%, 26.8% 85.7%, 24.7% 84.8%, 22.4% 84.1%, 20% 83.3%, 17.4% 82.6%, 14.8% 81.7%, 12.3% 80.6%, 10.1% 79%, 8.2% 77.1%, 6.7% 75%, 5.6% 72.6%, 4.9% 70.1%, 4.7% 67.4%, 4.9% 64.7%, 5.5% 61.9%, 6.1% 59.3%, 6.7% 56.9%, 7.2% 54.5%, 7.4% 52.2%, 7.5% 50%, 7.4% 47.8%, 7.2% 45.5%, 6.7% 43.1%, 6.1% 40.7%, 5.5% 38.1%, 4.9% 35.3%, 4.7% 32.6%, 4.9% 29.9%, 5.6% 27.4%, 6.7% 25%, 8.2% 22.9%, 10.1% 21%, 12.3% 19.4%, 14.8% 18.3%, 17.4% 17.4%, 20% 16.7%, 22.4% 15.9%, 24.7% 15.2%, 26.8% 14.3%, 28.8% 13.2%, 30.7% 12%, 32.5% 10.7%, 34.3% 9.1%, 36.1% 7.3%, 38.1% 5.5%, 40.1% 3.6%, 42.4% 2%, 44.8% 0.9%, 47.4% 0.2%);
+
+  /* Material 3 Expressive springs (damping, stiffness) sampled into
+     duration + easing pairs: `transition: transform var(--motion-fast-spatial)`.
+     Spatial springs overshoot and suit position, size and shape; effects
+     springs do not and suit color and opacity. */
+  --motion-fast-spatial: 350ms linear(0, 0.075, 0.248, 0.456, 0.657, 0.825, 0.95, 1.033, 1.078, 1.094, 1.091, 1.076, 1.057, 1.038, 1.021, 1.008, 0.999, 0.994, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+  --motion-default-spatial: 450ms linear(0, 0.052, 0.17, 0.316, 0.463, 0.597, 0.712, 0.804, 0.875, 0.927, 0.963, 0.987, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1);
+  --motion-slow-spatial: 650ms linear(0, 0.06, 0.194, 0.354, 0.511, 0.649, 0.761, 0.848, 0.912, 0.956, 0.985, 1.002, 1.011, 1.015, 1.015, 1.014, 1.011, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1);
+  --motion-fast-effects: 150ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  --motion-default-effects: 250ms linear(0, 0.057, 0.18, 0.32, 0.454, 0.572, 0.67, 0.749, 0.812, 0.86, 0.896, 0.924, 0.944, 0.959, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  --motion-slow-effects: 350ms linear(0, 0.065, 0.2, 0.351, 0.491, 0.611, 0.708, 0.783, 0.841, 0.885, 0.917, 0.941, 0.958, 0.97, 0.979, 0.985, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 0.999, 1);
+  --modal-backdrop-blur: blur(2px);
+  --focus-border-width: 2px;
+
+  /* Form controls grow with the Font Size setting so their text keeps fitting. */
+  --form-control-height: calc(45px * var(--font-scale));
+  --form-control-value-padding: calc(18px * var(--font-scale)) 4px;
+  --form-control-label-top: calc(4px * var(--font-scale));
+  --switch-track-width: 40px;
+  --switch-track-height: 24px;
+  --switch-thumb-inset: 3px;
+  --switch-unchecked-thumb-size: calc(var(--switch-track-height) - 2 * var(--switch-thumb-inset));
+  --switch-touch-height: 36px;
+}
+
+:root {
+  /* The UI Density setting scales the spacing of lists, cards, menus, the side
+     navigation and Settings. App.vue sets it from UI_DENSITY_SCALES; Default
+     keeps the base sizes. */
+  --ui-density: 1;
+
+  /* The unit of numbers next to `l` in the lightness of relative oklch()
+     colors. Older Android WebViews compute that lightness on a 0 to 100
+     scale, and oklchLightnessScale.js sets 100 there. The
+     opentubex/oklch-lightness-scale stylelint rule requires it. */
+  --oklch-l: 1;
+
+  /* On the root, so the page's scroll-padding can reserve the tab bars' height. */
+  --scrollbar-thumb-width: 6px;
+  --scrollbar-track-width: calc(var(--scrollbar-thumb-width) + 4px);
+}
+
+/* Color defaults that themes override or derive from. Theme previews
+   (.themeScope) declare them again so derived colors follow the previewed
+   theme instead of resolving once on the body; :where() keeps every theme
+   class and inline theme property ahead of them. */
+body,
+:where(.themeScope) {
+  --native-color-scheme: light;
+
+  /* Lightning CSS lowers light-dark() for older engines to these switches,
+     which it sets only where color-scheme has a fixed value. The styles take
+     it from --native-color-scheme, so they follow it here: a light scheme
+     takes the first color. */
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+
+  /* Optional decorative layers, separate from colors used by contrast checks
+     and native windows. Fixed backgrounds keep the field aligned on scroll;
+     themes that set them also set --fixed-background-display, see
+     FtFixedBackground. */
+  --bg-image: none;
+  --card-bg-image: none;
+  --border-color: var(--tertiary-text-color);
+  --divider-color: color-mix(in srgb, var(--border-color) 45%, transparent);
+  --subtle-surface-color: var(--tertiary-text-color);
+
+  /* The tab strip sits a step below the navigation it borders, so it stays
+     apart from the header in themes that paint both in one color. Inactive
+     tabs are lifted from the strip toward the text color. */
+  --tab-bar-color: oklch(from var(--side-nav-color) calc(l - 0.03 * var(--oklch-l)) c h);
+  --inactive-tab-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--tab-bar-color));
+  --watched-thumbnail-overlay-color: rgb(from var(--bg-color) r g b / 70%);
+  --thumbnail-badge-bg-color: color-mix(in srgb, var(--card-bg-color) 85%, transparent);
+  --thumbnail-badge-blur: var(--card-bg-blur, none);
+  --dropdown-item-hover-color: var(--scrollbar-color-hover);
+  --dropdown-item-hover-text-color: var(--scrollbar-text-color-hover);
+  --selection-background-color: var(--primary-color);
+  --selection-text-color: var(--text-with-main-color);
+  --focus-ring-contrast-color: #000;
 
   /*
     This works because CSS variables are just a find and replace and
     are replaced before the expressions are evaluated
   */
+
+  /* Match calculateColorLuminance's perceived-brightness threshold: white on
+     medium/dark fills, black on light fills. The channel names resolve inside
+     each relative rgb(), so nested palettes use their own fill. Older WebViews
+     lack round(); a steep clamp produces black or white for 8-bit colors,
+     with a transition of one millionth of a brightness unit. */
+  --fill-text-channel: calc(255 * clamp(0, (127.5 - r * 0.299 - g * 0.587 - b * 0.114) * 1000000, 1));
   --accent-color: rgb(var(--accent-color-rgb));
-  --side-nav-current-color: var(--side-nav-active-color);
-  --side-nav-current-text-color: var(--side-nav-active-text-color);
   --accent-color-opacity1: rgb(var(--accent-color-rgb) / 4%);
   --accent-color-opacity2: rgb(var(--accent-color-rgb) / 12%);
   --accent-color-opacity3: rgb(var(--accent-color-rgb) / 16%);
@@ -18,37 +282,287 @@ body {
 
   /* divider */
 
-  --primary-input-color: rgb(0 0 0 / 50%);
   --link-color: var(--accent-color);
-  --link-visited-color: var(--accent-color-visited);
   --instance-menu-color: var(--search-bar-color);
+  --settings-search-bar-color: var(--search-bar-color);
   --red-500: #f44336;
-  --top-bar-push-down-adjustment-default: -35px;
-
-  /* Value of 0 without 'px' does not work inside calc() */
-  /* stylelint-disable length-zero-no-unit */
-  --top-bar-push-down-adjustment-no-description: 0px;
-  --top-bar-push-down-adjustment-edit-mode: 0px;
-  --top-bar-push-down-adjustment-one-or-fewer: 0px;
-  /* stylelint-enable length-zero-no-unit */
-
   --destructive-color: #f44336;
-  --destructive-text-color: #000;
-  --destructive-hover-color: #e53935;
+  --destructive-text-color: rgb(from var(--destructive-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
+  --destructive-hover-color: #d32f2f;
   --destructive-active-color: #c62828;
+
+  /* Error text keeps most of the text color's lightness, so it stays readable
+     on every surface, and takes a red hue (the default destructive red's).
+     Mixed from two relative colors, because Chromium 119 can crash on a
+     relative color whose origin is a color-mix(); the result is the same. */
+  --error-text-color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.14 29deg) 20%, oklch(from var(--primary-text-color) l 0.14 29deg));
+
+  /* Destructive labels and icons on surfaces, and notice icons, from the
+     body's text color. Components derive them from their own text color where
+     relative colors work; older WebViews use these, which
+     relativeColorPolyfill.js resolves. */
+  --destructive-label-color: oklch(from var(--primary-text-color) l 0.08 29deg);
+  --destructive-tinted-icon-color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg));
+  --notice-icon-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
+  --members-only-color: #1b7331;
+  --favorite-icon-filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(68deg) brightness(0.9);
 
   /* For the 'About' page, show the logo with the primary text color by default */
   --logo-primary-color: var(--primary-text-color);
   --logo-secondary-color: var(--primary-text-color);
   --logo-tertiary-color: var(--primary-text-color);
+  --logo-pressed-color: var(--logo-tertiary-color);
+
+  /* Headers use the base theme's interaction colors. */
+  --header-button-hover-color: var(--side-nav-hover-color);
+  --header-button-hover-text-color: var(--side-nav-hover-text-color);
+  --header-button-pressed-color: var(--side-nav-active-color);
+  --header-button-pressed-text-color: var(--side-nav-active-text-color);
+
+  /* Tints keep a color's hue and chroma at a fixed lightness, so bright and
+     dark main colors shift the card's lightness, and the text contrast, alike. */
+  --tint-lightness: 0.6;
+  --primary-tint: oklch(from var(--primary-color) var(--tint-lightness) c h);
+  --accent-tint: oklch(from var(--accent-color) var(--tint-lightness) c h);
+  --destructive-tint: oklch(from var(--destructive-color) var(--tint-lightness) c h);
+
+  /* Opaque state colors, which custom themes may make translucent, for older
+     WebViews, see FtButton.css and FtSlider.css. */
+  --primary-color-hover-opaque: rgb(from var(--primary-color-hover) r g b / 100%);
+  --primary-color-active-opaque: rgb(from var(--primary-color-active) r g b / 100%);
+  --accent-color-hover-opaque: rgb(from var(--accent-color-hover) r g b / 100%);
+  --accent-color-active-opaque: rgb(from var(--accent-color-active) r g b / 100%);
+  --destructive-hover-opaque-color: rgb(from var(--destructive-hover-color) r g b / 100%);
+  --destructive-active-opaque-color: rgb(from var(--destructive-active-color) r g b / 100%);
+
+  /* The page background under a moving tab group header, see TabBar.css. */
+  --bg-opaque-color: rgb(from var(--bg-color) r g b / 100%);
+
+  /* Checked menu items, for older WebViews, see FtContextMenu.css. */
+  --menu-selected-tint-color: light-dark(
+    rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+    rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+  );
+  --menu-selected-text-color: light-dark(
+    rgb(from oklch(from var(--primary-color) min(l, 0.36 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+    rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) min(c, 0.1) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+  );
+
+  /* Enabled toggles are tonal, tinted more than tonal buttons. Hover softens
+     the tint instead of adding a text-colored layer that costs contrast. */
+  --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
+  --on-selected-container-color: var(--primary-text-color);
+
+  /* Settings tiles keep the card color the controls are made for, on a
+     window tinted towards the text color so they stand out in every theme. */
+  --settings-window-bg-color: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-bg-color));
+  --settings-section-bg-color: var(--card-bg-color);
+}
+
+/* Chromium truncates zoomed border widths to whole device pixels, so a 2px
+   focus border renders as thin as the 1px rest state below 100% UI scale. */
+@media (resolution < 1dppx) {
+  body {
+    --focus-border-width: 3px;
+  }
+}
+
+@media (resolution < 0.67dppx) {
+  body {
+    --focus-border-width: 4px;
+  }
+}
+
+/* Inherit native touch sizing into dialogs and other teleported controls too. */
+:where(:root.appCapacitorTabs) body {
+  --form-control-height: max(calc(56px * var(--font-scale)), var(--phone-touch-target, 48px));
+  --form-control-value-padding: calc(24px * var(--font-scale)) 8px;
+  --form-control-label-top: calc(8px * var(--font-scale));
+  --switch-track-width: 52px;
+  --switch-track-height: 32px;
+  --switch-thumb-inset: 4px;
+  --switch-unchecked-thumb-size: 24px;
+  --switch-touch-height: var(--phone-touch-target, 48px);
+}
+
+::selection {
+  color: var(--selection-text-color);
+  background-color: var(--selection-background-color);
+}
+
+/* Digital wellbeing. A filter on the root element keeps fixed positioning intact.
+   Top-layer elements render outside the root element, so they need their own filter. */
+:root.grayscale,
+:root.grayscale :is(:fullscreen, :modal) {
+  filter: grayscale(1);
+}
+
+/* Apart, as WebViews before Chrome 114 drop a rule that names :popover-open.
+   Their popover polyfill does not use the top layer. */
+:root.grayscale :popover-open {
+  filter: grayscale(1);
+}
+
+/* Content-only grayscale keeps the interface colors. Images the user picked, such as profile
+   pictures and custom icons, belong to the interface. Tab previews are screenshots of the page,
+   which already show its filtered content. These rules have no specificity, so rules that
+   already filter content, such as blurred thumbnails, win and add var(--content-filter,) themselves. */
+:root.grayscaleContent {
+  --content-filter: grayscale(1);
+}
+
+:where(:root.grayscaleContent) :where(img, video, canvas, .chapterThumbnail, .ft-seek-filmstrip-frame > *) {
+  filter: var(--content-filter);
+}
+
+:where(:root.grayscaleContent) :where(.ft-custom-icon, .appIconPreset) :where(img),
+:where(:root.grayscaleContent) :where(.profileIconImage, .cropCanvas, .tabPageCapture) {
+  filter: none;
+}
+
+/* Downloaded videos keep their colors. Players also show other videos, avatars, and comments, so
+   only the current video's frames, artwork, chapter thumbnails, and seek previews are spared there.
+   The player container carries its own class because the mini player teleports it out of its host. */
+:where(:root.grayscaleExceptDownloads) :where(.downloadedContent),
+:where(:root.grayscaleExceptDownloads) :where(.downloadedPlayer) :where(video, canvas, .countdownPoster, .musicAudioBackdrop, .musicAudioArtwork, .chapterThumbnail, .shaka-player-ui-thumbnail-container, .ft-seek-filmstrip-frame) {
+  --content-filter: initial;
+}
+
+/* Use fallback corners only when the control does not define its own shape. */
+:where(:root:not(.hideOutlines) :focus-visible:not(:disabled)) {
+  border-radius: calc(4px * var(--ui-roundness));
+}
+
+:where(:root:not(.hideOutlines)) :focus-visible:not(:disabled) {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--focus-ring-contrast-color);
+}
+
+/* Firefox and Chromium draw spin buttons that differ in size and behavior.
+   Number fields use the arrow keys or their own step buttons instead. */
+input[type='number'] {
+  appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  /* Chromium only exposes this native control through its prefixed appearance. */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-appearance: none;
+  appearance: none;
+  block-size: 24px;
+  inline-size: 24px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background-color: var(--secondary-text-color);
+  cursor: pointer;
+  mask-image:
+    linear-gradient(45deg, transparent 44%, #000 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #000 44% 56%, transparent 56%);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 12px 12px;
+  opacity: 0.7;
+  transition:
+    background-color 0.15s ease-in-out,
+    opacity 0.15s ease-in-out;
+}
+
+input[type='search']::-webkit-search-cancel-button:hover {
+  background-color: var(--primary-color);
+  opacity: 1;
+}
+
+input[type='search']::-webkit-search-cancel-button:active {
+  background-color: var(--primary-color-active);
+}
+
+/* Visible native radios match FtRadioButton's Material 3 Expressive radio. Zero
+   specificity lets components that hide or restyle their radios override it. */
+:where(input[type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 2px;
+  border: 2px solid var(--secondary-text-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    border-color var(--motion-fast-effects),
+    box-shadow var(--motion-fast-effects),
+    scale var(--motion-fast-spatial);
+}
+
+/* The dot fills the ring's box and is clipped to its center, so both stay
+   concentric at fractional UI Scale. */
+:where(input[type='radio'])::before {
+  content: '';
+  background-color: currentcolor;
+  clip-path: circle(5px);
+  scale: 0;
+  transition: scale var(--motion-fast-spatial);
+}
+
+:where(input[type='radio']:checked) {
+  border-color: currentcolor;
+}
+
+:where(input[type='radio']:checked)::before {
+  scale: 1;
+}
+
+:where(input[type='radio']:not(:disabled):hover, label:hover > input[type='radio']:not(:disabled)) {
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Beats the global focus ring, whose inset shadow would hide the state layer,
+   and moves the ring outside the state layer. */
+input[type='radio']:focus-visible:not(:disabled) {
+  outline-offset: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Pressing shrinks the ring and its dot under a stronger state layer, whose
+   spread grows so its outer size stays the same. */
+:where(input[type='radio']:not(:disabled):active, label:active > input[type='radio']:not(:disabled)) {
+  scale: 0.85;
+  box-shadow: 0 0 0 11px color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+:where(input[type='radio']:disabled) {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+/* Forced colors would paint the dot with the background color, which hides
+   which radio is selected. */
+@media (forced-colors: active) {
+  :where(input[type='radio'])::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
 }
 
 /*************** RULE TWEAKS ***************/
 
-/* Default sidenav hover text color and primary input color not needed to be changed for most themes */
+/* Default sidenav hover text color not needed to be changed for most themes */
 /* stylelint-disable-next-line selector-no-qualifying-type */
 body:not(.hotPink) {
-  --primary-input-color: rgb(0 0 0 / 50%);
   --side-nav-hover-text-color: var(--primary-text-color);
 }
 
@@ -59,43 +573,31 @@ body:not(.hotPink, .pastelPink) {
   --scrollbar-text-color-hover: var(--primary-text-color);
 }
 
-/* Themes that use the main FreeTube logo */
-.system[data-system-theme*='light'],
-.light,
-.system[data-system-theme*='dark'],
-.dark,
-.black {
-  --logo-icon: url('../../_icons/iconColorSmall.svg');
-  --logo-text: url('../../_icons/textColorSmall.svg');
-  --logo-primary-color: #f33;
-  --logo-secondary-color: #29abe1;
-  --logo-tertiary-color: #000;
-}
-
-/* Text "app" should be visible but retain FreeTube color logo */
-.system[data-system-theme*='dark'],
-.dark,
-.black {
-  --logo-tertiary-color: #fff;
-}
+/* The default themes use the monochrome OpenTubeX logo, adapting to the
+   foreground colour: a dark mark on light themes, a light mark on dark ones.
+   These --logo-icon/--logo-text values live in the main theme definitions
+   below. FtLogoFull (the About page) inherits --logo-*-color from the body
+   defaults (--primary-text-color), so it stays monochrome and theme-aware
+   across every theme. */
 
 /* Given that the Hot Pink theme does not need link underlining due to meeting
 WCAG 2 Level AA (https://webaim.org/resources/linkcontrastchecker/?fcolor=FFFFFF&bcolor=DE1C85&lcolor=000000),
-it can be safely elided. This looks quite pleasant on this theme. */
-.hotPink a:not(:hover, :focus),
+it can be safely elided. This looks quite pleasant on this theme. Links follow
+the link underline setting instead, which underlines them on hover by default. */
 .hotPink .navOption:hover,
 .hotPink .navOption:focus,
-.hotPink *:not(:hover, :focus) {
+.hotPink :not(a, :hover, :focus) {
   text-decoration: none;
-}
-
-.hotPink a:hover,
-.hotPink a:focus {
-  text-decoration: underline;
 }
 
 .hotPink .shaka-range-container {
   --primary-color: #fff;
+}
+
+/* Pressed phone cards turn white with black text (phonePanelCard.css), so
+   their chips need a light surface instead of the translucent black one. */
+.hotPink .phonePanelCard:is(:active, :has(> summary:active)) {
+  --secondary-card-bg-color: rgb(0 0 0 / 12%);
 }
 
 
@@ -106,6 +608,9 @@ it can be safely elided. This looks quite pleasant on this theme. */
 /* Dark theme Youtube and Invidious logo styling (in FtShareButton) */
 .system[data-system-theme*='dark'],
 .dark,
+.openTubeXDark,
+.black,
+.custom[data-custom-theme='dark'],
 .dracula,
 .catppuccinMocha,
 .hotPink,
@@ -115,8 +620,56 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .catppuccinFrappe,
 .everforestDarkHard,
 .everforestDarkMedium,
-.everforestDarkLow {
+.everforestDarkLow,
+.tokyoNightNight,
+.tokyoNightStorm,
+.tokyoNightMoon,
+.rosePine,
+.rosePineMoon,
+.kanagawaWave,
+.kanagawaDragon,
+.ayuDark,
+.ayuMirage,
+.oneDark,
+.carbonfox,
+.catppuccinMacchiato {
+  --focus-ring-contrast-color: #fff;
+  --native-color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
   --primary-shadow-color: rgb(0 0 0 / 75%);
+  --members-only-color: #55c86b;
+
+  /* Dark surfaces lighten as they rise, so the tiles are tinted instead. */
+  --settings-window-bg-color: var(--card-bg-color);
+  --settings-section-bg-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
+
+  /* Fullscreen docks keep the theme's colors; light themes fall back to a
+     dark glass, see .fullscreenDockTheme below. */
+  --fullscreen-dock-card-bg-image: var(--card-bg-image);
+  --fullscreen-dock-primary-text-color: var(--primary-text-color);
+  --fullscreen-dock-secondary-text-color: var(--secondary-text-color);
+  --fullscreen-dock-tertiary-text-color: var(--tertiary-text-color);
+  --fullscreen-dock-title-color: var(--title-color);
+  --fullscreen-dock-bg-color: var(--bg-color);
+  --fullscreen-dock-card-bg-color: var(--card-bg-color);
+  --fullscreen-dock-secondary-card-bg-color: var(--secondary-card-bg-color);
+  --fullscreen-dock-scrollbar-color: var(--scrollbar-color);
+  --fullscreen-dock-scrollbar-color-hover: var(--scrollbar-color-hover);
+  --fullscreen-dock-side-nav-color: var(--side-nav-color);
+  --fullscreen-dock-side-nav-hover-color: var(--side-nav-hover-color);
+  --fullscreen-dock-side-nav-hover-text-color: var(--side-nav-hover-text-color);
+  --fullscreen-dock-side-nav-active-color: var(--side-nav-active-color);
+  --fullscreen-dock-side-nav-active-text-color: var(--side-nav-active-text-color);
+  --fullscreen-dock-card-bg-blur: var(--card-bg-blur);
+  --fullscreen-dock-border-color: var(--border-color);
+  --fullscreen-dock-divider-color: var(--divider-color);
+  --fullscreen-dock-subtle-surface-color: var(--subtle-surface-color);
+  --fullscreen-dock-watched-thumbnail-overlay-color: var(--watched-thumbnail-overlay-color);
+  --fullscreen-dock-thumbnail-badge-bg-color: var(--thumbnail-badge-bg-color);
+  --fullscreen-dock-thumbnail-badge-blur: var(--thumbnail-badge-blur);
+  --fullscreen-dock-dropdown-item-hover-color: var(--dropdown-item-hover-color);
+  --fullscreen-dock-dropdown-item-hover-text-color: var(--dropdown-item-hover-text-color);
 
   .invidiousLogo {
     background-image: url('./assets/img/invidious-logo-dark.svg');
@@ -174,9 +727,10 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --secondary-text-color: #424242;
   --tertiary-text-color: #757575;
   --primary-shadow-color: rgb(200 200 200 / 75%);
-  --title-color: #3f7ac6;
+  --title-color: #185eb4;
+  --link-color: var(--title-color);
   --bg-color: #f1f1f1;
-  --favorite-icon-color: #0c0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #fff;
   --secondary-card-bg-color: #eee;
   --scrollbar-color: #ccc;
@@ -184,8 +738,9 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --side-nav-color: #fff;
   --side-nav-hover-color: #e0e0e0;
   --side-nav-active-color: #757575;
-  --side-nav-current-color: #d0d0d0;
   --search-bar-color: #f5f5f5;
+  --logo-icon: url('../../_icons/iconBlackSmall.svg');
+  --logo-text: url('../../_icons/textBlackSmall.svg');
 }
 
 .system[data-system-theme*='dark'],
@@ -194,16 +749,21 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --secondary-text-color: #ddd;
   --tertiary-text-color: #999;
   --title-color: #eee;
-  --bg-color: #212121;
-  --favorite-icon-color: #0f0;
-  --card-bg-color: #303030;
-  --secondary-card-bg-color: rgb(0 0 0 / 75%);
-  --scrollbar-color: #414141;
-  --scrollbar-color-hover: #757575;
-  --side-nav-color: #262626;
-  --side-nav-hover-color: #212121;
-  --side-nav-active-color: #303030;
-  --search-bar-color: #262626;
+  --bg-color: #0f0f0f;
+  --favorite-icon-color: #6eaa73;
+  --card-bg-color: #1f1f1f;
+  --secondary-card-bg-color: #181818;
+  --scrollbar-color: #3f3f3f;
+  --scrollbar-color-hover: #606060;
+  --side-nav-color: #121212;
+  --side-nav-hover-color: #272727;
+  --side-nav-active-color: #3a3a3a;
+  --inactive-tab-color: #272727;
+  --tab-bar-color: var(--side-nav-color);
+  --search-bar-color: #181818;
+  --settings-search-bar-color: var(--card-bg-color);
+  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
+  --logo-text: url('../../_icons/textWhiteSmall.svg');
 }
 
 .black {
@@ -212,15 +772,69 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #eee;
   --title-color: #eee;
   --bg-color: #000;
-  --favorite-icon-color: #0f0;
-  --card-bg-color: #000;
-  --secondary-card-bg-color: rgb(0 0 0 / 75%);
+  --favorite-icon-color: #6eaa73;
+  --card-bg-color: #050505;
+  --secondary-card-bg-color: #1c1c1c;
   --scrollbar-color: #515151;
   --scrollbar-color-hover: #424242;
   --side-nav-color: #000;
   --side-nav-hover-color: #212121;
   --side-nav-active-color: #303030;
+  --inactive-tab-color: #1a1a1a;
   --search-bar-color: #262626;
+  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
+  --logo-text: url('../../_icons/textWhiteSmall.svg');
+}
+
+.custom[data-custom-theme='dark'] {
+  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
+  --logo-text: url('../../_icons/textWhiteSmall.svg');
+}
+
+.custom[data-custom-theme='light'] {
+  --logo-icon: url('../../_icons/iconBlackSmall.svg');
+  --logo-text: url('../../_icons/textBlackSmall.svg');
+}
+
+/* Custom themes show errors in the destructive color they chose. */
+.custom {
+  --error-text-color: var(--destructive-color);
+}
+
+/* Custom, Tally, and dynamic themes tint the header logo instead of displaying the fixed-color
+   theme assets. Keeping the assets as masks preserves their sharp edges. */
+:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .topNav .logoIcon,
+:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .topNav .logoText {
+  /* The component's fixed SVG has intentionally high scoped specificity. */
+  /* stylelint-disable-next-line declaration-no-important */
+  background-image: none !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .topNav .logoIcon {
+  background-color: var(--logo-primary-color);
+  mask-image: var(--logo-icon);
+  mask-size: 25px;
+}
+
+:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .topNav .logoText {
+  background-color: var(--logo-secondary-color);
+  mask-image: var(--logo-text);
+  mask-size: 100px;
+}
+
+/* Touch input keeps :hover on the last touched element. */
+@media (hover: hover) {
+  :is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .logo:hover :is(.logoIcon, .logoText) {
+    background-color: var(--logo-tertiary-color);
+  }
+}
+
+:is(.custom, .openTubeXLight, .openTubeXDark, .dynamicColors) .logo:active :is(.logoIcon, .logoText) {
+  background-color: var(--logo-pressed-color);
 }
 
 .nordic {
@@ -229,7 +843,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #eee;
   --title-color: #eee;
   --bg-color: #2b2f3a;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #2e3440;
   --secondary-card-bg-color: rgb(59 66 82 / 75%);
   --scrollbar-color: #4b566a;
@@ -243,23 +857,35 @@ it can be safely elided. This looks quite pleasant on this theme. */
 }
 
 .hotPink {
+  /* Its black main color darkens tints, keeping the white text readable. */
+  --tint-lightness: 0;
+
+  /* No red stands out on its pink cards, so destructive icons and error text
+     use the text color. */
+  --destructive-icon-color: currentcolor;
+  --error-text-color: var(--primary-text-color);
+  --toggle-track-color: #ddd;
+  --toggle-thumb-color: #fff;
+  --toggle-checked-thumb-color: #fff;
+  --toggle-thumb-outline-color: #000;
+  --slider-track-color: #fff;
   --primary-text-color: #ffff;
   --secondary-text-color: #ffff;
   --tertiary-text-color: #ffff;
   --title-color: #000;
-  --bg-color: #ff008a;
-  --favorite-icon-color: #0f0;
+  --bg-color: #dd197f;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #de1c85;
   --secondary-card-bg-color: rgb(0 0 0 / 75%);
   --scrollbar-color: #fff;
   --scrollbar-color-hover: #c0f6ff;
   --scrollbar-text-color-hover: #000;
-  --side-nav-color: #ee1e90;
+  --side-nav-color: #dd197f;
   --side-nav-hover-color: #fff;
   --side-nav-hover-text-color: #000;
   --side-nav-active-color: #959595;
-  --side-nav-current-color: #f56cb8;
   --side-nav-active-text-color: #000;
+  --inactive-tab-color: #bc156c;
   --search-bar-color: #9c2d5d;
   --logo-icon: url('../../_icons/iconWhiteSmall.svg');
   --logo-text: url('../../_icons/textWhiteSmall.svg');
@@ -274,10 +900,9 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --text-with-main-color: #fff !important;
   --text-with-accent-color: #fff !important;
   --accent-color: #000 !important;
-  --accent-color-hover: #808080 !important;
-  --accent-color-active: #6a739a !important;
+  --accent-color-hover: #000 !important;
+  --accent-color-active: #000 !important;
   --accent-color-light: #000 !important;
-  --accent-color-visited: #000 !important;
   --accent-color-opacity1: rgb(0 0 0 / 4%) !important;
   --accent-color-opacity2: rgb(0 0 0 / 12%) !important;
   --accent-color-opacity3: rgb(255 255 255 / 16%) !important;
@@ -290,7 +915,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #5a285a;
   --title-color: #185eb4;
   --bg-color: #ffeadd;
-  --favorite-icon-color: #760278;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #ffd1dc;
   --secondary-card-bg-color: #fff;
   --scrollbar-color: #f5c8d3;
@@ -299,8 +924,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --side-nav-color: #ffd1dc;
   --side-nav-hover-color: #cef4f1;
   --side-nav-active-color: #3124e7;
-  --side-nav-current-color: #f4a6bd;
-  --side-nav-current-text-color: var(--primary-text-color);
   --side-nav-active-text-color: #ffff;
   --search-bar-color: #fff0dd;
   --logo-icon: url('../../_icons/iconBlackSmall.svg');
@@ -313,7 +936,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #a6adc8;
   --title-color: #cdd6f4;
   --bg-color: #1e1e2e;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #181825;
   --secondary-card-bg-color: #1e1e2e;
   --scrollbar-color: #313244;
@@ -332,7 +955,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #e5e8f3;
   --title-color: #bd93f9;
   --bg-color: #282a36;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #33353f;
   --secondary-card-bg-color: #282a36;
   --scrollbar-color: #44475a;
@@ -351,13 +974,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #ddd6c3;
   --title-color: #fdf6e3;
   --bg-color: #002b36;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #204b56;
   --secondary-card-bg-color: #102b36;
   --scrollbar-color: #608b96;
   --scrollbar-color-hover: #406b76;
   --side-nav-color: #204b56;
-  --side-nav-hover-color: #608b96;
+  --side-nav-hover-color: #4c7782;
   --side-nav-active-color: #406b76;
   --search-bar-color: #073642;
   --logo-icon: url('../../_icons/iconSolarizedLightSmall.svg');
@@ -370,7 +993,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #204b56;
   --title-color: #002b36;
   --bg-color: #fdf6e3;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #eee8d5;
   --secondary-card-bg-color: #fdf6e3;
   --scrollbar-color: #a9a895;
@@ -378,7 +1001,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --side-nav-color: #eee8d5;
   --side-nav-hover-color: #fdf6e3;
   --side-nav-active-color: #839496;
-  --side-nav-current-color: #ddd6c1;
   --search-bar-color: #c9c8b5;
   --logo-icon: url('../../_icons/iconSolarizedDarkSmall.svg');
   --logo-text: url('../../_icons/textSolarizedDarkSmall.svg');
@@ -390,7 +1012,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #d5c4a1;
   --title-color: #ebdbb2;
   --bg-color: #282828;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #504945;
   --secondary-card-bg-color: #3c3836;
   --scrollbar-color: #665c54;
@@ -398,7 +1020,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --side-nav-color: #504945;
   --side-nav-hover-color: #665c54;
   --side-nav-active-color: #504945;
-  --side-nav-current-color: #665c54;
   --search-bar-color: #1d2021;
   --logo-icon: url('../../_icons/iconGruvboxLightSmall.svg');
   --logo-text: url('../../_icons/textGruvboxLightSmall.svg');
@@ -410,7 +1031,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #282828;
   --title-color: #3c3836;
   --bg-color: #fbf1c7;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #ebdbb2;
   --secondary-card-bg-color: #d5c4a1;
   --scrollbar-color: #bdae93;
@@ -418,7 +1039,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --side-nav-color: #ebdbb2;
   --side-nav-hover-color: #bdae93;
   --side-nav-active-color: #ebdbb2;
-  --side-nav-current-color: #d5c4a1;
   --search-bar-color: #a89984;
   --logo-icon: url('../../_icons/iconGruvboxDarkSmall.svg');
   --logo-text: url('../../_icons/textGruvboxDarkSmall.svg');
@@ -430,7 +1050,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #a5adce;
   --title-color: #c6d0f5;
   --bg-color: #303446;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #292c3c;
   --secondary-card-bg-color: #303446;
   --scrollbar-color: #414559;
@@ -449,7 +1069,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #d3c6aa;
   --title-color: #d3c6aa;
   --bg-color: #272e33;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #1e2326;
   --secondary-card-bg-color: #272e33;
   --scrollbar-color: #394146;
@@ -468,7 +1088,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #d3c6aa;
   --title-color: #d3c6aa;
   --bg-color: #2d353b;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #232a2e;
   --secondary-card-bg-color: #2d353b;
   --scrollbar-color: #3f484e;
@@ -487,7 +1107,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #d3c6aa;
   --title-color: #d3c6aa;
   --bg-color: #333c43;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #293136;
   --secondary-card-bg-color: #333c43;
   --scrollbar-color: #454f56;
@@ -506,7 +1126,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #3c4a52;
   --title-color: #3c4a52;
   --bg-color: #fffbef;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #f2efdf;
   --secondary-card-bg-color: #fffbef;
   --scrollbar-color: #d8d5c5;
@@ -525,7 +1145,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #3c4a52;
   --title-color: #3c4a52;
   --bg-color: #fdf6e3;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #efe8d4;
   --secondary-card-bg-color: #fdf6e3;
   --scrollbar-color: #d0ccb7;
@@ -544,7 +1164,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #3c4a52;
   --title-color: #3c4a52;
   --bg-color: #f3ead3;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #eee8ce;
   --secondary-card-bg-color: #f3ead3;
   --scrollbar-color: #c8c3aa;
@@ -563,7 +1183,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --tertiary-text-color: #6c6f85;
   --title-color: #4c4f69;
   --bg-color: #eff1f5;
-  --favorite-icon-color: #0f0;
+  --favorite-icon-color: #6eaa73;
   --card-bg-color: #e6e9ef;
   --secondary-card-bg-color: #eff1f5;
   --scrollbar-color: #ccd0da;
@@ -578,31 +1198,24 @@ it can be safely elided. This looks quite pleasant on this theme. */
 
 /*************** PRIMARY THEME COLOR DEFINTIONS ***************/
 
-.mainRed,
-.mainPink,
+/* Foregrounds follow the fill brightness, including nested palettes such as Super Chats. */
 .mainPurple,
 .mainDeepPurple,
 .mainIndigo,
+.mainRed,
+.mainPink,
 .mainBlue,
 .mainLightBlue,
 .mainCyan,
 .mainTeal,
-.mainGreen {
-  --text-with-main-color: #fff;
-  --logo-icon-bar-color: url('../../_icons/iconWhiteSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textWhiteSmall.svg');
-}
-
-/* light primary theme colors */
+.mainGreen,
 .mainLightGreen,
 .mainLime,
 .mainYellow,
 .mainAmber,
 .mainOrange,
 .mainDeepOrange {
-  --text-with-main-color: #000;
-  --logo-icon-bar-color: url('../../_icons/iconBlackSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textBlackSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainRed {
@@ -638,13 +1251,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainBlue {
   --primary-color: #2196f3;
   --primary-color-hover: #1e88e5;
-  --primary-color-active: #1565c0;
+  --primary-color-active: #1976d2;
 }
 
 .mainLightBlue {
   --primary-color: #03a9f4;
   --primary-color-hover: #039be5;
-  --primary-color-active: #0277bd;
+  --primary-color-active: #0288d1;
 }
 
 .mainCyan {
@@ -662,7 +1275,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainGreen {
   --primary-color: #4caf50;
   --primary-color-hover: #43a047;
-  --primary-color-active: #2e7d32;
+  --primary-color-active: #388e3c;
 }
 
 .mainLightGreen {
@@ -704,6 +1317,124 @@ it can be safely elided. This looks quite pleasant on this theme. */
 
 /* PRIMARY THEME COLORS CORRESPONDING TO BASE THEMES */
 
+.mainCatppuccinMacchiatoRosewater,
+.mainCatppuccinMacchiatoFlamingo,
+.mainCatppuccinMacchiatoPink,
+.mainCatppuccinMacchiatoMauve,
+.mainCatppuccinMacchiatoRed,
+.mainCatppuccinMacchiatoMaroon,
+.mainCatppuccinMacchiatoPeach,
+.mainCatppuccinMacchiatoYellow,
+.mainCatppuccinMacchiatoGreen,
+.mainCatppuccinMacchiatoTeal,
+.mainCatppuccinMacchiatoSky,
+.mainCatppuccinMacchiatoSapphire,
+.mainCatppuccinMacchiatoBlue,
+.mainCatppuccinMacchiatoLavender {
+  --primary-color: var(--macchiato-color);
+  --primary-color-hover: var(--macchiato-color-hover);
+  --primary-color-active: var(--macchiato-color-active);
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
+}
+
+:is(.mainCatppuccinMacchiatoRosewater, .secCatppuccinMacchiatoRosewater) {
+  --macchiato-color: #f4dbd6;
+  --macchiato-color-rgb: 244 219 214;
+  --macchiato-color-hover: #f5dfda;
+  --macchiato-color-active: #f6e2de;
+}
+
+:is(.mainCatppuccinMacchiatoFlamingo, .secCatppuccinMacchiatoFlamingo) {
+  --macchiato-color: #f0c6c6;
+  --macchiato-color-rgb: 240 198 198;
+  --macchiato-color-hover: #f2cccc;
+  --macchiato-color-active: #f3d1d1;
+}
+
+:is(.mainCatppuccinMacchiatoPink, .secCatppuccinMacchiatoPink) {
+  --macchiato-color: #f5bde6;
+  --macchiato-color-rgb: 245 189 230;
+  --macchiato-color-hover: #f6c4e8;
+  --macchiato-color-active: #f7caeb;
+}
+
+:is(.mainCatppuccinMacchiatoMauve, .secCatppuccinMacchiatoMauve) {
+  --macchiato-color: #c6a0f6;
+  --macchiato-color-rgb: 198 160 246;
+  --macchiato-color-hover: #ccaaf7;
+  --macchiato-color-active: #d1b3f8;
+}
+
+:is(.mainCatppuccinMacchiatoRed, .secCatppuccinMacchiatoRed) {
+  --macchiato-color: #ed8796;
+  --macchiato-color-rgb: 237 135 150;
+  --macchiato-color-hover: #ef93a0;
+  --macchiato-color-active: #f19fab;
+}
+
+:is(.mainCatppuccinMacchiatoMaroon, .secCatppuccinMacchiatoMaroon) {
+  --macchiato-color: #ee99a0;
+  --macchiato-color-rgb: 238 153 160;
+  --macchiato-color-hover: #f0a3aa;
+  --macchiato-color-active: #f1adb3;
+}
+
+:is(.mainCatppuccinMacchiatoPeach, .secCatppuccinMacchiatoPeach) {
+  --macchiato-color: #f5a97f;
+  --macchiato-color-rgb: 245 169 127;
+  --macchiato-color-hover: #f6b28c;
+  --macchiato-color-active: #f7ba99;
+}
+
+:is(.mainCatppuccinMacchiatoYellow, .secCatppuccinMacchiatoYellow) {
+  --macchiato-color: #eed49f;
+  --macchiato-color-rgb: 238 212 159;
+  --macchiato-color-hover: #f0d8a9;
+  --macchiato-color-active: #f1ddb2;
+}
+
+:is(.mainCatppuccinMacchiatoGreen, .secCatppuccinMacchiatoGreen) {
+  --macchiato-color: #a6da95;
+  --macchiato-color-rgb: 166 218 149;
+  --macchiato-color-hover: #afdea0;
+  --macchiato-color-active: #b8e1aa;
+}
+
+:is(.mainCatppuccinMacchiatoTeal, .secCatppuccinMacchiatoTeal) {
+  --macchiato-color: #8bd5ca;
+  --macchiato-color-rgb: 139 213 202;
+  --macchiato-color-hover: #97d9cf;
+  --macchiato-color-active: #a2ddd5;
+}
+
+:is(.mainCatppuccinMacchiatoSky, .secCatppuccinMacchiatoSky) {
+  --macchiato-color: #91d7e3;
+  --macchiato-color-rgb: 145 215 227;
+  --macchiato-color-hover: #9cdbe6;
+  --macchiato-color-active: #a7dfe9;
+}
+
+:is(.mainCatppuccinMacchiatoSapphire, .secCatppuccinMacchiatoSapphire) {
+  --macchiato-color: #7dc4e4;
+  --macchiato-color-rgb: 125 196 228;
+  --macchiato-color-hover: #8acae7;
+  --macchiato-color-active: #97d0e9;
+}
+
+:is(.mainCatppuccinMacchiatoBlue, .secCatppuccinMacchiatoBlue) {
+  --macchiato-color: #8aadf4;
+  --macchiato-color-rgb: 138 173 244;
+  --macchiato-color-hover: #96b5f5;
+  --macchiato-color-active: #a1bdf6;
+}
+
+:is(.mainCatppuccinMacchiatoLavender, .secCatppuccinMacchiatoLavender) {
+  --macchiato-color: #b7bdf8;
+  --macchiato-color-rgb: 183 189 248;
+  --macchiato-color-hover: #bec4f9;
+  --macchiato-color-active: #c5caf9;
+}
+
 .mainCatppuccinMochaRosewater,
 .mainCatppuccinMochaFlamingo,
 .mainCatppuccinMochaPink,
@@ -718,9 +1449,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainCatppuccinMochaSapphire,
 .mainCatppuccinMochaBlue,
 .mainCatppuccinMochaLavender {
-  --text-with-main-color: #1e1e2e;
-  --logo-icon-bar-color: url('../../_icons/iconCatppuccinMochaDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textCatppuccinMochaDarkSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainCatppuccinMochaRosewater {
@@ -810,18 +1539,11 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainDraculaCyan,
 .mainDraculaGreen,
 .mainDraculaOrange,
+.mainDraculaPink,
+.mainDraculaPurple,
 .mainDraculaRed,
 .mainDraculaYellow {
-  --text-with-main-color: #282a36;
-  --logo-icon-bar-color: url('../../_icons/iconDraculaDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textDraculaDarkSmall.svg');
-}
-
-.mainDraculaPink,
-.mainDraculaPurple {
-  --text-with-main-color: #f8f8f2;
-  --logo-icon-bar-color: url('../../_icons/iconDraculaLightSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textDraculaLightSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainDraculaCyan {
@@ -857,7 +1579,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainDraculaRed {
   --primary-color: #f55;
   --primary-color-hover: #f66;
-  --primary-color-active: #e64d4d;
+  --primary-color-active: #f77;
 }
 
 .mainDraculaYellow {
@@ -871,17 +1593,10 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainSolarizedRed,
 .mainSolarizedMagenta,
 .mainSolarizedViolet,
-.mainSolarizedGreen {
-  --text-with-main-color: #fdf6e3;
-  --logo-icon-bar-color: url('../../_icons/iconDraculaLightSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textDraculaLightSmall.svg');
-}
-
 .mainSolarizedBlue,
-.mainSolarizedCyan {
-  --text-with-main-color: #000;
-  --logo-icon-bar-color: url('../../_icons/iconDraculaDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textDraculaDarkSmall.svg');
+.mainSolarizedCyan,
+.mainSolarizedGreen {
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainSolarizedYellow {
@@ -892,38 +1607,38 @@ it can be safely elided. This looks quite pleasant on this theme. */
 
 .mainSolarizedOrange {
   --primary-color: #cb4b16;
-  --primary-color-hover: #eb6b36;
-  --primary-color-active: #fc8b56;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedRed {
   --primary-color: #dc322f;
-  --primary-color-hover: #fc524f;
-  --primary-color-active: #fe726f;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedMagenta {
   --primary-color: #d33682;
-  --primary-color-hover: #f356a2;
-  --primary-color-active: #f558c2;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedViolet {
   --primary-color: #6c71c4;
-  --primary-color-hover: #8c91e4;
-  --primary-color-active: #acb1f4;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedBlue {
   --primary-color: #268bd2;
-  --primary-color-hover: #46abf2;
-  --primary-color-active: #66cbf4;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedCyan {
   --primary-color: #2aa198;
-  --primary-color-hover: #4ac1b8;
-  --primary-color-active: #6ae1d8;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainSolarizedGreen {
@@ -971,7 +1686,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainGruvboxLightRed {
   --primary-color: #9d0006;
   --primary-color-hover: #bd2026;
-  --primary-color-active: #dd4046;
+  --primary-color-active: #cc2e39;
 }
 
 .mainGruvboxLightBlue {
@@ -982,23 +1697,21 @@ it can be safely elided. This looks quite pleasant on this theme. */
 
 .mainGruvboxLightPurple {
   --primary-color: #8f3f71;
-  --primary-color-hover: #af5f91;
-  --primary-color-active: #cf7fb1;
+  --primary-color-hover: #7f3063;
+  --primary-color-active: #6f2255;
 }
 
 .mainGruvboxLightOrange {
   --primary-color: #af3a03;
-  --primary-color-hover: #cf5a23;
-  --primary-color-active: #ef7a43;
+  --primary-color-hover: #993100;
+  --primary-color-active: #822901;
 }
 
 .mainGruvboxLightOrange,
 .mainGruvboxLightRed,
 .mainGruvboxLightBlue,
 .mainGruvboxLightPurple {
-  --text-with-main-color: #fbf1c7;
-  --logo-icon-bar-color: url('../../_icons/iconGruvboxLightSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textGruvboxLightSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 
@@ -1006,16 +1719,12 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainGruvboxDarkYellow,
 .mainGruvboxDarkAqua,
 .mainGruvboxDarkOrange {
-  --text-with-main-color: #3c3836;
-  --logo-icon-bar-color: url('../../_icons/iconGruvboxDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textGruvboxDarkSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainGruvboxDarkBlue,
 .mainGruvboxDarkPurple {
-  --text-with-main-color: #1d2021;
-  --logo-icon-bar-color: url('../../_icons/iconGruvboxDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textGruvboxDarkSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainCatppuccinFrappeRosewater,
@@ -1032,9 +1741,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainCatppuccinFrappeSapphire,
 .mainCatppuccinFrappeBlue,
 .mainCatppuccinFrappeLavender {
-  --text-with-main-color: #24273a;
-  --logo-icon-bar-color: url('../../_icons/iconCatppuccinFrappeDarkSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textCatppuccinFrappeDarkSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainCatppuccinFrappeRosewater {
@@ -1064,7 +1771,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainCatppuccinFrappeRed {
   --primary-color: #e78284;
   --primary-color-hover: #e99a9c;
-  --primary-color-active: #d46b6d;
+  --primary-color-active: #da7172;
 }
 
 .mainCatppuccinFrappeMaroon {
@@ -1112,7 +1819,7 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainCatppuccinFrappeBlue {
   --primary-color: #8caaee;
   --primary-color-hover: #9eb7f0;
-  --primary-color-active: #6c8dbf;
+  --primary-color-active: #7092c4;
 }
 
 .mainCatppuccinFrappeLavender {
@@ -1127,29 +1834,29 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .mainEverforestDarkGreen,
 .mainEverforestDarkAqua,
 .mainEverforestDarkBlue,
-.mainEverforestDarkPurple,
-.mainEverforestLightRed,
+.mainEverforestDarkPurple {
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
+}
+
 .mainEverforestLightOrange,
 .mainEverforestLightYellow,
 .mainEverforestLightGreen,
 .mainEverforestLightAqua,
 .mainEverforestLightBlue,
 .mainEverforestLightPurple {
-  --text-with-main-color: #1e2326;
-  --logo-icon-bar-color: url('../../_icons/iconEverforestDarkHardSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textEverforestDarkHardSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainEverforestDarkRed {
   --primary-color: #e67e80;
   --primary-color-hover: #e89e9f;
-  --primary-color-active: #d65f61;
+  --primary-color-active: #dc6566;
 }
 
 .mainEverforestDarkOrange {
   --primary-color: #e69875;
   --primary-color-hover: #e8b095;
-  --primary-color-active: #b96e4f;
+  --primary-color-active: #c37757;
 }
 
 .mainEverforestDarkYellow {
@@ -1184,89 +1891,85 @@ it can be safely elided. This looks quite pleasant on this theme. */
 
 .mainEverforestLightRed {
   --primary-color: #d83532;
-  --primary-color-hover: #e84e3f;
+  --primary-color-hover: #c8332f;
   --primary-color-active: #b83232;
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainEverforestLightOrange {
   --primary-color: #d55d0f;
   --primary-color-hover: #e66f10;
-  --primary-color-active: #b64f00;
+  --primary-color-active: #bf5813;
 }
 
 .mainEverforestLightYellow {
   --primary-color: #a96e00;
-  --primary-color-hover: #c88b00;
-  --primary-color-active: #8b6e00;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainEverforestLightGreen {
   --primary-color: #6d8100;
-  --primary-color-hover: #8da101;
-  --primary-color-active: #4f5f00;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainEverforestLightAqua {
   --primary-color: #25976c;
-  --primary-color-hover: #46b38a;
-  --primary-color-active: #0d7e51;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainEverforestLightBlue {
   --primary-color: #2a84b5;
-  --primary-color-hover: #4aa2d3;
-  --primary-color-active: #0a7ea5;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 90%, #000);
+  --primary-color-active: color-mix(in srgb, var(--primary-color) 80%, #000);
 }
 
 .mainEverforestLightPurple {
   --primary-color: #cf59aa;
   --primary-color-hover: #e77dc9;
-  --primary-color-active: #a63f9a;
+  --primary-color-active: #b64ea9;
 }
 
 .mainCatppuccinLatteMauve,
 .mainCatppuccinLatteRed {
-  --text-with-main-color: #fff;
-  --logo-icon-bar-color: url('../../_icons/iconCatppuccinLatteLightSmall.svg');
-  --logo-text-bar-color: url('../../_icons/textCatppuccinLatteLightSmall.svg');
+  --text-with-main-color: rgb(from var(--primary-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .mainCatppuccinLatteMauve {
   --primary-color: #8839ef;
-  --primary-color-hover: #9f5cf1;
+  --primary-color-hover: #9450e5;
   --primary-color-active: #6c28ce;
 }
 
 .mainCatppuccinLatteRed {
   --primary-color: #d20f39;
-  --primary-color-hover: #dd385c;
+  --primary-color-hover: #d83358;
   --primary-color-active: #a60c2d;
 }
 
 /*************** SECONDARY THEME COLOR DEFINTIONS ***************/
 
-/* dark secondary theme colors */
-.secRed,
-.secPink,
+/* Secondary fills use the same foreground rule as primary fills. */
 .secPurple,
 .secDeepPurple,
 .secIndigo,
+.secRed,
+.secPink,
 .secBlue,
 .secLightBlue,
 .secCyan,
 .secTeal,
-.secGreen {
-  --text-with-accent-color: #fff;
-}
-
-/* light secondary theme colors */
+.secGreen,
 .secLightGreen,
 .secLime,
 .secYellow,
 .secAmber,
 .secOrange,
 .secDeepOrange {
-  --text-with-accent-color: #000;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secRed {
@@ -1274,7 +1977,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #e53935;
   --accent-color-active: #c62828;
   --accent-color-light: #ef9a9a;
-  --accent-color-visited: #b71c1c;
 }
 
 .secPink {
@@ -1282,7 +1984,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #d81b60;
   --accent-color-active: #ad1457;
   --accent-color-light: #f48fb1;
-  --accent-color-visited: #880e4f;
 }
 
 .secPurple {
@@ -1290,7 +1991,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #8e24aa;
   --accent-color-active: #6a1b9a;
   --accent-color-light: #ce93d8;
-  --accent-color-visited: #4a148c;
 }
 
 .secDeepPurple {
@@ -1298,7 +1998,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #5e35b1;
   --accent-color-active: #4527a0;
   --accent-color-light: #b39ddb;
-  --accent-color-visited: #311b92;
 }
 
 .secIndigo {
@@ -1306,23 +2005,20 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #3949ab;
   --accent-color-active: #283593;
   --accent-color-light: #9fa8da;
-  --accent-color-visited: #1a237e;
 }
 
 .secBlue {
   --accent-color-rgb: 33 150 243;
   --accent-color-hover: #1e88e5;
-  --accent-color-active: #1565c0;
+  --accent-color-active: #1976d2;
   --accent-color-light: #90caf9;
-  --accent-color-visited: #0d47a1;
 }
 
 .secLightBlue {
   --accent-color-rgb: 3 169 244;
   --accent-color-hover: #039be5;
-  --accent-color-active: #0277bd;
+  --accent-color-active: #0288d1;
   --accent-color-light: #81d4fa;
-  --accent-color-visited: #01579b;
 }
 
 .secCyan {
@@ -1330,7 +2026,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #00acc1;
   --accent-color-active: #00838f;
   --accent-color-light: #80deea;
-  --accent-color-visited: #006064;
 }
 
 .secTeal {
@@ -1338,15 +2033,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #00897b;
   --accent-color-active: #00695c;
   --accent-color-light: #80cbc4;
-  --accent-color-visited: #004d40;
 }
 
 .secGreen {
   --accent-color-rgb: 76 175 80;
   --accent-color-hover: #43a047;
-  --accent-color-active: #2e7d32;
+  --accent-color-active: #388e3c;
   --accent-color-light: #a5d6a7;
-  --accent-color-visited: #1b5e20;
 }
 
 .secLightGreen {
@@ -1354,7 +2047,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #7cb342;
   --accent-color-active: #558b2f;
   --accent-color-light: #c5e1a5;
-  --accent-color-visited: #33691e;
 }
 
 .secLime {
@@ -1362,7 +2054,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #c0ca33;
   --accent-color-active: #9e9d24;
   --accent-color-light: #e6ee9c;
-  --accent-color-visited: #827717;
 }
 
 .secYellow {
@@ -1370,7 +2061,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #fdd835;
   --accent-color-active: #f9a825;
   --accent-color-light: #fff59d;
-  --accent-color-visited: #f57f17;
 }
 
 .secAmber {
@@ -1378,7 +2068,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ffb300;
   --accent-color-active: #ff8f00;
   --accent-color-light: #ffe082;
-  --accent-color-visited: #ff6f00;
 }
 
 .secOrange {
@@ -1386,7 +2075,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #fb8c00;
   --accent-color-active: #ef6c00;
   --accent-color-light: #ffcc80;
-  --accent-color-visited: #e65100;
 }
 
 .secDeepOrange {
@@ -1394,11 +2082,31 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f4511e;
   --accent-color-active: #d84315;
   --accent-color-light: #ffab91;
-  --accent-color-visited: #bf360c;
 }
 
 
 /* SECONDARY THEME COLORS CORRESPONDING TO BASE THEMES */
+
+.secCatppuccinMacchiatoRosewater,
+.secCatppuccinMacchiatoFlamingo,
+.secCatppuccinMacchiatoPink,
+.secCatppuccinMacchiatoMauve,
+.secCatppuccinMacchiatoRed,
+.secCatppuccinMacchiatoMaroon,
+.secCatppuccinMacchiatoPeach,
+.secCatppuccinMacchiatoYellow,
+.secCatppuccinMacchiatoGreen,
+.secCatppuccinMacchiatoTeal,
+.secCatppuccinMacchiatoSky,
+.secCatppuccinMacchiatoSapphire,
+.secCatppuccinMacchiatoBlue,
+.secCatppuccinMacchiatoLavender {
+  --accent-color-rgb: var(--macchiato-color-rgb);
+  --accent-color-hover: var(--macchiato-color-hover);
+  --accent-color-active: var(--macchiato-color-active);
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
+}
 
 .secCatppuccinMochaRosewater,
 .secCatppuccinMochaFlamingo,
@@ -1414,7 +2122,8 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .secCatppuccinMochaSapphire,
 .secCatppuccinMochaBlue,
 .secCatppuccinMochaLavender {
-  --text-with-accent-color: #1e1e2e;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinMochaRosewater {
@@ -1422,7 +2131,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #fceeec;
   --accent-color-active: #e1c8c3;
   --accent-color-light: #f8eae7;
-  --accent-color-visited: #d3a197;
 }
 
 .secCatppuccinMochaFlamingo {
@@ -1430,7 +2138,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f3d7d7;
   --accent-color-active: #ddb7b7;
   --accent-color-light: #f7dfdf;
-  --accent-color-visited: #cf9898;
 }
 
 .secCatppuccinMochaPink {
@@ -1438,7 +2145,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f3cee9;
   --accent-color-active: #dca3cd;
   --accent-color-light: #f4dbed;
-  --accent-color-visited: #d28fc0;
 }
 
 .secCatppuccinMochaMauve {
@@ -1446,7 +2152,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #d4b7f8;
   --accent-color-active: #b38fdf;
   --accent-color-light: #d6b9f9;
-  --accent-color-visited: #a171da;
 }
 
 .secCatppuccinMochaRed {
@@ -1454,7 +2159,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f399b2;
   --accent-color-active: #de7693;
   --accent-color-light: #f5a3ba;
-  --accent-color-visited: #d56c89;
 }
 
 .secCatppuccinMochaMaroon {
@@ -1462,7 +2166,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ebb4bd;
   --accent-color-active: #d68895;
   --accent-color-light: #f0b7c0;
-  --accent-color-visited: #c86a79;
 }
 
 .secCatppuccinMochaPeach {
@@ -1470,7 +2173,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f7bd99;
   --accent-color-active: #e1996d;
   --accent-color-light: #fbc4a2;
-  --accent-color-visited: #d78a5b;
 }
 
 .secCatppuccinMochaYellow {
@@ -1478,7 +2180,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f9e7bf;
   --accent-color-active: #dec48d;
   --accent-color-light: #fbeccb;
-  --accent-color-visited: #d5b05d;
 }
 
 .secCatppuccinMochaGreen {
@@ -1486,7 +2187,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #b6e3b2;
   --accent-color-active: #86c780;
   --accent-color-light: #bceab8;
-  --accent-color-visited: #6ed166;
 }
 
 .secCatppuccinMochaTeal {
@@ -1494,7 +2194,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #a1dfd5;
   --accent-color-active: #6fc5b7;
   --accent-color-light: #afe9df;
-  --accent-color-visited: #5cccb9;
 }
 
 .secCatppuccinMochaSky {
@@ -1502,7 +2201,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #99dfeb;
   --accent-color-active: #68bcca;
   --accent-color-light: #9fe3ef;
-  --accent-color-visited: #64c2d3;
 }
 
 .secCatppuccinMochaSapphire {
@@ -1510,7 +2208,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #84c7e6;
   --accent-color-active: #59a9cf;
   --accent-color-light: #93d4f0;
-  --accent-color-visited: #6ab6d7;
 }
 
 .secCatppuccinMochaBlue {
@@ -1518,7 +2215,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #9bbef6;
   --accent-color-active: #6593df;
   --accent-color-light: #a7c7fb;
-  --accent-color-visited: #739cdd;
 }
 
 .secCatppuccinMochaLavender {
@@ -1526,20 +2222,17 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #c9d0ff;
   --accent-color-active: #8d98e4;
   --accent-color-light: #d2d8fe;
-  --accent-color-visited: #96a1e9;
 }
 
 .secDraculaCyan,
 .secDraculaGreen,
 .secDraculaOrange,
+.secDraculaPink,
+.secDraculaPurple,
 .secDraculaRed,
 .secDraculaYellow {
-  --text-with-accent-color: #212121;
-}
-
-.secDraculaPink,
-.secDraculaPurple {
-  --text-with-accent-color: #f8f8f2;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secDraculaCyan {
@@ -1547,7 +2240,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #97ebfd;
   --accent-color-active: #7dd2e4;
   --accent-color-light: #a2edfd;
-  --accent-color-visited: #6fbaca;
 
 }
 
@@ -1556,7 +2248,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #62fb88;
   --accent-color-active: #48e16f;
   --accent-color-light: #73fb95;
-  --accent-color-visited: #40c862;
 }
 
 .secDraculaOrange {
@@ -1564,7 +2255,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ffbf7b;
   --accent-color-active: #e6a661;
   --accent-color-light: #ffc689;
-  --accent-color-visited: #cc9356;
 }
 
 .secDraculaPink {
@@ -1572,7 +2262,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ff86cc;
   --accent-color-active: #e66db2;
   --accent-color-light: #ff94d1;
-  --accent-color-visited: #cc619e;
 }
 
 .secDraculaPurple {
@@ -1580,15 +2269,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #c49efa;
   --accent-color-active: #aa84e0;
   --accent-color-light: #caa9fa;
-  --accent-color-visited: #9776c7;
 }
 
 .secDraculaRed {
   --accent-color-rgb: 255 85 85;
   --accent-color-hover: #f66;
-  --accent-color-active: #e64d4d;
+  --accent-color-active: #f77;
   --accent-color-light: #f77;
-  --accent-color-visited: #c44;
 }
 
 .secDraculaYellow {
@@ -1596,93 +2283,78 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f2fb98;
   --accent-color-active: #d9e17e;
   --accent-color-light: #f4fba3;
-  --accent-color-visited: #c1c870;
 }
 
-.secSolarizedYellow,
 .secSolarizedOrange,
 .secSolarizedRed,
 .secSolarizedMagenta,
 .secSolarizedViolet,
 .secSolarizedGreen {
-  --text-with-accent-color: #fdf6e3;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
+.secSolarizedYellow,
 .secSolarizedBlue,
 .secSolarizedCyan {
-  --text-with-accent-color: #000;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secSolarizedYellow {
   --accent-color-rgb: 165 165 0;
-  --primary-color-hover: #a9a130;
   --accent-color-hover: #bb9f40;
   --accent-color-active: #897710;
   --accent-color-light: #dbc050;
-  --accent-color-visited: #a9a130;
 }
 
 .secSolarizedOrange {
   --accent-color-rgb: 169 47 20;
-  --primary-color-hover: #c94d34;
-  --accent-color-hover: #db8140;
-  --accent-color-active: #b35936;
+  --accent-color-hover: #ae5808;
+  --accent-color-active: #b05633;
   --accent-color-light: #eb8156;
-  --accent-color-visited: #c94d34;
 }
 
 .secSolarizedRed {
   --accent-color-rgb: 186 16 29;
-  --primary-color-hover: #d8302d;
-  --accent-color-hover: #da504d;
+  --accent-color-hover: #c73e3e;
   --accent-color-active: #b8282b;
   --accent-color-light: #fa726f;
-  --accent-color-visited: #d8302d;
 }
 
 .secSolarizedMagenta {
   --accent-color-rgb: 176 20 96;
-  --primary-color-hover: #d23480;
-  --accent-color-hover: #dc5280;
+  --accent-color-hover: #c43c6c;
   --accent-color-active: #b814a0;
   --accent-color-light: #fc5280;
-  --accent-color-visited: #d23480;
 }
 
 .secSolarizedViolet {
   --accent-color-rgb: 78 83 164;
-  --primary-color-hover: #6e83c4;
-  --accent-color-hover: #8e77c4;
-  --accent-color-active: #5e63e4;
+  --accent-color-hover: #7a63ae;
+  --accent-color-active: #5c60e1;
   --accent-color-light: #ae95f4;
-  --accent-color-visited: #6e83c4;
 }
 
 .secSolarizedBlue {
   --accent-color-rgb: 4 131 178;
-  --primary-color-hover: #4899d2;
-  --accent-color-hover: #469fd2;
-  --accent-color-active: #2483d4;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #66b1f4;
-  --accent-color-visited: #4899d2;
 }
 
 .secSolarizedCyan {
   --accent-color-rgb: 8 135 118;
-  --primary-color-hover: #2ca998;
-  --accent-color-hover: #4cb9b8;
-  --accent-color-active: #1c9788;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #6ce1d8;
-  --accent-color-visited: #2ca998;
 }
 
 .secSolarizedGreen {
   --accent-color-rgb: 101 119 0;
-  --primary-color-hover: #857720;
-  --accent-color-hover: #a59640;
-  --accent-color-active: #837720;
+  --accent-color-hover: #5a6b02;
+  --accent-color-active: #505f00;
   --accent-color-light: #c5d940;
-  --accent-color-visited: #857720;
 }
 
 .secGruvboxDarkGreen {
@@ -1690,15 +2362,15 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #b9b93a;
   --accent-color-active: #d9d95a;
   --accent-color-light: #b8bb26;
-  --accent-color-visited: #98971a;
 }
 
 .secGruvboxDarkYellow {
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
   --accent-color-rgb: 215 153 33;
   --accent-color-hover: #f0b839;
   --accent-color-active: #f0b839;
   --accent-color-light: #fabd2f;
-  --accent-color-visited: #d79921;
 }
 
 .secGruvboxDarkBlue {
@@ -1706,15 +2378,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #68948a;
   --accent-color-active: #68948a;
   --accent-color-light: #83a598;
-  --accent-color-visited: #458588;
 }
 
 .secGruvboxDarkPurple {
   --accent-color-rgb: 177 98 134;
-  --accent-color-hover: #d3869b;
-  --accent-color-active: #d3869b;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #d3869b;
-  --accent-color-visited: #b16286;
 }
 
 .secGruvboxDarkAqua {
@@ -1722,24 +2392,22 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #8ec07c;
   --accent-color-active: #8ec07c;
   --accent-color-light: #8ec07c;
-  --accent-color-visited: #689d6a;
 }
 
 .secGruvboxDarkOrange {
   --accent-color-rgb: 214 93 14;
-  --accent-color-hover: #f2804f;
-  --accent-color-active: #f2804f;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #fe8019;
-  --accent-color-visited: #d65d0e;
 }
 
 .secGruvboxLightRed {
-  --text-with-accent-color: #fbf1c7;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
   --accent-color-rgb: 204 36 29;
-  --accent-color-hover: #d23c2a;
+  --accent-color-hover: #bc2313;
   --accent-color-active: #a61f1f;
   --accent-color-light: #fb4934;
-  --accent-color-visited: #a61f1f;
 }
 
 .secGruvboxLightBlue {
@@ -1747,42 +2415,37 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #68948a;
   --accent-color-active: #68948a;
   --accent-color-light: #83a598;
-  --accent-color-visited: #458588;
 }
 
 .secGruvboxLightPurple {
   --accent-color-rgb: 177 98 134;
-  --accent-color-hover: #d3869b;
-  --accent-color-active: #d3869b;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #d3869b;
-  --accent-color-visited: #b16286;
 }
 
 .secGruvboxLightOrange {
   --accent-color-rgb: 214 93 14;
-  --accent-color-hover: #f2804f;
-  --accent-color-active: #f2804f;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #fe8019;
-  --accent-color-visited: #d65d0e;
-}
-
-.secGruvboxLightOrange,
-.secGruvboxLightRed,
-.secGruvboxLightBlue,
-.secGruvboxLightPurple {
-  --text-with-accent-color: #fbf1c7;
 }
 
 .secGruvboxDarkGreen,
-.secGruvboxDarkYellow,
-.secGruvboxDarkAqua,
-.secGruvboxDarkOrange {
-  --text-with-accent-color: #3c3836;
+.secGruvboxDarkAqua {
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
+/* These accents are too dark for #1d2021 and too light for #fbf1c7. */
+.secGruvboxDarkOrange,
 .secGruvboxDarkBlue,
-.secGruvboxDarkPurple {
-  --text-with-accent-color: #1d2021;
+.secGruvboxDarkPurple,
+.secGruvboxLightOrange,
+.secGruvboxLightBlue,
+.secGruvboxLightPurple {
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinFrappeRosewater,
@@ -1799,7 +2462,8 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .secCatppuccinFrappeSapphire,
 .secCatppuccinFrappeBlue,
 .secCatppuccinFrappeLavender {
-  --text-with-accent-color: #24273a;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinFrappeRosewater {
@@ -1807,7 +2471,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f3e0e8;
   --accent-color-active: #e0bfcf;
   --accent-color-light: #f8e9f2;
-  --accent-color-visited: #d3a1b3;
 }
 
 .secCatppuccinFrappeFlamingo {
@@ -1815,7 +2478,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f0c9c9;
   --accent-color-active: #dca8a8;
   --accent-color-light: #f7dada;
-  --accent-color-visited: #cf8f8f;
 }
 
 .secCatppuccinFrappePink {
@@ -1823,7 +2485,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f5c5e9;
   --accent-color-active: #e0a0d0;
   --accent-color-light: #f8d4f0;
-  --accent-color-visited: #d38cb7;
 }
 
 .secCatppuccinFrappeMauve {
@@ -1831,7 +2492,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #d4b0e8;
   --accent-color-active: #b38fdf;
   --accent-color-light: #d6b9f9;
-  --accent-color-visited: #a171da;
 }
 
 .secCatppuccinFrappeRed {
@@ -1839,7 +2499,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f08b8d;
   --accent-color-active: #d86f71;
   --accent-color-light: #f7a0a2;
-  --accent-color-visited: #d86f71;
 }
 
 .secCatppuccinFrappeMaroon {
@@ -1847,7 +2506,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f0a1a4;
   --accent-color-active: #d88b8e;
   --accent-color-light: #f7b0b3;
-  --accent-color-visited: #d88b8e;
 }
 
 .secCatppuccinFrappePeach {
@@ -1855,7 +2513,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ffbb8a;
   --accent-color-active: #e69e6b;
   --accent-color-light: #fc9;
-  --accent-color-visited: #e69e6b;
 }
 
 .secCatppuccinFrappeYellow {
@@ -1863,7 +2520,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f0d8a1;
   --accent-color-active: #d8b07f;
   --accent-color-light: #f7e2b0;
-  --accent-color-visited: #d8b07f;
 }
 
 .secCatppuccinFrappeGreen {
@@ -1871,7 +2527,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #b7d28f;
   --accent-color-active: #87b96f;
   --accent-color-light: #bde6a0;
-  --accent-color-visited: #6fc75f;
 }
 
 .secCatppuccinFrappeTeal {
@@ -1879,7 +2534,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #92d0c6;
   --accent-color-active: #6eb5ab;
   --accent-color-light: #a0d6ce;
-  --accent-color-visited: #6eb5ab;
 }
 
 .secCatppuccinFrappeSky {
@@ -1887,7 +2541,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #a9d7e0;
   --accent-color-active: #7dbecb;
   --accent-color-light: #b4e6f0;
-  --accent-color-visited: #6aaed0;
 }
 
 .secCatppuccinFrappeSapphire {
@@ -1895,7 +2548,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #96c9e1;
   --accent-color-active: #6aaed0;
   --accent-color-light: #a0d4e6;
-  --accent-color-visited: #6aaed0;
 }
 
 .secCatppuccinFrappeBlue {
@@ -1903,7 +2555,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #9dbbef;
   --accent-color-active: #6b8fcf;
   --accent-color-light: #a7c1f4;
-  --accent-color-visited: #6b8fcf;
 }
 
 .secCatppuccinFrappeLavender {
@@ -1911,7 +2562,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #c4c5f2;
   --accent-color-active: #a8a9f2;
   --accent-color-light: #c7c8f2;
-  --accent-color-visited: #9a9bf2;
 }
 
 .secEverforestDarkRed,
@@ -1928,7 +2578,8 @@ it can be safely elided. This looks quite pleasant on this theme. */
 .secEverforestLightAqua,
 .secEverforestLightBlue,
 .secEverforestLightPurple {
-  --text-with-accent-color: #1e2326;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secEverforestDarkRed {
@@ -1936,7 +2587,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #e78b8d;
   --accent-color-active: #d66f71;
   --accent-color-light: #f68e90;
-  --accent-color-visited: #d66f71;
 }
 
 .secEverforestDarkOrange {
@@ -1944,7 +2594,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #e6a383;
   --accent-color-active: #d68360;
   --accent-color-light: #f6a885;
-  --accent-color-visited: #d68360;
 }
 
 .secEverforestDarkYellow {
@@ -1952,7 +2601,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #ddc98f;
   --accent-color-active: #c8a76b;
   --accent-color-light: #ebcc8f;
-  --accent-color-visited: #c8a76b;
 }
 
 .secEverforestDarkGreen {
@@ -1960,7 +2608,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #b1c98f;
   --accent-color-active: #8fa76b;
   --accent-color-light: #b7d090;
-  --accent-color-visited: #8fa76b;
 }
 
 .secEverforestDarkAqua {
@@ -1968,7 +2615,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #8dc99f;
   --accent-color-active: #6ba77b;
   --accent-color-light: #93d0a2;
-  --accent-color-visited: #6ba77b;
 }
 
 .secEverforestDarkBlue {
@@ -1976,7 +2622,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #8cc9c1;
   --accent-color-active: #6ba79f;
   --accent-color-light: #8fcbc3;
-  --accent-color-visited: #6ba79f;
 }
 
 .secEverforestDarkPurple {
@@ -1984,15 +2629,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #dca3c0;
   --accent-color-active: #c883a0;
   --accent-color-light: #e6a9c6;
-  --accent-color-visited: #c883a0;
 }
 
 .secEverforestLightRed {
   --accent-color-rgb: 248 85 82;
   --accent-color-hover: #f96360;
-  --accent-color-active: #e64441;
+  --accent-color-active: #fa716e;
   --accent-color-light: #f97673;
-  --accent-color-visited: #e64441;
 }
 
 .secEverforestLightOrange {
@@ -2000,7 +2643,6 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #f68b34;
   --accent-color-active: #e66f10;
   --accent-color-light: #f79f5a;
-  --accent-color-visited: #e66f10;
 }
 
 .secEverforestLightYellow {
@@ -2008,15 +2650,13 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #e0ad0e;
   --accent-color-active: #c88b00;
   --accent-color-light: #f0c000;
-  --accent-color-visited: #c88b00;
 }
 
 .secEverforestLightGreen {
   --accent-color-rgb: 141 161 1;
   --accent-color-hover: #9dbf0f;
-  --accent-color-active: #7b8f00;
+  --accent-color-active: #7f940e;
   --accent-color-light: #a5d000;
-  --accent-color-visited: #7b8f00;
 }
 
 .secEverforestLightAqua {
@@ -2024,72 +2664,41 @@ it can be safely elided. This looks quite pleasant on this theme. */
   --accent-color-hover: #46b38a;
   --accent-color-active: #24a569;
   --accent-color-light: #5ad0a0;
-  --accent-color-visited: #24a569;
 }
 
 .secEverforestLightBlue {
   --accent-color-rgb: 58 148 197;
-  --accent-color-hover: #4aa2d3;
-  --accent-color-active: #2881b2;
+  --accent-color-hover: color-mix(in srgb, var(--accent-color) 90%, #000);
+  --accent-color-active: color-mix(in srgb, var(--accent-color) 80%, #000);
   --accent-color-light: #5ab0e0;
-  --accent-color-visited: #2881b2;
 }
 
 .secEverforestLightPurple {
   --accent-color-rgb: 223 105 186;
   --accent-color-hover: #e77dc9;
-  --accent-color-active: #c84f9a;
+  --accent-color-active: #d85ea9;
   --accent-color-light: #f09ed0;
-  --accent-color-visited: #c84f9a;
 }
 
 .secCatppuccinLatteMauve,
 .secCatppuccinLatteRed {
-  --text-with-accent-color: #fff;
+  --accent-color: rgb(var(--accent-color-rgb));
+  --text-with-accent-color: rgb(from var(--accent-color) var(--fill-text-channel) var(--fill-text-channel) var(--fill-text-channel));
 }
 
 .secCatppuccinLatteMauve {
   --accent-color-rgb: 136 57 239;
-  --accent-color-hover: #9f5cf1;
+  --accent-color-hover: #9450e5;
   --accent-color-active: #7129d2;
   --accent-color-light: #b076f8;
-  --accent-color-visited: #6021a9;
 }
 
 .secCatppuccinLatteRed {
   --accent-color-rgb: 210 15 57;
-  --accent-color-hover: #dd385c;
+  --accent-color-hover: #d83358;
   --accent-color-active: #ad0c2e;
   --accent-color-light: #e64e71;
-  --accent-color-visited: #810922;
 }
-
-/*************** DESTRUCTIVE THEME COLOR OVERRIDES ***************/
-
-/* stylelint-disable no-descending-specificity */
-
-/* destructive color in case of conflict with red color themes (sets new destructive color to purple)
-  NOTE: RED COLORS MUST CONTAIN 'Red' IN CLASSNAME.
-*/
-body[class*='Red'] * {
-  --destructive-color: #9c27b0;
-  --destructive-text-color: #fff;
-  --destructive-hover-color: #8e24aa;
-  --destructive-active-color: #6a1b9a;
-}
-
-/* destructive color in case of conflict with red and purple color themes (sets new destructive color to yellow)
-  NOTE: PURPLE COLORS MUST CONTAIN 'Purple' IN CLASSNAME.
-*/
-body[class*='Red'][class*='Purple'] * {
-  --destructive-color: #ff9800;
-  --destructive-text-color: #fff;
-  --destructive-hover-color: #fb8c00;
-  --destructive-active-color: #ef6c00;
-}
-
-/* stylelint-enable no-descending-specificity */
-
 
 /*************** LEFT-TO-RIGHT AND RIGHT-TO-LEFT RULES ***************/
 
@@ -2097,8 +2706,16 @@ body[dir='ltr'] {
   --horizontal-directionality-coefficient: 1;
 }
 
+/* Safe areas name the screen's edges, so the ones at the start and the end of a line follow the direction. */
+body:not([dir='rtl']) {
+  --safe-area-inset-inline-start: var(--safe-area-inset-left, env(safe-area-inset-left, 0));
+  --safe-area-inset-inline-end: var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+}
+
 body[dir='rtl'] {
   --horizontal-directionality-coefficient: -1;
+  --safe-area-inset-inline-start: var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+  --safe-area-inset-inline-end: var(--safe-area-inset-left, env(safe-area-inset-left, 0));
 }
 
 body[dir='rtl'] [data-prefix='fas']:not([data-icon='magnifying-glass'], [data-icon='circle-question'], [data-icon='check']) {
@@ -2116,6 +2733,20 @@ html[lang='ur'] [data-prefix='fas'][data-icon='circle-question'] {
 
 /*************** MAIN APP STYLING RULES ***************/
 
+/* The window's field, in a fixed layer like FtFixedBackground. It reaches
+   behind the Android software keyboard, which shrinks the page, so it keeps
+   its size instead of compressing its gradients when the keyboard opens. */
+body::before {
+  content: '';
+  display: var(--fixed-background-display, none);
+  position: fixed;
+  inset: 0;
+  margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--bg-image);
+}
+
 .app {
   color: var(--primary-text-color);
   background-color: var(--bg-color);
@@ -2129,47 +2760,958 @@ html[lang='ur'] [data-prefix='fas'][data-icon='circle-question'] {
   outline: none;
 }
 
-a:link {
+a:any-link {
   color: var(--link-color);
 }
 
-a:visited {
-  color: var(--link-visited-color);
+/* The link underline setting replaces only the browser's default underline;
+   zero specificity keeps decorations that components set themselves. */
+:where(
+  :root[data-link-underline='hover'] a:not(:hover, :focus-visible),
+  :root[data-link-underline='never'] a
+) {
+  text-decoration: none;
 }
 
 /* stylelint-enable no-descending-specificity */
 
-@media (prefers-reduced-motion) {
-  * {
-    transition: none !important;
-    animation: none !important;
+/* Set from the system Reduce Transparency setting by helpers/reducedTransparency.js
+   and from the Modal Backdrop setting by App.vue */
+:root:is([data-reduced-transparency], [data-modal-backdrop='dim']) body {
+  --modal-backdrop-blur: none;
+}
+
+/* Follows the app's Reduced Motion setting, which already resolves the system
+   preference, so choosing Off still animates on a reduced-motion system. */
+:root[data-reduced-motion='reduce'] body {
+  --motion-fast-spatial: 0s;
+  --motion-default-spatial: 0s;
+  --motion-slow-spatial: 0s;
+  --motion-fast-effects: 0s;
+  --motion-default-effects: 0s;
+  --motion-slow-effects: 0s;
+}
+
+/* stylelint-disable no-descending-specificity */
+:root[data-reduced-motion='reduce'],
+:root[data-reduced-motion='reduce']::before,
+:root[data-reduced-motion='reduce']::after,
+:root[data-reduced-motion='reduce'] *,
+:root[data-reduced-motion='reduce'] *::before,
+:root[data-reduced-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[data-reduced-motion='reduce']::view-transition-group(*),
+:root[data-reduced-motion='reduce']::view-transition-old(*),
+:root[data-reduced-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}
+/* stylelint-enable no-descending-specificity */
+
+/* thumbnail-to-player morph (only runs for navigations
+   wrapped by helpers/viewTransitions.js).
+
+   The player is only named while a morph is running: view-transition-name
+   forces a stacking context, which would otherwise trap the player's
+   full-window mode below the info/sidebar areas. */
+:root.viewTransitionMorphActive:not(.viewTransitionShortMorphActive) .videoPlayer,
+:root.viewTransitionShortMorphActive .videoLayout.shortsPlayerActive .videoPlayer {
+  view-transition-name: video-morph;
+}
+
+::view-transition-group(video-morph) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The morph paints above the page snapshot, which would cover a detached mini
+   player beside the destination player. Capture it separately and keep it on
+   top. Named in both snapshots, it stays in place instead of fading in. */
+.crossTabMiniPlayerLayer > .ftVideoPlayer {
+  view-transition-name: match-element;
+  view-transition-class: floating-mini-player;
+}
+
+::view-transition-group(*.floating-mini-player) {
+  z-index: 1;
+}
+
+/* Animate only a copy of the source; creating a background tab must not wait
+   for document snapshots or freeze the subscriptions feed while it loads. */
+.newTabMorph {
+  position: fixed;
+  z-index: 20000;
+  margin: 0;
+  object-fit: cover;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+/* Sources without a loaded image, such as text links, morph as a box. */
+.newTabMorphBox {
+  background-color: var(--selected-container-color);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* shared shimmer for skeleton loading placeholders */
+.htmlImagePlaceholder {
+  overflow: hidden;
+  inline-size: var(--html-image-width, auto);
+  block-size: var(--html-image-height, auto);
+  aspect-ratio: 320 / 180;
+}
+
+.htmlImagePlaceholder > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ft-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--card-bg-color);
+}
+
+.ft-shimmer::before {
+  content: '';
+  position: absolute;
+
+  /* stylelint-disable-next-line liberty/use-logical-spec -- Preserve the sweep's physical direction in RTL layouts. */
+  inset: 0 auto 0 0;
+  inline-size: 400%;
+  pointer-events: none;
+
+  /* Keep the gradient anchored on the left in both text directions. Moving
+     this four-wide layer avoids repainting background-position every frame. */
+  background: linear-gradient(
+    90deg,
+    var(--card-bg-color) 25%,
+    var(--secondary-card-bg-color) 37%,
+    var(--card-bg-color) 63%
+  );
+
+  /* A few sweeps cover a normal load. Any running animation keeps a WebView
+     drawing at the display's refresh rate, which costs Android phones about a
+     CPU core, so a slow load keeps the placeholder without the sweep. */
+  animation: ft-shimmer 1.4s ease 3;
+}
+
+.ft-shimmer:not([data-shimmer-visible])::before,
+:root[data-app-hidden] .ft-shimmer::before {
+  animation-play-state: paused;
+}
+
+@keyframes ft-shimmer {
+  from {
+    transform: translateX(-75%);
+  }
+
+  to {
+    transform: translateX(0);
   }
 }
 
-::-webkit-scrollbar {
-  inline-size: auto;
-  block-size: auto;
+:root[data-reduced-motion='reduce'] .ft-shimmer::before,
+:root[data-reduced-motion='reduce'] .shortsSkeleton::before {
+  animation: none !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-color);
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
+
+/* Signal palette from opentubex.github.io/src/styles/signal.css.
+   Keep these after the selectable color palettes: the brand themes supply
+   their own primary and secondary colors. Every accent shade derives from
+   --signal-accent, which the renderer sets from the Tally accent setting.
+   Lightness is clamped so any accent keeps its contrast, and each derived
+   color resolves to in-gamut sRGB for code that reads computed colors. */
+.openTubeXLight,
+.openTubeXDark {
+  --signal-accent-color: var(--signal-accent, #f34132);
+
+  /* Filled controls carry white text in the light theme. */
+  --signal-accent-fill: rgb(from oklch(from var(--signal-accent-color) min(l, 0.5 * var(--oklch-l)) min(c, 0.2) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+
+  /* The seekbar sits on video, so dark accents are lifted to stay apart from its track. */
+  --seekbar-played-color: color-mix(in srgb, rgb(from oklch(from var(--signal-accent-color) max(l, 0.62 * var(--oklch-l)) min(c, 0.2) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)) 65%, #e4e1df);
+  --bg-glows:
+    radial-gradient(ellipse 80% 50% at 15% 10%, var(--bg-glow-accent), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 90% 20%, var(--bg-glow-ink), transparent 50%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, var(--bg-glow-accent-soft), transparent 55%);
+  --bg-image:
+    var(--bg-glows),
+    linear-gradient(165deg, var(--bg-gradient-start), var(--bg-color) 40%, var(--bg-gradient-end));
+  --card-bg-image:
+    var(--bg-glows),
+    linear-gradient(165deg, var(--card-bg-color), var(--card-bg-color) 40%, var(--bg-gradient-end));
+  --bg-glow-accent: rgb(from var(--signal-accent-color) r g b / 10%);
+  --bg-glow-accent-soft: rgb(from var(--signal-accent-color) r g b / 7%);
+
+  /* Composite the layered fields instead of repainting them on every scroll
+     frame, at the cost of subpixel text over them on low-DPI screens. */
+  --fixed-background-display: block;
+  --fixed-background-host-clip: border-area;
+
+  /* Settings tiles let the window's field show through instead of repeating it. */
+  --settings-section-bg-color: rgb(from var(--card-bg-color) r g b / 80%);
+  --settings-changed-color: var(--accent-color);
+
+  /* Keep thumbs distinct from their tracks and the surrounding gradient. */
+  --toggle-checked-thumb-color: var(--toggle-thumb-color);
+  --slider-track-color: var(--tertiary-text-color);
+  --input-border-color: var(--tertiary-text-color);
+  --primary-color: var(--signal-accent-fill);
+  --primary-color-hover: rgb(from oklch(from var(--signal-accent-fill) calc(l - 0.06 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --primary-color-active: rgb(from oklch(from var(--signal-accent-fill) calc(l - 0.1 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --text-with-main-color: #fff;
+  --accent-color-opacity1: rgb(from var(--accent-color) r g b / 4%);
+  --accent-color-opacity2: rgb(from var(--accent-color) r g b / 12%);
+  --accent-color-opacity3: rgb(from var(--accent-color) r g b / 16%);
+  --accent-color-opacity4: rgb(from var(--accent-color) r g b / 24%);
+  --accent-color-light: var(--accent-color-hover);
+  --selection-background-color: var(--signal-accent-fill);
+  --selection-text-color: #fff;
+  --favorite-icon-color: var(--accent-color);
+  --title-color: var(--primary-text-color);
+  --divider-color: var(--border-color);
+  --subtle-surface-color: var(--secondary-card-bg-color);
+  --dropdown-item-hover-color: var(--side-nav-hover-color);
+  --dropdown-item-hover-text-color: var(--primary-text-color);
+  --settings-search-bar-color: var(--search-bar-color);
+  --scrollbar-color-hover: var(--accent-color);
+  --logo-primary-color: var(--accent-color);
+  --logo-secondary-color: var(--primary-text-color);
+  --logo-tertiary-color: var(--accent-color-hover);
+  --logo-pressed-color: var(--accent-color-active);
+  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
+  --logo-text: url('../../_icons/textWhiteSmall.svg');
 }
 
-::-webkit-scrollbar-thumb:hover {
-  border: 0;
+/* Without background-clip: border-area (Firefox), a card can't hide its own
+   background behind FtFixedBackground, which hides itself there. Cards paint
+   the field with a fixed attachment instead, which Firefox composites. */
+@supports not (background-clip: border-area) {
+  .openTubeXLight,
+  .openTubeXDark {
+    --fixed-background-host-attachment: fixed;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover,
-::-webkit-scrollbar-thumb:focus {
-  background: var(--scrollbar-color-hover);
+/* Let the window's fixed field show through. */
+:is(.openTubeXLight, .openTubeXDark) .app {
+  background-color: transparent;
 }
 
-/***** REMOVE MAIN SCROLLBAR WHEN PROMPT IS OPEN ******/
+/* Resolve the color on the thread so fullscreen docks can supply their palette. */
+:is(.openTubeXLight, .openTubeXDark) .comment.commentThread {
+  --comment-thread-line-color: var(--tertiary-text-color);
+}
 
-/* stylelint-disable-next-line selector-no-qualifying-type */
-body:has(.prompt) {
-  overflow: hidden;
+.openTubeXLight {
+  --toggle-track-color: #b5b0ad;
+  --toggle-checked-thumb-color: #fff;
+  --toggle-thumb-color: #3a3a3a;
+  --bg-glow-ink: rgb(26 26 26 / 5%);
+  --bg-gradient-start: color-mix(in srgb, var(--signal-accent-color) 2%, #faf9f8);
+  --bg-gradient-end: color-mix(in srgb, var(--signal-accent-color) 3%, #edebea);
+  --primary-text-color: #1a1a1a;
+  --secondary-text-color: #4f4f4f;
+  --tertiary-text-color: #5e5e5e;
+  --bg-color: #f6f5f4;
+  --card-bg-color: #fff;
+  --secondary-card-bg-color: #faf9f8;
+  --side-nav-color: #faf9f8;
+  --side-nav-hover-color: #ebe8e6;
+  --side-nav-active-color: color-mix(in srgb, var(--signal-accent-fill) 14%, #ebe8e6);
+  --search-bar-color: #ebe8e6;
+  --inactive-tab-color: #ebe8e6;
+  --tab-bar-color: var(--side-nav-color);
+  --border-color: rgb(26 26 26 / 12%);
+  --primary-shadow-color: rgb(26 26 26 / 12%);
+  --accent-color: var(--signal-accent-fill);
+  --accent-color-hover: var(--primary-color-hover);
+  --accent-color-active: var(--primary-color-active);
+  --text-with-accent-color: #fff;
+  --scrollbar-color: color-mix(in srgb, var(--signal-accent-fill) 42%, #737373);
+  --scrollbar-color-active: #1a1a1a;
+}
+
+.openTubeXDark {
+  --toggle-track-color: #6b6b6b;
+  --control-fill-color: rgb(from oklch(from var(--signal-accent-color) 60% min(c, 0.16) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --toggle-checked-track-color: var(--control-fill-color);
+  --toggle-thumb-color: #f2f2f2;
+  --bg-glow-ink: rgb(from var(--signal-accent-color) r g b / 5%);
+  --bg-gradient-start: color-mix(in srgb, var(--signal-accent-color) 4%, #151515);
+  --bg-gradient-end: #0c0c0c;
+  --settings-section-bg-color: rgb(255 255 255 / 6%);
+  --primary-text-color: #f2f2f2;
+  --secondary-text-color: #a3a3a3;
+  --tertiary-text-color: #a3a3a3;
+  --bg-color: #111;
+  --card-bg-color: #1a1a1a;
+  --secondary-card-bg-color: #171717;
+  --side-nav-color: #141414;
+  --side-nav-hover-color: #262626;
+  --side-nav-active-color: color-mix(in srgb, var(--accent-color) 18%, #1c1c1c);
+  --search-bar-color: #1e1e1e;
+  --inactive-tab-color: #262626;
+  --tab-bar-color: var(--side-nav-color);
+  --border-color: rgb(255 255 255 / 12%);
+  --primary-shadow-color: rgb(0 0 0 / 24%);
+
+  /* Accents stay light enough to read on the dark surfaces and their own
+     20% tints, and capped chroma keeps them in gamut. The primary color
+     also colors selected labels, so it is too light for white text; filled
+     controls use the darker switch track fill instead (below). */
+  --accent-color: rgb(from oklch(from var(--signal-accent-color) max(l, 0.74 * var(--oklch-l)) min(c, 0.2) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --primary-color: var(--accent-color);
+  --primary-color-hover: var(--accent-color-hover);
+  --primary-color-active: var(--accent-color-active);
+  --text-with-main-color: #111;
+  --selection-background-color: var(--accent-color);
+  --selection-text-color: #111;
+  --accent-color-hover: rgb(from oklch(from var(--accent-color) min(calc(l + 0.06 * var(--oklch-l)), 0.92 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --accent-color-active: rgb(from oklch(from var(--accent-color) calc(l - 0.05 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --text-with-accent-color: #111;
+  --scrollbar-color: color-mix(in srgb, var(--accent-color) 42%, #7a7a7a);
+  --scrollbar-color-active: var(--accent-color-hover);
+}
+
+/* Every accent fill with a foreground on it (controls, badges, highlights,
+   and icon backdrops) shares the checked switch's fill and white
+   foreground. States darken, away from the label. Profiles in the theme
+   color keep these variables in stored inline styles, so their icons are
+   listed too. Pseudo-element fills are targeted directly where their host
+   also holds other accent-colored content. */
+.openTubeXDark .pure-checkbox,
+.openTubeXDark .btn.variant-filled:not([aria-pressed='false'], .selected),
+.openTubeXDark .buttonList:not(.subscribed),
+.openTubeXDark .profileTrigger,
+.openTubeXDark .previewProfileTrigger,
+.openTubeXDark .profileIcon,
+.openTubeXDark .themeColorOption,
+.openTubeXDark .title.active .titleIcon,
+.openTubeXDark .tutorialIcon,
+.openTubeXDark .summaryCard .summaryIcon,
+.openTubeXDark .activityTitle .activityIcon,
+.openTubeXDark .managementIcon,
+.openTubeXDark .currentSession .sessionDeviceIcon,
+.openTubeXDark .currentBadge,
+.openTubeXDark .channelSelectionOption,
+.openTubeXDark .accentSwatchEdit,
+.openTubeXDark .selectedBadge,
+.openTubeXDark .tabOrganizerRow.active .tabIcon,
+.openTubeXDark .tabIndicators .activeIndicator,
+.openTubeXDark .capacitorPhoneTabCount,
+.openTubeXDark .capacitorPhoneTabFab,
+.openTubeXDark .capacitorPhoneTabCheck,
+.openTubeXDark .capacitorTabSelectionFab,
+.openTubeXDark .liveReminderIcon.reminderActive .iconButton,
+.openTubeXDark .watchVideoChaptersPanel .chaptersSync,
+.openTubeXDark .valueChangeIcons,
+.openTubeXDark .engineBadge,
+.openTubeXDark .commentText mark,
+.openTubeXDark .superChat,
+.openTubeXDark .superChatMessage,
+.openTubeXDark .channelName.owner,
+.openTubeXDark .scrollToBottom,
+.openTubeXDark :is(.notificationCenter[data-unread-count], .ft-seek-filmstrip-hint-label, .abRepeatMarkerB)::after {
+  --primary-color: var(--control-fill-color);
+  --primary-color-hover: rgb(from oklch(from var(--control-fill-color) calc(l - 0.06 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --primary-color-active: rgb(from oklch(from var(--control-fill-color) calc(l - 0.1 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255));
+  --accent-color: var(--primary-color);
+  --accent-color-hover: var(--primary-color-hover);
+  --accent-color-active: var(--primary-color-active);
+  --accent-color-light: var(--accent-color-hover);
+  --text-with-main-color: #fff;
+  --text-with-accent-color: #fff;
+}
+
+
+/* Adapted palettes: https://github.com/folke/tokyonight.nvim,
+   https://github.com/rose-pine/neovim, https://github.com/rebelot/kanagawa.nvim,
+   https://github.com/ayu-theme/ayu-colors, https://github.com/joshdick/onedark.vim,
+   https://github.com/EdenEast/nightfox.nvim and https://github.com/catppuccin/palette.
+   Keep after selectable accents. Each preset owns its complete palette, with
+   text and interaction colors adjusted for contrast on every neutral surface. */
+:is(
+  .tokyoNightNight,
+  .tokyoNightStorm,
+  .tokyoNightMoon,
+  .tokyoNightDay,
+  .rosePine,
+  .rosePineMoon,
+  .rosePineDawn,
+  .kanagawaWave,
+  .kanagawaDragon,
+  .kanagawaLotus,
+  .ayuDark,
+  .ayuMirage,
+  .ayuLight,
+  .oneDark,
+  .carbonfox,
+  .catppuccinMacchiato
+) {
+  --title-color: var(--primary-text-color);
+  --tertiary-text-color: var(--secondary-text-color);
+  --border-color: var(--secondary-text-color);
+  --subtle-surface-color: var(--side-nav-active-color);
+  --secondary-card-bg-color: var(--card-bg-color);
+  --side-nav-color: var(--card-bg-color);
+  --search-bar-color: var(--bg-color);
+  --dropdown-item-hover-color: var(--side-nav-hover-color);
+  --dropdown-item-hover-text-color: var(--primary-text-color);
+  --header-button-pressed-color: var(--side-nav-active-color);
+  --scrollbar-color: var(--secondary-text-color);
+  --scrollbar-color-hover: var(--primary-color);
+  --scrollbar-color-active: var(--primary-color-active);
+  --scrollbar-text-color-hover: var(--text-with-main-color);
+  --settings-changed-color: var(--accent-color);
+  --slider-track-color: var(--secondary-text-color);
+  --input-border-color: var(--secondary-text-color);
+  --accent-color: rgb(var(--accent-color-rgb));
+  --accent-color-light: var(--accent-color-hover);
+  --link-color: var(--accent-color);
+  --favorite-icon-color: var(--accent-color);
+  --destructive-color: var(--red-500);
+  --destructive-hover-color: color-mix(in srgb, var(--red-500) 88%, var(--primary-text-color));
+  --destructive-active-color: color-mix(in srgb, var(--red-500) 76%, var(--primary-text-color));
+  --destructive-text-color: var(--text-with-main-color);
+  --selection-background-color: var(--primary-color);
+  --selection-text-color: var(--text-with-main-color);
+  --header-button-hover-color: var(--side-nav-hover-color);
+  --header-button-hover-text-color: var(--primary-text-color);
+  --header-button-pressed-text-color: var(--primary-text-color);
+  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
+  --logo-text: url('../../_icons/textWhiteSmall.svg');
+
+  /* Tint the existing logo for the header. */
+  .topNav .logoIcon,
+  .topNav .logoText {
+    /* stylelint-disable-next-line declaration-no-important */
+    background-image: none !important;
+    background-color: var(--primary-text-color);
+    mask-repeat: no-repeat;
+    mask-position: center;
+  }
+
+  .topNav .logoIcon {
+    mask-image: var(--logo-icon);
+    mask-size: 25px;
+  }
+
+  .topNav .logoText {
+    mask-image: var(--logo-text);
+    mask-size: 100px;
+  }
+
+  .ft-input-component .ft-input::placeholder {
+    color: var(--tertiary-text-color);
+    opacity: 1;
+  }
+
+  .btn:focus-visible {
+    outline-color: currentcolor;
+  }}
+
+.tokyoNightNight {
+  --primary-text-color: #c0caf5;
+  --secondary-text-color: #a9b1d6;
+  --bg-color: #1a1b26;
+  --card-bg-color: #16161e;
+  --side-nav-hover-color: #20212b;
+  --side-nav-active-color: #272834;
+  --primary-color: #7aa2f7;
+  --primary-color-hover: #87abf8;
+  --primary-color-active: #95b5f9;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 125 207 255;
+  --accent-color-hover: #8ad4ff;
+  --accent-color-active: #97d9ff;
+  --text-with-accent-color: #111;
+  --red-500: #f07178;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.tokyoNightStorm {
+  --primary-text-color: #c0caf5;
+  --secondary-text-color: #a9b1d6;
+  --bg-color: #24283b;
+  --card-bg-color: #1f2335;
+  --side-nav-hover-color: #292d41;
+  --side-nav-active-color: #2f3448;
+  --primary-color: #7aa2f7;
+  --primary-color-hover: #87abf8;
+  --primary-color-active: #95b5f9;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 125 207 255;
+  --accent-color-hover: #8ad4ff;
+  --accent-color-active: #97d9ff;
+  --text-with-accent-color: #111;
+  --red-500: #f28187;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.tokyoNightMoon {
+  --primary-text-color: #c8d3f5;
+  --secondary-text-color: #969ec3;
+  --bg-color: #222436;
+  --card-bg-color: #1e2030;
+  --side-nav-hover-color: #282b3c;
+  --side-nav-active-color: #2f3244;
+  --primary-color: #82aaff;
+  --primary-color-hover: #8eb2ff;
+  --primary-color-active: #9bbbff;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 134 225 252;
+  --accent-color-hover: #92e4fc;
+  --accent-color-active: #9ee7fd;
+  --text-with-accent-color: #111;
+  --red-500: #f17e84;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.tokyoNightDay {
+  --primary-text-color: #2b4b96;
+  --secondary-text-color: #4e5b8d;
+  --bg-color: #e1e2e7;
+  --card-bg-color: #ebecf0;
+  --side-nav-hover-color: #e0e4ed;
+  --side-nav-active-color: #d9deeb;
+  --primary-color: #225cac;
+  --primary-color-hover: #1f539b;
+  --primary-color-active: #1b4a8a;
+  --text-with-main-color: #fff;
+  --accent-color-rgb: 0 101 134;
+  --accent-color-hover: #005b79;
+  --accent-color-active: #00516b;
+  --text-with-accent-color: #fff;
+  --red-500: #a63639;
+  --primary-shadow-color: rgb(0 0 0 / 12%);
+  --focus-ring-contrast-color: #000;
+}
+
+.rosePine {
+  --primary-text-color: #e0def4;
+  --secondary-text-color: #a09cb6;
+  --bg-color: #191724;
+  --card-bg-color: #1f1d2e;
+  --side-nav-hover-color: #2b293a;
+  --side-nav-active-color: #323042;
+  --primary-color: #ebbcba;
+  --primary-color-hover: #edc3c1;
+  --primary-color-active: #efc9c8;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 156 207 216;
+  --accent-color-hover: #a6d4dc;
+  --accent-color-active: #b0d9e0;
+  --text-with-accent-color: #111;
+  --red-500: #f17b81;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.rosePineMoon {
+  --primary-text-color: #e0def4;
+  --secondary-text-color: #aca9bf;
+  --bg-color: #232136;
+  --card-bg-color: #2a273f;
+  --side-nav-hover-color: #35324a;
+  --side-nav-active-color: #3c3951;
+  --primary-color: #ea9a97;
+  --primary-color-hover: #eca4a1;
+  --primary-color-active: #eeaeac;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 156 207 216;
+  --accent-color-hover: #a6d4dc;
+  --accent-color-active: #b0d9e0;
+  --text-with-accent-color: #111;
+  --red-500: #f38f94;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.rosePineDawn {
+  --primary-text-color: #464261;
+  --secondary-text-color: #64617a;
+  --bg-color: #faf4ed;
+  --card-bg-color: #fffaf3;
+  --side-nav-hover-color: #f4efea;
+  --side-nav-active-color: #ece8e4;
+  --primary-color: #925063;
+  --primary-color-hover: #834859;
+  --primary-color-active: #75404f;
+  --text-with-main-color: #fff;
+  --accent-color-rgb: 40 105 131;
+  --accent-color-hover: #245e76;
+  --accent-color-active: #205469;
+  --text-with-accent-color: #fff;
+  --red-500: #b13a3d;
+  --primary-shadow-color: rgb(0 0 0 / 12%);
+  --focus-ring-contrast-color: #000;
+}
+
+.kanagawaWave {
+  --primary-text-color: #dcd7ba;
+  --secondary-text-color: #c8c093;
+  --bg-color: #1f1f28;
+  --card-bg-color: #181820;
+  --side-nav-hover-color: #242329;
+  --side-nav-active-color: #2c2b2f;
+  --primary-color: #7e9cd8;
+  --primary-color-hover: #8ba6dc;
+  --primary-color-active: #98b0e0;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 122 168 159;
+  --accent-color-hover: #87b1a9;
+  --accent-color-active: #95b9b2;
+  --text-with-accent-color: #111;
+  --red-500: #f07178;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.kanagawaDragon {
+  --primary-text-color: #c5c9c5;
+  --secondary-text-color: #a6a69c;
+  --bg-color: #181616;
+  --card-bg-color: #12120f;
+  --side-nav-hover-color: #1d1d1a;
+  --side-nav-active-color: #242421;
+  --primary-color: #8a9a7b;
+  --primary-color-hover: #96a488;
+  --primary-color-active: #a1ae95;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 127 180 202;
+  --accent-color-hover: #8cbccf;
+  --accent-color-active: #99c3d5;
+  --text-with-accent-color: #111;
+  --red-500: #f07178;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.kanagawaLotus {
+  --primary-text-color: #545464;
+  --secondary-text-color: #656256;
+  --bg-color: #f2ecbc;
+  --card-bg-color: #faf5d5;
+  --side-nav-hover-color: #f0ebce;
+  --side-nav-active-color: #e9e5ca;
+  --primary-color: #486290;
+  --primary-color-hover: #415882;
+  --primary-color-active: #3a4e73;
+  --text-with-main-color: #fff;
+  --accent-color-rgb: 75 103 98;
+  --accent-color-hover: #445d58;
+  --accent-color-active: #3c524e;
+  --text-with-accent-color: #fff;
+  --red-500: #ac383b;
+  --primary-shadow-color: rgb(0 0 0 / 12%);
+  --focus-ring-contrast-color: #000;
+}
+
+.ayuDark {
+  --primary-text-color: #bfbdb6;
+  --secondary-text-color: #8a909f;
+  --bg-color: #0d1017;
+  --card-bg-color: #10141c;
+  --side-nav-hover-color: #1a1e25;
+  --side-nav-active-color: #22252b;
+  --primary-color: #e6b450;
+  --primary-color-hover: #e8bc62;
+  --primary-color-active: #ebc373;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 89 194 255;
+  --accent-color-hover: #6ac8ff;
+  --accent-color-active: #7aceff;
+  --text-with-accent-color: #111;
+  --red-500: #f07178;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.ayuMirage {
+  --primary-text-color: #cccac2;
+  --secondary-text-color: #a2a9b4;
+  --bg-color: #1f2430;
+  --card-bg-color: #242936;
+  --side-nav-hover-color: #2e333e;
+  --side-nav-active-color: #353944;
+  --primary-color: #fc6;
+  --primary-color-hover: #ffd175;
+  --primary-color-active: #ffd685;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 115 208 255;
+  --accent-color-hover: #81d5ff;
+  --accent-color-active: #8fd9ff;
+  --text-with-accent-color: #111;
+  --red-500: #f3898f;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.ayuLight {
+  --primary-text-color: #53575c;
+  --secondary-text-color: #5e6672;
+  --bg-color: #f8f9fa;
+  --card-bg-color: #fcfcfc;
+  --side-nav-hover-color: #f2f3f3;
+  --side-nav-active-color: #ececed;
+  --primary-color: #8f590e;
+  --primary-color-hover: #81500d;
+  --primary-color-active: #72470b;
+  --text-with-main-color: #fff;
+  --accent-color-rgb: 22 108 152;
+  --accent-color-hover: #146189;
+  --accent-color-active: #12567a;
+  --text-with-accent-color: #fff;
+  --red-500: #b53c3e;
+  --primary-shadow-color: rgb(0 0 0 / 12%);
+  --focus-ring-contrast-color: #000;
+}
+
+.oneDark {
+  --primary-text-color: #b5bdca;
+  --secondary-text-color: #9ca0a8;
+  --bg-color: #282c34;
+  --card-bg-color: #21252b;
+  --side-nav-hover-color: #292d34;
+  --side-nav-active-color: #2f333a;
+  --primary-color: #61afef;
+  --primary-color-hover: #71b7f1;
+  --primary-color-active: #81bff2;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 86 182 194;
+  --accent-color-hover: #67bdc8;
+  --accent-color-active: #78c5ce;
+  --text-with-accent-color: #111;
+  --red-500: #f17c83;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.carbonfox {
+  --primary-text-color: #f2f4f8;
+  --secondary-text-color: #a3a3a3;
+  --bg-color: #161616;
+  --card-bg-color: #202020;
+  --side-nav-hover-color: #2d2d2d;
+  --side-nav-active-color: #353536;
+  --primary-color: #78a9ff;
+  --primary-color-hover: #86b2ff;
+  --primary-color-active: #93baff;
+  --text-with-main-color: #111;
+  --accent-color-rgb: 61 219 217;
+  --accent-color-hover: #50dfdd;
+  --accent-color-active: #64e2e1;
+  --text-with-accent-color: #111;
+  --red-500: #f28187;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+.catppuccinMacchiato {
+  --primary-text-color: #cad3f5;
+  --secondary-text-color: #a5adcb;
+  --bg-color: #24273a;
+  --card-bg-color: #1e2030;
+  --side-nav-hover-color: #282b3c;
+  --side-nav-active-color: #2f3244;
+  --destructive-text-color: #111;
+  --red-500: #f17e84;
+  --primary-shadow-color: rgb(0 0 0 / 35%);
+  --focus-ring-contrast-color: #fff;
+}
+
+/* Material tonal palettes supply colors; these roles keep controls visible
+   against both their fill and the surrounding card. */
+.dynamicColors:is(.light, .dark, .black) {
+  --input-border-color: var(--md-sys-color-outline);
+  --input-container-color: var(--md-sys-color-surface-container-highest);
+  --slider-track-color: var(--md-sys-color-outline);
+  --toggle-track-color: var(--md-sys-color-surface-container-highest);
+  --toggle-checked-track-color: var(--md-sys-color-primary);
+  --toggle-thumb-color: var(--md-sys-color-outline);
+  --toggle-checked-thumb-color: var(--md-sys-color-on-primary);
+  --toggle-thumb-icon-color: var(--md-sys-color-surface-container-highest);
+  --settings-changed-color: var(--md-sys-color-primary);
+  --settings-section-bg-color: var(--md-sys-color-surface-container-low);
+  --inactive-tab-color: var(--md-sys-color-surface-container-high);
+  --tab-bar-color: var(--side-nav-color);
+
+  .settingsWindow {
+    background-color: var(--bg-color);
+    border-radius: calc(28px * var(--ui-roundness));
+  }
+
+  .settingsWindow.maximized {
+    border-radius: 0;
+  }
+
+  .settingsMenu {
+    background-color: var(--bg-color);
+  }
+
+  .btn.variant-tonal:not(.destructive, .selected),
+  .btn.variant-filled[aria-pressed='false']:not(.destructive, .selected) {
+    --button-container: var(--md-sys-color-secondary-container);
+    --button-foreground: var(--md-sys-color-on-secondary-container);
+  }
+
+  /* The bell and options segments share the tonal subscribe button's colors. */
+  .buttonList.subscribed {
+    --subscribe-container: var(--md-sys-color-secondary-container);
+    --subscribe-on-container: var(--md-sys-color-on-secondary-container);
+  }
+
+  .btn.variant-elevated:not(.selected) {
+    --button-container: var(--md-sys-color-surface-container-low);
+    --button-foreground: var(--md-sys-color-primary);
+  }
+
+  .mobileLinkQuickActions {
+    --quick-action-container: var(--md-sys-color-secondary-container);
+    --quick-action-foreground: var(--md-sys-color-on-secondary-container);
+  }
+
+
+
+  /* Off switches are identified by their outline; the track stays tonal. */
+  .switch-label-text::before {
+    border-color: var(--md-sys-color-outline);
+  }
+
+  .ft-input-component .ft-input::placeholder,
+  .colorPickerPopover input::placeholder {
+    color: var(--tertiary-text-color);
+    opacity: 1;
+  }
+
+  .ft-input-component .list {
+    --scrollbar-color: var(--secondary-text-color);
+  }
+
+  /* Separate the thumb from the track, including during focus and dragging.
+     The thumb is scaled sixfold by the slider component. */
+  .pure-material-slider .input:not(:disabled)::-webkit-slider-thumb {
+    outline: 0.25px solid var(--bg-color);
+    outline-offset: 0;
+  }
+
+  .pure-material-slider .input:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  .btn:focus-visible {
+    outline-color: currentcolor;
+  }
+
+  .btn:is(.variant-outlined, .variant-text):not(.destructive, .selected) {
+    --button-foreground: var(--md-sys-color-primary);
+  }
+}
+
+.textInputLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.textInputLabelText {
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 16px;
+}
+
+/* A drag region swallows clicks even where another element is painted above
+   it, so everything that can float over the title bar opts out explicitly. */
+:is(
+  .prompt,
+  .mobileSheet,
+  .dropdownLayer,
+  .iconDropdown,
+  .selectDropdown,
+  .profileDropdown,
+  .colorPickerPopover,
+  .contextMenu,
+  .submenu,
+  .commandPaletteBackdrop,
+  .tabOrganizerBackdrop,
+  .tutorialOverlay,
+  .tutorialHighlight,
+  .tutorialCard,
+  .moreOptionBackdrop,
+  .sideNavBackdrop,
+  .findbar,
+  .settingsWindow,
+  .toast-holder,
+  .progress-toast-holder,
+  .connection-status-holder,
+  .fullWindow,
+  .lightsOffOverlay
+) {
+  -webkit-app-region: no-drag;
+}
+
+/* Keep the exact threshold for fractional color channels where supported. */
+@supports (color: rgb(from red round(up, r, 1) g b)) {
+  body {
+    --fill-text-channel: calc(255 * round(up, clamp(0, 127.5 - r * 0.299 - g * 0.587 - b * 0.114, 1), 1));
+  }
+}
+
+/* Fullscreen docks use the theme's colors, on a translucent card surface.
+   Their background is the video, not the app page, so light themes keep a
+   dark glass in the Dark theme's colors: only dark themes define the
+   --fullscreen-dock-* values above. Menus and sheets that a dock opens use
+   them too, so they match the dock instead of the app page. */
+.fullscreenDockTheme {
+  --fullscreen-dock-bg: color-mix(in srgb, var(--card-bg-color) 80%, transparent);
+  --native-color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  --card-bg-image: var(--fullscreen-dock-card-bg-image, none);
+  --primary-text-color: var(--fullscreen-dock-primary-text-color, #eee);
+  --secondary-text-color: var(--fullscreen-dock-secondary-text-color, #ddd);
+  --tertiary-text-color: var(--fullscreen-dock-tertiary-text-color, #999);
+  --title-color: var(--fullscreen-dock-title-color, #eee);
+  --bg-color: var(--fullscreen-dock-bg-color, #0f0f0f);
+  --card-bg-color: var(--fullscreen-dock-card-bg-color, #1f1f1f);
+  --secondary-card-bg-color: var(--fullscreen-dock-secondary-card-bg-color, #181818);
+  --scrollbar-color: var(--fullscreen-dock-scrollbar-color, #3f3f3f);
+  --scrollbar-color-hover: var(--fullscreen-dock-scrollbar-color-hover, #606060);
+  --side-nav-color: var(--fullscreen-dock-side-nav-color, #121212);
+  --side-nav-hover-color: var(--fullscreen-dock-side-nav-hover-color, #272727);
+  --side-nav-hover-text-color: var(--fullscreen-dock-side-nav-hover-text-color, var(--primary-text-color));
+  --side-nav-active-color: var(--fullscreen-dock-side-nav-active-color, #3a3a3a);
+  --side-nav-active-text-color: var(--fullscreen-dock-side-nav-active-text-color, var(--primary-text-color));
+  --card-bg-blur: var(--fullscreen-dock-card-bg-blur, none);
+
+  /* The body resolves these from the light palette, so derive them again. */
+  --border-color: var(--fullscreen-dock-border-color, var(--tertiary-text-color));
+  --divider-color: var(--fullscreen-dock-divider-color, color-mix(in srgb, var(--border-color) 45%, transparent));
+  --subtle-surface-color: var(--fullscreen-dock-subtle-surface-color, var(--tertiary-text-color));
+  --watched-thumbnail-overlay-color: var(--fullscreen-dock-watched-thumbnail-overlay-color, color-mix(in srgb, var(--bg-color) 70%, transparent));
+  --thumbnail-badge-bg-color: var(--fullscreen-dock-thumbnail-badge-bg-color, color-mix(in srgb, var(--card-bg-color) 85%, transparent));
+  --thumbnail-badge-blur: var(--fullscreen-dock-thumbnail-badge-blur, none);
+  --dropdown-item-hover-color: var(--fullscreen-dock-dropdown-item-hover-color, var(--scrollbar-color-hover));
+  --dropdown-item-hover-text-color: var(--fullscreen-dock-dropdown-item-hover-text-color, var(--primary-text-color));
+
+  /* No theme overrides these, so they need no --fullscreen-dock-* value. */
+  --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
+  --on-selected-container-color: var(--primary-text-color);
 }

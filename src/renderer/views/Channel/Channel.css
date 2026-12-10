@@ -1,58 +1,235 @@
 .card {
   position: relative;
-  inline-size: 85%;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
   margin-block: 0 20px;
   margin-inline: auto;
   box-sizing: border-box;
+
+  /* Status cards stay as wide as the header card on narrow pages. */
+  --status-message-card-fill: 92dvi;
 }
 
 .channelDetails {
   padding: 0;
-  max-inline-size: 92vi;
+  margin-block-end: 0;
+}
+
+.channelContent,
+.channelError {
+  margin-block-start: 10px;
+}
+
+.channelContent {
+  --channel-sort-label-space: 7px;
 }
 
 .select-container {
   display: flex;
-  flex-direction: row;
+  flex-flow: row wrap;
   justify-content: flex-end;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   margin-block-end: 10px;
+}
+
+.select-container:empty {
+  display: none;
+}
+
+.select-container > :deep(.btn) {
+  margin-block: 0 9px;
+  margin-inline-end: auto;
+}
+
+.select-container > :deep(.select) {
+  /* Reserve only the half-height of the floating label above its outline. */
+  margin-block-start: var(--channel-sort-label-space);
+}
+
+.select-container:has(> .select) > :deep(.btn) {
+  /* Match the select's margins so their visible controls share a center. */
+  margin-block: var(--channel-sort-label-space) 0;
+}
+
+.select-container > .hideWatchedSwitch {
+  /* Size to the label instead of taking the row like a settings switch. */
+  inline-size: auto;
+}
+
+.select-container:has(> .select) > .hideWatchedSwitch {
+  margin-block-start: var(--channel-sort-label-space);
+}
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .channelContent {
+    --channel-sort-label-space: 8px;
+  }
+}
+
+@media (width <= 800px) {
+  .channelContent {
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .select-container > :deep(.select) {
+    flex: 1 1 200px;
+    min-inline-size: 0;
+  }
+}
+
+.select-container > :deep(.channel-view-all) {
+  --button-foreground: var(--accent-color);
+  --button-border: var(--accent-color);
+
+  flex-shrink: 0;
+  max-inline-size: calc(100% - 10px);
+  white-space: normal;
+}
+
+.channelSearchControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-block-end: 16px;
+}
+
+.channelSearchFilters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The chips take the sort's field height and label space even while the sort
+   is hidden, so they stay centered on its field instead of moving when it
+   appears with the results. */
+.channelSearchControls > .channelSearchFilters {
+  min-block-size: var(--form-control-height);
+  margin-block-start: var(--channel-sort-label-space);
+}
+
+.channelSearchControls > .channelSearchSort {
+  flex: 0 1 200px;
+  min-inline-size: 0;
+  margin-block: var(--channel-sort-label-space) 0;
+}
+
+/* Material 3 filter chips */
+.channelSearchFilter {
+  color: var(--primary-text-color);
+  background-color: var(--search-bar-color);
+  backdrop-filter: var(--search-bar-blur, none);
+  border: 1px solid var(--border-color);
+  border-radius: var(--shape-corner-small);
+  padding-block: 7px;
+  padding-inline: 14px;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast-effects),
+    border-color var(--motion-fast-effects),
+    color var(--motion-fast-effects),
+    border-radius var(--motion-fast-spatial);
+}
+
+.channelSearchFilter:hover,
+.channelSearchFilter:focus {
+  border-color: var(--primary-color);
+}
+
+.channelSearchFilter:active {
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.channelSearchFilter.selected {
+  color: var(--on-selected-container-color);
+  background-color: var(--selected-container-color);
+  border-color: var(--selected-container-color);
 }
 
 .elementListLoading {
   margin-block-start: 200px;
 }
 
-.message {
-  color: var(--tertiary-text-color);
+/* Home stays mounted while hidden, so its shelves fade in like the other tabs'
+   lists each time it is shown again */
+.homePanel {
+  animation: channel-home-enter 300ms ease;
 }
 
+@keyframes channel-home-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The radius is half the height rather than full, so the press morph is
+   smooth. */
 .getNextPage {
   background-color: var(--search-bar-color);
+  backdrop-filter: var(--search-bar-blur, none);
+  border-radius: calc(22.5px * var(--ui-roundness));
   inline-size: 100%;
   block-size: 45px;
   line-height: 45px;
   text-align: center;
   cursor: pointer;
   margin-block-start: 16px;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-@media only screen and (width <= 800px) {
-  .communityPanel {
-    margin-block-start: 1rem;
-  }
+.getNextPage:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--search-bar-color));
+}
+
+.getNextPage:active {
+  border-radius: var(--shape-corner-medium);
 }
 
 @media only screen and (width <= 680px) {
   .card {
+    --status-message-card-fill: 100%;
+
     max-inline-size: none;
     inline-size: 100%;
   }
+
+  .elementList :deep(.autoGrid.grid) {
+    justify-content: center;
+  }
 }
 
-@media only screen and (width <= 260px) {
-  .channelDetails {
+/* Up to the header's channel search width at the start of the row, with the
+   sort kept at its end, which moves below before the search gets too narrow.
+   Without its bottom spacing and with the select's label space, its field
+   lines up with the select's. */
+.select-container > .channelListSearch {
+  --input-bottom-spacing: 0;
+
+  flex: 1000 1 280px;
+  min-inline-size: 0;
+  max-inline-size: 340px;
+  margin-block-start: var(--channel-sort-label-space);
+  margin-inline-end: auto;
+}
+
+/* Fills the row like the header's search and the sorts on narrow pages */
+@media (width <= 800px) {
+  .select-container > .channelListSearch {
     max-inline-size: none;
   }
+}
+
+/* Padding instead of a margin, which the card's own zero padding would let
+   escape on narrow screens */
+.channelContent:has(> .savedChannelNotice) {
+  padding-block-start: calc(16px * var(--ui-density));
+}
+
+.savedChannelNotice {
+  margin-block-end: 16px;
 }

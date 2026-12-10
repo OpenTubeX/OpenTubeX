@@ -1,0 +1,151 @@
+import { registerPlugin } from '@capacitor/core'
+
+export const ANDROID_MEDIA_SESSION_ACTIONS = [
+  'play',
+  'pause',
+  'stop',
+  'seekbackward',
+  'seekforward',
+  'seekto',
+  'previoustrack',
+  'nexttrack',
+  // Saves a timestamp marker, offered by the notification and the system media controls
+  'mark',
+]
+
+const SUPPORTED_ACTIONS = new Set(ANDROID_MEDIA_SESSION_ACTIONS)
+
+const AndroidMediaSession = process.env.IS_CAPACITOR
+  ? registerPlugin(process.env.IS_IOS ? 'IOSMediaSession' : 'AndroidMediaSession')
+  : null
+let lastSentPayload = null
+let lastSentAt = 0
+
+function finiteOr(value, fallback) {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : fallback
+}
+
+/**
+ * Converts the presented tab's browser media-session state into the small,
+ * serializable payload understood by Android's foreground media service.
+ */
+export function createAndroidMediaSessionState({
+  playbackState = 'none',
+  metadata = null,
+  positionState = null,
+  actionHandlers = {},
+} = {}) {
+  const duration = Math.max(0, finiteOr(positionState?.duration, 0))
+  const position = Math.min(duration, Math.max(0, finiteOr(positionState?.position, 0)))
+  const playbackRate = Math.max(0, finiteOr(positionState?.playbackRate, 1))
+
+  return {
+    playbackState: ['playing', 'paused'].includes(playbackState) ? playbackState : 'none',
+    title: typeof metadata?.title === 'string' ? metadata.title : '',
+    artist: typeof metadata?.artist === 'string' ? metadata.artist : '',
+    artwork: typeof metadata?.artwork?.[0]?.src === 'string' ? metadata.artwork[0].src : '',
+    duration,
+    position,
+    playbackRate,
+    actions: Object.entries(actionHandlers)
+      .filter(([action, handler]) => SUPPORTED_ACTIONS.has(action) && typeof handler === 'function')
+      .map(([action]) => action),
+  }
+}
+
+// Android advances a playing position from its rate on its own, so only a
+// seek or a stall needs a position update.
+const POSITION_DRIFT_TOLERANCE_SECONDS = 1
+
+export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
+  if (!previous) return true
+  if (JSON.stringify({ ...previous, position: 0 }) !== JSON.stringify({ ...next, position: 0 })) return true
+  // iOS restarts the position's clock when late artwork arrives. Its updates
+  // stay in the app, so they keep correcting that every second.
+  if (process.env.IS_IOS) return elapsedMs >= 1000
+  if (previous.playbackState !== 'playing') return next.position !== previous.position
+  const expected = Math.min(previous.duration, previous.position + elapsedMs / 1000 * previous.playbackRate)
+  return Math.abs(next.position - expected) > POSITION_DRIFT_TOLERANCE_SECONDS
+}
+
+export function updateAndroidMediaSession(state) {
+  if (!AndroidMediaSession) return
+
+  const payload = createAndroidMediaSessionState(state)
+  const now = performance.now()
+  if (!shouldSendAndroidMediaSessionState(lastSentPayload, payload, now - lastSentAt)) return
+  lastSentPayload = payload
+  lastSentAt = now
+  const operation = payload.playbackState === 'none'
+    ? AndroidMediaSession.clear()
+    : AndroidMediaSession.update({ state: payload })
+  operation.catch(error => {
+    if (lastSentPayload === payload) lastSentPayload = null
+    console.error('Failed to update Android media controls', error)
+  })
+}
+
+/** @param {boolean} ignored */
+export function setAndroidMediaButtonsIgnored(ignored) {
+  if (!AndroidMediaSession || process.env.IS_IOS) return
+  AndroidMediaSession.setIgnoreMediaButtons({ ignored }).catch(error => {
+    console.error('Failed to update Android media button handling', error)
+  })
+}
+
+export async function addAndroidMediaSessionActionListener(listener) {
+  if (!AndroidMediaSession) return () => {}
+  const handle = await AndroidMediaSession.addListener('action', listener)
+  return () => handle.remove()
+}
+
+export function shouldPauseAndroidPlaybackOnAppStateChange(isActive, continuePlayback) {
+  return !isActive && !continuePlayback
+}
+
+/**
+ * The device's media volume from 0 to 1. Unlike `@capawesome/capacitor-volume`
+ * on iOS, this leaves the audio session that WebKit plays through alone.
+ * @returns {Promise<number>}
+ */
+export async function getDeviceMediaVolume() {
+  if (!AndroidMediaSession) throw new Error('The device media volume is only available in the mobile app')
+  return (await AndroidMediaSession.getMediaVolume()).volume
+}
+
+/**
+ * Calls the listener with whether the device's media volume is 0, first with
+ * its current state (`initial` is true) and then on every change. Platforms
+ * other than Android and iOS never call it.
+ * @param {(muted: boolean, initial: boolean) => void} listener
+ * @returns {() => void} Stops listening
+ */
+export function watchDeviceMediaVolumeMuted(listener) {
+  if (!AndroidMediaSession) return () => {}
+
+  let stopped = false
+  let handle = null
+  // A change that arrives before the first reading is newer than it.
+  let changed = false
+  AndroidMediaSession.addListener('mediaVolume', ({ volume }) => {
+    changed = true
+    if (!stopped) listener(volume === 0, false)
+  }).then(listenerHandle => {
+    handle = listenerHandle
+    if (stopped) {
+      handle.remove()
+      return
+    }
+    return getDeviceMediaVolume().then(volume => {
+      if (!stopped && !changed) listener(volume === 0, true)
+    })
+  }).catch(error => {
+    console.error('Failed to watch the device media volume', error)
+  })
+
+  return () => {
+    stopped = true
+    handle?.remove()
+  }
+}

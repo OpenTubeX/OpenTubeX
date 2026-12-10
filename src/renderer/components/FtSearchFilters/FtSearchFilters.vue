@@ -1,75 +1,80 @@
 <template>
   <FtPrompt
     theme="slim"
+    fixed-layout
+    card-class="searchFiltersCard"
+    initial-focus=".filterChipInput:checked"
     @click="hideSearchFilters"
   >
     <template #label="{ labelId }">
-      <div class="titleContainer">
-        <h2
-          :id="labelId"
-          class="center"
-        >
-          {{ title }}
-        </h2>
-        <button
-          class="clearFilterButton"
-          :title="$t('Search Filters.Clear Filters')"
-          :style="{visibility: (searchFilterValueChanged ? 'visible' : 'hidden')}"
-          @click="clearFilters"
-        >
-          <FontAwesomeIcon
-            class="clearFilterIcon"
-            :icon="['fas', 'filter-circle-xmark']"
-          />
-        </button>
-      </div>
+      <h2
+        :id="labelId"
+        class="center"
+      >
+        {{ title }}
+      </h2>
     </template>
 
-    <FtFlexBox class="radioFlexBox">
-      <FtRadioButton
+    <div class="filterGroups">
+      <FtFilterChips
         v-model="typeValue"
         :title="$t('Search Filters.Type.Type')"
         :labels="typeLabels"
         :values="TYPE_VALUES"
-        class="searchRadio"
+        :icons="TYPE_ICONS"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="durationValue"
         :title="$t('Search Filters.Duration.Duration')"
         :labels="durationLabels"
         :values="DURATION_VALUES"
-        class="searchRadio"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="timeValue"
         :title="$t('Search Filters.Time.Time')"
         :labels="timeLabels"
         :values="TIME_VALUES"
-        class="searchRadio"
+        class="searchFilterGroup"
       />
-      <FtCheckboxList
+      <FtFilterChips
+        v-if="supportsFeatureFilters"
         v-model="featuresValue"
+        multiple
         :title="$t('Search Filters.Features.Features')"
         :labels="featureLabels"
         :values="FEATURE_VALUES"
-        class="searchRadio"
+        :icons="FEATURE_ICONS"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="prioritizeValue"
         :title="$t('Search Filters.Prioritize.Prioritize')"
         :labels="prioritizeLabels"
         :values="PRIORITIZE_VALUES"
-        class="searchRadio"
-      />
-    </FtFlexBox>
-    <div class="searchFilterCloseButtonContainer">
-      <FtButton
-        :label="$t('Close')"
-        background-color="null"
-        text-color="null"
-        @click="hideSearchFilters"
+        :icons="PRIORITIZE_ICONS"
+        class="searchFilterGroup"
       />
     </div>
+    <template #footer>
+      <FtButtonGroup>
+        <FtButton
+          class="resetFiltersButton"
+          :label="$t('Search Filters.Clear Filters')"
+          :icon="['fas', 'arrow-rotate-left']"
+          :disabled="!searchFilterValueChanged"
+          @click="clearFilters"
+        />
+        <FtButton
+          :label="$t('Close')"
+          :icon="['fas', 'xmark']"
+          background-color="null"
+          text-color="null"
+          @click="hideSearchFilters"
+        />
+      </FtButtonGroup>
+    </template>
   </FtPrompt>
 </template>
 
@@ -77,15 +82,16 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
-import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import FtFilterChips from '../FtFilterChips/FtFilterChips.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtButton from '../FtButton/FtButton.vue'
-import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
+import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 
 import store from '../../store/index'
+import { getSearchFilterTabId } from '../../../search-history'
 
 const { t } = useI18n()
+const tabId = getSearchFilterTabId(store.getters.getPresentedTabId)
 
 const PRIORITIZE_VALUES = [
   'relevance',
@@ -127,6 +133,33 @@ const FEATURE_VALUES = [
   '3d',
   'hdr',
   'location',
+]
+
+const TYPE_ICONS = [
+  ['fas', 'layer-group'],
+  ['fas', 'video'],
+  ['fas', 'smartphone'],
+  ['fas', 'circle-user'],
+  ['fas', 'list'],
+  ['fas', 'film']
+]
+
+const FEATURE_ICONS = [
+  ['fas', 'tower-broadcast'],
+  ['fas', '4k'],
+  ['fas', 'hd'],
+  ['fas', 'closed-captioning'],
+  ['fas', 'creative-commons'],
+  ['fas', '360'],
+  ['fas', 'vr180'],
+  ['fas', '3d'],
+  ['fas', 'hdr'],
+  ['fas', 'location-dot']
+]
+
+const PRIORITIZE_ICONS = [
+  ['fas', 'bullseye'],
+  ['fas', 'fire']
 ]
 
 const NOT_ALLOWED_FOR_MOVIES_FEATURES = [
@@ -180,13 +213,16 @@ const featureLabels = computed(() => [
   t('Search Filters.Features.Location'),
 ])
 
-const searchSettings = store.getters.getSearchSettings
+const searchSettings = store.getters.getSearchSettings(tabId)
+
+// Yattee servers ignore the feature filters
+const supportsFeatureFilters = computed(() => store.getters.getBackendPreference !== 'yattee')
 
 /** @type {import('vue').Ref<'relevance' | 'popularity'>} */
 const prioritizeValue = ref(searchSettings.prioritize)
 
 watch(prioritizeValue, (value) => {
-  store.commit('setSearchPrioritize', value)
+  store.commit('setSearchPrioritize', { tabId, value })
 })
 
 /** @type {import('vue').Ref<'' | 'today' | 'week' | 'month' | 'year'>} */
@@ -197,7 +233,7 @@ watch(timeValue, (value) => {
     typeValue.value = 'all'
   }
 
-  store.commit('setSearchTime', value)
+  store.commit('setSearchTime', { tabId, value })
 })
 
 /** @type {import('vue').Ref<'all' | 'video' | 'shorts' | 'channel' | 'playlist' | 'movie'>} */
@@ -218,7 +254,7 @@ watch(typeValue, (value) => {
     }
   }
 
-  store.commit('setSearchType', value)
+  store.commit('setSearchType', { tabId, value })
 })
 
 /** @type {import('vue').Ref<'' | 'under_three_mins' | 'three_to_twenty_mins' | 'over_twenty_mins'>} */
@@ -229,7 +265,7 @@ watch(durationValue, (value) => {
     typeValue.value = 'all'
   }
 
-  store.commit('setSearchDuration', value)
+  store.commit('setSearchDuration', { tabId, value })
 })
 
 /** @type {import('vue').Ref<('hd' | 'subtitles' | 'creative_commons' | '3d' | 'live' | '4k' | '360' | 'location' | 'hdr' | 'vr180')[]>} */
@@ -240,7 +276,7 @@ watch(featuresValue, (values) => {
     typeValue.value = 'all'
   }
 
-  store.commit('setSearchFeatures', [...values])
+  store.commit('setSearchFeatures', { tabId, value: [...values] })
 }, { deep: true })
 
 const searchFilterValueChanged = computed(() => {
@@ -252,7 +288,7 @@ const searchFilterValueChanged = computed(() => {
 })
 
 watch(searchFilterValueChanged, (value) => {
-  store.commit('setSearchFilterValueChanged', value)
+  store.commit('setSearchFilterValueChanged', { tabId, value })
 })
 
 function hideSearchFilters() {

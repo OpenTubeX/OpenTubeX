@@ -1,0 +1,202 @@
+@keyframes status-message-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes status-message-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
+@keyframes status-message-shape-enter {
+  from {
+    scale: 0.4;
+    rotate: -60deg;
+  }
+}
+
+.statusMessage {
+  --status-message-shape-size: 96px;
+  --status-message-padding-block: 40px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-block: var(--status-message-padding-block);
+  padding-inline: 16px;
+  text-align: center;
+
+  /* The message fades and only its text rises, inside its padding. Rising as
+     a whole would briefly add to the scroll range of a scroller around it,
+     such as a dropdown's, and flash its scrollbar. On cards, a transform would
+     also contain FtFixedBackground's viewport-wide field, squeezing the theme's
+     gradient into the card until the animation ends. */
+  animation: status-message-fade-in var(--motion-default-effects) backwards;
+}
+
+/* Failures take Material's error container, mixed from the theme's
+   destructive color so it suits every theme. */
+.tone-error {
+  --status-message-container: color-mix(in srgb, var(--destructive-color) 18%, var(--card-bg-color));
+  --status-message-on-container: var(--error-text-color);
+}
+
+/* Empty states and missing, restricted, or unsupported content are not
+   failures, so they take a surface container instead of a color many themes
+   share with errors. */
+.tone-neutral {
+  --status-message-container: color-mix(in srgb, var(--primary-text-color) 10%, var(--card-bg-color));
+  --status-message-on-container: var(--secondary-text-color);
+}
+
+/* Replaces the card's padding, whose 3px top suits headings with their own margin. */
+.ft-card.statusMessageCard {
+  box-sizing: border-box;
+
+  /* Centered at a readable width instead of stretching across wide windows.
+     Narrower pages keep the width --status-message-card-fill gives, by default
+     the card's usual 8px inset. The auto margins stop flex parents from
+     stretching it, so it fills that width itself. */
+  inline-size: 100%;
+  max-inline-size: min(720px, var(--status-message-card-fill, 100% - 16px * var(--ui-density)));
+  margin-inline: auto;
+  padding-block: var(--status-message-padding-block);
+}
+
+.statusMessageShape {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--status-message-shape-size);
+  block-size: var(--status-message-shape-size);
+  color: var(--status-message-on-container);
+  font-size: calc(var(--status-message-shape-size) * 0.42);
+  animation: status-message-shape-enter var(--motion-slow-spatial) backwards;
+
+  /* Stays on the layer it scales in on, see FtPrompt's card. */
+  will-change: scale, rotate;
+}
+
+/* Outranks the card's fade and its text's rise */
+.statusMessage.skipsEntrance,
+.statusMessage.skipsEntrance :is(.statusMessageShape, .statusMessageBody) {
+  animation: none;
+}
+
+.statusMessageShape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--status-message-container);
+  clip-path: var(--shape-cookie-9);
+}
+
+.statusMessageIcon {
+  position: relative;
+}
+
+.statusMessageBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 56ch;
+  animation: status-message-rise var(--motion-default-effects) backwards;
+}
+
+.statusMessageText {
+  margin: 0;
+  color: var(--primary-text-color);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.statusMessageDescription {
+  margin: 0;
+  color: var(--secondary-text-color);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.statusMessageActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.statusMessageActions > :deep(.btn) {
+  margin: 0;
+}
+
+.compact {
+  --status-message-shape-size: 48px;
+
+  flex-direction: row;
+  gap: 16px;
+  padding: 12px;
+  border-radius: var(--shape-corner-large);
+  background-color: color-mix(in srgb, var(--status-message-container) 50%, transparent);
+  text-align: start;
+}
+
+.compact .statusMessageBody {
+  flex: 1;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  max-inline-size: none;
+}
+
+.compact .statusMessageText {
+  flex: 1 1 24ch;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.compact .statusMessageActions {
+  margin-block-start: 0;
+}
+
+.small {
+  --status-message-shape-size: 64px;
+  --status-message-padding-block: 28px;
+
+  gap: 16px;
+}
+
+.small .statusMessageText {
+  font-size: 1.125rem;
+}
+
+@media only screen and (width <= 680px) {
+  .statusMessage:not(.compact) {
+    --status-message-shape-size: 64px;
+    --status-message-padding-block: 20px;
+
+    gap: 12px;
+  }
+
+  .statusMessageText {
+    font-size: 1.125rem;
+  }
+}
+
+/* Several sentences read better at body size than as a headline,
+   also in the variants above. */
+.statusMessageText.longMessage {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+}

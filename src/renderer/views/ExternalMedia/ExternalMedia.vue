@@ -1,0 +1,2162 @@
+<template>
+  <main class="externalMedia">
+    <div
+      v-if="loading || errorMessage"
+      class="videoLayout"
+      :class="{ useTheatreMode, noSidebar: !hasSidebar }"
+    >
+      <div class="videoArea">
+        <div class="videoAreaMargin">
+          <div
+            v-if="loading"
+            class="externalMediaState externalMediaLoading"
+            data-tab-loading-indicator
+            role="status"
+          >
+            <div class="externalMediaStateContent">
+              <FtLoader
+                class="externalMediaSpinner"
+                inline
+                :tab-loading-indicator="false"
+              />
+              <p>{{ t('Video.Fetching Streams') }}</p>
+              <span
+                v-if="hostname"
+                class="externalMediaOrigin"
+              >{{ hostname }}</span>
+            </div>
+          </div>
+          <div
+            v-else
+            class="externalMediaState externalMediaError"
+            role="alert"
+          >
+            <div class="externalMediaStateContent">
+              <FtIcon
+                :icon="['fas', 'circle-exclamation']"
+                class="externalMediaErrorIcon"
+                aria-hidden="true"
+              />
+              <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
+              <span
+                v-if="info?.title && hostname"
+                class="externalMediaOrigin"
+              >{{ hostname }}</span>
+              <p class="externalMediaDiagnostic">
+                {{ errorMessage }}
+              </p>
+              <FtButton
+                v-if="isExternalMediaUrl(mediaUrl)"
+                class="externalMediaRetry"
+                :label="t('User Playlists.SinglePlaylistView.Retry')"
+                :icon="['fas', 'arrows-rotate']"
+                @click="retryMedia(route.query.url)"
+              />
+              <FtButton
+                v-if="canRetryWithCookies"
+                class="externalMediaRetry"
+                :label="t('Video.Try With Configured Cookies')"
+                :icon="['fas', 'cookie']"
+                @click="retryMedia(mediaUrl, true)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        v-if="loading"
+        class="infoArea"
+      >
+        <WatchVideoInfoSkeleton class="watchVideo" />
+      </div>
+      <!-- The layout keeps the sidebar of the panels that open with the media,
+           so its queue can also skip media that fails to load. -->
+      <aside
+        v-if="hasSidebar"
+        class="sidebarArea"
+      >
+        <FtCard
+          v-if="loading && chatAvailable && chatOpen"
+          class="watchVideoSideBar externalMediaChatSkeleton"
+          aria-hidden="true"
+        >
+          <div class="externalMediaChatSkeletonTitle ft-shimmer" />
+          <LiveChatSkeleton />
+        </FtCard>
+        <WatchVideoQueue
+          v-if="queueAvailable"
+          class="watchVideoSideBar watchVideoQueue"
+        />
+      </aside>
+    </div>
+
+    <template v-else-if="info">
+      <div
+        ref="videoLayout"
+        class="videoLayout"
+        :class="{ ambientModeActive, useTheatreMode, noSidebar }"
+      >
+        <div class="videoArea">
+          <FtFixedBackground />
+          <div class="videoAreaMargin">
+            <template v-if="source">
+              <FtShakaVideoPlayer
+                ref="player"
+                :key="loadGeneration"
+                class="videoPlayer"
+                :manifest-src="source.manifestSrc"
+                :manifest-mime-type="source.manifestMimeType"
+                :twitch-sub-only-vod="source.twitchSubOnlyVod === true"
+                :twitch-live-recording="source.twitchLiveRecording ?? null"
+                :twitch-live-login="source.twitchLiveLogin ?? null"
+                :twitch-live-fallback-src="source.twitchLiveFallbackSrc ?? null"
+                :legacy-formats="source.legacyFormats"
+                :audio-only="source.audioOnly === true"
+                :format="source.manifestSrc ? (source.audioOnly ? 'audio' : 'dash') : 'legacy'"
+                :captions="source.captions"
+                :caption-translations="source.captionTranslations"
+                :title="info.title ?? ''"
+                :artist="musicPlayerArtist"
+                :channel-name="creatorName"
+                :channel-thumbnail="creatorAvatarUrl"
+                :thumbnail="thumbnail"
+                :is-live="source.isLive"
+                :start-time="source.separateAudioUrl ? null : startTime"
+                :current-playback-rate="currentPlaybackRate"
+                :current-video-quality="currentVideoQuality"
+                :channel-id="channelPreferenceKey"
+                :storyboard-src="source.storyboardSrc"
+                :chapters="chapters"
+                :current-chapter-index="currentChapterIndex"
+                :chapters-src="chaptersSrc"
+                :auto-open-chapters="autoOpenChapters"
+                :sidebar-chapters-open="showChapters"
+                :transcript-open="transcriptShown"
+                :transcript-available="transcriptAvailable"
+                :download-available="downloadAvailable"
+                :external-url="mediaUrl"
+                :live-chat-available="chatAvailable"
+                :theatre-possible="theatreTogglePossible"
+                :use-theatre-mode="useTheatreMode"
+                :start-in-fullscreen="defaultViewingMode.startsWith('fullscreen')"
+                :start-in-fullwindow="defaultViewingMode.startsWith('fullwindow')"
+                :start-in-pip="defaultViewingMode === 'pip'"
+                :autoplay-requested="queuedAutoplay"
+                :can-skip-next="nextQueuedItem !== null"
+                :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
+                :up-next-timeline="soundtrackTimeline"
+                :queue-available="queueAvailable"
+                playback-engine="yt-dlp"
+                @tv-back="leaveTvPlayback(tabId, router)"
+                @error="playerErrorHandler"
+                @loaded="handleMediaLoaded"
+                @legacy-format-selected="setCompanionFormat"
+                @play="handlePlay"
+                @playing="playCompanionAudio"
+                @pause="handlePlaybackStopped"
+                @waiting="handleBuffering"
+                @ended="handleMediaEnded"
+                @volume-updated="updateVolume"
+                @volume-user-set="value => handleChannelPreferenceUserSet('volume', value)"
+                @playback-rate-updated="updatePlaybackRate"
+                @playback-rate-user-set="value => handleChannelPreferenceUserSet('playbackSpeed', value)"
+                @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
+                @video-quality-updated="value => currentVideoQuality = String(value)"
+                @video-quality-user-set="value => handleChannelPreferenceUserSet('videoQuality', String(value))"
+                @subtitles-state-updated="value => currentSubtitlesState = value"
+                @subtitles-state-user-set="handleSubtitlesStateUserSet"
+                @timeupdate="updateCurrentTime"
+                @seeking="handleSeeking"
+                @viewer-seek="handleViewerSeek"
+                @seeked="handleSeeked"
+                @dock-panel-change="handleDockPanelChange"
+                @toggle-theatre-mode="toggleTheatreMode"
+                @chapters-overlay-change="handleChaptersOverlayChange"
+                @chapter-thumbnails-change="chapterThumbnails = $event"
+                @looped-chapter-change="loopedChapterIndex = $event"
+                @toggle-transcript="toggleTranscript"
+                @open-download="showDownloadPrompt = true"
+                @skip-to-next="playNextQueuedItem"
+                @up-next-play="playNextQueuedItem"
+              />
+              <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
+              <audio
+                v-if="source.separateAudioUrl"
+                ref="companionAudio"
+                class="externalMediaCompanionAudio"
+                :src="source.separateAudioUrl"
+                preload="auto"
+                hidden
+                aria-hidden="true"
+                @loadedmetadata="handleMediaLoaded"
+                @ended="handleCompanionAudioEnded"
+                @timeupdate="updateSoundtrackTimeline"
+              />
+            </template>
+            <div
+              v-else
+              class="externalMediaState"
+              role="status"
+            >
+              {{ t('Video.Upcoming') }}
+            </div>
+          </div>
+        </div>
+        <div class="infoArea">
+          <FtCard class="watchVideo externalMediaDetails">
+            <div class="externalMediaHeader">
+              <div class="externalMediaHeaderText">
+                <h1
+                  class="videoTitle"
+                  dir="auto"
+                >
+                  {{ info.title || mediaUrl }}
+                </h1>
+                <div
+                  v-if="statusBadges.length"
+                  class="externalMediaBadges"
+                >
+                  <span
+                    v-for="badge in statusBadges"
+                    :key="badge"
+                    class="externalMediaBadge"
+                  >{{ badge }}</span>
+                </div>
+                <FtInlineMetadata
+                  class="externalMediaMetrics externalMediaMainMetrics"
+                  icon-labels
+                >
+                  <a
+                    v-if="hostname"
+                    class="externalMediaSiteLink"
+                    :href="mediaUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  ><FtIcon
+                    :icon="['fas', 'globe']"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ hostname }}</a>
+                  <time
+                    v-if="publishedDate"
+                    class="publishedDate"
+                    :datetime="publishedDate"
+                    :title="`${publishedDateLabel} ${formattedPublishedDate}`"
+                  ><FtIcon
+                    :icon="['fas', 'calendar-days']"
+                    class="statIcon"
+                    role="img"
+                    :aria-label="publishedDateLabel"
+                  />{{ formattedPublishedDate }}</time>
+                  <ExternalMediaLiveUptime
+                    v-if="liveStartedAt !== null"
+                    :started-at="liveStartedAt"
+                    :active="isTabPresented ?? true"
+                  />
+                  <span
+                    v-else-if="publishedTimeAgo"
+                    class="publishedTimeAgo"
+                  ><FtIcon
+                    :icon="['fas', 'clock']"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ publishedTimeAgo }}</span>
+                  <span
+                    v-if="formattedViewCount"
+                    class="videoViews"
+                  ><FtIcon
+                    :icon="['fas', 'eye']"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ formattedViewCount }}</span>
+                  <span v-if="concurrentViewCount !== null"><FtIcon
+                    :icon="['fas', 'users']"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
+                  <span
+                    v-if="liveCategory"
+                    class="liveCategory"
+                    :title="`${t('Description.Video Category')} ${liveCategory.name}`"
+                  ><FtIcon
+                    :icon="['fas', 'icons']"
+                    class="statIcon"
+                    role="img"
+                    :aria-label="t('Description.Video Category')"
+                  /><RouterLink
+                    v-if="liveCategory.route"
+                    class="liveCategoryLink"
+                    :to="liveCategory.route"
+                    :data-tab-title="liveCategory.name"
+                  ><bdi>{{ liveCategory.name }}</bdi></RouterLink><bdi v-else>{{ liveCategory.name }}</bdi></span>
+                  <bdi
+                    v-if="metadata.categories.length"
+                    :title="`${t('Description.Video Category')} ${metadata.categories.join(', ')}`"
+                  ><FtIcon
+                    :icon="['fas', 'icons']"
+                    class="statIcon"
+                    role="img"
+                    :aria-label="t('Description.Video Category')"
+                  />{{ metadata.categories.join(', ') }}</bdi>
+                </FtInlineMetadata>
+                <FtInlineMetadata
+                  v-if="engagement.length"
+                  class="externalMediaMetrics"
+                  icon-labels
+                >
+                  <span
+                    v-for="item in engagement"
+                    :key="item.label"
+                  ><FtIcon
+                    :icon="item.icon"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ item.text }}</span>
+                </FtInlineMetadata>
+              </div>
+              <WatchVideoLikes
+                :like-count="metadata.likeCount"
+                :dislike-count="metadata.dislikeCount"
+              />
+            </div>
+            <div class="externalMediaCreator">
+              <!-- Like the watch page: the avatar beside the name and the follow button -->
+              <div
+                v-if="creatorName || creatorChannel"
+                class="externalMediaCreatorIdentity"
+              >
+                <!-- Channels of the platforms the user uses open in the app. The name is the link's tab stop,
+                     so the avatar only shows beside it. -->
+                <component
+                  :is="creatorLinkTag"
+                  v-if="creatorAvatarUrl && creatorName"
+                  class="externalMediaCreatorAvatarLink"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  v-bind="creatorLinkAttributes"
+                >
+                  <FtRetryImage
+                    :fallback-icon="['fas', 'circle-user']"
+                    :src="creatorAvatarUrl"
+                    class="externalMediaCreatorAvatar"
+                    alt=""
+                  />
+                </component>
+                <div>
+                  <component
+                    :is="creatorLinkTag"
+                    v-if="creatorName"
+                    class="externalMediaCreatorProfile"
+                    dir="auto"
+                    v-bind="creatorLinkAttributes"
+                  >
+                    {{ creatorName }}
+                  </component>
+                  <PlatformFollowButton
+                    v-if="followableCreatorChannel"
+                    :platform="followableCreatorChannel.platform"
+                    :channel-id="followableCreatorChannel.id"
+                  />
+                </div>
+              </div>
+              <WatchVideoToolbar
+                :actions="toolbarActions"
+                :overflow-order="TOOLBAR_OVERFLOW_ORDER"
+              >
+                <template #primary="{ inToolbar }">
+                  <WatchChannelSettingsButton
+                    v-if="source"
+                    :channel-id="channelPreferenceKey"
+                    :current-playback-rate="currentPlaybackRate"
+                    :current-video-quality="currentVideoQuality"
+                    :current-subtitles-state="currentSubtitlesState"
+                    :current-volume="currentVolume"
+                    :types="channelPreferenceTypes"
+                    @save="saveChannelPreferenceManually"
+                  />
+                  <FtIconButton
+                    v-if="inToolbar('liveChat')"
+                    :title="toolbarActions.liveChat.label"
+                    :icon="['fas', 'message']"
+                    :class="{ toolbarActive: toolbarActions.liveChat.active }"
+                    theme="base-no-default"
+                    :aria-pressed="toolbarActions.liveChat.active"
+                    @click="toggleChat"
+                  />
+                  <FtIconButton
+                    v-if="inToolbar('transcript')"
+                    :title="toolbarActions.transcript.label"
+                    :icon="['fas', 'file-lines']"
+                    :class="{ toolbarActive: toolbarActions.transcript.active }"
+                    theme="base-no-default"
+                    :aria-pressed="toolbarActions.transcript.active"
+                    @click="toggleTranscript"
+                  />
+                </template>
+                <template #secondary="{ inToolbar }">
+                  <FtShareButton
+                    v-if="!hideSharingActions"
+                    id=""
+                    :external-url="mediaUrl"
+                    theme="base-no-default"
+                  />
+                  <FtIconButton
+                    v-if="inToolbar('externalPlayer')"
+                    :title="toolbarActions.externalPlayer.label"
+                    :icon="toolbarActions.externalPlayer.icon"
+                    theme="base-no-default"
+                    @click="openInExternalPlayer"
+                  />
+                </template>
+                <template #trailing>
+                  <FtButton
+                    v-if="downloadAvailable"
+                    ref="downloadButton"
+                    class="downloadButton"
+                    :title="t('Downloads.Download')"
+                    :aria-label="t('Downloads.Download')"
+                    aria-haspopup="menu"
+                    :icon="['fas', 'download']"
+                    theme="secondary"
+                    shape="square"
+                    @click="openDownloadMenu"
+                  >
+                    <template #label>
+                      <span class="downloadLabel">{{ t('Downloads.Download') }}</span>
+                    </template>
+                  </FtButton>
+                </template>
+              </WatchVideoToolbar>
+            </div>
+          </FtCard>
+          <FtCard
+            v-if="metadataRows.length"
+            class="watchVideo externalMediaExtra"
+          >
+            <h2>{{ t('Video.Metadata') }}</h2>
+            <dl>
+              <div
+                v-for="item in metadataRows"
+                :key="item.label"
+              >
+                <dt>{{ item.label }}</dt>
+                <dd dir="auto">
+                  {{ item.value }}
+                </dd>
+              </div>
+            </dl>
+          </FtCard>
+          <PhoneDescriptionButton
+            v-if="phonePanelsEnabled && hasDescription"
+            :description="descriptionHtml"
+            :tags="metadata.tags"
+            :license="metadata.license"
+            :panel-open="mobilePanel === 'description'"
+            class="watchVideo phoneDescriptionPreview"
+            @open="mobilePanel = 'description'"
+          />
+          <PhoneQueueButton
+            v-if="phonePanelsEnabled && nextQueuedItem"
+            class="watchVideo"
+            :next-title="nextQueuedItem.title"
+            @open="mobilePanel = 'queue'"
+          />
+          <FtPhonePanel
+            :enabled="phonePanelsEnabled"
+            :open="mobilePanel === 'description'"
+            class="phoneDescriptionPanel"
+            :title="t('Description.Title')"
+            :icon="['fas', 'align-left']"
+            @close="mobilePanel = null"
+          >
+            <WatchVideoDescription
+              v-if="hasDescription"
+              class="watchVideo externalMediaDescription"
+              :description="descriptionHtml"
+              :tags="metadata.tags"
+              :license="metadata.license"
+              :always-expanded="phonePanelsEnabled"
+              @timestamp-event="seekTo"
+            />
+          </FtPhonePanel>
+        </div>
+        <aside class="sidebarArea">
+          <WatchSidebarPanel
+            :phone-enabled="phonePanelsEnabled"
+            :phone-open="chaptersSheetOpen"
+            :title="t('Chapters.Chapters')"
+            :icon="['fas', 'list-ol']"
+            transition="chapters-panel"
+            @close="showChapters = false"
+          >
+            <WatchVideoChaptersPanel
+              v-if="chaptersPanelOpen"
+              class="watchVideoSideBar"
+              :title="t('Chapters.Chapters')"
+              :chapters="chapters"
+              :chapter-thumbnails="chapterThumbnails"
+              :current-chapter-index="currentChapterIndex"
+              :fallback-thumbnail="thumbnail"
+              :looped-chapter-index="loopedChapterIndex"
+              @close="showChapters = false"
+              @timestamp-event="seekTo"
+              @copy-timestamp="copyChapterTimestamp"
+              @loop-chapter="player?.toggleChapterLoop($event)"
+            />
+          </WatchSidebarPanel>
+          <WatchSidebarPanel
+            :dock-target="fullscreenTranscriptOpen ? fullscreenTranscriptTarget : null"
+            :phone-enabled="phonePanelsEnabled"
+            :phone-open="mobilePanel === 'transcript'"
+            :title="t('Video.Transcript.Title')"
+            custom-header
+            @close="reason => closeSidebarPanel(reason, fullscreenTranscriptOpen, closeTranscript)"
+          >
+            <WatchVideoTranscript
+              v-if="transcriptPanelOpen"
+              :captions="transcriptCaptions"
+              :current-time="getCurrentTime"
+              :preferred-caption-index="preferredTranscriptCaptionIndex"
+              :video-title="info.title ?? ''"
+              :fullscreen-overlay="fullscreenTranscriptOpen"
+              class="watchVideoSideBar watchVideoTranscript"
+              @close="closeTranscript"
+              @timestamp-event="playTranscriptSegment"
+            />
+          </WatchSidebarPanel>
+          <WatchSidebarPanel
+            :dock-target="fullscreenLiveChatOpen ? fullscreenLiveChatTarget : null"
+            :phone-enabled="phonePanelsEnabled"
+            :phone-open="mobilePanel === 'chat'"
+            :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
+            custom-header
+            @close="reason => closeSidebarPanel(reason, fullscreenLiveChatOpen, closeChat)"
+          >
+            <TwitchChat
+              v-if="chatAvailable && chatOpen"
+              :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
+              class="watchVideoSideBar phoneLiveChat"
+              :target="twitchChatTarget"
+              :channel-name="creatorName"
+              :current-time="getCurrentTime"
+              :seek-count="seekCount"
+              :seeking="seeking"
+              :fullscreen-overlay="fullscreenLiveChatOpen"
+              @close="closeChat"
+            />
+          </WatchSidebarPanel>
+          <WatchSidebarPanel
+            :dock-target="fullscreenQueueOpen ? fullscreenQueueTarget : null"
+            :phone-enabled="phonePanelsEnabled"
+            :phone-open="mobilePanel === 'queue'"
+            :title="t('Video.Queue')"
+            custom-header
+            @close="reason => closeSidebarPanel(reason, fullscreenQueueOpen, closeQueue)"
+          >
+            <WatchVideoQueue
+              v-if="queueAvailable"
+              ref="watchVideoQueue"
+              :fullscreen-overlay="fullscreenQueueOpen"
+              class="watchVideoSideBar watchVideoQueue"
+              @close="player?.closeFullscreenQueue()"
+              @pause-player="player?.pause()"
+            />
+          </WatchSidebarPanel>
+        </aside>
+      </div>
+    </template>
+    <WatchVideoDownloadPrompt
+      v-if="enableDownloads && showDownloadPrompt"
+      :key="mediaUrl"
+      :external-url="mediaUrl"
+      :title="info?.title || mediaUrl"
+      :thumbnail="thumbnail"
+      @close="showDownloadPrompt = false"
+    />
+  </main>
+</template>
+
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { FtIcon } from '@opentubex/icons'
+import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
+
+import FtButton from '../../components/FtButton/FtButton.vue'
+import FtCard from '../../components/ft-card/ft-card.vue'
+import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackground.vue'
+import FtInlineMetadata from '../../components/FtInlineMetadata/FtInlineMetadata.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import FtLoader from '../../components/FtLoader/FtLoader.vue'
+import FtRetryImage from '../../components/FtRetryImage.vue'
+import FtShareButton from '../../components/FtShareButton/FtShareButton.vue'
+import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
+import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
+import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
+import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
+import WatchVideoChaptersPanel from '../../components/WatchVideoChaptersPanel/WatchVideoChaptersPanel.vue'
+import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
+import WatchVideoLikes from '../../components/WatchVideoLikes/WatchVideoLikes.vue'
+import WatchVideoTranscript from '../../components/WatchVideoTranscript/WatchVideoTranscript.vue'
+import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
+import WatchSidebarPanel from '../../components/WatchSidebarPanel/WatchSidebarPanel.vue'
+import WatchVideoToolbar from '../../components/WatchVideoToolbar/WatchVideoToolbar.vue'
+import WatchVideoInfoSkeleton from '../../components/WatchVideoInfoSkeleton/WatchVideoInfoSkeleton.vue'
+import LiveChatSkeleton from '../../components/LiveChatSkeleton/LiveChatSkeleton.vue'
+import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
+import TwitchChat from './TwitchChat.vue'
+import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
+import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
+import { getTwitchChatTarget } from './twitchChat'
+import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
+import { isAppInBackground } from '../../helpers/appVisibility.js'
+import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
+import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
+import { appFetch } from '../../helpers/rssHub'
+import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
+import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
+import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
+import { useRootClass } from '../../helpers/rootClasses'
+import { getPreferredCaption } from '../../../captionLanguages'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
+import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
+import {
+  CHANNEL_PREFERENCE_TYPES,
+  getPlatformChannelPreferenceKey,
+  parseChannelPreferences,
+  saveChannelPreference,
+  saveChannelPreferenceWithToast
+} from '../../helpers/channel-preferences'
+import { formatDate } from '../../helpers/dateFormat'
+import { escapeHTML } from '../../helpers/feed-metadata'
+import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
+import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
+import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
+import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
+import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
+import {
+  HISTORY_MIN_PLAYBACK_SECONDS,
+  WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+} from '../../helpers/history'
+import { findPlatformChannel, getPlatformCategoryRoute, getPlatformChannelRoute } from '../../../platforms/index'
+import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
+import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
+import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
+import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
+import { watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { withTabTitle } from '../../helpers/tabTitles'
+import { openButtonMenu } from '../../helpers/buttonMenu'
+import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
+import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
+import store from '../../store/index'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
+
+const route = useRoute()
+const router = useRouter()
+const { t, locale } = useI18n()
+const relativeTimeNow = useRelativeTimeClock()
+const setTabTitle = useTabTitle()
+const setTabAvatar = useTabAvatar()
+const { tabId, isTabPresented } = useTabContext()
+const isIncognitoTab = useIncognitoTab()
+// Incognito tabs still resume from saved progress, but save nothing
+const savesHistory = computed(() => store.getters.getRememberHistory && !isIncognitoTab.value)
+
+const loading = ref(true)
+const errorMessage = ref('')
+const info = shallowRef(null)
+const source = shallowRef(null)
+// yt-dlp's streams and captions on iOS, including the ones the viewer can switch to later
+retainIosMediaSources(() => source.value
+  ? [
+      source.value.manifestSrc,
+      source.value.separateAudioUrl,
+      ...source.value.legacyFormats.map(format => format.url),
+      ...source.value.captions.map(caption => caption.url),
+      ...source.value.captionTranslations.map(caption => caption.url)
+    ]
+  : [])
+const player = useTemplateRef('player')
+const companionAudio = useTemplateRef('companionAudio')
+const companionAudioNeeded = ref(false)
+// Coub media loops both tracks without ending, so nothing plays next.
+const companionLoopsEndlessly = ref(false)
+// A video looping over a longer soundtrack ends with the soundtrack. The player
+// reads its position through getters, so that each timeupdate updates only what
+// depends on it, instead of passing a new object that renders this page and the
+// whole player again.
+const soundtrackActive = ref(false)
+const soundtrackTime = ref(0)
+const soundtrackDuration = ref(Number.NaN)
+const soundtrackTimelineSource = {
+  get currentTime() { return soundtrackTime.value },
+  get duration() { return soundtrackDuration.value },
+}
+const soundtrackTimeline = computed(() => soundtrackActive.value ? soundtrackTimelineSource : null)
+const videoLayout = useTemplateRef('videoLayout')
+const phoneLayout = usePhoneLayout()
+provide('phonePanelPlayer', () => player.value?.$refs.container)
+provide('phonePanelInlinePlayer', () => player.value?.scrollMiniPlayerActive
+  ? player.value.$refs.scrollMiniPlaceholder
+  : player.value?.$refs.container)
+const mediaUrl = ref('')
+const currentTime = ref(0)
+const startTime = ref(null)
+/** @type {number | null} where a timestamp link starts the media, instead of the saved position */
+let startTimestamp = null
+/**
+ * Where playback failed, for a retry to continue there, and the timestamp link
+ * it followed. A link opened since then replaces the position.
+ * @type {{ position: number, timestamp: unknown } | null}
+ */
+let failedPlayback = null
+/** @type {string | undefined | null} the timestamp query the position already follows */
+let appliedQueryTimestamp = null
+/** @type {number | null} where the viewer seeked to, until the media joins the history */
+let historyChosenSeconds = null
+let lastPositionSave = 0
+let lastSavedPosition = 0
+// Whether the last save ran during playback, which syncs less often
+let lastSaveWhilePlaying = false
+let lastPlaybackPosition = 0
+let hasBeenPresented = isTabPresented?.value ?? true
+watch(() => isTabPresented?.value, presented => {
+  if (presented) {
+    hasBeenPresented = true
+    addToHistoryOnce()
+  } else {
+    // Phone sheets open outside this page, so like on the watch page, hiding
+    // the page, such as while it plays in the mini player, closes them.
+    mobilePanel.value = null
+    // The chapters sheet follows the chapters panel. Desktop keeps it open.
+    if (phonePanelsEnabled.value) showChapters.value = false
+  }
+})
+// Like on the watch page, media joins the history once the viewer has played
+// it for a few seconds or chosen a position, see engageHistory.
+let historyAdded = false
+let historyPlaybackSeconds = 0
+let historyEngaged = false
+/** @type {Promise<unknown> | null} the watched write of the loaded media */
+let watchedMarkPending = null
+const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
+const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
+const showChapters = ref(false)
+const showDownloadPrompt = ref(false)
+const enableDownloads = computed(() => store.getters.getEnableDownloads)
+const downloadButton = useTemplateRef('downloadButton')
+const downloadMenuItems = computed(() => downloadTemplateMenuItems({
+  target: () => ({
+    externalUrl: mediaUrl.value,
+    title: info.value?.title || mediaUrl.value,
+    thumbnail: thumbnail.value
+  }),
+  customize: () => { showDownloadPrompt.value = true },
+  t,
+  locale
+}))
+
+function openDownloadMenu() {
+  openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
+}
+const defaultPlaybackRate = computed(() => store.getters.getDefaultPlayback)
+const currentPlaybackRate = ref(defaultPlaybackRate.value)
+/** @type {import('vue').Ref<string | null>} */
+const currentVideoQuality = ref(null)
+/** @type {import('vue').Ref<boolean | null>} the player reports these once it has loaded */
+const currentSubtitlesState = ref(null)
+/** @type {import('vue').Ref<number | null>} */
+const currentVolume = ref(null)
+/** Whether the loaded media starts at its channel's speed and quality, which retries keep */
+let channelPreferencesApplied = false
+const ambientModeActive = computed(() => store.getters.getAmbientMode && source.value && !source.value.audioOnly)
+// Ambient light extends past the layout, so the app clips its overflow.
+useRootClass('appAmbientMode', () => Boolean(ambientModeActive.value))
+const attemptUsedCookies = ref(false)
+const drmError = ref(false)
+const seekCount = ref(0)
+const seeking = ref(false)
+const chatOpen = ref(true)
+const useTheatreMode = ref(false)
+// Like on the watch page, Android and iOS start players inline, except that
+// Android supports the fullscreen modes. Each media starts in the default
+// viewing mode, as it does not play on into the next.
+const defaultViewingMode = computed(() => {
+  const mode = store.getters.getDefaultViewingMode
+  return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
+})
+let theatreModeToggledManually = false
+const layoutAnimator = createWatchLayoutAnimator()
+const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
+const showTranscript = ref(false)
+const fullscreenLiveChatOpen = ref(false)
+const fullscreenLiveChatTarget = shallowRef(null)
+const fullscreenTranscriptOpen = ref(false)
+const fullscreenTranscriptTarget = shallowRef(null)
+const fullscreenQueueOpen = ref(false)
+const fullscreenQueueTarget = shallowRef(null)
+// Like on the watch page, phones show the panels as sheets over the page.
+const phonePanelsEnabled = computed(() => phoneLayout.value && !fullscreenLiveChatOpen.value &&
+  !fullscreenTranscriptOpen.value && !fullscreenQueueOpen.value)
+let loadGeneration = 0
+const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
+  hasConfiguredRestrictedPlaybackAuthentication(store.getters))
+let seekTimer = null
+// Digital wellbeing limits count playback even when watch statistics are off.
+const watchTimeTracker = createWatchTimeTracker(
+  () => !loading.value && player.value?.isPaused() === false,
+  (date, seconds, retry, source) => store.dispatch('recordPlaybackTime', { date, seconds, isShort: false, incognito: isIncognitoTab.value, retry, source }),
+  {
+    // Like the history, only the channels of supported platforms are known,
+    // and a later extraction that lacks the creator keeps the saved one.
+    getSource: () => ({
+      id: creatorChannel.value
+        ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+        : historyEntry.value?.authorId,
+      name: creatorName.value || historyEntry.value?.author,
+      videoId: historyId.value,
+    }),
+  }
+)
+// Incognito tabs leave no trace, also not on Twitch.
+const twitchWatchTime = createTwitchWatchTimeReporter(() => {
+  if (loading.value || isIncognitoTab.value || player.value?.isPaused() !== false) return null
+  return source.value?.twitchLiveLogin ?? null
+})
+watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
+// Buffered time follows the recording policy it was watched under.
+watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
+// The reached daily limit that lets the current media finish, so it can resume after a pause
+/** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
+let wellbeingFinishing = false
+watch(() => store.getters.getWellbeing.status, status => {
+  // More time or a new day ends the allowance, so a later limit can't reuse it.
+  if (wellbeingFinishing && status[wellbeingFinishing] !== 'reached') wellbeingFinishing = false
+}, { deep: true })
+watch(() => store.getters.getWellbeingPauseRequest, request => {
+  if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
+  // Media that ends on its own finishes first, then shows the prompt.
+  if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
+    wellbeingFinishing = request.untilEnd
+    return
+  }
+  player.value.pause()
+  if (request.untilEnd) store.commit('showWellbeingPrompt', request.untilEnd)
+})
+
+/**
+ * The time this playback still needs to reach its end, which the daily limit
+ * counts in played time, so faster playback needs less.
+ * @returns {number | null} null for live streams, which have no end, and
+ * until a soundtrack's length tells which timeline plays and where it resumes
+ */
+function getWellbeingPlaybackSeconds(position = getPlaybackPosition() ?? 0) {
+  const media = getPositionMedia()
+  const duration = getMediaDuration()
+  if (source.value?.isLive || !media || !(duration > 0) || !hasCompanionMetadata()) return null
+  return Math.max(0, duration - position) / Math.max(media.playbackRate || 1, 0.01)
+}
+
+function playbackRepeats() {
+  // A video looping over a longer soundtrack ends with the soundtrack.
+  return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
+}
+
+const hostname = computed(() => {
+  try {
+    return new URL(mediaUrl.value).hostname
+  } catch {
+    return ''
+  }
+})
+const isCoub = computed(() => hostname.value === 'coub.com' || hostname.value.endsWith('.coub.com'))
+const twitchChatTarget = computed(() => {
+  if (loading.value || (errorMessage.value && !info.value)) return getTwitchChatTarget(mediaUrl.value, true)
+  if (!info.value || !source.value) return null
+  return getTwitchChatTarget(info.value.webpageUrl, source.value.isLive) ?? getTwitchChatTarget(mediaUrl.value, source.value.isLive)
+})
+const chatAvailable = computed(() => twitchChatTarget.value && !(twitchChatTarget.value.type === 'replay'
+  ? store.getters.getHideLiveChatReplay
+  : store.getters.getHideLiveChat))
+const chaptersPanelOpen = computed(() => Boolean(source.value && chapters.value.length && showChapters.value))
+// A hidden page keeps its sidebar chapters open, so its sheet must not show
+// over the presented page when the window becomes narrow.
+const chaptersSheetOpen = computed(() => chaptersPanelOpen.value && isTabPresented?.value !== false)
+// The transcript reads WebVTT and SRT, while other sites may only offer TTML.
+const transcriptCaptions = computed(() => source.value?.captions.filter(caption => caption.mimeType !== 'application/ttml+xml') ?? [])
+const transcriptAvailable = computed(() => transcriptCaptions.value.length > 0 && !source.value.isLive)
+const transcriptPanelOpen = computed(() => transcriptAvailable.value && showTranscript.value)
+const preferredTranscriptCaptionIndex = computed(() => {
+  const captions = transcriptCaptions.value
+  const caption = getPreferredCaption(captions, store.getters.getPreferredCaptionLocale || locale.value, store.getters.getEnableCaptionTranslations)
+  return caption ? captions.indexOf(caption) : 0
+})
+const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
+const nextQueuedItem = computed(() => store.getters.getNextQueuedVideo)
+const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
+  transcriptPanelOpen.value || queueAvailable.value)
+// Phones show the panels as sheets instead.
+const hasSidebar = computed(() => !phonePanelsEnabled.value && sidebarPanelsOpen.value)
+const theatreTogglePossible = computed(() => theatreLayoutAvailable.value && hasSidebar.value)
+const noSidebar = computed(() => !hasSidebar.value)
+// This runs before the render that changes the layout, so the animator
+// measures the areas where they were drawn.
+watch(noSidebar, () => {
+  if (!loading.value) layoutAnimator.animate(videoLayout.value)
+})
+// Like on the watch page, with theatre as the default, the first panel opened
+// on media without a sidebar appears below the video instead of beside it,
+// unless the user has chosen a layout. So does media that loaded where theater
+// mode was unavailable, once a wider window or a rotated tablet allows it.
+watch(theatreTogglePossible, (possible, wasPossible) => {
+  if (possible && !wasPossible && !loading.value && !theatreModeToggledManually &&
+    store.getters.getDefaultViewingMode === 'theatre') useTheatreMode.value = true
+})
+
+function handleChaptersOverlayChange(open) {
+  showChapters.value = open
+}
+
+function toggleTheatreMode() {
+  theatreModeToggledManually = true
+  return layoutAnimator.animate(videoLayout.value, () => {
+    useTheatreMode.value = !useTheatreMode.value
+  })
+}
+
+function toggleTranscript() {
+  if (transcriptShown.value) {
+    closeTranscript()
+    return
+  }
+  showTranscript.value = true
+  if (phonePanelsEnabled.value) mobilePanel.value = 'transcript'
+}
+
+function closeTranscript() {
+  if (mobilePanel.value === 'transcript') mobilePanel.value = null
+  showTranscript.value = false
+  player.value?.dismissFullscreenTranscript()
+}
+
+function playTranscriptSegment(seconds) {
+  if (!player.value?.hasLoaded) return
+  seekTo(seconds)
+  if (player.value.isPaused()) player.value.play()
+}
+
+// Like on the watch page, phone sheets only open on request, not when the
+// layout switches to phone with a panel open.
+/** @type {import('vue').Ref<'chat' | 'transcript' | 'description' | 'queue' | null>} */
+const mobilePanel = ref(null)
+const chatShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'chat' : chatOpen.value)
+const transcriptShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'transcript' : showTranscript.value)
+// The description components take HTML, while yt-dlp returns plain text
+const descriptionHtml = computed(() => escapeHTML(info.value?.description ?? ''))
+const hasDescription = computed(() => Boolean(info.value?.description || metadata.value.tags?.length || metadata.value.license))
+
+// The order in which actions move to the More menu
+const TOOLBAR_OVERFLOW_ORDER = ['externalPlayer', 'transcript', 'liveChat']
+const externalPlayer = computed(() => store.getters.getExternalPlayer)
+const toolbarActions = computed(() => ({
+  externalPlayer: {
+    visible: process.env.IS_ELECTRON && externalPlayer.value !== '',
+    label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
+    icon: ['fas', 'external-player'],
+    run: openInExternalPlayer
+  },
+  liveChat: {
+    visible: Boolean(chatAvailable.value),
+    label: twitchChatTarget.value?.type === 'replay'
+      ? chatShown.value ? t('Video.Close Live Chat Replay') : t('Video.Show Live Chat Replay')
+      : chatShown.value ? t('Video.Close Live Chat') : t('Video.Show Live Chat'),
+    icon: ['fas', 'message'],
+    active: chatShown.value,
+    run: toggleChat
+  },
+  transcript: {
+    visible: transcriptAvailable.value,
+    label: transcriptShown.value ? t('Video.Transcript.Hide') : t('Video.Transcript.Show'),
+    icon: ['fas', 'file-lines'],
+    active: transcriptShown.value,
+    run: toggleTranscript
+  }
+}))
+
+// Like on the Watch page, the external player continues where this player is
+function openInExternalPlayer() {
+  const position = source.value && !source.value.isLive ? getPlaybackPosition() : undefined
+  player.value?.pause()
+  openInExternalPlayerHelper({
+    url: mediaUrl.value,
+    startTime: position,
+    playbackRate: source.value?.isLive ? null : currentPlaybackRate.value,
+  })
+}
+
+/**
+ * Docking a panel disables its phone sheet, which reports that as a
+ * presentation close. That only moves the panel into the dock, unlike
+ * closing the sheet or pressing Escape in the dock.
+ * @param {string | undefined} reason
+ * @param {boolean} docked
+ * @param {() => void} close
+ */
+function closeSidebarPanel(reason, docked, close) {
+  if (reason === 'presentation' && docked) mobilePanel.value = null
+  else close()
+}
+
+function closeChat() {
+  if (mobilePanel.value === 'chat') mobilePanel.value = null
+  chatOpen.value = false
+  player.value?.closeFullscreenLiveChat()
+}
+
+function toggleChat() {
+  if (chatShown.value) {
+    closeChat()
+    return
+  }
+  chatOpen.value = true
+  if (phonePanelsEnabled.value) mobilePanel.value = 'chat'
+}
+
+watch(queueAvailable, available => {
+  if (!available && mobilePanel.value === 'queue') mobilePanel.value = null
+})
+
+function closeQueue() {
+  if (mobilePanel.value === 'queue') mobilePanel.value = null
+  player.value?.closeFullscreenQueue()
+}
+
+const watchVideoQueue = useTemplateRef('watchVideoQueue')
+// Like on the watch page, the docked queue and the sidebar keep their own positions.
+const queueScrollPositions = { sidebar: 0, fullscreen: 0 }
+
+/** The player only offers the live chat, transcript and queue docks for external media. */
+function handleDockPanelChange({ panel, open, target }) {
+  if (panel === 'queue') {
+    const queue = watchVideoQueue.value
+    queueScrollPositions[fullscreenQueueOpen.value ? 'fullscreen' : 'sidebar'] = queue?.getScrollTop() ?? 0
+    fullscreenQueueTarget.value = open ? target : null
+    fullscreenQueueOpen.value = open && target !== null
+    const position = queueScrollPositions[fullscreenQueueOpen.value ? 'fullscreen' : 'sidebar']
+    nextTick(() => queue?.restoreScrollTop(position))
+  } else if (panel === 'transcript') {
+    fullscreenTranscriptTarget.value = open ? target : null
+    fullscreenTranscriptOpen.value = open && target !== null
+  } else if (panel === 'liveChat') {
+    fullscreenLiveChatTarget.value = open ? target : null
+    fullscreenLiveChatOpen.value = open && target !== null
+    if (fullscreenLiveChatOpen.value) chatOpen.value = true
+  }
+}
+
+function updateTheatreLayoutAvailability() {
+  theatreLayoutAvailable.value = isTheatreLayoutAvailable(store)
+}
+
+// The tablet layout offers theater mode at other widths.
+watch(() => [store.getters.getCapacitorLayoutMode, store.getters.getTvLayout], updateTheatreLayoutAvailability)
+
+function handleSeeking(time) {
+  // A seek takes precedence over a restore still waiting for companion metadata.
+  startTime.value = null
+  if (seekTimer !== null) clearTimeout(seekTimer)
+  seekTimer = null
+  seeking.value = true
+  currentTime.value = time
+  syncCompanionAudio(time, 0)
+}
+
+function handleSeeked(time) {
+  currentTime.value = time
+  syncCompanionAudio(time, 0)
+  // Joining the history saves the chosen position as well
+  if (!addToHistoryOnce(getPlaybackPosition() ?? time) &&
+    (store.getters.getWatchedProgressSavingMode === 'auto' || player.value?.isPaused())) savePosition()
+  if (seekTimer !== null) clearTimeout(seekTimer)
+  seekTimer = setTimeout(() => {
+    seekTimer = null
+    seeking.value = false
+    seekCount.value++
+  }, 150)
+}
+
+onMounted(() => {
+  window.addEventListener('resize', updateTheatreLayoutAvailability)
+  window.addEventListener('beforeunload', savePositionOnExit)
+  document.addEventListener('visibilitychange', savePositionWhenAppHides)
+  // Recents keeps the app visible until a swipe there ends it.
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
+  // The native scene event can arrive after WebKit's visibilitychange.
+  if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
+  addAppExitTask(savePositionBeforeAppExit)
+})
+function safeWebUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
+  } catch {
+    return ''
+  }
+}
+const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
+const metadata = computed(() => info.value?.externalMetadata ?? {})
+const chapters = computed(() => store.getters.getHideChapters
+  ? []
+  : (metadata.value.chapters ?? []).map(chapter => ({
+      ...chapter,
+      timestamp: formatDurationAsTimestamp(Math.floor(chapter.startSeconds))
+    })))
+/** @type {import('vue').Ref<number | null>} */
+const loopedChapterIndex = ref(null)
+const chapterThumbnails = shallowRef([])
+const autoOpenChapters = computed(() => !process.env.IS_CAPACITOR && store.getters.getAutoOpenChapters)
+const downloadAvailable = computed(() => enableDownloads.value && Boolean(source.value) && !source.value.twitchSubOnlyVod)
+const currentChapterIndex = computed(() => chapters.value.findLastIndex(chapter => currentTime.value >= chapter.startSeconds))
+const chaptersSrc = computed(() => chapters.value.some(chapter => chapter.endSeconds !== null)
+  ? `data:text/vtt,${encodeURIComponent(buildChaptersVttFile(chapters.value.filter(chapter => chapter.endSeconds !== null)))}`
+  : '')
+const creatorName = computed(() => info.value?.channel || info.value?.uploader || '')
+const musicPlayerArtist = computed(() => metadata.value.artists?.join(', ') || creatorName.value)
+useMediaSessionMetadata(() => source.value && !errorMessage.value
+  ? { title: info.value.title ?? '', artist: musicPlayerArtist.value, artworkSrc: thumbnail.value }
+  : null)
+const creatorUrl = computed(() => safeWebUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
+// Only the creator's profile names the channel; the media URL can be a clip or VOD
+const creatorChannel = computed(() => findPlatformChannel(creatorUrl.value))
+// yt-dlp only finds the avatars of some sites, so the channels of supported platforms load theirs
+const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
+  platform: creatorChannel.value?.platform,
+  channelId: creatorChannel.value?.id,
+  avatar: safeWebUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
+}), { inList: false })
+// Like YouTube channels, the creator's channel remembers the playback settings picked for its media
+const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')
+/** @type {import('vue').ComputedRef<('playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume')[]>} */
+const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
+  .map(({ type }) => type)
+  // Live streams play at normal speed, and some media has no video or captions
+  .filter(type => !(type === 'playbackSpeed' && source.value?.isLive) &&
+    !(type === 'videoQuality' && source.value?.audioOnly) &&
+    !(type === 'subtitlesState' && !source.value?.captions.length)))
+// Only channels on the platforms the user uses open and follow in the app
+const followableCreatorChannel = computed(() => isPlatformEnabled(creatorChannel.value?.platform) ? creatorChannel.value : null)
+const creatorLinkTag = computed(() => followableCreatorChannel.value ? 'router-link' : creatorUrl.value ? 'a' : 'span')
+// A fallthrough href, even an undefined one, would replace the router link's own
+const creatorLinkAttributes = computed(() => {
+  const channel = followableCreatorChannel.value
+  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id), 'data-tab-title': creatorName.value || null }
+  return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
+})
+const hideSharingActions = computed(() => store.getters.getHideSharingActions)
+const formattedViewCount = computed(() => {
+  const count = info.value?.viewCount
+  // yt-dlp counts the viewers of a Twitch stream as its views.
+  if (store.getters.getHideVideoViews || count == null || twitchLiveLogin.value !== null) return ''
+  return t('Global.Counts.View Count', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
+})
+
+/** The Twitch channel that streams the live media */
+const twitchLiveLogin = computed(() => source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null)
+/** @type {import('vue').ShallowRef<{ login: string, title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string } | null>} */
+const twitchStreamInfo = shallowRef(null)
+const TWITCH_STREAM_INFO_REFRESH_MS = 60_000
+// The title, viewers and category of a Twitch stream change while it runs, and
+// yt-dlp knows only those from when it loaded. Background tabs keep the last.
+watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented], _previous, onCleanup) => {
+  if (login === null) {
+    twitchStreamInfo.value = null
+    return
+  }
+  if (!presented) return
+  const controller = new AbortController()
+  let timer = null
+  const load = async () => {
+    try {
+      const streamInfo = await fetchTwitchStreamInfo(appFetch, login, controller.signal)
+      // Without a stream, the last viewers and category are gone too.
+      if (!controller.signal.aborted) twitchStreamInfo.value = streamInfo ? { login, ...streamInfo } : null
+    } catch (error) {
+      if (!controller.signal.aborted) console.warn('Could not load the viewers and category of the Twitch stream', error)
+    }
+    if (!controller.signal.aborted) timer = setTimeout(load, TWITCH_STREAM_INFO_REFRESH_MS)
+  }
+  load()
+  onCleanup(() => {
+    controller.abort()
+    clearTimeout(timer)
+  })
+}, { immediate: true })
+const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
+watch(() => liveStreamInfo.value?.title, title => {
+  if (!title || !info.value || title === info.value.title) return
+  info.value = { ...info.value, title }
+  setTabTitle(title)
+})
+// Live streams save no positions that would carry a new title, so the saved one follows a rename,
+// also one that arrives while the first history write is pending. Only the title, since a whole
+// record from the cache could undo a newer save that hasn't reached it.
+watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]) => {
+  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
+  trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
+})
+const concurrentViewCount = computed(() => {
+  if (store.getters.getHideVideoViews) return null
+  return metadata.value.concurrentViewCount ??
+    liveStreamInfo.value?.viewerCount ??
+    (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null)
+})
+const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
+const liveCategory = computed(() => {
+  const name = liveStreamInfo.value?.category
+  if (!name) return null
+  const id = liveStreamInfo.value.categoryId
+  return { name, route: id && isPlatformEnabled('twitch') ? getPlatformCategoryRoute('twitch', id) : null }
+})
+function parseYtDlpDate(value) {
+  if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
+  const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
+}
+const publishedTimestamp = computed(() => {
+  const value = metadata.value.timestamp
+  return Number.isFinite(value) && Number.isFinite(new Date(value * 1000).getTime()) ? value : null
+})
+const publishedDate = computed(() => {
+  if (publishedTimestamp.value !== null) return new Date(publishedTimestamp.value * 1000).toISOString()
+  return parseYtDlpDate(info.value?.uploadDate)
+})
+const formattedPublishedDate = computed(() => formatDate(
+  new Date(publishedDate.value),
+  locale.value,
+  store.getters.getDateFormat,
+  { dateStyle: 'medium', ...(publishedTimestamp.value === null ? { timeZone: 'UTC' } : {}) }
+).replaceAll(' ', '\u00A0'))
+/** When the live media started streaming, in ms since the epoch */
+const liveStartedAt = computed(() => {
+  if (info.value?.liveStatus !== 'is_live') return null
+  return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
+})
+const publishedTimeAgo = computed(() => {
+  const date = new Date(publishedDate.value).getTime()
+  if (!locale.value || !Number.isFinite(date) || date <= 0 || date > relativeTimeNow.value) return ''
+  return getRelativeTimeFromDate(date, false, true, relativeTimeNow.value)
+})
+const publishedDateLabel = computed(() => {
+  if (info.value?.liveStatus === 'is_live') return t('Video.Started streaming on')
+  return ['was_live', 'post_live'].includes(info.value?.liveStatus)
+    ? t('Video.Streamed on')
+    : t('Video.Published on')
+})
+const statusBadges = computed(() => {
+  const badges = []
+  if (info.value?.liveStatus === 'is_live') badges.push(t('Video.Live Now'))
+  if (info.value?.liveStatus === 'is_upcoming') badges.push(t('Video.Upcoming'))
+  if (metadata.value.availability === 'unlisted') badges.push(t('Video.Unlisted'))
+  if (metadata.value.ageLimit > 0) badges.push(t('Video.Age Restricted Badge'))
+  return badges
+})
+const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
+function engagementCount(value, label) {
+  return `${numberFormat.value.format(value)} ${label}`
+}
+const engagement = computed(() => {
+  const counts = [
+    ['commentCount', 'comment', value => t('Global.Counts.Comment Count', { count: numberFormat.value.format(value) }, value)],
+    ['repostCount', 'retweet', value => engagementCount(value, t('Video.External Media.Reposts', {}, value))],
+    ['saveCount', 'bookmark', value => engagementCount(value, t('Video.External Media.Saves', {}, value))]
+  ]
+  return counts.flatMap(([key, icon, format]) => metadata.value[key] === null
+    ? []
+    : [{ label: key, icon: ['fas', icon], text: format(metadata.value[key]) }])
+})
+const metadataRows = computed(() => {
+  const values = [
+    ['series', t('Video.External Media.Series')],
+    ['season', t('Video.External Media.Season')],
+    ['seasonNumber', t('Video.External Media.Season Number')],
+    ['episode', t('Video.External Media.Episode')],
+    ['episodeNumber', t('Video.External Media.Episode Number')],
+    ['track', t('Video.External Media.Track')],
+    ['trackNumber', t('Video.External Media.Track Number')],
+    ['artists', t('Video.External Media.Artists')],
+    ['album', t('Video.External Media.Album')],
+    ['genres', t('Video.External Media.Genres')],
+    ['mediaType', t('Video.External Media.Media Type')],
+    ['availability', t('Video.External Media.Availability')],
+    ['ageLimit', t('Video.External Media.Age Limit')]
+  ]
+  const availabilityLabels = {
+    public: t('Video.External Media.Availability Values.public'),
+    private: t('Video.External Media.Availability Values.private'),
+    premium_only: t('Video.External Media.Availability Values.premium_only'),
+    subscriber_only: t('Video.External Media.Availability Values.subscriber_only'),
+    needs_auth: t('Video.External Media.Availability Values.needs_auth'),
+    unlisted: t('Video.External Media.Availability Values.unlisted')
+  }
+  const rows = values.flatMap(([key, label]) => {
+    const value = metadata.value[key]
+    if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0) || (key === 'ageLimit' && value === 0)) return []
+    const displayValue = key === 'availability' && availabilityLabels[value]
+      ? availabilityLabels[value]
+      : Array.isArray(value) ? value.join(', ') : value
+    return [{ label, value: displayValue }]
+  })
+  const releaseDate = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+    ? new Date(metadata.value.releaseTimestamp * 1000)
+    : metadata.value.releaseDate ? new Date(`${parseYtDlpDate(metadata.value.releaseDate)}T00:00:00Z`) : null
+  if (releaseDate && !Number.isNaN(releaseDate.getTime())) {
+    const options = {
+      dateStyle: 'medium',
+      ...(metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+        ? { timeStyle: 'short' }
+        : { timeZone: 'UTC' })
+    }
+    rows.push({
+      label: t('Video.External Media.Release Date'),
+      value: new Intl.DateTimeFormat(locale.value, options).format(releaseDate)
+    })
+  }
+  return rows
+})
+const playerErrorHandler = ref(() => {})
+
+// Playback may drift slightly between the tracks, but a seek has to land exactly.
+function syncCompanionAudio(time, tolerance = 0.5) {
+  const audio = companionAudio.value
+  // A looping Coub video has its own timeline; seeking it must not restart the soundtrack.
+  if (audio && companionAudioNeeded.value && !getCompanionVideo()?.loop && Number.isFinite(time) && Math.abs(audio.currentTime - time) > tolerance) {
+    audio.currentTime = time
+  }
+}
+
+function getCompanionVideo() {
+  // The mini player can move the player out of this page.
+  return player.value?.$refs.video
+}
+
+function getPositionMedia() {
+  const video = getCompanionVideo()
+  return companionAudioNeeded.value && video?.loop ? companionAudio.value : video
+}
+
+/** @returns {number | undefined} */
+function getPlaybackPosition() {
+  const media = getPositionMedia()
+  if (!media) return undefined
+  // The player keeps the position while it replaces the video's media
+  return media === companionAudio.value ? media.currentTime : player.value.getCurrentTime()
+}
+
+function restoreCompanionPosition() {
+  if (!source.value?.separateAudioUrl || startTime.value === null || !player.value?.hasLoaded) return
+  if (!hasCompanionMetadata()) return
+  const video = getCompanionVideo()
+  const audio = companionAudio.value
+  // Separate tracks can have different lengths. Wait for metadata before
+  // deciding whether the soundtrack or the video supplies the resume timeline.
+  const media = getPositionMedia()
+  const position = getStartPosition(media.duration)
+  lastSavedPosition = position ?? 0
+  startTime.value = null
+  if (position === null) return
+  if (media === audio) {
+    audio.currentTime = position
+    lastPlaybackPosition = position
+    player.value.setCurrentTime(position % video.duration)
+  } else {
+    player.value.setCurrentTime(position)
+    syncCompanionAudio(position, 0)
+  }
+}
+
+/**
+ * Like on the watch page, a timestamp link starts there instead of at the saved position.
+ * @param {number | null} duration
+ */
+function getStartPosition(duration) {
+  if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < duration)) return startTimestamp
+  if (!store.getters.getRememberHistory || store.getters.getWatchedProgressSavingMode === 'never') return null
+  const position = historyEntry.value?.watchProgress
+  // Like on the watch page, media within two seconds of its end restarts.
+  if (!(position > 0) || (Number.isFinite(duration) && position >= duration - 2)) return null
+  return position
+}
+
+/** @returns {number | null} */
+function getQueryTimestamp() {
+  const seconds = parseFloat(route.query.timestamp)
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null
+}
+
+/** Like on the watch page, restoring or reloading the tab later resumes instead of returning to the timestamp. */
+function consumeTimestamp() {
+  appliedQueryTimestamp = null
+  if (!('timestamp' in route.query)) return
+  const query = { ...route.query }
+  delete query.timestamp
+  router.replace({
+    path: route.path,
+    query,
+    hash: route.hash,
+    state: { preserveScroll: true }
+  })
+}
+
+function handleMediaLoaded() {
+  updateCompanionLoop()
+  restoreCompanionPosition()
+  addToHistoryOnce()
+  applyQueryTimestamp()
+  // Playback can start before the soundtrack's length decides whether it fits.
+  if (player.value?.isPaused() === false) blockPlaybackForWellbeing()
+}
+
+function getMediaDuration() {
+  const media = getPositionMedia()
+  return Number.isFinite(media?.duration) ? media.duration : info.value?.duration
+}
+
+/**
+ * @param {number} watchProgress
+ * @param {boolean} [isWatched]
+ */
+function addToHistory(watchProgress, isWatched) {
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+    const id = historyId.value
+    // A retry of the same media meanwhile clears what this record is built from.
+    const generation = loadGeneration
+    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+      // Saving history may have been turned off meanwhile.
+      () => id === historyId.value && generation === loadGeneration && savesHistory.value
+        ? writeHistory(watchProgress, isWatched)
+        : false,
+      error => {
+        console.error('Failed to read the history entry', error)
+        return false
+      }
+    ))
+  }
+  return writeHistory(watchProgress, isWatched)
+}
+
+/**
+ * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+ * @param {boolean} [isWatched]
+ */
+function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+  if (typeof watchProgress === 'function') watchProgress = watchProgress()
+  const entry = historyEntry.value
+  const duration = getMediaDuration()
+  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
+  return trackAppExitWrite(store.dispatch('updateHistory', {
+    ...entry,
+    videoId: historyId.value,
+    title: info.value.title || entry?.title || historyId.value,
+    // A later extraction can lack the creator
+    author: creatorName.value || entry?.author || '',
+    authorId: creatorChannel.value
+      ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+      : (entry?.authorId ?? ''),
+    ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
+    // A later extraction can lack the image that the feed of a media file supplied
+    thumbnail: thumbnail.value || entry?.thumbnail || '',
+    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    description: info.value.description ?? '',
+    ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
+    lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
+    watchProgress,
+    isWatched,
+    timeWatched: Date.now(),
+    isLive: source.value.isLive === true,
+    isUpcoming: false,
+    type: 'video',
+  }))
+}
+
+function engageHistory() {
+  handleViewerSeek()
+  addToHistoryOnce()
+}
+
+/** The media joins the history once the seek completes, see handleSeeked. */
+function handleViewerSeek() {
+  historyEngaged = true
+  // Until then, restoring the tab returns to the link instead of the older saved position
+  consumeTimestamp()
+}
+
+/**
+ * @param {number} [chosenSeconds] where the viewer seeked to
+ * @returns {boolean} whether the media joined the history now
+ */
+function addToHistoryOnce(chosenSeconds) {
+  // The write can wait for companion metadata, which must not lose the chosen position.
+  if (historyEngaged && chosenSeconds !== undefined) historyChosenSeconds = chosenSeconds
+  if (historyAdded || !historyEngaged || !hasBeenPresented ||
+    !savesHistory.value || historyId.value === null ||
+    loading.value || !info.value || !source.value || !player.value?.hasLoaded ||
+    // Only both tracks' lengths tell how long the media is.
+    (source.value.separateAudioUrl && !hasCompanionMetadata())) return false
+  historyAdded = true
+  // With progress saving off, a seek or timestamp link only sets where playback continues.
+  const chosen = store.getters.getWatchedProgressSavingMode === 'never' ? null : historyChosenSeconds ?? startTimestamp
+  // At a 0% threshold, joining the history already counts as watched, even
+  // when the viewer pauses or leaves before the next time update could mark it.
+  const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
+    !isHistoryEntryWatched(historyEntry.value)
+  // The saved progress is read once the entry is, as startup may not have read it yet.
+  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  if (marksWatched) {
+    watchedMarkPending = write
+    write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
+  }
+  return true
+}
+
+/**
+ * @param {number} seconds
+ * @param {boolean} [isFinished]
+ */
+function markAsWatchedIfFinished(seconds, isFinished = false) {
+  markWatchTimeCompleted(seconds, isFinished)
+  // Media that ends within the first seconds of playback still counts as played
+  if (isFinished && historyPlaybackSeconds > 0) engageHistory()
+  if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
+    isHistoryEntryWatched(historyEntry.value) || watchedMarkPending) return
+  if (!historyEngaged) return
+  if (!isFinished && player.value?.isPaused()) return
+  // Until both tracks' lengths are known, the threshold would use the shorter video.
+  if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
+  if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
+  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds
+  const mark = addToHistory(watchProgress, true)
+  watchedMarkPending = mark
+  // Media loaded since then has its own watched write.
+  mark.finally(() => { if (watchedMarkPending === mark) watchedMarkPending = null })
+}
+
+/**
+ * Counts the media as completed in the watch statistics once it reaches the
+ * watched threshold, even when the history marked it watched before.
+ * @param {number} seconds
+ * @param {boolean} isFinished
+ */
+function markWatchTimeCompleted(seconds, isFinished) {
+  if (!source.value || source.value.isLive) return
+  if (!isFinished && (player.value?.isPaused() !== false ||
+    (source.value.separateAudioUrl && !hasCompanionMetadata()) ||
+    !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold))) return
+  watchTimeTracker.markCompleted()
+}
+
+function hasCompanionMetadata() {
+  return Number.isFinite(getCompanionVideo()?.duration) &&
+    (!companionAudioNeeded.value || Number.isFinite(companionAudio.value?.duration))
+}
+
+function applyQueryTimestamp() {
+  const seconds = getQueryTimestamp()
+  if (seconds === null || route.query.timestamp === appliedQueryTimestamp || loading.value || !player.value?.hasLoaded) return
+  appliedQueryTimestamp = route.query.timestamp
+  // The first history write also stores the latest link
+  startTimestamp = seconds
+  if (source.value?.separateAudioUrl && !hasCompanionMetadata()) {
+    // Only both tracks' lengths tell which one supplies the timeline, so the
+    // companion restore applies the link once the soundtrack's metadata arrives.
+    startTime.value = seconds
+  } else {
+    // The link wins over a restore still waiting for companion metadata.
+    startTime.value = null
+    // Opening a link is not watching yet, see handleViewerSeek
+    seekTo(seconds, false)
+  }
+  if (historyEngaged) consumeTimestamp()
+}
+
+function updateCompanionLoop() {
+  const video = getCompanionVideo()
+  const audio = companionAudio.value
+  if (video && audio) {
+    video.loop = companionAudioNeeded.value && (isCoub.value ||
+      (Number.isFinite(video.duration) && Number.isFinite(audio.duration) && audio.duration > video.duration + 0.5))
+    audio.loop = companionAudioNeeded.value && isCoub.value
+  }
+  companionLoopsEndlessly.value = Boolean(audio?.loop)
+  updateSoundtrackTimeline()
+}
+
+function updateSoundtrackTimeline() {
+  const audio = companionAudio.value
+  soundtrackActive.value = Boolean(audio) && getPositionMedia() === audio
+  if (!soundtrackActive.value) return
+  soundtrackTime.value = audio.currentTime
+  soundtrackDuration.value = audio.duration
+}
+
+function setCompanionFormat(format) {
+  companionAudioNeeded.value = Boolean(source.value?.separateAudioUrl && format.requiresSeparateAudio)
+  if (!companionAudioNeeded.value) pauseCompanionAudio()
+  updateCompanionLoop()
+  restoreCompanionPosition()
+}
+
+function handleCompanionAudioEnded() {
+  if (!companionAudioNeeded.value) return
+  if (!isCoub.value) {
+    // A shorter soundtrack leaves the video playing to its own end.
+    if (getPositionMedia() !== companionAudio.value) return
+    // A longer soundtrack ends the media while the video loops.
+    markAsWatchedIfFinished(companionAudio.value.currentTime, true)
+    savePosition()
+    pauseCompanionVideo()
+    continueWithQueue()
+    return
+  }
+  savePosition()
+  const audio = companionAudio.value
+  if (audio && !getCompanionVideo()?.paused) {
+    audio.currentTime = 0
+    playCompanionAudio()
+  }
+}
+
+/**
+ * Marks the live stream's notification seen once the user can see the stream,
+ * except in incognito tabs, which leave no trace.
+ */
+function markLiveNotificationsRead() {
+  // Like on the watch page, a background tab's brief autoplay attempt is not watching.
+  if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
+  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
+  if (login && !isIncognitoTab.value) markTwitchLiveNotificationsRead(login)
+}
+
+// Opening the stream shows it, even before it plays.
+watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
+
+/**
+ * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
+ * @param {number | null} [seconds] the time the playback needs, see `getWellbeingPlaybackSeconds`
+ * @returns {boolean} whether the limit blocked it
+ */
+function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, seconds)
+  // A reached limit lets media it allowed to finish resume after a pause.
+  if (!wellbeingBlock || (wellbeingBlock.seconds === undefined && wellbeingFinishing)) return false
+  player.value?.pause()
+  store.commit('showWellbeingPrompt', wellbeingBlock)
+  return true
+}
+
+function handlePlay() {
+  if (blockPlaybackForWellbeing()) return
+  store.commit('markWellbeingPlay', Date.now())
+  // Also when it plays on in the mini player. Each play catches news that arrived since opening.
+  markLiveNotificationsRead()
+  playCompanionAudio()
+}
+
+function playCompanionAudio() {
+  const audio = companionAudio.value
+  if (!audio || !companionAudioNeeded.value) return
+  const video = getCompanionVideo()
+  if (video) {
+    audio.volume = video.muted ? 0 : video.volume
+    audio.playbackRate = video.playbackRate
+  }
+  updateCompanionLoop()
+  syncCompanionAudio(currentTime.value)
+  audio.play().catch(error => {
+    if (error?.name !== 'AbortError' && companionAudio.value === audio && audio.paused) pauseCompanionVideo()
+  })
+}
+
+function pauseCompanionAudio() { companionAudio.value?.pause() }
+function handleBuffering() {
+  pauseCompanionAudio()
+  // Buffering keeps the media unpaused, so restart the watch time baseline when playback resumes.
+  watchTimeTracker.flush()
+  twitchWatchTime.reset()
+}
+function pauseCompanionVideo() { getCompanionVideo()?.pause() }
+function updateVolume(volume) {
+  currentVolume.value = volume
+  if (companionAudio.value) companionAudio.value.volume = volume
+}
+
+/**
+ * @param {string} type
+ * @returns {unknown} undefined without a saved value
+ */
+function getSavedChannelPreference(type) {
+  if (!store.getters.getEnableChannelSettings || !channelPreferenceKey.value) return undefined
+  const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
+  return parseChannelPreferences(store.state.settings[valuesKey], valuesKey)[channelPreferenceKey.value]
+}
+
+/** The player applies the channel's subtitles state and volume on its own. */
+function applyChannelPreferences() {
+  if (channelPreferencesApplied) return
+  channelPreferencesApplied = true
+  const speed = Number.parseFloat(String(getSavedChannelPreference('playbackSpeed')))
+  currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
+  const quality = getSavedChannelPreference('videoQuality') ?? store.getters.getDefaultQuality
+  // The player lowers it on metered networks, and raises it again when the network changes
+  currentVideoQuality.value = String(quality)
+}
+
+/**
+ * Saves a setting the user changed for the creator's channel, when that setting saves automatically.
+ * @param {string} type
+ * @param {unknown} value
+ */
+function handleChannelPreferenceUserSet(type, value) {
+  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
+  if (store.getters.getEnableChannelSettings && store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`]) {
+    saveChannelPreference(store, channelPreferenceKey.value, type, value)
+  }
+}
+
+/** @param {boolean} enabled */
+function handleSubtitlesStateUserSet(enabled) {
+  currentSubtitlesState.value = enabled
+  handleChannelPreferenceUserSet('subtitlesState', enabled)
+}
+
+/** @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type */
+function saveChannelPreferenceManually(type) {
+  const value = {
+    playbackSpeed: currentPlaybackRate.value,
+    videoQuality: currentVideoQuality.value,
+    subtitlesState: currentSubtitlesState.value,
+    volume: currentVolume.value
+  }[type]
+  saveChannelPreferenceWithToast(store, channelPreferenceKey.value, type, value, t)
+}
+function updatePlaybackRate(rate) {
+  // Retrying remounts the player, which must keep the chosen speed.
+  currentPlaybackRate.value = rate
+  if (companionAudio.value) companionAudio.value.playbackRate = rate
+}
+function getCurrentTime() {
+  return currentTime.value
+}
+function updateCurrentTime(seconds) {
+  // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
+  if (wellbeingFinishing && playbackRepeats()) {
+    wellbeingFinishing = false
+    const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+    if (wellbeingBlock) {
+      player.value?.pause()
+      store.commit('showWellbeingPrompt', wellbeingBlock)
+    }
+  }
+  currentTime.value = seconds
+  syncCompanionAudio(seconds)
+  watchTimeTracker.track()
+  twitchWatchTime.track()
+  const media = getPositionMedia()
+  const position = getPlaybackPosition() ?? seconds
+  // A looping soundtrack, as on Coub, starts over without ending.
+  const duration = getMediaDuration()
+  const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
+  // Only natural playback counts towards joining the history, not seeks. Faster playback moves further between time updates.
+  const elapsed = position - lastPlaybackPosition
+  if (!historyEngaged && !seeking.value && media && !media.paused && elapsed > 0 && elapsed <= 2 * Math.max(1, media.playbackRate)) {
+    historyPlaybackSeconds += elapsed
+    if (historyPlaybackSeconds >= HISTORY_MIN_PLAYBACK_SECONDS) engageHistory()
+  }
+  lastPlaybackPosition = position
+  markAsWatchedIfFinished(looped ? duration : position, looped)
+  // Pausing, seeking and ending save their position themselves.
+  if (store.getters.getWatchedProgressSavingMode === 'auto' && !seeking.value && media && !media.paused &&
+    Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
+}
+
+/** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
+function savePosition(whilePlaying = false) {
+  // Until the first history write, which can wait for companion metadata, it would store an older position.
+  if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
+    loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
+    !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
+  const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
+  // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
+  if (seconds === lastSavedPosition) {
+    // Pausing right after a save during playback still syncs it as soon as other saves.
+    if (!whilePlaying && lastSaveWhilePlaying) {
+      store.dispatch('scheduleSyncServer', 'history')
+      lastSaveWhilePlaying = false
+    }
+    return
+  }
+  const duration = getMediaDuration()
+  // Choosing another format can change which track sets the length.
+  if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
+    trackAppExitWrite(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
+      videoId: historyId.value,
+      watchProgress: seconds,
+    }))
+  } else {
+    // A full record from the cache would still say unwatched and undo a
+    // watched mark that is still saving.
+    addToHistory(seconds, watchedMarkPending ? true : undefined)
+  }
+  lastSavedPosition = seconds
+  lastPositionSave = Date.now()
+  lastSaveWhilePlaying = whilePlaying
+}
+
+/** @returns {Promise<unknown>} the watch time write, which quitting the Android app waits for */
+function savePositionBeforeAppExit() {
+  if (store.getters.getWatchedProgressSavingMode === 'auto') savePosition()
+  // Quitting also waits for the history writes, see trackAppExitWrite.
+  return watchTimeTracker.flush()
+}
+
+/** Leaving the page does not wait for the writes. */
+function savePositionOnExit() {
+  savePositionBeforeAppExit()
+}
+
+// The system can end a hidden app, or one swiped away in Android's recents,
+// without notice, which would lose the progress since the last periodic save.
+function savePositionWhenAppHides() {
+  if (isAppInBackground()) savePositionOnExit()
+}
+
+/** @param {boolean} [sleepTimerEnded] */
+function handleMediaEnded(sleepTimerEnded = false) {
+  // A reached limit let this media finish, not a replay or the next item.
+  wellbeingFinishing = false
+  markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
+  handlePlaybackStopped()
+  if (sleepTimerEnded) showWellbeingPromptAtEnd()
+  // Android keeps its playback service for the next item until this reports
+  // that nothing follows.
+  if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId ?? 'web')
+}
+
+/**
+ * Shows the prompt of a daily limit that let this media finish, instead of playing more.
+ * @returns {boolean} whether a limit blocks more playback
+ */
+function showWellbeingPromptAtEnd() {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+  if (wellbeingBlock) store.commit('showWellbeingPrompt', wellbeingBlock)
+  return Boolean(wellbeingBlock)
+}
+
+/** @returns {boolean} whether the next queued item starts */
+function continueWithQueue() {
+  wellbeingFinishing = false
+  // A digital wellbeing limit that blocks playback keeps the queue for later.
+  if (showWellbeingPromptAtEnd()) return false
+  // Like on the watch page, only media the user can see or hear moves on.
+  if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
+  return playNextQueuedItem()
+}
+
+/**
+ * Plays the first queued item, a YouTube video or other media, and removes it from the queue.
+ * @returns {boolean} whether there was one, also when a limit blocks it
+ */
+function playNextQueuedItem() {
+  const item = nextQueuedItem.value
+  if (!item?.videoId) return false
+  // The queued item doesn't inherit the permission to finish the current one.
+  wellbeingFinishing = false
+  const location = item.route ? withTabTitle(item.route, item.title) : watchRouteForVideo(store.getters, item)
+  const fullPath = router.resolve(location).fullPath
+  const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
+  // Restarting playing media fires no play event to check the limit, and
+  // a limit that blocks playback keeps the queue for later.
+  if (restartsCurrentMedia && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return true
+  store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  if (restartsCurrentMedia) {
+    seekTo(0)
+    player.value?.play()
+  } else {
+    if (fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
+    requestQueuedPlayback(tabId, fullPath)
+    router.push(location)
+  }
+  showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
+  return true
+}
+
+/** @param {string} fullPath */
+function withoutTimestamp(fullPath) {
+  const url = new URL(fullPath, 'https://opentubex.invalid')
+  url.searchParams.delete('timestamp')
+  return `${url.pathname}${url.search}`
+}
+
+// The operating system's media controls offer the same skip as the player.
+watch(() => nextQueuedItem.value !== null, available => {
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: playNextQueuedItem } : {})
+}, { immediate: true })
+
+function handlePlaybackStopped() {
+  pauseCompanionAudio()
+  watchTimeTracker.flush()
+  savePosition()
+}
+/**
+ * @param {number} seconds
+ * @param {boolean} [viewerSeek] whether the viewer chose this position, such as with a chapter
+ */
+function seekTo(seconds, viewerSeek = true) {
+  // A looping video over a longer soundtrack follows the soundtrack's timeline.
+  const audio = companionAudio.value
+  const video = getCompanionVideo()
+  if (audio && getPositionMedia() === audio && Number.isFinite(video?.duration)) {
+    audio.currentTime = seconds
+    // Moving back from the end is not the soundtrack starting over.
+    lastPlaybackPosition = seconds
+    player.value?.setCurrentTime(seconds % video.duration, viewerSeek)
+  } else {
+    player.value?.setCurrentTime(seconds, viewerSeek)
+  }
+}
+function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seconds) }
+
+function handlePlayerError(error) {
+  if (loading.value || !source.value) return
+  // Also without a saved position, such as with the history turned off. Media
+  // that failed before it had a position, such as during a reload, keeps where
+  // it started. Separate tracks restore their start themselves, once both have loaded.
+  const pendingCompanionStart = source.value.separateAudioUrl ? startTime.value : null
+  const position = source.value.isLive
+    ? null
+    : pendingCompanionStart ?? (player.value?.hasPlaybackPosition
+      ? getPlaybackPosition()
+      : player.value?.getLoadStartTime() ?? failedPlayback?.position)
+  // A link that is still waiting for the media to load replaces the position
+  // Without a link, or after consuming it, the position follows none
+  failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp ?? null }
+  savePosition()
+  drmError.value = error?.code === 6001
+  errorMessage.value = drmError.value
+    ? t('Video.External DRM Protected')
+    : error?.message ?? String(error)
+}
+
+/**
+ * Media files, such as podcast episodes, take their title and cover from their
+ * feed, or from the history once they left it.
+ * @param {string} url
+ * @param {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} mediaInfo
+ */
+function withMediaFileMetadataFor(url, mediaInfo) {
+  const feedItem = findRssFeedMediaItem(url)
+  if (feedItem) {
+    const { item, feed } = feedItem
+    return withMediaFileMetadata(mediaInfo, {
+      title: item.title,
+      creator: feed?.title || item.author,
+      creatorAvatar: feed?.avatar ?? null,
+      thumbnail: item.thumbnail,
+      published: item.published,
+      duration: item.duration ?? null
+    })
+  }
+  const entry = historyEntry.value
+  // Media files can redirect to a differently named file, which yt-dlp names them after
+  if (!entry || !(isMediaFileTitle(mediaInfo.title, url) ||
+    (mediaInfo.webpageUrl !== null && isMediaFileTitle(mediaInfo.title, mediaInfo.webpageUrl)))) return mediaInfo
+  return withMediaFileMetadata(mediaInfo, {
+    title: entry.title,
+    creator: entry.author,
+    creatorAvatar: entry.authorThumbnail ?? null,
+    thumbnail: entry.thumbnail,
+    published: entry.published || null,
+    duration: entry.lengthSeconds || null
+  })
+}
+
+/**
+ * @param {unknown} url
+ * @param {boolean} [useCookies]
+ */
+function retryMedia(url, useCookies) {
+  loadMedia(url, useCookies, failedPlayback)
+}
+
+/**
+ * @param {unknown} url
+ * @param {boolean} [useCookies]
+ * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
+ */
+async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null) {
+  savePositionOnExit()
+  releaseTwitchVodRegistration(source.value)
+  showDownloadPrompt.value = false
+  if (seekTimer !== null) clearTimeout(seekTimer)
+  seekTimer = null
+  if (url !== mediaUrl.value) {
+    currentPlaybackRate.value = defaultPlaybackRate.value
+    currentVideoQuality.value = null
+    channelPreferencesApplied = false
+    // Letting media finish covers only the playback the limit interrupted, not a retry of it
+    wellbeingFinishing = false
+  }
+  currentSubtitlesState.value = null
+  currentVolume.value = null
+  const generation = ++loadGeneration
+  companionAudioNeeded.value = false
+  playerErrorHandler.value = error => {
+    if (generation === loadGeneration) handlePlayerError(error)
+  }
+  mediaUrl.value = typeof url === 'string' ? url : ''
+  attemptUsedCookies.value = useCookies
+  drmError.value = false
+  loading.value = true
+  errorMessage.value = ''
+  info.value = null
+  source.value = null
+  currentTime.value = 0
+  startTime.value = null
+  startTimestamp = null
+  // A retry whose extraction fails keeps the position for the next one
+  failedPlayback = retriedPlayback
+  appliedQueryTimestamp = null
+  historyChosenSeconds = null
+  lastPositionSave = 0
+  lastSavedPosition = 0
+  lastPlaybackPosition = 0
+  hasBeenPresented = isTabPresented?.value ?? true
+  historyAdded = false
+  historyPlaybackSeconds = 0
+  historyEngaged = false
+  watchedMarkPending = null
+  showChapters.value = false
+  showTranscript.value = false
+  mobilePanel.value = null
+  chapterThumbnails.value = []
+  seekCount.value = 0
+  seeking.value = false
+  chatOpen.value = true
+  useTheatreMode.value = store.getters.getDefaultViewingMode === 'theatre'
+  theatreModeToggledManually = false
+  fullscreenLiveChatOpen.value = false
+  fullscreenLiveChatTarget.value = null
+  fullscreenTranscriptOpen.value = false
+  fullscreenTranscriptTarget.value = null
+  setTabTitle(hostname.value || 'Watch', { placeholder: true })
+
+  if (!isExternalMediaUrl(url)) {
+    errorMessage.value = t('Video.Invalid Media URL')
+    loading.value = false
+    return
+  }
+
+  try {
+    // Startup may not have read the history with the saved position yet. The
+    // media still plays without it, from the link's time or the start.
+    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value]).catch(error => {
+      console.error('Failed to read the saved position', error)
+    })
+    // Podcast episodes take their title and cover from the cached feed.
+    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+      console.error('Failed to read the cached feeds', error)
+    })
+    const result = await getExternalYtDlpPlaybackSource(url, useCookies)
+    await Promise.all([historyRead, rssRead])
+    if (generation !== loadGeneration) {
+      releaseTwitchVodRegistration(result.source)
+      return
+    }
+    info.value = withMediaFileMetadataFor(url, result.info)
+    applyChannelPreferences()
+    if (!result.source?.isLive) {
+      // A timestamp link opened since playback failed replaces the position
+      startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
+        ? retriedPlayback.position
+        : getQueryTimestamp()
+      // Separate tracks wait for their metadata before choosing the position.
+      startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
+      lastSavedPosition = startTime.value ?? 0
+    }
+    source.value = result.source
+    setTabTitle(info.value.title || hostname.value)
+    // The start position already uses the link
+    appliedQueryTimestamp = route.query.timestamp
+    if (result.source?.isLive) consumeTimestamp()
+    if (creatorAvatarUrl.value) setTabAvatar(creatorAvatarUrl.value)
+  } catch (error) {
+    if (generation !== loadGeneration) return
+    errorMessage.value = error.message
+  } finally {
+    if (generation === loadGeneration) {
+      loading.value = false
+      // Like on the watch page, the theatre default only applies to media that
+      // loads with a sidebar until a panel opens.
+      useTheatreMode.value &&= theatreTogglePossible.value
+    }
+  }
+}
+
+// Media that the queue opens starts even where media doesn't start automatically.
+const queuedAutoplay = ref(false)
+watch(() => route.query.url, url => {
+  queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
+  loadMedia(url)
+}, { immediate: true })
+// A timestamp link for the loaded media seeks instead of reloading it. While
+// it loads, the start position reads the link once extraction finishes, and
+// afterwards the player applies it once it has loaded.
+watch(() => route.query.timestamp, applyQueryTimestamp)
+watch(downloadAvailable, available => {
+  if (!available) {
+    showDownloadPrompt.value = false
+    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
+  }
+})
+// The avatar of a channel that yt-dlp didn't name loads after the media
+watch(creatorAvatarUrl, url => {
+  if (!url || loading.value || !source.value) return
+  setTabAvatar(url)
+  const entry = historyEntry.value
+  // Only the avatar, since a whole record from the cache could undo a newer save that hasn't reached it
+  if (historyAdded && entry && entry.authorThumbnail !== url) {
+    trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: entry.videoId, authorThumbnail: url }] }))
+  }
+})
+useTabLifecycle({
+  beforeNavigate: savePositionOnExit,
+  deactivate: savePositionOnExit,
+  beforeDispose: savePositionOnExit,
+})
+onBeforeUnmount(() => {
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
+  savePositionOnExit()
+  releaseTwitchVodRegistration(source.value)
+  layoutAnimator.cancel()
+  loadGeneration++
+  if (seekTimer !== null) clearTimeout(seekTimer)
+  window.removeEventListener('resize', updateTheatreLayoutAvailability)
+  window.removeEventListener('beforeunload', savePositionOnExit)
+  document.removeEventListener('visibilitychange', savePositionWhenAppHides)
+  window.removeEventListener('opentubex:android-window-blur', savePositionOnExit)
+  window.removeEventListener('opentubex:enter-background', savePositionWhenAppHides)
+  removeAppExitTask(savePositionBeforeAppExit)
+})
+</script>
+
+<style scoped src="./ExternalMedia.scss" lang="scss" />
