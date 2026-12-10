@@ -1221,6 +1221,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,
+      exactStart: options.startTime !== undefined,
       indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
       defaultQuality: limitQualityOnMeteredNetwork(quality, store.getters.getMeteredNetworkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,

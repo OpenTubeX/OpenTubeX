@@ -15336,14 +15336,19 @@ function suspendForShortsNavigation() {
  */
 async function captureShortsFrame() {
   const element = video.value
+  // A zoomed video shows only part of its frame
   if (!element || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || element.videoWidth === 0 ||
-    videoHidden.value || audioPlayerMode.value || useVrMode.value) return null
+    videoHidden.value || audioPlayerMode.value || useVrMode.value || videoZoom.value !== DEFAULT_VIDEO_ZOOM) return null
   // The preview fills the player, so more pixels than it shows are wasted
   const scale = Math.min(1, (container.value?.clientHeight ?? 0) * window.devicePixelRatio / element.videoHeight) || 1
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(element.videoWidth * scale)
   canvas.height = Math.round(element.videoHeight * scale)
-  canvas.getContext('2d')?.drawImage(element, 0, 0, canvas.width, canvas.height)
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  // The preview shows the frame as the mirrored video does
+  if (mirrorVideo.value) context.setTransform(-1, 0, 0, 1, canvas.width, 0)
+  context.drawImage(element, 0, 0, canvas.width, canvas.height)
   try {
     return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
   } catch {
