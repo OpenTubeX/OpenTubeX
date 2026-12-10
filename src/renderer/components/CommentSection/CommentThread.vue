@@ -212,10 +212,10 @@
       >
         <FtRetryImage
           :fallback-icon="['fas', 'circle-user']"
-          :src="comment.creatorThumbnail && comment.creatorThumbnail !== failedCreatorThumbnail ? comment.creatorThumbnail : channelThumbnail"
+          :src="comment.creatorThumbnail && failedCreatorThumbnailComment !== comment ? comment.creatorThumbnail : channelThumbnail"
           class="commentHeartBadgeImg"
           alt=""
-          @error="failedCreatorThumbnail = comment.creatorThumbnail"
+          @error="failedCreatorThumbnailComment = comment"
         />
         <FtIcon
           :icon="['fas', 'heart-filled']"
@@ -362,7 +362,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useTemplateRef } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CommentAccountActions from './CommentAccountActions.vue'
@@ -452,7 +452,8 @@ const {
 } = inject(commentThreadKey)
 
 // A pinned comment can keep a creator avatar from an Invidious instance that is gone.
-const failedCreatorThumbnail = ref(null)
+// Fresh comment data, such as the live comment replacing a pinned snapshot, retries it.
+const failedCreatorThumbnailComment = shallowRef(null)
 
 // The relative times in the thread and its replies follow the clock only
 // while the thread is near the viewport.
