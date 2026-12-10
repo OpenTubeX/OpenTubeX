@@ -250,6 +250,18 @@ const hoverMaxHeight = ref(null)
 let hoverPointerType = null
 let scrollResizeObserver = null
 let previousFocus = null
+/** @type {HTMLElement | null} */
+let previousFocusContainer = null
+
+/**
+ * Returns focus to where the menu took it from. When that element went away while
+ * the menu was open, its container takes focus, so a dropdown that held it
+ * still closes when focus leaves it.
+ */
+function restoreFocus() {
+  const target = previousFocus?.isConnected ? previousFocus : previousFocusContainer
+  if (target?.isConnected) target.focus({ preventScroll: true })
+}
 
 const menuStyle = computed(() => ({
   left: `${position.value.x}px`,
@@ -634,6 +646,7 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   submenusOpenStart.value = clientX > window.innerWidth / 2
   verticalTabLayout.value = document.querySelector('.app')?.classList.contains('verticalTabs') === true
   previousFocus = document.activeElement
+  previousFocusContainer = previousFocus?.parentElement?.closest('[tabindex]') ?? null
   isOpen.value = true
   await nextTick()
   if (request !== openRequest || !menuRef.value) return
@@ -697,7 +710,7 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
 
 function close(event) {
   if (event?.target instanceof Element && event.target.closest('.contextMenu')) return
-  if (menuRef.value?.contains(document.activeElement)) previousFocus?.focus({ preventScroll: true })
+  if (menuRef.value?.contains(document.activeElement)) restoreFocus()
   openRequest++
   scrollResizeObserver?.disconnect()
   isOpen.value = false
@@ -857,7 +870,7 @@ function handleKeydown(event) {
     event.preventDefault()
     event.stopPropagation()
     close()
-    previousFocus?.focus({ preventScroll: true })
+    restoreFocus()
     return
   }
   // Like a native menu, the menu closes when focus moves on. Closing returns

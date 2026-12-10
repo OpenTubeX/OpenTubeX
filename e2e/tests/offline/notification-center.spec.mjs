@@ -225,7 +225,23 @@ test('the list stays open behind the context menu of a notification', async ({ a
   await expect(dropdown).toBeVisible()
 
   // Focus that leaves the list still closes it.
-  await page.locator('#app').click({ position: { x: 5, y: 300 } })
+  const outside = page.locator('#app')
+  await outside.click({ position: { x: 5, y: 300 } })
+  await expect(dropdown).toHaveCount(0)
+
+  // Also after the notification was removed elsewhere while its menu was open.
+  await page.getByRole('button', { name: 'Notifications', exact: true }).click()
+  await entry.click({ button: 'right' })
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await page.evaluate(async () => {
+    const [{ id }] = await window.ftElectron.notificationHistory.list()
+    await window.ftElectron.notificationHistory.remove(id)
+  })
+  await expect(entry).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(dropdown).toBeVisible()
+  await outside.click({ position: { x: 5, y: 300 } })
   await expect(dropdown).toHaveCount(0)
 })
 
