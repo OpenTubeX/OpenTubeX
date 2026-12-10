@@ -60,8 +60,9 @@ test('restores a pinned comment that is missing from the current response', () =
     dataType: 'local',
     hasOwnerReplied: false,
     hasReplyToken: true,
+    creatorThumbnail: 'https://example.com/creator.jpg',
     isEdited: false,
-    isHearted: false,
+    isHearted: true,
     isMember: false,
     isOwner: false,
     isPinned: false,
@@ -87,6 +88,7 @@ test('restores a pinned comment that is missing from the current response', () =
   assert.equal(restored.commentSnapshots[0].hasReplyToken, false)
   assert.equal(restored.commentSnapshots[0].authorVerified, true)
   assert.equal(restored.commentSnapshots[0].authorVerifiedArtist, false)
+  assert.equal(restored.commentSnapshots[0].creatorThumbnail, 'https://example.com/creator.jpg')
   assert.deepEqual(
     mergePinnedCommentSnapshots([currentComment], restored.commentSnapshots),
     [

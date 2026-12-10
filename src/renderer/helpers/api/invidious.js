@@ -756,6 +756,7 @@ export async function invidiousGetVideoInformation(videoId) {
  * @property {boolean} showReplies
  * @property {InvidiousComment[]} replies
  * @property {boolean} isHearted
+ * @property {string} creatorThumbnail avatar of the channel that hearted the comment
  * @property {boolean} isMember
  * @property {string} memberIconUrl
  * @property {string} time
@@ -948,6 +949,8 @@ function parseInvidiousCommentData(response) {
       showReplies: false,
       replies: [],
       isHearted: comment.creatorHeart !== undefined,
+      // Invidious has no channel avatar for collaboration videos to fall back on.
+      creatorThumbnail: youtubeImageUrlToInvidious(comment.creatorHeart?.creatorThumbnail) ?? '',
       isMember: comment.isSponsor,
       memberIconUrl: youtubeImageUrlToInvidious(comment.sponsorIconUrl),
       time: getRelativeTimeFromDate(comment.published * 1000, false),

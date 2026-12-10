@@ -203,9 +203,10 @@
         >
           <FtRetryImage
             :fallback-icon="['fas', 'circle-user']"
-            :src="channelThumbnail"
+            :src="reply.creatorThumbnail && failedCreatorThumbnailReply !== reply ? reply.creatorThumbnail : channelThumbnail"
             class="commentHeartBadgeImg"
             alt=""
+            @error="failedCreatorThumbnailReply = reply"
           />
           <FtIcon
             :icon="['fas', 'heart-filled']"
@@ -318,7 +319,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtTimestampCatcher from '../FtTimestampCatcher.vue'
@@ -436,6 +437,9 @@ const props = defineProps({
 // The reply list keys by ID, so a saved edit can hand this component a new reply object.
 const reply = computed(() => props.node.reply)
 const childrenCollapsed = ref(false)
+// A pinned reply can keep a creator avatar from an Invidious instance that is gone.
+// Fresh reply data, such as the live reply replacing a pinned snapshot, retries it.
+const failedCreatorThumbnailReply = shallowRef(null)
 const hasReplyChildren = computed(() => {
   return props.node.children.length > 0 ||
     (!props.filtering && (

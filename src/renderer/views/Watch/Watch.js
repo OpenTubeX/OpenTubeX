@@ -4312,7 +4312,7 @@ export default defineComponent({
         const { authorVerified, authorVerifiedArtist } = getAuthorVerification(ownerAuthor)
         this.channelVerified = authorVerified
         this.channelVerifiedArtist = authorVerifiedArtist
-        this.channelThumbnail = primaryCollaborator?.thumbnail ?? ownerAuthor?.best_thumbnail?.url ?? descriptionHeader?.channel_thumbnail[0]?.url ?? descriptionChannel?.channel_avatar[0]?.url ?? ''
+        this.channelThumbnail = primaryCollaborator?.thumbnail || ownerAuthor?.best_thumbnail?.url || descriptionHeader?.channel_thumbnail[0]?.url || descriptionChannel?.channel_avatar[0]?.url || ''
         this.$store.commit('setVideoAvatar', {
           videoId: this.videoId,
           avatar: this.channelThumbnail

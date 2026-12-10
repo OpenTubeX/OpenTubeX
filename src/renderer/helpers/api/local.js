@@ -3593,6 +3593,7 @@ export function mapLocalLegacyFormat(format) {
  * @property {string} translationText
  * @property {object} [imageAttachment]
  * @property {boolean} isHearted
+ * @property {string} creatorThumbnail avatar of the channel that hearted the comment
  * @property {boolean} hasOwnerReplied
  * @property {boolean} hasReplyToken
  * @property {CommentThread} replyToken
@@ -3645,6 +3646,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),
     isHearted: !!comment.is_hearted,
+    creatorThumbnail: comment.creator_thumbnail_url ?? '',
     hasOwnerReplied,
     hasReplyToken,
     replyToken,

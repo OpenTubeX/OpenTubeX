@@ -6,6 +6,7 @@ const COMMENT_STRING_FIELDS = [
   'authorId',
   'authorLink',
   'authorThumb',
+  'creatorThumbnail',
   'dataType',
   'memberIconUrl',
   'text',
