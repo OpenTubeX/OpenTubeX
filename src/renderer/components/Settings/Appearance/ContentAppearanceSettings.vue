@@ -277,19 +277,6 @@
           @change="store.dispatch('updateUseFrostedGlassPlayerUi', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
-        v-if="IS_CAPACITOR"
-        :title="t('Settings.Theme Settings.Compact Mobile Mini Player')"
-        :icon="['fas', 'picture-in-picture']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Theme Settings.Compact Mobile Mini Player')"
-          hide-label
-          :default-value="compactMobileMiniPlayer"
-          setting-key="compactMobileMiniPlayer"
-          @change="store.dispatch('updateCompactMobileMiniPlayer', $event)"
-        />
-      </FtSettingsRow>
     </div>
     <FtRelatedSettings topic="playerAppearance" />
   </FtSettingsSection>
@@ -400,11 +387,9 @@ const showThumbnailPreviews = computed(() => store.getters.getShowThumbnailPrevi
 
 // Only Android reports metered networks, elsewhere the switch toggles Always.
 const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_CAPACITOR && !process.env.IS_IOS
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 
 const usePlayerMenuGrid = computed(() => store.getters.getUsePlayerMenuGrid)
 const useFrostedGlassPlayerUi = computed(() => store.getters.getUseFrostedGlassPlayerUi)
-const compactMobileMiniPlayer = computed(() => store.getters.getCompactMobileMiniPlayer)
 
 /** @param {boolean} value */
 function updateUsePlayerMenuGrid(value) {

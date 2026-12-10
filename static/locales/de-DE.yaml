@@ -669,6 +669,17 @@ Settings:
     Quick Bookmark: "Schnell-Lesezeichen"
     Availability Hint: "Aktionen werden nur bei Videos angezeigt, für die sie verfügbar sind."
     Disabled: "(deaktiviert)"
+  Mini Player Controls:
+    Title: "Mini-Player"
+    Customize: "Mini-Player anpassen"
+    Add Button: "Schaltfläche hinzufügen"
+    Play and Pause: "Wiedergabe und Pause"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel und Kanal"
+    Desktop Hint: "Die Schaltflächen erscheinen in dieser Reihenfolge unten im Mini-Player."
+    Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
+    Desktop Mini Player: "Mini-Player auf dem Desktop"
+    Mobile Mini Player: "Mini-Player auf Mobilgeräten"
   Subscription Tabs:
     Title: Abo-Registerkarten
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
@@ -942,7 +953,6 @@ Settings:
       Tab Loading Indicator: Tab-Ladeanzeige
       Bar: Balken
       Dot: Punkt (klassisch)
-    Compact Mobile Mini Player: "Kompakter mobiler Mini-Player"
     Always Show Mobile Search Bar: "Mobile Suchleiste immer anzeigen"
     Theme Settings: Farbschema
     Theme and Colors: Design und Farben
@@ -3088,8 +3098,6 @@ Video:
     Autoplay is off: Automatische Wiedergabe ist ausgeschaltet
     Autoplay is on: Automatische Wiedergabe ist eingeschaltet
     Scroll Mini Player:
-      Collapse Controls: "Steuerung einklappen"
-      Expand Controls: "Steuerung ausklappen"
       Back to Top: Zurück nach oben
       Return to Video Tab: Zum Video-Tab zurückkehren
       Hide: Mini-Player ausblenden

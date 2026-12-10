@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "Snelle bladwijzer"
     Availability Hint: "Acties verschijnen alleen bij video’s waarop ze van toepassing zijn."
     Disabled: "(uitgeschakeld)"
+  Mini Player Controls:
+    Title: "Minispeler"
+    Customize: "Minispeler aanpassen"
+    Add Button: "Knop toevoegen"
+    Play and Pause: "Afspelen en pauzeren"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel en kanaal"
+    Desktop Hint: "De knoppen verschijnen in deze volgorde onderaan de minispeler."
+    Mobile Hint: "Veeg de minispeler omhoog om terug te gaan naar de video, of opzij om de volgende of vorige video af te spelen."
+    Desktop Mini Player: "Minispeler op desktop"
+    Mobile Mini Player: "Minispeler op mobiel"
   Quick Settings:
     Quick Settings: Snelle instellingen
     Customize Quick Settings: Snelle instellingen aanpassen
@@ -804,7 +815,6 @@ Settings:
       Default: "Standaard"
       Comfortable: "Ruim"
     Playlist Thumbnail Size: "Grootte van afspeellijstminiaturen"
-    Compact Mobile Mini Player: "Compacte mobiele minispeler"
     Always Show Mobile Search Bar: "Mobiele zoekbalk altijd tonen"
     Frosted Glass Player UI: "Spelerinterface met matglaseffect"
     Main Color Theme:
@@ -2404,8 +2414,6 @@ Video:
     Hide: Verbergen
     Show: Tonen
     Scroll Mini Player:
-      Collapse Controls: "Bediening inklappen"
-      Expand Controls: "Bediening uitklappen"
       Back to Top: Terug naar boven
       Return to Video Tab: Terug naar videotabblad
       Hide: Minispeler verbergen

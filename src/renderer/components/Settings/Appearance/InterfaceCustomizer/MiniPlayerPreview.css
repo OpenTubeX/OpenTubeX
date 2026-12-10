@@ -1,0 +1,304 @@
+.miniPlayerPreview {
+  align-items: center;
+  block-size: 100%;
+  display: flex;
+  justify-content: center;
+  user-select: none;
+}
+
+.previewWindow {
+  background-color: var(--bg-color);
+  border: 1px solid var(--divider-color);
+  border-radius: var(--shape-corner-medium);
+  box-sizing: border-box;
+  color: var(--primary-text-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* A desktop window at a typical size, scaled down to fit. --u is one pixel of
+   that 800px wide window, so the mini player keeps its real proportions. */
+.desktop .previewWindow {
+  --u: 0.125cqi;
+
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  inline-size: min(100cqi, 100cqb * 1.6);
+}
+
+.mobile .previewWindow {
+  block-size: 100%;
+  border-radius: var(--shape-corner-extra-large);
+  border-width: 6px;
+  inline-size: min(100%, 320px);
+}
+
+.previewPage {
+  align-content: start;
+  display: grid;
+  flex: 1 1 auto;
+  gap: 16px 12px;
+  grid-template-columns: repeat(3, 1fr);
+  min-block-size: 0;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.desktop .previewPage {
+  gap: calc(16 * var(--u)) calc(12 * var(--u));
+  padding: calc(24 * var(--u));
+}
+
+.mobile .previewPage {
+  grid-template-columns: 1fr;
+}
+
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.previewThumbnail {
+  aspect-ratio: 16 / 9;
+  background-color: var(--secondary-card-bg-color);
+  border-radius: var(--shape-corner-medium);
+}
+
+.previewLine {
+  background-color: var(--secondary-card-bg-color);
+  block-size: 10px;
+  border-radius: calc(5px * var(--ui-roundness));
+}
+
+.previewLine.short {
+  inline-size: 60%;
+}
+
+/* The floating mini player, docked in the bottom corner. */
+.previewFloating {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--shape-corner-medium);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  color: #fff;
+  inline-size: calc(320 * var(--u));
+  inset-block-end: calc(16 * var(--u));
+  inset-inline-end: calc(16 * var(--u));
+  overflow: hidden;
+  position: absolute;
+}
+
+.previewSurface {
+  align-items: center;
+  background-color: rgb(0 0 0 / 55%);
+  block-size: calc(36 * var(--u));
+  border-radius: 50%;
+  display: flex;
+  flex: none;
+  font-size: calc(14 * var(--u));
+  inline-size: calc(36 * var(--u));
+  justify-content: center;
+}
+
+.previewSurface.previewPlay {
+  block-size: calc(48 * var(--u));
+  border-radius: var(--shape-corner-large);
+  font-size: calc(20 * var(--u));
+  inline-size: calc(48 * var(--u));
+}
+
+.previewHandle {
+  background: rgb(255 255 255 / 70%);
+  block-size: calc(4 * var(--u));
+  border-radius: calc(999px * var(--ui-roundness));
+  inline-size: calc(32 * var(--u));
+  inset-block-start: calc(6 * var(--u));
+  inset-inline-start: 50%;
+  position: absolute;
+  translate: -50% 0;
+}
+
+.previewReturn {
+  block-size: calc(26 * var(--u));
+  font-size: calc(12 * var(--u));
+  inline-size: calc(26 * var(--u));
+  inset-block-start: calc(8 * var(--u));
+
+  /* Like the mini player, its corner buttons keep their side in RTL. */
+  /* stylelint-disable-next-line liberty/use-logical-spec */
+  right: calc(8 * var(--u));
+  position: absolute;
+}
+
+.previewFloatingTitle {
+  background-color: rgb(0 0 0 / 55%);
+  border-radius: var(--shape-corner-full);
+  box-sizing: border-box;
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  inset-block-end: calc(72 * var(--u));
+  inset-inline-start: calc(8 * var(--u));
+  max-inline-size: calc(100% - 16 * var(--u));
+  overflow: hidden;
+  padding-block: calc(4 * var(--u));
+  padding-inline: calc(10 * var(--u));
+  position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewFloatingRow {
+  align-items: center;
+  direction: ltr;
+  column-gap: calc(8 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  inset-block-end: calc(16 * var(--u));
+  inset-inline: calc(8 * var(--u));
+  position: absolute;
+}
+
+.previewVolume {
+  block-size: calc(32 * var(--u));
+  border-radius: var(--shape-corner-full);
+  font-size: calc(14 * var(--u));
+  inline-size: calc(32 * var(--u));
+  margin-inline-end: auto;
+}
+
+.previewFloatingButtons {
+  align-items: center;
+  display: flex;
+  gap: calc(8 * var(--u));
+}
+
+.previewFloatingButtons.start {
+  justify-content: flex-end;
+}
+
+.previewSeek {
+  background: linear-gradient(to right, var(--primary-color) 35%, rgb(255 255 255 / 30%) 35%);
+  block-size: calc(3 * var(--u));
+  inset-block: auto 0;
+  inset-inline: 0;
+  position: absolute;
+}
+
+/* The bar above the navigation of the mobile apps, at its real size. */
+.previewBar {
+  background-color: var(--card-bg-color);
+  block-size: 108px;
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 20%);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.previewBar.singleRow {
+  block-size: 64px;
+}
+
+.previewBarProgress {
+  background: linear-gradient(to right, var(--primary-color) 35%, color-mix(in srgb, var(--primary-text-color) 20%, var(--card-bg-color)) 35%);
+  block-size: 2px;
+  inset-block: 0 auto;
+  inset-inline: 0;
+  position: absolute;
+}
+
+/* Like the real bar, its layout keeps its direction in RTL. */
+/* stylelint-disable liberty/use-logical-spec */
+.previewBarThumbnail {
+  block-size: 45px;
+  border-radius: calc(4px * var(--ui-roundness));
+  inline-size: 80px;
+  left: 10px;
+  top: 7.5px;
+  translate: none;
+}
+
+.singleRow .previewBarThumbnail {
+  block-size: 36px;
+  inline-size: 64px;
+  left: 8px;
+  top: 14px;
+}
+
+.previewBarDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  inset-block: 0 48px;
+  justify-content: center;
+  left: 100px;
+  min-inline-size: 0;
+  position: absolute;
+  right: 8px;
+}
+
+.singleRow .previewBarDetails {
+  inset-block: 0;
+  left: 80px;
+  right: calc(var(--preview-buttons) * 48px + 8px);
+}
+
+.previewBarTitle {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewBarButtons {
+  block-size: 48px;
+  bottom: 4px;
+  direction: ltr;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.singleRow .previewBarButtons {
+  inset: 8px 4px auto auto;
+}
+
+.singleRow.untitled .previewBarButtons {
+  left: 80px;
+  justify-content: center;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
+.previewBarButtons > span {
+  align-items: center;
+  block-size: 48px;
+  border-radius: calc(24px * var(--ui-roundness));
+  display: flex;
+  flex: 0 1 48px;
+  font-size: 24px;
+  inline-size: 48px;
+  justify-content: center;
+}
+
+.previewBarButtons > .previewPlay {
+  background: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
+}
+
+.previewBottomBar {
+  background-color: var(--side-nav-color);
+  block-size: 60px;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.previewBottomBar > span {
+  background-color: color-mix(in srgb, var(--primary-text-color) 15%, transparent);
+  block-size: 24px;
+  border-radius: 50%;
+  inline-size: 24px;
+}

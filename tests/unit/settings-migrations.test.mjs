@@ -900,6 +900,59 @@ test('imports the switches that turned settings on and off', () => {
   assert.deepEqual(migrateLegacySettings({ fixedTabWidth: 0, ytDlpPreloadCount: 3 }), { fixedTabWidth: 0, ytDlpPreloadCount: 3 })
 })
 
+test('migrates the Compact Mobile Mini Player switch to the mobile mini player controls', async () => {
+  const compact = ['title', 'playPause']
+  const custom = ['next', 'playPause']
+  for (const [initial, expected] of [
+    [
+      [
+        { _id: 'compactMobileMiniPlayer', value: true },
+        { _id: 'syncServerSettingsExcluded', value: ['compactMobileMiniPlayer'] },
+        { _id: 'syncServerSettingUpdatedAt', value: { compactMobileMiniPlayer: 20 } },
+      ],
+      {
+        phoneMiniPlayerControls: compact,
+        syncServerSettingsExcluded: ['phoneMiniPlayerControls'],
+        syncServerSettingUpdatedAt: { compactMobileMiniPlayer: 20, phoneMiniPlayerControls: 20 },
+      },
+    ],
+    [[{ _id: 'compactMobileMiniPlayer', value: false }], {}],
+    [
+      [{ _id: 'compactMobileMiniPlayer', value: true }, { _id: 'phoneMiniPlayerControls', value: custom }],
+      { phoneMiniPlayerControls: custom },
+    ],
+  ]) {
+    const settings = new Datastore()
+    await settings.insertAsync(initial)
+
+    await migrateStoredSettings(settings)
+    await migrateStoredSettings(settings)
+
+    const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+    assert.deepEqual(stored, expected)
+  }
+
+  assert.deepEqual(migrateLegacySettings({ compactMobileMiniPlayer: true }), { phoneMiniPlayerControls: compact })
+  assert.deepEqual(migrateLegacySettings({ compactMobileMiniPlayer: false }), {})
+  assert.deepEqual(
+    migrateLegacySettings({ compactMobileMiniPlayer: true, phoneMiniPlayerControls: custom }),
+    { phoneMiniPlayerControls: custom }
+  )
+
+  // Older versions keep syncing the switch, which decides until the list is edited after it.
+  const switchedOn = { key: 'compactMobileMiniPlayer', value: true, updatedAt: 20 }
+  assert.deepEqual(
+    migrateLegacySyncedSettings({ compactMobileMiniPlayer: switchedOn }).phoneMiniPlayerControls,
+    { key: 'phoneMiniPlayerControls', value: compact, updatedAt: 20 }
+  )
+  assert.deepEqual(migrateLegacySyncedSettings({
+    compactMobileMiniPlayer: { ...switchedOn, value: false, updatedAt: 30 },
+    phoneMiniPlayerControls: { key: 'phoneMiniPlayerControls', value: compact, updatedAt: 20 },
+  }).phoneMiniPlayerControls.value, ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'])
+  const edited = { key: 'phoneMiniPlayerControls', value: custom, updatedAt: 30 }
+  assert.equal(migrateLegacySyncedSettings({ compactMobileMiniPlayer: switchedOn, phoneMiniPlayerControls: edited }).phoneMiniPlayerControls, edited)
+})
+
 test('reads synced switches from older versions until a newer value is synced', () => {
   const migrated = migrateLegacySyncedSettings({
     enableBlockLists: { key: 'enableBlockLists', value: true, updatedAt: 10 },

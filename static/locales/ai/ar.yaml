@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "إشارة مرجعية سريعة"
     Availability Hint: "تظهر الإجراءات فقط في الفيديوهات التي تنطبق عليها."
     Disabled: "(معطّل)"
+  Mini Player Controls:
+    Title: "المشغّل المصغّر"
+    Customize: "تخصيص المشغّل المصغّر"
+    Add Button: "إضافة زر"
+    Play and Pause: "تشغيل وإيقاف مؤقت"
+    Video Title: "عنوان الفيديو"
+    Title and Channel: "العنوان والقناة"
+    Desktop Hint: "تظهر الأزرار بهذا الترتيب أسفل المشغّل المصغّر."
+    Mobile Hint: "اسحب المشغّل المصغّر للأعلى للعودة إلى الفيديو، أو إلى الجانب لتشغيل الفيديو التالي أو السابق."
+    Desktop Mini Player: "المشغّل المصغّر على سطح المكتب"
+    Mobile Mini Player: "المشغّل المصغّر على الهاتف"
   Quick Settings:
     Quick Settings: إعدادات سريعة
     Customize Quick Settings: تخصيص الإعدادات السريعة
@@ -804,7 +815,6 @@ Settings:
       Default: "افتراضية"
       Comfortable: "مريحة"
     Playlist Thumbnail Size: "حجم الصور المصغرة لقائمة التشغيل"
-    Compact Mobile Mini Player: "مشغّل مصغّر مدمج للهاتف"
     Always Show Mobile Search Bar: "إظهار شريط البحث على الهاتف دائمًا"
     Frosted Glass Player UI: "واجهة مشغل بتأثير الزجاج المصنفر"
     Main Color Theme:
@@ -2392,8 +2402,6 @@ Video:
     Hide: يخفي
     Show: يعرض
     Scroll Mini Player:
-      Collapse Controls: "طي عناصر التحكم"
-      Expand Controls: "توسيع عناصر التحكم"
       Back to Top: العودة إلى الأعلى
       Return to Video Tab: العودة إلى علامة التبويب الفيديو
       Hide: إخفاء المشغل المصغّر

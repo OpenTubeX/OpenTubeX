@@ -131,6 +131,16 @@
   inherits: false;
 }
 
+@property --mobile-mini-skip-offset {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --mobile-mini-skip-duration {
+  syntax: '*';
+  inherits: false;
+}
+
 /* The live chat's top fade, set on the scroller once messages scroll under its
    top edge. Its messages don't read it. */
 @property --live-chat-top-fade {

@@ -453,6 +453,17 @@ Settings:
     Quick Bookmark: "Kiirjärjehoidja"
     Availability Hint: "Toimingud kuvatakse ainult videotel, mille puhul need on saadaval."
     Disabled: "(keelatud)"
+  Mini Player Controls:
+    Title: "Minipleier"
+    Customize: "Kohanda minipleierit"
+    Add Button: "Lisa nupp"
+    Play and Pause: "Esita ja peata"
+    Video Title: "Video pealkiri"
+    Title and Channel: "Pealkiri ja kanal"
+    Desktop Hint: "Nupud kuvatakse minipleieri allosas selles järjekorras."
+    Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
+    Desktop Mini Player: "Arvuti minipleier"
+    Mobile Mini Player: "Mobiili minipleier"
   Quick Settings:
     Quick Settings: Kiirseaded
     Customize Quick Settings: Kiirseadete kohandamine
@@ -731,7 +742,6 @@ Settings:
       Default: "Vaikimisi"
       Comfortable: "Avar"
     Playlist Thumbnail Size: "Esitusloendi pisipiltide suurus"
-    Compact Mobile Mini Player: "Kompaktne mobiilne minipleier"
     Always Show Mobile Search Bar: "Kuva mobiili otsinguriba alati"
     Frosted Glass Player UI: "Mattklaasi efektiga pleieri kasutajaliides"
     Main Color Theme:
@@ -2278,8 +2288,6 @@ Video:
     Hide: Peida
     Show: Näita
     Scroll Mini Player:
-      Collapse Controls: "Ahenda juhtnupud"
-      Expand Controls: "Laienda juhtnupud"
       Back to Top: Tagasi üles
       Return to Video Tab: Naase video vahekaardile
       Hide: Peida minipleier

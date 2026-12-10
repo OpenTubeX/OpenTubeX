@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import * as coordinator from '../../src/renderer/helpers/crossTabMiniPlayer.js'
 import { computed, effectScope, reactive, ref, watch } from 'vue'
 import { scrollMiniPlayerRectToStyle } from '../../src/renderer/helpers/scrollMiniPlayer.js'
+import { DEFAULT_PHONE_MINI_PLAYER_CONTROLS, phoneMiniPlayerFitsOneRow } from '../../src/renderer/helpers/miniPlayerControls.js'
 
 // Execute the entire composable and its sibling modules. Stub its platform/layout
 // dependencies, while retaining Vue watchers, pointer events, and the real volume
@@ -43,7 +44,8 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     clearTimeout,
     process: { env: { IS_CAPACITOR: android } },
     document: { querySelector: () => null, body: { classList: { remove() {}, contains: name => classes.has(name) } } },
-    store: { getters: reactive({ getAutoPictureInPictureTriggers: [], getKeepPlayingOnNavigation: keepPlaying }) },
+    store: { getters: reactive({ getAutoPictureInPictureTriggers: [], getKeepPlayingOnNavigation: keepPlaying, getPhoneMiniPlayerControls: DEFAULT_PHONE_MINI_PLAYER_CONTROLS }) },
+    phoneMiniPlayerFitsOneRow,
     DEFAULT_ASPECT_RATIO: 16 / 9,
     getDefaultScrollMiniPlayerRect: () => ({ ...rect }),
     scrollMiniPlayerRectToStyle,

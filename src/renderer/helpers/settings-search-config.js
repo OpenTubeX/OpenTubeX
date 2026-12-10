@@ -139,8 +139,7 @@ const CONTENT_TAB_THEME_KEYS = new Set([
   'Thumbnail Size',
   'Playlist Thumbnail Size',
   'Use Grid Player Menu',
-  'Frosted Glass Player UI',
-  'Compact Mobile Mini Player'
+  'Frosted Glass Player UI'
 ])
 const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
 
@@ -306,6 +305,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
     subpage: 'customize-interface',
     subpageTab: 'fullscreenActions',
+    tab: 'layout'
+  }, {
+    type: 'mini-player-controls',
+    key: 'Settings.Mini Player Controls',
+    include: new Set(['Title', 'Customize', 'Add Button']),
+    subpage: 'customize-interface',
+    subpageTab: 'miniPlayer',
     tab: 'layout'
   }, {
     type: 'subscription-tabs',

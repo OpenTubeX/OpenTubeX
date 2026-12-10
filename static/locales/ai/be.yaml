@@ -544,6 +544,17 @@ Settings:
     Quick Bookmark: "Хуткая закладка"
     Availability Hint: "Дзеянні з’яўляюцца толькі на відэа, да якіх яны дастасавальныя."
     Disabled: "(адключана)"
+  Mini Player Controls:
+    Title: "Міні-прайгравальнік"
+    Customize: "Наладзіць міні-прайгравальнік"
+    Add Button: "Дадаць кнопку"
+    Play and Pause: "Прайграванне і паўза"
+    Video Title: "Назва відэа"
+    Title and Channel: "Назва і канал"
+    Desktop Hint: "Кнопкі паказваюцца ў гэтым парадку ўнізе міні-прайгравальніка."
+    Mobile Hint: "Правядзіце міні-прайгравальнік уверх, каб вярнуцца да відэа, або ўбок, каб прайграць наступнае ці папярэдняе відэа."
+    Desktop Mini Player: "Міні-прайгравальнік на камп’ютары"
+    Mobile Mini Player: "Міні-прайгравальнік на тэлефоне"
   Quick Settings:
     Quick Settings: Хуткія налады
     Customize Quick Settings: Наладзіць хуткія налады
@@ -822,7 +833,6 @@ Settings:
       Default: "Стандартная"
       Comfortable: "Прасторная"
     Playlist Thumbnail Size: "Памер мініяцюр плэйліста"
-    Compact Mobile Mini Player: "Кампактны мабільны міні-прайгравальнік"
     Always Show Mobile Search Bar: "Заўсёды паказваць радок пошуку на тэлефоне"
     Frosted Glass Player UI: "Інтэрфейс прайгравальніка з эфектам матавага шкла"
     Move Downloads to App Header: Перамясціць спампоўванні ў загаловак праграмы
@@ -2435,8 +2445,6 @@ Video:
     Hide: Схаваць
     Show: Паказаць
     Scroll Mini Player:
-      Collapse Controls: "Згарнуць элементы кіравання"
-      Expand Controls: "Разгарнуць элементы кіравання"
       Back to Top: Вярнуцца ўверх
       Return to Video Tab: Вярнуцца на ўкладку відэа
       Hide: Схаваць міні-прайгравальнік

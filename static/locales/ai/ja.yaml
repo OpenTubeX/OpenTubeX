@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "クイックブックマーク"
     Availability Hint: "アクションは、対象となる動画でのみ表示されます。"
     Disabled: "(無効)"
+  Mini Player Controls:
+    Title: "ミニプレーヤー"
+    Customize: "ミニプレーヤーをカスタマイズ"
+    Add Button: "ボタンを追加"
+    Play and Pause: "再生と一時停止"
+    Video Title: "動画のタイトル"
+    Title and Channel: "タイトルとチャンネル"
+    Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
+    Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
+    Desktop Mini Player: "デスクトップのミニプレーヤー"
+    Mobile Mini Player: "モバイルのミニプレーヤー"
   Quick Settings:
     Quick Settings: クイック設定
     Customize Quick Settings: クイック設定をカスタマイズ
@@ -799,7 +810,6 @@ Settings:
       Default: "デフォルト"
       Comfortable: "ゆったり"
     Playlist Thumbnail Size: "再生リストのサムネイルサイズ"
-    Compact Mobile Mini Player: "モバイルのミニプレーヤーをコンパクトに表示"
     Always Show Mobile Search Bar: "モバイルの検索バーを常に表示"
     Frosted Glass Player UI: "すりガラス風のプレーヤー UI"
     Main Color Theme:
@@ -2345,8 +2355,6 @@ Video:
     Hide: 非表示
     Show: 表示
     Scroll Mini Player:
-      Collapse Controls: "操作ボタンを折りたたむ"
-      Expand Controls: "操作ボタンを展開"
       Back to Top: 先頭へ戻る
       Return to Video Tab: 動画タブに戻る
       Hide: ミニプレーヤーを非表示

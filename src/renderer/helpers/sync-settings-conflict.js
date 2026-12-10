@@ -11,6 +11,7 @@ import {
   keepPlayerVisibleOnScrollFromLegacy,
   migrateSettingIds,
   navigationBarLabelsFromCompactSwitch,
+  phoneMiniPlayerControlsFromCompactSwitch,
   thumbnailDataSaverModeFromSwitch,
   titleLineLimitFromSwitch,
   ytDlpPreloadCountFromSwitch,
@@ -106,6 +107,7 @@ export function migrateLegacySyncedSettings(remote) {
   for (const [switchKey, valueKey, fromSwitch] of [
     ['useFixedTabWidth', 'fixedTabWidth', fixedTabWidthFromSwitch],
     ['ytDlpPreloadEnabled', 'ytDlpPreloadCount', ytDlpPreloadCountFromSwitch],
+    ['compactMobileMiniPlayer', 'phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch],
   ]) {
     const formerSwitch = remote[switchKey]
     const value = remote[valueKey]

@@ -664,6 +664,17 @@ Settings:
     Quick Bookmark: "Marcador ràpid"
     Availability Hint: "Les accions només apareixen en els vídeos on són aplicables."
     Disabled: "(desactivat)"
+  Mini Player Controls:
+    Title: "Minireproductor"
+    Customize: "Personalitza el minireproductor"
+    Add Button: "Afegeix un botó"
+    Play and Pause: "Reprodueix i posa en pausa"
+    Video Title: "Títol del vídeo"
+    Title and Channel: "Títol i canal"
+    Desktop Hint: "Els botons apareixen en aquest ordre a la part inferior del minireproductor."
+    Mobile Hint: "Llisca el minireproductor cap amunt per tornar al vídeo, o cap als costats per reproduir el vídeo següent o l’anterior."
+    Desktop Mini Player: "Minireproductor d’escriptori"
+    Mobile Mini Player: "Minireproductor mòbil"
   Quick Settings:
     Quick Settings: Configuració ràpida
     Customize Quick Settings: Personalitza la configuració ràpida
@@ -949,7 +960,6 @@ Settings:
       Default: "Predeterminada"
       Comfortable: "Còmoda"
     Playlist Thumbnail Size: "Mida de les miniatures de la llista de reproducció"
-    Compact Mobile Mini Player: "Minireproductor mòbil compacte"
     Always Show Mobile Search Bar: "Mostra sempre la barra de cerca al mòbil"
     Frosted Glass Player UI: "Interfície del reproductor amb efecte de vidre esmerilat"
     Move Downloads to App Header: Mou les baixades a la capçalera de l'aplicació
@@ -2849,8 +2859,6 @@ Video:
     You appear to be offline: Sembla que no teniu connexió.
     Playback will resume automatically when your connection comes back: La reproducció es reprendrà automàticament quan torni la connexió.
     Scroll Mini Player:
-      Collapse Controls: "Plega els controls"
-      Expand Controls: "Desplega els controls"
       Back to Top: Torna a dalt
       Return to Video Tab: Torna a la pestanya del vídeo
       Hide: Oculta el reproductor mini

@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Flýtibókamerki"
     Availability Hint: "Aðgerðir birtast aðeins á myndskeiðum sem þær eiga við."
     Disabled: "(óvirkt)"
+  Mini Player Controls:
+    Title: "Smáspilari"
+    Customize: "Sérsníða smáspilara"
+    Add Button: "Bæta við hnappi"
+    Play and Pause: "Spila og gera hlé"
+    Video Title: "Titill myndskeiðs"
+    Title and Channel: "Titill og rás"
+    Desktop Hint: "Hnapparnir birtast í þessari röð neðst á smáspilaranum."
+    Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
+    Desktop Mini Player: "Smáspilari í tölvu"
+    Mobile Mini Player: "Smáspilari í farsíma"
   Quick Settings:
     Quick Settings: Flýtistillingar
     Customize Quick Settings: Sérsníða flýtistillingar
@@ -799,7 +810,6 @@ Settings:
       Default: "Sjálfgefið"
       Comfortable: "Rúmgott"
     Playlist Thumbnail Size: "Stærð smámynda spilunarlista"
-    Compact Mobile Mini Player: "Þéttur smáspilari í farsíma"
     Always Show Mobile Search Bar: "Sýna alltaf leitarstikuna í síma"
     Frosted Glass Player UI: "Viðmót spilara með mattgleráhrifum"
     Main Color Theme:
@@ -2361,8 +2371,6 @@ Video:
     Hide: Fela
     Show: Sýna
     Scroll Mini Player:
-      Collapse Controls: "Fella saman stýringar"
-      Expand Controls: "Stækka stýringar"
       Back to Top: Efst á síðu
       Return to Video Tab: Til baka á myndbandsflipa
       Hide: Fela smáspilara

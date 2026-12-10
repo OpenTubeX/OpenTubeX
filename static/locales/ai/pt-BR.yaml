@@ -474,6 +474,17 @@ Settings:
     Quick Bookmark: "Favorito rápido"
     Availability Hint: "As ações só aparecem nos vídeos aos quais se aplicam."
     Disabled: "(desativada)"
+  Mini Player Controls:
+    Title: "Miniplayer"
+    Customize: "Personalizar miniplayer"
+    Add Button: "Adicionar botão"
+    Play and Pause: "Reproduzir e pausar"
+    Video Title: "Título do vídeo"
+    Title and Channel: "Título e canal"
+    Desktop Hint: "Os botões aparecem nesta ordem na parte inferior do miniplayer."
+    Mobile Hint: "Deslize o miniplayer para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
+    Desktop Mini Player: "Miniplayer no computador"
+    Mobile Mini Player: "Miniplayer no celular"
   Quick Settings:
     Quick Settings: Configurações rápidas
     Customize Quick Settings: Personalizar configurações rápidas
@@ -752,7 +763,6 @@ Settings:
       Default: "Padrão"
       Comfortable: "Confortável"
     Playlist Thumbnail Size: "Tamanho das miniaturas da lista de reprodução"
-    Compact Mobile Mini Player: "Miniplayer móvel compacto"
     Always Show Mobile Search Bar: "Sempre mostrar a barra de pesquisa no celular"
     Frosted Glass Player UI: "Interface do player com efeito de vidro fosco"
     Main Color Theme:
@@ -2299,8 +2309,6 @@ Video:
     Hide: Ocultar
     Show: Mostrar
     Scroll Mini Player:
-      Collapse Controls: "Recolher controles"
-      Expand Controls: "Expandir controles"
       Back to Top: Voltar ao início
       Return to Video Tab: Voltar à guia do vídeo
       Hide: Ocultar miniplayer

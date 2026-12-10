@@ -531,6 +531,17 @@ Settings:
     Quick Bookmark: "Брзи обележивач"
     Availability Hint: "Радње се приказују само на видео-снимцима на које се односе."
     Disabled: "(онемогућено)"
+  Mini Player Controls:
+    Title: "Мини-плејер"
+    Customize: "Прилагоди мини-плејер"
+    Add Button: "Додај дугме"
+    Play and Pause: "Пусти и паузирај"
+    Video Title: "Наслов видео-снимка"
+    Title and Channel: "Наслов и канал"
+    Desktop Hint: "Дугмад се приказују овим редоследом на дну мини-плејера."
+    Mobile Hint: "Превуците мини-плејер нагоре да бисте се вратили на видео-снимак, или у страну да бисте пустили следећи или претходни видео-снимак."
+    Desktop Mini Player: "Мини-плејер на рачунару"
+    Mobile Mini Player: "Мини-плејер на мобилном"
   Quick Settings:
     Quick Settings: Брза подешавања
     Customize Quick Settings: Прилагоди брза подешавања
@@ -809,7 +820,6 @@ Settings:
       Default: "Подразумевана"
       Comfortable: "Прозрачна"
     Playlist Thumbnail Size: "Величина сличица плејлисте"
-    Compact Mobile Mini Player: "Компактни мобилни мини-плејер"
     Always Show Mobile Search Bar: "Увек приказуј траку за претрагу на телефону"
     Frosted Glass Player UI: "Интерфејс плејера са ефектом мат стакла"
     Move Downloads to App Header: Премести преузимања у заглавље апликације
@@ -2416,8 +2426,6 @@ Video:
     Hide: Сакриј
     Show: Прикажи
     Scroll Mini Player:
-      Collapse Controls: "Скупи контроле"
-      Expand Controls: "Прошири контроле"
       Back to Top: Назад на врх
       Return to Video Tab: Назад на картицу видео-снимка
       Hide: Сакриј мини-плејер

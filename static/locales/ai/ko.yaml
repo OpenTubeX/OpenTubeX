@@ -613,6 +613,17 @@ Settings:
     Quick Bookmark: "빠른 북마크"
     Availability Hint: "작업은 해당하는 동영상에서만 표시됩니다."
     Disabled: "(사용 안 함)"
+  Mini Player Controls:
+    Title: "미니 플레이어"
+    Customize: "미니 플레이어 사용자 지정"
+    Add Button: "버튼 추가"
+    Play and Pause: "재생 및 일시정지"
+    Video Title: "동영상 제목"
+    Title and Channel: "제목 및 채널"
+    Desktop Hint: "버튼은 미니 플레이어 하단에 이 순서대로 표시됩니다."
+    Mobile Hint: "미니 플레이어를 위로 스와이프하면 동영상으로 돌아가고, 옆으로 스와이프하면 다음 또는 이전 동영상을 재생합니다."
+    Desktop Mini Player: "데스크톱 미니 플레이어"
+    Mobile Mini Player: "모바일 미니 플레이어"
   Quick Settings:
     Quick Settings: 빠른 설정
     Customize Quick Settings: 빠른 설정 맞춤설정
@@ -898,7 +909,6 @@ Settings:
       Default: "기본"
       Comfortable: "넓게"
     Playlist Thumbnail Size: "재생목록 썸네일 크기"
-    Compact Mobile Mini Player: "간결한 모바일 미니 플레이어"
     Always Show Mobile Search Bar: "모바일 검색창 항상 표시"
     Frosted Glass Player UI: "반투명 유리 효과 플레이어 UI"
     Move Downloads to App Header: 다운로드를 앱 헤더로 이동
@@ -2700,8 +2710,6 @@ Video:
     You appear to be offline: 오프라인 상태인 것 같습니다.
     Playback will resume automatically when your connection comes back: 연결이 복구되면 자동으로 재생을 계속합니다.
     Scroll Mini Player:
-      Collapse Controls: "컨트롤 접기"
-      Expand Controls: "컨트롤 펼치기"
       Back to Top: 맨 위로
       Return to Video Tab: 동영상 탭으로 돌아가기
       Hide: 미니 플레이어 숨기기

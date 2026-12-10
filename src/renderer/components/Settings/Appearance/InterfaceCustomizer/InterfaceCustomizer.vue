@@ -17,8 +17,9 @@
   >
     <template #breadcrumb-action>
       <FtSyncedSettingIndicator
-        v-if="activeTab.syncKey"
-        :setting-key="activeTab.syncKey"
+        v-if="activeSyncKey"
+        :key="activeSyncKey"
+        :setting-key="activeSyncKey"
       />
     </template>
     <div class="interfaceCustomizer">
@@ -103,6 +104,10 @@
               <FtQuickSettingsMenu preview />
             </div>
             <SubscriptionTabsPreview v-else-if="activeTabId === 'subscriptionTabs'" />
+            <MiniPlayerPreview
+              v-else-if="activeTabId === 'miniPlayer'"
+              :layout="activePreviewMode"
+            />
             <PlayerPreview
               v-else
               :state="activePreviewMode"
@@ -135,6 +140,14 @@
               />
             </template>
             <ControlPlacementCustomizer v-else-if="activeTabId === 'controlBar'" />
+            <template v-else-if="activeTabId === 'miniPlayer'">
+              <p class="customizerHint">
+                {{ activePreviewMode === 'mobile'
+                  ? t('Settings.Mini Player Controls.Mobile Hint')
+                  : t('Settings.Mini Player Controls.Desktop Hint') }}
+              </p>
+              <MiniPlayerCustomizer :layout="activePreviewMode" />
+            </template>
             <template v-else>
               <p class="customizerHint">
                 {{ t('Settings.Fullscreen Actions.Availability Hint') }}
@@ -175,6 +188,8 @@ import SubscriptionTabsPreview from './SubscriptionTabsPreview.vue'
 import NavigationPreview from './NavigationPreview.vue'
 import ControlPlacementCustomizer from './ControlPlacementCustomizer.vue'
 import PlayerPreview from './PlayerPreview.vue'
+import MiniPlayerCustomizer from './MiniPlayerCustomizer.vue'
+import MiniPlayerPreview from './MiniPlayerPreview.vue'
 
 import store from '../../../../store/index'
 import { DEFAULT_FULLSCREEN_ACTIONS, FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
@@ -221,16 +236,15 @@ const tabs = computed(() => {
     ...(usesPhoneLayout.value ? [{ id: 'menu', icon: ['fas', 'gear'], label: t('Settings.Interface Customizer.Player Menu') }] : []),
   ]
   const fullscreenMode = { id: 'fullscreen', icon: ['fas', 'expand'], label: t('Settings.Interface Customizer.Fullscreen') }
+  const desktopMode = { id: 'desktop', icon: ['fas', 'display'], label: t('Settings.Interface Customizer.Desktop') }
+  const mobileMode = { id: 'mobile', icon: ['fas', 'smartphone'], label: t('Settings.Interface Customizer.Mobile') }
   return [
     {
       id: 'navigation',
       icon: ['fas', 'bars'],
       label: t('Settings.General Settings.Navigation.Navigation'),
       syncKey: 'navigationItems',
-      previewModes: [
-        { id: 'desktop', icon: ['fas', 'display'], label: t('Settings.Interface Customizer.Desktop') },
-        { id: 'mobile', icon: ['fas', 'smartphone'], label: t('Settings.Interface Customizer.Mobile') },
-      ],
+      previewModes: [desktopMode, mobileMode],
       // Start with the layout the app is currently using.
       defaultPreviewMode: usesMobileNavigation.value ? 'mobile' : 'desktop',
     },
@@ -265,6 +279,16 @@ const tabs = computed(() => {
       syncKey: 'fullscreenActions',
       previewModes: [fullscreenMode],
     },
+    {
+      id: 'miniPlayer',
+      icon: ['fas', 'picture-in-picture'],
+      label: t('Settings.Mini Player Controls.Title'),
+      // The desktop and mobile mini players keep their own controls.
+      syncKey: { desktop: 'floatingMiniPlayerControls', mobile: 'phoneMiniPlayerControls' },
+      previewModes: [desktopMode, mobileMode],
+      // Start with the mini player this device shows.
+      defaultPreviewMode: process.env.IS_CAPACITOR ? 'mobile' : 'desktop',
+    },
   ]
 })
 
@@ -279,6 +303,11 @@ const activePreviewMode = computed(() => {
   return modes.some(mode => mode.id === remembered)
     ? remembered
     : activeTab.value.defaultPreviewMode ?? modes[0]?.id
+})
+
+const activeSyncKey = computed(() => {
+  const syncKey = activeTab.value.syncKey
+  return syncKey !== null && typeof syncKey === 'object' ? syncKey[activePreviewMode.value] : syncKey
 })
 
 const editorScrollRef = useTemplateRef('editorScrollRef')

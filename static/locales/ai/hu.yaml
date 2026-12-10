@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Gyors könyvjelző"
     Availability Hint: "A műveletek csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
     Disabled: "(letiltva)"
+  Mini Player Controls:
+    Title: "Minilejátszó"
+    Customize: "Minilejátszó testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Play and Pause: "Lejátszás és szüneteltetés"
+    Video Title: "Videó címe"
+    Title and Channel: "Cím és csatorna"
+    Desktop Hint: "A gombok ebben a sorrendben jelennek meg a minilejátszó alján."
+    Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
+    Desktop Mini Player: "Asztali minilejátszó"
+    Mobile Mini Player: "Mobilos minilejátszó"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása
@@ -799,7 +810,6 @@ Settings:
       Default: "Alapértelmezett"
       Comfortable: "Kényelmes"
     Playlist Thumbnail Size: "Lejátszási lista bélyegképeinek mérete"
-    Compact Mobile Mini Player: "Kompakt mobil minilejátszó"
     Always Show Mobile Search Bar: "A mobilos keresősáv mindig látható"
     Frosted Glass Player UI: "Deres üveg hatású lejátszófelület"
     Main Color Theme:
@@ -2345,8 +2355,6 @@ Video:
     Hide: Elrejtés
     Show: Megjelenítés
     Scroll Mini Player:
-      Collapse Controls: "Vezérlők összecsukása"
-      Expand Controls: "Vezérlők kibontása"
       Back to Top: Vissza a tetejére
       Return to Video Tab: Vissza a videó lapjára
       Hide: Mini lejátszó elrejtése

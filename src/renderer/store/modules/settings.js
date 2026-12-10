@@ -37,6 +37,7 @@ import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferenc
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
+import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
 import { normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
@@ -662,7 +663,7 @@ export function trackSettingWrite(settingId, write) {
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
   'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack', 'moveDownloadsToAppHeader',
-  'fullscreenActions', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
+  'fullscreenActions', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
 ])
 
@@ -1006,6 +1007,8 @@ const customGetters = {
     (state.thumbnailDataSaverMode === 'metered' && networkMetered.value),
 
   getFullscreenActions: (state) => normalizeFullscreenActions(state.fullscreenActions),
+  getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
+  getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
   getControlBarButtons: (state) => normalizeControlBarButtons(state.controlBarButtons),
   getPlayerMenuControls: (state) => normalizePlayerMenuControls(state.playerMenuControls),
@@ -1429,6 +1432,18 @@ const customActions = {
     state,
     'fullscreenActions',
     normalizeFullscreenActions(value)
+  ),
+  updateFloatingMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
+    commit,
+    state,
+    'floatingMiniPlayerControls',
+    normalizeFloatingMiniPlayerControls(value)
+  ),
+  updatePhoneMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
+    commit,
+    state,
+    'phoneMiniPlayerControls',
+    normalizePhoneMiniPlayerControls(value)
   ),
   // Applied right away, so a quick second choice in a list starts from the first
   updateDisabledPlatforms: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'disabledPlatforms', value),

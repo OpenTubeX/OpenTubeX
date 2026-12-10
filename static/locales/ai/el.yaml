@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Γρήγορος σελιδοδείκτης"
     Availability Hint: "Οι ενέργειες εμφανίζονται μόνο στα βίντεο όπου ισχύουν."
     Disabled: "(απενεργοποιημένο)"
+  Mini Player Controls:
+    Title: "Μίνι πρόγραμμα αναπαραγωγής"
+    Customize: "Προσαρμογή μίνι προγράμματος αναπαραγωγής"
+    Add Button: "Προσθήκη κουμπιού"
+    Play and Pause: "Αναπαραγωγή και παύση"
+    Video Title: "Τίτλος βίντεο"
+    Title and Channel: "Τίτλος και κανάλι"
+    Desktop Hint: "Τα κουμπιά εμφανίζονται με αυτή τη σειρά στο κάτω μέρος του μίνι προγράμματος αναπαραγωγής."
+    Mobile Hint: "Σύρετε το μίνι πρόγραμμα αναπαραγωγής προς τα πάνω για να επιστρέψετε στο βίντεο ή προς τα πλάγια για να παίξετε το επόμενο ή το προηγούμενο βίντεο."
+    Desktop Mini Player: "Μίνι πρόγραμμα αναπαραγωγής υπολογιστή"
+    Mobile Mini Player: "Μίνι πρόγραμμα αναπαραγωγής κινητού"
   Quick Settings:
     Quick Settings: Γρήγορες ρυθμίσεις
     Customize Quick Settings: Προσαρμογή γρήγορων ρυθμίσεων
@@ -799,7 +810,6 @@ Settings:
       Default: "Προεπιλογή"
       Comfortable: "Άνετη"
     Playlist Thumbnail Size: "Μέγεθος μικρογραφιών λίστας αναπαραγωγής"
-    Compact Mobile Mini Player: "Συμπαγής μίνι αναπαραγωγέας κινητού"
     Always Show Mobile Search Bar: "Να εμφανίζεται πάντα η γραμμή αναζήτησης στο κινητό"
     Frosted Glass Player UI: "Διεπαφή προγράμματος αναπαραγωγής με εφέ θαμπού γυαλιού"
     Main Color Theme:
@@ -2361,8 +2371,6 @@ Video:
     Hide: Απόκρυψη
     Show: Εμφάνιση
     Scroll Mini Player:
-      Collapse Controls: "Σύμπτυξη χειριστηρίων"
-      Expand Controls: "Ανάπτυξη χειριστηρίων"
       Back to Top: Επιστροφή στην κορυφή
       Return to Video Tab: Επιστροφή στην καρτέλα βίντεο
       Hide: Απόκρυψη μίνι προγράμματος αναπαραγωγής

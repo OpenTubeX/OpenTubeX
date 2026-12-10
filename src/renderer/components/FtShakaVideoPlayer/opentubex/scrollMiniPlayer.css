@@ -174,8 +174,7 @@
   background: var(--card-bg-color);
   box-shadow: 0 -4px 18px rgb(0 0 0 / 20%);
   transform: translateY(var(--mobile-mini-dismiss-offset, 0));
-  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
-  transition: height var(--mobile-mini-expand-duration, 0ms) ease, top var(--mobile-mini-expand-duration, 0ms) ease, transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+  transition: transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
 
   /* A downward swipe can dismiss the bar at any time. Promoting it only when the
      swipe starts flickers on Android, and its transform already makes it a
@@ -190,8 +189,7 @@
     var(--connection-progress-inset, 0px) +
     var(--connection-status-height, 0px)
   );
-  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
-  transition: height var(--mobile-mini-expand-duration, 0ms) ease, translate 280ms cubic-bezier(0.2, 0, 0, 1), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+  transition: translate 280ms cubic-bezier(0.2, 0, 0, 1), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
 }
 
 @media (width <= 680px) {
@@ -212,8 +210,7 @@
   /* stylelint-disable-next-line selector-max-compound-selectors */
   :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden:not(:has(:focus-visible)) ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
     translate: 0 var(--mobile-nav-height);
-    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
-    transition: height var(--mobile-mini-expand-duration, 0ms) ease, translate 220ms cubic-bezier(0.4, 0, 1, 1), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
+    transition: translate 220ms cubic-bezier(0.4, 0, 1, 1), transform var(--mobile-mini-dismiss-duration, 0ms) ease-out;
   }
 
   /* Like the navigation bar, leave the keyboard-sized page instead of
@@ -229,11 +226,7 @@
   padding-block-end: calc(108px + var(--connection-status-space, 0px));
 }
 
-:global(:root.appMiniBarCompact .app.capacitorTabs > .routerView) {
-  padding-block-end: calc(112px + var(--connection-status-space, 0px));
-}
-
-:global(:root.appMiniBarCollapsed .app.capacitorTabs > .routerView) {
+:global(:root.appMiniBarSingleRow .app.capacitorTabs > .routerView) {
   padding-block-end: calc(64px + var(--connection-status-space, 0px));
 }
 
@@ -384,6 +377,13 @@
   pointer-events: none;
 }
 
+/* A sideways swipe moves the video and its title, see settleMobileMiniPlayerSkip. */
+.ftVideoPlayer.mobileMiniBar > :is(.player, .countdownPoster, .musicAudioSurface),
+.mobileMiniBarDetails {
+  translate: var(--mobile-mini-skip-offset, 0) 0;
+  transition: translate var(--mobile-mini-skip-duration, 0ms) ease-in;
+}
+
 .mobileMiniBarDismissible .mobileMiniBarDetails {
   right: 56px;
 }
@@ -413,8 +413,7 @@
   text-overflow: ellipsis;
 }
 
-.mobileMiniBarDismiss,
-.mobileMiniBarExpand {
+.mobileMiniBarDismiss {
   position: absolute;
   z-index: 2;
   inset-block: 0 48px;
@@ -435,8 +434,7 @@
   background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 }
 
-.mobileMiniBarDismiss:active,
-.mobileMiniBarExpand:active {
+.mobileMiniBarDismiss:active {
   background: color-mix(in srgb, var(--primary-text-color) 12%, var(--card-bg-color));
 }
 
@@ -480,81 +478,39 @@
   cursor: not-allowed;
 }
 
-.mobileMiniBarCompact {
-  --mobile-mini-expand-duration: 240ms;
-}
-
-:global([data-reduced-motion='reduce'] .mobileMiniBarCompact) {
-  --mobile-mini-expand-duration: 0ms;
-}
-
-.mobileMiniBarChevron {
-  transition: rotate var(--mobile-mini-expand-duration) ease;
-}
-
-.mobileMiniBarExpand[aria-expanded='true'] .mobileMiniBarChevron {
-  rotate: 180deg;
-}
-
-.mobileMiniBarCompact .mobileMiniBarUploader {
-  display: none;
-}
-
-.mobileMiniBarCompact .mobileMiniBarPlayback {
-  inset: 64px 0 auto;
-  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
-  transition: top var(--mobile-mini-expand-duration) ease, left var(--mobile-mini-expand-duration) ease, right var(--mobile-mini-expand-duration) ease;
-}
-
-.mobileMiniBarCompact > .mobileMiniBarExpand,
-.mobileMiniBarCompact > .mobileMiniBarDismiss {
-  inset-block: 8px auto;
-  block-size: 48px;
-}
-
-.mobileMiniBarCompact .mobileMiniBarDetails {
-  inset-block: 0 auto;
-  block-size: 64px;
-  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the phone mini bar expands and its controls rearrange */
-  transition: left var(--mobile-mini-expand-duration) ease, right var(--mobile-mini-expand-duration) ease;
-  right: 56px;
-}
-
-.mobileMiniBarCompact.mobileMiniBarDismissible .mobileMiniBarDetails {
-  right: 104px;
-}
-
-.mobileMiniBarDismissible .mobileMiniBarExpand {
-  right: 52px;
-}
-
-.mobileMiniBarCompact.mobileMiniBarCollapsed .mobileMiniBarDetails {
-  inset-block: 0;
-  left: 80px;
-  right: 112px;
-}
-
-.mobileMiniBarCollapsed.mobileMiniBarDismissible .mobileMiniBarDetails {
-  right: 160px;
-}
-
-.mobileMiniBarCollapsed > .mobileMiniBarDismiss,
-.mobileMiniBarCollapsed > .mobileMiniBarExpand {
+/* One row: the thumbnail, the title, the buttons in the order they were
+   picked, and the hide button. --mobile-mini-buttons counts the buttons. */
+.mobileMiniBarSingleRow > .mobileMiniBarDismiss {
   inset-block: 8px;
 }
 
-.mobileMiniBarCollapsed .mobileMiniBarPlayback {
-  inset: 8px 56px auto calc(100% - 104px);
+.mobileMiniBarSingleRow .mobileMiniBarDetails {
+  inset-block: 0;
+  left: 80px;
+  right: calc(var(--mobile-mini-buttons, 1) * 48px + 8px);
 }
 
-.mobileMiniBarCollapsed.mobileMiniBarDismissible .mobileMiniBarPlayback {
-  left: calc(100% - 152px);
-  right: 104px;
+.mobileMiniBarSingleRow.mobileMiniBarDismissible .mobileMiniBarDetails {
+  right: calc(var(--mobile-mini-buttons, 1) * 48px + 56px);
+}
+
+.mobileMiniBarSingleRow .mobileMiniBarPlayback {
+  inset: 8px 4px auto auto;
+  gap: 0;
+}
+
+.mobileMiniBarSingleRow.mobileMiniBarDismissible .mobileMiniBarPlayback {
+  right: 52px;
+}
+
+/* Without the title, the buttons take its space. */
+.mobileMiniBarSingleRow.mobileMiniBarUntitled .mobileMiniBarPlayback {
+  left: 80px;
+  justify-content: center;
 }
 
 .mobileMiniBarMorphOverlay > .mobileMiniBarReturn,
 .mobileMiniBarMorphOverlay > .mobileMiniBarDismiss,
-.mobileMiniBarMorphOverlay > .mobileMiniBarExpand,
 .mobileMiniBarMorphOverlay > .mobileMiniBarPlayback > button {
   pointer-events: none;
 }
@@ -660,7 +616,7 @@
 .scrollMiniPlayPause,
 .scrollMiniSkip {
   display: flex;
-  position: absolute;
+  flex: none;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -678,10 +634,11 @@
    it keeps its physical side in RTL. */
 .scrollMiniScrollTop,
 .scrollMiniDismiss {
+  position: absolute;
   top: 8px;
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
   z-index: 4;
 }
 
@@ -689,8 +646,9 @@
   right: 8px;
 }
 
+/* Beside the hide button, 2px apart. */
 .scrollMiniScrollTop-detached {
-  right: 42px;
+  right: 36px;
   border-top-right-radius: var(--shape-corner-extra-small);
   border-bottom-right-radius: var(--shape-corner-extra-small);
 }
@@ -701,23 +659,42 @@
   border-bottom-left-radius: var(--shape-corner-extra-small);
 }
 
-.scrollMiniPlayPause,
-.scrollMiniSkip {
-  --scroll-mini-play-size: 56px;
-  --scroll-mini-skip-size: 40px;
+/* The buttons sit in a row at the bottom, where they cover less of the
+   picture than in its center. Like the seek bar, media controls keep their
+   direction in RTL. Play/pause stays in the middle, with the buttons before
+   and after it beside it and the volume control at the start; only a player
+   too narrow for them pushes play/pause aside. */
+.scrollMiniButtonRow {
+  --scroll-mini-play-size: 48px;
+  --scroll-mini-skip-size: 36px;
   --scroll-mini-skip-gap: 8px;
 
-  top: 50%;
+  position: absolute;
+  inset: auto 8px 16px;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: var(--scroll-mini-skip-gap);
+  direction: ltr;
+  pointer-events: none;
   z-index: 5;
 }
 
+.scrollMiniButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--scroll-mini-skip-gap);
+}
+
+.scrollMiniButtons-start {
+  justify-content: flex-end;
+}
+
 .scrollMiniPlayPause {
-  left: 50%;
   width: var(--scroll-mini-play-size);
   height: var(--scroll-mini-play-size);
   border-radius: var(--shape-corner-large);
-  font-size: 22px;
-  transform: translate(-50%, -50%);
+  font-size: 20px;
 }
 
 .scrollMiniPlayPause.isPaused {
@@ -727,17 +704,78 @@
 .scrollMiniSkip {
   width: var(--scroll-mini-skip-size);
   height: var(--scroll-mini-skip-size);
-  font-size: 15px;
-  transform: translateY(-50%);
+  font-size: 14px;
 }
 
-/* Flank the play/pause button. Like the seek bar, media controls keep their direction in RTL. */
-.scrollMiniSkipPrevious {
-  left: calc(50% - var(--scroll-mini-play-size) / 2 - var(--scroll-mini-skip-gap) - var(--scroll-mini-skip-size));
+.scrollMiniSkip:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
-.scrollMiniSkipNext {
-  left: calc(50% + var(--scroll-mini-play-size) / 2 + var(--scroll-mini-skip-gap));
+/* Holds the collapsed volume control's place at the start; the expanded slider covers the buttons beside it. */
+.scrollMiniVolumeSlot {
+  position: relative;
+  flex: none;
+  margin-inline-end: auto;
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+/* Portrait videos shrink the player to about 135px wide, and the smallest
+   landscape player is 240px wide. */
+@container (inline-size < 320px) or (block-size < 170px) {
+  .scrollMiniButtonRow {
+    --scroll-mini-play-size: 40px;
+    --scroll-mini-skip-size: 32px;
+    --scroll-mini-skip-gap: 4px;
+
+    bottom: 12px;
+  }
+
+  .scrollMiniPlayPause {
+    font-size: 18px;
+  }
+
+  .scrollMiniSkip {
+    font-size: 13px;
+  }
+}
+
+@container (inline-size < 240px) {
+  .scrollMiniSkip-rewind,
+  .scrollMiniSkip-forward {
+    display: none;
+  }
+}
+
+/* A video title above the buttons, which fades with them. */
+.scrollMiniTitle {
+  position: absolute;
+  inset: auto 8px calc(16px + 48px + 8px);
+  overflow: hidden;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 16px);
+  inline-size: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--shape-corner-full);
+  background-color: var(--scroll-mini-surface);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--motion-fast-effects);
+  z-index: 4;
+}
+
+@container (inline-size < 320px) or (block-size < 170px) {
+  .scrollMiniTitle {
+    bottom: calc(12px + 40px + 6px);
+    font-size: 12px;
+  }
 }
 
 @media (hover: hover) {
@@ -785,6 +823,7 @@
 
 .scrollMiniScrollTop.isHidden,
 .scrollMiniDismiss.isHidden,
+.scrollMiniTitle.isHidden,
 .scrollMiniPlayPause.isHidden,
 .scrollMiniSkip.isHidden,
 .scrollMiniVolume.isHidden,
@@ -899,8 +938,7 @@
 
 .scrollMiniVolume {
   position: absolute;
-  left: 8px;
-  bottom: 14px;
+  inset: 0 auto auto 0;
   display: flex;
   align-items: center;
   gap: 0;

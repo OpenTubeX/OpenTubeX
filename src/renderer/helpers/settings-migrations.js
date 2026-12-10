@@ -15,6 +15,7 @@ import {
   keepPlayerVisibleOnScrollFromLegacy,
   navigationBarLabelsFromCompactSwitch,
   migrateSettingIds,
+  phoneMiniPlayerControlsFromCompactSwitch,
   thumbnailDataSaverModeFromSwitch,
   titleLineLimitFromSwitch,
 } from '../../datastores/settingsMigrations.js'
@@ -224,6 +225,13 @@ export function migrateLegacySettings(settings) {
       migratedSettings[autoUpdateKey] = false
     }
     delete migratedSettings[rememberKey]
+  }
+
+  if (Object.hasOwn(migratedSettings, 'compactMobileMiniPlayer')) {
+    if (migratedSettings.compactMobileMiniPlayer === true && !Object.hasOwn(migratedSettings, 'phoneMiniPlayerControls')) {
+      migratedSettings.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(true)
+    }
+    delete migratedSettings.compactMobileMiniPlayer
   }
 
   if (isFormerDefaultQuickSettings(migratedSettings.quickSettings)) {

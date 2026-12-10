@@ -696,6 +696,17 @@ Settings:
     Quick Bookmark: Vinnige boekmerk
     Availability Hint: "Aksies verskyn net by video’s waarop hulle van toepassing is."
     Disabled: "(gedeaktiveer)"
+  Mini Player Controls:
+    Title: Minispeler
+    Customize: Pas minispeler aan
+    Add Button: Voeg knoppie by
+    Play and Pause: Speel en pouseer
+    Video Title: Videotitel
+    Title and Channel: Titel en kanaal
+    Desktop Hint: Die knoppies verskyn in hierdie volgorde onderaan die minispeler.
+    Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
+    Desktop Mini Player: Rekenaar-minispeler
+    Mobile Mini Player: Mobiele minispeler
   Quick Settings:
     Quick Settings: Vinnige instellings
     Customize Quick Settings: Pas vinnige instellings aan
@@ -972,7 +983,6 @@ Settings:
       Tab Loading Indicator: Laaistyl van oortjies
       Bar: Balk
       Dot: Kolletjie (klassiek)
-    Compact Mobile Mini Player: Kompakte mobiele minispeler
     Always Show Mobile Search Bar: Wys altyd die mobiele soekbalk
     Move Downloads to App Header: Skuif aflaaie na die toepkopstuk
     Move Settings to App Header: Skuif instellings na die toepkopstuk
@@ -2645,8 +2655,6 @@ Video:
     Hide: Versteek
     Show: Wys
     Scroll Mini Player:
-      Collapse Controls: Vou kontroles in
-      Expand Controls: Vou kontroles uit
       Back to Top: Terug na bo
       Return to Video Tab: Keer terug na video-oortjie
       Hide: Versteek minispeler

@@ -532,6 +532,17 @@ Settings:
     Quick Bookmark: "Snøggbokmerke"
     Availability Hint: "Handlingar blir berre viste på videoar der dei er relevante."
     Disabled: "(deaktivert)"
+  Mini Player Controls:
+    Title: "Minispelar"
+    Customize: "Tilpass minispelaren"
+    Add Button: "Legg til knapp"
+    Play and Pause: "Spel av og set på pause"
+    Video Title: "Videotittel"
+    Title and Channel: "Tittel og kanal"
+    Desktop Hint: "Knappane blir viste i denne rekkjefølgja nedst i minispelaren."
+    Mobile Hint: "Sveip minispelaren opp for å gå tilbake til videoen, eller til sida for å spele av neste eller førre video."
+    Desktop Mini Player: "Minispelar på datamaskin"
+    Mobile Mini Player: "Minispelar på mobil"
   Quick Settings:
     Quick Settings: Snøgginnstillingar
     Customize Quick Settings: Tilpass snøgginnstillingar
@@ -817,7 +828,6 @@ Settings:
       Default: "Standard"
       Comfortable: "Luftig"
     Playlist Thumbnail Size: "Storleik på miniatyrbilete i spelelister"
-    Compact Mobile Mini Player: "Kompakt mobil minispelar"
     Always Show Mobile Search Bar: "Vis alltid søkjefeltet på mobil"
     Frosted Glass Player UI: "Spelargrensesnitt med frosta glas"
     Move Downloads to App Header: Flytt nedlastingar til apphovudet
@@ -2624,8 +2634,6 @@ Video:
     You appear to be offline: Det ser ut til at du er fråkopla.
     Playback will resume automatically when your connection comes back: Avspelinga held automatisk fram når sambandet er tilbake.
     Scroll Mini Player:
-      Collapse Controls: "Skjul kontrollar"
-      Expand Controls: "Utvid kontrollar"
       Back to Top: Til toppen
       Return to Video Tab: Tilbake til videofana
       Hide: Gøym minispelaren

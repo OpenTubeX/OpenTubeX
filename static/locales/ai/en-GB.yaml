@@ -520,6 +520,17 @@ Settings:
     Quick Bookmark: "Quick bookmark"
     Availability Hint: "Actions only appear on videos they apply to."
     Disabled: "(disabled)"
+  Mini Player Controls:
+    Title: "Mini player"
+    Customize: "Customise mini player"
+    Add Button: "Add button"
+    Play and Pause: "Play and pause"
+    Video Title: "Video title"
+    Title and Channel: "Title and channel"
+    Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
+    Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
+    Desktop Mini Player: "Desktop mini player"
+    Mobile Mini Player: "Mobile mini player"
   Quick Settings:
     Quick Settings: Quick settings
     Customize Quick Settings: Customise quick settings
@@ -773,7 +784,6 @@ Settings:
       Default: "Default"
       Comfortable: "Comfortable"
     Playlist Thumbnail Size: "Playlist thumbnail size"
-    Compact Mobile Mini Player: "Compact mobile mini player"
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Frosted Glass Player UI: "Frosted glass player UI"
     Main Color Theme:
@@ -2215,8 +2225,6 @@ Video:
     Hide: Hide
     Show: Show
     Scroll Mini Player:
-      Collapse Controls: "Collapse controls"
-      Expand Controls: "Expand controls"
       Back to Top: Back to top
       Return to Video Tab: Return to video tab
       Hide: Hide mini player
