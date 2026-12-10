@@ -1396,6 +1396,11 @@ Settings:
     Clear Download History Confirmation: Očistiti sve zapise dovršenih preuzimanja?
     Download Files Stay On Disk: Preuzete datoteke ostat će na disku, ali se više neće prikazivati na stranici Preuzimanja.
     Clear Records: Očisti zapise
+    Unfinished Downloads: Nedovršena preuzimanja
+    Unfinished Downloads Description: Djelomične datoteke preuzimanja u redu čekanja, pauziranih i neuspjelih. Neuspjela preuzimanja zadržavaju svoje kako bi ponovni pokušaj mogao nastaviti ondje gdje je stao.
+    Delete Partial Files: Izbriši djelomične datoteke
+    Delete Partial Files Confirmation: Izbrisati djelomične datoteke neuspjelih preuzimanja?
+    Delete Partial Files Effect: Neuspjela preuzimanja ostaju na stranici Preuzimanja i počinju ispočetka pri ponovnom pokušaju. Preuzimanja u redu čekanja, pauzirana i ona koja su u tijeku zadržavaju svoje datoteke.
     Replaceable Caches: "Privremeni podaci"
     Application Caches: Predmemorije aplikacije
     Browser Caches: Predmemorije preglednika
@@ -1405,6 +1410,9 @@ Settings:
     Included In App Data: Uključeno u gore prikazane podatke aplikacije
     Browser Runtime Data: Podaci preglednika tijekom rada
     Browser Runtime Data Hint: Chromiumova pohrana sesije i lokalna pohrana, kolačići, stanje privatnosti i mreže te datoteke rušenja.
+    Download Tools: Alati za preuzimanje
+    Download Tools Hint: yt-dlp, Python i FFmpeg, koje trebaju preuzimanja i reprodukcija putem yt-dlp-a. OpenTubeX ih raspakira iz aplikacije.
+    WebView Data Hint: Baze podataka, lokalna pohrana i kolačići WebViewa, uključujući predmemoriju pretplata.
     Subscription Feed Cache: Predmemorija pretplata i sažetka sadržaja
     Subscription Feed Cache Description: Pohranjuje dohvaćene videozapise iz pretplata, Shorts videozapise, prijenose uživo i objave. OpenTubeX ponovno je stvara pri sljedećem osvježavanju sažetka sadržaja.
     Clear Subscription Feed Cache: Očisti predmemoriju pretplata i sažetka sadržaja
@@ -1453,6 +1461,8 @@ Settings:
     Other User Data: Ostali korisnički podaci
     Other Profile Files: Ostale datoteke profila
     Other Profile Files Hint: Sigurnosne kopije, privremene datoteke i unosi profila koje OpenTubeX još ne prepoznaje.
+    Other App Files: Ostale datoteke aplikacije
+    Other App Files Hint: Postavke aplikacije, rezultati osvježavanja u pozadini i ostale datoteke koje OpenTubeX ne navodi zasebno.
     Subscriptions And Profiles: Pretplate i profili
     Subscriptions And Profiles Description: Pohranjuje kanale na koje ste pretplaćeni, nazive profila i pripadnost profilima.
     Subscriptions And Profiles Effect: Sve pretplate i dodatni profili trajno će se izbrisati. Izbrisat će se i podaci predmemorije sažetka sadržaja.

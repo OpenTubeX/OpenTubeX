@@ -132,6 +132,8 @@ const capacitor = {
     return downloads
   },
   ytDlpClearDownloads: ids => native.clear({ ids }).then(result => result.ok),
+  // Of canceled, failed and removed downloads; failed ones start over when retried.
+  ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
   // null when this app session has not run the download
   ytDlpGetDownloadLog: id => native.log({ id }).then(result => Array.isArray(result.lines) ? result.lines : null),
   ytDlpOpenDownload: id => native.open({ id }).then(result => result.ok),

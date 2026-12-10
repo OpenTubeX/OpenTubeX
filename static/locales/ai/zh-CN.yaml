@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: 清除所有已完成的下载记录吗？
     Download Files Stay On Disk: 已下载的文件将保留在磁盘上，但不会再显示在“下载”页面中。
     Clear Records: 清除记录
+    Unfinished Downloads: 未完成的下载
+    Unfinished Downloads Description: 排队中、已暂停和失败的下载的部分文件。失败的下载会保留这些文件，以便重试时从中断处继续。
+    Delete Partial Files: 删除部分文件
+    Delete Partial Files Confirmation: 删除失败下载的部分文件吗？
+    Delete Partial Files Effect: 失败的下载会保留在“下载”页面中，重试时将从头开始。排队中、已暂停和进行中的下载会保留其文件。
     Replaceable Caches: "临时数据"
     Application Caches: 应用缓存
     Browser Caches: 浏览器缓存
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: 已包含在上方显示的应用数据中
     Browser Runtime Data: 浏览器运行时数据
     Browser Runtime Data Hint: Chromium 的会话存储和本地存储、Cookie、隐私和网络状态以及崩溃文件。
+    Download Tools: 下载工具
+    Download Tools Hint: 下载和 yt-dlp 播放所需的 yt-dlp、Python 和 FFmpeg。OpenTubeX 会从应用中解压它们。
+    WebView Data Hint: WebView 的数据库、本地存储和 Cookie，包括订阅缓存。
     Subscription Feed Cache: 订阅和动态缓存
     Subscription Feed Cache Description: 存储已获取的订阅视频、Shorts、直播和帖子。OpenTubeX 会在下次刷新动态时重新创建这些缓存。
     Clear Subscription Feed Cache: 清除订阅和动态缓存
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: 其他用户数据
     Other Profile Files: 配置文件文件夹中的其他文件
     Other Profile Files Hint: OpenTubeX 尚无法识别的备份、临时文件和配置文件条目。
+    Other App Files: 其他应用文件
+    Other App Files Hint: 应用偏好设置、后台刷新结果，以及 OpenTubeX 未单独列出的其他文件。
     Subscriptions And Profiles: 订阅和配置文件
     Subscriptions And Profiles Description: 存储已订阅的频道、配置文件名称和配置文件归属关系。
     Subscriptions And Profiles Effect: 所有订阅和额外配置文件将被永久删除，动态缓存数据也会清除。

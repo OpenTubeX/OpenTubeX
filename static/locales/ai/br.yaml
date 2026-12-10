@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: "Skarzhañ holl enrolladennoù ar pellgargadennoù echu?"
     Download Files Stay On Disk: "Chom a raio ar restroù pellgarget war ar bladenn, met ne vint ket diskouezet ken war pajenn ar Pellgargadennoù."
     Clear Records: "Skarzhañ an enrolladennoù"
+    Unfinished Downloads: Pellgargadennoù n'int ket echu
+    Unfinished Downloads Description: Restroù darnel ar pellgargadennoù en ur renkad, e powes ha c'hwitet. Ar pellgargadennoù c'hwitet a zalc'h anezho evit ma c'hello un adklask kenderc'hel el lec'h ma oa chomet.
+    Delete Partial Files: Dilemel ar restroù darnel
+    Delete Partial Files Confirmation: Dilemel restroù darnel ar pellgargadennoù c'hwitet?
+    Delete Partial Files Effect: Ar pellgargadennoù c'hwitet a chom war pajenn ar Pellgargadennoù ha kregiñ a reont adarre pa vez klasket adarre. Ar pellgargadennoù en ur renkad, e powes hag o vont en-dro a zalc'h o restroù.
     Replaceable Caches: "Roadennoù berrbad"
     Application Caches: "Krubuilhoù an arload"
     Browser Caches: "Krubuilhoù ar merdeer"
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: "E-barzh roadennoù an arload diskouezet a-us"
     Browser Runtime Data: "Roadennoù erounit ar merdeer"
     Browser Runtime Data Hint: "Estez ha kadaviñ lec'hel Chromium, toupinoù, stad ar prevezded hag ar rouedad, ha restroù sac'hadenn."
+    Download Tools: Ostilhoù pellgargañ
+    Download Tools Hint: yt-dlp, Python ha FFmpeg, a zo ret evit ar pellgargadennoù ha evit lenn gant yt-dlp. OpenTubeX a zigompez anezho eus an arload.
+    WebView Data Hint: Diazoù roadennoù, kadaviñ lec'hel ha toupinoù WebView, en o zouez krubuilh ar c'houmanantoù.
     Subscription Feed Cache: "Krubuilh ar c'houmanantoù hag ar gwazhioù"
     Subscription Feed Cache Description: "Kadaviñ a ra videoioù, videoioù berr (Shorts), skignadoù war-eeun ha pennadoù adtapet ar c'houmanantoù. Adkrouet e vez gant OpenTubeX pa vez adkarget ar gwazh da-heul."
     Clear Subscription Feed Cache: "Skarzhañ krubuilh ar c'houmanantoù hag ar gwazhioù"
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: "Roadennoù implijer all"
     Other Profile Files: "Restroù profil all"
     Other Profile Files Hint: "Eiladennoù-gwarediñ, restroù padennek hag elfennoù profil na anavez ket OpenTubeX c'hoazh."
+    Other App Files: Restroù all an arload
+    Other App Files Hint: Gwellvezioù an arload, disoc'hoù an freskadurioù en drekleur ha restroù all n'en deus ket OpenTubeX o rollet hiniennoù.
     Subscriptions And Profiles: "Koumanantoù ha profiloù"
     Subscriptions And Profiles Description: "Kadaviñ a ra ar chadennoù koumanantet, anvioù ar profiloù hag izili ar profiloù."
     Subscriptions And Profiles Effect: "Dilamet e vo da viken an holl goumanantoù hag ar profiloù ouzhpenn. Skarzhet e vo ivez roadennoù krubuilh ar gwazhioù."

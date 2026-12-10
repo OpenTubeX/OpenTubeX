@@ -1396,6 +1396,11 @@ Settings:
     Clear Download History Confirmation: Hreinsa allar færslur um lokið niðurhal?
     Download Files Stay On Disk: Niðurhalaðar skrár verða áfram á diskinum en birtast ekki lengur á síðunni Niðurhal.
     Clear Records: Hreinsa færslur
+    Unfinished Downloads: Ókláruð niðurhöl
+    Unfinished Downloads Description: Hlutaskrár niðurhala í biðröð, í bið og sem mistókust. Niðurhöl sem mistókust halda sínum svo endurtekin tilraun geti haldið áfram þar sem frá var horfið.
+    Delete Partial Files: Eyða hlutaskrám
+    Delete Partial Files Confirmation: Eyða hlutaskrám niðurhala sem mistókust?
+    Delete Partial Files Effect: Niðurhöl sem mistókust haldast á síðunni Niðurhal og byrja upp á nýtt við endurtekna tilraun. Niðurhöl í biðröð, í bið og í gangi halda skrám sínum.
     Replaceable Caches: "Tímabundin gögn"
     Application Caches: Skyndiminni forritsins
     Browser Caches: Skyndiminni vafrans
@@ -1405,6 +1410,9 @@ Settings:
     Included In App Data: Innifalið í forritsgögnunum hér að ofan
     Browser Runtime Data: Keyrslugögn vafrans
     Browser Runtime Data Hint: Setugeymsla og staðbundin geymsla Chromium, vefkökur, persónuverndar- og netkerfisstaða og hrunskrár.
+    Download Tools: Niðurhalsverkfæri
+    Download Tools Hint: yt-dlp, Python og FFmpeg, sem niðurhal og afspilun með yt-dlp þarfnast. OpenTubeX pakkar þeim upp úr forritinu.
+    WebView Data Hint: Gagnagrunnar, staðbundin geymsla og vafrakökur WebView, þar á meðal áskriftarskyndiminnið.
     Subscription Feed Cache: Skyndiminni áskrifta og efnisstraums
     Subscription Feed Cache Description: Geymir sótt myndbönd úr áskriftum, Shorts-myndbönd, beinar útsendingar og færslur. OpenTubeX endurgerir skyndiminnið næst þegar efnisstraumurinn er uppfærður.
     Clear Subscription Feed Cache: Hreinsa skyndiminni áskrifta og efnisstraums
@@ -1453,6 +1461,8 @@ Settings:
     Other User Data: Önnur notandagögn
     Other Profile Files: Aðrar skrár notandasniðs
     Other Profile Files Hint: Öryggisafrit, tímabundnar skrár og færslur notandasniðs sem OpenTubeX þekkir ekki enn.
+    Other App Files: Aðrar forritsskrár
+    Other App Files Hint: Stillingar forrits, niðurstöður endurnýjunar í bakgrunni og aðrar skrár sem OpenTubeX telur ekki upp sérstaklega.
     Subscriptions And Profiles: Áskriftir og notandasnið
     Subscriptions And Profiles Description: Geymir rásir í áskrift, heiti notandasniða og upplýsingar um aðild að notandasniðum.
     Subscriptions And Profiles Effect: Öllum áskriftum og viðbótarnotandasniðum verður eytt varanlega. Gögn efnisstraumsskyndiminnis verða einnig hreinsuð.

@@ -1471,6 +1471,11 @@ Settings:
     Clear Download History Confirmation: تمام مکمل ڈاؤن لوڈ ریکارڈز صاف کریں؟
     Download Files Stay On Disk: ڈاؤن لوڈ کی گئی فائلیں ڈسک پر رہیں گی، لیکن وہ ڈاؤن لوڈز کے صفحے پر مزید ظاہر نہیں ہوں گی۔
     Clear Records: ریکارڈز صاف کریں
+    Unfinished Downloads: نامکمل ڈاؤن لوڈز
+    Unfinished Downloads Description: قطار میں موجود، موقوف اور ناکام ڈاؤن لوڈز کی جزوی فائلیں۔ ناکام ڈاؤن لوڈز انہیں رکھتے ہیں تاکہ دوبارہ کوشش وہیں سے جاری رہ سکے جہاں رکی تھی۔
+    Delete Partial Files: جزوی فائلیں حذف کریں
+    Delete Partial Files Confirmation: ناکام ڈاؤن لوڈز کی جزوی فائلیں حذف کریں؟
+    Delete Partial Files Effect: ناکام ڈاؤن لوڈز ڈاؤن لوڈز کے صفحے پر رہتے ہیں اور دوبارہ کوشش پر شروع سے شروع ہوتے ہیں۔ قطار میں موجود، موقوف اور جاری ڈاؤن لوڈز اپنی فائلیں رکھتے ہیں۔
     Replaceable Caches: "عارضی ڈیٹا"
     Application Caches: ایپلیکیشن کیشز
     Browser Caches: براؤزر کیشز
@@ -1480,6 +1485,9 @@ Settings:
     Included In App Data: اوپر ایپ ڈیٹا میں شامل
     Browser Runtime Data: براؤزر رن ٹائم ڈیٹا
     Browser Runtime Data Hint: Chromium کا سیشن اور لوکل اسٹوریج، کوکیز، رازداری اور نیٹ ورک کی حالت، اور کریش فائلیں۔
+    Download Tools: ڈاؤن لوڈ ٹولز
+    Download Tools Hint: yt-dlp، Python اور FFmpeg، جن کی ڈاؤن لوڈز اور yt-dlp کے ذریعے پلے بیک کو ضرورت ہوتی ہے۔ OpenTubeX انہیں ایپ سے نکالتا ہے۔
+    WebView Data Hint: WebView کے ڈیٹا بیسز، مقامی اسٹوریج اور کوکیز، بشمول سبسکرپشن کیش۔
     Subscription Feed Cache: سبسکرپشن اور فیڈ کیش
     Subscription Feed Cache Description: حاصل کردہ سبسکرپشن ویڈیوز، شارٹس، لائیو اسٹریمز اور پوسٹس محفوظ کرتا ہے۔ OpenTubeX اگلی فیڈ ریفریش پر اسے دوبارہ بنا لیتا ہے۔
     Clear Subscription Feed Cache: سبسکرپشن اور فیڈ کیش صاف کریں
@@ -1528,6 +1536,8 @@ Settings:
     Other User Data: صارف کا دیگر ڈیٹا
     Other Profile Files: دیگر پروفائل فائلیں
     Other Profile Files Hint: بیک اپس، عارضی فائلیں، اور پروفائل اندراجات جنہیں OpenTubeX ابھی نہیں پہچانتا۔
+    Other App Files: دیگر ایپ فائلیں
+    Other App Files Hint: ایپ کی ترجیحات، پس منظر میں تازہ کاری کے نتائج اور دیگر فائلیں جنہیں OpenTubeX الگ سے فہرست نہیں کرتا۔
     Subscriptions And Profiles: سبسکرپشنز اور پروفائلز
     Subscriptions And Profiles Description: سبسکرائب شدہ چینلز، پروفائل کے نام اور پروفائل کی رکنیت محفوظ کرتا ہے۔
     Subscriptions And Profiles Effect: تمام سبسکرپشنز اور اضافی پروفائلز مستقل طور پر حذف ہو جائیں گے۔ فیڈ کیش کا ڈیٹا بھی صاف ہو جائے گا۔

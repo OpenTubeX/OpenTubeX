@@ -310,6 +310,17 @@ public class AndroidStoragePlugin extends Plugin {
         result.put("appDataBytes", usage.appDataBytes);
         result.put("cacheBytes", usage.cacheBytes);
         result.put("totalBytes", usage.totalBytes());
+        // Parts of the app data that Storage settings shows on their own
+        Context context = getContext();
+        result.put("unfinishedDownloadBytes", AndroidStorage.size(YtDlpDownloads.stagingDirectory(context)));
+        result.put("downloadToolsBytes", AndroidStorage.size(YtDlpRuntime.installationDirectory(context)));
+        // IndexedDB, local storage and cookies of the WebView
+        result.put("webViewDataBytes", AndroidStorage.size(new File(context.getDataDir(), "app_webview")));
+        JSObject libraryFiles = new JSObject();
+        for (java.util.Map.Entry<String, Long> file : AndroidStorage.fileSizes(LibraryDatabase.directory(context)).entrySet()) {
+            libraryFiles.put(file.getKey(), file.getValue());
+        }
+        result.put("libraryFiles", libraryFiles);
         call.resolve(result);
     }
 

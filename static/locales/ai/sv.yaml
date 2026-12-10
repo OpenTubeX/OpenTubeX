@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Rensa alla slutförda nedladdningsposter?
     Download Files Stay On Disk: Nedladdade filer finns kvar på disken, men visas inte längre på sidan Nedladdningar.
     Clear Records: Rensa poster
+    Unfinished Downloads: Ofullständiga nedladdningar
+    Unfinished Downloads Description: Delfiler från nedladdningar i kö, pausade och misslyckade. Misslyckade nedladdningar behåller sina så att ett nytt försök kan fortsätta där det avbröts.
+    Delete Partial Files: Ta bort delfiler
+    Delete Partial Files Confirmation: Ta bort delfilerna för misslyckade nedladdningar?
+    Delete Partial Files Effect: Misslyckade nedladdningar finns kvar på sidan Nedladdningar och börjar om när de provas igen. Nedladdningar i kö, pausade och pågående nedladdningar behåller sina filer.
     Replaceable Caches: "Tillfälliga data"
     Application Caches: Appens cacheminnen
     Browser Caches: Webbläsarens cacheminnen
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Ingår i appdata som visas ovan
     Browser Runtime Data: Webbläsarens körningsdata
     Browser Runtime Data Hint: Chromiums sessionslagring och lokala lagring, kakor, integritets- och nätverksstatus samt kraschfiler.
+    Download Tools: Nedladdningsverktyg
+    Download Tools Hint: yt-dlp, Python och FFmpeg, som nedladdningar och uppspelning med yt-dlp behöver. OpenTubeX packar upp dem från appen.
+    WebView Data Hint: WebViews databaser, lokal lagring och cookies, inklusive prenumerationscachen.
     Subscription Feed Cache: Cacheminne för prenumerationer och flöden
     Subscription Feed Cache Description: Lagrar hämtade prenumerationsvideor, Shorts, liveströmmar och inlägg. OpenTubeX återskapar cacheminnet vid nästa flödesuppdatering.
     Clear Subscription Feed Cache: Rensa cacheminnet för prenumerationer och flöden
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Övriga användardata
     Other Profile Files: Övriga profilfiler
     Other Profile Files Hint: Säkerhetskopior, tillfälliga filer och profilposter som OpenTubeX ännu inte känner igen.
+    Other App Files: Övriga appfiler
+    Other App Files Hint: Apppreferenser, resultat av uppdateringar i bakgrunden och andra filer som OpenTubeX inte listar separat.
     Subscriptions And Profiles: Prenumerationer och profiler
     Subscriptions And Profiles Description: Lagrar prenumererade kanaler, profilnamn och profiltillhörighet.
     Subscriptions And Profiles Effect: Alla prenumerationer och extra profiler tas bort permanent. Cachedata för flöden rensas också.

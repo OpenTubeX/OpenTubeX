@@ -1671,6 +1671,11 @@ Settings:
     Clear Download History Confirmation: Voleu netejar tots els registres de baixades acabades?
     Download Files Stay On Disk: Els fitxers baixats romandran al disc, però ja no apareixeran a la pàgina Baixades.
     Clear Records: Neteja els registres
+    Unfinished Downloads: Baixades inacabades
+    Unfinished Downloads Description: Fitxers parcials de les baixades en cua, en pausa i fallides. Les baixades fallides els conserven perquè un reintent pugui continuar des d'on s'havia aturat.
+    Delete Partial Files: Suprimeix els fitxers parcials
+    Delete Partial Files Confirmation: Suprimir els fitxers parcials de les baixades fallides?
+    Delete Partial Files Effect: Les baixades fallides continuen a la pàgina Baixades i tornen a començar quan es reintenten. Les baixades en cua, en pausa i en curs conserven els fitxers.
     Replaceable Caches: "Dades temporals"
     Application Caches: Memòries cau de l'aplicació
     Browser Caches: Memòries cau del navegador
@@ -1680,6 +1685,9 @@ Settings:
     Included In App Data: Inclòs en les dades de l'aplicació mostrades més amunt
     Browser Runtime Data: Dades d'execució del navegador
     Browser Runtime Data Hint: Emmagatzematge de sessió i local, galetes, estat de privadesa i xarxa i fitxers de fallada de Chromium.
+    Download Tools: Eines de baixada
+    Download Tools Hint: yt-dlp, Python i FFmpeg, que necessiten les baixades i la reproducció amb yt-dlp. OpenTubeX els extreu de l'aplicació.
+    WebView Data Hint: Les bases de dades, l'emmagatzematge local i les galetes del WebView, inclosa la memòria cau de subscripcions.
     Subscription Feed Cache: Memòria cau de subscripcions i canals
     Subscription Feed Cache Description: Desa els vídeos, els vídeos curts, les emissions en directe i les publicacions obtinguts de les subscripcions. L'OpenTubeX la torna a crear en la propera actualització dels canals.
     Clear Subscription Feed Cache: Neteja la memòria cau de subscripcions i canals
@@ -1728,6 +1736,8 @@ Settings:
     Other User Data: Altres dades d'usuari
     Other Profile Files: Altres fitxers de perfil
     Other Profile Files Hint: Còpies de seguretat, fitxers temporals i entrades de perfil que l'OpenTubeX encara no reconeix.
+    Other App Files: Altres fitxers de l'aplicació
+    Other App Files Hint: Preferències de l'aplicació, resultats d'actualitzacions en segon pla i altres fitxers que OpenTubeX no mostra per separat.
     Subscriptions And Profiles: Subscripcions i perfils
     Subscriptions And Profiles Description: Desa els canals subscrits, els noms dels perfils i la pertinença als perfils.
     Subscriptions And Profiles Effect: Se suprimiran permanentment totes les subscripcions i els perfils addicionals. També es netejaran les dades de la memòria cau dels canals.

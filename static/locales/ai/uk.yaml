@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Очистити всі записи про завершені завантаження?
     Download Files Stay On Disk: Завантажені файли залишаться на диску, але більше не відображатимуться на сторінці «Завантаження».
     Clear Records: Очистити записи
+    Unfinished Downloads: Незавершені завантаження
+    Unfinished Downloads Description: Часткові файли завантажень у черзі, призупинених і невдалих. Невдалі завантаження зберігають їх, щоб повторна спроба могла продовжитися з місця зупинки.
+    Delete Partial Files: Видалити часткові файли
+    Delete Partial Files Confirmation: Видалити часткові файли невдалих завантажень?
+    Delete Partial Files Effect: Невдалі завантаження залишаються на сторінці «Завантаження» і починаються заново під час повторної спроби. Завантаження в черзі, призупинені та поточні зберігають свої файли.
     Replaceable Caches: "Тимчасові дані"
     Application Caches: Кеші застосунку
     Browser Caches: Кеші браузера
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Включено до даних застосунку, показаних вище
     Browser Runtime Data: Дані середовища браузера
     Browser Runtime Data Hint: Сеансове й локальне сховище Chromium, файли cookie, стан приватності й мережі та файли аварійних завершень.
+    Download Tools: Інструменти завантаження
+    Download Tools Hint: yt-dlp, Python і FFmpeg, потрібні для завантажень і відтворення через yt-dlp. OpenTubeX розпаковує їх із застосунку.
+    WebView Data Hint: Бази даних, локальне сховище та файли cookie WebView, зокрема кеш підписок.
     Subscription Feed Cache: Кеш підписок і стрічки
     Subscription Feed Cache Description: Зберігає отримані відео з підписок, Shorts, прямі трансляції й дописи. OpenTubeX відтворить його під час наступного оновлення стрічки.
     Clear Subscription Feed Cache: Очистити кеш підписок і стрічки
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Інші дані користувача
     Other Profile Files: Інші файли профілю
     Other Profile Files Hint: Резервні копії, тимчасові файли й записи профілю, які OpenTubeX поки не розпізнає.
+    Other App Files: Інші файли застосунку
+    Other App Files Hint: Налаштування застосунку, результати фонового оновлення та інші файли, які OpenTubeX не перелічує окремо.
     Subscriptions And Profiles: Підписки й профілі
     Subscriptions And Profiles Description: Зберігає канали, на які ви підписані, назви профілів і належність до профілів.
     Subscriptions And Profiles Effect: Усі підписки й додаткові профілі буде видалено назавжди. Дані кешу стрічки також буде очищено.

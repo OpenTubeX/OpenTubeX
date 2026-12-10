@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Tyhjennetäänkö kaikki valmistuneiden latausten tietueet?
     Download Files Stay On Disk: Ladatut tiedostot säilyvät levyllä, mutta ne eivät enää näy Lataukset-sivulla.
     Clear Records: Tyhjennä tietueet
+    Unfinished Downloads: Keskeneräiset lataukset
+    Unfinished Downloads Description: Jonossa olevien, keskeytettyjen ja epäonnistuneiden latausten osittaiset tiedostot. Epäonnistuneet lataukset säilyttävät omansa, jotta uusi yritys voi jatkaa siitä, mihin se jäi.
+    Delete Partial Files: Poista osittaiset tiedostot
+    Delete Partial Files Confirmation: Poistetaanko epäonnistuneiden latausten osittaiset tiedostot?
+    Delete Partial Files Effect: Epäonnistuneet lataukset pysyvät Lataukset-sivulla ja alkavat alusta, kun niitä yritetään uudelleen. Jonossa olevat, keskeytetyt ja käynnissä olevat lataukset säilyttävät tiedostonsa.
     Replaceable Caches: "Väliaikaiset tiedot"
     Application Caches: Sovelluksen välimuistit
     Browser Caches: Selaimen välimuistit
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Sisältyy yllä näkyviin sovellustietoihin
     Browser Runtime Data: Selaimen ajonaikaiset tiedot
     Browser Runtime Data Hint: Chromiumin istunto- ja paikallinen tallennustila, evästeet, tietosuoja- ja verkkotila sekä kaatumistiedostot.
+    Download Tools: Lataustyökalut
+    Download Tools Hint: yt-dlp, Python ja FFmpeg, joita lataukset ja yt-dlp-toisto tarvitsevat. OpenTubeX purkaa ne sovelluksesta.
+    WebView Data Hint: WebViewin tietokannat, paikallinen tallennustila ja evästeet, mukaan lukien tilausten välimuisti.
     Subscription Feed Cache: Tilausten ja syötteiden välimuisti
     Subscription Feed Cache Description: Tallentaa haetut tilausvideot, Shorts-videot, suorat lähetykset ja julkaisut. OpenTubeX luo välimuistin uudelleen, kun syöte päivitetään seuraavan kerran.
     Clear Subscription Feed Cache: Tyhjennä tilausten ja syötteiden välimuisti
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Muut käyttäjätiedot
     Other Profile Files: Muut profiilitiedostot
     Other Profile Files Hint: Varmuuskopiot, tilapäiset tiedostot ja profiilikohteet, joita OpenTubeX ei vielä tunnista.
+    Other App Files: Muut sovelluksen tiedostot
+    Other App Files Hint: Sovelluksen asetukset, taustapäivitysten tulokset ja muut tiedostot, joita OpenTubeX ei luettele erikseen.
     Subscriptions And Profiles: Tilaukset ja profiilit
     Subscriptions And Profiles Description: Tallentaa tilatut kanavat, profiilien nimet ja profiilien jäsenyydet.
     Subscriptions And Profiles Effect: Kaikki tilaukset ja lisäprofiilit poistetaan pysyvästi. Myös syötteen välimuisti tyhjennetään.

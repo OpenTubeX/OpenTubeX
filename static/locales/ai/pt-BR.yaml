@@ -1347,6 +1347,11 @@ Settings:
     Clear Download History Confirmation: Limpar todos os registros de downloads concluídos?
     Download Files Stay On Disk: Os arquivos baixados permanecem no disco, mas deixam de aparecer na página «Downloads».
     Clear Records: Limpar registros
+    Unfinished Downloads: Downloads incompletos
+    Unfinished Downloads Description: Arquivos parciais de downloads na fila, pausados e com falha. Downloads com falha os mantêm para que uma nova tentativa possa continuar de onde parou.
+    Delete Partial Files: Excluir arquivos parciais
+    Delete Partial Files Confirmation: Excluir os arquivos parciais dos downloads com falha?
+    Delete Partial Files Effect: Downloads com falha permanecem na página «Downloads» e recomeçam do início em uma nova tentativa. Downloads na fila, pausados e em andamento mantêm seus arquivos.
     Replaceable Caches: "Dados temporários"
     Application Caches: Caches do aplicativo
     Browser Caches: Caches do navegador
@@ -1356,6 +1361,9 @@ Settings:
     Included In App Data: Incluído nos dados do aplicativo mostrados acima
     Browser Runtime Data: Dados de execução do navegador
     Browser Runtime Data Hint: Armazenamento local e de sessão, cookies, estado de privacidade e de rede e arquivos de falhas do Chromium.
+    Download Tools: Ferramentas de download
+    Download Tools Hint: yt-dlp, Python e FFmpeg, de que os downloads e a reprodução com yt-dlp precisam. O OpenTubeX os extrai do aplicativo.
+    WebView Data Hint: Os bancos de dados, o armazenamento local e os cookies do WebView, incluindo o cache de inscrições.
     Subscription Feed Cache: Cache de inscrições e feeds
     Subscription Feed Cache Description: Guarda os vídeos, Shorts, transmissões ao vivo e publicações obtidos das inscrições. O OpenTubeX volta a criá-la na próxima atualização do feed.
     Clear Subscription Feed Cache: Limpar cache de inscrições e feeds
@@ -1404,6 +1412,8 @@ Settings:
     Other User Data: Outros dados do usuário
     Other Profile Files: Outros arquivos do perfil
     Other Profile Files Hint: Cópias de segurança, arquivos temporários e entradas do perfil que o OpenTubeX ainda não reconhece.
+    Other App Files: Outros arquivos do aplicativo
+    Other App Files Hint: Preferências do aplicativo, resultados de atualizações em segundo plano e outros arquivos que o OpenTubeX não lista separadamente.
     Subscriptions And Profiles: Inscrições e perfis
     Subscriptions And Profiles Description: Guarda os canais inscritos, os nomes dos perfis e a associação das inscrições aos perfis.
     Subscriptions And Profiles Effect: Todas as inscrições e perfis adicionais serão excluídos permanentemente. Os dados da cache dos feeds também serão limpos.

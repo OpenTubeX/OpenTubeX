@@ -1608,6 +1608,11 @@ Settings:
     Clear Download History Confirmation: Išvalyti visus užbaigtų atsisiuntimų įrašus?
     Download Files Stay On Disk: Atsisiųsti failai liks diske, bet nebebus rodomi atsisiuntimų puslapyje.
     Clear Records: Išvalyti įrašus
+    Unfinished Downloads: Nebaigti atsisiuntimai
+    Unfinished Downloads Description: Eilėje esančių, pristabdytų ir nepavykusių atsisiuntimų daliniai failai. Nepavykę atsisiuntimai juos išsaugo, kad pakartotinis bandymas galėtų tęsti nuo ten, kur sustojo.
+    Delete Partial Files: Ištrinti dalinius failus
+    Delete Partial Files Confirmation: Ištrinti nepavykusių atsisiuntimų dalinius failus?
+    Delete Partial Files Effect: Nepavykę atsisiuntimai lieka atsisiuntimų puslapyje ir pakartotinai bandant prasideda iš naujo. Eilėje esantys, pristabdyti ir vykstantys atsisiuntimai išsaugo savo failus.
     Replaceable Caches: "Laikinieji duomenys"
     Application Caches: Programos podėliai
     Browser Caches: Naršyklės podėliai
@@ -1617,6 +1622,9 @@ Settings:
     Included In App Data: Įtraukta į anksčiau parodytus programos duomenis
     Browser Runtime Data: Naršyklės vykdymo duomenys
     Browser Runtime Data Hint: Chromium seanso ir vietinė saugykla, slapukai, privatumo bei tinklo būsena ir strigčių failai.
+    Download Tools: Atsisiuntimo įrankiai
+    Download Tools Hint: yt-dlp, Python ir FFmpeg, kurių reikia atsisiuntimams ir atkūrimui per yt-dlp. OpenTubeX išpakuoja juos iš programos.
+    WebView Data Hint: „WebView“ duomenų bazės, vietinė saugykla ir slapukai, įskaitant prenumeratų talpyklą.
     Subscription Feed Cache: Prenumeratų ir sklaidos kanalų podėlis
     Subscription Feed Cache Description: Jame saugomi gauti prenumeruojamų kanalų vaizdo įrašai, „Shorts“, tiesioginės transliacijos ir įrašai. OpenTubeX jį atkuria kitą kartą atnaujinus kanalus.
     Clear Subscription Feed Cache: Išvalyti prenumeratų ir sklaidos kanalų podėlį
@@ -1665,6 +1673,8 @@ Settings:
     Other User Data: Kiti naudotojo duomenys
     Other Profile Files: Kiti profilio failai
     Other Profile Files Hint: Atsarginės kopijos, laikinieji failai ir profilio įrašai, kurių OpenTubeX dar neatpažįsta.
+    Other App Files: Kiti programos failai
+    Other App Files Hint: Programos nuostatos, foninio atnaujinimo rezultatai ir kiti failai, kurių OpenTubeX neišvardija atskirai.
     Subscriptions And Profiles: Prenumeratos ir profiliai
     Subscriptions And Profiles Description: Čia saugomi prenumeruojami kanalai, profilių pavadinimai ir kanalų priskyrimas profiliams.
     Subscriptions And Profiles Effect: Visos prenumeratos ir papildomi profiliai bus pašalinti visam laikui. Sklaidos kanalų podėlio duomenys taip pat bus išvalyti.

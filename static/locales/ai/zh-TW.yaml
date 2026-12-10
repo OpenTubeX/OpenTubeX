@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: 要清除所有已完成的下載記錄嗎？
     Download Files Stay On Disk: 下載的檔案會保留在磁碟上，但不再顯示於「下載」頁面。
     Clear Records: 清除記錄
+    Unfinished Downloads: 未完成的下載
+    Unfinished Downloads Description: 排隊中、已暫停和失敗之下載的部分檔案。失敗的下載會保留這些檔案，以便重試時從中斷處繼續。
+    Delete Partial Files: 刪除部分檔案
+    Delete Partial Files Confirmation: 要刪除失敗下載的部分檔案嗎？
+    Delete Partial Files Effect: 失敗的下載會保留在「下載」頁面，重試時會從頭開始。排隊中、已暫停和進行中的下載會保留其檔案。
     Replaceable Caches: "暫存資料"
     Application Caches: 應用程式快取
     Browser Caches: 瀏覽器快取
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: 已包含在上方顯示的應用程式資料中
     Browser Runtime Data: 瀏覽器執行階段資料
     Browser Runtime Data Hint: Chromium 的工作階段儲存空間與本機儲存空間、Cookie、隱私權與網路狀態，以及當機檔案。
+    Download Tools: 下載工具
+    Download Tools Hint: 下載和 yt-dlp 播放所需的 yt-dlp、Python 和 FFmpeg。OpenTubeX 會從應用程式中解壓縮它們。
+    WebView Data Hint: WebView 的資料庫、本機儲存空間和 Cookie，包括訂閱快取。
     Subscription Feed Cache: 訂閱與動態快取
     Subscription Feed Cache Description: 儲存已擷取的訂閱影片、Shorts、直播和貼文。OpenTubeX 會在下次重新整理動態時重建此快取。
     Clear Subscription Feed Cache: 清除訂閱與動態快取
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: 其他使用者資料
     Other Profile Files: 其他設定檔檔案
     Other Profile Files Hint: OpenTubeX 尚無法辨識的備份、暫存檔案和設定檔項目。
+    Other App Files: 其他應用程式檔案
+    Other App Files Hint: 應用程式偏好設定、背景重新整理結果，以及 OpenTubeX 未單獨列出的其他檔案。
     Subscriptions And Profiles: 訂閱與設定檔
     Subscriptions And Profiles Description: 儲存已訂閱的頻道、設定檔名稱和設定檔成員關係。
     Subscriptions And Profiles Effect: 所有訂閱和其他設定檔都將永久刪除，動態快取資料也會一併清除。

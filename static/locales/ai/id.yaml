@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Bersihkan semua catatan unduhan selesai?
     Download Files Stay On Disk: Berkas yang diunduh akan tetap berada di disk, tetapi tidak lagi muncul di halaman Unduhan.
     Clear Records: Bersihkan catatan
+    Unfinished Downloads: Unduhan belum selesai
+    Unfinished Downloads Description: Berkas parsial dari unduhan yang antre, dijeda, dan gagal. Unduhan gagal menyimpannya agar percobaan ulang dapat melanjutkan dari tempat terakhir berhenti.
+    Delete Partial Files: Hapus berkas parsial
+    Delete Partial Files Confirmation: Hapus berkas parsial unduhan yang gagal?
+    Delete Partial Files Effect: Unduhan gagal tetap ada di halaman Unduhan dan dimulai dari awal saat dicoba ulang. Unduhan yang antre, dijeda, dan sedang berjalan tetap menyimpan berkasnya.
     Replaceable Caches: "Data sementara"
     Application Caches: Cache aplikasi
     Browser Caches: Cache peramban
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Termasuk dalam data aplikasi di atas
     Browser Runtime Data: Data waktu jalan peramban
     Browser Runtime Data Hint: Penyimpanan sesi dan lokal, kuki, status privasi dan jaringan, serta berkas crash Chromium.
+    Download Tools: Alat unduhan
+    Download Tools Hint: yt-dlp, Python, dan FFmpeg, yang dibutuhkan unduhan dan pemutaran yt-dlp. OpenTubeX mengekstraknya dari aplikasi.
+    WebView Data Hint: Basis data, penyimpanan lokal, dan cookie WebView, termasuk cache langganan.
     Subscription Feed Cache: Cache langganan dan umpan
     Subscription Feed Cache Description: Menyimpan video langganan, Shorts, siaran langsung, dan postingan yang diambil. OpenTubeX membuatnya ulang pada pembaruan umpan berikutnya.
     Clear Subscription Feed Cache: Bersihkan cache langganan dan umpan
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Data pengguna lainnya
     Other Profile Files: Berkas profil lainnya
     Other Profile Files Hint: Cadangan, berkas sementara, dan entri profil yang belum dikenali OpenTubeX.
+    Other App Files: Berkas aplikasi lainnya
+    Other App Files Hint: Preferensi aplikasi, hasil penyegaran latar belakang, dan berkas lain yang tidak didaftar terpisah oleh OpenTubeX.
     Subscriptions And Profiles: Langganan dan profil
     Subscriptions And Profiles Description: Menyimpan saluran yang dilanggan, nama profil, dan keanggotaan profil.
     Subscriptions And Profiles Effect: Semua langganan dan profil tambahan akan dihapus permanen. Data cache umpan juga akan dibersihkan.

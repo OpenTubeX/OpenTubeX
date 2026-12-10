@@ -1367,6 +1367,11 @@ Settings:
     Clear Download History Confirmation: Effacer toutes les entrées de téléchargements terminés ?
     Download Files Stay On Disk: Les fichiers téléchargés resteront sur le disque, mais n’apparaîtront plus sur la page Téléchargements.
     Clear Records: Effacer les entrées
+    Unfinished Downloads: Téléchargements inachevés
+    Unfinished Downloads Description: Fichiers partiels des téléchargements en file d’attente, en pause et échoués. Les téléchargements échoués conservent les leurs afin qu’une nouvelle tentative puisse reprendre là où elle s’est arrêtée.
+    Delete Partial Files: Supprimer les fichiers partiels
+    Delete Partial Files Confirmation: Supprimer les fichiers partiels des téléchargements échoués ?
+    Delete Partial Files Effect: Les téléchargements échoués restent sur la page Téléchargements et repartent de zéro lors d’une nouvelle tentative. Les téléchargements en file d’attente, en pause et en cours conservent leurs fichiers.
     Replaceable Caches: "Données temporaires"
     Application Caches: Caches de l’application
     Browser Caches: Caches du navigateur
@@ -1376,6 +1381,9 @@ Settings:
     Included In App Data: Inclus dans les données de l’application affichées ci-dessus
     Browser Runtime Data: Données d’exécution du navigateur
     Browser Runtime Data Hint: Stockage de session et local, cookies, état de confidentialité et du réseau, ainsi que fichiers de plantage de Chromium.
+    Download Tools: Outils de téléchargement
+    Download Tools Hint: yt-dlp, Python et FFmpeg, dont ont besoin les téléchargements et la lecture avec yt-dlp. OpenTubeX les extrait de l’application.
+    WebView Data Hint: Les bases de données, le stockage local et les cookies de la WebView, y compris le cache des abonnements.
     Subscription Feed Cache: Cache des abonnements et des flux
     Subscription Feed Cache Description: Stocke les vidéos, Shorts, diffusions en direct et publications récupérés pour les abonnements. OpenTubeX le recrée lors de la prochaine actualisation des flux.
     Clear Subscription Feed Cache: Vider le cache des abonnements et des flux
@@ -1424,6 +1432,8 @@ Settings:
     Other User Data: Autres données utilisateur
     Other Profile Files: Autres fichiers du profil
     Other Profile Files Hint: Sauvegardes, fichiers temporaires et entrées de profil qu’OpenTubeX ne reconnaît pas encore.
+    Other App Files: Autres fichiers de l’application
+    Other App Files Hint: Préférences de l’application, résultats des actualisations en arrière-plan et autres fichiers qu’OpenTubeX ne liste pas séparément.
     Subscriptions And Profiles: Abonnements et profils
     Subscriptions And Profiles Description: Stocke les chaînes suivies, les noms de profils et l’appartenance aux profils.
     Subscriptions And Profiles Effect: Tous les abonnements et profils supplémentaires seront supprimés définitivement. Les données du cache des flux seront également effacées.

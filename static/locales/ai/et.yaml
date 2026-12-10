@@ -1325,6 +1325,11 @@ Settings:
     Clear Download History Confirmation: Kas tühjendada kõik lõpetatud allalaadimiste kirjed?
     Download Files Stay On Disk: Allalaaditud failid jäävad kettale, kuid neid ei kuvata enam allalaadimiste lehel.
     Clear Records: Tühjenda kirjed
+    Unfinished Downloads: Lõpetamata allalaadimised
+    Unfinished Downloads Description: Järjekorras olevate, peatatud ja ebaõnnestunud allalaadimiste osalised failid. Ebaõnnestunud allalaadimised säilitavad need, et uuesti proovimine saaks jätkata kohast, kus pooleli jäi.
+    Delete Partial Files: Kustuta osalised failid
+    Delete Partial Files Confirmation: Kas kustutada ebaõnnestunud allalaadimiste osalised failid?
+    Delete Partial Files Effect: Ebaõnnestunud allalaadimised jäävad allalaadimiste lehele ja algavad uuesti proovimisel otsast peale. Järjekorras olevad, peatatud ja käimasolevad allalaadimised säilitavad oma failid.
     Replaceable Caches: "Ajutised andmed"
     Application Caches: Rakenduse vahemälud
     Browser Caches: Brauseri vahemälud
@@ -1334,6 +1339,9 @@ Settings:
     Included In App Data: Sisaldub ülal näidatud rakenduse andmetes
     Browser Runtime Data: Brauseri käitusandmed
     Browser Runtime Data Hint: Chromiumi seansi- ja kohalik salvestusruum, küpsised, privaatsus- ja võrguolek ning krahhifailid.
+    Download Tools: Allalaadimistööriistad
+    Download Tools Hint: yt-dlp, Python ja FFmpeg, mida allalaadimised ja yt-dlp-ga esitamine vajavad. OpenTubeX pakib need rakendusest lahti.
+    WebView Data Hint: WebView-i andmebaasid, kohalik salvestusruum ja küpsised, sh tellimuste vahemälu.
     Subscription Feed Cache: Tellimuste ja voo vahemälu
     Subscription Feed Cache Description: Salvestab hangitud tellimusvideod, lühivideod, otseülekanded ja postitused. OpenTubeX loob selle voo järgmisel värskendamisel uuesti.
     Clear Subscription Feed Cache: Tühjenda tellimuste ja voo vahemälu
@@ -1382,6 +1390,8 @@ Settings:
     Other User Data: Muud kasutajaandmed
     Other Profile Files: Muud profiilifailid
     Other Profile Files Hint: Varukoopiad, ajutised failid ja profiilikirjed, mida OpenTubeX veel ei tunne.
+    Other App Files: Muud rakenduse failid
+    Other App Files Hint: Rakenduse eelistused, taustal värskendamise tulemused ja muud failid, mida OpenTubeX eraldi ei loetle.
     Subscriptions And Profiles: Tellimused ja profiilid
     Subscriptions And Profiles Description: Salvestab tellitud kanalid, profiilinimed ja profiilikuuluvuse.
     Subscriptions And Profiles Effect: Kõik tellimused ja lisaprofiilid kustutatakse jäädavalt. Tühjendatakse ka voo vahemälu andmed.

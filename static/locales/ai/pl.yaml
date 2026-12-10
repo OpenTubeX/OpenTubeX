@@ -904,6 +904,11 @@ Settings:
     Clear Download History Confirmation: Wyczyścić wszystkie wpisy ukończonych pobrań?
     Download Files Stay On Disk: Pobrane pliki pozostaną na dysku, ale znikną ze strony „Pobrane”.
     Clear Records: Wyczyść wpisy
+    Unfinished Downloads: Niedokończone pobierania
+    Unfinished Downloads Description: Częściowe pliki pobrań oczekujących, wstrzymanych i nieudanych. Nieudane pobrania zachowują je, aby ponowna próba mogła zacząć od miejsca, w którym się zatrzymała.
+    Delete Partial Files: Usuń pliki częściowe
+    Delete Partial Files Confirmation: Usunąć pliki częściowe nieudanych pobrań?
+    Delete Partial Files Effect: Nieudane pobrania pozostają na stronie „Pobrane” i zaczynają się od nowa po ponownej próbie. Pobrania oczekujące, wstrzymane i trwające zachowują swoje pliki.
     Replaceable Caches: "Dane tymczasowe"
     Application Caches: Pamięci podręczne aplikacji
     Browser Caches: Pamięci podręczne przeglądarki
@@ -913,6 +918,9 @@ Settings:
     Included In App Data: Uwzględniono w danych aplikacji pokazanych powyżej
     Browser Runtime Data: Dane środowiska przeglądarki
     Browser Runtime Data Hint: Dane sesji i pamięci lokalnej Chromium, ciasteczka, stan prywatności i sieci oraz pliki awarii.
+    Download Tools: Narzędzia do pobierania
+    Download Tools Hint: yt-dlp, Python i FFmpeg, których potrzebują pobrania i odtwarzanie przez yt-dlp. OpenTubeX rozpakowuje je z aplikacji.
+    WebView Data Hint: Bazy danych, pamięć lokalna i pliki cookie WebView, w tym pamięć podręczna subskrypcji.
     Subscription Feed Cache: Pamięć podręczna subskrypcji i kanału
     Subscription Feed Cache Description: Przechowuje pobrane filmy z subskrypcji, Shorts, transmisje na żywo i posty. OpenTubeX utworzy ją ponownie przy następnym odświeżeniu kanału.
     Clear Subscription Feed Cache: Wyczyść pamięć podręczną subskrypcji i kanału
@@ -961,6 +969,8 @@ Settings:
     Other User Data: Pozostałe dane użytkownika
     Other Profile Files: Pozostałe pliki profilu
     Other Profile Files Hint: Kopie zapasowe, pliki tymczasowe i wpisy profilu, których OpenTubeX jeszcze nie rozpoznaje.
+    Other App Files: Inne pliki aplikacji
+    Other App Files Hint: Ustawienia aplikacji, wyniki odświeżania w tle i inne pliki, których OpenTubeX nie wymienia osobno.
     Subscriptions And Profiles: Subskrypcje i profile
     Subscriptions And Profiles Description: Przechowuje subskrybowane kanały, nazwy profili i ich zawartość.
     Subscriptions And Profiles Effect: Wszystkie subskrypcje i dodatkowe profile zostaną trwale usunięte. Pamięć podręczna kanału również zostanie wyczyszczona.

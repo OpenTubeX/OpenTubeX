@@ -1350,6 +1350,11 @@ Settings:
     Clear Download History Confirmation: Clear all finished download records?
     Download Files Stay On Disk: Downloaded files will stay on disk, but they will no longer appear on the Downloads page.
     Clear Records: Clear records
+    Unfinished Downloads: Unfinished downloads
+    Unfinished Downloads Description: Partial files of queued, paused, and failed downloads. Failed downloads keep theirs so a retry can continue where it stopped.
+    Delete Partial Files: Delete partial files
+    Delete Partial Files Confirmation: Delete the partial files of failed downloads?
+    Delete Partial Files Effect: Failed downloads stay on the Downloads page and start over when you retry them. Queued, paused, and running downloads keep their files.
     Application Caches: Application caches
     Browser Caches: Browser caches
     Browser Caches Hint: Chromium’s HTTP, GPU, code, shader, service-worker, and dictionary caches.
@@ -1358,6 +1363,9 @@ Settings:
     Included In App Data: Included in app data above
     Browser Runtime Data: Browser runtime data
     Browser Runtime Data Hint: Chromium’s session and local storage, cookies, privacy and network state, and crash files.
+    Download Tools: Download tools
+    Download Tools Hint: yt-dlp, Python, and FFmpeg, which downloads and yt-dlp playback need. OpenTubeX unpacks them from the app.
+    WebView Data Hint: The WebView’s databases, local storage, and cookies, including the subscription cache.
     Subscription Feed Cache: Subscription and feed cache
     Subscription Feed Cache Description: Stores fetched subscription videos, Shorts, live streams, and posts. OpenTubeX recreates it on the next feed refresh.
     Clear Subscription Feed Cache: Clear subscription and feed cache
@@ -1402,6 +1410,8 @@ Settings:
     Other User Data: Other user data
     Other Profile Files: Other profile files
     Other Profile Files Hint: Backups, temporary files, and profile entries OpenTubeX does not recognise yet.
+    Other App Files: Other app files
+    Other App Files Hint: App preferences, background refresh results, and other files OpenTubeX does not list separately.
     Subscriptions And Profiles: Subscriptions and profiles
     Subscriptions And Profiles Description: Stores subscribed channels, profile names, and profile membership.
     Subscriptions And Profiles Effect: All subscriptions and extra profiles will be deleted permanently. Feed cache data will also be cleared.

@@ -1396,6 +1396,11 @@ Settings:
     Clear Download History Confirmation: Ștergeți toate înregistrările descărcărilor încheiate?
     Download Files Stay On Disk: Fișierele descărcate vor rămâne pe disc, dar nu vor mai apărea pe pagina Descărcări.
     Clear Records: Șterge înregistrările
+    Unfinished Downloads: Descărcări neterminate
+    Unfinished Downloads Description: Fișierele parțiale ale descărcărilor aflate în coadă, în pauză sau eșuate. Descărcările eșuate le păstrează pentru ca o reîncercare să poată continua de unde a rămas.
+    Delete Partial Files: Șterge fișierele parțiale
+    Delete Partial Files Confirmation: Ștergeți fișierele parțiale ale descărcărilor eșuate?
+    Delete Partial Files Effect: Descărcările eșuate rămân pe pagina Descărcări și încep de la capăt la reîncercare. Descărcările aflate în coadă, în pauză sau în curs își păstrează fișierele.
     Replaceable Caches: "Date temporare"
     Application Caches: Memorii cache ale aplicației
     Browser Caches: Memorii cache ale browserului
@@ -1405,6 +1410,9 @@ Settings:
     Included In App Data: Inclus în datele aplicației afișate mai sus
     Browser Runtime Data: Date de rulare ale browserului
     Browser Runtime Data Hint: Spațiul de stocare local și al sesiunii Chromium, cookie-urile, starea confidențialității și a rețelei și fișierele de avarie.
+    Download Tools: Instrumente de descărcare
+    Download Tools Hint: yt-dlp, Python și FFmpeg, de care au nevoie descărcările și redarea cu yt-dlp. OpenTubeX le extrage din aplicație.
+    WebView Data Hint: Bazele de date, stocarea locală și cookie-urile WebView, inclusiv memoria cache a abonamentelor.
     Subscription Feed Cache: Memoria cache pentru abonamente și fluxuri
     Subscription Feed Cache Description: Stochează videoclipurile, videoclipurile Shorts, transmisiunile în direct și postările preluate din abonamente. OpenTubeX o recreează la următoarea reîmprospătare a fluxului.
     Clear Subscription Feed Cache: Golește memoria cache pentru abonamente și fluxuri
@@ -1453,6 +1461,8 @@ Settings:
     Other User Data: Alte date ale utilizatorului
     Other Profile Files: Alte fișiere de profil
     Other Profile Files Hint: Copii de rezervă, fișiere temporare și înregistrări de profil pe care OpenTubeX nu le recunoaște încă.
+    Other App Files: Alte fișiere ale aplicației
+    Other App Files Hint: Preferințele aplicației, rezultatele reîmprospătărilor în fundal și alte fișiere pe care OpenTubeX nu le listează separat.
     Subscriptions And Profiles: Abonamente și profiluri
     Subscriptions And Profiles Description: Stochează canalele abonate, numele profilurilor și apartenența la profiluri.
     Subscriptions And Profiles Effect: Toate abonamentele și profilurile suplimentare vor fi șterse definitiv. Vor fi șterse și datele din memoria cache a fluxurilor.

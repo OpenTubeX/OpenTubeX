@@ -1507,6 +1507,11 @@ Settings:
     Clear Download History Confirmation: Tømme alle oppføringar om fullførte nedlastingar?
     Download Files Stay On Disk: Nedlasta filer blir verande på disken, men blir ikkje lenger viste på sida Nedlastingar.
     Clear Records: Tøm oppføringar
+    Unfinished Downloads: Uferdige nedlastingar
+    Unfinished Downloads Description: Delfiler frå nedlastingar i kø, sette på pause og mislykka. Mislykka nedlastingar behaldar dei, slik at eit nytt forsøk kan halde fram der det stoppa.
+    Delete Partial Files: Slett delfiler
+    Delete Partial Files Confirmation: Slette delfilene til mislykka nedlastingar?
+    Delete Partial Files Effect: Mislykka nedlastingar blir verande på sida Nedlastingar og startar på nytt når dei blir prøvde igjen. Nedlastingar i kø, på pause og i gang behaldar filene sine.
     Replaceable Caches: "Mellombelse data"
     Application Caches: Appmellomlager
     Browser Caches: Nettlesarmellomlager
@@ -1516,6 +1521,9 @@ Settings:
     Included In App Data: Inkludert i appdataa ovanfor
     Browser Runtime Data: Køyretidsdata for nettlesaren
     Browser Runtime Data Hint: Økt- og lokallagring, informasjonskapslar, personvern- og nettverkstilstand og krasjfiler frå Chromium.
+    Download Tools: Nedlastingsverktøy
+    Download Tools Hint: yt-dlp, Python og FFmpeg, som nedlastingar og avspeling med yt-dlp treng. OpenTubeX pakkar dei ut frå appen.
+    WebView Data Hint: Databasane, lokal lagring og informasjonskapslar til WebView, medrekna abonnementsbufferen.
     Subscription Feed Cache: Mellomlager for abonnement og straumar
     Subscription Feed Cache Description: Lagrar henta abonnementsvideoar, Shorts, direktesendingar og innlegg. OpenTubeX byggjer det opp att ved neste oppdatering av straumen.
     Clear Subscription Feed Cache: Tøm mellomlageret for abonnement og straumar
@@ -1564,6 +1572,8 @@ Settings:
     Other User Data: Andre brukardata
     Other Profile Files: Andre profilfiler
     Other Profile Files Hint: Tryggleikskopiar, mellombelse filer og profiloppføringar som OpenTubeX ikkje kjenner att enno.
+    Other App Files: Andre appfiler
+    Other App Files Hint: Appinnstillingar, resultat av oppdateringar i bakgrunnen og andre filer som OpenTubeX ikkje viser separat.
     Subscriptions And Profiles: Abonnement og profilar
     Subscriptions And Profiles Description: Lagrar kanalar du abonnerer på, profilnamn og profilmedlemskap.
     Subscriptions And Profiles Effect: Alle abonnement og ekstraprofilar blir sletta for godt. Mellomlagra straumdata blir òg tømde.

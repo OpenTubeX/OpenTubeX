@@ -80,7 +80,7 @@ final class YtDlpRuntime {
         boolean outdated;
         try { outdated = installed == null || YtDlpRelease.compare(installed, BuildConfig.YT_DLP_VERSION) < 0; }
         catch (NumberFormatException error) { outdated = true; }
-        File installation = new File(context.getNoBackupFilesDir(), "youtubedl-android");
+        File installation = installationDirectory(context);
         if (outdated) YtDlpFiles.deleteTree(new File(installation, "yt-dlp"));
         YoutubeDL.getInstance().init(context);
         if (outdated) {
@@ -100,9 +100,14 @@ final class YtDlpRuntime {
         initialized = true;
     }
 
+    /** Where youtubedl-android unpacks Python, FFmpeg and yt-dlp from the APK */
+    static File installationDirectory(Context context) {
+        return new File(context.getNoBackupFilesDir(), "youtubedl-android");
+    }
+
     private static ProcessBuilder command(Context context, List<String> args) {
         ProcessBuilder builder = new ProcessBuilder(args);
-        File packages = new File(context.getNoBackupFilesDir(), "youtubedl-android/packages");
+        File packages = new File(installationDirectory(context), "packages");
         String python = new File(packages, "python/usr").getAbsolutePath();
         // The APK's libraries come last; they replace runtime libraries trim-runtime.gradle removes.
         builder.environment().put("LD_LIBRARY_PATH", python + "/lib:" + new File(packages, "ffmpeg/usr/lib").getAbsolutePath()
@@ -152,7 +157,7 @@ final class YtDlpRuntime {
         YtDlpCookies.Checkout cookies = null;
         try {
             cookies = YtDlpCookies.checkOut(context.getCacheDir(), args);
-            File installation = new File(context.getNoBackupFilesDir(), "youtubedl-android");
+            File installation = installationDirectory(context);
             File entryPoint = YtDlpCodeCache.prepare(new File(installation, "yt-dlp/yt-dlp"), new File(installation, "yt-dlp-code"));
             String nativeDir = context.getApplicationInfo().nativeLibraryDir;
             String marker = "__OPENTUBEX_PROCESS_" + UUID.randomUUID() + "__:";
@@ -279,7 +284,7 @@ final class YtDlpRuntime {
         initialize(context);
         String tag = YtDlpRelease.latestTag("https://github.com", repository);
         if (tag.equals(installedVersion(context))) return false;
-        File installation = new File(context.getNoBackupFilesDir(), "youtubedl-android");
+        File installation = installationDirectory(context);
         File download = File.createTempFile("yt-dlp", null, context.getCacheDir());
         try {
             // Release downloads, unlike the REST API, have no rate limit for unauthenticated clients.

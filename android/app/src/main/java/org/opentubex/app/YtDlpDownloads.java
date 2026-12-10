@@ -52,6 +52,15 @@ final class YtDlpDownloads {
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
     static final long STOP_UNANSWERED_MS = 10_000;
+    private static final String STAGING_NAME = "yt-dlp-downloads";
+    // Partial files waiting for deletion, moved aside so a retry cannot reuse them meanwhile
+    private static final String DISCARDED_PREFIX = "discarded-";
+    private static final java.util.concurrent.ExecutorService STAGING_CLEANUP =
+        java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+            Thread thread = new Thread(task, "yt-dlp-staging-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
     private final Context context;
     private final AtomicFile file;
     private final File staging;
@@ -85,17 +94,31 @@ final class YtDlpDownloads {
 
     static synchronized YtDlpDownloads get(Context context) {
         Context application = context.getApplicationContext();
-        if (instance == null) instance = new YtDlpDownloads(application, application.getNoBackupFilesDir(), () ->
-            WorkManager.getInstance(application).enqueueUniqueWork("yt-dlp-downloads", ExistingWorkPolicy.APPEND_OR_REPLACE,
-                new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class).build()));
+        if (instance == null) {
+            instance = new YtDlpDownloads(application, application.getNoBackupFilesDir(), () ->
+                WorkManager.getInstance(application).enqueueUniqueWork("yt-dlp-downloads", ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class).build()));
+            YtDlpDownloads downloads = instance;
+            // Earlier versions kept the partial files of canceled downloads, and a
+            // download removed while its files were deleted can leave some behind.
+            STAGING_CLEANUP.execute(() -> {
+                try { downloads.deletePartialFiles(false); }
+                catch (RuntimeException error) { Log.w("YtDlpDownloads", "Unable to delete leftover partial files", error); }
+            });
+        }
         return instance;
+    }
+
+    /** Where downloads keep their partial files until they are exported */
+    static File stagingDirectory(Context context) {
+        return new File(context.getNoBackupFilesDir(), STAGING_NAME);
     }
 
     YtDlpDownloads(Context context, File directory, Runnable schedule) {
         this.context = context;
         this.schedule = schedule;
         conditions = YtDlpDownloadConditionsWorker.conditions(context);
-        staging = new File(directory, "yt-dlp-downloads");
+        staging = new File(directory, STAGING_NAME);
         file = new AtomicFile(new File(directory, "yt-dlp-downloads.json"));
         if (!file.getBaseFile().exists()) return;
         try (InputStream input = file.openRead()) {
@@ -478,7 +501,11 @@ final class YtDlpDownloads {
                 if (isExecuting(id)) updateStatus(id, "failed", error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
             }
         } finally {
+            File discarded;
             synchronized (this) {
+                // A canceled download starts over when retried, so its partial files only take space.
+                JSONObject current = records.get(id);
+                discarded = current != null && current.optString("status").equals("cancelled") ? moveStagingAside(id) : null;
                 threads.remove(id);
                 running.remove(id);
                 partProgress.remove(id);
@@ -486,7 +513,54 @@ final class YtDlpDownloads {
                 if (claim != null) releaseSlots(claim, true);
                 notifyAll();
             }
+            if (discarded != null) YtDlpFiles.deleteTree(discarded);
         }
+    }
+
+    /**
+     * Moves a download's partial files aside, so a retry that starts meanwhile
+     * cannot use them, and returns where they are now for deletion outside the
+     * lock. Returns null when there are none.
+     */
+    private File moveStagingAside(long id) {
+        File root = new File(staging, Long.toString(id));
+        if (!root.exists()) return null;
+        File discarded = new File(staging, DISCARDED_PREFIX + id + "-" + System.nanoTime());
+        if (root.renameTo(discarded)) return discarded;
+        // Without the move, delete them while no retry can start.
+        YtDlpFiles.deleteTree(root);
+        return null;
+    }
+
+    /**
+     * Deletes the partial files no download can continue from: those of canceled,
+     * finished and removed downloads, and with {@code failed} also those of failed
+     * downloads, whose retry then starts over. Queued, paused and running downloads
+     * keep theirs.
+     */
+    void deletePartialFiles(boolean failed) {
+        List<File> discarded = new ArrayList<>();
+        synchronized (this) {
+            File[] entries = staging.listFiles();
+            if (entries == null) return;
+            for (File entry : entries) {
+                String name = entry.getName();
+                if (name.startsWith(DISCARDED_PREFIX)) {
+                    discarded.add(entry);
+                    continue;
+                }
+                long id;
+                try { id = Long.parseLong(name); }
+                catch (NumberFormatException error) { continue; }
+                if (running.contains(id)) continue;
+                JSONObject record = records.get(id);
+                String status = record == null ? "" : record.optString("status");
+                if (ACTIVE.contains(status) || (status.equals("failed") && !failed)) continue;
+                File moved = moveStagingAside(id);
+                if (moved != null) discarded.add(moved);
+            }
+        }
+        for (File entry : discarded) YtDlpFiles.deleteTree(entry);
     }
 
     /** Waits for every part, and stops them first when the download is interrupted. */
@@ -957,6 +1031,11 @@ final class YtDlpDownloads {
             YtDlpRuntime.cancel(id);
             Thread thread = threads.get(id);
             if (thread != null) thread.interrupt();
+            // A running download deletes them once it has stopped.
+            else if (action.equals("cancel") && !running.contains(id)) {
+                File discarded = moveStagingAside(id);
+                if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
+            }
         } else if (action.equals("resume") && status.equals("paused")) {
             updateStatus(id, "queued", null);
         } else if (action.equals("move") && asList("queued", "paused").contains(status) && Math.abs(direction) == 1) {
@@ -1054,7 +1133,8 @@ final class YtDlpDownloads {
             if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) continue;
             records.remove(id);
             synchronized (logs) { logs.remove(id); }
-            YtDlpFiles.deleteTree(new File(staging, Long.toString(id)));
+            File discarded = moveStagingAside(id);
+            if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
             removed.put(id);
         }
         save();

@@ -1405,6 +1405,11 @@ Settings:
     Clear Download History Confirmation: هل تريد مسح جميع سجلات التنزيل النهائية؟
     Download Files Stay On Disk: ستبقى الملفات التي تم تنزيلها على القرص، لكنها لن تظهر بعد ذلك على صفحة التنزيلات.
     Clear Records: مسح السجلات
+    Unfinished Downloads: التنزيلات غير المكتملة
+    Unfinished Downloads Description: ملفات جزئية للتنزيلات المنتظرة والمتوقفة مؤقتًا والفاشلة. تحتفظ التنزيلات الفاشلة بملفاتها ليتمكن إعادة المحاولة من المتابعة من حيث توقفت.
+    Delete Partial Files: حذف الملفات الجزئية
+    Delete Partial Files Confirmation: هل تريد حذف الملفات الجزئية للتنزيلات الفاشلة؟
+    Delete Partial Files Effect: تبقى التنزيلات الفاشلة في صفحة التنزيلات وتبدأ من جديد عند إعادة محاولتها. أما التنزيلات المنتظرة والمتوقفة مؤقتًا والجارية فتحتفظ بملفاتها.
     Replaceable Caches: "بيانات مؤقتة"
     Application Caches: ذاكرات التخزين المؤقت للتطبيق
     Browser Caches: ذاكرات التخزين المؤقت للمتصفح
@@ -1414,6 +1419,9 @@ Settings:
     Included In App Data: مضمن في بيانات التطبيق المعروضة أعلاه
     Browser Runtime Data: بيانات وقت تشغيل المتصفح
     Browser Runtime Data Hint: جلسة Chromium والتخزين المحلي وملفات تعريف الارتباط والخصوصية وحالة الشبكة وملفات الأعطال.
+    Download Tools: أدوات التنزيل
+    Download Tools Hint: yt-dlp وPython وFFmpeg، التي تحتاج إليها التنزيلات وتشغيل yt-dlp. يفك OpenTubeX ضغطها من التطبيق.
+    WebView Data Hint: قواعد بيانات WebView والتخزين المحلي وملفات تعريف الارتباط، بما في ذلك ذاكرة الاشتراكات المؤقتة.
     Subscription Feed Cache: الاشتراك وذاكرة التخزين المؤقت للتغذية
     Subscription Feed Cache Description: تخزّن مقاطع الفيديو والفيديوهات القصيرة وأحداث البث المباشر والمنشورات التي جُلبت من الاشتراكات. يعيد OpenTubeX إنشاءها عند تحديث الخلاصة التالية.
     Clear Subscription Feed Cache: مسح الاشتراك وذاكرة التخزين المؤقت للخلاصة
@@ -1462,6 +1470,8 @@ Settings:
     Other User Data: بيانات المستخدم الأخرى
     Other Profile Files: ملفات التعريف الأخرى
     Other Profile Files Hint: النسخ الاحتياطية والملفات المؤقتة وإدخالات الملف الشخصي لم يتعرف عليها OpenTubeX بعد.
+    Other App Files: ملفات التطبيق الأخرى
+    Other App Files Hint: تفضيلات التطبيق ونتائج التحديث في الخلفية وملفات أخرى لا يسردها OpenTubeX بشكل منفصل.
     Subscriptions And Profiles: الاشتراكات والملفات الشخصية
     Subscriptions And Profiles Description: يخزن القنوات المشتركة وأسماء الملفات الشخصية وعضوية الملف الشخصي.
     Subscriptions And Profiles Effect: سيتم حذف جميع الاشتراكات والملفات الشخصية الإضافية نهائيًا. سيتم أيضًا مسح بيانات ذاكرة التخزين المؤقت للخلاصة.
