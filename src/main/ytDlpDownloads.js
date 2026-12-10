@@ -123,6 +123,7 @@ const execFileAsync = promisify(execFile)
  *   yt-dlp post-processor that is running, such as `Merger`
  * @property {string} [output] the latest line yt-dlp printed since its last progress report
  * @property {number} [stepStartedAt] Unix timestamp in milliseconds of the last phase or step change
+ * @property {boolean} [hasLog] whether this app session keeps yt-dlp's log of the download, only in what the renderers get
  * @property {string | null} destination
  * @property {string[]} destinations
  * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, available?: boolean }[]} [files]
@@ -380,8 +381,16 @@ export function handleYtDlpGetDownloadLog(event, id) {
   return log ? [...log] : null
 }
 
+/**
+ * A record as the renderers get it. Logs stay only until the app quits, so it says which have one.
+ * @param {YtDlpDownloadStatus} record
+ */
+function sharedRecord(record) {
+  return downloadLogs.has(record.id) ? { ...record, hasLog: true } : { ...record }
+}
+
 function broadcastDownloadStatus(record) {
-  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOAD_STATUS, { ...record })
+  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOAD_STATUS, sharedRecord(record))
   if (['completed', 'failed', 'cancelled', 'skipped'].includes(record.status) && endedDownloadListener) {
     Promise.resolve(endedDownloadListener(record.id))
       .catch(error => console.error('Failed to handle an ended download', error))
@@ -2084,7 +2093,7 @@ export async function handleYtDlpListDownloads(event) {
   return records.flatMap(record => {
     const current = downloadRecords.get(record.id)
     if (current === undefined) return []
-    return record.status === 'completed' && current.status === 'completed' ? [record] : [current]
+    return [sharedRecord(record.status === 'completed' && current.status === 'completed' ? record : current)]
   })
 }
 

@@ -3192,7 +3192,7 @@ Downloads:
     Fetching Info: 'جارٍ جلب معلومات الفيديو…'
     Solving Challenge: 'جارٍ حل تحدي YouTube…'
     Retrying: 'إعادة المحاولة بعد خطأ (المحاولة {attempt})…'
-    Waiting: 'الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثوانٍ… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية…'
+    Waiting: 'الانتظار {seconds} ثانية… | الانتظار ثانية واحدة ({seconds})… | الانتظار ثانيتين ({seconds})… | الانتظار {seconds} ثوانٍ… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية…'
     Downloading Video: 'جارٍ تنزيل الفيديو'
     Downloading Audio: 'جارٍ تنزيل الصوت'
     Merging: 'جارٍ دمج الفيديو والصوت…'

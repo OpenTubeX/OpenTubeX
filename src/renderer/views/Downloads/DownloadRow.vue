@@ -67,12 +67,12 @@
             >
               {{ currentVideoText }}
             </p>
+            <!-- The progress bar announces the status, but not how long it has lasted -->
             <p
               v-if="statusText"
               class="downloadStatus"
-              :aria-hidden="showsProgress ? 'true' : undefined"
             >
-              {{ statusText }}<DownloadActivityTime
+              <span :aria-hidden="showsProgress ? 'true' : undefined">{{ statusText }}</span><DownloadActivityTime
                 v-if="activityStart !== null"
                 :since="activityStart"
               />

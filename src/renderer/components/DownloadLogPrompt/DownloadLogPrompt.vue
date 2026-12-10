@@ -78,10 +78,15 @@ const running = computed(() => ['preparing', 'downloading', 'processing', 'pausi
 
 let refreshTimer = null
 let refreshing = false
+// A read requested during another one, which can predate the last lines
+let refreshPending = false
 let closed = false
 
 async function refresh() {
-  if (refreshing) return
+  if (refreshing) {
+    refreshPending = true
+    return
+  }
   refreshing = true
   try {
     const scroller = prompt.value?.contentScroller
@@ -104,6 +109,10 @@ async function refresh() {
     loaded.value = true
   } finally {
     refreshing = false
+    if (refreshPending && !closed) {
+      refreshPending = false
+      refresh()
+    }
   }
 }
 

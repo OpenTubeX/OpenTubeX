@@ -467,9 +467,16 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func publish(_ id: Int) {
-        guard let record = records[id] else { return }
+        guard let record = sharedRecord(id) else { return }
         persist()
         notifyListeners("downloadStatus", data: record)
+    }
+
+    /// A record as the renderer gets it. Logs stay only until the app quits, so it says which have one.
+    private func sharedRecord(_ id: Int) -> [String: Any]? {
+        guard var record = records[id] else { return nil }
+        if loggedIDs.contains(id) { record["hasLog"] = true }
+        return record
     }
 
     private func directory(_ reference: String) throws -> URL {
@@ -870,7 +877,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
             records[id]?["availableDestinationCount"] = available
             records[id]?["availability"] = available == files.count ? "available" : available == 0 ? "missing" : "partial"
         }
-        call.resolve(["downloads": records.keys.sorted().compactMap { records[$0] }])
+        call.resolve(["downloads": records.keys.sorted().compactMap { sharedRecord($0) }])
     }
 
     private func control(_ id: Int, _ action: String, _ value: Int = 0) -> Bool {

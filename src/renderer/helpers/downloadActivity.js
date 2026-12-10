@@ -1,25 +1,15 @@
-import { reactive } from 'vue'
-
 /**
- * Downloads that ran while this window was open. The apps keep their logs until they quit,
- * so finished ones from earlier sessions have none.
- * @type {Set<number>}
- */
-const downloadsRunThisSession = reactive(new Set())
-
-/** @param {{ id: number, status: string }} download */
-export function noteDownloadStatus(download) {
-  if (['preparing', 'downloading', 'processing'].includes(download.status)) downloadsRunThisSession.add(download.id)
-}
-
-/**
- * Whether the app can still have yt-dlp's log of a download.
- * @param {{ id: number, status: string, started?: boolean }} download
+ * Whether the app still has yt-dlp's log of a download. The apps keep logs in memory, so
+ * downloads from before they started have none.
+ * @param {{ status: string, hasLog?: boolean }} download
  */
 export function hasDownloadLog(download) {
-  if (download.started !== true) return false
-  if (['preparing', 'downloading', 'processing', 'pausing', 'paused', 'failed'].includes(download.status)) return true
-  return ['completed', 'cancelled', 'skipped'].includes(download.status) && downloadsRunThisSession.has(download.id)
+  return download.hasLog === true
+}
+
+/** @param {{ status: string, live?: boolean }} download */
+function isRecording(download) {
+  return download.live === true && download.status === 'downloading'
 }
 
 // yt-dlp reports retries of requests, downloads and fragments as `… Retrying (2/10)...`
@@ -57,7 +47,8 @@ const POSTPROCESSOR_TEXT = {
  */
 export function downloadActivityText(download, t) {
   if (download.status === 'queued') return download.step === 'setup' ? t('Downloads.Activity.Setting Up Tools') : ''
-  if (!['preparing', 'downloading', 'processing'].includes(download.status) || download.live === true) return ''
+  // A recording shows its own length and size, but not once it was stopped and is processed
+  if (!['preparing', 'downloading', 'processing'].includes(download.status) || isRecording(download)) return ''
 
   const output = download.output ?? ''
   const retry = RETRY_REGEX.exec(output)
@@ -88,7 +79,7 @@ export function downloadActivityText(download, t) {
  * @returns {string}
  */
 export function downloadOutputLine(download) {
-  if (!['preparing', 'downloading', 'processing'].includes(download.status) || download.live === true) return ''
+  if (!['preparing', 'downloading', 'processing'].includes(download.status) || isRecording(download)) return ''
   return typeof download.output === 'string' ? download.output : ''
 }
 
@@ -101,5 +92,5 @@ export function downloadOutputLine(download) {
 export function downloadActivityStart(download) {
   const timed = download.status === 'preparing' || download.status === 'processing' ||
     (download.status === 'queued' && download.step === 'setup')
-  return timed && download.live !== true && Number.isFinite(download.stepStartedAt) ? download.stepStartedAt : null
+  return timed && !isRecording(download) && Number.isFinite(download.stepStartedAt) ? download.stepStartedAt : null
 }

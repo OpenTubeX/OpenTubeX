@@ -347,6 +347,7 @@ def _download(request):
     if log_path is not None:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         log_path.write_text('', encoding='utf-8')
+    log_evicted = [False]
     last_write = [0.0]
     pending_write = [None]
     # Set once the download ends, so a pending write cannot recreate the progress file
@@ -428,18 +429,22 @@ def _download(request):
             if not line.strip() or line.startswith('__OPENTUBEX_') or _CLASSIC_PROGRESS.match(line):
                 continue
             with progress_lock:
-                if log_path is not None:
+                if log_path is not None and not log_evicted[0]:
                     entry = _clean_line(line, _MAX_LOG_LINE_LENGTH)
                     if len(parts) > 1:
                         entry = f'[{part["index"] + 1}/{len(parts)}] {entry}'
                     log_lines.append(entry)
+                    rewrite = len(log_lines) > 2 * _MAX_LOG_LINES
+                    if rewrite:
+                        del log_lines[:-_MAX_LOG_LINES]
+                    text = ''.join(f'{logged}\n' for logged in log_lines) if rewrite else f'{entry}\n'
                     try:
-                        if len(log_lines) > 2 * _MAX_LOG_LINES:
-                            del log_lines[:-_MAX_LOG_LINES]
-                            log_path.write_text(''.join(f'{logged}\n' for logged in log_lines), encoding='utf-8')
-                        else:
-                            with log_path.open('a', encoding='utf-8') as log_file:
-                                log_file.write(f'{entry}\n')
+                        # The app deletes the logs of older downloads, so a missing file stays deleted
+                        descriptor = os.open(log_path, os.O_WRONLY | (os.O_TRUNC if rewrite else os.O_APPEND))
+                        with os.fdopen(descriptor, 'w', encoding='utf-8') as log_file:
+                            log_file.write(text)
+                    except FileNotFoundError:
+                        log_evicted[0] = True
                     except OSError:
                         pass
                 part['output'] = _clean_line(line, _MAX_OUTPUT_LINE_LENGTH)

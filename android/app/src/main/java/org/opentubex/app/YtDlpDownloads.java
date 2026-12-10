@@ -313,6 +313,8 @@ final class YtDlpDownloads {
         File root = new File(staging, Long.toString(id));
         try {
             if (!isExecuting(id)) return;
+            // Before the checks that can fail, so a failed retry does not show the previous run's log
+            startLog(id);
             root.mkdirs();
             List<String> args = YtDlpArguments.validate(record.getJSONArray("args"));
             List<String> common = new ArrayList<>(asList("--paths", root.getAbsolutePath(), "--paths", "temp:" + new File(root, "temp").getAbsolutePath(),
@@ -347,7 +349,6 @@ final class YtDlpDownloads {
                 }
                 partProgress.put(id, states);
             }
-            startLog(id);
             int partCount = parts.size();
             StringBuffer completedOutput = new StringBuffer();
             // The runtime's error only keeps the end of the output, where progress
@@ -1101,6 +1102,10 @@ final class YtDlpDownloads {
     private JSONObject snapshot(JSONObject record) throws Exception {
         JSONObject copy = new JSONObject(record.toString());
         for (String key : asList("args", "partLimit", "folder", "lastProgress", "exports")) copy.remove(key);
+        // Logs stay in memory, so downloads from before the app started have none
+        synchronized (logs) {
+            if (logs.containsKey(record.optLong("id"))) copy.put("hasLog", true);
+        }
         return copy;
     }
 
