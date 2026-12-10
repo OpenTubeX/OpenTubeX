@@ -10123,8 +10123,10 @@ function registerQualitySelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'quality', new QualitySelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'quality', new QualitySelectionFactory())
+  const qualitySelectionFactory = new QualitySelectionFactory()
+
+  registerOwnElement(shakaControls, 'quality', qualitySelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'quality', qualitySelectionFactory)
 }
 
 function registerCaptionSelection() {
@@ -10176,8 +10178,10 @@ function registerCaptionSelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'captions', new CaptionSelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions', new CaptionSelectionFactory())
+  const captionSelectionFactory = new CaptionSelectionFactory()
+
+  registerOwnElement(shakaControls, 'captions', captionSelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions', captionSelectionFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleResetButtonFactory {
@@ -10187,8 +10191,10 @@ function registerCaptionSelection() {
   }
 
   // Shaka's reset would restore its own defaults, which don't keep the position
-  registerOwnElement(shakaControls, 'captions-style-reset', new CaptionStyleResetButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', new CaptionStyleResetButtonFactory())
+  const captionStyleResetButtonFactory = new CaptionStyleResetButtonFactory()
+
+  registerOwnElement(shakaControls, 'captions-style-reset', captionStyleResetButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', captionStyleResetButtonFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleSliderFactory {
@@ -10207,8 +10213,10 @@ function registerCaptionSelection() {
     ['captions-size', CAPTION_FONT_SIZE_SLIDER],
     ['captions-background-opacity', CAPTION_BACKGROUND_OPACITY_SLIDER],
   ]) {
-    registerOwnElement(shakaControls, name, new CaptionStyleSliderFactory(options))
-    registerOwnElement(shakaOverflowMenu, name, new CaptionStyleSliderFactory(options))
+    const captionStyleSliderFactory = new CaptionStyleSliderFactory(options)
+
+    registerOwnElement(shakaControls, name, captionStyleSliderFactory)
+    registerOwnElement(shakaOverflowMenu, name, captionStyleSliderFactory)
   }
 }
 
@@ -10704,8 +10712,10 @@ function registerChapterOverlayButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_chapters', new ChapterOverlayButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_chapters', new ChapterOverlayButtonFactory())
+  const chapterOverlayButtonFactory = new ChapterOverlayButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_chapters', chapterOverlayButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_chapters', chapterOverlayButtonFactory)
 }
 
 /** @type {Map<string, { change: object, cancelled: boolean }>} */
@@ -11981,9 +11991,12 @@ function registerContextMenuButtons() {
   registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url_at_current_time', new CopyVideoUrlButtonFactory('youtube', true))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url', new CopyVideoUrlButtonFactory('invidious', false))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url_at_current_time', new CopyVideoUrlButtonFactory('invidious', true))
-  registerOwnElement(shakaContextMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaControls, 'ft_loop', new LoopButtonFactory())
+
+  const loopButtonFactory = new LoopButtonFactory()
+
+  registerOwnElement(shakaContextMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaControls, 'ft_loop', loopButtonFactory)
 }
 
 function registerScreenshotButton() {
@@ -12020,8 +12033,10 @@ function registerTimestampNoteButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_note', new TimestampNoteButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', new TimestampNoteButtonFactory())
+  const timestampNoteButtonFactory = new TimestampNoteButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_note', timestampNoteButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', timestampNoteButtonFactory)
 }
 
 function registerTimestampMarkerButton() {
@@ -12038,8 +12053,10 @@ function registerTimestampMarkerButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+  const timestampMarkerButtonFactory = new TimestampMarkerButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_marker', timestampMarkerButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', timestampMarkerButtonFactory)
 }
 
 function registerSponsorBlockSubmissionButtons() {
