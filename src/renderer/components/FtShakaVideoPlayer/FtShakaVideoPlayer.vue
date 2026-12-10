@@ -15341,11 +15341,6 @@ function isPaused() {
   return video.value.paused
 }
 
-/** Whether the video waits to start on its own, which it does unless paused before. */
-function isAutoplayPending() {
-  return !!video.value && isAwaitingAutoplay(video.value)
-}
-
 /** Includes iOS Picture-in-Picture, which also counts while WebKit is starting it. */
 function isInPictureInPicture() {
   return pictureInPictureActive.value || video.value?.webkitPresentationMode === 'picture-in-picture' ||
@@ -15656,7 +15651,7 @@ defineExpose({
   exitPresentationModes,
 
   isPaused,
-  isAutoplayPending,
+  isPlaybackIntended,
   isInPictureInPicture,
   play,
   pause,

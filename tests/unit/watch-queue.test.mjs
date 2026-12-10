@@ -269,8 +269,8 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   watch.paused = true
   assert.equal(watch.skipKeepsPlaying(), true, 'another skip before the video starts keeps its start')
   watch.queuedPlaybackVideoId = null
-  watch.$refs = { player: { isAutoplayPending: () => true } }
-  assert.equal(watch.skipKeepsPlaying(), true, 'a loaded video waiting to start keeps its start too')
+  watch.$refs = { player: { isPlaybackIntended: () => true } }
+  assert.equal(watch.skipKeepsPlaying(), true, 'a video waiting to start or switching formats keeps its start too')
   watch.$refs = {}
   pushes.length = 1
 

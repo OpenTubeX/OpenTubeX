@@ -7104,11 +7104,12 @@ export default defineComponent({
      * Whether a skip starts the video it opens. Skips keep the current play state,
      * so videos skipped to while one plays or counts down to the next start, even
      * though Start Videos Automatically keeps manually opened videos paused. A video
-     * still loading to start, as after another skip, counts as playing.
+     * still loading to start, as after another skip, or switching formats while it
+     * plays, counts as playing.
      */
     skipKeepsPlaying: function () {
       return this.autoplayCountdown !== null || this.queuedPlaybackVideoId !== null ||
-        this.$refs.player?.isAutoplayPending() === true || !this.isPlaybackPaused()
+        this.$refs.player?.isPlaybackIntended() === true || !this.isPlaybackPaused()
     },
 
     // Skip to the next video if in a playlist
