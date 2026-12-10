@@ -42,7 +42,7 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     console: { warn() {}, error() {} },
   }
-  const functions = ['getHTMLPage', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
+  const functions = ['getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
   const { getWatchHTMLWatchPage, loadWatchNext } = compileFunction(
     `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadWatchNext }`,
     Object.keys(dependencies)

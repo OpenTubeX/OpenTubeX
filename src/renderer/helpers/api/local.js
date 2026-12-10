@@ -733,11 +733,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
       // The watch page of a post that YouTube shares as a video redirects to the
       // post, which only differs from a captcha redirect in its destination.
       const postId = watchError.isRedirect ? await getLocalPostIdOfVideoId(videoId) : null
-      if (postId) {
-        const error = new Error(`${videoId} is the ID of post ${postId}`, { cause: watchError })
-        error.postId = postId
-        throw error
-      }
+      if (postId) throw createPostIdError(videoId, postId, watchError)
 
       console.warn('Falling back to the YT home page for a while because of:', watchError)
 
@@ -757,7 +753,8 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
     session,
     playerId,
     playerResponse,
-    nextResponse
+    nextResponse,
+    fromWatchPage: htmlPage !== undefined
   }
 }
 
@@ -2072,6 +2069,13 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
           })
   ])
 
+  // Only the watch page redirects posts, so without it a post's ID passes for
+  // a video's until /player refuses it, such as while the home page stands in.
+  if (!htmlExtracts.fromWatchPage && playerResponse.data?.playabilityStatus?.status !== 'OK') {
+    const postId = await getLocalPostIdOfVideoId(id)
+    if (postId) throw createPostIdError(id, postId)
+  }
+
   const context = htmlExtracts.session.context
 
   const cpn = Utils.generateRandomString(16)
@@ -2812,6 +2816,18 @@ async function decipherManifestUrl(url, player, poToken, isDash) {
   }
 
   return decipheredUrlObject.toString()
+}
+
+/**
+ * The error for a video ID that YouTube resolves to a post, which the watch page opens instead
+ * @param {string} videoId
+ * @param {string} postId
+ * @param {unknown} [cause]
+ */
+function createPostIdError(videoId, postId, cause) {
+  const error = new Error(`${videoId} is the ID of post ${postId}`, { cause })
+  error.postId = postId
+  return error
 }
 
 /**
