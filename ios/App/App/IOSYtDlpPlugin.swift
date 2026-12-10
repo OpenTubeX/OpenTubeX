@@ -951,22 +951,28 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func deletePartialFiles(_ call: CAPPluginCall) {
         if onMain({ self.deletePartialFiles(call) }) { return }
-        let discarded = discardPartialFiles(failed: true)
+        let (discarded, kept) = discardPartialFiles(failed: true)
         DispatchQueue.global(qos: .utility).async {
-            for folder in discarded { try? FileManager.default.removeItem(at: folder) }
-            call.resolve(["ok": true])
+            var deleted = kept.isEmpty
+            for folder in discarded {
+                try? FileManager.default.removeItem(at: folder)
+                if FileManager.default.fileExists(atPath: folder.path) { deleted = false }
+            }
+            call.resolve(["ok": deleted])
         }
     }
 
     /// Moves aside the partial files no download can continue from: those of canceled, finished and
     /// removed downloads, and with `failed` also those of failed downloads, whose retry then starts over.
     /// Queued, paused and running downloads keep theirs. Deletes them in the background and returns
-    /// where they are now, so a retry that starts meanwhile cannot use them.
+    /// where they are now, so a retry that starts meanwhile cannot use them, and those it could
+    /// neither move nor delete.
     @discardableResult
-    private func discardPartialFiles(failed: Bool) -> [URL] {
+    private func discardPartialFiles(failed: Bool) -> (discarded: [URL], kept: [URL]) {
         let root = folder(for: 0).deletingLastPathComponent()
         let manager = FileManager.default
         var discarded: [URL] = []
+        var kept: [URL] = []
         for entry in (try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
             let name = entry.lastPathComponent
             if name.hasPrefix("discarded-") { discarded.append(entry); continue }
@@ -974,14 +980,18 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
             let status = records[id]?["status"] as? String ?? ""
             if ["queued", "preparing", "downloading", "processing", "paused", "pausing"].contains(status) || (status == "failed" && !failed) { continue }
             let target = root.appendingPathComponent("discarded-\(id)-\(UUID().uuidString)", isDirectory: true)
-            if (try? manager.moveItem(at: entry, to: target)) != nil { discarded.append(target) } else { try? manager.removeItem(at: entry) }
+            if (try? manager.moveItem(at: entry, to: target)) != nil {
+                discarded.append(target)
+            } else if (try? manager.removeItem(at: entry)) == nil, manager.fileExists(atPath: entry.path) {
+                kept.append(entry)
+            }
         }
         if !failed {
             DispatchQueue.global(qos: .utility).async {
                 for folder in discarded { try? manager.removeItem(at: folder) }
             }
         }
-        return discarded
+        return (discarded, kept)
     }
 
     @objc func remove(_ call: CAPPluginCall) {

@@ -129,8 +129,7 @@ public final class YtDlpPlugin extends Plugin {
     }
     @PluginMethod public void deletePartialFiles(PluginCall call) {
         run(call, () -> {
-            downloads().deletePartialFiles(true);
-            return new JSONObject().put("ok", true);
+            return new JSONObject().put("ok", downloads().deletePartialFiles(true));
         });
     }
     @PluginMethod public void log(PluginCall call) {

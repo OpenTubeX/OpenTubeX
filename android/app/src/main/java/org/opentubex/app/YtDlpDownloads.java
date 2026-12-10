@@ -536,13 +536,14 @@ final class YtDlpDownloads {
      * Deletes the partial files no download can continue from: those of canceled,
      * finished and removed downloads, and with {@code failed} also those of failed
      * downloads, whose retry then starts over. Queued, paused and running downloads
-     * keep theirs.
+     * keep theirs. Returns whether every one of them is gone.
      */
-    void deletePartialFiles(boolean failed) {
+    boolean deletePartialFiles(boolean failed) {
         List<File> discarded = new ArrayList<>();
+        boolean deleted = true;
         synchronized (this) {
             File[] entries = staging.listFiles();
-            if (entries == null) return;
+            if (entries == null) return true;
             for (File entry : entries) {
                 String name = entry.getName();
                 if (name.startsWith(DISCARDED_PREFIX)) {
@@ -558,9 +559,14 @@ final class YtDlpDownloads {
                 if (ACTIVE.contains(status) || (status.equals("failed") && !failed)) continue;
                 File moved = moveStagingAside(id);
                 if (moved != null) discarded.add(moved);
+                else deleted &= !entry.exists();
             }
         }
-        for (File entry : discarded) YtDlpFiles.deleteTree(entry);
+        for (File entry : discarded) {
+            YtDlpFiles.deleteTree(entry);
+            deleted &= !entry.exists();
+        }
+        return deleted;
     }
 
     /** Waits for every part, and stops them first when the download is interrupted. */
