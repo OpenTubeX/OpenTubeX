@@ -1312,7 +1312,10 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
     const contents = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents
     return Array.isArray(contents) && contents.length > 0 ? data : null
   } catch (error) {
-    if (error.isIpBlock) sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    // A post's watch page redirects to the post, which is not a captcha
+    if (error.isIpBlock && !(error.isRedirect && await getLocalPostIdOfVideoId(videoId))) {
+      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    }
     console.warn(`Could not read the /next data of ${videoId} from the watch page`, error)
     return null
   }
@@ -2050,6 +2053,15 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   /** @type {Promise<{ data: any }> | null} */
   let lateNextRequest = null
 
+  // Only the watch page redirects posts, so without it a post's ID passes for
+  // a video's until /player refuses it, such as while the home page stands in.
+  /** @param {unknown} [cause] the refusal, which stays the error for anything but a post */
+  const rejectPostId = async (cause) => {
+    if (htmlExtracts.fromWatchPage) return
+    const postId = await getLocalPostIdOfVideoId(id)
+    if (postId) throw createPostIdError(id, postId, cause)
+  }
+
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
   const [{ playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
@@ -2067,14 +2079,11 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             lateNextRequest.catch(() => {})
             return null
           })
-  ])
-
-  // Only the watch page redirects posts, so without it a post's ID passes for
-  // a video's until /player refuses it, such as while the home page stands in.
-  if (!htmlExtracts.fromWatchPage && playerResponse.data?.playabilityStatus?.status !== 'OK') {
-    const postId = await getLocalPostIdOfVideoId(id)
-    if (postId) throw createPostIdError(id, postId)
-  }
+  ]).catch(async error => {
+    await rejectPostId(error)
+    throw error
+  })
+  if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
 
   const context = htmlExtracts.session.context
 

@@ -79,10 +79,14 @@ test('a redirected watch page falls back to the home page and reports its redire
 })
 
 test('the redirected watch page of a post reports the post instead of an IP block', async () => {
-  const { load, requests, storage } = loader({ [WATCH_URL]: true }, HTML_PAGE, { testVideo01: 'UgkxTestPost' })
+  const { load, loadWatchNext, requests, storage } = loader({ [WATCH_URL]: true }, HTML_PAGE, { testVideo01: 'UgkxTestPost' })
 
   await assert.rejects(load('testVideo01'), error => error.postId === 'UgkxTestPost' && !error.isIpBlock)
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
+
+  // A post can also play as a video, whose refused /next then reads the watch page
+  let attempts = 0
+  await loadWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: {} }))
   assert.equal(storage.get('playerHtmlHomepageFallback'), undefined, 'Later videos keep loading the watch page')
 })
 
