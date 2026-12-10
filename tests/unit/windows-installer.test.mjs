@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { escapeNsisString, getInstallerTranslations, prepareWindowsInstallerTranslations } from '../../_scripts/windowsInstallerTranslations.mjs'
+import { escapeNsisString, getInstallerTranslations, prepareWindowsInstallerTranslations } from '../../_scripts/windows/installerTranslations.mjs'
 
 test('installer labels cannot interpolate NSIS variables or inject instructions', () => {
   assert.equal(escapeNsisString('Create "$DESKTOP"\r\nshortcut'), 'Create $\\"$$DESKTOP$\\"$\\r$\\nshortcut')

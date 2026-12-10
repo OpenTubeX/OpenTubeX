@@ -1,11 +1,11 @@
 import { Arch, build, Platform } from 'electron-builder'
 import config from './ebuilder.config.mjs'
-import { prepareWindowsShare } from './windowsShare.mjs'
-import { prepareMacosNative } from './macosNative.mjs'
-import { prepareWindowsInterposer } from './windowsInterposer.mjs'
-import { withWindowsPortable } from './windowsPortable.mjs'
-import { prepareCastSender } from './castSender.mjs'
-import { prepareLinuxPackageScripts } from './linuxPackageScripts.mjs'
+import { prepareWindowsShare } from './windows/share.mjs'
+import { prepareMacosNative } from './macos/native.mjs'
+import { prepareWindowsInterposer } from './windows/interposer.mjs'
+import { withWindowsPortable } from './windows/portable.mjs'
+import { prepareCastSender } from './go/castSender.mjs'
+import { prepareLinuxPackageScripts } from './linux/packageScripts.mjs'
 import packageDetails from '../package.json' with { type: 'json' }
 
 const args = process.argv

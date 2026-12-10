@@ -16,9 +16,10 @@ reviews:
     - path: "e2e/tests/**"
       instructions: *test-bar
   path_filters:
-    # Native string files generated from static/locales by _scripts/prepareAndroid.mjs and _scripts/prepareIos.mjs
+    # Native string files generated from static/locales by _scripts/android/prepare.mjs and _scripts/ios/prepare.mjs
     - "!android/app/src/main/res/values*/widget_strings.xml"
     - "!android/app/src/main/res/values*/app_lock_strings.xml"
+    - "!android/app/src/main/res/values*/share_strings.xml"
     - "!ios/App/App/*.lproj/InfoPlist.strings"
     - "!ios/App/OpenTubeXWidgets/*.lproj/Localizable.strings"
   auto_review:

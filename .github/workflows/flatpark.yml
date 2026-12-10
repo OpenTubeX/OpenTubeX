@@ -201,6 +201,10 @@ jobs:
         release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
         release_notes_md="${RUNNER_TEMP}/release-notes.md"
 
+        # Releases before the _scripts subfolders keep these helpers in _scripts itself.
+        linux_scripts=opentubex/_scripts/linux
+        [[ -f "${linux_scripts}/syncFlatpakFinishArgs.mjs" ]] || linux_scripts=opentubex/_scripts
+
         jq --raw-output .body "$RELEASE_JSON" > "$release_notes_md"
         release_notes="$(node opentubex/_scripts/storeReleaseNotes.mjs appstream "$release_notes_md")"
 
@@ -244,10 +248,10 @@ jobs:
           --volume "${PWD}/flatpark:/work/flatpark" --workdir /work \
           node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c \
           node flatpark/scripts/update-pins.mjs "$manifest" "$metainfo" < "$resolver_json"
-        node opentubex/_scripts/syncFlatpakFinishArgs.mjs \
+        node "${linux_scripts}/syncFlatpakFinishArgs.mjs" \
           official-flatpak/org.opentubex.OpenTubeX.yml \
           "$manifest"
-        node opentubex/_scripts/syncAppStreamScreenshots.mjs \
+        node "${linux_scripts}/syncAppStreamScreenshots.mjs" \
           "$metainfo" "$RELEASE_TAG"
 
         if git -C flatpark diff --quiet; then

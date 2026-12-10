@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 import { androidAppId, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run with _scripts/androidCastReceiverTest.mjs, which builds a debug sender
+// Run with _scripts/android/castReceiverTest.mjs, which builds a debug sender
 // that also trusts a temporary test root, gives unmodified openchromecast + mpv
 // a device certificate from it, and generates MP4/DASH/HLS fixtures with
 // ffmpeg. Only discovery and adb loopback topology are substituted;

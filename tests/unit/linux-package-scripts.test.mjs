@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
-import { linuxPackageScripts, prepareLinuxPackageScripts } from '../../_scripts/linuxPackageScripts.mjs'
+import { linuxPackageScripts, prepareLinuxPackageScripts } from '../../_scripts/linux/packageScripts.mjs'
 
 test('nightly deb and rpm packages add the nightly repositories', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'opentubex-package-scripts-'))

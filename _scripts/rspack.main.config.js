@@ -73,18 +73,18 @@ const config = {
     new ProcessBoundaryPlugin(),
     {
       apply(compiler) {
-        const directory = path.join(__dirname, 'cast-sender')
+        const directory = path.join(__dirname, 'go/cast-sender')
         let preparedInputs = null
         let inputs = []
         const prepare = async () => {
-          const { getCastSenderInputs } = await import('./castSender.mjs')
+          const { getCastSenderInputs } = await import('./go/castSender.mjs')
           inputs = (await getCastSenderInputs()).map(file => path.join(__dirname, '..', file))
           const signature = (await Promise.all(inputs.map(async file => {
             const stat = await fs.stat(file)
             return `${file}:${stat.size}:${stat.mtimeMs}`
           }))).join('|')
           if (signature === preparedInputs) return
-          const { prepareCastSender } = await import(`./castSender.mjs?${encodeURIComponent(signature)}`)
+          const { prepareCastSender } = await import(`./go/castSender.mjs?${encodeURIComponent(signature)}`)
           await prepareCastSender(compiler.options.output.path)
           preparedInputs = signature
         }

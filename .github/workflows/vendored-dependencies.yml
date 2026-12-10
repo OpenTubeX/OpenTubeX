@@ -1,10 +1,10 @@
 name: Update vendored dependencies
 
 # Dependabot cannot track the yt-dlp and libwebp releases that android/app/build.gradle bundles,
-# the Python runtime and PyPI pins that _scripts/setupIosYtDlp.sh installs, the
+# the Python runtime and PyPI pins that _scripts/ios/setupYtDlp.sh installs, the
 # FFmpegKit binaries that ios/App/FFmpegKit/Package.swift links, the Libron font in
 # src/renderer/assets/font/libron, or the AppImage tool scripts that
-# _scripts/package-anylinux-appimage.sh pins to a commit, so this opens a PR when any of them has a
+# _scripts/linux/package-anylinux-appimage.sh pins to a commit, so this opens a PR when any of them has a
 # new stable release, or when the pinned tool scripts change.
 # A PR opened with GITHUB_TOKEN would not run CI, so the PR step uses UPSTREAM_SYNC_TOKEN.
 on:
@@ -83,7 +83,7 @@ jobs:
           fi
 
           # PyPI normalizes the release tag by dropping leading zeros (2026.08.19 -> 2026.8.19).
-          file=_scripts/setupIosYtDlp.sh
+          file=_scripts/ios/setupYtDlp.sh
           version=$(sed -E 's/(^|\.)0+([0-9])/\1\2/g' <<< "$latest")
           current=$(grep -oP "'yt-dlp==\K[0-9.]+(?=')" "$file")
           if newer "$current" "$version"; then
@@ -188,7 +188,7 @@ jobs:
 
           # The AppImage tool scripts have no releases, so follow main, but move the pin only
           # when a script the build downloads changed.
-          file=_scripts/package-anylinux-appimage.sh
+          file=_scripts/linux/package-anylinux-appimage.sh
           repository=pkgforge-dev/Anylinux-AppImages
           current=$(grep -oP "^TOOLS_SOURCE=https://raw\.githubusercontent\.com/$repository/\K[0-9a-f]{40}(?=/useful-tools$)" "$file")
           head=$(gh api "repos/$repository/commits/main" --jq .sha)
@@ -229,7 +229,7 @@ jobs:
           commit-message: "build: update vendored dependencies"
           title: "build: update vendored dependencies"
           body: |
-            Updates the dependencies that the app bundles in `android/app/build.gradle`, `_scripts/setupIosYtDlp.sh`, `ios/App/FFmpegKit/Package.swift` and `src/renderer/assets/font/libron`, and the AppImage tool scripts that `_scripts/package-anylinux-appimage.sh` downloads:
+            Updates the dependencies that the app bundles in `android/app/build.gradle`, `_scripts/ios/setupYtDlp.sh`, `ios/App/FFmpegKit/Package.swift` and `src/renderer/assets/font/libron`, and the AppImage tool scripts that `_scripts/linux/package-anylinux-appimage.sh` downloads:
 
             ${{ steps.update.outputs.changes }}
 

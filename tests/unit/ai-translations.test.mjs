@@ -8,7 +8,7 @@ const execFileAsync = promisify(execFile)
 test('AI translation overlays cover every missing active-locale key', async () => {
   const { stdout } = await execFileAsync(
     process.execPath,
-    ['_scripts/aiTranslations.mjs', 'validate', '--all'],
+    ['_scripts/i18n/aiTranslations.mjs', 'validate', '--all'],
     { cwd: process.cwd(), maxBuffer: 1024 * 1024 }
   )
 

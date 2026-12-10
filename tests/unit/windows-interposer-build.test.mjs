@@ -4,7 +4,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
 
-import { verifyWindowsX64Dll } from '../../_scripts/windowsInterposer.mjs'
+import { verifyWindowsX64Dll } from '../../_scripts/windows/interposer.mjs'
 
 const repositoryRoot = path.resolve()
 
@@ -12,7 +12,8 @@ test('redirects fallback application paths into the portable data directory', as
   const config = parse(await readFile(path.join(
     repositoryRoot,
     '_scripts',
-    'windows-interposer',
+    'windows',
+    'interposer',
     'Config.yml'
   ), 'utf8'))
   const paths = [

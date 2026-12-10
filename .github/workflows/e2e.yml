@@ -65,7 +65,7 @@ jobs:
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         cache: false
 
     - name: Install pnpm

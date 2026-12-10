@@ -1,10 +1,10 @@
 import path from 'node:path'
 
 import packageDetails from '../package.json' with { type: 'json' }
-import { removeLinuxGroupOtherWrite } from './linuxFileModes.mjs'
-import { linuxPackageScripts } from './linuxPackageScripts.mjs'
-import { patchLinuxMprisName } from './patchLinuxMprisName.mjs'
-import { prepareWindowsInstallerTranslations } from './windowsInstallerTranslations.mjs'
+import { removeLinuxGroupOtherWrite } from './linux/fileModes.mjs'
+import { linuxPackageScripts } from './linux/packageScripts.mjs'
+import { patchLinuxMprisName } from './linux/patchMprisName.mjs'
+import { prepareWindowsInstallerTranslations } from './windows/installerTranslations.mjs'
 
 // Release builds write the deb and rpm changelogs here with storeReleaseNotes.mjs.
 const packageChangelogs = process.env.PACKAGE_CHANGELOG_DIR
@@ -179,6 +179,6 @@ export default {
     allowToChangeInstallationDirectory: true,
     oneClick: false,
     createDesktopShortcut: false,
-    include: '_scripts/windowsInstaller.nsh',
+    include: '_scripts/windows/installer.nsh',
   },
 }

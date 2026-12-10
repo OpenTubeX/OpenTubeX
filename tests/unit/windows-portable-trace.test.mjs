@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
-const script = fileURLToPath(new URL('../../_scripts/testWindowsPortableTrace.ps1', import.meta.url))
+const script = fileURLToPath(new URL('../../_scripts/windows/testPortableTrace.ps1', import.meta.url))
 
 function replayTrace(t, stress = false) {
   const result = spawnSync('pwsh', [

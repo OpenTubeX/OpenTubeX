@@ -10,12 +10,9 @@ on:
       - 'android/**'
       - '.github/workflows/android-tests.yml'
       # Scripts the Android build runs, and fixtures the tests bundle
-      - '_scripts/*ndroid*'
+      - '_scripts/android/**'
       - '_scripts/brand/**'
-      - '_scripts/cast-sender/**'
-      - '_scripts/castSender.mjs'
-      - '_scripts/goBuild.mjs'
-      - '_scripts/yt-dlp-http/**'
+      - '_scripts/go/**'
       - 'e2e/fixtures/media/**'
       - 'e2e/fixtures/player-scripts/**'
   schedule:
@@ -63,11 +60,11 @@ jobs:
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         # Gradle cross-compiles both Go modules for Android.
         cache-dependency-path: |
-          _scripts/cast-sender/go.sum
-          _scripts/yt-dlp-http/go.sum
+          _scripts/go/cast-sender/go.sum
+          _scripts/go/yt-dlp-http/go.sum
 
     - name: Install pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -159,7 +156,7 @@ jobs:
         # A starved emulator can take longer than Android's 5-second input
         # timeout to draw one frame, so the first line raises its timeouts.
         script: |
-          _scripts/raiseAndroidEmulatorTimeouts.sh
+          _scripts/android/raiseEmulatorTimeouts.sh
           timeout 60 sh -c "until adb root; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=0; do sleep 1; done"
           adb shell 'echo 100 > /sys/module/mac80211/parameters/beacon_loss_count'
           timeout 60 sh -c "until adb unroot; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=2000; do sleep 1; done"
@@ -177,7 +174,7 @@ jobs:
           adb shell wm density
           adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
           timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
-          node _scripts/androidInstrumentationTests.mjs ${{ matrix.shard }} 3
+          node _scripts/android/instrumentationTests.mjs ${{ matrix.shard }} 3
 
     # The runner generates an audio fixture, and the SABR and picture-in-picture
     # tests encode and analyze media.
@@ -214,7 +211,7 @@ jobs:
         # The same display and dialog settings as the instrumentation tests.
         # The tests play a local fixture, so they skip the Wi-Fi workarounds.
         script: |
-          _scripts/raiseAndroidEmulatorTimeouts.sh
+          _scripts/android/raiseEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0
@@ -222,7 +219,7 @@ jobs:
           adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
           timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
           mkdir -p "$ANDROID_ARTIFACT_DIR"
-          node _scripts/androidScriptTests.mjs ${{ matrix.shard }} 3
+          node _scripts/android/scriptTests.mjs ${{ matrix.shard }} 3
 
     # Large-screen fullscreen and local network access need Android 17. The
     # first shard boots an API 37 emulator for them after its own scripts.
@@ -248,7 +245,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
-          _scripts/raiseAndroidEmulatorTimeouts.sh
+          _scripts/android/raiseEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0
@@ -256,7 +253,7 @@ jobs:
           adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
           timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
           mkdir -p "$ANDROID_ARTIFACT_DIR"
-          node _scripts/androidScriptTests.mjs api37
+          node _scripts/android/scriptTests.mjs api37
 
     # The Chromecast receiver test casts to openchromecast, an open source
     # receiver, on the runner. Senders accept only receivers whose certificate
@@ -279,7 +276,7 @@ jobs:
         # Xvfb gives mpv a display for its video window.
         bash _scripts/apt-update.sh
         sudo apt-get install -y --no-install-recommends "$package" mpv libxdo3 xvfb
-        node _scripts/androidCastReceiverTest.mjs prepare "$RUNNER_TEMP/cast-receiver"
+        node _scripts/android/castReceiverTest.mjs prepare "$RUNNER_TEMP/cast-receiver"
         ./android/gradlew --project-dir android :app:assembleDebug -PtestAbi=x86_64 -PcastTestRoot="$RUNNER_TEMP/cast-receiver/root.pem"
 
     - name: Run the Chromecast receiver test
@@ -303,7 +300,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
-          _scripts/raiseAndroidEmulatorTimeouts.sh
+          _scripts/android/raiseEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0
@@ -311,7 +308,7 @@ jobs:
           adb shell settings put system font_scale 1.01 && timeout 60 sh -c "until adb shell dumpsys activity activities | grep -q '{1.01 '; do sleep 1; done"
           timeout 60 sh -c "until adb shell settings put system font_scale 1.0 && adb shell dumpsys activity activities | grep -q '{1.0 '; do sleep 1; done"
           mkdir -p "$ANDROID_ARTIFACT_DIR"
-          node _scripts/androidCastReceiverTest.mjs run "$RUNNER_TEMP/cast-receiver"
+          node _scripts/android/castReceiverTest.mjs run "$RUNNER_TEMP/cast-receiver"
 
     - name: Show why the emulator stopped
       if: failure()

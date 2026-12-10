@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
-import { withWindowsPortable } from '../../_scripts/windowsPortable.mjs'
+import { withWindowsPortable } from '../../_scripts/windows/portable.mjs'
 
 test('portable archives include scoped registry isolation without changing the installer', async () => {
   const installedConfig = { files: ['dist/**/*'] }

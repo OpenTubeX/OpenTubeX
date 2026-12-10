@@ -110,7 +110,7 @@ jobs:
       name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         cache: false
     - name: Test Android MP3 cover-art helper
       run: |
@@ -122,10 +122,10 @@ jobs:
         "$RUNNER_TEMP/android-mp3-tests/bin/python" -m unittest discover -s tests -p 'android_*_test.py'
     - name: Test Cast sender transport
       run: go test -race ./...
-      working-directory: _scripts/cast-sender
+      working-directory: _scripts/go/cast-sender
     - name: Test Android Rumble HTTP transport
       run: go test -race ./...
-      working-directory: _scripts/yt-dlp-http
+      working-directory: _scripts/go/yt-dlp-http
 
   workflows-and-scripts:
     runs-on: ubuntu-latest

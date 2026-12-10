@@ -11,7 +11,8 @@ on:
       - 'src/tvos/**'
       - '.github/workflows/tvos.yml'
       - '.github/workflows/package-tvos.yml'
-      - '_scripts/*[Tt]vos*'
+      - '_scripts/tvos/**'
+      - '_scripts/rspack.tvos.config.js'
       # Shared with the iOS app
       - 'ios/App/App/LibraryDatabasePlugin.swift'
       - 'ios/App/App/SecretStoragePlugin.swift'

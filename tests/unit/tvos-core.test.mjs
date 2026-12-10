@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { createTvosCore } from '../../_scripts/tvosHarness.mjs'
+import { createTvosCore } from '../../_scripts/tvos/harness.mjs'
 
 const require = createRequire(import.meta.url)
 const temporary = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), 'opentubex-tvos-core-'))

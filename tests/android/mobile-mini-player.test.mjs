@@ -14,7 +14,7 @@ import { appPage } from '../helpers/android-app-page.mjs'
 import { androidAppId, forwardAndroidWebView } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on a locked emulator with
-// _scripts/androidScriptTests.mjs, or forward its WebView socket and set
+// _scripts/android/scriptTests.mjs, or forward its WebView socket and set
 // ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 // ANDROID_CPU_THROTTLE=4 slows the WebView down like a busy CI emulator.
 
