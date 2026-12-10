@@ -164,46 +164,63 @@
     </FtStatusMessage>
     <div
       v-else
-      ref="segmentList"
-      v-overlay-scrollbars
-      class="transcriptSegments"
-      :class="{ transcriptFadeTop, transcriptFadeBottom }"
-      role="list"
-      :aria-label="t('Video.Transcript.Title')"
-      @scroll="updateTranscriptFadeState"
+      class="transcriptList"
     >
       <div
-        ref="segmentContent"
-        role="none"
+        ref="segmentList"
+        v-overlay-scrollbars
+        class="transcriptSegments"
+        :class="{ transcriptFadeTop, transcriptFadeBottom }"
+        role="list"
+        :aria-label="t('Video.Transcript.Title')"
+        @scroll="updateTranscriptFadeState"
+        @scrollend="continueToEnd"
+        @wheel.passive="handleWheel"
+        @pointerdown="handlePointerDown"
+        @touchstart.passive="handleTouchStart"
+        @touchmove.passive="handleTouchMove"
+        @keydown="handleKeydown"
       >
-        <FtWindowedListItem
-          v-for="({ chunk, active, keepMounted }, chunkIndex) in segmentChunkStates"
-          :key="`${segmentChunks.generation}-${chunkIndex}`"
-          v-memo="[chunk, active, keepMounted]"
-          class="transcriptChunk"
+        <div
+          ref="segmentContent"
           role="none"
-          :style="{ '--transcript-chunk-rows': chunk.length }"
-          :initially-visible="chunkIndex === 0"
-          :keep-mounted="keepMounted"
+          :style="syncSpace ? { paddingBlockEnd: `${syncSpace}px` } : null"
         >
-          <div
-            v-for="segment in chunk"
-            :key="`${segment.start}-${segment.index}`"
-            role="listitem"
+          <FtWindowedListItem
+            v-for="({ chunk, active, keepMounted }, chunkIndex) in segmentChunkStates"
+            :key="`${segmentChunks.generation}-${chunkIndex}`"
+            v-memo="[chunk, active, keepMounted]"
+            class="transcriptChunk"
+            role="none"
+            :style="{ '--transcript-chunk-rows': chunk.length }"
+            :initially-visible="chunkIndex === 0"
+            :keep-mounted="keepMounted"
           >
-            <button
-              :data-segment-index="segment.index"
-              class="transcriptSegment"
-              :class="{ active: segment.index === active }"
-              :aria-current="segment.index === active ? 'true' : null"
-              @click="emit('timestamp-event', segment.start)"
+            <div
+              v-for="segment in chunk"
+              :key="`${segment.start}-${segment.index}`"
+              role="listitem"
             >
-              <span class="transcriptTimestamp">{{ segment.timestamp }}</span>
-              <span class="transcriptText">{{ segment.text }}</span>
-            </button>
-          </div>
-        </FtWindowedListItem>
+              <button
+                :data-segment-index="segment.index"
+                class="transcriptSegment"
+                :class="{ active: segment.index === active }"
+                :aria-current="segment.index === active ? 'true' : null"
+                @click="playSegment(segment.start)"
+              >
+                <span class="transcriptTimestamp">{{ segment.timestamp }}</span>
+                <span class="transcriptText">{{ segment.text }}</span>
+              </button>
+            </div>
+          </FtWindowedListItem>
+        </div>
       </div>
+      <WatchPanelSyncButton
+        v-model:block-size="syncButtonBlockSize"
+        :visible="!following"
+        :themed="!fullscreenOverlay"
+        @sync="syncToActiveSegment"
+      />
     </div>
   </FtCard>
 </template>
@@ -222,7 +239,9 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
+import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { filterTranscriptSegments } from './transcriptSearch.js'
 import { findActiveTranscriptSegmentIndex } from './activeTranscriptSegment.js'
 
@@ -234,6 +253,7 @@ import {
   writeFileWithPicker
 } from '../../helpers/utils'
 import { isRendered } from '../../helpers/rendered'
+import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -302,6 +322,21 @@ let hasAlignedActiveSegment = false
 let segmentResizeObserver = null
 
 const normalizedSearchQuery = computed(() => searchQuery.value.trim().toLocaleLowerCase())
+// Scrolling the list by hand stops it from following playback until the sync
+// button, a segment click, a search, or another transcript brings it back.
+// Search results do not follow playback.
+const {
+  following,
+  syncSpace,
+  syncButtonBlockSize,
+  canScroll,
+  continueToEnd,
+  handleWheel,
+  handleTouchStart,
+  handleTouchMove,
+  handlePointerDown,
+  handleKeydown,
+} = usePlaybackFollow(segmentList, () => normalizedSearchQuery.value === '')
 const filteredSegments = computed(() => {
   return filterTranscriptSegments(segments.value, normalizedSearchQuery.value)
 })
@@ -365,6 +400,7 @@ async function loadTranscript() {
   loadController?.abort()
   loadController = null
   hasAlignedActiveSegment = false
+  following.value = true
   emit('loaded', false)
   segments.value = []
   isLoading.value = false
@@ -436,6 +472,7 @@ watch(normalizedSearchQuery, () => {
   // Search resets the viewport, so resume playback with the same jump as
   // opening the transcript instead of animating from the top.
   hasAlignedActiveSegment = false
+  following.value = true
   if (segmentList.value != null) {
     restoreOverlayScrollTop(segmentList.value, 0)
   }
@@ -446,7 +483,7 @@ watch(segmentList, (list) => {
   segmentResizeObserver = null
 
   if (list) {
-    segmentResizeObserver = new ResizeObserver(updateTranscriptFadeState)
+    segmentResizeObserver = new ResizeObserver(handleSegmentListResize)
     segmentResizeObserver.observe(list)
     segmentResizeObserver.observe(segmentContent.value)
     nextTick(updateTranscriptFadeState)
@@ -455,12 +492,17 @@ watch(segmentList, (list) => {
 
 watch(filteredSegments, () => nextTick(updateTranscriptFadeState))
 
-watch(activeSegmentIndex, async (index) => {
-  if (index < 0 || normalizedSearchQuery.value !== '') {
+watch(activeSegmentIndex, async () => {
+  await nextTick()
+  scrollToActiveSegment()
+})
+
+function scrollToActiveSegment() {
+  const index = activeSegmentIndex.value
+  if (index < 0 || normalizedSearchQuery.value !== '' || !following.value) {
     return
   }
 
-  await nextTick()
   const list = segmentList.value
   const activeSegment = list?.querySelector(`[data-segment-index="${index}"]`)
   // A background tab keeps its layout without rendering it, and measuring it
@@ -471,14 +513,44 @@ watch(activeSegmentIndex, async (index) => {
 
   const top = activeSegment.offsetTop - list.clientHeight / 2 + activeSegment.clientHeight / 2
   // The first alignment jumps while the panel appears. Scrolling there would
-  // mount rows on every frame of the sidebar animation.
-  if (hasAlignedActiveSegment) {
+  // mount rows on every frame of the sidebar animation. A distant segment,
+  // such as after scrolling away by hand, jumps for the same reason.
+  if (hasAlignedActiveSegment && Math.abs(top - list.scrollTop) <= list.clientHeight && !isReducedMotionEnabled()) {
     list.scrollTo({ top, behavior: 'smooth' })
   } else {
     list.scrollTop = top
   }
   hasAlignedActiveSegment = true
-})
+}
+
+/** @param {boolean} hadFocus */
+async function syncToActiveSegment(hadFocus) {
+  following.value = true
+  // Measure without the sync button's room below the last segment.
+  await nextTick()
+  scrollToActiveSegment()
+  // The button goes away, so keep focus in the list rather than losing it to
+  // the page.
+  if (hadFocus) {
+    segmentList.value
+      ?.querySelector(`[data-segment-index="${activeSegmentIndex.value}"]`)
+      ?.focus({ preventScroll: true })
+  }
+}
+
+/** @param {number} start */
+function playSegment(start) {
+  following.value = true
+  emit('timestamp-event', start)
+}
+
+function handleSegmentListResize() {
+  updateTranscriptFadeState()
+  // Nothing is left to scroll away from, so there is nothing to sync back to.
+  if (!following.value && segmentList.value && isRendered(segmentList.value) && !canScroll()) {
+    following.value = true
+  }
+}
 
 onBeforeUnmount(() => {
   emit('loaded', false)
