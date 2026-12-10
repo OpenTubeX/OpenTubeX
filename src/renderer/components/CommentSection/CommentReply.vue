@@ -203,7 +203,7 @@
         >
           <FtRetryImage
             :fallback-icon="['fas', 'circle-user']"
-            :src="channelThumbnail"
+            :src="reply.creatorThumbnail || channelThumbnail"
             class="commentHeartBadgeImg"
             alt=""
           />
