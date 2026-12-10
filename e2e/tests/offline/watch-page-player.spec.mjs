@@ -86,6 +86,7 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
         if (pendingExtraction) return new Promise(() => {})
         return {
           isLive: false,
+          duration: 600,
           formats: merged
             ? [
                 { url: 'https://example.test/video-1080.mp4', protocol: 'https', ext: 'mp4', vcodec: 'avc1.640028', acodec: 'none', height: 1080 },
@@ -187,6 +188,8 @@ for (const mode of ['combined', 'merged', 'fallback', 'late-failure', 'pending-e
     expect(calls[0].action).toBe('start')
     expect(calls[0].payload.mediaUrl).toBe(merged ? 'https://example.test/video-1080.mp4' : 'https://example.test/video.mp4')
     expect(calls[0].payload.audioUrl).toBe(merged ? 'https://example.test/audio.m4a' : undefined)
+    // A merged stream has no length of its own for the renderer to show.
+    expect(calls[0].payload.durationSeconds).toBe(merged ? 600 : undefined)
     if (fallback || lateFailure) {
       const retry = calls.filter(call => call.action === 'start')[1]
       expect(retry.payload.mediaUrl).toBe('https://example.test/video.mp4')

@@ -223,11 +223,15 @@ extension AppTests {
         try await verifyDlnaMergedFixture(videoResource: "fragmented-duration", duration: 2)
     }
 
+    func testDlnaMergedHeaderCarriesVideoDuration() async throws {
+        try await verifyDlnaMergedFixture(videoResource: "fragmented-duration", headerDuration: 600)
+    }
+
     func testDlnaStartWithoutSegmentIndexReportsFailure() async throws {
         try await verifyDlnaMergedFixture(videoResource: "fragmented-duration", startSeconds: 1)
     }
 
-    private func verifyDlnaMergedFixture(videoResource: String, duration: Double? = nil, startSeconds: Double = 0) async throws {
+    private func verifyDlnaMergedFixture(videoResource: String, duration: Double? = nil, headerDuration: Double? = nil, startSeconds: Double = 0) async throws {
         let video = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: videoResource, withExtension: "mp4")))
         let encoded = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "post-live-audio.m4a", withExtension: "b64")))
         let audio = try XCTUnwrap(Data(base64Encoded: encoded, options: .ignoreUnknownCharacters))
@@ -240,7 +244,8 @@ extension AppTests {
         let base = "http://127.0.0.1:\(try XCTUnwrap(source.port).rawValue)"
         let ready = expectation(description: "Merged relay ready")
         let relay = try DlnaMediaServer(media: URLRequest(url: URL(string: base + "/video")!),
-                                       audio: URLRequest(url: URL(string: base + "/audio")!), startSeconds: startSeconds, address: "127.0.0.1", localAddress: "127.0.0.1") { _ in ready.fulfill() }
+                                       audio: URLRequest(url: URL(string: base + "/audio")!), startSeconds: startSeconds,
+                                       durationSeconds: headerDuration ?? 0, address: "127.0.0.1", localAddress: "127.0.0.1") { _ in ready.fulfill() }
         defer { relay.close() }
         await fulfillment(of: [ready], timeout: 10)
         let url = try XCTUnwrap(URL(string: relay.mediaUrl))
@@ -263,6 +268,35 @@ extension AppTests {
             defer { try? FileManager.default.removeItem(at: file) }
             let measured = try await AVURLAsset(url: file).load(.duration)
             XCTAssertEqual(measured.seconds, duration, accuracy: 0.05)
+        }
+        if let headerDuration {
+            // Renderers show the header's duration while fragments stream in: FFmpeg-based ones,
+            // such as Kodi, read the track headers, and GStreamer-based ones read mehd.
+            let bytes = [UInt8](data)
+            func value(_ offset: Int, _ count: Int) -> Double {
+                Double(bytes[offset..<(offset + count)].reduce(UInt64(0)) { ($0 << 8) | UInt64($1) })
+            }
+            func boxes(_ type: String) -> [Int] {
+                var found = [Int]()
+                var from = data.startIndex
+                while let range = data.range(of: Data(type.utf8), in: from..<data.endIndex) {
+                    found.append(range.lowerBound - data.startIndex - 4)
+                    from = range.upperBound
+                }
+                return found
+            }
+            let mvhd = try XCTUnwrap(boxes("mvhd").first)
+            let long = bytes[mvhd + 8] == 1
+            let movieScale = value(mvhd + (long ? 28 : 20), 4)
+            XCTAssertEqual(value(mvhd + (long ? 32 : 24), long ? 8 : 4) / movieScale, headerDuration, accuracy: 0.01)
+            let mehd = try XCTUnwrap(boxes("mehd").first)
+            XCTAssertEqual(value(mehd + 12, 8) / movieScale, headerDuration, accuracy: 0.01)
+            let mdhds = boxes("mdhd")
+            XCTAssertEqual(mdhds.count, 2)
+            for mdhd in mdhds {
+                let long = bytes[mdhd + 8] == 1
+                XCTAssertEqual(value(mdhd + (long ? 32 : 24), long ? 8 : 4) / value(mdhd + (long ? 28 : 20), 4), headerDuration, accuracy: 0.01)
+            }
         }
         print("DLNA merged fixture: native streaming H.264 + AAC, decoded 1080p frame")
     }

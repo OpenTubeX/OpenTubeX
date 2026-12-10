@@ -14,11 +14,11 @@ const available = spawnSync(ffmpeg, ['-version'], { stdio: 'ignore' }).status ==
 const listen = server => new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const close = server => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)) }
 
-async function createTracks(t) {
+async function createTracks(t, size = '160x90') {
   const directory = await mkdtemp(join(tmpdir(), 'otx-dlna-mux-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
-  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=30', '-t', '20',
-    '-c:v', 'libx264', '-g', '30', '-movflags', '+frag_keyframe+empty_moov+default_base_moof', join(directory, 'video.mp4')])
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', `testsrc2=size=${size}:rate=30`, '-t', '20',
+    '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '30', '-movflags', '+frag_keyframe+empty_moov+default_base_moof', join(directory, 'video.mp4')])
   execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '20',
     '-c:a', 'aac', '-movflags', '+frag_keyframe+empty_moov+default_base_moof', join(directory, 'audio.m4a')])
   const [video, audio] = await Promise.all([readFile(join(directory, 'video.mp4')), readFile(join(directory, 'audio.m4a'))])
@@ -41,7 +41,7 @@ test('streams a playable H.264/AAC merge before the source downloads finish', { 
   t.after(() => { for (const timer of timers) clearTimeout(timer); return close(upstream) })
   const base = `http://127.0.0.1:${upstream.address().port}`
   const relay = await createMuxedMediaServer(`${base}/video`, `${base}/audio`, '127.0.0.1', 'secret', {
-    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }]
+    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }], durationSeconds: 600
   })
   await listen(relay)
   t.after(() => close(relay))
@@ -58,8 +58,16 @@ test('streams a playable H.264/AAC merge before the source downloads finish', { 
   const merged = Buffer.from(await response.arrayBuffer())
   assert.match(merged.subarray(0, 32).toString('ascii'), /ftyp/)
   await writeFile(join(directory, 'merged.mp4'), merged)
-  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', join(directory, 'merged.mp4')]))
+  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', join(directory, 'merged.mp4')]))
   assert.deepEqual(probe.streams.map(stream => stream.codec_name).sort(), ['aac', 'h264'])
+  // Renderers that read the header, such as Kodi, show the video's length instead of the fragments received so far.
+  assert.equal(Math.round(Number(probe.format.duration)), 600)
+  for (const stream of probe.streams) assert.equal(Math.round(Number(stream.duration)), 600)
+  // GStreamer-based renderers read a fragmented movie's length from mehd instead.
+  const mvhd = merged.indexOf('mvhd')
+  const mehd = merged.indexOf('mehd')
+  assert.ok(mehd > mvhd && mvhd > 0)
+  assert.equal(Number(merged.readBigUInt64BE(mehd + 8)) / merged.readUInt32BE(mvhd + 16), 600)
   assert.equal(probe.streams.find(stream => stream.codec_name === 'h264').height, 90)
   execFileSync(ffmpeg, ['-v', 'error', '-i', join(directory, 'merged.mp4'), '-map', '0:v:0', '-map', '0:a:0', '-f', 'null', '-'])
 })
@@ -110,6 +118,35 @@ test('a merged stream that stalls after its first output reports failure and clo
   await assert.rejects(async () => {
     while (!(await reader.read()).done) { /* Drain bytes received before the timeout. */ }
   })
+})
+
+test('renderers that disconnect while paused free their merge slots', { skip: !available, timeout: 30_000 }, async t => {
+  // More output than the pipe and stream buffers hold
+  const { video, audio } = await createTracks(t, '1280x720')
+  const upstream = createServer((request, response) => { response.end(request.url === '/video' ? video : audio) })
+  await listen(upstream)
+  t.after(() => close(upstream))
+  const base = `http://127.0.0.1:${upstream.address().port}`
+  const relay = await createMuxedMediaServer(`${base}/video`, `${base}/audio`, '127.0.0.1', 'secret', {
+    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }], durationSeconds: 600
+  })
+  // A paused TV never drains its socket.
+  relay.prependListener('request', (_request, response) => {
+    const write = response.write.bind(response)
+    response.write = (...args) => { write(...args); return false }
+  })
+  await listen(relay)
+  t.after(() => close(relay))
+  const url = `http://127.0.0.1:${relay.address().port}/secret/video.mp4`
+  // Two disconnected renderers would otherwise fill both slots.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController()
+    const response = await fetch(url, { signal: controller.signal })
+    assert.equal(response.status, 200)
+    controller.abort()
+    await response.body.cancel().catch(() => {})
+    await new Promise(resolve => setTimeout(resolve, 500))
+  }
 })
 
 test('a source that serves a manifest cannot make FFmpeg fetch the addresses in it', { skip: !available }, async t => {

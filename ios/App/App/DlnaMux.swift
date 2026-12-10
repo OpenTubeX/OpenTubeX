@@ -119,10 +119,13 @@ private struct DlnaBox {
         guard value <= 1 else { throw URLError(.cannotDecodeContentData) }
         return value
     }
-    mutating func clearDuration() throws {
+    /// Writes the duration in `timescale` units, or 0 when it is unknown or does not fit.
+    mutating func setDuration(_ seconds: Double, timescale: UInt64) throws {
         let extended = try version() == 1
         let offset = type == "tkhd" ? (extended ? 36 : 28) : (extended ? 32 : 24)
-        try put(0, at: offset, bytes: extended ? 8 : 4)
+        let value = seconds > 0 ? (seconds * Double(timescale)).rounded() : 0
+        // 0xffffffff means an unknown duration.
+        try put(value < (extended ? 9e18 : Double(UInt32.max)) ? UInt64(value) : 0, at: offset, bytes: extended ? 8 : 4)
     }
     mutating func put(_ value: UInt64, at offset: Int, bytes: Int = 4) throws {
         guard offset >= 0, offset + bytes <= data.count else { throw URLError(.cannotDecodeContentData) }
@@ -315,7 +318,7 @@ final class DlnaMuxer {
         return (.container("moof", boxes), mdat)
     }
 
-    func stream(video: URLRequest, audio: URLRequest, startSeconds: Double, authorization: DlnaAuthorization? = nil, started: (Double) -> Void = { _ in }, send: (Data) -> Bool) throws {
+    func stream(video: URLRequest, audio: URLRequest, startSeconds: Double, durationSeconds: Double = 0, authorization: DlnaAuthorization? = nil, started: (Double) -> Void = { _ in }, send: (Data) -> Bool) throws {
         lock.lock()
         guard !cancelled else { lock.unlock(); throw URLError(.cancelled) }
         let videoTrack = DlnaTrack(video, authorization: authorization)
@@ -329,11 +332,24 @@ final class DlnaMuxer {
         let base = try videoTrack.seek(startSeconds) { try replaceReader(videoTrack, offset: $0) }
         _ = try audioTrack.seek(base) { try replaceReader(audioTrack, offset: $0) }
         var children = try videoTrack.moov.children().filter { !["trak", "mvex"].contains($0.type) }
+        // The sources' durations don't apply to a ranged start. Renderers otherwise show the
+        // length of the fragments they have received: FFmpeg-based ones, such as Kodi,
+        // read it from the track headers, and GStreamer-based ones from mehd.
+        let remaining = durationSeconds - base
+        var movieScale: UInt64 = 0
         if let at = children.firstIndex(where: { $0.type == "mvhd" }) {
-            try children[at].clearDuration()
+            movieScale = try children[at].uint(children[at].version() == 1 ? 28 : 20)
+            try children[at].setDuration(remaining, timescale: movieScale)
             try children[at].put(3, at: children[at].data.count - 4)
         }
         var defaults = [DlnaBox]()
+        let movieDuration = (remaining * Double(movieScale)).rounded()
+        // A duration that does not fit stays unknown.
+        if remaining > 0 && movieScale > 0 && movieDuration < 9e18 {
+            var mehd = DlnaBox(data: Data([0, 0, 0, 20]) + Data("mehd".utf8) + Data([1, 0, 0, 0]) + Data(count: 8))
+            try mehd.put(UInt64(movieDuration), at: 12, bytes: 8)
+            defaults.append(mehd)
+        }
         for (number, track) in [videoTrack, audioTrack].enumerated() {
             let id = UInt64(number + 1)
             let boxes = try track.moov.children()
@@ -342,14 +358,12 @@ final class DlnaMuxer {
                   var trex = try mvex.children().first(where: { $0.type == "trex" }) else { throw URLError(.cannotDecodeContentData) }
             var fields = try trak.children().filter { $0.type != "edts" }
             guard let tkhd = fields.firstIndex(where: { $0.type == "tkhd" }) else { throw URLError(.cannotDecodeContentData) }
-            try fields[tkhd].clearDuration()
+            try fields[tkhd].setDuration(remaining, timescale: movieScale)
             try fields[tkhd].put(id, at: fields[tkhd].version() == 1 ? 28 : 20)
             guard let mdia = fields.firstIndex(where: { $0.type == "mdia" }) else { throw URLError(.cannotDecodeContentData) }
             var media = try fields[mdia].children()
             guard let mdhd = media.firstIndex(where: { $0.type == "mdhd" }) else { throw URLError(.cannotDecodeContentData) }
-            // The fragment samples define duration. Input movie timescales differ,
-            // and a ranged start must not retain either track's full-file duration.
-            try media[mdhd].clearDuration()
+            try media[mdhd].setDuration(remaining, timescale: track.timescale)
             fields[mdia] = .container("mdia", media)
             try trex.put(id, at: 12)
             children.append(.container("trak", fields))

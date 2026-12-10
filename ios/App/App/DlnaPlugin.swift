@@ -134,6 +134,7 @@ final class DlnaTransfer: NSObject, URLSessionDataDelegate {
     private let audio: URLRequest?
     private let authorization: DlnaAuthorization?
     private let startSeconds: Double
+    private let durationSeconds: Double
     private let muxer = DlnaMuxer()
     private var started = false
     private let path: String
@@ -147,12 +148,13 @@ final class DlnaTransfer: NSObject, URLSessionDataDelegate {
     private var finished = false
     private var sentHeaders = false
 
-    init(_ connection: NWConnection, media: URLRequest, audio: URLRequest?, startSeconds: Double, path: String, authorization: DlnaAuthorization? = nil, muxStarted: @escaping (Double) -> Void = { _ in }, failure: @escaping () -> Void, complete: @escaping () -> Void) {
+    init(_ connection: NWConnection, media: URLRequest, audio: URLRequest?, startSeconds: Double, durationSeconds: Double = 0, path: String, authorization: DlnaAuthorization? = nil, muxStarted: @escaping (Double) -> Void = { _ in }, failure: @escaping () -> Void, complete: @escaping () -> Void) {
         self.connection = connection
         self.media = media
         self.authorization = authorization
         self.audio = audio
         self.startSeconds = startSeconds
+        self.durationSeconds = durationSeconds
         self.muxStarted = muxStarted
         self.path = path
         self.complete = complete
@@ -203,7 +205,7 @@ final class DlnaTransfer: NSObject, URLSessionDataDelegate {
             }
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    try self.muxer.stream(video: self.media, audio: audio, startSeconds: self.startSeconds, authorization: self.authorization, started: self.muxStarted) { data in
+                    try self.muxer.stream(video: self.media, audio: audio, startSeconds: self.startSeconds, durationSeconds: self.durationSeconds, authorization: self.authorization, started: self.muxStarted) { data in
                         let sent = self.send(data)
                         self.sentHeaders = self.sentHeaders || sent
                         return sent
@@ -314,7 +316,7 @@ final class DlnaMediaServer {
         dlnaQueue.async { self.muxFailed = true; self.close(complete) }
     }
 
-    init(media: URLRequest, audio: URLRequest? = nil, startSeconds: Double = 0, authorization: DlnaAuthorization? = nil, address: String, localAddress: String, failure: (() -> Void)? = nil, ready: @escaping (Result<Void, Error>) -> Void) throws {
+    init(media: URLRequest, audio: URLRequest? = nil, startSeconds: Double = 0, durationSeconds: Double = 0, authorization: DlnaAuthorization? = nil, address: String, localAddress: String, failure: (() -> Void)? = nil, ready: @escaping (Result<Void, Error>) -> Void) throws {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(localAddress), port: .any)
         listener = try NWListener(using: parameters)
@@ -335,7 +337,7 @@ final class DlnaMediaServer {
                   case .hostPort(let host, _) = connection.endpoint,
                   host == NWEndpoint.Host(address) else { connection.cancel(); return }
             let id = UUID()
-            self.transfers[id] = DlnaTransfer(connection, media: media, audio: audio, startSeconds: startSeconds, path: "/\(self.castId)/video.mp4", authorization: authorization, muxStarted: { [weak self] base in
+            self.transfers[id] = DlnaTransfer(connection, media: media, audio: audio, startSeconds: startSeconds, durationSeconds: durationSeconds, path: "/\(self.castId)/video.mp4", authorization: authorization, muxStarted: { [weak self] base in
                 dlnaQueue.async { self?.baseSeconds = base }
             }, failure: { [weak self] in
                 dlnaQueue.async { self?.muxFailed = true; failure?() }
@@ -506,7 +508,7 @@ public class DlnaPlugin: CAPPlugin, CAPBridgedPlugin {
                 pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
             }
             guard found == 0 else { throw URLError(.cannotConnectToHost) }
-            self.relay = try DlnaMediaServer(media: media, audio: audio, startSeconds: max(0, call.getDouble("startSeconds") ?? 0), authorization: authorization, address: address, localAddress: addressString(local.sin_addr), failure: { [weak self] in
+            self.relay = try DlnaMediaServer(media: media, audio: audio, startSeconds: max(0, call.getDouble("startSeconds") ?? 0), durationSeconds: call.getDouble("durationSeconds") ?? 0, authorization: authorization, address: address, localAddress: addressString(local.sin_addr), failure: { [weak self] in
                 DispatchQueue.main.async { self?.castLifetime.release() }
             }) { [weak self] result in
                 guard let self else { call.reject("DLNA plugin closed"); return }
