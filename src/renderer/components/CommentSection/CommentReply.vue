@@ -203,9 +203,10 @@
         >
           <FtRetryImage
             :fallback-icon="['fas', 'circle-user']"
-            :src="reply.creatorThumbnail || channelThumbnail"
+            :src="reply.creatorThumbnail && reply.creatorThumbnail !== failedCreatorThumbnail ? reply.creatorThumbnail : channelThumbnail"
             class="commentHeartBadgeImg"
             alt=""
+            @error="failedCreatorThumbnail = reply.creatorThumbnail"
           />
           <FtIcon
             :icon="['fas', 'heart-filled']"
@@ -436,6 +437,8 @@ const props = defineProps({
 // The reply list keys by ID, so a saved edit can hand this component a new reply object.
 const reply = computed(() => props.node.reply)
 const childrenCollapsed = ref(false)
+// A pinned reply can keep a creator avatar from an Invidious instance that is gone.
+const failedCreatorThumbnail = ref(null)
 const hasReplyChildren = computed(() => {
   return props.node.children.length > 0 ||
     (!props.filtering && (

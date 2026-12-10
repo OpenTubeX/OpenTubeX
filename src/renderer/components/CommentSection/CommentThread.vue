@@ -212,9 +212,10 @@
       >
         <FtRetryImage
           :fallback-icon="['fas', 'circle-user']"
-          :src="comment.creatorThumbnail || channelThumbnail"
+          :src="comment.creatorThumbnail && comment.creatorThumbnail !== failedCreatorThumbnail ? comment.creatorThumbnail : channelThumbnail"
           class="commentHeartBadgeImg"
           alt=""
+          @error="failedCreatorThumbnail = comment.creatorThumbnail"
         />
         <FtIcon
           :icon="['fas', 'heart-filled']"
@@ -449,6 +450,9 @@ const {
   restoreCommentTranslation,
   clampScroll
 } = inject(commentThreadKey)
+
+// A pinned comment can keep a creator avatar from an Invidious instance that is gone.
+const failedCreatorThumbnail = ref(null)
 
 // The relative times in the thread and its replies follow the clock only
 // while the thread is near the viewport.
