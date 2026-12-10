@@ -146,7 +146,7 @@ async function waitFor(description, check, timeout = 120000) {
 /** @param {string} metadata */
 function apkPath(metadata) {
   const { applicationId, elements } = JSON.parse(readFileSync(metadata, 'utf8'))
-  return { applicationId, apk: resolve(metadata, '../..', elements[0].outputFile) }
+  return { applicationId, apk: resolve(metadata, '..', elements[0].outputFile) }
 }
 
 const { applicationId, apk } = apkPath(METADATA)

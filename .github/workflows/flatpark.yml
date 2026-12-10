@@ -203,9 +203,7 @@ jobs:
 
         # Releases before the _scripts subfolders keep these helpers in _scripts itself.
         linux_scripts=opentubex/_scripts/linux
-        if [[ ! -d "$linux_scripts" ]]; then
-          linux_scripts=opentubex/_scripts
-        fi
+        [[ -f "${linux_scripts}/syncFlatpakFinishArgs.mjs" ]] || linux_scripts=opentubex/_scripts
 
         jq --raw-output .body "$RELEASE_JSON" > "$release_notes_md"
         release_notes="$(node opentubex/_scripts/storeReleaseNotes.mjs appstream "$release_notes_md")"
