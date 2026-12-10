@@ -250,6 +250,7 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
     watchingPlaylist: false,
     autoplayCountdown: null,
     paused: true,
+    $refs: {},
     isPlaybackPaused() { return this.paused },
     abortAutoplayCountdown() {},
     get returnsToPlaylist() { return this.playlistAfterQueue !== null },
@@ -265,7 +266,12 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   watch.paused = false
   watch.handleSkipToNext()
   assert.equal(watch.queuedPlaybackVideoId, 'next', 'a skip while playing keeps playing')
+  watch.paused = true
+  assert.equal(watch.skipKeepsPlaying(), true, 'another skip before the video starts keeps its start')
   watch.queuedPlaybackVideoId = null
+  watch.$refs = { player: { isAutoplayPending: () => true } }
+  assert.equal(watch.skipKeepsPlaying(), true, 'a loaded video waiting to start keeps its start too')
+  watch.$refs = {}
   pushes.length = 1
 
   watch.playlistAfterQueue = { route, queuedPath: '/watch/queued' }
