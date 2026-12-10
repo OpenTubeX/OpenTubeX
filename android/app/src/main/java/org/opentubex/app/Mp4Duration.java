@@ -47,7 +47,7 @@ final class Mp4Duration {
                 if (mdhd >= 0 && timescale(bytes, mdhd) > 0) write(bytes, mdhd, seconds, timescale(bytes, mdhd), 24, 32);
             }
         }
-        if (mvex < 0 || movieScale <= 0) return bytes.array();
+        if (mvex < 0 || movieScale <= 0 || !fits(seconds * movieScale)) return bytes.array();
         int mehd = find(bytes, mvex + 8, end(bytes, mvex), "mehd");
         if (mehd >= 0) {
             write(bytes, mehd, seconds, movieScale, 12, 12);
@@ -90,11 +90,17 @@ final class Mp4Duration {
     }
 
     private static void write(ByteBuffer bytes, int box, double seconds, long scale, int offset, int longOffset) {
+        // A duration that does not fit stays unknown.
+        if (!fits(seconds * scale)) return;
         long value = Math.round(seconds * scale);
         int version = version(bytes, box);
         if (version == 1 && box + longOffset + 8 <= end(bytes, box)) bytes.putLong(box + longOffset, value);
         // 0xffffffff means an unknown duration.
         else if (version == 0 && value < 0xffffffffL && box + offset + 4 <= end(bytes, box)) bytes.putInt(box + offset, (int) value);
+    }
+
+    private static boolean fits(double value) {
+        return value >= 0 && value < 0x1p63;
     }
 
     private static long uint32(byte[] bytes, int offset) {

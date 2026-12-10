@@ -343,9 +343,11 @@ final class DlnaMuxer {
             try children[at].put(3, at: children[at].data.count - 4)
         }
         var defaults = [DlnaBox]()
-        if remaining > 0 && movieScale > 0 {
+        let movieDuration = (remaining * Double(movieScale)).rounded()
+        // A duration that does not fit stays unknown.
+        if remaining > 0 && movieScale > 0 && movieDuration < 9e18 {
             var mehd = DlnaBox(data: Data([0, 0, 0, 20]) + Data("mehd".utf8) + Data([1, 0, 0, 0]) + Data(count: 8))
-            try mehd.put(UInt64((remaining * Double(movieScale)).rounded()), at: 12, bytes: 8)
+            try mehd.put(UInt64(movieDuration), at: 12, bytes: 8)
             defaults.append(mehd)
         }
         for (number, track) in [videoTrack, audioTrack].enumerated() {

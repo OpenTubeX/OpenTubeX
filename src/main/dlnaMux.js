@@ -53,6 +53,8 @@ function setMp4HeaderDuration(header, seconds) {
   }
   const write = (box, scale, [offset, longOffset]) => {
     const value = Math.round(seconds * scale)
+    // A duration that does not fit stays unknown.
+    if (!Number.isSafeInteger(value)) return
     if (version(box) === 1 && field(box, longOffset, 8)) bytes.writeBigUInt64BE(BigInt(value), box.start + longOffset)
     // 0xffffffff means an unknown duration.
     else if (version(box) === 0 && value < 0xffffffff && field(box, offset, 4)) bytes.writeUInt32BE(value, box.start + offset)
@@ -73,7 +75,7 @@ function setMp4HeaderDuration(header, seconds) {
       }
     }
   }
-  if (!mvex || !movieScale) return bytes
+  if (!mvex || !movieScale || !Number.isSafeInteger(Math.round(seconds * movieScale))) return bytes
   const mehd = [...boxes(bytes, mvex.start + 8, mvex.end)].find(box => box.type === 'mehd')
   if (mehd) {
     write(mehd, movieScale, [12, 12])
