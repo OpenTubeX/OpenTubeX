@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import Datastore from '@seald-io/nedb'
@@ -77,6 +77,7 @@ export function createWorkerDrivers(workerPath) {
 export function createNedbFileSource(filename) {
   // NeDB recovers its temporary file only when the main file is missing.
   const source = () => [filename, `${filename}~`].find(path => existsSync(path))
+  const retired = `${filename}.retired`
   return {
     async read() {
       const path = source()
@@ -116,6 +117,16 @@ export function createNedbFileSource(filename) {
       // interrupted removal would otherwise leave to be read instead.
       rmSync(`${filename}~`, { force: true })
       rmSync(filename, { force: true })
+    },
+    async retire() {
+      // A rename is one step, so the datafile is either complete or retired.
+      const path = source()
+      if (path) renameSync(path, retired)
+      rmSync(`${filename}~`, { force: true })
+    },
+    isRetired: async () => existsSync(retired),
+    async removeRetired() {
+      rmSync(retired, { force: true })
     },
   }
 }

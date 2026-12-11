@@ -279,7 +279,7 @@ test('the start after the import deletes the legacy file, and a later downgrade 
   // The removal fails while the legacy file is still complete.
   const interrupted = open(t, dir, 'playlists', options)
   t.mock.method(console, 'error', () => {})
-  interrupted.legacy.remove = async () => { throw new Error('EBUSY') }
+  interrupted.legacy.retire = async () => { throw new Error('EBUSY') }
   await interrupted.findAsync({})
   await interrupted.legacyRemoval
   assert.equal(console.error.mock.callCount(), 1)
@@ -323,6 +323,43 @@ test('the start after the import deletes the legacy file, and a later downgrade 
   assert.equal((await again.findAsync({})).length, 4)
   await again.legacyRemoval
   assert.equal(changes.length, 2)
+})
+
+test('an older version that starts after the legacy file was retired only adds new documents', async (t) => {
+  const dir = await directory(t)
+  const legacyFile = join(dir, 'playlists.db')
+  const playlists = [
+    { _id: 'favorites', playlistName: 'Favorites', videos: [video('a')] },
+    { _id: 'other', playlistName: 'Other', videos: [] },
+  ]
+  await writeFile(legacyFile, lines(playlists))
+  const options = { childField: 'videos' }
+  const imported = open(t, dir, 'playlists', options)
+  await imported.findAsync({})
+  imported.driver.close()
+
+  // The app stops after moving the legacy file aside, before recording it.
+  const stopped = open(t, dir, 'playlists', options)
+  const retire = stopped.legacy.retire
+  stopped.legacy.retire = async () => {
+    await retire()
+    throw new Error('stopped')
+  }
+  t.mock.method(console, 'error', () => {})
+  await stopped.findAsync({})
+  await stopped.legacyRemoval
+  stopped.driver.close()
+  assert.equal(existsSync(legacyFile), false)
+
+  await editAsOlderVersion(legacyFile, async older => {
+    await older.insertAsync({ _id: 'favorites', playlistName: 'Favorites', videos: [] })
+    await older.insertAsync({ _id: 'new', playlistName: 'New', videos: [] })
+  })
+  const upgraded = open(t, dir, 'playlists', options)
+  assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [playlists[0], { _id: 'new', playlistName: 'New', videos: [] }, playlists[1]])
+  await upgraded.legacyRemoval
+  assert.equal(existsSync(legacyFile), false)
+  assert.equal(existsSync(`${legacyFile}.retired`), false)
 })
 
 test('changes from an older version wait for the next start when the backup fails', async (t) => {

@@ -259,6 +259,10 @@ export async function parseLegacyDatafile(raw) {
  * @property {() => Promise<string | null>} [fingerprint] Changes whenever the legacy data is written.
  * @property {(text: string) => string} [hash]
  * @property {() => Promise<void>} [remove] Deletes the legacy datastore, so it is not imported again.
+ * @property {() => Promise<void>} [retire] Instead of `remove`, moves the legacy datastore aside
+ *   in one step, where an older version no longer opens it.
+ * @property {() => Promise<boolean>} [isRetired] Whether a retired legacy datastore is left.
+ * @property {() => Promise<void>} [removeRetired] Deletes the retired legacy datastore.
  * @property {() => Promise<object[]>} [records] Every version of each document, including replaced ones.
  * @property {(ids: string[]) => Promise<boolean>} [removeDocuments] Rewrites the datafile without
  *   these documents, returning whether it had any.
@@ -448,6 +452,11 @@ export class SqliteDatastore {
       await this._import(!hasMeta)
       return
     }
+    if (await this.legacy?.isRetired?.()) {
+      // A removal stopped after retiring the legacy datastore. The base
+      // describes that one, not one an older version created since.
+      await this._finishRetirement()
+    }
     if (this.legacy?.fingerprint && this.legacy.hash) {
       // Detecting changes needs both: the fingerprint to notice them, the hash to find them.
       try {
@@ -485,11 +494,13 @@ export class SqliteDatastore {
    * imported documents are on disk.
    *
    * Applying an older version's changes treats every document of
-   * `legacy_base` that is missing from the legacy datastore as deleted. So the
-   * base goes first: an older version that starts after the deletion creates
-   * a new legacy datastore without the library, and only the documents it
-   * adds may be applied from that. Until the removal is recorded, every start
-   * retries it.
+   * `legacy_base` that is missing from the legacy datastore as deleted. An
+   * older version that starts after the deletion creates a new legacy
+   * datastore without the library, and only the documents it adds may be
+   * applied from that, so the base must be gone by then. A source that can
+   * retire the datastore keeps the base until the datastore has moved aside,
+   * so edits and deletions in it are found until then. Otherwise the base
+   * goes first. Until the removal is recorded, every start retries it.
    * @param {boolean} removed whether a start removed it before
    */
   async _removeLegacy(removed) {
@@ -501,20 +512,24 @@ export class SqliteDatastore {
     } else if (removed) {
       return
     }
-    const base = this.legacy.fingerprint ? await this._query('SELECT id, hash FROM legacy_base') : []
-    await this._execute([['DELETE FROM legacy_base']], true)
-    try {
-      await this.legacy.remove()
-    } catch (error) {
-      // The copy is still complete, so an older version can still edit and
-      // delete its documents, which the base is needed to find.
-      const fingerprint = await this.legacy.fingerprint?.().catch(() => null)
-      if (base.length > 0 && fingerprint && fingerprint === await this._meta('legacyFingerprint')) {
-        await this._execute(base.map(([id, hash]) => [SQL.setBase, [id, hash]]), true)
-      }
-      throw error
+    if (this.legacy.retire) {
+      await this.legacy.retire()
+      await this._finishRetirement()
+      return
     }
+    await this._execute([['DELETE FROM legacy_base']], true)
+    await this.legacy.remove()
     await this._execute([[SQL.setMeta, ['legacyFingerprint', null]], [SQL.setMeta, ['legacyRemoved', Date.now()]]], true)
+  }
+
+  /** Records that the retired legacy datastore is removed, then deletes it. */
+  async _finishRetirement() {
+    await this._execute([
+      ['DELETE FROM legacy_base'],
+      [SQL.setMeta, ['legacyFingerprint', null]],
+      [SQL.setMeta, ['legacyRemoved', Date.now()]],
+    ], true)
+    await this.legacy.removeRetired()
   }
 
   /** Statements that run `updates` and keep that they ran. */
@@ -1281,6 +1296,7 @@ export class SqliteDatastore {
       await this.legacyRemoval
       await this.driver.drop()
       await this.legacy?.remove?.()
+      await this.legacy?.removeRetired?.()
       this.dropped = true
       this.openPromise = null
       this._cachedMeta = null
