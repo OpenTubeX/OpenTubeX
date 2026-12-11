@@ -218,6 +218,8 @@ test('external media reuses yt-dlp\'s metadata after restarting and runs yt-dlp 
   await expect.poll(() => readFile(path.join(app.userDataDir, 'yt-dlp-playback-cache', `${cacheId}.json`), 'utf8')
     .then(() => true, () => false)).toBe(true)
 
+  // A restored media tab would load before the media route exists
+  await goTo(page, 'history')
   ;({ page } = await app.relaunch())
   await routeDemoMedia(page)
   expect(await open(page)).toContain('expire=4102444801')

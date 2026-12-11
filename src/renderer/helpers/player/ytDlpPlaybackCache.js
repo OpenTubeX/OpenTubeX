@@ -69,7 +69,9 @@ export function getExternalYtDlpPlaybackInfoExpiry(info) {
   return getEarliestYtDlpFormatExpiry([
     info.hlsManifestUrl,
     ...info.formats.flatMap(format => [format.url, format.manifestUrl]),
-    ...[...info.captions ?? [], ...info.captionTranslations ?? []].map(caption => caption.url)
+    ...[...info.captions ?? [], ...info.captionTranslations ?? []].map(caption => caption.url),
+    // Also the storyboard's sprite sheets, which are no format
+    ...(info.streamRequests ?? []).flatMap(request => (request.fragments ?? []).map(fragment => fragment.url))
   ].filter(url => typeof url === 'string')
     .map(url => ({ url })))
 }

@@ -52,6 +52,11 @@ test('reads the expiry of external media from its stream URLs and Twitch access 
     captions: [{ url: 'https://captions.example/en.vtt?expire=1500' }],
     captionTranslations: []
   }), new Date(1500 * 1000), 'captions expire with the metadata too')
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: null,
+    formats: [{ url: 'https://cdn.example/video.mp4?expire=3000', manifestUrl: null }],
+    streamRequests: [{ url: 'https://sprites.example/0.jpg?expire=1200', protocol: 'mhtml', fragments: [{ url: 'https://sprites.example/0.jpg?expire=1200' }] }]
+  }), new Date(1200 * 1000), 'so do the storyboard\'s sprite sheets')
   assert.equal(getExternalYtDlpPlaybackInfoExpiry({
     hlsManifestUrl: null,
     formats: [{ url: 'https://cdn.example/video.mp4', manifestUrl: null }]
