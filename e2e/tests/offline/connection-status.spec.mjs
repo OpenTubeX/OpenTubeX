@@ -319,25 +319,29 @@ for (const surface of ['sidebar', 'settings']) {
 }
 
 test('internet probe works with browser web security enabled', async ({ app }) => {
-  // The app probes the default URL on its own. Playwright may not know the new
-  // window's frame yet when its request arrives, so tell them apart by URL.
   const probeUrl = `${INTERNET_CHECK_URL}?web-security`
-  let probeRequests = 0
-  await app.electronApp.context().route(url => url.href === probeUrl, route => {
-    probeRequests++
-    return route.fulfill({ status: 204 })
-  })
-  const reachable = await app.electronApp.evaluate(async ({ BrowserWindow }, { probeSource, url }) => {
+  const { reachable, probeRequests } = await app.electronApp.evaluate(async ({ BrowserWindow, session }, { probeSource, url }) => {
+    // Answer the probe in the main process. Playwright's context routes miss
+    // requests from a new window it has not attached to yet.
+    const probeSession = session.fromPartition('internet-probe-web-security')
+    let probeRequests = 0
+    probeSession.protocol.handle('https', request => {
+      if (request.url !== url) return new Response(null, { status: 404 })
+      probeRequests++
+      return new Response(null, { status: 204 })
+    })
     // Explicitly enforce the fetch restrictions that also apply to WebView,
     // independently of the app window configuration.
-    const window = new BrowserWindow({ show: false, webPreferences: { webSecurity: true } })
+    const window = new BrowserWindow({ show: false, webPreferences: { webSecurity: true, session: probeSession } })
     try {
       await window.loadURL('about:blank')
-      return await window.webContents.executeJavaScript(`
+      const reachable = await window.webContents.executeJavaScript(`
         (${probeSource})(fetch, ${JSON.stringify(url)})(new AbortController().signal)
       `)
+      return { reachable, probeRequests }
     } finally {
       window.destroy()
+      probeSession.protocol.unhandle('https')
     }
   }, { probeSource: createInternetProbe.toString(), url: probeUrl })
   expect(reachable).toBe(true)
