@@ -859,6 +859,12 @@
   inset-block-end: calc(var(--bottom-tab-bar-height) + var(--connection-navigation-inset, 0px) + var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
+/* Overlay layouts below pad the holder over the safe area; give it the
+   banner's surface so that padding is opaque too. */
+.connection-status-holder:has(> .connectionStatus) {
+  background-color: var(--side-nav-color);
+}
+
 :root.appConnectionStatus body {
   --connection-status-space: calc(var(--connection-status-height, 0px) + var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 
@@ -909,7 +915,13 @@
 :root.appSettingsMaximized body .connection-status-holder,
 :root.appPlayerFullWindow body .connection-status-holder {
   inset-inline: 0;
-  inset-block-end: calc(var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+
+  /* Settings and the full-window player end above the banner and the safe
+     area, so the banner's surface fills the safe area down to the window
+     edge instead of letting the page behind show through below it. Padding
+     keeps the measured content height the banner's own. */
+  inset-block-end: var(--connection-progress-inset, 0);
+  padding-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
   transform: none;
 }
 
@@ -917,4 +929,10 @@
    (z-index: 201) instead of floating over their content. */
 :root.appPromptOpen body .connection-status-holder {
   z-index: 200;
+}
+
+/* The tutorial dims the whole window too (z-index: 1001), and its card can
+   reach the bottom edge on phones. */
+:root.appTutorialOverlayOpen body .connection-status-holder {
+  z-index: 1000;
 }

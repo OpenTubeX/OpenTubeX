@@ -319,25 +319,29 @@ for (const surface of ['sidebar', 'settings']) {
 }
 
 test('internet probe works with browser web security enabled', async ({ app }) => {
-  // The app probes the default URL on its own. Playwright may not know the new
-  // window's frame yet when its request arrives, so tell them apart by URL.
   const probeUrl = `${INTERNET_CHECK_URL}?web-security`
-  let probeRequests = 0
-  await app.electronApp.context().route(url => url.href === probeUrl, route => {
-    probeRequests++
-    return route.fulfill({ status: 204 })
-  })
-  const reachable = await app.electronApp.evaluate(async ({ BrowserWindow }, { probeSource, url }) => {
+  const { reachable, probeRequests } = await app.electronApp.evaluate(async ({ BrowserWindow, session }, { probeSource, url }) => {
+    // Answer the probe in the main process. Playwright's context routes miss
+    // requests from a new window it has not attached to yet.
+    const probeSession = session.fromPartition('internet-probe-web-security')
+    let probeRequests = 0
+    probeSession.protocol.handle('https', request => {
+      if (request.url !== url) return new Response(null, { status: 404 })
+      probeRequests++
+      return new Response(null, { status: 204 })
+    })
     // Explicitly enforce the fetch restrictions that also apply to WebView,
     // independently of the app window configuration.
-    const window = new BrowserWindow({ show: false, webPreferences: { webSecurity: true } })
+    const window = new BrowserWindow({ show: false, webPreferences: { webSecurity: true, session: probeSession } })
     try {
       await window.loadURL('about:blank')
-      return await window.webContents.executeJavaScript(`
+      const reachable = await window.webContents.executeJavaScript(`
         (${probeSource})(fetch, ${JSON.stringify(url)})(new AbortController().signal)
       `)
+      return { reachable, probeRequests }
     } finally {
       window.destroy()
+      probeSession.protocol.unhandle('https')
     }
   }, { probeSource: createInternetProbe.toString(), url: probeUrl })
   expect(reachable).toBe(true)
@@ -358,9 +362,25 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   await goTo(page, 'settings')
   await expect(page.locator('.settingsWindow')).toHaveClass(/maximized/)
   await expect.poll(bottomGap).toBeCloseTo(0, 0)
+  // The banner ignores pointer events, so make it hit-testable while probing.
+  const bannerIsTopmost = (fromBottom = null) => banner.evaluate((element, fromBottom) => {
+    const probe = document.createElement('style')
+    probe.textContent = '.connection-status-holder, .connection-status-holder * { pointer-events: auto !important; }'
+    document.head.append(probe)
+    const rect = element.getBoundingClientRect()
+    const y = fromBottom === null ? rect.top + rect.height / 2 : window.innerHeight - fromBottom
+    const topmost = document.elementFromPoint(rect.left + rect.width / 2, y)
+    probe.remove()
+    return element.contains(topmost) && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)'
+  }, fromBottom)
+  const statusGap = () => banner.locator('.connectionStatus').evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
   await page.locator('.app').evaluate(element => element.classList.add('capacitorPhoneLayout'))
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px'))
-  await expect.poll(bottomGap).toBeCloseTo(24, 0)
+  // Settings ends above the banner and the safe area, so the banner's surface
+  // has to cover the safe area instead of showing the page behind it.
+  await expect.poll(statusGap).toBeCloseTo(24, 0)
+  await expect.poll(bottomGap).toBeCloseTo(0, 0)
+  await expect.poll(() => bannerIsTopmost(12)).toBe(true)
   await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.settingsWindow')).toBeHidden()
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
@@ -374,28 +394,28 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   const sheet = page.locator('dialog.mobileSheet')
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
   await sheet.evaluate(element => element.show())
-  await expect.poll(bottomGap).toBeCloseTo(24, 0)
+  await expect.poll(statusGap).toBeCloseTo(24, 0)
+  await expect.poll(bottomGap).toBeCloseTo(0, 0)
   await sheet.evaluate(element => element.close())
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
   await sheet.evaluate(element => element.remove())
 
   // Full-window prompts on phones must not show the banner over their actions.
-  // The banner ignores pointer events, so make it hit-testable while probing.
-  const bannerIsTopmost = () => banner.evaluate(element => {
-    const probe = document.createElement('style')
-    probe.textContent = '.connection-status-holder, .connection-status-holder * { pointer-events: auto !important; }'
-    document.head.append(probe)
-    const rect = element.getBoundingClientRect()
-    const topmost = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-    probe.remove()
-    return element.contains(topmost)
-  })
   await expect.poll(bannerIsTopmost).toBe(true)
   await page.evaluate(() => window.$store.dispatch('showSearchFilters'))
   await expect(page.locator('.searchFiltersCard')).toBeVisible()
   await expect.poll(bannerIsTopmost).toBe(false)
   await page.keyboard.press('Escape')
   await expect(page.locator('.searchFiltersCard')).toBeHidden()
+  await expect.poll(bannerIsTopmost).toBe(true)
+  await page.locator('.profileTrigger').click()
+  await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'About', exact: true }).click()
+  await page.getByRole('dialog', { name: 'About', exact: true }).getByRole('button', { name: 'Show tutorial', exact: true }).click()
+  const tutorial = page.locator('.tutorialCard')
+  await expect(tutorial).toBeVisible()
+  await expect.poll(bannerIsTopmost).toBe(false)
+  await tutorial.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(tutorial).toBeHidden()
   await expect.poll(bannerIsTopmost).toBe(true)
 })
 
