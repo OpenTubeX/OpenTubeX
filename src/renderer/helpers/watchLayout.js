@@ -74,6 +74,7 @@ export function createWatchLayoutAnimator() {
     releaseWindowedLists?.()
     releaseWindowedLists = null
     document.removeEventListener('scroll', placeFixedBackgrounds, { capture: true })
+    window.removeEventListener('resize', placeFixedBackgrounds)
     insetElements.forEach(element => FIXED_BACKGROUND_PROPERTIES.forEach(name => element.style.removeProperty(name)))
     insetElements.clear()
     clippedLayout?.style.removeProperty('overflow-x')
@@ -110,7 +111,8 @@ export function createWatchLayoutAnimator() {
   /**
    * Covers the viewport with the fixed layers of each animated area, measured
    * from the area's box without its animated translation. Scrolling moves
-   * that box, so this runs again on scroll.
+   * that box and resizing the window changes the viewport, so this runs
+   * again on both.
    */
   function placeFixedBackgrounds() {
     // Read every area before writing, so one area's write doesn't force a
@@ -270,6 +272,7 @@ export function createWatchLayoutAnimator() {
     if (insetElements.size > 0) {
       placeFixedBackgrounds()
       document.addEventListener('scroll', placeFixedBackgrounds, { capture: true, passive: true })
+      window.addEventListener('resize', placeFixedBackgrounds)
     }
   }
 
