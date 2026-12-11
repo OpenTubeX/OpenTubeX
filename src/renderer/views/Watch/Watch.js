@@ -947,7 +947,9 @@ export default defineComponent({
      * feeds it would appear in are loaded
      */
     subscriptionSeenVideo: function () {
-      if (this.isLoading || this.channelId === '' || this.isIncognitoTab || !this.$store.getters.getSubscriptionCacheReady) return null
+      // A download playing without metadata cannot tell whether it is members-only.
+      if (this.isLoading || this.downloadedPlaybackWithoutMetadata || this.channelId === '' || this.isIncognitoTab ||
+        !this.$store.getters.getSubscriptionCacheReady) return null
       return {
         videoId: this.videoId,
         channelIds: [this.channelId, ...this.channelCollaborators.map(collaborator => collaborator.id)],
