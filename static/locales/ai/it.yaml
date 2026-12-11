@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Cancellare tutte le voci dei download completati?
     Download Files Stay On Disk: I file scaricati resteranno sul disco, ma non appariranno più nella pagina Download.
     Clear Records: Cancella voci
+    Unfinished Downloads: Download non completati
+    Unfinished Downloads Description: File parziali dei download in coda, in pausa, in corso e non riusciti. I download non riusciti li conservano, così un nuovo tentativo può riprendere da dove si era fermato.
+    Delete Partial Files: Elimina i file parziali
+    Delete Partial Files Confirmation: Eliminare i file parziali dei download non riusciti?
+    Delete Partial Files Effect: I download non riusciti restano nella pagina Download e ricominciano da capo quando vengono riprovati. I download in coda, in pausa e in corso conservano i propri file.
     Replaceable Caches: "Dati temporanei"
     Application Caches: Cache dell'applicazione
     Browser Caches: Cache del browser
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Incluso nei dati dell'app mostrati sopra
     Browser Runtime Data: Dati di esecuzione del browser
     Browser Runtime Data Hint: Dati di sessione e archiviazione locale, cookie, stato della privacy e della rete e file degli arresti anomali di Chromium.
+    Download Tools: Strumenti di download
+    Download Tools Hint: yt-dlp, Python e FFmpeg, necessari per i download e per la riproduzione con yt-dlp. OpenTubeX li estrae dall'app.
+    WebView Data Hint: I database, l'archiviazione locale e i cookie della WebView, inclusa la cache delle iscrizioni.
     Subscription Feed Cache: Cache delle iscrizioni e dei feed
     Subscription Feed Cache Description: Memorizza video, Shorts, dirette e post recuperati dalle iscrizioni. OpenTubeX la ricrea al successivo aggiornamento dei feed.
     Clear Subscription Feed Cache: Cancella cache delle iscrizioni e dei feed
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Altri dati dell'utente
     Other Profile Files: Altri file del profilo
     Other Profile Files Hint: Backup, file temporanei e voci del profilo non ancora riconosciute da OpenTubeX.
+    Other App Files: Altri file dell'app
+    Other App Files Hint: Preferenze dell'app, risultati degli aggiornamenti in background e altri file che OpenTubeX non elenca separatamente.
     Subscriptions And Profiles: Iscrizioni e profili
     Subscriptions And Profiles Description: Memorizza i canali a cui sei iscritto, i nomi dei profili e le relative associazioni.
     Subscriptions And Profiles Effect: Tutte le iscrizioni e i profili aggiuntivi verranno eliminati definitivamente. Verranno cancellati anche i dati della cache dei feed.
@@ -3360,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "Modifiche da una versione precedente"
   Message: "Le modifiche apportate in una versione precedente di OpenTubeX sono state applicate alla tua libreria."
-  Detail: "Se un elemento è stato modificato in entrambe le versioni, è stata mantenuta la modifica della versione precedente. Un backup della libreria precedente si trova nella cartella del profilo."
+  Backup: "Prima è stato eseguito un backup di ogni parte modificata della libreria nella cartella del profilo."
 Library Format Changed:
   Title: "Libreria convertita in un nuovo formato"
   Message: "La tua libreria ora usa un nuovo formato di archiviazione."
-  Detail: "Le versioni precedenti di OpenTubeX possono ancora aprire la tua libreria, ma la mostrano com'era prima di questo aggiornamento. Le modifiche apportate in una versione precedente vengono aggiunte quando torni a questa versione."
+  Older Versions: "Le versioni precedenti di OpenTubeX possono aprire la tua libreria com'era prima di questo aggiornamento finché non avvii di nuovo questa versione. Dopodiché la loro copia viene eliminata per liberare spazio."
 Invidious Fallback Warning: "Questa richiesta aggira l’istanza Invidious configurata e si connette direttamente a YouTube, esponendo il tuo indirizzo IP."
 Automatically unloaded to free memory: "Scaricata automaticamente per liberare memoria"
 Home Widgets:

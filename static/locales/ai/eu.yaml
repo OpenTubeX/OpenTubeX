@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Amaitutako deskarga-erregistro guztiak garbitu?
     Download Files Stay On Disk: Deskargatutako fitxategiak diskoan geratuko dira, baina ez dira gehiago Deskargak orrian agertuko.
     Clear Records: Garbitu erregistroak
+    Unfinished Downloads: Amaitu gabeko deskargak
+    Unfinished Downloads Description: Ilaran, pausatuta, martxan eta huts egindako deskargen fitxategi partzialak. Huts egindako deskargek mantentzen dituzte, berrekiteak gelditu zen tokian jarrai dezan.
+    Delete Partial Files: Ezabatu fitxategi partzialak
+    Delete Partial Files Confirmation: Huts egindako deskargen fitxategi partzialak ezabatu?
+    Delete Partial Files Effect: Huts egindako deskargak Deskargak orrian geratzen dira eta hasieratik hasten dira berriro saiatzean. Ilaran dauden, pausatutako eta martxan dauden deskargek fitxategiak mantentzen dituzte.
     Replaceable Caches: "Aldi baterako datuak"
     Application Caches: Aplikazioaren cacheak
     Browser Caches: Arakatzailearen cacheak
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Goian erakutsitako aplikazio-datuetan sartuta
     Browser Runtime Data: Arakatzailearen exekuzio-datuak
     Browser Runtime Data Hint: Chromium-en saio- eta biltegiratze lokala, cookieak, pribatutasun- eta sare-egoera eta hutsegite-fitxategiak.
+    Download Tools: Deskarga-tresnak
+    Download Tools Hint: yt-dlp, Python eta FFmpeg, deskargek eta yt-dlp bidezko erreprodukzioak behar dituztenak. OpenTubeX-ek aplikaziotik ateratzen ditu.
+    WebView Data Hint: WebView-aren datu-baseak, biltegiratze lokala eta cookieak, harpidetzen cachea barne.
     Subscription Feed Cache: Harpidetzen eta jarioen cachea
     Subscription Feed Cache Description: Eskuratutako harpidetza-bideoak, Shorts bideoak, zuzeneko emankizunak eta argitalpenak gordetzen ditu. OpenTubeX aplikazioak hurrengo jario-freskatzean birsortuko du.
     Clear Subscription Feed Cache: Garbitu harpidetzen eta jarioen cachea
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Erabiltzailearen beste datu batzuk
     Other Profile Files: Profilaren beste fitxategi batzuk
     Other Profile Files Hint: OpenTubeX aplikazioak oraindik ezagutzen ez dituen babeskopiak, aldi baterako fitxategiak eta profil-sarrerak.
+    Other App Files: Aplikazioaren beste fitxategi batzuk
+    Other App Files Hint: Aplikazioaren hobespenak, atzeko planoko eguneratzeen emaitzak eta OpenTubeX-ek bereizita zerrendatzen ez dituen beste fitxategi batzuk.
     Subscriptions And Profiles: Harpidetzak eta profilak
     Subscriptions And Profiles Description: Harpidetutako kanalak, profilen izenak eta profiletako kidetza gordetzen ditu.
     Subscriptions And Profiles Effect: Harpidetza guztiak eta profil gehigarriak behin betiko ezabatuko dira. Jarioen cacheko datuak ere garbituko dira.
@@ -3370,11 +3380,11 @@ Installer:
 Older Version Changes:
   Title: "Bertsio zaharrago bateko aldaketak"
   Message: "OpenTubeX-en bertsio zaharrago batean egindako aldaketak zure liburutegian aplikatu dira."
-  Detail: "Elementu bat bi bertsioetan aldatu bada, bertsio zaharragoko aldaketa gorde da. Zure aurreko liburutegiaren babeskopia profileko karpetan dago."
+  Backup: "Zure liburutegiaren aldatutako zati bakoitzaren babeskopia egin zen lehenik profileko karpetan."
 Library Format Changed:
   Title: "Liburutegia formatu berri batera eraman da"
   Message: "Zure liburutegiak biltegiratze formatu berria erabiltzen du orain."
-  Detail: "OpenTubeX-en bertsio zaharragoek zure liburutegia ireki dezakete oraindik, baina eguneratze honen aurretik zegoen bezala erakusten dute. Bertsio zaharrago batean egiten dituzun aldaketak bertsio honetara itzultzen zarenean gehitzen dira."
+  Older Versions: "OpenTubeX-en bertsio zaharragoek zure liburutegia eguneratze honen aurretik zegoen bezala ireki dezakete, bertsio hau berriro abiarazi arte. Ondoren, haien kopia ezabatu egiten da lekua askatzeko."
 Invidious Fallback Warning: "Eskaera honek konfiguratutako Invidious instantzia saihesten du eta zuzenean YouTubera konektatzen da, zure IP helbidea agerian utziz."
 Automatically unloaded to free memory: "Automatikoki deskargatuta memoria askatzeko"
 Home Widgets:

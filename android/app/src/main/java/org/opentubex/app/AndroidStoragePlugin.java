@@ -33,6 +33,11 @@ public class AndroidStoragePlugin extends Plugin {
     private AndroidRecordStore records;
     // Saves thumbnails off the plugin thread, in order
     private final ExecutorService thumbnails = Executors.newSingleThreadExecutor();
+    // Runs app record calls in order, off the thread other plugins share, as
+    // reading every record or rebuilding the file after a deletion takes a while.
+    private final ExecutorService recordWork = Executors.newSingleThreadExecutor();
+    // Measures storage off the thread other plugins share, as it walks every app file.
+    private final ExecutorService usageWork = Executors.newSingleThreadExecutor();
 
     private synchronized AndroidRecordStore records() {
         if (records == null) records = new AndroidRecordStore(getContext());
@@ -40,8 +45,15 @@ public class AndroidStoragePlugin extends Plugin {
     }
 
     @Override
-    protected synchronized void handleOnDestroy() {
-        if (records != null) records.close();
+    protected void handleOnDestroy() {
+        usageWork.shutdown();
+        // After the record calls still queued or running, which use the store.
+        recordWork.execute(() -> {
+            synchronized (this) {
+                if (records != null) records.close();
+            }
+        });
+        recordWork.shutdown();
     }
 
     /**
@@ -76,14 +88,16 @@ public class AndroidStoragePlugin extends Plugin {
     public void readRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        try {
-            AndroidRecordStore store = records();
-            JSObject result = new JSObject().put("initialized", store.initialized(filename));
-            if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
-            call.resolve(result);
-        } catch (Exception error) {
-            call.reject("Unable to read app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                AndroidRecordStore store = records();
+                JSObject result = new JSObject().put("initialized", store.initialized(filename));
+                if (!call.getBoolean("metadataOnly", false)) result.put("contents", store.read(filename));
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Unable to read app records", error);
+            }
+        });
     }
 
     @PluginMethod
@@ -96,24 +110,28 @@ public class AndroidStoragePlugin extends Plugin {
         String filename = call.getString("filename");
         String contents = call.getString("contents");
         if (filename == null || contents == null) { call.reject("Missing app records"); return; }
-        try {
-            records().write(filename, contents, importing);
-            call.resolve();
-        } catch (Exception error) {
-            call.reject("Unable to save app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                records().write(filename, contents, importing);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Unable to save app records", error);
+            }
+        });
     }
 
     @PluginMethod
     public void clearRecords(PluginCall call) {
         String filename = call.getString("filename");
         if (filename == null) { call.reject("Missing record filename"); return; }
-        try {
-            records().clear(filename);
-            call.resolve();
-        } catch (Exception error) {
-            call.reject("Unable to clear app records", error);
-        }
+        PluginWork.execute(recordWork, call, () -> {
+            try {
+                records().clear(filename);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Unable to clear app records", error);
+            }
+        });
     }
 
     @PluginMethod
@@ -305,11 +323,32 @@ public class AndroidStoragePlugin extends Plugin {
 
     @PluginMethod
     public void getUsage(PluginCall call) {
+        PluginWork.execute(usageWork, call, () -> {
+            try {
+                measureUsage(call);
+            } catch (RuntimeException error) {
+                call.reject("Unable to measure storage", error);
+            }
+        });
+    }
+
+    private void measureUsage(PluginCall call) {
         AndroidStorage.Usage usage = getUsage(getContext());
         JSObject result = new JSObject();
         result.put("appDataBytes", usage.appDataBytes);
         result.put("cacheBytes", usage.cacheBytes);
         result.put("totalBytes", usage.totalBytes());
+        // Parts of the app data that Storage settings shows on their own
+        Context context = getContext();
+        result.put("unfinishedDownloadBytes", AndroidStorage.size(YtDlpDownloads.stagingDirectory(context)));
+        result.put("downloadToolsBytes", AndroidStorage.size(YtDlpRuntime.installationDirectory(context)));
+        // IndexedDB, local storage and cookies of the WebView
+        result.put("webViewDataBytes", AndroidStorage.size(new File(context.getDataDir(), "app_webview")));
+        JSObject libraryFiles = new JSObject();
+        for (java.util.Map.Entry<String, Long> file : AndroidStorage.fileSizes(LibraryDatabase.directory(context)).entrySet()) {
+            libraryFiles.put(file.getKey(), file.getValue());
+        }
+        result.put("libraryFiles", libraryFiles);
         call.resolve(result);
     }
 

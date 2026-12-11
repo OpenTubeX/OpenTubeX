@@ -10,9 +10,12 @@ import AVKit
 extension AppTests {
     func testStorageUsageDoesNotDoubleCountCache() async throws {
         try await openApplication()
-        func usage() async throws -> [String: Double] {
+        func usage() async throws -> [String: Any] {
             let value = try await webView.callPageScript("return await Capacitor.Plugins.IOSStorage.getUsage()")
-            return try XCTUnwrap(value as? [String: Double])
+            return try XCTUnwrap(value as? [String: Any])
+        }
+        func bytes(_ usage: [String: Any], _ key: String) throws -> Double {
+            try XCTUnwrap((usage[key] as? NSNumber)?.doubleValue, key)
         }
         let before = try await usage()
         let directory = try XCTUnwrap(FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first)
@@ -22,8 +25,32 @@ extension AppTests {
         let size = 8 * 1024 * 1024
         try Data(repeating: 42, count: size).write(to: file)
         let after = try await usage()
-        XCTAssertEqual(try XCTUnwrap(after["cacheBytes"]) - XCTUnwrap(before["cacheBytes"]), Double(size), accuracy: 1024 * 1024)
-        XCTAssertEqual(try XCTUnwrap(after["appDataBytes"]) - XCTUnwrap(before["appDataBytes"]), 0, accuracy: 1024 * 1024)
+        XCTAssertEqual(try bytes(after, "cacheBytes") - bytes(before, "cacheBytes"), Double(size), accuracy: 1024 * 1024)
+        XCTAssertEqual(try bytes(after, "appDataBytes") - bytes(before, "appDataBytes"), 0, accuracy: 1024 * 1024)
+        let libraryFiles = try XCTUnwrap(after["libraryFiles"] as? [String: Any])
+        XCTAssertNotNil(libraryFiles["library-settings.sqlite"])
+    }
+
+    func testStorageUsageShowsAndDeletesPartialFilesNoDownloadUses() async throws {
+        try await openApplication()
+        func unfinished() async throws -> Double {
+            let value = try await webView.callPageScript("return (await Capacitor.Plugins.IOSStorage.getUsage()).unfinishedDownloadBytes")
+            return try XCTUnwrap((value as? NSNumber)?.doubleValue)
+        }
+        let before = try await unfinished()
+        // No download has this ID, as after one was removed while its files were deleted.
+        let staging = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+            .appendingPathComponent("yt-dlp-downloads/\(Int32.max)", isDirectory: true)
+        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        let size = 4 * 1024 * 1024
+        try Data(repeating: 7, count: size).write(to: staging.appendingPathComponent("video.mp4.part"))
+        let seeded = try await unfinished()
+        XCTAssertEqual(seeded - before, Double(size), accuracy: 1024)
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.deletePartialFiles()")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: staging.path))
+        let after = try await unfinished()
+        XCTAssertLessThanOrEqual(after, before)
     }
 
     func testPlaybackCacheKeepsLargePlaylistPreloadsUntilCacheClear() async throws {

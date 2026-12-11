@@ -1612,6 +1612,11 @@ Settings:
     Clear Download History Confirmation: Želite počistiti vse zapise o končanih prenosih?
     Download Files Stay On Disk: Prenesene datoteke bodo ostale na disku, vendar ne bodo več prikazane na strani Prenosi.
     Clear Records: Počisti zapise
+    Unfinished Downloads: Nedokončeni prenosi
+    Unfinished Downloads Description: Delne datoteke prenosov v čakalni, začasno ustavljenih, potekajočih in neuspelih. Neuspeli prenosi jih obdržijo, da lahko ponoven poskus nadaljuje tam, kjer se je ustavil.
+    Delete Partial Files: Izbriši delne datoteke
+    Delete Partial Files Confirmation: Želite izbrisati delne datoteke neuspelih prenosov?
+    Delete Partial Files Effect: Neuspeli prenosi ostanejo na strani Prenosi in se ob ponovnem poskusu začnejo znova. Prenosi v čakalni vrsti, začasno ustavljeni in tekoči prenosi obdržijo svoje datoteke.
     Replaceable Caches: "Začasni podatki"
     Application Caches: Predpomnilniki aplikacije
     Browser Caches: Predpomnilniki brskalnika
@@ -1621,6 +1626,9 @@ Settings:
     Included In App Data: Vključeno v zgoraj prikazane podatke aplikacije
     Browser Runtime Data: Izvajalni podatki brskalnika
     Browser Runtime Data Hint: Chromiumova shramba sej in lokalna shramba, piškotki, stanje zasebnosti in omrežja ter datoteke zrušitev.
+    Download Tools: Orodja za prenos
+    Download Tools Hint: yt-dlp, Python in FFmpeg, ki jih potrebujejo prenosi in predvajanje z yt-dlp. OpenTubeX jih razpakira iz aplikacije.
+    WebView Data Hint: Zbirke podatkov, lokalna shramba in piškotki WebViewa, vključno s predpomnilnikom naročnin.
     Subscription Feed Cache: Predpomnilnik naročnin in virov
     Subscription Feed Cache Description: Shranjuje pridobljene videoposnetke iz naročnin, videoposnetke Shorts, prenose v živo in objave. OpenTubeX ga znova ustvari ob naslednji osvežitvi virov.
     Clear Subscription Feed Cache: Počisti predpomnilnik naročnin in virov
@@ -1669,6 +1677,8 @@ Settings:
     Other User Data: Drugi uporabniški podatki
     Other Profile Files: Druge datoteke profila
     Other Profile Files Hint: Varnostne kopije, začasne datoteke in vnosi profila, ki jih OpenTubeX še ne prepozna.
+    Other App Files: Druge datoteke aplikacije
+    Other App Files Hint: Nastavitve aplikacije, rezultati osveževanja v ozadju in druge datoteke, ki jih OpenTubeX ne navaja posebej.
     Subscriptions And Profiles: Naročnine in profili
     Subscriptions And Profiles Description: Shranjuje naročene kanale, imena profilov in pripadnost profilom.
     Subscriptions And Profiles Effect: Vse naročnine in dodatni profili bodo trajno izbrisani. Počiščeni bodo tudi podatki predpomnilnika virov.
@@ -3946,11 +3956,11 @@ Installer:
 Older Version Changes:
   Title: "Spremembe iz starejše različice"
   Message: "Spremembe, ki ste jih naredili v starejši različici OpenTubeX, so bile uveljavljene v vaši knjižnici."
-  Detail: "Če je bil element spremenjen v obeh različicah, je bila ohranjena sprememba iz starejše različice. Varnostna kopija prejšnje knjižnice je v mapi profila."
+  Backup: "Vsak spremenjeni del knjižnice je bil najprej varnostno kopiran v mapo profila."
 Library Format Changed:
   Title: "Knjižnica je bila premaknjena v nov format"
   Message: "Vaša knjižnica zdaj uporablja nov format shranjevanja."
-  Detail: "Starejše različice OpenTubeX lahko še vedno odprejo vašo knjižnico, vendar jo prikažejo takšno, kot je bila pred to posodobitvijo. Spremembe, ki jih naredite v starejši različici, se dodajo, ko se vrnete na to različico."
+  Older Versions: "Starejše različice OpenTubeX lahko odprejo vašo knjižnico takšno, kot je bila pred to posodobitvijo, dokler znova ne zaženete te različice. Nato se njihova kopija izbriše, da se sprosti prostor."
 Invidious Fallback Warning: "Ta zahteva zaobide nastavljeni strežnik Invidious in se poveže neposredno z YouTubom ter razkrije vaš naslov IP."
 Automatically unloaded to free memory: "Samodejno razloženo za sprostitev pomnilnika"
 Home Widgets:

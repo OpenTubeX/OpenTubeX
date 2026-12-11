@@ -393,7 +393,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "IOSYtDlpPlugin"
     public let jsName = "YtDlp"
     public let pluginMethods: [CAPPluginMethod] = [
-        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "remove", "share", "play", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
+        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
@@ -451,6 +451,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         // Logs are kept only while the app runs
         try? FileManager.default.removeItem(at: Self.logFolder)
+        // Downloads removed while their files were deleted can leave some behind.
+        discardPartialFiles(failed: false)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
     }
 
@@ -945,6 +947,58 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         persist()
         notifyListeners("downloadsRemoved", data: ["ids": removed])
         call.resolve(["ok": true])
+    }
+
+    @objc func deletePartialFiles(_ call: CAPPluginCall) {
+        if onMain({ self.deletePartialFiles(call) }) { return }
+        let (discarded, kept) = discardPartialFiles(failed: true)
+        DispatchQueue.global(qos: .utility).async {
+            var deleted = kept.isEmpty
+            for folder in discarded {
+                try? FileManager.default.removeItem(at: folder)
+                if FileManager.default.fileExists(atPath: folder.path) { deleted = false }
+            }
+            call.resolve(["ok": deleted])
+        }
+    }
+
+    /// Moves aside the partial files no download can continue from: those of canceled, finished and
+    /// removed downloads, and with `failed` also those of failed downloads, whose retry then starts over.
+    /// Queued, paused and running downloads keep theirs. Deletes them in the background and returns
+    /// where they are now, so a retry that starts meanwhile cannot use them, and those it could
+    /// neither move nor delete.
+    @discardableResult
+    private func discardPartialFiles(failed: Bool) -> (discarded: [URL], kept: [URL]) {
+        let root = folder(for: 0).deletingLastPathComponent()
+        let manager = FileManager.default
+        var discarded: [URL] = []
+        var kept: [URL] = []
+        let entries: [URL]
+        do {
+            entries = try manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+        } catch {
+            // A folder that cannot be listed may still hold some.
+            return ([], manager.fileExists(atPath: root.path) ? [root] : [])
+        }
+        for entry in entries {
+            let name = entry.lastPathComponent
+            if name.hasPrefix("discarded-") { discarded.append(entry); continue }
+            guard let id = Int(name), !running.contains(id) else { continue }
+            let status = records[id]?["status"] as? String ?? ""
+            if ["queued", "preparing", "downloading", "processing", "paused", "pausing"].contains(status) || (status == "failed" && !failed) { continue }
+            let target = root.appendingPathComponent("discarded-\(id)-\(UUID().uuidString)", isDirectory: true)
+            if (try? manager.moveItem(at: entry, to: target)) != nil {
+                discarded.append(target)
+            } else if (try? manager.removeItem(at: entry)) == nil, manager.fileExists(atPath: entry.path) {
+                kept.append(entry)
+            }
+        }
+        if !failed {
+            DispatchQueue.global(qos: .utility).async {
+                for folder in discarded { try? manager.removeItem(at: folder) }
+            }
+        }
+        return (discarded, kept)
     }
 
     @objc func remove(_ call: CAPPluginCall) {

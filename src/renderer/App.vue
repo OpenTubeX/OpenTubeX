@@ -4876,13 +4876,13 @@ const libraryNotice = computed(() => {
       return {
         title: t('Older Version Changes.Title'),
         message: t('Older Version Changes.Message'),
-        detail: t('Older Version Changes.Detail'),
+        detail: t('Older Version Changes.Backup'),
       }
     case 'libraryFormatChanged':
       return {
         title: t('Library Format Changed.Title'),
         message: t('Library Format Changed.Message'),
-        detail: t('Library Format Changed.Detail'),
+        detail: t('Library Format Changed.Older Versions'),
       }
     default:
       return null

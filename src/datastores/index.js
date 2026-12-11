@@ -45,7 +45,7 @@ if (process.env.IS_ELECTRON_MAIN) {
     : join(__dirname, 'sqliteNodeWorker.js'))
   dbPath = (dbName) => desktopDatastorePaths(userDataPath, dbName).legacy
 
-  // Each NeDB file is imported on first use and left in place for older versions.
+  // Each NeDB file is imported on first use and deleted on a later start.
   createDatastore = (name) => {
     const { filename, legacy } = desktopDatastorePaths(userDataPath, name)
     return createDesktopDatastore(filename, legacy, {
@@ -95,6 +95,8 @@ export const videoMetadataCache = createDatastore('video-metadata-cache')
 export const feedCache = createDatastore('feed-cache')
 // Channel details and items saved from channel pages, see src/channelIndex.js
 export const channelIndex = createNewDatastore('channel-index', 'channel-index')
+// The sync server snapshot, see syncSnapshotStore.js
+export const syncSnapshot = createNewDatastore('sync-snapshot', 'sync-snapshot')
 
 const profileStores = new Map()
 

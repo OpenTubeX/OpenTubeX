@@ -12,6 +12,7 @@ import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
 import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
 import { createRecommendationStore } from '../recommendations'
+import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { createIdQuery } from '../idQuery'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
@@ -30,6 +31,22 @@ import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, 
 const recommendations = createRecommendationStore(db.recommendations)
 
 const HISTORY_WATCHED_STATUS_MIGRATION_ID = 'historyWatchedStatusMigrated'
+
+// The sync server snapshot is a setting with a datastore of its own, see
+// syncSnapshotStore.js. Earlier versions saved it in the settings datastore.
+const syncSnapshot = createSyncSnapshotStore(() => db.syncSnapshot, {
+  read: async () => (await db.settings.findOneAsync({ _id: 'syncServerSnapshot' }))?.value,
+  async remove() {
+    await db.settings.removeAsync({ _id: 'syncServerSnapshot' })
+    // Returns the pages the setting took to the file system, and empties
+    // the write-ahead logs that taking it over filled.
+    const compacted = await Promise.allSettled([db.settings.compactDatafileAsync(), db.syncSnapshot.compactDatafileAsync()])
+    for (const result of compacted) {
+      if (result.status === 'rejected') console.error('Unable to compact the library after moving the sync snapshot', result.reason)
+    }
+  },
+})
+
 class Settings {
   static pendingSeenStateUpdate = Promise.resolve()
   static migrationPromise = null
@@ -244,6 +261,7 @@ class Settings {
   /**
    * Every setting except the window bounds and the sync server snapshot. The
    * snapshot can take megabytes, and only the sync reads it, with `_findOne`.
+   * It has a datastore of its own, but earlier versions saved it here.
    */
   static find() {
     return this._findExcluding(['bounds', 'syncServerSnapshot'])
@@ -325,6 +343,7 @@ class Settings {
   }
 
   static async upsert(_id, value) {
+    if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
     const encoded = await encodeSetting(_id, value, this.cipher())
@@ -339,6 +358,7 @@ class Settings {
   }
 
   static delete(_id) {
+    if (_id === 'syncServerSnapshot') return syncSnapshot.write('{}')
     this._invalidateSeenMarksPrefetch(_id)
     if (_id === HISTORY_WATCHED_STATUS_MIGRATION_ID) {
       History.migrationPromise = null
@@ -373,6 +393,7 @@ class Settings {
   }
 
   static async _findOne(_id) {
+    if (_id === 'syncServerSnapshot') return { _id, value: await syncSnapshot.read() }
     const doc = await db.settings.findOneAsync({ _id })
     if (!doc) return null
     return (await decodeSettings([doc], db.settings, this.cipher()))[0] ?? null
@@ -2606,6 +2627,7 @@ function compactAllDatastores() {
     db.videoMetadataCache.compactDatafileAsync(),
     db.feedCache.compactDatafileAsync(),
     db.channelIndex.compactDatafileAsync(),
+    db.syncSnapshot.compactDatafileAsync(),
   ])
 }
 

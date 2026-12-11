@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Xóa tất cả bản ghi tải xuống đã hoàn tất?
     Download Files Stay On Disk: Tệp đã tải sẽ vẫn còn trên ổ đĩa nhưng không còn xuất hiện trên trang Tải xuống.
     Clear Records: Xóa bản ghi
+    Unfinished Downloads: Tải xuống chưa hoàn tất
+    Unfinished Downloads Description: Các tệp một phần của những lượt tải xuống đang chờ, tạm dừng, đang chạy và thất bại. Tải xuống thất bại giữ lại các tệp này để lần thử lại có thể tiếp tục từ chỗ đã dừng.
+    Delete Partial Files: Xóa tệp một phần
+    Delete Partial Files Confirmation: Xóa các tệp một phần của những lượt tải xuống thất bại?
+    Delete Partial Files Effect: Tải xuống thất bại vẫn nằm trên trang Tải xuống và bắt đầu lại từ đầu khi thử lại. Tải xuống đang chờ, tạm dừng và đang chạy vẫn giữ nguyên tệp của chúng.
     Replaceable Caches: "Dữ liệu tạm thời"
     Application Caches: Bộ nhớ đệm ứng dụng
     Browser Caches: Bộ nhớ đệm trình duyệt
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Đã bao gồm trong dữ liệu ứng dụng hiển thị ở trên
     Browser Runtime Data: Dữ liệu thời gian chạy của trình duyệt
     Browser Runtime Data Hint: Bộ nhớ phiên và bộ nhớ cục bộ, cookie, trạng thái riêng tư và mạng cùng tệp sự cố của Chromium.
+    Download Tools: Công cụ tải xuống
+    Download Tools Hint: yt-dlp, Python và FFmpeg mà việc tải xuống và phát bằng yt-dlp cần đến. OpenTubeX giải nén chúng từ ứng dụng.
+    WebView Data Hint: Cơ sở dữ liệu, bộ nhớ cục bộ và cookie của WebView, bao gồm bộ nhớ đệm đăng ký.
     Subscription Feed Cache: Bộ nhớ đệm đăng ký và bảng tin
     Subscription Feed Cache Description: Lưu video, video ngắn, luồng trực tiếp và bài đăng đã tải từ kênh đăng ký. OpenTubeX sẽ tạo lại dữ liệu này trong lần làm mới bảng tin tiếp theo.
     Clear Subscription Feed Cache: Xóa bộ nhớ đệm đăng ký và bảng tin
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Dữ liệu người dùng khác
     Other Profile Files: Tệp hồ sơ khác
     Other Profile Files Hint: Bản sao lưu, tệp tạm và mục hồ sơ mà OpenTubeX chưa nhận dạng.
+    Other App Files: Các tệp khác của ứng dụng
+    Other App Files Hint: Tùy chọn của ứng dụng, kết quả làm mới nền và các tệp khác mà OpenTubeX không liệt kê riêng.
     Subscriptions And Profiles: Kênh đăng ký và hồ sơ
     Subscriptions And Profiles Description: Lưu các kênh đã đăng ký, tên hồ sơ và thành viên trong hồ sơ.
     Subscriptions And Profiles Effect: Tất cả kênh đăng ký và hồ sơ bổ sung sẽ bị xóa vĩnh viễn. Dữ liệu bộ nhớ đệm bảng tin cũng sẽ bị xóa.
@@ -3378,11 +3388,11 @@ Installer:
 Older Version Changes:
   Title: "Thay đổi từ phiên bản cũ hơn"
   Message: "Các thay đổi bạn đã thực hiện trong phiên bản cũ hơn của OpenTubeX đã được áp dụng cho thư viện của bạn."
-  Detail: "Nếu một mục đã được thay đổi ở cả hai phiên bản, thay đổi từ phiên bản cũ hơn được giữ lại. Bản sao lưu thư viện trước đó của bạn nằm trong thư mục hồ sơ."
+  Backup: "Mỗi phần thay đổi của thư viện đã được sao lưu trước vào thư mục hồ sơ của bạn."
 Library Format Changed:
   Title: "Thư viện đã được chuyển sang định dạng mới"
   Message: "Thư viện của bạn hiện dùng định dạng lưu trữ mới."
-  Detail: "Các phiên bản cũ hơn của OpenTubeX vẫn có thể mở thư viện của bạn, nhưng hiển thị nó như trước bản cập nhật này. Các thay đổi bạn thực hiện trong phiên bản cũ hơn sẽ được thêm lại khi bạn quay lại phiên bản này."
+  Older Versions: "Các phiên bản cũ hơn của OpenTubeX có thể mở thư viện của bạn như trước bản cập nhật này cho đến khi bạn khởi động lại phiên bản này. Sau đó, bản sao của chúng sẽ bị xóa để giải phóng dung lượng."
 Invidious Fallback Warning: "Yêu cầu này bỏ qua máy chủ Invidious bạn đã cấu hình và kết nối trực tiếp đến YouTube, làm lộ địa chỉ IP của bạn."
 Automatically unloaded to free memory: "Đã tự động dỡ tải để giải phóng bộ nhớ"
 Home Widgets:

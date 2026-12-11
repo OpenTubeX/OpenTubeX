@@ -1671,6 +1671,11 @@ Settings:
     Clear Download History Confirmation: Voleu netejar tots els registres de baixades acabades?
     Download Files Stay On Disk: Els fitxers baixats romandran al disc, però ja no apareixeran a la pàgina Baixades.
     Clear Records: Neteja els registres
+    Unfinished Downloads: Baixades inacabades
+    Unfinished Downloads Description: Fitxers parcials de les baixades en cua, en pausa, en curs i fallides. Les baixades fallides els conserven perquè un reintent pugui continuar des d'on s'havia aturat.
+    Delete Partial Files: Suprimeix els fitxers parcials
+    Delete Partial Files Confirmation: Suprimir els fitxers parcials de les baixades fallides?
+    Delete Partial Files Effect: Les baixades fallides continuen a la pàgina Baixades i tornen a començar quan es reintenten. Les baixades en cua, en pausa i en curs conserven els fitxers.
     Replaceable Caches: "Dades temporals"
     Application Caches: Memòries cau de l'aplicació
     Browser Caches: Memòries cau del navegador
@@ -1680,6 +1685,9 @@ Settings:
     Included In App Data: Inclòs en les dades de l'aplicació mostrades més amunt
     Browser Runtime Data: Dades d'execució del navegador
     Browser Runtime Data Hint: Emmagatzematge de sessió i local, galetes, estat de privadesa i xarxa i fitxers de fallada de Chromium.
+    Download Tools: Eines de baixada
+    Download Tools Hint: yt-dlp, Python i FFmpeg, que necessiten les baixades i la reproducció amb yt-dlp. OpenTubeX els extreu de l'aplicació.
+    WebView Data Hint: Les bases de dades, l'emmagatzematge local i les galetes del WebView, inclosa la memòria cau de subscripcions.
     Subscription Feed Cache: Memòria cau de subscripcions i canals
     Subscription Feed Cache Description: Desa els vídeos, els vídeos curts, les emissions en directe i les publicacions obtinguts de les subscripcions. L'OpenTubeX la torna a crear en la propera actualització dels canals.
     Clear Subscription Feed Cache: Neteja la memòria cau de subscripcions i canals
@@ -1728,6 +1736,8 @@ Settings:
     Other User Data: Altres dades d'usuari
     Other Profile Files: Altres fitxers de perfil
     Other Profile Files Hint: Còpies de seguretat, fitxers temporals i entrades de perfil que l'OpenTubeX encara no reconeix.
+    Other App Files: Altres fitxers de l'aplicació
+    Other App Files Hint: Preferències de l'aplicació, resultats d'actualitzacions en segon pla i altres fitxers que OpenTubeX no mostra per separat.
     Subscriptions And Profiles: Subscripcions i perfils
     Subscriptions And Profiles Description: Desa els canals subscrits, els noms dels perfils i la pertinença als perfils.
     Subscriptions And Profiles Effect: Se suprimiran permanentment totes les subscripcions i els perfils addicionals. També es netejaran les dades de la memòria cau dels canals.
@@ -4011,11 +4021,11 @@ Installer:
 Older Version Changes:
   Title: "Canvis d'una versió anterior"
   Message: "Els canvis que vau fer en una versió anterior d'OpenTubeX s'han aplicat a la vostra biblioteca."
-  Detail: "Si un element s'havia canviat en totes dues versions, s'ha conservat el canvi de la versió anterior. Hi ha una còpia de seguretat de la biblioteca anterior a la carpeta del perfil."
+  Backup: "Primer s'ha desat una còpia de seguretat de cada part de la biblioteca que ha canviat a la carpeta del perfil."
 Library Format Changed:
   Title: "La biblioteca s'ha traslladat a un format nou"
   Message: "La vostra biblioteca ara fa servir un format d'emmagatzematge nou."
-  Detail: "Les versions anteriors d'OpenTubeX encara poden obrir la biblioteca, però la mostren tal com era abans d'aquesta actualització. Els canvis que feu en una versió anterior s'afegeixen quan torneu a aquesta versió."
+  Older Versions: "Les versions anteriors d'OpenTubeX poden obrir la biblioteca tal com era abans d'aquesta actualització fins que torneu a iniciar aquesta versió. Aleshores se n'elimina la còpia per alliberar espai."
 Invidious Fallback Warning: "Aquesta sol·licitud omet la instància d’Invidious que heu configurat i es connecta directament a YouTube, exposant la vostra adreça IP."
 Automatically unloaded to free memory: "Descarregada automàticament per alliberar memòria"
 Home Widgets:

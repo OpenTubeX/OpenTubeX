@@ -180,8 +180,8 @@ export function preinspectBrowserDatastores(names) {
 const legacyStorage = process.env.IS_CAPACITOR ? require('./androidStorage.js') : require('@seald-io/nedb/lib/storage.js')
 
 /**
- * The NeDB datastore this database replaces. It stays in place and is only
- * read, apart from removing secrets in the apps.
+ * The NeDB datastore this database replaces. It is only read, apart from
+ * removing secrets in the apps, until it is deleted.
  * @param {string} filename
  * @returns {import('./sqlite.js').LegacySource}
  */
@@ -189,6 +189,8 @@ function legacySource(filename) {
   const read = async () => parseLegacyDatafile(await legacyStorage.readFileAsync(filename))
   return {
     read,
+    // Android also deletes the WebView storage it was imported from.
+    remove: () => legacyStorage.unlinkAsync(filename),
     // The apps keep one record per document, which a deletion removes.
     // Android also keeps the WebView storage it was imported from.
     ...(process.env.IS_CAPACITOR && {

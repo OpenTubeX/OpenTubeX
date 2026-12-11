@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import Datastore from '@seald-io/nedb'
@@ -68,15 +68,16 @@ export function createWorkerDrivers(workerPath) {
 }
 
 /**
- * A desktop NeDB datafile. It is only read, apart from removing secrets, so an
- * older version keeps working with it; its size and modification time show
- * when an older version has written to it since.
+ * A desktop NeDB datafile. It is only read, apart from removing secrets and
+ * deleting it, so an older version keeps working with it until then; its size
+ * and modification time show when an older version has written to it since.
  * @param {string} filename
  * @returns {import('./sqlite.js').LegacySource}
  */
 export function createNedbFileSource(filename) {
   // NeDB recovers its temporary file only when the main file is missing.
   const source = () => [filename, `${filename}~`].find(path => existsSync(path))
+  const retired = `${filename}.retired`
   return {
     async read() {
       const path = source()
@@ -112,8 +113,22 @@ export function createNedbFileSource(filename) {
       return true
     },
     async remove() {
-      rmSync(filename, { force: true })
+      // The temporary file first: it holds an older state, which an
+      // interrupted removal would otherwise leave to be read instead.
       rmSync(`${filename}~`, { force: true })
+      rmSync(filename, { force: true })
+    },
+    async retire() {
+      const path = source()
+      // The temporary file first, unless it is the one read: it holds an
+      // older state, which would otherwise be left to be read instead.
+      if (path === filename) rmSync(`${filename}~`, { force: true })
+      // A rename is one step, so the datafile is either complete or retired.
+      if (path) renameSync(path, retired)
+    },
+    isRetired: async () => existsSync(retired),
+    async removeRetired() {
+      rmSync(retired, { force: true })
     },
   }
 }

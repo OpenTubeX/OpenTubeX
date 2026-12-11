@@ -451,6 +451,28 @@ for (const transition of ['concurrent snapshot', 'disabled', 'new token', 'new p
   })
 }
 
+test('a sync whose baseline could not be saved does not record the sync time', async () => {
+  const f = fixture({
+    syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSyncHistory: true, syncServerSyncSubscriptions: false,
+  }, {
+    respond: url => {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { bulk_sync: 1 } }
+      if (path === '/v1/watch_history/') return []
+    },
+  })
+  f.context.rootState.history = { historyCacheSorted: [{ videoId: 'kept', title: 'kept', authorId: 'channel', author: 'Channel', timeWatched: 1, watchProgress: 15, lengthSeconds: 120 }] }
+  const dispatch = f.context.dispatch
+  f.context.dispatch = async (action, ...args) => {
+    if (action !== 'updateSyncServerSnapshot') return dispatch(action, ...args)
+    f.dispatched.push([action, args[0]])
+    return false
+  }
+  await f.actions.syncWithSyncServer(f.context).catch(() => {})
+  assert.ok(f.dispatched.some(([action]) => action === 'updateSyncServerSnapshot'))
+  assert.equal(f.dispatched.some(([action]) => action === 'updateSyncServerLastSyncAt'), false)
+})
+
 test('an unchanged history baseline is not saved or broadcast again', async () => {
   const metadata = { added_date: 1, watched_state: 'watching', position_millis: 15_000 }
   const remote = [{ video: { id: 'kept', title: 'kept', duration: 120, uploader: { id: 'channel', name: 'Channel' } }, metadata }]

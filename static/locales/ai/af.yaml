@@ -42,11 +42,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
-  Detail: As ’n item in albei weergawes verander is, is die verandering van die ouer weergawe behou. ’n Rugsteun van u vorige biblioteek is in u profielvouer.
+  Backup: "Elke deel van u biblioteek wat verander het, is eers na u profielvouer gerugsteun."
 Library Format Changed:
   Title: Biblioteek na ’n nuwe formaat geskuif
   Message: U biblioteek gebruik nou ’n nuwe bergingsformaat.
-  Detail: Ouer weergawes van OpenTubeX kan u biblioteek steeds oopmaak, maar wys dit soos dit voor hierdie bywerking was. Veranderinge wat u in ’n ouer weergawe maak, word weer bygevoeg wanneer u na hierdie weergawe terugkeer.
+  Older Versions: "Ouer weergawes van OpenTubeX kan u biblioteek oopmaak soos dit voor hierdie bywerking was totdat u hierdie weergawe weer begin. Hul kopie word dan uitgevee om spasie vry te maak."
 Close Window Confirmation:
   Title: Sluit venster?
   Message: Hierdie venster bevat {count} oortjies. Is u seker u wil dit sluit?
@@ -1593,6 +1593,11 @@ Settings:
     Clear Download History Confirmation: Wis alle voltooide aflaairekords?
     Download Files Stay On Disk: Afgelaaide lêers bly op die skyf, maar hulle sal nie meer op die Aflaaie-blad verskyn nie.
     Clear Records: Wis rekords
+    Unfinished Downloads: Onvoltooide aflaaie
+    Unfinished Downloads Description: Gedeeltelike lêers van aflaaie in die tou, gepouseer, aan die gang en misluk. Mislukte aflaaie hou hulle lêers sodat 'n herpoging kan voortgaan waar dit opgehou het.
+    Delete Partial Files: Vee gedeeltelike lêers uit
+    Delete Partial Files Confirmation: Vee die gedeeltelike lêers van mislukte aflaaie uit?
+    Delete Partial Files Effect: Mislukte aflaaie bly op die Aflaaie-blad en begin van voor af wanneer hulle herprobeer word. Aflaaie in die tou, gepouseerde en lopende aflaaie hou hulle lêers.
     Replaceable Caches: "Tydelike data"
     Application Caches: Toepkasse
     Browser Caches: Blaaierkasse
@@ -1602,6 +1607,9 @@ Settings:
     Included In App Data: Ingesluit in toepdata hierbo
     Browser Runtime Data: Blaaierlooptyddata
     Browser Runtime Data Hint: Chromium se sessie- en plaaslike berging, koekies, privaatheids- en netwerkstatus, en omvallêers.
+    Download Tools: Aflaaigereedskap
+    Download Tools Hint: yt-dlp, Python en FFmpeg, wat aflaaie en afspeel met yt-dlp benodig. OpenTubeX pak hulle uit die toep uit.
+    WebView Data Hint: Die WebView se databasisse, plaaslike berging en koekies, insluitend die intekeningkas.
     Subscription Feed Cache: Intekening- en voerkas
     Subscription Feed Cache Description: Stoor opgehaalde intekeningvideo’s, kortvideo’s, regstreekse uitsendings en plasings. OpenTubeX skep dit weer by die volgende voerverfrissing.
     Clear Subscription Feed Cache: Wis intekening- en voerkas
@@ -1650,6 +1658,8 @@ Settings:
     Other User Data: Ander gebruikersdata
     Other Profile Files: Ander profiellêers
     Other Profile Files Hint: Rugsteune, tydelike lêers en profielinskrywings wat OpenTubeX nog nie herken nie.
+    Other App Files: Ander toeplêers
+    Other App Files Hint: Toepvoorkeure, agtergrondverfrissingsresultate en ander lêers wat OpenTubeX nie afsonderlik lys nie.
     Subscriptions And Profiles: Intekeninge en profiele
     Subscriptions And Profiles Description: Stoor ingetekende kanale, profielname en profiellidmaatskap.
     Subscriptions And Profiles Effect: Alle intekeninge en ekstra profiele sal permanent geskrap word. Voerkasdata sal ook gewis word.

@@ -1418,6 +1418,11 @@ Settings:
     Clear Download History Confirmation: Ryd alle afsluttede downloadposter?
     Download Files Stay On Disk: Downloadede filer forbliver på disken, men de vises ikke længere på siden Downloads.
     Clear Records: Ryd poster
+    Unfinished Downloads: Ufuldendte downloads
+    Unfinished Downloads Description: Delvise filer fra downloads i kø, på pause, i gang og mislykkede. Mislykkede downloads beholder dem, så et nyt forsøg kan fortsætte, hvor det slap.
+    Delete Partial Files: Slet delvise filer
+    Delete Partial Files Confirmation: Slet de delvise filer fra mislykkede downloads?
+    Delete Partial Files Effect: Mislykkede downloads bliver på siden Downloads og starter forfra, når de prøves igen. Downloads i kø, på pause og i gang beholder deres filer.
     Replaceable Caches: "Midlertidige data"
     Application Caches: Appcacher
     Browser Caches: Browsercacher
@@ -1427,6 +1432,9 @@ Settings:
     Included In App Data: Inkluderet i appdataene ovenfor
     Browser Runtime Data: Browserens kørselsdata
     Browser Runtime Data Hint: Chromiums sessionslager og lokale lager, cookies, privatlivs- og netværkstilstand samt nedbrudsfiler.
+    Download Tools: Downloadværktøjer
+    Download Tools Hint: yt-dlp, Python og FFmpeg, som downloads og afspilning med yt-dlp kræver. OpenTubeX pakker dem ud fra appen.
+    WebView Data Hint: WebView'ens databaser, lokale lager og cookies, herunder abonnementscachen.
     Subscription Feed Cache: Cache til abonnementer og feeds
     Subscription Feed Cache Description: Gemmer hentede videoer, Shorts, livestreams og opslag fra abonnementer. OpenTubeX gendanner cachen ved næste opdatering af feeds.
     Clear Subscription Feed Cache: Ryd cache til abonnementer og feeds
@@ -1475,6 +1483,8 @@ Settings:
     Other User Data: Andre brugerdata
     Other Profile Files: Andre profilfiler
     Other Profile Files Hint: Sikkerhedskopier, midlertidige filer og profilposter, som OpenTubeX endnu ikke genkender.
+    Other App Files: Andre appfiler
+    Other App Files Hint: Appindstillinger, resultater af opdateringer i baggrunden og andre filer, som OpenTubeX ikke viser separat.
     Subscriptions And Profiles: Abonnementer og profiler
     Subscriptions And Profiles Description: Gemmer kanaler, du abonnerer på, profilnavne og profiltilknytning.
     Subscriptions And Profiles Effect: Alle abonnementer og ekstra profiler slettes permanent. Data i feedcachen ryddes også.
@@ -3457,11 +3467,11 @@ Installer:
 Older Version Changes:
   Title: "Ændringer fra en ældre version"
   Message: "Ændringer, du har foretaget i en ældre version af OpenTubeX, er overført til dit bibliotek."
-  Detail: "Hvis et element blev ændret i begge versioner, er ændringen fra den ældre version bevaret. En sikkerhedskopi af dit tidligere bibliotek ligger i din profilmappe."
+  Backup: "Hver del af dit bibliotek, der blev ændret, blev først sikkerhedskopieret til din profilmappe."
 Library Format Changed:
   Title: "Biblioteket er flyttet til et nyt format"
   Message: "Dit bibliotek bruger nu et nyt lagringsformat."
-  Detail: "Ældre versioner af OpenTubeX kan stadig åbne dit bibliotek, men de viser det, som det var før denne opdatering. Ændringer, du foretager i en ældre version, tilføjes, når du vender tilbage til denne version."
+  Older Versions: "Ældre versioner af OpenTubeX kan åbne dit bibliotek, som det var før denne opdatering, indtil du starter denne version igen. Derefter slettes deres kopi for at frigøre plads."
 Invidious Fallback Warning: "Denne anmodning omgår din konfigurerede Invidious-instans og opretter forbindelse direkte til YouTube, hvilket afslører din IP-adresse."
 Automatically unloaded to free memory: "Automatisk aflæsset for at frigøre hukommelse"
 Home Widgets:

@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Tüm tamamlanmış indirme kayıtları temizlensin mi?
     Download Files Stay On Disk: İndirilen dosyalar diskte kalacak ancak artık İndirilenler sayfasında görünmeyecek.
     Clear Records: Kayıtları temizle
+    Unfinished Downloads: Tamamlanmamış indirmeler
+    Unfinished Downloads Description: Sıradaki, duraklatılmış, devam eden ve başarısız indirmelerin kısmi dosyaları. Başarısız indirmeler bunları saklar; böylece yeniden deneme kaldığı yerden devam edebilir.
+    Delete Partial Files: Kısmi dosyaları sil
+    Delete Partial Files Confirmation: Başarısız indirmelerin kısmi dosyaları silinsin mi?
+    Delete Partial Files Effect: Başarısız indirmeler İndirilenler sayfasında kalır ve yeniden denendiğinde baştan başlar. Sıradaki, duraklatılmış ve devam eden indirmeler dosyalarını korur.
     Replaceable Caches: "Geçici veriler"
     Application Caches: Uygulama önbellekleri
     Browser Caches: Tarayıcı önbellekleri
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Yukarıda gösterilen uygulama verilerine dahildir
     Browser Runtime Data: Tarayıcı çalışma zamanı verileri
     Browser Runtime Data Hint: Chromium'un oturum ve yerel depolama verileri, çerezleri, gizlilik ve ağ durumu ile kilitlenme dosyaları.
+    Download Tools: İndirme araçları
+    Download Tools Hint: İndirmelerin ve yt-dlp ile oynatmanın ihtiyaç duyduğu yt-dlp, Python ve FFmpeg. OpenTubeX bunları uygulamadan çıkarır.
+    WebView Data Hint: WebView’in veritabanları, yerel depolaması ve çerezleri; abonelik önbelleği dahil.
     Subscription Feed Cache: Abonelik ve akış önbelleği
     Subscription Feed Cache Description: Getirilen abonelik videolarını, Kısa Videoları, canlı yayınları ve gönderileri saklar. OpenTubeX sonraki akış yenilemesinde bunu yeniden oluşturur.
     Clear Subscription Feed Cache: Abonelik ve akış önbelleğini temizle
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Diğer kullanıcı verileri
     Other Profile Files: Diğer profil dosyaları
     Other Profile Files Hint: OpenTubeX'in henüz tanımadığı yedekler, geçici dosyalar ve profil kayıtları.
+    Other App Files: Diğer uygulama dosyaları
+    Other App Files Hint: Uygulama tercihleri, arka plan yenileme sonuçları ve OpenTubeX’in ayrıca listelemediği diğer dosyalar.
     Subscriptions And Profiles: Abonelikler ve profiller
     Subscriptions And Profiles Description: Abone olunan kanalları, profil adlarını ve profil üyeliğini saklar.
     Subscriptions And Profiles Effect: Tüm abonelikler ve ek profiller kalıcı olarak silinir. Akış önbelleği verileri de temizlenir.
@@ -3360,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "Eski bir sürümdeki değişiklikler"
   Message: "OpenTubeX'in eski bir sürümünde yaptığınız değişiklikler kitaplığınıza uygulandı."
-  Detail: "Bir öğe her iki sürümde de değiştirildiyse eski sürümdeki değişiklik korundu. Önceki kitaplığınızın yedeği profil klasörünüzde."
+  Backup: "Kitaplığınızın değişen her bölümü önce profil klasörünüze yedeklendi."
 Library Format Changed:
   Title: "Kitaplık yeni bir biçime taşındı"
   Message: "Kitaplığınız artık yeni bir depolama biçimi kullanıyor."
-  Detail: "OpenTubeX'in eski sürümleri kitaplığınızı hâlâ açabilir, ancak onu bu güncellemeden önceki hâliyle gösterir. Eski bir sürümde yaptığınız değişiklikler bu sürüme döndüğünüzde eklenir."
+  Older Versions: "OpenTubeX'in eski sürümleri, bu sürümü yeniden başlatana kadar kitaplığınızı bu güncellemeden önceki hâliyle açabilir. Ardından yer açmak için onların kopyası silinir."
 Invidious Fallback Warning: "Bu istek, yapılandırdığınız Invidious sunucusunu atlayarak doğrudan YouTube’a bağlanır ve IP adresinizi açığa çıkarır."
 Automatically unloaded to free memory: "Belleği boşaltmak için otomatik olarak kaldırıldı"
 Home Widgets:

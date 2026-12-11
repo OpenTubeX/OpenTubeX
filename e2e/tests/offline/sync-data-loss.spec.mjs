@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, latestSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, latestSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readDatastore, readSyncSnapshot } from '../../helpers/app.mjs'
 
 async function reconnect(page) {
   await page.evaluate(() => {
@@ -231,7 +231,7 @@ test.describe('destructive sync', () => {
 
     await warning.getByRole('button', { name: 'Delete and continue' }).click()
     await expect(warning).toBeHidden()
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerSnapshot)
+    await expect.poll(async () => readSyncSnapshot(app.userDataDir))
       .toBe(JSON.stringify({ profiles: {} }))
   })
 })

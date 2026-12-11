@@ -1480,6 +1480,11 @@ Settings:
     Clear Download History Confirmation: ¿Borrar todos los registros de descargas finalizadas?
     Download Files Stay On Disk: Los archivos descargados permanecerán en el disco, pero dejarán de aparecer en la página Descargas.
     Clear Records: Borrar registros
+    Unfinished Downloads: Descargas sin terminar
+    Unfinished Downloads Description: Archivos parciales de las descargas en cola, en pausa, en curso y fallidas. Las descargas fallidas los conservan para que un reintento pueda continuar donde se quedó.
+    Delete Partial Files: Eliminar archivos parciales
+    Delete Partial Files Confirmation: ¿Eliminar los archivos parciales de las descargas fallidas?
+    Delete Partial Files Effect: Las descargas fallidas permanecen en la página Descargas y empiezan de nuevo al reintentarlas. Las descargas en cola, en pausa y en curso conservan sus archivos.
     Replaceable Caches: "Datos temporales"
     Application Caches: Cachés de la aplicación
     Browser Caches: Cachés del navegador
@@ -1489,6 +1494,9 @@ Settings:
     Included In App Data: Incluido en los datos de la aplicación mostrados arriba
     Browser Runtime Data: Datos de ejecución del navegador
     Browser Runtime Data Hint: Almacenamiento local y de sesión, cookies, estado de privacidad y red y archivos de fallos de Chromium.
+    Download Tools: Herramientas de descarga
+    Download Tools Hint: yt-dlp, Python y FFmpeg, que necesitan las descargas y la reproducción con yt-dlp. OpenTubeX los extrae de la aplicación.
+    WebView Data Hint: Las bases de datos, el almacenamiento local y las cookies del WebView, incluida la caché de suscripciones.
     Subscription Feed Cache: Caché de suscripciones y fuentes
     Subscription Feed Cache Description: Guarda los videos, Shorts, emisiones en directo y publicaciones obtenidos de las suscripciones. OpenTubeX la vuelve a crear al actualizar las fuentes.
     Clear Subscription Feed Cache: Borrar caché de suscripciones y fuentes
@@ -1537,6 +1545,8 @@ Settings:
     Other User Data: Otros datos del usuario
     Other Profile Files: Otros archivos del perfil
     Other Profile Files Hint: Copias de seguridad, archivos temporales y entradas del perfil que OpenTubeX aún no reconoce.
+    Other App Files: Otros archivos de la aplicación
+    Other App Files Hint: Preferencias de la aplicación, resultados de actualizaciones en segundo plano y otros archivos que OpenTubeX no muestra por separado.
     Subscriptions And Profiles: Suscripciones y perfiles
     Subscriptions And Profiles Description: Guarda los canales suscritos, los nombres de perfiles y la pertenencia a perfiles.
     Subscriptions And Profiles Effect: Todas las suscripciones y los perfiles adicionales se eliminarán permanentemente. También se borrarán los datos de la caché de fuentes.
@@ -3928,11 +3938,11 @@ Installer:
 Older Version Changes:
   Title: "Cambios de una versión anterior"
   Message: "Los cambios que hiciste en una versión anterior de OpenTubeX se aplicaron a tu biblioteca."
-  Detail: "Si un elemento se cambió en ambas versiones, se conservó el cambio de la versión anterior. Hay una copia de seguridad de tu biblioteca anterior en la carpeta de tu perfil."
+  Backup: "Primero se hizo una copia de seguridad de cada parte de tu biblioteca que cambió en la carpeta de tu perfil."
 Library Format Changed:
   Title: "La biblioteca se pasó a un formato nuevo"
   Message: "Tu biblioteca ahora usa un formato de almacenamiento nuevo."
-  Detail: "Las versiones anteriores de OpenTubeX todavía pueden abrir tu biblioteca, pero la muestran como estaba antes de esta actualización. Los cambios que hagas en una versión anterior se agregan cuando vuelvas a esta versión."
+  Older Versions: "Las versiones anteriores de OpenTubeX pueden abrir tu biblioteca como estaba antes de esta actualización hasta que vuelvas a iniciar esta versión. Después, su copia se elimina para liberar espacio."
 Invidious Fallback Warning: "Esta solicitud omite la instancia de Invidious que configuraste y se conecta directamente a YouTube, exponiendo tu dirección IP."
 Automatically unloaded to free memory: "Descargada automáticamente para liberar memoria"
 Home Widgets:

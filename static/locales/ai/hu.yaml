@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Törli az összes befejezett letöltési bejegyzést?
     Download Files Stay On Disk: A letöltött fájlok a lemezen maradnak, de többé nem jelennek meg a Letöltések oldalon.
     Clear Records: Bejegyzések törlése
+    Unfinished Downloads: Befejezetlen letöltések
+    Unfinished Downloads Description: A várakozó, szüneteltetett, folyamatban lévő és sikertelen letöltések részleges fájljai. A sikertelen letöltések megtartják a sajátjukat, hogy az újrapróbálkozás ott folytathassa, ahol abbamaradt.
+    Delete Partial Files: Részleges fájlok törlése
+    Delete Partial Files Confirmation: Törli a sikertelen letöltések részleges fájljait?
+    Delete Partial Files Effect: A sikertelen letöltések a Letöltések oldalon maradnak, és újrapróbálkozáskor elölről kezdődnek. A várakozó, szüneteltetett és futó letöltések megtartják a fájljaikat.
     Replaceable Caches: "Ideiglenes adatok"
     Application Caches: Alkalmazás gyorsítótárai
     Browser Caches: Böngésző gyorsítótárai
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: A fent megjelenített alkalmazásadatok része
     Browser Runtime Data: Böngésző futásidejű adatai
     Browser Runtime Data Hint: A Chromium munkamenet- és helyi tárhelye, sütijei, adatvédelmi és hálózati állapota, valamint összeomlási fájljai.
+    Download Tools: Letöltőeszközök
+    Download Tools Hint: A yt-dlp, a Python és az FFmpeg, amelyekre a letöltésekhez és a yt-dlp-s lejátszáshoz van szükség. Az OpenTubeX kicsomagolja őket az alkalmazásból.
+    WebView Data Hint: A WebView adatbázisai, helyi tárolója és sütijei, beleértve a feliratkozási gyorsítótárat.
     Subscription Feed Cache: Feliratkozások és hírfolyam gyorsítótára
     Subscription Feed Cache Description: A lekért feliratkozási videókat, Shorts-videókat, élő közvetítéseket és bejegyzéseket tárolja. Az OpenTubeX a hírfolyam következő frissítésekor újra létrehozza.
     Clear Subscription Feed Cache: Feliratkozások és hírfolyam gyorsítótárának törlése
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Egyéb felhasználói adatok
     Other Profile Files: Egyéb profilfájlok
     Other Profile Files Hint: Biztonsági másolatok, ideiglenes fájlok és az OpenTubeX által még nem felismert profilbejegyzések.
+    Other App Files: Egyéb alkalmazásfájlok
+    Other App Files Hint: Az alkalmazás beállításai, a háttérben végzett frissítések eredményei és más fájlok, amelyeket az OpenTubeX nem listáz külön.
     Subscriptions And Profiles: Feliratkozások és profilok
     Subscriptions And Profiles Description: A feliratkozott csatornákat, a profilneveket és a profilok tagságát tárolja.
     Subscriptions And Profiles Effect: Minden feliratkozás és további profil véglegesen törlődik. A hírfolyam gyorsítótárának adatai is törlődnek.
@@ -3361,11 +3371,11 @@ Installer:
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."
-  Detail: "Ha egy elem mindkét verzióban módosult, a régebbi verzió módosítása maradt meg. A korábbi könyvtárad biztonsági másolata a profilmappádban található."
+  Backup: "A könyvtárad minden megváltozott részéről először biztonsági másolat készült a profilmappádba."
 Library Format Changed:
   Title: "A könyvtár új formátumba került"
   Message: "A könyvtárad mostantól új tárolási formátumot használ."
-  Detail: "Az OpenTubeX régebbi verziói továbbra is meg tudják nyitni a könyvtáradat, de a frissítés előtti állapotában mutatják. A régebbi verzióban végzett módosítások bekerülnek, amikor visszatérsz ehhez a verzióhoz."
+  Older Versions: "Az OpenTubeX régebbi verziói a frissítés előtti állapotában nyithatják meg a könyvtáradat, amíg újra el nem indítod ezt a verziót. Ezután a másolatuk törlődik, hogy helyet szabadítson fel."
 Invidious Fallback Warning: "Ez a kérés megkerüli a beállított Invidious-példányt, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címedet."
 Automatically unloaded to free memory: "Automatikusan kiürítve memória felszabadításához"
 Home Widgets:

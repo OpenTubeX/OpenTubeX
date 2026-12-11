@@ -41,6 +41,15 @@ final class AndroidStorage {
         return bytes;
     }
 
+    /** The size of each file directly in {@code directory}, by name */
+    static java.util.Map<String, Long> fileSizes(File directory) {
+        java.util.Map<String, Long> sizes = new java.util.TreeMap<>();
+        File[] children = directory == null ? null : directory.listFiles();
+        if (children == null) return sizes;
+        for (File child : children) if (child.isFile()) sizes.put(child.getName(), child.length());
+        return sizes;
+    }
+
     static boolean clearDirectory(File directory) {
         if (directory == null || !directory.exists()) return true;
 

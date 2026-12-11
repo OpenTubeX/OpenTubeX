@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: Vymazat všechny záznamy dokončených stahování?
     Download Files Stay On Disk: Stažené soubory zůstanou na disku, ale už se nezobrazí na stránce Stahování.
     Clear Records: Vymazat záznamy
+    Unfinished Downloads: Nedokončená stahování
+    Unfinished Downloads Description: Částečné soubory stahování ve frontě, pozastavených, probíhajících a neúspěšných. Neúspěšná stahování je ponechávají, aby opakovaný pokus mohl pokračovat tam, kde skončil.
+    Delete Partial Files: Smazat částečné soubory
+    Delete Partial Files Confirmation: Smazat částečné soubory neúspěšných stahování?
+    Delete Partial Files Effect: Neúspěšná stahování zůstanou na stránce Stahování a při opakovaném pokusu začnou znovu. Stahování ve frontě, pozastavená a probíhající si své soubory ponechají.
     Replaceable Caches: "Dočasná data"
     Application Caches: Mezipaměti aplikace
     Browser Caches: Mezipaměti prohlížeče
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: Zahrnuto v datech aplikace zobrazených výše
     Browser Runtime Data: Provozní data prohlížeče
     Browser Runtime Data Hint: Úložiště relace a místní úložiště Chromia, cookies, stav soukromí a sítě a soubory pádů.
+    Download Tools: Nástroje pro stahování
+    Download Tools Hint: yt-dlp, Python a FFmpeg, které potřebují stahování a přehrávání přes yt-dlp. OpenTubeX je rozbalí z aplikace.
+    WebView Data Hint: Databáze, místní úložiště a cookies WebView včetně mezipaměti odběrů.
     Subscription Feed Cache: Mezipaměť odběrů a kanálu
     Subscription Feed Cache Description: Uchovává načtená videa, krátká videa, živé přenosy a příspěvky z odběrů. OpenTubeX ji znovu vytvoří při příštím obnovení kanálu.
     Clear Subscription Feed Cache: Vymazat mezipaměť odběrů a kanálu
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: Ostatní uživatelská data
     Other Profile Files: Ostatní soubory profilu
     Other Profile Files Hint: Zálohy, dočasné soubory a položky profilu, které OpenTubeX zatím nerozpoznává.
+    Other App Files: Ostatní soubory aplikace
+    Other App Files Hint: Předvolby aplikace, výsledky obnovení na pozadí a další soubory, které OpenTubeX neuvádí samostatně.
     Subscriptions And Profiles: Odběry a profily
     Subscriptions And Profiles Description: Uchovává odebírané kanály, názvy profilů a jejich obsah.
     Subscriptions And Profiles Effect: Všechny odběry a další profily se trvale smažou. Vymažou se také data kanálu v mezipaměti.
@@ -3360,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "Změny ze starší verze"
   Message: "Změny, které jste provedli ve starší verzi OpenTubeX, byly použity ve vaší knihovně."
-  Detail: "Pokud byla položka změněna v obou verzích, byla zachována změna ze starší verze. Záloha vaší předchozí knihovny je ve složce profilu."
+  Backup: "Každá změněná část vaší knihovny byla nejprve zálohována do složky profilu."
 Library Format Changed:
   Title: "Knihovna byla převedena do nového formátu"
   Message: "Vaše knihovna nyní používá nový formát úložiště."
-  Detail: "Starší verze OpenTubeX mohou vaši knihovnu stále otevřít, ale zobrazí ji ve stavu před touto aktualizací. Změny provedené ve starší verzi se přidají, až se vrátíte k této verzi."
+  Older Versions: "Starší verze OpenTubeX mohou otevřít vaši knihovnu ve stavu před touto aktualizací, dokud tuto verzi znovu nespustíte. Poté se jejich kopie smaže, aby se uvolnilo místo."
 Invidious Fallback Warning: "Tento požadavek obchází nastavenou instanci Invidious a připojuje se přímo k YouTube, čímž odhaluje vaši IP adresu."
 Automatically unloaded to free memory: "Automaticky uvolněno z paměti"
 Home Widgets:

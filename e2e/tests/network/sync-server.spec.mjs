@@ -2,7 +2,7 @@ import { readFile, rm } from 'node:fs/promises'
 import { randomBytes, randomUUID } from 'node:crypto'
 import path from 'node:path'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, createUserDataDir, launchApp, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, createUserDataDir, launchApp, readDatastore, readSyncSnapshot } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 import { decryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
@@ -581,8 +581,7 @@ test.describe('OpenTubeX sync server', () => {
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect.poll(async () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
-      return JSON.parse(settings.syncServerSnapshot).settings.customThemes.value
+      return JSON.parse(readSyncSnapshot(app.userDataDir) || '{}').settings?.customThemes?.value
     }).toEqual([theme])
 
     async function syncNow() {
@@ -603,8 +602,7 @@ test.describe('OpenTubeX sync server', () => {
     })
     await syncNow()
     await expect.poll(async () => {
-      const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
-      return JSON.parse(settings.syncServerSnapshot).settings.customThemes.value
+      return JSON.parse(readSyncSnapshot(app.userDataDir) || '{}').settings?.customThemes?.value
     }).toEqual([theme])
     await expect.poll(async () => JSON.parse(await readFile(themePath, 'utf8'))).toMatchObject({
       id: theme.id,
@@ -644,7 +642,7 @@ test.describe('OpenTubeX sync server', () => {
     )).toBe(theme.basedOn)
     await expect.poll(async () => {
       const settings = latestSettings(readDatastore(app.userDataDir, 'settings'))
-      const snapshot = JSON.parse(settings.syncServerSnapshot).settings
+      const snapshot = JSON.parse(readSyncSnapshot(app.userDataDir)).settings
       return [settings.systemDarkTheme, snapshot.baseTheme.value, snapshot.systemDarkTheme.value]
     }).toEqual(['openTubeXDark', theme.basedOn, 'openTubeXDark'])
     await syncNow()

@@ -1394,6 +1394,11 @@ Settings:
     Clear Download History Confirmation: 完了したダウンロードの記録をすべて消去しますか？
     Download Files Stay On Disk: ダウンロード済みファイルはディスクに残りますが、「ダウンロード」ページには表示されなくなります。
     Clear Records: 記録を消去
+    Unfinished Downloads: 未完了のダウンロード
+    Unfinished Downloads Description: 待機中、一時停止中、実行中、失敗したダウンロードの部分ファイルです。失敗したダウンロードは部分ファイルを保持するため、再試行すると中断したところから再開できます。
+    Delete Partial Files: 部分ファイルを削除
+    Delete Partial Files Confirmation: 失敗したダウンロードの部分ファイルを削除しますか？
+    Delete Partial Files Effect: 失敗したダウンロードは「ダウンロード」ページに残り、再試行すると最初からやり直します。待機中、一時停止中、実行中のダウンロードはファイルを保持します。
     Replaceable Caches: "一時データ"
     Application Caches: アプリのキャッシュ
     Browser Caches: ブラウザーのキャッシュ
@@ -1403,6 +1408,9 @@ Settings:
     Included In App Data: 上に表示されたアプリデータに含まれます
     Browser Runtime Data: ブラウザーの実行時データ
     Browser Runtime Data Hint: Chromiumのセッション、ローカルストレージ、Cookie、プライバシーとネットワークの状態、クラッシュファイルです。
+    Download Tools: ダウンロードツール
+    Download Tools Hint: ダウンロードと yt-dlp での再生に必要な yt-dlp、Python、FFmpeg です。OpenTubeX がアプリから展開します。
+    WebView Data Hint: WebView のデータベース、ローカルストレージ、Cookie（購読キャッシュを含む）です。
     Subscription Feed Cache: 登録チャンネルとフィードのキャッシュ
     Subscription Feed Cache Description: 取得した登録チャンネルの動画、ショート動画、ライブ配信、投稿を保存します。次回フィードを更新するとOpenTubeXが再作成します。
     Clear Subscription Feed Cache: 登録チャンネルとフィードのキャッシュを消去
@@ -1451,6 +1459,8 @@ Settings:
     Other User Data: その他のユーザーデータ
     Other Profile Files: その他のプロフィールファイル
     Other Profile Files Hint: バックアップ、一時ファイル、OpenTubeXがまだ認識できないプロフィール項目です。
+    Other App Files: その他のアプリファイル
+    Other App Files Hint: アプリの設定、バックグラウンド更新の結果、OpenTubeX が個別に表示しないその他のファイルです。
     Subscriptions And Profiles: 登録チャンネルとプロフィール
     Subscriptions And Profiles Description: 登録チャンネル、プロフィール名、プロフィールの所属情報を保存します。
     Subscriptions And Profiles Effect: すべての登録チャンネルと追加プロフィールが完全に削除されます。フィードのキャッシュデータも消去されます。
@@ -3360,11 +3370,11 @@ Installer:
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"
-  Detail: "両方のバージョンで変更された項目は、以前のバージョンの変更を保持しました。変更前のライブラリのバックアップはプロフィールディレクトリにあります。"
+  Backup: "ライブラリのうち変更された部分は、それぞれ事前にプロフィールディレクトリへバックアップされています。"
 Library Format Changed:
   Title: "ライブラリを新しい形式に移行しました"
   Message: "ライブラリは新しい保存形式を使用するようになりました。"
-  Detail: "以前のバージョンの OpenTubeX でもライブラリを開けますが、この更新前の状態で表示されます。以前のバージョンで行った変更は、このバージョンに戻ったときに追加されます。"
+  Older Versions: "このバージョンを再度起動するまでは、以前のバージョンの OpenTubeX でもこの更新前の状態のライブラリを開けます。その後、容量を空けるためにそのコピーは削除されます。"
 Invidious Fallback Warning: "このリクエストは設定した Invidious インスタンスを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。"
 Automatically unloaded to free memory: "メモリを解放するために自動的にアンロードされました"
 Home Widgets:

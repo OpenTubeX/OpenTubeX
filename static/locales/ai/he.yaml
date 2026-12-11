@@ -1409,6 +1409,11 @@ Settings:
     Clear Download History Confirmation: לנקות את כל רשומות ההורדות שהושלמו?
     Download Files Stay On Disk: הקבצים שהורדו יישארו בדיסק, אך לא יופיעו עוד בדף ההורדות.
     Clear Records: ניקוי הרשומות
+    Unfinished Downloads: הורדות שלא הושלמו
+    Unfinished Downloads Description: קבצים חלקיים של הורדות בתור, מושהות, פעילות וכושלות. הורדות שנכשלו שומרות אותם כדי שניסיון חוזר יוכל להמשיך מהמקום שבו נעצר.
+    Delete Partial Files: מחיקת קבצים חלקיים
+    Delete Partial Files Confirmation: למחוק את הקבצים החלקיים של הורדות שנכשלו?
+    Delete Partial Files Effect: הורדות שנכשלו נשארות בדף ההורדות ומתחילות מחדש בניסיון חוזר. הורדות בתור, מושהות ופעילות שומרות על הקבצים שלהן.
     Replaceable Caches: "נתונים זמניים"
     Application Caches: מטמוני היישום
     Browser Caches: מטמוני הדפדפן
@@ -1418,6 +1423,9 @@ Settings:
     Included In App Data: כלול בנתוני היישום שמוצגים למעלה
     Browser Runtime Data: נתוני זמן הריצה של הדפדפן
     Browser Runtime Data Hint: אחסון הפעלה ואחסון מקומי, עוגיות, מצב פרטיות ורשת וקובצי קריסה של Chromium.
+    Download Tools: כלי הורדה
+    Download Tools Hint: yt-dlp, Python ו-FFmpeg, שההורדות וההפעלה באמצעות yt-dlp זקוקות להם. OpenTubeX מחלץ אותם מהיישום.
+    WebView Data Hint: מסדי הנתונים, האחסון המקומי והעוגיות של WebView, כולל מטמון המינויים.
     Subscription Feed Cache: מטמון מינויים ועדכונים
     Subscription Feed Cache Description: שומר סרטונים, Shorts, שידורים חיים ופוסטים שהתקבלו מעדכוני המינויים. OpenTubeX ייצור אותו מחדש בריענון הבא.
     Clear Subscription Feed Cache: ניקוי מטמון המינויים והעדכונים
@@ -1466,6 +1474,8 @@ Settings:
     Other User Data: נתוני משתמש אחרים
     Other Profile Files: קובצי פרופיל אחרים
     Other Profile Files Hint: גיבויים, קבצים זמניים ורשומות פרופיל ש-OpenTubeX עדיין לא מזהה.
+    Other App Files: קובצי יישום אחרים
+    Other App Files Hint: העדפות היישום, תוצאות רענון ברקע וקבצים אחרים ש-OpenTubeX אינו מפרט בנפרד.
     Subscriptions And Profiles: מינויים ופרופילים
     Subscriptions And Profiles Description: שומר ערוצים שנרשמתם אליהם, שמות פרופילים ושיוך לפרופילים.
     Subscriptions And Profiles Effect: כל המינויים והפרופילים הנוספים יימחקו לצמיתות. גם מטמון העדכונים ינוקה.
@@ -3424,11 +3434,11 @@ Installer:
 Older Version Changes:
   Title: "שינויים מגרסה ישנה יותר"
   Message: "שינויים שביצעת בגרסה ישנה יותר של OpenTubeX הוחלו על הספרייה שלך."
-  Detail: "אם פריט שונה בשתי הגרסאות, נשמר השינוי מהגרסה הישנה. גיבוי של הספרייה הקודמת שלך נמצא בתיקיית הפרופיל."
+  Backup: "כל חלק בספרייה שלך שהשתנה גובה תחילה לתיקיית הפרופיל."
 Library Format Changed:
   Title: "הספרייה הועברה לפורמט חדש"
   Message: "הספרייה שלך משתמשת כעת בפורמט אחסון חדש."
-  Detail: "גרסאות ישנות יותר של OpenTubeX עדיין יכולות לפתוח את הספרייה שלך, אבל הן מציגות אותה כפי שהייתה לפני העדכון הזה. שינויים שתבצע בגרסה ישנה יותר יתווספו כשתחזור לגרסה זו."
+  Older Versions: "גרסאות ישנות יותר של OpenTubeX יכולות לפתוח את הספרייה שלך כפי שהייתה לפני העדכון הזה עד שתפעיל שוב את הגרסה הזו. לאחר מכן העותק שלהן נמחק כדי לפנות מקום."
 Invidious Fallback Warning: "בקשה זו עוקפת את שרת Invidious שהגדרת ומתחברת ישירות ל־YouTube, תוך חשיפת כתובת ה־IP שלך."
 Automatically unloaded to free memory: "נפרקה אוטומטית כדי לפנות זיכרון"
 Home Widgets:

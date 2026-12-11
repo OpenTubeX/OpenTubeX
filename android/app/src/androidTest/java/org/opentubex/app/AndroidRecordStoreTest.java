@@ -3,10 +3,13 @@ package org.opentubex.app;
 import static org.junit.Assert.*;
 
 import android.content.Context;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteFullException;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.JSONException;
 import org.junit.Test;
+
+import java.io.File;
 
 public class AndroidRecordStoreTest {
     @Test
@@ -37,6 +40,38 @@ public class AndroidRecordStoreTest {
             store.write("history.db", large, false);
             assertEquals(large, store.read("history.db"));
         } finally { context.deleteDatabase(databaseName); }
+    }
+
+    @Test
+    public void clearingMostRecordsShrinksTheFileAndKeepsTheImportMarker() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String databaseName = "opentubex-records-clear-test.sqlite";
+        context.deleteDatabase(databaseName);
+        StringBuilder history = new StringBuilder();
+        for (int index = 0; index < 2000; index++) {
+            history.append("{\"_id\":\"video-").append(index).append("\",\"title\":\"").append("x".repeat(1000)).append("\"}\n");
+        }
+        String setting = "{\"_id\":\"theme\",\"value\":\"dark\"}";
+        try (AndroidRecordStore store = new AndroidRecordStore(context, databaseName)) {
+            store.write("history.db", history.toString(), true);
+            store.write("settings.db", setting, true);
+            long pages = pageCount(store);
+
+            store.clear("settings.db");
+            assertEquals("A small deletion does not rebuild the file", pages, pageCount(store));
+            store.clear("history.db");
+            assertTrue("The file shrinks after most records are deleted", pageCount(store) < pages / 10);
+            File file = context.getDatabasePath(databaseName);
+            File log = new File(file.getPath() + "-wal");
+            assertTrue(file.length() + log.length() < pages * store.getReadableDatabase().getPageSize() / 10);
+            assertTrue(store.initialized("history.db"));
+            store.write("history.db", "{\"_id\":\"video-1\"}", true);
+            assertEquals("Records are not imported again after the deletion", "", store.read("history.db"));
+        } finally { context.deleteDatabase(databaseName); }
+    }
+
+    private static long pageCount(AndroidRecordStore store) {
+        return DatabaseUtils.longForQuery(store.getReadableDatabase(), "PRAGMA page_count", null);
     }
 
     @Test

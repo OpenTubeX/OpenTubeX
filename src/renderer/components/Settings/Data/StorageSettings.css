@@ -5,6 +5,7 @@
   --storage-chart-app-data: color-mix(in srgb, var(--primary-color) 42%, var(--primary-text-color));
   --storage-chart-browser-runtime: color-mix(in srgb, var(--accent-color) 38%, var(--primary-text-color));
   --storage-chart-profile-other: color-mix(in srgb, var(--primary-text-color) 52%, var(--card-bg-color));
+  --storage-chart-download-tools: color-mix(in srgb, var(--accent-color) 55%, var(--card-bg-color));
 }
 
 /* Legend rows carry their own 8px inset for the highlight, so the figure

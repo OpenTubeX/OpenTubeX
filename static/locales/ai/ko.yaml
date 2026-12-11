@@ -1588,6 +1588,11 @@ Settings:
     Clear Download History Confirmation: 완료된 다운로드 기록을 모두 지우시겠습니까?
     Download Files Stay On Disk: 다운로드한 파일은 디스크에 남지만 다운로드 페이지에는 더 이상 표시되지 않습니다.
     Clear Records: 기록 지우기
+    Unfinished Downloads: 완료되지 않은 다운로드
+    Unfinished Downloads Description: 대기 중, 일시중지됨, 진행 중, 실패한 다운로드의 부분 파일입니다. 실패한 다운로드는 부분 파일을 유지하므로 다시 시도하면 중단된 지점부터 이어서 받을 수 있습니다.
+    Delete Partial Files: 부분 파일 삭제
+    Delete Partial Files Confirmation: 실패한 다운로드의 부분 파일을 삭제하시겠습니까?
+    Delete Partial Files Effect: 실패한 다운로드는 다운로드 페이지에 남아 있으며 다시 시도하면 처음부터 시작합니다. 대기 중, 일시중지됨, 진행 중인 다운로드는 파일을 그대로 유지합니다.
     Replaceable Caches: "임시 데이터"
     Application Caches: 앱 캐시
     Browser Caches: 브라우저 캐시
@@ -1597,6 +1602,9 @@ Settings:
     Included In App Data: 위에 표시된 앱 데이터에 포함됨
     Browser Runtime Data: 브라우저 런타임 데이터
     Browser Runtime Data Hint: Chromium의 세션 및 로컬 저장소, 쿠키, 개인 정보 및 네트워크 상태, 충돌 파일입니다.
+    Download Tools: 다운로드 도구
+    Download Tools Hint: 다운로드와 yt-dlp 재생에 필요한 yt-dlp, Python, FFmpeg입니다. OpenTubeX가 앱에서 압축을 풉니다.
+    WebView Data Hint: WebView의 데이터베이스, 로컬 저장소, 쿠키(구독 캐시 포함)입니다.
     Subscription Feed Cache: 구독 및 피드 캐시
     Subscription Feed Cache Description: 불러온 구독 동영상, Shorts, 실시간 스트림 및 게시물을 저장합니다. 다음 피드 새로 고침 때 OpenTubeX가 다시 만듭니다.
     Clear Subscription Feed Cache: 구독 및 피드 캐시 지우기
@@ -1645,6 +1653,8 @@ Settings:
     Other User Data: 기타 사용자 데이터
     Other Profile Files: 기타 프로필 파일
     Other Profile Files Hint: OpenTubeX에서 아직 인식하지 못하는 백업, 임시 파일 및 프로필 항목입니다.
+    Other App Files: 기타 앱 파일
+    Other App Files Hint: 앱 환경설정, 백그라운드 새로고침 결과, OpenTubeX가 따로 나열하지 않는 기타 파일입니다.
     Subscriptions And Profiles: 구독 및 프로필
     Subscriptions And Profiles Description: 구독 채널, 프로필 이름 및 프로필 구성원을 저장합니다.
     Subscriptions And Profiles Effect: 모든 구독과 추가 프로필이 영구적으로 삭제됩니다. 피드 캐시 데이터도 지워집니다.
@@ -3817,11 +3827,11 @@ Installer:
 Older Version Changes:
   Title: "이전 버전의 변경 사항"
   Message: "이전 버전의 OpenTubeX에서 변경한 내용이 라이브러리에 적용되었습니다."
-  Detail: "두 버전 모두에서 변경된 항목은 이전 버전의 변경 사항이 유지되었습니다. 이전 라이브러리의 백업은 프로필 폴더에 있습니다."
+  Backup: "라이브러리에서 변경된 각 부분은 먼저 프로필 폴더에 백업되었습니다."
 Library Format Changed:
   Title: "라이브러리를 새 형식으로 옮겼습니다"
   Message: "라이브러리가 이제 새 저장 형식을 사용합니다."
-  Detail: "이전 버전의 OpenTubeX에서도 라이브러리를 열 수 있지만 이 업데이트 이전 상태로 표시됩니다. 이전 버전에서 변경한 내용은 이 버전으로 돌아오면 추가됩니다."
+  Older Versions: "이 버전을 다시 시작하기 전까지는 이전 버전의 OpenTubeX에서도 이 업데이트 이전 상태의 라이브러리를 열 수 있습니다. 그 후에는 공간을 확보하기 위해 해당 사본이 삭제됩니다."
 Invidious Fallback Warning: "이 요청은 설정한 Invidious 인스턴스를 우회하여 YouTube에 직접 연결하므로 IP 주소가 노출됩니다."
 Automatically unloaded to free memory: "메모리 확보를 위해 자동으로 언로드됨"
 Home Widgets:

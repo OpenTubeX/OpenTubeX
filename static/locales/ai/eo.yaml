@@ -42,11 +42,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Ŝanĝoj el pli malnova versio
   Message: Ŝanĝoj, kiujn vi faris en pli malnova versio de OpenTubeX, estis aplikitaj al via biblioteko.
-  Detail: Se ero estis ŝanĝita en ambaŭ versioj, la ŝanĝo el la pli malnova versio estis konservita. Savkopio de via antaŭa biblioteko troviĝas en via profila dosierujo.
+  Backup: "Ĉiu ŝanĝita parto de via biblioteko unue estis savkopiita en vian profilan dosierujon."
 Library Format Changed:
   Title: Biblioteko movita al nova formo
   Message: Via biblioteko nun uzas novan konservan formon.
-  Detail: Pli malnovaj versioj de OpenTubeX ankoraŭ povas malfermi vian bibliotekon, sed ili montras ĝin kiel ĝi estis antaŭ ĉi tiu ĝisdatigo. Ŝanĝoj, kiujn vi faras en pli malnova versio, estas realdonitaj kiam vi revenas al ĉi tiu versio.
+  Older Versions: "Pli malnovaj versioj de OpenTubeX povas malfermi vian bibliotekon kiel ĝi estis antaŭ ĉi tiu ĝisdatigo, ĝis vi denove lanĉos ĉi tiun version. Poste ilia kopio estas forigita por liberigi spacon."
 Close Window Confirmation:
   Title: Ĉu fermi fenestron?
   Message: Ĉi tiu fenestro enhavas {count} langetojn. Ĉu vi certas, ke vi volas fermi ĝin?
@@ -1447,6 +1447,11 @@ Settings:
     Clear Download History Confirmation: Ĉu viŝi ĉiujn finitajn elŝutajn registrojn?
     Download Files Stay On Disk: Elŝutitaj dosieroj restos sur la disko, sed ili ne plu aperos sur la paĝo de elŝutoj.
     Clear Records: Viŝi registrojn
+    Unfinished Downloads: Nefinitaj elŝutoj
+    Unfinished Downloads Description: Partaj dosieroj de vicigitaj, paŭzigitaj, daŭrantaj kaj malsukcesintaj elŝutoj. Malsukcesintaj elŝutoj konservas siajn, por ke reprovo povu daŭrigi kie ĝi haltis.
+    Delete Partial Files: Forigi partajn dosierojn
+    Delete Partial Files Confirmation: Ĉu forigi la partajn dosierojn de malsukcesintaj elŝutoj?
+    Delete Partial Files Effect: Malsukcesintaj elŝutoj restas sur la paĝo de elŝutoj kaj rekomencas kiam oni reprovas ilin. Vicigitaj, paŭzigitaj kaj kurantaj elŝutoj konservas siajn dosierojn.
     Replaceable Caches: "Provizoraj datumoj"
     Application Caches: Kaŝmemoroj de la aplikaĵo
     Browser Caches: Retumilaj kaŝmemoroj
@@ -1456,6 +1461,9 @@ Settings:
     Included In App Data: Inkluzivita en la supraj datumoj de la aplikaĵo
     Browser Runtime Data: Rultempaj datumoj de la retumilo
     Browser Runtime Data Hint: Seancaj kaj lokaj konservejoj, kuketoj, privatecaj kaj retaj statoj kaj kolapsaj dosieroj de Chromium.
+    Download Tools: Elŝutiloj
+    Download Tools Hint: yt-dlp, Python kaj FFmpeg, kiujn bezonas elŝutoj kaj ludado per yt-dlp. OpenTubeX malpakas ilin el la aplikaĵo.
+    WebView Data Hint: La datumbazoj, loka konservejo kaj kuketoj de WebView, inkluzive de la abona kaŝmemoro.
     Subscription Feed Cache: Kaŝmemoro de abonoj kaj fluoj
     Subscription Feed Cache Description: Konservas venigitajn abonajn videaĵojn, videaĵetojn, tujelsendojn kaj afiŝojn. OpenTubeX rekreas ĝin je la sekva aktualigo de fluoj.
     Clear Subscription Feed Cache: Viŝi kaŝmemoron de abonoj kaj fluoj
@@ -1504,6 +1512,8 @@ Settings:
     Other User Data: Aliaj uzantaj datumoj
     Other Profile Files: Aliaj profilaj dosieroj
     Other Profile Files Hint: Savkopioj, provizoraj dosieroj kaj profilaj eroj, kiujn OpenTubeX ankoraŭ ne rekonas.
+    Other App Files: Aliaj dosieroj de la aplikaĵo
+    Other App Files Hint: Agordoj de la aplikaĵo, rezultoj de fonaj aktualigoj kaj aliaj dosieroj, kiujn OpenTubeX ne listigas aparte.
     Subscriptions And Profiles: Abonoj kaj profiloj
     Subscriptions And Profiles Description: Konservas abonitajn kanalojn, profilnomojn kaj profilan membrecon.
     Subscriptions And Profiles Effect: Ĉiuj abonoj kaj kromaj profiloj estos definitive forigitaj. Datumoj de la flua kaŝmemoro ankaŭ estos viŝitaj.

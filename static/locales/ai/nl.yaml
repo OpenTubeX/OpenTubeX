@@ -1409,6 +1409,11 @@ Settings:
     Clear Download History Confirmation: Alle voltooide downloads uit de geschiedenis wissen?
     Download Files Stay On Disk: Gedownloade bestanden blijven op de schijf staan, maar worden niet meer op de pagina Downloads weergegeven.
     Clear Records: Geschiedenis wissen
+    Unfinished Downloads: Onvoltooide downloads
+    Unfinished Downloads Description: Gedeeltelijke bestanden van downloads in de wachtrij, gepauzeerde, lopende en mislukte downloads. Mislukte downloads houden de hunne, zodat een nieuwe poging verder kan gaan waar het was gestopt.
+    Delete Partial Files: Gedeeltelijke bestanden verwijderen
+    Delete Partial Files Confirmation: De gedeeltelijke bestanden van mislukte downloads verwijderen?
+    Delete Partial Files Effect: Mislukte downloads blijven op de pagina Downloads en beginnen opnieuw wanneer ze opnieuw worden geprobeerd. Downloads in de wachtrij, gepauzeerde en lopende downloads behouden hun bestanden.
     Replaceable Caches: "Tijdelijke gegevens"
     Application Caches: Appcaches
     Browser Caches: Browsercaches
@@ -1418,6 +1423,9 @@ Settings:
     Included In App Data: Opgenomen in de appgegevens hierboven
     Browser Runtime Data: Runtimegegevens van browser
     Browser Runtime Data Hint: Sessie- en lokale opslag, cookies, privacy- en netwerkstatus en crashbestanden van Chromium.
+    Download Tools: Downloadtools
+    Download Tools Hint: yt-dlp, Python en FFmpeg, die downloads en afspelen met yt-dlp nodig hebben. OpenTubeX pakt ze uit de app uit.
+    WebView Data Hint: De databases, lokale opslag en cookies van de WebView, inclusief de abonnementencache.
     Subscription Feed Cache: Cache van abonnementen en feeds
     Subscription Feed Cache Description: Bewaart opgehaalde abonnementsvideo's, Shorts, livestreams en berichten. OpenTubeX maakt deze opnieuw aan bij de volgende feedvernieuwing.
     Clear Subscription Feed Cache: Cache van abonnementen en feeds wissen
@@ -1466,6 +1474,8 @@ Settings:
     Other User Data: Overige gebruikersgegevens
     Other Profile Files: Overige profielbestanden
     Other Profile Files Hint: Back-ups, tijdelijke bestanden en profielitems die OpenTubeX nog niet herkent.
+    Other App Files: Overige appbestanden
+    Other App Files Hint: Appvoorkeuren, resultaten van achtergrondvernieuwing en andere bestanden die OpenTubeX niet apart toont.
     Subscriptions And Profiles: Abonnementen en profielen
     Subscriptions And Profiles Description: Bewaart geabonneerde kanalen, profielnamen en profieltoewijzingen.
     Subscriptions And Profiles Effect: Alle abonnementen en extra profielen worden definitief verwijderd. Ook de feedcache wordt gewist.
@@ -3433,11 +3443,11 @@ Installer:
 Older Version Changes:
   Title: "Wijzigingen uit een oudere versie"
   Message: "Wijzigingen die je in een oudere versie van OpenTubeX hebt gemaakt, zijn in je bibliotheek doorgevoerd."
-  Detail: "Als een item in beide versies is gewijzigd, is de wijziging uit de oudere versie behouden. Een back-up van je eerdere bibliotheek staat in je profielmap."
+  Backup: "Van elk deel van je bibliotheek dat is gewijzigd, is eerst een back-up gemaakt in je profielmap."
 Library Format Changed:
   Title: "Bibliotheek omgezet naar een nieuwe indeling"
   Message: "Je bibliotheek gebruikt nu een nieuwe opslagindeling."
-  Detail: "Oudere versies van OpenTubeX kunnen je bibliotheek nog openen, maar tonen die zoals die was vóór deze update. Wijzigingen die je in een oudere versie maakt, worden toegevoegd wanneer je terugkeert naar deze versie."
+  Older Versions: "Oudere versies van OpenTubeX kunnen je bibliotheek openen zoals die was vóór deze update, totdat je deze versie opnieuw start. Daarna wordt hun kopie verwijderd om ruimte vrij te maken."
 Invidious Fallback Warning: "Dit verzoek omzeilt je ingestelde Invidious-instantie en maakt rechtstreeks verbinding met YouTube, waardoor je IP-adres wordt blootgesteld."
 Automatically unloaded to free memory: "Automatisch ontladen om geheugen vrij te maken"
 Home Widgets:

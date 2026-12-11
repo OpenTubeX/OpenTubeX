@@ -1397,6 +1397,11 @@ Settings:
     Clear Download History Confirmation: Clirio pob cofnod lawrlwytho gorffenedig?
     Download Files Stay On Disk: Bydd y ffeiliau a lawrlwythwyd yn aros ar y ddisg, ond ni fyddant yn ymddangos ar y dudalen Lawrlwythiadau mwyach.
     Clear Records: Clirio cofnodion
+    Unfinished Downloads: Lawrlwythiadau heb eu gorffen
+    Unfinished Downloads Description: Ffeiliau rhannol lawrlwythiadau sydd yn y ciw, wedi'u seibio, ar waith neu wedi methu. Mae lawrlwythiadau a fethodd yn cadw eu rhai nhw fel y gall ailgynnig barhau o'r man yr arhosodd.
+    Delete Partial Files: Dileu ffeiliau rhannol
+    Delete Partial Files Confirmation: Dileu ffeiliau rhannol lawrlwythiadau a fethodd?
+    Delete Partial Files Effect: Mae lawrlwythiadau a fethodd yn aros ar y dudalen Lawrlwythiadau ac yn dechrau o'r newydd pan fyddwch yn eu hailgynnig. Mae lawrlwythiadau sydd yn y ciw, wedi'u seibio neu'n rhedeg yn cadw eu ffeiliau.
     Replaceable Caches: "Data dros dro"
     Application Caches: Storfeydd yr ap
     Browser Caches: Storfeydd y porwr
@@ -1406,6 +1411,9 @@ Settings:
     Included In App Data: Wedi'i gynnwys yn nata'r ap uchod
     Browser Runtime Data: Data amser rhedeg y porwr
     Browser Runtime Data Hint: Storfa sesiwn a lleol, cwcis, cyflwr preifatrwydd a rhwydwaith, a ffeiliau chwalu Chromium.
+    Download Tools: Offer lawrlwytho
+    Download Tools Hint: yt-dlp, Python a FFmpeg, sydd eu hangen ar gyfer lawrlwythiadau a chwarae yt-dlp. Mae OpenTubeX yn eu dadbacio o'r ap.
+    WebView Data Hint: Cronfeydd data, storfa leol a chwcis y WebView, gan gynnwys y storfa danysgrifiadau.
     Subscription Feed Cache: Storfa tanysgrifiadau a ffrydiau
     Subscription Feed Cache Description: Mae'n storio fideos tanysgrifiadau, Byrion, ffrydiau byw a phostiadau sydd wedi'u cyrchu. Bydd OpenTubeX yn ei hail-greu y tro nesaf y caiff y ffrydiau eu hadnewyddu.
     Clear Subscription Feed Cache: Clirio storfa tanysgrifiadau a ffrydiau
@@ -1454,6 +1462,8 @@ Settings:
     Other User Data: Data defnyddiwr eraill
     Other Profile Files: Ffeiliau proffil eraill
     Other Profile Files Hint: Copïau wrth gefn, ffeiliau dros dro a chofnodion proffil nad yw OpenTubeX yn eu hadnabod eto.
+    Other App Files: Ffeiliau eraill yr ap
+    Other App Files Hint: Dewisiadau'r ap, canlyniadau adnewyddu cefndir a ffeiliau eraill nad yw OpenTubeX yn eu rhestru ar wahân.
     Subscriptions And Profiles: Tanysgrifiadau a phroffiliau
     Subscriptions And Profiles Description: Mae'n storio sianeli rydych wedi tanysgrifio iddynt, enwau proffiliau ac aelodaeth proffiliau.
     Subscriptions And Profiles Effect: Caiff pob tanysgrifiad a phroffil ychwanegol eu dileu'n barhaol. Caiff data storfa'r ffrydiau eu clirio hefyd.
@@ -3399,11 +3409,11 @@ Installer:
 Older Version Changes:
   Title: "Newidiadau o fersiwn hŷn"
   Message: "Mae'r newidiadau a wnaethoch mewn fersiwn hŷn o OpenTubeX wedi'u rhoi ar waith yn eich llyfrgell."
-  Detail: "Os cafodd eitem ei newid yn y ddwy fersiwn, cadwyd y newid o'r fersiwn hŷn. Mae copi wrth gefn o'ch llyfrgell flaenorol yn ffolder eich proffil."
+  Backup: "Cafodd pob rhan o'ch llyfrgell a newidiodd ei chopïo wrth gefn i ffolder eich proffil yn gyntaf."
 Library Format Changed:
   Title: "Symudwyd y llyfrgell i fformat newydd"
   Message: "Mae eich llyfrgell bellach yn defnyddio fformat storio newydd."
-  Detail: "Gall fersiynau hŷn o OpenTubeX agor eich llyfrgell o hyd, ond maen nhw'n ei dangos fel yr oedd cyn y diweddariad hwn. Mae newidiadau a wnewch mewn fersiwn hŷn yn cael eu hychwanegu pan fyddwch yn dychwelyd i'r fersiwn hon."
+  Older Versions: "Gall fersiynau hŷn o OpenTubeX agor eich llyfrgell fel yr oedd cyn y diweddariad hwn nes i chi gychwyn y fersiwn hon eto. Yna caiff eu copi ei ddileu i ryddhau lle."
 Invidious Fallback Warning: "Mae’r cais hwn yn osgoi’r enghraifft Invidious rydych wedi’i ffurfweddu ac yn cysylltu’n uniongyrchol â YouTube, gan ddatgelu eich cyfeiriad IP."
 Automatically unloaded to free memory: "Wedi'i ddadlwytho'n awtomatig i ryddhau cof"
 Home Widgets:

@@ -52,7 +52,10 @@ const SQL = {
   count: 'SELECT count(*) FROM docs',
   removeAll: 'DELETE FROM docs',
   removeAllChildren: 'DELETE FROM children',
+  allRows: 'SELECT id, data FROM docs',
   getMeta: 'SELECT value FROM meta WHERE key = ?',
+  // Fails the transaction it starts, as `id` is NOT NULL, unless `meta` holds the value.
+  guardMeta: 'INSERT INTO docs (id, data) SELECT NULL, NULL WHERE (SELECT value FROM meta WHERE key = ?) IS NOT ?',
   getMetas: 'SELECT key, value FROM meta WHERE key IN (SELECT value FROM json_each(?))',
   setMeta: 'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
   setBase: 'INSERT INTO legacy_base (id, hash) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET hash = excluded.hash',
@@ -255,7 +258,11 @@ export async function parseLegacyDatafile(raw) {
  * @property {() => Promise<{ data: object[], indexes: string[] }>} read
  * @property {() => Promise<string | null>} [fingerprint] Changes whenever the legacy data is written.
  * @property {(text: string) => string} [hash]
- * @property {() => Promise<void>} [remove]
+ * @property {() => Promise<void>} [remove] Deletes the legacy datastore, so it is not imported again.
+ * @property {() => Promise<void>} [retire] Instead of `remove`, moves the legacy datastore aside
+ *   in one step, where an older version no longer opens it.
+ * @property {() => Promise<boolean>} [isRetired] Whether a retired legacy datastore is left.
+ * @property {() => Promise<void>} [removeRetired] Deletes the retired legacy datastore.
  * @property {() => Promise<object[]>} [records] Every version of each document, including replaced ones.
  * @property {(ids: string[]) => Promise<boolean>} [removeDocuments] Rewrites the datafile without
  *   these documents, returning whether it had any.
@@ -271,10 +278,13 @@ export async function parseLegacyDatafile(raw) {
  * rows. Metadata edits then rewrite one small row instead of every member, and
  * array edits write only the members they add or remove.
  *
- * On first use, the legacy NeDB datastore is imported. It is left in place, so
- * an older version still opens it. When the legacy data changes afterwards and
- * the source can detect that, documents an older version changed, added or
- * deleted are applied here; documents it did not touch keep their newer state.
+ * On first use, the legacy NeDB datastore is imported. It is deleted on a later
+ * start, once this database has been read back from disk, so the library is
+ * not stored twice. Until then an older version still opens it. When the
+ * legacy data changes and the source can detect that, documents an older
+ * version changed, added or deleted are applied here; documents it did not
+ * touch keep their newer state. After the deletion, an older version starts
+ * from an empty datastore, and only the documents it adds are applied.
  */
 export class SqliteDatastore {
   /**
@@ -299,6 +309,8 @@ export class SqliteDatastore {
     this.onLegacyChanges = onLegacyChanges
     this.onLegacyImported = onLegacyImported
     this.openPromise = null
+    /** Deletes the legacy datastore after opening, see `_removeLegacy` */
+    this.legacyRemoval = Promise.resolve()
     this.pending = Promise.resolve()
     this.activeReads = new Set()
     // After dropDatabaseAsync, reads find nothing without recreating the database.
@@ -430,7 +442,7 @@ export class SqliteDatastore {
     if (hasMeta) {
       metaEntries = inspected
         ? inspected.meta
-        : await this._query(SQL.getMetas, [JSON.stringify(['state', 'olderCopiesCleaned', ...this.updates.map(updateKey)])])
+        : await this._query(SQL.getMetas, [JSON.stringify(['state', 'olderCopiesCleaned', 'legacyRemoved', ...this.updates.map(updateKey)])])
     }
     const meta = new Map(metaEntries)
     this._cachedMeta = meta
@@ -439,6 +451,11 @@ export class SqliteDatastore {
       this._cachedMeta = null
       await this._import(!hasMeta)
       return
+    }
+    if (await this.legacy?.isRetired?.()) {
+      // A removal stopped after retiring the legacy datastore. The base
+      // describes that one, not one an older version created since.
+      await this._finishRetirement()
     }
     if (this.legacy?.fingerprint && this.legacy.hash) {
       // Detecting changes needs both: the fingerprint to notice them, the hash to find them.
@@ -461,6 +478,64 @@ export class SqliteDatastore {
       ...missingIndexStatements,
       ...this._updateStatements(this.updates.filter(update => !meta.has(updateKey(update)))),
     ], true)
+    if (this.legacy?.remove) {
+      // Not awaited, so startup does not wait for the platform's storage to
+      // delete it. Whatever reads or writes the legacy datastore waits instead.
+      this.legacyRemoval = this._removeLegacy(meta.has('legacyRemoved')).catch(error => {
+        // The next start tries again.
+        console.error('Unable to delete the library copy of older versions', error)
+      })
+    }
+  }
+
+  /**
+   * Deletes the legacy datastore. Only a later start than the import does
+   * this, after reading back the marker that commits with the import, so the
+   * imported documents are on disk.
+   *
+   * Applying an older version's changes treats every document of
+   * `legacy_base` that is missing from the legacy datastore as deleted. An
+   * older version that starts after the deletion creates a new legacy
+   * datastore without the library, and only the documents it adds may be
+   * applied from that, so the base must be gone by then. A source that can
+   * retire the datastore keeps the base until the datastore has moved aside,
+   * so edits and deletions in it are found until then. Otherwise the base
+   * goes first. Until the removal is recorded, every start retries it.
+   * @param {boolean} removed whether a start removed it before
+   */
+  async _removeLegacy(removed) {
+    if (this.legacy.fingerprint) {
+      // An older version can create it again after a downgrade. The opening
+      // applied its changes then, which this waits for when that failed.
+      const fingerprint = await this.legacy.fingerprint()
+      if (fingerprint === null ? removed : fingerprint !== await this._meta('legacyFingerprint')) return
+    } else if (removed) {
+      return
+    }
+    if (this.legacy.retire) {
+      await this.legacy.retire()
+      await this._finishRetirement()
+      return
+    }
+    await this._execute([['DELETE FROM legacy_base']], true)
+    await this.legacy.remove()
+    await this._execute([[SQL.setMeta, ['legacyFingerprint', null]], [SQL.setMeta, ['legacyRemoved', Date.now()]]], true)
+  }
+
+  /** Records that the retired legacy datastore is removed, then deletes it. */
+  async _finishRetirement() {
+    await this._execute([
+      ['DELETE FROM legacy_base'],
+      [SQL.setMeta, ['legacyFingerprint', null]],
+      [SQL.setMeta, ['legacyRemoved', Date.now()]],
+    ], true)
+    try {
+      await this.legacy.removeRetired()
+    } catch (error) {
+      // The library does not need it. The next start and the cleanup of
+      // older copies try again.
+      console.error('Unable to delete the library copy of older versions', error)
+    }
   }
 
   /** Statements that run `updates` and keep that they ran. */
@@ -915,6 +990,53 @@ export class SqliteDatastore {
     }, 'read')
   }
 
+  /**
+   * Every row's ID and stored JSON text, unparsed, and the `meta` value under
+   * `metaKey`, read before them. Rows another process writes in between can
+   * come with the older value, which then fails the next `writeRowsAsync`.
+   * For datastores whose rows are values other than documents, which
+   * `writeRowsAsync` writes.
+   * @param {string} metaKey
+   * @param {unknown} [knownMeta] a value of `meta` whose rows the caller has
+   * @returns {Promise<{ rows: [string, string][] | null, meta: unknown }>} no rows while `meta` holds `knownMeta`
+   */
+  readRowsAsync(metaKey, knownMeta = undefined) {
+    return this._exclusive(async () => {
+      if (this.dropped) return { rows: [], meta: null }
+      // Read first, so rows another process writes in between fail the next
+      // `writeRowsAsync` rather than pass for the value read.
+      const meta = await this._meta(metaKey)
+      if (meta !== null && meta === knownMeta) return { rows: null, meta }
+      return { rows: /** @type {[string, string][]} */ (await this._query(SQL.allRows, [], true)), meta }
+    }, 'read')
+  }
+
+  /**
+   * Writes rows of JSON text and removes rows in one transaction, if `meta`
+   * still holds `expected` under `metaKey`, and stores `next` there. Another
+   * process that wrote meanwhile changed that value, so nothing is written.
+   * @param {[string, string][]} rows
+   * @param {string[]} removedIds
+   * @param {{ key: string, expected: unknown, next: string }} meta
+   * @returns {Promise<boolean>} whether it wrote them
+   */
+  writeRowsAsync(rows, removedIds, { key, expected, next }) {
+    return this._exclusive(async () => {
+      try {
+        await this._execute([
+          [SQL.guardMeta, [key, expected]],
+          ...rows.map(([id, data]) => [SQL.upsert, [id, data, 0]]),
+          ...removedIds.map(id => [SQL.remove, [id]]),
+          [SQL.setMeta, [key, next]],
+        ], true)
+        return true
+      } catch (error) {
+        if (await this._meta(key) !== expected) return false
+        throw error
+      }
+    })
+  }
+
   find(query = {}, projection = {}) {
     return this._cursor(query).projection(projection)
   }
@@ -1100,31 +1222,41 @@ export class SqliteDatastore {
 
   /**
    * Removes documents from the copies kept for older versions and recovery:
-   * the legacy datastore an older version opens, and the backups made before
-   * applying its changes. This is for secrets that this database now keeps
-   * encrypted. An older version then starts without them, and this one does
+   * the legacy datastore an older version opens, until it is deleted, and the
+   * backups made before applying its changes. This is for secrets that this
+   * database now keeps encrypted. An older version then starts without them, and this one does
    * not apply their absence as a deletion.
    * @param {string} condition an SQL expression on a document's serialized `data`,
    *   so the legacy datastore and the backups follow the same rule
    * @param {unknown[]} [params] for the placeholders in `condition`
    */
+  /**
+   * What `olderCopiesCleaned` holds once a cleanup with this rule covered the
+   * legacy data as it is now. A retired legacy datastore that is left makes
+   * it differ, as it may still hold what the cleanup removes.
+   * @param {string} condition
+   * @param {unknown[]} params
+   */
+  async _olderCopiesKey(condition, params) {
+    const key = [condition, params, await this.legacy?.fingerprint?.() ?? null]
+    if (await this.legacy?.isRetired?.()) key.push('retired')
+    return JSON.stringify(key)
+  }
+
   async removeOlderCopiesAsync(condition, params = []) {
     if (this.dropped) return
     // Check the cached inspection marker before queuing on the exclusive lock so
     // startup migrations do not wait behind a prefetched read when already clean.
     const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
-    if (cachedCleaned !== undefined) {
-      const targetCleaned = JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
-      if (cachedCleaned === targetCleaned) return
-    }
+    if (cachedCleaned !== undefined && cachedCleaned === await this._olderCopiesKey(condition, params)) return
     return this._exclusive(async () => {
       if (this.dropped) return
+      await this.legacyRemoval
       // Reading the legacy datastore can take seconds, so skip it while
       // neither the rule nor the legacy data changed since the last cleanup.
       // Backups are only made when an older version changed the legacy data.
-      const cleaned = async () => JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
       const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
-      const targetCleaned = await cleaned()
+      const targetCleaned = await this._olderCopiesKey(condition, params)
       if ((cachedCleaned !== undefined ? cachedCleaned : await this._meta('olderCopiesCleaned')) === targetCleaned) return
       let backupFailure = null
       try {
@@ -1137,8 +1269,10 @@ export class SqliteDatastore {
         backupFailure = error
       }
       await this._removeLegacyCopies(condition, params)
+      // A retired legacy datastore that could not be deleted still has them.
+      if (await this.legacy?.isRetired?.()) await this.legacy.removeRetired()
       if (backupFailure) throw backupFailure
-      const updatedCleaned = await cleaned()
+      const updatedCleaned = await this._olderCopiesKey(condition, params)
       await this._execute([[SQL.setMeta, ['olderCopiesCleaned', updatedCleaned]]])
       ;(this._cachedMeta ??= new Map()).set('olderCopiesCleaned', updatedCleaned)
     }, 'read')
@@ -1175,8 +1309,11 @@ export class SqliteDatastore {
   dropDatabaseAsync() {
     return this._exclusive(async () => {
       await this.openPromise?.catch(() => {})
+      // It would write to the dropped database.
+      await this.legacyRemoval
       await this.driver.drop()
       await this.legacy?.remove?.()
+      await this.legacy?.removeRetired?.()
       this.dropped = true
       this.openPromise = null
       this._cachedMeta = null
