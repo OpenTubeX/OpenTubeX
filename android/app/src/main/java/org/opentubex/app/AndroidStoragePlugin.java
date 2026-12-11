@@ -36,6 +36,8 @@ public class AndroidStoragePlugin extends Plugin {
     // Runs app record calls in order, off the thread other plugins share, as
     // reading every record or rebuilding the file after a deletion takes a while.
     private final ExecutorService recordWork = Executors.newSingleThreadExecutor();
+    // Measures storage off the thread other plugins share, as it walks every app file.
+    private final ExecutorService usageWork = Executors.newSingleThreadExecutor();
 
     private synchronized AndroidRecordStore records() {
         if (records == null) records = new AndroidRecordStore(getContext());
@@ -43,9 +45,15 @@ public class AndroidStoragePlugin extends Plugin {
     }
 
     @Override
-    protected synchronized void handleOnDestroy() {
+    protected void handleOnDestroy() {
+        usageWork.shutdown();
+        // After the record calls still queued or running, which use the store.
+        recordWork.execute(() -> {
+            synchronized (this) {
+                if (records != null) records.close();
+            }
+        });
         recordWork.shutdown();
-        if (records != null) records.close();
     }
 
     /**
@@ -315,6 +323,16 @@ public class AndroidStoragePlugin extends Plugin {
 
     @PluginMethod
     public void getUsage(PluginCall call) {
+        PluginWork.execute(usageWork, call, () -> {
+            try {
+                measureUsage(call);
+            } catch (RuntimeException error) {
+                call.reject("Unable to measure storage", error);
+            }
+        });
+    }
+
+    private void measureUsage(PluginCall call) {
         AndroidStorage.Usage usage = getUsage(getContext());
         JSObject result = new JSObject();
         result.put("appDataBytes", usage.appDataBytes);

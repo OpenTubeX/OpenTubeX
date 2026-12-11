@@ -602,7 +602,7 @@ test.describe('OpenTubeX sync server', () => {
     })
     await syncNow()
     await expect.poll(async () => {
-      return JSON.parse(readSyncSnapshot(app.userDataDir)).settings.customThemes.value
+      return JSON.parse(readSyncSnapshot(app.userDataDir) || '{}').settings?.customThemes?.value
     }).toEqual([theme])
     await expect.poll(async () => JSON.parse(await readFile(themePath, 'utf8'))).toMatchObject({
       id: theme.id,
