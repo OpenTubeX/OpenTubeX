@@ -4943,14 +4943,9 @@ async function setupSponsorBlock() {
 /**
  * @param {number} currentTime
  */
-function skipSponsorBlockSegments(currentTime) {
-  const { autoSkip } = sponsorSkips.value
-
-  if (autoSkip.size === 0) {
-    return
-  }
-
-  // Check if we've left any unskipped segments - if so, re-enable auto-skip for them
+function releaseLeftUnskippedSponsorBlockSegments(currentTime) {
+  // Re-enable auto-skip for unskipped segments that playback has left and drop their toast.
+  // This runs while auto-skip is off too, as the toast would otherwise stay at 0s.
   for (const [uuid, range] of sponsorBlockDoNotSkipSegments) {
     const segment = sponsorBlockSegments.find(seg => seg.uuid === uuid)
     if (segment && !isSponsorBlockPointSegment(segment) &&
@@ -4958,6 +4953,19 @@ function skipSponsorBlockSegments(currentTime) {
       sponsorBlockDoNotSkipSegments.delete(uuid)
       removeSponsorBlockToast(uuid)
     }
+  }
+}
+
+/**
+ * @param {number} currentTime
+ */
+function skipSponsorBlockSegments(currentTime) {
+  releaseLeftUnskippedSponsorBlockSegments(currentTime)
+
+  const { autoSkip } = sponsorSkips.value
+
+  if (autoSkip.size === 0) {
+    return
   }
 
   const video_ = video.value
@@ -7498,6 +7506,11 @@ watch(useSponsorBlock, enabled => {
     sponsorBlockMuteController.reset()
     clearSponsorBlockMuteSegments(props.offline)
     cancelSponsorBlockSkipSchedule()
+    // without SponsorBlock nothing ends these toasts, so they would stay forever
+    skippedSponsorBlockSegments.value
+      .map(({ uuid }) => uuid)
+      .forEach(removeSponsorBlockToast)
+    promptSponsorBlockSegments.value = []
   } else if (sponsorBlockLoadedVideoId === props.videoId) {
     syncSponsorBlockPlaybackState()
   } else if (!sponsorBlockInfoLoading.value) {
@@ -8447,6 +8460,8 @@ function handleTimeupdate() {
       if (!props.sponsorBlockAutoSkipDisabled) {
         skipSponsorBlockSegments(currentTime)
         scheduleSponsorBlockSkip()
+      } else {
+        releaseLeftUnskippedSponsorBlockSegments(currentTime)
       }
     } else {
       sponsorBlockMuteController.setSourceActive('segments', false)
