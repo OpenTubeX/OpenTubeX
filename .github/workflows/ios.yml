@@ -34,6 +34,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The Python side of iOS downloads, with a real FFmpeg. It runs on Linux:
+  # Homebrew has no Intel bottles, so on the macOS runner it would build FFmpeg
+  # and its dependencies from source, past the simulator job's timeout.
+  python:
+    if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.14'
+    - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+    - run: bash _scripts/ios/setupYtDlp.sh
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - run: PYTHONPATH=ios/App/python-packages:ios/App/App python3 -m unittest discover -s tests -p 'ios_*python_test.py'
+
   simulator:
     if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
     # Hosted macOS arm64 runners are rarely available, so the suite runs on
@@ -77,8 +99,6 @@ jobs:
     - run: pnpm run capacitor:sync:ios
       env:
         GH_TOKEN: ${{ github.token }}
-    - run: brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
-    - run: PYTHONPATH=ios/App/python-packages:ios/App/App python3 -m unittest discover -s tests -p 'ios_*python_test.py'
     - name: Boot an installed simulator
       # Intel runners can take minutes to list simulators and migrate data on
       # the first boot.
