@@ -691,9 +691,10 @@ const actions = {
       // A later refresh would list a video of a subscribed channel that was opened
       // before the feeds had it, such as one sent from another device, as new.
       // Its seen mark keeps it seen then, like one synced from another device.
+      // A seen mark needs no update unless it was made while the video was members-only.
       const mark = isSeenMarksState(seenVideosState) ? seenVideosState.byId.get(videoId) : undefined
       if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
-          !(mark && mark.seenAt > (mark.unseenAt ?? 0))) {
+          !(mark && mark.seenAt > (mark.unseenAt ?? 0) && (mark.isMembersOnly !== true || isMembersOnly))) {
         await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly }] }))
           .catch(error => console.error(error))
       }
