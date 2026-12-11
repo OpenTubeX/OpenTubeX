@@ -46,6 +46,12 @@ test('reads the expiry of external media from its stream URLs and Twitch access 
       { url: 'https://cdn.example/video.mp4?token=not-json', manifestUrl: null }
     ]
   }), new Date(2000 * 1000))
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: `https://usher.example/api/channel/hls/example.m3u8?token=${token(3000)}`,
+    formats: [],
+    captions: [{ url: 'https://captions.example/en.vtt?expire=1500' }],
+    captionTranslations: []
+  }), new Date(1500 * 1000), 'captions expire with the metadata too')
   assert.equal(getExternalYtDlpPlaybackInfoExpiry({
     hlsManifestUrl: null,
     formats: [{ url: 'https://cdn.example/video.mp4', manifestUrl: null }]

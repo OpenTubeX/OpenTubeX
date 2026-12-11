@@ -66,8 +66,11 @@ function getYtDlpUrlExpiry(value) {
  * @returns {Date | null}
  */
 export function getExternalYtDlpPlaybackInfoExpiry(info) {
-  return getEarliestYtDlpFormatExpiry([info.hlsManifestUrl, ...info.formats.flatMap(format => [format.url, format.manifestUrl])]
-    .filter(url => typeof url === 'string')
+  return getEarliestYtDlpFormatExpiry([
+    info.hlsManifestUrl,
+    ...info.formats.flatMap(format => [format.url, format.manifestUrl]),
+    ...[...info.captions ?? [], ...info.captionTranslations ?? []].map(caption => caption.url)
+  ].filter(url => typeof url === 'string')
     .map(url => ({ url })))
 }
 
