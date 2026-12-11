@@ -676,11 +676,11 @@ const actions = {
   },
 
   /**
-   * @param {string | { videoId: string, channelIds?: string[] }} payload The
-   * video's channels, once known, also mark a video the feeds don't list yet.
+   * @param {string | { videoId: string, channelIds?: string[], isMembersOnly?: boolean }} payload
+   * The video's channels, once known, also mark a video the feeds don't list yet.
    */
   async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, payload) {
-    const { videoId, channelIds = [] } = typeof payload === 'string' ? { videoId: payload } : payload
+    const { videoId, channelIds = [], isMembersOnly = false } = typeof payload === 'string' ? { videoId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenVideosState = rootGetters?.getSubscriptionSeenVideos
@@ -694,7 +694,7 @@ const actions = {
       const mark = isSeenMarksState(seenVideosState) ? seenVideosState.byId.get(videoId) : undefined
       if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
           !(mark && mark.seenAt > (mark.unseenAt ?? 0))) {
-        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly: false }] }))
+        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly }] }))
           .catch(error => console.error(error))
       }
       return
@@ -750,7 +750,11 @@ const actions = {
     const seenPostsState = rootGetters?.getSubscriptionSeenPosts
     const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
-    if (!Object.values(toRaw(state.postsCache)).some(cacheEntry => toRaw(cacheEntry?.posts)?.some(post => post.postId === postId))) {
+    // Search the raw lists once. Seen marks apply only to the channels listing the post.
+    const listed = Object.entries(toRaw(state.postsCache))
+      .filter(([, cacheEntry]) => toRaw(cacheEntry?.posts)?.some(post => post.postId === postId))
+      .map(([channelId]) => channelId)
+    if (listed.length === 0) {
       // See markSubscriptionVideoAsSeen
       const mark = isSeenMarksState(seenPostsState) ? seenPostsState.byId.get(postId) : undefined
       if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
@@ -762,8 +766,8 @@ const actions = {
     }
     const marks = []
     const cache = applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope)
-    for (const [channelId, cacheEntry] of Object.entries(cache)) {
-      const entry = cacheEntry?.posts?.find(post => post.postId === postId)
+    for (const channelId of listed) {
+      const entry = cache[channelId]?.posts?.find(post => post.postId === postId)
       if (entry?.isNewInSubscriptionFeed !== true) {
         continue
       }

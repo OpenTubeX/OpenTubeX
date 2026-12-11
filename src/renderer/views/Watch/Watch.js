@@ -647,6 +647,8 @@ export default defineComponent({
       customErrorIcon: null,
       /** @type {'age' | 'members' | null} */
       restrictedPlaybackError: null,
+      /** Whether the video has a members-only badge */
+      isMembersOnlyVideo: false,
       /** @type {'private' | 'drm' | 'paid' | null} */
       nonRetryablePlaybackError: null,
       skipUnavailablePlaylistVideo: false,
@@ -940,10 +942,18 @@ export default defineComponent({
     rememberHistory: function () {
       return this.$store.getters.getRememberHistory && !this.isIncognitoTab
     },
-    /** The channels of the loaded video, once the feeds it would appear in are loaded */
-    subscriptionSeenChannelIds: function () {
-      if (this.channelId === '' || this.isIncognitoTab || !this.$store.getters.getSubscriptionCacheReady) return null
-      return [this.channelId, ...this.channelCollaborators.map(collaborator => collaborator.id)]
+    /**
+     * The loaded video's channels and whether it is members-only, once the
+     * feeds it would appear in are loaded
+     */
+    subscriptionSeenVideo: function () {
+      if (this.isLoading || this.channelId === '' || this.isIncognitoTab || !this.$store.getters.getSubscriptionCacheReady) return null
+      return {
+        videoId: this.videoId,
+        channelIds: [this.channelId, ...this.channelCollaborators.map(collaborator => collaborator.id)],
+        // A members-only upload that becomes public is new again.
+        isMembersOnly: this.isMembersOnlyVideo || this.restrictedPlaybackError === 'members'
+      }
     },
     historyRetentionEnabled: function () {
       const days = Number(this.$store.getters.getHistoryRetentionDays)
@@ -1707,8 +1717,8 @@ export default defineComponent({
   watch: {
     // Opening a video marks it as seen even before the feeds list it, such as
     // a new upload sent from another device before this one refreshed its feeds.
-    subscriptionSeenChannelIds(channelIds) {
-      if (channelIds !== null) this.$store.dispatch('markSubscriptionVideoAsSeen', { videoId: this.videoId, channelIds })
+    subscriptionSeenVideo(video) {
+      if (video !== null) this.$store.dispatch('markSubscriptionVideoAsSeen', video)
     },
     // Opening a video shows the news of its upload or reminder, even before it plays.
     presentedVideoId: {
@@ -3300,6 +3310,7 @@ export default defineComponent({
       this.channelThumbnail = ''
       this.channelId = ''
       this.channelCollaborators = []
+      this.isMembersOnlyVideo = false
       this.channelSubscriptionCountText = ''
       this.videoPublished = 0
       this.premiereDate = undefined
@@ -4488,6 +4499,7 @@ export default defineComponent({
         this.isPremiere = isPremiere === true
         this.isPostLiveDvr = !!result.basic_info.is_post_live_dvr
         this.isUnlisted = !!result.basic_info.is_unlisted
+        this.isMembersOnlyVideo = result.primary_info?.badges?.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY') ?? false
         this.hasAiGeneratedContent = (result.primary_info?.badges?.some(badge => badge.label === 'AI') ?? false) ||
           (this.contentDisclosures?.some(item => item.isAiGenerated || /\b(ai|artificial intelligence|altered|synthetic)\b/i.test(item.label)) ?? false)
 
