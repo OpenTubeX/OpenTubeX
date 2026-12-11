@@ -87,11 +87,14 @@
               {{ outputLine }}
             </p>
             <p
-              v-else-if="transferText"
+              v-else-if="detailLineShown"
               class="downloadTransfer"
               aria-hidden="true"
             >
-              <DownloadStatusText :text="transferText" />
+              <DownloadStatusText
+                v-if="transferText"
+                :text="transferText"
+              />
             </p>
             <p
               v-if="availabilityText"
@@ -444,7 +447,7 @@ import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloa
 import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadLog } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -637,6 +640,7 @@ const showsProgress = computed(() => inProgress.value || (props.download.status 
 const activityStart = computed(() => downloadActivityStart(props.download))
 const outputLine = computed(() => downloadOutputLine(props.download))
 const transferText = computed(() => downloadTransferText(props.download))
+const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
 const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
 const hasLog = computed(() => hasDownloadLog(props.download))
 const progressPercentage = computed(() => (

@@ -79,8 +79,17 @@ export function downloadActivityText(download, t) {
  * @returns {string}
  */
 export function downloadOutputLine(download) {
-  if (!['preparing', 'downloading', 'processing'].includes(download.status) || isRecording(download)) return ''
+  if (!hasDownloadDetailLine(download)) return ''
   return typeof download.output === 'string' ? download.output : ''
+}
+
+/**
+ * Whether a download shows a second line for yt-dlp's output or its transfer. The line keeps its
+ * space while it is empty, such as between a step starting and yt-dlp's next line.
+ * @param {{ status: string, live?: boolean }} download
+ */
+export function hasDownloadDetailLine(download) {
+  return ['preparing', 'downloading', 'processing'].includes(download.status) && !isRecording(download)
 }
 
 /**

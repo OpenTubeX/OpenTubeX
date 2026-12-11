@@ -331,10 +331,13 @@
               {{ outputLine }}
             </p>
             <p
-              v-else-if="transferText"
+              v-else-if="detailLineShown"
               class="downloadTransferLine"
             >
-              <DownloadStatusText :text="transferText" />
+              <DownloadStatusText
+                v-if="transferText"
+                :text="transferText"
+              />
             </p>
           </div>
           <DownloadActiveVideos
@@ -504,7 +507,7 @@ import {
 import { findActiveDownload } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 
@@ -808,6 +811,7 @@ const statusLine = computed(() => {
 const activityStart = computed(() => activeDownload.value ? downloadActivityStart(activeDownload.value) : null)
 const outputLine = computed(() => activeDownload.value ? downloadOutputLine(activeDownload.value) : '')
 const transferText = computed(() => activeDownload.value ? downloadTransferText(activeDownload.value) : '')
+const detailLineShown = computed(() => activeDownload.value !== null && hasDownloadDetailLine(activeDownload.value))
 const progressText = computed(() => [statusLine.value, transferText.value].filter(Boolean).join(' • '))
 function cancelDownload() {
   if (downloadId.value !== null) ytDlp.ytDlpCancelDownload(downloadId.value)

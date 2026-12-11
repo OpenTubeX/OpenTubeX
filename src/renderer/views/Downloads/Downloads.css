@@ -182,6 +182,7 @@
 .downloadOutput,
 .downloadTransfer {
   line-height: 1.2rem;
+  min-block-size: 1.2rem;
   margin-block: 2px 0;
 }
 

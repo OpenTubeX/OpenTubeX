@@ -294,6 +294,7 @@
 .downloadOutputLine,
 .downloadTransferLine {
   line-height: 1.2rem;
+  min-block-size: 1.2rem;
   margin-block: 4px 0;
   text-align: center;
 }
