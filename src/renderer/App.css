@@ -131,6 +131,15 @@
   padding-block-start: var(--app-safe-area-inset-top);
 }
 
+/* WebViews before Chromium 113 lack the motion tokens' linear() easing, which
+   would invalidate every transition declaration that uses these. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  .app {
+    --mobile-nav-reveal-motion: 280ms cubic-bezier(0.2, 0, 0, 1);
+    --mobile-nav-hide-motion: 220ms cubic-bezier(0.4, 0, 1, 1);
+  }
+}
+
 .app.capacitorTabs {
   padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 }
