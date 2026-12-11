@@ -119,10 +119,12 @@ export function createNedbFileSource(filename) {
       rmSync(filename, { force: true })
     },
     async retire() {
-      // A rename is one step, so the datafile is either complete or retired.
       const path = source()
+      // The temporary file first, unless it is the one read: it holds an
+      // older state, which would otherwise be left to be read instead.
+      if (path === filename) rmSync(`${filename}~`, { force: true })
+      // A rename is one step, so the datafile is either complete or retired.
       if (path) renameSync(path, retired)
-      rmSync(`${filename}~`, { force: true })
     },
     isRetired: async () => existsSync(retired),
     async removeRetired() {
