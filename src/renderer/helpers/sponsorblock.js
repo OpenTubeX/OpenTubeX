@@ -13,6 +13,41 @@ const VIDEO_HASH_CACHE_SIZE = 1024
 /** @type {Map<string, Promise<string>>} */
 const videoHashCache = new Map()
 
+/**
+ * SponsorBlock answers failed requests with a plain-text reason, which the
+ * submission UI shows. It labels those `text/html`, so the body decides: proxies
+ * and gateways in front of it answer with an HTML page, which reduces to its
+ * title or status line. An empty body yields no message, so callers can fall
+ * back to their own.
+ * @param {Response} response
+ * @returns {Promise<string>}
+ */
+async function readSponsorBlockErrorMessage(response) {
+  const body = (await response.text()).trim()
+  if (body === '') {
+    return ''
+  }
+
+  // Parsing decodes character references in the title; DOMParser runs no scripts.
+  const page = new DOMParser().parseFromString(body, 'text/html')
+  if (page.title !== '') {
+    return page.title
+  }
+
+  // The parser adds the document wrappers itself, so an error page is told
+  // apart by a doctype, elements, or wrappers and comments written in the body.
+  // Character references and a stray `<` alone leave plain text as it is.
+  const isPage = page.doctype !== null ||
+    page.head.childElementCount > 0 ||
+    page.body.childElementCount > 0 ||
+    /<\/?(?:html|head|body)\b|<!--/i.test(body)
+  if (!isPage) {
+    return body
+  }
+
+  return `HTTP ${response.status} ${response.statusText}`.trim()
+}
+
 function generateSponsorBlockUserId() {
   const randomValues = new Uint32Array(SPONSOR_BLOCK_USER_ID_LENGTH)
   crypto.getRandomValues(randomValues)
@@ -109,7 +144,7 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
 
     // Sometimes the sponsor block server goes down or returns other errors
     if (!response.ok) {
-      throw new Error(await response.text())
+      throw new Error(await readSponsorBlockErrorMessage(response))
     }
 
     const json = await response.json()
@@ -153,7 +188,7 @@ export async function getSponsorBlockVideoLabel(videoId) {
         }
 
         if (!response.ok) {
-          throw new Error(await response.text())
+          throw new Error(await readSponsorBlockErrorMessage(response))
         }
 
         return await response.json()
@@ -278,7 +313,7 @@ export async function getSponsorBlockContributionStats() {
   try {
     const response = await fetch(requestUrl)
     if (!response.ok) {
-      throw new Error(await response.text())
+      throw new Error(await readSponsorBlockErrorMessage(response))
     }
 
     const stats = await response.json()
@@ -342,7 +377,7 @@ export async function submitSponsorBlockSegments(videoId, videoDuration, segment
     })
 
     if (!response.ok) {
-      const error = new Error(await response.text())
+      const error = new Error(await readSponsorBlockErrorMessage(response))
       error.name = `SponsorBlockSubmitError:${response.status}`
       throw error
     }
@@ -373,7 +408,7 @@ export async function voteOnSponsorBlockSegment(videoId, uuid, vote) {
     const response = await fetch(requestUrl, { method: 'POST' })
 
     if (!response.ok) {
-      const error = new Error(await response.text())
+      const error = new Error(await readSponsorBlockErrorMessage(response))
       error.name = `SponsorBlockVoteError:${response.status}`
       throw error
     }
