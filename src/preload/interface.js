@@ -1000,6 +1000,13 @@ export default {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_GET_SUBTITLE, url)
   },
 
+  /**
+   * @param {object[]} requests the `streamRequests` of cached playback metadata of external media
+   */
+  ytDlpRegisterStreamRequests: (requests) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REGISTER_STREAM_REQUESTS, requests)
+  },
+
   ytDlpPlaybackCacheGet: (videoId, cacheKey) => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, videoId, cacheKey)
   },

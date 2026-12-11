@@ -1,3 +1,5 @@
+import { EXTERNAL_STREAM_HEADER_NAMES } from '../ytDlpMetadata'
+
 /** Cookies acquired while extracting external media stay in memory. */
 const externalStreamCookies = new WeakMap()
 const externalStreamHeaders = new WeakMap()
@@ -7,9 +9,6 @@ const externalManifestHeaders = new WeakMap()
 // thousand at most across its formats. The registry is shared by every tab
 // of a window for the whole session, so it keeps the most recent ones.
 const MAX_STORYBOARD_HEADER_URLS = 10_000
-const EXTERNAL_STREAM_HEADER_NAMES = new Set([
-  'accept', 'accept-language', 'origin', 'referer', 'sec-fetch-mode', 'user-agent'
-])
 
 export function registerExternalStreamHeaders(webContents, formats) {
   const existing = externalStreamHeaders.get(webContents) ?? new Map()
@@ -73,6 +72,7 @@ export function isYtDlpHttpStoryboardUrl(webContents, requestUrl) {
   return requestUrl.startsWith('http:') && isYtDlpStoryboardUrl(webContents, requestUrl)
 }
 
+/** @returns {boolean} whether the streams got any cookies */
 export function registerExternalStreamCookies(webContents, formats, cookieFileContents) {
   const hosts = new Set(formats.flatMap(format => [
     format.url,
@@ -88,7 +88,7 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
         return ['http:', 'https:'].includes(parsed.protocol) ? parsed.hostname : null
       } catch { return null }
     }).filter(Boolean))
-  if (hosts.size === 0) return
+  if (hosts.size === 0) return false
 
   const cookieFileEntries = cookieFileContents.split(/\r?\n/).flatMap(line => {
     const fields = line.replace(/^#HttpOnly_/, '').split('\t')
@@ -161,6 +161,7 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
     : []
   const cookieEntries = [...cookieFileEntries, ...formatEntries]
   const existing = externalStreamCookies.get(webContents) ?? new Map()
+  let registered = false
   for (const host of hosts) {
     // Filter before deduplicating so a host-only cookie cannot replace a
     // subdomain-inclusive cookie needed by a different stream host.
@@ -170,8 +171,10 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
       .map(cookie => [JSON.stringify([cookie.domain, cookie.path, cookie.name]), cookie])
     ).values()]
     existing.set(host, cookies)
+    registered ||= cookies.length > 0
   }
   externalStreamCookies.set(webContents, existing)
+  return registered
 }
 
 export function getYtDlpExternalStreamCookieHeader(webContents, requestUrl) {

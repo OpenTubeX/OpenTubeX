@@ -27,6 +27,7 @@ import {
   handleYtDlpListDownloads,
   handleYtDlpOpenDownload,
   handleYtDlpQueueAction,
+  handleYtDlpRegisterStreamRequests,
   handleYtDlpRemoveDownload,
   handleYtDlpSearch,
 } from './ytDlp'
@@ -151,6 +152,7 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
   ipcMain.handle(IpcChannels.YT_DLP_CANCEL_HISTORY_REPAIR, handleYtDlpCancelHistoryRepair)
   ipcMain.handle(IpcChannels.YT_DLP_GET_HISTORY_METADATA, handleYtDlpGetHistoryMetadata)
   ipcMain.handle(IpcChannels.YT_DLP_GET_PLAYBACK_INFO, handleYtDlpGetPlaybackInfo)
+  ipcMain.handle(IpcChannels.YT_DLP_REGISTER_STREAM_REQUESTS, handleYtDlpRegisterStreamRequests)
   ipcMain.handle(IpcChannels.YT_DLP_GET_RECOMMENDATIONS, handleYtDlpGetRecommendations)
   ipcMain.handle(IpcChannels.YT_DLP_SEARCH, handleYtDlpSearch)
   ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, handleYtDlpPlaybackCacheGet)

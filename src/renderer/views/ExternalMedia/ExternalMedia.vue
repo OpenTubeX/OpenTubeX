@@ -103,6 +103,7 @@
               <FtShakaVideoPlayer
                 ref="player"
                 :key="loadGeneration"
+                :suppress-autoplay-after-sabr-reload="pausedForRecovery"
                 class="videoPlayer"
                 :manifest-src="source.manifestSrc"
                 :manifest-mime-type="source.manifestMimeType"
@@ -615,6 +616,7 @@ import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHisto
 import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
 import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
+import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -807,6 +809,14 @@ const fullscreenQueueTarget = shallowRef(null)
 const phonePanelsEnabled = computed(() => phoneLayout.value && !fullscreenLiveChatOpen.value &&
   !fullscreenTranscriptOpen.value && !fullscreenQueueOpen.value)
 let loadGeneration = 0
+// Whether the media plays from yt-dlp's metadata of an earlier load, which may have gone stale
+let sourceFromCache = false
+// Whether the media is playing, which the element no longer tells once it failed,
+// and whether it played at all, unlike a position the player only restored
+let mediaPlaying = false
+let mediaStarted = false
+// A replacement for media the viewer paused stays paused
+const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 let seekTimer = null
@@ -1665,6 +1675,8 @@ function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
 
 function handlePlay() {
   if (blockPlaybackForWellbeing()) return
+  mediaPlaying = true
+  mediaStarted = true
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
   markLiveNotificationsRead()
@@ -1912,6 +1924,7 @@ watch(() => nextQueuedItem.value !== null, available => {
 }, { immediate: true })
 
 function handlePlaybackStopped() {
+  mediaPlaying = false
   pauseCompanionAudio()
   watchTimeTracker.flush()
   savePosition()
@@ -1950,6 +1963,17 @@ function handlePlayerError(error) {
   // Without a link, or after consuming it, the position follows none
   failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp ?? null }
   savePosition()
+  // Its stream URLs may no longer work, such as when a livestream ended, so yt-dlp runs again once
+  if (sourceFromCache && error?.code !== 6001) {
+    // Media that had started continues as the viewer left it, playing or paused,
+    // also where media starts automatically or doesn't
+    if (mediaStarted) {
+      queuedAutoplay.value = mediaPlaying
+      pausedForRecovery.value = !mediaPlaying
+    }
+    loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
+    return
+  }
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')
@@ -2001,13 +2025,15 @@ function retryMedia(url, useCookies) {
  * @param {unknown} url
  * @param {boolean} [useCookies]
  * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
+ * @param {boolean} [refreshCache] runs yt-dlp again instead of reusing its metadata of an earlier load
  */
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null) {
+async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
+  if (!refreshCache) pausedForRecovery.value = false
   if (url !== mediaUrl.value) {
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
@@ -2029,6 +2055,9 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   errorMessage.value = ''
   info.value = null
   source.value = null
+  sourceFromCache = false
+  mediaPlaying = false
+  mediaStarted = false
   currentTime.value = 0
   startTime.value = null
   startTimestamp = null
@@ -2075,7 +2104,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
       console.error('Failed to read the cached feeds', error)
     })
-    const result = await getExternalYtDlpPlaybackSource(url, useCookies)
+    const result = await getExternalYtDlpPlaybackSource(url, useCookies, {
+      cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
+      persist: !isIncognitoTab.value,
+      refresh: refreshCache
+    })
     await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
       releaseTwitchVodRegistration(result.source)
@@ -2093,6 +2126,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       lastSavedPosition = startTime.value ?? 0
     }
     source.value = result.source
+    sourceFromCache = result.cached === true
     setTabTitle(info.value.title || hostname.value)
     // The start position already uses the link
     appliedQueryTimestamp = route.query.timestamp

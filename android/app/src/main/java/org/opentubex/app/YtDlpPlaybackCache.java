@@ -28,7 +28,8 @@ final class YtDlpPlaybackCache {
     // Stream URLs expire within hours, which bounds the number of entries, so
     // the cache keeps every source a large playlist preload stores until this limit.
     private static final long MAX_TOTAL_BYTES = 500L * 1000 * 1000;
-    private static final String VIDEO_ID_PATTERN = "[\\w-]{11}";
+    // YouTube video IDs, and the SHA-256 hashes of the URLs of external media, which has none
+    private static final String VIDEO_ID_PATTERN = "[\\w-]{11}|[0-9a-f]{64}";
 
     private final File directory;
 
@@ -40,7 +41,7 @@ final class YtDlpPlaybackCache {
         if (action.equals("usableUntil")) return usableUntil(call);
 
         String videoId = call.getString("videoId", "");
-        if (!videoId.matches(VIDEO_ID_PATTERN)) throw new IllegalArgumentException("Invalid video ID");
+        if (!videoId.matches(VIDEO_ID_PATTERN)) throw new IllegalArgumentException("Invalid cache entry ID");
         File file = entryFile(videoId);
         if (action.equals("delete")) remove(videoId);
         if (action.equals("set")) set(call, videoId, file);

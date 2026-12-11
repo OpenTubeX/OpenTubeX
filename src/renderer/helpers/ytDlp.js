@@ -5,7 +5,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString } from '../../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { appFetch } from './rssHub'
@@ -65,9 +65,11 @@ async function extract(args, useAuthentication = false, externalMedia = false, p
     ? store.getters.getYtDlpPlaybackCookiesPath
     : ''
   if (useAuthentication && !cookies) throw new Error('yt-dlp playback authentication is not configured')
-  const { stdout, stderr, incomplete } = await native.extract({ args, cookies, externalMedia, detectTimeoutWarnings, ...(timeoutMs === undefined ? {} : { timeoutMs }) })
+  const { stdout, stderr, incomplete, streamCookies } = await native.extract({ args, cookies, externalMedia, detectTimeoutWarnings, ...(timeoutMs === undefined ? {} : { timeoutMs }) })
   const info = detectTimeoutWarnings ? parse(stdout, stderr ?? '') : parse(stdout)
   if (detectTimeoutWarnings) info.incomplete = incomplete === true
+  // Whether the native registry got cookies for the streams of external media, which stay in memory
+  if (externalMedia) info.streamCookies = streamCookies !== false
   return info
 }
 
@@ -82,6 +84,7 @@ let removeSettingsProgressListener = null
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
   ytDlpRegisterTwitchVod: urls => native.registerTwitchVod({ urls }),
+  ytDlpRegisterStreamRequests: requests => native.registerStreamRequests({ requests }),
   ytDlpUnregisterTwitchVod: id => native.unregisterTwitchVod({ id }),
   /**
    * @param {object} payload
@@ -275,6 +278,10 @@ const capacitor = {
           info.storyboard = null
         }
       }
+      // iOS registers the streams of other sites for the session, under URLs of its own
+      const streamRequests = isYouTubeVideo || process.env.IS_IOS || info.streamCookies
+        ? null
+        : toReusableStreamRequests(getExternalStreamRequests(info))
       // Like on desktop, creators of other sites get their profile link and avatar
       const creatorAvatarUrl = isYouTubeVideo ? null : await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
@@ -302,6 +309,7 @@ const capacitor = {
         storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
         ...playbackCaptions,
         formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
+        streamRequests,
       }
     } catch (error) {
       return { error: error.message, ...(rateLimitFallback || error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
