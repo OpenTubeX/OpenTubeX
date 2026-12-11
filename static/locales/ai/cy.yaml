@@ -1398,7 +1398,7 @@ Settings:
     Download Files Stay On Disk: Bydd y ffeiliau a lawrlwythwyd yn aros ar y ddisg, ond ni fyddant yn ymddangos ar y dudalen Lawrlwythiadau mwyach.
     Clear Records: Clirio cofnodion
     Unfinished Downloads: Lawrlwythiadau heb eu gorffen
-    Unfinished Downloads Description: Ffeiliau rhannol lawrlwythiadau sydd yn y ciw, wedi'u seibio neu wedi methu. Mae lawrlwythiadau a fethodd yn cadw eu rhai nhw fel y gall ailgynnig barhau o'r man yr arhosodd.
+    Unfinished Downloads Description: Ffeiliau rhannol lawrlwythiadau sydd yn y ciw, wedi'u seibio, ar waith neu wedi methu. Mae lawrlwythiadau a fethodd yn cadw eu rhai nhw fel y gall ailgynnig barhau o'r man yr arhosodd.
     Delete Partial Files: Dileu ffeiliau rhannol
     Delete Partial Files Confirmation: Dileu ffeiliau rhannol lawrlwythiadau a fethodd?
     Delete Partial Files Effect: Mae lawrlwythiadau a fethodd yn aros ar y dudalen Lawrlwythiadau ac yn dechrau o'r newydd pan fyddwch yn eu hailgynnig. Mae lawrlwythiadau sydd yn y ciw, wedi'u seibio neu'n rhedeg yn cadw eu ffeiliau.
@@ -3409,7 +3409,7 @@ Installer:
 Older Version Changes:
   Title: "Newidiadau o fersiwn hŷn"
   Message: "Mae'r newidiadau a wnaethoch mewn fersiwn hŷn o OpenTubeX wedi'u rhoi ar waith yn eich llyfrgell."
-  Backup: "Mae copi wrth gefn o'ch llyfrgell flaenorol yn ffolder eich proffil."
+  Backup: "Cafodd pob rhan o'ch llyfrgell a newidiodd ei chopïo wrth gefn i ffolder eich proffil yn gyntaf."
 Library Format Changed:
   Title: "Symudwyd y llyfrgell i fformat newydd"
   Message: "Mae eich llyfrgell bellach yn defnyddio fformat storio newydd."

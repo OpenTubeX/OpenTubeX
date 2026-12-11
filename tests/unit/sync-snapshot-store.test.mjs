@@ -184,6 +184,11 @@ test('a save after another process saved never mixes their parts', async (t) => 
   await first.write(JSON.stringify(latest))
   assertSnapshot(await second.read(), latest)
   assertSnapshot(await first.read(), latest)
+
+  // A save that matches what the first saved before still replaces the second's.
+  await second.write('{}')
+  await first.write(JSON.stringify(latest))
+  assertSnapshot(await second.read(), latest)
 })
 
 test('the settings keep the snapshot in its own datastore', async (t) => {

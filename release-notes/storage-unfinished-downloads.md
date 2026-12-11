@@ -1,5 +1,5 @@
 ---
-category: fix
+category: feature
 platforms: [android, ios]
 ---
 

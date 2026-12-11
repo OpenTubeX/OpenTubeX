@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: A letöltött fájlok a lemezen maradnak, de többé nem jelennek meg a Letöltések oldalon.
     Clear Records: Bejegyzések törlése
     Unfinished Downloads: Befejezetlen letöltések
-    Unfinished Downloads Description: A várakozó, szüneteltetett és sikertelen letöltések részleges fájljai. A sikertelen letöltések megtartják a sajátjukat, hogy az újrapróbálkozás ott folytathassa, ahol abbamaradt.
+    Unfinished Downloads Description: A várakozó, szüneteltetett, folyamatban lévő és sikertelen letöltések részleges fájljai. A sikertelen letöltések megtartják a sajátjukat, hogy az újrapróbálkozás ott folytathassa, ahol abbamaradt.
     Delete Partial Files: Részleges fájlok törlése
     Delete Partial Files Confirmation: Törli a sikertelen letöltések részleges fájljait?
     Delete Partial Files Effect: A sikertelen letöltések a Letöltések oldalon maradnak, és újrapróbálkozáskor elölről kezdődnek. A várakozó, szüneteltetett és futó letöltések megtartják a fájljaikat.
@@ -3371,7 +3371,7 @@ Installer:
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."
-  Backup: "A korábbi könyvtárad biztonsági másolata a profilmappádban található."
+  Backup: "A könyvtárad minden megváltozott részéről először biztonsági másolat készült a profilmappádba."
 Library Format Changed:
   Title: "A könyvtár új formátumba került"
   Message: "A könyvtárad mostantól új tárolási formátumot használ."

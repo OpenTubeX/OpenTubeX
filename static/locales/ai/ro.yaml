@@ -1397,7 +1397,7 @@ Settings:
     Download Files Stay On Disk: Fișierele descărcate vor rămâne pe disc, dar nu vor mai apărea pe pagina Descărcări.
     Clear Records: Șterge înregistrările
     Unfinished Downloads: Descărcări neterminate
-    Unfinished Downloads Description: Fișierele parțiale ale descărcărilor aflate în coadă, în pauză sau eșuate. Descărcările eșuate le păstrează pentru ca o reîncercare să poată continua de unde a rămas.
+    Unfinished Downloads Description: Fișierele parțiale ale descărcărilor aflate în coadă, în pauză, în curs sau eșuate. Descărcările eșuate le păstrează pentru ca o reîncercare să poată continua de unde a rămas.
     Delete Partial Files: Șterge fișierele parțiale
     Delete Partial Files Confirmation: Ștergeți fișierele parțiale ale descărcărilor eșuate?
     Delete Partial Files Effect: Descărcările eșuate rămân pe pagina Descărcări și încep de la capăt la reîncercare. Descărcările aflate în coadă, în pauză sau în curs își păstrează fișierele.
@@ -3428,7 +3428,7 @@ Installer:
 Older Version Changes:
   Title: "Modificări dintr-o versiune mai veche"
   Message: "Modificările făcute într-o versiune mai veche a OpenTubeX au fost aplicate în biblioteca ta."
-  Backup: "O copie de rezervă a bibliotecii anterioare se află în dosarul profilului."
+  Backup: "Pentru fiecare parte a bibliotecii care s-a modificat s-a creat mai întâi o copie de rezervă în dosarul profilului."
 Library Format Changed:
   Title: "Biblioteca a fost mutată într-un format nou"
   Message: "Biblioteca ta folosește acum un format nou de stocare."

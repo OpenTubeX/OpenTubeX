@@ -1326,7 +1326,7 @@ Settings:
     Download Files Stay On Disk: Allalaaditud failid jäävad kettale, kuid neid ei kuvata enam allalaadimiste lehel.
     Clear Records: Tühjenda kirjed
     Unfinished Downloads: Lõpetamata allalaadimised
-    Unfinished Downloads Description: Järjekorras olevate, peatatud ja ebaõnnestunud allalaadimiste osalised failid. Ebaõnnestunud allalaadimised säilitavad need, et uuesti proovimine saaks jätkata kohast, kus pooleli jäi.
+    Unfinished Downloads Description: Järjekorras olevate, peatatud, käimasolevate ja ebaõnnestunud allalaadimiste osalised failid. Ebaõnnestunud allalaadimised säilitavad need, et uuesti proovimine saaks jätkata kohast, kus pooleli jäi.
     Delete Partial Files: Kustuta osalised failid
     Delete Partial Files Confirmation: Kas kustutada ebaõnnestunud allalaadimiste osalised failid?
     Delete Partial Files Effect: Ebaõnnestunud allalaadimised jäävad allalaadimiste lehele ja algavad uuesti proovimisel otsast peale. Järjekorras olevad, peatatud ja käimasolevad allalaadimised säilitavad oma failid.
@@ -3298,7 +3298,7 @@ Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
 Older Version Changes:
   Message: "OpenTubeXi vanemas versioonis tehtud muudatused rakendati sinu kogule."
-  Backup: "Sinu varasema kogu varukoopia on sinu profiilikaustas."
+  Backup: "Sinu kogu iga muutunud osa varundati kõigepealt sinu profiilikausta."
 Library Format Changed:
   Title: "Kogu viidi uude vormingusse"
   Older Versions: "OpenTubeXi vanemad versioonid saavad sinu kogu avada sellisena, nagu see oli enne seda uuendust, kuni käivitad selle versiooni uuesti. Seejärel kustutatakse nende koopia, et ruumi vabastada."

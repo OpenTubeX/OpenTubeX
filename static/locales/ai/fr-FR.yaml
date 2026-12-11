@@ -1368,7 +1368,7 @@ Settings:
     Download Files Stay On Disk: Les fichiers téléchargés resteront sur le disque, mais n’apparaîtront plus sur la page Téléchargements.
     Clear Records: Effacer les entrées
     Unfinished Downloads: Téléchargements inachevés
-    Unfinished Downloads Description: Fichiers partiels des téléchargements en file d’attente, en pause et échoués. Les téléchargements échoués conservent les leurs afin qu’une nouvelle tentative puisse reprendre là où elle s’est arrêtée.
+    Unfinished Downloads Description: Fichiers partiels des téléchargements en file d’attente, en pause, en cours et échoués. Les téléchargements échoués conservent les leurs afin qu’une nouvelle tentative puisse reprendre là où elle s’est arrêtée.
     Delete Partial Files: Supprimer les fichiers partiels
     Delete Partial Files Confirmation: Supprimer les fichiers partiels des téléchargements échoués ?
     Delete Partial Files Effect: Les téléchargements échoués restent sur la page Téléchargements et repartent de zéro lors d’une nouvelle tentative. Les téléchargements en file d’attente, en pause et en cours conservent leurs fichiers.
@@ -3341,7 +3341,7 @@ Installer:
 Older Version Changes:
   Title: "Modifications d'une version antérieure"
   Message: "Les modifications effectuées dans une version antérieure d'OpenTubeX ont été appliquées à votre bibliothèque."
-  Backup: "Une sauvegarde de votre bibliothèque précédente se trouve dans votre dossier de profil."
+  Backup: "Chaque partie de votre bibliothèque qui a changé a d’abord été sauvegardée dans votre dossier de profil."
 Library Format Changed:
   Title: "Bibliothèque convertie dans un nouveau format"
   Message: "Votre bibliothèque utilise désormais un nouveau format de stockage."

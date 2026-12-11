@@ -1609,7 +1609,7 @@ Settings:
     Download Files Stay On Disk: Atsisiųsti failai liks diske, bet nebebus rodomi atsisiuntimų puslapyje.
     Clear Records: Išvalyti įrašus
     Unfinished Downloads: Nebaigti atsisiuntimai
-    Unfinished Downloads Description: Eilėje esančių, pristabdytų ir nepavykusių atsisiuntimų daliniai failai. Nepavykę atsisiuntimai juos išsaugo, kad pakartotinis bandymas galėtų tęsti nuo ten, kur sustojo.
+    Unfinished Downloads Description: Eilėje esančių, pristabdytų, vykdomų ir nepavykusių atsisiuntimų daliniai failai. Nepavykę atsisiuntimai juos išsaugo, kad pakartotinis bandymas galėtų tęsti nuo ten, kur sustojo.
     Delete Partial Files: Ištrinti dalinius failus
     Delete Partial Files Confirmation: Ištrinti nepavykusių atsisiuntimų dalinius failus?
     Delete Partial Files Effect: Nepavykę atsisiuntimai lieka atsisiuntimų puslapyje ir pakartotinai bandant prasideda iš naujo. Eilėje esantys, pristabdyti ir vykstantys atsisiuntimai išsaugo savo failus.
@@ -3873,7 +3873,7 @@ Installer:
 Older Version Changes:
   Title: "Pakeitimai iš senesnės versijos"
   Message: "Senesnėje OpenTubeX versijoje atlikti pakeitimai pritaikyti jūsų bibliotekai."
-  Backup: "Ankstesnės bibliotekos atsarginė kopija yra jūsų profilio aplanke."
+  Backup: "Kiekvienos pasikeitusios bibliotekos dalies atsarginė kopija pirmiausia buvo išsaugota jūsų profilio aplanke."
 Library Format Changed:
   Title: "Biblioteka perkelta į naują formatą"
   Message: "Jūsų biblioteka dabar naudoja naują saugojimo formatą."

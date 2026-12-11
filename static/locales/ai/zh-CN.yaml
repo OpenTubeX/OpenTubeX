@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: 已下载的文件将保留在磁盘上，但不会再显示在“下载”页面中。
     Clear Records: 清除记录
     Unfinished Downloads: 未完成的下载
-    Unfinished Downloads Description: 排队中、已暂停和失败的下载的部分文件。失败的下载会保留这些文件，以便重试时从中断处继续。
+    Unfinished Downloads Description: 排队中、已暂停、进行中和失败的下载的部分文件。失败的下载会保留这些文件，以便重试时从中断处继续。
     Delete Partial Files: 删除部分文件
     Delete Partial Files Confirmation: 删除失败下载的部分文件吗？
     Delete Partial Files Effect: 失败的下载会保留在“下载”页面中，重试时将从头开始。排队中、已暂停和进行中的下载会保留其文件。
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "来自旧版本的更改"
   Message: "你在旧版本 OpenTubeX 中所做的更改已应用到你的媒体库。"
-  Backup: "之前媒体库的备份位于你的配置文件文件夹中。"
+  Backup: "媒体库中每个发生更改的部分都已先备份到你的配置文件文件夹中。"
 Library Format Changed:
   Title: "媒体库已迁移到新格式"
   Message: "你的媒体库现在使用新的存储格式。"

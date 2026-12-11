@@ -543,7 +543,8 @@ final class YtDlpDownloads {
         boolean deleted = true;
         synchronized (this) {
             File[] entries = staging.listFiles();
-            if (entries == null) return true;
+            // A directory that cannot be listed may still hold some.
+            if (entries == null) return !staging.exists();
             for (File entry : entries) {
                 String name = entry.getName();
                 if (name.startsWith(DISCARDED_PREFIX)) {
@@ -1096,6 +1097,12 @@ final class YtDlpDownloads {
                 running.remove(id);
                 int[] claim = slots.remove(id);
                 if (claim != null) releaseSlots(claim, true);
+                // Its run never started, so the cancellation left its partial files to it.
+                JSONObject record = records.get(id);
+                if (record != null && record.optString("status").equals("cancelled")) {
+                    File discarded = moveStagingAside(id);
+                    if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
+                }
             }
         }
     }

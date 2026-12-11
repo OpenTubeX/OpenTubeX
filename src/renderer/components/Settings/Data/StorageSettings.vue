@@ -681,7 +681,9 @@ function otherMobileAppData() {
   const total = usage.value.androidAppData
   if (!Number.isFinite(total)) return { bytes: 0, exact: false }
   const categorized = chartUsage(MOBILE_CATEGORIZED_KEYS)
-  return { bytes: Math.max(0, total - categorized.bytes), exact: categorized.exact }
+  // Unmeasured categories would make the rest an upper bound, not a size.
+  if (!categorized.exact) return { bytes: 0, exact: false }
+  return { bytes: Math.max(0, total - categorized.bytes), exact: true }
 }
 
 function formatChartPercentage(bytes, total) {

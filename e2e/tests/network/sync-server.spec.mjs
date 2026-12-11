@@ -581,7 +581,7 @@ test.describe('OpenTubeX sync server', () => {
     await expect(syncSection.getByText(`Connected as ${username}`)).toBeVisible()
     await expect(syncSection.getByText(/Last synced:/)).toBeVisible()
     await expect.poll(async () => {
-      return JSON.parse(readSyncSnapshot(app.userDataDir)).settings.customThemes.value
+      return JSON.parse(readSyncSnapshot(app.userDataDir) || '{}').settings?.customThemes?.value
     }).toEqual([theme])
 
     async function syncNow() {

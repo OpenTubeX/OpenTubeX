@@ -42,7 +42,7 @@ Close Confirmation:
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
-  Backup: "’n Rugsteun van u vorige biblioteek is in u profielvouer."
+  Backup: "Elke deel van u biblioteek wat verander het, is eers na u profielvouer gerugsteun."
 Library Format Changed:
   Title: Biblioteek na ’n nuwe formaat geskuif
   Message: U biblioteek gebruik nou ’n nuwe bergingsformaat.
@@ -1594,7 +1594,7 @@ Settings:
     Download Files Stay On Disk: Afgelaaide lêers bly op die skyf, maar hulle sal nie meer op die Aflaaie-blad verskyn nie.
     Clear Records: Wis rekords
     Unfinished Downloads: Onvoltooide aflaaie
-    Unfinished Downloads Description: Gedeeltelike lêers van aflaaie in die tou, gepouseer en misluk. Mislukte aflaaie hou hulle lêers sodat 'n herpoging kan voortgaan waar dit opgehou het.
+    Unfinished Downloads Description: Gedeeltelike lêers van aflaaie in die tou, gepouseer, aan die gang en misluk. Mislukte aflaaie hou hulle lêers sodat 'n herpoging kan voortgaan waar dit opgehou het.
     Delete Partial Files: Vee gedeeltelike lêers uit
     Delete Partial Files Confirmation: Vee die gedeeltelike lêers van mislukte aflaaie uit?
     Delete Partial Files Effect: Mislukte aflaaie bly op die Aflaaie-blad en begin van voor af wanneer hulle herprobeer word. Aflaaie in die tou, gepouseerde en lopende aflaaie hou hulle lêers.

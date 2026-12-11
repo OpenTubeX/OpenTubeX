@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Ladatut tiedostot säilyvät levyllä, mutta ne eivät enää näy Lataukset-sivulla.
     Clear Records: Tyhjennä tietueet
     Unfinished Downloads: Keskeneräiset lataukset
-    Unfinished Downloads Description: Jonossa olevien, keskeytettyjen ja epäonnistuneiden latausten osittaiset tiedostot. Epäonnistuneet lataukset säilyttävät omansa, jotta uusi yritys voi jatkaa siitä, mihin se jäi.
+    Unfinished Downloads Description: Jonossa olevien, keskeytettyjen, käynnissä olevien ja epäonnistuneiden latausten osittaiset tiedostot. Epäonnistuneet lataukset säilyttävät omansa, jotta uusi yritys voi jatkaa siitä, mihin se jäi.
     Delete Partial Files: Poista osittaiset tiedostot
     Delete Partial Files Confirmation: Poistetaanko epäonnistuneiden latausten osittaiset tiedostot?
     Delete Partial Files Effect: Epäonnistuneet lataukset pysyvät Lataukset-sivulla ja alkavat alusta, kun niitä yritetään uudelleen. Jonossa olevat, keskeytetyt ja käynnissä olevat lataukset säilyttävät tiedostonsa.
@@ -3379,7 +3379,7 @@ Installer:
 Older Version Changes:
   Title: "Muutokset vanhemmasta versiosta"
   Message: "OpenTubeX:n vanhemmassa versiossa tekemäsi muutokset otettiin käyttöön kirjastossasi."
-  Backup: "Varmuuskopio aiemmasta kirjastostasi on profiilikansiossasi."
+  Backup: "Jokainen muuttunut kirjastosi osa varmuuskopioitiin ensin profiilikansioosi."
 Library Format Changed:
   Title: "Kirjasto siirrettiin uuteen muotoon"
   Message: "Kirjastosi käyttää nyt uutta tallennusmuotoa."

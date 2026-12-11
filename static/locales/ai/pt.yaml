@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Os ficheiros transferidos permanecem no disco, mas deixam de aparecer na página «Transferências».
     Clear Records: Limpar registos
     Unfinished Downloads: Transferências por concluir
-    Unfinished Downloads Description: Ficheiros parciais das transferências em fila, em pausa e falhadas. As transferências falhadas mantêm-nos para que uma nova tentativa possa continuar onde parou.
+    Unfinished Downloads Description: Ficheiros parciais das transferências em fila, em pausa, em curso e falhadas. As transferências falhadas mantêm-nos para que uma nova tentativa possa continuar onde parou.
     Delete Partial Files: Eliminar ficheiros parciais
     Delete Partial Files Confirmation: Eliminar os ficheiros parciais das transferências falhadas?
     Delete Partial Files Effect: As transferências falhadas permanecem na página «Transferências» e recomeçam do início numa nova tentativa. As transferências em fila, em pausa e em curso mantêm os seus ficheiros.
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "Alterações de uma versão anterior"
   Message: "As alterações que fez numa versão anterior do OpenTubeX foram aplicadas à sua biblioteca."
-  Backup: "Existe uma cópia de segurança da sua biblioteca anterior na pasta do perfil."
+  Backup: "Foi primeiro criada uma cópia de segurança na pasta do perfil de cada parte da sua biblioteca que foi alterada."
 Library Format Changed:
   Title: "Biblioteca transferida para um novo formato"
   Message: "A sua biblioteca usa agora um novo formato de armazenamento."

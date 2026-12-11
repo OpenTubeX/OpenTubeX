@@ -42,7 +42,7 @@ Close Confirmation:
 Older Version Changes:
   Title: Ŝanĝoj el pli malnova versio
   Message: Ŝanĝoj, kiujn vi faris en pli malnova versio de OpenTubeX, estis aplikitaj al via biblioteko.
-  Backup: "Savkopio de via antaŭa biblioteko troviĝas en via profila dosierujo."
+  Backup: "Ĉiu ŝanĝita parto de via biblioteko unue estis savkopiita en vian profilan dosierujon."
 Library Format Changed:
   Title: Biblioteko movita al nova formo
   Message: Via biblioteko nun uzas novan konservan formon.
@@ -1448,7 +1448,7 @@ Settings:
     Download Files Stay On Disk: Elŝutitaj dosieroj restos sur la disko, sed ili ne plu aperos sur la paĝo de elŝutoj.
     Clear Records: Viŝi registrojn
     Unfinished Downloads: Nefinitaj elŝutoj
-    Unfinished Downloads Description: Partaj dosieroj de vicigitaj, paŭzigitaj kaj malsukcesintaj elŝutoj. Malsukcesintaj elŝutoj konservas siajn, por ke reprovo povu daŭrigi kie ĝi haltis.
+    Unfinished Downloads Description: Partaj dosieroj de vicigitaj, paŭzigitaj, daŭrantaj kaj malsukcesintaj elŝutoj. Malsukcesintaj elŝutoj konservas siajn, por ke reprovo povu daŭrigi kie ĝi haltis.
     Delete Partial Files: Forigi partajn dosierojn
     Delete Partial Files Confirmation: Ĉu forigi la partajn dosierojn de malsukcesintaj elŝutoj?
     Delete Partial Files Effect: Malsukcesintaj elŝutoj restas sur la paĝo de elŝutoj kaj rekomencas kiam oni reprovas ilin. Vicigitaj, paŭzigitaj kaj kurantaj elŝutoj konservas siajn dosierojn.

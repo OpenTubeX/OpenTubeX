@@ -501,8 +501,19 @@ export class SqliteDatastore {
     } else if (removed) {
       return
     }
+    const base = this.legacy.fingerprint ? await this._query('SELECT id, hash FROM legacy_base') : []
     await this._execute([['DELETE FROM legacy_base']], true)
-    await this.legacy.remove()
+    try {
+      await this.legacy.remove()
+    } catch (error) {
+      // The copy is still complete, so an older version can still edit and
+      // delete its documents, which the base is needed to find.
+      const fingerprint = await this.legacy.fingerprint?.().catch(() => null)
+      if (base.length > 0 && fingerprint && fingerprint === await this._meta('legacyFingerprint')) {
+        await this._execute(base.map(([id, hash]) => [SQL.setBase, [id, hash]]), true)
+      }
+      throw error
+    }
     await this._execute([[SQL.setMeta, ['legacyFingerprint', null]], [SQL.setMeta, ['legacyRemoved', Date.now()]]], true)
   }
 
@@ -960,8 +971,10 @@ export class SqliteDatastore {
 
   /**
    * Every row's ID and stored JSON text, unparsed, and the `meta` value under
-   * `metaKey`, read together. For datastores whose rows are values other than
-   * documents, which `writeRowsAsync` writes.
+   * `metaKey`, read before them. Rows another process writes in between can
+   * come with the older value, which then fails the next `writeRowsAsync`.
+   * For datastores whose rows are values other than documents, which
+   * `writeRowsAsync` writes.
    * @param {string} metaKey
    * @param {unknown} [knownMeta] a value of `meta` whose rows the caller has
    * @returns {Promise<{ rows: [string, string][] | null, meta: unknown }>} no rows while `meta` holds `knownMeta`

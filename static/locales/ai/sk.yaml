@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Stiahnuté súbory zostanú na disku, ale už sa nebudú zobrazovať na stránke Sťahovanie.
     Clear Records: Vymazať záznamy
     Unfinished Downloads: Nedokončené sťahovania
-    Unfinished Downloads Description: Čiastočné súbory sťahovaní vo fronte, pozastavených a neúspešných. Neúspešné sťahovania ich ponechávajú, aby opakovaný pokus mohol pokračovať tam, kde skončil.
+    Unfinished Downloads Description: Čiastočné súbory sťahovaní vo fronte, pozastavených, prebiehajúcich a neúspešných. Neúspešné sťahovania ich ponechávajú, aby opakovaný pokus mohol pokračovať tam, kde skončil.
     Delete Partial Files: Odstrániť čiastočné súbory
     Delete Partial Files Confirmation: Odstrániť čiastočné súbory neúspešných sťahovaní?
     Delete Partial Files Effect: Neúspešné sťahovania zostanú na stránke Sťahovanie a pri opakovanom pokuse začnú odznova. Sťahovania vo fronte, pozastavené a prebiehajúce si svoje súbory ponechajú.
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "Zmeny zo staršej verzie"
   Message: "Zmeny, ktoré ste urobili v staršej verzii OpenTubeX, boli použité vo vašej knižnici."
-  Backup: "Záloha vašej predchádzajúcej knižnice je v priečinku profilu."
+  Backup: "Každá zmenená časť vašej knižnice bola najprv zálohovaná do priečinka profilu."
 Library Format Changed:
   Title: "Knižnica bola presunutá do nového formátu"
   Message: "Vaša knižnica teraz používa nový formát ukladania."

@@ -973,7 +973,14 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         let manager = FileManager.default
         var discarded: [URL] = []
         var kept: [URL] = []
-        for entry in (try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
+        let entries: [URL]
+        do {
+            entries = try manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+        } catch {
+            // A folder that cannot be listed may still hold some.
+            return ([], manager.fileExists(atPath: root.path) ? [root] : [])
+        }
+        for entry in entries {
             let name = entry.lastPathComponent
             if name.hasPrefix("discarded-") { discarded.append(entry); continue }
             guard let id = Int(name), !running.contains(id) else { continue }

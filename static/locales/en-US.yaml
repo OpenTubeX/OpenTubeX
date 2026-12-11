@@ -68,7 +68,7 @@ Close Confirmation:
 Older Version Changes:
   Title: Changes from an older version
   Message: Changes you made in an older version of OpenTubeX were applied to your library.
-  Backup: A backup of your library from before is in your profile folder.
+  Backup: Each part of your library that changed was backed up to your profile folder first.
 Library Format Changed:
   Title: Library moved to a new format
   Message: Your library now uses a new storage format.
@@ -2115,7 +2115,7 @@ Settings:
     Download Files Stay On Disk: Downloaded files will stay on disk, but they will no longer appear on the Downloads page.
     Clear Records: Clear records
     Unfinished Downloads: Unfinished downloads
-    Unfinished Downloads Description: Partial files of queued, paused, and failed downloads. Failed downloads keep theirs so a retry can continue where it stopped.
+    Unfinished Downloads Description: Partial files of queued, paused, running, and failed downloads. Failed downloads keep theirs so a retry can continue where it stopped.
     Delete Partial Files: Delete partial files
     Delete Partial Files Confirmation: Delete the partial files of failed downloads?
     Delete Partial Files Effect: Failed downloads stay on the Downloads page and start over when you retry them. Queued, paused, and running downloads keep their files.

@@ -1406,7 +1406,7 @@ Settings:
     Download Files Stay On Disk: Os ficheiros descargados permanecerán no disco, pero deixarán de aparecer na páxina Descargas.
     Clear Records: Borrar os rexistros
     Unfinished Downloads: Descargas sen rematar
-    Unfinished Downloads Description: Ficheiros parciais das descargas en cola, en pausa e fallidas. As descargas fallidas consérvanos para que un reintento poida continuar onde quedou.
+    Unfinished Downloads Description: Ficheiros parciais das descargas en cola, en pausa, en curso e fallidas. As descargas fallidas consérvanos para que un reintento poida continuar onde quedou.
     Delete Partial Files: Eliminar os ficheiros parciais
     Delete Partial Files Confirmation: Queres eliminar os ficheiros parciais das descargas fallidas?
     Delete Partial Files Effect: As descargas fallidas seguen na páxina Descargas e comezan de novo ao reintentalas. As descargas en cola, en pausa e en curso conservan os seus ficheiros.
@@ -3435,7 +3435,7 @@ Installer:
 Older Version Changes:
   Title: "Cambios dunha versión anterior"
   Message: "Os cambios que fixeches nunha versión anterior de OpenTubeX aplicáronse á túa biblioteca."
-  Backup: "Hai unha copia de seguranza da túa biblioteca anterior no cartafol do perfil."
+  Backup: "Primeiro fíxose unha copia de seguranza no cartafol do perfil de cada parte da túa biblioteca que cambiou."
 Library Format Changed:
   Title: "A biblioteca trasladouse a un formato novo"
   Message: "A túa biblioteca usa agora un formato de almacenamento novo."

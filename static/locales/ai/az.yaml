@@ -1407,7 +1407,7 @@ Settings:
     Download Files Stay On Disk: Endirilmiş fayllar diskdə qalacaq, lakin artıq Endirmələr səhifəsində görünməyəcək.
     Clear Records: Qeydləri təmizlə
     Unfinished Downloads: Yarımçıq endirmələr
-    Unfinished Downloads Description: Növbədəki, dayandırılmış və uğursuz endirmələrin qismən faylları. Uğursuz endirmələr öz fayllarını saxlayır ki, təkrar cəhd dayandığı yerdən davam edə bilsin.
+    Unfinished Downloads Description: Növbədəki, dayandırılmış, davam edən və uğursuz endirmələrin qismən faylları. Uğursuz endirmələr öz fayllarını saxlayır ki, təkrar cəhd dayandığı yerdən davam edə bilsin.
     Delete Partial Files: Qismən faylları sil
     Delete Partial Files Confirmation: Uğursuz endirmələrin qismən faylları silinsin?
     Delete Partial Files Effect: Uğursuz endirmələr Endirmələr səhifəsində qalır və təkrar cəhd ediləndə yenidən başlayır. Növbədəki, dayandırılmış və davam edən endirmələr fayllarını saxlayır.
@@ -3379,7 +3379,7 @@ Installer:
 Older Version Changes:
   Title: "Köhnə versiyadan dəyişikliklər"
   Message: "OpenTubeX-in köhnə versiyasında etdiyiniz dəyişikliklər kitabxananıza tətbiq edildi."
-  Backup: "Əvvəlki kitabxananızın ehtiyat nüsxəsi profil qovluğunuzdadır."
+  Backup: "Kitabxananızın dəyişən hər hissəsinin əvvəlcə profil qovluğunuza ehtiyat nüsxəsi çıxarıldı."
 Library Format Changed:
   Title: "Kitabxana yeni formata köçürüldü"
   Message: "Kitabxananız artıq yeni saxlama formatından istifadə edir."

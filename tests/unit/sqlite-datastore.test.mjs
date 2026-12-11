@@ -276,7 +276,7 @@ test('the start after the import deletes the legacy file, and a later downgrade 
   assert.ok(existsSync(legacyFile), 'the session that imports it keeps it')
   imported.driver.close()
 
-  // The removal is interrupted after the base is gone.
+  // The removal fails while the legacy file is still complete.
   const interrupted = open(t, dir, 'playlists', options)
   t.mock.method(console, 'error', () => {})
   interrupted.legacy.remove = async () => { throw new Error('EBUSY') }
@@ -284,16 +284,16 @@ test('the start after the import deletes the legacy file, and a later downgrade 
   await interrupted.legacyRemoval
   assert.equal(console.error.mock.callCount(), 1)
   assert.ok(existsSync(legacyFile))
-  assert.deepEqual(meta(), { base: 0, removed: false })
+  assert.deepEqual(meta(), { base: 3, removed: false })
   interrupted.driver.close()
 
-  // An older version that deletes and adds a playlist meanwhile cannot delete the library.
+  // An older version that still has the library can delete a playlist meanwhile.
   await editAsOlderVersion(legacyFile, async older => {
     await older.removeAsync({ _id: 'kept' })
     await older.insertAsync({ _id: 'added', playlistName: 'Added', videos: [] })
   })
   const retried = open(t, dir, 'playlists', options)
-  assert.deepEqual((await retried.findAsync({})).map(({ _id }) => _id).sort(), ['added', 'favorites', 'kept', 'other'])
+  assert.deepEqual((await retried.findAsync({})).map(({ _id }) => _id).sort(), ['added', 'favorites', 'other'])
   await retried.legacyRemoval
   assert.equal(existsSync(legacyFile), false)
   assert.equal(existsSync(`${legacyFile}~`), false)
@@ -310,18 +310,17 @@ test('the start after the import deletes the legacy file, and a later downgrade 
   assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [
     { _id: 'added', playlistName: 'Added', videos: [] },
     playlists[0],
-    playlists[1],
     { _id: 'new', playlistName: 'New', videos: [video('d')] },
     playlists[2],
   ])
   await upgraded.legacyRemoval
   assert.equal(existsSync(legacyFile), false, 'the copy the older version wrote is deleted again')
   assert.deepEqual(meta(), { base: 0, removed: true })
-  assert.deepEqual(changes.map(({ changed, deleted }) => ({ changed, deleted })), [{ changed: 1, deleted: 0 }, { changed: 1, deleted: 0 }])
+  assert.deepEqual(changes.map(({ changed, deleted }) => ({ changed, deleted })), [{ changed: 1, deleted: 1 }, { changed: 1, deleted: 0 }])
   upgraded.driver.close()
 
   const again = open(t, dir, 'playlists', options)
-  assert.equal((await again.findAsync({})).length, 5)
+  assert.equal((await again.findAsync({})).length, 4)
   await again.legacyRemoval
   assert.equal(changes.length, 2)
 })

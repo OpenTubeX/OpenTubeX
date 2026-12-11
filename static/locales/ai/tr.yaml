@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: İndirilen dosyalar diskte kalacak ancak artık İndirilenler sayfasında görünmeyecek.
     Clear Records: Kayıtları temizle
     Unfinished Downloads: Tamamlanmamış indirmeler
-    Unfinished Downloads Description: Sıradaki, duraklatılmış ve başarısız indirmelerin kısmi dosyaları. Başarısız indirmeler bunları saklar; böylece yeniden deneme kaldığı yerden devam edebilir.
+    Unfinished Downloads Description: Sıradaki, duraklatılmış, devam eden ve başarısız indirmelerin kısmi dosyaları. Başarısız indirmeler bunları saklar; böylece yeniden deneme kaldığı yerden devam edebilir.
     Delete Partial Files: Kısmi dosyaları sil
     Delete Partial Files Confirmation: Başarısız indirmelerin kısmi dosyaları silinsin mi?
     Delete Partial Files Effect: Başarısız indirmeler İndirilenler sayfasında kalır ve yeniden denendiğinde baştan başlar. Sıradaki, duraklatılmış ve devam eden indirmeler dosyalarını korur.
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "Eski bir sürümdeki değişiklikler"
   Message: "OpenTubeX'in eski bir sürümünde yaptığınız değişiklikler kitaplığınıza uygulandı."
-  Backup: "Önceki kitaplığınızın yedeği profil klasörünüzde."
+  Backup: "Kitaplığınızın değişen her bölümü önce profil klasörünüze yedeklendi."
 Library Format Changed:
   Title: "Kitaplık yeni bir biçime taşındı"
   Message: "Kitaplığınız artık yeni bir depolama biçimi kullanıyor."

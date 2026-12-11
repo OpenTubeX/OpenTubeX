@@ -905,7 +905,7 @@ Settings:
     Download Files Stay On Disk: Pobrane pliki pozostaną na dysku, ale znikną ze strony „Pobrane”.
     Clear Records: Wyczyść wpisy
     Unfinished Downloads: Niedokończone pobierania
-    Unfinished Downloads Description: Częściowe pliki pobrań oczekujących, wstrzymanych i nieudanych. Nieudane pobrania zachowują je, aby ponowna próba mogła zacząć od miejsca, w którym się zatrzymała.
+    Unfinished Downloads Description: Częściowe pliki pobrań oczekujących, wstrzymanych, trwających i nieudanych. Nieudane pobrania zachowują je, aby ponowna próba mogła zacząć od miejsca, w którym się zatrzymała.
     Delete Partial Files: Usuń pliki częściowe
     Delete Partial Files Confirmation: Usunąć pliki częściowe nieudanych pobrań?
     Delete Partial Files Effect: Nieudane pobrania pozostają na stronie „Pobrane” i zaczynają się od nowa po ponownej próbie. Pobrania oczekujące, wstrzymane i trwające zachowują swoje pliki.
@@ -2619,7 +2619,7 @@ Installer:
 Older Version Changes:
   Title: "Zmiany ze starszej wersji"
   Message: "Zmiany wprowadzone w starszej wersji OpenTubeX zostały zastosowane w Twojej bibliotece."
-  Backup: "Kopia zapasowa poprzedniej biblioteki znajduje się w folderze profilu."
+  Backup: "Najpierw utworzono w folderze profilu kopię zapasową każdej zmienionej części biblioteki."
 Library Format Changed:
   Title: "Biblioteka przeniesiona do nowego formatu"
   Message: "Twoja biblioteka używa teraz nowego formatu zapisu."

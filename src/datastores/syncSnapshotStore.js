@@ -333,7 +333,8 @@ export function createSyncSnapshotStore(getDatastore, legacySetting) {
   async function write(value) {
     const snapshot = parseSnapshot(value)
     for (let attempt = 1; ; attempt++) {
-      const current = saved ?? await load()
+      // Compared with what is stored now, so a save that matches a stale copy still writes.
+      const current = await load()
       const { entries, changed, removed } = diffSnapshot(current.entries, snapshot)
       if (changed.length === 0 && removed.length === 0) return
       const revision = newRevision()

@@ -1672,7 +1672,7 @@ Settings:
     Download Files Stay On Disk: Els fitxers baixats romandran al disc, però ja no apareixeran a la pàgina Baixades.
     Clear Records: Neteja els registres
     Unfinished Downloads: Baixades inacabades
-    Unfinished Downloads Description: Fitxers parcials de les baixades en cua, en pausa i fallides. Les baixades fallides els conserven perquè un reintent pugui continuar des d'on s'havia aturat.
+    Unfinished Downloads Description: Fitxers parcials de les baixades en cua, en pausa, en curs i fallides. Les baixades fallides els conserven perquè un reintent pugui continuar des d'on s'havia aturat.
     Delete Partial Files: Suprimeix els fitxers parcials
     Delete Partial Files Confirmation: Suprimir els fitxers parcials de les baixades fallides?
     Delete Partial Files Effect: Les baixades fallides continuen a la pàgina Baixades i tornen a començar quan es reintenten. Les baixades en cua, en pausa i en curs conserven els fitxers.
@@ -4021,7 +4021,7 @@ Installer:
 Older Version Changes:
   Title: "Canvis d'una versió anterior"
   Message: "Els canvis que vau fer en una versió anterior d'OpenTubeX s'han aplicat a la vostra biblioteca."
-  Backup: "Hi ha una còpia de seguretat de la biblioteca anterior a la carpeta del perfil."
+  Backup: "Primer s'ha desat una còpia de seguretat de cada part de la biblioteca que ha canviat a la carpeta del perfil."
 Library Format Changed:
   Title: "La biblioteca s'ha traslladat a un format nou"
   Message: "La vostra biblioteca ara fa servir un format d'emmagatzematge nou."

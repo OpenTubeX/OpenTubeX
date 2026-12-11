@@ -1410,7 +1410,7 @@ Settings:
     Download Files Stay On Disk: Gedownloade bestanden blijven op de schijf staan, maar worden niet meer op de pagina Downloads weergegeven.
     Clear Records: Geschiedenis wissen
     Unfinished Downloads: Onvoltooide downloads
-    Unfinished Downloads Description: Gedeeltelijke bestanden van downloads in de wachtrij, gepauzeerde en mislukte downloads. Mislukte downloads houden de hunne, zodat een nieuwe poging verder kan gaan waar het was gestopt.
+    Unfinished Downloads Description: Gedeeltelijke bestanden van downloads in de wachtrij, gepauzeerde, lopende en mislukte downloads. Mislukte downloads houden de hunne, zodat een nieuwe poging verder kan gaan waar het was gestopt.
     Delete Partial Files: Gedeeltelijke bestanden verwijderen
     Delete Partial Files Confirmation: De gedeeltelijke bestanden van mislukte downloads verwijderen?
     Delete Partial Files Effect: Mislukte downloads blijven op de pagina Downloads en beginnen opnieuw wanneer ze opnieuw worden geprobeerd. Downloads in de wachtrij, gepauzeerde en lopende downloads behouden hun bestanden.
@@ -3443,7 +3443,7 @@ Installer:
 Older Version Changes:
   Title: "Wijzigingen uit een oudere versie"
   Message: "Wijzigingen die je in een oudere versie van OpenTubeX hebt gemaakt, zijn in je bibliotheek doorgevoerd."
-  Backup: "Een back-up van je eerdere bibliotheek staat in je profielmap."
+  Backup: "Van elk deel van je bibliotheek dat is gewijzigd, is eerst een back-up gemaakt in je profielmap."
 Library Format Changed:
   Title: "Bibliotheek omgezet naar een nieuwe indeling"
   Message: "Je bibliotheek gebruikt nu een nieuwe opslagindeling."

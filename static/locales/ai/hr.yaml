@@ -1397,7 +1397,7 @@ Settings:
     Download Files Stay On Disk: Preuzete datoteke ostat će na disku, ali se više neće prikazivati na stranici Preuzimanja.
     Clear Records: Očisti zapise
     Unfinished Downloads: Nedovršena preuzimanja
-    Unfinished Downloads Description: Djelomične datoteke preuzimanja u redu čekanja, pauziranih i neuspjelih. Neuspjela preuzimanja zadržavaju svoje kako bi ponovni pokušaj mogao nastaviti ondje gdje je stao.
+    Unfinished Downloads Description: Djelomične datoteke preuzimanja u redu čekanja, pauziranih, aktivnih i neuspjelih. Neuspjela preuzimanja zadržavaju svoje kako bi ponovni pokušaj mogao nastaviti ondje gdje je stao.
     Delete Partial Files: Izbriši djelomične datoteke
     Delete Partial Files Confirmation: Izbrisati djelomične datoteke neuspjelih preuzimanja?
     Delete Partial Files Effect: Neuspjela preuzimanja ostaju na stranici Preuzimanja i počinju ispočetka pri ponovnom pokušaju. Preuzimanja u redu čekanja, pauzirana i ona koja su u tijeku zadržavaju svoje datoteke.
@@ -3405,7 +3405,7 @@ Installer:
 Older Version Changes:
   Title: "Promjene iz starije verzije"
   Message: "Promjene koje ste napravili u starijoj verziji OpenTubeXa primijenjene su na vašu biblioteku."
-  Backup: "Sigurnosna kopija vaše prethodne biblioteke nalazi se u mapi profila."
+  Backup: "Svaki promijenjeni dio vaše biblioteke najprije je sigurnosno kopiran u mapu profila."
 Library Format Changed:
   Title: "Biblioteka je premještena u novi format"
   Message: "Vaša biblioteka sada koristi novi format pohrane."

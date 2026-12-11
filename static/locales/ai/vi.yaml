@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Tệp đã tải sẽ vẫn còn trên ổ đĩa nhưng không còn xuất hiện trên trang Tải xuống.
     Clear Records: Xóa bản ghi
     Unfinished Downloads: Tải xuống chưa hoàn tất
-    Unfinished Downloads Description: Các tệp một phần của những lượt tải xuống đang chờ, tạm dừng và thất bại. Tải xuống thất bại giữ lại các tệp này để lần thử lại có thể tiếp tục từ chỗ đã dừng.
+    Unfinished Downloads Description: Các tệp một phần của những lượt tải xuống đang chờ, tạm dừng, đang chạy và thất bại. Tải xuống thất bại giữ lại các tệp này để lần thử lại có thể tiếp tục từ chỗ đã dừng.
     Delete Partial Files: Xóa tệp một phần
     Delete Partial Files Confirmation: Xóa các tệp một phần của những lượt tải xuống thất bại?
     Delete Partial Files Effect: Tải xuống thất bại vẫn nằm trên trang Tải xuống và bắt đầu lại từ đầu khi thử lại. Tải xuống đang chờ, tạm dừng và đang chạy vẫn giữ nguyên tệp của chúng.
@@ -3388,7 +3388,7 @@ Installer:
 Older Version Changes:
   Title: "Thay đổi từ phiên bản cũ hơn"
   Message: "Các thay đổi bạn đã thực hiện trong phiên bản cũ hơn của OpenTubeX đã được áp dụng cho thư viện của bạn."
-  Backup: "Bản sao lưu thư viện trước đó của bạn nằm trong thư mục hồ sơ."
+  Backup: "Mỗi phần thay đổi của thư viện đã được sao lưu trước vào thư mục hồ sơ của bạn."
 Library Format Changed:
   Title: "Thư viện đã được chuyển sang định dạng mới"
   Message: "Thư viện của bạn hiện dùng định dạng lưu trữ mới."

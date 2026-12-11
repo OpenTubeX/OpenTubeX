@@ -1658,7 +1658,7 @@ Settings:
     Download Files Stay On Disk: Heruntergeladene Dateien bleiben auf der Festplatte, werden aber nicht mehr auf der Downloads-Seite angezeigt.
     Clear Records: Einträge löschen
     Unfinished Downloads: Unfertige Downloads
-    Unfinished Downloads Description: Teildateien von Downloads in der Warteschlange, pausierten und fehlgeschlagenen Downloads. Fehlgeschlagene Downloads behalten ihre Dateien, damit ein erneuter Versuch dort weitermachen kann, wo er aufgehört hat.
+    Unfinished Downloads Description: Teildateien von wartenden, pausierten, laufenden und fehlgeschlagenen Downloads. Fehlgeschlagene Downloads behalten ihre Dateien, damit ein erneuter Versuch dort weitermachen kann, wo er aufgehört hat.
     Delete Partial Files: Teildateien löschen
     Delete Partial Files Confirmation: Teildateien fehlgeschlagener Downloads löschen?
     Delete Partial Files Effect: Fehlgeschlagene Downloads bleiben auf der Downloads-Seite und beginnen beim erneuten Versuch von vorn. Downloads in der Warteschlange, pausierte und laufende Downloads behalten ihre Dateien.
@@ -4070,7 +4070,7 @@ Close Confirmation:
 Older Version Changes:
   Title: Änderungen aus einer älteren Version
   Message: Änderungen, die du in einer älteren Version von OpenTubeX vorgenommen hast, wurden in deine Bibliothek übernommen.
-  Backup: Eine Sicherung deiner vorherigen Bibliothek befindet sich in deinem Profilordner.
+  Backup: Jeder geänderte Teil deiner Bibliothek wurde vorher in deinem Profilordner gesichert.
 Library Format Changed:
   Title: Bibliothek in neues Format übertragen
   Message: Deine Bibliothek verwendet jetzt ein neues Speicherformat.

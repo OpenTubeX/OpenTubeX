@@ -1419,7 +1419,7 @@ Settings:
     Download Files Stay On Disk: Downloadede filer forbliver på disken, men de vises ikke længere på siden Downloads.
     Clear Records: Ryd poster
     Unfinished Downloads: Ufuldendte downloads
-    Unfinished Downloads Description: Delvise filer fra downloads i kø, på pause og mislykkede. Mislykkede downloads beholder dem, så et nyt forsøg kan fortsætte, hvor det slap.
+    Unfinished Downloads Description: Delvise filer fra downloads i kø, på pause, i gang og mislykkede. Mislykkede downloads beholder dem, så et nyt forsøg kan fortsætte, hvor det slap.
     Delete Partial Files: Slet delvise filer
     Delete Partial Files Confirmation: Slet de delvise filer fra mislykkede downloads?
     Delete Partial Files Effect: Mislykkede downloads bliver på siden Downloads og starter forfra, når de prøves igen. Downloads i kø, på pause og i gang beholder deres filer.
@@ -3467,7 +3467,7 @@ Installer:
 Older Version Changes:
   Title: "Ændringer fra en ældre version"
   Message: "Ændringer, du har foretaget i en ældre version af OpenTubeX, er overført til dit bibliotek."
-  Backup: "En sikkerhedskopi af dit tidligere bibliotek ligger i din profilmappe."
+  Backup: "Hver del af dit bibliotek, der blev ændret, blev først sikkerhedskopieret til din profilmappe."
 Library Format Changed:
   Title: "Biblioteket er flyttet til et nyt format"
   Message: "Dit bibliotek bruger nu et nyt lagringsformat."

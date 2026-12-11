@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Deskargatutako fitxategiak diskoan geratuko dira, baina ez dira gehiago Deskargak orrian agertuko.
     Clear Records: Garbitu erregistroak
     Unfinished Downloads: Amaitu gabeko deskargak
-    Unfinished Downloads Description: Ilaran, pausatuta eta huts egindako deskargen fitxategi partzialak. Huts egindako deskargek mantentzen dituzte, berrekiteak gelditu zen tokian jarrai dezan.
+    Unfinished Downloads Description: Ilaran, pausatuta, martxan eta huts egindako deskargen fitxategi partzialak. Huts egindako deskargek mantentzen dituzte, berrekiteak gelditu zen tokian jarrai dezan.
     Delete Partial Files: Ezabatu fitxategi partzialak
     Delete Partial Files Confirmation: Huts egindako deskargen fitxategi partzialak ezabatu?
     Delete Partial Files Effect: Huts egindako deskargak Deskargak orrian geratzen dira eta hasieratik hasten dira berriro saiatzean. Ilaran dauden, pausatutako eta martxan dauden deskargek fitxategiak mantentzen dituzte.
@@ -3380,7 +3380,7 @@ Installer:
 Older Version Changes:
   Title: "Bertsio zaharrago bateko aldaketak"
   Message: "OpenTubeX-en bertsio zaharrago batean egindako aldaketak zure liburutegian aplikatu dira."
-  Backup: "Zure aurreko liburutegiaren babeskopia profileko karpetan dago."
+  Backup: "Zure liburutegiaren aldatutako zati bakoitzaren babeskopia egin zen lehenik profileko karpetan."
 Library Format Changed:
   Title: "Liburutegia formatu berri batera eraman da"
   Message: "Zure liburutegiak biltegiratze formatu berria erabiltzen du orain."

@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: ダウンロード済みファイルはディスクに残りますが、「ダウンロード」ページには表示されなくなります。
     Clear Records: 記録を消去
     Unfinished Downloads: 未完了のダウンロード
-    Unfinished Downloads Description: 待機中、一時停止中、失敗したダウンロードの部分ファイルです。失敗したダウンロードは部分ファイルを保持するため、再試行すると中断したところから再開できます。
+    Unfinished Downloads Description: 待機中、一時停止中、実行中、失敗したダウンロードの部分ファイルです。失敗したダウンロードは部分ファイルを保持するため、再試行すると中断したところから再開できます。
     Delete Partial Files: 部分ファイルを削除
     Delete Partial Files Confirmation: 失敗したダウンロードの部分ファイルを削除しますか？
     Delete Partial Files Effect: 失敗したダウンロードは「ダウンロード」ページに残り、再試行すると最初からやり直します。待機中、一時停止中、実行中のダウンロードはファイルを保持します。
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"
-  Backup: "変更前のライブラリのバックアップはプロフィールディレクトリにあります。"
+  Backup: "ライブラリのうち変更された部分は、それぞれ事前にプロフィールディレクトリへバックアップされています。"
 Library Format Changed:
   Title: "ライブラリを新しい形式に移行しました"
   Message: "ライブラリは新しい保存形式を使用するようになりました。"

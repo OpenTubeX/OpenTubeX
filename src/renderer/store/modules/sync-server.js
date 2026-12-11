@@ -1450,11 +1450,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       ))
       assertSyncStillActive()
       // Saving the snapshot writes and broadcasts it to every window. Skip that
-      // when this sync confirmed the saved baseline.
-      await Promise.all([
-        snapshot !== rootState.settings.syncServerSnapshot && dispatch('updateSyncServerSnapshot', snapshot, { root: true }),
-        dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true }),
-      ])
+      // when this sync confirmed the saved baseline. It is saved first: it has
+      // a datastore of its own, and a new timestamp with an old baseline would
+      // skip the next syncs and then merge against the old baseline.
+      if (snapshot !== rootState.settings.syncServerSnapshot) {
+        await dispatch('updateSyncServerSnapshot', snapshot, { root: true })
+      }
+      await dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true })
     })
     if (encryptedCollections) {
       collectionCache.markSynced(Object.keys(encryptedCollections.remote)

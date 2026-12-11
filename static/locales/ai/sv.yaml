@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: Nedladdade filer finns kvar på disken, men visas inte längre på sidan Nedladdningar.
     Clear Records: Rensa poster
     Unfinished Downloads: Ofullständiga nedladdningar
-    Unfinished Downloads Description: Delfiler från nedladdningar i kö, pausade och misslyckade. Misslyckade nedladdningar behåller sina så att ett nytt försök kan fortsätta där det avbröts.
+    Unfinished Downloads Description: Delfiler från nedladdningar i kö, pausade, pågående och misslyckade. Misslyckade nedladdningar behåller sina så att ett nytt försök kan fortsätta där det avbröts.
     Delete Partial Files: Ta bort delfiler
     Delete Partial Files Confirmation: Ta bort delfilerna för misslyckade nedladdningar?
     Delete Partial Files Effect: Misslyckade nedladdningar finns kvar på sidan Nedladdningar och börjar om när de provas igen. Nedladdningar i kö, pausade och pågående nedladdningar behåller sina filer.
@@ -3370,7 +3370,7 @@ Installer:
 Older Version Changes:
   Title: "Ändringar från en äldre version"
   Message: "Ändringar som du gjorde i en äldre version av OpenTubeX har tillämpats på ditt bibliotek."
-  Backup: "En säkerhetskopia av ditt tidigare bibliotek finns i din profilmapp."
+  Backup: "Varje del av ditt bibliotek som ändrades säkerhetskopierades först till din profilmapp."
 Library Format Changed:
   Title: "Biblioteket har flyttats till ett nytt format"
   Message: "Ditt bibliotek använder nu ett nytt lagringsformat."

@@ -1395,7 +1395,7 @@ Settings:
     Download Files Stay On Disk: "Chom a raio ar restroù pellgarget war ar bladenn, met ne vint ket diskouezet ken war pajenn ar Pellgargadennoù."
     Clear Records: "Skarzhañ an enrolladennoù"
     Unfinished Downloads: Pellgargadennoù n'int ket echu
-    Unfinished Downloads Description: Restroù darnel ar pellgargadennoù en ur renkad, e powes ha c'hwitet. Ar pellgargadennoù c'hwitet a zalc'h anezho evit ma c'hello un adklask kenderc'hel el lec'h ma oa chomet.
+    Unfinished Downloads Description: Restroù darnel ar pellgargadennoù en ur renkad, e powes, o vont en-dro ha c'hwitet. Ar pellgargadennoù c'hwitet a zalc'h anezho evit ma c'hello un adklask kenderc'hel el lec'h ma oa chomet.
     Delete Partial Files: Dilemel ar restroù darnel
     Delete Partial Files Confirmation: Dilemel restroù darnel ar pellgargadennoù c'hwitet?
     Delete Partial Files Effect: Ar pellgargadennoù c'hwitet a chom war pajenn ar Pellgargadennoù ha kregiñ a reont adarre pa vez klasket adarre. Ar pellgargadennoù en ur renkad, e powes hag o vont en-dro a zalc'h o restroù.
@@ -3381,7 +3381,7 @@ Installer:
 Older Version Changes:
   Title: "Kemmoù eus ur stumm koshoc'h"
   Message: "Ar c'hemmoù graet ganeoc'h en ur stumm koshoc'h eus OpenTubeX a zo bet lakaet en ho levraoueg."
-  Backup: "Un eilenn gwarez eus ho levraoueg a-raok a zo en teuliad ar profil."
+  Backup: "Un eilenn gwarez eus pep lodenn kemmet eus ho levraoueg a zo bet graet en teuliad ar profil da gentañ."
 Library Format Changed:
   Title: "Dilec'hiet eo al levraoueg d'ur stumm nevez"
   Message: "Ul lakadur stokañ nevez a vez implijet gant ho levraoueg bremañ."
