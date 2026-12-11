@@ -422,7 +422,11 @@
 
   .subscriptionsHeader.scrollHidden:not(:has(:focus-visible)) {
     transform: translateY(calc(-100% - var(--subscriptions-top-bar-block-size) - 2px));
-    transition: var(--mobile-nav-hide-transition);
+
+    /* Accelerates out, unlike the navigation bar. The top bar covers the header
+       after most of its travel, which a decelerating curve covers in its first
+       frames, so the header would seem to vanish. */
+    transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
   }
 }

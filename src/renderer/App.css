@@ -112,8 +112,10 @@
   --desktop-nav-rail-width: calc(104px * max(1, var(--font-scale, 1)));
   --tab-bar-inline-padding: 4px;
   --app-safe-area-inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0));
-  --mobile-nav-reveal-transition: transform var(--motion-default-effects);
-  --mobile-nav-hide-transition: transform var(--motion-fast-effects);
+  --mobile-nav-reveal-motion: var(--motion-default-effects);
+  --mobile-nav-hide-motion: var(--motion-fast-effects);
+  --mobile-nav-reveal-transition: transform var(--mobile-nav-reveal-motion);
+  --mobile-nav-hide-transition: transform var(--mobile-nav-hide-motion);
   --top-nav-sticky-offset: calc(var(--app-safe-area-inset-top) + var(--top-nav-height));
 
   /* Main pages share their title position, so it stays in place when switching
