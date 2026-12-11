@@ -15,22 +15,30 @@ const videoHashCache = new Map()
 
 /**
  * SponsorBlock answers failed requests with a plain-text reason, which the
- * submission UI shows. Proxies and gateways in front of it answer with an HTML
- * page instead, which reduces to its status line.
+ * submission UI shows. It labels those `text/html`, so the body decides: proxies
+ * and gateways in front of it answer with an HTML page, which reduces to its
+ * title or status line. An empty body yields no message, so callers can fall
+ * back to their own.
  * @param {Response} response
  * @returns {Promise<string>}
  */
 async function readSponsorBlockErrorMessage(response) {
   const body = (await response.text()).trim()
-  const isHtml = response.headers.get('content-type')?.includes('html') || body.startsWith('<')
-
-  if (!isHtml) {
-    return body || `HTTP ${response.status}`
+  if (body === '') {
+    return ''
   }
 
   // Parsing decodes character references in the title; DOMParser runs no scripts.
-  const title = new DOMParser().parseFromString(body, 'text/html').title
-  return title || `HTTP ${response.status} ${response.statusText}`.trim()
+  const page = new DOMParser().parseFromString(body, 'text/html')
+  if (page.title !== '') {
+    return page.title
+  }
+
+  if (page.head.childElementCount === 0 && page.body.childElementCount === 0) {
+    return body
+  }
+
+  return `HTTP ${response.status} ${response.statusText}`.trim()
 }
 
 function generateSponsorBlockUserId() {
