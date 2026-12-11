@@ -940,6 +940,11 @@ export default defineComponent({
     rememberHistory: function () {
       return this.$store.getters.getRememberHistory && !this.isIncognitoTab
     },
+    /** The channels of the loaded video, once the feeds it would appear in are loaded */
+    subscriptionSeenChannelIds: function () {
+      if (this.channelId === '' || this.isIncognitoTab || !this.$store.getters.getSubscriptionCacheReady) return null
+      return [this.channelId, ...this.channelCollaborators.map(collaborator => collaborator.id)]
+    },
     historyRetentionEnabled: function () {
       const days = Number(this.$store.getters.getHistoryRetentionDays)
       return Number.isInteger(days) && days > 0
@@ -1700,6 +1705,11 @@ export default defineComponent({
     }
   },
   watch: {
+    // Opening a video marks it as seen even before the feeds list it, such as
+    // a new upload sent from another device before this one refreshed its feeds.
+    subscriptionSeenChannelIds(channelIds) {
+      if (channelIds !== null) this.$store.dispatch('markSubscriptionVideoAsSeen', { videoId: this.videoId, channelIds })
+    },
     // Opening a video shows the news of its upload or reminder, even before it plays.
     presentedVideoId: {
       immediate: true,
