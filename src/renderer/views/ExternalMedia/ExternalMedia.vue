@@ -103,6 +103,7 @@
               <FtShakaVideoPlayer
                 ref="player"
                 :key="loadGeneration"
+                :suppress-autoplay-after-sabr-reload="pausedForRecovery"
                 class="videoPlayer"
                 :manifest-src="source.manifestSrc"
                 :manifest-mime-type="source.manifestMimeType"
@@ -812,6 +813,8 @@ let loadGeneration = 0
 let sourceFromCache = false
 // Whether the media is playing, which the element no longer tells once it failed
 let mediaPlaying = false
+// A replacement for media the viewer paused stays paused
+const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 let seekTimer = null
@@ -1959,8 +1962,12 @@ function handlePlayerError(error) {
   savePosition()
   // Its stream URLs may no longer work, such as when a livestream ended, so yt-dlp runs again once
   if (sourceFromCache && error?.code !== 6001) {
-    // Media that was playing keeps playing, also where media doesn't start automatically
-    queuedAutoplay.value ||= mediaPlaying
+    // Media that had started continues as the viewer left it, playing or paused,
+    // also where media starts automatically or doesn't
+    if (player.value?.hasPlaybackPosition) {
+      queuedAutoplay.value = mediaPlaying
+      pausedForRecovery.value = !mediaPlaying
+    }
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
@@ -2023,6 +2030,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
+  if (!refreshCache) pausedForRecovery.value = false
   if (url !== mediaUrl.value) {
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
