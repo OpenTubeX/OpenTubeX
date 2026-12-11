@@ -7506,7 +7506,10 @@ watch(useSponsorBlock, enabled => {
     sponsorBlockMuteController.reset()
     clearSponsorBlockMuteSegments(props.offline)
     cancelSponsorBlockSkipSchedule()
-    // without SponsorBlock nothing ends these toasts, so they would stay forever
+    // without SponsorBlock nothing ends these toasts, so they would stay forever,
+    // and re-enabling it starts over instead of keeping unskips without a toast to reskip them
+    sponsorBlockDoNotSkipSegments.clear()
+    sponsorBlockDismissedPromptSegments.clear()
     skippedSponsorBlockSegments.value
       .map(({ uuid }) => uuid)
       .forEach(removeSponsorBlockToast)
