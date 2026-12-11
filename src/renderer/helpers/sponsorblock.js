@@ -34,9 +34,14 @@ async function readSponsorBlockErrorMessage(response) {
     return page.title
   }
 
-  // Plain text parses back to itself. Any markup, including bare document
-  // wrappers, a doctype, or comments, changes the text and marks an error page.
-  if (page.body.textContent.trim() === body.replaceAll(/\r\n?/g, '\n')) {
+  // The parser adds the document wrappers itself, so an error page is told
+  // apart by a doctype, elements, or wrappers and comments written in the body.
+  // Character references and a stray `<` alone leave plain text as it is.
+  const isPage = page.doctype !== null ||
+    page.head.childElementCount > 0 ||
+    page.body.childElementCount > 0 ||
+    /<\/?(?:html|head|body)\b|<!--/i.test(body)
+  if (!isPage) {
     return body
   }
 
