@@ -98,7 +98,7 @@ test.describe('download progress', () => {
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
     const prompt = page.locator('.activeDownloadCard')
-    await expect(prompt.locator('.downloadStatusLine')).toHaveText(/40\.0%/)
+    await expect(prompt.locator('.downloadTransferLine')).toHaveText(/40\.0%/)
 
     const errorLines = Array.from({ length: 60 }, (_, index) => `ERROR: [youtube] jNQXAC9IVRw: fragment ${index + 1} failed`)
     await setDownload({ status: 'failed', errorMessage: errorLines.join('\n') })

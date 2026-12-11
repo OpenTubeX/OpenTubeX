@@ -84,6 +84,19 @@ export function downloadOutputLine(download) {
 }
 
 /**
+ * A transfer's progress, speed, and remaining time. They take the line of yt-dlp's output,
+ * which shows nothing while yt-dlp reports progress, so that a download keeps its layout through
+ * all phases and the changing numbers cannot rewrap its status.
+ * @param {{ status: string, percent?: number, speed?: string | null, eta?: string | null, live?: boolean }} download
+ * @returns {string}
+ */
+export function downloadTransferText(download) {
+  if (download.status !== 'downloading' || download.live) return ''
+  const percent = Number.isFinite(download.percent) ? Math.min(100, Math.max(0, download.percent)) : 0
+  return [`${percent.toFixed(1)}%`, download.speed, download.eta ? `ETA ${download.eta}` : null].filter(Boolean).join(' • ')
+}
+
+/**
  * When the current phase or step started, for the time the row shows next to it. Transfers
  * show their own progress and remaining time instead.
  * @param {{ status: string, step?: string, stepStartedAt?: number, live?: boolean }} download

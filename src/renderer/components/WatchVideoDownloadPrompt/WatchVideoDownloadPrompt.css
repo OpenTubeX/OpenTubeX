@@ -262,10 +262,17 @@
   margin-block-end: 10px;
 }
 
-.downloadProgressState {
-  inline-size: min(600px, 100%);
-  margin-block-start: 20px;
+/* A fixed width, unlike min(600px, 100%), keeps yt-dlp's latest line and the titles of the
+   videos in progress from resizing the prompt while they change. */
+.downloadProgressState,
+.downloadActiveVideos {
+  inline-size: 600px;
+  max-inline-size: 100%;
   margin-inline: auto;
+}
+
+.downloadProgressState {
+  margin-block-start: 20px;
 }
 
 .downloadStatusLine {
@@ -278,17 +285,21 @@
   color: var(--secondary-text-color);
   font-family: monospace;
   font-size: 0.8rem;
-  margin-block: 4px 0;
   overflow: hidden;
-  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* A transfer's numbers take the output's line, which keeps its height through all phases */
+.downloadOutputLine,
+.downloadTransferLine {
+  line-height: 1.2rem;
+  margin-block: 4px 0;
+  text-align: center;
+}
+
 .downloadActiveVideos {
-  inline-size: min(600px, 100%);
   margin-block-start: 16px;
-  margin-inline: auto;
 }
 
 .downloadErrorDetails {
