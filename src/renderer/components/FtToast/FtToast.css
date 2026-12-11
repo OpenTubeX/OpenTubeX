@@ -641,6 +641,10 @@
 :is(.toast-holder, .progress-toast-holder) .message {
   min-inline-size: 0;
   margin: 0;
+
+  /* Long file names and URLs wrap inside the width cap. Sonner's rows already
+     set this for queued toasts, the progress toasts sit outside them. */
+  overflow-wrap: anywhere;
 }
 
 /* Sonner holds a toast's timer while the pointer is over the stack, the stack
