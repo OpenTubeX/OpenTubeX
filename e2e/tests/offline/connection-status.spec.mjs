@@ -358,9 +358,25 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   await goTo(page, 'settings')
   await expect(page.locator('.settingsWindow')).toHaveClass(/maximized/)
   await expect.poll(bottomGap).toBeCloseTo(0, 0)
+  // The banner ignores pointer events, so make it hit-testable while probing.
+  const bannerIsTopmost = (fromBottom = null) => banner.evaluate((element, fromBottom) => {
+    const probe = document.createElement('style')
+    probe.textContent = '.connection-status-holder, .connection-status-holder * { pointer-events: auto !important; }'
+    document.head.append(probe)
+    const rect = element.getBoundingClientRect()
+    const y = fromBottom === null ? rect.top + rect.height / 2 : window.innerHeight - fromBottom
+    const topmost = document.elementFromPoint(rect.left + rect.width / 2, y)
+    probe.remove()
+    return element.contains(topmost) && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)'
+  }, fromBottom)
+  const statusGap = () => banner.locator('.connectionStatus').evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
   await page.locator('.app').evaluate(element => element.classList.add('capacitorPhoneLayout'))
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-bottom', '24px'))
-  await expect.poll(bottomGap).toBeCloseTo(24, 0)
+  // Settings ends above the banner and the safe area, so the banner's surface
+  // has to cover the safe area instead of showing the page behind it.
+  await expect.poll(statusGap).toBeCloseTo(24, 0)
+  await expect.poll(bottomGap).toBeCloseTo(0, 0)
+  await expect.poll(() => bannerIsTopmost(12)).toBe(true)
   await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.settingsWindow')).toBeHidden()
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
@@ -374,28 +390,28 @@ test('connection banner follows navbar coverage', { tag: '@scale' }, async ({ pa
   const sheet = page.locator('dialog.mobileSheet')
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
   await sheet.evaluate(element => element.show())
-  await expect.poll(bottomGap).toBeCloseTo(24, 0)
+  await expect.poll(statusGap).toBeCloseTo(24, 0)
+  await expect.poll(bottomGap).toBeCloseTo(0, 0)
   await sheet.evaluate(element => element.close())
   await expect.poll(bottomGap).toBeCloseTo(84, 0)
   await sheet.evaluate(element => element.remove())
 
   // Full-window prompts on phones must not show the banner over their actions.
-  // The banner ignores pointer events, so make it hit-testable while probing.
-  const bannerIsTopmost = () => banner.evaluate(element => {
-    const probe = document.createElement('style')
-    probe.textContent = '.connection-status-holder, .connection-status-holder * { pointer-events: auto !important; }'
-    document.head.append(probe)
-    const rect = element.getBoundingClientRect()
-    const topmost = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-    probe.remove()
-    return element.contains(topmost)
-  })
   await expect.poll(bannerIsTopmost).toBe(true)
   await page.evaluate(() => window.$store.dispatch('showSearchFilters'))
   await expect(page.locator('.searchFiltersCard')).toBeVisible()
   await expect.poll(bannerIsTopmost).toBe(false)
   await page.keyboard.press('Escape')
   await expect(page.locator('.searchFiltersCard')).toBeHidden()
+  await expect.poll(bannerIsTopmost).toBe(true)
+  await page.locator('.profileTrigger').click()
+  await page.getByRole('dialog', { name: 'Quick settings' }).getByRole('button', { name: 'About' }).click()
+  await page.getByRole('dialog', { name: 'About' }).getByRole('button', { name: 'Show tutorial' }).click()
+  const tutorial = page.locator('.tutorialCard')
+  await expect(tutorial).toBeVisible()
+  await expect.poll(bannerIsTopmost).toBe(false)
+  await tutorial.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(tutorial).toBeHidden()
   await expect.poll(bannerIsTopmost).toBe(true)
 })
 
