@@ -79,8 +79,30 @@ export function downloadActivityText(download, t) {
  * @returns {string}
  */
 export function downloadOutputLine(download) {
-  if (!['preparing', 'downloading', 'processing'].includes(download.status) || isRecording(download)) return ''
+  if (!hasDownloadDetailLine(download)) return ''
   return typeof download.output === 'string' ? download.output : ''
+}
+
+/**
+ * Whether a download shows a second line for yt-dlp's output or its transfer. The line keeps its
+ * space while it is empty, such as between a step starting and yt-dlp's next line.
+ * @param {{ status: string, live?: boolean }} download
+ */
+export function hasDownloadDetailLine(download) {
+  return ['preparing', 'downloading', 'processing'].includes(download.status) && !isRecording(download)
+}
+
+/**
+ * A transfer's progress, speed, and remaining time. They take the line of yt-dlp's output,
+ * which shows nothing while yt-dlp reports progress, so that a download keeps its layout through
+ * all phases and the changing numbers cannot rewrap its status.
+ * @param {{ status: string, percent?: number, speed?: string | null, eta?: string | null, live?: boolean }} download
+ * @returns {string}
+ */
+export function downloadTransferText(download) {
+  if (download.status !== 'downloading' || download.live) return ''
+  const percent = Number.isFinite(download.percent) ? Math.min(100, Math.max(0, download.percent)) : 0
+  return [`${percent.toFixed(1)}%`, download.speed, download.eta ? `ETA ${download.eta}` : null].filter(Boolean).join(' • ')
 }
 
 /**

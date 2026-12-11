@@ -72,9 +72,10 @@
               v-if="statusText"
               class="downloadStatus"
             >
-              <span :aria-hidden="showsProgress ? 'true' : undefined">{{ statusText }}</span><DownloadActivityTime
-                v-if="activityStart !== null"
+              <DownloadStatusText
+                :text="statusText"
                 :since="activityStart"
+                :text-hidden="showsProgress"
               />
             </p>
             <p
@@ -84,6 +85,16 @@
               :title="outputLine"
             >
               {{ outputLine }}
+            </p>
+            <p
+              v-else-if="detailLineShown"
+              class="downloadTransfer"
+              aria-hidden="true"
+            >
+              <DownloadStatusText
+                v-if="transferText"
+                :text="transferText"
+              />
             </p>
             <p
               v-if="availabilityText"
@@ -99,7 +110,7 @@
             :value="progressPercentage"
             :indeterminate="download.status !== 'downloading' || download.live"
             :aria-label="download.title || t('Downloads.Downloading')"
-            :aria-valuetext="statusText"
+            :aria-valuetext="progressText"
           />
           <p
             v-if="COMPACT ? compactSummary : summary"
@@ -426,8 +437,8 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadActiveVideos from '../../components/DownloadActiveVideos/DownloadActiveVideos.vue'
-import DownloadActivityTime from '../../components/DownloadActivityTime/DownloadActivityTime.vue'
 import DownloadLogPrompt from '../../components/DownloadLogPrompt/DownloadLogPrompt.vue'
+import DownloadStatusText from '../../components/DownloadStatusText/DownloadStatusText.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
@@ -436,7 +447,7 @@ import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloa
 import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, hasDownloadLog } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -628,6 +639,9 @@ const inProgress = computed(() => ['preparing', 'downloading', 'processing'].inc
 const showsProgress = computed(() => inProgress.value || (props.download.status === 'queued' && props.download.step === 'setup'))
 const activityStart = computed(() => downloadActivityStart(props.download))
 const outputLine = computed(() => downloadOutputLine(props.download))
+const transferText = computed(() => downloadTransferText(props.download))
+const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
+const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
 const hasLog = computed(() => hasDownloadLog(props.download))
 const progressPercentage = computed(() => (
   Number.isFinite(props.download.percent)
@@ -746,9 +760,6 @@ const spaceWarningText = computed(() => {
 const statusText = computed(() => {
   if (props.download.status === 'downloading' && props.download.live) return recordingStatusText(props.download, t)
   const activity = downloadActivityText(props.download, t)
-  if (props.download.status === 'downloading') {
-    return [activity, `${progressPercentage.value.toFixed(1)}%`, props.download.speed, props.download.eta ? `ETA ${props.download.eta}` : null].filter(Boolean).join(' • ')
-  }
   if (activity !== '') return activity
   switch (props.download.status) {
     case 'queued':
@@ -761,6 +772,8 @@ const statusText = computed(() => {
       return t('Downloads.Paused')
     case 'pausing':
       return t('Downloads.Pausing')
+    case 'downloading':
+      return t('Downloads.Downloading')
     case 'preparing':
       return t('Downloads.Preparing')
     case 'processing':

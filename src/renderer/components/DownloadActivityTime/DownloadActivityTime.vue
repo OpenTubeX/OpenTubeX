@@ -19,11 +19,7 @@ const text = computed(() => formatDurationAsTimestamp(Math.max(0, (now.value - p
 </script>
 
 <style scoped>
-.downloadActivityTime {
-  font-variant-numeric: tabular-nums;
-}
-
 .downloadActivityTime::before {
-  content: ' • ';
+  content: '• ';
 }
 </style>
