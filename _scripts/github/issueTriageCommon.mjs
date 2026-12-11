@@ -16,3 +16,13 @@ export function github(endpoint, method, body) {
     input: body && JSON.stringify(body)
   }))
 }
+
+// Repeats until nothing changes, so removing one comment cannot join the text around it into a new one.
+export function stripHtmlComments(text) {
+  let previous
+  do {
+    previous = text
+    text = text.replace(/<!--[\s\S]*?-->/g, '')
+  } while (text !== previous)
+  return text
+}

@@ -17,6 +17,7 @@ import { VFile } from 'vfile'
 import { escapeAttribute } from 'entities'
 import { parseSrcset, stringifySrcset } from 'srcset'
 import { issueForms } from './gitlabIssueTemplates.mjs'
+import { stripHtmlComments } from './issueTriageCommon.mjs'
 
 const project = 'opentubex/OpenTubeX'
 // GitLab serves uploads through the stable project ID, not the repository path.
@@ -128,7 +129,7 @@ export function formatReport(description) {
     else current.push(node)
   }
   const source = node => node.type === 'html'
-    ? node.value.replace(/<!--[\s\S]*?-->/g, '').trim()
+    ? stripHtmlComments(node.value).trim()
     : description.slice(node.position.start.offset, node.position.end.offset)
   const join = nodes => nodes.map(source).filter(Boolean).join('\n\n')
   const optionText = node => text(node).replace(/ \(required\)$/, '')

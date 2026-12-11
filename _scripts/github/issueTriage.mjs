@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-import { eligibleAuthor, github } from './issueTriageCommon.mjs'
+import { eligibleAuthor, github, stripHtmlComments } from './issueTriageCommon.mjs'
 
 const MODEL = 'claude-opus-5-5'
 const WAITING_LABEL = 'U: Waiting for Response from Author'
@@ -235,7 +235,7 @@ export function searchTerms(title) {
 }
 
 function excerpt(body) {
-  return (body || '').replace(/<!--[\s\S]*?-->/g, '').replace(/^### Guidelines[\s\S]*?(?=^### )/m, '')
+  return stripHtmlComments(body || '').replace(/^### Guidelines[\s\S]*?(?=^### )/m, '')
     .replace(/^### [^\n]+\s+(?:_No response_|```text\s*```)\s*(?=^### |$)/gm, '')
     .replace(/\s+/g, ' ').trim().slice(0, EXCERPT_LIMIT)
 }
