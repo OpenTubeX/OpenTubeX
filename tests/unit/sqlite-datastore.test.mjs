@@ -355,10 +355,18 @@ test('an older version that starts after the legacy file was retired only adds n
     await older.insertAsync({ _id: 'favorites', playlistName: 'Favorites', videos: [] })
     await older.insertAsync({ _id: 'new', playlistName: 'New', videos: [] })
   })
+  // Deleting the retired file fails, which must not lock the library.
   const upgraded = open(t, dir, 'playlists', options)
+  const removeRetired = upgraded.legacy.removeRetired
+  upgraded.legacy.removeRetired = async () => { throw new Error('EBUSY') }
   assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [playlists[0], { _id: 'new', playlistName: 'New', videos: [] }, playlists[1]])
   await upgraded.legacyRemoval
   assert.equal(existsSync(legacyFile), false)
+  assert.ok(existsSync(`${legacyFile}.retired`))
+  // Removing secrets is not done while the retired file may still hold them.
+  await assert.rejects(upgraded.removeOlderCopiesAsync('0'), /EBUSY/)
+  upgraded.legacy.removeRetired = removeRetired
+  await upgraded.removeOlderCopiesAsync('0')
   assert.equal(existsSync(`${legacyFile}.retired`), false)
 })
 

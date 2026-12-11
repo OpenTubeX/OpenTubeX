@@ -1453,8 +1453,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       // when this sync confirmed the saved baseline. It is saved first: it has
       // a datastore of its own, and a new timestamp with an old baseline would
       // skip the next syncs and then merge against the old baseline.
-      if (snapshot !== rootState.settings.syncServerSnapshot) {
-        await dispatch('updateSyncServerSnapshot', snapshot, { root: true })
+      if (snapshot !== rootState.settings.syncServerSnapshot &&
+        await dispatch('updateSyncServerSnapshot', snapshot, { root: true }) === false) {
+        throw new Error('Unable to save the sync baseline')
       }
       await dispatch('updateSyncServerLastSyncAt', lastSyncAt, { root: true })
     })

@@ -790,8 +790,31 @@ const channelIndexChannels = ref(0)
 // Playlists can be saved without their channel, and unknown stats keep clearing available
 const channelIndexEmpty = ref(false)
 
-async function refreshUsage() {
-  if (isRefreshing.value) return
+/** @type {Promise<void> | null} */
+let refreshing = null
+/** @type {Promise<void> | null} */
+let queuedRefresh = null
+
+/**
+ * Measures the storage again. While a measurement runs, it measures once more
+ * afterwards, as the running one can miss a cleanup that finished meanwhile.
+ * @returns {Promise<void>}
+ */
+function refreshUsage() {
+  if (refreshing) {
+    queuedRefresh ??= refreshing.then(() => {
+      queuedRefresh = null
+      return refreshUsage()
+    })
+    return queuedRefresh
+  }
+  refreshing = measureUsage().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+async function measureUsage() {
   isRefreshing.value = true
   getChannelIndexStats()
     .then((stats) => {

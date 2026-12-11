@@ -529,7 +529,13 @@ export class SqliteDatastore {
       [SQL.setMeta, ['legacyFingerprint', null]],
       [SQL.setMeta, ['legacyRemoved', Date.now()]],
     ], true)
-    await this.legacy.removeRetired()
+    try {
+      await this.legacy.removeRetired()
+    } catch (error) {
+      // The library does not need it. The next start and the cleanup of
+      // older copies try again.
+      console.error('Unable to delete the library copy of older versions', error)
+    }
   }
 
   /** Statements that run `updates` and keep that they ran. */
@@ -1254,6 +1260,8 @@ export class SqliteDatastore {
         backupFailure = error
       }
       await this._removeLegacyCopies(condition, params)
+      // A retired legacy datastore that could not be deleted still has them.
+      if (await this.legacy?.isRetired?.()) await this.legacy.removeRetired()
       if (backupFailure) throw backupFailure
       const updatedCleaned = await cleaned()
       await this._execute([[SQL.setMeta, ['olderCopiesCleaned', updatedCleaned]]])
