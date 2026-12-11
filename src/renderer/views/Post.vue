@@ -252,6 +252,13 @@ watch([() => route.params.id, subscriptionCacheReady], ([postId, cacheReady]) =>
     store.dispatch('markSubscriptionPostAsSeen', postId)
   }
 }, { immediate: true })
+// Once its channel is known, opening the post also marks it as seen before the
+// Posts feed lists it, so the next refresh does not show it as new.
+watch([post, subscriptionCacheReady], ([loadedPost, cacheReady]) => {
+  if (loadedPost?.authorId && cacheReady && !isIncognitoTab.value) {
+    store.dispatch('markSubscriptionPostAsSeen', { postId: id.value, channelIds: [loadedPost.authorId] })
+  }
+})
 </script>
 
 <style scoped>

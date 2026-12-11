@@ -14,6 +14,7 @@ import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/andr
 import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
+import { isSeenMarksState } from '../../../seenMarks'
 
 /**
  * Electron datastore payloads are converted to plain JSON before crossing IPC,
@@ -674,14 +675,34 @@ const actions = {
     }
   },
 
-  async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, videoId) {
+  /**
+   * @param {string | { videoId: string, channelIds?: string[], isMembersOnly?: boolean }} payload
+   * The video's channels, once known, also mark a video the feeds don't list yet.
+   */
+  async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+    const { videoId, channelIds = [], isMembersOnly = false } = typeof payload === 'string' ? { videoId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    const listed = findVideoChannels(state, videoId)
+    if (listed.length === 0) {
+      // A later refresh would list a video of a subscribed channel that was opened
+      // before the feeds had it, such as one sent from another device, as new.
+      // Its seen mark keeps it seen then, like one synced from another device.
+      // A seen mark needs no update unless it was made while the video was members-only.
+      const mark = isSeenMarksState(seenVideosState) ? seenVideosState.byId.get(videoId) : undefined
+      if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
+          !(mark && mark.seenAt > (mark.unseenAt ?? 0) && (mark.isMembersOnly !== true || isMembersOnly))) {
+        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly }] }))
+          .catch(error => console.error(error))
+      }
+      return
+    }
     const marks = []
     const seenVideos = []
-    for (const { cacheKey, tab, channelId } of findVideoChannels(state, videoId)) {
+    for (const { cacheKey, tab, channelId } of listed) {
       const effectiveCache = applySubscriptionSeenVideosToCache(state[cacheKey], seenVideosState, scope)
       const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
       if (entry?.isNewInSubscriptionFeed !== true) {
@@ -719,15 +740,35 @@ const actions = {
     }).catch(error => console.error(error))
   },
 
-  async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, postId) {
+  /**
+   * @param {string | { postId: string, channelIds?: string[] }} payload see
+   * {@link markSubscriptionVideoAsSeen}
+   */
+  async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+    const { postId, channelIds = [] } = typeof payload === 'string' ? { postId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    // Search the raw lists once. Seen marks apply only to the channels listing the post.
+    const listed = Object.entries(toRaw(state.postsCache))
+      .filter(([, cacheEntry]) => toRaw(cacheEntry?.posts)?.some(post => post.postId === postId))
+      .map(([channelId]) => channelId)
+    if (listed.length === 0) {
+      // See markSubscriptionVideoAsSeen
+      const mark = isSeenMarksState(seenPostsState) ? seenPostsState.byId.get(postId) : undefined
+      if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
+          !(mark && mark.seenAt > (mark.unseenAt ?? 0))) {
+        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] }))
+          .catch(error => console.error(error))
+      }
+      return
+    }
     const marks = []
     const cache = applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope)
-    for (const [channelId, cacheEntry] of Object.entries(cache)) {
-      const entry = cacheEntry?.posts?.find(post => post.postId === postId)
+    for (const channelId of listed) {
+      const entry = cache[channelId]?.posts?.find(post => post.postId === postId)
       if (entry?.isNewInSubscriptionFeed !== true) {
         continue
       }

@@ -271,6 +271,45 @@ test('marking a subscription video as seen records it for history sync without w
   assert.ok(Number.isFinite(marks[0].seenAt))
 })
 
+test('opening a subscribed channel’s video before the feeds list it keeps it seen once they do', async () => {
+  const fixture = cacheFixture()
+  fixture.context.rootGetters = {
+    getSubscribedChannelIdSet: new Set(['channel']),
+    // A public video's mark needs no update, one made while it was members-only does.
+    getSubscriptionSeenVideos: {
+      byId: new Map([
+        ['seen', { videoId: 'seen', seenAt: 1000, isMembersOnly: false }],
+        ['public', { videoId: 'public', seenAt: 1000, isMembersOnly: true }],
+      ])
+    },
+  }
+  for (const videoId of ['seen', 'public']) {
+    await fixture.actions.markSubscriptionVideoAsSeen(fixture.context, { videoId, channelIds: ['channel'] })
+  }
+  await fixture.actions.markSubscriptionVideoAsSeen(fixture.context, { videoId: 'other', channelIds: ['unsubscribed'] })
+  await fixture.actions.markSubscriptionVideoAsSeen(fixture.context, { videoId: 'later', channelIds: ['channel'] })
+  assert.deepEqual(fixture.recorded, [
+    ['mergeSubscriptionSeenVideos', { videos: [{ videoId: 'public', isMembersOnly: false }] }],
+    ['mergeSubscriptionSeenVideos', { videos: [{ videoId: 'later', isMembersOnly: false }] }],
+  ])
+  fixture.recorded.shift()
+  const marks = await (await settingsFixture()).mergeVideos(fixture.recorded[0][1])
+  fixture.state.videoCache.channel.videos = [{ videoId: 'later', isNewInSubscriptionFeed: true }]
+  assert.equal(fixture.getters.getVideoCache(fixture.state, { getSubscriptionSeenVideos: marks })
+    .channel.videos[0].isNewInSubscriptionFeed, false)
+})
+
+test('opening a subscribed channel’s post before the feeds list it keeps it seen once they do', async () => {
+  const fixture = cacheFixture()
+  fixture.context.rootGetters = { getSubscribedChannelIdSet: new Set(['channel']) }
+  await fixture.actions.markSubscriptionPostAsSeen(fixture.context, { postId: 'other', channelIds: ['unsubscribed'] })
+  await fixture.actions.markSubscriptionPostAsSeen(fixture.context, { postId: 'later', channelIds: ['channel'] })
+  assert.deepEqual(fixture.recorded, [['mergeSubscriptionSeenPosts', { posts: [{ postId: 'later' }] }]])
+  fixture.state.postsCache.channel.posts = [{ postId: 'later', isNewInSubscriptionFeed: true }]
+  assert.equal(fixture.getters.getPostsCache(fixture.state, { getSubscriptionSeenPosts: JSON.stringify([{ postId: 'later', seenAt: 1000 }]) })
+    .channel.posts[0].isNewInSubscriptionFeed, false)
+})
+
 test('failed seen writes do not record seen videos', async () => {
   const fixture = cacheFixture(true, { error() {} })
   fixture.handlers.markEntriesAsSeenMany = async () => { throw new Error('Disk failure') }

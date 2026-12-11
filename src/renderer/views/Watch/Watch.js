@@ -647,6 +647,12 @@ export default defineComponent({
       customErrorIcon: null,
       /** @type {'age' | 'members' | null} */
       restrictedPlaybackError: null,
+      /**
+       * Whether the video has a members-only badge, or null until the metadata
+       * that would show it has loaded
+       * @type {boolean | null}
+       */
+      isMembersOnlyVideo: null,
       /** @type {'private' | 'drm' | 'paid' | null} */
       nonRetryablePlaybackError: null,
       skipUnavailablePlaylistVideo: false,
@@ -939,6 +945,22 @@ export default defineComponent({
     },
     rememberHistory: function () {
       return this.$store.getters.getRememberHistory && !this.isIncognitoTab
+    },
+    /**
+     * The loaded video's channels and whether it is members-only, once the
+     * feeds it would appear in are loaded
+     */
+    subscriptionSeenVideo: function () {
+      // A members-only upload that becomes public is new again, so the mark
+      // waits until the metadata tells whether the video is members-only.
+      const isMembersOnly = this.restrictedPlaybackError === 'members' || this.isMembersOnlyVideo
+      if (this.isLoading || isMembersOnly === null || this.channelId === '' || this.isIncognitoTab ||
+        !this.$store.getters.getSubscriptionCacheReady) return null
+      return {
+        videoId: this.videoId,
+        channelIds: [this.channelId, ...this.channelCollaborators.map(collaborator => collaborator.id)],
+        isMembersOnly
+      }
     },
     historyRetentionEnabled: function () {
       const days = Number(this.$store.getters.getHistoryRetentionDays)
@@ -1700,6 +1722,11 @@ export default defineComponent({
     }
   },
   watch: {
+    // Opening a video marks it as seen even before the feeds list it, such as
+    // a new upload sent from another device before this one refreshed its feeds.
+    subscriptionSeenVideo(video) {
+      if (video !== null) this.$store.dispatch('markSubscriptionVideoAsSeen', video)
+    },
     // Opening a video shows the news of its upload or reminder, even before it plays.
     presentedVideoId: {
       immediate: true,
@@ -3290,6 +3317,7 @@ export default defineComponent({
       this.channelThumbnail = ''
       this.channelId = ''
       this.channelCollaborators = []
+      this.isMembersOnlyVideo = null
       this.channelSubscriptionCountText = ''
       this.videoPublished = 0
       this.premiereDate = undefined
@@ -4478,6 +4506,10 @@ export default defineComponent({
         this.isPremiere = isPremiere === true
         this.isPostLiveDvr = !!result.basic_info.is_post_live_dvr
         this.isUnlisted = !!result.basic_info.is_unlisted
+        // The badges come with the /next data, which can arrive after the /player data.
+        this.isMembersOnlyVideo = result.primary_info
+          ? result.primary_info.badges?.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY') ?? false
+          : null
         this.hasAiGeneratedContent = (result.primary_info?.badges?.some(badge => badge.label === 'AI') ?? false) ||
           (this.contentDisclosures?.some(item => item.isAiGenerated || /\b(ai|artificial intelligence|altered|synthetic)\b/i.test(item.label)) ?? false)
 
@@ -5141,6 +5173,8 @@ export default defineComponent({
           this.musicMediaType = result.musicMediaType
 
           this.channelId = result.authorId
+          // Invidious cannot load members-only videos.
+          this.isMembersOnlyVideo = false
           this.channelName = result.author
           this.channelVerified = result.authorVerified === true
           this.channelVerifiedArtist = false
