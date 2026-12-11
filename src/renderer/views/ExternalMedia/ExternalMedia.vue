@@ -811,8 +811,10 @@ const phonePanelsEnabled = computed(() => phoneLayout.value && !fullscreenLiveCh
 let loadGeneration = 0
 // Whether the media plays from yt-dlp's metadata of an earlier load, which may have gone stale
 let sourceFromCache = false
-// Whether the media is playing, which the element no longer tells once it failed
+// Whether the media is playing, which the element no longer tells once it failed,
+// and whether it played at all, unlike a position the player only restored
 let mediaPlaying = false
+let mediaStarted = false
 // A replacement for media the viewer paused stays paused
 const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
@@ -1674,6 +1676,7 @@ function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
 function handlePlay() {
   if (blockPlaybackForWellbeing()) return
   mediaPlaying = true
+  mediaStarted = true
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
   markLiveNotificationsRead()
@@ -1964,7 +1967,7 @@ function handlePlayerError(error) {
   if (sourceFromCache && error?.code !== 6001) {
     // Media that had started continues as the viewer left it, playing or paused,
     // also where media starts automatically or doesn't
-    if (player.value?.hasPlaybackPosition) {
+    if (mediaStarted) {
       queuedAutoplay.value = mediaPlaying
       pausedForRecovery.value = !mediaPlaying
     }
@@ -2054,6 +2057,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   source.value = null
   sourceFromCache = false
   mediaPlaying = false
+  mediaStarted = false
   currentTime.value = 0
   startTime.value = null
   startTimestamp = null
