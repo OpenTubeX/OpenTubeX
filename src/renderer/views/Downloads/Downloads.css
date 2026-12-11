@@ -299,6 +299,7 @@
 }
 
 .compact .downloadThumbnail {
+  align-self: center;
   grid-area: thumbnail;
   inline-size: 96px;
 }
