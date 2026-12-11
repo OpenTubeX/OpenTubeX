@@ -388,11 +388,13 @@
   flex-shrink: 0;
   gap: 12px;
 
-  /* Include padding in the viewport limit, but let messages use the available
-     width before wrapping. Intrinsic sizing also follows message updates and
-     window resizing without depending on the clipped stack slot's width. */
+  /* Include padding in the viewport limit, and let messages use the available
+     width up to a readable line length before wrapping, so a long message such
+     as a server error page cannot stretch a toast across the whole window.
+     Intrinsic sizing also follows message updates and window resizing without
+     depending on the clipped stack slot's width. */
   box-sizing: border-box;
-  max-inline-size: calc(100vi - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px));
+  max-inline-size: min(720px, calc(100vi - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px)));
   inline-size: max-content;
   padding-block: 12px;
   padding-inline: 18px;
@@ -411,18 +413,18 @@
 }
 
 .toast-holder .toast {
-  max-inline-size: calc(100vi - var(--offset-left) - var(--offset-right));
+  max-inline-size: min(720px, calc(100vi - var(--offset-left) - var(--offset-right)));
 }
 
 /* Android WebViews before Chrome 108 lack viewport-relative logical units */
 /* stylelint-disable liberty/use-logical-spec -- vw is the fallback for engines without vi */
 @supports not (inline-size: 1vi) {
   :is(.toast-holder, .progress-toast-holder) .toast {
-    max-inline-size: calc(100vw - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px));
+    max-inline-size: min(720px, calc(100vw - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px)));
   }
 
   .toast-holder .toast {
-    max-inline-size: calc(100vw - var(--offset-left) - var(--offset-right));
+    max-inline-size: min(720px, calc(100vw - var(--offset-left) - var(--offset-right)));
   }
 }
 /* stylelint-enable liberty/use-logical-spec */
