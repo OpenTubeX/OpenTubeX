@@ -593,6 +593,9 @@
 }
 
 :is(.toast-holder, .progress-toast-holder) .toast.persistent {
+  /* Progress toasts have no actions to wrap, so long messages wrap beside the
+     icon instead of dropping below it */
+  flex-wrap: nowrap;
   cursor: progress;
   pointer-events: none;
 }
@@ -641,10 +644,15 @@
 :is(.toast-holder, .progress-toast-holder) .message {
   min-inline-size: 0;
   margin: 0;
+}
 
-  /* Long file names and URLs wrap inside the width cap. Sonner's rows already
-     set this for queued toasts, the progress toasts sit outside them. */
-  overflow-wrap: anywhere;
+/* A long unbroken word, such as a playlist name, ends in an ellipsis at the
+   toast's edge. Sonner's rows break such words for queued toasts, but breaking
+   them here would stack the message letter by letter once wide tab bars leave
+   a narrow window almost no room. */
+.progress-toast-holder .message {
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 
 /* Sonner holds a toast's timer while the pointer is over the stack, the stack
