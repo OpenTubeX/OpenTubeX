@@ -28,7 +28,8 @@ async function readSponsorBlockErrorMessage(response) {
     return body || `HTTP ${response.status}`
   }
 
-  const title = /<title[^>]*>([^<]*)<\/title>/i.exec(body)?.[1].trim()
+  // Parsing decodes character references in the title; DOMParser runs no scripts.
+  const title = new DOMParser().parseFromString(body, 'text/html').title
   return title || `HTTP ${response.status} ${response.statusText}`.trim()
 }
 
