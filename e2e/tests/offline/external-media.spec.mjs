@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
@@ -173,6 +174,60 @@ test('external media resumes its last playback position after reopening and rest
   const restartedVideo = await waitForPlayback(restartedPage)
   await restartedVideo.evaluate(element => element.pause())
   expect(await restartedVideo.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(18)
+})
+
+test('external media reuses yt-dlp\'s metadata after restarting and runs yt-dlp again when its streams fail', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  const runsFile = path.join(app.userDataDir, 'yt-dlp-runs.txt')
+  const executable = path.join(app.userDataDir, 'expiring-yt-dlp.sh')
+  // Each run returns stream URLs that expire one second later than the previous run's
+  const [before, after] = JSON.stringify({
+    title: 'A Twitch broadcast',
+    webpage_url: mediaUrl,
+    live_status: 'was_live',
+    duration: 30,
+    formats: [{ format_id: 'webm-360', url: `${DEMO_MEDIA_URL}&expire=EXPIRE`, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
+  }).split('EXPIRE')
+  await writeFile(executable, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    `echo run >> '${runsFile}'`,
+    `runs=$(wc -l < '${runsFile}')`,
+    `printf '%s\\n' '${before}'"$((4102444800 + runs))"'${after}'`
+  ].join('\n'))
+  await chmod(executable, 0o755)
+  const runs = () => readFile(runsFile, 'utf8').then(text => text.split('\n').filter(Boolean).length, () => 0)
+  await routeDemoMedia(page)
+  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateYtDlpSource', 'system')
+    // Leaving unloads the media, so opening it again loads it again
+    await window.$store.dispatch('updateHideSideBarOnWatchPages', false)
+    await window.$store.dispatch('updateKeepPlayingOnNavigation', false)
+  })
+  const open = async target => {
+    await target.locator(sel.searchInput).fill(mediaUrl)
+    await target.locator(sel.searchInput).press('Enter')
+    return (await waitForPlayback(target)).evaluate(element => element.currentSrc)
+  }
+
+  expect(await open(page)).toContain('expire=4102444801')
+  expect(await runs()).toBe(1)
+  const cacheId = createHash('sha256').update(mediaUrl).digest('hex')
+  await expect.poll(() => readFile(path.join(app.userDataDir, 'yt-dlp-playback-cache', `${cacheId}.json`), 'utf8')
+    .then(() => true, () => false)).toBe(true)
+
+  ;({ page } = await app.relaunch())
+  await routeDemoMedia(page)
+  expect(await open(page)).toContain('expire=4102444801')
+  expect(await runs()).toBe(1)
+
+  // Stale stream URLs, like those of a livestream that ended, get replaced
+  await goTo(page, 'history')
+  await page.route(/expire=4102444801/, route => route.fulfill({ status: 403, headers: { 'Access-Control-Allow-Origin': '*' } }))
+  expect(await open(page)).toContain('expire=4102444802')
+  expect(await runs()).toBe(2)
 })
 
 test('external media opens a description timestamp link in a new tab at its time', async ({ app, page }) => {

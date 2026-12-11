@@ -26,6 +26,7 @@ export {
   handleYtDlpGetPlaybackInfo,
   handleYtDlpGetRecommendations,
   handleYtDlpGetSubtitle,
+  handleYtDlpRegisterStreamRequests,
   handleYtDlpSearch,
 } from './ytDlpPlayback'
 export {

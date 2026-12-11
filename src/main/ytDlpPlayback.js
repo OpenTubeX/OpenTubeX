@@ -1,6 +1,6 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -115,6 +115,9 @@ function senderSignal(sender) {
  * @property {YtDlpPlaybackFormat[]} formats
  * @property {boolean} incomplete whether a final timeout warning may have omitted formats
  * @property {string | null} noFormatsReason the extractor's explanation when it found no formats
+ * @property {ReturnType<typeof import('../ytDlpMetadata').toReusableStreamRequests> | null} [streamRequests] the
+ *   requests of external media, whose headers a later session registers again when it reuses this metadata, or
+ *   null when they need cookies, which stay in memory
  */
 
 /**
@@ -415,16 +418,13 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   }
 
   const formats = Array.isArray(info.formats) ? info.formats : []
+  let streamRequests = null
   if (!isYouTubeVideo) {
-    const storyboardFormat = info.storyboard?.protocol === 'mhtml'
-      ? [{ ...info.storyboard, url: info.storyboard.fragments?.[0]?.url }]
-      : []
-    const subtitleRequests = info.requested_subtitles && typeof info.requested_subtitles === 'object'
-      ? Object.values(info.requested_subtitles).filter(subtitle => subtitle && typeof subtitle === 'object')
-      : []
-    const externalRequests = [...storyboardFormat, ...formats, ...subtitleRequests]
+    const externalRequests = getExternalStreamRequests(info)
     registerExternalStreamHeaders(event.sender, externalRequests)
-    registerExternalStreamCookies(event.sender, externalRequests, extractedCookies)
+    if (!registerExternalStreamCookies(event.sender, externalRequests, extractedCookies)) {
+      streamRequests = toReusableStreamRequests(externalRequests)
+    }
   }
   const { captions, captionTranslations } = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
   const creatorAvatarUrl = isYouTubeVideo
@@ -458,8 +458,40 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
     captions,
     captionTranslations,
-    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat)
+    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
+    streamRequests
   }
+}
+
+const MAX_STREAM_REQUESTS = 1000
+
+/** @param {unknown} value */
+function isOptionalString(value) {
+  return value === undefined || value === null || typeof value === 'string'
+}
+
+/**
+ * Registers the headers of external media again when a later session reuses
+ * its cached metadata instead of running yt-dlp.
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {unknown} requests the `streamRequests` of a {@link YtDlpPlaybackInfo}
+ */
+export function handleYtDlpRegisterStreamRequests(event, requests) {
+  if (
+    !isTrustedSender(event) ||
+    !Array.isArray(requests) ||
+    requests.length > MAX_STREAM_REQUESTS ||
+    !requests.every(request => request !== null && typeof request === 'object' &&
+      isOptionalString(request.url) &&
+      isOptionalString(request.manifest_url) &&
+      isOptionalString(request.protocol) &&
+      (request.http_headers === undefined || (request.http_headers !== null && typeof request.http_headers === 'object')) &&
+      (request.fragments === undefined || (Array.isArray(request.fragments) &&
+        request.fragments.every(fragment => fragment !== null && typeof fragment === 'object'))))
+  ) return false
+
+  registerExternalStreamHeaders(event.sender, requests)
+  return true
 }
 
 const historyMetadataRequests = new Map()

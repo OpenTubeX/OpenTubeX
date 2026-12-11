@@ -199,6 +199,46 @@ export function mapExternalPlaybackMetadata(info) {
   }
 }
 
+/** The headers of yt-dlp's requests that the app sends along with the player's requests for external media. */
+export const EXTERNAL_STREAM_HEADER_NAMES = new Set([
+  'accept', 'accept-language', 'origin', 'referer', 'sec-fetch-mode', 'user-agent'
+])
+
+/**
+ * The requests of external media whose headers and cookies the app adds to
+ * the player's requests: its formats, storyboard and subtitles.
+ * @param {Record<string, any>} info yt-dlp's playback metadata
+ * @returns {Record<string, any>[]}
+ */
+export function getExternalStreamRequests(info) {
+  const storyboard = info.storyboard?.protocol === 'mhtml'
+    ? [{ ...info.storyboard, url: info.storyboard.fragments?.[0]?.url }]
+    : []
+  const formats = Array.isArray(info.formats) ? info.formats : []
+  const subtitles = info.requested_subtitles && typeof info.requested_subtitles === 'object'
+    ? Object.values(info.requested_subtitles).filter(subtitle => subtitle && typeof subtitle === 'object')
+    : []
+  return [...storyboard, ...formats, ...subtitles]
+}
+
+/**
+ * What a later app session needs to register the requests again, without
+ * cookies, which stay in memory.
+ * @param {Record<string, any>[]} requests
+ */
+export function toReusableStreamRequests(requests) {
+  return requests.map(request => ({
+    url: toNonEmptyString(request.url),
+    manifest_url: toNonEmptyString(request.manifest_url),
+    protocol: typeof request.protocol === 'string' ? request.protocol : '',
+    http_headers: Object.fromEntries(Object.entries(request.http_headers ?? {})
+      .filter(([name, value]) => EXTERNAL_STREAM_HEADER_NAMES.has(name.toLowerCase()) && typeof value === 'string')),
+    ...(request.protocol === 'mhtml' && Array.isArray(request.fragments)
+      ? { fragments: request.fragments.map(fragment => ({ url: toNonEmptyString(fragment?.url) })) }
+      : {})
+  }))
+}
+
 /**
  * @param {Record<string, unknown>} format
  * @returns {YtDlpPlaybackFormat}

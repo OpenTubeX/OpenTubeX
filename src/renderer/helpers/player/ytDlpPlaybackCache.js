@@ -23,10 +23,7 @@ export function getEarliestYtDlpFormatExpiry(formats) {
   let earliestExpiry = Infinity
 
   for (const format of formats) {
-    const url = new URL(format.url)
-    const queryExpiry = parseInt(url.searchParams.get('expire'))
-    const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])
-    const expire = Number.isFinite(queryExpiry) ? queryExpiry : pathExpiry
+    const expire = getYtDlpUrlExpiry(format.url)
 
     if (Number.isFinite(expire)) {
       earliestExpiry = Math.min(earliestExpiry, expire)
@@ -34,6 +31,44 @@ export function getEarliestYtDlpFormatExpiry(formats) {
   }
 
   return Number.isFinite(earliestExpiry) ? new Date(earliestExpiry * 1000) : null
+}
+
+/**
+ * @param {string} value
+ * @returns {number} the expiry in seconds since the epoch, or NaN when the URL has none
+ */
+function getYtDlpUrlExpiry(value) {
+  let url
+  try {
+    url = new URL(value)
+  } catch {
+    return NaN
+  }
+  const queryExpiry = parseInt(url.searchParams.get('expire'))
+  if (Number.isFinite(queryExpiry)) return queryExpiry
+  const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])
+  if (Number.isFinite(pathExpiry)) return pathExpiry
+
+  // Twitch's playlists carry a JSON access token
+  const token = url.searchParams.get('token') ?? url.searchParams.get('nauth')
+  if (token === null) return NaN
+  try {
+    const expires = JSON.parse(token)?.expires
+    return typeof expires === 'number' ? expires : NaN
+  } catch {
+    return NaN
+  }
+}
+
+/**
+ * When yt-dlp's playback metadata of external media stops being safely reusable
+ * @param {import('./ytDlpPlayback').YtDlpPlaybackInfo} info
+ * @returns {Date | null}
+ */
+export function getExternalYtDlpPlaybackInfoExpiry(info) {
+  return getEarliestYtDlpFormatExpiry([info.hlsManifestUrl, ...info.formats.flatMap(format => [format.url, format.manifestUrl])]
+    .filter(url => typeof url === 'string')
+    .map(url => ({ url })))
 }
 
 export class YtDlpPlaybackSourceCache {
