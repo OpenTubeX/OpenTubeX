@@ -34,7 +34,9 @@ async function readSponsorBlockErrorMessage(response) {
     return page.title
   }
 
-  if (page.head.childElementCount === 0 && page.body.childElementCount === 0) {
+  // Plain text parses back to itself. Any markup, including bare document
+  // wrappers, a doctype, or comments, changes the text and marks an error page.
+  if (page.body.textContent.trim() === body.replaceAll(/\r\n?/g, '\n')) {
     return body
   }
 
