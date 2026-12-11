@@ -1230,24 +1230,33 @@ export class SqliteDatastore {
    *   so the legacy datastore and the backups follow the same rule
    * @param {unknown[]} [params] for the placeholders in `condition`
    */
+  /**
+   * What `olderCopiesCleaned` holds once a cleanup with this rule covered the
+   * legacy data as it is now. A retired legacy datastore that is left makes
+   * it differ, as it may still hold what the cleanup removes.
+   * @param {string} condition
+   * @param {unknown[]} params
+   */
+  async _olderCopiesKey(condition, params) {
+    const key = [condition, params, await this.legacy?.fingerprint?.() ?? null]
+    if (await this.legacy?.isRetired?.()) key.push('retired')
+    return JSON.stringify(key)
+  }
+
   async removeOlderCopiesAsync(condition, params = []) {
     if (this.dropped) return
     // Check the cached inspection marker before queuing on the exclusive lock so
     // startup migrations do not wait behind a prefetched read when already clean.
     const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
-    if (cachedCleaned !== undefined) {
-      const targetCleaned = JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
-      if (cachedCleaned === targetCleaned) return
-    }
+    if (cachedCleaned !== undefined && cachedCleaned === await this._olderCopiesKey(condition, params)) return
     return this._exclusive(async () => {
       if (this.dropped) return
       await this.legacyRemoval
       // Reading the legacy datastore can take seconds, so skip it while
       // neither the rule nor the legacy data changed since the last cleanup.
       // Backups are only made when an older version changed the legacy data.
-      const cleaned = async () => JSON.stringify([condition, params, await this.legacy?.fingerprint?.() ?? null])
       const cachedCleaned = this._cachedMeta?.get('olderCopiesCleaned')
-      const targetCleaned = await cleaned()
+      const targetCleaned = await this._olderCopiesKey(condition, params)
       if ((cachedCleaned !== undefined ? cachedCleaned : await this._meta('olderCopiesCleaned')) === targetCleaned) return
       let backupFailure = null
       try {
@@ -1263,7 +1272,7 @@ export class SqliteDatastore {
       // A retired legacy datastore that could not be deleted still has them.
       if (await this.legacy?.isRetired?.()) await this.legacy.removeRetired()
       if (backupFailure) throw backupFailure
-      const updatedCleaned = await cleaned()
+      const updatedCleaned = await this._olderCopiesKey(condition, params)
       await this._execute([[SQL.setMeta, ['olderCopiesCleaned', updatedCleaned]]])
       ;(this._cachedMeta ??= new Map()).set('olderCopiesCleaned', updatedCleaned)
     }, 'read')

@@ -363,7 +363,12 @@ test('an older version that starts after the legacy file was retired only adds n
   await upgraded.legacyRemoval
   assert.equal(existsSync(legacyFile), false)
   assert.ok(existsSync(`${legacyFile}.retired`))
-  // Removing secrets is not done while the retired file may still hold them.
+  // Removing secrets is not done while the retired file may still hold them,
+  // even when that cleanup was recorded before.
+  upgraded.legacy.removeRetired = removeRetired
+  await upgraded.removeOlderCopiesAsync('0')
+  await writeFile(`${legacyFile}.retired`, lines(playlists))
+  upgraded.legacy.removeRetired = async () => { throw new Error('EBUSY') }
   await assert.rejects(upgraded.removeOlderCopiesAsync('0'), /EBUSY/)
   upgraded.legacy.removeRetired = removeRetired
   await upgraded.removeOlderCopiesAsync('0')
