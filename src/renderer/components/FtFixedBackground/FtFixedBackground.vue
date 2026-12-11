@@ -14,7 +14,8 @@
    context, which would trap the parent's dropdowns, so the parent only needs
    to be positioned. A transformed ancestor, such as a watch layout area
    during the theater mode animation, contains the fixed layer instead of the
-   viewport; it sets --fixed-background-inset to cover the viewport again. */
+   viewport; it sets --fixed-background-inset and the size properties to
+   cover the viewport again (getFixedBackgroundPlacement). */
 .fixedBackgroundLayer {
   display: var(--fixed-background-display, none);
   position: absolute;
@@ -25,6 +26,7 @@
   pointer-events: none;
   background-color: inherit;
   background-image: inherit;
+  background-repeat: no-repeat;
   background-clip: border-area;
 }
 
@@ -42,8 +44,11 @@
   content: '';
   position: fixed;
   inset: var(--fixed-background-inset, 0);
+  inline-size: var(--fixed-background-inline-size, auto);
+  block-size: var(--fixed-background-block-size, auto);
   margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
   background-color: inherit;
   background-image: inherit;
+  background-repeat: no-repeat;
 }
 </style>

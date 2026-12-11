@@ -252,7 +252,10 @@ body,
   /* Optional decorative layers, separate from colors used by contrast checks
      and native windows. Fixed backgrounds keep the field aligned on scroll;
      themes that set them also set --fixed-background-display, see
-     FtFixedBackground. */
+     FtFixedBackground. Paint them with background-repeat: no-repeat.
+     Chromium tiles a repeated gradient whose box has a fractional size
+     through an image of the whole box, which it rasterizes again at every
+     new scale, such as when the watch layout animation scales a long card. */
   --bg-image: none;
   --card-bg-image: none;
   --border-color: var(--tertiary-text-color);
@@ -2755,6 +2758,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: var(--bg-image);
+  background-repeat: no-repeat;
 }
 
 .app {

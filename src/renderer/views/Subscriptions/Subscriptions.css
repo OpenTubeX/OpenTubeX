@@ -26,6 +26,7 @@
   border-start-end-radius: var(--shape-corner-medium);
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
 
   /* FtFixedBackground paints the background fixed to the viewport. */
   background-clip: var(--fixed-background-host-clip, border-box);

@@ -1142,6 +1142,7 @@
       flex-direction: column;
       // Paint one gradient across the header, contents and unused panel space.
       background-image: var(--card-bg-image);
+      background-repeat: no-repeat;
     }
 
     .shortsAuxPanelHeader {
