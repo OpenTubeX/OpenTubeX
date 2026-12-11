@@ -19,6 +19,7 @@
   color: var(--primary-text-color);
   background: var(--settings-window-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
   backdrop-filter: var(--card-bg-blur, none);
   border: 1px solid var(--border-color);
   border-radius: calc(10px * var(--ui-roundness));

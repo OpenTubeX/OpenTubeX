@@ -1,7 +1,7 @@
 import { nextTick } from 'vue'
 import { applyAnimationSpeed } from './animationSpeed'
 import { normalizeCapacitorLayoutMode } from './capacitorLayout'
-import { getFixedBackgroundInset } from './fixedBackground'
+import { getFixedBackgroundPlacement } from './fixedBackground'
 import { isReducedMotionEnabled } from './reducedMotion'
 import { isRendered } from './rendered'
 import { getViewportWidth } from './viewport'
@@ -21,6 +21,8 @@ const ANIMATED_AREAS = ['.videoPlayer', '.infoArea', '.sidebarArea', '.commentsA
 // Areas whose cards change their size with the layout.
 const CARD_AREAS = ['infoArea', 'commentsArea']
 const PINNED_PROPERTIES = ['position', 'box-sizing', 'width', 'left', 'top']
+// Set by getFixedBackgroundPlacement.
+const FIXED_BACKGROUND_PROPERTIES = ['--fixed-background-inset', '--fixed-background-inline-size', '--fixed-background-block-size']
 const ANIMATION_OPTIONS = {
   duration: THEATRE_MODE_ANIMATION_DURATION,
   easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
@@ -72,7 +74,8 @@ export function createWatchLayoutAnimator() {
     releaseWindowedLists?.()
     releaseWindowedLists = null
     document.removeEventListener('scroll', placeFixedBackgrounds, { capture: true })
-    insetElements.forEach(element => element.style.removeProperty('--fixed-background-inset'))
+    window.removeEventListener('resize', placeFixedBackgrounds)
+    insetElements.forEach(element => FIXED_BACKGROUND_PROPERTIES.forEach(name => element.style.removeProperty(name)))
     insetElements.clear()
     clippedLayout?.style.removeProperty('overflow-x')
     clippedLayout = null
@@ -108,13 +111,14 @@ export function createWatchLayoutAnimator() {
   /**
    * Covers the viewport with the fixed layers of each animated area, measured
    * from the area's box without its animated translation. Scrolling moves
-   * that box, so this runs again on scroll.
+   * that box and resizing the window changes the viewport, so this runs
+   * again on both.
    */
   function placeFixedBackgrounds() {
     // Read every area before writing, so one area's write doesn't force a
     // layout for the next area's read.
-    const insets = [...insetElements].map(element => [element, getFixedBackgroundInset(element)])
-    insets.forEach(([element, inset]) => element.style.setProperty('--fixed-background-inset', inset))
+    const placements = [...insetElements].map(element => [element, getFixedBackgroundPlacement(element)])
+    placements.forEach(([element, placement]) => placement.forEach(([name, value]) => element.style.setProperty(name, value)))
   }
 
   /**
@@ -268,6 +272,7 @@ export function createWatchLayoutAnimator() {
     if (insetElements.size > 0) {
       placeFixedBackgrounds()
       document.addEventListener('scroll', placeFixedBackgrounds, { capture: true, passive: true })
+      window.addEventListener('resize', placeFixedBackgrounds)
     }
   }
 

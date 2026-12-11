@@ -42,6 +42,7 @@
 
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
   border-radius: var(--shape-corner-extra-large);
   box-shadow: 0 16px 48px rgb(0 0 0 / 38%);
   color: var(--primary-text-color);
