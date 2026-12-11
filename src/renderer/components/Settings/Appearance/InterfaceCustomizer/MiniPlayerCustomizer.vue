@@ -92,4 +92,10 @@ function toggleSwitch(id, shown) {
   gap: 8px 24px;
   margin-block-end: 16px;
 }
+
+/* Phone widths stretch compact switches across their row, which would leave
+   them at its start. */
+.miniPlayerSwitches > .switch-ctn {
+  inline-size: auto;
+}
 </style>
