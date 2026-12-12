@@ -2056,6 +2056,7 @@ Tutorial:
     Title: Håll sidor öppna i flikar
     Description: Öppna flera sidor samtidigt utan att tappa tråden.
   Profile Menu:
+    Profile First Description: Välj profilikonen för att byta profil. Högerklicka på den eller håll den intryckt för att komma åt snabbinställningar, hämtningar och alla inställningar.
     Title: Inställningar och profiler
     Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Högerklicka på den för att byta profil.
     Touch Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Tryck och håll på den för att byta profil.

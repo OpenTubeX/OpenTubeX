@@ -406,7 +406,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         :title="t('Settings.General Settings.Open Profile List First.Label')"
-        :description="profileMenuDescription(store, t)"
+        :description="profileMenuDescription(store, t, { compact: true })"
         :icon="['fas', 'circle-user']"
       >
         <FtToggleSwitch

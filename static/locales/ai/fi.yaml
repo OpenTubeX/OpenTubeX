@@ -2059,6 +2059,7 @@ Tutorial:
     Title: Pidä sivut auki välilehdissä
     Description: Avaa useita sivuja kerralla menettämättä kohtaa, jossa olit.
   Profile Menu:
+    Profile First Description: Vaihda profiilia valitsemalla profiilikuvake. Avaa pika-asetukset, lataukset ja kaikki asetukset napsauttamalla kuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
     Title: Asetukset ja profiilit
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.

@@ -2056,6 +2056,7 @@ Tutorial:
     Title: Hold sider åpne i faner
     Description: Åpne flere sider samtidig uten å miste tråden.
   Profile Menu:
+    Profile First Description: Velg profilikonet for å bytte profil. Høyreklikk på det eller hold det inne for å få tilgang til hurtiginnstillinger, nedlastinger og alle innstillinger.
     Title: Innstillinger og profiler
     Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Høyreklikk på den for å bytte profil.
     Touch Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
