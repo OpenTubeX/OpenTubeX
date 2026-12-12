@@ -591,7 +591,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     subscribedchannels: 'Channels.Title',
     trending: 'Trending.Trending',
     popular: 'Most Popular',
-    userplaylists: 'User Playlists.Your Playlists',
+    userplaylists: 'Playlists',
     history: 'History.History',
     stats: 'Stats.Stats',
     twitch: 'Twitch Page.Twitch',

@@ -2252,4 +2252,5 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<style scoped src="../../components/FtSelect/headerSelect.css" />
 <style scoped src="./Subscriptions.css" />

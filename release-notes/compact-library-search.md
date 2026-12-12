@@ -3,7 +3,7 @@ category: improvement
 platforms: [desktop, android, ios, web]
 ---
 
-History and Your playlists now leave more room for videos and playlists. Select the magnifying glass beside the page title to start filtering, or press Ctrl+F (Command+F on Mac).
+History and Playlists now leave more room for videos and playlists. Select the magnifying glass beside the page title to start filtering, or press Ctrl+F (Command+F on Mac).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/2d2fa62c-7e5c-4b50-84f1-df127a84d0b7">

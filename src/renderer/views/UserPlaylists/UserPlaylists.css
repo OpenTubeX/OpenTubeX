@@ -79,11 +79,21 @@
   .headingActions {
     gap: 6px;
   }
-}
 
-@container route (inline-size <= 540px) {
-  .headingText {
-    flex-basis: 100%;
+  /* Give spare space to the title so the actions only stretch on their own row. */
+  .pageTitle {
+    flex-grow: 1000;
+  }
+
+  .headingActions,
+  .headingIconButton {
+    flex-grow: 1;
+  }
+
+  .headingIconButton :deep(.iconButton) {
+    --icon-button-shape: var(--shape-corner-full);
+
+    inline-size: 100%;
   }
 }
 

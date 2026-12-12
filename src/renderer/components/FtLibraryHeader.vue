@@ -19,16 +19,30 @@
           @click="expanded ? closeSearch() : openSearch()"
         />
         <slot name="filters" />
-        <FtIconButton
+        <div
           v-if="count > 1"
-          :title="$t('Global.Sort By')"
-          :icon="getIconForSortPreference(sortBy)"
-          theme="secondary"
-          dropdown-portal
-          :dropdown-options="options"
-          :mobile-actions="mobileActions"
-          @click="emit('sort', $event)"
-        />
+          class="sortControl"
+        >
+          <FtSelect
+            class="headerSortSelect"
+            :placeholder="$t('Global.Sort By')"
+            :value="sortBy"
+            :select-names="sortNames"
+            :select-values="sortValues"
+            :icon="sortIcon"
+            @change="emit('sort', $event)"
+          />
+          <FtIconButton
+            class="sortButton"
+            :title="$t('Global.Sort By')"
+            :icon="sortIcon"
+            theme="secondary"
+            dropdown-portal
+            :dropdown-options="options"
+            :mobile-actions="mobileActions"
+            @click="emit('sort', $event)"
+          />
+        </div>
       </div>
       <slot name="actions" />
     </div>
@@ -62,6 +76,7 @@ import { useSortMenu } from '../composables/useSortMenu'
 import { getIconForSortPreference } from '../helpers/utils'
 import FtButton from './FtButton/FtButton.vue'
 import FtIconButton from './FtIconButton/FtIconButton.vue'
+import FtSelect from './FtSelect/FtSelect.vue'
 import FtInput from './FtInput/FtInput.vue'
 
 const props = defineProps({
@@ -74,6 +89,7 @@ const props = defineProps({
   sortValues: { type: Array, required: true }
 })
 const emit = defineEmits(['input', 'sort'])
+const sortIcon = computed(() => getIconForSortPreference(props.sortBy))
 const { options, mobileActions } = useSortMenu(
   () => props.sortValues, () => props.sortNames, () => props.sortBy, value => emit('sort', value)
 )
@@ -111,6 +127,7 @@ function handleEscape(event) {
 useLocalSearch(searchButton, openSearch)
 </script>
 
+<style scoped src="./FtSelect/headerSelect.css" />
 <style scoped>
 .headingRow,
 .librarySearch {
@@ -137,8 +154,57 @@ useLocalSearch(searchButton, openSearch)
   overflow-x: auto;
 }
 
-.libraryControls :deep(.btn),
-.libraryControls :deep(.ftIconButton) {
+.sortButton {
+  inline-size: var(--library-touch-target, 40px);
+}
+
+.sortControl {
+  container: library-sort / inline-size;
+  flex: none;
+  inline-size: var(--library-touch-target, 40px);
+}
+
+.headerSortSelect {
+  display: none;
+  inline-size: 100%;
+  margin: 0;
+}
+
+/* Let the sort control use the space left by the title and actions.
+   Its contents never change the width needed to keep the row together. */
+@container route (inline-size > 800px) {
+  .libraryControls {
+    flex-grow: 1;
+  }
+
+  .sortControl {
+    flex-grow: 1;
+    max-inline-size: 320px;
+  }
+}
+
+@container library-sort (inline-size >= 15.5rem) {
+  .headerSortSelect {
+    display: block;
+  }
+
+  .sortButton {
+    display: none;
+  }
+}
+
+/* Keep the selected order visible before making room for the Sort By caption. */
+@container library-sort (inline-size < 18.5rem) {
+  .headerSortSelect :deep(.select-text) {
+    padding-inline-start: 36px;
+  }
+
+  .select.headerSortSelect :deep(.select-label) {
+    max-inline-size: 16px;
+  }
+}
+
+.libraryControls :deep(.btn) {
   flex: none;
 }
 
