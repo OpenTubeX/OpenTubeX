@@ -736,6 +736,7 @@ import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
 import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { calculateColorLuminance, resolveColor } from './helpers/colors'
+import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { initializeAndroidBack } from './helpers/androidBack'
 import {
@@ -4239,7 +4240,10 @@ function handleKeyboardShortcuts(event) {
   if (matchesKeyboardShortcut(event, shortcuts.FIND_IN_PAGE)) {
     event.preventDefault()
     store.dispatch('showOutlines')
-    openFindbar()
+    if (findbarVisible.value || settingsWindowOpen.value ||
+      window.dispatchEvent(new CustomEvent(LOCAL_SEARCH_EVENT, { cancelable: true }))) {
+      openFindbar()
+    }
     return
   }
 

@@ -4,120 +4,90 @@
       class="card"
     >
       <div class="heading">
-        <div class="headingRow">
-          <h2
-            ref="playlistHeading"
-            class="pageTitle headingText"
-            tabindex="-1"
-          >
-            <FtIcon
-              :icon="['far', 'bookmark']"
-              class="headingIcon"
-            />
-            {{ $t("User Playlists.Your Playlists") }}
-          </h2>
-          <div class="headingActions">
-            <!-- Phones keep every action beside the heading as an icon button -->
-            <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
+        <FtLibraryHeader
+          :count="allPlaylists.length"
+          :search-label="t('User Playlists.Search bar placeholder')"
+          :query="query"
+          :maxlength="255"
+          :sort-by="sortBy"
+          :sort-names="sortByNames"
+          :sort-values="SORT_BY_VALUES"
+          @sort="updateUserPlaylistsSortBy"
+          @input="handleQueryChange"
+        >
+          <template #title>
+            <h2
+              ref="playlistHeading"
+              class="pageTitle headingText"
+              tabindex="-1"
+            >
+              <FtIcon
+                :icon="['far', 'bookmark']"
+                class="headingIcon"
+              />
+              {{ $t("User Playlists.Your Playlists") }}
+            </h2>
+          </template>
+          <template #actions>
+            <div class="headingActions">
+              <!-- Phones keep every action beside the heading as an icon button -->
+              <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
+                <FtIconButton
+                  v-if="phoneControls"
+                  ref="repairAction"
+                  :title="t('User Playlists.Repair Playlists')"
+                  :icon="['fas', 'wrench']"
+                  :disabled="metadataRepairBusy"
+                  theme="secondary"
+                  class="headingIconButton"
+                  @click="showRepairPrompt = true"
+                />
+                <FtButton
+                  v-else
+                  ref="repairAction"
+                  :label="t('User Playlists.Repair Playlists')"
+                  :icon="['fas', 'wrench']"
+                  :disabled="metadataRepairBusy"
+                  @click="showRepairPrompt = true"
+                />
+              </template>
+              <!-- While a refresh runs, the same button cancels it -->
               <FtIconButton
-                v-if="phoneControls"
-                ref="repairAction"
-                :title="t('User Playlists.Repair Playlists')"
-                :icon="['fas', 'wrench']"
-                :disabled="metadataRepairBusy"
+                v-if="hasPlaylistBookmarks"
+                :title="playlistBookmarkRefreshState.running ? t('Feed.Cancel Refresh') : refreshPlaylistBookmarksTitle"
+                :icon="playlistBookmarkRefreshState.running ? ['fas', 'xmark'] : ['fas', 'arrows-rotate']"
                 theme="secondary"
                 class="headingIconButton"
-                @click="showRepairPrompt = true"
+                @click="toggleBookmarkRefresh"
               />
-              <FtButton
-                v-else
-                ref="repairAction"
-                :label="t('User Playlists.Repair Playlists')"
-                :icon="['fas', 'wrench']"
-                :disabled="metadataRepairBusy"
-                @click="showRepairPrompt = true"
+              <!-- The group bar offers this once a group exists -->
+              <FtIconButton
+                v-if="allPlaylists.length > 0 && playlistGroups.length === 0"
+                ref="newGroupButton"
+                :title="t('Subscription Groups.New Group')"
+                :icon="['fas', 'layer-group']"
+                theme="secondary"
+                class="headingIconButton"
+                @click="openGroupEditor(null)"
               />
-            </template>
-            <!-- While a refresh runs, the same button cancels it -->
-            <FtIconButton
-              v-if="hasPlaylistBookmarks"
-              :title="playlistBookmarkRefreshState.running ? t('Feed.Cancel Refresh') : refreshPlaylistBookmarksTitle"
-              :icon="playlistBookmarkRefreshState.running ? ['fas', 'xmark'] : ['fas', 'arrows-rotate']"
-              theme="secondary"
-              class="headingIconButton"
-              @click="toggleBookmarkRefresh"
-            />
-            <!-- The group bar offers this once a group exists -->
-            <FtIconButton
-              v-if="allPlaylists.length > 0 && playlistGroups.length === 0"
-              ref="newGroupButton"
-              :title="t('Subscription Groups.New Group')"
-              :icon="['fas', 'layer-group']"
-              theme="secondary"
-              class="headingIconButton"
-              @click="openGroupEditor(null)"
-            />
-            <FtIconButton
-              :title="$t('User Playlists.Create New Playlist')"
-              :icon="['fas', 'plus']"
-              theme="secondary"
-              class="headingIconButton"
-              @click="createNewPlaylist"
-            />
-          </div>
-        </div>
-        <div
-          v-if="allPlaylists.length > 1"
-          class="controlsRow"
-        >
-          <FtInput
-            ref="searchBar"
-            class="playlistSearch"
-            input-type="search"
-            :variant="phoneControls ? 'rounded' : 'outlined'"
-            :label="$t('User Playlists.Search bar placeholder')"
-            :icon="['fas', 'magnifying-glass']"
-            :placeholder="phoneControls ? $t('User Playlists.Search bar placeholder') : $t('Form Inputs.Search Text Hint')"
-            :value="query"
-            :show-action-button="false"
-            :maxlength="255"
-            @input="handleQueryChange"
-          />
-          <!-- On phones, sorting is a menu beside the search, so the playlists start right below it -->
-          <FtIconButton
-            v-if="phoneControls"
-            class="sortButton"
-            :title="$t('Global.Sort By')"
-            :icon="sortByIcon"
-            theme="secondary"
-            :dropdown-options="sortByOptions"
-            :mobile-actions="sortByMobileActions"
-            @click="updateUserPlaylistsSortBy"
-          />
-          <!-- The switch only changes search results, so phones show it while searching -->
-          <div
-            v-if="!phoneControls || query !== ''"
-            class="optionsRow"
-          >
+              <FtIconButton
+                :title="$t('User Playlists.Create New Playlist')"
+                :icon="['fas', 'plus']"
+                theme="secondary"
+                class="headingIconButton"
+                @click="createNewPlaylist"
+              />
+            </div>
+          </template>
+          <template #searchOptions>
             <FtToggleSwitch
-              class="matchingVideosToggle"
-              :label="$t('User Playlists.Playlists with Matching Videos')"
-              :compact="true"
+              :label="t('User Playlists.Playlists with Matching Videos')"
+              compact
               :default-value="doSearchPlaylistsWithMatchingVideos"
-              @change="doSearchPlaylistsWithMatchingVideos = !doSearchPlaylistsWithMatchingVideos"
+              @change="handleQueryChange(query, $event)"
             />
-            <FtSelect
-              v-if="!phoneControls"
-              class="sortSelect"
-              :value="sortBy"
-              :select-names="sortByNames"
-              :select-values="SORT_BY_VALUES"
-              :placeholder="$t('Global.Sort By')"
-              :icon="sortByIcon"
-              @change="updateUserPlaylistsSortBy"
-            />
-          </div>
-        </div>
+          </template>
+        </FtLibraryHeader>
         <FtGroupBar
           v-if="playlistGroups.length > 0"
           ref="groupBar"
@@ -217,7 +187,7 @@
         :data="activeData"
         data-type="playlist"
         stable-item-keys
-        :search-query-text="doSearchPlaylistsWithMatchingVideos ? lowerCaseQuery : ''"
+        :search-query-text="doSearchPlaylistsWithMatchingVideos ? appliedQuery : ''"
         :use-channels-hidden-preference="false"
         :hide-forbidden-titles="false"
         :video-dragging-possible="canReorder"
@@ -324,9 +294,9 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, nextTick, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, nextTick, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useLibrarySearchRoute } from '../../composables/useLibrarySearchRoute'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -338,8 +308,7 @@ import FtGroupBar from '../../components/FtGroupBar/FtGroupBar.vue'
 import FtPlaylistGroupEditor from '../../components/FtPlaylistGroupEditor/FtPlaylistGroupEditor.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
-import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import FtLibraryHeader from '../../components/FtLibraryHeader.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
@@ -350,7 +319,7 @@ import { playlistRepairState, startPlaylistRepair, cancelPlaylistRepair } from '
 import { cancelPlaylistBookmarkRefresh, playlistBookmarkRefreshState, refreshPlaylistBookmarks } from '../../helpers/playlistBookmarkRefresh'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
 
-import { addKeyboardShortcutToActionTitle, ctrlFHandler, debounce, getIconForSortPreference, showToast } from '../../helpers/utils'
+import { addKeyboardShortcutToActionTitle, debounce, showToast } from '../../helpers/utils'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
@@ -359,7 +328,6 @@ import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { useSortMenu } from '../../composables/useSortMenu'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
@@ -424,12 +392,8 @@ const sortByNames = computed(() => {
 /** @type {import('vue').ComputedRef<'name_ascending' | 'name_descending' | 'latest_created_first' | 'earliest_created_first' | 'latest_updated_first' | 'earliest_updated_first' | 'latest_played_first' | 'earliest_played_first' | 'custom'>} */
 const sortBy = computed(() => store.getters.getUserPlaylistsSortBy)
 
-const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
-
 // Matches the phone breakpoint of _ft-list-item.scss and UserPlaylists.css.
 const phoneControls = usePhoneLayout('(max-width: 680px)')
-
-const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateUserPlaylistsSortBy)
 
 const cachedCollator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
@@ -667,7 +631,6 @@ const fullData = computed(() => {
     : groupPlaylists.value.slice(0, dataLimit.value)
 })
 
-const lowerCaseQuery = computed(() => query.value.toLowerCase())
 const appliedQuery = ref('')
 
 // Track only fields used by the applied search. An idle overview must not
@@ -685,17 +648,6 @@ const filteredPlaylists = computed(() => {
   })
 })
 
-watch(lowerCaseQuery, () => {
-  searchDataLimit.value = 100
-  filterPlaylistAsync()
-})
-
-watch(doSearchPlaylistsWithMatchingVideos, () => {
-  searchDataLimit.value = 100
-  filterPlaylistAsync()
-  saveStateInRouter()
-})
-
 watch([fullData, filteredPlaylists], updatePlaylistResults)
 
 /**
@@ -705,38 +657,15 @@ function updateUserPlaylistsSortBy(value) {
   store.dispatch('updateUserPlaylistsSortBy', value)
 }
 
-/**
- * @param {string} query_
- * @param {string} [limit]
- * @param {boolean} [doSearchPlaylistsWithMatchingVideos_]
- * @param {boolean} [filterNow=false]
- */
-function handleQueryChange(query_, limit = undefined, doSearchPlaylistsWithMatchingVideos_ = undefined, filterNow = false) {
-  query.value = query_
-
-  let newLimit = 100
-
-  if (limit !== undefined) {
-    const parsedLimit = parseInt(limit)
-
-    if (!isNaN(parsedLimit)) {
-      newLimit = parsedLimit
-    }
-  }
-
-  searchDataLimit.value = newLimit
-
-  if (doSearchPlaylistsWithMatchingVideos_ !== undefined) {
-    doSearchPlaylistsWithMatchingVideos.value = doSearchPlaylistsWithMatchingVideos_
-  }
-
+function handleQueryChange(value, matchVideos = doSearchPlaylistsWithMatchingVideos.value) {
+  query.value = value
+  doSearchPlaylistsWithMatchingVideos.value = matchVideos
+  searchDataLimit.value = 100
   saveStateInRouter()
 
-  if (filterNow) {
-    filterPlaylist()
-  } else {
-    filterPlaylistAsync()
-  }
+  // Never enable reordering on the old filtered list while clearing a search.
+  if (value === '') filterPlaylist()
+  else filterPlaylistAsync()
 }
 
 function increaseLimit() {
@@ -752,7 +681,7 @@ function increaseLimit() {
 
 function filterPlaylist() {
   filterPlaylistAsync.cancel()
-  appliedQuery.value = lowerCaseQuery.value
+  appliedQuery.value = query.value.toLowerCase()
   updatePlaylistResults()
 }
 
@@ -775,73 +704,29 @@ function createNewPlaylist() {
   store.dispatch('showCreatePlaylistPrompt', { title: '' })
 }
 
-const router = useRouter()
-
-async function saveStateInRouter() {
-  const query_ = query.value
-
-  let location
-
-  if (query_ === '') {
-    location = { path: '/userplaylists' }
-  } else {
-    location = {
-      path: '/userplaylists',
-      query: {
-        query: query_,
-        searchDataLimit: searchDataLimit.value.toFixed(0)
-      }
-    }
-
-    if (doSearchPlaylistsWithMatchingVideos.value) {
-      location.query.doSearchPlaylistsWithMatchingVideos = 'true'
-    }
-  }
-
-  try {
-    await router.replace({ ...location, state: { preserveScroll: true } })
-  } catch (failure) {
-    if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
-      return
-    }
-
-    throw failure
+function getPlaylistRouterState() {
+  if (query.value === '') return {}
+  return {
+    query: query.value,
+    searchDataLimit: String(searchDataLimit.value),
+    ...(doSearchPlaylistsWithMatchingVideos.value && { doSearchPlaylistsWithMatchingVideos: 'true' })
   }
 }
 
-const route = useRoute()
-
-const oldQuery = route.query.query
-if (oldQuery != null && oldQuery !== '') {
-  handleQueryChange(
-    oldQuery,
-    route.query.searchDataLimit,
-    route.query.doSearchPlaylistsWithMatchingVideos === 'true',
-    true
-  )
-} else {
-  // Only display unfiltered data when no query used last time
-  filterPlaylist()
-}
-
-const searchBar = useTemplateRef('searchBar')
-
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  // Pages in other tabs stay mounted
-  if (isTabPresented && !isTabPresented.value) return
-  ctrlFHandler(event, searchBar.value)
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', keyboardShortcutHandler)
-})
+const saveStateInRouter = useLibrarySearchRoute(
+  '/userplaylists',
+  ['query', 'searchDataLimit', 'doSearchPlaylistsWithMatchingVideos'],
+  getPlaylistRouterState,
+  (state, limit) => {
+    query.value = typeof state.query === 'string' ? state.query : ''
+    doSearchPlaylistsWithMatchingVideos.value = state.doSearchPlaylistsWithMatchingVideos === 'true'
+    searchDataLimit.value = limit
+    filterPlaylist()
+  }
+)
 
 onBeforeUnmount(() => {
   filterPlaylistAsync.cancel()
-  document.removeEventListener('keydown', keyboardShortcutHandler)
 })
 </script>
 

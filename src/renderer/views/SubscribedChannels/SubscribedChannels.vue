@@ -281,7 +281,7 @@
 <script setup>
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch, useTemplateRef, TransitionGroup } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, useTemplateRef, TransitionGroup } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -299,10 +299,11 @@ import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlT
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useListPagination } from '../../composables/useListPagination'
+import { useLocalSearch } from '../../composables/useLocalSearch'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
-import { ctrlFHandler, getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
+import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { onLastUploadChange } from '../../helpers/channelIndex'
 import {
@@ -1124,11 +1125,7 @@ async function saveStateInRouter(query) {
   })
 }
 
-function keyboardShortcutHandler(event) {
-  // Pages in other tabs stay mounted
-  if (isTabPresented && !isTabPresented.value) return
-  ctrlFHandler(event, searchBarChannels.value)
-}
+useLocalSearch(searchBarChannels)
 
 watch(activeProfileId, () => {
   query.value = ''
@@ -1144,13 +1141,8 @@ if (oldQuery !== '') {
 
 // endregion created
 
-onMounted(() => {
-  document.addEventListener('keydown', keyboardShortcutHandler)
-})
-
 onBeforeUnmount(() => {
   isUnmounted = true
-  document.removeEventListener('keydown', keyboardShortcutHandler)
   // Pending refreshes would otherwise keep fetching channel pages after leaving.
   for (const timer of thumbnailRetryTimers) clearTimeout(timer)
   thumbnailRetryTimers.clear()

@@ -3,70 +3,103 @@
     <FtCard
       class="card"
     >
-      <div class="headingRow">
-        <h2
-          ref="historyHeading"
-          class="pageTitle"
-          tabindex="-1"
-        >
-          <FtIcon
-            :icon="['fas', 'clock-rotate-left']"
-            class="headingIcon"
+      <FtLibraryHeader
+        :count="historyCacheSorted.length"
+        :search-label="t('History.Search bar placeholder')"
+        :query="query"
+        :sort-by="sortBy"
+        :sort-names="sortByNames"
+        :sort-values="SORT_BY_VALUES"
+        @sort="updateUserHistorySortBy"
+        @input="handleQueryChange"
+      >
+        <template #title>
+          <h2
+            ref="historyHeading"
+            class="pageTitle"
+            tabindex="-1"
+          >
+            <FtIcon
+              :icon="['fas', 'clock-rotate-left']"
+              class="headingIcon"
+            />
+            {{ t('History.History') }}
+          </h2>
+        </template>
+        <template #filters>
+          <FtButton
+            v-if="historyCacheSorted.length > 0"
+            :aria-label="t('Search Filters.Search Filters')"
+            :title="t('Search Filters.Search Filters')"
+            :icon="['fas', 'filter']"
+            :aria-expanded="showFilters"
+            :aria-controls="filtersPanelId"
+            :selected="showFilters || hasBrowseFilters"
+            @click="showFilters = !showFilters"
           />
-          {{ t('History.History') }}
-        </h2>
-        <div
-          v-if="historyCacheSorted.length > 0 || historyRepairState.running"
-          v-overlay-scrollbars
-          class="headingActions"
-        >
-          <FtButton
-            class="historyActionButton"
-            :label="t('Delete')"
-            :aria-label="t('Delete')"
-            :title="t('Delete')"
-            :icon="['fas', 'trash']"
-            theme="destructive"
-            @click="showHistoryCleanupPrompt = true"
+        </template>
+        <template #actions>
+          <div
+            v-if="historyCacheSorted.length > 0 || historyRepairState.running"
+            v-overlay-scrollbars
+            class="headingActions"
           >
-            <template #label>
-              <span class="historyFullActionLabel">{{ t('Delete') }}</span>
-              <span class="historyCompactActionLabel">{{ t('Delete') }}</span>
-            </template>
-          </FtButton>
-          <FtButton
-            ref="repairAction"
-            class="historyActionButton"
-            :label="t('History.Repair')"
-            :aria-label="t('History.Repair')"
-            :title="t('History.Repair')"
-            :icon="['fas', 'wrench']"
-            :disabled="metadataRepairBusy"
-            @click="showRepairPrompt = true"
-          >
-            <template #label>
-              <span class="historyFullActionLabel">{{ t('History.Repair') }}</span>
-              <span class="historyCompactActionLabel">{{ t('History.Repair Compact') }}</span>
-            </template>
-          </FtButton>
-          <FtButton
-            class="historyActionButton"
-            :label="t('History.Mark All As Watched')"
-            :aria-label="t('History.Mark All As Watched')"
-            :title="t('History.Mark All As Watched')"
-            :icon="['fas', 'eye']"
-            :disabled="!hasUnwatchedHistory"
-            background-color="var(--primary-color)"
-            text-color="var(--text-with-main-color)"
-            @click="showMarkAllPrompt = true"
-          >
-            <template #label>
-              <span class="historyFullActionLabel">{{ t('History.Mark All As Watched') }}</span>
-              <span class="historyCompactActionLabel">{{ t('History.Mark All Watched Compact') }}</span>
-            </template>
-          </FtButton>
-        </div>
-      </div>
+            <FtButton
+              class="historyActionButton"
+              :label="t('Delete')"
+              :aria-label="t('Delete')"
+              :title="t('Delete')"
+              :icon="['fas', 'trash']"
+              theme="destructive"
+              @click="showHistoryCleanupPrompt = true"
+            >
+              <template #label>
+                <span class="historyFullActionLabel">{{ t('Delete') }}</span>
+                <span class="historyCompactActionLabel">{{ t('Delete') }}</span>
+              </template>
+            </FtButton>
+            <FtButton
+              ref="repairAction"
+              class="historyActionButton"
+              :label="t('History.Repair')"
+              :aria-label="t('History.Repair')"
+              :title="t('History.Repair')"
+              :icon="['fas', 'wrench']"
+              :disabled="metadataRepairBusy"
+              @click="showRepairPrompt = true"
+            >
+              <template #label>
+                <span class="historyFullActionLabel">{{ t('History.Repair') }}</span>
+                <span class="historyCompactActionLabel">{{ t('History.Repair Compact') }}</span>
+              </template>
+            </FtButton>
+            <FtButton
+              class="historyActionButton"
+              :label="t('History.Mark All As Watched')"
+              :aria-label="t('History.Mark All As Watched')"
+              :title="t('History.Mark All As Watched')"
+              :icon="['fas', 'eye']"
+              :disabled="!hasUnwatchedHistory"
+              background-color="var(--primary-color)"
+              text-color="var(--text-with-main-color)"
+              @click="showMarkAllPrompt = true"
+            >
+              <template #label>
+                <span class="historyFullActionLabel">{{ t('History.Mark All As Watched') }}</span>
+                <span class="historyCompactActionLabel historyMarkAllLabel">{{ t('History.Mark All Watched Compact') }}</span>
+              </template>
+            </FtButton>
+          </div>
+        </template>
+        <template #searchOptions>
+          <FtToggleSwitch
+            :label="t('History.Case Sensitive Search')"
+            compact
+            :default-value="doCaseSensitiveSearch"
+            @change="doCaseSensitiveSearch = $event"
+          />
+        </template>
+      </FtLibraryHeader>
       <section
         v-if="historyRepairState.started"
         class="repairStatus"
@@ -120,79 +153,6 @@
           {{ historyRepairState.error }}
         </p>
       </section>
-      <div
-        v-show="historyCacheSorted.length > 1"
-        class="historySearchRow"
-      >
-        <FtInput
-          ref="searchBar"
-          class="historySearch"
-          input-type="search"
-          :variant="phoneControls ? 'rounded' : 'outlined'"
-          :label="t('History.Search bar placeholder')"
-          :icon="['fas', 'magnifying-glass']"
-          :placeholder="phoneControls ? t('History.Search bar placeholder') : t('Form Inputs.Search Text Hint')"
-          :show-action-button="false"
-          :value="query"
-          @input="handleQueryChange"
-        />
-        <!-- On phones, sorting is a menu beside the search, so the videos start sooner -->
-        <FtIconButton
-          v-if="phoneControls && historyCacheSorted.length > 1"
-          class="sortButton"
-          :title="t('Global.Sort By')"
-          :icon="sortByIcon"
-          theme="secondary"
-          :dropdown-options="sortByOptions"
-          :mobile-actions="sortByMobileActions"
-          @click="updateUserHistorySortBy"
-        />
-      </div>
-      <div
-        v-if="historyCacheSorted.length > 0"
-        class="historyFilterToggleRow optionsRow"
-      >
-        <div class="historySearchOptions">
-          <FtButton
-            class="historyFilterToggle"
-            :label="t('Search Filters.Search Filters')"
-            :icon="['fas', 'filter']"
-            :aria-expanded="showFilters"
-            :aria-controls="filtersPanelId"
-            :selected="showFilters || hasBrowseFilters"
-            @click="showFilters = !showFilters"
-          >
-            <template #label>
-              {{ t('Search Filters.Search Filters') }}
-              <FtIcon
-                :icon="['fas', showFilters ? 'angle-up' : 'angle-down']"
-                aria-hidden="true"
-              />
-            </template>
-          </FtButton>
-          <div
-            class="toggleOptions"
-          >
-            <FtToggleSwitch
-              :label="t('History.Case Sensitive Search')"
-              :compact="true"
-              :default-value="doCaseSensitiveSearch"
-              @change="doCaseSensitiveSearch = !doCaseSensitiveSearch"
-            />
-          </div>
-        </div>
-        <FtSelect
-          v-if="!phoneControls && historyCacheSorted.length > 1"
-          size-to-content
-          class="sortSelect"
-          :placeholder="t('Global.Sort By')"
-          :value="sortBy"
-          :select-names="sortByNames"
-          :select-values="SORT_BY_VALUES"
-          :icon="sortByIcon"
-          @change="updateUserHistorySortBy"
-        />
-      </div>
       <section
         v-if="historyCacheSorted.length > 0"
         v-show="showFilters"
@@ -442,7 +402,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useLibrarySearchRoute } from '../../composables/useLibrarySearchRoute'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -450,7 +410,7 @@ import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
-import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import FtLibraryHeader from '../../components/FtLibraryHeader.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
@@ -461,20 +421,16 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import store from '../../store'
 
 import { needsHistoryRepair } from '../../../historyRepair'
-import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { useSortMenu } from '../../composables/useSortMenu'
 import { filterVideosWithQueryAsync } from '../../helpers/historySearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
 import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelHistoryRepair } from '../../helpers/historyRepair'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { ctrlFHandler, debounce, getIconForSortPreference, showToast } from '../../helpers/utils'
+import { debounce, showToast } from '../../helpers/utils'
 import { tabForegroundKey, useTabContext } from '../../tabs/TabContext'
 
 const { t, locale } = useI18n()
-const route = useRoute()
-const router = useRouter()
-const { tabId, isTabPresented } = useTabContext()
+const { tabId } = useTabContext()
 const dataLimitStorageKey = tabId ? `History/${tabId}/dataLimit` : 'History/dataLimit'
 
 const oldDataLimit = sessionStorage.getItem(dataLimitStorageKey)
@@ -486,11 +442,10 @@ const showFilters = ref(false)
 const filtersPanelId = useId()
 const showLoadMoreButton = ref(false)
 const query = ref('')
-const fromDate = ref(parseHistoryDate(route.query.fromDate) ? route.query.fromDate : '')
-const toDate = ref(parseHistoryDate(route.query.toDate) ? route.query.toDate : '')
-const channel = ref(typeof route.query.channel === 'string' ? route.query.channel : '')
+const fromDate = ref('')
+const toDate = ref('')
+const channel = ref('')
 let applyingRouteState = false
-const pendingRouteSaves = new Set()
 const hasBrowseFilters = computed(() => !!(fromDate.value || toDate.value || channel.value))
 const hasFilters = computed(() => hasBrowseFilters.value || query.value.trim().length > 0)
 const invalidDateRange = computed(() => !!(fromDate.value && toDate.value && fromDate.value > toDate.value))
@@ -498,7 +453,6 @@ const isSearching = ref(false)
 const activeData = ref([])
 const historyContent = useTemplateRef('historyContent')
 const historyHeading = useTemplateRef('historyHeading')
-const searchBar = useTemplateRef('searchBar')
 const historyCleanupPeriod = ref('30')
 const customHistoryCleanupDays = ref('')
 const showRepairPrompt = ref(false)
@@ -620,12 +574,6 @@ const sortByNames = computed(() => [
 /** @type {import('vue').ComputedRef<'latest_played_first' | 'earliest_played_first'>} */
 const sortBy = computed(() => store.getters.getUserHistorySortBy)
 
-const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
-
-const phoneControls = usePhoneLayout('(max-width: 680px)')
-
-const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateUserHistorySortBy)
-
 /**
  * @param {'latest_played_first' | 'earliest_played_first'} value
  */
@@ -727,7 +675,6 @@ const fullData = computed(() => {
   return browseData.value.slice(0, hasBrowseFilters.value ? searchDataLimit.value : dataLimit.value)
 })
 
-watch(fullData, filterHistory)
 watch(locale, scheduleHistorySearch)
 watch(doCaseSensitiveSearch, () => {
   if (applyingRouteState) return
@@ -737,38 +684,11 @@ watch(doCaseSensitiveSearch, () => {
   saveStateInRouter()
 }, { flush: 'sync' })
 
-/**
- * @param {string} query_
- * @param {string} [limit]
- * @param {boolean} [doCaseSensitiveSearch_]
- * @param {boolean} [filterNow=false]
- */
-function handleQueryChange(query_, limit = undefined, doCaseSensitiveSearch_ = undefined, filterNow = false) {
-  query.value = query_
-
-  let newLimit = 100
-
-  if (limit !== undefined) {
-    const parsedLimit = parseInt(limit)
-
-    if (!isNaN(parsedLimit)) {
-      newLimit = parsedLimit
-    }
-  }
-
-  searchDataLimit.value = newLimit
-
-  if (doCaseSensitiveSearch_ !== undefined) {
-    doCaseSensitiveSearch.value = doCaseSensitiveSearch_
-  }
-
+function handleQueryChange(value) {
+  query.value = value
+  searchDataLimit.value = 100
   saveStateInRouter()
-
-  if (filterNow) {
-    filterHistory()
-  } else {
-    scheduleHistorySearch()
-  }
+  scheduleHistorySearch()
 }
 
 function increaseLimit() {
@@ -862,83 +782,32 @@ function getHistoryRouterState() {
   return state
 }
 
-async function saveStateInRouter() {
-  const state = getHistoryRouterState()
-  const location = { path: '/history', query: state, state: { preserveScroll: true } }
-  pendingRouteSaves.add(state)
-
-  try {
-    await router.replace(location)
-  } catch (failure) {
-    if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
-      return
-    }
-
-    throw failure
-  } finally {
-    // Keep the snapshot until its route watcher has processed the navigation.
-    await nextTick()
-    pendingRouteSaves.delete(state)
+const saveStateInRouter = useLibrarySearchRoute(
+  '/history',
+  ['fromDate', 'toDate', 'channel', 'searchQueryText', 'searchDataLimit', 'doCaseSensitiveSearch'],
+  getHistoryRouterState,
+  (state, limit) => {
+    applyingRouteState = true
+    fromDate.value = parseHistoryDate(state.fromDate) ? state.fromDate : ''
+    toDate.value = parseHistoryDate(state.toDate) ? state.toDate : ''
+    channel.value = typeof state.channel === 'string' ? state.channel : ''
+    query.value = typeof state.searchQueryText === 'string' ? state.searchQueryText : ''
+    doCaseSensitiveSearch.value = state.doCaseSensitiveSearch === 'true'
+    searchDataLimit.value = limit
+    applyingRouteState = false
+    filterHistory()
   }
-}
+)
 
-const oldLimit = Number.parseInt(route.query.searchDataLimit)
-if (oldLimit > 0) searchDataLimit.value = oldLimit
-
-const oldQuery = route.query.searchQueryText
-if (oldQuery != null && oldQuery !== '') {
-  // `handleQueryChange` must be called after `filterHistoryAsync` is assigned
-  handleQueryChange(
-    oldQuery,
-    route.query.searchDataLimit,
-    route.query.doCaseSensitiveSearch === 'true',
-    true
-  )
-} else {
-  // Only display unfiltered data when no query used last time
-  filterHistory()
-}
-
-watch(() => route.query, routeQuery => {
-  if (route.path !== '/history') return
-  const state = getHistoryRouterState()
-  const fields = ['fromDate', 'toDate', 'channel', 'searchQueryText', 'searchDataLimit', 'doCaseSensitiveSearch']
-  // Queued UI saves may arrive after newer edits. They must not restore old controls.
-  if ([...pendingRouteSaves].some(saved => fields.every(field => routeQuery[field] === saved[field]))) return
-  // UI changes already have the desired state. Only apply external navigation.
-  if (fields.every(field => routeQuery[field] === state[field])) return
-
-  // Restore all fields together without resetting pagination or rewriting the URL.
-  applyingRouteState = true
-  fromDate.value = parseHistoryDate(routeQuery.fromDate) ? routeQuery.fromDate : ''
-  toDate.value = parseHistoryDate(routeQuery.toDate) ? routeQuery.toDate : ''
-  channel.value = typeof routeQuery.channel === 'string' ? routeQuery.channel : ''
-  query.value = typeof routeQuery.searchQueryText === 'string' ? routeQuery.searchQueryText : ''
-  doCaseSensitiveSearch.value = routeQuery.doCaseSensitiveSearch === 'true'
-  const limit = Number.parseInt(routeQuery.searchDataLimit)
-  searchDataLimit.value = limit > 0 ? limit : 100
-  applyingRouteState = false
-  filterHistory()
-})
-
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  // Pages in other tabs stay mounted
-  if (isTabPresented && !isTabPresented.value) return
-  ctrlFHandler(event, searchBar.value)
-}
+watch(fullData, filterHistory)
 
 onMounted(() => {
   historyMounted = true
-  document.addEventListener('keydown', keyboardShortcutHandler)
 })
 
 onBeforeUnmount(() => {
   searchGeneration++
   filterHistoryAsync.cancel()
-  document.removeEventListener('keydown', keyboardShortcutHandler)
 })
 
 </script>

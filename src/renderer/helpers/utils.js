@@ -2,7 +2,6 @@ import { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HA
 import { Browser } from '@capacitor/browser'
 import { Clipboard } from '@capawesome/capacitor-clipboard'
 import { Share } from '@capacitor/share'
-import { nextTick } from 'vue'
 import i18n from '../i18n/index'
 import router from '../router/index'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
@@ -1328,21 +1327,6 @@ export async function fetchWithTimeout(timeoutMs, input, init) {
     } else {
       throw err
     }
-  }
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {HTMLInputElement} inputElement
- */
-export function ctrlFHandler(event, inputElement) {
-  switch (event.key) {
-    case 'F':
-    case 'f':
-      if (((process.platform !== 'darwin' && event.ctrlKey) || (process.platform === 'darwin' && event.metaKey)) &&
-        !event.shiftKey && !event.altKey) {
-        nextTick(() => inputElement?.focus())
-      }
   }
 }
 

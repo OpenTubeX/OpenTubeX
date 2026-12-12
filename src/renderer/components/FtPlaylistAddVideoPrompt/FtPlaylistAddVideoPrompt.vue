@@ -188,12 +188,12 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { useLocalSearch } from '../../composables/useLocalSearch'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 import {
   debounce,
   showToast,
-  ctrlFHandler,
   getIconForSortPreference,
   getVideoThumbnailUrl
 } from '../../helpers/utils'
@@ -627,7 +627,6 @@ const updateQueryDebounce = debounce(/** @param {string} query_ */(query_) => {
 }, 500)
 
 onMounted(() => {
-  document.addEventListener('keydown', keyboardShortcutHandler)
   window.addEventListener('resize', releaseSearchMinHeight)
 
   // User might want to search first if they have many playlists
@@ -637,16 +636,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', keyboardShortcutHandler)
   window.removeEventListener('resize', releaseSearchMinHeight)
 })
 
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  ctrlFHandler(event, searchBar.value)
-}
+useLocalSearch(searchBar)
 
 /**
  * @param {string} playlistId

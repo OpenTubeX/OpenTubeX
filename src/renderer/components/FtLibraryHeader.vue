@@ -1,0 +1,177 @@
+<template>
+  <div class="libraryHeader">
+    <div class="headingRow">
+      <slot name="title" />
+      <div
+        v-if="canSearch || (count > 0 && $slots.filters)"
+        class="libraryControls"
+      >
+        <FtButton
+          v-if="canSearch"
+          ref="searchButton"
+          :aria-label="searchLabel"
+          :title="expanded ? $t('Close') : searchLabel"
+          :aria-expanded="expanded"
+          :aria-controls="expanded ? searchId : null"
+          :selected="expanded"
+          :icon="['fas', expanded ? 'xmark' : 'magnifying-glass']"
+          @click="expanded ? closeSearch() : openSearch()"
+        />
+        <slot name="filters" />
+        <FtIconButton
+          v-if="count > 1"
+          :title="$t('Global.Sort By')"
+          :icon="getIconForSortPreference(sortBy)"
+          theme="secondary"
+          :dropdown-options="options"
+          :mobile-actions="mobileActions"
+          @click="emit('sort', $event)"
+        />
+      </div>
+      <slot name="actions" />
+    </div>
+    <div
+      v-if="expanded"
+      :id="searchId"
+      class="librarySearch"
+      @keydown.esc="handleEscape"
+    >
+      <FtInput
+        ref="searchBar"
+        input-type="search"
+        variant="rounded"
+        :label="searchLabel"
+        :placeholder="searchLabel"
+        :icon="['fas', 'magnifying-glass']"
+        :value="query"
+        :maxlength="maxlength"
+        :show-action-button="false"
+        @input="emit('input', $event)"
+      />
+      <slot name="searchOptions" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { useLocalSearch } from '../composables/useLocalSearch'
+import { useSortMenu } from '../composables/useSortMenu'
+import { getIconForSortPreference } from '../helpers/utils'
+import FtButton from './FtButton/FtButton.vue'
+import FtIconButton from './FtIconButton/FtIconButton.vue'
+import FtInput from './FtInput/FtInput.vue'
+
+const props = defineProps({
+  count: { type: Number, required: true },
+  searchLabel: { type: String, required: true },
+  query: { type: String, required: true },
+  maxlength: { type: Number, default: null },
+  sortBy: { type: String, required: true },
+  sortNames: { type: Array, required: true },
+  sortValues: { type: Array, required: true }
+})
+const emit = defineEmits(['input', 'sort'])
+const { options, mobileActions } = useSortMenu(
+  () => props.sortValues, () => props.sortNames, () => props.sortBy, value => emit('sort', value)
+)
+
+const searchId = useId()
+const searchButton = useTemplateRef('searchButton')
+const searchBar = useTemplateRef('searchBar')
+const expanded = ref(props.query !== '')
+// A restored search must remain visible and clearable even if the list shrinks.
+const canSearch = computed(() => props.count > 1 || expanded.value)
+watch(() => props.query, query => {
+  if (query !== '') expanded.value = true
+})
+
+function openSearch() {
+  expanded.value = true
+  nextTick(() => searchBar.value?.focus())
+}
+
+function closeSearch() {
+  expanded.value = false
+  if (props.query !== '') emit('input', '')
+  const button = searchButton.value.$el
+  const target = props.count > 1 ? button : button.closest('.headingRow').querySelector('.pageTitle')
+  target.focus({ preventScroll: true })
+}
+
+function handleEscape(event) {
+  if (event.isComposing) return
+  event.preventDefault()
+  event.stopPropagation()
+  closeSearch()
+}
+
+useLocalSearch(searchButton, openSearch)
+</script>
+
+<style scoped>
+.headingRow,
+.libraryControls,
+.librarySearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.headingRow {
+  gap: 12px 20px;
+  padding-block-start: var(--page-title-offset);
+}
+
+.headingRow :deep(.pageTitle) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.libraryControls {
+  gap: 8px;
+}
+
+.libraryControls :deep(.btn),
+.libraryControls :deep(.iconButton) {
+  --button-padding-inline: 0;
+
+  min-inline-size: 0;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: 0;
+}
+
+.libraryControls :deep(.btn .ft-icon) {
+  font-size: 20px;
+}
+
+.librarySearch {
+  --input-bottom-spacing: 0;
+
+  gap: 8px 20px;
+  margin-block-start: 16px;
+}
+
+.librarySearch .ft-input-component {
+  flex: 1 1 280px;
+  min-inline-size: 0;
+}
+
+@container route (inline-size <= 800px) {
+  .headingRow {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .libraryControls {
+    gap: 6px;
+  }
+
+  .libraryControls :deep(.btn),
+  .libraryControls :deep(.iconButton) {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+}
+</style>

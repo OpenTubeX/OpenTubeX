@@ -49,7 +49,7 @@ async function countCollatorComparisons(page) {
 }
 
 async function openChannelPicker(page) {
-  await page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i }).click()
+  await page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i }).click()
   const picker = page.getByRole('combobox', { name: 'Channel', exact: true })
   await picker.click()
   return page.locator(`#${await picker.getAttribute('aria-controls')}`)
@@ -67,7 +67,7 @@ test('opening History does not collect or render its channels across relaunches 
       await expect(page.locator('.ft-list-video').first()).toBeVisible()
       // Only the selected "All channels" value is in the hidden native select.
       await expect(page.locator('.historyChannelFilter option')).toHaveCount(1)
-      await page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i }).click()
+      await page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i }).click()
       // Sorting the channels takes tens of thousands of comparisons; History
       // must not collect them until the picker is used.
       expect(await comparisons()).toBeLessThan(1000)

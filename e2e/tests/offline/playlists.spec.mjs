@@ -1095,9 +1095,10 @@ test.describe('custom playlists overview order', () => {
         .toEqual(['custom-overview-a', 'custom-overview-c', 'custom-overview-b'])
 
       // Reordering is unavailable while the list is filtered.
-      await page.locator('.playlistSearch input').fill('Overview')
+      await page.getByRole('button', { name: /^Search for playlists$/i }).click()
+      await page.getByRole('searchbox', { name: /^Search for playlists$/i }).fill('Overview')
       await expect(page.locator('.playlistList .grabBar')).toHaveCount(0)
-      await page.locator('.playlistSearch input').fill('')
+      await page.getByRole('button', { name: /^Search for playlists$/i }).click()
       await expect(page.locator('.playlistList .grabBar')).toHaveCount(3)
 
       ;({ page } = await app.relaunch())
@@ -1112,17 +1113,26 @@ test.describe('custom playlists overview order', () => {
     await goTo(page, 'userplaylists')
     const titles = page.locator('.playlistList .h3Title')
     await expect(titles).toHaveText(['Overview C', 'Overview B', 'Overview A'])
-    // The switch only changes search results, so phones show it while searching.
-    await expect(page.locator('.matchingVideosToggle')).toHaveCount(0)
+    const matchingVideos = page.getByRole('checkbox', { name: 'Playlists with Matching Videos' })
+    await expect(matchingVideos).toBeHidden()
 
     await page.getByRole('button', { name: /^Sort by$/i }).click()
     await page.getByRole('menuitemradio', { name: 'A-Z', exact: true }).click()
     await expect(titles).toHaveText(['Overview A', 'Overview B', 'Overview C'])
     await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsSortBy)).toBe('name_ascending')
 
-    await page.getByRole('searchbox', { name: /^Search for playlists$/i }).fill('Overview B')
+    await page.getByRole('button', { name: /^Search for playlists$/i }).click()
+    const search = page.getByRole('searchbox', { name: /^Search for playlists$/i })
+    await expect(search).toBeFocused()
+    await search.fill('Overview B')
     await expect(titles).toHaveText(['Overview B'])
-    await expect(page.locator('.matchingVideosToggle')).toBeVisible()
+    await expect(matchingVideos).toBeVisible()
+
+    await goTo(page, 'userplaylists')
+    await expect(titles).toHaveText(['Overview A', 'Overview B', 'Overview C'])
+    await page.locator(sel.backButton).click()
+    await expect(search).toHaveValue('Overview B')
+    await expect(titles).toHaveText(['Overview B'])
   })
 
   test('slides playlist cards aside while dragging and lets Escape cancel the drag', { tag: '@scale' }, async ({ page }) => {

@@ -453,6 +453,7 @@ test.describe('browsing scroll during mobile minimize', () => {
             ...entry, title: index < 8 ? 'istanbul' : 'Istanbul', author: 'Channel'
           })))
         })
+        await page.getByRole('button', { name: 'Search in History' }).click()
         await page.getByRole('searchbox', { name: 'Search in History' }).fill('i')
         await expect(history.locator('.historySearchLoader')).toHaveCount(0)
       }

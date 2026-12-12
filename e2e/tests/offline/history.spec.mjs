@@ -35,7 +35,7 @@ function matchingHistoryEntries(prefix, count, timeOffset = 0) {
 }
 
 async function openHistoryFilters(page) {
-  const toggle = page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i })
+  const toggle = page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i })
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
   await expect(page.getByRole('region', { name: /^Search filters$/i })).toBeVisible()
 }
@@ -161,7 +161,12 @@ test.describe('watch history', () => {
         })
         await page.waitForFunction(() => document.documentElement.lang === 'en-US')
       }
-      await expect.poll(() => actions.evaluate(element => element.scrollLeft <= Math.max(0, element.scrollWidth - element.clientWidth) + 1)).toBe(true)
+      // At fractional zoom scrollWidth and clientWidth round independently.
+      // Check the rendered end for blank space after the last action.
+      await expect.poll(() => actions.evaluate(element => {
+        const last = [...element.querySelectorAll('.historyActionButton')].at(-1)
+        return element.getBoundingClientRect().right - last.getBoundingClientRect().right
+      })).toBeLessThanOrEqual(1)
       await expect.poll(() => actions.evaluate(element => {
         const scrollbar = element.querySelector(':scope > .os-scrollbar-horizontal')
         return scrollbar.classList.contains('os-scrollbar-unusable') === (element.scrollWidth <= element.clientWidth)
@@ -203,11 +208,24 @@ test.describe('watch history', () => {
     await goTo(page, 'history')
     await expect(page.getByText('First test video')).toBeVisible()
 
+    const toggle = page.getByRole('button', { name: 'Search in History' })
     const filterInput = page.getByRole('searchbox', { name: 'Search in History' })
+    await expect(filterInput).toBeHidden()
+    await toggle.click()
+    await expect(filterInput).toBeFocused()
     await filterInput.fill('Second')
 
     await expect(page.getByText('Second test video')).toBeVisible()
     await expect(page.getByText('First test video')).toBeHidden()
+
+    await filterInput.press('Escape')
+    await expect(filterInput).toBeHidden()
+    await expect(toggle).toBeFocused()
+    await expect(page.getByText('First test video')).toBeVisible()
+    await page.keyboard.press('ControlOrMeta+f')
+    await expect(filterInput).toBeFocused()
+    await expect(page.locator('.findbar')).toBeHidden()
+    await expect(filterInput).toHaveValue('')
   })
 
   test('keeps an existing entry in place when toggling watched status', async ({ page }) => {
@@ -357,6 +375,7 @@ test.describe('history search pagination', () => {
 
   test('treats whitespace-only queries as cleared history when loading more', async ({ page }) => {
     await goTo(page, 'history')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const input = page.getByRole('searchbox', { name: 'Search in History' })
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
     const loadMore = page.getByRole('button', { name: 'Load More Videos' })
@@ -379,6 +398,7 @@ test.describe('history search pagination', () => {
   test('loads every filtered batch and resets the limit for a new query', async ({ page }) => {
     await goTo(page, 'history')
 
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const historySearch = page.locator('.ft-input-component').filter({
       has: page.getByRole('searchbox', { name: 'Search in History' })
     })
@@ -459,6 +479,7 @@ test.describe('history search automatic pagination', () => {
   test('loads the next filtered batch when the pagination control enters view', async ({ page }) => {
     await goTo(page, 'history')
 
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const filterInput = page.getByRole('searchbox', { name: 'Search in History' })
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
 
@@ -694,6 +715,7 @@ test.describe('history search feedback', () => {
 
   test('replaces stale results and empty messages with a spinner until the latest query settles', async ({ page }) => {
     await goTo(page, 'history')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const input = page.getByRole('searchbox', { name: 'Search in History' })
     const videos = page.locator('.ft-list-video')
     const loader = page.locator('.historySearchLoader')
@@ -736,6 +758,7 @@ test.describe('history search feedback', () => {
 
   test('refreshes search results in place when history changes in the background', async ({ page }) => {
     await goTo(page, 'history')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     await page.getByRole('searchbox', { name: 'Search in History' }).fill('city')
     const videos = page.locator('.ft-list-video')
     const loader = page.locator('.historySearchLoader')
@@ -779,6 +802,7 @@ test.describe('history search locale changes', () => {
 
   test('refreshes locale-sensitive matches and clamps shorter results after changing language', async ({ page }) => {
     await goTo(page, 'history')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     await page.getByRole('searchbox', { name: 'Search in History' }).fill('i')
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
     await expect(videos).toHaveCount(100)
@@ -844,6 +868,7 @@ test.describe('history date and channel browsing', () => {
       const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
       await expect(videos).toHaveCount(1)
       await expect(videos.first()).toContainText('Legacy walk')
+      await page.getByRole('button', { name: 'Search in History' }).click()
       await page.getByRole('searchbox', { name: 'Search in History' }).fill('Legacy walk')
       await expect(videos).toHaveCount(1)
       await page.getByRole('searchbox', { name: 'Search in History' }).fill('')
@@ -864,6 +889,7 @@ test.describe('history date and channel browsing', () => {
     await chooseChannel(page, 'Walking Channel')
     await expect(videos).toHaveCount(100)
     await expect(videos.first()).toContainText('Night walk')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     await page.getByRole('searchbox', { name: 'Search in History' }).fill('City walk')
     await expect(videos).toHaveCount(100)
     await expect(videos.first()).toContainText('City walk')
@@ -873,7 +899,7 @@ test.describe('history date and channel browsing', () => {
     await page.getByRole('button', { name: 'Load More Videos' }).click()
     await expect(videos).toHaveCount(220)
     await expect(page.getByRole('button', { name: 'Load More Videos' })).toHaveCount(0)
-    await page.getByRole('combobox', { name: 'Sort By' }).click()
+    await page.getByRole('button', { name: 'Sort By' }).click()
     await page.getByRole('option', { name: 'Date Watched (Oldest)' }).click()
     await expect(videos.first()).toContainText('City walk 219')
 
@@ -922,8 +948,9 @@ test.describe('history date and channel browsing', () => {
     await page.getByLabel('From', { exact: true }).fill('2026-10-12')
     await page.getByLabel('To', { exact: true }).fill('2026-10-13')
     await chooseChannel(page, 'Walking Channel')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     await page.getByRole('searchbox', { name: 'Search in History' }).fill('City walk')
-    await page.locator('.historySearchOptions .switch-label').click()
+    await page.locator('.librarySearch .switch-label').click()
     await page.getByRole('button', { name: 'Load More Videos' }).click()
     await expect(videos).toHaveCount(200)
     const savedUrl = page.url()
@@ -951,6 +978,7 @@ test.describe('history date and channel browsing', () => {
   test('keeps newer text edits while earlier URL saves are queued', async ({ page }) => {
     await goTo(page, 'history')
     await trackHistoryNavigations(page, true)
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const input = page.getByRole('searchbox', { name: 'Search in History' })
     await input.fill('City')
     await expect.poll(() => page.evaluate(() => window.__historyNavigations.releases.length)).toBe(1)
@@ -1069,12 +1097,13 @@ test.describe('history date and channel browsing', () => {
 
   test('collapses the grouped filter card without changing active options or results', async ({ page }) => {
     await goTo(page, 'history')
-    const toggle = page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i })
+    const toggle = page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i })
     const panel = page.getByRole('region', { name: /^Search filters$/i })
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(panel).toBeHidden()
-    await expect(page.getByRole('combobox', { name: 'Sort By' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Sort By' })).toBeVisible()
+    await page.getByRole('button', { name: 'Search in History' }).click()
     await expect(page.getByRole('checkbox', { name: 'Case Sensitive Search' })).toBeVisible()
     await toggle.focus()
     await toggle.press('Enter')
@@ -1084,8 +1113,8 @@ test.describe('history date and channel browsing', () => {
     await panel.getByLabel('From', { exact: true }).fill('2026-10-12')
     await panel.getByLabel('To', { exact: true }).fill('2026-10-13')
     await chooseChannel(page, 'Walking Channel')
-    await page.locator('.historySearchOptions .switch-label').click()
-    await page.getByRole('combobox', { name: 'Sort By' }).click()
+    await page.locator('.librarySearch .switch-label').click()
+    await page.getByRole('button', { name: 'Sort By' }).click()
     await page.getByRole('option', { name: 'Date Watched (Oldest)' }).click()
     await expect(videos).toHaveCount(100)
     await expect(videos.first()).toContainText('City walk 219')
@@ -1098,7 +1127,7 @@ test.describe('history date and channel browsing', () => {
     // Offscreen cards release their text while keeping the stable video ID.
     await expect(videos.first()).toHaveAttribute('data-video-id', 'older000219')
     await expectPageScrollWithinRenderedRange(page)
-    const sort = page.getByRole('combobox', { name: 'Sort By' })
+    const sort = page.getByRole('button', { name: 'Sort By' })
     await expect(sort).toBeVisible()
     await sort.click()
     await page.getByRole('option', { name: 'Date Watched (Newest)' }).click()
@@ -1112,8 +1141,16 @@ test.describe('history date and channel browsing', () => {
     await expect(panel.getByLabel('To', { exact: true })).toHaveValue('2026-10-13')
     await expect(panel.getByRole('combobox', { name: 'Channel', exact: true })).toContainText('Walking Channel')
     await expect(page.getByRole('checkbox', { name: 'Case Sensitive Search' })).toBeChecked()
-    await expect(page.getByRole('combobox', { name: 'Sort By' })).toContainText('Date Watched (Oldest)')
+    await sort.click()
+    const oldest = page.getByRole('option', { name: 'Date Watched (Oldest)' })
+    await expect(oldest).toHaveAttribute('aria-selected', 'true')
+    await oldest.click()
     await expect(videos).toHaveCount(100)
+
+    await scrollPageToEnd(page)
+    await page.getByRole('button', { name: 'Search in History' }).evaluate(button => button.click())
+    await expect(page.getByRole('searchbox', { name: 'Search in History' })).toBeHidden()
+    await expectPageScrollWithinRenderedRange(page)
   })
 })
 

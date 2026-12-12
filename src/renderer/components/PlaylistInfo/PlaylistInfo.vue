@@ -433,7 +433,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -455,7 +455,6 @@ import { getDataScope } from '../../../datastores/handlers/index'
 
 import {
   copyToClipboard,
-  ctrlFHandler,
   debounce,
   formatDurationAsTimestamp,
   formatNumber,
@@ -478,9 +477,9 @@ import {
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadMenuItem, downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
+import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
-import { useTabContext } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -609,7 +608,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
-const { isTabPresented } = useTabContext()
 
 const { t, locale } = useI18n()
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -1600,22 +1598,7 @@ const updateQueryDebounced = debounce((newQuery) => {
 
 const searchInput = useTemplateRef('searchInput')
 
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  // Pages in other tabs stay mounted
-  if (isTabPresented && !isTabPresented.value) return
-  ctrlFHandler(event, searchInput.value)
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', keyboardShortcutHandler)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', keyboardShortcutHandler)
-})
+useLocalSearch(searchInput)
 
 watch(() => props.id, () => {
   exitEditMode()
