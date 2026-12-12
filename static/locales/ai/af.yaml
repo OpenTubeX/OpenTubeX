@@ -3125,7 +3125,7 @@ Tooltips:
       Te veel versoeke, soos om videotitels oor lyste heen op te haal, kan die toep se betroubaarheid
       tydelik beïnvloed.
     Always Use Backup Media Server: Stroom video’s vanaf die rugsteunbediener wat YouTube noem in plaas van die toegewysde een, byvoorbeeld wanneer u internetverskaffer se kas dikwels stadig is. Andersins skakel OpenTubeX slegs oor wanneer die toegewysde bediener nie antwoord nie.
-    Thumbnail Previews: Hou die muis oor 'n kleinkiekie om die video sonder klank te speel sonder om dit by jou kykgeskiedenis te voeg.
+    Thumbnail Previews: Hou die muis oor 'n kleinkiekie vir 'n voorskou van die video. Voorskoue het geen klank nie en verskyn nie in jou kykgeskiedenis nie.
     Startup Behavior: |
       Kies wat OpenTubeX doen wanneer dit begin.
       Laai alle oortjies herstel elke gestoorde oortjie onmiddellik, maar agtergrondoortjies sal nie video’s outomaties afspeel nie.

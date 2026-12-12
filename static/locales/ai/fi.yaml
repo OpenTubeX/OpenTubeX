@@ -2859,7 +2859,7 @@ Tooltips:
       ”Koko sovelluksessa” näyttää myös kanavien nimet ja kuvaukset niiden alkuperäisellä kielellä.
       Liian monet pyynnöt, kuten videoiden nimien hakeminen luetteloihin, voivat tilapäisesti
       heikentää sovelluksen toimintavarmuutta.
-    Thumbnail Previews: Vie osoitin pikkukuvan päälle, niin video toistetaan äänettömänä lisäämättä sitä katseluhistoriaan.
+    Thumbnail Previews: Vie osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
     Startup Behavior: |
       Valitse, mitä OpenTubeX tekee käynnistyessään.
       Kaikkien välilehtien lataaminen palauttaa kaikki tallennetut välilehdet heti, mutta taustavälilehtien videoita ei toisteta automaattisesti.

@@ -3160,7 +3160,7 @@ Tooltips:
       «Heile appen» viser òg kanalnamn og -skildringar på originalspråket.
       For mange førespurnader, til dømes ved henting av videotitlar frå fleire lister, kan mellombels
       gjere appen mindre påliteleg.
-    Thumbnail Previews: Hald peikaren over eit miniatyrbilete for å spele av videoen utan lyd og utan å leggje han til i sjåarloggen.
+    Thumbnail Previews: Hald peikaren over eit miniatyrbilete for å førehandsvise videoen. Førehandsvisingar er utan lyd og vert ikkje lagde til i sjåarloggen.
     Startup Behavior: |
       Vel kva OpenTubeX skal gjere ved oppstart.
       Last inn alle fanene gjenopprettar alle lagra faner med ein gong, men videoar vert ikkje spela av automatisk i bakgrunnsfaner.

@@ -2912,7 +2912,7 @@ Tooltips:
       «Toda a aplicación» tamén mostra os nomes e as descricións das canles no seu idioma orixinal.
       Demasiadas solicitudes, como obter os títulos dos vídeos das listas, poden afectar temporalmente
       á fiabilidade da aplicación.
-    Thumbnail Previews: Pasa o cursor sobre unha miniatura para reproducir o vídeo sen son e sen engadilo ao historial de reproducións.
+    Thumbnail Previews: Pasa o cursor sobre unha miniatura para ver unha vista previa do vídeo. As vistas previas non teñen son nin se engaden ao historial de reproducións.
     Startup Behavior: |
       Escolle o que fai OpenTubeX ao iniciarse.
       «Cargar todas as lapelas» restaura inmediatamente todas as lapelas gardadas, pero as que están en segundo plano non reproducen vídeos automaticamente.

@@ -2860,7 +2860,7 @@ Tooltips:
       "Aplikazio osoan" aukerak kanalen izenak eta deskribapenak ere jatorrizko hizkuntzan erakusten ditu.
       Eskaera gehiegik, hala nola zerrendetako bideoen izenburuak eskuratzeak,
       aplikazioaren fidagarritasuna aldi baterako murriztu dezakete.
-    Thumbnail Previews: Jarri kurtsorea miniatura baten gainean bideoa soinurik gabe eta ikustaldien historian gehitu gabe erreproduzitzeko.
+    Thumbnail Previews: Jarri kurtsorea miniatura baten gainean bideoaren aurrebista ikusteko. Aurrebistek ez dute soinurik eta ez dira ikustaldien historian gordetzen.
     Startup Behavior: |
       Aukeratu OpenTubeX aplikazioak zer egingo duen abiaraztean.
       Kargatu fitxa guztiak aukerak berehala leheneratzen ditu gordetako fitxa guztiak, baina atzeko planoko fitxek ez dituzte bideoak automatikoki erreproduzituko.

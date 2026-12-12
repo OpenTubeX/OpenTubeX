@@ -3403,7 +3403,7 @@ Tooltips:
     Preferred API Backend: Trieu el motor que l'OpenTubeX utilitza per obtenir dades. L'API local és un extractor integrat. L'API d'Invidious requereix un servidor d'Invidious al qual connectar-se.
     Fallback to Non-Preferred Backend on Failure: Si l'API preferida té un problema i aquesta opció està activada, l'OpenTubeX intentarà utilitzar automàticament l'API no preferida com a alternativa.
     Thumbnail Preference: Totes les miniatures de l'OpenTubeX se substituiran per un fotograma del vídeo, es difuminaran o s'ocultaran en lloc de mostrar la miniatura predeterminada.
-    Thumbnail Previews: Passa el cursor per sobre d'una miniatura per reproduir el vídeo sense so i sense afegir-lo a l'historial de visualitzacions.
+    Thumbnail Previews: Passa el cursor per sobre d’una miniatura per previsualitzar el vídeo. Les previsualitzacions no tenen so ni s’afegeixen a l’historial de visualitzacions.
     Startup Behavior: |
       Trieu què fa l'OpenTubeX quan s'inicia.
       Carrega totes les pestanyes restaura immediatament totes les pestanyes desades, però les del segon pla no reproduiran vídeos automàticament.

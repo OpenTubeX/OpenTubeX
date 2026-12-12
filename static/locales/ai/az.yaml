@@ -2872,7 +2872,7 @@ Tooltips:
       "Bütün tətbiq" kanal adlarını və açıqlamalarını da orijinal dildə göstərir.
       Siyahılardakı video başlıqlarının alınması kimi çoxsaylı sorğular tətbiqin
       etibarlılığına müvəqqəti təsir edə bilər.
-    Thumbnail Previews: Videonu səssiz və baxış tarixçəsinə əlavə etmədən oynatmaq üçün kursoru miniatürün üzərinə gətirin.
+    Thumbnail Previews: Videoya önbaxış üçün kursoru miniatürün üzərinə gətirin. Önbaxış səssizdir və baxış tarixçəsinə əlavə edilmir.
     Startup Behavior: |
       OpenTubeX başladıqda nə edəcəyini seçin.
       Bütün vərəqləri yüklə seçimi saxlanmış bütün vərəqləri dərhal bərpa edir, lakin arxa plandakı vərəqlərdə videolar avtomatik oynadılmır.

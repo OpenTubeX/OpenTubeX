@@ -2855,7 +2855,7 @@ Tooltips:
       «Hele appen» viser også kanalnavn og -beskrivelser på originalspråket.
       For mange forespørsler, for eksempel henting av videotitler fra flere lister, kan midlertidig
       påvirke hvor pålitelig appen er.
-    Thumbnail Previews: Hold pekeren over et miniatyrbilde for å spille av videoen uten lyd og uten å legge den til i seerloggen.
+    Thumbnail Previews: Hold pekeren over et miniatyrbilde for å forhåndsvise videoen. Forhåndsvisninger er uten lyd og legges ikke til i seerloggen.
     Startup Behavior: |
       Velg hva OpenTubeX skal gjøre ved oppstart.
       Last inn alle faner gjenoppretter alle lagrede faner med én gang, men videoer spilles ikke av automatisk i bakgrunnsfaner.

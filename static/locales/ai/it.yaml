@@ -2850,7 +2850,7 @@ Tooltips:
       "Tutta l'app" mostra anche i nomi e le descrizioni dei canali nella lingua originale.
       Troppe richieste, ad esempio per recuperare i titoli dei video negli elenchi, possono ridurre
       temporaneamente l'affidabilità dell'app.
-    Thumbnail Previews: Passa il mouse su una miniatura per riprodurre il video senza audio e senza aggiungerlo alla cronologia delle visualizzazioni.
+    Thumbnail Previews: Passa il mouse su una miniatura per vedere un’anteprima del video. Le anteprime sono senza audio e non vengono aggiunte alla cronologia delle visualizzazioni.
     Startup Behavior: |
       Scegli cosa deve fare OpenTubeX all'avvio.
       Carica tutte le schede ripristina subito ogni scheda salvata, ma quelle in background non riproducono automaticamente i video.

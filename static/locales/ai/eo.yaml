@@ -2917,7 +2917,7 @@ Tooltips:
       Tro multaj petoj, ekzemple venigado de videaĵaj titoloj tra listoj, povas provizore
       malbonigi la fidindecon de la aplikaĵo.
     Always Use Backup Media Server: Fluigas videaĵojn el la rezerva servilo, kiun YouTube nomas, anstataŭ el la asignita, ekzemple kiam la kaŝmemoro de via interreta provizanto ofte estas malrapida. Alie OpenTubeX ŝanĝas nur kiam la asignita servilo ne respondas.
-    Thumbnail Previews: Ŝvebigu la montrilon super miniaturo por ludi la filmeton sen sono kaj sen aldoni ĝin al via spektadhistorio.
+    Thumbnail Previews: Ŝvebigu la montrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
     Startup Behavior: |
       Elektu kion OpenTubeX faras kiam ĝi startas.
       Ŝargi ĉiujn langetojn tuj restarigas ĉiun konservitan langeton, sed fonaj langetoj ne aŭtomate ludos videaĵojn.

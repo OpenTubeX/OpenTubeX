@@ -2784,7 +2784,7 @@ Tooltips:
       Valik „Kogu rakenduses“ näitab ka kanalite nimesid ja kirjeldusi nende algkeeles.
       Liiga palju päringuid, näiteks loendites olevate videote pealkirjade hankimine, võib ajutiselt
       vähendada rakenduse töökindlust.
-    Thumbnail Previews: Video esitamiseks ilma helita ja seda vaatamisajalukku lisamata vii hiirekursor pisipildi kohale.
+    Thumbnail Previews: Video eelvaate kuvamiseks vii hiirekursor pisipildi kohale. Eelvaated on helita ja neid ei lisata vaatamisajalukku.
     Startup Behavior: |
       Vali, mida OpenTubeX käivitumisel teeb.
       Kõigi vahelehtede laadimine taastab kohe kõik salvestatud vahelehed, kuid taustal olevatel vahelehtedel ei käivitata videoid automaatselt.

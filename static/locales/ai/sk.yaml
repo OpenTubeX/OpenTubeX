@@ -2850,7 +2850,7 @@ Tooltips:
       Možnosť „Celá aplikácia“ zobrazuje aj názvy a opisy kanálov v ich pôvodnom jazyku.
       Príliš veľa požiadaviek, napríklad načítavanie názvov videí v zoznamoch, môže dočasne
       ovplyvniť spoľahlivosť aplikácie.
-    Thumbnail Previews: Prejdite myšou na miniatúru a video sa prehrá bez zvuku a bez pridania do histórie pozerania.
+    Thumbnail Previews: Prejdite myšou na miniatúru a zobrazí sa ukážka videa. Ukážky sú bez zvuku a neukladajú sa do histórie pozerania.
     Startup Behavior: |
       Vyberte, čo OpenTubeX urobí pri spustení.
       Možnosť Načítať všetky karty okamžite obnoví každú uloženú kartu, ale videá na kartách na pozadí sa automaticky neprehrajú.

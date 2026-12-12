@@ -4,6 +4,8 @@ import { getInvidiousPreviewFormats, getProxyUrl } from '../helpers/api/invidiou
 import { getLocalPreviewFormats } from '../helpers/api/local'
 import { getConnectionState, withoutNetworkRecovery } from '../helpers/networkRecovery'
 import { avoidUnreachableGoogleVideoHost } from '../helpers/player/googleVideoFallback'
+import { getIOSMediaElementUrl } from '../helpers/player/iosMediaTransport'
+import { registerIOSMedia } from '../helpers/ytDlp'
 import { localDateKey } from '../helpers/digitalWellbeing'
 import { isThumbnailPreviewImageUsable } from '../helpers/thumbnailPreview'
 import store from '../store/index'
@@ -92,7 +94,7 @@ export function useThumbnailPlayback() {
       (getters.getDailyWatchTimeLimit > 0 || (isShort && getters.getDailyShortsLimit > 0))
     const playVideo = mode === 'video' &&
       !(getters.getDailyShortsLimit > 0 && isShort == null) &&
-      !(needsDuration && !(Number(video.lengthSeconds) > 0)) &&
+      (!needsDuration || Number(video.lengthSeconds) > 0) &&
       !getters.getWellbeingPlaybackBlock(isShort, video.lengthSeconds)
     if (!playVideo && !animatedUrl) return false
 
@@ -170,6 +172,8 @@ export function useThumbnailPlayback() {
         player = document.createElement('video')
         const source = previewSource(formats, player, backend)
         if (!source) return unavailable()
+        const mediaUrl = process.env.IS_IOS ? await getIOSMediaElementUrl(source, registerIOSMedia) : source
+        if (signal.aborted) return
         player.muted = true
         player.playsInline = true
         player.disablePictureInPicture = true
@@ -179,7 +183,7 @@ export function useThumbnailPlayback() {
         player.addEventListener('error', unavailable, { signal })
         player.addEventListener('ended', stop, { signal })
         flushTime = countPreviewTime(player, isShort, signal)
-        player.src = source
+        player.src = mediaUrl
         // Keep the thumbnail visible until the first frame is ready.
         await player.play()
         if (!signal.aborted && player) thumbnail.append(player)

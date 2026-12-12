@@ -2851,7 +2851,7 @@ Tooltips:
       "Em toda a aplicação" também mostra os nomes e as descrições dos canais no idioma original.
       Um número excessivo de pedidos, como a obtenção de títulos de vídeos em várias listas, pode afetar
       temporariamente a fiabilidade da aplicação.
-    Thumbnail Previews: Passe o cursor sobre uma miniatura para reproduzir o vídeo sem som e sem o adicionar ao histórico de visualizações.
+    Thumbnail Previews: Passe o cursor sobre uma miniatura para pré-visualizar o vídeo. As pré-visualizações não têm som nem são adicionadas ao histórico de visualizações.
     Startup Behavior: |
       Escolha o que o OpenTubeX faz ao iniciar.
       Carregar todos os separadores restaura imediatamente todos os separadores guardados, mas os separadores em segundo plano não reproduzem vídeos automaticamente.

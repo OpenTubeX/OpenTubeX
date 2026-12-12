@@ -2866,7 +2866,7 @@ Tooltips:
       „Allt forritið“ sýnir einnig heiti og lýsingar rása á upprunalegu tungumáli.
       Of margar beiðnir, til dæmis þegar titlar myndbanda eru sóttir í mörgum listum, geta tímabundið
       dregið úr áreiðanleika forritsins.
-    Thumbnail Previews: Haltu bendlinum yfir smámynd til að spila myndskeiðið án hljóðs og án þess að bæta því við áhorfsferilinn.
+    Thumbnail Previews: Haltu bendlinum yfir smámynd til að forskoða myndskeiðið. Forskoðun er hljóðlaus og bætist ekki við áhorfsferilinn.
     Startup Behavior: |
       Veldu hvað OpenTubeX gerir við ræsingu.
       Valkosturinn Hlaða inn öllum flipum endurheimtir alla vistaða flipa samstundis en myndbönd spilast ekki sjálfkrafa í bakgrunnsflipum.

@@ -2867,7 +2867,7 @@ Tooltips:
       "Toàn bộ ứng dụng" cũng hiển thị tên và mô tả kênh bằng ngôn ngữ gốc.
       Quá nhiều yêu cầu, chẳng hạn lấy tiêu đề video trong nhiều danh sách, có thể tạm thời
       làm giảm độ ổn định của ứng dụng.
-    Thumbnail Previews: Di chuột qua hình thu nhỏ để phát video ở chế độ tắt tiếng mà không thêm vào nhật ký xem.
+    Thumbnail Previews: Di chuột qua hình thu nhỏ để xem trước video. Bản xem trước không có âm thanh và không được thêm vào nhật ký xem.
     Startup Behavior: |
       Chọn hành động của OpenTubeX khi khởi động.
       Tải tất cả thẻ sẽ khôi phục ngay mọi thẻ đã lưu, nhưng các thẻ nền sẽ không tự động phát video.

@@ -2821,7 +2821,7 @@ Tooltips:
       « Toute l’application » affiche aussi les noms et les descriptions des chaînes dans leur langue d’origine.
       Un trop grand nombre de requêtes, par exemple lors de la récupération des titres de vidéos dans des listes, peut temporairement
       nuire à la fiabilité de l’application.
-    Thumbnail Previews: Survolez une miniature pour lire la vidéo sans son et sans l’ajouter à votre historique de visionnage.
+    Thumbnail Previews: Survolez une miniature pour voir un aperçu de la vidéo. Les aperçus sont muets et ne figurent pas dans votre historique de visionnage.
     Startup Behavior: |
       Choisissez le comportement d’OpenTubeX au démarrage.
       Charger tous les onglets restaure immédiatement chaque onglet enregistré, mais les onglets en arrière-plan ne lancent pas automatiquement les vidéos.

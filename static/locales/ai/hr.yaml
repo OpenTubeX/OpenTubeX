@@ -2884,7 +2884,7 @@ Tooltips:
       „Cijela aplikacija” prikazuje i nazive i opise kanala na izvornom jeziku.
       Previše zahtjeva, primjerice pri dohvaćanju naslova videozapisa na popisima, može privremeno
       utjecati na pouzdanost aplikacije.
-    Thumbnail Previews: Postavi pokazivač na minijaturu za reprodukciju videozapisa bez zvuka i bez dodavanja u povijest gledanja.
+    Thumbnail Previews: Postavi pokazivač na minijaturu za pretpregled videozapisa. Pretpregledi su bez zvuka i ne dodaju se u povijest gledanja.
     Startup Behavior: |
       Odaberite što OpenTubeX čini pri pokretanju.
       Mogućnost "Učitaj sve kartice" odmah vraća svaku spremljenu karticu, ali videozapisi se neće automatski reproducirati na karticama u pozadini.

@@ -2850,7 +2850,7 @@ Tooltips:
       "Tüm Uygulama", kanal adlarını ve açıklamalarını da orijinal dillerinde gösterir.
       Listelerdeki video başlıklarını getirmek gibi çok fazla istek, uygulamanın
       güvenilirliğini geçici olarak etkileyebilir.
-    Thumbnail Previews: Bir küçük resmin üzerine gelerek videoyu sessizce ve izleme geçmişinize eklemeden oynatın.
+    Thumbnail Previews: Videonun önizlemesini görmek için imleci küçük resmin üzerine getirin. Önizlemeler sessizdir ve izleme geçmişinize eklenmez.
     Startup Behavior: |
       OpenTubeX'in başlatıldığında ne yapacağını seçin.
       Tüm sekmeleri yükle, kayıtlı tüm sekmeleri hemen geri yükler ancak arka plan sekmeleri videoları otomatik oynatmaz.

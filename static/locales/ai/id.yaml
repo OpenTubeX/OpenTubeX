@@ -2866,7 +2866,7 @@ Tooltips:
       "Seluruh Aplikasi" juga menampilkan nama dan deskripsi kanal dalam bahasa aslinya.
       Terlalu banyak permintaan, seperti mengambil judul video dari berbagai daftar, dapat
       mengurangi keandalan aplikasi untuk sementara.
-    Thumbnail Previews: Arahkan kursor ke gambar mini untuk memutar video tanpa suara dan tanpa menambahkannya ke histori tontonan.
+    Thumbnail Previews: Arahkan kursor ke gambar mini untuk melihat pratinjau video. Pratinjau tidak bersuara dan tidak ditambahkan ke histori tontonan.
     Startup Behavior: |
       Pilih tindakan OpenTubeX saat dimulai.
       Muat semua tab langsung memulihkan setiap tab tersimpan, tetapi tab latar belakang tidak memutar video secara otomatis.

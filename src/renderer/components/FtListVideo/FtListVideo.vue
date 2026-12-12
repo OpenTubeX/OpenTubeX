@@ -1011,7 +1011,7 @@ function clearThumbnailPreviewTimer() {
 function startThumbnailPreview(event) {
   if (!isLive.value && !isUpcoming.value && hoverPlayback.start(event, props.data, {
     fallback: startAnimatedThumbnail,
-    isShort: props.appearance === 'youtubeShort' || props.data.isShort === true
+    isShort: props.appearance === 'youtubeShort' || props.data.isShort
   })) return
   startAnimatedThumbnail()
 }
