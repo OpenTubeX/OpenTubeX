@@ -265,11 +265,28 @@ test.describe('Channels on other platforms', () => {
 
       // Pasting an address follows its channel
       await input.fill('')
+      const lookup = Promise.withResolvers()
+      await page.route('https://gql.twitch.tv/gql', async route => {
+        await lookup.promise
+        await route.fallback()
+      }, { times: 1 })
       await app.electronApp.evaluate(({ clipboard }) => clipboard.writeText('https://m.twitch.tv/Other/videos'))
-      await input.press('ControlOrMeta+V')
+      try {
+        await input.press('ControlOrMeta+V')
+        // Find in page stays available while a channel lookup disables local search.
+        await expect(input).toBeDisabled()
+        await page.keyboard.press('ControlOrMeta+f')
+        await expect(page.locator('.findbarInput')).toBeFocused()
+        await page.keyboard.press('Escape')
+      } finally {
+        lookup.resolve()
+      }
       // Sorted by name, like YouTube subscriptions
       await expect(rows.locator('.channelName')).toHaveText(['Other', 'Streamer'])
       await expect(input).toHaveValue('')
+      await page.keyboard.press('ControlOrMeta+f')
+      await expect(input).toBeFocused()
+      await expect(page.locator('.findbar')).toBeHidden()
 
       await rows.filter({ hasText: 'Streamer' }).getByRole('button', { name: 'Following' }).click()
       await expect(rows).toHaveCount(1)

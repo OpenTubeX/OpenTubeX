@@ -15,7 +15,7 @@ export function useLocalSearch(target, open) {
   function handleFind(event) {
     if (event.defaultPrevented || isTabPresented?.value === false) return
     const control = target.value
-    if (!control || control.$el.closest('[inert]')) return
+    if (!control || control.$el.closest('[inert], :disabled') || control.$el.querySelector('input:disabled')) return
 
     event.preventDefault()
     if (open) open()
