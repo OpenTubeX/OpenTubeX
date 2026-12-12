@@ -186,7 +186,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   function pollGamepads(timestamp) {
     animationFrame = null
     const gamepads = getConnectedGamepads()
-    // A gamepad that connects again has to center its axes again.
+    // A gamepad that connects again has to center its axes again. Polling
+    // pauses while the window is hidden, so the events below cover that time.
     for (const index of centeredAxes.keys()) {
       if (!gamepads.some(gamepad => gamepad.index === index)) centeredAxes.delete(index)
     }
@@ -295,8 +296,14 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
   }
 
-  window.addEventListener('gamepadconnected', startPolling)
-  window.addEventListener('gamepaddisconnected', startPolling)
+  /** @param {GamepadEvent} event */
+  function handleGamepadChange(event) {
+    centeredAxes.delete(event.gamepad.index)
+    startPolling()
+  }
+
+  window.addEventListener('gamepadconnected', handleGamepadChange)
+  window.addEventListener('gamepaddisconnected', handleGamepadChange)
   window.addEventListener('pointerdown', handleOtherInput, true)
   window.addEventListener('keydown', handleOtherInput, true)
   window.addEventListener('focusin', rememberGamepadPageFocus)
@@ -308,8 +315,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     gamepadNavigationActive = false
     HTMLElement.prototype.focus = nativeFocus
     window.removeEventListener('focusin', rememberGamepadPageFocus)
-    window.removeEventListener('gamepadconnected', startPolling)
-    window.removeEventListener('gamepaddisconnected', startPolling)
+    window.removeEventListener('gamepadconnected', handleGamepadChange)
+    window.removeEventListener('gamepaddisconnected', handleGamepadChange)
     window.removeEventListener('pointerdown', handleOtherInput, true)
     window.removeEventListener('keydown', handleOtherInput, true)
     if (animationFrame !== null) {
