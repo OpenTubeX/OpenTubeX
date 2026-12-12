@@ -192,23 +192,26 @@
     // Likewise, the first panel of an appearing column comes in with it at its
     // full height. The animation runs on the compositor, so it keeps going
     // while the main thread waits for the new layout to be drawn.
-    .sidebarAppearing {
-      .chapters-panel-enter-active,
-      .sidebar-panel-enter-active {
+    [data-entering-with-column] {
+      &.chapters-panel-enter-active,
+      &.sidebar-panel-enter-active {
         transition: none;
-        animation: sidebar-panel-fade-in var(--motion-default-effects);
+
+        // Holds the final opacity if the main thread stalls past the fade,
+        // until the enter classes are gone.
+        animation: sidebar-panel-fade-in var(--motion-default-effects) forwards;
       }
 
-      .chapters-panel-enter-from,
-      .sidebar-panel-enter-from {
+      &.chapters-panel-enter-from,
+      &.sidebar-panel-enter-from {
         margin-block-end: 16px;
       }
 
-      .chapters-panel-enter-from {
+      &.chapters-panel-enter-from {
         max-block-size: 540px;
       }
 
-      .sidebar-panel-enter-from {
+      &.sidebar-panel-enter-from {
         max-block-size: var(--sidebar-panel-max-block-size, 700px);
       }
     }
