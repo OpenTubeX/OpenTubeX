@@ -1133,6 +1133,25 @@ test.describe('custom playlists overview order', () => {
     await page.locator(sel.backButton).click()
     await expect(search).toHaveValue('Overview B')
     await expect(titles).toHaveText(['Overview B'])
+
+    await search.press('Escape')
+    await page.evaluate(() => {
+      window.$store.commit('setTabBarPosition', 'left')
+      window.$store.commit('setVerticalTabBarWidth', 260)
+    })
+    await setWindowSize(app, page, { width: 340, height: 880 })
+    const rows = page.locator('.libraryHeader :is(.libraryControls, .headingActions)')
+    await expect(rows).toHaveCount(2)
+    for (const row of await rows.all()) {
+      await expect(row.locator(':scope > .os-scrollbar-horizontal')).not.toHaveClass(/os-scrollbar-unusable/)
+      await row.getByRole('button').last().focus()
+      await expect.poll(() => row.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    }
+    await setWindowSize(app, page, { width: 820, height: 550 })
+    for (const row of await rows.all()) {
+      await expect(row.locator(':scope > .os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-unusable/)
+      await expect.poll(() => row.evaluate(element => element.scrollLeft)).toBe(0)
+    }
   })
 
   test('slides playlist cards aside while dragging and lets Escape cancel the drag', { tag: '@scale' }, async ({ page }) => {

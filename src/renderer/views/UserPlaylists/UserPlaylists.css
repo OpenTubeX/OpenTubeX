@@ -57,26 +57,27 @@
 
 .headingActions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
+  min-inline-size: 0;
   margin-inline-start: auto;
+  overflow-x: auto;
 }
 
 .headingActions > .btn {
-  min-block-size: 44px;
+  flex: none;
+  min-block-size: var(--library-touch-target, 44px);
   margin: 0;
+}
+
+.headingIconButton :deep(.iconButton) {
+  min-inline-size: var(--library-touch-target, 40px);
+  min-block-size: var(--library-touch-target, 40px);
 }
 
 @container route (inline-size <= 800px) {
   .headingActions {
     gap: 6px;
-  }
-
-  .headingIconButton :deep(.iconButton) {
-    inline-size: var(--phone-touch-target, 48px);
-    block-size: var(--phone-touch-target, 48px);
   }
 }
 

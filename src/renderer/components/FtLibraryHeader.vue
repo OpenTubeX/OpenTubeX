@@ -4,6 +4,7 @@
       <slot name="title" />
       <div
         v-if="canSearch || (count > 0 && $slots.filters)"
+        v-overlay-scrollbars
         class="libraryControls"
       >
         <FtButton
@@ -23,6 +24,7 @@
           :title="$t('Global.Sort By')"
           :icon="getIconForSortPreference(sortBy)"
           theme="secondary"
+          dropdown-portal
           :dropdown-options="options"
           :mobile-actions="mobileActions"
           @click="emit('sort', $event)"
@@ -111,7 +113,6 @@ useLocalSearch(searchButton, openSearch)
 
 <style scoped>
 .headingRow,
-.libraryControls,
 .librarySearch {
   display: flex;
   flex-wrap: wrap;
@@ -129,7 +130,16 @@ useLocalSearch(searchButton, openSearch)
 }
 
 .libraryControls {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.libraryControls :deep(.btn),
+.libraryControls :deep(.ftIconButton) {
+  flex: none;
 }
 
 .libraryControls :deep(.btn),
@@ -137,8 +147,8 @@ useLocalSearch(searchButton, openSearch)
   --button-padding-inline: 0;
 
   min-inline-size: 0;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: var(--library-touch-target, 40px);
+  block-size: var(--library-touch-target, 40px);
   margin: 0;
 }
 
@@ -158,20 +168,22 @@ useLocalSearch(searchButton, openSearch)
   min-inline-size: 0;
 }
 
+@media (any-pointer: coarse) {
+  .headingRow {
+    --library-touch-target: var(--phone-touch-target, 48px);
+  }
+}
+
 @container route (inline-size <= 800px) {
   .headingRow {
+    --library-touch-target: var(--phone-touch-target, 48px);
+
     justify-content: space-between;
     gap: 8px;
   }
 
   .libraryControls {
     gap: 6px;
-  }
-
-  .libraryControls :deep(.btn),
-  .libraryControls :deep(.iconButton) {
-    inline-size: var(--phone-touch-target, 48px);
-    block-size: var(--phone-touch-target, 48px);
   }
 }
 </style>

@@ -29,7 +29,10 @@
             </h2>
           </template>
           <template #actions>
-            <div class="headingActions">
+            <div
+              v-overlay-scrollbars
+              class="headingActions"
+            >
               <!-- Phones keep every action beside the heading as an icon button -->
               <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
                 <FtIconButton

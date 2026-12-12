@@ -122,6 +122,8 @@ test.describe('watch history', () => {
     await goTo(page, 'history')
     const actions = page.locator('.headingActions')
     const scrollbar = actions.locator(':scope > .os-scrollbar-horizontal')
+    const controls = page.locator('.libraryControls')
+    const controlsScrollbar = controls.locator(':scope > .os-scrollbar-horizontal')
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setTabBarPosition', 'left')
@@ -130,6 +132,9 @@ test.describe('watch history', () => {
     await setWindowSize(app, page, { width: 340, height: 880 })
     await expect(actions).toHaveAttribute('data-overlayscrollbars-viewport')
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+    await expect(controlsScrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+    await controls.getByRole('button', { name: 'Sort By' }).focus()
+    await expect.poll(() => controls.evaluate(row => row.scrollLeft)).toBeGreaterThan(0)
     for (const button of await actions.getByRole('button').all()) {
       await button.focus()
       await expect.poll(() => button.evaluate(button => {
@@ -153,6 +158,7 @@ test.describe('watch history', () => {
         await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 260))
       }
       await actions.evaluate(element => { element.scrollLeft = element.scrollWidth })
+      await controls.evaluate(element => { element.scrollLeft = element.scrollWidth })
       if (trigger === 'resize') await setWindowSize(app, page, { width: 732, height: 550 })
       if (trigger === 'tab width') await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 150))
       if (trigger === 'locale') {
@@ -170,6 +176,12 @@ test.describe('watch history', () => {
       await expect.poll(() => actions.evaluate(element => {
         const scrollbar = element.querySelector(':scope > .os-scrollbar-horizontal')
         return scrollbar.classList.contains('os-scrollbar-unusable') === (element.scrollWidth <= element.clientWidth)
+      })).toBe(true)
+      await expect.poll(() => controls.evaluate(row => {
+        const sort = row.querySelector('.iconButton')
+        const bar = row.querySelector(':scope > .os-scrollbar-horizontal')
+        return row.getBoundingClientRect().right - sort.getBoundingClientRect().right <= 1 &&
+          bar.classList.contains('os-scrollbar-unusable') === (row.scrollWidth <= row.clientWidth)
       })).toBe(true)
     }
   })
