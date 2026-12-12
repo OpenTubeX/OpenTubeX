@@ -457,8 +457,7 @@ onBeforeUnmount(() => {
 // ID, or its ID to another video
 function isSameCommand(command, other) {
   return command.localVideo
-    ? other.localVideo === true && command.label === other.label &&
-        command.detail === other.detail && command.group === other.group
+    ? other.localVideo === true && command.localVideoKey === other.localVideoKey
     : command.id === other.id
 }
 
