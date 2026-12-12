@@ -621,6 +621,7 @@
 }
 
 .commentSubscribedIcon {
+  color: var(--accent-color);
   font-size: 14px;
   vertical-align: middle;
   margin-inline: 0.25em;
