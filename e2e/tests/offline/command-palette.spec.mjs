@@ -647,6 +647,42 @@ test.describe('local video commands', () => {
     })
   }
 
+  test('keeps the scroll position and selection when more local matches arrive', async ({ page }) => {
+    await page.evaluate(video => {
+      const store = window.$store
+      store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+        ...video, videoId: `arrive${index}`, title: `${video.title} ${index}`,
+      })))
+    }, video)
+    const input = page.getByRole('combobox', { name: 'Search commands' })
+    await input.fill('journey')
+    const videos = page.getByRole('group', { name: 'Local videos', exact: true })
+    await expect(videos.getByRole('option')).toHaveCount(33)
+    const results = page.locator('.commandPaletteResults')
+    // A video whose ID changes when a new match with the same title and channel
+    // takes its place
+    const option = videos.getByRole('option').filter({ hasText: `${video.title} 0` })
+    await option.hover()
+    const selected = await option.getAttribute('id')
+    await expect(input).toHaveAttribute('aria-activedescendant', selected)
+    // Off the results, so scrolling them doesn't select another one
+    await page.mouse.move(0, 0)
+    const scrollTop = await results.evaluate(element => {
+      element.scrollTop = element.scrollHeight / 3
+      return element.scrollTop
+    })
+    expect(scrollTop).toBeGreaterThan(0)
+    await page.evaluate(video => {
+      window.$store.commit('upsertToHistoryCache', { ...video, videoId: 'arrive-late', title: `${video.title} 0` })
+    }, video)
+    await expect(videos.getByRole('option')).toHaveCount(34)
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
+    await expectValidResultsScroll(page)
+    await input.press('Enter')
+    await expect(page).toHaveURL(url => url.hash.slice(1).split('?')[0] === '/watch/arrive0')
+  })
+
   test('adds local download matches only after the download completes', async ({ page }) => {
     await page.evaluate(() => {
       const store = window.$store

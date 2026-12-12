@@ -3755,13 +3755,32 @@ test.describe('tab organizer', () => {
     await group.getByRole('button', { name: 'Expand group' }).evaluate(element => element.click())
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    await organizer.getByRole('searchbox', { name: 'Search tabs' }).fill('Only matching tab')
+    const search = organizer.getByRole('searchbox', { name: 'Search tabs' })
+    await search.fill('Only matching tab')
     await expect(group.locator('.tabOrganizerRow')).toHaveCount(1)
     await expect.poll(() => scroller.evaluate(element => ({
       distanceFromEnd: Math.abs(element.scrollTop - Math.max(0, element.scrollHeight - element.clientHeight)),
       scrollTop: element.scrollTop
     }))).toEqual({ distanceFromEnd: 0, scrollTop: 0 })
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
+
+    // Tabs that change while searching keep the scroll position
+    await search.fill('Scrollable tab')
+    await expect(group.locator('.tabOrganizerRow')).toHaveCount(23)
+    await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
+    const scrollTop = await scroller.evaluate(element => {
+      element.scrollTop = (element.scrollHeight - element.clientHeight) / 2
+      return element.scrollTop
+    })
+    expect(scrollTop).toBeGreaterThan(0)
+    await page.evaluate(() => window.ftElectron.tabs.create({
+      route: '/watch/organizer-scroll-late',
+      title: 'Scrollable tab late',
+      makeActive: false,
+      lazyLoad: true
+    }))
+    await expect(organizer.locator('.tabOrganizerRow').filter({ hasText: 'Scrollable tab late' })).toHaveCount(1)
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
   })
 
   test('searches tab metadata and manages persistent collapsible groups', async ({ page }) => {
