@@ -428,6 +428,11 @@ export class TabManager {
     /** @type {Map<string, string | null>} avatar data URL last sent per tab */
     this._announcedAvatarUrls = new Map()
     this.bridge = new TabRendererBridge(browserWindow)
+    /**
+     * Settles once the window has restored or created its first tabs.
+     * @type {Promise<void>}
+     */
+    this.initialTabsCreated = Promise.resolve()
     this._initialPresentationResolved = false
     this._initialPresentationPromise = new Promise(resolve => {
       this._resolveInitialPresentation = resolve
