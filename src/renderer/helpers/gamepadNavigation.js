@@ -6,7 +6,8 @@ const GAMEPAD_REPEAT_DELAY = 350
 const GAMEPAD_REPEAT_INTERVAL = 110
 const GAMEPAD_ACTIVE_RANGE_ATTRIBUTE = 'data-gamepad-active'
 const GAMEPAD_SCROLL_AXIS = 3
-const GAMEPAD_SCROLL_DEAD_ZONE = 0.2
+// Below this, an axis is at rest and does not scroll.
+const GAMEPAD_AXIS_DEAD_ZONE = 0.2
 // Pixels per second at full tilt of the right stick
 const GAMEPAD_SCROLL_SPEED = 1800
 // Keeps a long frame from jumping the page
@@ -115,6 +116,32 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   let stopped = false
   /** @type {{ target: Element | null, focus: Element | null, root: Element | Document, timestamp: number } | null} */
   let stickScroll = null
+  /**
+   * The axes of each connected gamepad that have been at rest since it
+   * connected. Controllers without the standard mapping can report pedals,
+   * triggers and throttles that rest at one end where a stick is expected, and
+   * a stick can be stuck, so an axis counts only once it has been centered.
+   * Otherwise it would scroll the page and move the focus on its own.
+   * @type {Map<number, { id: string, axes: Set<number> }>}
+   */
+  const centeredAxes = new Map()
+  /**
+   * @param {Gamepad} gamepad
+   * @param {number} axisIndex
+   * @returns {number} the axis's value, or 0 until it has been centered
+   */
+  const readAxis = (gamepad, axisIndex) => {
+    const value = gamepad.axes[axisIndex] ?? 0
+    let centered = centeredAxes.get(gamepad.index)
+    if (centered?.id !== gamepad.id) {
+      centered = { id: gamepad.id, axes: new Set() }
+      centeredAxes.set(gamepad.index, centered)
+    }
+    if (Math.abs(value) < GAMEPAD_AXIS_DEAD_ZONE) {
+      centered.axes.add(axisIndex)
+    }
+    return centered.axes.has(axisIndex) ? value : 0
+  }
   // Chromium shows where scripts move the focus only after keyboard input, so
   // menus and dialogs that a gamepad opened or closed would hide the focus they
   // move or return. Until a pointer or key is used again, focusing shows it.
@@ -159,13 +186,18 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   function pollGamepads(timestamp) {
     animationFrame = null
     const gamepads = getConnectedGamepads()
+    // A gamepad that connects again has to center its axes again. Polling
+    // pauses while the window is hidden, so the events below cover that time.
+    for (const index of centeredAxes.keys()) {
+      if (!gamepads.some(gamepad => gamepad.index === index)) centeredAxes.delete(index)
+    }
 
     if (!document.hasFocus()) {
       heldActions.clear()
       stickScroll = null
     } else {
       scrollWithStick(gamepads, timestamp)
-      const pressedActions = getPressedActions(gamepads)
+      const pressedActions = getPressedActions(gamepads, readAxis)
 
       for (const action of ACTION_ORDER) {
         if (!pressedActions.has(action)) {
@@ -202,10 +234,10 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   function scrollWithStick(gamepads, timestamp) {
     let axis = 0
     for (const gamepad of gamepads) {
-      const value = gamepad.axes[GAMEPAD_SCROLL_AXIS] ?? 0
+      const value = readAxis(gamepad, GAMEPAD_SCROLL_AXIS)
       if (Math.abs(value) > Math.abs(axis)) axis = value
     }
-    if (Math.abs(axis) < GAMEPAD_SCROLL_DEAD_ZONE) {
+    if (Math.abs(axis) < GAMEPAD_AXIS_DEAD_ZONE) {
       stickScroll = null
       return
     }
@@ -225,7 +257,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
     const elapsed = Math.min(timestamp - stickScroll.timestamp, GAMEPAD_SCROLL_MAX_FRAME)
     stickScroll.timestamp = timestamp
-    const tilt = (Math.abs(axis) - GAMEPAD_SCROLL_DEAD_ZONE) / (1 - GAMEPAD_SCROLL_DEAD_ZONE)
+    const tilt = (Math.abs(axis) - GAMEPAD_AXIS_DEAD_ZONE) / (1 - GAMEPAD_AXIS_DEAD_ZONE)
     // Squared, so a light tilt scrolls slowly enough to read.
     stickScroll.target?.scrollBy({ top: Math.sign(axis) * tilt * tilt * GAMEPAD_SCROLL_SPEED * elapsed / 1000, behavior: 'instant' })
   }
@@ -264,8 +296,14 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
   }
 
-  window.addEventListener('gamepadconnected', startPolling)
-  window.addEventListener('gamepaddisconnected', startPolling)
+  /** @param {GamepadEvent} event */
+  function handleGamepadChange(event) {
+    centeredAxes.delete(event.gamepad.index)
+    startPolling()
+  }
+
+  window.addEventListener('gamepadconnected', handleGamepadChange)
+  window.addEventListener('gamepaddisconnected', handleGamepadChange)
   window.addEventListener('pointerdown', handleOtherInput, true)
   window.addEventListener('keydown', handleOtherInput, true)
   window.addEventListener('focusin', rememberGamepadPageFocus)
@@ -277,8 +315,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     gamepadNavigationActive = false
     HTMLElement.prototype.focus = nativeFocus
     window.removeEventListener('focusin', rememberGamepadPageFocus)
-    window.removeEventListener('gamepadconnected', startPolling)
-    window.removeEventListener('gamepaddisconnected', startPolling)
+    window.removeEventListener('gamepadconnected', handleGamepadChange)
+    window.removeEventListener('gamepaddisconnected', handleGamepadChange)
     window.removeEventListener('pointerdown', handleOtherInput, true)
     window.removeEventListener('keydown', handleOtherInput, true)
     if (animationFrame !== null) {
@@ -577,8 +615,11 @@ function getConnectedGamepads() {
   }
 }
 
-/** @param {Gamepad[]} gamepads */
-function getPressedActions(gamepads) {
+/**
+ * @param {Gamepad[]} gamepads
+ * @param {(gamepad: Gamepad, axisIndex: number) => number} readAxis
+ */
+function getPressedActions(gamepads, readAxis) {
   const actions = new Set()
 
   for (const gamepad of gamepads) {
@@ -589,8 +630,8 @@ function getPressedActions(gamepads) {
       }
     }
 
-    const horizontalAxis = gamepad.axes[0] ?? 0
-    const verticalAxis = gamepad.axes[1] ?? 0
+    const horizontalAxis = readAxis(gamepad, 0)
+    const verticalAxis = readAxis(gamepad, 1)
     if (Math.abs(horizontalAxis) >= GAMEPAD_AXIS_THRESHOLD) {
       actions.add(horizontalAxis < 0 ? 'left' : 'right')
     }
