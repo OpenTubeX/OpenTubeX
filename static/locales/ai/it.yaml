@@ -582,6 +582,9 @@ Settings:
       Disk: disco
     Label: Prestazioni
   General Settings:
+    Open Profile List First:
+      Label: Apri prima l’elenco dei profili
+      Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.
     Invidious Instance Username: 'Nome utente dell''istanza'
     Invidious Instance Password: 'Password dell''istanza'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: Mantieni le pagine aperte nelle schede
     Description: Apri più pagine contemporaneamente senza perdere il punto in cui eri.
   Profile Menu:
+    Gamepad Description: Sull’icona del profilo, premi {profiles} per cambiare profilo o {settings} per accedere alle impostazioni rapide, ai download e a tutte le impostazioni.
+    Profile First Description: Seleziona l’icona del profilo per cambiare profilo. Fai clic con il pulsante destro sull’icona o tienila premuta per accedere alle impostazioni rapide, ai download e a tutte le impostazioni.
     Title: Impostazioni e profili
     Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Fai clic con il tasto destro su di esso per cambiare profilo.
     Touch Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.

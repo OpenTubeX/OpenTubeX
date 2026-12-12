@@ -582,6 +582,9 @@ Settings:
       Disk: diskoa
     Label: Errendimendua
   General Settings:
+    Open Profile List First:
+      Label: Ireki profilen zerrenda lehenik
+      Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
     Invidious Instance Username: 'Instantziaren erabiltzaile-izena'
     Invidious Instance Password: 'Instantziaren pasahitza'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: Mantendu orriak fitxetan irekita
     Description: Ireki hainbat orri aldi berean, zinen lekua galdu gabe.
   Profile Menu:
+    Gamepad Description: Profilaren ikonoan, sakatu {profiles} profilez aldatzeko edo {settings} ezarpen azkarrak, deskargak eta ezarpen guztiak ikusteko.
+    Profile First Description: Hautatu profilaren ikonoa profilez aldatzeko. Egin eskuineko klik bertan edo eduki sakatuta ezarpen azkarrak, deskargak eta ezarpen guztiak ikusteko.
     Title: Ezarpenak eta profilak
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.

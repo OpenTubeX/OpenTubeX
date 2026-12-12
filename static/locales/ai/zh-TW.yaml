@@ -582,6 +582,9 @@ Settings:
       Disk: 磁碟
     Label: 效能
   General Settings:
+    Open Profile List First:
+      Label: 優先開啟個人檔案清單
+      Description: 在個人檔案圖示上按右鍵或長按即可開啟快速設定。
     Invidious Instance Username: '執行個體使用者名稱'
     Invidious Instance Password: '執行個體密碼'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: 在分頁中保持頁面開啟
     Description: 同時開啟多個頁面，不會遺失目前的位置。
   Profile Menu:
+    Gamepad Description: 在個人檔案圖示上按 {profiles} 切換個人檔案，按 {settings} 存取快速設定、下載項目和所有設定。
+    Profile First Description: 選取個人檔案圖示即可切換個人檔案。在圖示上按右鍵或長按即可存取快速設定、下載項目和所有設定。
     Title: 設定與設定檔
     Description: 設定檔選單包含快速設定、下載及所有其他設定。按右鍵即可切換設定檔。
     Touch Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。

@@ -577,6 +577,9 @@ Settings:
       Disk: disk
     Label: Performance
   General Settings:
+    Open Profile List First:
+      Label: Open the profile list first
+      Description: Right-click or press and hold the profile icon to open quick settings.
     Invidious Instance Username: 'Instance username'
     Invidious Instance Password: 'Instance password'
     Data Saver Thumbnail Modes:
@@ -1925,6 +1928,8 @@ Tutorial:
     Title: Keep pages open in tabs
     Description: Open several pages at once without losing your place.
   Profile Menu:
+    Gamepad Description: On the profile icon, press {profiles} to switch profiles or {settings} for quick settings, downloads and all settings.
+    Profile First Description: Select the profile icon to switch profiles. Right-click or press and hold it for quick settings, downloads and all settings.
     Title: Settings and profiles
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.

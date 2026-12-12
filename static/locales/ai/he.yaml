@@ -587,6 +587,9 @@ Settings:
       Disk: כונן
     Label: ביצועים
   General Settings:
+    Open Profile List First:
+      Label: פתיחת רשימת הפרופילים תחילה
+      Description: כדי לפתוח את ההגדרות המהירות, יש ללחוץ לחיצה ימנית או ממושכת על סמל הפרופיל.
     Invidious Instance Username: 'שם המשתמש במופע'
     Invidious Instance Password: 'הסיסמה למופע'
     Data Saver Thumbnail Modes:
@@ -2089,6 +2092,8 @@ Tutorial:
     Title: השאירו דפים פתוחים בכרטיסיות
     Description: פתחו כמה דפים בבת אחת בלי לאבד את המקום שלכם.
   Profile Menu:
+    Gamepad Description: כשסמל הפרופיל מסומן, לחצו על {profiles} כדי להחליף פרופיל או על {settings} כדי לגשת להגדרות המהירות, להורדות ולכל ההגדרות.
+    Profile First Description: כדי להחליף פרופיל, בחרו בסמל הפרופיל. לחיצה ימנית או ממושכת עליו מאפשרת גישה להגדרות המהירות, להורדות ולכל ההגדרות.
     Title: הגדרות ופרופילים
     Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ימנית כדי להחליף פרופיל.
     Touch Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ארוכה כדי להחליף פרופיל.

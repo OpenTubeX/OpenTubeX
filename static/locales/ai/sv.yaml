@@ -582,6 +582,9 @@ Settings:
       Disk: diskutrymme
     Label: Prestanda
   General Settings:
+    Open Profile List First:
+      Label: Öppna profillistan först
+      Description: Högerklicka på profilikonen eller håll den intryckt för att öppna snabbinställningarna.
     Invidious Instance Username: 'Instansens användarnamn'
     Invidious Instance Password: 'Instansens lösenord'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: Håll sidor öppna i flikar
     Description: Öppna flera sidor samtidigt utan att tappa tråden.
   Profile Menu:
+    Gamepad Description: Tryck på {profiles} på profilikonen för att byta profil eller på {settings} för snabbinställningar, hämtningar och alla inställningar.
+    Profile First Description: Välj profilikonen för att byta profil. Högerklicka på den eller håll den intryckt för att komma åt snabbinställningar, hämtningar och alla inställningar.
     Title: Inställningar och profiler
     Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Högerklicka på den för att byta profil.
     Touch Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Tryck och håll på den för att byta profil.

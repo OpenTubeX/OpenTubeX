@@ -1,6 +1,33 @@
 import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, latestSettings, setWindowSize, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
 
+test('swaps the profile button actions without losing keyboard access to quick settings', async ({ app, page }) => {
+  const trigger = page.locator('.profileTrigger')
+  const profiles = page.getByRole('dialog', { name: 'Profile Select' }).getByRole('listbox')
+  const summary = page.locator('.quickSettingsMenu .profileSummary')
+  await trigger.click({ button: 'right' })
+  await expect(profiles).toBeVisible()
+  await trigger.click()
+
+  const general = await goToSettingsSection(page, 'general')
+  await general.locator('[data-setting-key="openProfileListFirst"] label').click()
+  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).openProfileListFirst).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.settingsWindow')).toBeHidden()
+
+  await trigger.press('Enter')
+  await expect(profiles).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(summary).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+
+  await trigger.click({ button: 'right' })
+  await expect(summary).toBeVisible()
+  await summary.click()
+  await expect(profiles).toBeVisible()
+})
+
 // Mixes selects, sliders and toggles across every common category. Startup
 // replaces these former defaults when they were saved without changes.
 const FORMER_DEFAULT_QUICK_SETTINGS = [

@@ -594,6 +594,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Open Profile List First:
+      Label: Əvvəlcə profil siyahısını aç
+      Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.
     Invidious Instance Username: 'Nümunənin istifadəçi adı'
     Invidious Instance Password: 'Nümunənin parolu'
     Data Saver Thumbnail Modes:
@@ -2065,6 +2068,8 @@ Tutorial:
     Title: Səhifələri vərəqlərdə açıq saxlayın
     Description: Yerinizi itirmədən bir neçə səhifəni eyni anda açın.
   Profile Menu:
+    Gamepad Description: Profil nişanında profili dəyişmək üçün {profiles}, sürətli ayarlar, endirmələr və bütün ayarlar üçün {settings} düyməsinə basın.
+    Profile First Description: Profili dəyişmək üçün profil nişanını seçin. Sürətli ayarlar, endirmələr və bütün ayarlar üçün nişana sağ klikləyin və ya onu basıb saxlayın.
     Title: Tənzimləmələr və profillər
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.

@@ -676,6 +676,9 @@ Settings:
   Return to Settings Menu: 설정 메뉴로 돌아가기
   Restart Required: '다시 시작 필요'
   General Settings:
+    Open Profile List First:
+      Label: 프로필 목록 먼저 열기
+      Description: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭하거나 길게 누르면 빠른 설정이 열립니다.
     Invidious Instance Username: '인스턴스 사용자 이름'
     Invidious Instance Password: '인스턴스 비밀번호'
     Data Saver Thumbnail Modes:
@@ -2309,6 +2312,8 @@ Tutorial:
     Title: 페이지를 탭에 열어 두기
     Description: 보던 위치를 잃지 않고 여러 페이지를 동시에 열 수 있습니다.
   Profile Menu:
+    Gamepad Description: 프로필 아이콘에서 {profiles} 버튼을 누르면 프로필이 전환되고 {settings} 버튼을 누르면 빠른 설정, 다운로드, 전체 설정을 이용할 수 있습니다.
+    Profile First Description: 프로필 아이콘을 선택하면 프로필을 전환할 수 있습니다. 아이콘을 마우스 오른쪽 버튼으로 클릭하거나 길게 누르면 빠른 설정, 다운로드, 전체 설정을 이용할 수 있습니다.
     Title: 설정 및 프로필
     Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 마우스 오른쪽 버튼으로 클릭하면 프로필을 전환할 수 있습니다.
     Touch Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.

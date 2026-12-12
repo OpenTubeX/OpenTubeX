@@ -584,6 +584,9 @@ Settings:
       Disk: diska
     Label: Performanse
   General Settings:
+    Open Profile List First:
+      Label: Prvo otvori popis profila
+      Description: Za otvaranje brzih postavki desnom tipkom miša kliknite ikonu profila ili je pritisnite i zadržite.
     Invidious Instance Username: 'Korisničko ime instance'
     Invidious Instance Password: 'Lozinka instance'
     Data Saver Thumbnail Modes:
@@ -2064,6 +2067,8 @@ Tutorial:
     Title: Držite stranice otvorene u karticama
     Description: Otvorite više stranica odjednom bez gubljenja mjesta na kojem ste stali.
   Profile Menu:
+    Gamepad Description: Na ikoni profila pritisnite {profiles} za promjenu profila ili {settings} za brze postavke, preuzimanja i sve postavke.
+    Profile First Description: Odaberite ikonu profila za promjenu profila. Kliknite je desnom tipkom miša ili je pritisnite i zadržite za pristup brzim postavkama, preuzimanjima i svim postavkama.
     Title: Postavke i profili
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.

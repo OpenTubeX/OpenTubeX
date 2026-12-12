@@ -4,7 +4,7 @@
     :enabled="phoneLayout"
     :open="open"
     teleport
-    :title="profilePanelOpen ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings')"
+    :title="menuTitle"
     :back="profilePanelOpen"
     @closed="handleSheetClosed"
     @back="closeProfilePanel"
@@ -40,7 +40,7 @@
         class="quickSettingsMenu"
         :class="{ phoneQuickSettings: phoneLayout, previewQuickSettings: preview }"
         :role="phoneLayout || preview ? null : 'dialog'"
-        :aria-label="t('Settings.Quick Settings.Quick Settings')"
+        :aria-label="menuTitle"
         tabindex="-1"
         @focusout="handleMenuFocusOut"
         @keydown.esc.prevent.stop="profilePanelOpen ? closeProfilePanel() : closeMenu()"
@@ -142,8 +142,10 @@
               />
               <span class="profileSummaryText">
                 <strong dir="auto">{{ translateProfileName(activeProfile) }}</strong>
-                <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
-                <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
+                <template v-if="!store.getters.getOpenProfileListFirst && !gamepadInputLast">
+                  <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
+                  <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
+                </template>
               </span>
               <FtIcon :icon="['fas', 'angle-right']" />
             </button>
@@ -517,6 +519,7 @@ import {
 } from '../../helpers/quickSettings'
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
+import { gamepadInputLast } from '../../helpers/gamepadInput'
 import { switchActiveProfile, translateProfileName as getTranslatedProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 
@@ -535,6 +538,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'close-for-action', 'closed', 'update:profile-panel-open'])
 
 const { locale, t } = useI18n()
+const menuTitle = computed(() => props.profilePanelOpen ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings'))
 const shortViewport = usePhoneLayout('(max-height: 600px)')
 const phoneLayout = computed(() => !props.preview && (props.compactHeader || shortViewport.value))
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR

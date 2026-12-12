@@ -514,6 +514,9 @@ Settings:
       Disk: ketta
     Label: Jõudlus
   General Settings:
+    Open Profile List First:
+      Label: Ava esmalt profiilide loend
+      Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.
     Invidious Instance Username: 'Instantsi kasutajanimi'
     Invidious Instance Password: 'Instantsi parool'
     Data Saver Thumbnail Modes:
@@ -1984,6 +1987,8 @@ Tutorial:
     Title: Hoidke lehed vahekaartidel avatuna
     Description: Avage korraga mitu lehte, ilma et kaotaksite oma kohta.
   Profile Menu:
+    Gamepad Description: Profiiliikoonil vajuta profiili vahetamiseks {profiles} või kiirseadete, allalaadimiste ja kõigi seadete avamiseks {settings}.
+    Profile First Description: Profiili vahetamiseks vali profiiliikoon. Kiirseadete, allalaadimiste ja kõigi seadete avamiseks paremklõpsa ikoonil või hoia seda all.
     Title: Seadistused ja profiilid
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.

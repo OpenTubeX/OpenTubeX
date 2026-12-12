@@ -582,6 +582,9 @@ Settings:
       Disk: disks
     Label: Afköst
   General Settings:
+    Open Profile List First:
+      Label: Opna prófílalistann fyrst
+      Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
     Invidious Instance Username: 'Notandanafn tilviks'
     Invidious Instance Password: 'Lykilorð tilviks'
     Data Saver Thumbnail Modes:
@@ -2059,6 +2062,8 @@ Tutorial:
     Title: Hafðu síður opnar í flipum
     Description: Opnaðu margar síður í einu án þess að missa þráðinn.
   Profile Menu:
+    Gamepad Description: Á prófíltákninu skaltu ýta á {profiles} til að skipta um prófíl eða {settings} fyrir flýtistillingar, niðurhal og allar stillingar.
+    Profile First Description: Veldu prófíltáknið til að skipta um prófíl. Hægrismelltu á það eða haltu því inni til að opna flýtistillingar, niðurhal og allar stillingar.
     Title: Stillingar og notkunarsnið
     Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Hægrismelltu á hana til að skipta um notkunarsnið.
     Touch Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu og haltu á henni til að skipta um notkunarsnið.

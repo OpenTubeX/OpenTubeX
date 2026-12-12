@@ -1370,6 +1370,15 @@ export async function keepAppClasses(page, ...classNames) {
   }, classNames)
 }
 
+async function openQuickSettings(page) {
+  await page.locator('.profileTrigger').click()
+  const menu = page.locator('.quickSettingsMenu')
+  await expect(menu).toBeVisible()
+  if (await menu.locator('.profileList').isVisible()) {
+    await menu.press('Escape')
+  }
+}
+
 /**
  * Navigates via the side nav. Some routes appear twice in the side nav
  * (regular entry + "more options" flyout), so this clicks the first one.
@@ -1380,7 +1389,7 @@ export async function goTo(page, route) {
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
-      await page.locator('.profileTrigger').click()
+      await openQuickSettings(page)
       await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true }).click()
     }
     await expect(page.getByRole('dialog', { name: 'Downloads', exact: true })).toBeVisible()
@@ -1392,8 +1401,7 @@ export async function goTo(page, route) {
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
-      await page.locator('.profileTrigger').click()
-      await expect(page.locator('.quickSettingsMenu')).toBeVisible()
+      await openQuickSettings(page)
       await page.locator('.allSettingsShortcut').click()
     }
     await expect(page.locator('.settingsWindow')).toBeVisible()

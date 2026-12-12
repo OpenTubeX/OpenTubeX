@@ -694,6 +694,9 @@ Settings:
   Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
+    Open Profile List First:
+      Label: Najprej odpri seznam profilov
+      Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
     Invidious Instance Username: 'Uporabniško ime primerka'
     Invidious Instance Password: 'Geslo primerka'
     Data Saver Thumbnail Modes:
@@ -2370,6 +2373,8 @@ Tutorial:
     Title: Strani ohranite odprte v zavihkih
     Description: Odprite več strani hkrati, ne da bi izgubili mesto, kjer ste ostali.
   Profile Menu:
+    Gamepad Description: Na ikoni profila pritisnite {profiles} za preklop profila ali {settings} za hitre nastavitve, prenose in vse nastavitve.
+    Profile First Description: Za preklop profila izberite ikono profila. Kliknite jo z desno tipko miške ali jo pridržite za dostop do hitrih nastavitev, prenosov in vseh nastavitev.
     Title: Nastavitve in profili
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.

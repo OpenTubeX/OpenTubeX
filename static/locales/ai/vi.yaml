@@ -582,6 +582,9 @@ Settings:
       Disk: ổ đĩa
     Label: Hiệu năng
   General Settings:
+    Open Profile List First:
+      Label: Mở danh sách hồ sơ trước
+      Description: Nhấp chuột phải hoặc nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
     Invidious Instance Username: 'Tên người dùng của máy chủ'
     Invidious Instance Password: 'Mật khẩu của máy chủ'
     Data Saver Thumbnail Modes:
@@ -2059,6 +2062,8 @@ Tutorial:
     Title: Giữ trang mở trong thẻ
     Description: Mở nhiều trang cùng lúc mà không mất vị trí đang xem.
   Profile Menu:
+    Gamepad Description: Trên biểu tượng hồ sơ, nhấn {profiles} để chuyển hồ sơ hoặc {settings} để truy cập phần cài đặt nhanh, nội dung tải xuống và tất cả chế độ cài đặt.
+    Profile First Description: Chọn biểu tượng hồ sơ để chuyển hồ sơ. Nhấp chuột phải hoặc nhấn giữ biểu tượng đó để truy cập phần cài đặt nhanh, nội dung tải xuống và tất cả chế độ cài đặt.
     Title: Cài đặt và hồ sơ
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.

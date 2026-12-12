@@ -582,6 +582,9 @@ Settings:
       Disk: "ar bladenn"
     Label: Digonusted
   General Settings:
+    Open Profile List First:
+      Label: Digeriñ roll ar profiloù da gentañ
+      Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
     Invidious Instance Username: 'Anv implijer an istañs'
     Invidious Instance Password: 'Ger-tremen an istañs'
     Data Saver Thumbnail Modes:
@@ -2055,6 +2058,8 @@ Tutorial:
     Title: "Derc'hel pajennoù digor en ivinelloù"
     Description: Digorit meur a bajenn war un dro hep koll ho lec’h.
   Profile Menu:
+    Gamepad Description: War arlun ar profil, pouezit war {profiles} evit cheñch profil pe war {settings} evit tizhout an arventennoù prim, ar pellgargadennoù hag an holl arventennoù.
+    Profile First Description: Dibabit arlun ar profil evit cheñch profil. Klikit warnañ gant ar bouton dehou pe dalc'hit da bouezañ warnañ evit tizhout an arventennoù prim, ar pellgargadennoù hag an holl arventennoù.
     Title: Arventennoù ha profiloù
     Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Klikit a-zehou warnañ evit cheñch profil.
     Touch Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Pouezit ha dalc’hit warnañ evit cheñch profil.

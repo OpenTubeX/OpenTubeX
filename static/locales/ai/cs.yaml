@@ -582,6 +582,9 @@ Settings:
       Disk: disku
     Label: Výkon
   General Settings:
+    Open Profile List First:
+      Label: Nejprve otevřít seznam profilů
+      Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.
     Invidious Instance Username: 'Uživatelské jméno instance'
     Invidious Instance Password: 'Heslo instance'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: Nechte stránky otevřené na kartách
     Description: Otevřete několik stránek najednou, aniž byste ztratili místo, kde jste skončili.
   Profile Menu:
+    Gamepad Description: Na ikoně profilu stiskněte {profiles} pro přepnutí profilu nebo {settings} pro rychlá nastavení, stažené soubory a všechna nastavení.
+    Profile First Description: Výběrem ikony profilu přepnete profil. Kliknutím pravým tlačítkem na ikonu nebo jejím podržením otevřete rychlá nastavení, stažené soubory a všechna nastavení.
     Title: Nastavení a profily
     Description: Nabídka profilu obsahuje rychlé nastavení, stahování a všechna ostatní nastavení. Kliknutím pravým tlačítkem na ni přepnete profil.
     Touch Description: Nabídka profilu obsahuje rychlé nastavení, stahování a všechna ostatní nastavení. Klepnutím a podržením přepnete profil.

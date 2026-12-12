@@ -1,3 +1,4 @@
+import { gamepadInputLast } from './gamepadInput'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -145,18 +146,17 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   // Chromium shows where scripts move the focus only after keyboard input, so
   // menus and dialogs that a gamepad opened or closed would hide the focus they
   // move or return. Until a pointer or key is used again, focusing shows it.
-  let gamepadInputLast = false
   const nativeFocus = HTMLElement.prototype.focus
   /** @param {FocusOptions} [options] */
   HTMLElement.prototype.focus = function (options) {
-    nativeFocus.call(this, gamepadInputLast && options?.focusVisible === undefined ? { ...options, focusVisible: true } : options)
+    nativeFocus.call(this, gamepadInputLast.value && options?.focusVisible === undefined ? { ...options, focusVisible: true } : options)
   }
   // Until when Back returns the focus to the page, see restorePageFocusAfterBack()
   let restoreFocusUntil = 0
   /** @param {Event} event */
   const handleOtherInput = (event) => {
     if (!event.isTrusted) return
-    gamepadInputLast = false
+    gamepadInputLast.value = false
     restoreFocusUntil = 0
   }
   // Its own listener, as the remote's stops with the remote.
@@ -222,6 +222,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
     if (gamepads.length > 0 || heldActions.size > 0) {
       startPolling()
+    } else {
+      gamepadInputLast.value = false
     }
   }
 
@@ -267,7 +269,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
    * @param {boolean} [repeat] Whether a held button repeats the action
    */
   function runAction(action, repeat = false) {
-    gamepadInputLast = true
+    gamepadInputLast.value = true
     if (DIRECTION_ACTIONS.has(action)) {
       onNavigate()
       // A focus that scrolled away, such as an inline video, moves to what shows instead.
@@ -313,6 +315,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   return () => {
     stopped = true
     gamepadNavigationActive = false
+    gamepadInputLast.value = false
     HTMLElement.prototype.focus = nativeFocus
     window.removeEventListener('focusin', rememberGamepadPageFocus)
     window.removeEventListener('gamepadconnected', handleGamepadChange)

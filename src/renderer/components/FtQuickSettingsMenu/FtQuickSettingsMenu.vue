@@ -28,7 +28,7 @@
       :aria-controls="id"
       :style="{ background: activeProfile.bgColor, color: activeProfile.textColor }"
       @click="toggleMenu"
-      @contextmenu.stop.prevent="openProfilePanelFromContextMenu"
+      @contextmenu.stop.prevent="openAlternateMenu"
       @mousedown="handleTriggerMouseDown"
       @keydown.esc.stop="closeMenu"
     >
@@ -110,9 +110,11 @@ let mouseDownOnTrigger = false
 const activeProfile = computed(() => store.getters.getActiveProfile)
 const musicModeTabId = computed(() => store.getters.getActiveTabId ?? 'web')
 const musicMode = computed(() => store.getters.getTabMusicMode(musicModeTabId.value))
-const triggerLabel = computed(() => musicMode.value
-  ? `${t('Settings.Quick Settings.Quick Settings')} — ${t('Video.Player.Music Mode')}`
-  : t('Settings.Quick Settings.Quick Settings'))
+const openProfileListFirst = computed(() => store.getters.getOpenProfileListFirst)
+const triggerLabel = computed(() => {
+  const label = openProfileListFirst.value ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings')
+  return musicMode.value ? `${label} — ${t('Video.Player.Music Mode')}` : label
+})
 
 const activeProfileInitial = computed(() => activeProfile.value?.name
   ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
@@ -121,13 +123,13 @@ const activeProfileInitial = computed(() => activeProfile.value?.name
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
   if (menuOpen.value) {
-    profilePanelOpen.value = false
+    profilePanelOpen.value = openProfileListFirst.value
     menuRendered.value = true
   }
 }
 
-function openProfilePanelFromContextMenu() {
-  profilePanelOpen.value = true
+function openAlternateMenu() {
+  profilePanelOpen.value = !openProfileListFirst.value
   menuOpen.value = true
   menuRendered.value = true
   focusRequest.value++

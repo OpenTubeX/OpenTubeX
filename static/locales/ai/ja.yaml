@@ -582,6 +582,9 @@ Settings:
       Disk: ディスク
     Label: パフォーマンス
   General Settings:
+    Open Profile List First:
+      Label: 先にプロフィール一覧を開く
+      Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
     Invidious Instance Username: 'インスタンスのユーザー名'
     Invidious Instance Password: 'インスタンスのパスワード'
     Data Saver Thumbnail Modes:
@@ -2053,6 +2056,8 @@ Tutorial:
     Title: ページをタブで開いたままに
     Description: 現在の位置を失うことなく、複数のページを同時に開けます。
   Profile Menu:
+    Gamepad Description: プロフィールアイコンで {profiles} を押すとプロフィールを切り替えられます。{settings} を押すとクイック設定、ダウンロード、すべての設定にアクセスできます。
+    Profile First Description: プロフィールを切り替えるには、プロフィールアイコンを選択します。アイコンを右クリックまたは長押しすると、クイック設定、ダウンロード、すべての設定にアクセスできます。
     Title: 設定とプロファイル
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。

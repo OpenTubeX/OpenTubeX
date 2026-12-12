@@ -587,6 +587,9 @@ Settings:
       Disk: schijf
     Label: Prestaties
   General Settings:
+    Open Profile List First:
+      Label: Eerst de profiellijst openen
+      Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
     Invidious Instance Username: 'Gebruikersnaam van instantie'
     Invidious Instance Password: 'Wachtwoord van instantie'
     Data Saver Thumbnail Modes:
@@ -2089,6 +2092,8 @@ Tutorial:
     Title: Pagina's openhouden in tabbladen
     Description: Open meerdere pagina's tegelijk zonder je plek kwijt te raken.
   Profile Menu:
+    Gamepad Description: Druk op het profielpictogram op {profiles} om van profiel te wisselen of op {settings} voor snelle instellingen, downloads en alle instellingen.
+    Profile First Description: Selecteer het profielpictogram om van profiel te wisselen. Klik er met de rechtermuisknop op of houd het ingedrukt voor snelle instellingen, downloads en alle instellingen.
     Title: Instellingen en profielen
     Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Klik er met de rechtermuisknop op om van profiel te wisselen.
     Touch Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Tik erop en houd vast om van profiel te wisselen.

@@ -358,6 +358,9 @@ Settings:
     Providers: Dostawcy
     System: System
   General Settings:
+    Open Profile List First:
+      Label: Najpierw otwieraj listę profili
+      Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
     Data Saver Thumbnail Modes:
@@ -1494,6 +1497,8 @@ Tutorial:
     Title: Zachowuj otwarte strony na kartach
     Description: Otwieraj kilka stron naraz bez utraty bieżącego miejsca.
   Profile Menu:
+    Gamepad Description: Na ikonie profilu naciśnij {profiles}, aby przełączyć profil, lub {settings}, aby otworzyć szybkie ustawienia, pobrane pliki i wszystkie ustawienia.
+    Profile First Description: Wybierz ikonę profilu, aby przełączyć profil. Kliknij ją prawym przyciskiem myszy lub przytrzymaj, aby uzyskać dostęp do szybkich ustawień, pobranych plików i wszystkich ustawień.
     Title: Ustawienia i profile
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.

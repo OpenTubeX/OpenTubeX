@@ -635,6 +635,9 @@ Settings:
       Disk: disko
     Label: Rendimento
   General Settings:
+    Open Profile List First:
+      Label: Malfermi unue la liston de profiloj
+      Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
     Invidious Instance Username: 'Uzantnomo de la nodo'
     Invidious Instance Password: 'Pasvorto de la nodo'
     Data Saver Thumbnail Modes:
@@ -2110,6 +2113,8 @@ Tutorial:
     Title: Tenu paĝojn malfermitaj en langetoj
     Description: Malfermu plurajn paĝojn samtempe sen perdi vian lokon.
   Profile Menu:
+    Gamepad Description: Ĉe la profila piktogramo, premu {profiles} por ŝanĝi profilon aŭ {settings} por aliri la rapidajn agordojn, elŝutojn kaj ĉiujn agordojn.
+    Profile First Description: Elektu la profilan piktogramon por ŝanĝi profilon. Dekstre alklaku aŭ longe premu ĝin por aliri la rapidajn agordojn, elŝutojn kaj ĉiujn agordojn.
     Title: Agordoj kaj profiloj
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.

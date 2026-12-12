@@ -370,6 +370,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // 0 derives the column count from the window width and thumbnail size.
     gridColumns: 0,
     playlistGridColumns: 0,
+    openProfileListFirst: false,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
     // 0 keeps the dock column's automatic width.
