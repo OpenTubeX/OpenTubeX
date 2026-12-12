@@ -1,14 +1,20 @@
 import { expectedDownloadDuration } from '../../ytDlpArguments.js'
 
-// yt-dlp's FormatSorter ranks VP9 profile 2 separately from ordinary VP9.
+// yt-dlp's FormatSorter expands codec:<limit> to vcodec:<limit>,acodec.
 const VIDEO_CODEC_ORDER = [
   /^av0?1/i, /^vp0?9\.0?2/i, /^vp0?9/i, /^(?:[hx]265|he?vc?)/i,
   /^(?:[hx]264|avc)/i, /^vp0?8/i, /^(?:mp4v|h263)/i, /^theora/i
 ]
+const AUDIO_CODEC_ORDER = [
+  /^[af]lac/i, /^(?:wav|aiff)/i, /^opus/i, /^(?:vorbis|ogg)/i, /^aac/i,
+  /^mp?4a?/i, /^mp3/i, /^ac-?4/i, /^e-?a?c-?3/i, /^ac-?3/i, /^dts/i
+]
 
-function codecRank(codec) {
-  const index = VIDEO_CODEC_ORDER.findIndex(pattern => pattern.test(codec))
-  return index < 0 ? 0 : VIDEO_CODEC_ORDER.length - index
+function codecRank(codec, order) {
+  if (codec === 'none') return -2
+  if (!codec) return -1
+  const index = order.findIndex(pattern => pattern.test(codec))
+  return index < 0 ? 0 : order.length - index
 }
 
 // For each -S field, yt-dlp prefers the highest value up to the limit,
@@ -18,26 +24,43 @@ function cappedRank(value, limit) {
   return value <= limit ? value : -value
 }
 
-function selectVideo(formats, quality, videoCodec) {
+function hasAudio(format) {
+  return format.acodec && format.acodec !== 'none'
+}
+
+function selectVideoStreams(formats, quality, videoCodec) {
   const resolutionLimit = Number(quality)
-  const codecLimit = videoCodec ? codecRank(videoCodec) : 0
-  let best = null
+  const codecLimit = videoCodec ? codecRank(videoCodec, VIDEO_CODEC_ORDER) : 0
+  let video = null
+  let audio = null
   let bestResolution = -Infinity
-  let bestCodec = -Infinity
+  let bestVideoCodec = -Infinity
+  let bestCombinedAudio = -Infinity
+  let bestSeparateAudio = -Infinity
   for (const format of formats) {
-    if (!format.vcodec || format.vcodec === 'none') continue
+    if (!format.vcodec) continue
+    const audioRank = codecLimit ? codecRank(format.acodec, AUDIO_CODEC_ORDER) : 0
+    if (format.vcodec === 'none') {
+      if (hasAudio(format) && audioRank >= bestSeparateAudio) {
+        audio = format
+        bestSeparateAudio = audioRank
+      }
+      continue
+    }
     const resolution = Math.min(format.width || Infinity, format.height || Infinity)
     if (!Number.isFinite(resolution) || resolution <= 0) continue
     const resolutionRank = cappedRank(resolution, resolutionLimit)
-    const codec = codecLimit ? cappedRank(codecRank(format.vcodec), codecLimit) : 0
+    const videoRank = codecLimit ? cappedRank(codecRank(format.vcodec, VIDEO_CODEC_ORDER), codecLimit) : 0
     // Formats arrive worst to best, so take the last match on a tie.
-    if (resolutionRank > bestResolution || (resolutionRank === bestResolution && codec >= bestCodec)) {
-      best = format
+    const preference = resolutionRank - bestResolution || videoRank - bestVideoCodec || audioRank - bestCombinedAudio
+    if (preference >= 0) {
+      video = format
       bestResolution = resolutionRank
-      bestCodec = codec
+      bestVideoCodec = videoRank
+      bestCombinedAudio = audioRank
     }
   }
-  return best
+  return { video, audio }
 }
 
 function streamBytes(format, duration, seconds) {
@@ -72,13 +95,12 @@ export function estimateDownloadSize(info, options, choice) {
 
   const seconds = expectedDownloadDuration(options, info.duration)
   if ((options.startTime || options.endTime) && (!info.duration || !seconds)) return null
-  const hasAudio = format => format.acodec && format.acodec !== 'none'
-  const audio = info.formats.findLast(format => format.vcodec === 'none' && hasAudio(format))
   if (options.mode === 'audio') {
+    const audio = info.formats.findLast(format => format.vcodec === 'none' && hasAudio(format))
     return audioBytes(audio ?? info.formats.findLast(hasAudio), choice, info.duration, seconds)
   }
 
-  const video = selectVideo(info.formats, choice, options.videoCodec)
+  const { video, audio } = selectVideoStreams(info.formats, choice, options.videoCodec)
   const videoSize = streamBytes(video, info.duration, seconds)
   if (videoSize === null || video.acodec !== 'none') return videoSize
   const audioSize = streamBytes(audio, info.duration, seconds)

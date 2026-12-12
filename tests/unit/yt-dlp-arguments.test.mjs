@@ -262,6 +262,30 @@ test('download estimates combine separate streams and respect the resolution cap
   assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
 })
 
+test('a video codec preference also prioritizes audio codec over frame rate and channel count', () => {
+  const video = { mode: 'video' }
+  const h264 = { ...video, videoCodec: 'h264' }
+  const stream = { vcodec: 'avc1.64001f', width: 1280, height: 720 }
+  const combined = {
+    formats: [
+      { ...stream, acodec: 'opus', fps: 30, filesize: 10000000 },
+      { ...stream, acodec: 'mp4a.40.2', fps: 60, filesize: 20000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(combined, video, '720'), 20000000)
+  assert.equal(estimateDownloadSize(combined, h264, '720'), 10000000)
+
+  const separate = {
+    formats: [
+      { vcodec: 'none', acodec: 'opus', audio_channels: 2, filesize: 1000000 },
+      { vcodec: 'none', acodec: 'mp4a.40.2', audio_channels: 6, filesize: 2000000 },
+      { ...stream, acodec: 'none', filesize: 12000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(separate, video, '720'), 14000000)
+  assert.equal(estimateDownloadSize(separate, h264, '720'), 13000000)
+})
+
 test('audio extraction from a combined format excludes the video bitrate', () => {
   const format = mapPlaybackFormat({ vcodec: 'vp9', acodec: 'opus', tbr: 2000, abr: 96, filesize: 25000000 })
   const info = { duration: 100, formats: [format] }
