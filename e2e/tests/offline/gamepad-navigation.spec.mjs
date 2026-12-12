@@ -48,11 +48,11 @@ test('only shows focus feedback during keyboard or gamepad navigation', async ({
   await expect(searchInput).toHaveCSS('box-shadow', unfocusedBoxShadow)
 })
 
-async function connectMockGamepad(page) {
-  await page.evaluate(() => {
+async function connectMockGamepad(page, axes = [0, 0, 0, 0]) {
+  await page.evaluate((axes) => {
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }))
     const gamepad = {
-      axes: [0, 0, 0, 0],
+      axes,
       buttons,
       connected: true,
       id: 'E2E standard controller',
@@ -81,7 +81,7 @@ async function connectMockGamepad(page) {
     const event = new Event('gamepadconnected')
     Object.defineProperty(event, 'gamepad', { value: gamepad })
     window.dispatchEvent(event)
-  })
+  }, axes)
 }
 
 /**
@@ -587,6 +587,32 @@ test('scrolls with the right stick and moves on from what shows', async ({ app, 
     return focused !== document.body && focused.tabIndex >= 0 && rect.bottom > 0 && rect.top < window.innerHeight
   })).toBe(true)
   expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollY)).toBeLessThan(viewportHeight)
+})
+
+test('ignores sticks and axes that rest off center until they center', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => element.pause())
+  await page.bringToFront()
+  const channelName = page.locator(`${activeTab} a.channelName`).first()
+  await channelName.focus()
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
+  // Pedals, triggers and throttles of controllers without the standard mapping rest at one end.
+  await connectMockGamepad(page, [0, 1, 0, -1])
+  let polls = await page.evaluate(() => window.__e2eGamepadPolls)
+  await waitForGamepadPoll(page, polls + 10)
+  expect(await page.evaluate(() => window.scrollY)).toBe(400)
+  await expect(channelName).toBeFocused()
+
+  // Once centered, the right stick scrolls again.
+  polls = await page.evaluate(() => {
+    window.__e2eGamepad.axes = [0, 0, 0, 0]
+    return window.__e2eGamepadPolls
+  })
+  await waitForGamepadPoll(page, polls + 1)
+  await page.evaluate(() => { window.__e2eGamepad.axes[3] = -1 })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await page.evaluate(() => { window.__e2eGamepad.axes[3] = 0 })
 })
 
 test('backs out of the player menu without leaving the video', async ({ app, page }) => {
