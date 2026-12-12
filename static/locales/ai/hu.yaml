@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: Régebbi videók ellenőrzése
     Save Channel Data: "Csatornaadatok mentése"
     Index Subscribed Channels: Feliratkozott csatornák mentése a háttérben
+    Index Subscribed Channels Progress: "Teljesen mentett csatornák: {saved}/{total}"
     Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"

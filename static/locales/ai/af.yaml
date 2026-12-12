@@ -1712,6 +1712,7 @@ Settings:
     Check Older Videos: Gaan ouer video’s na
     Save Channel Data: "Stoor kanaaldata"
     Index Subscribed Channels: Stoor ingetekende kanale in die agtergrond
+    Index Subscribed Channels Progress: "Kanale volledig gestoor: {saved} van {total}"
     Notify About Inactive Channels: Stel in kennis oor kanale sonder oplaaie
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"

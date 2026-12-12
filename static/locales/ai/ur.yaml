@@ -1590,6 +1590,7 @@ Settings:
     Check Older Videos: پرانی ویڈیوز چیک کریں
     Save Channel Data: "چینل کا ڈیٹا محفوظ کریں"
     Index Subscribed Channels: سبسکرائب کیے گئے چینلز پس منظر میں محفوظ کریں
+    Index Subscribed Channels Progress: "مکمل محفوظ شدہ چینلز: {total} میں سے {saved}"
     Notify About Inactive Channels: بغیر اپ لوڈ والے چینلز کی اطلاع دیں
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش اور تجاویز میں دیکھی گئی ویڈیوز چھپائیں"

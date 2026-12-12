@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: Tarkista vanhemmat videot
     Save Channel Data: "Tallenna kanavien tiedot"
     Index Subscribed Channels: Tallenna tilatut kanavat taustalla
+    Index Subscribed Channels Progress: "Kokonaan tallennetut kanavat: {saved}/{total}"
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"

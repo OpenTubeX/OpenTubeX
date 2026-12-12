@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Athuga eldri myndskeið
     Save Channel Data: "Vista gögn rása"
     Index Subscribed Channels: Vista rásir í áskrift í bakgrunni
+    Index Subscribed Channels Progress: "Rásir vistaðar að fullu: {saved} af {total}"
     Notify About Inactive Channels: Tilkynna um rásir án upphleðslu
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Fela áhorfð myndskeið í leit og meðmælum"

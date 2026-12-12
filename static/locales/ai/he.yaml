@@ -1528,6 +1528,7 @@ Settings:
     Check Older Videos: בדיקת סרטונים ישנים יותר
     Save Channel Data: "שמירת נתוני ערוצים"
     Index Subscribed Channels: שמירת ערוצים שנרשמת אליהם ברקע
+    Index Subscribed Channels Progress: "ערוצים שנשמרו במלואם: {saved} מתוך {total}"
     Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"

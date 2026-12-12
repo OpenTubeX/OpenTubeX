@@ -3,11 +3,11 @@ import { watch } from 'vue'
 import { usesInvidiousApi } from '../../apiBackends'
 import { channelIndexItemId } from '../../channelIndex'
 import {
+  createIndexedTabWriter,
   getIndexedChannels,
   loadIndexedChannel,
   saveIndexedChannel,
   saveIndexedPlaylist,
-  saveIndexedTab,
   onChannelIndexCleared,
   setIndexedChannelCrawled,
 } from './channelIndex'
@@ -50,6 +50,13 @@ const REQUEST_PAUSE_MS = 3000
 const CHANNEL_PAUSE_MS = 10_000
 // The first run waits for the startup's own requests
 const START_DELAY_MS = 60_000
+// How long a request may take, such as on a connection that died without an
+// error after the network changed
+const REQUEST_TIMEOUT_MS = 60_000
+// How many items of a tab load between saves, so a stopped walk keeps them
+const SAVE_EVERY_ITEMS = 300
+// Pages in a row without new items, as from a continuation that repeats
+const MAX_STALE_PAGES = 3
 const RECRAWL_INTERVAL_MS = 24 * 60 * 60 * 1000
 const FAILED_RETRY_MS = 6 * 60 * 60 * 1000
 const MAX_IDLE_MS = 60 * 60 * 1000
@@ -58,6 +65,52 @@ const CHANNEL_ID = /^UC[\w-]{22}$/
 const TABS = ['videos', 'shorts', 'live', 'playlists', 'community']
 
 class Stopped extends Error {}
+
+/**
+ * The subscribed channels the indexer saves
+ * @param {{ id: string }[]} subscriptions
+ * @returns {string[]}
+ */
+export function indexedSubscriptionIds(subscriptions) {
+  return [...new Set(subscriptions.map(channel => channel.id))].filter(channelId => CHANNEL_ID.test(channelId))
+}
+
+/**
+ * The requests for one channel. One that takes longer than
+ * `REQUEST_TIMEOUT_MS` fails and cancels the others, so the indexer moves on
+ * to the next channel instead of waiting forever.
+ * @param {AbortSignal} stopped
+ */
+function channelRequests(stopped) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  stopped.addEventListener('abort', abort, { once: true })
+  return {
+    signal: controller.signal,
+    /**
+     * @template T
+     * @param {() => Promise<T>} request
+     * @returns {Promise<T>}
+     */
+    async run(request) {
+      let timer
+      const timeout = new Promise((_resolve, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`No response within ${REQUEST_TIMEOUT_MS / 1000} seconds`))
+          controller.abort()
+        }, REQUEST_TIMEOUT_MS)
+      })
+      try {
+        return await Promise.race([request(), timeout])
+      } finally {
+        clearTimeout(timer)
+      }
+    },
+    close() {
+      stopped.removeEventListener('abort', abort)
+    },
+  }
+}
 
 /**
  * Resolves once no page gesture runs.
@@ -144,34 +197,64 @@ export function nextChannelToIndex(channelIds, states, now) {
 }
 
 /**
- * Walks a tab from its newest page. A tab that was complete before stops at
- * the first page without new items.
+ * Walks a tab from its newest page and saves its items every
+ * `SAVE_EVERY_ITEMS`, so a walk that stops keeps what it loaded. A tab that
+ * was complete before stops at the first page without new items, and any tab
+ * after pages that only repeat items.
  * @param {object} options
  * @param {() => Promise<{ items: Record<string, any>[], next: (() => Promise<any>) | null }>} options.first
  * @param {Set<string>} options.known the tab's saved item IDs
  * @param {boolean} options.wasComplete
  * @param {() => Promise<void>} options.wait
+ * @param {(items: Record<string, any>[], complete: boolean) => Promise<void>} options.save
+ *   saves the items loaded since the last save, see `createIndexedTabWriter`
+ * @param {<T>(request: () => Promise<T>) => Promise<T>} [options.request] runs each later page's request
  * @returns {Promise<{ items: Record<string, any>[], complete: boolean }>}
  */
-export async function walkChannelIndexTab({ first, known, wasComplete, wait }) {
+export async function walkChannelIndexTab({ first, known, wasComplete, wait, save, request = load => load() }) {
+  const items = []
+  const seen = new Set()
+  let unsaved = []
+  let stalePages = 0
   let page = await first()
-  const items = [...page.items]
-  while (page.next) {
-    if (wasComplete && page.items.every(item => known.has(channelIndexItemId(item)))) {
-      return { items, complete: false }
+  for (;;) {
+    let added = 0
+    for (const item of page.items) {
+      const id = channelIndexItemId(item)
+      if (id !== null) {
+        if (seen.has(id)) continue
+        seen.add(id)
+      }
+      added++
+      items.push(item)
+      unsaved.push(item)
     }
+    stalePages = added === 0 ? stalePages + 1 : 0
+    const complete = !page.next
+    const done = complete || stalePages >= MAX_STALE_PAGES ||
+      (wasComplete && page.items.every(item => known.has(channelIndexItemId(item))))
+    if (done || unsaved.length >= SAVE_EVERY_ITEMS) {
+      await save(unsaved, complete)
+      unsaved = []
+    }
+    if (done) return { items, complete }
     await wait()
-    page = await page.next()
-    items.push(...page.items)
+    page = await request(page.next)
   }
-  return { items, complete: true }
 }
 
-/** Requests of the local API for each tab, see `walkChannelIndexTab` */
+/**
+ * Requests of the local API for each tab, see `walkChannelIndexTab`. The
+ * signal cancels the requests of a channel and its playlists.
+ */
 function localApi() {
   return {
-    async channel(channelId) {
-      const channel = await getLocalChannel(channelId)
+    /**
+     * @param {string} channelId
+     * @param {AbortSignal} signal
+     */
+    async channel(channelId, signal) {
+      const channel = await getLocalChannel(channelId, signal)
       if (channel.alert) throw new Error(channel.alert)
       const header = parseLocalChannelHeader(channel)
       const name = header.name ?? ''
@@ -220,12 +303,18 @@ function localApi() {
         },
       }
     },
-    async playlist(playlistId, wait) {
-      let result = await getLocalPlaylist(playlistId)
+    /**
+     * @param {string} playlistId
+     * @param {() => Promise<void>} wait
+     * @param {ReturnType<typeof channelRequests>} requests
+     */
+    async playlist(playlistId, wait, { signal, run }) {
+      let result = await run(() => getLocalPlaylist(playlistId, signal))
       const videos = parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items))
       while (result?.has_continuation) {
         await wait()
-        result = await getLocalPlaylistContinuation(result)
+        const previous = result
+        result = await run(() => getLocalPlaylistContinuation(previous))
         if (result) videos.push(...parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
       }
       return videos
@@ -242,8 +331,12 @@ function invidiousApi() {
     }
   }
   return {
-    async channel(channelId) {
-      const info = await invidiousGetChannelInfo(channelId)
+    /**
+     * @param {string} channelId
+     * @param {AbortSignal} signal
+     */
+    async channel(channelId, signal) {
+      const info = await invidiousGetChannelInfo(channelId, signal)
       return {
         details: {
           name: info.author,
@@ -260,19 +353,24 @@ function invidiousApi() {
           },
         },
         tabs: {
-          videos: page(continuation => getInvidiousChannelVideos(channelId, 'newest', continuation, { enrichPublicationDates: false }), 'videos'),
-          shorts: page(continuation => getInvidiousChannelShorts(channelId, 'newest', continuation), 'videos'),
-          live: page(continuation => getInvidiousChannelLive(channelId, 'newest', continuation), 'videos'),
-          playlists: page(continuation => getInvidiousChannelPlaylists(channelId, 'newest', continuation), 'playlists'),
-          community: page(continuation => invidiousGetCommunityPosts(channelId, continuation), 'posts'),
+          videos: page(continuation => getInvidiousChannelVideos(channelId, 'newest', continuation, { signal, enrichPublicationDates: false }), 'videos'),
+          shorts: page(continuation => getInvidiousChannelShorts(channelId, 'newest', continuation, signal), 'videos'),
+          live: page(continuation => getInvidiousChannelLive(channelId, 'newest', continuation, signal), 'videos'),
+          playlists: page(continuation => getInvidiousChannelPlaylists(channelId, 'newest', continuation, signal), 'playlists'),
+          community: page(continuation => invidiousGetCommunityPosts(channelId, continuation, signal), 'posts'),
         },
       }
     },
-    async playlist(playlistId, wait) {
+    /**
+     * @param {string} playlistId
+     * @param {() => Promise<void>} wait
+     * @param {ReturnType<typeof channelRequests>} requests
+     */
+    async playlist(playlistId, wait, { signal, run }) {
       const videos = new Map()
       for (let pageNumber = 1; ; pageNumber++) {
         if (pageNumber > 1) await wait()
-        const result = await invidiousGetPlaylistInfo(playlistId, pageNumber)
+        const result = await run(() => invidiousGetPlaylistInfo(playlistId, pageNumber, signal))
         for (const video of result.videos) videos.set(video.videoId, video)
         // Pages without available videos still lead to later ones
         if (!hasMoreInvidiousPlaylistPages(result.videoCount, pageNumber, videos.size, result.pageVideoCount)) break
@@ -294,40 +392,49 @@ async function indexChannel(channelId, api, wait, signal) {
   const checkStopped = () => {
     if (signal.aborted) throw new Stopped()
   }
-  const indexed = await loadIndexedChannel(channelId)
-  const channel = await api.channel(channelId)
-  checkStopped()
-  await saveIndexedChannel({ channelId, ...channel.details })
-
-  let playlists = []
-  for (const tab of TABS) {
-    if (!channel.details.tabs.includes(tab)) continue
-    await wait()
-    const known = new Set((indexed?.tabs[tab] ?? []).map(doc => doc.itemId))
-    const { items, complete } = await walkChannelIndexTab({
-      first: channel.tabs[tab],
-      known,
-      // Every playlist, since adding videos to one doesn't move it up the tab
-      wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
-      wait,
-    })
+  const requests = channelRequests(signal)
+  try {
+    const indexed = await loadIndexedChannel(channelId)
+    const channel = await requests.run(() => api.channel(channelId, requests.signal))
     checkStopped()
-    // A failed write retries the channel sooner, see `nextChannelToIndex`
-    if (!await saveIndexedTab(channelId, tab, items, { order: 'newest', complete })) throw new Error(`Unable to save the ${tab} tab`)
-    if (tab === 'playlists') playlists = items
-  }
+    await saveIndexedChannel({ channelId, ...channel.details })
 
-  // Playlists whose number of videos changed since their videos were saved,
-  // and now and then the others, whose videos may have been replaced
-  for (const playlist of playlists) {
-    const counts = indexed?.playlistCounts.get(playlist.playlistId)
-    const listedCount = Number.isFinite(playlist.videoCount) ? playlist.videoCount : null
-    const current = counts?.complete && Date.now() - counts.savedAt < PLAYLIST_REFRESH_MS
-    if (current && (listedCount === null || counts.listedCount === listedCount)) continue
-    await wait()
-    const videos = await api.playlist(playlist.playlistId, wait)
-    checkStopped()
-    if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
+    let playlists = []
+    for (const tab of TABS) {
+      if (!channel.details.tabs.includes(tab)) continue
+      await wait()
+      const known = new Set((indexed?.tabs[tab] ?? []).map(doc => doc.itemId))
+      const saveTab = createIndexedTabWriter(channelId, tab)
+      const { items } = await walkChannelIndexTab({
+        first: () => requests.run(channel.tabs[tab]),
+        known,
+        // Every playlist, since adding videos to one doesn't move it up the tab
+        wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
+        wait,
+        save: async (part, complete) => {
+          checkStopped()
+          // A failed write retries the channel sooner, see `nextChannelToIndex`
+          if (!await saveTab(part, complete)) throw new Error(`Unable to save the ${tab} tab`)
+        },
+        request: requests.run,
+      })
+      if (tab === 'playlists') playlists = items
+    }
+
+    // Playlists whose number of videos changed since their videos were saved,
+    // and now and then the others, whose videos may have been replaced
+    for (const playlist of playlists) {
+      const counts = indexed?.playlistCounts.get(playlist.playlistId)
+      const listedCount = Number.isFinite(playlist.videoCount) ? playlist.videoCount : null
+      const current = counts?.complete && Date.now() - counts.savedAt < PLAYLIST_REFRESH_MS
+      if (current && (listedCount === null || counts.listedCount === listedCount)) continue
+      await wait()
+      const videos = await api.playlist(playlist.playlistId, wait, requests)
+      checkStopped()
+      if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
+    }
+  } finally {
+    requests.close()
   }
 }
 
@@ -355,8 +462,7 @@ export function startChannelIndexCrawler(store) {
       })
       try {
         while (!signal.aborted) {
-          const channelIds = [...new Set(store.getters.getAllRootSubscriptions.map(channel => channel.id))]
-            .filter(channelId => CHANNEL_ID.test(channelId))
+          const channelIds = indexedSubscriptionIds(store.getters.getAllRootSubscriptions)
           const unread = channelIds.filter(channelId => !read.has(channelId))
           if (unread.length > 0) {
             for (const doc of await getIndexedChannels(unread)) states.set(doc.channelId, doc)
@@ -372,11 +478,15 @@ export function startChannelIndexCrawler(store) {
           }
           const backend = store.getters.getBackendPreference
           const api = process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend) ? localApi() : invidiousApi()
+          // Until it finishes, the channel counts as failed, so that after the
+          // app closed during it, the others go first instead of it starting over
+          await setIndexedChannelCrawled(channelId, true)
+          states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: true })
           let failed = false
           try {
             await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal)
           } catch (error) {
-            if (error instanceof Stopped) throw error
+            if (error instanceof Stopped || signal.aborted) throw new Stopped()
             console.warn(`Unable to index channel ${channelId}`, error)
             failed = true
           }

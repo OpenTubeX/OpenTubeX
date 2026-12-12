@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Verifică videoclipurile mai vechi
     Save Channel Data: "Salvează datele canalelor"
     Index Subscribed Channels: Salvează canalele abonate în fundal
+    Index Subscribed Channels Progress: "Canale salvate complet: {saved} din {total}"
     Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"

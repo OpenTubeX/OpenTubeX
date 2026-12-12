@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: 检查较早的视频
     Save Channel Data: "保存频道数据"
     Index Subscribed Channels: 在后台保存已订阅的频道
+    Index Subscribed Channels Progress: "已完整保存的频道：{saved}/{total}"
     Notify About Inactive Channels: 通知无上传的频道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"

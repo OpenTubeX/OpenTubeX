@@ -1524,6 +1524,7 @@ Settings:
     Check Older Videos: التحقق من الفيديوهات الأقدم
     Save Channel Data: "حفظ بيانات القنوات"
     Index Subscribed Channels: حفظ القنوات المشترك بها في الخلفية
+    Index Subscribed Channels Progress: "القنوات المحفوظة بالكامل: {saved} من {total}"
     Notify About Inactive Channels: الإشعار بالقنوات التي لم ترفع شيئًا
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "إخفاء الفيديوهات التي شاهدتها من البحث والتوصيات"

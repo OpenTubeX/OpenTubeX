@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: Controlla video meno recenti
     Save Channel Data: "Salva i dati dei canali"
     Index Subscribed Channels: Salva i canali a cui sei iscritto in background
+    Index Subscribed Channels Progress: "Canali salvati completamente: {saved} su {total}"
     Notify About Inactive Channels: Notifica i canali senza caricamenti
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Nascondi i video visualizzati nella ricerca e nei consigli"

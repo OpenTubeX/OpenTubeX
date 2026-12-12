@@ -379,10 +379,11 @@ export async function getInvidiousChannelVideos(channelId, sortBy, continuation,
  * @param {string} channelId
  * @param {string | undefined} sortBy
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelShorts(channelId, sortBy, continuation) {
+export async function getInvidiousChannelShorts(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
-  const response = await getInvidiousChannelTab('shorts', channelId, continuation, sortBy)
+  const response = await getInvidiousChannelTab('shorts', channelId, continuation, sortBy, signal)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -404,6 +405,7 @@ export async function getInvidiousChannelShorts(channelId, sortBy, continuation)
  * @param {string} channelId
  * @param {string | undefined} sortBy
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
 export async function getInvidiousChannelLive(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
@@ -423,10 +425,11 @@ export async function getInvidiousChannelLive(channelId, sortBy, continuation, s
  * @param {string} channelId
  * @param {string | undefined} sortBy
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelPlaylists(channelId, sortBy, continuation) {
+export async function getInvidiousChannelPlaylists(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  return await getInvidiousChannelTab('playlists', channelId, continuation, sortBy)
+  return await getInvidiousChannelTab('playlists', channelId, continuation, sortBy, signal)
 }
 
 /**
@@ -518,6 +521,7 @@ export async function searchInvidiousChannel(channelId, query, page) {
 /**
  * @param {string} playlistId
  * @param {number} [page]
+ * @param {AbortSignal} [signal]
  * @returns {Promise<{
  *  title: string,
  *  playlistId: string,
@@ -542,7 +546,7 @@ export async function searchInvidiousChannel(channelId, query, page) {
  *  pageVideoCount: number
  * }>}
  */
-export async function invidiousGetPlaylistInfo(playlistId, page) {
+export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
   if (isYatteeBackend()) {
     return await yatteeGetPlaylistInfo(playlistId, page)
   }
@@ -551,6 +555,7 @@ export async function invidiousGetPlaylistInfo(playlistId, page) {
     resource: 'playlists',
     id: playlistId,
     params: page == null ? {} : { page },
+    signal,
   })
 
   playlist.pageVideoCount = playlist.videos.length

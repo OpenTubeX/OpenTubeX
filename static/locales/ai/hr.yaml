@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Provjeravaj starija videa
     Save Channel Data: "Spremaj podatke kanala"
     Index Subscribed Channels: Spremaj pretplaćene kanale u pozadini
+    Index Subscribed Channels Progress: "Potpuno spremljeni kanali: {saved} od {total}"
     Notify About Inactive Channels: Obavijesti o kanalima bez objava
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"

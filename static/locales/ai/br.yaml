@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: Gwiriañ ar videoioù koshoc'h
     Save Channel Data: "Enrollañ roadennoù ar chadennoù"
     Index Subscribed Channels: Enrollañ ar chadennoù koumanantet en drekleur
+    Index Subscribed Channels Progress: "Chadennoù enrollet penn-da-benn: {saved} war {total}"
     Notify About Inactive Channels: Rebuadiñ diwar-benn ar chadennoù hep embannadur
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"

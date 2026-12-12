@@ -1730,6 +1730,7 @@ Settings:
     Check Older Videos: Tikrinti senesnius vaizdo įrašus
     Save Channel Data: "Išsaugoti kanalų duomenis"
     Index Subscribed Channels: Išsaugoti prenumeruojamus kanalus fone
+    Index Subscribed Channels Progress: "Visiškai išsaugoti kanalai: {saved} iš {total}"
     Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"

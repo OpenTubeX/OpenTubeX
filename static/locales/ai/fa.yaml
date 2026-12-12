@@ -1550,6 +1550,7 @@ Settings:
     Check Older Videos: بررسی ویدیوهای قدیمی‌تر
     Save Channel Data: "ذخیرهٔ داده‌های کانال"
     Index Subscribed Channels: ذخیرهٔ کانال‌های اشتراک‌شده در پس‌زمینه
+    Index Subscribed Channels Progress: "کانال‌های کاملاً ذخیره‌شده: {saved} از {total}"
     Notify About Inactive Channels: اعلان دربارهٔ کانال‌های بدون بارگذاری
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "پنهان کردن ویدیوهای تماشاشده در جستجو و پیشنهادها"

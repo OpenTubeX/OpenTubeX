@@ -3,6 +3,7 @@ import {
   CHANNEL_INDEX_TABS,
   CHANNEL_INDEX_VIDEO_TABS,
   UNLISTED_VIDEOS,
+  channelIndexItemId,
   channelIndexItemPublished,
   channelIndexItemTitle,
   channelIndexPlaylistSummary,
@@ -52,9 +53,23 @@ export async function saveIndexedTab(channelId, tab, items, { order, complete, f
   if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab) || (items.length === 0 && !complete)) return true
   const newestFirst = order === 'oldest' ? items.toReversed() : items
   const anchor = order === 'newest' ? 'top' : order === 'oldest' && fromStart ? 'bottom' : null
+  return saveTabWrites(channelId, tab, splitChannelIndexTabWrite(newestFirst, anchor, complete, newBatchId()))
+}
+
+function newBatchId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+/**
+ * @param {string} channelId
+ * @param {string} tab
+ * @param {ReturnType<typeof splitChannelIndexTabWrite>} writes
+ * @returns {Promise<boolean>} false when a write failed
+ */
+async function saveTabWrites(channelId, tab, writes) {
   let latestUploadChanged = false
   try {
-    for (const write of splitChannelIndexTabWrite(newestFirst, anchor, complete, `${Date.now()}-${Math.random().toString(36).slice(2)}`)) {
+    for (const write of writes) {
       if (await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write }) === true) latestUploadChanged = true
     }
     return true
@@ -64,6 +79,35 @@ export async function saveIndexedTab(channelId, tab, items, { order, complete, f
   } finally {
     // Including what parts saved before one failed
     if (latestUploadChanged) announceLastUploadChange(channelId)
+  }
+}
+
+/**
+ * Saves a tab that loads page by page from its newest item, as the parts of
+ * one save, so that the pages loaded so far stay saved when the rest never
+ * comes. Only the last part, the one with `complete`, removes stored items
+ * that no part saved.
+ * @param {string} channelId
+ * @param {string} tab
+ * @returns {(items: Record<string, any>[], complete: boolean) => Promise<boolean>}
+ *   saves the items after those of the parts before, false when the write failed
+ */
+export function createIndexedTabWriter(channelId, tab) {
+  const batch = newBatchId()
+  let part = 0
+  /** @type {Record<string, any> | null} */
+  let last = null
+  return async (items, complete) => {
+    if (!isChannelIndexId(channelId) || !CHANNEL_INDEX_TABS.includes(tab)) return true
+    const ided = items.filter(item => channelIndexItemId(item) !== null)
+    if (ided.length === 0 && !complete) return true
+    // The last item of the part before places the new ones after it
+    const list = last === null ? ided : [last, ...ided]
+    const writes = splitChannelIndexTabWrite(list, 'top', complete, batch)
+      .map((write, index) => ({ ...write, batch, part: part + index }))
+    part += writes.length
+    if (ided.length > 0) last = ided.at(-1)
+    return saveTabWrites(channelId, tab, writes)
   }
 }
 
@@ -240,12 +284,36 @@ export function getIndexedChannels(channelIds) {
   return DBChannelIndexHandlers.getChannels(channelIds.filter(isChannelIndexId))
 }
 
+const CRAWLED_CHANNEL = 'opentubex-channel-index-crawled'
+
 /**
  * @param {string} channelId
  * @param {boolean} failed
  */
-export function setIndexedChannelCrawled(channelId, failed) {
-  return DBChannelIndexHandlers.setCrawled(channelId, failed).catch(logFailure)
+export async function setIndexedChannelCrawled(channelId, failed) {
+  try {
+    await DBChannelIndexHandlers.setCrawled(channelId, failed)
+  } catch (error) {
+    logFailure(error)
+    return
+  }
+  if (typeof BroadcastChannel === 'undefined') return
+  const channel = new BroadcastChannel(CRAWLED_CHANNEL)
+  channel.postMessage(channelId)
+  channel.close()
+}
+
+/**
+ * Calls `handler` with each channel that the background indexer starts or
+ * finishes, in any window.
+ * @param {(channelId: string) => void} handler
+ * @returns {() => void} stops it
+ */
+export function onIndexedChannelCrawled(handler) {
+  if (typeof BroadcastChannel === 'undefined') return () => {}
+  const channel = new BroadcastChannel(CRAWLED_CHANNEL)
+  channel.onmessage = event => handler(event.data)
+  return () => channel.close()
 }
 
 export function getChannelIndexStats() {

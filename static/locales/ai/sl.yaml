@@ -1734,6 +1734,7 @@ Settings:
     Check Older Videos: Preverjaj starejše videoposnetke
     Save Channel Data: "Shranjuj podatke kanalov"
     Index Subscribed Channels: Shranjuj naročene kanale v ozadju
+    Index Subscribed Channels Progress: "V celoti shranjeni kanali: {saved} od {total}"
     Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"

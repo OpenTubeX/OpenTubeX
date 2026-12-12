@@ -1513,6 +1513,7 @@ Settings:
     Check Older Videos: Sjekk eldre videoer
     Save Channel Data: "Lagre kanaldata"
     Index Subscribed Channels: Lagre abonnerte kanaler i bakgrunnen
+    Index Subscribed Channels Progress: "Fullstendig lagrede kanaler: {saved} av {total}"
     Notify About Inactive Channels: Varsle om kanaler uten opplastinger
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"

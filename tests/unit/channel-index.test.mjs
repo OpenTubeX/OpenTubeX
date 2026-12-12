@@ -239,3 +239,83 @@ test('writes from windows are checked before the main process stores them', () =
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [], anchor: 'top', complete: true, batch: '../x' }), false)
   assert.equal(channelIndex.isChannelIndexPlaylistWrite({ playlistId: 'PL1', channelId: null, videos: [null], complete: true }), false)
 })
+
+async function loadModule(path, names, context) {
+  const moduleSource = (await readFile(new URL(path, import.meta.url), 'utf8'))
+    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
+    .replaceAll(/^export (async function|function|const|class)/gm, '$1')
+  return vm.runInNewContext(`${moduleSource}\n({ ${names.join(', ')} })`, context)
+}
+
+const crawler = () => loadModule('../../src/renderer/helpers/channelIndexCrawler.js', ['walkChannelIndexTab', 'channelRequests'], {
+  ...channelIndex,
+  AbortController,
+  setTimeout: (...args) => setTimeout(...args),
+  clearTimeout: (...args) => clearTimeout(...args),
+})
+
+test('the background indexer saves a tab while it loads it, so an interrupted walk keeps its pages', async t => {
+  const Index = createIndex(t)
+  const { createIndexedTabWriter } = await loadModule('../../src/renderer/helpers/channelIndex.js', ['createIndexedTabWriter'], {
+    ...channelIndex,
+    DBChannelIndexHandlers: Index,
+    console: { error() {} },
+  })
+  const { walkChannelIndexTab } = await crawler()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
+  const ids = Array.from({ length: 700 }, (_, index) => `v${String(700 - index).padStart(3, '0')}`)
+  const page = (start, failAt = null) => ({
+    items: ids.slice(start, start + 30).map(id => video(id)),
+    next: start + 30 >= ids.length
+      ? null
+      : async () => {
+        if (start + 30 === failAt) throw new Error('No response within 60 seconds')
+        return page(start + 30, failAt)
+      },
+  })
+  const walk = (failAt) => {
+    const save = createIndexedTabWriter('UCchannel', 'videos')
+    return walkChannelIndexTab({
+      first: async () => page(0, failAt),
+      known: new Set(),
+      wasComplete: false,
+      wait: async () => {},
+      save: async (items, complete) => assert.equal(await save(items, complete), true),
+    })
+  }
+
+  // The request for the 21st page fails after 600 videos loaded
+  await assert.rejects(walk(600), /No response/)
+  assert.deepEqual(await tabOrder(Index), [...ids.slice(0, 600), 'gone'])
+  assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos ?? null, null)
+
+  // The next walk saves the rest, and its last part removes the deleted video
+  assert.equal((await walk(null)).complete, true)
+  assert.deepEqual(await tabOrder(Index), ids)
+  assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete.videos, 'number')
+})
+
+test('a background indexer request that never answers fails the channel, and pages that only repeat end a tab', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { walkChannelIndexTab, channelRequests } = await crawler()
+  const requests = channelRequests(new AbortController().signal)
+  const stalled = requests.run(() => new Promise(() => {}))
+  t.mock.timers.tick(60_000)
+  await assert.rejects(stalled, /No response/)
+  // The channel's other requests stop too
+  assert.equal(requests.signal.aborted, true)
+
+  const saved = []
+  let requested = 0
+  const repeating = { items: [video('a'), video('b')], next: async () => { requested++; return repeating } }
+  const result = await walkChannelIndexTab({
+    first: async () => repeating,
+    known: new Set(),
+    wasComplete: false,
+    wait: async () => {},
+    save: async (items, complete) => { saved.push([Array.from(items, item => item.videoId), complete]) },
+  })
+  assert.equal(result.complete, false)
+  assert.equal(requested, 3)
+  assert.deepEqual(saved, [[['a', 'b'], false]])
+})

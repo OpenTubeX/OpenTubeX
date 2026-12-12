@@ -1462,6 +1462,7 @@ Settings:
     Check Older Videos: "Check older videos"
     Save Channel Data: "Save channel data"
     Index Subscribed Channels: Save subscribed channels in the background
+    Index Subscribed Channels Progress: "Channels fully saved: {saved} of {total}"
     Notify About Inactive Channels: Notify about channels without uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
