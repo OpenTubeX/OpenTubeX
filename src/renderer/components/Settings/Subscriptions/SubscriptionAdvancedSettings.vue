@@ -186,7 +186,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import store from '../../../store/index'
 import { SUBSCRIPTION_FEED_CATEGORIES, getHiddenSubscriptionFeeds } from '../../../helpers/newSubscriptionFeed'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
-import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelCrawled } from '../../../helpers/channelIndex'
+import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../../helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../../helpers/channelIndexCrawler'
 import { hasCompleteChannelIndexVideos } from '../../../../channelIndex'
 
@@ -242,7 +242,7 @@ const indexedChannelIds = computed(() => indexedSubscriptionIds(store.getters.ge
 /** How many subscribed channels have all their videos saved, null until read */
 const completeIndexedChannels = ref(/** @type {number | null} */ (null))
 
-// Read once, then only the channels the background indexer finishes, while
+// Read once, then only the channels that saves change, while
 // the settings window shows. It stays mounted while closed.
 const progressShown = computed(() => saveChannelData.value && indexSubscribedChannels.value &&
   store.getters.getSettingsWindowOpen && !store.getters.getSettingsWindowMinimized)
@@ -269,7 +269,7 @@ watch([progressShown, indexedChannelIds], ([shown, channelIds], _previous, onCle
       if (!stopped && cleared === clears) apply(docs)
     }).catch(error => console.error(error))
   }
-  const stopWatchingCrawls = onIndexedChannelCrawled((channelId) => {
+  const stopWatchingSaves = onIndexedChannelSaved((channelId) => {
     if (subscribed.has(channelId)) read([channelId])
   })
   const stopWatchingClears = onChannelIndexCleared(() => {
@@ -279,7 +279,7 @@ watch([progressShown, indexedChannelIds], ([shown, channelIds], _previous, onCle
   })
   onCleanup(() => {
     stopped = true
-    stopWatchingCrawls()
+    stopWatchingSaves()
     stopWatchingClears()
   })
   read(channelIds)

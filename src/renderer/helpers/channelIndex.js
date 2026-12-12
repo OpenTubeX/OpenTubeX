@@ -72,6 +72,8 @@ async function saveTabWrites(channelId, tab, writes) {
     for (const write of writes) {
       if (await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write }) === true) latestUploadChanged = true
     }
+    // A complete tab can complete the channel, see `hasCompleteChannelIndexVideos`
+    if (writes.at(-1)?.complete) announceIndexedChannel(channelId)
     return true
   } catch (error) {
     logFailure(error)
@@ -284,7 +286,15 @@ export function getIndexedChannels(channelIds) {
   return DBChannelIndexHandlers.getChannels(channelIds.filter(isChannelIndexId))
 }
 
-const CRAWLED_CHANNEL = 'opentubex-channel-index-crawled'
+const SAVED_CHANNEL = 'opentubex-channel-index-saved'
+
+/** @param {string} channelId */
+function announceIndexedChannel(channelId) {
+  if (typeof BroadcastChannel === 'undefined') return
+  const channel = new BroadcastChannel(SAVED_CHANNEL)
+  channel.postMessage(channelId)
+  channel.close()
+}
 
 /**
  * @param {string} channelId
@@ -297,21 +307,18 @@ export async function setIndexedChannelCrawled(channelId, failed) {
     logFailure(error)
     return
   }
-  if (typeof BroadcastChannel === 'undefined') return
-  const channel = new BroadcastChannel(CRAWLED_CHANNEL)
-  channel.postMessage(channelId)
-  channel.close()
+  announceIndexedChannel(channelId)
 }
 
 /**
  * Calls `handler` with each channel that the background indexer starts or
- * finishes, in any window.
+ * finishes, or that gets a complete tab saved, in any window.
  * @param {(channelId: string) => void} handler
  * @returns {() => void} stops it
  */
-export function onIndexedChannelCrawled(handler) {
+export function onIndexedChannelSaved(handler) {
   if (typeof BroadcastChannel === 'undefined') return () => {}
-  const channel = new BroadcastChannel(CRAWLED_CHANNEL)
+  const channel = new BroadcastChannel(SAVED_CHANNEL)
   channel.onmessage = event => handler(event.data)
   return () => channel.close()
 }

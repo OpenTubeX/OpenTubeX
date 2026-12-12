@@ -57,6 +57,9 @@ const REQUEST_TIMEOUT_MS = 60_000
 // keeps them. Later saves wait for as many items as were saved before,
 // since each save reads what the tab already holds.
 const SAVE_EVERY_ITEMS = 300
+// The longest time between saves, well within the hour after which the
+// datastore forgets the parts of an unfinished save, see `ChannelIndex.saveTab`
+const SAVE_EVERY_MS = 15 * 60 * 1000
 // Pages in a row without new items, as from a continuation that repeats
 const MAX_STALE_PAGES = 3
 const RECRAWL_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -219,6 +222,7 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
   const seen = new Set()
   let unsaved = []
   let savedCount = 0
+  let savedAt = Date.now()
   let stalePages = 0
   let page = await first()
   for (;;) {
@@ -236,9 +240,11 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
     const complete = !page.next
     const done = complete || stalePages >= MAX_STALE_PAGES ||
       (wasComplete && page.items.every(item => known.has(channelIndexItemId(item))))
-    if (done || unsaved.length >= Math.max(SAVE_EVERY_ITEMS, savedCount)) {
+    if (done || unsaved.length >= Math.max(SAVE_EVERY_ITEMS, savedCount) ||
+      (unsaved.length > 0 && Date.now() - savedAt >= SAVE_EVERY_MS)) {
       await save(unsaved, complete)
       savedCount += unsaved.length
+      savedAt = Date.now()
       unsaved = []
     }
     if (done) return { items, complete }
