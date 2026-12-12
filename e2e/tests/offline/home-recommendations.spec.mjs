@@ -324,6 +324,7 @@ test('only streams hovered videos after opt-in and drops stale requests across H
   expect(await page.evaluate(id => window.$store.getters.getHistoryCacheById[id], channelCandidate.videoId)).toBeUndefined()
   await page.mouse.move(0, 0)
   await expect(player).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getWellbeing.day.unrecordedSeconds)).toBeGreaterThan(0)
 
   // The same preference applies outside Home, including results without animated previews.
   await page.locator(sel.searchInput).fill('linux')

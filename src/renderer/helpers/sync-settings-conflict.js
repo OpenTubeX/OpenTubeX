@@ -73,12 +73,6 @@ export function migrateLegacySyncedSettings(remote) {
       ...holdToDouble, key: 'holdPlaybackRateMultiplier', value: holdPlaybackRateMultiplierFromSwitch(holdToDouble.value),
     }
   }
-  const previews = remote.showThumbnailPreviews
-  if (previews && !remote.thumbnailPreviewMode) {
-    migrated.thumbnailPreviewMode = {
-      ...previews, key: 'thumbnailPreviewMode', value: thumbnailPreviewModeFromSwitch(previews.value),
-    }
-  }
   const thumbnailDataSaver = remote.thumbnailDataSaver
   if (thumbnailDataSaver && !remote.thumbnailDataSaverMode) {
     migrated.thumbnailDataSaverMode = {
@@ -114,6 +108,7 @@ export function migrateLegacySyncedSettings(remote) {
   for (const [switchKey, valueKey, fromSwitch] of [
     ['useFixedTabWidth', 'fixedTabWidth', fixedTabWidthFromSwitch],
     ['ytDlpPreloadEnabled', 'ytDlpPreloadCount', ytDlpPreloadCountFromSwitch],
+    ['showThumbnailPreviews', 'thumbnailPreviewMode', thumbnailPreviewModeFromSwitch],
     ['compactMobileMiniPlayer', 'phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch],
   ]) {
     const formerSwitch = remote[switchKey]

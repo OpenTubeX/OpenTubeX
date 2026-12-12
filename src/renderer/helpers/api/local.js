@@ -884,14 +884,15 @@ let backgroundAttestation = null
  * @param {object} [options]
  * @param {boolean} [options.recover] whether a failure waits for network recovery,
  *   which an optional request must not hold up other requests with
+ * @param {AbortSignal} [options.signal]
  */
-async function fetchVisitorData({ recover = true } = {}) {
+async function fetchVisitorData({ recover = true, signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS) } = {}) {
   const response = await localApiFetch('https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false', {
     method: 'POST',
     ...(recover ? {} : { skipNetworkRecovery: true }),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: Constants.CLIENTS.WEB.VERSION } } }),
-    signal: AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
+    signal
   })
   if (!response.ok) throw new Error(`visitor_id responded with HTTP ${response.status}`)
   const visitorData = (await response.json()).responseContext?.visitorData
@@ -971,12 +972,18 @@ function getVisionOsActionsSession() {
  * `localApiFetch` instead of constructing a fresh Innertube instance per open.
  * @param {string} videoId
  * @param {(playerResponse: any, videoId: string) => string | null} [fallbackReason] why the response cannot be used, `null` when it can
+ * @param {AbortSignal} [previewSignal] Optional hover requests must never delay browsing.
  * @returns {Promise<VisionOsStreams | null>} `null` when it cannot provide the streams
  */
-async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason) {
+async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason, previewSignal) {
   try {
-    const signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
-    const [visitorData, session] = await Promise.all([takeVisitorData(), getVisionOsActionsSession()])
+    const timeout = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
+    const signal = previewSignal ? AbortSignal.any([previewSignal, timeout]) : timeout
+    // Keep canceled previews out of the visitor pool and its speculative refill.
+    const visitor = previewSignal
+      ? withoutNetworkRecovery(() => fetchVisitorData({ recover: false, signal }))
+      : takeVisitorData()
+    const [visitorData, session] = await Promise.all([visitor, getVisionOsActionsSession()])
     // Build the request like youtubei.js does for `client: 'VISIONOS'`, but on a
     // copy, so the shared session never carries a video's visitor data.
     const visionOs = Constants.CLIENTS.VISIONOS
@@ -999,8 +1006,9 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     // The session already requests the content language, which the watch page may predate
     if (lastWatchPageClient?.client?.gl !== undefined) context.client.gl = lastWatchPageClient.client.gl
 
-    const response = await localApiFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false&alt=json', {
+    const fetchPlayer = () => localApiFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false&alt=json', {
       method: 'POST',
+      ...(previewSignal && { skipNetworkRecovery: true }),
       headers: {
         Accept: '*/*',
         'Accept-Language': '*',
@@ -1013,6 +1021,7 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
       body: JSON.stringify({ videoId, racyCheckOk: true, contentCheckOk: true, context }),
       signal,
     })
+    const response = await (previewSignal ? withoutNetworkRecovery(fetchPlayer) : fetchPlayer())
     if (!response.ok) throw new Error(`visionOS /player responded with HTTP ${response.status}`)
     const data = await response.json()
     const reason = fallbackReason(data, videoId)
@@ -1022,6 +1031,7 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     }
     return { data, session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
+    if (previewSignal?.aborted) return null
     console.warn('Using the WEB streams for %s, as the visionOS request failed', videoId, error)
     return null
   }
@@ -1106,12 +1116,23 @@ function rememberVisionOsStreams(videoId, request) {
 /**
  * The visionOS streams of a video, reusing a recent prefetched or played response.
  * @param {string} videoId
+ * @param {AbortSignal} [previewSignal]
  * @returns {Promise<VisionOsStreams | null>}
  */
-function getVisionOsStreams(videoId) {
+function getVisionOsStreams(videoId, previewSignal) {
   const cached = visionOsStreamsCache.get(videoId)
   if (cached && Date.now() - cached.startedAt < VISIONOS_STREAMS_REUSE_MS && isVisionOsStreamsEnabled()) {
     return cached.request
+  }
+  if (previewSignal) {
+    // A click can cancel the hover. Share only completed previews with Watch.
+    const preview = requestVisionOsStreams(videoId, undefined, previewSignal)
+    preview.then(streams => {
+      if (streams && !previewSignal.aborted && visionOsStreamsCache.get(videoId) === cached) {
+        rememberVisionOsStreams(videoId, preview)
+      }
+    })
+    return preview
   }
   const request = requestVisionOsStreams(videoId)
   rememberVisionOsStreams(videoId, request)
@@ -1122,10 +1143,11 @@ function getVisionOsStreams(videoId) {
  * Reuse the same /player request on a subsequent click. Hovering needs
  * neither watch metadata nor the audio and high-quality media prefetch.
  * @param {string} videoId
+ * @param {AbortSignal} signal
  */
-export async function getLocalPreviewFormats(videoId) {
+export async function getLocalPreviewFormats(videoId, signal) {
   if (!process.env.SUPPORTS_LOCAL_API || !isVisionOsStreamsEnabled()) return []
-  const streams = await getVisionOsStreams(videoId)
+  const streams = await getVisionOsStreams(videoId, signal)
   return streams?.data.streamingData.adaptiveFormats ?? []
 }
 

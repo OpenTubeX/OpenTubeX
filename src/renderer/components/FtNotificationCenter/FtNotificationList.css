@@ -196,6 +196,7 @@
 
 .thumbnailKind {
   position: absolute;
+  z-index: 1;
   inset-block-end: 4px;
   inset-inline-end: 4px;
   padding: 3px;

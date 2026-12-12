@@ -382,6 +382,8 @@ export const SYNC_SETTING_LABELS = {
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
   newTabButtonNextToTabs: 'Settings.Theme Settings.Show New Tab Button Next to Tabs',
   tabLoadingIndicator: 'Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator',
+  // Older activity entries keep the original setting ID.
+  showThumbnailPreviews: 'Settings.General Settings.Thumbnail Previews',
   thumbnailPreviewMode: 'Settings.General Settings.Thumbnail Previews',
   showToastTimeoutIndicator: 'Settings.Theme Settings.Show Toast Timeout Indicator',
   showVideoMenuButton: 'Settings.General Settings.Show Video Menu Button',

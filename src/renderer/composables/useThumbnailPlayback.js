@@ -4,6 +4,8 @@ import { getInvidiousPreviewFormats, getProxyUrl } from '../helpers/api/invidiou
 import { getLocalPreviewFormats } from '../helpers/api/local'
 import { getConnectionState, withoutNetworkRecovery } from '../helpers/networkRecovery'
 import { avoidUnreachableGoogleVideoHost } from '../helpers/player/googleVideoFallback'
+import { localDateKey } from '../helpers/digitalWellbeing'
+import { isThumbnailPreviewImageUsable } from '../helpers/thumbnailPreview'
 import store from '../store/index'
 import { browsingSuspendedKey, tabPresentedKey } from '../tabs/TabContext'
 
@@ -39,6 +41,22 @@ function previewSource(formats, player, backend) {
   return best
 }
 
+// Muted previews play at normal speed with no seeking. Count the media time
+// actually played, including a partial second when leaving the thumbnail.
+function countPreviewTime(player, isShort, signal) {
+  let counted = 0
+  function record() {
+    const seconds = player.currentTime - counted
+    if (seconds <= 0) return
+    counted = player.currentTime
+    store.dispatch('recordPlaybackTime', { date: localDateKey(Date.now()), seconds, isShort, incognito: true })
+  }
+  player.addEventListener('timeupdate', () => {
+    if (player.currentTime - counted >= 1) record()
+  }, { signal })
+  return record
+}
+
 // Only the hovered thumbnail needs a player or observers, even across tabs.
 let active = null
 
@@ -48,7 +66,7 @@ export function useThumbnailPlayback() {
   const getters = store.getters
 
   function enabled() {
-    return getters.getThumbnailPreviewMode === 'video' &&
+    return getters.getThumbnailPreviewMode !== 'off' &&
       presented?.value !== false && !suspended?.value &&
       getters.getThumbnailPreference !== 'hidden' && !getters.getBlurThumbnails &&
       !getters.getUseDataSaverThumbnails && !getters.getShowFamilyFriendlyOnly &&
@@ -65,8 +83,18 @@ export function useThumbnailPlayback() {
   function start(event, video, { fallback, isShort = video.isShort } = {}) {
     if (event.pointerType !== 'mouse' || event.buttons || !enabled() || document.hidden ||
       getConnectionState() === 'offline' || !/^[\w-]{11}$/.test(video.videoId) ||
-      video.isLive || video.liveNow || video.isUpcoming || video.premiere || video.isStation ||
-      getters.getWellbeingPlaybackBlock(isShort, video.lengthSeconds)) return false
+      video.isLive || video.liveNow || video.isUpcoming || video.premiere || video.isStation) return false
+
+    const animatedUrl = !fallback && video.thumbnailPreviewUrl
+    const mode = getters.getThumbnailPreviewMode
+    // Notes and notifications can lack the metadata needed to enforce a limit.
+    const needsDuration = getters.getDailyLimitAction === 'fit' &&
+      (getters.getDailyWatchTimeLimit > 0 || (isShort && getters.getDailyShortsLimit > 0))
+    const playVideo = mode === 'video' &&
+      !(getters.getDailyShortsLimit > 0 && isShort == null) &&
+      !(needsDuration && !(Number(video.lengthSeconds) > 0)) &&
+      !getters.getWellbeingPlaybackBlock(isShort, video.lengthSeconds)
+    if (!playVideo && !animatedUrl) return false
 
     // The SponsorBlock label overlaps the link and also opens the video.
     const target = event.currentTarget
@@ -80,6 +108,8 @@ export function useThumbnailPlayback() {
     active = { thumbnail, controller, stop }
     const stopWatching = watch([
       enabled,
+      () => getters.getThumbnailPreviewMode,
+      () => getters.getWellbeingPlaybackBlock(isShort)?.kind,
       () => getters.getBackendPreference,
       () => getters.getApiServerUrl,
       () => getters.getProxyVideos,
@@ -88,12 +118,38 @@ export function useThumbnailPlayback() {
     ], stop)
     let player = null
     let observer = null
+    let animation = null
+    let flushTime = null
     window.addEventListener('blur', stop, { signal })
     document.addEventListener('visibilitychange', stop, { signal })
     thumbnail.addEventListener('pointerdown', stop, { signal })
 
+    function clearPlayer() {
+      if (!player) return
+      flushTime?.()
+      player.removeEventListener('error', unavailable)
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+      player.remove()
+      player = null
+    }
+
     function unavailable() {
-      if (signal.aborted) return
+      if (signal.aborted || animation) return
+      if (animatedUrl) {
+        clearPlayer()
+        animation = new Image()
+        animation.className = 'thumbnailPlayback'
+        animation.alt = ''
+        animation.addEventListener('load', () => {
+          if (isThumbnailPreviewImageUsable(animation)) thumbnail.append(animation)
+          else stop()
+        }, { signal })
+        animation.addEventListener('error', stop, { signal })
+        animation.src = animatedUrl
+        return
+      }
       stop()
       fallback?.()
     }
@@ -104,10 +160,11 @@ export function useThumbnailPlayback() {
         if (!signal.aborted && !entries.at(-1).isIntersecting) stop()
       })
       observer.observe(thumbnail)
+      if (!playVideo) return unavailable()
       try {
         const backend = getters.getBackendPreference
         const formats = backend === 'local'
-          ? await getLocalPreviewFormats(video.videoId)
+          ? await getLocalPreviewFormats(video.videoId, signal)
           : await withoutNetworkRecovery(() => getInvidiousPreviewFormats(video.videoId, signal))
         if (signal.aborted) return
         player = document.createElement('video')
@@ -121,24 +178,21 @@ export function useThumbnailPlayback() {
         player.setAttribute('aria-hidden', 'true')
         player.addEventListener('error', unavailable, { signal })
         player.addEventListener('ended', stop, { signal })
+        flushTime = countPreviewTime(player, isShort, signal)
         player.src = source
         // Keep the thumbnail visible until the first frame is ready.
         await player.play()
-        if (!signal.aborted) thumbnail.append(player)
+        if (!signal.aborted && player) thumbnail.append(player)
       } catch {
         unavailable()
       }
-    }, HOVER_DELAY)
+    }, playVideo ? HOVER_DELAY : 250)
     signal.addEventListener('abort', () => {
       stopWatching()
       clearTimeout(timer)
       observer?.disconnect()
-      if (player) {
-        player.pause()
-        player.removeAttribute('src')
-        player.load()
-        player.remove()
-      }
+      clearPlayer()
+      animation?.remove()
     })
     return true
   }
