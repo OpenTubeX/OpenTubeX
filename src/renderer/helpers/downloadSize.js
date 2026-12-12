@@ -1,26 +1,40 @@
 import { expectedDownloadDuration } from '../../ytDlpArguments.js'
-import { getCodecFamily } from './player/videoCodecPreference.js'
 
-const VIDEO_CODECS = { h264: 'avc1', h265: 'hvc1', vp9: 'vp09', av1: 'av01' }
+// yt-dlp's FormatSorter ranks VP9 profile 2 separately from ordinary VP9.
+const VIDEO_CODEC_ORDER = [
+  /^av0?1/i, /^vp0?9\.0?2/i, /^vp0?9/i, /^(?:[hx]265|he?vc?)/i,
+  /^(?:[hx]264|avc)/i, /^vp0?8/i, /^(?:mp4v|h263)/i, /^theora/i
+]
 
-// yt-dlp lists formats from worst to best. Apply the same resolution cap as
-// -S res:N (short edge, including portrait video), keeping its order for ties.
+function codecRank(codec) {
+  const index = VIDEO_CODEC_ORDER.findIndex(pattern => pattern.test(codec))
+  return index < 0 ? 0 : VIDEO_CODEC_ORDER.length - index
+}
+
+// For each -S field, yt-dlp prefers the highest value up to the limit,
+// then the lowest one above it. Unspecified fields keep the original order.
+function cappedRank(value, limit) {
+  if (!limit) return 0
+  return value <= limit ? value : -value
+}
+
 function selectVideo(formats, quality, videoCodec) {
-  const limit = Number(quality)
+  const resolutionLimit = Number(quality)
+  const codecLimit = videoCodec ? codecRank(videoCodec) : 0
   let best = null
   let bestResolution = -Infinity
-  let bestMatchesCodec = false
+  let bestCodec = -Infinity
   for (const format of formats) {
     if (!format.vcodec || format.vcodec === 'none') continue
     const resolution = Math.min(format.width || Infinity, format.height || Infinity)
     if (!Number.isFinite(resolution) || resolution <= 0) continue
-    // If even the smallest format exceeds the cap, yt-dlp picks that one.
-    const rank = limit === 0 ? 0 : resolution <= limit ? resolution : -resolution
-    const matchesCodec = videoCodec && (getCodecFamily(format.vcodec) === VIDEO_CODECS[videoCodec] || format.vcodec === videoCodec)
-    if (rank > bestResolution || (rank === bestResolution && (matchesCodec || !bestMatchesCodec))) {
+    const resolutionRank = cappedRank(resolution, resolutionLimit)
+    const codec = codecLimit ? cappedRank(codecRank(format.vcodec), codecLimit) : 0
+    // Formats arrive worst to best, so take the last match on a tie.
+    if (resolutionRank > bestResolution || (resolutionRank === bestResolution && codec >= bestCodec)) {
       best = format
-      bestResolution = rank
-      bestMatchesCodec = matchesCodec
+      bestResolution = resolutionRank
+      bestCodec = codec
     }
   }
   return best

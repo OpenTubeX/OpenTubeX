@@ -256,6 +256,8 @@ test('download estimates combine separate streams and respect the resolution cap
   assert.equal(estimateDownloadSize(info, video, '480'), 4000000)
   assert.equal(estimateDownloadSize(info, video, '1080'), 10600000)
   assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h264', startTime: '00:50' }, '720'), 6800000)
+  // With no H.265 stream, yt-dlp picks H.264 before VP9.
+  assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h265' }, '720'), 13600000)
   assert.equal(estimateDownloadSize(info, { mode: 'audio' }, 'opus'), 1600000)
   assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
 })
