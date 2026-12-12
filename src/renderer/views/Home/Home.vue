@@ -141,7 +141,11 @@
                   :data-tab-title="video.title"
                   @click.capture="activateExistingContinueWatchingTab($event, video)"
                 >
-                  <span class="mediaThumbnail">
+                  <span
+                    class="mediaThumbnail"
+                    @pointerenter="hoverPlayback.start($event, video)"
+                    @pointerleave="hoverPlayback.stop"
+                  >
                     <FtRetryImage
                       :src="videoThumbnail(video)"
                       sizes="144px"
@@ -364,7 +368,11 @@
                     :to="newSubscriptionEntryRoute(item)"
                     :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
                   >
-                    <span class="mediaThumbnail">
+                    <span
+                      class="mediaThumbnail"
+                      @pointerenter="hoverPlayback.start($event, item.entry, { isShort: item.category === 'shorts' })"
+                      @pointerleave="hoverPlayback.stop"
+                    >
                       <FtRetryImage
                         v-if="item.entry.videoId"
                         :src="videoThumbnail(item.entry)"
@@ -428,7 +436,11 @@
                   :data-tab-title="video.title"
                   @click="playQueuedVideo(video, $event)"
                 >
-                  <span class="mediaThumbnail">
+                  <span
+                    class="mediaThumbnail"
+                    @pointerenter="hoverPlayback.start($event, video)"
+                    @pointerleave="hoverPlayback.stop"
+                  >
                     <FtRetryImage
                       :src="videoThumbnail(video)"
                       sizes="144px"
@@ -631,6 +643,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import HomeShelf from './HomeShelf.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
 import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
@@ -665,6 +678,7 @@ const activityReady = ref(false)
 const revealedSectionCount = ref(0)
 let activityFrame = null
 const homePage = useTemplateRef('homePage')
+const hoverPlayback = useThumbnailPlayback()
 const recommendationListType = useListType()
 const recommendationDescription = computed(() => `${t('Home Page.Recommendations description')} ${t('Home Page.Related discovery privacy')}`)
 let homeResizeObserver = null

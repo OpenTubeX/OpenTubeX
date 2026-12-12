@@ -662,6 +662,7 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowData, deArrowThumbnail, getSponsorBlockVideoLabel } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
@@ -880,6 +881,7 @@ watch(enableDownloads, (enabled) => {
 })
 const isPremium = ref(false)
 const hideViews = ref(false)
+const hoverPlayback = useThumbnailPlayback()
 const thumbnailPreviewActive = ref(false)
 const thumbnailPreviewLoaded = ref(false)
 const THUMBNAIL_PREVIEW_DELAY = 250
@@ -987,7 +989,7 @@ const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 
 const thumbnailPreviewUrl = computed(() => {
   if (
-    !store.getters.getShowThumbnailPreviews ||
+    store.getters.getThumbnailPreviewMode === 'off' ||
     thumbnailPreference.value === 'hidden' ||
     props.appearance === 'youtubeShort'
   ) {
@@ -1006,7 +1008,15 @@ function clearThumbnailPreviewTimer() {
   }
 }
 
-function startThumbnailPreview() {
+function startThumbnailPreview(event) {
+  if (!isLive.value && !isUpcoming.value && hoverPlayback.start(event, props.data, {
+    fallback: startAnimatedThumbnail,
+    isShort: props.appearance === 'youtubeShort' || props.data.isShort
+  })) return
+  startAnimatedThumbnail()
+}
+
+function startAnimatedThumbnail() {
   clearThumbnailPreviewTimer()
 
   const previewUrl = thumbnailPreviewUrl.value
@@ -1067,6 +1077,7 @@ function stopThumbnailPreviewOnLeave(event) {
   if (target !== null && target !== event.currentTarget && target.parentElement === event.currentTarget.parentElement) {
     return
   }
+  hoverPlayback.stop()
   stopThumbnailPreview()
 }
 
@@ -3092,6 +3103,7 @@ watch([useDeArrowTitles, useDeArrowThumbnails], ([titles, thumbnails]) => {
 })
 
 watch(id, () => {
+  hoverPlayback.stop()
   deArrowTogglePinned.value = false
   debounceGetDeArrowThumbnail.cancel()
 })

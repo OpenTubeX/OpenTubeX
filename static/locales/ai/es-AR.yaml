@@ -728,7 +728,9 @@ Settings:
       Readable Languages: Idiomas que leés
     Playlist View Type:
       Playlist View Type: "Diseño de las listas de reproducción"
-    Show Thumbnail Previews: Mostrar vistas previas de las miniaturas
+    Thumbnail Previews: Vistas previas en miniaturas
+    Animated Previews: Vistas previas animadas
+    Play Videos: Reproducir videos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botón adicional en las miniaturas"
       None: Ninguno
@@ -3298,7 +3300,7 @@ Tooltips:
     Preferred API Backend: Elija el motor que debe utilizar OpenTubeX para obtener datos. La API local es un extractor incorporado. La API de Invidious requiere de un servidor Invidious al cual conectarse.
     Fallback to Non-Preferred Backend on Failure: Si la API primaria falla, OpenTubeX utilizará automáticamente la API secundaria cuando esté activada.
     Thumbnail Preference: Todas las miniaturas en OpenTubeX se reemplazarán con un fotograma del video, borroso o oculto, en lugar de la miniatura predeterminada.
-    Show Thumbnail Previews: Muestra vistas previas animadas al pasar el puntero sobre las miniaturas de los videos.
+    Thumbnail Previews: Pasá el cursor sobre una miniatura para reproducir el video sin sonido y sin agregarlo al historial de reproducciones.
     Startup Behavior: |
       Elegí qué hace OpenTubeX al iniciarse.
       Cargar todas las pestañas restaura de inmediato todas las pestañas guardadas, pero las que estén en segundo plano no reproducirán videos automáticamente.

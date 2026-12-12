@@ -461,7 +461,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     titleLineLimit: 2,
     linkUnderline: 'hover',
     modalBackdrop: isTelevision ? 'dim' : 'blur',
-    showThumbnailPreviews: true,
+    thumbnailPreviewMode: 'animated',
     showVideoMenuButton: false,
     showQueueMenuButtons: true,
     showWatchPlaylistMenuButtons: true,

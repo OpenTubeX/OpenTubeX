@@ -662,7 +662,9 @@ Settings:
       Readable Languages: Idiomas que consegue ler
     Playlist View Type:
       Playlist View Type: "Disposição das listas de reprodução"
-    Show Thumbnail Previews: Mostrar pré-visualizações das miniaturas
+    Thumbnail Previews: Pré-visualizações nas miniaturas
+    Animated Previews: Pré-visualizações animadas
+    Play Videos: Reproduzir vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botão extra nas miniaturas"
       None: Nenhum
@@ -2849,7 +2851,7 @@ Tooltips:
       "Em toda a aplicação" também mostra os nomes e as descrições dos canais no idioma original.
       Um número excessivo de pedidos, como a obtenção de títulos de vídeos em várias listas, pode afetar
       temporariamente a fiabilidade da aplicação.
-    Show Thumbnail Previews: Mostra pré-visualizações animadas ao passar o cursor sobre as miniaturas dos vídeos.
+    Thumbnail Previews: Passe o rato sobre uma miniatura para reproduzir o vídeo sem som e sem o adicionar ao histórico de visualizações.
     Startup Behavior: |
       Escolha o que o OpenTubeX faz ao iniciar.
       Carregar todos os separadores restaura imediatamente todos os separadores guardados, mas os separadores em segundo plano não reproduzem vídeos automaticamente.

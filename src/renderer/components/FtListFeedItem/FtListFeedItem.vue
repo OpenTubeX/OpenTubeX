@@ -536,7 +536,7 @@ const mutedText = computed(() => mutedDuration.value ? t('Video.Muted Duration',
 
 // Like Twitch, hovering a thumbnail plays its strip of frames from across the video.
 const PREVIEW_DELAY = 250
-const previewStrip = computed(() => store.getters.getShowThumbnailPreviews && thumbnail.value && !props.data.isLive
+const previewStrip = computed(() => store.getters.getThumbnailPreviewMode !== 'off' && thumbnail.value && !props.data.isLive
   ? props.data.previewStrip ?? ''
   : '')
 const previewFrames = ref(0)

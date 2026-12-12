@@ -705,7 +705,9 @@ Settings:
       Readable Languages: 読める言語
     Playlist View Type:
       Playlist View Type: "プレイリストのレイアウト"
-    Show Thumbnail Previews: サムネイルのプレビューを表示
+    Thumbnail Previews: サムネイルのプレビュー
+    Animated Previews: アニメーションプレビュー
+    Play Videos: 動画を再生
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "サムネイルの追加ボタン"
       None: なし
@@ -2848,7 +2850,7 @@ Tooltips:
       「アプリ全体」では、チャンネル名とチャンネルの説明も元の言語で表示します。
       一覧にある動画のタイトルをまとめて取得するなど、要求が多すぎると、
       アプリが一時的に不安定になる場合があります。
-    Show Thumbnail Previews: 動画のサムネイルにポインターを合わせたときにアニメーションプレビューを表示します。
+    Thumbnail Previews: サムネイルにカーソルを合わせると、再生履歴に追加せずに動画をミュートで再生します。
     Startup Behavior: |
       OpenTubeXの起動時の動作を選択します。
       「すべてのタブを読み込む」は保存済みのタブをすぐにすべて復元しますが、バックグラウンドのタブでは動画を自動再生しません。

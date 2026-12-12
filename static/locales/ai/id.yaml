@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Bahasa yang Anda Baca
     Playlist View Type:
       Playlist View Type: "Tata letak daftar putar"
-    Show Thumbnail Previews: Tampilkan pratinjau gambar mini
+    Thumbnail Previews: Pratinjau gambar mini
+    Animated Previews: Pratinjau animasi
+    Play Videos: Putar video
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Tombol tambahan pada gambar mini"
       None: Tidak ada
@@ -2864,7 +2866,7 @@ Tooltips:
       "Seluruh Aplikasi" juga menampilkan nama dan deskripsi kanal dalam bahasa aslinya.
       Terlalu banyak permintaan, seperti mengambil judul video dari berbagai daftar, dapat
       mengurangi keandalan aplikasi untuk sementara.
-    Show Thumbnail Previews: Tampilkan pratinjau animasi saat penunjuk berada di atas gambar mini video.
+    Thumbnail Previews: Arahkan kursor ke gambar mini untuk memutar video tanpa suara dan tanpa menambahkannya ke histori tontonan.
     Startup Behavior: |
       Pilih tindakan OpenTubeX saat dimulai.
       Muat semua tab langsung memulihkan setiap tab tersimpan, tetapi tab latar belakang tidak memutar video secara otomatis.

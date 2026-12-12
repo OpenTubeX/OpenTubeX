@@ -13,6 +13,7 @@ import {
   navigationBarLabelsFromCompactSwitch,
   phoneMiniPlayerControlsFromCompactSwitch,
   thumbnailDataSaverModeFromSwitch,
+  thumbnailPreviewModeFromSwitch,
   titleLineLimitFromSwitch,
   ytDlpPreloadCountFromSwitch,
 } from '../../datastores/settingsMigrations.js'
@@ -70,6 +71,12 @@ export function migrateLegacySyncedSettings(remote) {
   if (holdToDouble && !remote.holdPlaybackRateMultiplier) {
     migrated.holdPlaybackRateMultiplier = {
       ...holdToDouble, key: 'holdPlaybackRateMultiplier', value: holdPlaybackRateMultiplierFromSwitch(holdToDouble.value),
+    }
+  }
+  const previews = remote.showThumbnailPreviews
+  if (previews && !remote.thumbnailPreviewMode) {
+    migrated.thumbnailPreviewMode = {
+      ...previews, key: 'thumbnailPreviewMode', value: thumbnailPreviewModeFromSwitch(previews.value),
     }
   }
   const thumbnailDataSaver = remote.thumbnailDataSaver

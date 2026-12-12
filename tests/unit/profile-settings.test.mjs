@@ -599,6 +599,16 @@ test('replacing the active profile\'s own settings with others of the same value
   assert.deepEqual(sideEffects, [])
 })
 
+test('a profile keeps its thumbnail preview preference and Quick Settings pin', () => {
+  const saved = { showThumbnailPreviews: true, quickSettings: ['showThumbnailPreviews'] }
+  assert.deepEqual(profileSettings.profileSettingsOf(saved, () => true), {
+    thumbnailPreviewMode: 'animated', quickSettings: ['thumbnailPreviewMode'],
+  })
+  assert.deepEqual(profileSettings.withReplacedSettingTimes(saved, { showThumbnailPreviews: 20 }), {
+    showThumbnailPreviews: 20, thumbnailPreviewMode: 20,
+  })
+})
+
 test('a profile keeps the mobile mini player it chose with the former Compact switch', () => {
   const isProfileSpecific = id => id !== 'unrelatedSetting'
   assert.deepEqual(profileSettings.profileSettingsOf({ compactMobileMiniPlayer: true }, isProfileSpecific), {

@@ -1119,6 +1119,17 @@ function getVisionOsStreams(videoId) {
 }
 
 /**
+ * Reuse the same /player request on a subsequent click. Hovering needs
+ * neither watch metadata nor the audio and high-quality media prefetch.
+ * @param {string} videoId
+ */
+export async function getLocalPreviewFormats(videoId) {
+  if (!process.env.SUPPORTS_LOCAL_API || !isVisionOsStreamsEnabled()) return []
+  const streams = await getVisionOsStreams(videoId)
+  return streams?.data.streamingData.adaptiveFormats ?? []
+}
+
+/**
  * The response with the validity its streams have left, as youtubei.js counts
  * their expiry from when it parses the response.
  * @param {VisionOsStreams} streams

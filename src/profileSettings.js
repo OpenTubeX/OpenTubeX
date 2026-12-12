@@ -3,7 +3,7 @@ import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
-import { phoneMiniPlayerControlsFromCompactSwitch } from './datastores/settingsMigrations.js'
+import { hasReplacedSettingId, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
 
 /*
  * A profile can use its own settings instead of the shared ones. It saves only
@@ -283,12 +283,17 @@ export function profileSettingsOf(settings, isProfileSpecific) {
  * @param {Record<string, unknown>} settings
  */
 export function withReplacedSettings(settings) {
-  if (!Object.hasOwn(settings, 'compactMobileMiniPlayer')) return settings
-  const { compactMobileMiniPlayer, ...rest } = settings
-  if (!Object.hasOwn(rest, 'phoneMiniPlayerControls')) {
-    rest.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(compactMobileMiniPlayer)
+  let result = settings
+  for (const [from, to, convert] of PROFILE_SETTING_REPLACEMENTS) {
+    if (!Object.hasOwn(settings, from)) continue
+    if (result === settings) result = { ...settings }
+    if (!Object.hasOwn(result, to)) result[to] = convert(settings[from])
+    delete result[from]
   }
-  return rest
+  if (hasReplacedSettingId(settings.quickSettings)) {
+    result = { ...result, quickSettings: migrateSettingIds(settings.quickSettings) }
+  }
+  return result
 }
 
 /**
@@ -300,14 +305,17 @@ export function withReplacedSettings(settings) {
  * @param {Record<string, unknown>} times
  */
 export function withReplacedSettingTimes(settings, times) {
-  const formerEditedAt = times.compactMobileMiniPlayer
-  const listEditedAt = times.phoneMiniPlayerControls
-  if (!isPlainObject(settings) || Object.hasOwn(settings, 'phoneMiniPlayerControls') ||
-    typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
-    (typeof listEditedAt === 'number' && listEditedAt >= formerEditedAt)) {
-    return times
+  if (!isPlainObject(settings)) return times
+  let result = times
+  for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
+    const formerEditedAt = times[from]
+    const editedAt = times[to]
+    if (Object.hasOwn(settings, to) ||
+      typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
+      (typeof editedAt === 'number' && editedAt >= formerEditedAt)) continue
+    result = { ...result, [to]: formerEditedAt }
   }
-  return { ...times, phoneMiniPlayerControls: formerEditedAt }
+  return result
 }
 
 /**

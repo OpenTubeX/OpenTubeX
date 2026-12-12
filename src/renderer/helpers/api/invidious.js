@@ -607,6 +607,25 @@ export async function getInvidiousRelatedVideos(videoId, signal) {
   return videos.map(video => ({ ...video, type: 'video' }))
 }
 
+/** Request only the streams needed for a muted preview, without backend fallback. */
+export async function getInvidiousPreviewFormats(videoId, signal) {
+  const yattee = isYatteeBackend()
+  const proxy = store.getters.getYatteeProxyVideos
+  const server = getCurrentInstanceUrl()
+  const response = await invidiousAPICall({
+    resource: 'videos',
+    id: videoId,
+    params: yattee
+      ? { proxy: String(proxy) }
+      : { fields: 'videoId,liveNow,isUpcoming,isPostLiveDvr,adaptiveFormats,formatStreams' },
+    doLogError: false,
+    signal
+  })
+  if (response.videoId !== videoId || response.liveNow || response.isUpcoming || response.isPostLiveDvr) return []
+  const video = yattee ? normalizeYatteeVideo(response, server, proxy) : response
+  return [...(video.adaptiveFormats ?? []), ...(video.formatStreams ?? [])]
+}
+
 /**
  * @param {string} videoId
  * @returns {Promise<{

@@ -1229,7 +1229,9 @@ Settings:
       End: End
       Hidden: Hidden
       Blur: Blur
-    Show Thumbnail Previews: Show thumbnail previews
+    Thumbnail Previews: Thumbnail previews
+    Animated Previews: Animated previews
+    Play Videos: Play videos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra button on thumbnails"
       None: None
@@ -4019,7 +4021,7 @@ Tooltips:
       respond.
     Thumbnail Preference: All thumbnails throughout OpenTubeX will be replaced with
       a frame of the video, blurred or hidden instead of the default thumbnail.
-    Show Thumbnail Previews: Show animated previews when hovering over video thumbnails.
+    Thumbnail Previews: Hover over a thumbnail to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
       Load all tabs restores every saved tab immediately, but background tabs will not autoplay videos.

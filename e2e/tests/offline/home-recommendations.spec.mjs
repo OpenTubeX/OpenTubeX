@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { DBActions } from '../../../src/constants.js'
@@ -272,6 +273,68 @@ test('opts in before requesting candidates and shows only unseen matching videos
     const entries = await window.ftElectron.dbSettings(findAction)
     return entries.find(entry => entry._id === 'enableHomeRecommendations')?.value
   }, DBActions.GENERAL.FIND)).toBe(true)
+})
+
+test('only streams hovered videos after opt-in and drops stale requests across Home and search', async ({ page }) => {
+  await mockCandidates(page)
+  await goTo(page, 'home')
+  await setEnabled(page, true)
+  const thumbnail = recommendations(page).locator(`a.thumbnailLink[href="#/watch/${channelCandidate.videoId}"]`)
+  const shelf = page.locator('[data-home-section="continueWatching"] .mediaThumbnail').first()
+  await expect(thumbnail).toBeVisible()
+  await page.evaluate(() => window.$store.commit('setProxyVideos', true))
+
+  const requests = []
+  const media = []
+  await page.route('**/videoplayback?*', route => {
+    media.push(new URL(route.request().url()).origin)
+    return fulfillDashDemoRange(route)
+  })
+  await page.route(`${INSTANCE_URL}/api/v1/videos/*`, route => {
+    const videoId = new URL(route.request().url()).pathname.split('/').pop()
+    requests.push(videoId)
+    // Keep the shelf's request pending while moving to a recommendation.
+    if (videoId === history[0].videoId) return
+    return route.fulfill({
+      json: {
+        videoId,
+        adaptiveFormats: [{ type: 'video/webm; codecs="vp9"', size: '640x360', url: DEMO_MEDIA_URL }]
+      }
+    })
+  })
+
+  await page.clock.install()
+  await thumbnail.hover()
+  await page.clock.fastForward(2000)
+  await renderTurn(page)
+  expect(requests).toEqual([])
+
+  await page.evaluate(() => window.$store.dispatch('updateThumbnailPreviewMode', 'video'))
+  const canceled = page.waitForEvent('requestfailed', request => request.url().includes(`/videos/${history[0].videoId}`))
+  await shelf.hover()
+  await expect.poll(() => requests).toEqual([history[0].videoId])
+  await thumbnail.hover()
+  await canceled
+  const player = thumbnail.locator('video')
+  await expect(player).toBeVisible()
+  await expect(player).toHaveJSProperty('muted', true)
+  await expect.poll(() => player.evaluate(video => video.currentTime)).toBeGreaterThan(0)
+  expect(requests).toEqual([history[0].videoId, channelCandidate.videoId])
+  expect(new Set(media)).toEqual(new Set([INSTANCE_URL]))
+  expect(await page.evaluate(id => window.$store.getters.getHistoryCacheById[id], channelCandidate.videoId)).toBeUndefined()
+  await page.mouse.move(0, 0)
+  await expect(player).toHaveCount(0)
+
+  // The same preference applies outside Home, including results without animated previews.
+  await page.locator(sel.searchInput).fill('linux')
+  await page.locator(sel.searchInput).press('Enter')
+  await expect(page).toHaveURL(/#\/search\//)
+  const result = page.locator(`a.thumbnailLink[href*="/watch/${searchCandidate.videoId}"]:visible`).first()
+  await result.hover()
+  await expect(result.locator('video')).toBeVisible()
+  expect(requests.at(-1)).toBe(searchCandidate.videoId)
+  await page.evaluate(() => window.$store.dispatch('updateThumbnailPreviewMode', 'off'))
+  await expect(result.locator('video')).toHaveCount(0)
 })
 
 test('restores blocked channel and title recommendations while block lists are off', async ({ page }) => {

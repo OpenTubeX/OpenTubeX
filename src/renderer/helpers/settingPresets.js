@@ -22,7 +22,7 @@ export function getDataSaverPresets(defaults, { supportsMeteredNetworks }) {
     defaultQuality: defaults.defaultQuality,
     ...metered,
     thumbnailDataSaverMode: 'off',
-    showThumbnailPreviews: defaults.showThumbnailPreviews,
+    thumbnailPreviewMode: defaults.thumbnailPreviewMode,
     ...BUFFER_PRESETS.default
   }
   return {
@@ -40,7 +40,7 @@ export function getDataSaverPresets(defaults, { supportsMeteredNetworks }) {
       defaultQuality: DATA_SAVER_QUALITY,
       ...metered,
       thumbnailDataSaverMode: 'always',
-      showThumbnailPreviews: false,
+      thumbnailPreviewMode: 'off',
       ...BUFFER_PRESETS.dataSaver
     }
   }

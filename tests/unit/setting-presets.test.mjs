@@ -14,7 +14,7 @@ import { BUFFER_PRESETS } from '../../src/renderer/helpers/player/buffering.js'
 const defaults = {
   defaultQuality: '720',
   meteredNetworkQualityLimit: 'none',
-  showThumbnailPreviews: true,
+  thumbnailPreviewMode: 'animated',
   hideRecommendedVideos: false,
   hideEndScreenRecommendations: false,
   hideRecommendationDetails: false,
@@ -49,7 +49,7 @@ test('data saver levels round-trip and leave unrelated settings alone', () => {
   assert.equal(findSettingPreset(presets, settings.read), 'always')
   assert.equal(settings.read('defaultQuality'), DATA_SAVER_QUALITY)
   assert.equal(settings.read('bufferAhead'), BUFFER_PRESETS.dataSaver.bufferAhead)
-  assert.equal(settings.read('showThumbnailPreviews'), false)
+  assert.equal(settings.read('thumbnailPreviewMode'), 'off')
 
   settings.apply(presets.metered)
   assert.equal(findSettingPreset(presets, settings.read), 'metered')

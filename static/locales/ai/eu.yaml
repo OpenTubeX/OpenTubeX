@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Irakur ditzakezun hizkuntzak
     Playlist View Type:
       Playlist View Type: "Erreprodukzio-zerrendaren diseinua"
-    Show Thumbnail Previews: Erakutsi koadro txikien aurrebistak
+    Thumbnail Previews: Miniaturen aurrebistak
+    Animated Previews: Aurrebista animatuak
+    Play Videos: Erreproduzitu bideoak
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botoi gehigarria miniaturetan"
       None: Bat ere ez
@@ -2858,7 +2860,7 @@ Tooltips:
       "Aplikazio osoan" aukerak kanalen izenak eta deskribapenak ere jatorrizko hizkuntzan erakusten ditu.
       Eskaera gehiegik, hala nola zerrendetako bideoen izenburuak eskuratzeak,
       aplikazioaren fidagarritasuna aldi baterako murriztu dezakete.
-    Show Thumbnail Previews: Erakutsi aurrebista animatuak bideoen koadro txikiak seinalatzean.
+    Thumbnail Previews: Jarri kurtsorea miniatura baten gainean bideoa soinurik gabe eta ikustaldien historian gehitu gabe erreproduzitzeko.
     Startup Behavior: |
       Aukeratu OpenTubeX aplikazioak zer egingo duen abiaraztean.
       Kargatu fitxa guztiak aukerak berehala leheneratzen ditu gordetako fitxa guztiak, baina atzeko planoko fitxek ez dituzte bideoak automatikoki erreproduzituko.

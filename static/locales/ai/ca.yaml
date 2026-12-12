@@ -857,7 +857,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Oculta
       Blur: Difuminada
-    Show Thumbnail Previews: Mostra les previsualitzacions de les miniatures
+    Thumbnail Previews: Previsualitzacions de miniatures
+    Animated Previews: Previsualitzacions animades
+    Play Videos: Reprodueix vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botó addicional a les miniatures"
       None: Cap
@@ -3401,7 +3403,7 @@ Tooltips:
     Preferred API Backend: Trieu el motor que l'OpenTubeX utilitza per obtenir dades. L'API local és un extractor integrat. L'API d'Invidious requereix un servidor d'Invidious al qual connectar-se.
     Fallback to Non-Preferred Backend on Failure: Si l'API preferida té un problema i aquesta opció està activada, l'OpenTubeX intentarà utilitzar automàticament l'API no preferida com a alternativa.
     Thumbnail Preference: Totes les miniatures de l'OpenTubeX se substituiran per un fotograma del vídeo, es difuminaran o s'ocultaran en lloc de mostrar la miniatura predeterminada.
-    Show Thumbnail Previews: Mostra previsualitzacions animades en passar per sobre de les miniatures dels vídeos.
+    Thumbnail Previews: Passa el cursor per sobre d'una miniatura per reproduir el vídeo sense so i sense afegir-lo a l'historial de visualitzacions.
     Startup Behavior: |
       Trieu què fa l'OpenTubeX quan s'inicia.
       Carrega totes les pestanyes restaura immediatament totes les pestanyes desades, però les del segon pla no reproduiran vídeos automàticament.

@@ -1,5 +1,6 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
 import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
+import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -381,7 +382,7 @@ export const SYNC_SETTING_LABELS = {
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
   newTabButtonNextToTabs: 'Settings.Theme Settings.Show New Tab Button Next to Tabs',
   tabLoadingIndicator: 'Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator',
-  showThumbnailPreviews: 'Settings.General Settings.Show Thumbnail Previews',
+  thumbnailPreviewMode: 'Settings.General Settings.Thumbnail Previews',
   showToastTimeoutIndicator: 'Settings.Theme Settings.Show Toast Timeout Indicator',
   showVideoMenuButton: 'Settings.General Settings.Show Video Menu Button',
   showQueueMenuButtons: 'Settings.General Settings.Show Queue Menu Buttons',
@@ -632,6 +633,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   tabBarPosition: { top: `${theme}Tab Layout.Horizontal Top`, bottom: `${theme}Tab Layout.Horizontal Bottom`, left: `${theme}Tab Layout.Vertical Left`, right: `${theme}Tab Layout.Vertical Right` },
   tabLoadingIndicator: { bar: `${theme}Tab Loading Indicator.Bar`, dot: `${theme}Tab Loading Indicator.Dot` },
   tabCloseFocus: { lastActiveTab: `${general}Tab Close Focus.Last active tab`, nextTab: `${general}Tab Close Focus.Next tab in tab order`, previousTab: `${general}Tab Close Focus.Previous tab in tab order` },
+  thumbnailPreviewMode: THUMBNAIL_PREVIEW_LABELS,
   thumbnailDataSaverMode: { off: `${general}Data Saver Thumbnail Modes.Off`, metered: `${general}Data Saver Thumbnail Modes.On Metered Networks`, always: `${general}Data Saver Thumbnail Modes.Always` },
   thumbnailPreference: { '': `${general}Thumbnail Preference.Default`, start: `${general}Thumbnail Preference.Beginning`, middle: `${general}Thumbnail Preference.Middle`, end: `${general}Thumbnail Preference.End`, hidden: `${general}Thumbnail Preference.Hidden`, blur: `${general}Thumbnail Preference.Blur` },
   timeFormat: { locale: `${general}Language Default` },

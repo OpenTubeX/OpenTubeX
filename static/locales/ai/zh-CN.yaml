@@ -705,7 +705,9 @@ Settings:
       Readable Languages: 您能读懂的语言
     Playlist View Type:
       Playlist View Type: "播放列表布局"
-    Show Thumbnail Previews: 显示缩略图预览
+    Thumbnail Previews: 缩略图预览
+    Animated Previews: 动态预览
+    Play Videos: 播放视频
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "缩略图上的额外按钮"
       None: 无
@@ -2848,7 +2850,7 @@ Tooltips:
       选择“整个应用”时，频道名称和简介也会以原始语言显示。
       请求过多（例如获取多个列表中的视频标题）可能会暂时
       影响应用可靠性。
-    Show Thumbnail Previews: 将鼠标悬停在视频缩略图上时显示动画预览。
+    Thumbnail Previews: 将鼠标悬停在缩略图上即可静音播放视频，且不会将其添加到观看记录。
     Startup Behavior: |
       选择 OpenTubeX 启动时执行的操作。
       加载所有标签页会立即恢复所有已保存的标签页，但后台标签页不会自动播放视频。

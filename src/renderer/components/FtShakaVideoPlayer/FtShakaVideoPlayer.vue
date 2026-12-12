@@ -279,7 +279,11 @@
                 :aria-label="recommendation.title"
                 @click="handleDocumentClick"
               >
-                <span class="endedRecommendationThumbnail">
+                <span
+                  class="endedRecommendationThumbnail"
+                  @pointerenter="hoverPlayback.start($event, recommendation)"
+                  @pointerleave="hoverPlayback.stop"
+                >
                   <FtRetryImage
                     :class="{ blur: blurThumbnails }"
                     :src="recommendation.thumbnail"
@@ -2262,6 +2266,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSegmentEditor.vue'
 import shaka from 'shaka-player'
@@ -3062,6 +3067,7 @@ watch(
     }
   }
 )
+const hoverPlayback = useThumbnailPlayback()
 const endedRecommendations = computed(() => props.endScreenRecommendations.map(video => ({
   ...video,
   title: preferOriginalRecommendationTitles.value

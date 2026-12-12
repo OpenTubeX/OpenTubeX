@@ -706,7 +706,9 @@ Settings:
       Readable Languages: Ieithoedd rydych yn eu darllen
     Playlist View Type:
       Playlist View Type: "Cynllun rhestr chwarae"
-    Show Thumbnail Previews: Dangos rhagolygon mân-luniau
+    Thumbnail Previews: Rhagolygon mân-luniau
+    Animated Previews: Rhagolygon wedi’u hanimeiddio
+    Play Videos: Chwarae fideos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botwm ychwanegol ar fân-luniau"
       None: Dim
@@ -2886,7 +2888,7 @@ Tooltips:
       Mae "Yr ap cyfan" hefyd yn dangos enwau a disgrifiadau sianeli yn eu hiaith wreiddiol.
       Gall gormod o geisiadau, megis cyrchu teitlau fideos ar draws rhestrau, effeithio dros dro
       ar ddibynadwyedd yr ap.
-    Show Thumbnail Previews: Dangos rhagolygon wedi'u hanimeiddio wrth hofran dros fân-luniau fideos.
+    Thumbnail Previews: Hofrwch dros fân-lun i chwarae'r fideo heb sain a heb ei ychwanegu at eich hanes gwylio.
     Startup Behavior: |
       Dewiswch beth mae OpenTubeX yn ei wneud wrth gychwyn.
       Mae Llwytho pob tab yn adfer pob tab a gadwyd ar unwaith, ond ni fydd tabiau cefndir yn chwarae fideos yn awtomatig.

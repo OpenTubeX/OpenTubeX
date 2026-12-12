@@ -36,6 +36,8 @@
           <span
             v-if="entry.thumbnail && showThumbnails"
             class="notificationThumbnail"
+            @pointerenter="previewUpload($event, entry)"
+            @pointerleave="hoverPlayback.stop"
           >
             <FtRetryImage
               :src="entry.thumbnail"
@@ -119,6 +121,7 @@ import { RouterLink } from 'vue-router'
 
 import FtRetryImage from '../FtRetryImage.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 
 import { finishTransition } from '../../helpers/animationSpeed'
@@ -132,6 +135,7 @@ defineProps({
   now: { type: Number, required: true }
 })
 const emit = defineEmits(['open', 'opened-in-tab', 'mark-read', 'remove'])
+const hoverPlayback = useThumbnailPlayback()
 const { locale, t } = useI18n()
 // The options of Date.prototype.toLocaleString, created once for all rows.
 const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
@@ -140,6 +144,12 @@ const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
 // Entries keep the thumbnails they were shown with; current settings still apply.
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+
+function previewUpload(event, entry) {
+  if (entry.kind !== 'video' && entry.kind !== 'short') return
+  const videoId = entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1]
+  if (videoId) hoverPlayback.start(event, { videoId, isShort: entry.kind === 'short' })
+}
 
 /**
  * The desktop app opens middle clicks on internal links in background tabs.

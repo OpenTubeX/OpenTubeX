@@ -637,7 +637,9 @@ Settings:
       Readable Languages: Keeled, mida loete
     Playlist View Type:
       Playlist View Type: "Esitusloendi paigutus"
-    Show Thumbnail Previews: Kuva pisipiltide eelvaated
+    Thumbnail Previews: Pisipiltide eelvaated
+    Animated Previews: Animeeritud eelvaated
+    Play Videos: Esita videoid
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Lisanupp pisipiltidel"
       None: Puudub
@@ -2782,7 +2784,7 @@ Tooltips:
       Valik „Kogu rakenduses“ näitab ka kanalite nimesid ja kirjeldusi nende algkeeles.
       Liiga palju päringuid, näiteks loendites olevate videote pealkirjade hankimine, võib ajutiselt
       vähendada rakenduse töökindlust.
-    Show Thumbnail Previews: Kuva videote pisipiltidele kursori viimisel animeeritud eelvaated.
+    Thumbnail Previews: Video esitamiseks ilma helita ja seda vaatamisajalukku lisamata vii hiirekursor pisipildi kohale.
     Startup Behavior: |
       Vali, mida OpenTubeX käivitumisel teeb.
       Kõigi vahelehtede laadimine taastab kohe kõik salvestatud vahelehed, kuid taustal olevatel vahelehtedel ei käivitata videoid automaatselt.
