@@ -592,6 +592,9 @@ Settings:
       Disk: диск
     Label: Перформансе
   General Settings:
+    Open Profile List First:
+      Label: Прво отвори листу профила
+      Description: Кликните десним тастером миша на икону профила или је притисните и задржите да бисте отворили брза подешавања.
     Invidious Instance Username: 'Корисничко име инстанце'
     Invidious Instance Password: 'Лозинка инстанце'
     Data Saver Thumbnail Modes:

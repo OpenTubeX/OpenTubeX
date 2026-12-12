@@ -19,6 +19,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'New Tab Position',
   'Notifications',
   'Open Deep Links In New Window',
+  'Open Profile List First',
   'Platforms You Use',
   'Region for Trending',
   'Reply Notifications',

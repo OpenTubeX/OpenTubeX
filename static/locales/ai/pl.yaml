@@ -358,6 +358,9 @@ Settings:
     Providers: Dostawcy
     System: System
   General Settings:
+    Open Profile List First:
+      Label: Najpierw otwieraj listę profili
+      Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
     Data Saver Thumbnail Modes:

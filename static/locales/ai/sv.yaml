@@ -582,6 +582,9 @@ Settings:
       Disk: diskutrymme
     Label: Prestanda
   General Settings:
+    Open Profile List First:
+      Label: Öppna profillistan först
+      Description: Högerklicka på profilikonen eller håll den intryckt för att öppna snabbinställningarna.
     Invidious Instance Username: 'Instansens användarnamn'
     Invidious Instance Password: 'Instansens lösenord'
     Data Saver Thumbnail Modes:

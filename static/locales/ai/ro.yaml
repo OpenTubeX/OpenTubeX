@@ -582,6 +582,9 @@ Settings:
       Disk: disc
     Label: Performanță
   General Settings:
+    Open Profile List First:
+      Label: Deschide mai întâi lista de profiluri
+      Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.
     Invidious Instance Username: 'Numele de utilizator al instanței'
     Invidious Instance Password: 'Parola instanței'
     Data Saver Thumbnail Modes:

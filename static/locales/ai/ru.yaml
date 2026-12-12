@@ -541,6 +541,9 @@ Settings:
       Disk: диск
     Label: Производительность
   General Settings:
+    Open Profile List First:
+      Label: Сначала открывать список профилей
+      Description: Чтобы открыть быстрые настройки, нажмите на значок профиля правой кнопкой мыши или нажмите и удерживайте его.
     Invidious Instance Username: 'Имя пользователя экземпляра'
     Invidious Instance Password: 'Пароль экземпляра'
     Data Saver Thumbnail Modes:

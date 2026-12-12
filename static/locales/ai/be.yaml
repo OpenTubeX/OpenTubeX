@@ -605,6 +605,9 @@ Settings:
       Disk: дыск
     Label: Прадукцыйнасць
   General Settings:
+    Open Profile List First:
+      Label: Спачатку адкрываць спіс профіляў
+      Description: Каб адкрыць хуткія налады, націсніце на значок профілю правай кнопкай мышы або націсніце і ўтрымлівайце яго.
     Invidious Instance Username: 'Імя карыстальніка экзэмпляра'
     Invidious Instance Password: 'Пароль экзэмпляра'
     Data Saver Thumbnail Modes:

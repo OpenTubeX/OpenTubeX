@@ -697,6 +697,9 @@ Settings:
   Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
+    Open Profile List First:
+      Label: Pirmiausia atverti profilių sąrašą
+      Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
     Invidious Instance Username: 'Egzemplioriaus naudotojo vardas'
     Invidious Instance Password: 'Egzemplioriaus slaptažodis'
     Data Saver Thumbnail Modes:

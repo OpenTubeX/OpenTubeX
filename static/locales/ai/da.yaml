@@ -593,6 +593,9 @@ Settings:
       Disk: diskplads
     Label: Ydeevne
   General Settings:
+    Open Profile List First:
+      Label: Åbn profillisten først
+      Description: Højreklik på profilikonet, eller hold det nede for at åbne hurtigindstillingerne.
     Invidious Instance Username: 'Instansens brugernavn'
     Invidious Instance Password: 'Instansens adgangskode'
     Data Saver Thumbnail Modes:

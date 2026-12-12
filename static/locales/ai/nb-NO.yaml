@@ -582,6 +582,9 @@ Settings:
       Disk: disk
     Label: Ytelse
   General Settings:
+    Open Profile List First:
+      Label: Åpne profillisten først
+      Description: Høyreklikk på profilikonet eller hold det inne for å åpne hurtiginnstillingene.
     Invidious Instance Username: 'Brukernavn for instansen'
     Invidious Instance Password: 'Passord for instansen'
     Data Saver Thumbnail Modes:

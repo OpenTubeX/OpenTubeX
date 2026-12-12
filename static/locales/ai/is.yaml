@@ -582,6 +582,9 @@ Settings:
       Disk: disks
     Label: Afköst
   General Settings:
+    Open Profile List First:
+      Label: Opna prófílalistann fyrst
+      Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
     Invidious Instance Username: 'Notandanafn tilviks'
     Invidious Instance Password: 'Lykilorð tilviks'
     Data Saver Thumbnail Modes:

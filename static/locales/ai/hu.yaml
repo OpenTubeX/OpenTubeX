@@ -582,6 +582,9 @@ Settings:
       Disk: lemez
     Label: Teljesítmény
   General Settings:
+    Open Profile List First:
+      Label: Először a profilok listája nyíljon meg
+      Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.
     Invidious Instance Username: 'A példány felhasználóneve'
     Invidious Instance Password: 'A példány jelszava'
     Data Saver Thumbnail Modes:

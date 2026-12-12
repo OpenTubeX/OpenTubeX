@@ -649,6 +649,9 @@ Settings:
       Disk: ڈسک
     Label: کارکردگی
   General Settings:
+    Open Profile List First:
+      Label: پہلے پروفائلز کی فہرست کھولیں
+      Description: فوری ترتیبات کھولنے کے لیے پروفائل کے آئیکن پر دایاں کلک کریں یا اسے دبا کر رکھیں۔
     Invidious Instance Username: 'انسٹینس کا صارف نام'
     Invidious Instance Password: 'انسٹینس کا پاس ورڈ'
     Data Saver Thumbnail Modes:

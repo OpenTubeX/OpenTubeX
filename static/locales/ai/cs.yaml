@@ -582,6 +582,9 @@ Settings:
       Disk: disku
     Label: Výkon
   General Settings:
+    Open Profile List First:
+      Label: Nejprve otevřít seznam profilů
+      Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.
     Invidious Instance Username: 'Uživatelské jméno instance'
     Invidious Instance Password: 'Heslo instance'
     Data Saver Thumbnail Modes:

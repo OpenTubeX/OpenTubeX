@@ -405,6 +405,19 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.General Settings.Open Profile List First.Label')"
+        :description="profileMenuDescription(store, t)"
+        :icon="['fas', 'circle-user']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Open Profile List First.Label')"
+          hide-label
+          :default-value="store.getters.getOpenProfileListFirst"
+          setting-key="openProfileListFirst"
+          @change="store.dispatch('updateOpenProfileListFirst', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="!IS_CAPACITOR && !phoneLayout"
         :title="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
         :icon="['fas', 'ellipsis-vertical']"
@@ -489,6 +502,7 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
+import { profileMenuDescription } from '../../../helpers/profileSwitching'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 import { localeTranslationPercentages } from '../../../i18n/index'

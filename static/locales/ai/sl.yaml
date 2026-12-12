@@ -694,6 +694,9 @@ Settings:
   Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
+    Open Profile List First:
+      Label: Najprej odpri seznam profilov
+      Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
     Invidious Instance Username: 'Uporabniško ime primerka'
     Invidious Instance Password: 'Geslo primerka'
     Data Saver Thumbnail Modes:

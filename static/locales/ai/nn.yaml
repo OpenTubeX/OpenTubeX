@@ -595,6 +595,9 @@ Settings:
   Return to Settings Menu: Tilbake til innstillingsmenyen
   Restart Required: 'Omstart krevst'
   General Settings:
+    Open Profile List First:
+      Label: Opne profillista først
+      Description: Høgreklikk på profilikonet eller hald det inne for å opne hurtiginnstillingane.
     Invidious Instance Username: 'Brukarnamn for instansen'
     Invidious Instance Password: 'Passord for instansen'
     Data Saver Thumbnail Modes:

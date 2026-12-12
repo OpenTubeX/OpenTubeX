@@ -582,6 +582,9 @@ Settings:
       Disk: levytila
     Label: Suorituskyky
   General Settings:
+    Open Profile List First:
+      Label: Avaa ensin profiililuettelo
+      Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
     Invidious Instance Username: 'Instanssin käyttäjänimi'
     Invidious Instance Password: 'Instanssin salasana'
     Data Saver Thumbnail Modes:

@@ -727,6 +727,9 @@ Settings:
   Return to Settings Menu: Torna al menú de configuració
   Restart Required: 'Cal reiniciar'
   General Settings:
+    Open Profile List First:
+      Label: Obre primer la llista de perfils
+      Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.
     Invidious Instance Username: 'Nom d''usuari de la instància'
     Invidious Instance Password: 'Contrasenya de la instància'
     Data Saver Thumbnail Modes:

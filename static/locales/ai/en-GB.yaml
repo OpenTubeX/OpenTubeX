@@ -577,6 +577,9 @@ Settings:
       Disk: disk
     Label: Performance
   General Settings:
+    Open Profile List First:
+      Label: Open the profile list first
+      Description: Right-click or press and hold the profile icon to open quick settings.
     Invidious Instance Username: 'Instance username'
     Invidious Instance Password: 'Instance password'
     Data Saver Thumbnail Modes:

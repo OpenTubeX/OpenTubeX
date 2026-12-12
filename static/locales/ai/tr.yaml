@@ -582,6 +582,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Open Profile List First:
+      Label: Önce profil listesini aç
+      Description: Hızlı ayarları açmak için profil simgesine sağ tıklayın veya basılı tutun.
     Invidious Instance Username: 'Örnek kullanıcı adı'
     Invidious Instance Password: 'Örnek parolası'
     Data Saver Thumbnail Modes:

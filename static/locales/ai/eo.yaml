@@ -635,6 +635,9 @@ Settings:
       Disk: disko
     Label: Rendimento
   General Settings:
+    Open Profile List First:
+      Label: Malfermi unue la liston de profiloj
+      Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
     Invidious Instance Username: 'Uzantnomo de la nodo'
     Invidious Instance Password: 'Pasvorto de la nodo'
     Data Saver Thumbnail Modes:

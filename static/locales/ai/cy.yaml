@@ -583,6 +583,9 @@ Settings:
       Disk: disg
     Label: Perfformiad
   General Settings:
+    Open Profile List First:
+      Label: Agor y rhestr proffiliau yn gyntaf
+      Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.
     Invidious Instance Username: 'Enw defnyddiwr yr enghraifft'
     Invidious Instance Password: 'Cyfrinair yr enghraifft'
     Data Saver Thumbnail Modes:

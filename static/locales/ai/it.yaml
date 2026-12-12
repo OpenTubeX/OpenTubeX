@@ -582,6 +582,9 @@ Settings:
       Disk: disco
     Label: Prestazioni
   General Settings:
+    Open Profile List First:
+      Label: Apri prima l’elenco dei profili
+      Description: Fai clic con il pulsante destro sull’icona del profilo o tienila premuta per aprire le impostazioni rapide.
     Invidious Instance Username: 'Nome utente dell''istanza'
     Invidious Instance Password: 'Password dell''istanza'
     Data Saver Thumbnail Modes:

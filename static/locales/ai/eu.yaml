@@ -582,6 +582,9 @@ Settings:
       Disk: diskoa
     Label: Errendimendua
   General Settings:
+    Open Profile List First:
+      Label: Ireki profilen zerrenda lehenik
+      Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
     Invidious Instance Username: 'Instantziaren erabiltzaile-izena'
     Invidious Instance Password: 'Instantziaren pasahitza'
     Data Saver Thumbnail Modes:

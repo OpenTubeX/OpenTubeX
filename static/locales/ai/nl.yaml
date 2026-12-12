@@ -587,6 +587,9 @@ Settings:
       Disk: schijf
     Label: Prestaties
   General Settings:
+    Open Profile List First:
+      Label: Eerst de profiellijst openen
+      Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
     Invidious Instance Username: 'Gebruikersnaam van instantie'
     Invidious Instance Password: 'Wachtwoord van instantie'
     Data Saver Thumbnail Modes:

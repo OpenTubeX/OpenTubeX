@@ -514,6 +514,9 @@ Settings:
       Disk: ketta
     Label: Jõudlus
   General Settings:
+    Open Profile List First:
+      Label: Ava esmalt profiilide loend
+      Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.
     Invidious Instance Username: 'Instantsi kasutajanimi'
     Invidious Instance Password: 'Instantsi parool'
     Data Saver Thumbnail Modes:

@@ -582,6 +582,9 @@ Settings:
       Disk: δίσκου
     Label: Επιδόσεις
   General Settings:
+    Open Profile List First:
+      Label: Άνοιγμα πρώτα της λίστας προφίλ
+      Description: Κάντε δεξί κλικ ή πατήστε παρατεταμένα το εικονίδιο προφίλ για να ανοίξετε τις γρήγορες ρυθμίσεις.
     Invidious Instance Username: 'Όνομα χρήστη διακομιστή'
     Invidious Instance Password: 'Κωδικός πρόσβασης διακομιστή'
     Data Saver Thumbnail Modes:

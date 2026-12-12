@@ -676,6 +676,9 @@ Settings:
   Return to Settings Menu: 설정 메뉴로 돌아가기
   Restart Required: '다시 시작 필요'
   General Settings:
+    Open Profile List First:
+      Label: 프로필 목록 먼저 열기
+      Description: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭하거나 길게 누르면 빠른 설정이 열립니다.
     Invidious Instance Username: '인스턴스 사용자 이름'
     Invidious Instance Password: '인스턴스 비밀번호'
     Data Saver Thumbnail Modes:

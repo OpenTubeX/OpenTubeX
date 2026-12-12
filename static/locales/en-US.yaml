@@ -1050,6 +1050,9 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
   General Settings:
+    Open Profile List First:
+      Label: Open the profile list first
+      Description: Right-click or press and hold the profile icon to open quick settings.
     Sections:
       Startup and Tabs: "Startup and tabs"
       Language and Region: "Language and region"

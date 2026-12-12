@@ -582,6 +582,9 @@ Settings:
       Disk: ディスク
     Label: パフォーマンス
   General Settings:
+    Open Profile List First:
+      Label: 先にプロフィール一覧を開く
+      Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
     Invidious Instance Username: 'インスタンスのユーザー名'
     Invidious Instance Password: 'インスタンスのパスワード'
     Data Saver Thumbnail Modes:

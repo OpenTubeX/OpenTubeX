@@ -555,6 +555,9 @@ Settings:
       Disk: le disque
     Label: Performances
   General Settings:
+    Open Profile List First:
+      Label: Ouvrir d’abord la liste des profils
+      Description: Faites un clic droit ou un appui long sur l’icône du profil pour ouvrir les réglages rapides.
     Invidious Instance Username: 'Nom d''utilisateur de l''instance'
     Invidious Instance Password: 'Mot de passe de l''instance'
     Data Saver Thumbnail Modes:

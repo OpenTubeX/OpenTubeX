@@ -595,6 +595,9 @@ Settings:
       Disk: வட்டு
     Label: செயல்திறன்
   General Settings:
+    Open Profile List First:
+      Label: முதலில் சுயவிவரப் பட்டியலைத் திற
+      Description: விரைவு அமைப்புகளைத் திறக்க, சுயவிவரச் சின்னத்தை வலது கிளிக் செய்யவும் அல்லது அழுத்திப் பிடிக்கவும்.
     Invidious Instance Username: 'நிகழ்வின் பயனர்பெயர்'
     Invidious Instance Password: 'நிகழ்வின் கடவுச்சொல்'
     Data Saver Thumbnail Modes:

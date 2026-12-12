@@ -281,6 +281,7 @@ export const SYNC_SETTING_LABELS = {
   controlBarButtons: 'Settings.Control Bar.Title',
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
+  openProfileListFirst: 'Settings.General Settings.Open Profile List First.Label',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',

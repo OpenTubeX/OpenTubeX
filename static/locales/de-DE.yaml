@@ -710,6 +710,9 @@ Settings:
     Providers: Anbieter
     System: System
   General Settings:
+    Open Profile List First:
+      Label: Zuerst die Profilliste öffnen
+      Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
     Sections:
       Startup and Tabs: Start und Tabs
       Language and Region: Sprache und Region

@@ -582,6 +582,9 @@ Settings:
       Disk: "ar bladenn"
     Label: Digonusted
   General Settings:
+    Open Profile List First:
+      Label: Digeriñ roll ar profiloù da gentañ
+      Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
     Invidious Instance Username: 'Anv implijer an istañs'
     Invidious Instance Password: 'Ger-tremen an istañs'
     Data Saver Thumbnail Modes:

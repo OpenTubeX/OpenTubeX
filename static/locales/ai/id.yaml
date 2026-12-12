@@ -582,6 +582,9 @@ Settings:
       Disk: disk
     Label: Performa
   General Settings:
+    Open Profile List First:
+      Label: Buka daftar profil terlebih dahulu
+      Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
     Invidious Instance Username: 'Nama pengguna instans'
     Invidious Instance Password: 'Kata sandi instans'
     Data Saver Thumbnail Modes:
