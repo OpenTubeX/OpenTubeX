@@ -896,9 +896,11 @@ onBeforeUnmount(() => {
   })
 })
 
-watch([query, groups, tabs, closedTabs, otherDeviceSessions], async () => {
+watch([normalizedQuery, groups, tabs, closedTabs, otherDeviceSessions], async ([search], [previousSearch]) => {
   await nextTick()
-  if (scrollRef.value && normalizedQuery.value.length > 0) {
+  // Tabs that change while searching, such as by loading their titles, keep
+  // the scroll position
+  if (scrollRef.value && search.length > 0 && search !== previousSearch) {
     restoreOverlayScrollTop(scrollRef.value, 0)
   }
   clampScroll()

@@ -647,6 +647,38 @@ test.describe('local video commands', () => {
     })
   }
 
+  test('keeps the scroll position and selection when more local matches arrive @scale', async ({ page }) => {
+    await page.evaluate(video => {
+      const store = window.$store
+      store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+        ...video, videoId: `arrive${index}`, title: `${video.title} ${index}`,
+      })))
+    }, video)
+    const input = page.getByRole('combobox', { name: 'Search commands' })
+    await input.fill('journey')
+    const videos = page.getByRole('group', { name: 'Local videos', exact: true })
+    await expect(videos.getByRole('option')).toHaveCount(33)
+    const results = page.locator('.commandPaletteResults')
+    // A video, whose ID changes when the new match lands before it
+    await input.press('End')
+    const selected = await input.getAttribute('aria-activedescendant')
+    await expect(videos.locator(`[id="${selected}"]`)).toHaveCount(1)
+    const selectedText = await page.locator(`[id="${selected}"]`).textContent()
+    const scrollTop = await results.evaluate(element => {
+      element.scrollTop = element.scrollHeight / 3
+      return element.scrollTop
+    })
+    expect(scrollTop).toBeGreaterThan(0)
+    await page.evaluate(video => {
+      window.$store.commit('upsertToHistoryCache', { ...video, videoId: 'arrive-late', title: `${video.title} late` })
+    }, video)
+    await expect(videos.getByRole('option')).toHaveCount(34)
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
+    await expect(page.locator(`[id="${await input.getAttribute('aria-activedescendant')}"]`)).toHaveText(selectedText)
+    await expectValidResultsScroll(page)
+  })
+
   test('adds local download matches only after the download completes', async ({ page }) => {
     await page.evaluate(() => {
       const store = window.$store
