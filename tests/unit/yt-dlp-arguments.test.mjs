@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
+import { estimateDownloadSize } from '../../src/renderer/helpers/downloadSize.js'
 
 const videoId = 'jNQXAC9IVRw'
 
@@ -241,6 +242,30 @@ test('playback mapping retains alternate audio and live stream timing', () => {
   assert.equal(format.availableAt, 123)
   assert.equal(format.fragmentCount, 2)
   assert.equal(format.height, null)
+})
+
+test('download estimates combine separate streams and respect the resolution cap and time range', () => {
+  const formats = [
+    { vcodec: 'none', acodec: 'opus', tbr: 128 },
+    { vcodec: 'avc1.4d401e', acodec: 'mp4a.40.2', width: 360, height: 640, filesize: 4000000 },
+    { vcodec: 'avc1.64001f', acodec: 'none', width: 720, height: 1280, filesize_approx: 12000000 },
+    { vcodec: 'vp9', acodec: 'none', width: 720, height: 1280, filesize: 9000000, tbr: 1000 }
+  ].map(mapPlaybackFormat)
+  const info = { duration: 100, formats }
+  const video = { mode: 'video' }
+  assert.equal(estimateDownloadSize(info, video, '480'), 4000000)
+  assert.equal(estimateDownloadSize(info, video, '1080'), 10600000)
+  assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h264', startTime: '00:50' }, '720'), 6800000)
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, 'opus'), 1600000)
+  assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
+})
+
+test('audio extraction from a combined format excludes the video bitrate', () => {
+  const format = mapPlaybackFormat({ vcodec: 'vp9', acodec: 'opus', tbr: 2000, abr: 96, filesize: 25000000 })
+  const info = { duration: 100, formats: [format] }
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, ''), 1200000)
+  format.audioBitrate = null
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, ''), null)
 })
 
 test('caption mapping separates translated tracks and rejects non-HTTPS URLs', () => {

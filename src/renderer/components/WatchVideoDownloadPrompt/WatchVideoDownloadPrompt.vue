@@ -125,10 +125,18 @@
               :placeholder="t('Downloads.Maximum Resolution')"
               :value="options.quality"
               :disabled="options.mode !== 'video'"
-              :select-names="[t('Downloads.Best Available'), '2160p', '1440p', '1080p', '720p', '480p', '360p']"
-              :select-values="['', '2160', '1440', '1080', '720', '480', '360']"
+              :select-names="qualityNames"
+              :select-values="qualities"
+              :loading="loadingSizes && options.mode === 'video'"
               @change="setOption('quality', $event)"
-            />
+            >
+              <template #option="{ label, value }">
+                <DownloadSizeOption
+                  :label="label"
+                  :size="options.mode === 'video' ? sizes[value] : null"
+                />
+              </template>
+            </FtSelect>
             <FtSelect
               :placeholder="t('Downloads.Container')"
               :value="options.videoFormat"
@@ -142,8 +150,16 @@
               :value="selectedCodec"
               :select-names="codecNames"
               :select-values="codecValues"
+              :loading="loadingSizes && options.mode === 'audio'"
               @change="setSelectedCodec"
-            />
+            >
+              <template #option="{ label, value }">
+                <DownloadSizeOption
+                  :label="label"
+                  :size="options.mode === 'audio' ? sizes[value] : null"
+                />
+              </template>
+            </FtSelect>
           </section>
 
           <details
@@ -476,11 +492,12 @@
 import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import DownloadSizeOption from './DownloadSizeOption.vue'
 import DownloadActiveVideos from '../DownloadActiveVideos/DownloadActiveVideos.vue'
 import DownloadFailureHint from '../DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadStatusText from '../DownloadStatusText/DownloadStatusText.vue'
@@ -504,16 +521,20 @@ import {
   parseCustomDownloadTemplates,
   replaceAutomaticDownloadTemplateReferences
 } from '../../helpers/downloadTemplates'
+import { estimateDownloadSize } from '../../helpers/downloadSize'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { findActiveDownload } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { ID_REGEX, isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 
 const props = defineProps({
   videoId: { type: String, default: '' },
   externalUrl: { type: String, default: '' },
+  mediaInfo: { type: Object, default: null },
   videoIds: { type: Array, default: () => [] },
   playlistId: { type: String, default: '' },
   playlistKey: { type: String, default: '' },
@@ -746,6 +767,39 @@ function handleVideoSelectionToggle(event) {
 
 const runningDownload = findActiveDownload(store.getters.getYtDlpDownloads, props)
 const downloadId = ref(runningDownload?.id ?? null)
+const qualities = ['', '2160', '1440', '1080', '720', '480', '360']
+const qualityNames = computed(() => qualities.map(quality => quality ? `${quality}p` : t('Downloads.Best Available')))
+const canEstimate = computed(() => downloadId.value === null && !props.isPlaylist && !subtitlesOnly.value &&
+  !options.customArgs && !store.getters.getYtDlpDownloadCustomArgs)
+const lookup = shallowRef(null)
+const loadingSizes = computed(() => canEstimate.value && lookup.value?.pending)
+// Only look up a single YouTube video. External pages can supply the formats
+// they already loaded without contacting a pasted URL on opening the dialog.
+watch([() => props.videoId, canEstimate], async ([id, enabled]) => {
+  if (lookup.value?.id === id) return
+  lookup.value = null
+  if (!enabled || props.externalUrl || !ID_REGEX.test(id)) return
+
+  const request = { id, pending: true }
+  lookup.value = request
+  const useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'downloads') &&
+    hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+  try {
+    const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, false)
+    if (lookup.value === request) lookup.value = { id, info }
+  } catch {
+    // Keep the choices usable if the metadata lookup fails.
+    if (lookup.value === request) lookup.value = null
+  }
+}, { immediate: true })
+
+const sizes = computed(() => {
+  const info = props.mediaInfo ?? lookup.value?.info
+  if (!canEstimate.value || !info?.formats) return {}
+  const values = options.mode === 'video' ? qualities : codecValues.value
+  return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, options, value)]))
+})
+
 const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
 const downloadFolderRequired = computed(() => process.env.IS_CAPACITOR && downloadFolderPath.value === '')
 const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPath.value) || (downloadFolderRequired.value

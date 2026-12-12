@@ -17,6 +17,9 @@ const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'height',
   'fps',
   'tbr',
+  'abr',
+  'filesize',
+  'filesize_approx',
   'asr',
   'audio_channels',
   'language',
@@ -245,6 +248,7 @@ export function toReusableStreamRequests(requests) {
  */
 export function mapPlaybackFormat(format) {
   const bitrate = toFiniteNumber(format.tbr)
+  const audioBitrate = toFiniteNumber(format.abr)
 
   return {
     formatId: String(format.format_id),
@@ -258,8 +262,10 @@ export function mapPlaybackFormat(format) {
     width: toFiniteNumber(format.width),
     height: toFiniteNumber(format.height),
     fps: toFiniteNumber(format.fps),
+    fileSize: toFiniteNumber(format.filesize) ?? toFiniteNumber(format.filesize_approx),
     // yt-dlp reports bitrates in kbit/s
     bitrate: bitrate === null ? null : Math.round(bitrate * 1000),
+    audioBitrate: audioBitrate === null ? null : Math.round(audioBitrate * 1000),
     audioSampleRate: toFiniteNumber(format.asr),
     audioChannels: toFiniteNumber(format.audio_channels),
     language: toNonEmptyString(format.language),

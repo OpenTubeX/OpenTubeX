@@ -570,6 +570,7 @@
       v-if="enableDownloads && showDownloadPrompt"
       :key="mediaUrl"
       :external-url="mediaUrl"
+      :media-info="info"
       :title="info?.title || mediaUrl"
       :thumbnail="thumbnail"
       @close="showDownloadPrompt = false"

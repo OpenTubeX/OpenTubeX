@@ -63,7 +63,9 @@ function senderSignal(sender) {
  * @property {number | null} width
  * @property {number | null} height
  * @property {number | null} fps
+ * @property {number | null} fileSize exact or estimated bytes
  * @property {number | null} bitrate bits per second
+ * @property {number | null} audioBitrate bits per second
  * @property {number | null} audioSampleRate
  * @property {number | null} audioChannels
  * @property {string | null} language
