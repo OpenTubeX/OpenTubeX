@@ -2056,6 +2056,7 @@ Tutorial:
     Title: Sayfaları sekmelerde açık tutun
     Description: Kaldığınız yeri kaybetmeden aynı anda birkaç sayfa açın.
   Profile Menu:
+    Gamepad Description: Profil simgesindeyken profil değiştirmek için {profiles}, hızlı ayarlar, indirmeler ve tüm ayarlar için {settings} düğmesine basın.
     Profile First Description: Profil değiştirmek için profil simgesini seçin. Hızlı ayarlara, indirmelere ve tüm ayarlara erişmek için simgeye sağ tıklayın veya basılı tutun.
     Title: Ayarlar ve profiller
     Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye sağ tıklayın.

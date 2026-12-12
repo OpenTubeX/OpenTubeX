@@ -2056,6 +2056,7 @@ Tutorial:
     Title: Nechajte stránky otvorené na kartách
     Description: Otvorte niekoľko stránok naraz bez toho, aby ste stratili miesto, kde ste skončili.
   Profile Menu:
+    Gamepad Description: Na ikone profilu stlačte {profiles} na prepnutie profilu alebo {settings} na otvorenie rýchlych nastavení, stiahnutých súborov a všetkých nastavení.
     Profile First Description: Výberom ikony profilu prepnete profil. Kliknutím pravým tlačidlom na ikonu alebo jej podržaním získate prístup k rýchlym nastaveniam, stiahnutým súborom a všetkým nastaveniam.
     Title: Nastavenia a profily
     Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Kliknutím pravým tlačidlom na ňu prepnete profil.

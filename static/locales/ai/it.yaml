@@ -2056,6 +2056,7 @@ Tutorial:
     Title: Mantieni le pagine aperte nelle schede
     Description: Apri più pagine contemporaneamente senza perdere il punto in cui eri.
   Profile Menu:
+    Gamepad Description: Sull’icona del profilo, premi {profiles} per cambiare profilo o {settings} per accedere alle impostazioni rapide, ai download e a tutte le impostazioni.
     Profile First Description: Seleziona l’icona del profilo per cambiare profilo. Fai clic con il pulsante destro sull’icona o tienila premuta per accedere alle impostazioni rapide, ai download e a tutte le impostazioni.
     Title: Impostazioni e profili
     Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Fai clic con il tasto destro su di esso per cambiare profilo.

@@ -2007,6 +2007,7 @@ Tutorial:
     Title: Mantén páginas abiertas en pestañas
     Description: Abre varias páginas a la vez sin perder el punto en el que estabas.
   Profile Menu:
+    Gamepad Description: En el icono del perfil, pulsa {profiles} para cambiar de perfil o {settings} para acceder a los ajustes rápidos, las descargas y todos los ajustes.
     Profile First Description: Selecciona el icono del perfil para cambiar de perfil. Haz clic derecho sobre él o mantenlo pulsado para acceder a los ajustes rápidos, las descargas y todos los ajustes.
     Title: Configuración y perfiles
     Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Haz clic derecho sobre él para cambiar de perfil.

@@ -2430,6 +2430,7 @@ Tutorial:
     Title: Manteniu pàgines obertes en pestanyes
     Description: Obriu diverses pàgines alhora sense perdre el punt on éreu.
   Profile Menu:
+    Gamepad Description: A la icona del perfil, premeu {profiles} per canviar de perfil o {settings} per accedir a la configuració ràpida, les baixades i tota la configuració.
     Profile First Description: Seleccioneu la icona del perfil per canviar de perfil. Feu-hi clic amb el botó dret o manteniu-la premuda per accedir a la configuració ràpida, les baixades i tota la configuració.
     Title: Configuració i perfils
     Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Feu-hi clic dret per canviar de perfil.

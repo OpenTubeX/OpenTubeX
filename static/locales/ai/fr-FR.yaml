@@ -2029,6 +2029,7 @@ Tutorial:
     Title: Gardez des pages ouvertes dans des onglets
     Description: Ouvrez plusieurs pages à la fois sans perdre le fil.
   Profile Menu:
+    Gamepad Description: Sur l’icône du profil, appuyez sur {profiles} pour changer de profil ou sur {settings} pour accéder aux réglages rapides, aux téléchargements et à tous les réglages.
     Profile First Description: Sélectionnez l’icône du profil pour changer de profil. Faites un clic droit ou un appui long sur cette icône pour accéder aux réglages rapides, aux téléchargements et à tous les réglages.
     Title: Paramètres et profils
     Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Faites un clic droit dessus pour changer de profil.

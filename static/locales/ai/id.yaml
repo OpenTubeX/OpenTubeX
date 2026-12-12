@@ -2057,6 +2057,7 @@ Tutorial:
     Title: Biarkan halaman terbuka dalam tab
     Description: Buka beberapa halaman sekaligus tanpa kehilangan posisi Anda.
   Profile Menu:
+    Gamepad Description: Pada ikon profil, tekan {profiles} untuk berganti profil atau {settings} untuk membuka setelan cepat, unduhan, dan semua setelan.
     Profile First Description: Pilih ikon profil untuk berganti profil. Klik kanan atau tekan dan tahan ikon tersebut untuk mengakses setelan cepat, unduhan, dan semua setelan.
     Title: Pengaturan dan profil
     Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Klik kanan menu tersebut untuk beralih profil.

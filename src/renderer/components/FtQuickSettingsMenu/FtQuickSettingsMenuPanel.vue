@@ -142,7 +142,7 @@
               />
               <span class="profileSummaryText">
                 <strong dir="auto">{{ translateProfileName(activeProfile) }}</strong>
-                <template v-if="!store.getters.getOpenProfileListFirst">
+                <template v-if="!store.getters.getOpenProfileListFirst && !gamepadInputLast">
                   <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
                   <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
                 </template>
@@ -519,6 +519,7 @@ import {
 } from '../../helpers/quickSettings'
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
+import { gamepadInputLast } from '../../helpers/gamepadInput'
 import { switchActiveProfile, translateProfileName as getTranslatedProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 

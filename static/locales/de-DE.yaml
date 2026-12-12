@@ -4577,6 +4577,7 @@ Tutorial:
     Title: Seiten in Tabs geöffnet halten
     Description: Öffne mehrere Seiten gleichzeitig und wechsle zwischen ihnen, ohne deine Position zu verlieren.
   Profile Menu:
+    Gamepad Description: Wenn das Profilsymbol ausgewählt ist, drücke {profiles}, um das Profil zu wechseln, oder {settings} für die Schnelleinstellungen, Downloads und alle weiteren Einstellungen.
     Profile First Description: Wähle das Profilsymbol aus, um das Profil zu wechseln. Klicke mit der rechten Maustaste darauf oder halte es gedrückt, um zu den Schnelleinstellungen, Downloads und allen weiteren Einstellungen zu gelangen.
     Title: Einstellungen und Profile
     Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Mit einem Rechtsklick darauf wechselst du das Profil.

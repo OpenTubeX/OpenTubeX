@@ -2231,6 +2231,7 @@ Tutorial:
     Title: Hald sider opne i faner
     Description: Opne fleire sider samstundes utan å mista tråden.
   Profile Menu:
+    Gamepad Description: På profilikonet trykkjer du på {profiles} for å byte profil eller {settings} for hurtiginnstillingar, nedlastingar og alle innstillingar.
     Profile First Description: Vel profilikonet for å byte profil. Høgreklikk på det eller hald det inne for å få tilgang til hurtiginnstillingar, nedlastingar og alle innstillingar.
     Title: Innstillingar og profilar
     Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Høgreklikk på menyen for å byta profil.

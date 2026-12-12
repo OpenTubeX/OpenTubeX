@@ -2066,6 +2066,7 @@ Tutorial:
     Title: Cadw tudalennau ar agor mewn tabiau
     Description: Agorwch sawl tudalen ar unwaith heb golli'ch lle.
   Profile Menu:
+    Gamepad Description: Ar eicon y proffil, pwyswch {profiles} i newid proffil neu {settings} i weld y gosodiadau cyflym, y lawrlwythiadau a'r holl osodiadau.
     Profile First Description: Dewiswch eicon y proffil i newid proffil. De-gliciwch arno neu pwyswch arno a'i ddal i weld y gosodiadau cyflym, y lawrlwythiadau a'r holl osodiadau.
     Title: Gosodiadau a phroffiliau
     Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. De-gliciwch arni i newid proffil.
