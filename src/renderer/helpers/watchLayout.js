@@ -69,10 +69,14 @@ export function createWatchLayoutAnimator() {
   const clippedCards = new Map()
   /** @type {(() => void) | null} */
   let releaseWindowedLists = null
+  /** @type {HTMLElement | null} */
+  let appearingSidebar = null
 
   function cleanUp() {
     releaseWindowedLists?.()
     releaseWindowedLists = null
+    appearingSidebar?.classList.remove('sidebarAppearing')
+    appearingSidebar = null
     document.removeEventListener('scroll', placeFixedBackgrounds, { capture: true })
     window.removeEventListener('resize', placeFixedBackgrounds)
     insetElements.forEach(element => FIXED_BACKGROUND_PROPERTIES.forEach(name => element.style.removeProperty(name)))
@@ -197,6 +201,15 @@ export function createWatchLayoutAnimator() {
       (sidebarRect.left >= infoRect.right || sidebarRect.right <= infoRect.left)
     if (hadSidebar && !hasSidebar && sidebarWasBesideInfo && sidebar.offsetHeight > 0) {
       pin(layout, sidebar, sidebarRect)
+    }
+    // The first panel of an appearing sidebar column comes in with the column
+    // at its full height and only fades in (scss-partials/_watch-layout.scss).
+    // Its own transition would start a frame later on the main thread, which
+    // can stall while the new layout is drawn, so the panel showed a sliver
+    // and then jumped open. Set before measuring, as it changes the height.
+    if (!hadSidebar && hasSidebar && sidebar) {
+      appearingSidebar = sidebar
+      sidebar.classList.add('sidebarAppearing')
     }
 
     // Measure every area and card before the first write. Clipping a card or
