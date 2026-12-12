@@ -69,10 +69,14 @@ export function createWatchLayoutAnimator() {
   const clippedCards = new Map()
   /** @type {(() => void) | null} */
   let releaseWindowedLists = null
+  /** @type {HTMLElement[]} */
+  let panelsEnteringWithColumn = []
 
   function cleanUp() {
     releaseWindowedLists?.()
     releaseWindowedLists = null
+    panelsEnteringWithColumn.forEach(panel => delete panel.dataset.enteringWithColumn)
+    panelsEnteringWithColumn = []
     document.removeEventListener('scroll', placeFixedBackgrounds, { capture: true })
     window.removeEventListener('resize', placeFixedBackgrounds)
     insetElements.forEach(element => FIXED_BACKGROUND_PROPERTIES.forEach(name => element.style.removeProperty(name)))
@@ -197,6 +201,16 @@ export function createWatchLayoutAnimator() {
       (sidebarRect.left >= infoRect.right || sidebarRect.right <= infoRect.left)
     if (hadSidebar && !hasSidebar && sidebarWasBesideInfo && sidebar.offsetHeight > 0) {
       pin(layout, sidebar, sidebarRect)
+    }
+    // The panels that open an appearing sidebar column come in with the
+    // column at their full height and only fade in
+    // (scss-partials/_watch-layout.scss). Their own transition would start a
+    // frame later on the main thread, which can stall while the new layout is
+    // drawn, so a panel showed a sliver and then jumped open. Panels opened
+    // later still grow. Marked before measuring, as it changes their height.
+    if (!hadSidebar && hasSidebar && sidebar) {
+      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.chapters-panel-enter-from, .sidebar-panel-enter-from')]
+      panelsEnteringWithColumn.forEach(panel => { panel.dataset.enteringWithColumn = '' })
     }
 
     // Measure every area and card before the first write. Clipping a card or
