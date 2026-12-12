@@ -53,7 +53,9 @@ const START_DELAY_MS = 60_000
 // How long a request may take, such as on a connection that died without an
 // error after the network changed
 const REQUEST_TIMEOUT_MS = 60_000
-// How many items of a tab load between saves, so a stopped walk keeps them
+// How many items of a tab load before its first save, so a stopped walk
+// keeps them. Later saves wait for as many items as were saved before,
+// since each save reads what the tab already holds.
 const SAVE_EVERY_ITEMS = 300
 // Pages in a row without new items, as from a continuation that repeats
 const MAX_STALE_PAGES = 3
@@ -84,7 +86,8 @@ export function indexedSubscriptionIds(subscriptions) {
 function channelRequests(stopped) {
   const controller = new AbortController()
   const abort = () => controller.abort()
-  stopped.addEventListener('abort', abort, { once: true })
+  if (stopped.aborted) abort()
+  else stopped.addEventListener('abort', abort, { once: true })
   return {
     signal: controller.signal,
     /**
@@ -197,7 +200,7 @@ export function nextChannelToIndex(channelIds, states, now) {
 }
 
 /**
- * Walks a tab from its newest page and saves its items every
+ * Walks a tab from its newest page and saves its items as they load, see
  * `SAVE_EVERY_ITEMS`, so a walk that stops keeps what it loaded. A tab that
  * was complete before stops at the first page without new items, and any tab
  * after pages that only repeat items.
@@ -215,16 +218,16 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
   const items = []
   const seen = new Set()
   let unsaved = []
+  let savedCount = 0
   let stalePages = 0
   let page = await first()
   for (;;) {
     let added = 0
     for (const item of page.items) {
+      // Items without an ID can't be saved
       const id = channelIndexItemId(item)
-      if (id !== null) {
-        if (seen.has(id)) continue
-        seen.add(id)
-      }
+      if (id === null || seen.has(id)) continue
+      seen.add(id)
       added++
       items.push(item)
       unsaved.push(item)
@@ -233,8 +236,9 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
     const complete = !page.next
     const done = complete || stalePages >= MAX_STALE_PAGES ||
       (wasComplete && page.items.every(item => known.has(channelIndexItemId(item))))
-    if (done || unsaved.length >= SAVE_EVERY_ITEMS) {
+    if (done || unsaved.length >= Math.max(SAVE_EVERY_ITEMS, savedCount)) {
       await save(unsaved, complete)
+      savedCount += unsaved.length
       unsaved = []
     }
     if (done) return { items, complete }

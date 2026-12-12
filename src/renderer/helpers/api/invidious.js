@@ -548,7 +548,7 @@ export async function searchInvidiousChannel(channelId, query, page) {
  */
 export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
   if (isYatteeBackend()) {
-    return await yatteeGetPlaylistInfo(playlistId, page)
+    return await yatteeGetPlaylistInfo(playlistId, page, signal)
   }
 
   const playlist = await invidiousAPICall({
@@ -586,12 +586,12 @@ export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
  * @param {string} playlistId
  * @param {number} [page]
  */
-async function yatteeGetPlaylistInfo(playlistId, page) {
+async function yatteeGetPlaylistInfo(playlistId, page, signal) {
   if (page != null && page > 1) {
     return { playlistId, videos: [], pageVideoCount: 0 }
   }
 
-  const playlist = normalizeYatteePlaylist(await invidiousAPICall({ resource: 'playlists', id: playlistId }))
+  const playlist = normalizeYatteePlaylist(await invidiousAPICall({ resource: 'playlists', id: playlistId, signal }))
 
   playlist.videos = filterUnavailableInvidiousPlaylistVideos(playlist.videos)
   playlist.pageVideoCount = playlist.videos.length

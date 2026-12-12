@@ -242,8 +242,11 @@ const indexedChannelIds = computed(() => indexedSubscriptionIds(store.getters.ge
 /** How many subscribed channels have all their videos saved, null until read */
 const completeIndexedChannels = ref(/** @type {number | null} */ (null))
 
-// Read once, then only the channels the background indexer finishes
-watch([() => saveChannelData.value && indexSubscribedChannels.value, indexedChannelIds], ([shown, channelIds], _previous, onCleanup) => {
+// Read once, then only the channels the background indexer finishes, while
+// the settings window shows. It stays mounted while closed.
+const progressShown = computed(() => saveChannelData.value && indexSubscribedChannels.value &&
+  store.getters.getSettingsWindowOpen && !store.getters.getSettingsWindowMinimized)
+watch([progressShown, indexedChannelIds], ([shown, channelIds], _previous, onCleanup) => {
   completeIndexedChannels.value = null
   if (!shown) return
   let stopped = false
@@ -256,17 +259,21 @@ watch([() => saveChannelData.value && indexSubscribedChannels.value, indexedChan
     }
     completeIndexedChannels.value = complete.size
   }
-  // One after another, so an earlier read can't undo a later one
+  // One after another, so an earlier read can't undo a later one, and none
+  // from before the index was cleared
   let reads = Promise.resolve()
+  let clears = 0
   const read = (ids) => {
+    const cleared = clears
     reads = reads.then(() => getIndexedChannels(ids)).then((docs) => {
-      if (!stopped) apply(docs)
+      if (!stopped && cleared === clears) apply(docs)
     }).catch(error => console.error(error))
   }
   const stopWatchingCrawls = onIndexedChannelCrawled((channelId) => {
     if (subscribed.has(channelId)) read([channelId])
   })
   const stopWatchingClears = onChannelIndexCleared(() => {
+    clears++
     complete.clear()
     completeIndexedChannels.value = 0
   })
