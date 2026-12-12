@@ -284,9 +284,9 @@ test('the background indexer saves a tab while it loads it, so an interrupted wa
     })
   }
 
-  // The request for the 21st page fails after 600 videos loaded
-  await assert.rejects(walk(600), /No response/)
-  assert.deepEqual(await tabOrder(Index), [...ids.slice(0, 600), 'gone'])
+  // The request for the 22nd page fails after 630 videos loaded, 30 of them since the last save
+  await assert.rejects(walk(630), /No response/)
+  assert.deepEqual(await tabOrder(Index), [...ids.slice(0, 630), 'gone'])
   assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos ?? null, null)
 
   // The next walk saves the rest, and its last part removes the deleted video

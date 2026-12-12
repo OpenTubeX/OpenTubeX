@@ -239,7 +239,13 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
     }
     if (done) return { items, complete }
     await wait()
-    page = await request(page.next)
+    try {
+      page = await request(page.next)
+    } catch (error) {
+      // Keeps the items since the last save. After the indexer stopped, `save` drops them.
+      if (unsaved.length > 0) await save(unsaved, false).catch(() => {})
+      throw error
+    }
   }
 }
 
