@@ -48,6 +48,12 @@ test('only shows focus feedback during keyboard or gamepad navigation', async ({
   await expect(searchInput).toHaveCSS('box-shadow', unfocusedBoxShadow)
 })
 
+/**
+ * Connects a mock gamepad and waits until the app has polled it once, so it has
+ * seen centered axes at rest and later tilts count.
+ * @param {import('@playwright/test').Page} page
+ * @param {number[]} [axes]
+ */
 async function connectMockGamepad(page, axes = [0, 0, 0, 0]) {
   await page.evaluate((axes) => {
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }))
@@ -82,6 +88,7 @@ async function connectMockGamepad(page, axes = [0, 0, 0, 0]) {
     Object.defineProperty(event, 'gamepad', { value: gamepad })
     window.dispatchEvent(event)
   }, axes)
+  await waitForGamepadPoll(page, 0)
 }
 
 /**
