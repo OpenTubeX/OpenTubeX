@@ -344,7 +344,7 @@
         </template>
         <template #trailing>
           <FtButton
-            v-if="!offline && supportsYtDlp && enableDownloads && !isUpcoming"
+            v-if="downloadAvailable"
             ref="downloadButton"
             class="downloadButton"
             :title="t('Downloads.Download')"
@@ -374,7 +374,7 @@
       :audio-available="audioAvailable"
       :local-file-playback="localFilePlayback"
       :local-playback-downloads="localPlaybackDownloads"
-      :can-change-playback-engine="supportsYtDlp"
+      :can-change-playback-engine="canChangePlaybackEngine"
       :offline="offline"
       @change-format="changeFormat"
       @change-playback-engine="changePlaybackEngine"
@@ -526,6 +526,16 @@ const props = defineProps({
   isUpcoming: {
     type: Boolean,
     required: true
+  },
+  /** Whether yt-dlp can download the video, unlike an upcoming or unplayable one */
+  downloadAvailable: {
+    type: Boolean,
+    default: false
+  },
+  /** Whether yt-dlp can play the video, unlike the trailer of an upcoming or paid one */
+  canChangePlaybackEngine: {
+    type: Boolean,
+    default: false
   },
   playlistId: {
     type: String,
@@ -764,8 +774,6 @@ const toolbarActions = computed(() => ({
 // The order in which actions move to the More menu
 const OVERFLOW_ORDER = ['saveThumbnail', 'metadataHistory', 'saveProgress', 'externalPlayer', 'formats', 'sponsorBlock', 'transcript', 'liveChat', 'quickBookmark']
 
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
-
 function saveThumbnail() {
   // Saves a chosen video frame as shown. Placeholders get the best thumbnail instead.
   const shownThumbnail = /^https?:\/\//.test(props.videoThumbnail) ? props.videoThumbnail : null
@@ -789,9 +797,16 @@ function openDownloadMenu() {
   openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
 }
 
-onBeforeUnmount(() => {
+function closeDownloadMenu() {
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
+}
+
+// A playback error that rules out downloads can arrive while the menu is open
+watch(() => props.downloadAvailable, available => {
+  if (!available) closeDownloadMenu()
 })
+
+onBeforeUnmount(closeDownloadMenu)
 
 const liveChatToggleTitle = computed(() => {
   if (props.liveChatReplay) {

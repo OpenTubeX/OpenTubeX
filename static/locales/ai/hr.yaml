@@ -2195,6 +2195,7 @@ Video:
   PaidContent: 'Za gledanje ovog videozapisa potrebno je platiti.'
   PaidContentRegionRestricted: 'Za gledanje ovog videozapisa potrebno je platiti, a YouTube ga ne nudi u tvojoj zemlji.'
   PaidContentAvailableIn: 'Za gledanje ovog videozapisa potrebno je platiti, a YouTube ga nudi samo u sljedećim zemljama: {countries}.'
+  PaidContentTrailer: "Gledate najavu"
   Live videos cannot be marked as watched: 'Prijenosi uživo i nadolazeći videozapisi mogu se označiti kao pogledani tek kad završe'
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'

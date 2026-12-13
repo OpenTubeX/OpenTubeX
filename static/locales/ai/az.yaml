@@ -2188,6 +2188,7 @@ Video:
   PaidContent: 'Bu videoya baxmaq üçün ödəniş tələb olunur.'
   PaidContentRegionRestricted: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu ölkənizdə təklif etmir.'
   PaidContentAvailableIn: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu yalnız bu ölkələrdə təklif edir: {countries}.'
+  PaidContentTrailer: "Siz treyleri izləyirsiniz"
   Live videos cannot be marked as watched: 'Canlı yayımlar və gələcək videolar yalnız bitdikdən sonra baxılmış kimi qeyd edilə bilər'
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'

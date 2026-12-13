@@ -2221,6 +2221,7 @@ Video:
   PaidContent: 'צפייה בסרטון הזה כרוכה בתשלום.'
   PaidContentRegionRestricted: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube לא מציע אותו במדינה שלך.'
   PaidContentAvailableIn: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube מציע אותו רק במדינות הבאות: {countries}.'
+  PaidContentTrailer: "אתם צופים בטריילר"
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'

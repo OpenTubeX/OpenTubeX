@@ -2483,6 +2483,7 @@ Video:
   PaidContent: '이 동영상을 보려면 결제해야 합니다.'
   PaidContentRegionRestricted: '이 동영상을 보려면 결제해야 하며, YouTube에서 사용자의 국가에는 제공하지 않습니다.'
   PaidContentAvailableIn: '이 동영상을 보려면 결제해야 하며, YouTube에서 {countries}에서만 제공합니다.'
+  PaidContentTrailer: "예고편을 보고 있습니다"
   Live videos cannot be marked as watched: '실시간 스트림과 예정된 동영상은 끝난 후에만 시청함으로 표시할 수 있습니다'
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'

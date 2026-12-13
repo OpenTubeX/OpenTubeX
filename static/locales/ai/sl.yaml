@@ -2544,6 +2544,7 @@ Video:
   PaidContent: 'Za ogled tega videoposnetka je treba plačati.'
   PaidContentRegionRestricted: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga v vaši državi ne ponuja.'
   PaidContentAvailableIn: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga ponuja samo v naslednjih državah: {countries}.'
+  PaidContentTrailer: "Gledate napovednik"
   Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'

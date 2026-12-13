@@ -2176,6 +2176,7 @@ Video:
   PaidContent: '此影片需要付費才能觀看。'
   PaidContentRegionRestricted: '此影片需要付費才能觀看，且 YouTube 未在你所在的國家/地區提供。'
   PaidContentAvailableIn: '此影片需要付費才能觀看，且 YouTube 僅在以下國家/地區提供：{countries}。'
+  PaidContentTrailer: "你正在觀看預告片"
   Live videos cannot be marked as watched: '直播和即將推出的影片要等結束後才能標示為已觀看'
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'

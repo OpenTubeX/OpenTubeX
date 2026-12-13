@@ -1615,6 +1615,7 @@ Video:
   PaidContent: 'Obejrzenie tego filmu wymaga płatności.'
   PaidContentRegionRestricted: 'Obejrzenie tego filmu wymaga płatności, a YouTube nie oferuje go w Twoim kraju.'
   PaidContentAvailableIn: 'Obejrzenie tego filmu wymaga płatności, a YouTube oferuje go tylko w następujących krajach: {countries}.'
+  PaidContentTrailer: "Oglądasz zwiastun"
   Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'

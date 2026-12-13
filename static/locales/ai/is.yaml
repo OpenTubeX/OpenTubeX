@@ -2182,6 +2182,7 @@ Video:
   PaidContent: 'Greiða þarf fyrir að horfa á þetta myndskeið.'
   PaidContentRegionRestricted: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það ekki í þínu landi.'
   PaidContentAvailableIn: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það aðeins í eftirfarandi löndum: {countries}.'
+  PaidContentTrailer: "Þú ert að horfa á stikluna"
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'

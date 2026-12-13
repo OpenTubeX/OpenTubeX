@@ -655,6 +655,11 @@ export default defineComponent({
       isMembersOnlyVideo: null,
       /** @type {'private' | 'drm' | 'paid' | null} */
       nonRetryablePlaybackError: null,
+      /**
+       * Why only the trailer plays, when YouTube sends it in place of a paid video
+       * @type {string | null}
+       */
+      paidTrailerMessage: null,
       skipUnavailablePlaylistVideo: false,
       videoGenreIsMusic: false,
       /** @type {(typeof MUSIC_MEDIA_TYPE)[keyof typeof MUSIC_MEDIA_TYPE]} */
@@ -1332,9 +1337,18 @@ export default defineComponent({
         this.errorMessage !== null &&
         !this.localFilePlayback &&
         !this.isUpcoming &&
+        !this.isPaidTrailer &&
         !this.isPostLiveDvr &&
         this.restrictedPlaybackError === null &&
         this.nonRetryablePlaybackError === null
+    },
+    /** The trailer plays in place of the paid video, which neither engine can play. A saved download is the video itself. */
+    isPaidTrailer: function () {
+      return this.paidTrailerMessage !== null && !this.localFilePlayback
+    },
+    /** yt-dlp would request the video itself instead of the trailer that plays */
+    canChangePlaybackEngine: function () {
+      return supportsYtDlp && !this.isUpcoming && !this.isPaidTrailer
     },
     /** @returns {'sabr' | 'dash' | 'hls' | 'none'} */
     playbackStreamType: function () {
@@ -1426,7 +1440,9 @@ export default defineComponent({
       return this.$store.getters.getAutoplayPlaylists
     },
     downloadAvailable() {
-      return !this.isOffline && !this.isUpcoming && supportsYtDlp && this.$store.getters.getEnableDownloads
+      // yt-dlp can't download what YouTube refuses to play
+      return !this.isOffline && !this.isUpcoming && !this.isPaidTrailer && this.nonRetryablePlaybackError === null &&
+        supportsYtDlp && this.$store.getters.getEnableDownloads
     },
     fullscreenRecommendationsAvailable() {
       if (this.isLoading || this.hideRecommendedVideos || (this.isFamilyFriendly === false && this.showFamilyFriendlyOnly)) return false
@@ -1697,7 +1713,7 @@ export default defineComponent({
     },
 
     canSaveWatchProgress() {
-      if (this.isUpcoming || this.isLive) { return false }
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return false }
 
       // `this.$refs.player?.hasLoaded` cannot be used in computed property.
       // While the streams are still being extracted there is no player to read a
@@ -3358,6 +3374,7 @@ export default defineComponent({
       this.customErrorIcon = null
       this.restrictedPlaybackError = null
       this.nonRetryablePlaybackError = null
+      this.paidTrailerMessage = null
       this.skipUnavailablePlaylistVideo = false
       this.videoGenreIsMusic = false
       this.musicMediaType = MUSIC_MEDIA_TYPE.UNKNOWN
@@ -3930,6 +3947,19 @@ export default defineComponent({
         : this.t('Video.RegionRestrictedAvailableIn', { countries })
     },
 
+    /**
+     * @param {'offered' | 'not-offered' | 'unknown'} paidContent
+     * @param {string[]} availableCountries
+     */
+    getPaidContentMessage: function (paidContent, availableCountries) {
+      // Without YouTube's English reason, whether it offers the video here is unknown,
+      // but the countries it offers it in can still be named
+      const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
+      return paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
+        ? this.t('Video.PaidContent')
+        : this.getRegionRestrictedMessage(availableCountries, true)
+    },
+
     getRestrictedPlaybackErrorType: function (message) {
       if (typeof message !== 'string') {
         return null
@@ -4203,6 +4233,7 @@ export default defineComponent({
           isAgeRestricted,
           isRegionRestricted,
           paidContent,
+          paidTrailer,
           availableCountries,
           musicMediaType,
           contentDisclosures,
@@ -4282,6 +4313,7 @@ export default defineComponent({
 
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
+        if (!metadataOnly) this.paidTrailerMessage = paidTrailer ? this.getPaidContentMessage(paidTrailer, availableCountries) : null
 
         if (!metadataOnly && playabilityStatus.status === 'LOGIN_REQUIRED' &&
             (playabilityStatus.error_screen?.reason?.text === 'Private video' || playabilityStatus.reason === 'Private video')) {
@@ -4602,12 +4634,7 @@ export default defineComponent({
           } else if (paidContent) {
             // Before the age gate, which can be the trailer's. Other backends and yt-dlp can't play it either.
             if (this.finishDownloadedPlaybackWithoutMetadata()) return
-            // Without YouTube's English reason, whether it offers the video here is unknown,
-            // but the countries it offers it in can still be named
-            const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
-            this.setNonRetryablePlaybackError('paid', paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
-              ? this.t('Video.PaidContent')
-              : this.getRegionRestrictedMessage(availableCountries, true))
+            this.setNonRetryablePlaybackError('paid', this.getPaidContentMessage(paidContent, availableCountries))
             this.isLoading = false
             this.updateTitle()
             return
@@ -4967,7 +4994,8 @@ export default defineComponent({
         if (!metadataOnly && !this.isUpcoming && this.restrictedPlaybackError === null) {
           // A download caches the online source, which the user can switch back to.
           this.alignActiveFormatWithAvailableSources()
-          if (!this.applyDownloadedPlaybackSource()) {
+          // yt-dlp would request the paid video, not its trailer
+          if (!this.applyDownloadedPlaybackSource() && !this.isPaidTrailer) {
             // Deliberately not awaited, so that the metadata (title, description,
             // comments, recommendations, ...) is shown while yt-dlp is still extracting.
             this.applyYtDlpPlaybackSource(loadGeneration, videoId)
@@ -5920,7 +5948,8 @@ export default defineComponent({
         write = this.latestHistoryWrite
         await write?.catch(() => {})
       } while (write !== this.latestHistoryWrite)
-      if (this.isCurrentVideoLoad(loadGeneration, videoId) && this.historyEntryExists) {
+      // The trailer can replace a saved download whose history had started
+      if (this.isCurrentVideoLoad(loadGeneration, videoId) && this.historyEntryExists && !this.isPaidTrailer) {
         this.addToHistory(this.historyEntry.watchProgress)
       }
     },
@@ -5998,6 +6027,9 @@ export default defineComponent({
      * @param {number} [chosenSeconds] where the viewer seeked to
      */
     engageHistory(chosenSeconds) {
+      // A paid video's trailer stays out of its history, and a saved download
+      // that plays again afterwards engages it then
+      if (this.isPaidTrailer) return
       this.historyEngaged = true
       // A seek before the player has loaded still decides the first write
       if (chosenSeconds !== undefined) this.historyChosenSeconds = chosenSeconds
@@ -6049,6 +6081,8 @@ export default defineComponent({
         !this.historyRetentionEnabled ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
+        // Switching from a saved download to the trailer keeps the started history
+        this.isPaidTrailer ||
         this.isLive ||
         this.isPlaybackPaused() ||
         // Retention counts whole days. Each touch also starts a sync, so refresh
@@ -6094,6 +6128,8 @@ export default defineComponent({
         !this.rememberHistory ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
+        // Switching from a saved download to the trailer keeps the started history
+        this.isPaidTrailer ||
         this.isLive ||
         isHistoryEntryWatched(this.historyEntry) ||
         // The cache only reflects the watched state once the datastore write
@@ -6132,7 +6168,7 @@ export default defineComponent({
      * @param {boolean} isFinished
      */
     markWatchTimeCompleted(currentSeconds, isFinished) {
-      if (this.isUpcoming || this.isLive) return
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive) return
       if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
         currentSeconds,
         this.videoLengthSeconds,
@@ -6156,6 +6192,7 @@ export default defineComponent({
         playlist?.removeWatchedVideos !== true ||
         this.isIncognitoTab ||
         this.isUpcoming ||
+        this.isPaidTrailer ||
         this.isLive ||
         this.isRemovedPlaylistEntry()
       ) {
@@ -6525,7 +6562,7 @@ export default defineComponent({
     lastViewedPlaylistUpdate: function () {
       // Only save playlist ID if enabled, and it's not special video types
       if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
-      if (this.isUpcoming || this.isLive) { return null }
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
 
       return {
         videoId: this.videoId,
@@ -6610,8 +6647,8 @@ export default defineComponent({
       }
 
       // will trigger again if you switch formats or change legacy quality
-      // Check isUpcoming to avoid marking upcoming videos as watched if the user has only watched the trailer
-      if (!this.videoPlayerLoaded && !this.isUpcoming) {
+      // Upcoming and paid videos only play their trailer, which must not mark them as watched
+      if (!this.videoPlayerLoaded && !this.isUpcoming && !this.isPaidTrailer) {
         this.videoPlayerLoaded = true
         // The history waits until the viewer plays the video or chooses a position
         if (this.historyEngaged) this.startPlaybackHistory()
@@ -6768,7 +6805,7 @@ export default defineComponent({
      */
     handlePlaybackEngineChange: async function (playbackEngine) {
       if (
-        !supportsYtDlp ||
+        !this.canChangePlaybackEngine ||
         playbackEngine === this.playbackEngineSelection
       ) {
         return
@@ -7981,7 +8018,8 @@ export default defineComponent({
       if (
         !supportsYtDlp ||
         !this.$store.getters.getPlaybackEngineFallback ||
-        this.isUpcoming
+        this.isUpcoming ||
+        this.isPaidTrailer
       ) {
         return false
       }

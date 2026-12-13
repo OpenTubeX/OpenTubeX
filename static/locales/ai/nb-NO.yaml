@@ -2176,6 +2176,7 @@ Video:
   PaidContent: 'Denne videoen krever betaling.'
   PaidContentRegionRestricted: 'Denne videoen krever betaling, og YouTube tilbyr den ikke i landet ditt.'
   PaidContentAvailableIn: 'Denne videoen krever betaling, og YouTube tilbyr den bare i {countries}.'
+  PaidContentTrailer: "Du ser traileren"
   Live videos cannot be marked as watched: 'Direktesendinger og kommende videoer kan ikke merkes som sett før de er ferdige'
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'

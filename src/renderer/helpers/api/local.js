@@ -1810,6 +1810,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   isAgeRestricted?: boolean,
  *   isRegionRestricted?: boolean,
  *   paidContent?: 'offered' | 'not-offered' | 'unknown' | null,
+ *   paidTrailer?: 'offered' | 'not-offered' | 'unknown' | null,
  *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -2236,6 +2237,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let hasTrailer = info.has_trailer
   let trailerIsAgeRestricted = info.getTrailerInfo() === null
+  // Null for the trailer of an upcoming video, which the Watch page explains with its start time.
+  // Classified before the embedded player can replace an age-restricted trailer's status.
+  /** @type {'offered' | 'not-offered' | 'unknown' | null} */
+  const paidTrailer = hasTrailer ? getPaidContentAvailability(playerResponse.data, englishPlayability) : null
 
   if (
     ((info.playability_status.status === 'UNPLAYABLE' || info.playability_status.status === 'LOGIN_REQUIRED') &&
@@ -2424,6 +2429,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The account's streams play despite the blocked watch page
     watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
     triedYouTubeAccount,
+    paidTrailer,
+    availableCountries: paidTrailer ? playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [] : [],
     musicMediaType,
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),
