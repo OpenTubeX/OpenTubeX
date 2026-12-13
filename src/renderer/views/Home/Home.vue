@@ -908,8 +908,8 @@ watch(recommendationFeedVersion, () => { recommendationsExhausted.value = false 
 async function loadMoreRecommendations() {
   const count = recommendations.value.length
   const feed = recommendationFeedVersion.value
-  await loadMoreRecommendationPage()
-  if (feed === recommendationFeedVersion.value && !recommendationsLoading.value) {
+  // A page cancelled by leaving the app tab adds nothing but isn't the end.
+  if (await loadMoreRecommendationPage() && feed === recommendationFeedVersion.value) {
     recommendationsExhausted.value = recommendations.value.length <= count
   }
 }

@@ -218,6 +218,7 @@ export function useHomeRecommendations(visible) {
     return next
   }
 
+  /** @returns {Promise<true | undefined>} true once new candidates were requested and ranked, not after a cancellation */
   async function refresh(useCache = false, append = false) {
     cancelRequest()
     const requestGeneration = generation
@@ -333,6 +334,7 @@ export function useHomeRecommendations(visible) {
         nextVisibilityChange: visibilityChange,
       }
     }
+    return true
     async function withFallback(local, invidious, signal) {
       signal.throwIfAborted()
       const { result } = await requestWithFallback({
