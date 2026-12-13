@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Requires an owned emulator and a current debug APK.
@@ -18,6 +19,72 @@ const removeForward = () => {
   try { adb('forward', '--remove', `tcp:${new URL(process.env.ANDROID_CDP_URL).port}`) } catch {}
 }
 const systemNotifications = () => adb('shell', 'dumpsys', 'notification', '--noredact')
+
+/**
+ * Logs the SubscriptionRefresh messages between the page and Android with
+ * their times in `window.__subscriptionRefreshBridge`: the page's calls,
+ * including the app's own configurations, and Android's replies and events,
+ * such as notificationsQueued. The messages pass through unchanged.
+ * @param {import('@playwright/test').Page} page
+ */
+function recordSubscriptionRefreshBridge(page) {
+  return page.evaluate(() => {
+    const log = window.__subscriptionRefreshBridge = []
+    const bridge = window.androidBridge
+    const brief = value => JSON.stringify(value)?.slice(0, 300)
+    const postMessage = bridge.postMessage.bind(bridge)
+    bridge.postMessage = message => {
+      try {
+        const { pluginId, methodName, callbackId, options } = JSON.parse(message)
+        if (pluginId === 'SubscriptionRefresh') log.push({ at: Math.round(performance.now()), call: methodName, callbackId, options: brief(options) })
+      } catch {}
+      return postMessage(message)
+    }
+    const onmessage = bridge.onmessage
+    bridge.onmessage = function (event) {
+      try {
+        const { pluginId, methodName, callbackId, success, data, error } = JSON.parse(event.data)
+        if (pluginId === 'SubscriptionRefresh') log.push({ at: Math.round(performance.now()), reply: methodName, callbackId, success, data: brief(data), error: brief(error) })
+      } catch {}
+      return onmessage.call(this, event)
+    }
+  })
+}
+
+/**
+ * Rethrows a failed step with what tells its causes apart: Android's stored
+ * notification configuration, upload baseline, queued and suppressed
+ * notifications, the system notifications and app visibility, and the page's
+ * bridge messages, notification history and toasts.
+ */
+function rethrowWithNotificationState(error, page, step) {
+  const read = command => {
+    try {
+      return adb('shell', ...command).slice(0, 4000)
+    } catch (readError) {
+      return `failed: ${String(readError?.message ?? readError).slice(0, 200)}`
+    }
+  }
+  const files = Object.fromEntries(['shared_prefs/upload-notifications.xml', 'files/upload-notifications.json',
+    'files/shown-upload-notifications.json', 'files/suppressed-notifications.json']
+    .map(file => [file, read(['run-as', APP_ID, 'cat', file])]))
+  const android = {
+    step,
+    files,
+    systemNotifications: read(['dumpsys', 'notification', '--noredact']).split('\n').filter(line => /Upload |pkg=org\.opentubex/.test(line)).slice(0, 20),
+    activity: read(['dumpsys', 'activity', 'activities']).match(/Hist[^\n]*org\.opentubex\.app\.dev\/org\.opentubex\.app\.MainActivity[\s\S]*?state=(\w+)/)?.[1] ?? null,
+  }
+  return rethrowWithAndroidState(error, page, 'notification-center', android => ({
+    android,
+    now: Math.round(performance.now()),
+    visibility: document.visibilityState,
+    notificationMode: document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getNotificationMode,
+    bridge: window.__subscriptionRefreshBridge?.slice(-40) ?? null,
+    history: localStorage.getItem('opentubex-notification-history')?.slice(0, 2000) ?? null,
+    toasts: [...(window.__toasts ?? [])].slice(-10),
+    notificationCenter: [...document.querySelectorAll('.notificationCenter')].map(element => element.getAttribute('title') ?? element.querySelector('[title]')?.getAttribute('title')),
+  }), android)
+}
 
 /**
  * Dismisses a notification from the shade with Clear all, like the user does.
@@ -78,6 +145,7 @@ test('notifications appear in the app while it is visible and in the system othe
     adb('shell', 'am', 'force-stop', APP_ID)
     launch();
     ({ browser, page } = await connect())
+    await recordSubscriptionRefreshBridge(page)
     await page.evaluate(() => localStorage.removeItem('opentubex-notification-history'))
     const observe = ids => page.evaluate(async ({ channelId, ids }) => {
       const entries = ids.map(id => ({ id, title: `Upload ${id}`, published: Date.now(), live: false, upcoming: false, membersOnly: false }))
@@ -108,10 +176,14 @@ test('notifications appear in the app while it is visible and in the system othe
 
     // While the app is visible, Android leaves the notification to the app.
     await observe([visible, seed])
-    assert.doesNotMatch(systemNotifications(), new RegExp(`Upload ${visible}`))
-    // Android tells the app, like after a background refresh that finishes while it is open.
-    await expect.poll(() => toastShown(`New video from Alpha Channel: Upload ${visible}`)).toBe(true)
-    await expect(page.getByRole('button', { name: 'Notifications (1 unread)', exact: true })).toBeVisible()
+    try {
+      assert.doesNotMatch(systemNotifications(), new RegExp(`Upload ${visible}`))
+      // Android tells the app, like after a background refresh that finishes while it is open.
+      await expect.poll(() => toastShown(`New video from Alpha Channel: Upload ${visible}`)).toBe(true)
+      await expect(page.getByRole('button', { name: 'Notifications (1 unread)', exact: true })).toBeVisible()
+    } catch (error) {
+      await rethrowWithNotificationState(error, page, 'visible upload')
+    }
 
     // In the background, the system shows notifications and the app collects them when it returns.
     adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
@@ -119,7 +191,11 @@ test('notifications appear in the app while it is visible and in the system othe
     await expect.poll(() => adb('shell', 'dumpsys', 'activity', 'activities')
       .match(/Hist[^\n]*org\.opentubex\.app\.dev\/org\.opentubex\.app\.MainActivity[\s\S]*?state=(\w+)/)?.[1], { timeout: 15_000 }).toBe('STOPPED')
     await observe([hidden, visible, seed])
-    await expect.poll(systemNotifications).toMatch(new RegExp(`Upload ${hidden}`))
+    try {
+      await expect.poll(systemNotifications).toMatch(new RegExp(`Upload ${hidden}`))
+    } catch (error) {
+      await rethrowWithNotificationState(error, page, 'hidden upload')
+    }
     // The thumbnail is added once it loads, which takes up to three attempts of 10 seconds each.
     await expect.poll(() => /android\.picture=/.test(systemNotifications()), { timeout: 60_000 }).toBe(true)
     // The system also shows reminders without the app.
