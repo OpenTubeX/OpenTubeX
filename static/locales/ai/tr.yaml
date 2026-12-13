@@ -641,6 +641,11 @@ Settings:
       Navigation: Gezinme
       Customize Navigation: Gezinmeyi özelleştir
       Add Item: Öğe ekle
+      Phone History Buttons:
+        Phone History Buttons: Geri ve ileri düğmeleri
+        Hidden: Gizli
+        Forward Only: Yalnızca ileri
+        Back and Forward: Geri ve ileri
     Date Format: Tarih biçimi
     Time Format: Saat biçimi
     Language Default: Dil varsayılanı

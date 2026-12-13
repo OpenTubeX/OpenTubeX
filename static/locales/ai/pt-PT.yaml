@@ -598,6 +598,11 @@ Settings:
       Navigation: Navegação
       Customize Navigation: Personalizar navegação
       Add Item: Adicionar item
+      Phone History Buttons:
+        Phone History Buttons: Botões de recuar e avançar
+        Hidden: Ocultos
+        Forward Only: Apenas avançar
+        Back and Forward: Recuar e avançar
     Date Format: Formato da data
     Time Format: Formato da hora
     Language Default: Predefinição do idioma

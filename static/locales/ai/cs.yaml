@@ -641,6 +641,11 @@ Settings:
       Navigation: Navigace
       Customize Navigation: Přizpůsobit navigaci
       Add Item: Přidat položku
+      Phone History Buttons:
+        Phone History Buttons: Tlačítka Zpět a Dopředu
+        Hidden: Skrytá
+        Forward Only: Pouze Dopředu
+        Back and Forward: Zpět a Dopředu
     Date Format: Formát data
     Time Format: Formát času
     Language Default: Výchozí podle jazyka

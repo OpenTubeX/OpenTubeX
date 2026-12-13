@@ -764,6 +764,11 @@ Settings:
       All Labels: Alle anzeigen
       Current Page Label: Nur aktuelle Seite
       No Labels: Ausblenden (kompakte Leiste)
+      Phone History Buttons:
+        Phone History Buttons: Zurück- und Vorwärtspfeile
+        Hidden: Ausgeblendet
+        Forward Only: Nur Vorwärts
+        Back and Forward: Zurück und Vorwärts
       Show Active Subscriptions: Aktive Abos in der Seitenleiste anzeigen
       Navigation: Navigation
       Customize Navigation: Navigation anpassen

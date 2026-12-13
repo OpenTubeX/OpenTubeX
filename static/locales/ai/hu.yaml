@@ -641,6 +641,11 @@ Settings:
       Navigation: Navigáció
       Customize Navigation: Navigáció testreszabása
       Add Item: Elem hozzáadása
+      Phone History Buttons:
+        Phone History Buttons: Vissza és Előre gombok
+        Hidden: Elrejtve
+        Forward Only: Csak Előre
+        Back and Forward: Vissza és Előre
     Date Format: Dátumformátum
     Time Format: Időformátum
     Language Default: Nyelvi alapértelmezés

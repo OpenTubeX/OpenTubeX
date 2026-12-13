@@ -643,6 +643,11 @@ Settings:
       Navigation: Navigacija
       Customize Navigation: Prilagodi navigaciju
       Add Item: Dodaj stavku
+      Phone History Buttons:
+        Phone History Buttons: Gumbi Natrag i Naprijed
+        Hidden: Skriveni
+        Forward Only: Samo Naprijed
+        Back and Forward: Natrag i Naprijed
     Date Format: Format datuma
     Time Format: Format vremena
     Language Default: Zadano za jezik

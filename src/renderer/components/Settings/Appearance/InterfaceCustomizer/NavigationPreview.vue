@@ -12,7 +12,28 @@
             :icon="['fas', 'bars']"
             aria-hidden="true"
           />
-          <FtLogoFull class="previewLogo" />
+          <template v-if="mobileHistoryButtons">
+            <FtIcon
+              v-if="phoneHistoryButtons === 'both'"
+              class="previewTopBarIcon"
+              :icon="['fas', 'arrow-left']"
+              aria-hidden="true"
+            />
+            <FtIcon
+              class="previewTopBarIcon"
+              :icon="['fas', 'arrow-right']"
+              aria-hidden="true"
+            />
+            <!-- Like the header on a narrow phone, the arrows leave room only for the icon. -->
+            <FtLogoFull
+              class="previewLogo previewLogoIcon"
+              icon-only
+            />
+          </template>
+          <FtLogoFull
+            v-else
+            class="previewLogo"
+          />
         </span>
         <span class="previewSearch">
           <FtIcon
@@ -136,7 +157,7 @@ import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { filterAvailableNavigationItems } from '../../../../../navigationAvailability'
 import { NAVIGATION_ITEM_DEFINITIONS } from '../../../../../navigationItems'
 
-defineProps({
+const props = defineProps({
   layout: {
     type: String,
     default: 'desktop',
@@ -153,6 +174,8 @@ const profileInitial = computed(() => activeProfile.value?.name
 const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
 const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)
 const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
+const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)
+const mobileHistoryButtons = computed(() => props.layout === 'mobile' && phoneHistoryButtons.value !== 'none')
 
 const definitions = new Map(NAVIGATION_ITEM_DEFINITIONS.map(item => [item.id, item]))
 

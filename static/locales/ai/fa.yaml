@@ -665,6 +665,11 @@ Settings:
       Navigation: پیمایش
       Customize Navigation: سفارشی‌سازی پیمایش
       Add Item: افزودن مورد
+      Phone History Buttons:
+        Phone History Buttons: دکمه‌های بازگشت و پیشروی
+        Hidden: پنهان
+        Forward Only: فقط پیشروی
+        Back and Forward: بازگشت و پیشروی
     Date Format: قالب تاریخ
     Time Format: قالب زمان
     Language Default: پیش‌فرض زبان

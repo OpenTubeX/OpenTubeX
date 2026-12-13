@@ -641,6 +641,11 @@ Settings:
       Navigation: ナビゲーション
       Customize Navigation: ナビゲーションをカスタマイズ
       Add Item: 項目を追加
+      Phone History Buttons:
+        Phone History Buttons: 戻る・進むボタン
+        Hidden: 非表示
+        Forward Only: 進むのみ
+        Back and Forward: 戻ると進む
     Date Format: 日付形式
     Time Format: 時刻形式
     Language Default: 言語の既定値

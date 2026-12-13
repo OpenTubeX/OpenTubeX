@@ -319,6 +319,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     uiDensity: 'default',
     alwaysShowNavigationBar: false,
     navigationBarLabels: 'all',
+    phoneHistoryButtons: 'none',
     hideChapters: false,
     hidePopularityGraph: false,
     homeSectionLayout: DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section })),

@@ -641,6 +641,11 @@ Settings:
       Navigation: Leiðsögn
       Customize Navigation: Sérsníða leiðsögn
       Add Item: Bæta við atriði
+      Phone History Buttons:
+        Phone History Buttons: Hnappar til baka og áfram
+        Hidden: Falið
+        Forward Only: Aðeins áfram
+        Back and Forward: Til baka og áfram
     Date Format: Dagsetningarsnið
     Time Format: Tímasnið
     Language Default: Sjálfgefið fyrir tungumál

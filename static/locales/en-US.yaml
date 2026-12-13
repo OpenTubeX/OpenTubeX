@@ -1104,6 +1104,11 @@ Settings:
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Phone History Buttons:
+        Phone History Buttons: Back and forward buttons
+        Hidden: Hidden
+        Forward Only: Forward only
+        Back and Forward: Back and forward
       Show Active Subscriptions: Show active subscriptions in sidebar
       Navigation: Navigation
       Customize Navigation: Customize navigation

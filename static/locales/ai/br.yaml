@@ -641,6 +641,11 @@ Settings:
       Navigation: Merdeiñ
       Customize Navigation: Personelaat ar merdeiñ
       Add Item: Ouzhpennañ un elfenn
+      Phone History Buttons:
+        Phone History Buttons: Boutonoù distreiñ ha war-raok
+        Hidden: Kuzhet
+        Forward Only: War-raok hepken
+        Back and Forward: Distreiñ ha war-raok
     Date Format: Mentrezh an deiziad
     Time Format: Mentrezh an eur
     Language Default: Dre ziouer ar yezh

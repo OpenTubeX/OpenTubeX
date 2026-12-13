@@ -690,6 +690,11 @@ Settings:
       Navigation: Navigado
       Customize Navigation: Personecigi navigadon
       Add Item: Aldoni eron
+      Phone History Buttons:
+        Phone History Buttons: Butonoj reen kaj antaŭen
+        Hidden: Kaŝitaj
+        Forward Only: Nur antaŭen
+        Back and Forward: Reen kaj antaŭen
     Mobile Layout:
       Mobile Layout: Poŝaparata aranĝo
       Automatic: Aŭtomata

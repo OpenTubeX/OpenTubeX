@@ -641,6 +641,11 @@ Settings:
       Navigation: Πλοήγηση
       Customize Navigation: Προσαρμογή πλοήγησης
       Add Item: Προσθήκη στοιχείου
+      Phone History Buttons:
+        Phone History Buttons: Κουμπιά μετάβασης πίσω και μπροστά
+        Hidden: Κρυφά
+        Forward Only: Μόνο μπροστά
+        Back and Forward: Πίσω και μπροστά
     Date Format: Μορφή ημερομηνίας
     Time Format: Μορφή ώρας
     Language Default: Προεπιλογή γλώσσας

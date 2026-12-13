@@ -641,6 +641,11 @@ Settings:
       Navigation: Điều hướng
       Customize Navigation: Tùy chỉnh điều hướng
       Add Item: Thêm mục
+      Phone History Buttons:
+        Phone History Buttons: Nút quay lại và tiến tới
+        Hidden: Ẩn
+        Forward Only: Chỉ tiến tới
+        Back and Forward: Quay lại và tiến tới
     Date Format: Định dạng ngày
     Time Format: Định dạng thời gian
     Language Default: Mặc định theo ngôn ngữ

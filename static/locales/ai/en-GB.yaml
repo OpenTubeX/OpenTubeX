@@ -636,6 +636,11 @@ Settings:
       Navigation: Navigation
       Customize Navigation: Customise navigation
       Add Item: Add item
+      Phone History Buttons:
+        Phone History Buttons: Back and forward buttons
+        Hidden: Hidden
+        Forward Only: Forward only
+        Back and Forward: Back and forward
     Date Format: Date format
     Time Format: Time format
     Language Default: Language default

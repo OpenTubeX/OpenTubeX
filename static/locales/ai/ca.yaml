@@ -786,6 +786,11 @@ Settings:
       Navigation: Navegació
       Customize Navigation: Personalitza la navegació
       Add Item: Afegeix un element
+      Phone History Buttons:
+        Phone History Buttons: Botons d’enrere i endavant
+        Hidden: Amagats
+        Forward Only: Només endavant
+        Back and Forward: Enrere i endavant
     Date Format: Format de data
     Time Format: Format d'hora
     Language Default: Predeterminat de l'idioma

@@ -600,6 +600,11 @@ Settings:
       Navigation: Навигация
       Customize Navigation: Настроить навигацию
       Add Item: Добавить элемент
+      Phone History Buttons:
+        Phone History Buttons: Кнопки «Назад» и «Вперёд»
+        Hidden: Скрыты
+        Forward Only: Только «Вперёд»
+        Back and Forward: «Назад» и «Вперёд»
     Date Format: Формат даты
     Time Format: Формат времени
     Language Default: По умолчанию для языка

@@ -573,6 +573,11 @@ Settings:
       Navigation: Navigeerimine
       Customize Navigation: Kohanda navigeerimist
       Add Item: Lisa üksus
+      Phone History Buttons:
+        Phone History Buttons: Tagasi- ja edasinupud
+        Hidden: Peidetud
+        Forward Only: Ainult edasi
+        Back and Forward: Tagasi ja edasi
     Date Format: Kuupäevavorming
     Time Format: Kellaajavorming
     Language Default: Keele vaikeseade

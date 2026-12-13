@@ -816,6 +816,11 @@ Settings:
       Navigation: Navigasie
       Customize Navigation: Pas navigasie aan
       Add Item: Voeg item by
+      Phone History Buttons:
+        Phone History Buttons: Terug- en vorentoe-knoppies
+        Hidden: Versteek
+        Forward Only: Slegs vorentoe
+        Back and Forward: Terug en vorentoe
     Mobile Layout:
       Mobile Layout: Selfoonuitleg
       Automatic: Outomaties

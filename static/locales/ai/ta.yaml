@@ -654,6 +654,11 @@ Settings:
       Navigation: வழிசெலுத்தல்
       Customize Navigation: வழிசெலுத்தலைத் தனிப்பயனாக்கு
       Add Item: உருப்படியைச் சேர்
+      Phone History Buttons:
+        Phone History Buttons: பின் மற்றும் முன்னோக்கி பொத்தான்கள்
+        Hidden: மறைக்கப்பட்டது
+        Forward Only: முன்னோக்கி மட்டும்
+        Back and Forward: பின் மற்றும் முன்னோக்கி
     Date Format: தேதி வடிவம்
     Time Format: நேர வடிவம்
     Language Default: மொழி இயல்புநிலை

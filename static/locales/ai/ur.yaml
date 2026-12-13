@@ -704,6 +704,11 @@ Settings:
       Navigation: نیویگیشن
       Customize Navigation: نیویگیشن کو حسب ضرورت بنائیں
       Add Item: آئٹم شامل کریں
+      Phone History Buttons:
+        Phone History Buttons: پیچھے اور آگے کے بٹن
+        Hidden: پوشیدہ
+        Forward Only: صرف آگے
+        Back and Forward: پیچھے اور آگے
     Mobile Layout:
       Mobile Layout: موبائل لے آؤٹ
       Automatic: خودکار

@@ -154,6 +154,17 @@
       setting-key="navigationBarLabels"
       @change="store.dispatch('updateNavigationBarLabels', $event)"
     />
+    <FtSelect
+      v-if="IS_CAPACITOR"
+      class="phoneHistoryButtonsSelect"
+      :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
+      :value="phoneHistoryButtons"
+      :select-names="phoneHistoryButtonNames"
+      :select-values="PHONE_HISTORY_BUTTON_VALUES"
+      :icon="['fas', 'arrow-right']"
+      setting-key="phoneHistoryButtons"
+      @change="store.dispatch('updatePhoneHistoryButtons', $event)"
+    />
     <FtToggleSwitch
       :label="t('Settings.General Settings.Navigation.Show Active Subscriptions')"
       :compact="true"
@@ -221,6 +232,16 @@ const navigationBarLabelNames = computed(() => [
   t('Settings.General Settings.Navigation.All Labels'),
   t('Settings.General Settings.Navigation.Current Page Label'),
   t('Settings.General Settings.Navigation.No Labels'),
+])
+const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+// The phone layout hides the history arrows to save space, since the system
+// Back gesture goes back. Tablets and desktop windows always show them.
+const PHONE_HISTORY_BUTTON_VALUES = ['none', 'forward', 'both']
+const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)
+const phoneHistoryButtonNames = computed(() => [
+  t('Settings.General Settings.Navigation.Phone History Buttons.Hidden'),
+  t('Settings.General Settings.Navigation.Phone History Buttons.Forward Only'),
+  t('Settings.General Settings.Navigation.Phone History Buttons.Back and Forward'),
 ])
 const isDefaultNavigation = computed(() => (
   navigationItems.value.length === DEFAULT_NAVIGATION_ITEMS.length &&
@@ -515,7 +536,8 @@ function resetItems() {
   border-radius: var(--shape-corner-large-increased);
 }
 
-.navigationBarLabelsSelect {
+.navigationBarLabelsSelect,
+.phoneHistoryButtonsSelect {
   /* Fill the row, so the long label stays readable. */
   inline-size: auto;
   margin-block: 16px 8px;

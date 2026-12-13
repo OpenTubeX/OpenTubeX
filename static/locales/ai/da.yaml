@@ -652,6 +652,11 @@ Settings:
       Navigation: Navigation
       Customize Navigation: Tilpas navigation
       Add Item: Tilføj element
+      Phone History Buttons:
+        Phone History Buttons: Tilbage- og frem-knapper
+        Hidden: Skjult
+        Forward Only: Kun frem
+        Back and Forward: Tilbage og frem
     Date Format: Datoformat
     Time Format: Tidsformat
     Language Default: Baseret på sprog

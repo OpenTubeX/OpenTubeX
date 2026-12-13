@@ -2,7 +2,7 @@
   <nav
     ref="header"
     class="topNav"
-    :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned, tvLayout }"
+    :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned, tvLayout, phoneHistoryForward: phoneHistoryButtons !== 'none', phoneHistoryBack: phoneHistoryButtons === 'both' }"
     :style="{ '--header-side-space': `${headerSideSpace}px` }"
     @keydown.esc="closePhoneSearch"
   >
@@ -376,6 +376,10 @@ const headerShortcutsOverflow = computed(() => phoneLayout.value &&
 const searchTrigger = useTemplateRef('searchTrigger')
 const pinnedSearchTrigger = useTemplateRef('pinnedSearchTrigger')
 watch(phoneLayout, phone => { showSearchContainer.value = !phone })
+// Phones hide the history arrows unless this asks for them. The arrows don't
+// resize the observed elements, so measure the shortcut space again.
+const phoneHistoryButtons = computed(() => tvLayout.value ? 'none' : store.getters.getPhoneHistoryButtons)
+watch(phoneHistoryButtons, () => measureHeader(), { flush: 'post' })
 
 // Reserve equal space on each side using the actual controls, including optional
 // actions. Exclude the search icon so collapsing search cannot change its cutoff.
