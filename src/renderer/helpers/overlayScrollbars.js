@@ -771,7 +771,8 @@ function updateScrollSpeedHandler(instance) {
   if (usesCustomSpeed && !hasHandler) {
     removeScrollSpeedHandlers.set(instance, addScrollSpeedHandler(
       instance.scrollElement,
-      () => store.getters.getScrollSpeed
+      () => store.getters.getScrollSpeed,
+      { smoothScrolling: () => !store.getters.getDisableSmoothScrolling }
     ))
   } else if (!usesCustomSpeed && hasHandler) {
     removeScrollSpeedHandler(instance)
